@@ -1339,11 +1339,9 @@ window.RaumeStudy.notes = (function () {
       flash = null;
       // In the reader only its title and date change -- the note stays
       // where I was reading it.
-      var h1 = openId === note.id && hostEl && hostEl.querySelector(".notes-title-tx");
+      var h1 = openId === note.id && hostEl && hostEl.querySelector(".notes-titlebar h1");
       if (!h1) { rerender(); return; }
       h1.textContent = titleOf(note);
-      var tb = hostEl.querySelector("#notesTitle");
-      if (tb) tb.setAttribute("aria-label", "Rename “" + titleOf(note) + "”");
       var when = hostEl.querySelector(".notes-reader-date");
       if (when) when.innerHTML = readerMetaHtml(note);
       hostEl.querySelectorAll("[data-note-mark]").forEach(function (b) {
@@ -1592,10 +1590,10 @@ window.RaumeStudy.notes = (function () {
       MARK_ORDER.map(function (k) { return markItem(k, note); }).join("") +
       menuItem("rename", "Rename") + menuItem("date", "Lesson date") + menuItem("replace", "Replace with a new file") + menuItem("delete", "Delete", true) +
       "</div></div></div></div>" +
-      // The title is the rename control, as a document's title is on iOS;
-      // where it's from (its mark) and its date sit in one grey line under it.
-      '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1><button type="button" class="notes-title" id="notesTitle" aria-label="Rename “' + esc(titleOf(note)) + '”">' +
-      '<span class="notes-title-tx">' + esc(titleOf(note)) + "</span>" + MENU_ICONS.rename.replace("<svg ", '<svg class="notes-title-pen" aria-hidden="true" ') + "</button></h1></div>" +
+      // The title; where it's from (its mark) and its date sit in one grey
+      // line under it. Renaming is ⋯ › Rename -- a pencil on the title read
+      // as a second Edit beside the bar's own.
+      '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>' + esc(titleOf(note)) + "</h1></div>" +
       '<p class="notes-reader-date">' + readerMetaHtml(note) + "</p>" +
       flashHtml() +
       // Search this note: dropped in under the bar by its glyph, Done puts it away.
@@ -1710,7 +1708,6 @@ window.RaumeStudy.notes = (function () {
         if (fc.openAccount) fc.openAccount();
         return;
       }
-      if (t.closest("#notesTitle")) { var named = findNote(openId); if (named) rename(named); return; }
       if ((el = t.closest("[data-note-mark]"))) {
         closeMenu(el);
         var marked = findNote(openId);

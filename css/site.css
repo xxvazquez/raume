@@ -819,8 +819,13 @@ body {
   max-width: 560px;
   height: 36px;
   padding: 0 13px;
-  background: var(--field-fill);
-  border: 1px solid var(--field-line);
+  /* Solid white, a hairline edge and a very soft lift -- not glass, which
+     read as grey over the grey ground (2026-09-24) -- matching the
+     Tables | Options capsule. Every search (reference, Notes, a note's own)
+     sits on the ground, so they all share it. */
+  background: var(--paper);
+  border: 0; /* the edge is the shadow's hairline -- a real border drew it twice */
+  box-shadow: var(--control-lift);
   border-radius: 999px; /* iOS 26 search: a capsule */
 }
 /* Search is one of the app's strongest features and should read as its own
@@ -1261,14 +1266,6 @@ body.selftest-mode .selftest-hint { display: block; }
   background: var(--paper); box-shadow: var(--control-lift);
 }
 .bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: 999px; }
-/* Search: solid white, a hairline edge and a very soft lift -- not glass,
-   which read as grey over the grey ground (2026-09-24) -- matching
-   the Tables | Options capsule beside it. */
-.page-vocab .search-box {
-  background: var(--paper);
-  border: 0; /* the edge is the shadow's hairline -- a real border drew it twice */
-  box-shadow: var(--control-lift);
-}
 /* Category name is just a quiet label above its card -- no underline. */
 .page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 16px; margin-bottom: 8px; }
 /* iOS / macOS list-header voice: a step smaller than the rows beneath it, in
@@ -1635,16 +1632,6 @@ body.icon-picker-open { overflow: hidden; }
 .page-notes h1 { font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink); overflow-wrap: anywhere; }
 .notes-titlebar { align-items: center; }
 .notes-titlebar h1 { min-width: 0; }
-/* A note's title renames it: the title itself, with a small pencil after it. */
-.notes-title {
-  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer;
-  font: inherit; color: inherit; letter-spacing: inherit; text-align: left;
-}
-.notes-title-pen { display: inline-block; width: .62em; height: .62em; margin-left: .3em; vertical-align: .05em; color: var(--faint); }
-.notes-title:focus-visible .notes-title-pen { color: var(--section-strong); }
-@media (hover: hover) { .notes-title:hover .notes-title-pen { color: var(--section-strong); } }
-@media (hover: none) { .notes-title:active .notes-title-pen { color: var(--section-strong); } }
-.notes-title:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; border-radius: 6px; }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto; }
 .notes-add svg { display: block; }
 /* The reader's bar, as Notes': ‹ Notes leading; Quiz (a plain tinted word,

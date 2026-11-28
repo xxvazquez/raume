@@ -348,7 +348,8 @@ and Help.
   The search field is a 36px solid white capsule with a 0.5px hairline and a
   very soft lift (`--control-lift`), styled exactly like the Tables | Options
   capsule beside it — never grey, never translucent glass (glass read grey
-  over the grey ground). Segmented controls: UIKit's grey track (`--seg-track`)
+  over the grey ground). Every search shares it: the reference bar's, Notes'
+  and a note's own Search this note. Segmented controls: UIKit's grey track (`--seg-track`)
   with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13.5px everywhere, just under the 14px
   rows it searches; the placeholder ends in "…" when the field is narrow. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
   a glass menu exactly the field's width (the whole bar's on a phone, where the
@@ -886,8 +887,8 @@ and Help.
   straight on the ground: a large thin grey document glyph, a 20px title,
   one grey line and the filled tint button — no card. Like Practice, its list title is the phone's large title
   and is visually hidden on a wider window (the top bar names it). A note opens as a pushed screen: "‹ Notes", the note's name as
-  the large title — itself the Rename control, a faint pencil after it, as a
-  document's title is on iOS — then one row — the lesson date left, **Quiz** (a white
+  the large title (plain text — Rename lives in ⋯; a pencil on the title read
+  as a second Edit beside the bar's) — then one row — the lesson date left, **Quiz** (a white
   capsule that fills in the tile tone while on) and ⋯ right, clear of the
   phone's account button (the mark's glyph and name lead that line). ⋯ holds Romaji / English / Furigana as checkmark
   items, a ground-coloured band, **Add words to Practice** (Practice's cards
@@ -969,7 +970,8 @@ and Help.
   rows in one white card (see the type-scale note above) — no rules between
   bullets, no ALL-CAPS headings, nothing open until tapped. Under it, a
   one-row card for the Ko-fi support link (amber tile, trailing ↗ since it
-  leaves the site) with one grey footnote — a quiet thank-you, never a banner
+  leaves the site), its grey subtitle the quiet thank-you ("Free to use · a
+  coffee on Ko-fi keeps it growing") — no standing footnote, never a banner
   or a prompt elsewhere in the app. Footnotes are iOS section footers:
   ragged-right (never justified), and a link inside one never breaks across
   lines.
