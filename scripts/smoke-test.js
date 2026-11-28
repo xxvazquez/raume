@@ -913,8 +913,9 @@ async function main() {
     };
     // .fc-answer-form input is a bare underline now (the approved design),
     // no fill -- it still has to repaint for dark mode, just via the border
-    // token instead of the background one.
-    return !!darkBlock && usesToken(".search-box", "field-fill")
+    // token instead of the background one. Search is white on the ground
+    // (--paper, itself per-theme) with the --control-lift edge.
+    return !!darkBlock && usesToken(".search-box", "paper") && usesToken(".search-box", "control-lift")
       && usesToken(".fc-answer-form input", "field-line")
       && usesToken(".fc-auth-field input", "field-fill");
   })());
