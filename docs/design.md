@@ -894,14 +894,13 @@ and Help.
 - **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
   sage tone, `--sec-notes`, a document glyph in the phone tab bar) is an inset-grouped list
   like Help: a month list header over a white card of 44px rows (indigo
-  document tile — or the note's mark: a cherry blossom on clay for Sakura,
-  a wave on blue for Class, a panda on slate for my own — the note's name,
+  document tile — or the note's mark: a wave on blue for Class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
   first; **Add** is a tinted text bar button with a plus at the title's
   trailing edge, opening an iOS action sheet — "Where are they from?":
-  Sakura / Class / Mine (each with its glyph in its hue) / No mark, then
+  Class / Mine (each with its glyph in its hue) / No mark, then
   Cancel — before the file picker. Once any note is marked, the app's
-  segmented control (All · Sakura · Class · Mine) sits over the list and
+  segmented control (All · Class · Mine) sits over the list and
   filters it. Signed out (or with no notes yet) it's iOS's empty-state view
   straight on the ground: a large thin grey document glyph, a 20px title,
   one grey line and the filled tint button — no card. Like Practice, its list title is the phone's large title
@@ -912,7 +911,7 @@ and Help.
   phone's account button (the mark's glyph and name lead that line). ⋯ holds Romaji / English / Furigana as checkmark
   items, a ground-coloured band, **Add words to Practice** (Practice's cards
   glyph; opens an iOS action sheet naming the new words and their count, with
-  Add N Words / Cancel), a grey "Mark as" header over Sakura / Class /
+  Add N Words / Cancel), a grey "Mark as" header over Class /
   Mine (tick leading, the mark's glyph trailing in its hue; the ticked one
   again clears it), another band, then Rename / Lesson date / Replace / Delete
   (red). Name and date edits use the iOS alert with a field and a tinted,

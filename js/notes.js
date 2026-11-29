@@ -35,7 +35,7 @@ window.RaumeStudy.notes = (function () {
   // The reference tables' speaker glyph (js/vocab/render.js).
   var SPEAKER_ICON = '<svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   var META_BASE = "id,title,note_date,size,created_at,updated_at";
-  // `source` (the mark: Sakura / Class / mine) is a later column -- an account
+  // `source` (the mark: Class / mine) is a later column -- an account
   // whose database hasn't had supabase/schema.sql re-run yet lacks it, and
   // the notes still load, just without marks (sourceMissing).
   var sourceMissing = false;
@@ -71,22 +71,18 @@ window.RaumeStudy.notes = (function () {
     delete: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10M7.6 8v4.5M10.4 8v4.5"/></svg>'
   };
 
-  // Where a note comes from, shown as its list tile: a class at Sakura (the
-  // school's cherry blossom), one at my class
-  // (a wave, from its seaside art) -- or the reader's own (a panda). Muted
-  // tile hues: no pink, so the blossom sits on clay.
+  // Where a note comes from, shown as its list tile: a class at my class -- the
+  // school (a wave, from its seaside art) -- or the
+  // reader's own (a panda). An older note still marked "sakura" reads as
+  // unmarked.
   var MARKS = {
-    sakura: { label: "Sakura", tile: "clay", icon: '<svg viewBox="1.6 1.6 14.8 14.8" width="17" height="17" fill="currentColor" aria-hidden="true">' +
-      // Five rounded petals, each with the blossom's notch at its tip.
-      [0, 72, 144, 216, 288].map(function (a) { return '<path transform="rotate(' + a + ' 9 9)" d="M9 8.4C6.6 7.3 5.9 4.4 7.1 1.9L9 3.3l1.9-1.4c1.2 2.5.5 5.4-1.9 6.5z"/>'; }).join("") +
-      '</svg>' },
     class: { label: "Class", tile: "blue", icon: '<svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       // A cresting wave (波) over a ripple line.
       '<path d="M2.2 12.6C2.6 7.6 6 4.4 10 4.4c3 0 5.2 1.9 5.2 4.2 0 1.6-1.2 2.7-2.6 2.7-1.2 0-2.1-.9-2.1-2 0-.9.7-1.6 1.6-1.6"/>' +
       '<path d="M1.8 15.6c1.1 0 1.1-.9 2.3-.9s1.1.9 2.3.9 1.1-.9 2.3-.9 1.1.9 2.3.9 1.1-.9 2.3-.9 1.1.9 2.3.9"/></svg>' },
     mine: { label: "Mine", tile: "slate", icon: '<svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4.6" cy="5.2" r="2.1" fill="currentColor" stroke="none"/><circle cx="13.4" cy="5.2" r="2.1" fill="currentColor" stroke="none"/><circle cx="9" cy="10" r="6"/><ellipse cx="6.7" cy="9.6" rx="1.3" ry="1.8" transform="rotate(25 6.7 9.6)" fill="currentColor" stroke="none"/><ellipse cx="11.3" cy="9.6" rx="1.3" ry="1.8" transform="rotate(-25 11.3 9.6)" fill="currentColor" stroke="none"/><path d="M8.2 12.6h1.6" stroke-linecap="round"/></svg>' }
   };
-  var MARK_ORDER = ["sakura", "class", "mine"];
+  var MARK_ORDER = ["class", "mine"];
   function markOf(note) { return note && MARKS[note.source] ? MARKS[note.source] : null; }
 
   function vocab() { return window.RaumeStudy.vocab || {}; }

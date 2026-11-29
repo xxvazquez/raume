@@ -1570,8 +1570,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (expandBar) expandBar.classList.toggle('search-hidden', Boolean(q));
       if (q) document.body.classList.remove('expand-all-mode');
 
-      // A word in raume's tables and again in a class table (Sakura, Class --
-      // which hold every word that class taught) turns up once: raume's
+      // A word in raume's tables and again in a class table (Class, which
+      // holds every word that class taught) turns up once: raume's
       // row, then the first table of my own it's in. raume's tables are
       // searched first so theirs is the one kept; a raume table I hid, or
       // a level filtered out, leaves the class row showing.

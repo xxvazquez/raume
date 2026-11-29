@@ -65,7 +65,7 @@ the grammar it shows.
 
 | | |
 | --- | --- |
-| **Search** | One field for every section — Japanese, kana, romaji or English; <kbd>/</kbd> jumps to it. Results rank exact → starts with → ends with → contains, words before sentences, with the match highlighted. A single letter only finds words that start with it. A word that's also in a table of my own (a class table) shows once, in raume's table, with "Also in: Sakura" under its meaning. The search bar stays as it is while I type (**Tables** dims), and the results read as one list under one set of column headers. Clearing the search puts back the tables I had open. |
+| **Search** | One field for every section — Japanese, kana, romaji or English; <kbd>/</kbd> jumps to it. Results rank exact → starts with → ends with → contains, words before sentences, with the match highlighted. A single letter only finds words that start with it. A word that's also in a table of my own (a class table) shows once, in raume's table, with "Also in: Class" under its meaning. The search bar stays as it is while I type (**Tables** dims), and the results read as one list under one set of column headers. Clearing the search puts back the tables I had open. |
 | **JLPT level** | Type **n5** … **n1** as a word of its own for that level's words: **n4** lists them all, **n4 eat** only those matching *eat*. **n0** finds the words not on the JLPT lists. |
 | **What it understands** | Kana finds a kanji word by its reading (たべ → 食べる). Romaji works with or without long vowels and in a Japanese keyboard's spellings (*kohi*, *mittu*, *honnya*), and finds a verb's polite form (*tabemasu*). English matches where a word starts (*eat* finds *to eat*, not *heat*), a verb's *to* is never needed, and any one meaning typed whole is an exact match (*see* finds *to see, to watch* first). Only visible columns are searched, plus romaji. |
 | **+ on a result** | Adds the word to flashcards; it turns into Practice's cards icon (tap again to pause). |
@@ -166,8 +166,8 @@ site). Needs an account.
 
 | | |
 | --- | --- |
-| **Add** | Pick where they're from (Sakura, Class, Mine or none), then one or more `.html` files, up to 5 MB each. |
-| **List** | Newest lesson first, by month. A note's date is its lesson date, else the file's; ⋯ › **Lesson date** changes it. **All · Sakura · Class · Mine** filters once any note is marked. |
+| **Add** | Pick where they're from (Class, Mine or none), then one or more `.html` files, up to 5 MB each. |
+| **List** | Newest lesson first, by month. A note's date is its lesson date, else the file's; ⋯ › **Lesson date** changes it. **All · Class · Mine** filters once any note is marked. |
 | **Lesson notes** | Notes built with `scripts/note_kit.py` are drawn as raume screens: one card per section — Grammar, Conversation, Vocabulary, Practice, Watch out, Reference — always in that order and colour. Word lists and practice pages fold; patterns, rules and tips always show. Tap the Japanese for romaji; the speaker reads a line. |
 | **Reading bar** | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** cover or hide those lines. |
 | **Edit** | Every line becomes editable, with ⊖ to delete a row. **Done** saves, **Cancel** puts it back. |
@@ -178,10 +178,10 @@ site). Needs an account.
 
 **Writing a lesson note.** A lesson file builds its sections from the kit's
 components and calls `render()` with the lesson's date, which names the note
-("Sat 21 Nov 2026"): `python3 private-notes/2026-11-21.py`. The kit checks
-furigana and romaji and lists each word once. A class note (Sakura or Class)
+("Tue 24 Nov 2026"): `python3 private-notes/2026-11-24.py`. The kit checks
+furigana and romaji and lists each word once. A class note (Class)
 has no word lists — the kit writes the lesson's words to a `.csv` beside it
-for **Import a list** into that class's table (Sakura or Class): every word
+for **Import a list** into that class's table (Class): every word
 of the lesson, even ones raume's own tables have, so the table is the list
 of what that class taught. Lesson files stay in gitignored `private-notes/`.
 
