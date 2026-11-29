@@ -2965,9 +2965,13 @@ async function main() {
       && !!btn.querySelector(".fc-btn-ic svg") && !!btn.querySelector(".fc-btn-tx")
       && /^(Add|Pause|Restore)$/.test(btn.getAttribute("aria-label") || "");
   });
-  check("Manage word rows show plain kanji, not the furigana ruby (uniform row height, aligned columns)", () => {
-    const jp = document.querySelector("#fcPanelManage .fc-manage-row .fc-jp");
-    return !!jp && !jp.querySelector("ruby, rt") && jp.textContent.trim().length > 0;
+  check("Library word rows show kanji with their furigana, on a line set tall enough for it in every row (aligned columns)", () => {
+    const jps = [...document.querySelectorAll("#fcPanelManage .fc-manage-row .fc-jp")];
+    const rule = allCssRules.find(r => r.selectorText === ".fc-manage-word .fc-jp");
+    return jps.length > 0 && jps.every(jp => jp.textContent.trim().length > 0
+      // (a Kanji table's row is the bare character, its readings beside it)
+      && (!/[一-龯]/.test(jp.textContent) || [...jp.textContent.trim()].length === 1 || !!jp.querySelector("ruby rt.furigana")))
+      && jps.some(jp => !!jp.querySelector("ruby rt.furigana")) && !!rule && /px/.test(rule.style.lineHeight || "");
   });
   check("Manage rows have a fixed min-height so the status glyphs line up down the list", () => {
     const rule = allCssRules.find(r => r.selectorText === ".fc-manage-row");
@@ -5694,18 +5698,18 @@ async function main() {
     const n = wcDict.byHead[wcStart.tail].find(o => o.tail === "ん");
     wcType(n.answer);
     wcSubmit();
-    return wcMsg() === n.written + " ends on ん — the chain can’t go on";
+    return wcWritten(wcEl(".fc-wc-msg")) === n.written + " ends on ん — the chain can’t go on";
   })());
   // (Not one with ん before a vowel -- toRomaji writes きんえん as "kinen".)
   const wcNext = wcDict.byHead[wcStart.tail].find(o => o.key !== wcStart.key && o.written !== o.answer && !/[んン][あいうえおやゆよアイウエオヤユヨ]/.test(o.answer)
     && wcCarries(o, { [wcStart.key]: true }));
-  check("a good word typed in romaji joins the trail as it's written (kanji with furigana), its English under the field", (() => {
+  check("a good word typed in romaji joins the trail as it's written (kanji with furigana), and the card says what it means, furigana and all", (() => {
     wcType(window.RaumeStudy.kanaRomaji.toRomaji(wcNext.answer).replace(/[āīūēō]/g, v => ({ ā: "a-", ī: "i-", ū: "u-", ē: "e-", ō: "o-" })[v]));
     wcSubmit();
     const chips = document.querySelectorAll("#fcPanelGames .fc-wc-chip");
     return chips.length === 2 && wcWritten(chips[1].querySelector(".fc-wc-chip-w")) === wcNext.written
       && !!chips[1].querySelector("ruby rt.furigana")
-      && wcEl(".fc-wc-en").textContent === wcNext.written + " · " + wcNext.clue && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
+      && wcWritten(wcEl(".fc-wc-en")) === wcNext.written + " means “" + wcNext.clue + "”" && !!wcEl(".fc-wc-en ruby rt.furigana") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
       && document.getElementById("fcLsCount").textContent === "2 / 3" && wcEl(".fc-wc-field").value === "";
   })());
   check("Hint shows the English of a word that would work, and tapped again the word itself", (() => {

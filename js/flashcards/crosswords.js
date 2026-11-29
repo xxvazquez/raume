@@ -60,6 +60,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var INFO_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.4" stroke-linecap="round"/><circle cx="9" cy="5.7" r=".9" fill="currentColor" stroke="none"/></svg>';
 
   function vocabIndex() { return S.vocabIndex.getVocabIndex(); }
+  // A word's Japanese as a game shows it: kanji always with their furigana
+  // (the tables' ruby), kana and romaji as they are. `text` is what the
+  // game has for the word; only its own written form gets the ruby.
+  function jpShownHtml(id, text) {
+    var e = vocabIndex()[id];
+    if (!e || e.kanji || !e.jpInlineHtml || !/[一-龯々]/.test(text) ||
+      String(e.jpPlain || "").replace(/^〜/, "").trim() !== text) return esc(text);
+    return e.jpInlineHtml.replace(/^(<span class="jpword">)〜/, "$1");
+  }
 
   // -----------------------------------------------------------------------
   // Word pool
@@ -1030,10 +1039,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     // Kana and kanji set a size up (17px) to read as clearly as the English
     // beside them; romaji is Latin text and matches the English's 14px.
-    function tileHtml(side, i, text) {
+    function tileHtml(side, i, text, id) {
       var jp = side === "l" && !romajiMode;
       return '<button type="button" class="fc-mt-tile' + (jp ? " fc-mt-jp" : "") + '" data-side="' + side + '" data-i="' + i + '" aria-pressed="false"' +
-        (jp ? ' lang="ja"' : "") + ">" + esc(text) + "</button>";
+        (jp ? ' lang="ja"' : "") + ">" + (jp ? jpShownHtml(id, text) : esc(text)) + "</button>";
     }
     function renderRound() {
       var words = p.rounds[round];
@@ -1045,7 +1054,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         (p.rounds.length > 1 ? '<p class="fc-mt-round">Round ' + (round + 1) + " of " + p.rounds.length + "</p>" : "") +
         '<div class="fc-mt-cols">' +
-        '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("l", i, words[i].answer); }).join("") + "</div>" +
+        '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("l", i, words[i].answer, words[i].id); }).join("") + "</div>" +
         '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("r", i, words[i].clue); }).join("") + "</div>" +
         "</div>";
     }
@@ -1239,8 +1248,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var entry = vocabIndex()[w.id] || {};
     var written = String(entry.jpPlain || w.answer).replace(/^〜/, "");
     var romaji = String(entry.romajiDisplay || "").split(" / ")[0];
-    return '<span class="fc-ls-written" lang="ja">' + esc(written) + "</span>" +
-      '<span class="fc-ls-sub"><span lang="ja">' + (written !== w.answer ? esc(w.answer) + " · " : "") + "</span>" + esc(romaji) + "</span>";
+    var ruby = jpShownHtml(w.id, written);
+    // With furigana over the kanji, the kana line under it would say it twice.
+    return '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
+      '<span class="fc-ls-sub"><span lang="ja">' + (written !== w.answer && ruby === esc(written) ? esc(w.answer) + " · " : "") + "</span>" + esc(romaji) + "</span>";
   }
   function wireListening(boardEl, countEl, p) {
     // `pausedMs`: time spent on the pause card, left out of the game's time.
@@ -2236,7 +2247,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<p class="fc-oo-ask">Which one doesn’t belong?</p>' +
         '<div class="fc-oo-grid">' + q.words.map(function (w, i) {
           return '<button type="button" class="fc-mt-tile fc-oo-word" data-i="' + i + '">' +
-            '<span class="fc-oo-w"' + (romajiMode ? "" : ' lang="ja"') + ">" + esc(w.answer) + "</span>" +
+            '<span class="fc-oo-w"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(w.answer) : jpShownHtml(w.id, w.answer)) + "</span>" +
             '<span class="fc-oo-en" hidden>' + esc(w.clue) + "</span></button>";
         }).join("") + "</div>" +
         '<p class="fc-oo-reveal" aria-live="polite" hidden></p>' +
@@ -2255,7 +2266,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       streak.hit(right);
       var oddWord = q.words[q.odd];
       var reveal = boardEl.querySelector(".fc-oo-reveal");
-      reveal.innerHTML = '<span' + (romajiMode ? "" : ' lang="ja"') + ">" + esc(oddWord.answer) + "</span> is " +
+      reveal.innerHTML = '<span' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(oddWord.answer) : jpShownHtml(oddWord.id, oddWord.answer)) + "</span> is " +
         esc(tableInfo(q.oddTable).name) + " — the rest are " + esc(tableInfo(q.baseTable).name) + ".";
       reveal.hidden = false;
       if (right) {
@@ -2437,7 +2448,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       setPhase("play");
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-ss-card"><p class="fc-ss-count">' + (at + 1) + " of " + total + "</p>" +
-        '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + esc(it.word.answer) + "</p>" +
+        '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(it.word.answer) : jpShownHtml(it.word.id, it.word.answer)) + "</p>" +
         '<p class="fc-ss-en" aria-live="polite"></p></div>' +
         '<div class="fc-ss-buckets" data-n="' + p.buckets.length + '">' + p.buckets.map(function (b, i) {
           return '<button type="button" class="fc-mt-tile fc-ss-bucket" data-b="' + i + '">' + esc(b.label) + "</button>";
@@ -2703,7 +2714,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var w = last();
       count();
       needEl.textContent = w.tail;
-      enEl.innerHTML = '<span lang="ja">' + esc(w.written) + "</span> · " + esc(w.clue);
+      // The word the kana comes from (its last kana underlined, as in the
+      // trail) and what it means -- "means" so an English that's itself a
+      // word (英語, "English") never reads as a label.
+      enEl.innerHTML = '<span lang="ja">' + chainWordHtml(w, true) + "</span> means “" + esc(w.clue) + "”";
       trailEl.scrollLeft = trailEl.scrollWidth;
     }
     function say(text, cls) {
@@ -2734,7 +2748,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!list.length) { miss("Not one of your words"); return; }
       var word = list.filter(function (w) { return !used[w.key]; })[0] || list[0];
       if (used[word.key]) { miss("Already in the chain"); return; }
-      if (word.tail === "ん") { miss('<span lang="ja">' + esc(word.written) + "</span> ends on ん — the chain can’t go on"); return; }
+      if (word.tail === "ん") { miss('<span lang="ja">' + jpShownHtml(word.id, word.written) + "</span> ends on ん — the chain can’t go on"); return; }
       if (at + 1 < total && !canFollow(d, word, used)) {
         miss("No word starts with <span lang=\"ja\">" + esc(word.tail) + "</span> after it — try another"); return;
       }
@@ -2784,8 +2798,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         streak.hit(false);
         say('<span class="fc-wc-msg-hint">Hint: ' + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again shows the word</span>');
       } else {
-        say('<span class="fc-wc-msg-hint">Word: <span lang="ja">' + esc(hinted.written) + "</span>" +
-          (hinted.written !== hinted.answer ? ' <span lang="ja">(' + esc(hinted.answer) + ")</span>" : "") +
+        say('<span class="fc-wc-msg-hint">Word: <span lang="ja">' + jpShownHtml(hinted.id, hinted.written) + "</span>" +
           " · " + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">— type it to go on</span>');
       }
       field.focus({ preventScroll: true });

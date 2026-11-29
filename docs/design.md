@@ -391,6 +391,12 @@ and Help.
   kept with the word before it (rows without tiles: after a particle or 、),
   and each phrase held whole in a no-wrap `.jp-phrase` — a ruby is a break
   point of its own, so `<wbr>` alone still split と言 / います.
+- **A kanji always carries its furigana**, wherever a word is shown: the
+  reference tables, every puzzle and game (Match tiles, Odd one out, Speed
+  sort, Listening's answer, Word chain's trail, card and hints), Library,
+  My words and Stats' Tricky words. The only bare characters are a Kanji
+  table's own rows: their readings sit beside them, and a kanji card asks
+  for the reading. In a line of text the word sits on the text's baseline.
 - **Furigana in every reference table** (word, verb and sentence rows) is
   start-aligned — a reading begins exactly where its kanji begin and never
   extends left of them. Consecutive kanji share one reading; the reading floats
@@ -864,7 +870,8 @@ and Help.
     one) with Save/Cancel, reusing the trash icon's stroke style for a
     matching pencil icon. Deleting a word asks first with the iOS action
     sheet (**Delete Word**), as deleting a table does (**Delete Table**). A word's row is a list row, as in Practice › Library:
-    the Japanese plain (no furigana) in ink with its romaji small and grey
+    the Japanese (kanji with furigana, its line tall enough for a reading in
+    every row) in ink with its romaji small and grey
     beside it, the English under, the pencil / trash centred on the row
     (44pt-ish targets). Sentences wrap only at the spaces between phrases
     (`word-break: keep-all`, anywhere as a fallback), never leaving か。 alone.
@@ -1001,10 +1008,10 @@ and Help.
   separate cards. A table row is tile, name over "N / M", then Add / Pause as
   plain tint text and the disclosure chevron trailing; **Add all N remaining
   tables** is the card's last row, a tint action row — never a button
-  floating on the ground. Its word rows show the plain kanji, not the furigana ruby
-  the reference tables use: Library is a deck-management checklist, and ruby made
-  every row a different height so the status glyphs and action buttons never
-  lined up. The reading stays one column over (romaji, hidden on a phone).
+  floating on the ground. Its word rows show kanji with their furigana, as everywhere
+  in the app; the Japanese line is set tall enough for a reading (34px, rt at
+  10px) in every row, kana or not, so rows stay one height and the status
+  glyphs and action buttons line up. Romaji stays beside it.
 - **The Dashboard** gets its own wider cap (900px). Uncapped, its tiles and
   cards are sized as *fractions* of the sheet, so a 2-up row ballooned into two
   ~600px panels holding a couple of words each. Capped, the top row, the four

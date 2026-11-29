@@ -334,15 +334,14 @@ window.RaumeStudy.flashcards.views = (function () {
           table.ids.forEach(function (id) {
             var entry = index[id];
             var state = vocabState(id);
-            // Plain kanji here, not the furigana ruby the reference tables use:
-            // Manage is a deck-management checklist, and ruby made every row a
-            // different height so the status dots and buttons never lined up.
-            // The reading comes as romaji right after it, small, on every
-            // screen; the English sits on the line below.
+            // Kanji with their furigana, as everywhere; the line is set tall
+            // enough for it in every row (site.css), so the status dots and
+            // buttons still line up. Romaji right after it, small; the
+            // English on the line below.
             html += '<div class="fc-manage-row">' +
               statusIndicatorHtml(id, tablePaused) +
               '<span class="fc-manage-word">' +
-              '<span class="fc-jp" lang="ja">' + esc(entry.jpPlain) + "</span>" +
+              '<span class="fc-jp" lang="ja">' + entry.jpInlineHtml + "</span>" +
               '<span class="fc-ro">' + esc(entry.romajiDisplay) + "</span>" +
               '<span class="fc-en">' + esc(entry.englishFull) + "</span>" +
               (entry.romajiUsable ? "" : '<span class="fc-tag">EN only</span>') +
