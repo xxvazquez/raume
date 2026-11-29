@@ -21,7 +21,7 @@ Every note has the same shape, so lessons read alike side by side:
   Japanese line has furigana, and every romaji line spells its Japanese
   (particles as wa / e / o, long vowels as ō or ou). It stops with a list of
   what to fix. stack(..., check=False) skips one line on purpose.
-- A class note -- render(..., source="sakura" or "wsjj") -- has no word
+- A class note -- render(..., source="wsjj") -- has no word
   lists: the lesson's words go in words(), and render() writes them to a
   .csv beside the note for that class's vocabulary table (Customize ›
   Import a list). See words().
@@ -77,7 +77,7 @@ easy to review. render() stops on the ones marked (checked):
 Lesson files hold the reader's own notes, so they never go in the repo:
 keep them in private-notes/ (gitignored) or anywhere outside it.
 
-    python3 private-notes/2026-11-21.py
+    python3 private-notes/2026-11-24.py
 """
 import datetime
 import html
@@ -379,7 +379,7 @@ def tiles(items, n=4, az=False):
     return f'<div class="rn-tiles rn-c{n}">' + "".join(out) + "</div>"
 
 
-# A class note (Sakura, WSJJ) holds the lesson -- patterns, rules, practice
+# A class note (WSJJ) holds the lesson -- patterns, rules, practice
 # -- and no word lists: its words go to that class's vocabulary table.
 # words() takes them without drawing anything, and render(source=...) writes
 # them to <date>.<source>.csv in raume's Import a list format
@@ -388,7 +388,7 @@ def tiles(items, n=4, az=False):
 # raume's own tables already have -- it is the list of what that class
 # taught. A word already sent by an earlier note of the same class is left
 # out.
-SOURCES = ("sakura", "wsjj")
+SOURCES = ("wsjj",)
 _words = []
 _tiles_used = []
 
@@ -561,7 +561,7 @@ def render(out_html, date, title, desc, sections, eyebrow=None, source=None):
     given): that is its title in raume and its row in the list; `title` is
     the lesson's topic, the heading over the description. sections: from
     section(), in any order -- they're put in OUTLINE order and numbered.
-    source: "sakura" or "wsjj" for a class note -- its words() go to the
+    source: "wsjj" for a class note -- its words() go to the
     class's table file (see words()) and it may not have word lists.
     Nothing is written while the Japanese check has problems."""
     if source is not None and source not in SOURCES:
@@ -570,7 +570,7 @@ def render(out_html, date, title, desc, sections, eyebrow=None, source=None):
         _problems.extend(f"the word list starting {w} -- a class note has no word lists: move it into words()"
                          for w in _tiles_used)
     elif _words:
-        _problems.append("words() goes in a class note: render(..., source=\"sakura\" or \"wsjj\")")
+        _problems.append("words() goes in a class note: render(..., source=\"wsjj\")")
     if _problems:
         raise SystemExit("Fix these before the note is written:\n" + "\n".join("  - " + x for x in _problems))
     order = {k: i for i, (k, _, _) in enumerate(OUTLINE)}
