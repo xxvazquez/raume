@@ -286,8 +286,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   async function customVocabDeleteRows(ids) {
     var client = getClient(), user = currentUser();
     if (!client || !user || !ids || !ids.length) return;
-    var res = await client.from("custom_rows").delete().eq("user_id", user.id).in("id", ids);
-    if (res.error) throw res.error;
+    // The ids ride in the request's URL: a whole class table (700+ words)
+    // in one .in() is a URL the server refuses (400), so 100 at a time.
+    for (var i = 0; i < ids.length; i += 100) {
+      var res = await client.from("custom_rows").delete().eq("user_id", user.id).in("id", ids.slice(i, i + 100));
+      if (res.error) throw res.error;
+    }
   }
   async function customVocabAddTable(t) {
     var client = getClient(), user = currentUser();
