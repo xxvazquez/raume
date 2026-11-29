@@ -408,7 +408,8 @@ sit beside the grid.
 **Match**, **Listening**, **Kana tiles**, **Odd one out**, **Speed sort**,
 **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. On a keyboard,
 arrows move, Enter or Space picks and 1–4 picks a choice. Switching tab
-pauses a game; coming back finds it where I left it. Nothing is scheduled;
+pauses a game; coming back finds it where I left it, and nothing else (a
+sync, coming back to the app) restarts it. Nothing is scheduled;
 every finished game goes to the Dashboard and [Stats](#stats).
 
 A right answer washes green with a ✓, a wrong one red with a ✕. Five dots by

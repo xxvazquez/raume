@@ -2964,8 +2964,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var states = {};
   var state = null;
   var currentPanel = null;
+  // The puzzle currentPanel was built for (null on the setup screen).
+  var panelPuzzle = null;
 
-  function rerender() { S.render(); }
+  // A redraw this file asks for (New puzzle, a setting, Start) builds the
+  // tab afresh; any other -- a sync landing, the sign-in refreshing as I
+  // come back to the app -- keeps the puzzle or game on screen (keep()).
+  var ownRedraw = false;
+  function rerender() { ownRedraw = true; S.render(); }
 
   // "Japanese" is the word as it's written -- kanji and all (水, 食べる,
   // ビール) -- in Match and Word search. A crossword square would need a
@@ -4128,36 +4134,45 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
   }
 
-  // Going to another Practice tab rebuilds every panel. A puzzle or game
-  // part-way through isn't thrown away: its panel -- the board, what's
-  // typed, the clock -- is set aside, paused, and put back in place of the
-  // fresh one when its tab comes back. `keep` gets the tab about to show;
-  // a redraw of the same tab (New puzzle, a setting) still starts afresh.
+  // Every Practice redraw rebuilds every panel. A puzzle or game part-way
+  // through isn't thrown away: its panel -- the board, what's typed, the
+  // clock -- is set aside and put back in place of the fresh one. Going
+  // to another tab pauses it first, and it comes back with that tab; a
+  // redraw of the same tab from outside puts it straight back, still
+  // running, the field I was typing in still focused. `keep` gets the tab
+  // about to show; this file's own redraws (rerender) start afresh.
   var keptPanels = {};
   function keep(nextTab) {
+    var own = ownRedraw;
+    ownRedraw = false;
     var panel = currentPanel;
-    if (!panel || !panel.isConnected || !state || !state.started || !state.puzzle) return;
+    if (!panel || !panel.isConnected || !state || !state.started || !state.puzzle || panelPuzzle !== state.puzzle) return;
     var kind = state === states.games ? "games" : "puzzles";
-    if (nextTab === (kind === "games" ? "games" : "crosswords")) return;
-    if (activeGame && activeGame.pause) activeGame.pause();
-    keptPanels[kind] = { panel: panel, puzzle: state.puzzle, game: activeGame };
+    var staying = nextTab === (kind === "games" ? "games" : "crosswords");
+    if (staying && own) return;
+    if (!staying && activeGame && activeGame.pause) activeGame.pause();
+    var focused = staying && panel.contains(document.activeElement) ? document.activeElement : null;
+    keptPanels[kind] = { panel: panel, puzzle: state.puzzle, game: activeGame, focused: focused };
   }
   function renderCrosswords(panel) { renderTab(panel, "puzzles"); }
   function renderGames(panel) { renderTab(panel, "games"); }
   function renderTab(panel, kind) {
     if (!panel) return;
     state = states[kind];
-    stopMatchTimer();
-    activeGame = null;
     var kept = keptPanels[kind];
     delete keptPanels[kind];
     if (kept && state.started && kept.puzzle === state.puzzle) {
       panel.replaceWith(kept.panel);
       currentPanel = kept.panel;
+      panelPuzzle = kept.puzzle;
       activeGame = kept.game;
+      if (kept.focused && kept.focused.isConnected) kept.focused.focus({ preventScroll: true });
       return;
     }
+    stopMatchTimer();
+    activeGame = null;
     currentPanel = panel;
+    panelPuzzle = null;
     // Below MIN_WORDS there's no real puzzle to show -- say why, and what
     // would fix it, instead of a two-word grid.
     function notEnough(msg, canRetry) {
@@ -4178,6 +4193,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     var p = state.puzzle;
+    panelPuzzle = p;
     // Odd one out: enough words, but not from two tables (three or more
     // from one of them) -- say what would make a set.
     if (state.mode === "oddone" && !p.questions.length) {
