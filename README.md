@@ -319,8 +319,12 @@ menu). Settings, Help, Awards and Stats slide in as pushed screens with a
 | **Library** | Every table by category, filtered All / My flashcards / Archived. Add a table (**Pause** it under My flashcards), **Add all** a category, or open a table for single words — on a phone, swipe a word left for Pause / Add / Restore |
 | **Settings** | Study directions, **Answer in kana** (per device), and FSRS settings (retention, max interval, fuzz — on by default — new cards per day), separately for words and kana. **App icon › Badge** shows the cards to study on the app's icon (off by default, per device). **Back up & restore** saves one JSON file (on iPhone, Save to Files / iCloud Drive), its row saying when this device last made one: a guest's copy of this browser, or everything in the account, notes included. Changes save as I make them |
 | **Help** | Adding & pausing, Library icons, reviewing, Dashboard, each tab, syncing |
-| **Awards** | Every award by kind — from the Dashboard's **Show all** |
-| **Stats** | Per puzzle or game style — see [Stats](#stats) |
+| **Stats** (Dashboard) | Everything on the Dashboard that isn't today's work — from its **Stats** row |
+| **Awards** | Every award by kind — from the Stats screen's **Show all** |
+| **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats) |
+
+A screen opened from another (Awards from Stats) goes back to it: its **‹**
+names where it returns.
 
 **Pausing** keeps everything: a paused word moves to *Archived*, a paused
 table drops out of reviews until I resume it, and FSRS history is always
@@ -333,20 +337,26 @@ kept. **Undo** takes a pause back.
 | **Today's rings** | **Review** (today's due cards done), **Learn** (new cards, of my daily number) and **Play** (a finished puzzle or game), beside how many cards **Study now** holds |
 | **Study from** | Once my cards span two tables or two JLPT levels: **All flashcards**, one JLPT level's words (**N5 words**…), the easiest levels together (**N5 + N4 words**, **N5 + N4 + N3 words**…), **Words not on the JLPT lists**, or one table. Study now follows it; everything else still counts all cards |
 | **Streak** | One streak for all study — a day counts for a flashcard review, a kana review or a finished puzzle or game (one ended early doesn't). Days in a row, this week as seven dots, and my best |
+| **Missed today** | Only when I've missed a word today; tap one to practise it |
+| **Leeches** | Only when there are any: words forgotten 8+ times, each with *Pause* or *Keep* |
+| **Stats ›** | One row to everything else, with how many words I've mastered |
+
+The **Stats** screen:
+
+| Card | Shows |
+| --- | --- |
 | **Progress** | Kana started, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; coral with ↓ under my target) |
 | **Awards** | The newest six and the nearest to go; **Show all** for the rest |
 | **Highlights** | One line, only when there's news |
 
 Under **Details**: card progress, reviews this week, due next 7 days,
 **Trends** (last 90 days against my year — reviews a day, recall, study
-days a week — after 120 days of history), Kana (every basic kana started —
+days a week — no card until there are 120 days of history), Kana (every basic kana started —
 the same count as Kana started — and how many to study now), Puzzles and
 Games (results, how many this week, the last three, **See stats**), Kanji, **JLPT
 levels** (each level's words in the reference — and the words not on the
 lists — and how many are Known, once one is; each word counts once however
-many tables hold it, and sentences stay out),
-**Missed today**, **Leeches**
-(forgotten 8+ times; *Pause* or *Keep*) and **Words to review**.
+many tables hold it, and sentences stay out) and **Words to review**.
 
 ### Kana trainer
 
