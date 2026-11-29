@@ -474,6 +474,8 @@ confetti; reduced motion is honoured.
   Romaji turns into kana as I type; **あ | ア** picks the script.
 - Any word in the whole vocabulary counts; *Words from* picks the first word
   and the hints.
+- On a phone, typing scrolls the game's toolbar to the top, so the trail,
+  card and field all sit above the keyboard.
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ
   counts as its big kana, and a word ending in ん isn't accepted.
 - **Hint** shows one fitting word's English, then the word; ⋯ › *Skip* plays
