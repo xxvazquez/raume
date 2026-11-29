@@ -2572,6 +2572,10 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
+    check("Help says what's kept where: no tracking, guest data on the device, the account in the EU, GitHub Pages' IP logs", (() => {
+      const t = document.getElementById("helpPage").textContent;
+      return /No tracking, ads or cookies/.test(t) && /stays on this device/.test(t) && /stored in the EU/.test(t) && /GitHub Pages/.test(t);
+    })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
   }
