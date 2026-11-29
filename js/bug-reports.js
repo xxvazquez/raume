@@ -523,7 +523,41 @@ window.RaumeStudy.bugReports = (function () {
   window.addEventListener("online", function () { flushPending(); });
   if (dataOps && dataOps.onAuthChange) dataOps.onAuthChange(function () { flushPending(); });
 
+  // Signing out with reports that never went up: they'd stay on this device,
+  // out of view, until this account signs in here again. Ask first -- keep
+  // them for later, or delete them from this device -- then sign out as
+  // usual (which asks about unsynced changes itself). The account menu
+  // calls flashcards.signOut, so this wraps it.
+  var plainSignOut = fc.signOut;
+  function signOutAsking() {
+    var u = user();
+    if (!u) return plainSignOut();
+    return loadLocal().then(function (all) {
+      var n = all.filter(function (r) { return r.uid === u.id; }).length;
+      if (!n) return plainSignOut();
+      shared.confirmSheet({
+        title: "Sign out?",
+        message: n + (n === 1 ? " problem report hasn’t" : " problem reports haven’t") + " been sent yet. Kept, " +
+          (n === 1 ? "it goes" : "they go") + " up the next time you sign in here.",
+        confirm: "Keep Reports on This Device for Later",
+        safe: true,
+        onConfirm: function () { plainSignOut(); },
+        other: {
+          confirm: "Delete Reports from This Device",
+          onConfirm: function () {
+            loadLocal().then(function (now) {
+              return saveLocal(now.filter(function (r) { return r.uid !== u.id; }));
+            }).then(function () { plainSignOut(); });
+          }
+        }
+      });
+    });
+  }
+  if (plainSignOut) fc.signOut = signOutAsking;
+
   return { open: open, close: close, currentScreen: currentScreen, reportsText: reportsText,
-    // Tests plug in their own device store ({ get, put } returning promises).
-    __testHooks: { loadLocal: loadLocal, listReports: listReports, deviceLine: deviceLine, setBackend: function (b) { backend = b; } } };
+    // Tests plug in their own device store ({ get, put } returning promises)
+    // and their own sign-out.
+    __testHooks: { loadLocal: loadLocal, listReports: listReports, deviceLine: deviceLine, setBackend: function (b) { backend = b; },
+      setPlainSignOut: function (f) { var old = plainSignOut; plainSignOut = f; return old; } } };
 })();

@@ -294,6 +294,10 @@ sheet reuses the table picker's `.tpick` glass sheet.
   is made on the device, so a report saved while the account didn't answer
   is kept in this device's copy with its `uid` and upserted (ignoring
   duplicates) the next time the sheet opens, on `online`, or on sign-in.
+  Signing out with any still waiting asks first: keep them for this
+  account's next sign-in here, or delete them from this device
+  (bug-reports.js wraps `flashcards.signOut`; `shared.confirmSheet`'s
+  `other` is the second, red choice).
   The list reads every column but `screenshot`; a report's screenshot loads
   when it's opened (`has_screenshot` says whether there is one).
 - **This device's copy:** one list in IndexedDB `raume-bug-reports` (store
