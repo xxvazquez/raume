@@ -4893,6 +4893,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-msg { min-height: 1.45em; margin: 10px 0 0; color: var(--muted); font-size: var(--fs-nav); line-height: 1.45; text-align: center; }
 .fc-wc-msg-bad { color: var(--wrong-strong); }
 .fc-wc-msg-hint { color: var(--ink); }
+/* Typing on a phone (crosswords.js): the toolbar row scrolls up under the
+   compact title, and the board takes the room for that -- behind the
+   keyboard, so it's never seen. */
+.fc-wc.fc-wc-typing { min-height: 100vh; }
+.fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
    tile squeezes a little under a finger; once answered, the right tile's

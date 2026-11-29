@@ -2818,6 +2818,42 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.querySelectorAll(".fc-wc-kana-btn").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
       field.focus({ preventScroll: true });
     });
+    // On a phone the keyboard takes half the screen, and iOS scrolls only
+    // as far as the field -- slicing through the large title. While I type,
+    // the game's toolbar row goes to the top instead, under the compact
+    // title, with the trail, the card and the field below it, clear of the
+    // keyboard. The board gets the room to scroll that far (fc-wc-typing),
+    // all of it behind the keyboard.
+    var phone = window.matchMedia && window.matchMedia("(max-width: 640px) and (pointer: coarse)");
+    var typingOff = null;
+    function toolbarToTop() {
+      var bar = boardEl.parentNode && boardEl.parentNode.querySelector(".fc-xw-actions");
+      if (bar && boardEl.classList.contains("fc-wc-typing")) bar.scrollIntoView({ block: "start" });
+    }
+    boardEl.addEventListener("focusin", function (e) {
+      if (!e.target.classList.contains("fc-wc-field") || !phone || !phone.matches) return;
+      clearTimeout(typingOff);
+      if (boardEl.classList.contains("fc-wc-typing")) return;
+      boardEl.classList.add("fc-wc-typing");
+      requestAnimationFrame(toolbarToTop);
+      // Once more when the keyboard has finished rising: iOS may have
+      // scrolled after me.
+      var vv = window.visualViewport;
+      if (vv) {
+        var settle = function () { vv.removeEventListener("resize", settle); toolbarToTop(); };
+        vv.addEventListener("resize", settle);
+        setTimeout(function () { vv.removeEventListener("resize", settle); }, 1000);
+      }
+    });
+    // Hint and the script switch hand focus straight back: only a blur
+    // that lasts gives the room back.
+    boardEl.addEventListener("focusout", function (e) {
+      if (!e.target.classList.contains("fc-wc-field")) return;
+      clearTimeout(typingOff);
+      typingOff = setTimeout(function () {
+        if (!field || document.activeElement !== field) boardEl.classList.remove("fc-wc-typing");
+      }, 300);
+    });
     // Keep the keyboard up while switching script.
     boardEl.addEventListener("mousedown", function (e) { if (e.target.closest(".fc-wc-kana-btn")) e.preventDefault(); });
     boardEl.addEventListener("submit", function (e) { e.preventDefault(); answer(); field.focus({ preventScroll: true }); });
