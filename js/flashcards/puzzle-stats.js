@@ -197,9 +197,10 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     }
     var rows = list.map(function (t) {
       var e = index[t.id];
-      var jp = String(e.jpPlain || e.jpReading || "").replace(/^〜/, "");
+      // Kanji with their furigana, as everywhere.
+      var jp = e.jpInlineHtml || esc(String(e.jpReading || "").replace(/^〜/, ""));
       var romaji = String(e.romajiDisplay || "").split(" / ")[0];
-      return '<div class="set-row fc-st-word"><span class="fc-st-word-main"><span class="fc-st-jp" lang="ja">' + esc(jp) + "</span>" +
+      return '<div class="set-row fc-st-word"><span class="fc-st-word-main"><span class="fc-st-jp" lang="ja">' + jp + "</span>" +
         (romaji ? '<span class="fc-st-ro">' + esc(romaji) + "</span>" : "") +
         '<span class="fc-st-en">' + esc(String(e.englishDisplay || "").split(" / ")[0]) + "</span></span>" +
         '<span class="set-value">' + t.count + "×</span></div>";

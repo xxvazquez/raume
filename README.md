@@ -409,7 +409,8 @@ sit beside the grid.
 **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. On a keyboard,
 arrows move, Enter or Space picks and 1–4 picks a choice. Switching tab
 pauses a game; coming back finds it where I left it, and nothing else (a
-sync, coming back to the app) restarts it. Nothing is scheduled;
+sync, coming back to the app) restarts it. Kanji always carry their
+furigana, in every game. Nothing is scheduled;
 every finished game goes to the Dashboard and [Stats](#stats).
 
 A right answer washes green with a ✓, a wrong one red with a ✕. Five dots by
@@ -474,6 +475,8 @@ confetti; reduced motion is honoured.
   Romaji turns into kana as I type; **あ | ア** picks the script.
 - Any word in the whole vocabulary counts; *Words from* picks the first word
   and the hints.
+- The card under the trail: the kana to start with, and the last word with
+  what it means (英語 means “English”).
 - On a phone, typing scrolls the game's toolbar to the top, so the trail,
   card and field all sit above the keyboard.
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ

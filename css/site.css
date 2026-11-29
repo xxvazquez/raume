@@ -2455,10 +2455,13 @@ body.tpick-open { overflow: hidden; }
    with spaces between phrases (どこで ハンバーガーを 食べますか。), so break
    only at those (keep-all) -- never leaving か。 alone -- and anywhere only
    when a line has no space to break at. */
+/* Lines set tall enough for furigana, kana or not, so every row is one
+   height (as in Practice › Library). */
 .cv-owned-jp {
-  color: var(--ink); font-size: var(--fs-subhead); line-height: 1.4;
+  color: var(--ink); font-size: var(--fs-subhead); line-height: 2.25;
   word-break: keep-all; overflow-wrap: anywhere; line-break: strict;
 }
+.cv-owned-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .cv-owned-ro { color: var(--faint); font-size: var(--fs-micro); }
 .cv-owned-en { grid-area: en; color: var(--muted); line-height: 1.35; }
 .cv-owned-actions { grid-area: actions; display: flex; gap: 4px; }
@@ -4503,7 +4506,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: background-color .15s ease, box-shadow .15s ease, opacity .2s ease;
 }
-.fc-mt-jp { font-size: 17px; }
+/* Line-height trimmed so a kanji's furigana fits the tile's 52px, as kana do. */
+.fc-mt-jp { font-size: 17px; line-height: 1.15; }
 .fc-mt-tile:focus { outline: 0; }
 .fc-mt-tile:focus-visible, .fc-mt-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--section); }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
@@ -4855,7 +4859,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
 .fc-wc-chip-en { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
 /* The kana a word links on: the section tint, in the word or its furigana. */
-:is(.fc-wc-chip, .fc-wc-chain) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
+:is(.fc-wc-chip, .fc-wc-chain, .fc-wc-en) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
 .fc-wc-chip-new { animation: fc-wc-in .3s cubic-bezier(.2, .8, .2, 1); }
 @keyframes fc-wc-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .fc-wc-need { position: relative; }
@@ -4897,6 +4901,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    compact title, and the board takes the room for that -- behind the
    keyboard, so it's never seen. */
 .fc-wc.fc-wc-typing { min-height: 100vh; }
+/* A word with furigana inside a line of text sits on the text's baseline. */
+:is(.fc-wc-en, .fc-wc-msg, .fc-oo-reveal) .jpword { vertical-align: baseline; }
 .fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
@@ -5334,9 +5340,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-manage-table-actions .fc-btn-tx-short { display: inline; }
 }
 .fc-manage-list { border-top: 1px solid var(--row-line); }
-/* One flat line per word: status | kanji romaji english | action. Plain kanji
-   (no ruby -- see views.js) keeps every row the same height, so the status
-   glyphs and the action buttons line up in clean columns down the list. */
+/* One flat line per word: status | kanji romaji english | action. The
+   Japanese line is tall enough for furigana in every row, kana or not, so
+   rows stay one height and the status glyphs and action buttons line up in
+   clean columns down the list. */
 .fc-manage-row {
   position: relative; display: flex; align-items: center; gap: 10px;
   min-height: 52px; padding: 6px 14px;
@@ -5353,7 +5360,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   flex: 1 1 auto; min-width: 0;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px;
 }
-.fc-manage-word .fc-jp { order: 1; font-size: 15px; color: var(--ink); }
+.fc-manage-word .fc-jp { order: 1; font-size: 15px; line-height: 34px; color: var(--ink); }
+.fc-manage-word .fc-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-manage-word .fc-ro { order: 2; color: var(--faint); font-size: 12px; }
 .fc-manage-word .fc-tag { order: 3; }
 .fc-manage-word .fc-en { order: 4; flex-basis: 100%; color: var(--muted); font-size: var(--fs-small); }
