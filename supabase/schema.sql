@@ -272,6 +272,26 @@ create index if not exists notes_user_idx on public.notes (user_id);
 -- WSJJ, or the reader's own. Null = unmarked.
 alter table public.notes add column if not exists source text
   check (source in ('sakura', 'wsjj', 'mine'));
+-- Report a Problem (js/bug-reports.js): what went wrong and where, with an
+-- optional screenshot (a JPEG data URL, at most 1600px on its long side).
+-- The id is made on the device, so a report sent again after a dropped
+-- connection lands once.
+create table if not exists public.bug_reports (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  screen text not null default '',
+  body text not null,
+  device text not null default '',
+  build text not null default '',
+  screenshot text,
+  has_screenshot boolean not null default false,
+  fixed boolean not null default false,
+  created_at timestamptz not null default now(),
+  fixed_at timestamptz,
+  constraint bug_reports_body_size check (char_length(body) <= 20000),
+  constraint bug_reports_shot_size check (screenshot is null or octet_length(screenshot) <= 3145728)
+);
+create index if not exists bug_reports_user_idx on public.bug_reports (user_id, created_at desc);
 create index if not exists custom_rows_user_idx on public.custom_rows (user_id);
 -- A verb of my own carries its polite form and group too:
 -- { jp, romaji, verbClass } (js/vocab/custom-vocab.js). Null for other words.
@@ -285,6 +305,7 @@ alter table public.kana_review_logs enable row level security;
 alter table public.custom_tables enable row level security;
 alter table public.custom_rows enable row level security;
 alter table public.notes enable row level security;
+alter table public.bug_reports enable row level security;
 
 -- drop-then-create (rather than a bare `create policy`) so this file can be
 -- re-run after a change like the one above without erroring on policies
@@ -319,4 +340,8 @@ create policy "custom_rows: owner full access" on public.custom_rows
 
 drop policy if exists "notes: owner full access" on public.notes;
 create policy "notes: owner full access" on public.notes
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "bug_reports: owner full access" on public.bug_reports;
+create policy "bug_reports: owner full access" on public.bug_reports
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

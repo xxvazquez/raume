@@ -483,6 +483,18 @@ and Help.
     phone, centred on a wide window): Cancel + title, a white search capsule
     (table or category name; Return takes the first match), Recent, then each
     category as an inset-grouped card of 44px tile rows, a ✓ on the current one.
+  - **Report a Problem** (`.br`, js/bug-reports.js): the same glass sheet,
+    as Mail's compose — Cancel, the title, **Send** trailing (semibold,
+    dimmed until there's text). Grey group headers over white cards: Where
+    (a field, already filled in), What happened (a text area), Add Screenshot
+    (a tint row; once picked, a thumbnail and a red Remove), My Reports ›
+    with the open count. My Reports pushes in place (‹ Report): an Open |
+    Fixed segmented control, rows led by Reminders' circle (tapped: filled
+    tint with a ✓, the text greys), then a tint action row (Copy All Open
+    Reports) or a red one (Delete Fixed Reports, confirmed first). A report
+    opens to its text, a facts card (Where / When / Device / Build), the
+    screenshot, and Mark as Fixed / Copy / Delete Report. On Help it's a card
+    like Support raume's, a clay ⚠ tile and a chevron instead of ↗.
   - **Title menu** (`.fc-xw-title`, Puzzle / Game stats): the screen's subject as
     17px text + a small tint chevron, a native `<select>` laid invisibly over
     it (UIKit's navigation title menu). In play on Puzzles / Games the same

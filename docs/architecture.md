@@ -282,6 +282,32 @@ and deleting need a connection and say so when they fail.
   description. Lesson files are personal content: they live in
   `private-notes/` (gitignored) or outside the repo, never in Git.
 
+### Problem reports
+
+`js/bug-reports.js` (`RaumeStudy.bugReports`, loaded after `notes.js`; reads
+`.flashcards.dataOps` for the account) opens from the account menu's
+`[data-menu-go="report"]` and Help's `[data-report-open]` card — it listens
+for those clicks itself; the menu closes on any `data-menu-go` as usual. The
+sheet reuses the table picker's `.tpick` glass sheet.
+
+- **Signed in:** Supabase `bug_reports` is the store (RLS, own rows). The id
+  is made on the device, so a report saved while the account didn't answer
+  is kept in this device's copy with its `uid` and upserted (ignoring
+  duplicates) the next time the sheet opens, on `online`, or on sign-in.
+  The list reads every column but `screenshot`; a report's screenshot loads
+  when it's opened (`has_screenshot` says whether there is one).
+- **This device's copy:** one list in IndexedDB `raume-bug-reports` (store
+  `kv`, key `all`) — not localStorage, where a few screenshots would crowd
+  out the guest flashcard cache; localStorage under the same key only where
+  IndexedDB won't open.
+- **Guest:** this device's copy only (entries without `uid`). Guest
+  reports aren't moved into an account on sign-in — the two modes never mix.
+- **A report:** `screen` (e.g. "Practice › Games › Word chain"; from Help,
+  the screen Help was opened from), `body`, `device` (OS version, window
+  size, home-screen app or browser, theme), `build` (the footer's build
+  stamp), `screenshot` (a JPEG data URL, ≤1600px long side), `fixed` /
+  `fixed_at`, `created_at`.
+
 ### Reading all of an account's rows
 
 Supabase (PostgREST) returns **at most 1000 rows per request**. Every "load all
@@ -367,6 +393,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
+`raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
 `raume-kana-*`, `raume-customize-open-v1` — which of the Customize page's
 collapsible sections a reader has open, keyed per item, browser-local only
@@ -547,6 +574,8 @@ js/
     bootstrap.js         app shell + init
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
                         lesson notes drawn natively, any other HTML in the sealed frame
+  bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),
+                        kept in Supabase `bug_reports` or, as a guest or offline, `raume-bug-reports`
 notes-frame.html        the sealed page a non-lesson note is shown in (its own CSP, no scripts)
 data/vocabulary.js      the vocabulary as plain data; every row has a permanent id
                         (adjective rows carry adj:"i" / adj:"na" for the type pill;
