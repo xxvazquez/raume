@@ -1645,8 +1645,8 @@ async function main() {
 
   console.log("Phone account menu (one masthead button on a phone)");
   const acctMenu = document.getElementById("accountMenu");
-  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize tables / Help / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
-    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize tables|Help|Support raume"
+  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize tables / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
+    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize tables|Help|Report a Problem|Support raume"
     && ![...acctMenu.querySelectorAll("[data-menu-go]:not([data-menu-go=support])")].some(b => /›/.test(b.textContent))
     && acctMenu.querySelector('[data-menu-go="signout"]').hidden
     && acctMenu.querySelector('a[href="https://ko-fi.com/raume"]').rel === "noopener"
@@ -2505,6 +2505,49 @@ async function main() {
   check("the help button reflects the active state", helpBtn.classList.contains("active"));
   window.location.hash = "#help";
   check("the #help hash routes to it", document.getElementById("helpPage").hidden === false && document.body.dataset.activePage === "help");
+
+  console.log("Report a Problem (the account menu's row, Help's card)");
+  {
+    const BR = window.RaumeStudy.bugReports;
+    const wait = () => new Promise(r => setTimeout(r, 20));
+    // This device's copy is IndexedDB in the app; here, a plain array.
+    let mem = [];
+    BR.__testHooks.setBackend({ get: () => Promise.resolve(JSON.parse(JSON.stringify(mem))), put: list => { mem = JSON.parse(JSON.stringify(list)); return Promise.resolve(); } });
+    await wait(); // the page change to Help is seen (it names the screen I came from)
+    document.querySelector("#helpPage .help-report[data-report-open]").click();
+    const q = sel => document.querySelector(".br " + sel);
+    check("Help's Report a Problem card opens a sheet: Where already says the screen I came from (not Help), Send dimmed until there's text, no inline styles",
+      !!q(".br-sheet") && q(".br-sheet").getAttribute("role") === "dialog" && q(".br-screen").value === "Vocabulary"
+      && q(".br-send").disabled && !!q(".br-file") && document.querySelectorAll(".br [style]").length === 0);
+    q(".br-body").value = "The chain restarts\nwhen I come back";
+    q(".br-body").dispatchEvent(new window.Event("input", { bubbles: true }));
+    const enabled = !q(".br-send").disabled;
+    q(".br-send").click();
+    await wait();
+    check("Send (as a guest) keeps it on this device with where, the device line and the build, closes the sheet and offers Undo",
+      enabled && !document.querySelector(".br") && /Report saved/.test((document.querySelector(".undo-toast") || {}).textContent || "")
+      && mem.length === 1 && mem[0].body === "The chain restarts\nwhen I come back" && mem[0].screen === "Vocabulary" && !!mem[0].device && !mem[0].fixed && !mem[0].uid);
+    check("Copy All writes the open reports as plain text, numbered, with where and when",
+      /^raume problem reports \(1 open\)\n\n1\. .+ · Vocabulary\nThe chain restarts\nwhen I come back\n/.test(BR.reportsText(mem)));
+    BR.open();
+    await wait();
+    const count = q(".br-count").textContent;
+    q('[data-go="list"]').click();
+    const listed = count === "1" && document.querySelectorAll(".br .br-item").length === 1 && q(".br-tick").getAttribute("aria-pressed") === "false";
+    q(".br-tick").click();
+    await wait();
+    const movedOff = mem[0].fixed === true && !!mem[0].fixed_at && !document.querySelector(".br .br-item");
+    q('[data-filter="fixed"]').click();
+    check("My Reports lists it under Open; its circle marks it fixed (saved), and it moves to Fixed",
+      listed && movedOff && document.querySelectorAll(".br .br-item-fixed").length === 1);
+    q('[data-act="delfixed"]').click();
+    document.getElementById("iosConfirmGo").click();
+    await wait();
+    check("Delete Fixed Reports asks first, then removes them", mem.length === 0 && !document.querySelector(".br .br-item"));
+    BR.close();
+    const toast = document.querySelector(".undo-toast");
+    if (toast) toast.remove();
+  }
   helpBtn.click();
   check("clicking the help button again returns to the reference", document.getElementById("vocabPage").hidden === false && document.getElementById("helpPage").hidden === true);
   window.location.hash = "";
@@ -5655,6 +5698,7 @@ async function main() {
       && !document.querySelector('#fcPanelGames [data-pick="script"]') && /^New game\|Skip this link\|How to play/.test(menu)
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
+  check("Report a Problem's Where names the game I'm in", /Games › Word chain$/.test(window.RaumeStudy.bugReports.currentScreen()));
   // A small game we can steer: a first word whose last kana starts both a
   // word ending in ん and one that carries on.
   const wcCarries = (w, used) => w.tail !== "ん" && (wcDict.byHead[w.tail] || []).some(o => o.key !== w.key && !used[o.key] && o.tail !== "ん");

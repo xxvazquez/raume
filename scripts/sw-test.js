@@ -180,8 +180,8 @@ const REFERENCE_SHELL = [
   "vendor/supabase.js",
 ];
 const FLASHCARDS_SHELL = ["js/flashcards/store.js", "js/flashcards/vocab-index.js", "js/flashcards/scheduling.js", "js/flashcards/data-ops.js", "js/flashcards/backup.js", "js/flashcards/puzzle-runs.js", "js/flashcards/write-card.js", "js/flashcards/dashboard.js", "js/flashcards/views.js", "js/flashcards/kana-data.js", "js/flashcards/kana.js", "js/flashcards/crosswords.js", "js/flashcards/puzzle-pdf.js", "js/flashcards/puzzle-stats.js", "js/flashcards/bootstrap.js"];
-// The Notes screen (loads last, beside the reference shell).
-const NOTES_SHELL = ["js/notes.js"];
+// The Notes screen and Report a Problem (load last, beside the reference shell).
+const NOTES_SHELL = ["js/notes.js", "js/bug-reports.js"];
 
 async function main() {
   const V1 = "sha-one-0000000000000000000000000000000000";
