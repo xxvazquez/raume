@@ -4642,13 +4642,16 @@ async function main() {
   check("a crossword solved by hand goes to the Dashboard's log once; a revealed one never does", (() => {
     const runs = window.RaumeStudy.flashcards.puzzleRuns;
     const before = runs.all().filter(r => r.mode === "crossword").length;
-    window.RaumeStudy.flashcards.render(); // same grid, a fresh attempt
+    // Same grid, a fresh attempt: a redraw keeps a puzzle in play, so the
+    // grid comes back as a copy (a new puzzle to the panel).
+    const fresh = () => { xw.state.puzzle = Object.assign({}, xw.state.puzzle); window.RaumeStudy.flashcards.render(); };
+    fresh();
     const fill = () => document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input").forEach(i => { i.value = xwAnswers[i.dataset.r + "," + i.dataset.c]; });
     fill();
     document.getElementById("fcXwCheck").click();
     document.getElementById("fcXwCheck").click();
     const after = runs.all().filter(r => r.mode === "crossword");
-    window.RaumeStudy.flashcards.render();
+    fresh();
     document.getElementById("fcXwReveal").click();
     document.getElementById("fcXwCheck").click();
     const last = after[after.length - 1];
@@ -5725,6 +5728,14 @@ async function main() {
     document.getElementById("fcPauseResume").click();
     return away && paused && document.querySelectorAll("#fcPanelGames .fc-wc-chip").length === 3
       && !document.getElementById("fcPauseResume") && document.getElementById("fcLsCount").textContent === "3 / 3";
+  })());
+  check("a redraw from outside the game (a sync landing, the sign-in refreshing) keeps it running where it was, the field still focused", (() => {
+    const panel = document.getElementById("fcPanelGames");
+    wcEl(".fc-wc-field").focus();
+    window.RaumeStudy.flashcards.render();
+    const back = document.getElementById("fcPanelGames");
+    return back === panel && !back.querySelector(".fc-mt-paused") && document.querySelectorAll("#fcPanelGames .fc-wc-chip").length === 3
+      && document.getElementById("fcLsCount").textContent === "3 / 3" && document.activeElement === wcEl(".fc-wc-field");
   })());
   await (async () => {
     const need = wcEl(".fc-wc-kana").textContent;
