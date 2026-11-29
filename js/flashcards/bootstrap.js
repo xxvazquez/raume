@@ -53,11 +53,14 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // -- they open like a pushed iOS screen (a Back button, their own title)
   // instead of being two more segments. Back returns to whichever of the
   // five segments I came from.
-  // The Stats screen (puzzle-stats.js) is pushed too, from Puzzles, Games
-  // or the Dashboard; its title names which. So is Awards, from the
-  // Dashboard's Show all.
-  var PUSHED_TABS = { settings: "Settings", help: "Help", stats: "Stats", awards: "Awards" };
-  var lastMainTab = "dashboard";
+  // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
+  // is pushed too, from its Stats row. Puzzle / Game stats (puzzle-stats.js,
+  // key "stats") push from Puzzles, Games or the Stats screen; their title
+  // names which. Awards pushes from the Stats screen's Show all. A screen
+  // pushed from another pushed screen goes back to it (backTab), as a
+  // second level does in iOS; one level deep is as far as it goes.
+  var PUSHED_TABS = { settings: "Settings", help: "Help", overview: "Stats", stats: "Stats", awards: "Awards" };
+  var lastMainTab = "dashboard", backTab = null;
 
   function root() { return document.getElementById("flashcardsPage"); }
 
@@ -70,15 +73,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // changes. Callers never scroll after render() -- a push lands at the top
   // and Back restores my place as part of the change itself; a caller
   // starting something new from a pushed screen passes { top: true }.
-  var shownPushed = false, shownDone = false, pushedFromY = 0;
-  function isPushedTab(t) { return t === "stats" || !!PUSHED_TABS[t]; }
+  // shownDepth: 0 a main tab, 1 a pushed screen, 2 one pushed from it;
+  // fromY[d] is where depth d was scrolled when something pushed over it.
+  var shownDepth = 0, shownDone = false, fromY = [0, 0];
+  function isPushedTab(t) { return !!PUSHED_TABS[t]; }
   function render(opts) {
-    var pushedNow = isPushedTab(activeTab) && (isGuestMode() || !!authState.session);
+    var depth = isPushedTab(activeTab) && (isGuestMode() || !!authState.session) ? (backTab ? 2 : 1) : 0;
     var s = dashboard.getSession(), doneNow = !!(s && s.done);
-    var kind = pushedNow !== shownPushed ? (pushedNow ? "push" : "pop") : doneNow && !shownDone ? "done" : null;
-    if (kind === "push") pushedFromY = window.scrollY || 0;
-    var y = kind === "push" || (opts && opts.top) ? 0 : kind === "pop" ? pushedFromY : null;
-    shownPushed = pushedNow; shownDone = doneNow;
+    var kind = depth !== shownDepth ? (depth > shownDepth ? "push" : "pop") : doneNow && !shownDone ? "done" : null;
+    if (kind === "push") fromY[shownDepth] = window.scrollY || 0;
+    var y = kind === "push" || (opts && opts.top) ? 0 : kind === "pop" ? fromY[depth] : null;
+    shownDepth = depth; shownDone = doneNow;
     function update() { renderNow(); if (y !== null) window.scrollTo(0, y); }
     var page = root(), html = document.documentElement;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -287,7 +292,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     }
     var stats = computeStats(new Date());
     var pushed = activeTab === "stats" ? S.puzzleStats.title() : PUSHED_TABS[activeTab];
-    if (!pushed) lastMainTab = activeTab;
+    if (!pushed) { lastMainTab = activeTab; backTab = null; }
+    var backLabel = backTab ? PUSHED_TABS[backTab] : "Practice";
     // Five segments -- the most an iOS segmented control holds and still
     // reads at a glance; nothing more joins without restructuring.
     // The tabs live in the title bar: on a phone they wrap to their own
@@ -303,7 +309,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       }).join("") +
       "</div>";
     var header = pushed
-      ? '<button type="button" class="fc-back" id="fcBack">' + BACK_ICON + "Practice</button>" +
+      ? '<button type="button" class="fc-back" id="fcBack">' + BACK_ICON + esc(backLabel) + "</button>" +
         '<div class="fc-titlebar fc-titlebar-pushed"><h1>' + pushed + "</h1></div>"
       : '<div class="fc-titlebar"><h1>Practice</h1>' +
         tabsHtml +
@@ -325,11 +331,16 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-tabpanel"' + (activeTab === "games" ? "" : " hidden") + ' id="fcPanelGames"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "settings" ? "" : " hidden") + ' id="fcPanelSettings"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "help" ? "" : " hidden") + ' id="fcPanelHelp"></div>' +
+      '<div class="fc-tabpanel"' + (activeTab === "overview" ? "" : " hidden") + ' id="fcPanelOverview"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "stats" ? "" : " hidden") + ' id="fcPanelStats"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "awards" ? "" : " hidden") + ' id="fcPanelAwards"></div>';
 
     var back = document.getElementById("fcBack");
-    if (back) back.addEventListener("click", function () { activeTab = lastMainTab; render(); });
+    if (back) back.addEventListener("click", function () {
+      activeTab = backTab || lastMainTab;
+      backTab = null;
+      render();
+    });
     el.querySelectorAll(".fc-tab, .fc-titlebar-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (btn.dataset.tab === activeTab && window.RaumeStudy.shared.scrollToTopFirst()) return;
@@ -346,6 +357,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     else if (activeTab === "crosswords") crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
     else if (activeTab === "games") crosswords.renderGames(document.getElementById("fcPanelGames"));
     else if (activeTab === "help") renderHelp(document.getElementById("fcPanelHelp"));
+    else if (activeTab === "overview") dashboard.renderStats(document.getElementById("fcPanelOverview"));
     else if (activeTab === "stats") S.puzzleStats.render(document.getElementById("fcPanelStats"));
     else if (activeTab === "awards") dashboard.renderAwards(document.getElementById("fcPanelAwards"));
     else renderSettings(document.getElementById("fcPanelSettings"));
@@ -518,7 +530,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // For js/notes.js: add a lesson note's words, and ask where a word stands.
   S.addWords = views.addWords;
   S.vocabState = views.vocabState;
-  S.setActiveTab = function (t) { activeTab = t; };
+  // A pushed screen opened from another pushed screen remembers it for
+  // Back; anything else starts from a main tab.
+  S.setActiveTab = function (t) {
+    backTab = isPushedTab(t) && isPushedTab(activeTab) && t !== activeTab ? activeTab : null;
+    activeTab = t;
+  };
   S.getActiveTab = function () { return activeTab; };
 
   // The reader's own vocabulary (js/vocab/custom-vocab.js): while signed in,

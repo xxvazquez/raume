@@ -107,10 +107,85 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
   }
 
+  // Kick off the two slow reads both screens draw from (the week's reviews
+  // for the streak and charts, the review insights for Missed today and
+  // Words to review); each rerenders once it lands.
+  function loadDashData() {
+    if (weeklyActivity === null && !weeklyActivityLoading) {
+      weeklyActivityLoading = true;
+      loadWeeklyActivity().catch(function () { weeklyActivity = []; }).then(function () { weeklyActivityLoading = false; rerender(); });
+    }
+    if (reviewInsights === null && !reviewInsightsLoading) {
+      reviewInsightsLoading = true;
+      loadReviewInsights().catch(function () { reviewInsights = emptyInsights(); }).then(function () { reviewInsightsLoading = false; rerender(); });
+    }
+  }
+  var STATS_ROW_TILE = ["blue", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'];
+  // The Dashboard is today's work: the rings and Study now, the streak,
+  // then only what asks something of me today -- words missed today, leeches
+  // waiting on Pause / Keep -- and one Stats row to everything else (the
+  // journey, awards, charts and Words to review; renderStats below).
   function renderDashboard(panel, stats) {
     stopDashboardPoll();
     if (session) { renderReview(panel); return; }
     if (stats.total === 0) { renderEmptyDashboard(panel); return; }
+    var now = new Date();
+    loadDashData();
+    var newInSession = newInSessionCount(now);
+    // "Study now" is enabled exactly when a session would have something in it
+    // -- cards ready to review (incl. learning steps due within the look-ahead)
+    // plus the day's new-card allowance -- so the button and the summary above
+    // it never disagree.
+    var ready = readyToStudy(now);
+    var canStudy = ready.length + newInSession > 0;
+    var rings = todayRings(now, stats);
+    noteJourney(now, stats); // dates words mastered and awards earned today
+    var missed = reviewInsights && reviewInsights.recentMistakes.length
+      ? '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Missed today") + missedTodayHtml() + "</div>" : "";
+    panel.innerHTML =
+      // Today's rings beside their legend, then what a session holds now
+      // and the button that starts it, on one row.
+      '<div class="fc-dash-now fc-dash-rings">' +
+      '<div class="fc-rings-row">' + ringsSvgHtml(rings, 120, ringsAnimateToday(now)) + ringsLegendHtml(rings) + "</div>" +
+      studyFromHtml() +
+      '<div class="fc-now-row">' + ringsLineHtml(now, rings, ready.length + newInSession) +
+      '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcStudyNow"' + (canStudy ? "" : " disabled") + ">Study now</button></div>" +
+      "</div>" +
+      streakStripHtml(now, rings) +
+      // Nothing missed today, no leeches: no card at all -- an empty card
+      // saying so is a row of space for no news.
+      (missed || sched.leechWords().length ? '<div class="fc-viz-grid fc-dash-today">' + missed + leechesHtml() + "</div>" : "") +
+      '<div class="help-card set-card fc-dash-links"><button type="button" class="set-row set-action set-row-tiled fc-dash-link" id="fcDashStats">' +
+      '<span class="set-label"><span class="set-tile" data-tile="' + STATS_ROW_TILE[0] + '">' + glyphHtml(STATS_ROW_TILE[1], 16) + "</span>Stats</span>" +
+      '<span class="set-value">' + esc(statsRowValue(stats)) + ROW_CHEVRON + "</span></button></div>";
+    var btn = document.getElementById("fcStudyNow");
+    if (btn) btn.addEventListener("click", startSession);
+    var from = document.getElementById("fcStudyFrom");
+    if (from) from.addEventListener("change", function () {
+      store.setStudyFrom(from.value || null);
+      rerender();
+    });
+    var go = document.getElementById("fcDashStats");
+    if (go) go.addEventListener("click", function () {
+      window.RaumeStudy.flashcards.setActiveTab("overview");
+      rerender();
+    });
+    lastReadyCount = ready.length;
+    startDashboardPoll();
+  }
+  // The Stats row's quiet value: what I've mastered, a real count.
+  function statsRowValue(stats) {
+    var n = Object.keys(masteredWords()).length;
+    return n ? n + " mastered" : stats.total + " cards";
+  }
+  var ROW_CHEVRON = '<svg class="fc-xw-row-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5 11.5 9 7 13.5"/></svg>';
+  // The Stats screen (pushed from the Dashboard's Stats row): the journey
+  // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
+  // when there's news, then every chart and card, and Words to review.
+  function renderStats(panel) {
+    if (!panel) return;
+    var now = new Date(), stats = sched.computeStats(now);
+    loadDashData();
     // Before FSRS has enough reviews to forecast, say so in Health's words --
     // a lone "—" reads as a broken value, and a sentence wrapped and broke the
     // tiles' shared baseline.
@@ -122,36 +197,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // so the tile isn't flickering color over nothing.
     var retentionLow = !retentionPending && stats.estimatedRetention < settings.fsrs_request_retention - 0.02;
     var retentionTarget = Math.round(settings.fsrs_request_retention * 100);
-    var now = new Date();
-    if (weeklyActivity === null && !weeklyActivityLoading) {
-      weeklyActivityLoading = true;
-      loadWeeklyActivity().catch(function () { weeklyActivity = []; }).then(function () { weeklyActivityLoading = false; rerender(); });
-    }
-    if (reviewInsights === null && !reviewInsightsLoading) {
-      reviewInsightsLoading = true;
-      loadReviewInsights().catch(function () { reviewInsights = emptyInsights(); }).then(function () { reviewInsightsLoading = false; rerender(); });
-    }
-    var newInSession = newInSessionCount(now);
-    // On a quiet account "Missed today" and "Words to Review" are two full-width
-    // cards each holding one sentence -- fold them into a single line until
-    // there's review history to show. (Still null while insights load: keep
-    // both, they say "Loading…", then this settles on the next rerender.)
-    var foldReview = reviewInsights && !reviewInsights.recentMistakes.length && !reviewInsights.wordsToReview.length;
-    // "Study now" is enabled exactly when a session would have something in it
-    // -- cards ready to review (incl. learning steps due within the look-ahead)
-    // plus the day's new-card allowance -- so the button and the summary above
-    // it never disagree.
-    var ready = readyToStudy(now);
-    var canStudy = ready.length + newInSession > 0;
-    // Order matches the way I actually use this page: read the due / next-review
-    // summary, act on it (Study now), then the slower-moving context below --
-    // stat tiles, charts, and finally the Words to Review table.
-    // The dashboard's ~9 pieces used to each carry their own border+shadow,
-    // reading as a stack of independent widgets. They're grouped into 3
-    // cards instead -- "right now" (next review / today / Study now),
-    // "my stats" (the 4 tiles) and "my progress" (the charts) -- each
-    // item keeping its own colour/accent but losing its individual box.
-    var rings = todayRings(now, stats);
+    var foldReview = reviewInsights && !reviewInsights.wordsToReview.length;
     var forecast = dueForecast(now);
     var jn = noteJourney(now, stats);
     var tilesHtml = '<div class="fc-stats-grid fc-stats-grid-3 fc-journey-stats">' +
@@ -163,18 +209,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (stats.estimatedRetention == null ? "" : '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>FSRS’s forecast of how likely you are to recall your reviewed cards — not a measured pass rate.' +
         (retentionLow ? " It’s below your " + retentionTarget + "% target (Settings › Desired retention)." : "") + "</p>");
     panel.innerHTML =
-      // Today's rings beside their legend, then what a session holds now
-      // and the button that starts it, on one row.
-      '<div class="fc-dash-now fc-dash-rings">' +
-      '<div class="fc-rings-row">' + ringsSvgHtml(rings, 120, ringsAnimateToday(now)) + ringsLegendHtml(rings) + "</div>" +
-      studyFromHtml() +
-      '<div class="fc-now-row">' + ringsLineHtml(now, rings, ready.length + newInSession) +
-      '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcStudyNow"' + (canStudy ? "" : " disabled") + ">Study now</button></div>" +
-      "</div>" +
-      streakStripHtml(now, rings) +
-      // The journey: Kana / Kanji / Words and the stat tiles; the
-      // awards; a Highlights row when there's news -- then everything else
-      // under a quiet "Details" header.
       journeyHtml(jn.journey, now, tilesHtml) +
       awardsCardHtml(jn.journey, jn.vals) +
       highlightHtml(now) +
@@ -193,22 +227,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       gamesCardHtml(now) +
       kanjiCardHtml() +
       jlptCardHtml() +
-      // Nothing missed yet, or today: no card at all -- an empty card saying
-      // so is a row of space for no news.
-      (foldReview ? ""
-        : reviewInsights && !reviewInsights.recentMistakes.length ? ""
-        : '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Missed today") + missedTodayHtml() + "</div>") +
-      leechesHtml() +
       "</div>" +
       "</div>" +
       (foldReview ? "" : '<div id="fcWordsToReview"></div>');
-    var btn = document.getElementById("fcStudyNow");
-    if (btn) btn.addEventListener("click", startSession);
-    var from = document.getElementById("fcStudyFrom");
-    if (from) from.addEventListener("change", function () {
-      store.setStudyFrom(from.value || null);
-      rerender();
-    });
     bindDashGo(panel);
     var info = panel.querySelector(".fc-stat-info"), note = document.getElementById("fcRetentionNote");
     if (info && note) info.addEventListener("click", function () {
@@ -217,8 +238,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       note.hidden = !open;
     });
     renderWordsToReview();
-    lastReadyCount = ready.length;
-    startDashboardPoll();
   }
   // Each card's title leads with an iOS-style tile -- a white glyph on its
   // own hue (the table rows' --tile palette), as Health and Settings mark
@@ -1103,33 +1122,27 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     steady: '<path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/>'
   };
   var TREND_WORDS = { up: "Up from", down: "Down from", steady: "Steady at" };
+  // No card until there's something to compare (history unreachable, still
+  // loading, or under TREND_MIN_DAYS): a card that only says "not yet" is a
+  // row of space for no news.
   function trendsHtml(now) {
     var days = currentTrendDays();
-    var body, shown = false;
-    if (days === false) body = '<p class="fc-note">Trends read your review history from your account — they’ll show once raume can reach it.</p>';
-    else if (!days) body = '<p class="fc-note">Loading…</p>';
-    else {
-      var t = computeTrends(days, now);
-      if (!t.rows) {
-        body = '<p class="fc-note">Trends compare your last 90 days with your year, once there are ' + TREND_MIN_DAYS +
-          " days to compare" + (t.span ? " — " + t.span + (t.span === 1 ? " day" : " days") + " so far." : ".") + "</p>";
-      } else {
-        shown = true;
-        body = '<ul class="fc-trends">' + t.rows.map(function (row) {
-          // Down is grey, as in Fitness -- and the arrow and words say it too.
-          var tile = row.none ? "slate" : row.dir === "down" ? "slate" : TREND_TILES[row.key];
-          var arrow = row.none ? '<path d="M5 9h8"/>' : TREND_ARROWS[row.dir];
-          var sub = row.none ? "Not enough reviews yet"
-            : TREND_WORDS[row.dir] + " " + row.fmt(row.year) + " over the year";
-          return '<li class="fc-trend" data-trend="' + row.key + '" data-dir="' + (row.none ? "none" : row.dir) + '">' +
-            '<span class="fc-trend-tile" data-tile="' + tile + '"><svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + "</svg></span>" +
-            '<span class="fc-trend-tx"><span class="fc-trend-name">' + esc(row.name) + '</span><span class="fc-trend-sub">' + esc(sub) + "</span></span>" +
-            '<span class="fc-trend-val">' + (row.none ? "—" : esc(row.fmt(row.recent))) + "</span></li>";
-        }).join("") + "</ul>";
-      }
-    }
+    if (!days) return "";
+    var t = computeTrends(days, now);
+    if (!t.rows) return "";
+    var body = '<ul class="fc-trends">' + t.rows.map(function (row) {
+      // Down is grey, as in Fitness -- and the arrow and words say it too.
+      var tile = row.none ? "slate" : row.dir === "down" ? "slate" : TREND_TILES[row.key];
+      var arrow = row.none ? '<path d="M5 9h8"/>' : TREND_ARROWS[row.dir];
+      var sub = row.none ? "Not enough reviews yet"
+        : TREND_WORDS[row.dir] + " " + row.fmt(row.year) + " over the year";
+      return '<li class="fc-trend" data-trend="' + row.key + '" data-dir="' + (row.none ? "none" : row.dir) + '">' +
+        '<span class="fc-trend-tile" data-tile="' + tile + '"><svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + "</svg></span>" +
+        '<span class="fc-trend-tx"><span class="fc-trend-name">' + esc(row.name) + '</span><span class="fc-trend-sub">' + esc(sub) + "</span></span>" +
+        '<span class="fc-trend-val">' + (row.none ? "—" : esc(row.fmt(row.recent))) + "</span></li>";
+    }).join("") + "</ul>";
     return '<div class="fc-viz-card fc-viz-wide fc-trends-card">' +
-      '<div class="fc-trends-head">' + vizTitle("Trends") + (shown ? '<span class="fc-trends-span">Last 90 days</span>' : "") + "</div>" + body + "</div>";
+      '<div class="fc-trends-head">' + vizTitle("Trends") + '<span class="fc-trends-span">Last 90 days</span></div>' + body + "</div>";
   }
   // Labels are plain HTML, not SVG <text> -- an SVG scales *everything*
   // inside it, text included, to fill its container (that's what stretched
@@ -1983,7 +1996,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   });
 
   return {
-    renderDashboard: renderDashboard, renderAwards: renderAwards,
+    renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession
   };

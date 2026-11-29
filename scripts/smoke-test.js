@@ -128,6 +128,13 @@ async function main() {
     if (back) back.click();
     document.querySelector('#flashcardsPage .fc-titlebar-btn[data-tab="' + t + '"]').click();
   };
+  // The Dashboard from anywhere in Practice (a screen can be two pushes
+  // deep), and its Stats screen through the Stats row.
+  const fcDashboard = () => {
+    for (let i = 0; i < 2 && document.getElementById("fcBack"); i++) document.getElementById("fcBack").click();
+    document.querySelector('.fc-tab[data-tab="dashboard"]').click();
+  };
+  const fcStats = () => { fcDashboard(); document.getElementById("fcDashStats").click(); };
   const kd = window.RaumeStudy.flashcards.kanaData;
   const kh = window.RaumeStudy.flashcards.kana.__testHooks;
   const gojuon = kd.itemsFor(["hira-gojuon"]);
@@ -3055,8 +3062,9 @@ async function main() {
   check("tapping Add shows it at once -- the button reads Adding… and disables while the change is saved",
     firstAddBtn.disabled === true && firstAddBtn.querySelector(".fc-btn-tx").textContent === "Adding…");
   await flush();
-  document.querySelector('.fc-tab[data-tab="dashboard"]').click();
-  const totalTileAfter = document.querySelector(".fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+  fcStats();
+  const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+  fcDashboard();
   check("adding a word in guest mode updates the count with zero network calls", totalTileAfter === "4");
   if (storageUsable) check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
 
@@ -3351,23 +3359,23 @@ async function main() {
   }
   document.getElementById("fcBack").click();
   check("Back returns to the segment you came from", document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "manage");
-  document.querySelector('.fc-tab[data-tab="dashboard"]').click();
+  fcStats();
 
   await flush(); // let the async weekly-activity load resolve and re-render
   check("the card-progress breakdown labels all three states", (() => {
-    const legend = document.querySelector("#fcPanelDashboard .fc-breakdown-legend");
+    const legend = document.querySelector("#fcPanelOverview .fc-breakdown-legend");
     return legend && /New/.test(legend.textContent) && /Learning/.test(legend.textContent) && /Review/.test(legend.textContent);
   })());
   check("reviews this week: with no reviews there's no card at all; otherwise today's column (only) is marked", (() => {
-    const cols = document.querySelectorAll("#fcPanelDashboard .fc-week-col");
-    const card = [...document.querySelectorAll("#fcPanelDashboard .fc-viz-card")].find(c => /Reviews this week/.test(c.textContent));
+    const cols = document.querySelectorAll("#fcPanelOverview .fc-week-col");
+    const card = [...document.querySelectorAll("#fcPanelOverview .fc-viz-card")].find(c => /Reviews this week/.test(c.textContent));
     if (!card) return cols.length === 0;
     if (cols.length !== 7) return false;
     return cols[6].classList.contains("fc-week-col-today")
       && [...cols].slice(0, 6).every(c => !c.classList.contains("fc-week-col-today"));
   })());
   check("with only new cards there's no Due next 7 days card -- an empty chart is no news", (() => {
-    return ![...document.querySelectorAll("#fcPanelDashboard .fc-viz-card")].some(c => /Due next 7 days/.test(c.textContent));
+    return ![...document.querySelectorAll("#fcPanelOverview .fc-viz-card")].some(c => /Due next 7 days/.test(c.textContent));
   })());
   check("due forecast buckets cards by day: overdue folds into Today, later days and beyond 7 days are counted apart", (() => {
     const dash = window.RaumeStudy.flashcards.dashboard;
@@ -3381,7 +3389,7 @@ async function main() {
       cards[2].state = 2; cards[2].due = at(2);   // two days out
       cards[3].state = 2; cards[3].due = at(30);  // beyond the window
       const f = dash.dueForecast(new Date());
-      const chartHtml = (() => { window.RaumeStudy.flashcards.render(); return document.querySelector("#fcPanelDashboard .fc-due-chart"); })();
+      const chartHtml = (() => { window.RaumeStudy.flashcards.render(); return document.querySelector("#fcPanelOverview .fc-due-chart"); })();
       return f.days.length === 7 && f.days[0].label === "Today" && f.days[0].count === 2 && f.days[2].count === 1 && f.total === 3 && f.later === 1
         && !!chartHtml && chartHtml.querySelectorAll(".fc-due-col").length === 7 && chartHtml.querySelector(".fc-due-col-today") === chartHtml.querySelector(".fc-due-col")
         && /1 more is due after that/.test(chartHtml.parentElement.textContent);
@@ -3391,6 +3399,7 @@ async function main() {
     }
   })());
 
+  fcDashboard();
   console.log("Flashcards: Leeches (words that keep lapsing)");
   {
     const fcNs = window.RaumeStudy.flashcards;
@@ -3457,21 +3466,20 @@ async function main() {
 
   console.log("Flashcards: Dashboard with cards but no review history");
   {
-    const dash = document.querySelector("#fcPanelDashboard").textContent;
-    check("a zero-review week shows no Reviews this week card, not a bare axis", !/Reviews this week/.test(dash));
-    check("'Missed today' and 'Words to Review' stay away until there's history",
-      !document.getElementById("fcWordsToReview") && !/Missed today/.test(dash) && !/Words to review/.test(dash));
+    const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
+    check("the Dashboard holds only today's work: the rings and Study now, the streak, then one Stats row -- no journey, awards, charts or Details", (() => {
+      const row = document.getElementById("fcDashStats");
+      return !!dashPanel.querySelector(".fc-dash-now") && !!dashPanel.querySelector(".fc-dash-streak") && !!row
+        && row.querySelector(".set-label").textContent.trim() === "Stats" && !!row.querySelector(".set-tile") && !!row.querySelector(".fc-xw-row-chev")
+        && /^\d+ (mastered|cards?)$/.test(row.querySelector(".set-value").textContent.trim())
+        && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-viz-card, .fc-trends-card, #fcWordsToReview") && !/Details/.test(dash);
+    })());
+    check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Study now is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
       && !!document.querySelector("#fcPanelDashboard #fcStudyNow.fc-btn-primary"));
     check("the rings card always carries its line beside Study now", (() => {
       const line = document.querySelector("#fcPanelDashboard .fc-now-row .fc-rings-line");
       return !!line && line.textContent.trim().length > 0;
-    })());
-    check("Retention spells out its pending state, not a bare \"—\"", (() => {
-      const tile = [...document.querySelectorAll("#fcPanelDashboard .fc-stat-tile")]
-        .find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
-      const val = tile && tile.querySelector(".fc-stat-value").textContent;
-      return tile && tile.classList.contains("fc-stat-tile-pending") && val === "No data";
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
@@ -3479,13 +3487,10 @@ async function main() {
         && st.localDateStr(st.dayBefore(new Date(2026, 2, 30, 0, 30))) === "2026-03-29"
         && st.localDateStr(st.dayBefore(new Date(2026, 0, 1, 12))) === "2025-12-31";
     })());
-    check("the streak is its own strip -- the number, this week as seven days with today marked -- and the stat row keeps three plain tiles", (() => {
+    check("the streak is its own strip -- the number, this week as seven days with today marked", (() => {
       const strip = document.querySelector("#fcPanelDashboard .fc-dash-streak");
-      const tiles = [...document.querySelectorAll("#fcPanelDashboard .fc-dash-stats .fc-stat-tile")];
       return !!strip && /^\d+$/.test(strip.querySelector(".fc-streak-num").textContent) && /day streak/.test(strip.textContent)
-        && strip.querySelectorAll(".fc-streak-day").length === 7 && strip.querySelectorAll(".fc-streak-is-today").length === 1
-        && tiles.length === 3 && !tiles.some(t => /Day streak/.test(t.textContent))
-        && !tiles.some(t => t.classList.contains("fc-stat-attention"));
+        && strip.querySelectorAll(".fc-streak-day").length === 7 && strip.querySelectorAll(".fc-streak-is-today").length === 1;
     })());
     check("the dashboard is capped, not run to the full sheet -- a 2-up row shouldn't balloon", (() => {
       const rule = allCssRules.find(r => r.selectorText === "#fcPanelDashboard");
@@ -3512,6 +3517,26 @@ async function main() {
         && !!row.querySelector("#fcStudyNow") && /\d+ cards? to study/.test(row.querySelector(".fc-rings-line").textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
+    document.getElementById("fcDashStats").click();
+    const statsText = document.getElementById("fcPanelOverview").textContent;
+    check("the Stats row pushes the Stats screen, its ‹ reading Practice", window.RaumeStudy.flashcards.getActiveTab() === "overview"
+      && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
+      && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
+    check("a zero-review week shows no Reviews this week card, not a bare axis", !/Reviews this week/.test(statsText));
+    check("'Words to Review' stays away until there's history", !document.getElementById("fcWordsToReview") && !/Words to review/.test(statsText));
+    check("Trends has no card until there are 120 days to compare", !document.querySelector("#fcPanelOverview .fc-trends-card") && !/Trends/.test(statsText));
+    check("Retention spells out its pending state, not a bare \"—\"", (() => {
+      const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")]
+        .find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
+      const val = tile && tile.querySelector(".fc-stat-value").textContent;
+      return tile && tile.classList.contains("fc-stat-tile-pending") && val === "No data";
+    })());
+    check("the Stats screen's stat row keeps three plain tiles, no streak among them", (() => {
+      const tiles = [...document.querySelectorAll("#fcPanelOverview .fc-dash-stats .fc-stat-tile")];
+      return tiles.length === 3 && !tiles.some(t => /Day streak/.test(t.textContent)) && !tiles.some(t => t.classList.contains("fc-stat-attention"));
+    })());
+    document.getElementById("fcBack").click();
+    check("Back returns to the Dashboard", window.RaumeStudy.flashcards.getActiveTab() === "dashboard" && !!document.getElementById("fcDashStats"));
   }
 
   console.log("Flashcards: Study from");
@@ -3885,7 +3910,7 @@ async function main() {
       && document.querySelectorAll(".fc-session-done [style]").length === 0;
   })());
   document.getElementById("fcBackToDashboard").click();
-  check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector(".fc-stats-grid"));
+  check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector("#fcPanelDashboard .fc-dash-now"));
   await flush(); // the dashboard's async insight + weekly-activity loads
   check("a review just done shows on the dashboard's rings and today's weekly bar", (() => {
     // Regression guard for the offline-history merge refactor: the review
@@ -3895,8 +3920,10 @@ async function main() {
     // it's the Learn ring that moves.
     const learn = [...document.querySelectorAll("#fcPanelDashboard .fc-rings-legend li")].find(li => /Learn/.test(li.textContent));
     const reviewed = parseInt(((learn && learn.querySelector(".fc-rings-val").textContent) || "").split("/")[0], 10) || 0;
-    const cols = document.querySelectorAll("#fcPanelDashboard .fc-week-col");
+    fcStats();
+    const cols = document.querySelectorAll("#fcPanelOverview .fc-week-col");
     const todayCount = parseInt((cols[cols.length - 1].querySelector(".fc-week-count") || {}).textContent, 10) || 0;
+    fcDashboard();
     return reviewed >= 1 && todayCount >= 1;
   })());
 
@@ -4087,9 +4114,9 @@ async function main() {
     c.journey = fcStore.cleanJourney(null);
     c.settings = Object.assign({}, c.settings, { current_streak: 0, longest_streak: 0, last_study_date: null });
     fcStore.saveCache();
-    F.setActiveTab("dashboard");
+    F.setActiveTab("overview");
     F.render();
-    const panel = document.getElementById("fcPanelDashboard");
+    const panel = document.getElementById("fcPanelOverview");
     const journey = panel.querySelector(".fc-dash-stats.fc-journey");
     check("the journey card: Kana (of all 208 basic kana) / Kanji / Words and the three tiles -- no invented Level",
       !!journey && !journey.querySelector(".fc-journey-level") && !/Level/.test(journey.textContent)
@@ -4127,7 +4154,7 @@ async function main() {
       c.journey.awards["words-25"] === today && c.journey.awards["reviews-100"] === today
       && !c.journey.awards["words-100"] && Object.keys(c.journey.mastered).length === 26);
     const medals = [...panel.querySelectorAll(".fc-dash-awards .fc-award")];
-    check("the Dashboard shows six medals, earned first (filled), then the nearest locked with their progress ring and count",
+    check("the Stats screen shows six medals, earned first (filled), then the nearest locked with their progress ring and count",
       medals.length === 6 && !medals[0].querySelector(".fc-medal-locked")
       && medals.some(m => m.dataset.award === "words-25") && medals.some(m => m.querySelector(".fc-medal-locked .fc-medal-ring-arc"))
       && medals.filter(m => m.querySelector(".fc-medal-locked")).every(m => !!m.querySelector(".fc-award-cap")));
@@ -4141,7 +4168,7 @@ async function main() {
     F.render();
     check("forgetting words never takes back a word award -- the journey counts words ever mastered",
       Object.keys(c.journey.mastered).length === 26 && !!c.journey.awards["words-25"]
-      && /^0\/30$/.test(document.querySelectorAll("#fcPanelDashboard .fc-journey-val")[2].textContent));
+      && /^0\/30$/.test(document.querySelectorAll("#fcPanelOverview .fc-journey-val")[2].textContent));
     check("the journey merges as a union, the earlier day winning, and a backup keeps it", (() => {
       const m = fcStore.mergeJourney({ mastered: { a: "2026-02-01" }, awards: { x: "2026-03-01", bad: 7 } }, { mastered: { a: "2026-01-01", b: "2026-05-05" }, awards: { x: "2026-04-01" } });
       const raw = JSON.parse(JSON.stringify(c));
@@ -4151,8 +4178,8 @@ async function main() {
     })());
     document.getElementById("fcAwardsAll").click();
     const awardsPanel = document.getElementById("fcPanelAwards");
-    check("Show all pushes the Awards screen: back to Practice, a count, every award grouped by kind",
-      F.getActiveTab() === "awards" && !awardsPanel.hidden && !!document.getElementById("fcBack")
+    check("Show all pushes the Awards screen: back to Stats, a count, every award grouped by kind",
+      F.getActiveTab() === "awards" && !awardsPanel.hidden && !!document.getElementById("fcBack") && /Stats/.test(document.getElementById("fcBack").textContent)
       && /^\d+ of \d+ earned$/.test(awardsPanel.querySelector(".fc-awards-count").textContent)
       && [...awardsPanel.querySelectorAll(".help-head")].map(h => h.textContent).slice(0, 3).join("|") === "Streaks|Reviews|Words"
       && awardsPanel.querySelectorAll(".fc-award").length >= 20);
@@ -4164,6 +4191,8 @@ async function main() {
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
     check("Escape closes the medal sheet", !document.querySelector(".fc-medal-host"));
     check("no inline styles on the Awards screen", document.querySelectorAll("#fcPanelAwards [style]").length === 0);
+    document.getElementById("fcBack").click();
+    check("Back from Awards returns to the Stats screen it came from", F.getActiveTab() === "overview" && !document.getElementById("fcPanelOverview").hidden);
     c.cards = saved.cards; c.journey = saved.journey; c.settings = saved.settings;
     fcStore.saveCache();
     F.setActiveTab("dashboard");
@@ -4189,21 +4218,22 @@ async function main() {
       };
     }
     fcStore.saveCache();
+    window.RaumeStudy.flashcards.setActiveTab("overview");
     window.RaumeStudy.flashcards.render();
     check("a retention well under target gets the amber attention tile, not the plain quiet rule", (() => {
-      const tiles = [...document.querySelectorAll("#fcPanelDashboard .fc-stat-tile")];
+      const tiles = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")];
       const tile = tiles.find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
       return !!tile && tile.classList.contains("fc-stat-attention") && !tile.classList.contains("fc-stat-tile-pending");
     })());
     check("...and says so beyond the colour: a down arrow, words for VoiceOver, and the target in its ⓘ", (() => {
-      const tile = [...document.querySelectorAll("#fcPanelDashboard .fc-stat-tile")].find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
+      const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")].find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
       const note = document.getElementById("fcRetentionNote");
       return !!tile && !!tile.querySelector(".fc-stat-value .fc-stat-below")
         && /below your 90% target/.test(tile.querySelector(".fc-stat-value .visually-hidden")?.textContent || "")
         && !!note && /below your 90% target/.test(note.textContent);
     })());
     check("what Retention means waits behind its ⓘ, shown only on tap", (() => {
-      const info = document.querySelector("#fcPanelDashboard .fc-stat-info");
+      const info = document.querySelector("#fcPanelOverview .fc-stat-info");
       const note = document.getElementById("fcRetentionNote");
       if (!info || !note || !note.hidden) return false;
       info.click();
@@ -4213,6 +4243,7 @@ async function main() {
     })());
     c.cards = saved.cards;
     fcStore.saveCache();
+    window.RaumeStudy.flashcards.setActiveTab("dashboard");
     window.RaumeStudy.flashcards.render();
   }
 
@@ -5925,15 +5956,15 @@ async function main() {
   })());
   document.getElementById("fcBack").click();
   check("Back returns to Games", !document.getElementById("fcPanelGames").hidden);
-  document.querySelector('.fc-tab[data-tab="dashboard"]').click();
-  check("the Dashboard has a Puzzles card and a Games card, each with a way in and See stats", (() => {
-    const p = document.querySelector("#fcPanelDashboard .fc-puzzles-card"), g = document.querySelector("#fcPanelDashboard .fc-games-card");
+  fcStats();
+  check("the Stats screen has a Puzzles card and a Games card, each with a way in and See stats", (() => {
+    const p = document.querySelector("#fcPanelOverview .fc-puzzles-card"), g = document.querySelector("#fcPanelOverview .fc-games-card");
     return !!p && !!g && !!p.querySelector('[data-dash-go="puzzles"]') && !!p.querySelector('[data-dash-go="stats-puzzles"]')
       && !!g.querySelector('[data-dash-go="games"]') && !!g.querySelector('[data-dash-go="stats-games"]')
       && /Games played/.test(g.textContent) && !/Games played/.test(p.textContent);
   })());
   check("the cards show two figures that hold for every game (count, this week) and recent rows that say each fact once -- the game's name, the date under it, the result trailing", (() => {
-    const g = document.querySelector("#fcPanelDashboard .fc-games-card");
+    const g = document.querySelector("#fcPanelOverview .fc-games-card");
     const labels = [...g.querySelectorAll(".fc-stat-label")].map(l => l.textContent);
     const row = g.querySelector(".fc-pz-row");
     const name = row.querySelector(".fc-pz-what").firstChild.textContent;
@@ -5941,10 +5972,13 @@ async function main() {
       && /^(\d+ \/ \d+|\d+:\d\d\.\d)$/.test(row.querySelector(".fc-pz-how").textContent)
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());
-  document.querySelector('#fcPanelDashboard [data-dash-go="stats-puzzles"]').click();
+  document.querySelector('#fcPanelOverview [data-dash-go="stats-puzzles"]').click();
   check("See stats on the Puzzles card opens Puzzle stats with the three grid styles", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Puzzle stats"
     && [...document.getElementById("fcStMode").options].map(o => o.textContent).join("|") === "Crossword|Arroword|Word search");
   document.getElementById("fcBack").click();
+  check("Back from Puzzle stats returns to the Stats screen", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Stats"
+    && /Practice/.test(document.getElementById("fcBack").textContent));
+  fcDashboard();
   document.querySelector('.fc-tab[data-tab="crosswords"]').click();
 
   xwSource("flashcards");
@@ -6002,13 +6036,10 @@ async function main() {
     const saved = JSON.stringify(c.reviewDays || {});
     const today = fcNs.store.localDateStr(new Date());
     check("each guest review adds to today's Trends totals", (c.reviewDays[today] || [0])[0] > 0);
-    const dash = () => { document.querySelector('.fc-tab[data-tab="dashboard"]').click(); return document.querySelector("#fcPanelDashboard .fc-trends-card"); };
+    const dash = () => { fcStats(); return document.querySelector("#fcPanelOverview .fc-trends-card"); };
     c.reviewDays = { [today]: [5, 0, 0] };
     fcNs.render(); await flush();
-    check("with under 120 days of history, Trends says how far along it is instead of showing arrows", (() => {
-      const card = dash();
-      return !!card && !card.querySelector(".fc-trend") && /120 days/.test(card.textContent) && /1 day so far/.test(card.textContent);
-    })());
+    check("with under 120 days of history there's no Trends card -- nothing to compare yet", !dash());
     // 200 days: the last 90 busier (20 a day, every day) than before (10, every other day).
     c.reviewDays = {};
     for (let i = 0; i < 200; i++) {
@@ -6026,6 +6057,7 @@ async function main() {
     })());
     c.reviewDays = JSON.parse(saved);
     fcNs.render(); await flush();
+    fcDashboard();
   })();
 
   console.log("Flashcards: Settings tab");
@@ -6201,9 +6233,9 @@ async function main() {
     // the card we just added, proving setStoredMode/loadCache's in-memory
     // fallback (not just localStorage) is what's actually keeping state.
     document.getElementById("fcUseGuest").click();
-    if (document.getElementById("fcBack")) document.getElementById("fcBack").click(); // last screen left open was Help
-    document.querySelector('.fc-tab[data-tab="dashboard"]').click();
-    const totalTileAgain = document.querySelector(".fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+    fcStats(); // the last screen left open was Help
+    const totalTileAgain = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+    fcDashboard();
     check("...the in-memory fallback keeps the session's guest data reachable regardless", totalTileAgain === "24"); // 12 + the three Study from words (4 cards each)
   }
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();

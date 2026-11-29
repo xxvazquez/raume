@@ -2208,8 +2208,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const sel = '#flashcardsPage .fc-titlebar-btn[data-tab="' + tab + '"]';
       const pushedTitle = document.querySelector('#flashcardsPage .fc-titlebar-pushed h1');
       if (pushedTitle && pushedTitle.textContent.toLowerCase() === tab) return true;
-      const back = document.getElementById('fcBack');
-      if (!document.querySelector(sel) && back) back.click();
+      // Two Backs at most: a screen pushed from another pushed screen.
+      for (let i = 0; i < 2 && !document.querySelector(sel); i++) {
+        const back = document.getElementById('fcBack');
+        if (!back) break;
+        back.click();
+      }
       const btn = document.querySelector(sel);
       if (btn) btn.click();
       return !!btn;

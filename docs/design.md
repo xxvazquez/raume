@@ -1077,10 +1077,17 @@ on the grey ground (`.page-flashcards` → `--group-ground`, the same as
 ground — no border, no shadow, no coloured edge bar**, and rows inside a card are
 separated by inset hairlines (`--row-line`). The five sub-tabs are the shared segmented
 control (see "Controls library"), full width on a phone. The dashboard has to
-be scannable at a glance:
+be scannable at a glance, so it holds only today's work (Laura,
+2026-11-28; it had grown to ~15 cards): `.fc-dash-now` (Today's rings +
+Study now), `.fc-dash-streak`, then — only when they have something —
+Missed today and Leeches (`.fc-dash-today`), and one iOS Settings row,
+**Stats ›** (`.fc-dash-links`: blue tile, the words-mastered count as its
+quiet value, a chevron). Everything else lives on the pushed **Stats**
+screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
+Puzzles / Games **See stats** push one level deeper, their **‹** reading
+"Stats" and returning there (bootstrap.js `backTab`).
 
-- **One card per group** — `.fc-dash-now` ("right now": Today's rings +
-  Study now), `.fc-dash-streak` (the streak strip), `.fc-dash-stats` (the
+- **One card per group** — on the Stats screen, `.fc-dash-stats` (the
   journey — see below — over three tiles: Total cards, Reviews,
   Retention, in one even row; each label one line), Awards, a Highlights row when
   there's news, and then, under a quiet "Details" list header (13px muted,
@@ -1099,12 +1106,14 @@ be scannable at a glance:
   right in tabular figures ("9 / 10", "0:21.4") — each fact once; at the foot a white Play a
   puzzle / Play a game and a plain tint-text See stats; with nothing played yet,
   one line and those two buttons), Kanji ("12 of 102 known" beside a white button,
-  a thin 6px sage bar under it — the Known tiles' colour), Missed today, Leeches.
+  a thin 6px sage bar under it — the Known tiles' colour). Trends has no
+  card until there are 120 days to compare — a card saying "not yet" was a
+  row of space for no news.
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill`: 6px, rounded, sage on a faint ink track) — the
   now card's Today row, a session's bar, Kana and Kanji alike — and every card's
   one action is Study now's size (40px capsule)
-  (only when there are any) and Words to review. The two small charts still pair
+  — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
 - **"Right now" is Today's rings**, Apple Fitness-style, never a points
   game: one 120px `<svg role="img">` of three concentric 12px rings, 2px

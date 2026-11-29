@@ -5109,6 +5109,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--paper); border-radius: var(--radius-card); padding: 16px 18px; margin-bottom: 16px;
 }
 .fc-dash-progress { margin-bottom: 16px; }
+/* Today's asks (Missed today, Leeches) under the streak, then the one row
+   that pushes the Stats screen -- an iOS Settings row: tile, label, a quiet
+   value and a chevron. */
+.fc-dash-today { margin-bottom: 16px; }
+.fc-dash-links { margin-bottom: 16px; }
+.fc-dash-link { color: var(--ink); justify-content: space-between; gap: 12px; width: 100%; }
+.fc-dash-link .set-value { align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .fc-dash-now > *:last-child, .fc-dash-stats > *:last-child, .fc-dash-progress > *:last-child {
   margin-bottom: 0;
 }
