@@ -217,6 +217,9 @@ window.RaumeStudy.shared = (function () {
   // sheet whose action destroys nothing (saving a file, a merging restore):
   // its button is the tinted, semibold one instead of red. Focus goes back to whatever
   // opened it, if that's still on the page.
+  // o.other: { confirm, onConfirm } -- a second, red choice under the first,
+  // for the sheet that asks which of two ways to go (Sign out: keep my
+  // unsent reports, or delete them).
   function confirmSheet(o) {
     var old = document.querySelector(".ios-confirm");
     if (old) old.remove();
@@ -228,7 +231,8 @@ window.RaumeStudy.shared = (function () {
       '<div class="ios-confirm-group"><div class="ios-confirm-msg" id="iosConfirmMsg">' +
       (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") +
       "<p>" + escapeHtml(o.message) + "</p></div>" +
-      '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button></div>" +
+      '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" +
+      (o.other ? '<button type="button" class="ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" : "") + "</div>" +
       '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">Cancel</button></div>';
     document.body.appendChild(host);
     function close() {
@@ -241,6 +245,7 @@ window.RaumeStudy.shared = (function () {
     host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
     document.getElementById("iosConfirmCancel").addEventListener("click", close);
     document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });
+    if (o.other) document.getElementById("iosConfirmOther").addEventListener("click", function () { close(); o.other.onConfirm(); });
     document.getElementById("iosConfirmCancel").focus({ preventScroll: true });
   }
 

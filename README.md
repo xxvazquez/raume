@@ -195,7 +195,7 @@ of what that class taught. Lesson files stay in gitignored `private-notes/`.
 | **Text size** | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own size. |
 | **Screen sizes** | Phone: a tab bar at the bottom and a large title per screen. Tablet: captioned top icons. Desktop: a floating section bar at the top. |
 | **Version** | The deployed commit and its date, at the foot of every page. |
-| **Report a Problem** | In the account menu and at the foot of Help: where it happened (already filled in, from the screen I was on), what went wrong, and a screenshot from Photos if it helps. **My Reports** lists them, Open or Fixed — the circle ticks one off, **Copy All Open Reports** puts them on the clipboard as plain text. Signed in they're kept in my account (one sent offline waits on the device and goes up later); as a guest, on this device. |
+| **Report a Problem** | In the account menu and at the foot of Help: where it happened (already filled in, from the screen I was on), what went wrong, and a screenshot from Photos if it helps. **My Reports** lists them, Open or Fixed — the circle ticks one off, **Copy All Open Reports** puts them on the clipboard as plain text. Signed in they're kept in my account (one sent offline waits on the device and goes up later; signing out with one still waiting asks whether to keep it on the device for later or delete it); as a guest, on this device. |
 
 The **account button** (the person icon; its dot is **green** when synced,
 **amber** when something is waiting) opens one menu: who I'm signed in as,

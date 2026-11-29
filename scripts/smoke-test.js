@@ -2545,6 +2545,33 @@ async function main() {
     await wait();
     check("Delete Fixed Reports asks first, then removes them", mem.length === 0 && !document.querySelector(".br .br-item"));
     BR.close();
+    // Signing out with a report that never went up asks what to do with it.
+    const ops = window.RaumeStudy.flashcards.dataOps, realUser = ops.currentUser;
+    let signedOut = 0;
+    const realSignOut = BR.__testHooks.setPlainSignOut(() => { signedOut++; });
+    ops.currentUser = () => ({ id: "u1" });
+    mem = [{ id: "w1", uid: "u1", body: "stuck", created_at: "2026-11-29T10:00:00Z" }, { id: "g1", body: "a guest's", created_at: "2026-11-28T10:00:00Z" }];
+    window.RaumeStudy.flashcards.signOut();
+    await wait();
+    const keepBtn = document.getElementById("iosConfirmGo"), dropBtn = document.getElementById("iosConfirmOther");
+    check("Sign out with an unsent report asks first: Keep Reports on This Device for Later, Delete Reports from This Device, or Cancel",
+      signedOut === 0 && !!keepBtn && !!dropBtn && keepBtn.textContent === "Keep Reports on This Device for Later"
+      && dropBtn.textContent === "Delete Reports from This Device" && dropBtn.classList.contains("ios-confirm-destroy")
+      && /1 problem report hasn’t been sent yet/.test(document.getElementById("iosConfirmMsg").textContent));
+    keepBtn.click();
+    await wait();
+    check("...Keep signs out and leaves the report on this device", signedOut === 1 && mem.length === 2 && !document.querySelector(".ios-confirm"));
+    window.RaumeStudy.flashcards.signOut();
+    await wait();
+    document.getElementById("iosConfirmOther").click();
+    await wait();
+    check("...Delete removes only this account's unsent reports, then signs out", signedOut === 2 && mem.length === 1 && mem[0].id === "g1");
+    window.RaumeStudy.flashcards.signOut();
+    await wait();
+    check("...with none waiting, it signs out without asking", signedOut === 3 && !document.querySelector(".ios-confirm"));
+    ops.currentUser = realUser;
+    BR.__testHooks.setPlainSignOut(realSignOut);
+    mem = [];
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
   }

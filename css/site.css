@@ -6956,6 +6956,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   font: 400 17px/1.2 var(--font-ui); background: transparent;
 }
 .ios-confirm-destroy { color: var(--wrong-strong); }
+.ios-confirm-group > button + button { border-top: 1px solid var(--row-line); }
 .ios-confirm-cancel { border-radius: var(--radius-menu); background: var(--paper); color: var(--accent-strong); font-weight: 600; }
 .ios-confirm-destroy:active, .ios-confirm-cancel:active { background: var(--row-press-overlay); }
 .ios-confirm-destroy:focus-visible, .ios-confirm-cancel:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
