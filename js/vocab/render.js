@@ -734,8 +734,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // the pattern they are (今 / 毎 tinted). 午前 and 午後 are the axis under
   // the sky; 今 is a pin over the part of the day it is now (data-now on
   // the tbody, set when the table is built), with a line down the sky. Each
-  // tile shows its speaker in the same corner and its first meaning. A word
-  // that isn't in the day stays in the list.
+  // tile shows its first meaning; a tap plays it, as in every grid, so it
+  // carries no speaker. A word that isn't in the day stays in the list.
   var DAY_PLACES = { '朝': [1, 1], '昼': [2, 1], '夕方': [3, 1], '晩': [4, 1], '夜': [5, 1],
     '今朝': [1, 2], '今晩': [4, 2], 'ゆうべ': [5, 2], '毎朝': [1, 3], '毎晩': [4, 3] };
   function dayCell(row) {
@@ -745,14 +745,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!cls) return '';
     var meaning = String(row.english).split(',')[0];
     var btn = '<button type="button" class="shape-btn day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">';
-    var speaker = '<i class="ic ic-speak day-sp" aria-hidden="true"></i>', ro = '<span class="day-ro">' + esc(row.romaji || '') + '</span>';
+    var ro = '<span class="day-ro">' + esc(row.romaji || '') + '</span>';
     if (!place) {
       return '<td class="shape-cell day-cell ' + cls + '">' + btn +
-        '<span class="day-aw" lang="ja">' + esc(word) + '</span><span class="day-ard" lang="ja">' + esc(reading) + '</span>' + speaker +
+        '<span class="day-aw" lang="ja">' + esc(word) + '</span><span class="day-ard" lang="ja">' + esc(reading) + '</span>' +
         '<span class="day-aen">' + esc(meaning) + '</span>' + ro + '</button></td>';
     }
     var written = place[1] > 1 && /^[今毎]/.test(word) ? '<span class="day-k">' + esc(word.charAt(0)) + '</span>' + esc(word.slice(1)) : esc(word);
-    return '<td class="shape-cell day-cell ' + cls + '">' + btn + speaker +
+    return '<td class="shape-cell day-cell ' + cls + '">' + btn +
       '<span class="day-rd" lang="ja">' + (reading !== word ? esc(reading) : '') + '</span>' +
       '<span class="day-jp" lang="ja">' + written + '</span>' +
       '<span class="day-en">' + esc(meaning) + (row.enNote ? ' <span class="day-note">' + esc(row.enNote) + '</span>' : '') + '</span>' + ro + '</button></td>';
@@ -793,7 +793,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="day-rd" lang="ja">' + esc(reading).replace(/ \/ /g, '<br>') + '</span>' +
       '<span class="day-jp" lang="ja">' + written + '</span>' +
       '<span class="day-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
-      '<span class="day-ro">' + esc(row.romaji || '') + '</span><i class="ic ic-speak day-sp" aria-hidden="true"></i></button></td>';
+      '<span class="day-ro">' + esc(row.romaji || '') + '</span></button></td>';
   }
   // The segment that turns each shape view on, beside List.
   var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day', weeks: 'Timeline' };

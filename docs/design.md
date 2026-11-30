@@ -319,13 +319,12 @@ running to the edges, so a sun stays round at any width. 今 is a white
 capsule pinned over the part of the day it is now, with a tint line down the
 sky; at either end it leans inward to stay on the card. Under the sky, 午前
 and 午後 sit on a rule each, 午前 under the morning, 午後 from the afternoon
-on, their speaker kept to the first line so a tap's romaji doesn't move it.
+on.
 Then each part's words stack in its column: the main word on a tile a shade
 deeper (18px), then 今〜 and 毎〜 (16px), 今 and 毎 in the indigo tile hue,
 so the pattern reads down a column. A tile is its reading (11px), the word,
-its first meaning (11px `--faint`, wrapping to two lines, never clipped) and,
-centred at its foot, the speaker in the tint -- tiles in a row share a
-height, so the speakers line up across it.
+its first meaning (11px `--faint`, wrapping to two lines, never clipped). No
+speaker: in a grid the whole tile plays on tap, as in every grid in raume.
 
 ### Weeks, Months & Years
 
@@ -336,8 +335,8 @@ a dot on a line running down it, now's dot and words in the tint. Then three
 equal columns (520px at most), week, month and year, each under a small
 drawing in the indigo tile hue: a week strip with its weekend shaded, a month
 page with today filled, a year of twelve months with this one filled. The
-tiles are Time of Day's (reading, word, first meaning, the speaker centred at
-the foot), 92px tall; the this-row's take a shade of the tint. The prefix that
+tiles are Time of Day's (reading, word, first meaning; a tap plays it), 92px
+tall; the this-row's take a shade of the tint. The prefix that
 makes the pattern -- 先, 今, 来, 再来, 毎 -- is in the indigo tile hue; the words
 that break it (去年, 今年, 一昨年) stay plain, so they stand out by it. 毎年's two
 readings sit one over the other. A missing word (さらいげつ) is a gap.
