@@ -1993,12 +1993,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         event.stopPropagation();
         setTableView(el.closest('.table-section'), el.dataset.view);
       } else if ((el = t.closest('.shape-btn'))) {
-        // A day in the calendar, a counter's tile, an hour on the clock:
-        // plays it and shows (or hides) its romaji; an hour also turns the
-        // clock's hour hand to it.
+        // A day in the calendar, a counter's tile, an hour or a minute on
+        // the clock: plays it and shows (or hides) its romaji. On the
+        // clock it also turns the hands -- an hour to its o'clock, a
+        // minute's hand to it, the hour hand moving on with it.
         event.stopPropagation();
         el.classList.toggle('shape-on');
-        if (el.dataset.hour) el.closest('tbody').dataset.hour = el.dataset.hour;
+        const dial = el.closest('tbody');
+        if (el.dataset.hour) { dial.dataset.hour = el.dataset.hour; delete dial.dataset.minute; }
+        if (el.dataset.minute) dial.dataset.minute = el.dataset.minute;
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();

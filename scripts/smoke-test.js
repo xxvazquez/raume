@@ -437,36 +437,66 @@ async function main() {
       && has("body.show-romaji .ctr-ro", "display", "block") && has("body.hide-furigana .ctr-rd", "visibility", "hidden")
       && has("body.hide-japanese .ctr-jp", "visibility", "hidden") && has("body.hide-english .ctr-en", "visibility", "hidden");
   })());
-  check("Hours opens as a clock: Clock | List, each hour at its place on the dial with its reading over the kanji, only an irregular number red (よ, しち, く), 何時 at the centre, 時間 and 〜ごろ in the list only; a tap plays the hour, shows its romaji and turns the hour hand to it", (() => {
+  // A rule that sets a clock's hand variable from its attribute: --clk-h for data-hour, --clk-m for data-minute.
+  const clockVar = (attr, v, prop) => allCssRules.some(r => (r.selectorText || "") === '.vocab tbody[data-' + attr + '="' + v + '"]' && (r.cssText || "").replace(/\s/g, "").includes(prop + ":" + v + ";"));
+  check("Hours opens as a clock on the time it is now: Clock | List, each hour at its place on the dial with its reading over the kanji, only the changed sound red (よ, しち, く), 何時 at the centre, 時間 and 〜ごろ in the list only; a tap plays the hour, shows its romaji and turns the clock to its o'clock", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Hours");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
     const tb = s.querySelector("tbody");
     const seg = s.querySelector(":scope > .view-seg");
-    const cell = h => s.querySelector("td.clk-h" + h);
+    const cell = h => s.querySelector("td.clk-p" + h);
     const chg = h => cell(h)?.querySelector(".clk-chg")?.textContent || "";
     const hub = s.querySelector("td.clk-hub");
     const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
-    const placed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every(h => s.querySelectorAll("td.clk-h" + h).length === 1);
+    const placed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every(h => s.querySelectorAll("td.clk-p" + h).length === 1);
     const nine = cell(9)?.querySelector(".clk-btn");
     if (!nine || !hub) return false;
-    const before = tb.dataset.hour;
+    // The time it opened on (not compared with the clock now: a five-minute boundary may pass mid-run).
+    const opened = /^([1-9]|1[0-2])$/.test(tb.dataset.hour) && /^([1-5]?[05])?$/.test(tb.dataset.minute || "") && tb.dataset.minute !== "0";
+    tb.dataset.minute = "25";
     nine.click();
-    const turned = tb.dataset.hour === "9" && nine.classList.contains("shape-on");
+    const turned = tb.dataset.hour === "9" && tb.dataset.minute === undefined && nine.classList.contains("shape-on");
     nine.click();
     hub.querySelector(".clk-btn").click();
     const hubKept = tb.dataset.hour === "9";
     hub.querySelector(".clk-btn").click();
-    const hand = h => allCssRules.some(r => (r.selectorText || "") === '.vocab tbody[data-hour="' + h + '"]::after' && r.style.transform === "rotate(" + h * 30 + "deg)");
     return s.classList.contains("view-shape") && s.dataset.view === "clock" && pressed === "clock:true:Clock,list:false:List"
-      && /^([1-9]|1[0-2])$/.test(before) && placed && s.querySelectorAll("td.clk-cell").length === 13
+      && opened && placed && s.querySelectorAll("td.clk-cell").length === 13
       && !s.querySelector('tr[data-vocab-id="v0648"] td.clk-cell') && !s.querySelector('tr[data-vocab-id="v1386"] td.clk-cell')
       && cell(4).querySelector(".clk-rd").textContent === "よじ" && cell(4).querySelector(".clk-jp").textContent === "四時"
       && chg(4) === "よ" && chg(7) === "しち" && chg(9) === "く" && chg(1) === "" && chg(10) === ""
       && cell(9).querySelector(".clk-ro").textContent === "kuji" && nine.dataset.jpSpeak === "くじ"
       && hub.querySelector(".clk-jp").textContent === "何時" && !hub.querySelector("[data-hour]")
-      && turned && !nine.classList.contains("shape-on") && hubKept && hand(4) && hand(12)
+      && turned && !nine.classList.contains("shape-on") && hubKept && clockVar("hour", 4, "--clk-h") && clockVar("hour", 12, "--clk-h")
       && allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes("body.show-romaji .clk-ro") && r.style.display === "block");
+  })());
+  check("Minutes opens on the same dial: each five minutes where the minute hand points for it (5 at 1 ... 55 at 11), only the changed sound red (っぷ, ぷ), long ones broken tens over units, 何分 at the centre, 半 turning the hand to 30, 1-4 and 6-9 in the list only; a tap turns the minute hand and keeps the hour", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Minutes");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const tb = s.querySelector("tbody");
+    const cell = p => s.querySelector("td.clk-p" + p);
+    const rd = p => cell(p)?.querySelector(".clk-rd");
+    const chg = p => rd(p)?.querySelector(".clk-chg")?.textContent || "";
+    const hub = s.querySelector("td.clk-hub"), half = s.querySelector("td.clk-half");
+    const placed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].every(p => cell(p)?.querySelector(".clk-btn").dataset.minute === String(p * 5)) && !cell(12);
+    const singles = ["v0649", "v0650", "v0651", "v0652", "v0654", "v0655", "v0656", "v0657"].every(id => s.querySelector('tr[data-vocab-id="' + id + '"]') && !s.querySelector('tr[data-vocab-id="' + id + '"] td.clk-cell'));
+    if (!hub || !half || !cell(4)) return false;
+    tb.dataset.hour = "4";
+    cell(4).querySelector(".clk-btn").click();
+    const turned = tb.dataset.minute === "20" && tb.dataset.hour === "4";
+    cell(4).querySelector(".clk-btn").click();
+    half.querySelector(".clk-btn").click();
+    const halfAt30 = tb.dataset.minute === "30";
+    half.querySelector(".clk-btn").click();
+    return s.dataset.view === "clock" && placed && singles && s.querySelectorAll("td.clk-cell").length === 13
+      && rd(2).innerHTML === 'じゅ<b class="clk-chg">っぷ</b>ん' && rd(4).innerHTML === 'にじゅ<b class="clk-chg">っ<br>ぷ</b>ん'
+      && rd(5).innerHTML === "にじゅう<br>ごふん" && rd(3).innerHTML === "じゅう<br>ごふん" && rd(1).textContent === "ごふん" && chg(1) === ""
+      && cell(6).querySelector(".clk-jp").textContent === "三十分" && cell(6).querySelector(".clk-ro").textContent === "sanjuppun"
+      && hub.querySelector(".clk-jp").textContent === "何分" && hub.querySelector(".clk-chg")?.textContent === "ぷ" && !hub.querySelector("[data-minute]")
+      && half.querySelector(".clk-jp").textContent === "半" && turned && halfAt30
+      && [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].every(m => clockVar("minute", m, "--clk-m"));
   })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");

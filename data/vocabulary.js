@@ -838,6 +838,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 31,
     title: "Minutes",
+    view: "clock",
     category: "Time & Calendar",
     rows: [
     {"id":"v0649","jlpt":5,"type":"word","jp":[{"kanji":"一分","reading":"いっぷん"}],"romaji":"ippun","english":"1 minute","irregular":true},

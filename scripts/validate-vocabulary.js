@@ -129,13 +129,16 @@ for (const table of tableList) {
 }
 console.log("Counter validation passed.");
 
-// A clock table (Hours, js/vocab/render.js clockCell): every hour from 1 to
-// 12 once ("4 o'clock"), so no place on the dial is empty or doubled.
+// A clock table (Hours, Minutes; js/vocab/render.js clockCell): every hour
+// from 1 to 12 once ("4 o'clock"), or every five minutes from 5 to 55 once
+// ("25 minutes"), so no place on the dial is empty or doubled.
 for (const table of tableList) {
   if (table.view !== "clock") continue;
-  const hours = table.rows.map(row => (/^(\d+) o'clock$/.exec(row.english) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
-  if (hours.join() !== "1,2,3,4,5,6,7,8,9,10,11,12") {
-    console.error("Clock validation failed: " + table.title + " needs each hour 1-12 once (\"4 o'clock\"), has " + hours.join(", ") + ".");
+  const of = re => table.rows.map(row => (re.exec(row.english) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  const hours = of(/^(\d+) o'clock$/), fives = of(/^(\d+) minutes?$/).filter(m => m % 5 === 0);
+  const ok = hours.length ? hours.join() === "1,2,3,4,5,6,7,8,9,10,11,12" : fives.join() === "5,10,15,20,25,30,35,40,45,50,55";
+  if (!ok) {
+    console.error("Clock validation failed: " + table.title + " needs each hour 1-12 once (\"4 o'clock\") or each five minutes 5-55 once (\"25 minutes\").");
     process.exit(1);
   }
 }
