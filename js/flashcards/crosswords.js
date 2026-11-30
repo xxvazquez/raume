@@ -2765,9 +2765,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // still picks the first word and the hints. The usual children's-game
   // rules: a final ー doesn't count (コーヒー ends on ひ), a final small
   // ゃゅょ counts as its big kana (でんしゃ ends on や), dakuten matter (か
-  // is not が), and a word ending in ん can't be followed, so it can't be
-  // played. A link is right made with no miss; a wrong try, a Hint or a
-  // Skip makes it missed. Practice only.
+  // is not が). In real しりとり a word ending in ん loses; here it carries
+  // on from the kana before the ん (きっさてん → て), since about one word
+  // in six ends on ん and recalling one shouldn't count as a miss. A link
+  // is right made with no miss; a wrong try, a Hint or a Skip makes it
+  // missed. Practice only.
   // -----------------------------------------------------------------------
   var CHAIN_MIN = 5;
   var SMALL_KANA = { "ぁ": "あ", "ぃ": "い", "ぅ": "う", "ぇ": "え", "ぉ": "お", "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "ゎ": "わ", "ゕ": "か", "ゖ": "け" };
@@ -2778,7 +2780,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return !c || SMALL_KANA[c] || c === "ー" || c === "ん" || c === "っ" ? null : c;
   }
   function chainTail(reading) {
-    var h = toHiragana(reading).replace(/ー+$/, "");
+    var h = toHiragana(reading).replace(/[ーん]+$/, "");
     var c = h.charAt(h.length - 1);
     return !c || c === "っ" ? null : SMALL_KANA[c] || c;
   }
@@ -2823,10 +2825,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     chainDict = d;
     return d;
   }
-  // A word that can carry on: not ending in ん, and something unused
-  // starts where it ends (else the chain would be stuck after it).
+  // A word that can carry on: something unused starts where it ends (else
+  // the chain would be stuck after it).
   function canFollow(d, w, used) {
-    return w.tail !== "ん" && (d.byHead[w.tail] || []).some(function (o) { return o.key !== w.key && !used[o.key] && o.tail !== "ん"; });
+    return (d.byHead[w.tail] || []).some(function (o) { return o.key !== w.key && !used[o.key]; });
   }
   function buildTypedChain(pool, limit) {
     var d = chainDictionary(), none = {}, weights = {};
@@ -2840,7 +2842,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // A chain word as it's written, kanji with their furigana, the kana the
   // chain runs on underlined: its first (where it carries on from the word
-  // before) and the one it ends on -- in the reading when that's furigana.
+  // before) and the one it ends on (a final ん or ー skipped) -- in the
+  // reading when that's furigana.
   function chainWordHtml(w, first) {
     var entry = vocabIndex()[w.id] || {};
     var box = document.createElement("span");
@@ -2853,6 +2856,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       });
     })(box);
     var ends = kana.filter(function (k) { return k.c !== "ー"; });
+    while (ends.length > 1 && /[んン]/.test(ends[ends.length - 1].c)) ends.pop();
     var marks = [];
     if (!first && ends.length) marks.push(ends[0]);
     if (ends.length && ends[ends.length - 1] !== marks[0]) marks.push(ends[ends.length - 1]);
@@ -2873,7 +2877,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-wc-chip-en">' + esc(w.clue) + "</span></span>";
   }
   var SEND_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/></svg>';
-  var WC_RULES = "A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. A word ending in ん ends the chain, so it can’t be played.";
+  var WC_RULES = "A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
   function wireTypedChain(boardEl, countEl, p) {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
     var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
@@ -2940,7 +2944,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!list.length) { miss("Not one of your words"); return; }
       var word = list.filter(function (w) { return !used[w.key]; })[0] || list[0];
       if (used[word.key]) { miss("Already in the chain"); return; }
-      if (word.tail === "ん") { miss('<span lang="ja">' + jpShownHtml(word.id, word.written) + "</span> ends on ん — the chain can’t go on"); return; }
       if (at + 1 < total && !canFollow(d, word, used)) {
         miss("No word starts with <span lang=\"ja\">" + esc(word.tail) + "</span> after it — try another"); return;
       }
@@ -2958,7 +2961,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       say(skipped ? "Skipped" : "");
       linkMissed = false; hinted = null;
       field.value = "";
-      var stuck = !(d.byHead[word.tail] || []).some(function (o) { return !used[o.key] && o.tail !== "ん"; });
+      var stuck = !(d.byHead[word.tail] || []).some(function (o) { return !used[o.key]; });
       if (at >= total || stuck) {
         locked = true;
         var thisGame = game;
@@ -2971,7 +2974,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // One word that would carry on, Words from's first.
     function validWord() {
       var need = last().tail, rest = at + 1 < total;
-      var ok = (d.byHead[need] || []).filter(function (w) { return !used[w.key] && w.tail !== "ん"; });
+      var ok = (d.byHead[need] || []).filter(function (w) { return !used[w.key]; });
       var going = ok.filter(function (w) { return !rest || canFollow(d, w, used); });
       if (going.length) ok = going;
       var mine = ok.filter(function (w) { return p.poolIds[w.id]; });
@@ -4466,7 +4469,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     if (state.mode === "wordchain" && !p.start) {
-      notEnough("None of these words can start a chain — each ends on ん or on a kana no other word starts with. " +
+      notEnough("None of these words can start a chain — each ends on a kana no other word starts with. " +
         "Go back and tick more tables under Words from.", false);
       return;
     }
@@ -4700,7 +4703,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states
