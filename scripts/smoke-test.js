@@ -355,6 +355,26 @@ async function main() {
       && first.dataset.jpSpeak === "ついたち" && first.closest("tr").classList.contains("irregular-row")
       && !cells[10].closest("tr").classList.contains("irregular-row") && shown && !first.classList.contains("shape-on");
   })());
+  check("Months of the Year opens as the year: Year | List, a tile per month (12, not 何月) with its English name, the reading over the kanji and the romaji, しがつ red; a tap plays it", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Months of the Year");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const cells = [...s.querySelectorAll("tbody td.cal-day")];
+    const april = cells[3] && cells[3].querySelector(".cal-day-btn");
+    if (!seg || !april) return false;
+    const pressed = [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const speech = window.RaumeStudy.shared.speech, said = [], orig = speech.speak;
+    speech.speak = t => said.push(t);
+    april.click();
+    speech.speak = orig;
+    const shown = april.classList.contains("shape-on");
+    april.click();
+    return s.dataset.view === "months" && s.classList.contains("view-shape") && pressed === "months:true:Year,list:false:List" && cells.length === 12
+      && april.querySelector(".cal-num").textContent === "April" && april.querySelector(".cal-rd").textContent === "しがつ"
+      && april.querySelector(".cal-jp").textContent === "四月" && april.querySelector(".cal-ro").textContent === "shigatsu"
+      && said.join() === "しがつ" && shown && april.closest("tr").classList.contains("irregular-row") && !cells[0].closest("tr").classList.contains("irregular-row");
+  })());
   check("the List segment shows the table's usual rows and is remembered per device; Calendar puts a 31st → 1st sort back in date order", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
     const seg = s && s.querySelector(":scope > .view-seg");

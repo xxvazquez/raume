@@ -695,6 +695,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 25,
     title: "Months of the Year",
+    view: "months",
     category: "Time & Calendar",
     rows: [
     {"id":"v0560","jlpt":5,"type":"word","jp":[{"kanji":"一月","reading":"いちがつ"}],"romaji":"ichigatsu","english":"January"},

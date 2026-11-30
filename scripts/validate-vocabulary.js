@@ -131,6 +131,19 @@ for (const table of tableList) {
 }
 console.log("Counter validation passed.");
 
+// Months of the Year (js/vocab/render.js monthsCell): every English month
+// name once, so no tile in the year is missing or doubled.
+for (const table of tableList) {
+  if (table.view !== "months") continue;
+  const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const got = table.rows.map(row => row.english).filter(e => names.includes(e));
+  if (got.length !== 12 || new Set(got).size !== 12) {
+    console.error("Months validation failed: " + table.title + " needs each month January-December once.");
+    process.exit(1);
+  }
+}
+console.log("Months validation passed.");
+
 // A clock table (Hours, js/vocab/render.js clockCell): every hour from 1 to
 // 12 once ("4 o'clock"), so no place on the dial is empty or doubled; and
 // Minutes' slices (minutesCell): 1-10 and every five minutes to 55 once

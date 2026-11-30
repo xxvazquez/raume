@@ -467,7 +467,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'months' ? monthsCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -486,6 +486,22 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell cal-day"><button type="button" class="shape-btn cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
       '<span class="cal-num">' + day + '</span>' +
+      '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
+      '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="shape-ans"><span class="cal-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
+  }
+  // A table with view: "months" (Months of the Year) shows the year as
+  // calendar tiles: the month's English name where the calendar has its
+  // date, then the reading over the kanji and the tapped romaji, irregular
+  // months (しがつ, しちがつ, くがつ) red. 何月 has no month and stays in
+  // the list only.
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthsCell(row) {
+    if (MONTHS.indexOf(row.english) === -1) return '';
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    return '<td class="shape-cell cal-day"><button type="button" class="shape-btn cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      '<span class="cal-num cal-month">' + esc(row.english) + '</span>' +
       '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
       '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="shape-ans"><span class="cal-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
@@ -836,7 +852,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="shape-ans"><span class="min-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', months: 'Year', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';

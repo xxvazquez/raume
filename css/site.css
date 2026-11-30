@@ -3405,9 +3405,11 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody { grid-template-columns: minmax(0, 1fr); }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody td.shape-cell { display: flex; flex-direction: column; height: 100%; }
 }
-/* From iPad width: the calendar's week, two counters side by side. */
+/* From iPad width: the calendar's week, the year four months a row, two
+   counters side by side. */
 @media screen and (min-width: 768px) {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="calendar"] .vocab tbody { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="months"] .vocab tbody { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 560px; margin: 0 auto; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* A shape view's tappable parts: a tap plays the word and shows its romaji
@@ -3431,6 +3433,9 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 .cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .cal-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
 .cal-jp { font-size: 15px; line-height: 1.25; }
+/* Months of the Year: the month's name where a day has its date, a step
+   down so September fits a phone's third of the card. */
+.cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
 /* An irregular reading in the calendar: its date, reading and kanji in the
