@@ -333,6 +333,45 @@ async function main() {
   })());
   check("a closed kanji table is closed: its grid's display never outranks .collapsed", allCssRules.some(r =>
     r.selectorText === "body:not(.is-searching) .table-section.collapsed .vocab.vocab-kanji" && r.style.display === "none"));
+  check("Days of the Month opens as a calendar: Calendar | List under its title, a cell per date (31, not 何日) with the date, the reading over the kanji and the romaji, irregular days marked; a tap plays it and shows the romaji", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const cells = [...s.querySelectorAll("tbody td.cal-day")];
+    const first = cells[0] && cells[0].querySelector(".cal-day-btn");
+    const nan = [...s.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword")?.textContent.includes("何日"));
+    if (!seg || !first || !nan) return false;
+    const pressed = [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed")).join(",");
+    first.click();
+    const shown = first.classList.contains("cal-on");
+    first.click();
+    return s.classList.contains("view-cal") && pressed === "calendar:true,list:false" && cells.length === 31 && !nan.querySelector(".cal-day")
+      && first.querySelector(".cal-num").textContent === "1" && first.querySelector(".cal-rd").textContent === "ついたち"
+      && first.querySelector(".cal-jp").textContent === "一日" && first.querySelector(".cal-ro").textContent === "tsuitachi"
+      && first.dataset.jpSpeak === "ついたち" && first.closest("tr").classList.contains("irregular-row")
+      && !cells[10].closest("tr").classList.contains("irregular-row") && shown && !first.classList.contains("cal-on");
+  })());
+  check("the List segment shows the table's usual rows and is remembered per device; Calendar puts a 31st → 1st sort back in date order", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
+    const seg = s && s.querySelector(":scope > .view-seg");
+    if (!seg) return false;
+    // undefined = storage inaccessible in this page (the view then lasts the session only).
+    const views = () => { const v = readLocalStorage("raume-table-views"); return v === undefined ? undefined : JSON.parse(v || "{}"); };
+    seg.querySelector('[data-view="list"]').click();
+    const stored = views();
+    const listed = !s.classList.contains("view-cal") && seg.querySelector('[data-view="list"]').getAttribute("aria-pressed") === "true"
+      && (stored === undefined || (stored["26"] === "list" && !window.RaumeStudy.vocab.tableViewIsCalendar("26")));
+    const sort = s.querySelector(".sort-button");
+    sort.dataset.sortDir = "asc";
+    window.RaumeStudy.vocab.sortTableFromButton(sort);
+    const reversed = s.querySelector("tbody tr .cal-num")?.textContent === "31";
+    seg.querySelector('[data-view="calendar"]').click();
+    return listed && reversed && s.classList.contains("view-cal") && s.querySelector("tbody tr .cal-num").textContent === "1"
+      && (stored === undefined || !("26" in views()));
+  })());
+  check("the calendar is screen-only and steps aside for a search: its grid rules sit behind body:not(.is-searching) inside @media screen", allCssRules.some(r =>
+    r.selectorText === "body:not(.is-searching) .table-section.view-cal .vocab tbody" && r.style.display === "grid" && r.parentRule && /screen/.test(r.parentRule.conditionText || r.parentRule.media?.mediaText || "")));
   check("the Kanji section: 102 N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
     const kanjiSecs = [...document.querySelectorAll('#vocabulary .table-section[data-category="N5 Kanji"]')];
     const rows = kanjiSecs.flatMap(s => [...s.querySelectorAll("tbody tr")]);

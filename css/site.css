@@ -3343,6 +3343,60 @@ body:not(.is-searching) .vocab.vocab-kanji .kanji-gloss {
   overflow-wrap: anywhere;
 }
 body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: none; }
+
+/* Calendar view (a table with view: "calendar" -- Days of the Month; see
+   js/vocab/render.js calendarCell). The same rows, laid out as a calendar
+   the way the Kanji tables lay theirs out as tiles: three days a row on a
+   phone, a week from iPad width (にじゅういちにち needs ~90px). Each day is its date, then its reading
+   over the kanji, and the romaji a tap shows. A search or a print shows
+   the list. */
+.view-seg { display: none; }
+.table-section:not(.collapsed) > .view-seg {
+  display: flex; gap: 2px; margin: 10px 0 12px; padding: 2px; border-radius: 999px; background: var(--seg-track);
+}
+body.is-searching .table-section > .view-seg { display: none; }
+.view-seg button {
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--ink); font: 400 13px/1 var(--font-ui);
+}
+.view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
+.vocab td.cal-day { display: none; }
+@media screen {
+  body:not(.is-searching) .table-section.view-cal:not(.collapsed) .vocab,
+  body:not(.is-searching) .table-section.view-cal .vocab tbody { display: block; }
+  body:not(.is-searching) .table-section.view-cal .vocab thead { display: none; }
+  body:not(.is-searching) .table-section.view-cal .vocab tbody {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 16px 16px;
+  }
+  body:not(.is-searching) .table-section.view-cal .vocab tbody tr:not(:has(> td.cal-day)) { display: none; }
+  body:not(.is-searching) .table-section.view-cal .vocab tbody td:not(.cal-day) { display: none; }
+  body:not(.is-searching) .table-section.view-cal .vocab tbody td.cal-day {
+    display: block; padding: 0 !important; border: 0; border-radius: 14px; background: var(--group-ground);
+  }
+}
+@media screen and (min-width: 768px) {
+  body:not(.is-searching) .table-section.view-cal .vocab tbody { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+/* Each day is a tile, as a kanji is in the Kanji tables -- top-aligned, so
+   the dates in a row stay on one line when a tap adds a day's romaji. */
+.cal-day-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; height: 84px;
+  padding: 12px 4px 0; border: 0; border-radius: inherit; background: transparent; color: var(--ink); cursor: pointer;
+  font-feature-settings: "palt";
+}
+@media (hover: hover) { .cal-day-btn:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
+@media (hover: none) { .cal-day-btn:active { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
+.cal-day-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+/* The date leads, one step above the kanji (the list's 15px Japanese). */
+.cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.cal-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
+.cal-jp { font-size: 15px; line-height: 1.25; }
+.cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
+.cal-day-btn.cal-on .cal-ro { display: block; }
+/* An irregular reading in the calendar: its date, reading and kanji in the
+   irregular red, as an irregular row's text is in the list. */
+.irregular-row .cal-num, .irregular-row .cal-rd, .irregular-row .cal-jp { color: var(--irregular-ink); }
+body.hide-furigana .cal-rd { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */

@@ -178,6 +178,22 @@ per section, a more saturated sibling of its tone (`--tint-vocabulary`
 `#6650A6`; lighter in dark): the muted `-strong` tones sat too close to ink
 to read as "tap me". Each clears 4.5:1 on the card and the grouped ground.
 
+### Calendar view
+
+A table whose content is a calendar (`view: "calendar"` — Days of the Month)
+opens on a **Calendar | List** segmented control under its title, Calendar
+first (the last choice is kept per device). The calendar is the kanji grid's
+idiom applied to dates: `--group-ground` tiles (14px radius, 8px apart, on the
+card's 16px edge), three a row on a phone — a seven-wide week squeezes
+にじゅういちにち below a readable size — and a week from 768px. A tile is
+top-aligned: the date at 16px in ink (one step above the 15px Japanese, so it
+leads without shouting), then the reading at 11px in the furigana tone on a
+line of its own over the kanji at 15px — a `<ruby>` would space 二十八日 out to
+its reading's width. Irregular days take the irregular red on date, reading
+and kanji, as an irregular row's text does in the list; no wash. A tap plays
+the day and shows its romaji (11px italic) under the kanji without moving
+the row. Search and print show the list; 何日 (no date) is in the list only.
+
 ### Kanji grid and sheet
 
 A Kanji table is a row like any other table's -- same tile, title, ⋯, print

@@ -895,7 +895,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.querySelectorAll('#vocabulary tbody tr[data-vocab-id]').forEach(old => {
         if (old.dataset.vocabId !== id) return;
         const tmp = document.createElement('tbody');
-        tmp.innerHTML = vocab.rowHtml(row);
+        tmp.innerHTML = vocab.rowHtml(row, old.closest('.table-section'));
         const tr = tmp.firstElementChild;
         if (!tr) return;
         tr.className = old.className;
@@ -1888,6 +1888,23 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   });
 
+  // A calendar table's Calendar | List switch (js/vocab/render.js
+  // calendarCell). The calendar reads in date order, so coming back to it
+  // from a list sorted 31st → 1st puts the rows back in order first.
+  function setTableView(section, view) {
+    if (!section) return;
+    const cal = view === 'calendar';
+    if (cal) {
+      const sort = section.querySelector('.sort-button.active');
+      if (sort && sort.dataset.sortDir === 'desc') vocab.sortTableFromButton(sort);
+    }
+    section.classList.toggle('view-cal', cal);
+    section.querySelectorAll('.view-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    });
+    vocab.storeTableView(section.dataset.table, view);
+  }
+
   // CSP-safe delegated event wiring for the generated vocabulary controls.
   document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('click', function (event) {
@@ -1918,6 +1935,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         closeSectionMenus();
         closeOptionsSheet();
         printScope(el.dataset.scope);
+      } else if ((el = t.closest('.view-seg button'))) {
+        event.stopPropagation();
+        setTableView(el.closest('.table-section'), el.dataset.view);
+      } else if ((el = t.closest('.cal-day-btn'))) {
+        // A day in the calendar: plays it and shows (or hides) its romaji.
+        event.stopPropagation();
+        el.classList.toggle('cal-on');
+        window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
