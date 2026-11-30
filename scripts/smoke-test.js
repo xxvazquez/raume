@@ -2028,7 +2028,16 @@ async function main() {
       const names = g ? [...g.querySelectorAll(".opt-legend-name")].map(n => n.textContent) : [];
       return names.join() === "Known,Tricky,Irregular" && g.querySelectorAll(".opt-swatch").length === 3;
     })());
+    const ring = sec.querySelector(":scope > .section-head > .table-ring");
+    const total = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === sec.dataset.table).rows.length;
+    check("...and its table's row gets a mastery ring, named by its numbers (1 of N known), a known arc and a track -- no inline style",
+      !!ring && !ring.hidden && ring.getAttribute("role") === "img" && ring.getAttribute("aria-label") === "1 of " + total + " known"
+      && !!ring.querySelector(".ring-known") && !!ring.querySelector(".ring-track") && !ring.querySelector("[style]"));
+    check("Highlight progress hides the rings with the washes, and print leaves them out",
+      allCssRules.some(r => r.selectorText === "body.no-progress-hl #vocabulary .table-ring" && r.style.display === "none"));
     const label2 = menuAct("known");
+    check("with nothing known or studied, no table shows a ring (not a page of empty ones)",
+      !document.querySelector("#vocabulary .table-ring:not([hidden])"));
     check("...and Mark as not known takes it back off", label2 === "Mark as not known" && !row.classList.contains("known-row")
       && !row.querySelector("td.jp").hasAttribute("aria-description"));
     const hl = document.getElementById("progressHlToggle");
@@ -3261,6 +3270,28 @@ async function main() {
     } catch (e) { /* no usable localStorage here */ }
     window.RaumeStudy.vocab.refreshKnownRows();
     return before && after && knownWins;
+  })());
+
+  check("a table's mastery ring counts its words known, tricky and still learning from the same cards", (() => {
+    const cards = window.RaumeStudy.flashcards.store.getCache().cards;
+    const kk = window.RaumeStudy.knownKanji;
+    const card = Object.values(cards).find(c => c.active && !kk.entry(c.vocabId)); // not marked known by the checks above
+    if (!card) return false;
+    const table = window.RaumeStudy.data.vocabularyTables.find(t => (t.rows || []).some(r => r.id === card.vocabId));
+    const ring = () => document.querySelector('#vocabulary .table-section[data-table="' + table.id + '"] > .section-head > .table-ring');
+    const was = { state: card.state, stability: card.stability, reps: card.reps, lapses: card.lapses };
+    Object.assign(card, { state: 1, reps: 1, lapses: 0 });
+    window.RaumeStudy.vocab.refreshKnownRows();
+    const learning = ring().getAttribute("aria-label");
+    const node = ring().querySelector("svg");
+    window.RaumeStudy.vocab.refreshKnownRows();
+    const untouched = ring().querySelector("svg") === node; // same counts: not repainted
+    card.lapses = 2;
+    window.RaumeStudy.vocab.refreshKnownRows();
+    const tricky = ring().getAttribute("aria-label");
+    Object.assign(card, was);
+    window.RaumeStudy.vocab.refreshKnownRows();
+    return /^\d+ of \d+ known.*, 1 learning$/.test(learning) && untouched && /, 1 tricky/.test(tricky);
   })());
 
   console.log("Flashcards: guest-mode backup & restore");

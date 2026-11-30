@@ -411,6 +411,14 @@ and Help.
   (`--tricky-bg`: `--fc-hard` at 20% on paper, 24% in dark), announced as
   "Tricky". Known wins. Options › Study ›
   **Highlight progress** turns both washes off together (`body.no-progress-hl`).
+- **Table rings** (`.table-ring`, render.js `tableRingHtml`): a 20px
+  Activity-style ring on each Vocabulary table's row, before the chevron —
+  known in `--right`, tricky in `--fc-hard`, learning in `--right` at 35% on
+  the `--row-line` track, 3.5px stroke from twelve o'clock. Its label is the
+  numbers (`role="img"`, so a hold or hover names it). Counts come from
+  `refreshKnownRows` in one pass over the dataset and only rings whose
+  counts moved repaint. None at all until something is studied or known;
+  Highlight progress and print hide them.
 - **Sentence tables** (`tableClass: "vocab-sentences"` — Everyday
   Sentences, or a table of my own that is mostly sentences): stacked rows, not two columns —
   the Japanese full width at 17px / line-height 1.9 (at 16 a reading like わたし

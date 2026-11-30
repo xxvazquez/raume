@@ -439,7 +439,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function refreshKnownRows(root) {
     const cards = activeFlashcards();
     const mastered = masteredVocab(cards), tricky = trickyVocab(cards);
-    const scope = root && root.querySelectorAll ? root : document.getElementById('vocabulary');
+    const whole = !(root && root.querySelectorAll);
+    if (whole) refreshTableRings(cards, mastered, tricky);
+    const scope = whole ? document.getElementById('vocabulary') : root;
     if (!scope) return;
     scope.querySelectorAll('tbody tr[data-vocab-id]:not(.kanji-tile)').forEach(function (tr) {
       const known = wordKnown(tr.dataset.vocabId, mastered);
@@ -452,6 +454,48 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (known || isTricky) jp.setAttribute('aria-description', known ? 'Known' : 'Tricky');
         else jp.removeAttribute('aria-description');
       }
+    });
+  }
+  // The Vocabulary rows' mastery rings: per table, its words known, tricky,
+  // learning (a card reviewed at least once) and not studied yet -- the
+  // same tests as the washes, from the cards already read above, so a
+  // review costs one pass over the dataset's rows (no DOM read), and only
+  // the rings whose counts moved are repainted. Built rows aren't needed:
+  // a closed table counts too.
+  function studiedVocab(cards) {
+    const out = {};
+    if (!cards) return out;
+    Object.keys(cards).forEach(function (k) {
+      const c = cards[k];
+      if (c && c.active && ((c.reps || 0) > 0 || c.state)) out[c.vocabId] = true;
+    });
+    return out;
+  }
+  function refreshTableRings(cards, mastered, tricky) {
+    const root = document.getElementById('vocabulary');
+    if (!root || !vocab.setTableRing) return;
+    const studied = studiedVocab(cards);
+    const progress = {};
+    let any = false;
+    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      if (vocab.sectionOf && vocab.sectionOf(t.category) !== 'vocabulary') return;
+      const p = { total: 0, known: 0, tricky: 0, learning: 0 };
+      (t.rows || []).forEach(function (r) {
+        if (!r || !r.id) return;
+        p.total++;
+        if (wordKnown(r.id, mastered)) p.known++;
+        else if (tricky[r.id]) p.tricky++;
+        else if (studied[r.id]) p.learning++;
+      });
+      if (p.known || p.tricky || p.learning) any = true;
+      progress[String(t.id)] = p;
+    });
+    // Nothing studied and nothing marked: no rings at all, rather than a
+    // page of empty ones.
+    vocab.tableProgress = any ? progress : {};
+    root.querySelectorAll('.table-section[data-section="vocabulary"]').forEach(function (sec) {
+      const p = vocab.tableProgress[sec.dataset.table];
+      vocab.setTableRing(sec, p && p.total ? p : null);
     });
   }
   vocab.refreshKnownRows = function () { refreshKnownRows(); };
