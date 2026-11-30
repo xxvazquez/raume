@@ -881,6 +881,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="section-toggle-icon">' + CHEVRON_ICON + '</span>' +
       '<span class="section-title-text" id="secttl-' + o.id + '">' + esc(title) + '</span>' +
       '</button></' + hTag + '>' +
+      (controls.addTable && o.section === 'vocabulary' ? tableRingHtml(o.id) : '') +
       '<div class="controls">' + ctrlParts.join('') + '</div></div>' + viewSeg +
       // aria-labelledby the visible title so a screen reader announces the table
       // by name ("Cooking Ingredients, table") instead of a bare "table".
@@ -889,6 +890,52 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '</tr></thead><tbody>\n    ' +
       o.rowsHtml + '\n  </tbody></table></section>';
   }
+  // Mastery ring on a Vocabulary table's row: how much of the table I know,
+  // like an Activity ring -- known green, then tricky amber, then the words
+  // I'm still learning in a pale green, on a grey track (not studied yet).
+  // The counts come from interactions.js (refreshKnownRows, the same test
+  // as the row washes) into vocab.tableProgress; a re-render reuses them, so
+  // building a section never recounts cards. Hidden until there's anything
+  // to show (no flashcards and nothing marked known).
+  var RING_R = 7.5, RING_C = 2 * Math.PI * RING_R;
+  vocab.tableProgress = {};
+  function ringArc(cls, from, len) {
+    if (len <= 0) return '';
+    return '<circle class="' + cls + '" cx="10" cy="10" r="' + RING_R + '" stroke-dasharray="' +
+      (len * RING_C).toFixed(2) + ' ' + RING_C.toFixed(2) + '" stroke-dashoffset="' + (-from * RING_C).toFixed(2) + '"/>';
+  }
+  function ringLabel(p) {
+    var parts = [p.known + ' of ' + p.total + ' known'];
+    if (p.tricky) parts.push(p.tricky + ' tricky');
+    if (p.learning) parts.push(p.learning + ' learning');
+    return parts.join(', ');
+  }
+  function ringInner(p) {
+    var n = p.total || 1, k = p.known / n, t = p.tricky / n, l = p.learning / n;
+    return '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><g transform="rotate(-90 10 10)">' +
+      '<circle class="ring-track" cx="10" cy="10" r="' + RING_R + '"/>' +
+      ringArc('ring-known', 0, k) + ringArc('ring-tricky', k, t) + ringArc('ring-learning', k + t, l) +
+      '</g></svg>';
+  }
+  function tableRingHtml(id) {
+    var p = vocab.tableProgress[String(id)];
+    return p && p.total ? '<span class="table-ring" role="img" data-key="' + [p.total, p.known, p.tricky, p.learning].join() +
+      '" aria-label="' + ringLabel(p) + '">' + ringInner(p) + '</span>'
+      : '<span class="table-ring" role="img" hidden></span>';
+  }
+  // Repaint one row's ring in place; nothing happens when its counts haven't
+  // changed (a review touches one word, so most rings stay as they are).
+  vocab.setTableRing = function (section, p) {
+    var el = section.querySelector(':scope > .section-head > .table-ring');
+    if (!el) return;
+    var key = p ? [p.total, p.known, p.tricky, p.learning].join() : '';
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    if (!p) { el.hidden = true; el.removeAttribute('aria-label'); el.innerHTML = ''; return; }
+    el.innerHTML = ringInner(p);
+    el.setAttribute('aria-label', ringLabel(p));
+    el.hidden = false;
+  };
   // Sentence tables (my own, see js/vocab/custom-vocab.js) keep their
   // authored order -- a run of sentences reads in the order it was written.
   // Kanji tables keep theirs too: 一 二 三 in order, not eight, five, four.

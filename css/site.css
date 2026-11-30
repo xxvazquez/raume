@@ -3860,6 +3860,22 @@ button .particle[data-r], button .kr { cursor: inherit; }
   body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row > td { background: var(--tricky-bg) !important; }
 }
 
+/* Mastery ring (render.js tableRingHtml): on each Vocabulary table's row,
+   before the chevron, how much of the table I know -- known in the right-
+   answer green (the wash's own green, at full strength), tricky in the Hard amber, still learning in a paler green, the
+   rest a grey track. The same colours as the row washes, so the Options
+   sheet's Row colours names them, and Highlight progress hides the rings
+   with the washes. Its numbers are its label (VoiceOver, a hold, hover).
+   Screen only: a printed table has no progress on it (the print block). */
+#vocabulary .table-ring { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; margin-right: 6px; }
+#vocabulary .table-ring[hidden] { display: none; }
+.table-ring circle { fill: none; stroke-width: 3.5; }
+.table-ring .ring-track { stroke: var(--row-line); }
+.table-ring .ring-known { stroke: var(--right); }
+.table-ring .ring-tricky { stroke: var(--fc-hard); }
+.table-ring .ring-learning { stroke: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+body.no-progress-hl #vocabulary .table-ring { display: none; }
+
 /* Search match: a warm muted-terracotta highlight -- the one warm note on
    the page, so a hit is unmistakable against the cool greys. No bold. */
 mark.search-hit {
@@ -4083,6 +4099,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
 
 /* --- Print: a clean A4 reference sheet ------------------------- */
 @media print {
+  #vocabulary .table-ring { display: none; }
   /* Paper is set at the design sizes, whatever the phone's text size. */
   :root { --dt: 1 !important; }
   /* An open table's title row is sticky on screen, offset by the nav +
