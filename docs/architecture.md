@@ -615,8 +615,8 @@ data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTIC
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures): vocab id ->
                         the inside of a 100x100 SVG, raume's own (CC BY-NC-SA); a word in
-                        another table borrows its twin's picture by its written form
-                        (crosswords.js pictureKey)
+                        another table borrows its twin's picture by its written form, and a
+                        synonym is "=<twin's id>" (crosswords.js pictureKey)
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below
