@@ -2004,7 +2004,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.shape-btn'))) {
         // A day in the calendar, a counter's tile, an hour or a minute on
         // the clock, a こそあど word, a position, a person: plays it and
-        // shows (or hides) its romaji. On the clock it also turns the hands
+        // shows its romaji; the second tap only hides the romaji again. On the clock it also turns the hands
         // -- an hour to its o'clock, a minute's hand to it, the hour hand
         // moving on with it.
         event.stopPropagation();
@@ -2012,7 +2012,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const dial = el.closest('tbody');
         if (el.dataset.hour) { dial.dataset.hour = el.dataset.hour; delete dial.dataset.minute; }
         if (el.dataset.minute) dial.dataset.minute = el.dataset.minute;
-        window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
+        if (el.classList.contains('shape-on')) window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
