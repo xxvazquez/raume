@@ -245,7 +245,7 @@ the first sound of every word in the column, darkened 30% toward ink so it
 reads as text (plain in dark). A hairline `--line` track joins the three
 glyphs, each ringed in the card's white -- the distance axis, near to far,
 with no illustration. The grid stops at 520px, so an iPad keeps it a compact
-table. A tapped word takes a 16% wash of its column's hue and shows its romaji.
+table. A tapped word takes a 16% wash of its column's hue and opens its answer.
 
 ### Directions pictures
 
@@ -260,7 +260,13 @@ pictograms (`scripts/note_kit.py` PICT, plus まんなか and むこう): the bo
 in the tint, as two CSS masks, so they follow dark mode and no row carries an
 inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
 columns wide where they do on a compass, round a tint needle pointing north.
-A tapped word shows its romaji.
+The words hang from the picture, a reading line kept even when a word has none
+(まんなか), so the words in a row line up whatever a tap opens under them.
+A tapped word opens its answer (here and in the こそあど grid, whose tiles show
+no meaning of their own): a white chip under the word, inset 4px, 8px radius,
+holding the romaji (11px italic) and the English (11px `--ink-2`), a note on a
+line of its own in `--faint` -- what the tap opened stands apart from the word.
+Show romaji opens the chip with the romaji alone.
 
 ### Opposites
 

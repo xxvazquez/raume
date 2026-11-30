@@ -564,10 +564,10 @@ async function main() {
     return s.classList.contains("view-shape") && s.dataset.view === "directions" && pressed === "directions:true:Pictures,list:false:List"
       && pos && compass && !s.querySelector("tbody svg") && s.querySelectorAll("td.dir-cell").length === 18
       && ue.querySelector(".dir-rd").textContent === "うえ" && ue.querySelector(".dir-jp").textContent === "上"
-      && !naka.querySelector(".dir-rd") && naka.querySelector(".dir-jp").textContent === "まんなか"
+      && naka.querySelector(".dir-rd").textContent === "" && naka.querySelector(".dir-jp").textContent === "まんなか"
       && btn.dataset.jpSpeak === "まえ" && btn.querySelector(".dir-ro").textContent === "mae" && shown && !btn.classList.contains("shape-on")
       && btn.querySelector(".shape-en").textContent === "front, before" && has(".shape-btn.shape-on .shape-en", "display", "block")
-      && s.querySelector("td.dir-chikaku .shape-en-note")?.textContent === "the area near a place"
+      && s.querySelector("td.dir-chikaku .shape-en-note")?.textContent === "the area near a place" && !!btn.querySelector(".shape-ans .shape-en")
       && order.every(k => /--dir-box/.test(rule(".dir-" + k)?.cssText || "") && /--dir-dot/.test(rule(".dir-" + k)?.cssText || ""))
       && has("body.show-romaji .dir-ro", "display", "block") && has("body.hide-japanese .dir-jp", "visibility", "hidden");
   })());
