@@ -236,7 +236,8 @@ and deleting need a connection and say so when they fail.
   `article.rn` (made by `scripts/note_kit.py`) is drawn into the page itself
   after an allowlist pass: text markup, ruby and simple SVG shapes only, and
   only `class`, `lang`, `data-tile` (a known tile hue), ARIA labels and SVG
-  geometry attributes — scripts, styles, `style=""`, `on*`, links, images and
+  geometry and paint attributes (fill, stroke… with plain values only, never
+  a `url(…)`) — scripts, styles, `style=""`, `on*`, links, images and
   embeds go. Its look is `.rn` in `css/site.css`; its study controls
   (`raume-notes-study` in `localStorage`), tap-to-reveal and tap-to-hear
   (`shared.speech`) are `notes.js`.
@@ -274,7 +275,7 @@ and deleting need a connection and say so when they fail.
   on a word listed in two word lists (`tiles`): a class note lists each
   word once, so it reviews at a glance. The kit's docstring holds the
   house rules every note follows (one shape, no word lists, each thing said
-  once, no arrows — pairs are two columns, emoji where they help, no empty
+  once, no arrows — pairs are two columns, a row led by one of raume's own drawings (`PICS`, the Pictures game's style; never an emoji) where it helps, no empty
   tips, consistent spelling, sentence romaji capitalised with a full stop,
   meanings split by commas); `render()` stops on the ones it can check. A lesson note is
   named by its date — "Sat 21 Nov 2026" (`lesson_name`; notes saved earlier as "Sat, Nov 21st 2026" count too, and the app shows either as the device writes dates) — in its

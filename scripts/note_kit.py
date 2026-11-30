@@ -52,9 +52,11 @@ easy to review. render() stops on the ones marked (checked):
    pairs are two columns, laid out as iOS would: lst(..., head=["Polite",
    "Casual"]), each row one pair. Short pairs stay two columns on a phone
    too (PAIR_CHARS): space a long phrase as a textbook does so it fits.
-6. Visual first: a leading emoji or glyph on rows where one helps the
-   eye (greetings, Q&A drills, objects), a short label where a time or
-   kind matters, coloured highlights (hl) on the part that changes.
+6. Visual first: a leading picture on rows where one helps the eye
+   (greetings, Q&A drills, objects) -- raume's own drawings (PICS), never
+   an emoji (checked); a short label where a time or kind matters,
+   coloured highlights (hl) on the part that changes. Missing a picture?
+   Draw it into PICS in the same style.
 7. A tip is a short rule plus examples, one per line, never Japanese run
    into the sentence. No empty tips: a tip with nothing to add is cut.
 8. Japanese: furigana on every kanji (checked), raume's N5 kanji only,
@@ -324,7 +326,8 @@ def _short_pairs(rows):
 
 def lst(rows, cols="qa", head=None, lead="em"):
     """rows: [(lead, [cell, ...])]. cols 'qa' = question + answer, 'one' = one column.
-    lead: 'em' (an emoji), 'num' (a numbered dot) or 'lbl' (a short label)."""
+    lead: 'em' (a picture: a PICS name, or a short glyph), 'num' (a
+    numbered dot) or 'lbl' (a short label)."""
     h = ""
     if head:
         h = '<div class="rn-r rn-hdr"><div></div>' + "".join(f"<div>{x}</div>" for x in head) + "</div>"
@@ -337,7 +340,8 @@ def lst(rows, cols="qa", head=None, lead="em"):
             cells[-1] = cells[-1].replace('class="rn-st"', 'class="rn-st rn-ans"', 1)
         elif cols == "one":
             cells = [c.replace('class="rn-st"', 'class="rn-st rn-ans"', 1) for c in cells]
-        out.append(f'<div class="rn-r"><div class="rn-lead rn-{lead}">{l}</div>' + "".join(cells) + "</div>")
+        kind = "pic" if lead == "em" and l in PICS else lead
+        out.append(f'<div class="rn-r"><div class="rn-lead rn-{kind}">{pic(l) if kind == "pic" else l}</div>' + "".join(cells) + "</div>")
     extra = " rn-labelled" if lead == "lbl" else ""
     if cols == "qa" and _short_pairs(rows):
         extra += " rn-pairs"
@@ -547,6 +551,134 @@ PICT = {
 }
 
 
+# ── pictures ───────────────────────────────────────────────
+# A list row leads with one of raume's own drawings, never an emoji: the
+# Pictures game's style (data/pictures.js) -- flat soft fills on a 100-unit
+# square, a hairline only on white shapes, a faint ground shadow; raume
+# puts them on the same pale ground square. lst() draws any lead named
+# here; render() stops on an emoji.
+_S = '<ellipse cx="50" cy="86" rx="28" ry="4" opacity=".08"/>'
+_W = ' fill="#fff" stroke="#e3dccf" stroke-width="1.5"'
+_SKIN, _SKIN2, _HAIR = "#f2c9a5", "#e6b48e", "#5a4034"
+PICS = {
+    "ball": _S + f'<circle cx="50" cy="54" r="28"{_W}/>'
+            '<path d="M50 45l8.6 6.2-3.3 10.1H44.7l-3.3-10.1Z" fill="#3a3d42"/>'
+            '<path d="M50 45V33M58.6 51.2l11-3.6M55.3 61.3l6.8 9.4M44.7 61.3l-6.8 9.4M41.4 51.2l-11-3.6" stroke="#3a3d42" stroke-width="1.6"/>'
+            '<path d="M45 28.5c3-1 7-1 10 0l-1.5 5h-7ZM72.5 43c1.5 3 2.5 7 2.3 10.5l-5.3-1.3-1.2-6.5ZM63 76c-3 2-6.5 3.5-10 4l.8-5 5.6-2.4ZM37 76c3 2 6.5 3.5 10 4l-.8-5-5.6-2.4ZM27.5 43c-1.5 3-2.5 7-2.3 10.5l5.3-1.3 1.2-6.5Z" fill="#3a3d42"/>',
+    "books": _S + '<rect x="22" y="38" width="13" height="46" rx="2" fill="#7093be"/><rect x="36" y="30" width="11" height="54" rx="2" fill="#d0584e"/>'
+             '<rect x="48" y="42" width="13" height="42" rx="2" fill="#7aa860"/>'
+             '<rect x="63" y="36" width="12" height="47" rx="2" fill="#e3b53a" transform="rotate(14 69 83)"/>'
+             '<path d="M22 46h13M22 76h13M36 38h11M36 76h11M48 50h13M48 76h13" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>',
+    "plate": _S + f'<circle cx="50" cy="56" r="22"{_W}/><circle cx="50" cy="56" r="14" fill="none" stroke="#e3dccf" stroke-width="1.5"/>'
+             '<path d="M14 30v12M18 30v12M22 30v12M14 42c0 4 8 4 8 0" stroke="#a39d92" stroke-width="2" fill="none" stroke-linecap="round"/>'
+             '<rect x="16.3" y="44" width="3.4" height="38" rx="1.7" fill="#a39d92"/>'
+             '<path d="M84 28c-5 4-7 14-6 24h6Z" fill="#c9c3b9"/><rect x="78.2" y="50" width="3.6" height="32" rx="1.8" fill="#a39d92"/>',
+    "hearts": _S + '<path d="M46 80C27 67 18 57 18 45c0-8 6-14 13.5-14 6.5 0 11 3.8 14.5 9.5 3.5-5.7 8-9.5 14.5-9.5C68 31 74 37 74 45c0 12-9 22-28 35Z" fill="#d0584e"/>'
+              '<path d="M30 42c1-3 3-5 6-5.5" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>'
+              '<path d="M72 44c-8-5.6-12-10-12-15 0-3.4 2.6-6 5.7-6 2.7 0 4.6 1.6 6.3 4 1.6-2.4 3.5-4 6.2-4 3.2 0 5.8 2.6 5.8 6 0 5-4 9.4-12 15Z" fill="#f08a5d"/>',
+    "coffee": _S + '<path d="M40 30c-3-4 3-6 0-10M50 30c-3-4 3-6 0-10M60 30c-3-4 3-6 0-10" stroke="#a39d92" stroke-width="2" fill="none" stroke-linecap="round"/>'
+              f'<ellipse cx="48" cy="76" rx="28" ry="5"{_W}/><path d="M66 46c9 0 10 14-2 14" stroke="#e3dccf" stroke-width="4" fill="none"/>'
+              f'<path d="M30 42h36v16c0 10-8 16-18 16s-18-6-18-16Z"{_W}/><ellipse cx="48" cy="42" rx="18" ry="4" fill="#7a4a30"/>',
+    "mother": f'<path d="M33 44c0-14 7-22 17-22s17 8 17 22v20c-6 3-28 3-34 0Z" fill="{_HAIR}"/>'
+              '<path d="M22 86c0-14 12-22 28-22s28 8 28 22Z" fill="#d0584e"/>'
+              f'<path d="M44 52h12v12c0 4-12 4-12 0Z" fill="{_SKIN2}"/><ellipse cx="50" cy="42" rx="12" ry="13" fill="{_SKIN}"/>'
+              f'<path d="M37 41c1-10 7-15 13-15s12 5 13 14c-7-1-12-4-15-9-3 5-6 8-11 10Z" fill="{_HAIR}"/>'
+              '<circle cx="45.5" cy="44" r="1.4" fill="#4a3a33"/><circle cx="54.5" cy="44" r="1.4" fill="#4a3a33"/>'
+              '<path d="M47 49.5c2 1.5 4 1.5 6 0" stroke="#c0705a" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+              '<path d="M40 74l10 6 10-6" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    "newspaper": _S + f'<rect x="20" y="24" width="60" height="58" rx="3"{_W}/><rect x="26" y="30" width="48" height="7" rx="1.5" fill="#3a3d42"/>'
+                 '<rect x="26" y="42" width="20" height="16" rx="1.5" fill="#a9bfdc"/><path d="M26 55l7-6 5 4 4-3 4 3" stroke="#7093be" stroke-width="1.5" fill="none"/>'
+                 '<path d="M51 44h23M51 49h23M51 54h18M26 64h48M26 69h48M26 74h36" stroke="#c9c3b9" stroke-width="2" stroke-linecap="round"/>',
+    "tv": _S + '<path d="M50 30L38 16M50 30l12-14" stroke="#4a4f57" stroke-width="2.5" stroke-linecap="round"/>'
+          '<rect x="16" y="30" width="68" height="44" rx="7" fill="#4a4f57"/><rect x="22" y="35" width="56" height="34" rx="4" fill="#7fb2d6"/>'
+          '<path d="M22 60l14-10 10 7 12-12 20 15v5c0 2-2 4-4 4H26c-2 0-4-2-4-4Z" fill="#7aa860"/><circle cx="66" cy="44" r="4" fill="#f0c94b"/>'
+          '<path d="M38 74l-4 8M62 74l4 8" stroke="#4a4f57" stroke-width="3" stroke-linecap="round"/>',
+    "cap": _S + '<path d="M30 46v15c0 6 9 11 20 11s20-5 20-11V46l-20 8Z" fill="#4a4f57"/>'
+           '<path d="M50 24l38 15-38 15-38-15Z" fill="#3a3d42"/>'
+           '<path d="M50 39l26 4v20" stroke="#e3b53a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+           '<path d="M73 62h6l1 10h-8Z" fill="#e3b53a"/><circle cx="50" cy="39" r="2.4" fill="#e3b53a"/>',
+    "friends": _S + f'<rect x="27" y="61" width="5" height="22" rx="2.5" fill="#4a4f57"/><rect x="35" y="61" width="5" height="22" rx="2.5" fill="#4a4f57"/>'
+               f'<rect x="60" y="61" width="5" height="22" rx="2.5" fill="#4a4f57"/><rect x="68" y="61" width="5" height="22" rx="2.5" fill="#4a4f57"/>'
+               '<rect x="24" y="40" width="19" height="27" rx="8" fill="#7093be"/><path d="M57 67l4-27h11l4 27Z" fill="#7aa860"/>'
+               '<path d="M42 50l8 6 8-6" stroke="#e6b48e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+               f'<circle cx="33.5" cy="30" r="8.5" fill="{_SKIN}"/><path d="M25 29c0-6 4-9.5 8.5-9.5S42 23 42 29c-4 0-8-2-9-5-1.5 3-4 5-8 5Z" fill="{_HAIR}"/>'
+               f'<path d="M57 34c0-9 4-14.5 9.5-14.5S76 25 76 34v6h-19Z" fill="#3e3130"/><circle cx="66.5" cy="30" r="8.5" fill="{_SKIN}"/>'
+               '<path d="M58 28c1-5 4-8 8.5-8s7.5 3 8.5 8c-6 0-10-2-12-5-1 3-3 5-5 5Z" fill="#3e3130"/>',
+    "book": _S + '<path d="M14 36v44c13-3 26-2 36 3 10-5 23-6 36-3V36Z" fill="#7093be"/>'
+            f'<path d="M50 32c-10-6-22-7-32-3v46c10-3 22-2 32 4Z"{_W}/><path d="M50 32c10-6 22-7 32-3v46c-10-3-22-2-32 4Z"{_W}/>'
+            '<path d="M24 40c7-2 14-1 20 1M24 48c7-2 14-1 20 1M24 56c7-2 14-1 20 1M24 64c7-2 14-1 20 1M56 41c6-2 13-3 20-1M56 49c6-2 13-3 20-1M56 57c6-2 13-3 20-1M56 65c6-2 13-3 20-1" stroke="#c9c3b9" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    "bento": _S + '<rect x="16" y="32" width="68" height="50" rx="8" fill="#c9473f"/><rect x="21" y="37" width="58" height="40" rx="4" fill="#5c3a32"/>'
+             f'<rect x="24" y="40" width="28" height="34" rx="3"{_W}/><circle cx="38" cy="57" r="4.5" fill="#d0584e"/>'
+             '<rect x="55" y="40" width="21" height="16" rx="3" fill="#f0c94b"/><path d="M60 40v16M66 40v16M71 40v16" stroke="#e3b53a" stroke-width="1.2"/>'
+             '<rect x="55" y="58" width="21" height="16" rx="3" fill="#7aa860"/><circle cx="61" cy="64" r="3.5" fill="#ee8a35"/><circle cx="69" cy="68" r="3" fill="#ee8a35"/>',
+    "house": _S + '<rect x="62" y="28" width="8" height="16" rx="1" fill="#a9453e"/>'
+             '<rect x="26" y="46" width="48" height="38" fill="#f1e4cf"/>'
+             '<path d="M18 50l32-26 32 26" fill="#d0584e" stroke="#d0584e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>'
+             '<rect x="44" y="62" width="12" height="22" rx="2" fill="#b9805a"/><circle cx="53" cy="74" r="1.2" fill="#f0c94b"/>'
+             '<rect x="31" y="56" width="9" height="9" rx="1.5" fill="#a9bfdc"/><rect x="60" y="56" width="9" height="9" rx="1.5" fill="#a9bfdc"/>',
+    "door": _S + '<rect x="28" y="14" width="44" height="72" rx="3" fill="#8a6a50"/><rect x="32" y="18" width="36" height="68" fill="#fbecc0"/>'
+            '<path d="M60 86c0-6 4-10 8-12v12Z" fill="#7aa860"/><circle cx="58" cy="34" r="6" fill="#f0c94b"/>'
+            '<path d="M32 18l22 6v58l-22 4Z" fill="#b9805a"/><path d="M36 28l14 4v18l-14-2ZM36 56l14 1v18l-14 3Z" fill="#a46e4a"/>'
+            '<circle cx="49" cy="54" r="2" fill="#e3b53a"/>',
+    "meal": _S + '<path d="M22 52h56c0 14-12 24-28 24S22 66 22 52Z" fill="#7093be"/>'
+            f'<path d="M24 52c2-10 14-16 26-16s24 6 26 16Z"{_W}/><path d="M30 64h40" stroke="#a9bfdc" stroke-width="2" stroke-linecap="round"/>'
+            '<rect x="40" y="75" width="20" height="5" rx="2" fill="#5f80a8"/>'
+            '<path d="M44 34l38-14M46 38l38-12" stroke="#b9805a" stroke-width="3" stroke-linecap="round"/>',
+    "sunrise": '<path d="M50 30V20M30 38l-7-7M70 38l7-7M22 56H12M78 56h10" stroke="#f0b43a" stroke-width="3" stroke-linecap="round"/>'
+               '<circle cx="50" cy="58" r="20" fill="#f0b43a"/>'
+               '<path d="M10 58h80v20c0 4-3 6-6 6H16c-3 0-6-2-6-6Z" fill="#7fb2d6"/>'
+               '<path d="M24 66h16M48 66h22M32 74h20M60 74h14" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>',
+    "thanks": f'<path d="M49 20c-5 0-8 4-8 10v28L30 72h19Z" fill="{_SKIN}"/><path d="M51 20c5 0 8 4 8 10v28l11 14H51Z" fill="{_SKIN2}"/>'
+              '<path d="M28 70h21v16H25ZM51 70h21l3 16H51Z" fill="#7093be"/><path d="M51 70v16" stroke="#5f80a8" stroke-width="1.5"/>'
+              '<path d="M30 28l-6-4M27 40h-7M70 28l6-4M73 40h7" stroke="#e3b53a" stroke-width="2.6" stroke-linecap="round"/>',
+    "moon": '<path d="M56 18a32 32 0 1 0 26 50A26 26 0 0 1 56 18Z" fill="#f0c94b"/>'
+            '<circle cx="40" cy="44" r="3" fill="#e3b53a"/><circle cx="50" cy="62" r="4" fill="#e3b53a"/><circle cx="34" cy="62" r="2" fill="#e3b53a"/>'
+            '<path d="M78 22l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6ZM84 46l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#e3b53a"/>',
+    "sorry": _S + '<path d="M60 52v30M68 52v30" stroke="#4a4f57" stroke-width="8" stroke-linecap="round"/>'
+             '<path d="M64 48H36" stroke="#7093be" stroke-width="18" stroke-linecap="round"/>'
+             f'<path d="M40 52v16" stroke="{_SKIN2}" stroke-width="5" stroke-linecap="round"/>'
+             f'<circle cx="23" cy="55" r="9" fill="{_SKIN}"/><path d="M14 54c0-6 4-10 9-10 4 0 7 2 8 5-6 0-11 2-17 5Z" fill="{_HAIR}"/>'
+             '<path d="M14 30c-2.4 3.4-3.6 5.6-3.6 7.6a3.6 3.6 0 0 0 7.2 0c0-2-1.2-4.2-3.6-7.6Z" fill="#7fb2d6"/>',
+    "breakfast": _S + '<path d="M68 54h22" stroke="#2f3338" stroke-width="7" stroke-linecap="round"/>'
+                 '<circle cx="42" cy="54" r="28" fill="#4a4f57"/><circle cx="42" cy="54" r="23" fill="#5b616a"/>'
+                 '<path d="M28 50c0-10 8-16 16-14 6-3 14 1 16 8 4 6 2 14-4 18-6 6-16 6-22 2-6-2-7-8-6-14Z" fill="#fff"/>'
+                 '<circle cx="44" cy="52" r="7" fill="#f0b43a"/><circle cx="41.5" cy="49.5" r="2" fill="#fff" opacity=".5"/>',
+    "schoolbag": _S + '<path d="M40 30c0-7 20-7 20 0" stroke="#8f302c" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+                 '<rect x="24" y="30" width="52" height="54" rx="10" fill="#c9473f"/>'
+                 '<path d="M24 42c0-8 6-13 13-13h26c7 0 13 5 13 13v16H24Z" fill="#a83a35"/>'
+                 '<rect x="45" y="52" width="10" height="10" rx="2.5" fill="#e3b53a"/>'
+                 '<path d="M30 70h40" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>',
+    "france": _S + '<path d="M24 16v68" stroke="#a39d92" stroke-width="3" stroke-linecap="round"/>'
+              '<path d="M26 22h17v36H26Z" fill="#3d5f9e"/>' + f'<path d="M43 22h17v36H43Z"{_W}/>' + '<path d="M60 22h18v36H60Z" fill="#d0584e"/>',
+    "headphones": _S + '<path d="M24 60V48c0-16 12-26 26-26s26 10 26 26v12" stroke="#4a4f57" stroke-width="6" fill="none" stroke-linecap="round"/>'
+                  '<rect x="16" y="52" width="16" height="26" rx="7" fill="#7093be"/><rect x="68" y="52" width="16" height="26" rx="7" fill="#7093be"/>'
+                  '<rect x="28" y="56" width="6" height="18" rx="3" fill="#4a4f57"/><rect x="66" y="56" width="6" height="18" rx="3" fill="#4a4f57"/>'
+                  '<path d="M47 70V54l11-3v15" stroke="#7aa860" stroke-width="2.4" fill="none" stroke-linejoin="round"/>'
+                  '<circle cx="44" cy="70" r="3.6" fill="#7aa860"/><circle cx="55" cy="66" r="3.6" fill="#7aa860"/>',
+    "sleep": _S + '<rect x="16" y="40" width="7" height="44" rx="2.5" fill="#a06c48"/><rect x="16" y="58" width="70" height="14" rx="3" fill="#b9805a"/>'
+             '<path d="M80 72v12" stroke="#a06c48" stroke-width="5" stroke-linecap="round"/>'
+             f'<ellipse cx="34" cy="54" rx="10" ry="5.5"{_W}/><circle cx="35" cy="47" r="7" fill="{_SKIN}"/>'
+             f'<path d="M28 46c0-5 3-8 7-8 3 0 5 2 6 4-4 0-8 2-10 6Z" fill="{_HAIR}"/>'
+             '<path d="M33 48h3" stroke="#4a3a33" stroke-width="1.4" stroke-linecap="round"/>'
+             '<path d="M42 48h40c3 0 4 2 4 5v5H42Z" fill="#7093be"/>'
+             '<path d="M56 24h9l-9 10h9M70 14h6l-6 7h6" stroke="#7093be" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "clock": _S + '<circle cx="31" cy="32" r="9" fill="#e3b53a"/><circle cx="69" cy="32" r="9" fill="#e3b53a"/>'
+             '<path d="M36 76l-6 8M64 76l6 8" stroke="#a9453e" stroke-width="4.5" stroke-linecap="round"/>'
+             f'<circle cx="50" cy="56" r="26" fill="#d0584e"/><circle cx="50" cy="56" r="20"{_W}/>'
+             '<path d="M50 40v3M66 56h-3M50 72v-3M34 56h3" stroke="#a39d92" stroke-width="2" stroke-linecap="round"/>'
+             '<path d="M50 56V45M50 56l8 5" stroke="#3a3d42" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="56" r="2" fill="#3a3d42"/>',
+}
+
+
+def pic(name):
+    """One of PICS as a drawing, sized by the page."""
+    return f'<svg viewBox="0 0 100 100" aria-hidden="true">{PICS[name]}</svg>'
+
+
+# (Not ✓ / ✗: ok() and wrong() mark answers with them.)
+_EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u2712\u2714-\u2716\u2718-\u27BF\u231A\u231B\u23E9-\u23FF\u2B50\u2B55\uFE0F]")
+
+
 # ── page ────────────────────────────────────────────────────
 def lesson_name(date):
     """2026-11-21 -> "Sat 21 Nov 2026": what a lesson note is called (the
@@ -580,6 +712,10 @@ def render(out_html, date, title, desc, sections, eyebrow=None, source=None):
     if arrows:
         raise SystemExit("Fix these before the note is written:\n" + "\n".join(
             f"  - no arrows in a note -- lay a pair out as two columns: …{a.strip()}…" for a in arrows))
+    emoji = re.findall(r"[^<>]{0,20}" + _EMOJI_RE.pattern + r"+[^<>]{0,20}", re.sub(r"<[^>]+>", " ", body + desc + title))
+    if emoji:
+        raise SystemExit("Fix these before the note is written:\n" + "\n".join(
+            f"  - no emoji in a note -- lead with one of raume's drawings (PICS): …{e.strip()}…" for e in emoji))
     eyebrow = eyebrow or lesson_name(date)
     name = eyebrow
     page = f"""<!doctype html>

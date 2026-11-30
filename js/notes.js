@@ -292,6 +292,9 @@ window.RaumeStudy.notes = (function () {
     "ruby rt rp ul ol li table thead tbody tr th td svg g path rect circle ellipse line polyline polygon").split(" ");
   var KEEP_ATTRS = { "class": 1, "lang": 1, "data-tile": 1, "aria-hidden": 1, "aria-label": 1, "colspan": 1, "rowspan": 1 };
   var SVG_ATTRS = ("viewbox width height d x y cx cy r rx ry x1 y1 x2 y2 points transform").split(" ");
+  // A drawing's own colours (note_kit's pictures): plain values only, so a
+  // paint can never point at anything (no url(...)).
+  var SVG_PAINT = ("fill stroke stroke-width stroke-linecap stroke-linejoin opacity fill-opacity stroke-opacity fill-rule").split(" ");
   var TILES = { blue: 1, green: 1, orange: 1, purple: 1, teal: 1, indigo: 1, amber: 1, clay: 1, slate: 1 };
   function isLessonNote(doc) { return !!doc.querySelector('meta[name="raume-note"]') && !!doc.querySelector("article.rn"); }
 
@@ -397,7 +400,7 @@ window.RaumeStudy.notes = (function () {
         var isSvg = child.namespaceURI === "http://www.w3.org/2000/svg";
         Array.prototype.slice.call(child.attributes).forEach(function (a) {
           var n = a.name.toLowerCase();
-          var ok = KEEP_ATTRS[n] || (isSvg && SVG_ATTRS.indexOf(n) !== -1);
+          var ok = KEEP_ATTRS[n] || (isSvg && (SVG_ATTRS.indexOf(n) !== -1 || (SVG_PAINT.indexOf(n) !== -1 && /^[#\w.\- ]*$/.test(a.value))));
           if (n === "data-tile" && !TILES[a.value]) ok = false;
           if (!ok) child.removeAttribute(a.name);
         });

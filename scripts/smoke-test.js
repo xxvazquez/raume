@@ -2889,7 +2889,7 @@ async function main() {
       '<section class="rn-sec" data-tile="blue" style="color:red" onclick="window.__ran=1">' +
       '<div class="rn-st rn-ans"><div class="rn-jp"><ruby>町<rt>まち</rt></ruby>です</div><div class="rn-ro">machi desu</div><div class="rn-en">It’s a town.</div></div>' +
       '<img src="x" onerror="window.__ran=1"><a href="javascript:alert(1)">link text</a><iframe src="https://example.com"></iframe>' +
-      '<svg viewBox="0 0 80 50" onload="window.__ran=1"><circle class="pk-dot" cx="4" cy="4" r="2"/></svg></section></article></body></html>';
+      '<svg viewBox="0 0 80 50" onload="window.__ran=1"><circle class="pk-dot" cx="4" cy="4" r="2" fill="#d0584e" stroke-width="1.5"/><path d="M0 0h4" stroke="url(https://example.com/#a)"/></svg></section></article></body></html>';
     const parser0 = html => new window.DOMParser().parseFromString(html, "text/html");
     const d = nh.describeFile(lesson, "whatever.html", 0);
     check("a lesson note names itself and its date (<title>, raume-note-date)", d.title === "Sat, Nov 21st 2026" && d.date === "2026-11-21");
@@ -2931,7 +2931,8 @@ async function main() {
     check("...with nothing that runs, loads or styles itself: no script, style, iframe, img, link, on* or style=\"\"", !!rn
       && !rn.querySelector("script, style, iframe, img, a") && !rn.querySelector("[style], [onclick], [onload], [onerror]")
       && !window.__ran && /link text/.test(rn.textContent));
-    check("...keeping its classes, tile hue and simple drawings", !!rn && !!rn.querySelector('.rn-sec[data-tile="blue"]') && !!rn.querySelector("svg circle.pk-dot[cx]"));
+    check("...keeping its classes, tile hue and simple drawings with their own colours, but no paint that points anywhere", !!rn && !!rn.querySelector('.rn-sec[data-tile="blue"]') && !!rn.querySelector('svg circle.pk-dot[cx][fill="#d0584e"][stroke-width]')
+      && !rn.querySelector("svg path[stroke]"));
     check("each Japanese line has the tables' speaker beside it, labelled with what it plays", !!rn
       && /^Play /.test(rn.querySelector(".rn-jl .jp-speak-btn").getAttribute("aria-label")) && !rn.querySelector(".rn-jp[aria-label]"));
     check("...saying each kanji by its furigana, labelled without it", (() => {
