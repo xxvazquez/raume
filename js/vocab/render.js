@@ -449,7 +449,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -517,8 +517,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       tile(10, 'ctr-q') + '</div>' +
       '<div class="ctr-grid">' + tiles + '</div></td>';
   }
+  // A table with view: "clock" (Hours) shows its hours round a clock face,
+  // each where it sits on a real dial (.clk-h1 ... .clk-h12): its reading
+  // over the kanji, and 何時 at the centre. An irregular hour's number is
+  // red -- the よ of よじ, the しち of しちじ, the く of くじ -- since the じ
+  // never changes. The face's hands are the tbody's ::before / ::after: the
+  // minute hand on 12 and the hour hand on data-hour, so the clock reads
+  // "4 o'clock" when 四時 is tapped (interactions.js); it opens on the hour
+  // it is now. A row that isn't an hour (時間, 〜ごろ) stays in the list.
+  function clockCell(row) {
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    var m = /^(\d+) o'clock$/.exec(row.english), hour = m ? parseInt(m[1], 10) : 0;
+    var hub = writing === '何時';
+    if (!hub && !(hour >= 1 && hour <= 12)) return '';
+    var rd = row.irregular && /じ$/.test(reading)
+      ? '<b class="clk-chg">' + esc(reading.slice(0, -1)) + '</b>じ' : esc(reading);
+    return '<td class="shape-cell clk-cell ' + (hub ? 'clk-hub' : 'clk-h' + hour) + '">' +
+      '<button type="button" class="shape-btn clk-btn"' + (hub ? '' : ' data-hour="' + hour + '"') +
+      ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc((hub ? 'What time' : row.english) + ', ' + reading) + '">' +
+      '<span class="clk-rd" lang="ja">' + rd + '</span>' +
+      '<span class="clk-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="clk-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -857,7 +880,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var defaultSort = o.defaultSort !== false;
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
-    // title of an open shape-view table (see calendarCell, countersCell).
+    // title of an open shape-view table (see calendarCell, countersCell, clockCell).
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
@@ -887,7 +910,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // by name ("Cooking Ingredients, table") instead of a bare "table".
       '<table class="vocab' + (o.tableClass ? ' ' + o.tableClass : '') + '" id="vocab-' + o.id + '" aria-labelledby="secttl-' + o.id + '"><thead><tr>' +
       '<th>Japanese</th>' + sortHeader('English', 1, defaultSort) +
-      '</tr></thead><tbody>\n    ' +
+      '</tr></thead><tbody' + (shape === 'clock' ? ' data-hour="' + (new Date().getHours() % 12 || 12) + '"' : '') + '>\n    ' +
       o.rowsHtml + '\n  </tbody></table></section>';
   }
   // Mastery ring on a Vocabulary table's row: how much of the table I know,

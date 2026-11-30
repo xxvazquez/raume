@@ -1942,7 +1942,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   });
 
   // A shape-view table's Calendar | List (Grid | List) switch
-  // (js/vocab/render.js calendarCell, countersCell). The calendar reads in
+  // (js/vocab/render.js calendarCell, countersCell, clockCell). The calendar reads in
   // date order, so coming back to it from a list sorted 31st → 1st puts the
   // rows back in order first.
   function setTableView(section, view) {
@@ -1993,10 +1993,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         event.stopPropagation();
         setTableView(el.closest('.table-section'), el.dataset.view);
       } else if ((el = t.closest('.shape-btn'))) {
-        // A day in the calendar, a counter's tile: plays it and shows (or
-        // hides) its romaji.
+        // A day in the calendar, a counter's tile, an hour on the clock:
+        // plays it and shows (or hides) its romaji; an hour also turns the
+        // clock's hour hand to it.
         event.stopPropagation();
         el.classList.toggle('shape-on');
+        if (el.dataset.hour) el.closest('tbody').dataset.hour = el.dataset.hour;
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();

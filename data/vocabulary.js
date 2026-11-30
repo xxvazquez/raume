@@ -815,6 +815,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 30,
     title: "Hours",
+    view: "clock",
     category: "Time & Calendar",
     rows: [
     {"id":"v0635","jlpt":5,"type":"word","jp":[{"kanji":"一時","reading":"いちじ"}],"romaji":"ichiji","english":"1 o'clock"},

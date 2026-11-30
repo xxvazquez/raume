@@ -209,8 +209,25 @@ same place in each and the changes line up down the page. One card a row on a
 phone, two from 768px, tiles at each card's foot so two cards side by side keep
 them level. Tap, hold, search, print, Cover answers and the Options switches
 behave as in the calendar; 皿 and 切れ (N3, not drilled past two) are in the
-list only. Both views are shape views (`.view-shape`, one `td.shape-cell` per
-row, `.shape-btn` for what a tap plays): the pattern the next ones follow.
+list only.
+
+### Hours clock
+
+Hours (`view: "clock"`) opens on **Clock | List**. The dial is a
+`--group-ground` circle as wide as the card allows (400px at most); each hour
+sits where it does on a real clock, at 40.5% of the dial from its centre (at a
+phone's ~327px dial じゅういちじ and じゅうにじ just clear each other) -- the
+reading at 11px over the kanji at 15px, no tile, a 44px hit area. 何時 is the
+white cap at the centre, over the hands' pivot. Two hands: the minute hand in
+`--faint`, always on 12, and the hour hand in ink, on the hour last tapped, so
+the dial reads "9 o'clock" -- it opens on the hour it is now and swings with a
+short spring (none under reduced motion). Only an irregular hour's number is
+red at 600 weight (よ, しち, く), as a counter's sound change; じ never
+changes. A tapped hour takes the section wash and shows its romaji. 時間 and
+〜ごろ are in the list only.
+
+All three views are shape views (`.view-shape`, one `td.shape-cell` per row,
+`.shape-btn` for what a tap plays): the pattern the next ones follow.
 
 ### Kanji grid and sheet
 
