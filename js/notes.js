@@ -664,22 +664,40 @@ window.RaumeStudy.notes = (function () {
   // the left, as in Contacts -- Pattern, い-adjective, Watch out, Tip,
   // Example -- and a hairline under it, so it's clear where each one starts
   // and ends. Word lists and practice lists keep their own headings.
-  function lrow(label, kind, nodes) {
+  // A tip, a warning, a note or the kana a tip is about leads its row
+  // the way a list row leads -- a 30px picture or glyph in the same column
+  // -- so a section's text starts on one edge; its word stays for VoiceOver.
+  var LEAD_PIC = {
+    tip: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14v-6M24 25l-4-4M76 25l4-4M16 46h-6M84 46h6" stroke="#e3b53a" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M50 20c-15 0-26 11-26 25 0 9 4 15 9 20 3 3 5 7 5 11h24c0-4 2-8 5-11 5-5 9-11 9-20 0-14-11-25-26-25Z" fill="#f0c94b"/>' +
+      '<path d="M38 40c1-5 5-9 10-10" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<rect x="38" y="78" width="24" height="7" rx="3" fill="#a39d92"/><rect x="41" y="86" width="18" height="6" rx="3" fill="#8b857b"/></svg>',
+    warn: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 18c3-5 9-5 12 0l32 56c3 5 0 11-6 11H18c-6 0-9-6-6-11Z" fill="#ee8a35"/>' +
+      '<path d="M50 38v22" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="72" r="4.5" fill="#fff"/></svg>'
+  };
+  function lrow(label, kind, nodes, lead) {
     var row = document.createElement("div");
     row.className = "rn-lrow";
-    row.innerHTML = '<div class="rn-lrow-l" data-kind="' + kind + '">' + label + '</div><div class="rn-lrow-c"></div>';
+    row.innerHTML = (lead ? '<div class="rn-lrow-l rn-lrow-lead" data-kind="' + kind + '">' + lead + "</div>"
+      : '<div class="rn-lrow-l" data-kind="' + kind + '">' + label + "</div>") + '<div class="rn-lrow-c"></div>';
     var c = row.lastChild;
     nodes.forEach(function (n) { c.appendChild(n); });
     return row;
   }
   function tipRow(tip) {
     var dot = tip.querySelector(".rn-dot"), mark = dot ? dot.textContent.trim() : "";
+    // A tip the kit led with one of its drawings keeps it.
+    var pic = dot && dot.querySelector("svg[viewBox='0 0 100 100']");
     var text = tip.lastElementChild;
-    // ! is a warning, a number a numbered note, kana the word it's about;
-    // any other mark (+, ☎, a picture) is a tip.
-    var isKana = /^[\u3040-\u30ff\u4e00-\u9fff]+$/.test(mark) && !/^[ー・]+$/.test(mark), isNum = /^\d+$/.test(mark);
+    // ! is a warning, a number a numbered note, kana (or a letter: L) the
+    // thing it's about; any other mark (+, ?, ☎, a picture) is a tip.
+    var isKana = /^([\u3040-\u30ff\u4e00-\u9fff]{1,3}|[A-Za-z])$/.test(mark), isNum = /^\d+$/.test(mark);
     var label = mark === "!" ? "Watch out" : isNum ? "Note " + mark : isKana ? esc(mark) : "Tip";
     var kind = mark === "!" ? "warn" : isNum ? "note" : isKana ? "kana" : "tip";
+    var hidden = '<span class="visually-hidden">' + label + "</span>";
+    var leadHtml = kind === "kana" ? '<span lang="ja"' + (mark.length > 1 ? ' class="rn-lead-long"' : "") + ">" + esc(mark) + "</span>"
+      : kind === "note" ? hidden + '<span class="rn-lead-num" aria-hidden="true">' + esc(mark) + "</span>"
+      : hidden + (kind === "tip" && pic ? pic.outerHTML : LEAD_PIC[kind]);
     if (dot) dot.remove();
     // "Watch out:" said again at the start of the text goes -- the label says it.
     var lead = text && text.firstElementChild;
@@ -701,7 +719,7 @@ window.RaumeStudy.notes = (function () {
       exs.forEach(function (ex) { grid.appendChild(ex); });
     }
     tip.classList.add("rn-tip-row");
-    return lrow(label, kind, [tip]);
+    return lrow(label, kind, [tip], leadHtml);
   }
   function labelRows(body) {
     body.querySelectorAll(".rn-sec-body").forEach(function (inner) {
@@ -722,7 +740,7 @@ window.RaumeStudy.notes = (function () {
           var label = k.innerHTML.replace(/adjective\b/gi, "adj.");
           k.remove();
           row = lrow(label, "kind", [b]);
-        } else if (b.classList.contains("rn-st") || (b.classList.contains("rn-card") && b.querySelector(".rn-st"))) row = lrow("Example", "example", [b]);
+        } else if (b.classList.contains("rn-st") || (b.classList.contains("rn-card") && b.querySelector(".rn-st"))) row = lrow("Example", "example", [b], '<span class="visually-hidden">Example</span>');
         if (row) inner.replaceChild(row, spot); else spot.remove();
       });
     });

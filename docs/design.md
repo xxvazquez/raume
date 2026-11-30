@@ -1051,11 +1051,19 @@ and Help.
   tile, the title (`--fs-subhead`, the hue mixed into ink) with
   "1 · Grammar · …" in the strong hue under it, and a chevron; the band
   folds the card (title `--fs-section-title`, band 64px). Inside (16px
-  padding) nothing is boxed: each idea is a row with its label in a column
-  on the left as wide as the section's longest label (a subgrid, ≤96px), as in Contacts — Pattern, the explainer's own name
-  (い-adjective shortened to い-adj.), Watch out (orange), Tip (amber), Note N or Example
-  (grey), or the kana a tip is about set at 18px — and a hairline under
-  it, so where one idea ends is always drawn. A right / wrong example
+  padding) nothing is boxed: each idea is a row led in the list rows'
+  30px column, so every line of text in a section starts on one edge — a
+  tip by a lightbulb (or the kit's own drawing for it), Watch out by an
+  orange warning sign, both on the pale picture ground; Note N by a
+  numbered dot; the kana or letter a tip is about at 18px; an example by
+  nothing. The word (Tip, Watch out, Example) stays for VoiceOver. Only a
+  Pattern or an explainer's own name (い-adjective shortened to い-adj.)
+  is still a word label, and widens that section's column (a subgrid,
+  ≤96px). A hairline under each row draws where one idea ends. What a
+  line is for ("leaving home") rides on its English line in grey after a
+  "·", never as a header over the Japanese, which would sit it lower than
+  its partner in the next column. List rows lead with raume's own
+  drawings (`note_kit.py` `PICS`), never emoji. A right / wrong example
   (✓ / ✗) is its own 16px Japanese line under the explanation. Two-column lists of short
   pairs (Polite | Casual, Word | Not, Wrong | Right) stay side by side
   with their header on a phone too, as a table would, instead of

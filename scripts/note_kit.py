@@ -298,10 +298,13 @@ def stack(jp, ro, en, tag=None, ans=False, check=True):
     jp = jp_markup(jp)
     if check:
         _check(jp, ro)
-    t = f'<div class="rn-tag">{_text(tag)}</div>' if tag else ""
+    # tag: what the line is for ("leaving home") -- grey on the English line,
+    # never a header over the Japanese (it would sit lower than its partner).
+    note = ("· " if en else "") + _text(tag) if tag else ""
+    en = _text(en) + (" " if en and tag else "") + (f'<span class="rn-note">{note}</span>' if tag else "")
     cls = "rn-st rn-ans" if ans else "rn-st"
-    return (f'<div class="{cls}">{t}<div class="rn-jp" lang="ja">{jp}</div>'
-            f'<div class="rn-ro">{_text(ro)}</div><div class="rn-en">{_text(en)}</div></div>')
+    return (f'<div class="{cls}"><div class="rn-jp" lang="ja">{jp}</div>'
+            f'<div class="rn-ro">{_text(ro)}</div><div class="rn-en">{en}</div></div>')
 
 
 # A pair of Japanese words fits two columns even on a phone; a sentence
@@ -326,14 +329,19 @@ def _short_pairs(rows):
 
 def lst(rows, cols="qa", head=None, lead="em"):
     """rows: [(lead, [cell, ...])]. cols 'qa' = question + answer, 'one' = one column.
-    lead: 'em' (a picture: a PICS name, or a short glyph), 'num' (a
-    numbered dot) or 'lbl' (a short label)."""
+    lead: 'em' (a picture: a PICS name, or a short glyph -- a particle,
+    a kana), 'num' (a numbered dot) or 'lbl' (a short label). Prefer 'em':
+    its 30px column is the one raume leads tips in too, so a section's
+    text starts on one edge; 'lbl' sets a wider one, only for a
+    word that is the point and has no picture."""
     h = ""
     if head:
         h = '<div class="rn-r rn-hdr"><div></div>' + "".join(f"<div>{x}</div>" for x in head) + "</div>"
     out = []
     for l, cells in rows:
         cells = list(cells)
+        if cols == "one" and len(cells) != 1:
+            _problems.append(f"a one-column list row holds one line -- give {l!r}'s second line a row of its own")
         # Quiz covers the Japanese I should produce: the answer column, or
         # every cell of a one-column list.
         if cols == "qa" and lead != "lbl":
@@ -341,6 +349,8 @@ def lst(rows, cols="qa", head=None, lead="em"):
         elif cols == "one":
             cells = [c.replace('class="rn-st"', 'class="rn-st rn-ans"', 1) for c in cells]
         kind = "pic" if lead == "em" and l in PICS else lead
+        if kind == "em" and len(re.sub(r"<[^>]+>|\s", "", l)) > 1:
+            kind = "em rn-em-long"
         out.append(f'<div class="rn-r"><div class="rn-lead rn-{kind}">{pic(l) if kind == "pic" else l}</div>' + "".join(cells) + "</div>")
     extra = " rn-labelled" if lead == "lbl" else ""
     if cols == "qa" and _short_pairs(rows):
@@ -428,7 +438,8 @@ def _write_words(out_html, date, source):
 
 
 def tip(mark, text, ex=None, check=True):
-    """A tip: `text` is the rule, short; `ex` its examples, one per line --
+    """A tip: `mark` leads it -- "+" (a tip), "!" (watch out), a number,
+    the kana or letter it's about, or a PICS name; `text` is the rule, short; `ex` its examples, one per line --
     (jp, romaji, english) tuples (checked like any Japanese line; romaji or
     english may be "") or ready markup such as ok() / wrong(). Keep the
     Japanese out of `text` and in `ex`, so a tip reads rule first, then a
@@ -448,6 +459,7 @@ def tip(mark, text, ex=None, check=True):
         lines += (f'<div class="rn-ex"><span class="rn-ex-jp" lang="ja">{jp}</span>'
                   + (f'<span class="rn-ex-ro">{_text(ro)}</span>' if ro else "")
                   + (f'<span class="rn-ex-en">{_text(en)}</span>' if en else "") + "</div>")
+    mark = pic(mark) if mark in PICS else mark
     return f'<div class="rn-tip"><span class="rn-dot" aria-hidden="true">{mark}</span><div>{text}{lines}</div></div>'
 
 
@@ -667,7 +679,40 @@ PICS = {
              f'<circle cx="50" cy="56" r="26" fill="#d0584e"/><circle cx="50" cy="56" r="20"{_W}/>'
              '<path d="M50 40v3M66 56h-3M50 72v-3M34 56h3" stroke="#a39d92" stroke-width="2" stroke-linecap="round"/>'
              '<path d="M50 56V45M50 56l8 5" stroke="#3a3d42" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="56" r="2" fill="#3a3d42"/>',
+    "game": _S + '<path d="M30 40h40c10 0 16 8 17 20l1 10c1 7-6 11-11 6l-8-8H31l-8 8c-5 5-12 1-11-6l1-10c1-12 7-20 17-20Z" fill="#6c4b8c"/>'
+            '<path d="M30 49v12M24 55h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+            '<circle cx="66" cy="51" r="3.6" fill="#f0c94b"/><circle cx="74" cy="58" r="3.6" fill="#7aa860"/><circle cx="58" cy="58" r="3.6" fill="#d0584e"/>',
+    "briefcase": _S + '<path d="M40 34v-5c0-3 2-5 5-5h10c3 0 5 2 5 5v5" stroke="#6b4e2e" stroke-width="4" fill="none"/>'
+                 '<rect x="18" y="34" width="64" height="48" rx="6" fill="#9b6b45"/><path d="M18 52h64" stroke="#7f5535" stroke-width="2"/>'
+                 '<rect x="45" y="48" width="10" height="9" rx="2" fill="#e3b53a"/>',
+    "school": _S + '<rect x="18" y="44" width="64" height="40" fill="#f1e4cf"/><rect x="38" y="28" width="24" height="56" fill="#e8d8bd"/>'
+              '<path d="M34 30l16-12 16 12" fill="#7093be" stroke="#7093be" stroke-width="5" stroke-linejoin="round"/>'
+              '<circle cx="50" cy="36" r="5" fill="#fff" stroke="#a39d92" stroke-width="1.5"/><path d="M50 33v3h2" stroke="#3a3d42" stroke-width="1.2" fill="none"/>'
+              '<rect x="44" y="66" width="12" height="18" rx="1.5" fill="#7093be"/>'
+              '<g fill="#a9bfdc"><rect x="22" y="50" width="10" height="9" rx="1.5"/><rect x="22" y="66" width="10" height="9" rx="1.5"/>'
+              '<rect x="68" y="50" width="10" height="9" rx="1.5"/><rect x="68" y="66" width="10" height="9" rx="1.5"/><rect x="44" y="48" width="12" height="9" rx="1.5"/></g>',
+    "tvfriend": _S + '<path d="M50 30L38 16M50 30l12-14" stroke="#4a4f57" stroke-width="2.5" stroke-linecap="round"/>'
+                '<rect x="16" y="30" width="68" height="44" rx="7" fill="#4a4f57"/><rect x="22" y="35" width="56" height="34" rx="4" fill="#a9bfdc"/>'
+                f'<path d="M36 69c0-8 6-12 14-12s14 4 14 12Z" fill="#7aa860"/><circle cx="50" cy="49" r="7" fill="{_SKIN}"/>'
+                f'<path d="M43 48c0-5 3-8 7-8s7 3 7 8c-4 0-7-2-8-4-1 2-3 4-6 4Z" fill="{_HAIR}"/>'
+                '<path d="M38 74l-4 8M62 74l4 8" stroke="#4a4f57" stroke-width="3" stroke-linecap="round"/>',
+    "wave": f'<path d="M36 84V56l-8-14c-2-4 3-7 6-4l8 12V24c0-4 7-4 7 0v22-28c0-4 7-4 7 0v28-24c0-4 7-4 7 0v26-18c0-4 7-4 7 0v34c0 14-8 24-20 24Z" fill="{_SKIN}"/>'
+            '<path d="M18 30c-3 4-4 9-3 14M24 24c-4 3-6 7-6 12M82 30c3 4 4 9 3 14M76 24c4 3 6 7 6 12" stroke="#7093be" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    "shop": _S + '<rect x="18" y="40" width="64" height="44" fill="#f1e4cf"/>'
+            '<path d="M14 30h72l-2 14H16Z" fill="#7aa860"/><path d="M26 30l-2 14M38 30l-1 14M50 30v14M62 30l1 14M74 30l2 14" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>'
+            '<path d="M16 44c0 4 3 6 6 6s6-2 6-6c0 4 3 6 6 6s6-2 6-6c0 4 3 6 6 6s6-2 6-6c0 4 3 6 6 6s6-2 6-6c0 4 3 6 6 6s6-2 6-6" fill="#5f9a4f"/>'
+            '<rect x="26" y="56" width="22" height="16" rx="2" fill="#a9bfdc"/><rect x="56" y="56" width="16" height="28" rx="2" fill="#b9805a"/>'
+            '<circle cx="69" cy="70" r="1.3" fill="#f0c94b"/>',
+    "calendar": _S + f'<rect x="20" y="24" width="60" height="58" rx="7"{_W}/><path d="M20 31c0-4 3-7 7-7h46c4 0 7 3 7 7v9H20Z" fill="#d0584e"/>'
+                '<path d="M34 18v12M66 18v12" stroke="#7a5638" stroke-width="4" stroke-linecap="round"/>'
+                '<g fill="#d9d3c8"><rect x="28" y="48" width="9" height="8" rx="2"/><rect x="45.5" y="48" width="9" height="8" rx="2"/><rect x="63" y="48" width="9" height="8" rx="2"/>'
+                '<rect x="28" y="62" width="9" height="8" rx="2"/><rect x="63" y="62" width="9" height="8" rx="2"/></g><rect x="45.5" y="62" width="9" height="8" rx="2" fill="#7093be"/>',
 }
+# How often (always .. never): five bars, the first n filled, like a signal.
+for _n in range(6):
+    PICS[f"often{_n}"] = "".join(
+        f'<rect x="{18 + i * 14}" y="{70 - i * 11}" width="10" height="{14 + i * 11}" rx="3" fill="{"#7aa860" if i < _n else "#d9d3c8"}"/>'
+        for i in range(5))
 
 
 def pic(name):

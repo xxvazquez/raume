@@ -2995,7 +2995,7 @@ async function main() {
       if (rn4) rn4.remove();
       return ok;
     })());
-    check("a section reads as a page heading that folds: its kind's tile, title, \"N · kind\" under it, open to start; each idea a labelled row", (() => {
+    check("a section reads as a page heading that folds: its kind's tile, title, \"N · kind\" under it, open to start; each idea a labelled row, a tip or warning led by its 30px picture", (() => {
       const spot3 = document.createElement("p");
       host.appendChild(spot3);
       nh.showLessonHtml('<html><head><meta name="raume-note" content="1"></head><body><article class="rn"><section class="rn-sec" data-tile="clay">' +
@@ -3009,7 +3009,9 @@ async function main() {
         && btn.querySelector(".rn-sub").textContent === "1 · Watch out" && btn.getAttribute("aria-expanded") === "true"
         && btn.getAttribute("aria-controls") === body.id && !body.hidden && !!body.querySelector(".rn-st")
         && [...body.querySelectorAll(":scope > .rn-lrow > .rn-lrow-l")].map(l => l.dataset.kind + ":" + l.textContent).join("|") === "example:Example|warn:Watch out|kana:の"
-        && body.querySelectorAll(":scope > .rn-lrow")[1].querySelector(".rn-lrow-c").textContent.trim() === "Careful";
+        && body.querySelectorAll(":scope > .rn-lrow")[1].querySelector(".rn-lrow-c").textContent.trim() === "Careful"
+        && body.querySelectorAll(".rn-lrow-lead").length === 3 && !!body.querySelector('.rn-lrow-lead[data-kind="warn"] svg path[fill]')
+        && !!body.querySelector('.rn-lrow-lead[data-kind="warn"] .visually-hidden');
       if (rn3) rn3.remove();
       return ok;
     })());
