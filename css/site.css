@@ -3345,13 +3345,13 @@ body:not(.is-searching) .vocab.vocab-kanji .kanji-gloss {
 }
 body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: none; }
 
-/* Calendar view (a table with view: "calendar" -- Days of the Month; see
-   js/vocab/render.js calendarCell). The same rows, laid out as a calendar
-   the way the Kanji tables lay theirs out as tiles: three days a row on a
-   phone, a week from iPad width (にじゅういちにち needs ~90px). Each day is
-   its date, then its reading over the kanji, and the romaji a tap shows.
-   A search, a print and Cover answers show the list -- Cover answers tests
-   from the English column, and a date would give the answer away. */
+/* Shape views (a table with view: "calendar" -- Days of the Month -- or
+   view: "counters" -- Counters; see js/vocab/render.js calendarCell,
+   countersCell). The same rows, each with one extra td.shape-cell, laid out
+   as the thing they describe the way the Kanji tables lay theirs out as
+   tiles. A search, a print and Cover answers show the list -- Cover
+   answers tests from the English column, and a date would give the answer
+   away. */
 .view-seg { display: none; }
 /* Screen only: a print is the list, so the switch has nothing to say there. */
 @media screen {
@@ -3365,39 +3365,53 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
   background: transparent; color: var(--ink); font: 400 13px/1 var(--font-ui);
 }
 .view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
-.vocab td.cal-day { display: none; }
+.vocab td.shape-cell { display: none; }
 @media screen {
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal:not(.collapsed) .vocab,
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody { display: block; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab thead { display: none; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:not(.collapsed) .vocab,
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody { display: block; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab thead { display: none; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 16px 16px;
   }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody tr:not(:has(> td.cal-day)) { display: none; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody td:not(.cal-day) { display: none; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody td.cal-day {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody tr:not(:has(> td.shape-cell)) { display: none; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody td:not(.shape-cell) { display: none; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody td.shape-cell {
     display: block; padding: 0 !important; border: 0; border-radius: 14px; background: var(--group-ground);
   }
+  /* Counters: one card a row on a phone. Its numbers sit at the card's
+     foot, so two cards side by side keep their tiles level when one
+     meaning runs to two lines. */
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody { grid-template-columns: minmax(0, 1fr); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody td.shape-cell { display: flex; flex-direction: column; height: 100%; }
 }
+/* From iPad width: the calendar's week, two counters side by side. */
 @media screen and (min-width: 768px) {
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="calendar"] .vocab tbody { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="counters"] .vocab tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Each day is a tile, as a kanji is in the Kanji tables -- top-aligned, so
-   the dates in a row stay on one line when a tap adds a day's romaji. */
-.cal-day-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; height: 84px;
-  padding: 12px 4px 0; border: 0; border-radius: inherit; background: transparent; color: var(--ink); cursor: pointer;
+/* A shape view's tappable parts: a tap plays the word and shows its romaji
+   (.shape-on), a hold opens its row's menu. */
+.shape-btn {
+  appearance: none; border: 0; background: transparent; color: var(--ink); cursor: pointer;
   font-feature-settings: "palt"; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
-@media (hover: hover) { .cal-day-btn:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
-@media (hover: none) { .cal-day-btn:active { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
-.cal-day-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+@media (hover: hover) { .shape-btn:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
+@media (hover: none) { .shape-btn:active { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
+.shape-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+/* Each day is a tile, as a kanji is in the Kanji tables -- three days a
+   row on a phone, a week from iPad width (にじゅういちにち needs ~90px);
+   top-aligned, so the dates in a row stay on one line when a tap adds a
+   day's romaji. */
+.cal-day-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; height: 84px;
+  padding: 12px 4px 0; border-radius: inherit;
+}
 /* The date leads, one step above the kanji (the list's 15px Japanese). */
 .cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .cal-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
 .cal-jp { font-size: 15px; line-height: 1.25; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
-.cal-day-btn.cal-on .cal-ro, body.show-romaji .cal-ro { display: block; }
+.shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
 /* An irregular reading in the calendar: its date, reading and kanji in the
    irregular red, as an irregular row's text is in the list. */
 .irregular-row .cal-num, .irregular-row .cal-rd, .irregular-row .cal-jp { color: var(--irregular-ink); }
@@ -3406,6 +3420,41 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 body.hide-furigana .cal-rd,
 body.hide-japanese .cal-rd, body.hide-japanese .cal-jp, body.hide-japanese .cal-ro,
 body.hide-english .cal-num { visibility: hidden; }
+/* A counter's card: the counter, its reading and meaning, 何〜 trailing,
+   then 1-10 five to a row (じゅっぽん at 11px needs ~56px; a phone's tile
+   is ~60). Every card the same, so a number sits in the same place in
+   each and its sound changes line up down the page. */
+.ctr-card { padding: 10px 8px 8px !important; }
+.ctr-head { display: flex; align-items: flex-start; gap: 8px; padding: 0 6px 8px; }
+.ctr-k { font-size: 15px; line-height: 20px; white-space: nowrap; }
+.ctr-base { font-size: 11px; line-height: 20px; color: var(--furigana); white-space: nowrap; }
+/* The meaning in ink, its note in grey after it, as in the list. */
+.ctr-en { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--ink); }
+.ctr-note { color: var(--muted); }
+.ctr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; }
+.ctr-n {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; min-height: 64px;
+  padding: 8px 2px 6px; border-radius: 10px; background: var(--paper);
+}
+/* 何〜 on one line, its romaji under it -- a grid, so the romaji never
+   widens the button and squeezes the meaning beside it. */
+.ctr-q {
+  display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 6px; flex: none;
+  margin: -4px -6px 0 0; padding: 4px 6px; border-radius: 8px;
+}
+.ctr-q .ctr-jp { order: -1; }
+.ctr-q .ctr-ro { grid-column: 1 / -1; text-align: right; }
+.ctr-num { font-size: 13px; line-height: 1; margin-bottom: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ctr-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
+.ctr-jp { font-size: 15px; line-height: 1.3; }
+.ctr-ro { display: none; margin-top: 3px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.shape-btn.shape-on .ctr-ro, body.show-romaji .ctr-ro { display: block; }
+/* The sound change -- the っぽ of いっぽん -- in the irregular red, a step
+   heavier so it doesn't rest on the colour alone. */
+.ctr-chg { font-weight: 600; color: var(--irregular-ink); }
+body.hide-furigana .ctr-rd, body.hide-furigana .ctr-base,
+body.hide-japanese .ctr-k, body.hide-japanese .ctr-base, body.hide-japanese .ctr-rd, body.hide-japanese .ctr-jp, body.hide-japanese .ctr-ro,
+body.hide-english .ctr-en { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */

@@ -109,6 +109,26 @@ for (const table of tableList) {
 }
 console.log("Vocabulary quality validation passed: no empty fields, no missing Japanese script, no duplicate entries.");
 
+// A counter's `counts` (the Counters grid, js/vocab/render.js countersCell):
+// its 1-10 and 何 forms, eleven hiragana readings, each ending in the
+// counter's own sound or its voiced / half-voiced form (ほん: ほん, ぼん, ぽん).
+const VOICED = { か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご", さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ", た: "だ", ち: "ぢ", つ: "づ", て: "で", と: "ど", は: "ばぱ", ひ: "びぴ", ふ: "ぶぷ", へ: "べぺ", ほ: "ぼぽ" };
+for (const table of tableList) {
+  for (const row of table.rows) {
+    if (row.counts === undefined) continue;
+    const base = row.jp.filter(seg => seg.text !== "〜").map(seg => seg.reading || seg.text || "").join("");
+    const tails = [base].concat([...(VOICED[base[0]] || "")].map(c => c + base.slice(1)));
+    const bad = table.view !== "counters" || !Array.isArray(row.counts) || row.counts.length !== 11
+      || row.counts.some(f => typeof f !== "string" || !/^[ぁ-ゖ]+$/.test(f) || !tails.some(t => f.endsWith(t)))
+      || !row.counts[10].startsWith("なん");
+    if (bad) {
+      console.error("Counter validation failed: counts needs eleven hiragana forms (1-10, then なん…) ending in the counter's sound, in a view: \"counters\" table (" + table.title + " " + row.id + ").");
+      process.exit(1);
+    }
+  }
+}
+console.log("Counter validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the

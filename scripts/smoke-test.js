@@ -344,13 +344,13 @@ async function main() {
     if (!seg || !first || !nan) return false;
     const pressed = [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed")).join(",");
     first.click();
-    const shown = first.classList.contains("cal-on");
+    const shown = first.classList.contains("shape-on");
     first.click();
-    return s.classList.contains("view-cal") && pressed === "calendar:true,list:false" && cells.length === 31 && !nan.querySelector(".cal-day")
+    return s.classList.contains("view-shape") && pressed === "calendar:true,list:false" && cells.length === 31 && !nan.querySelector(".cal-day")
       && first.querySelector(".cal-num").textContent === "1" && first.querySelector(".cal-rd").textContent === "ついたち"
       && first.querySelector(".cal-jp").textContent === "一日" && first.querySelector(".cal-ro").textContent === "tsuitachi"
       && first.dataset.jpSpeak === "ついたち" && first.closest("tr").classList.contains("irregular-row")
-      && !cells[10].closest("tr").classList.contains("irregular-row") && shown && !first.classList.contains("cal-on");
+      && !cells[10].closest("tr").classList.contains("irregular-row") && shown && !first.classList.contains("shape-on");
   })());
   check("the List segment shows the table's usual rows and is remembered per device; Calendar puts a 31st → 1st sort back in date order", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
@@ -360,18 +360,18 @@ async function main() {
     const views = () => { const v = readLocalStorage("raume-table-views"); return v === undefined ? undefined : JSON.parse(v || "{}"); };
     seg.querySelector('[data-view="list"]').click();
     const stored = views();
-    const listed = !s.classList.contains("view-cal") && seg.querySelector('[data-view="list"]').getAttribute("aria-pressed") === "true"
-      && (stored === undefined || (stored["26"] === "list" && !window.RaumeStudy.vocab.tableViewIsCalendar("26")));
+    const listed = !s.classList.contains("view-shape") && seg.querySelector('[data-view="list"]').getAttribute("aria-pressed") === "true"
+      && (stored === undefined || (stored["26"] === "list" && !window.RaumeStudy.vocab.tableViewIsShape("26")));
     const sort = s.querySelector(".sort-button");
     sort.dataset.sortDir = "asc";
     window.RaumeStudy.vocab.sortTableFromButton(sort);
     const reversed = s.querySelector("tbody tr .cal-num")?.textContent === "31";
     seg.querySelector('[data-view="calendar"]').click();
-    return listed && reversed && s.classList.contains("view-cal") && s.querySelector("tbody tr .cal-num").textContent === "1"
+    return listed && reversed && s.classList.contains("view-shape") && s.querySelector("tbody tr .cal-num").textContent === "1"
       && (stored === undefined || !("26" in views()));
   })());
   check("the calendar is screen-only and steps aside for a search and for Cover answers (a date would give the English away): its grid rules sit behind both inside @media screen, and its switch hides with them and shows on screen only", (() => {
-    const grid = allCssRules.find(r => r.selectorText === "body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody" && r.style.display === "grid");
+    const grid = allCssRules.find(r => r.selectorText === "body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody" && r.style.display === "grid");
     const segOff = allCssRules.find(r => (r.selectorText || "").includes("body.selftest-mode .table-section > .view-seg") && r.style.display === "none");
     const segPrint = allCssRules.find(r => r.selectorText === ".table-section:not(.collapsed) > .view-seg" && r.style.display === "flex" && /screen/.test(r.parentRule?.conditionText || r.parentRule?.media?.mediaText || ""));
     return !!grid && /screen/.test(grid.parentRule?.conditionText || grid.parentRule?.media?.mediaText || "") && !!segOff && !!segPrint;
@@ -394,7 +394,62 @@ async function main() {
     const ok = !!menu && menu.querySelector(".row-menu-preview .jpword")?.textContent.includes("一日");
     document.dispatchEvent(new window.Event("pointerup", { bubbles: true }));
     btn.click();
-    const swallowed = !btn.classList.contains("cal-on");
+    const swallowed = !btn.classList.contains("shape-on");
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return ok && swallowed && !document.querySelector(".row-menu");
+  })());
+  check("Counters opens as a grid: Grid | List under its title, a card per counter with its 1-10 forms (皿 and 切れ stay in the list), only the sound change marked, the 何 form, the meaning with its note; a tap plays a form and shows its romaji", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const card = id => s.querySelector('tr[data-vocab-id="' + id + '"] td.ctr-card');
+    const hon = card("v0003"), mai = card("v0002"), hai = card("v0004");
+    if (!seg || !hon || !mai || !hai) return false;
+    const tiles = [...hon.querySelectorAll(".ctr-n")];
+    const chg = i => tiles[i].querySelector(".ctr-chg")?.textContent || "";
+    const pressed = [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const q = hon.querySelector(".ctr-q");
+    tiles[0].click();
+    const shown = tiles[0].classList.contains("shape-on");
+    tiles[0].click();
+    return s.classList.contains("view-shape") && s.dataset.view === "counters" && pressed === "counters:true:Grid,list:false:List"
+      && s.querySelectorAll("td.ctr-card").length === 7 && !card("v0005") && !card("v0006")
+      && tiles.length === 10 && tiles[0].querySelector(".ctr-rd").textContent === "いっぽん" && tiles[0].querySelector(".ctr-jp").textContent === "一本"
+      && tiles[0].querySelector(".ctr-num").textContent === "1" && tiles[0].querySelector(".ctr-ro").textContent === "ippon"
+      && chg(0) === "っぽ" && chg(1) === "" && chg(2) === "ぼ" && chg(3) === "" && chg(5) === "っぽ" && chg(7) === "っぽ" && chg(9) === "っぽ"
+      && tiles[8].querySelector(".ctr-ro").textContent === "kyūhon"
+      && q.querySelector(".ctr-jp").textContent === "何本" && q.querySelector(".ctr-chg")?.textContent === "ぼ" && q.dataset.jpSpeak === "なんぼん"
+      && !mai.querySelector(".ctr-chg") && hai.querySelector(".ctr-note")?.textContent === "of a drink or food"
+      && tiles[0].dataset.jpSpeak === "いっぽん" && shown && !tiles[0].classList.contains("shape-on");
+  })());
+  check("Counters' List segment is the usual rows, remembered per device; its cards follow Options as the list does (Show romaji, Furigana, Japanese, English)", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
+    const seg = s && s.querySelector(":scope > .view-seg");
+    if (!seg) return false;
+    const views = () => { const v = readLocalStorage("raume-table-views"); return v === undefined ? undefined : JSON.parse(v || "{}"); };
+    seg.querySelector('[data-view="list"]').click();
+    const stored = views();
+    const listed = !s.classList.contains("view-shape") && (stored === undefined || stored["0"] === "list");
+    seg.querySelector('[data-view="counters"]').click();
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return listed && s.classList.contains("view-shape") && (stored === undefined || !("0" in views()))
+      && has("body.show-romaji .ctr-ro", "display", "block") && has("body.hide-furigana .ctr-rd", "visibility", "hidden")
+      && has("body.hide-japanese .ctr-jp", "visibility", "hidden") && has("body.hide-english .ctr-en", "visibility", "hidden");
+  })());
+  check("holding a counter's tile opens its row's menu", await (async () => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
+    const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');
+    if (!btn) return false;
+    const down = new window.Event("pointerdown", { bubbles: true });
+    Object.assign(down, { pointerType: "touch", button: 0, clientX: 10, clientY: 10 });
+    btn.dispatchEvent(down);
+    await new Promise(r => setTimeout(r, 550));
+    const menu = document.querySelector(".row-menu");
+    const ok = !!menu && menu.querySelector(".row-menu-preview .jpword")?.textContent.includes("本");
+    document.dispatchEvent(new window.Event("pointerup", { bubbles: true }));
+    btn.click();
+    const swallowed = !btn.classList.contains("shape-on");
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     return ok && swallowed && !document.querySelector(".row-menu");
   })());
