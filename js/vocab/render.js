@@ -449,7 +449,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -620,8 +620,46 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="dir-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="dir-ro">' + esc(row.romaji || '') + '</span></button></td>';
   }
+  // A table with view: "family" (Family) shows its words as the family:
+  // a card per generation -- grandparents, parents with uncle and aunt,
+  // brothers and sisters, children -- each person a drawing (css/site.css
+  // .fam-p-*, raume's picture style) over the word, and the group words
+  // (家族, 両親 and おや, 兄弟, 子ども) as the cards' header lines. My family |
+  // Someone's family (data-fam on the section, interactions.js) shows one
+  // side at a time: 父 and お父さん share a place, and the polite お / さん
+  // is tinted. A person with only one side here (おじいさん, むすめ) shows a
+  // dash on the other. A word that isn't in the family stays in the list.
+  var FAM_PEOPLE = {
+    '父': ['fa', 'mine', 'father'], 'お父さん': ['fa', 'theirs', 'father'], '母': ['mo', 'mine', 'mother'], 'お母さん': ['mo', 'theirs', 'mother'],
+    '兄': ['ob', 'mine', 'older brother'], 'お兄さん': ['ob', 'theirs', 'older brother'], '姉': ['os', 'mine', 'older sister'], 'お姉さん': ['os', 'theirs', 'older sister'],
+    '弟': ['yb', 'mine', 'younger brother'], '弟さん': ['yb', 'theirs', 'younger brother'], '妹': ['ys', 'mine', 'younger sister'], '妹さん': ['ys', 'theirs', 'younger sister'],
+    'おじいさん': ['gf', 'theirs', 'grandfather', 1], 'おばあさん': ['gm', 'theirs', 'grandmother', 1], 'おじさん': ['un', 'theirs', 'uncle', 1],
+    'おばさん': ['au', 'theirs', 'aunt', 1], 'むすめ': ['da', 'mine', 'daughter', 1]
+  };
+  var FAM_HEADS = { '家族': ['family', 'Family'], '両親': ['parents', 'Parents'], 'おや': ['oya', ''], '兄弟': ['siblings', 'Brothers and sisters'], '子ども': ['children', 'Children'] };
+  function familyCell(row) {
+    var word = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp), person = FAM_PEOPLE[word], head = FAM_HEADS[word];
+    if (!person && !head) return '';
+    var speak = ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '"';
+    var ro = '<span class="fam-ro">' + esc(row.romaji || '') + '</span>';
+    if (head) {
+      return '<td class="shape-cell fam-head fam-h-' + head[0] + '"><button type="button" class="shape-btn fam-hbtn"' + speak + '>' +
+        (head[1] ? '<span class="fam-gen">' + head[1] + '</span>' : '') +
+        '<span class="fam-hw" lang="ja">' + esc(word) + '</span>' + (reading !== word ? '<span class="fam-hrd" lang="ja">' + esc(reading) + '</span>' : '') +
+        (head[1] ? '' : '<span class="fam-gen">parent</span>') + ro + '</button></td>';
+    }
+    var marked = person[1] === 'theirs'
+      ? esc(word).replace(/^お/, '<span class="fam-k">お</span>').replace(/さん$/, '<span class="fam-k">さん</span>') : esc(word);
+    return '<td class="shape-cell fam-person fam-at-' + person[0] + ' fam-' + person[1] + (person[3] ? ' fam-solo' : '') + '">' +
+      '<button type="button" class="shape-btn fam-btn"' + speak + '>' +
+      '<span class="fam-pic fam-p-' + person[0] + '" aria-hidden="true"></span>' +
+      '<span class="fam-word"><span class="fam-rd" lang="ja">' + (reading !== word ? esc(reading) : '') + '</span>' +
+      '<span class="fam-jp" lang="ja">' + marked + '</span></span><span class="fam-none" aria-hidden="true">–</span>' +
+      '<span class="fam-en">' + person[2] + '</span>' + ro + '</button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -961,13 +999,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
     // title of an open shape-view table (see calendarCell, countersCell,
-    // clockCell, kosoadoCell, directionsCell).
+    // clockCell, kosoadoCell, directionsCell, familyCell). Family adds My
+    // family | Someone's family under it.
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
       '<button type="button" data-view="list" aria-pressed="' + !shapeOn + '">List</button></div>' : '';
+    if (shape === 'family') viewSeg += '<div class="fam-seg" role="group" aria-label="Whose family">' +
+      '<button type="button" data-fam="mine" aria-pressed="true">My family</button>' +
+      '<button type="button" data-fam="theirs" aria-pressed="false">Someone\'s family</button></div>';
     return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') + (shapeOn ? ' view-shape' : '') +
-      '" data-table="' + o.id + '" data-category="' + esc(o.category || '') + '"' + (shape ? ' data-view="' + shape + '"' : '') +
+      '" data-table="' + o.id + '" data-category="' + esc(o.category || '') + '"' + (shape ? ' data-view="' + shape + '"' : '') + (shape === 'family' ? ' data-fam="mine"' : '') +
       (controls.addTable && tableTile(o.id, o.category) ? ' data-tile="' + tableTile(o.id, o.category) + '"' : '') +
       (o.section ? ' data-section="' + esc(o.section) + '"' : '') +
       ' id="table-' + o.id + '">' +

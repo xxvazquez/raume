@@ -549,6 +549,32 @@ async function main() {
       && order.every(k => /--dir-box/.test(rule(".dir-" + k)?.cssText || "") && /--dir-dot/.test(rule(".dir-" + k)?.cssText || ""))
       && has("body.show-romaji .dir-ro", "display", "block") && has("body.hide-japanese .dir-jp", "visibility", "hidden");
   })());
+  check("Family opens as the family: Family | List, then My family | Someone's family; a card per generation with each person's drawing (CSS, no inline <svg>), word and English, the group words as header lines; the switch flips every person (父 to お父さん, polite お / さん tinted) and a one-sided person shows a dash, inert", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Family");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg"), fam = s.querySelector(":scope > .fam-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const at = (k, side) => s.querySelector("td.fam-at-" + k + ".fam-" + side);
+    const shown = td => !!td && window.getComputedStyle(td.closest("tr")).display !== "none";
+    const fa = at("fa", "mine"), faP = at("fa", "theirs"), gf = at("gf", "theirs"), da = at("da", "mine");
+    if (!fam || !fa || !faP || !gf || !da) return false;
+    const mine = shown(fa) && !shown(faP) && shown(gf) && fa.querySelector(".fam-jp").textContent === "父" && fa.querySelector(".fam-rd").textContent === "ちち"
+      && fa.querySelector(".fam-en").textContent === "father" && !!fa.querySelector(".fam-pic.fam-p-fa");
+    fam.querySelector('[data-fam="theirs"]').click();
+    const theirs = s.dataset.fam === "theirs" && !shown(fa) && shown(faP) && faP.querySelector(".fam-jp").innerHTML === '<span class="fam-k">お</span>父<span class="fam-k">さん</span>'
+      && fam.querySelector('[data-fam="theirs"]').getAttribute("aria-pressed") === "true";
+    fam.querySelector('[data-fam="mine"]').click();
+    const heads = ["family:家族", "parents:両親", "oya:おや", "siblings:兄弟", "children:子ども"].every(h => s.querySelector("td.fam-h-" + h.split(":")[0] + " .fam-hw")?.textContent === h.split(":")[1]);
+    const rule = sel => allCssRules.find(r => (r.selectorText || "") === sel);
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return s.dataset.view === "family" && s.classList.contains("view-shape") && pressed === "family:true:Family,list:false:List" && s.dataset.fam === "mine"
+      && mine && theirs && heads && s.querySelectorAll("td.fam-person").length === 17 && !s.querySelector("tbody svg")
+      && gf.classList.contains("fam-solo") && da.classList.contains("fam-solo") && gf.querySelector(".fam-none")
+      && ["gf", "gm", "un", "fa", "mo", "au", "ob", "os", "yb", "ys", "da"].every(k => /svg/.test(rule(".fam-p-" + k)?.style.backgroundImage || ""))
+      && has(".table-section[data-fam=\"mine\"] .fam-theirs.fam-solo .fam-btn", "pointerEvents", "none")
+      && has("body.show-romaji .fam-ro", "display", "block") && has("body.hide-english .fam-en", "visibility", "hidden");
+  })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');

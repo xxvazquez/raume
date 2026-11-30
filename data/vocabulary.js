@@ -913,6 +913,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 34,
     title: "Family",
+    view: "family",
     ordered: true,
     category: "People & Daily Life",
     rows: [

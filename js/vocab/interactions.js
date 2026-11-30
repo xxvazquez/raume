@@ -1992,12 +1992,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.view-seg button'))) {
         event.stopPropagation();
         setTableView(el.closest('.table-section'), el.dataset.view);
+      } else if ((el = t.closest('.fam-seg button'))) {
+        // Family's My family | Someone's family: every person flips side.
+        event.stopPropagation();
+        const section = el.closest('.table-section');
+        section.dataset.fam = el.dataset.fam;
+        el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); });
       } else if ((el = t.closest('.shape-btn'))) {
         // A day in the calendar, a counter's tile, an hour or a minute on
-        // the clock, a こそあど word, a position: plays it and shows (or
-        // hides) its romaji. On the clock it also turns the hands -- an
-        // hour to its o'clock, a minute's hand to it, the hour hand moving
-        // on with it.
+        // the clock, a こそあど word, a position, a person: plays it and
+        // shows (or hides) its romaji. On the clock it also turns the hands
+        // -- an hour to its o'clock, a minute's hand to it, the hour hand
+        // moving on with it.
         event.stopPropagation();
         el.classList.toggle('shape-on');
         const dial = el.closest('tbody');
