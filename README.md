@@ -52,7 +52,7 @@ python3 -m http.server
 
 | Section        | What's in it |
 | -------------- | ------------ |
-| **Vocabulary** | The landing page: words grouped by topic — Around Town, Food & Ingredients, Kitchen & Dining, Numbers & Counting, People & Daily Life, Time & Calendar — and, as a textbook's glossary groups them, **Word Types** (Verbs, plain and polite; Adjectives, い / な; Adverbs & Linking Words) and **Small Words** (Particles, Question Words, This / That / Over There — こそあど). People & Daily Life ends with **Everyday Sentences**: 211 N5 sentences, polite and casual (casual ones marked in grey). Grammar was its own section until 2026-11-30; an old `#grammar` link lands here |
+| **Vocabulary** | The landing page: words grouped by topic — Around Town, Food & Kitchen, Numbers & Counting, People & Daily Life, Time & Calendar, **World** (Countries, Capital Cities, Languages & Nationalities, Famous Places) — and, as a textbook's glossary groups them, **Word Types** (Verbs, plain and polite; Adjectives, い / な; Adverbs & Linking Words) and **Small Words** (Particles, Question Words, This / That / Over There — こそあど). People & Daily Life ends with **Everyday Sentences**: 211 N5 sentences, polite and casual (casual ones marked in grey). Grammar was its own section until 2026-11-30; an old `#grammar` link lands here. Food & Ingredients and Kitchen & Dining became one Food & Kitchen the same day; a saved order or folded heading under an old name carries over |
 | **Kanji**      | The 102 N5 kanji in seven themes — see [Kanji](#kanji) |
 | **Notes**      | My own class notes — see [Class notes](#class-notes) |
 | **Practice**   | Flashcards, the Kana drill, Puzzles and Games — see [Practice](#practice) |

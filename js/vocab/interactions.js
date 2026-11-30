@@ -283,7 +283,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // storage is refused.
   const FOLD_KEY = 'raume-folded-categories';
   let foldedList = (function () {
-    try { const v = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    const tc = window.RaumeStudy.tableCustom;
+    try {
+      const v = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]');
+      if (!Array.isArray(v)) return [];
+      const names = tc && tc.categoryName ? v.map(tc.categoryName) : v;
+      return names.filter(function (c, i) { return names.indexOf(c) === i; });
+    } catch (e) { return []; }
   })();
   function applyCategoryFolds() {
     const folded = new Set(foldedList);
@@ -684,7 +690,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       cancelHold();
       if (e.pointerType === 'mouse' || e.button) return;
       const tr = rowMenuRow(e.target);
-      if (!tr || e.target.closest('button, a, input')) return;
+      // A calendar day is one big button standing for its row, so a hold on
+      // it opens the row's menu like a hold on a list row.
+      const btn = e.target.closest('button, a, input');
+      if (!tr || (btn && !btn.classList.contains('cal-day-btn'))) return;
       hold = { x: e.clientX, y: e.clientY, timer: setTimeout(function () {
         hold = null; swallowClick = true; openRowMenu(tr);
       }, ROW_MENU_HOLD_MS) };

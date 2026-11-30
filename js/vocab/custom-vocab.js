@@ -62,6 +62,11 @@ window.RaumeStudy.customVocab = (function () {
     return jp.length && romaji ? { jp: jp, romaji: romaji, verbClass: v.verbClass } : null;
   }
 
+  // A category merged away since the table was made reads as its new name.
+  function renamedCategory(name) {
+    var tc = window.RaumeStudy.tableCustom;
+    return tc && tc.categoryName ? tc.categoryName(name) : name;
+  }
   function sanitize(obj) {
     if (!obj || typeof obj !== "object") return blank();
     var tables = (Array.isArray(obj.tables) ? obj.tables : []).filter(function (t) {
@@ -70,7 +75,7 @@ window.RaumeStudy.customVocab = (function () {
       return {
         id: t.id,
         title: String(t.title).slice(0, 60),
-        category: (typeof t.category === "string" && t.category.trim()) ? t.category.trim().slice(0, 60) : DEFAULT_CATEGORY,
+        category: (typeof t.category === "string" && t.category.trim()) ? renamedCategory(t.category.trim().slice(0, 60)) : DEFAULT_CATEGORY,
         sort: Number(t.sort) || 0
       };
     });

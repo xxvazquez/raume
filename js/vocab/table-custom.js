@@ -114,19 +114,37 @@ window.RaumeStudy.tableCustom = (function () {
     var o = load()[ORDER_KEY];
     return o && typeof o === "object" ? o : {};
   }
-  function tableOrder(categoryName) {
-    var t = orderRecord().tables || {};
-    return Array.isArray(t[categoryName]) ? t[categoryName].map(String) : null;
+  // Category names retired on 2026-11-30, when Food & Ingredients and
+  // Kitchen & Dining became one Food & Kitchen. A saved order, a folded
+  // heading or one of my own tables that still names an old one reads as
+  // the new name, so nothing set before the merge is lost. Safe to drop a
+  // few releases on.
+  var RENAMED_CATEGORIES = { "Food & Ingredients": "Food & Kitchen", "Kitchen & Dining": "Food & Kitchen" };
+  function categoryName(name) {
+    return Object.prototype.hasOwnProperty.call(RENAMED_CATEGORIES, name) ? RENAMED_CATEGORIES[name] : name;
+  }
+  function uniq(list) {
+    return list.filter(function (x, i) { return list.indexOf(x) === i; });
+  }
+  function tableOrder(name) {
+    var t = orderRecord().tables || {}, ids = [], found = false;
+    Object.keys(t).forEach(function (k) {
+      if (categoryName(k) !== name || !Array.isArray(t[k])) return;
+      found = true;
+      ids = ids.concat(t[k].map(String));
+    });
+    return found ? uniq(ids) : null;
   }
   function categoryOrder(sectionName) {
     var c = orderRecord().categories || {};
-    return Array.isArray(c[sectionName]) ? c[sectionName].slice() : null;
+    return Array.isArray(c[sectionName]) ? uniq(c[sectionName].map(categoryName)) : null;
   }
-  function setTableOrder(categoryName, ids) {
+  function setTableOrder(name, ids) {
     mutate(function () {
       var rec = cache[ORDER_KEY] && typeof cache[ORDER_KEY] === "object" ? cache[ORDER_KEY] : {};
       rec.tables = rec.tables || {};
-      rec.tables[categoryName] = (ids || []).map(String);
+      Object.keys(rec.tables).forEach(function (k) { if (k !== name && categoryName(k) === name) delete rec.tables[k]; });
+      rec.tables[name] = (ids || []).map(String);
       cache[ORDER_KEY] = rec;
     });
   }
@@ -179,7 +197,7 @@ window.RaumeStudy.tableCustom = (function () {
     iconOf: iconOf, nameOf: nameOf, colorOf: colorOf, entry: entry, getAll: getAll,
     isHidden: isHidden, setHidden: setHidden,
     setIcon: setIcon, setColor: setColor, setName: setName, clear: clear, forget: forget,
-    tableOrder: tableOrder, categoryOrder: categoryOrder,
+    tableOrder: tableOrder, categoryOrder: categoryOrder, categoryName: categoryName,
     setTableOrder: setTableOrder, setCategoryOrder: setCategoryOrder,
     hasCustomOrder: hasCustomOrder, resetOrder: resetOrder,
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,

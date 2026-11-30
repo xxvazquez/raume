@@ -284,10 +284,10 @@ and Help.
   hairline is inset to start under the title, and cells only group with
   neighbours that are on screen); every table has a 28px **icon tile** — an 8px-radius
   square with a white glyph, filled in a soft, muted hue **per content category**
-  (`--tile`, set on `.table-section[data-category]`: Food `#74a087` green, Kitchen
-  `#c8905a` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9c7fb6`
-  purple (one family: they were the Grammar section), Around Town `#5fa0a2` teal, People & Daily Life
-  `#bb7f74` clay, N5 Kanji `#8493a3` slate). The tile key is
+  (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#729d84` green, World
+  `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9c7fb6`
+  purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
+  `#bb7f74` clay, N5 Kanji `#b08f4c` amber). The tile key is
   `data-tile` on the `.table-section` (and the Customize row), resolved in
   `render.js` `tableTile()`: the reader's pick, else the category's, else — a
   table of my own — the hue of its icon's group (Food & drink green, Travel
@@ -1074,7 +1074,7 @@ like an iOS list row, never a square box hugging the title text. The page
 opens with a **Skip to content** link, out of sight until a keyboard focuses
 it, then a white capsule over the masthead; it moves focus to `<main>`
 without touching the hash route. Headings run h1 (the section's name) → h2
-(a Vocabulary category, named in full on its fold button: "Around Town, 8
+(a Vocabulary category, named in full on its fold button: "Around Town, 4
 tables") → h3 (its tables); Kanji, with no categories, titles
 its tables h2. The Kana group picker and the Settings
 study-directions block render as iOS Settings-style checkmark rows — the

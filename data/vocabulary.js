@@ -66,7 +66,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 1,
     title: "Drinks",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0007","jlpt":5,"type":"word","jp":[{"text":"ビール"}],"romaji":"bīru","english":"beer"},
     {"id":"v0008","jlpt":5,"type":"word","jp":[{"kanji":"紅茶","reading":"こうちゃ"}],"romaji":"kōcha","english":"black tea"},
@@ -89,7 +89,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 2,
     title: "Cooking Ingredients",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0017","jlpt":4,"type":"word","jp":[{"kanji":"油","reading":"あぶら"}],"romaji":"abura","english":"cooking oil"},
     {"id":"v0018","type":"word","jp":[{"text":"だし"}],"romaji":"dashi","english":"Japanese stock"},
@@ -114,7 +114,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 3,
     title: "Fruits",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0033","jlpt":5,"type":"word","jp":[{"text":"りんご"}],"romaji":"ringo","english":"apple"},
     {"id":"v0034","type":"word","jp":[{"text":"バナナ"}],"romaji":"banana","english":"banana"},
@@ -135,7 +135,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 4,
     title: "Kitchen Tools & Appliances",
-    category: "Kitchen & Dining",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0046","type":"word","jp":[{"text":"ざる"}],"romaji":"zaru","english":"colander, strainer"},
     {"id":"v0047","type":"word","jp":[{"text":"まな"},{"kanji":"板","reading":"いた"}],"romaji":"manaita","english":"cutting board"},
@@ -163,7 +163,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 5,
     title: "Meals & Dishes",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0066","jlpt":5,"type":"word","jp":[{"text":"パン"}],"romaji":"pan","english":"bread"},
     {"id":"v0067","jlpt":5,"type":"word","jp":[{"kanji":"朝","reading":"あさ"},{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"asagohan","english":"breakfast"},
@@ -528,7 +528,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 10,
     title: "Proteins & Dairy",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0238","jlpt":5,"type":"word","jp":[{"text":"バター"}],"romaji":"batā","english":"butter"},
     {"id":"v0239","jlpt":4,"type":"word","jp":[{"text":"チーズ"}],"romaji":"chīzu","english":"cheese"},
@@ -588,7 +588,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 11,
     title: "Tableware",
-    category: "Kitchen & Dining",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0291","jlpt":5,"type":"word","jp":[{"kanji":"箸","reading":"はし"}],"romaji":"hashi","english":"chopsticks"},
     {"id":"v0292","jlpt":5,"type":"word","jp":[{"text":"コップ"}],"romaji":"koppu","english":"cup, glass"},
@@ -607,7 +607,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 12,
     title: "Taste & Texture",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0302","jlpt":4,"type":"word","jp":[{"text":"まずい"}],"romaji":"mazui","english":"bad-tasting","adj":"i"},
     {"id":"v0303","jlpt":4,"type":"word","jp":[{"kanji":"苦","reading":"にが"},{"text":"い"}],"romaji":"nigai","english":"bitter","adj":"i"},
@@ -632,7 +632,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 13,
     title: "Vegetables",
-    category: "Food & Ingredients",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0320","jlpt":5,"type":"word","jp":[{"kanji":"野菜","reading":"やさい"}],"romaji":"yasai","english":"vegetables"},
     {"id":"v0321","jlpt":4,"type":"word","jp":[{"kanji":"豆","reading":"まめ"}],"romaji":"mame","english":"bean"},
@@ -1113,7 +1113,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 58,
     title: "Countries",
-    category: "Around Town",
+    category: "World",
     rows: [
     {"id":"v1026","jlpt":5,"type":"word","jp":[{"kanji":"日本","reading":"にほん"}],"romaji":"nihon","english":"Japan"},
     {"id":"v1028","jlpt":5,"type":"word","jp":[{"text":"アメリカ"}],"romaji":"amerika","english":"USA, America"},
@@ -1148,7 +1148,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 60,
     title: "Capital Cities",
-    category: "Around Town",
+    category: "World",
     rows: [
     {"id":"v1025","jlpt":3,"type":"word","jp":[{"text":"しゅと"}],"romaji":"shuto","english":"capital city"},
     {"id":"v1027","type":"word","jp":[{"text":"とうきょう"}],"romaji":"tōkyō","english":"Tokyo"},
@@ -1603,7 +1603,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 52,
     title: "Eating Out",
-    category: "Kitchen & Dining",
+    category: "Food & Kitchen",
     rows: [
     {"id":"v0807","jlpt":5,"type":"word","jp":[{"text":"レストラン"}],"romaji":"resutoran","english":"restaurant"},
     {"id":"v0808","jlpt":5,"type":"word","jp":[{"kanji":"食堂","reading":"しょくどう"}],"romaji":"shokudō","english":"cafeteria, dining hall"},
@@ -1692,7 +1692,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 65,
     title: "Languages & Nationalities",
-    category: "Around Town",
+    category: "World",
     rows: [
     {"id":"v1327","jlpt":5,"type":"word","jp":[{"text":"えいご"}],"romaji":"eigo","english":"English","enNote":"language"},
     {"id":"v1387","jlpt":5,"type":"word","jp":[{"kanji":"日本語","reading":"にほんご"}],"romaji":"nihongo","english":"Japanese","enNote":"language"},
@@ -1771,7 +1771,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 68,
     title: "Famous Places",
-    category: "Around Town",
+    category: "World",
     rows: [
     {"id":"v1500","type":"word","jp":[{"text":"ハワイ"}],"romaji":"hawai","english":"Hawaii"},
     {"id":"v1506","type":"word","jp":[{"text":"おおさか"}],"romaji":"Ōsaka","english":"Osaka"},
