@@ -1415,6 +1415,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (key && pics[key].charAt(0) === "=") key = pics[key].slice(1);
     return pics[key] ? key : "";
   }
+  // A Pictures word as written, never romaji: kanji with their furigana,
+  // kana as they are (the kana line only when a kanji has no ruby).
+  function pictureWordHtml(w) {
+    var written = String((vocabIndex()[w.id] || {}).jpPlain || w.answer).replace(/^〜/, "");
+    var ruby = jpShownHtml(w.id, written);
+    return '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
+      (written !== w.answer && ruby === esc(written) ? '<span class="fc-ls-sub" lang="ja">' + esc(w.answer) + "</span>" : "");
+  }
   function pictureSvg(key) {
     return '<svg class="fc-pic" viewBox="0 0 100 100" aria-hidden="true">' + ((window.RaumeStudy.data.pictures || {})[key] || "") + "</svg>";
   }
@@ -1451,14 +1459,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-card fc-pic-card">' +
         '<p class="fc-ss-count">' + (find ? "Find it" : "What’s this?") + "</p>" +
         (find
-          ? '<p class="fc-pic-word">' + spokenWordHtml(q.word) + "</p>" +
+          ? '<p class="fc-pic-word">' + pictureWordHtml(q.word) + "</p>" +
             (canSpeak() ? '<button type="button" class="fc-ls-say fc-pic-say" aria-label="Play the word">' + SPEAKER_ICON + "</button>" : "")
           : '<div class="fc-pic-big" role="img" aria-label="A picture to name">' + pictureSvg(q.word.pic) + "</div>") +
         '<p class="fc-ls-word fc-pic-en" aria-live="polite" hidden></p></div>' +
         '<div class="fc-ls-choices ' + (find ? "fc-pic-grid" : "fc-pic-words") + '">' + q.choices.map(function (c, i) {
           return find
             ? '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-opt" data-i="' + i + '" data-no-tip aria-label="Picture ' + (i + 1) + '">' + pictureSvg(c.pic) + "</button>"
-            : '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-name" data-i="' + i + '">' + spokenWordHtml(c) + "</button>";
+            : '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-name" data-i="' + i + '">' + pictureWordHtml(c) + "</button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
       if (find && canSpeak()) speakWord(q.word);

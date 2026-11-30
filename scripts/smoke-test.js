@@ -6208,13 +6208,14 @@ async function main() {
   })());
   const picBoard = () => document.querySelector("#fcPanelGames .fc-pics");
   const picCur = () => xw.state.puzzle.questions[Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]) - 1];
-  check("a Pictures question: What's this? is the picture and four Japanese words, Find it the word and four pictures; both kinds in a game, the English hidden until answered", (() => {
+  check("a Pictures question: What's this? is the picture and four Japanese words (as written, no romaji), Find it the word and four pictures; both kinds in a game, the English hidden until answered", (() => {
     const q = picCur(), b = picBoard(), en = b.querySelector(".fc-pic-en");
     const shape = q.kind === "name"
       ? !!b.querySelector(".fc-pic-big svg path") && b.querySelectorAll(".fc-pic-name").length === 4 && !b.querySelector(".fc-pic-opt")
       : b.querySelectorAll(".fc-pic-opt svg path").length >= 4 && b.querySelectorAll(".fc-pic-opt").length === 4 && !!b.querySelector(".fc-pic-word").textContent && !b.querySelector(".fc-pic-big");
     const kinds = xw.state.puzzle.questions.map(x => x.kind);
-    return shape && en.hidden && en.textContent === "" && kinds.includes("name") && kinds.includes("find")
+    const noRomaji = [...b.querySelectorAll(".fc-pic-name, .fc-pic-word")].every(el => !/[a-z]/i.test(el.textContent));
+    return shape && noRomaji && en.hidden && en.textContent === "" && kinds.includes("name") && kinds.includes("find")
       && xw.state.puzzle.questions.every(x => x.choices.length === 4 && x.choices.includes(x.word) && new Set(x.choices.map(c => c.pic)).size === 4)
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
