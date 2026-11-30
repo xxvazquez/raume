@@ -6051,9 +6051,9 @@ async function main() {
   xwPick("mode", "listening");
 
   console.log("Flashcards: Word chain");
-  check("Word chain reads the end of a word by the usual rules: ー doesn't count, a small ゃ counts as や, katakana reads as hiragana",
+  check("Word chain reads the end of a word by the usual rules: ー doesn't count, a small ゃ counts as や, katakana reads as hiragana, a final ん carries on from the kana before it",
     xw.chainTail("コーヒー") === "ひ" && xw.chainTail("でんしゃ") === "や" && xw.chainTail("りんご") === "ご"
-    && xw.chainTail("ほん") === "ん" && xw.chainHead("ビール") === "び" && xw.chainHead("ーあ") === null);
+    && xw.chainTail("ほん") === "ほ" && xw.chainTail("ラーメン") === "め" && xw.chainHead("ビール") === "び" && xw.chainHead("ーあ") === null);
   check("romaji turns into kana like a Japanese keyboard: shi/chi/tsu/fu/ji, the kya row, っ, ん by n' / nn / n before a consonant",
     (() => {
       const k = window.RaumeStudy.kanaRomaji.toKana;
@@ -6069,6 +6069,11 @@ async function main() {
   xw.state.source = "table"; xw.state.tables = wcTables.slice(); xw.state.puzzle = null;
   window.RaumeStudy.flashcards.render();
   const wcDict = xw.chainDictionary();
+  check("a word ending in ん plays, carrying on from the kana before it, underlined there", (() => {
+    const n = wcDict.all.find(w => /[^ぁぃぅぇぉゃゅょっ]ん$/.test(w.key) && w.written === w.answer && w.answer.length > 2);
+    return !!n && n.tail === n.key.slice(-2, -1) && !wcDict.all.some(w => w.tail === "ん")
+      && /<u>.<\/u>[んン]$/.test(xw.chainWordHtml(n, true));
+  })());
   const wcEl = sel => document.querySelector("#fcPanelGames " + sel);
   const wcType = text => {
     const f = wcEl(".fc-wc-field");
@@ -6088,10 +6093,10 @@ async function main() {
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   check("Report a Problem's Where names the game I'm in", /Games › Word chain$/.test(window.RaumeStudy.bugReports.currentScreen()));
-  // A small game we can steer: a first word whose last kana starts both a
-  // word ending in ん and one that carries on.
-  const wcCarries = (w, used) => w.tail !== "ん" && (wcDict.byHead[w.tail] || []).some(o => o.key !== w.key && !used[o.key] && o.tail !== "ん");
-  const wcStart = wcDict.all.find(s => wcCarries(s, {}) && (wcDict.byHead[s.tail] || []).some(o => o.tail === "ん")
+  // A small game we can steer: a first word whose last kana starts a word
+  // written in kanji that carries on.
+  const wcCarries = (w, used) => (wcDict.byHead[w.tail] || []).some(o => o.key !== w.key && !used[o.key]);
+  const wcStart = wcDict.all.find(s => wcCarries(s, {})
     && (wcDict.byHead[s.tail] || []).some(o => o.key !== s.key && o.written !== o.answer && !/[んン][あいうえおやゆよアイウエオヤユヨ]/.test(o.answer)
       && wcCarries(o, { [s.key]: true })));
   xw.state.puzzle = { start: wcStart, links: 3, poolIds: {}, placements: [] };
@@ -6126,12 +6131,6 @@ async function main() {
     wcType(wcStart.tail + "ぬぬぬぬ");
     wcSubmit();
     return wcMsg() === "Not one of your words";
-  })());
-  check("a word ending in ん: it can't carry the chain", (() => {
-    const n = wcDict.byHead[wcStart.tail].find(o => o.tail === "ん");
-    wcType(n.answer);
-    wcSubmit();
-    return wcWritten(wcEl(".fc-wc-msg")) === n.written + " ends on ん — the chain can’t go on";
   })());
   // (Not one with ん before a vowel -- toRomaji writes きんえん as "kinen".)
   const wcNext = wcDict.byHead[wcStart.tail].find(o => o.key !== wcStart.key && o.written !== o.answer && !/[んン][あいうえおやゆよアイウエオヤユヨ]/.test(o.answer)
@@ -6177,7 +6176,7 @@ async function main() {
   await (async () => {
     const need = wcEl(".fc-wc-kana").textContent;
     const trailText = [...document.querySelectorAll("#fcPanelGames .fc-wc-chip-w")].map(wcWritten);
-    const good = wcDict.byHead[need].find(o => o.tail !== "ん" && !trailText.includes(o.written));
+    const good = wcDict.byHead[need].find(o => !trailText.includes(o.written));
     wcType(good.answer);
     wcSubmit();
     for (let waited = 0; waited < 3000 && !wcEl(".fc-mt-done"); waited += 25) await new Promise(r => setTimeout(r, 25));

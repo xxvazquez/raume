@@ -516,7 +516,8 @@ confetti; reduced motion is honoured.
 - On a phone, typing scrolls the game's toolbar to the top, so the trail,
   card and field all sit above the keyboard.
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ
-  counts as its big kana, and a word ending in ん isn't accepted.
+  counts as its big kana, and a word ending in ん carries on from the kana
+  before it (きっさてん → て; in real しりとり it would lose).
 - **Hint** shows one fitting word's English, then the word; ⋯ › *Skip* plays
   a link for me. Only a link with no miss, hint or skip scores.
 
