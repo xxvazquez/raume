@@ -3455,6 +3455,63 @@ body.hide-english .cal-num { visibility: hidden; }
 body.hide-furigana .ctr-rd, body.hide-furigana .ctr-base,
 body.hide-japanese .ctr-k, body.hide-japanese .ctr-base, body.hide-japanese .ctr-rd, body.hide-japanese .ctr-jp, body.hide-japanese .ctr-ro,
 body.hide-english .ctr-en { visibility: hidden; }
+/* Hours as a clock face (view: "clock"; render.js clockCell): the tbody
+   is the dial, a --group-ground circle as wide as the card allows, each
+   hour's cell set where it sits on a real clock (radius 40.5% -- at a
+   phone's ~327px, じゅういちじ and じゅうにじ just clear each other), 何時
+   at the centre. The rows are grid items of no height; only the cells,
+   placed on the dial, show. The hands are the dial's ::before (minute,
+   always on 12) and ::after (hour, on data-hour), pivoting under 何時. */
+@media screen {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody {
+    position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; width: min(100% - 16px, 400px); aspect-ratio: 1;
+    margin: 0 auto 16px; padding: 0; border-radius: 50%; background: var(--group-ground);
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody td.shape-cell {
+    position: absolute; z-index: 1; transform: translate(-50%, -50%); border-radius: 10px; background: transparent;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::before,
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::after {
+    content: ""; position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 3px;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::before {
+    width: 3px; height: 31%; margin-left: -1.5px; background: var(--faint);
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::after {
+    width: 5px; height: 21%; margin-left: -2.5px; background: var(--ink); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .vocab tbody::after { transition: none !important; } }
+.vocab tbody[data-hour="1"]::after { transform: rotate(30deg); } .vocab tbody[data-hour="2"]::after { transform: rotate(60deg); } .vocab tbody[data-hour="3"]::after { transform: rotate(90deg); } .vocab tbody[data-hour="4"]::after { transform: rotate(120deg); } .vocab tbody[data-hour="5"]::after { transform: rotate(150deg); } .vocab tbody[data-hour="6"]::after { transform: rotate(180deg); } .vocab tbody[data-hour="7"]::after { transform: rotate(210deg); } .vocab tbody[data-hour="8"]::after { transform: rotate(240deg); } .vocab tbody[data-hour="9"]::after { transform: rotate(270deg); } .vocab tbody[data-hour="10"]::after { transform: rotate(300deg); } .vocab tbody[data-hour="11"]::after { transform: rotate(330deg); } .vocab tbody[data-hour="12"]::after { transform: rotate(360deg); }
+.clk-h1 { left: 70.2%; top: 14.9%; }
+.clk-h2 { left: 85.1%; top: 29.7%; }
+.clk-h3 { left: 90.5%; top: 50.0%; }
+.clk-h4 { left: 85.1%; top: 70.2%; }
+.clk-h5 { left: 70.2%; top: 85.1%; }
+.clk-h6 { left: 50.0%; top: 90.5%; }
+.clk-h7 { left: 29.7%; top: 85.1%; }
+.clk-h8 { left: 14.9%; top: 70.3%; }
+.clk-h9 { left: 9.5%; top: 50.0%; }
+.clk-h10 { left: 14.9%; top: 29.7%; }
+.clk-h11 { left: 29.7%; top: 14.9%; }
+.clk-h12 { left: 50.0%; top: 9.5%; }
+.clk-hub { left: 50%; top: 50%; }
+.clk-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  padding: 4px 5px; border-radius: inherit;
+}
+/* 何時 is the dial's cap: a white tile over the hands' pivot. */
+.clk-hub .clk-btn { background: var(--paper); box-shadow: var(--control-lift); }
+.clk-btn.shape-on { background: color-mix(in srgb, var(--section) 14%, var(--group-ground)); }
+.clk-hub .clk-btn.shape-on { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
+.clk-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
+.clk-jp { font-size: 15px; line-height: 1.25; white-space: nowrap; }
+.clk-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.shape-btn.shape-on .clk-ro, body.show-romaji .clk-ro { display: block; }
+/* The hour's irregular number, as a counter's sound change. */
+.clk-chg { font-weight: 600; color: var(--irregular-ink); }
+body.hide-furigana .clk-rd,
+body.hide-japanese .clk-rd, body.hide-japanese .clk-jp, body.hide-japanese .clk-ro { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */

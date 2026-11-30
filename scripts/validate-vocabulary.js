@@ -129,6 +129,18 @@ for (const table of tableList) {
 }
 console.log("Counter validation passed.");
 
+// A clock table (Hours, js/vocab/render.js clockCell): every hour from 1 to
+// 12 once ("4 o'clock"), so no place on the dial is empty or doubled.
+for (const table of tableList) {
+  if (table.view !== "clock") continue;
+  const hours = table.rows.map(row => (/^(\d+) o'clock$/.exec(row.english) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  if (hours.join() !== "1,2,3,4,5,6,7,8,9,10,11,12") {
+    console.error("Clock validation failed: " + table.title + " needs each hour 1-12 once (\"4 o'clock\"), has " + hours.join(", ") + ".");
+    process.exit(1);
+  }
+}
+console.log("Clock validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the

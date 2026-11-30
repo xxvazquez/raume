@@ -437,6 +437,37 @@ async function main() {
       && has("body.show-romaji .ctr-ro", "display", "block") && has("body.hide-furigana .ctr-rd", "visibility", "hidden")
       && has("body.hide-japanese .ctr-jp", "visibility", "hidden") && has("body.hide-english .ctr-en", "visibility", "hidden");
   })());
+  check("Hours opens as a clock: Clock | List, each hour at its place on the dial with its reading over the kanji, only an irregular number red (よ, しち, く), 何時 at the centre, 時間 and 〜ごろ in the list only; a tap plays the hour, shows its romaji and turns the hour hand to it", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Hours");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const tb = s.querySelector("tbody");
+    const seg = s.querySelector(":scope > .view-seg");
+    const cell = h => s.querySelector("td.clk-h" + h);
+    const chg = h => cell(h)?.querySelector(".clk-chg")?.textContent || "";
+    const hub = s.querySelector("td.clk-hub");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const placed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every(h => s.querySelectorAll("td.clk-h" + h).length === 1);
+    const nine = cell(9)?.querySelector(".clk-btn");
+    if (!nine || !hub) return false;
+    const before = tb.dataset.hour;
+    nine.click();
+    const turned = tb.dataset.hour === "9" && nine.classList.contains("shape-on");
+    nine.click();
+    hub.querySelector(".clk-btn").click();
+    const hubKept = tb.dataset.hour === "9";
+    hub.querySelector(".clk-btn").click();
+    const hand = h => allCssRules.some(r => (r.selectorText || "") === '.vocab tbody[data-hour="' + h + '"]::after' && r.style.transform === "rotate(" + h * 30 + "deg)");
+    return s.classList.contains("view-shape") && s.dataset.view === "clock" && pressed === "clock:true:Clock,list:false:List"
+      && /^([1-9]|1[0-2])$/.test(before) && placed && s.querySelectorAll("td.clk-cell").length === 13
+      && !s.querySelector('tr[data-vocab-id="v0648"] td.clk-cell') && !s.querySelector('tr[data-vocab-id="v1386"] td.clk-cell')
+      && cell(4).querySelector(".clk-rd").textContent === "よじ" && cell(4).querySelector(".clk-jp").textContent === "四時"
+      && chg(4) === "よ" && chg(7) === "しち" && chg(9) === "く" && chg(1) === "" && chg(10) === ""
+      && cell(9).querySelector(".clk-ro").textContent === "kuji" && nine.dataset.jpSpeak === "くじ"
+      && hub.querySelector(".clk-jp").textContent === "何時" && !hub.querySelector("[data-hour]")
+      && turned && !nine.classList.contains("shape-on") && hubKept && hand(4) && hand(12)
+      && allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes("body.show-romaji .clk-ro") && r.style.display === "block");
+  })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');
