@@ -754,7 +754,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
       '<span class="tp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
       '<span class="tp-jp" lang="ja">' + esc(writing) + '</span>' +
-      '<span class="tp-en">' + esc(row.english) + '</span>' +
+      '<span class="tp-en">' + esc(row.english) + '</span>' + (row.enNote ? '<span class="tp-note">' + esc(row.enNote) + '</span>' : '') +
       '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "day" (Time of Day) shows the day as it goes by:

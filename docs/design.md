@@ -295,7 +295,8 @@ row (520px at most) under three header lines in the Compass voice (12px
 `--faint`): **Trains**, **On the road**, **Air and sea**. A tile is the
 Opposites tile a little roomier: a 64px drawing on the `--pic-ground` square,
 the reading (11px, kept for a kana word so a row lines up), the word (15px)
-and its English (11px `--faint`). The drawings are the Pictures game's own
+and its English (11px `--ink-2`), a note on a line of its own in `--faint`
+(じどうしゃ: formal, in compound words). The drawings are the Pictures game's own
 (`data/pictures.js`), so a word looks the same in the game and the table;
 じどうしゃ shows 車's, its synonym. The row and its cell are `display:
 contents`, so the button is the tile and a group's first cell carries the
