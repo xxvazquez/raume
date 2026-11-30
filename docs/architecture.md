@@ -616,6 +616,10 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         and an .opp-cell per row, its group, order and size from
                         render.js OPP_DRAWN / OPP_PAIRS / OPP_COLOURS by vocab id,
                         its drawing from RaumeStudy.data.opposites;
+                        view:"transport" -- Transport -- a Pictures | List switch
+                        and a .tp-cell per word, its group and order from render.js
+                        TP_GROUPS by vocab id, its drawing the Pictures game's
+                        (RaumeStudy.data.pictures);
                         view:"day" -- Time of Day -- a Day | List switch and a
                         .day-cell per word, keyed by the word, data-now on the
                         tbody; each of its 13 words once; view:"weeks" -- Weeks,
