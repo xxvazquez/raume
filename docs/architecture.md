@@ -599,9 +599,11 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         view:"counters" -- Counters -- a Grid | List switch and a
                         .ctr-card cell per row with counts: its 1-10 and 何 readings,
                         eleven hiragana forms, checked by validate-vocabulary.js;
-                        view:"clock" -- Hours, Minutes -- a Clock | List switch and a
-                        .clk-cell per "N o'clock" or five-minute "N minutes" row, 何時 /
-                        何分 and 半; each hour 1-12 or each five minutes 5-55 once;
+                        view:"clock" -- Hours -- a Clock | List switch and a .clk-cell
+                        per "N o'clock" row and 何時; each hour 1-12 once;
+                        view:"minutes" -- Minutes -- a Clock | List switch and a
+                        .min-cell per minute (1-10, every five to 55, 何分, 半), its
+                        slice a CSS background; each once;
                         view:"kosoado" -- This, That & Over There -- a Grid | List
                         switch and a .ksd-cell per word, placed by its first sound
                         and the rest; the twelve こそあ words once each;
