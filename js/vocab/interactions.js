@@ -1942,9 +1942,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   });
 
   // A shape-view table's Calendar | List (Grid | List) switch
-  // (js/vocab/render.js calendarCell, countersCell, clockCell). The calendar reads in
-  // date order, so coming back to it from a list sorted 31st → 1st puts the
-  // rows back in order first.
+  // (js/vocab/render.js calendarCell, countersCell, clockCell,
+  // kosoadoCell). The calendar reads in date order, so coming back to it
+  // from a list sorted 31st → 1st puts the rows back in order first.
   function setTableView(section, view) {
     if (!section) return;
     const shape = view !== 'list';
@@ -1994,9 +1994,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         setTableView(el.closest('.table-section'), el.dataset.view);
       } else if ((el = t.closest('.shape-btn'))) {
         // A day in the calendar, a counter's tile, an hour or a minute on
-        // the clock: plays it and shows (or hides) its romaji. On the
-        // clock it also turns the hands -- an hour to its o'clock, a
-        // minute's hand to it, the hour hand moving on with it.
+        // the clock, a こそあど word: plays it and shows (or hides) its
+        // romaji. On the clock it also turns the hands -- an hour to its
+        // o'clock, a minute's hand to it, the hour hand moving on with it.
         event.stopPropagation();
         el.classList.toggle('shape-on');
         const dial = el.closest('tbody');

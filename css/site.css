@@ -3518,6 +3518,73 @@ body.hide-english .ctr-en { visibility: hidden; }
 .clk-chg { font-weight: 600; color: var(--irregular-ink); }
 body.hide-furigana .clk-rd,
 body.hide-japanese .clk-rd, body.hide-japanese .clk-jp, body.hide-japanese .clk-ro { visibility: hidden; }
+/* This, That & Over There as the こそあど grid (view: "kosoado"; render.js
+   kosoadoCell): a first column of row labels, then こ / そ / あ, each cell
+   placed by its column and row (.ksd-c*, .ksd-r*). The column heads -- the
+   column's tile glyph, its sound, "near me" -- hang above the first row's
+   cells in the grid's 84px top band; the row labels hang left of the こ
+   cells, in the 58px first column. A hairline track behind the three
+   glyphs runs near to far (::before: from the first data column's centre
+   to the last's -- columns are (width - 16 - 58 - 6x3 - 16) / 3 wide).
+   Capped at 520px, so on an iPad it stays a compact table, not a banner. */
+@media screen {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody {
+    position: relative; grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 auto;
+    padding: 84px 16px 16px;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody::before {
+    content: ""; position: absolute; top: 21px; height: 1.5px; background: var(--line);
+    left: calc(80px + (100% - 108px) / 6); right: calc(16px + (100% - 108px) / 6);
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody td.shape-cell { position: relative; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-c1) { grid-column: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-c2) { grid-column: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-c3) { grid-column: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-r1) { grid-row: 1; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-r2) { grid-row: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-r3) { grid-row: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="kosoado"] .vocab tbody tr:has(> .ksd-r4) { grid-row: 4; }
+}
+.ksd-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 50px;
+  padding: 6px 2px; border-radius: inherit;
+}
+.ksd-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+/* Each column's sound in its hue, darkened toward ink so it reads as text
+   on the grey tile; in dark the ink is light, so the hue goes plain. */
+:root { --ksd-k: 70%; }
+:root[data-theme="dark"] { --ksd-k: 100%; }
+.ksd-k, .ksd-kana { color: color-mix(in srgb, var(--tile) var(--ksd-k), var(--ink)); }
+.ksd-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.shape-btn.shape-on .ksd-ro, body.show-romaji .ksd-ro { display: block; }
+.ksd-btn.shape-on { background: color-mix(in srgb, var(--tile) 16%, var(--group-ground)); }
+/* The column head: the glyph as a table tile (white on the muted hue,
+   ringed in the card's white so the track stops at it), the sound, and
+   what it means, centred over the column. */
+.ksd-head {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: center;
+  pointer-events: none;
+}
+.ksd-ic {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 6px;
+  border-radius: 8px; color: #fff; background: color-mix(in srgb, var(--tile) var(--tile-k), #000); box-shadow: 0 0 0 3px var(--paper);
+}
+.ksd-ic::before {
+  content: ""; width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--ksd-glyph) center / contain no-repeat; mask: var(--ksd-glyph) center / contain no-repeat;
+}
+/* A person for me and for you, a mountain for over there. */
+.ksd-c1, .ksd-c2 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"); }
+.ksd-c3 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 3 4 8 5-5 5 15H2L8 3z'/%3E%3C/svg%3E"); }
+.ksd-kana { font-size: 17px; line-height: 20px; }
+.ksd-sub { font-size: 11px; line-height: 14px; color: var(--faint); white-space: nowrap; }
+/* The row label, in the first column beside the こ cell. */
+.ksd-lab {
+  position: absolute; top: 0; bottom: 0; right: calc(100% + 6px); width: 58px; display: flex; align-items: center;
+  font-size: 12px; line-height: 1.25; color: var(--faint); pointer-events: none;
+}
+body.hide-japanese .ksd-jp, body.hide-japanese .ksd-ro, body.hide-japanese .ksd-kana,
+body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */

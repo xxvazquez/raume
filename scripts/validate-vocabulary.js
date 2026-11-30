@@ -144,6 +144,21 @@ for (const table of tableList) {
 }
 console.log("Clock validation passed.");
 
+// The こそあど grid (This, That & Over There, js/vocab/render.js
+// kosoadoCell): こ / そ / あ, each + れ, の, こ (あ + そこ) and ちら -- all
+// twelve places filled once, so the grid has no hole and no word on top of
+// another.
+for (const table of tableList) {
+  if (table.view !== "kosoado") continue;
+  const words = table.rows.map(row => row.jp.map(seg => seg.kanji || seg.text || "").join("")).sort();
+  const want = ["これ", "それ", "あれ", "この", "その", "あの", "ここ", "そこ", "あそこ", "こちら", "そちら", "あちら"].sort();
+  if (want.some(w => words.filter(x => x === w).length !== 1)) {
+    console.error("こそあど validation failed: " + table.title + " needs これ/それ/あれ, この/その/あの, ここ/そこ/あそこ and こちら/そちら/あちら once each.");
+    process.exit(1);
+  }
+}
+console.log("こそあど validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the
