@@ -611,7 +611,10 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         directions once each; view:"family" -- Family -- a Family |
                         List switch, My family | Someone's family (data-fam on the
                         section, not stored) and a .fam-person / .fam-head cell per
-                        word, keyed by the word; each of its 22 words once)
+                        word, keyed by the word; each of its 22 words once;
+                        view:"day" -- Time of Day -- a Day | List switch and a
+                        .day-cell per word, keyed by the word, data-now on the
+                        tbody; each of its 13 words once)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,

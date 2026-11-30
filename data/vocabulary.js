@@ -794,6 +794,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 29,
     title: "Time of Day",
+    view: "day",
     ordered: true,
     category: "Time & Calendar",
     rows: [
