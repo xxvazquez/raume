@@ -192,7 +192,7 @@ line of its own over the kanji at 15px — a `<ruby>` would space 二十八日 o
 its reading's width. Irregular days take the irregular red on date, reading
 and kanji, as an irregular row's text does in the list; no wash. A tap plays
 the day and shows its romaji (11px italic) under the kanji without moving
-the row. Search and print show the list; 何日 (no date) is in the list only.
+the row. Search, print and Cover answers show the list (a date would give the English away); a hold opens the row menu; Show romaji and the column switches apply in place. 何日 (no date) is in the list only.
 
 ### Kanji grid and sheet
 

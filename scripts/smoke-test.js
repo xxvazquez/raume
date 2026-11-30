@@ -370,10 +370,10 @@ async function main() {
     return listed && reversed && s.classList.contains("view-cal") && s.querySelector("tbody tr .cal-num").textContent === "1"
       && (stored === undefined || !("26" in views()));
   })());
-  check("the calendar is screen-only and steps aside for a search and for Cover answers (a date would give the English away): its grid rules sit behind both inside @media screen, and its switch hides with them and in print", (() => {
+  check("the calendar is screen-only and steps aside for a search and for Cover answers (a date would give the English away): its grid rules sit behind both inside @media screen, and its switch hides with them and shows on screen only", (() => {
     const grid = allCssRules.find(r => r.selectorText === "body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody" && r.style.display === "grid");
     const segOff = allCssRules.find(r => (r.selectorText || "").includes("body.selftest-mode .table-section > .view-seg") && r.style.display === "none");
-    const segPrint = allCssRules.find(r => r.selectorText === ".table-section > .view-seg" && r.style.display === "none" && /print/.test(r.parentRule?.conditionText || r.parentRule?.media?.mediaText || ""));
+    const segPrint = allCssRules.find(r => r.selectorText === ".table-section:not(.collapsed) > .view-seg" && r.style.display === "flex" && /screen/.test(r.parentRule?.conditionText || r.parentRule?.media?.mediaText || ""));
     return !!grid && /screen/.test(grid.parentRule?.conditionText || grid.parentRule?.media?.mediaText || "") && !!segOff && !!segPrint;
   })());
   check("the calendar follows Options as the list does: Show romaji shows every day's romaji, Furigana / Japanese / English hide the reading / the Japanese / the date in place", (() => {
