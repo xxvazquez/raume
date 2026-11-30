@@ -474,23 +474,32 @@ window.RaumeStudy.customVocab = (function () {
   // anything held only locally -- guest rows added before sign-in, or a row
   // whose insert didn't reach the server yet (offline) -- is kept and pushed
   // back up, the same union-and-reconcile the paused-tables list uses.
-  function applyRemote(obj) {
+  // Only what this device still owes the account survives, though: its
+  // copy of anything else the account lacks was deleted on another device,
+  // and sending that back up brought a deleted table back with every word.
+  // pending (data-ops.js cvPendingIds): { added, deleted } -- ids this
+  // device added or deleted that haven't reached the account yet (queued
+  // offline, or on their way). An add stays here (its queued op still sends
+  // it); a delete keeps the thing gone until it lands.
+  function applyRemote(obj, pending) {
+    var owed = (pending && pending.added) || {}, gone = (pending && pending.deleted) || {};
     var remoteData = sanitize(obj);
+    remoteData.rows = remoteData.rows.filter(function (r) { return !gone[r.id]; });
+    remoteData.tables = remoteData.tables.filter(function (t) { return !gone[t.id]; });
     var haveRow = {}, haveTable = {};
     remoteData.rows.forEach(function (r) { haveRow[r.id] = true; });
     remoteData.tables.forEach(function (t) { haveTable[t.id] = true; });
-    var localPool = (isSignedIn() ? load().rows : []).concat(readGuest().rows);
-    var extraRows = [];
-    localPool.forEach(function (r) { if (!haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
-    var extraTables = (isSignedIn() ? load().tables : []).filter(function (t) { return !haveTable[t.id]; });
-    cache = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows) };
+    var mine = isSignedIn() ? load() : { tables: [], rows: [] };
+    var extraRows = [], guestRows = [];
+    mine.rows.forEach(function (r) { if (owed[r.id] && !haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
+    readGuest().rows.forEach(function (r) { if (!haveRow[r.id] && !gone[r.id]) { haveRow[r.id] = true; guestRows.push(r); } });
+    var extraTables = mine.tables.filter(function (t) { return owed[t.id] && !haveTable[t.id]; });
+    cache = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };
     loadedKey = CACHE_KEY;
     persist();
     refreshApp();
-    if (remote) {
-      extraTables.forEach(function (t) { try { remote.addTable(t); } catch (e) {} });
-      if (extraRows.length) { try { remote.addRows(extraRows); } catch (e) {} }
-    }
+    // Guest words move into the account here; owed ones are already queued.
+    if (remote && guestRows.length) { try { remote.addRows(guestRows); } catch (e) {} }
   }
 
   // ---- reads for the UI --------------------------------------------
