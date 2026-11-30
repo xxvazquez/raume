@@ -612,7 +612,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<button type="button" class="shape-btn ksd-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' +
       esc(row.english + (row.enNote ? ', ' + row.enNote : '') + ', ' + word) + '">' +
       '<span class="ksd-jp" lang="ja"><span class="ksd-k">' + esc(first) + '</span>' + esc(word.slice(1)) + '</span>' +
-      '<span class="ksd-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="ksd-ro">' + esc(row.romaji || '') + '</span>' + '<span class="shape-en">' + esc(row.english) + (row.enNote ? '<span class="shape-en-note">' + esc(row.enNote) + '</span>' : '') + '</span></span></button></td>';
   }
   // A table with view: "directions" (Directions & Position) shows each
   // position word as a picture -- a box and a dot where the word puts it,
@@ -634,9 +634,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<button type="button" class="shape-btn dir-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' +
       esc(row.english + (row.enNote ? ', ' + row.enNote : '') + ', ' + reading) + '">' +
       (compass ? '' : '<span class="dir-pic" aria-hidden="true"></span>') +
-      (reading !== writing ? '<span class="dir-rd" lang="ja">' + esc(reading) + '</span>' : '') +
+      '<span class="dir-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
       '<span class="dir-jp" lang="ja">' + esc(writing) + '</span>' +
-      '<span class="dir-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="dir-ro">' + esc(row.romaji || '') + '</span>' + '<span class="shape-en">' + esc(row.english) + (row.enNote ? '<span class="shape-en-note">' + esc(row.enNote) + '</span>' : '') + '</span></span></button></td>';
   }
   // A table with view: "family" (Family) shows its words as the family:
   // a card per generation -- grandparents, parents with uncle and aunt,
