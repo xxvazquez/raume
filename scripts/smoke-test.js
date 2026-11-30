@@ -3961,8 +3961,8 @@ async function main() {
   check("the reveal names the word's table under the answer, its tile in the table's hue (never before Check)", (() => {
     const src = document.querySelector(".fc-review-verdict .fc-stage-source");
     const name = src && src.textContent.trim();
-    const t = name && window.RaumeStudy.data.vocabularyTables.find(x => window.RaumeStudy.vocab.tableTitle(x.id, x.title) === name);
-    return !!t && src.dataset.tile === window.RaumeStudy.vocab.tableTile(t.id, t.category) && !!src.querySelector(".set-tile svg");
+    const named = name ? window.RaumeStudy.data.vocabularyTables.filter(x => window.RaumeStudy.vocab.tableTitle(x.id, x.title) === name) : [];
+    return named.some(t => src.dataset.tile === window.RaumeStudy.vocab.tableTile(t.id, t.category)) && !!src.querySelector(".set-tile svg");
   })());
   check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English an ordinary word gets a Romaji line (its furigana already reads the kana), a bare kanji-table entry gets the kana reading instead (no furigana of its own) and never both; the meaning line under the answer for the other three directions", (() => {
     const direction = (document.querySelector(".fc-review-progress") || {}).textContent || "";

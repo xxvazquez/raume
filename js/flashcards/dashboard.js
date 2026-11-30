@@ -1827,7 +1827,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // tables and Library. Never before Check -- "Fruits" would be a clue.
   function sourceHtml(entry) {
     var v = window.RaumeStudy.vocab;
-    if (!entry || !entry.tableId || !v || !v.tableTile) return "";
+    // Counters is table 0, so test for a missing id, not a falsy one.
+    if (!entry || entry.tableId == null || entry.tableId === "" || !v || !v.tableTile) return "";
     var tile = v.tableTile(entry.tableId, entry.category);
     var glyph = v.tableIconValue && v.tableIconValue(entry.tableId) ? v.tableIconGlyph(entry.tableId) : "";
     return '<div class="fc-stage-source"' + (tile ? ' data-tile="' + tile + '"' : "") + '>' +
