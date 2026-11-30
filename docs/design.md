@@ -194,6 +194,24 @@ and kanji, as an irregular row's text does in the list; no wash. A tap plays
 the day and shows its romaji (11px italic) under the kanji without moving
 the row. Search, print and Cover answers show the list (a date would give the English away); a hold opens the row menu; Show romaji and the column switches apply in place. 何日 (no date) is in the list only.
 
+### Counters grid
+
+Counters (`view: "counters"`) opens on **Grid | List** the same way. Each
+counter is a `--group-ground` card (14px radius): a header line -- the counter
+kanji at 15px, its reading at 11px in the furigana tone, the meaning at 13px in
+ink with its note in grey, and 何〜 trailing -- then 1–10 as white (`--paper`)
+tiles, five a row (じゅっぽん at 11px needs ~56px; a phone tile is ~60). A tile
+is the number at 13px in grey, the reading at 11px, the kanji at 15px. Only
+the sound change is coloured -- the っぽ of いっぽん, the ぼ of さんぼん -- in
+the irregular red at 600 weight, so it doesn't rest on colour alone; 枚 and 台
+have none and stay plain. Every card is laid out alike, so a number sits in the
+same place in each and the changes line up down the page. One card a row on a
+phone, two from 768px, tiles at each card's foot so two cards side by side keep
+them level. Tap, hold, search, print, Cover answers and the Options switches
+behave as in the calendar; 皿 and 切れ (N3, not drilled past two) are in the
+list only. Both views are shape views (`.view-shape`, one `td.shape-cell` per
+row, `.shape-btn` for what a tap plays): the pattern the next ones follow.
+
 ### Kanji grid and sheet
 
 A Kanji table is a row like any other table's -- same tile, title, ⋯, print

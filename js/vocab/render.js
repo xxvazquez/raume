@@ -449,34 +449,83 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
-  // shown only in that view (css/site.css .view-cal): the date, then the
+  // shown only in that view (css/site.css .view-shape): the date, then the
   // reading over the kanji on a line of its own -- a <ruby> would spread
   // 二十八日 out to the width of にじゅうはちにち -- and the romaji, which a
   // tap shows (and plays the word). Same <tr>, so hiding a row, the level
   // filter, the row washes and the hold menu all carry over. A row whose
   // English isn't a date (何日) has no cell and stays in the list only.
+  // Any shape view's cell is a td.shape-cell, its tappable parts .shape-btn
+  // (css/site.css .view-shape; js/vocab/interactions.js).
   function calendarCell(row) {
     var day = parseInt(row.english, 10);
     if (!day) return '';
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
-    return '<td class="cal-day"><button type="button" class="cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+    return '<td class="shape-cell cal-day"><button type="button" class="shape-btn cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
       '<span class="cal-num">' + day + '</span>' +
       '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
       '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="cal-ro">' + esc(row.romaji || '') + '</span></button></td>';
   }
-  // Which view a calendar table opens in, per device (raume-table-views:
-  // { tableId: "list" }); the calendar unless I last chose the list.
+  // A table with view: "counters" (Counters) shows each counter as a card:
+  // its kanji, reading and meaning, 何〜 trailing, then 1-10 as tiles of
+  // number, reading and kanji, laid out the same in every card so 1, 6, 8
+  // and 10 line up down the page. Only the sound change is red -- the っぽ
+  // of いっぽん, the ぼ of さんぼん -- found by setting each form beside the
+  // plain number + counter (いち + ほん): whatever the two don't share at
+  // either end. The forms are the row's `counts` (1-10, then 何), written
+  // out rather than derived, so each is the one a textbook teaches; a row
+  // without them (皿, 切れ: N3, not drilled past two) stays in the list.
+  var COUNT_NUMS = ['いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう', 'なん'];
+  var COUNT_KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '何'];
+  function countChange(form, plain) {
+    var p = 0, s = 0;
+    while (p < form.length && p < plain.length && form[p] === plain[p]) p++;
+    while (s < form.length - p && s < plain.length - p && form[form.length - 1 - s] === plain[plain.length - 1 - s]) s++;
+    if (p === form.length && p === plain.length) return esc(form);
+    return esc(form.slice(0, p)) + '<b class="ctr-chg">' + esc(form.slice(p, form.length - s)) + '</b>' + esc(form.slice(form.length - s));
+  }
+  // Hepburn as the rows spell it: きゅう is kyū, not kyuu.
+  function countRomaji(form) {
+    var kr = window.RaumeStudy.kanaRomaji;
+    return kr ? kr.toRomaji(form).replace(/uu/g, 'ū').replace(/ou|oo/g, 'ō') : '';
+  }
+  function countersCell(row) {
+    if (!Array.isArray(row.counts) || row.counts.length !== 11) return '';
+    var segs = row.jp.filter(function (s) { return s.text !== '〜'; });
+    var writing = segs.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var base = jpReadingOf(segs);
+    function tile(i, cls) {
+      var form = row.counts[i];
+      return '<button type="button" class="shape-btn ' + cls + '" data-jp-speak="' + esc(form) + '" aria-label="' +
+        esc((i === 10 ? 'How many' : String(i + 1)) + ', ' + form) + '">' +
+        (i === 10 ? '' : '<span class="ctr-num">' + (i + 1) + '</span>') +
+        '<span class="ctr-rd" lang="ja">' + countChange(form, COUNT_NUMS[i] + base) + '</span>' +
+        '<span class="ctr-jp" lang="ja">' + esc(COUNT_KANJI[i] + writing) + '</span>' +
+        '<span class="ctr-ro">' + esc(countRomaji(form)) + '</span></button>';
+    }
+    var tiles = '';
+    for (var i = 0; i < 10; i++) tiles += tile(i, 'ctr-n');
+    return '<td class="shape-cell ctr-card"><div class="ctr-head">' +
+      '<span class="ctr-k" lang="ja">' + esc(writing) + '</span><span class="ctr-base" lang="ja">' + esc(base) + '</span>' +
+      '<span class="ctr-en">' + esc(row.english) + (row.enNote ? ' <span class="ctr-note">' + esc(row.enNote) + '</span>' : '') + '</span>' +
+      tile(10, 'ctr-q') + '</div>' +
+      '<div class="ctr-grid">' + tiles + '</div></td>';
+  }
+  // The segment that turns each shape view on, beside List.
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid' };
+  // Which view a shape-view table opens in, per device (raume-table-views:
+  // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
   function storedViews() {
     try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}') || {}; } catch (e) { return {}; }
   }
-  vocab.tableViewIsCalendar = function (id) { return storedViews()[id] !== 'list'; };
+  vocab.tableViewIsShape = function (id) { return storedViews()[id] !== 'list'; };
   vocab.storeTableView = function (id, view) {
     var all = storedViews();
     if (view === 'list') all[id] = 'list'; else delete all[id];
@@ -753,7 +802,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }).join('\n    ');
   }
   // One row's <tr>, for repainting a row in place after its word is edited.
-  // `section` (optional) is the table it sits in, for a calendar table's cell.
+  // `section` (optional) is the table it sits in, for a shape view's cell.
   vocab.rowHtml = function (row, section) {
     var t = section && tableById[section.dataset.table];
     return rowsHtmlFor([row], t && t.view);
@@ -807,14 +856,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (controls.print) ctrlParts.push('<button type="button" class="print-one print-icon-btn" aria-label="Print this table">' + PRINT_ICON + '</button>');
     var defaultSort = o.defaultSort !== false;
     var title = tableTitle(o.id, o.title);
-    // Calendar | List, as a segmented control under the title of an open
-    // calendar table (see calendarCell).
-    var cal = o.view === 'calendar', calOn = cal && vocab.tableViewIsCalendar(o.id);
-    var viewSeg = cal ? '<div class="view-seg" role="group" aria-label="View">' +
-      '<button type="button" data-view="calendar" aria-pressed="' + calOn + '">Calendar</button>' +
-      '<button type="button" data-view="list" aria-pressed="' + !calOn + '">List</button></div>' : '';
-    return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') + (calOn ? ' view-cal' : '') +
-      '" data-table="' + o.id + '" data-category="' + esc(o.category || '') + '"' +
+    // Calendar | List (Grid | List...), as a segmented control under the
+    // title of an open shape-view table (see calendarCell, countersCell).
+    var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
+    var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
+      '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
+      '<button type="button" data-view="list" aria-pressed="' + !shapeOn + '">List</button></div>' : '';
+    return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') + (shapeOn ? ' view-shape' : '') +
+      '" data-table="' + o.id + '" data-category="' + esc(o.category || '') + '"' + (shape ? ' data-view="' + shape + '"' : '') +
       (controls.addTable && tableTile(o.id, o.category) ? ' data-tile="' + tableTile(o.id, o.category) + '"' : '') +
       (o.section ? ' data-section="' + esc(o.section) + '"' : '') +
       ' id="table-' + o.id + '">' +

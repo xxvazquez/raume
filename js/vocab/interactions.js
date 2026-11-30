@@ -690,10 +690,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       cancelHold();
       if (e.pointerType === 'mouse' || e.button) return;
       const tr = rowMenuRow(e.target);
-      // A calendar day is one big button standing for its row, so a hold on
-      // it opens the row's menu like a hold on a list row.
+      // A calendar day or a counter's tile is a button standing for its
+      // row, so a hold on it opens the row's menu like a hold on a list row.
       const btn = e.target.closest('button, a, input');
-      if (!tr || (btn && !btn.classList.contains('cal-day-btn'))) return;
+      if (!tr || (btn && !btn.classList.contains('shape-btn'))) return;
       hold = { x: e.clientX, y: e.clientY, timer: setTimeout(function () {
         hold = null; swallowClick = true; openRowMenu(tr);
       }, ROW_MENU_HOLD_MS) };
@@ -1897,17 +1897,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   });
 
-  // A calendar table's Calendar | List switch (js/vocab/render.js
-  // calendarCell). The calendar reads in date order, so coming back to it
-  // from a list sorted 31st → 1st puts the rows back in order first.
+  // A shape-view table's Calendar | List (Grid | List) switch
+  // (js/vocab/render.js calendarCell, countersCell). The calendar reads in
+  // date order, so coming back to it from a list sorted 31st → 1st puts the
+  // rows back in order first.
   function setTableView(section, view) {
     if (!section) return;
-    const cal = view === 'calendar';
-    if (cal) {
+    const shape = view !== 'list';
+    if (shape) {
       const sort = section.querySelector('.sort-button.active');
       if (sort && sort.dataset.sortDir === 'desc') vocab.sortTableFromButton(sort);
     }
-    section.classList.toggle('view-cal', cal);
+    section.classList.toggle('view-shape', shape);
     section.querySelectorAll('.view-seg button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.view === view));
     });
@@ -1947,10 +1948,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.view-seg button'))) {
         event.stopPropagation();
         setTableView(el.closest('.table-section'), el.dataset.view);
-      } else if ((el = t.closest('.cal-day-btn'))) {
-        // A day in the calendar: plays it and shows (or hides) its romaji.
+      } else if ((el = t.closest('.shape-btn'))) {
+        // A day in the calendar, a counter's tile: plays it and shows (or
+        // hides) its romaji.
         event.stopPropagation();
-        el.classList.toggle('cal-on');
+        el.classList.toggle('shape-on');
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();
