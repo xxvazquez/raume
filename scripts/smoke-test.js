@@ -2378,6 +2378,25 @@ async function main() {
   })());
   // Signed in (stub remote): a table just created becomes the target of
   // both Add a word and Import, so its first words land in it.
+  {
+    // The account's copy wins on sign-in: a table another device deleted
+    // isn't sent back up from this one; an offline add still waiting here
+    // stays, and a delete still waiting keeps the thing gone.
+    const sent = [];
+    cvNs.setRemote({ addRows(r) { sent.push(...r.map(x => x.id)); }, deleteRows() {}, addTable(t) { sent.push(t.id); }, deleteTable() {} });
+    const keep = { tables: cvNs.customTables(), rows: cvNs.customRows() };
+    const row = (id) => ({ id, tableId: "ct-sync", jp: [{ text: "あ" }], romaji: "a", english: "a" });
+    cvNs.applyRemote({ tables: [{ id: "ct-sync", title: "Sync", category: "Small Words" }], rows: [row("cv-s1"), row("cv-s2")] });
+    cvNs.applyRemote({ tables: [], rows: [] });
+    const deletedElsewhere = !cvNs.customTables().some(t => t.id === "ct-sync") && !cvNs.customRows().some(r => r.tableId === "ct-sync")
+      && !sent.some(id => /^(ct-sync|cv-s\d)$/.test(id));
+    cvNs.applyRemote({ tables: [{ id: "ct-sync", title: "Sync", category: "Small Words" }], rows: [row("cv-s1"), row("cv-s2")] });
+    cvNs.applyRemote({ tables: [], rows: [row("cv-s2")] }, { added: { "ct-sync": true, "cv-s1": true }, deleted: { "cv-s2": true } });
+    const ids = cvNs.customRows().filter(r => r.tableId === "ct-sync").map(r => r.id);
+    check("sign-in takes the account's copy: what another device deleted stays deleted and isn't sent back; an unsent add stays, an unsent delete stays gone",
+      deletedElsewhere && cvNs.customTables().some(t => t.id === "ct-sync") && ids.join() === "cv-s1" && !sent.some(id => /^(ct-sync|cv-s\d)$/.test(id)));
+    cvNs.applyRemote(keep);
+  }
   cvNs.setRemote({ addRows() {}, deleteRows() {}, addTable() {}, deleteTable() {} });
   gear.click(); gear.click(); // reopen so it renders signed-in
   document.querySelector("#customizePage .cv-new-title").value = "Positions";

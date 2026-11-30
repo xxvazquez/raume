@@ -257,7 +257,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         rows: (crRes.data || []).map(function (r) {
           return { id: r.id, tableId: r.target_table, jp: r.jp, romaji: r.romaji, english: r.english, sort: r.sort_index, verb: r.verb };
         })
-      });
+      }, cvPendingIds());
     }
     // Last, once the reader's own words are in the index too.
     await ensureWritingCards().catch(function (e) { console.warn("Flashcards: could not add writing cards", e); });
@@ -890,6 +890,24 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     return !!user && (!entry.userId || entry.userId === user.id);
   }
   function myCvOutbox() { return loadCvOutbox().filter(isMine); }
+  // What this device still owes the account (queued, or on its way right
+  // now): the ids it added and the ids it deleted. customVocab.applyRemote
+  // keeps the first and leaves the second out; anything else the account
+  // lacks was deleted elsewhere.
+  function cvPendingIds() {
+    var out = { added: {}, deleted: {} };
+    myCvOutbox().concat(cvInFlight ? [cvInFlight] : []).forEach(function (e) {
+      var p = e.payload;
+      if (e.op === "addRows") (p || []).forEach(function (r) { if (r && r.id) out.added[r.id] = true; });
+      else if (e.op === "addTable" && p) out.added[p.id] = true;
+      else if (e.op === "deleteRows") (p || []).forEach(function (id) { out.deleted[id] = true; });
+      else if (e.op === "deleteTable" && p) {
+        out.deleted[p.id] = true;
+        (p.rowIds || []).forEach(function (id) { out.deleted[id] = true; });
+      }
+    });
+    return out;
+  }
   function cvOutboxPending() { return isGuestMode() ? 0 : myCvOutbox().length; }
   // Every queued op replays through the exact same function a live edit
   // calls (customVocabAddRows etc. above), so a retried change can't drift
@@ -932,14 +950,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // go one at a time, and behind anything already queued: an Undo puts a
   // deleted word back under its old id, so its delete must never land after
   // the re-add.
-  var cvChain = Promise.resolve();
+  var cvChain = Promise.resolve(), cvInFlight = null;
   function sendCvOp(op, payload, what) {
     function run() {
       if (myCvOutbox().length) { queueCvOp(op, payload); return syncCvOutbox(); }
-      return runCvOp({ op: op, payload: payload }).catch(function (e) {
+      var entry = { op: op, payload: payload };
+      cvInFlight = entry;
+      return runCvOp(entry).catch(function (e) {
         console.warn("Flashcards: could not sync " + what + ", will retry", e);
         queueCvOp(op, payload);
-      });
+      }).then(function () { if (cvInFlight === entry) cvInFlight = null; });
     }
     cvChain = cvChain.then(run, run);
     return cvChain;

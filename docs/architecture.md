@@ -497,7 +497,14 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   applied to `js/vocab/custom-vocab.js`'s four remote writes: `*Queued`
   wrappers (`customVocabAddRowsQueued` etc.) try once immediately, and only
   queue the operation (`{op, payload}`) if that fails. `syncCvOutbox()`
-  replays it the same FIFO way.
+  replays it the same FIFO way. A pull from the account (`applyRemote`)
+  takes the account's copy: a row or table this device still holds but the
+  account lacks was deleted on another device and goes here too -- only what
+  this device still owes (`cvPendingIds()`: its queued or in-flight adds,
+  kept, and deletes, left out) and guest rows survive. (Before 2026-11-30 the
+  whole local copy was sent back up, so a table deleted on one device came
+  back from the next one that opened.) Deletes go 100 ids per request -- a
+  700-word table's ids in one URL was refused.
 - **Settings** (`pendingSettings` in the flashcards cache: column -> value)
   -- every `flashcard_settings` write that has to land: the study settings,
   directions, the streak, `paused_tables`, `kana_prefs`, `kana_fsrs`.
