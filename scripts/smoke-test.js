@@ -355,7 +355,7 @@ async function main() {
       && first.dataset.jpSpeak === "ついたち" && first.closest("tr").classList.contains("irregular-row")
       && !cells[10].closest("tr").classList.contains("irregular-row") && shown && !first.classList.contains("shape-on");
   })());
-  check("Months of the Year opens as the year: Year | List, a tile per month (12, not 何月) with its English name, the reading over the kanji and the romaji, しがつ red; a tap plays it", (() => {
+  check("Months of the Year opens as the year: Year | List, a tile per month (12, not 何月) with its season drawn, its English name, the reading over the kanji and the romaji, しがつ red; a tap plays it", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Months of the Year");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
@@ -371,7 +371,7 @@ async function main() {
     const shown = april.classList.contains("shape-on");
     april.click();
     return s.dataset.view === "months" && s.classList.contains("view-shape") && pressed === "months:true:Year,list:false:List" && cells.length === 12
-      && april.querySelector(".cal-num").textContent === "April" && april.querySelector(".cal-rd").textContent === "しがつ"
+      && april.querySelector("img.mon-pic") && april.querySelector(".cal-num").textContent === "April" && april.querySelector(".cal-rd").textContent === "しがつ"
       && april.querySelector(".cal-jp").textContent === "四月" && april.querySelector(".cal-ro").textContent === "shigatsu"
       && said.join() === "しがつ" && shown && april.closest("tr").classList.contains("irregular-row") && !cells[0].closest("tr").classList.contains("irregular-row");
   })());

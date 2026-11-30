@@ -597,7 +597,8 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         a table with view:"calendar" -- Days of the Month -- gets a
                         Calendar | List switch and one extra .cal-day cell per dated row;
                         view:"months" -- Months of the Year -- Year | List and the same
-                        .cal-day cell per month (each English month name once, checked);
+                        .cal-day cell per month (each English month name once, checked),
+                        its drawing from RaumeStudy.data.months;
                         view:"counters" -- Counters -- a Grid | List switch and a
                         .ctr-card cell per row with counts: its 1-10 and 何 readings,
                         eleven hiragana forms, checked by validate-vocabulary.js;
@@ -644,7 +645,10 @@ data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures):
                         synonym is "=<twin's id>" (crosswords.js pictureKey); then
                         RaumeStudy.data.opposites, the Adjectives table's opposite
                         drawings by vocab id -- kept out of the game, as a pair's
-                        half alone (a small ball) wouldn't say which word it is
+                        half alone (a small ball) wouldn't say which word it is; and
+                        RaumeStudy.data.months, each month's season sign for the Year
+                        view (kadomatsu, koinobori...) -- a sign, not the word, so
+                        also kept out of the game
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below

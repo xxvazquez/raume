@@ -491,7 +491,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="shape-ans"><span class="cal-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "months" (Months of the Year) shows the year as
-  // calendar tiles: the month's English name where the calendar has its
+  // calendar tiles: the month's season sign (data/pictures.js
+  // RaumeStudy.data.months), its English name where the calendar has its
   // date, then the reading over the kanji and the tapped romaji, irregular
   // months (しがつ, しちがつ, くがつ) red. 何月 has no month and stays in
   // the list only.
@@ -501,6 +502,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell cal-day"><button type="button" class="shape-btn cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      pictureImg(window.RaumeStudy.data.months, row.id, 'mon-pic') +
       '<span class="cal-num cal-month">' + esc(row.english) + '</span>' +
       '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
       '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
