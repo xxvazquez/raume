@@ -174,6 +174,21 @@ for (const table of tableList) {
 }
 console.log("Directions validation passed.");
 
+// Family's people and group words (js/vocab/render.js familyCell) are
+// keyed by the word: each once, so every person has their place and no two
+// words land on one side of the same person.
+for (const table of tableList) {
+  if (table.view !== "family") continue;
+  const words = table.rows.map(row => row.jp.map(seg => seg.kanji || seg.text || "").join(""));
+  const want = ["家族", "両親", "おや", "兄弟", "子ども", "父", "お父さん", "母", "お母さん", "兄", "お兄さん", "姉", "お姉さん", "弟", "弟さん", "妹", "妹さん", "おじいさん", "おばあさん", "おじさん", "おばさん", "むすめ"];
+  const off = want.filter(w => words.filter(x => x === w).length !== 1);
+  if (off.length) {
+    console.error("Family validation failed: " + table.title + " needs one row each for " + off.join(", ") + ".");
+    process.exit(1);
+  }
+}
+console.log("Family validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the

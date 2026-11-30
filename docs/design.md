@@ -262,7 +262,28 @@ inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit f
 columns wide where they do on a compass, round a tint needle pointing north.
 A tapped word shows its romaji.
 
-All five views are shape views (`.view-shape`, one `td.shape-cell` per row,
+### Family
+
+Family (`view: "family"`) opens on **Family | List**, with **My family |
+Someone's family** under it (the same segmented control; not remembered --
+it always opens on My family). A 12-column grid, 520px at most, a card per
+generation: grandparents (two), parents with uncle and aunt (four), brothers
+and sisters (four, older first), children. A card is its people's
+`--group-ground` cells side by side with no gap, the end ones rounding its
+corners. A person is a drawing cropped as an iOS contact photo -- head and
+shoulders in a 56px white circle (`--pic-ground` in dark) -- over the reading (11px), the
+word (17px) and what they are in English (11px `--faint`). The drawings are
+the Pictures style (flat soft fills, no outlines but on white): grey hair and
+glasses for the grandparents, a beard for the uncle, the younger ones a size
+smaller; CSS background images, so no row carries an inline `<svg>`. The group
+words head the cards on their own 44px line (12px `--faint` generation, the
+word at 15px, its reading at 11px), おや at the far end of the parents' line.
+The switch flips every person at once; on Someone's family the polite お and
+さん take the indigo tile hue (darkened toward ink, plain in dark). A person
+with no word on this side keeps their picture and English over a grey dash,
+and doesn't respond to a tap.
+
+All six views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 
 ### Kanji grid and sheet

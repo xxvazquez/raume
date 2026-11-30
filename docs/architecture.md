@@ -397,7 +397,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
-`raume-table-views` — a shape-view table (calendar, counters, clock, kosoado, directions) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
+`raume-table-views` — a shape-view table (calendar, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
@@ -608,7 +608,10 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         view:"directions" -- Directions & Position -- a Pictures |
                         List switch and a .dir-cell per word, its picture a CSS mask
                         keyed by romaji (.dir-ue ...); the 14 positions and 4
-                        directions once each)
+                        directions once each; view:"family" -- Family -- a Family |
+                        List switch, My family | Someone's family (data-fam on the
+                        section, not stored) and a .fam-person / .fam-head cell per
+                        word, keyed by the word; each of its 22 words once)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
