@@ -253,13 +253,15 @@ table. A tapped word takes a 16% wash of its column's hue and opens its answer.
 Directions & Position (`view: "directions"`) opens on **Pictures | List**. A
 12-column grid (520px at most): each position word spans three -- four a row,
 in pairs that belong together (上 下, 中 外, 前 後ろ, 左 右, 横 隣, 間 まんなか,
-ちかく むこう) -- a `--group-ground` tile with its picture (56 x 35) over the
-reading at 11px and the kanji at 15px, words at the tile's foot so a kana-only
-word lines up with the kanji beside it. The pictures are the lesson notes'
-pictograms (`scripts/note_kit.py` PICT, plus まんなか and むこう): the box in
-`--faint`, the dot -- or the box the word means (隣, まんなか), or ちかく's halo --
-in the tint, as two CSS masks, so they follow dark mode and no row carries an
-inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
+ちかく むこう) -- a `--group-ground` tile with its picture over the reading at 11px and the
+kanji at 15px. The pictures are raume's own drawings in the Pictures style,
+56px in the `--pic-ground` well (12px radius) like every picture in raume:
+one muted blue box and one red ball, placed where the word puts it (上 on
+top, 中 inside an open box, 前 in front, 後ろ peeking from behind, 横 beside,
+間 between two boxes, まんなか the middle of three balls), a table for 下,
+signposts for 左 and 右, a house for 外 and ちかく, two houses for 隣 (the one
+next door in the tint), a river for むこう. They are CSS backgrounds, so no
+row carries an inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
 columns wide where they do on a compass, round a tint needle pointing north.
 The words hang from the picture, a reading line kept even when a word has none
 (まんなか), so the words in a row line up whatever a tap opens under them.
@@ -285,6 +287,19 @@ thing that changes. Then two header lines in the Compass voice (12px
 `--faint`): **Word pairs** (opposites no drawing can say, no picture) and
 **On their own** (the four colours, drawn, two a row, then the rest A-Z,
 three a row, no picture). A tapped word shows its romaji.
+
+### Transport pictures
+
+Transport (`view: "transport"`) opens on **Pictures | List**. Three tiles a
+row (520px at most) under three header lines in the Compass voice (12px
+`--faint`): **Trains**, **On the road**, **Air and sea**. A tile is the
+Opposites tile a little roomier: a 64px drawing on the `--pic-ground` square,
+the reading (11px, kept for a kana word so a row lines up), the word (15px)
+and its English (11px `--faint`). The drawings are the Pictures game's own
+(`data/pictures.js`), so a word looks the same in the game and the table;
+じどうしゃ shows 車's, its synonym. The row and its cell are `display:
+contents`, so the button is the tile and a group's first cell carries the
+header as its `::before` -- no row is added. A tapped word shows its romaji.
 
 ### Groups in a list
 

@@ -1075,6 +1075,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 49,
     title: "Transport",
+    view: "transport",
     category: "Around Town",
     rows: [
     {"id":"v0409","jlpt":5,"type":"word","jp":[{"kanji":"駅","reading":"えき"}],"romaji":"eki","english":"station"},

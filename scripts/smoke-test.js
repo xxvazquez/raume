@@ -545,7 +545,7 @@ async function main() {
       && shown && !sono.classList.contains("shape-on")
       && has("body.show-romaji .ksd-ro", "display", "block") && has("body.hide-english .ksd-lab", "visibility", "hidden") && has("body.hide-japanese .ksd-jp", "visibility", "hidden");
   })());
-  check("Directions & Position opens as pictures: Pictures | List, each position word a picture (box and dot, as masks -- no inline <svg>) over its reading and kanji, in pairs (上 下 中 外 ...), the four directions placed as a compass; a tap plays the word and shows its romaji", (() => {
+  check("Directions & Position opens as pictures: Pictures | List, each position word a drawing (a CSS background -- no inline <svg>) over its reading and kanji, in pairs (上 下 中 外 ...), the four directions placed as a compass; a tap plays the word and shows its romaji", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Directions & Position");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
@@ -568,7 +568,7 @@ async function main() {
       && btn.dataset.jpSpeak === "まえ" && btn.querySelector(".dir-ro").textContent === "mae" && shown && !btn.classList.contains("shape-on")
       && btn.querySelector(".shape-en").textContent === "front, before" && has(".shape-btn.shape-on .shape-en", "display", "block")
       && s.querySelector("td.dir-chikaku .shape-en-note")?.textContent === "the area near a place" && !!btn.querySelector(".shape-ans .shape-en")
-      && order.every(k => /--dir-box/.test(rule(".dir-" + k)?.cssText || "") && /--dir-dot/.test(rule(".dir-" + k)?.cssText || ""))
+      && order.every(k => /--dir-img:\s*url\(/.test(rule(".dir-" + k)?.cssText || ""))
       && has("body.show-romaji .dir-ro", "display", "block") && has("body.hide-japanese .dir-jp", "visibility", "hidden");
   })());
   check("Family opens as the family: Family | List, then My family | Someone's family; a card per generation with each person's drawing (CSS, no inline <svg>), word and English, the group words as header lines; the switch flips every person (父 to お父さん, polite お / さん tinted) and a one-sided person shows a dash, inert", (() => {
@@ -624,6 +624,28 @@ async function main() {
       && rows[0].querySelector(".meaning-text").textContent === "all right, OK"
       && !Object.keys(window.RaumeStudy.data.pictures).some(k => k === "v0111")
       && has("body.show-romaji .opp-ro", "display", "block") && has("body.hide-english .opp-pic", "visibility", "hidden");
+  })());
+  check("Transport opens as pictures: Pictures | List, each word the Pictures game's drawing (one <img>, no inline <svg>) over its reading, word and English, under Trains / On the road / Air and sea; じどうしゃ shares 車's drawing", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Transport");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const cell = id => s.querySelector('tr[data-vocab-id="' + id + '"] td.tp-cell');
+    const eki = cell("v0409"), btn = eki.querySelector(".tp-btn");
+    btn.click();
+    const shown = btn.classList.contains("shape-on");
+    btn.click();
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return s.classList.contains("view-shape") && s.dataset.view === "transport" && pressed === "transport:true:Pictures,list:false:List"
+      && s.querySelectorAll("td.tp-cell").length === s.querySelectorAll("tbody tr[data-vocab-id]").length
+      && s.querySelectorAll("td.tp-cell img.tp-pic").length === s.querySelectorAll("td.tp-cell").length && !s.querySelector("tbody svg")
+      && [...s.querySelectorAll("td.tp-cell[data-group]")].map(t => t.dataset.group).sort().join(",") === "Air and sea,On the road,Trains"
+      && eki.matches(".tp-o1[data-group=\"Trains\"]") && cell("v0790").matches(".tp-o15[data-group=\"Air and sea\"]")
+      && eki.querySelector(".tp-rd").textContent === "えき" && eki.querySelector(".tp-jp").textContent === "駅" && eki.querySelector(".tp-en").textContent === "station"
+      && cell("v1632").querySelector("img").src === cell("v0786").querySelector("img").src && cell("v1632").querySelector(".tp-rd").textContent === ""
+      && btn.dataset.jpSpeak === "えき" && btn.querySelector(".tp-ro").textContent === "eki" && shown && !btn.classList.contains("shape-on")
+      && has("body.show-romaji .tp-ro", "display", "block") && has("body.hide-english .tp-pic", "visibility", "hidden");
   })());
   check("Verbs list group by group -- u-verbs, ru-verbs, irregular verbs, each A-Z under a header row; the English header sorts the whole table (headers hidden), and a third tap brings the groups back", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Verbs");

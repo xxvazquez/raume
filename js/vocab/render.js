@@ -467,7 +467,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -708,13 +708,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return oppPlace[id] || { o: 0, kind: 'opp-solo', first: false };
   }
   // One <img> of a data: URL per drawing, not an inline <svg> -- a
-  // drawing is a dozen shapes, and a row stays a handful of elements.
-  function oppositePicture(id) {
-    var pics = window.RaumeStudy.data.opposites || {}, pic = pics[id];
+  // drawing is a dozen shapes, and a row stays a handful of elements. A
+  // synonym's "=<id>" is its twin's drawing.
+  function pictureImg(pics, id, cls) {
+    var pic = (pics || {})[id];
     if (pic && pic.charAt(0) === '=') pic = pics[pic.slice(1)];
-    return pic ? '<img class="opp-pic" alt="" src="data:image/svg+xml,' +
+    return pic ? '<img class="' + cls + '" alt="" src="data:image/svg+xml,' +
       encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + pic + '</svg>') + '">' : '';
   }
+  function oppositePicture(id) { return pictureImg(window.RaumeStudy.data.opposites, id, 'opp-pic'); }
   function oppositesCell(row) {
     var place = oppositesPlace(row.id);
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
@@ -726,6 +728,34 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="opp-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="opp-en">' + esc(row.english) + '</span>' +
       '<span class="shape-ans"><span class="opp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
+  }
+  // A table with view: "transport" (Transport) shows its words as
+  // pictures -- the Pictures game's own drawings (data/pictures.js), じどうしゃ
+  // sharing 車's -- over the reading, the word and its English, three a row
+  // under Trains, On the road and Air and sea. A group's header is its
+  // first cell's ::before (data-group), so no row is added; the order is
+  // CSS (.tp-o*), the list keeps its own. A word not in a group, or with no
+  // drawing, stays in the list.
+  var TP_GROUPS = [['Trains', ['v0409', 'v0415', 'v0416', 'v1517', 'v0418']],
+    ['On the road', ['v0786', 'v1632', 'v0789', 'v0788', 'v1369', 'v1582', 'v0787', 'v0791', 'v1616']],
+    ['Air and sea', ['v0790', 'v1681', 'v1602']]];
+  var tpPlace = null;
+  function transportCell(row) {
+    if (!tpPlace) {
+      tpPlace = {};
+      var n = 0;
+      TP_GROUPS.forEach(function (g) { g[1].forEach(function (id, i) { tpPlace[id] = { o: ++n, group: i === 0 ? g[0] : '' }; }); });
+    }
+    var place = tpPlace[row.id], img = place && pictureImg(window.RaumeStudy.data.pictures, row.id, 'tp-pic');
+    if (!img) return '';
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    return '<td class="shape-cell tp-cell tp-o' + place.o + '"' + (place.group ? ' data-group="' + esc(place.group) + '"' : '') + '>' +
+      '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
+      '<span class="tp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
+      '<span class="tp-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="tp-en">' + esc(row.english) + '</span>' +
+      '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "day" (Time of Day) shows the day as it goes by:
   // a strip of sky, dawn to night (css/site.css, the tbody's ::before), one
@@ -796,7 +826,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="shape-ans"><span class="day-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day', weeks: 'Timeline' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', day: 'Day', weeks: 'Timeline' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -1155,7 +1185,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
     // title of an open shape-view table (see calendarCell, countersCell,
-    // clockCell, kosoadoCell, directionsCell, familyCell, weeksCell).
+    // clockCell, kosoadoCell, directionsCell, familyCell, transportCell, weeksCell).
     // Family adds My family | Someone's family under it.
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
