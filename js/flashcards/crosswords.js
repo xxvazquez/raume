@@ -2411,7 +2411,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       keys = ["godan", "ichidan"].concat(groups.irregular && groups.irregular.length >= 2 ? ["irregular"] : []);
     }
     var LABELS = { i: "い-adjective", na: "な-adjective", godan: "u-verb", ichidan: "ru-verb", irregular: "irregular verb" };
-    return keys.map(function (k) { return { key: k, label: by === "tables" ? tableInfo(k).name : LABELS[k], words: groups[k] }; });
+    return keys.map(function (k) { return { key: k, label: by === "tables" ? tableInfo(k).name : LABELS[k], table: by === "tables", words: groups[k] }; });
   }
   function sortOpts(words) { return SORT_OPTS.filter(function (o) { return !!sortBuckets(words, o[0]); }); }
   function buildSpeedSort(words, limit, by) {
@@ -2425,7 +2425,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       b.words.forEach(function (w) { if (by !== "tables" || stem(w.clue) !== stem(b.label)) pool.push({ word: w, bucket: bi }); });
     });
     var items = weightedOrder(pool, function (it) { return it.word.weight || 1; }).slice(0, limit);
-    return { placements: items.map(function (it) { return it.word; }), items: items, buckets: buckets.map(function (b) { return { key: b.key, label: b.label }; }) };
+    return { placements: items.map(function (it) { return it.word; }), items: items, buckets: buckets.map(function (b) { return { key: b.key, label: b.label, table: b.table }; }) };
   }
   // How long a sorted word's English stays up before the next word.
   var SORT_READ_MS = 3000, SORT_READ_WRONG_MS = 4500;
@@ -2451,7 +2451,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(it.word.answer) : jpShownHtml(it.word.id, it.word.answer)) + "</p>" +
         '<p class="fc-ss-en" aria-live="polite"></p></div>' +
         '<div class="fc-ss-buckets" data-n="' + p.buckets.length + '">' + p.buckets.map(function (b, i) {
-          return '<button type="button" class="fc-mt-tile fc-ss-bucket" data-b="' + i + '">' + esc(b.label) + "</button>";
+          // A table's bin carries its tile and category hue, as in the
+          // tables; the word being sorted stays plain, or its colour would
+          // give the bin away.
+          var v = window.RaumeStudy.vocab, tile = b.table && v.tableTile ? v.tableTile(b.key, tableInfo(b.key).category) : "";
+          var glyph = b.table && v.tableIconValue && v.tableIconValue(b.key) ? '<span class="set-tile" aria-hidden="true">' + v.tableIconGlyph(b.key) + "</span>" : "";
+          return '<button type="button" class="fc-mt-tile fc-ss-bucket' + (glyph ? " fc-ss-bucket-table" : "") + '" data-b="' + i + '"' +
+            (tile ? ' data-tile="' + tile + '"' : "") + ">" + glyph + esc(b.label) + "</button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }

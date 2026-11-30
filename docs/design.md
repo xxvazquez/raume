@@ -344,7 +344,14 @@ and Help.
   game style owns a hue on its Stats screen (crossword blue, arroword
   indigo, word search teal, Match purple, Listening orange) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
-  line. Surfaces stay white; no gradients, no pink. **List type scale** (phone and
+  line. **A category's hue means the same thing on every screen**
+  (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
+  reference list, Library's table rows, the review card's reveal (a 22px
+  tile and the table's name under the answer, `.fc-stage-source` — after
+  Check only, as a hint it would give the answer away) and Speed sort's
+  table buckets (tile over the name on a 14% wash). Never on a word being
+  answered — in Match or Odd one out a shared hue would be the answer.
+  Surfaces stay white; no gradients, no pink. **List type scale** (phone and
   desktop): a category header is 12px / 500 in secondary grey (`--muted`), inset
   16px to line up with the row content; a collapsed row title is 14px / 400 in
   `--ink` — the same size once the table is open; the phone's large screen title 28px.
@@ -1384,7 +1391,8 @@ game.").
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
-white tiles, 64px tall, 2 or 3 across. The bucket I tap washes sage
+white tiles, 64px tall, 2 or 3 across (sorting by tables, each carries its
+table's 22px tile over the name on a 14% wash of its category hue). The bucket I tap washes sage
 (right) or coral with the shake (wrong), and on a miss the right one takes a
 2px sage ring for a moment before the next word. *Sort by* is a ⋯ value row
 offered only for this game, listing only the sorts the words can fill. Its

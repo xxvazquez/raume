@@ -5083,6 +5083,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .fc-ss-buckets[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fc-ss-bucket { min-height: 64px; justify-content: center; text-align: center; font-size: var(--fs-nav); }
+/* Sorting by tables: each bin is its table -- tile over the name, a light
+   wash of the category hue (the right/wrong states below still win). */
+.fc-ss-bucket[data-tile] { background: color-mix(in srgb, var(--tile) 14%, var(--paper)); }
+.fc-ss-bucket-table { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fc-ss-bucket-table .set-tile, .fc-stage-source .set-tile { width: 22px; height: 22px; border-radius: 6px; margin: 0; padding: 4px; box-sizing: border-box; }
+.fc-ss-bucket-table .set-tile svg, .fc-stage-source .set-tile svg { width: 100%; height: 100%; }
 .fc-ss-bucket.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); }
 .fc-ss-bucket.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
 .fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
@@ -5837,6 +5843,8 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
    faded further (it read as nearly invisible in dark mode). */
 .fc-stage-typed { font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage-meaning { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
+/* The word's table, once checked: its tile (category hue) and name. */
+.fc-stage-source { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--fs-small); color: var(--muted); }
 .fc-review-dynamic { align-self: stretch; }
 mark.fc-diff-you {
   background: transparent; color: var(--wrong-strong); text-decoration: underline;
