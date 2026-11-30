@@ -767,6 +767,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 28,
     title: "Weeks, Months & Years",
+    view: "weeks",
     ordered: true,
     category: "Time & Calendar",
     rows: [

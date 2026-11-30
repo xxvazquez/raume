@@ -203,6 +203,20 @@ for (const table of tableList) {
 }
 console.log("Time of Day validation passed.");
 
+// Weeks, Months & Years' places (js/vocab/render.js weeksCell) are keyed by
+// the word: each once, so every point in time has its tile and none is doubled.
+for (const table of tableList) {
+  if (table.view !== "weeks") continue;
+  const words = table.rows.map(row => row.jp.map(seg => seg.kanji || seg.text || "").join(""));
+  const want = ["先週", "今週", "来週", "再来週", "毎週", "先月", "今月", "来月", "毎月", "一昨年", "去年", "今年", "来年", "再来年", "毎年"];
+  const off = want.filter(w => words.filter(x => x === w).length !== 1);
+  if (off.length) {
+    console.error("Weeks validation failed: " + table.title + " needs one row each for " + off.join(", ") + ".");
+    process.exit(1);
+  }
+}
+console.log("Weeks validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the

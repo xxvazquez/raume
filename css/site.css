@@ -3936,6 +3936,60 @@ td.day-am .day-ro, td.day-pm .day-ro { flex-basis: 100%; }
 body.hide-furigana .day-rd, body.hide-furigana .day-ard,
 body.hide-japanese .day-rd, body.hide-japanese .day-jp, body.hide-japanese .day-aw, body.hide-japanese .day-ard, body.hide-japanese .day-ro,
 body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
+/* Weeks, Months & Years as time going by (view: "weeks"; render.js
+   weeksCell): a 52px first column of time labels, then week, month and
+   year. Rows run past to future -- before last, last, this (now), next,
+   after next -- then every, set a little apart. The tiles are Time of
+   Day's. A row's time label hangs off its first tile (absolutely placed at
+   the tbody's left edge, at the row's own height); each column's head --
+   its drawing and name -- off the this-row's tile into the 80px band above
+   the grid. Each label carries a dot on the line that runs down the first
+   column; now's dot and words are in the tint, and the this-row's tiles a
+   shade of it. */
+@media screen {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody {
+    position: relative; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 auto;
+    padding-top: 80px;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-c1) { grid-column: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-c2) { grid-column: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-c3) { grid-column: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r1) { grid-row: 1; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r2) { grid-row: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r3) { grid-row: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r4) { grid-row: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r5) { grid-row: 5; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r6) { grid-row: 6; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody tr:has(> .tl-r6) { margin-top: 10px; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody td.shape-cell { height: 100%; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="weeks"] .vocab tbody td.tl-r3 { background: color-mix(in srgb, var(--tint) 12%, var(--group-ground)); }
+}
+.tl-btn { min-height: 92px; }
+.tl-btn .day-rd { white-space: normal; }
+.tl-lab {
+  position: absolute; left: 16px; width: 52px; height: 92px; display: flex; align-items: center; padding-left: 16px; box-sizing: border-box;
+  font-size: 11px; line-height: 1.2; color: var(--faint); pointer-events: none;
+}
+.tl-lab::before { content: ""; position: absolute; left: 5px; top: -6px; bottom: -6px; width: 2px; background: var(--line); }
+.tl-lab::after {
+  content: ""; position: absolute; left: 1px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, var(--paper)); box-shadow: 0 0 0 3px var(--paper);
+}
+.tl-lab1::before { top: 50%; }
+.tl-lab5::before { bottom: 50%; }
+.tl-lab6::before, .tl-lab6::after { display: none; }
+.tl-lab6 { padding-left: 0; }
+.tl-lab3 { color: var(--tint); }
+.tl-lab3::after { background: var(--tint); }
+.tl-head {
+  position: absolute; top: 4px; width: calc((100% - 102px) / 3); display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--ink); pointer-events: none;
+}
+.tl-pic { width: 56px; height: 40px; background-size: 100% 100%; background-repeat: no-repeat; }
+.tl-head1 .tl-pic { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 40%22%3E%3Crect x=%223%22 y=%2212%22 width=%2250%22 height=%2218%22 rx=%224%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.5%22/%3E%3Crect x=%227.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2213.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2220.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2226.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2233.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2239.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%23c9a8a3%22/%3E%3Crect x=%2246.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%23c9a8a3%22/%3E%3C/svg%3E"); }
+.tl-head2 .tl-pic { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 40%22%3E%3Crect x=%2212%22 y=%224%22 width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M12 9a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v4H12Z%22 fill=%22%238487c0%22/%3E%3Crect x=%2216%22 y=%2217%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2222%22 y=%2217%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2228%22 y=%2217%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2234%22 y=%2217%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2216%22 y=%2223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2222%22 y=%2223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2228%22 y=%2223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%238487c0%22/%3E%3Crect x=%2234%22 y=%2223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2216%22 y=%2229%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3Crect x=%2222%22 y=%2229%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23c3c9d2%22/%3E%3C/svg%3E"); }
+.tl-head3 .tl-pic { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 40%22%3E%3Crect x=%226.0%22 y=%224.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2217.5%22 y=%224.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2229.0%22 y=%224.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2240.5%22 y=%224.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%226.0%22 y=%2215.5%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2217.5%22 y=%2215.5%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2229.0%22 y=%2215.5%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%238487c0%22 stroke=%22%238487c0%22 stroke-width=%221.2%22/%3E%3Crect x=%2240.5%22 y=%2215.5%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%226.0%22 y=%2227.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2217.5%22 y=%2227.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2229.0%22 y=%2227.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3Crect x=%2240.5%22 y=%2227.0%22 width=%229%22 height=%229%22 rx=%222%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.2%22/%3E%3C/svg%3E"); }
+body.hide-english .tl-head, body.hide-english .tl-lab { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */
