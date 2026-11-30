@@ -1430,12 +1430,12 @@ this?* puts the drawing at up to 180px in the card, four words under it as
 2 x 2 tiles (the word with its furigana, kana and romaji under it, as
 Listening's reveal); *Find it* puts the word in the card with a 44px
 speaker, and four drawings as 2 x 2 square tiles, at most 330px across.
-Every drawing sits on its own soft ground square (`--pic-ground`, warm
-paper `#f3efe8`; in dark a dimmer paper `#c9c3b9`, never a dark grey,
-where the panda's ears and the gorilla would vanish), like a photo on
+Every drawing sits on its own cool grey well (`--pic-ground`, `#eef0f4`,
+iOS's image-well grey, never a warm paper; in dark a dimmer `#c3c7cf`,
+never a dark grey, where the panda's ears and the gorilla would vanish), like a photo on
 the white card. The drawings (`data/pictures.js`) share one flat style:
-soft fills from muted natural colours, a 1.5px warm hairline only on white
-shapes, one faint ground shadow, no outlines or gradients. The English
+soft fills from muted natural colours, a 1.5px cool hairline (`#d5d9df`)
+only on white shapes, one faint ground shadow, no outlines or gradients. The English
 rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
