@@ -892,6 +892,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 33,
     title: "This, That & Over There",
+    view: "kosoado",
     ordered: true,
     category: "Small Words",
     rows: [

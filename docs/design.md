@@ -232,7 +232,22 @@ sound that breaks the pattern is red at 600 weight, found as a counter's is
 (よ of よじ, っぷ of じゅっぷん, ぷ of なんぷん); a tapped cell takes the
 section wash and shows its romaji.
 
-All three views are shape views (`.view-shape`, one `td.shape-cell` per row,
+### こそあど grid
+
+This, That & Over There (`view: "kosoado"`) opens on **Grid | List**. A
+58px first column of row labels (12px `--faint`: thing, before a noun, place,
+way / polite), then three equal columns -- こ near me, そ near you, あ over
+there -- of `--group-ground` tiles (14px radius, 6px apart, 50px tall), the
+word at 16px. Each column has a table-tile hue (teal, indigo, clay): its head
+is that hue's 28px glyph tile (a person for me and for you, a mountain for over
+there) over the sound at 17px and its meaning at 11px, and the same hue marks
+the first sound of every word in the column, darkened 30% toward ink so it
+reads as text (plain in dark). A hairline `--line` track joins the three
+glyphs, each ringed in the card's white -- the distance axis, near to far,
+with no illustration. The grid stops at 520px, so an iPad keeps it a compact
+table. A tapped word takes a 16% wash of its column's hue and shows its romaji.
+
+All four views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 
 ### Kanji grid and sheet

@@ -498,6 +498,33 @@ async function main() {
       && half.querySelector(".clk-jp").textContent === "半" && turned && halfAt30
       && [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].every(m => clockVar("minute", m, "--clk-m"));
   })());
+  check("This, That & Over There opens as the こそあど grid: Grid | List, こ / そ / あ columns headed by their glyph and meaning, rows labelled thing / before a noun / place / way, polite, each word in its place with its first sound in the column's hue; a tap plays it and shows its romaji", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "This, That & Over There");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const at = (c, r) => s.querySelectorAll("td.ksd-c" + c + ".ksd-r" + r);
+    const word = (c, r) => at(c, r)[0]?.querySelector(".ksd-jp").textContent;
+    const grid = [["これ", "それ", "あれ"], ["この", "その", "あの"], ["ここ", "そこ", "あそこ"], ["こちら", "そちら", "あちら"]];
+    const placed = grid.every((line, r) => line.every((w, c) => at(c + 1, r + 1).length === 1 && word(c + 1, r + 1) === w));
+    const heads = [...s.querySelectorAll(".ksd-head")].map(h => h.querySelector(".ksd-kana").textContent + ":" + h.querySelector(".ksd-sub").textContent + ":" + !!h.querySelector(".ksd-ic") + ":" + !h.querySelector("svg"));
+    const labels = [...s.querySelectorAll(".ksd-lab")].map(l => l.textContent);
+    const tiles = [...s.querySelectorAll("td.ksd-c2")].map(td => td.dataset.tile + ":" + td.querySelector(".ksd-k").textContent);
+    const sono = at(2, 2)[0].querySelector(".ksd-btn");
+    sono.click();
+    const shown = sono.classList.contains("shape-on");
+    sono.click();
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return s.classList.contains("view-shape") && s.dataset.view === "kosoado" && pressed === "kosoado:true:Grid,list:false:List" && placed
+      && heads.join() === "こ:near me:true:true,そ:near you:true:true,あ:over there:true:true"
+      && allCssRules.some(r => (r.selectorText || "") === ".ksd-c3" && /mask|svg/.test(r.style.getPropertyValue("--ksd-glyph") || r.cssText || ""))
+      && labels.join("|") === "thing|before a noun|place|way, polite"
+      && tiles.every(t => t === "indigo:そ") && tiles.length === 4
+      && sono.dataset.jpSpeak === "その" && sono.querySelector(".ksd-ro").textContent === "sono" && /before a noun/.test(sono.getAttribute("aria-label"))
+      && shown && !sono.classList.contains("shape-on")
+      && has("body.show-romaji .ksd-ro", "display", "block") && has("body.hide-english .ksd-lab", "visibility", "hidden") && has("body.hide-japanese .ksd-jp", "visibility", "hidden");
+  })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');

@@ -396,7 +396,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
-`raume-table-views` — a shape-view table (calendar, counters, clock) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
+`raume-table-views` — a shape-view table (calendar, counters, clock, kosoado) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
@@ -600,7 +600,10 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         eleven hiragana forms, checked by validate-vocabulary.js;
                         view:"clock" -- Hours, Minutes -- a Clock | List switch and a
                         .clk-cell per "N o'clock" or five-minute "N minutes" row, 何時 /
-                        何分 and 半; each hour 1-12 or each five minutes 5-55 once)
+                        何分 and 半; each hour 1-12 or each five minutes 5-55 once;
+                        view:"kosoado" -- This, That & Over There -- a Grid | List
+                        switch and a .ksd-cell per word, placed by its first sound
+                        and the rest; the twelve こそあ words once each)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,

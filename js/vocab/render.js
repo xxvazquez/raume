@@ -449,7 +449,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -569,8 +569,35 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var now = new Date(), m = now.getMinutes() - now.getMinutes() % 5;
     return ' data-hour="' + (now.getHours() % 12 || 12) + '"' + (m ? ' data-minute="' + m + '"' : '');
   }
+  // A table with view: "kosoado" (This, That & Over There) shows its words
+  // as the grid they are: a column per distance -- こ near me, そ near you,
+  // あ over there -- and a row per job (a thing, before a noun, a place, a
+  // way or the polite word), read off the word itself (こ + れ). Each column
+  // has a table-tile hue, on its glyph over the column and on the first
+  // sound of every word in it, so the one sound that changes across a row
+  // is the one in colour. The column heads ride on the first row's cells and
+  // the row labels on the こ column's, both hung outside the tile in the
+  // grid's top band and first column (css/site.css .ksd-*, which draws the
+  // glyphs as masks: a row never carries an inline <svg>); a track joins
+  // the three glyphs, near to far. A word that isn't in the pattern stays
+  // in the list.
+  var KSD_COLS = { 'こ': [1, 'teal', 'near me'], 'そ': [2, 'indigo', 'near you'], 'あ': [3, 'clay', 'over there'] };
+  var KSD_ROWS = { 'れ': [1, 'thing'], 'の': [2, 'before a noun'], 'こ': [3, 'place'], 'そこ': [3, 'place'], 'ちら': [4, 'way, polite'] };
+  function kosoadoCell(row) {
+    var word = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var first = word.charAt(0), col = KSD_COLS[first], job = KSD_ROWS[word.slice(1)];
+    if (!col || !job) return '';
+    var head = job[0] === 1 ? '<span class="ksd-head" aria-hidden="true"><span class="ksd-ic"></span>' +
+      '<span class="ksd-kana" lang="ja">' + esc(first) + '</span><span class="ksd-sub">' + col[2] + '</span></span>' : '';
+    var label = col[0] === 1 ? '<span class="ksd-lab" aria-hidden="true">' + job[1] + '</span>' : '';
+    return '<td class="shape-cell ksd-cell ksd-c' + col[0] + ' ksd-r' + job[0] + '" data-tile="' + col[1] + '">' + head + label +
+      '<button type="button" class="shape-btn ksd-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' +
+      esc(row.english + (row.enNote ? ', ' + row.enNote : '') + ', ' + word) + '">' +
+      '<span class="ksd-jp" lang="ja"><span class="ksd-k">' + esc(first) + '</span>' + esc(word.slice(1)) + '</span>' +
+      '<span class="ksd-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -909,7 +936,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var defaultSort = o.defaultSort !== false;
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
-    // title of an open shape-view table (see calendarCell, countersCell, clockCell).
+    // title of an open shape-view table (see calendarCell, countersCell,
+    // clockCell, kosoadoCell).
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
