@@ -643,6 +643,30 @@ async function main() {
       && btn.dataset.jpSpeak === "まいあさ" && btn.querySelector(".day-ro").textContent === "maiasa" && shown && !btn.classList.contains("shape-on")
       && has("body.show-romaji .day-ro", "display", "block") && has("body.hide-english .day-en", "visibility", "hidden");
   })());
+  check("Weeks, Months & Years opens as time going by: Timeline | List, week / month / year columns under their drawings (CSS, no inline <svg>), each word in its row of time (before last ... after next, every), the prefix tinted but not 去年 / 今年 / 一昨年, time labels down the first column, the this-row as now; a tap plays it and shows its romaji", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Weeks, Months & Years");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const at = (c, r) => [...s.querySelectorAll("td.tl-c" + c + ".tl-r" + r)].map(td => td.querySelector(".day-jp").textContent).join();
+    const tint = (c, r) => s.querySelector("td.tl-c" + c + ".tl-r" + r + " .day-k")?.textContent || "";
+    const grid = at(3, 1) === "一昨年" && at(1, 2) === "先週" && at(2, 2) === "先月" && at(3, 2) === "去年" && at(1, 3) === "今週" && at(3, 3) === "今年"
+      && at(2, 4) === "来月" && at(1, 5) === "再来週" && at(2, 5) === "" && at(3, 5) === "再来年" && at(1, 6) === "毎週" && at(3, 6) === "毎年";
+    const tints = tint(1, 2) === "先" && tint(2, 3) === "今" && tint(1, 5) === "再来" && tint(2, 6) === "毎" && tint(3, 1) === "" && tint(3, 2) === "" && tint(3, 3) === "";
+    const labels = [1, 2, 3, 4, 5, 6].map(n => s.querySelector(".tl-lab" + n)?.textContent).join("|");
+    const heads = [...s.querySelectorAll(".tl-head")].map(h => h.textContent).join("|");
+    const btn = s.querySelector("td.tl-c3.tl-r3 .tl-btn");
+    btn.click();
+    const shown = btn.classList.contains("shape-on");
+    btn.click();
+    return s.dataset.view === "weeks" && s.classList.contains("view-shape") && pressed === "weeks:true:Timeline,list:false:List"
+      && grid && tints && labels === "before last|last|this · now|next|after next|every" && heads === "week|month|year"
+      && s.querySelectorAll("td.tl-cell").length === 15 && !s.querySelector("tbody svg")
+      && s.querySelector("td.tl-c3.tl-r6 .day-rd").innerHTML === "まいとし<br>まいねん"
+      && btn.dataset.jpSpeak === "ことし" && btn.querySelector(".day-ro").textContent === "kotoshi" && shown && !btn.classList.contains("shape-on")
+      && [...s.querySelectorAll("td.tl-cell .tl-btn")].every(b => b.querySelector(".ic-speak"));
+  })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');

@@ -327,6 +327,21 @@ its first meaning (11px `--faint`, wrapping to two lines, never clipped) and,
 centred at its foot, the speaker in the tint -- tiles in a row share a
 height, so the speakers line up across it.
 
+### Weeks, Months & Years
+
+Weeks, Months & Years (`view: "weeks"`) opens on **Timeline | List**: time
+going by, top to bottom. A 52px first column of time labels -- before last,
+last, this · now, next, after next, then every set a little apart -- each on
+a dot on a line running down it, now's dot and words in the tint. Then three
+equal columns (520px at most), week, month and year, each under a small
+drawing in the indigo tile hue: a week strip with its weekend shaded, a month
+page with today filled, a year of twelve months with this one filled. The
+tiles are Time of Day's (reading, word, first meaning, the speaker centred at
+the foot), 92px tall; the this-row's take a shade of the tint. The prefix that
+makes the pattern -- 先, 今, 来, 再来, 毎 -- is in the indigo tile hue; the words
+that break it (去年, 今年, 一昨年) stay plain, so they stand out by it. 毎年's two
+readings sit one over the other. A missing word (さらいげつ) is a gap.
+
 All these views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 

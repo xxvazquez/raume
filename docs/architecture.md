@@ -618,7 +618,9 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         its drawing from RaumeStudy.data.opposites;
                         view:"day" -- Time of Day -- a Day | List switch and a
                         .day-cell per word, keyed by the word, data-now on the
-                        tbody; each of its 13 words once)
+                        tbody; each of its 13 words once; view:"weeks" -- Weeks,
+                        Months & Years -- a Timeline | List switch and a .tl-cell
+                        per word, keyed by the word; each of its 15 points in time once)
                         A table may also carry groupBy (Verbs: "verbClass"): its rows
                         are built group by group (render.js GROUPS), each under a
                         tr.row-group-head; sorting by a column hides those, a third

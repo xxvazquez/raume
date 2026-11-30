@@ -467,7 +467,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -762,8 +762,41 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var h = new Date().getHours();
     return ' data-now="' + (h >= 4 && h < 10 ? 1 : h >= 10 && h < 16 ? 2 : h >= 16 && h < 18 ? 3 : h >= 18 && h < 22 ? 4 : 5) + '"';
   }
+  // A table with view: "weeks" (Weeks, Months & Years) shows time going
+  // by, top to bottom: a column each for week, month and year (a drawing
+  // over each), a row each for before last, last, this (now), next and
+  // after next, then every. A word sits where it belongs in time; the
+  // prefix that makes the pattern is tinted (先, 今, 来, 再来, 毎) and the
+  // words that break it (去年, 今年, 一昨年) aren't. The time labels hang off
+  // the row's first tile into the 52px first column and the column heads
+  // off the this-row's tiles into the top band (css/site.css .tl-*), so no
+  // row is added. The tiles are Time of Day's (.day-*). A word that isn't
+  // a point in time (しゅうまつ, 一週間) stays in the list.
+  var TL_PLACES = {
+    '先週': [1, 2, 1], '今週': [1, 3, 1], '来週': [1, 4, 1], '再来週': [1, 5, 2], '毎週': [1, 6, 1],
+    '先月': [2, 2, 1], '今月': [2, 3, 1], '来月': [2, 4, 1], '毎月': [2, 6, 1],
+    '一昨年': [3, 1, 0], '去年': [3, 2, 0], '今年': [3, 3, 0], '来年': [3, 4, 1], '再来年': [3, 5, 2], '毎年': [3, 6, 1]
+  };
+  var TL_TIMES = ['before last', 'last', 'this · now', 'next', 'after next', 'every'];
+  var TL_HEADS = ['week', 'month', 'year'];
+  var TL_FIRST = { 1: '一昨年', 2: '先週', 3: '今週', 4: '来週', 5: '再来週', 6: '毎週' };
+  function weeksCell(row) {
+    var word = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var place = TL_PLACES[word];
+    if (!place) return '';
+    var reading = jpReadingOf(row.jp);
+    var written = place[2] ? '<span class="day-k">' + esc(word.slice(0, place[2])) + '</span>' + esc(word.slice(place[2])) : esc(word);
+    var label = TL_FIRST[place[1]] === word ? '<span class="tl-lab tl-lab' + place[1] + '" aria-hidden="true">' + TL_TIMES[place[1] - 1] + '</span>' : '';
+    var head = place[1] === 3 ? '<span class="tl-head tl-head' + place[0] + '" aria-hidden="true"><span class="tl-pic"></span>' + TL_HEADS[place[0] - 1] + '</span>' : '';
+    return '<td class="shape-cell tl-cell tl-c' + place[0] + ' tl-r' + place[1] + '">' + label + head +
+      '<button type="button" class="shape-btn day-btn tl-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      '<span class="day-rd" lang="ja">' + esc(reading).replace(/ \/ /g, '<br>') + '</span>' +
+      '<span class="day-jp" lang="ja">' + written + '</span>' +
+      '<span class="day-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
+      '<span class="day-ro">' + esc(row.romaji || '') + '</span><i class="ic ic-speak day-sp" aria-hidden="true"></i></button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day', weeks: 'Timeline' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -1122,8 +1155,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
     // title of an open shape-view table (see calendarCell, countersCell,
-    // clockCell, kosoadoCell, directionsCell, familyCell). Family adds My
-    // family | Someone's family under it.
+    // clockCell, kosoadoCell, directionsCell, familyCell, weeksCell).
+    // Family adds My family | Someone's family under it.
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
