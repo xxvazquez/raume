@@ -17,8 +17,8 @@ Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/) — see
 LICENSE-CONTENT.md. That is the curated compilation in data/vocabulary.js
 (the selection and arrangement of entries, their notes and tags, the N5
-kanji tables) and the prose in README.md, docs/, the in-app Help and the
-kanji explanations. The bare facts — individual Japanese words, readings and
+kanji tables), the drawings in data/pictures.js and the prose in README.md,
+docs/, the in-app Help and the kanji explanations. The bare facts — individual Japanese words, readings and
 their English glosses — are not claimed.
 
 

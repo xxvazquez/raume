@@ -423,7 +423,7 @@ sit beside the grid.
 
 ### Games
 
-**Match**, **Listening**, **Kana tiles**, **Odd one out**, **Speed sort**,
+**Match**, **Listening**, **Pictures**, **Kana tiles**, **Odd one out**, **Speed sort**,
 **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. On a keyboard,
 arrows move, Enter or Space picks and 1–4 picks a choice. Switching tab
 pauses a game; coming back finds it where I left it, and nothing else (a
@@ -454,6 +454,20 @@ confetti; reduced motion is honoured.
   shows until I answer.
 - The end card: score, accuracy against my average, and the missed words
   to hear again.
+
+</details>
+
+<details>
+<summary><b>Pictures</b></summary>
+
+- Two kinds of question, mixed: *What's this?* shows a picture and four
+  Japanese words; *Find it* shows a word (the speaker plays it) and four pictures.
+  The English only shows once I've answered.
+- Only words with a picture play — raume's own drawings
+  (`data/pictures.js`), food and kitchen so far. Loanwords like バナナ
+  count here: there's no English on screen to give them away.
+- The other choices are other pictured words, from the same table first.
+  End card and Stats as Listening's.
 
 </details>
 

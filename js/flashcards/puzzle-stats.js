@@ -17,7 +17,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   var MODES = {
     puzzles: [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"]],
-    games: [["match", "Match"], ["listening", "Listening"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
+    games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
   };
   var SCRIPTS = { romaji: "Romaji", native: "Japanese", hiragana: "Hiragana", katakana: "Katakana", kana: "Kana",
     both: "Polite and casual", polite: "Polite", casual: "Casual" };
@@ -25,7 +25,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var TITLE_CHEVRON = '<svg class="fc-xw-title-chev" viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
   // Each style's own hue (the --tile palette), as Fitness gives each ring
   // one: its headline figures and its trend line wear it.
-  var HUES = { crossword: "blue", arroword: "indigo", wordsearch: "teal", match: "purple", listening: "orange", kanatiles: "green", oddone: "amber", speedsort: "clay", wordchain: "slate", sentences: "blue" };
+  var HUES = { crossword: "blue", arroword: "indigo", wordsearch: "teal", match: "purple", listening: "orange", pictures: "teal", kanatiles: "green", oddone: "amber", speedsort: "clay", wordchain: "slate", sentences: "blue" };
   var CHEVRON = '<svg class="fc-st-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7l3.5 4 3.5-4"/></svg>';
   var view = { kind: "games", mode: "match", open: null };
 
@@ -117,6 +117,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
         row("Pairs matched", String(st.words)) + row("Misses per game", (st.misses / st.played).toFixed(1));
     }
     else if (mode === "listening") rows += row("Words heard", String(st.words));
+    else if (mode === "pictures") rows += row("Pictures named", String(st.words));
     else if (mode === "kanatiles") rows += row("Words spelled", String(st.words));
     else if (mode === "sentences") rows += row("Sentences played", String(st.words));
     else if (mode === "oddone") rows += row("Sets played", String(st.words));

@@ -613,6 +613,10 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
                         then (paths only) every other kanji the vocabulary uses
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
+data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures): vocab id ->
+                        the inside of a 100x100 SVG, raume's own (CC BY-NC-SA); a word in
+                        another table borrows its twin's picture by its written form
+                        (crosswords.js pictureKey)
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below

@@ -5056,6 +5056,27 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 36px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
+/* Pictures (crosswords.js wirePictures): Listening's card and choices.
+   What's this?: the picture large in the card, four words under it. Find
+   it: the word in the card with a speaker, four pictures as the choices --
+   always 2 x 2, kept to a hand's width on a wide window. Every drawing sits
+   on its own soft ground square (--pic-ground), like a photo, dimmed in
+   dark mode so it doesn't glare. */
+:root { --pic-ground: #f3efe8; }
+:root[data-theme="dark"] { --pic-ground: #3a3936; }
+.fc-pic { display: block; width: 100%; height: 100%; }
+.fc-pic-big { width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
+.fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }
+.fc-ls-say.fc-pic-say { width: 44px; height: 44px; }
+.fc-pic-en { font-size: 17px; color: var(--ink); }
+.fc-pic-name { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.fc-pic-name .fc-ls-written { font-size: 19px; }
+.fc-ls-choices.fc-pic-grid, .fc-ls-choices.fc-pic-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fc-ls-choices.fc-pic-grid { max-width: 330px; margin-inline: auto; }
+.fc-ls-choice.fc-pic-opt { display: block; aspect-ratio: 1; padding: 6px; background: var(--pic-ground); }
+.fc-ls-choice.fc-pic-opt.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); }
+.fc-ls-choice.fc-pic-opt.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); }
+.fc-pic-thumb { flex: none; width: 40px; height: 40px; padding: 2px; box-sizing: border-box; border-radius: 10px; background: var(--pic-ground); }
 /* Kana tiles: Listening's white card holding the English, a small speaker
    and one slot per kana -- empty slots a soft ground-grey square, filled
    ones the picked-tile wash; right washes the row sage, wrong coral with
@@ -5187,7 +5208,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-tail { white-space: nowrap; }
 /* Always the 2 × 2, a phone too: the places are the point (Listening's
    own grid stacks under 380px). */
-.fc-vf-grid, .fc-ls-choices.fc-vf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 420px; margin-inline: auto; }
+.fc-vf-grid, .fc-ls-choices.fc-vf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 330px; margin-inline: auto; }
 .fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
 @media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: 15px; padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
