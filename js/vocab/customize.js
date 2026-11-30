@@ -64,7 +64,7 @@ window.RaumeStudy.customize = (function () {
   }
   var czDetailsOpen = loadOpenState();
 
-  var SECTION_LABEL = { vocabulary: "Vocabulary", grammar: "Grammar", kanji: "Kanji" };
+  var SECTION_LABEL = { vocabulary: "Vocabulary", kanji: "Kanji" };
 
   // Words you've added: live search + sort, kept across a re-render the same
   // way cvTarget is (plain module vars, not one-shot).
@@ -88,14 +88,14 @@ window.RaumeStudy.customize = (function () {
       ' title="Drag to reorder, or use the Up and Down arrow keys">' + DRAG_ICON + "</button>";
   }
 
-  // Section (fixed: Vocabulary / Grammar / Kanji) > category (custom order,
+  // Section (fixed: Vocabulary / Kanji) > category (custom order,
   // then A-Z) > table (custom order, then A-Z) -- the exact sequence the
   // vocabulary page and the table directory now lay out in.
   function grouped() {
-    var bySec = { vocabulary: [], grammar: [], kanji: [] };
+    var bySec = { vocabulary: [], kanji: [] };
     tables().forEach(function (t) { bySec[V().sectionOf(t.category)].push(t); });
     var out = [];
-    ["vocabulary", "grammar", "kanji"].forEach(function (sec) {
+    ["vocabulary", "kanji"].forEach(function (sec) {
       var byCat = {};
       bySec[sec].forEach(function (t) {
         var c = t.category || "Tables";
@@ -408,15 +408,15 @@ window.RaumeStudy.customize = (function () {
       var summary = '<summary class="cv-owned-head disclosure-caret"><span class="cv-owned-title">' + esc(titleOf(t)) + "</span>" +
         '<span class="cv-owned-count">' + count + "</span>" +
         (t.__custom ? '<button type="button" class="cv-del-table" data-table="' + esc(t.id) + '">Delete table</button>' : "") + "</summary>";
-      // My own table can move to another category (an existing group, the
-      // Grammar page, or a new name); saved on change, as in Settings.
+      // My own table can move to another category (an existing group or a
+      // new name); saved on change, as in Settings.
       var cat = t.__custom ? categoryFieldHtml("cv-cat-input", t.category, t.id) : "";
       return '<details class="cv-owned-group" data-open-key="owned:' + esc(t.id) + '">' + summary + cat + '<ul class="cv-owned-list">' + ownedRowsHtml(grp.rows) + "</ul></details>";
     }).join("");
   }
 
   // Category: where a table of mine shows up -- a pop-up row of the
-  // places that exist (each Vocabulary group, the Grammar page), plus New
+  // places that exist (each Vocabulary group), plus New
   // category… which opens a name field. A free-text box with suggestions
   // read as a mystery ("which category? what does it do?"). Not the Kanji
   // section's -- it holds kanji, not words.
@@ -425,7 +425,7 @@ window.RaumeStudy.customize = (function () {
     var seen = {}, names = [];
     tables().forEach(function (t) {
       var c = t.category;
-      if (c && c !== "N5 Kanji" && c !== "Grammar" && !seen[c]) { seen[c] = true; names.push(c); }
+      if (c && c !== "N5 Kanji" && !seen[c]) { seen[c] = true; names.push(c); }
     });
     return names.sort(function (a, b) { return a.localeCompare(b); });
   }
@@ -436,7 +436,6 @@ window.RaumeStudy.customize = (function () {
       '<span class="cv-select"><select class="' + cls + '"' + (tableId != null ? ' data-table="' + esc(tableId) + '"' : "") + ">" +
       (cur ? "" : '<option value="" disabled selected>Choose…</option>') +
       '<optgroup label="Vocabulary">' + categoryNames().map(opt).join("") + "</optgroup>" +
-      '<optgroup label="Grammar">' + opt("Grammar") + "</optgroup>" +
       '<option value="' + NEW_CAT + '">New category…</option>' +
       '</select><span class="cv-table-chev">' + UPDOWN_GLYPH + "</span></span></label>" +
       '<label class="cv-field cv-cat-new" hidden><span>New category name</span>' +
@@ -505,8 +504,8 @@ window.RaumeStudy.customize = (function () {
   // grouped() is flat (section, then category, in order) -- bucket it back
   // into runs of consecutive same-section entries so each section can carry
   // its own eyebrow label and colour. A section with exactly one category
-  // sharing the section's own name (Grammar today -- it
-  // ships as a single category literally called "Grammar" etc.) skips the
+  // sharing the section's own name (none today; Grammar was one until it
+  // folded into Vocabulary) skips the
   // redundant eyebrow-then-identical-row and renders as one merged heading
   // instead; Vocabulary's three real subcategories keep both levels, since
   // there they're each telling me something the eyebrow doesn't.
@@ -543,7 +542,7 @@ window.RaumeStudy.customize = (function () {
         return '<details class="cz-group" data-open-key="' + esc("cat:" + g.section + "|" + g.name) + '" data-category="' + esc(g.name) + '">' +
           summary + '<ul class="cz-list">' + rows + "</ul></details>";
       }).join("");
-      // A solo section (Grammar) is already one collapsible
+      // A solo section is already one collapsible
       // row -- nothing to wrap. A multi-category section (Vocabulary) gets
       // an outer collapsible too, so collapsing it hides every category at
       // once instead of having to close each one individually.

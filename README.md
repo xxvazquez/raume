@@ -10,7 +10,7 @@ cooking or studying, and for printing clean A4 study sheets.
 
 |                 |                                                                  |
 | --------------- | ---------------------------------------------------------------- |
-| **Reference**   | Vocabulary, Grammar and Kanji tables — furigana, search, audio, print |
+| **Reference**   | Vocabulary and Kanji tables — furigana, search, audio, print |
 | **Practice**    | FSRS-6 flashcards (up to six directions per word, plus verb forms), a kana drill, puzzles and games |
 | **Notes**       | My own class notes, private to my account                    |
 | **Storage**     | Guest (this browser only) or a Supabase account that syncs       |
@@ -52,8 +52,7 @@ python3 -m http.server
 
 | Section        | What's in it |
 | -------------- | ------------ |
-| **Vocabulary** | The landing page: words grouped by topic — Around Town, Food & Ingredients, Kitchen & Dining, Numbers & Counting, People & Daily Life, Time & Calendar. People & Daily Life ends with **Everyday Sentences**: 211 N5 sentences, polite and casual (casual ones marked in grey) |
-| **Grammar**    | How words change and join: Adjectives (い / な), Verbs (plain and polite), Particles, Question Words and This / That / Over There (こそあど) |
+| **Vocabulary** | The landing page: words grouped by topic — Around Town, Food & Ingredients, Kitchen & Dining, Numbers & Counting, People & Daily Life, Time & Calendar — and, as a textbook's glossary groups them, **Word Types** (Verbs, plain and polite; Adjectives, い / な; Adverbs & Linking Words) and **Small Words** (Particles, Question Words, This / That / Over There — こそあど). People & Daily Life ends with **Everyday Sentences**: 211 N5 sentences, polite and casual (casual ones marked in grey). Grammar was its own section until 2026-11-30; an old `#grammar` link lands here |
 | **Kanji**      | The 102 N5 kanji in seven themes — see [Kanji](#kanji) |
 | **Notes**      | My own class notes — see [Class notes](#class-notes) |
 | **Practice**   | Flashcards, the Kana drill, Puzzles and Games — see [Practice](#practice) |
@@ -152,7 +151,7 @@ dot on it means something is off its default.
 | **Name and order** | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. |
 | **Add a word** | To any table. The **Table** picker searches by name or category, with recent picks on top. |
 | **Import a list** | Paste text or a `.csv` / `.txt`, one word per line: `帰(かえ)る,kaeru,to return`. A verb can bring its polite form: `帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home`. Three columns pasted from a spreadsheet work too. Rows that don't parse are listed with the reason. |
-| **New table** | Needs an account. Its **Category** is a Vocabulary category, Grammar, or a new one I name. |
+| **New table** | Needs an account. Its **Category** is a Vocabulary category or a new one I name. |
 | **Words you've added** | Search, sort, edit or delete my words (on a phone, swipe left). Deleting a word has **Undo**; deleting a table asks first. |
 
 My own words work everywhere — furigana, search, print, audio, every

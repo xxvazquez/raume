@@ -462,7 +462,7 @@ async function main() {
       && window.RaumeStudy.vocab.wordsWithKanji("新", "").some(x => x.english === "new");
   })());
   check("adjective rows tint the Japanese text い-adj/な-adj, with a visually-hidden note, and only those rows do", (() => {
-    const adjSection = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const adjSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Adjectives");
     const tagged = [...adjSection.querySelectorAll("tbody tr td.jp.adj-i, tbody tr td.jp.adj-na")];
     if (tagged.length < 30) return false;
@@ -474,7 +474,7 @@ async function main() {
       return i || na;
     });
     // No tag leaks onto a non-adjective row (e.g. the Verbs table).
-    const verbsTagged = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const verbsTagged = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs")
       .querySelectorAll("td.jp.adj-i, td.jp.adj-na").length > 0;
     // The tag also rides along in a plain vocabulary table: Taste & Texture's
@@ -502,7 +502,7 @@ async function main() {
     // alone does nothing if a class rule sets its own `display` (as .adj-legend
     // does), which silently wins over the browser default [hidden] { display: none }.
     const hiddenOnCounters = legend.hidden === true && window.getComputedStyle(legend).display === "none";
-    const adjTable = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const adjTable = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector('.section-title-text').textContent === "Adjectives");
     window.RaumeStudy.vocab.updateAdjLegend(adjTable);
     const shownOnAdjectives = legend.hidden === false && window.getComputedStyle(legend).display !== "none";
@@ -584,7 +584,7 @@ async function main() {
       && !!naRule && /var\(--adj-na-ink\)/.test(naRule.style.color) && !bar;
   })());
   check("each adjective row has one badge in its English cell (not the Japanese cell's text); a plain row's badge is a static span (the pill + legend already say い/な-adjective, so a popover repeating that is redundant), only an irregular one is a clickable button carrying its reason in data-role, not a permanent footnote", (() => {
-    const adjSection = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const adjSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Adjectives");
     const rows = [...adjSection.querySelectorAll("tbody tr")];
     const badgeOk = rows.every(r => r.cells[1].querySelectorAll(".adj-badge").length === 1 && r.cells[0].querySelectorAll(".adj-badge").length === 0
@@ -608,7 +608,7 @@ async function main() {
       && !!irrRule && /var\(--irregular-ink\)/.test(irrRule.style.color);
   })());
   check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the six exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
-    const verbsSection = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const rows = [...verbsSection.querySelectorAll("tbody tr")];
     const badgeOk = rows.every(r => r.cells[1].querySelectorAll("button.verb-badge").length === 1 && r.cells[0].querySelectorAll(".verb-badge").length === 0
@@ -634,7 +634,7 @@ async function main() {
     const counters = document.querySelector('.table-section[data-table="0"]'); // no verbs
     window.RaumeStudy.vocab.updateAdjLegend(counters);
     const hiddenOnCounters = legend.hidden === true && window.getComputedStyle(legend).display === "none";
-    const verbsTable = [...document.querySelectorAll('.table-section[data-section="grammar"]')]
+    const verbsTable = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     window.RaumeStudy.vocab.updateAdjLegend(verbsTable);
     const shownOnVerbs = legend.hidden === false && window.getComputedStyle(legend).display !== "none";
@@ -642,7 +642,7 @@ async function main() {
     return hiddenOnCounters && shownOnVerbs;
   })());
   check("verbs and が-taking adjectives show the particles they take as trailing chip buttons with no caption line, and none is left blank", (() => {
-    const section = (name) => [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector(".section-title-text").textContent === name);
+    const section = (name) => [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === name);
     const row = (sec, romaji) => [...sec.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword").dataset.romaji === romaji);
     const chips = (r) => [...r.cells[1].querySelectorAll("button.particle-chip")].map(c => c.dataset.badge).join(",");
     const verbs = section("Verbs"), adjs = section("Adjectives");
@@ -659,7 +659,7 @@ async function main() {
       && [...verbs.querySelectorAll("tbody tr")].every(r => { const c = r.cells[1].querySelector(".meaning-cell"); return !c.querySelector(".particle-chip") || c.firstElementChild.classList.contains("meaning-text"); });
   })());
   check("tapping a particle chip opens a popover with just that chip's own role, never the row's other particle too; the other chip's own tap swaps it; outside tap, Escape and Cover answers behave", (() => {
-    const verbs = [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector(".section-title-text").textContent === "Verbs");
+    const verbs = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const listen = [...verbs.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword").dataset.romaji === "kiku");
     const [wo, ni] = listen.querySelectorAll("button.particle-chip");
     const pop = () => document.querySelector(".role-pop");
@@ -679,7 +679,7 @@ async function main() {
     return opened && swapped && closedOutside && closedEsc && blockedInCover;
   })());
   check("an adjective or verb badge opens the same popover mechanism, showing its own colour and (for an irregular one) its reason", (() => {
-    const adjs = [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector(".section-title-text").textContent === "Adjectives");
+    const adjs = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === "Adjectives");
     const kirei = [...adjs.querySelectorAll("tbody tr")].find(r => r.cells[0].textContent.includes("きれい"));
     const badge = kirei.cells[1].querySelector("button.adj-badge");
     const pop = () => document.querySelector(".role-pop");
@@ -838,7 +838,7 @@ async function main() {
       let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
       return (hue * 60 + 360) % 360;
     };
-    const sections = ["vocabulary", "grammar", "kanji", "flashcards"];
+    const sections = ["vocabulary", "kanji", "flashcards"];
     // The regression this guards: Vocabulary and Flashcards once sat 5° apart.
     const wellSpread = (rule) => {
       if (!rule) return false;
@@ -1230,20 +1230,22 @@ async function main() {
       && [...r.cssRules].some(x => x.selectorText === ".site-nav-link::before"));
     if (!phone) return false;
     const rules = [...phone.cssRules].map(x => x.selectorText || "");
-    return ["vocabulary", "grammar", "kanji"].every(sec => rules.some(t => t.includes('data-section="' + sec + '"') && t.includes("::before")))
+    return ["vocabulary", "kanji"].every(sec => rules.some(t => t.includes('data-section="' + sec + '"') && t.includes("::before")))
       && ["notes", "flashcards"].every(pg => rules.some(t => t.includes('data-page="' + pg + '"') && t.includes("::before")))
-      && document.querySelectorAll("#siteNav .site-nav-link").length === 5;
+      && document.querySelectorAll("#siteNav .site-nav-link").length === 4
+      && !rules.some(t => t.includes('data-section="grammar"'));
   })());
   check("the Vocabulary nav link starts active", document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').classList.contains("active"));
   check("only the Vocabulary section's tables are shown", [...document.querySelectorAll("#vocabulary .table-section")].every(s => s.classList.contains("page-hidden") === (s.dataset.section !== "vocabulary")));
-  check("Grammar tables belong to the grammar section", [...document.querySelectorAll('.table-section[data-category="Grammar"]')].every(s => s.dataset.section === "grammar"));
+  check("there's no Grammar section any more: its word tables are Vocabulary's Word Types and Small Words", !document.querySelector('.table-section[data-category="Grammar"], .table-section[data-section="grammar"], .site-nav-link[data-section="grammar"]')
+    && ["Word Types", "Small Words"].every(c => { const t = [...document.querySelectorAll('.table-section[data-category="' + c + '"]')]; return t.length >= 3 && t.every(x => x.dataset.section === "vocabulary"); }));
   check("there's no Travel section any more", !document.querySelector('.table-section[data-category="Travel"], .table-section[data-section="travel"], .site-nav-link[data-section="travel"]'));
   check("there's no Phrases section any more", !document.querySelector('.table-section[data-category="Phrases"], .site-nav-link[data-section="phrases"]'));
-  check("every other category belongs to the vocabulary section", [...document.querySelectorAll(".table-section")].filter(s => !["Grammar", "N5 Kanji"].includes(s.dataset.category)).every(s => s.dataset.section === "vocabulary"));
+  check("every other category belongs to the vocabulary section", [...document.querySelectorAll(".table-section")].filter(s => s.dataset.category !== "N5 Kanji").every(s => s.dataset.section === "vocabulary"));
 
   console.log("Vocabulary section: content-category sub-headings + table-index dropdown");
   const catHeads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]')];
-  check("a sub-heading per Vocabulary category (Around Town / Food & Ingredients / Kitchen & Dining / Numbers & Counting / People & Daily Life / Time & Calendar)", catHeads.length === 6);
+  check("a sub-heading per Vocabulary category (Around Town / Food & Ingredients / Kitchen & Dining / Numbers & Counting / People & Daily Life / Small Words / Time & Calendar / Word Types)", catHeads.map(h => h.dataset.category).join("|") === "Around Town|Food & Ingredients|Kitchen & Dining|Numbers & Counting|People & Daily Life|Small Words|Time & Calendar|Word Types");
   check("sub-headings are visible on the Vocabulary page", catHeads.every(h => !h.classList.contains("page-hidden")));
   check("a category header folds its group of tables away and the fold is remembered, then unfolds again", (() => {
     const h = catHeads[0], cat = h.dataset.category, btn = h.querySelector(".cat-fold");
@@ -1308,14 +1310,14 @@ async function main() {
     const tables = [...document.querySelectorAll('.table-section[data-section="vocabulary"]')];
     return links.length === tables.length && links.every(a => document.getElementById('table-' + a.dataset.target));
   })());
-  check("the Vocabulary panel groups links by category (6 groups, 6 labels)", vocPanel.querySelectorAll('.tindex-cat-group').length === 6 && vocPanel.querySelectorAll('.tindex-cat').length === 6);
+  check("the Vocabulary panel groups links by category (8 groups, 8 labels)", vocPanel.querySelectorAll('.tindex-cat-group').length === 8 && vocPanel.querySelectorAll('.tindex-cat').length === 8);
   check("category labels are plain text, not expand/collapse buttons", [...vocPanel.querySelectorAll('.tindex-cat')].every(c => c.tagName !== "BUTTON" && !c.hasAttribute("aria-expanded")));
-  check("the Grammar panel is a single ungrouped list (no category label)", (() => {
-    const g = document.querySelector('#tableIndex .tindex-panel[data-section="grammar"]');
+  check("the Kanji panel is a single ungrouped list (no category label)", (() => {
+    const g = document.querySelector('#tableIndex .tindex-panel[data-section="kanji"]');
     return g && g.querySelectorAll('.tindex-cat-group').length === 0 && g.querySelectorAll('.tindex-cat').length === 0 && !!g.querySelector('.tindex-list');
   })());
   check("a section with more than five tables is marked for the two-column layout", vocPanel.classList.contains("tindex-panel--wide")
-    && document.querySelector('#tableIndex .tindex-panel[data-section="grammar"]').classList.contains("tindex-panel--wide") === (document.querySelectorAll('.table-section[data-section="grammar"]').length > 5));
+    && document.querySelector('#tableIndex .tindex-panel[data-section="kanji"]').classList.contains("tindex-panel--wide") === (document.querySelectorAll('.table-section[data-section="kanji"]').length > 5));
   check("clicking the trigger opens the menu", (() => {
     document.querySelector(".tindex-trigger").click();
     return tindexMenu.hidden === false && document.querySelector(".tindex-trigger").getAttribute("aria-expanded") === "true";
@@ -1328,44 +1330,44 @@ async function main() {
 
   console.log("Top navigation");
   const navLinks = [...document.querySelectorAll("#siteNav .site-nav-link")];
-  check("nav is Vocabulary / Grammar / Kanji / Notes / Practice", navLinks.map(l => l.textContent) .join(" ") === "Vocabulary Grammar Kanji Notes Practice");
-  check("the three reference sections carry data-section", navLinks.slice(0, 3).map(l => l.dataset.section).join(",") === "vocabulary,grammar,kanji");
+  check("nav is Vocabulary / Kanji / Notes / Practice", navLinks.map(l => l.textContent) .join(" ") === "Vocabulary Kanji Notes Practice");
+  check("the two reference sections carry data-section", navLinks.slice(0, 2).map(l => l.dataset.section).join(",") === "vocabulary,kanji");
   check("last nav item is Practice, at #practice", navLinks[navLinks.length - 1].dataset.page === "flashcards" && navLinks[navLinks.length - 1].getAttribute("href") === "#practice");
   check("no category is a top-level nav item", !navLinks.some(l => l.dataset.category));
 
   console.log("Sections behave like separate pages");
-  const grammarNav = document.querySelector('#siteNav .site-nav-link[data-section="grammar"]');
-  grammarNav.click();
-  check("only Grammar tables are shown", [...document.querySelectorAll("#vocabulary .table-section")].every(s => s.classList.contains("page-hidden") === (s.dataset.section !== "grammar")));
-  check("the Grammar table-index panel is now the visible one", (() => {
+  const kanjiNav = document.querySelector('#siteNav .site-nav-link[data-section="kanji"]');
+  kanjiNav.click();
+  check("only Kanji tables are shown", [...document.querySelectorAll("#vocabulary .table-section")].every(s => s.classList.contains("page-hidden") === (s.dataset.section !== "kanji")));
+  check("the Kanji table-index panel is now the visible one", (() => {
     const shown = [...document.querySelectorAll('#tableIndex .tindex-panel')].filter(t => !t.classList.contains("page-hidden"));
-    return shown.length === 1 && shown[0].dataset.section === "grammar";
+    return shown.length === 1 && shown[0].dataset.section === "kanji";
   })());
-  check("the Grammar nav link is active", grammarNav.classList.contains("active"));
+  check("the Kanji nav link is active", kanjiNav.classList.contains("active"));
   check("the Vocabulary nav link is no longer active", !document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').classList.contains("active"));
-  check("Grammar has no in-flow category sub-heading (single category)", ![...document.querySelectorAll('#vocabulary .cat-heading:not(.page-hidden)')].length);
+  check("Kanji has no in-flow category sub-heading (single category)", ![...document.querySelectorAll('#vocabulary .cat-heading:not(.page-hidden)')].length);
   check("tapping the section you're on while scrolled only scrolls back to the top", (() => {
     const realTo = window.scrollTo, calls = [];
     const searchInput = document.getElementById("tableSearch");
     window.scrollTo = (o) => calls.push(o);
     Object.defineProperty(window, "scrollY", { configurable: true, value: 600 });
     if (searchInput) searchInput.value = "keep";
-    grammarNav.click();
+    kanjiNav.click();
     const kept = !searchInput || searchInput.value === "keep";
     Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
     if (searchInput) searchInput.value = "";
     window.scrollTo = realTo;
-    return calls.length === 1 && calls[0].top === 0 && kept && grammarNav.classList.contains("active");
+    return calls.length === 1 && calls[0].top === 0 && kept && kanjiNav.classList.contains("active");
   })());
 
   console.log("Reference accessibility");
-  check("headings nest: a Vocabulary category is an h2 named in full on its fold button (Around Town, 8 tables -- the count itself aria-hidden), its tables h3; Grammar and Kanji tables are h2", (() => {
+  check("headings nest: a Vocabulary category is an h2 named in full on its fold button (Around Town, 8 tables -- the count itself aria-hidden), its tables h3; Kanji tables are h2", (() => {
     const cat = document.querySelector('#vocabulary .cat-heading[data-category="Around Town"]');
     const n = [...document.querySelectorAll('#vocabulary .table-section[data-category="Around Town"]')].length;
     return cat.tagName === "H2" && cat.querySelector(".cat-fold").getAttribute("aria-label") === "Around Town, " + n + " tables"
       && cat.querySelector(".cat-heading-count").getAttribute("aria-hidden") === "true"
       && [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"] .section-title')].every(h => h.tagName === "H3")
-      && [...document.querySelectorAll('#vocabulary .table-section:is([data-section="grammar"], [data-section="kanji"]) .section-title')].every(h => h.tagName === "H2");
+      && [...document.querySelectorAll('#vocabulary .table-section[data-section="kanji"] .section-title')].every(h => h.tagName === "H2");
   })());
   check("Skip to content is the page's first focusable element and moves focus to <main> without changing the route", (() => {
     const skip = document.querySelector(".skip-link"), main = document.getElementById("main");
@@ -1386,7 +1388,7 @@ async function main() {
   })());
 
   console.log("Romaji reveal");
-  const saltRow = document.querySelector('#vocabulary .table-section:not([data-section="grammar"]) tbody tr .jpword[data-romaji="shio"]').closest("tr");
+  const saltRow = document.querySelector('#vocabulary .table-section:not(:is([data-category="Word Types"], [data-category="Small Words"])) tbody tr .jpword[data-romaji="shio"]').closest("tr");
   check("romaji sits behind a tap on the word itself, hidden until then", (() => {
     const jpword = saltRow.cells[0].querySelector('.jpword[data-romaji]');
     return !!jpword && !jpword.classList.contains('jp-romaji-on');
@@ -1593,12 +1595,8 @@ async function main() {
   })());
 
   console.log("\"Show polite\" only appears where verb rows are actually visible");
-  check("hidden on Vocabulary (no verb tables)", (() => {
+  check("hidden on Vocabulary while Verbs is closed", (() => {
     document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-    return document.getElementById("politeToggle").hidden === true;
-  })());
-  check("still hidden on Grammar landing collapsed (Verbs not open)", (() => {
-    document.querySelector('#siteNav .site-nav-link[data-section="grammar"]').click();
     return document.getElementById("politeToggle").hidden === true;
   })());
   check("shown once the Verbs table is expanded", (() => {
@@ -1615,15 +1613,15 @@ async function main() {
   console.log("URL hash routing");
   window.location.hash = "#grammar";
   window.dispatchEvent(new window.Event("popstate"));
-  check("#grammar routes to the Grammar section", document.body.dataset.activeSection === "grammar");
-  const advId = [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector('.section-title-text').textContent === "Adjectives").dataset.table;
+  check("#grammar, an old link, lands on Vocabulary (Grammar folded into it)", document.body.dataset.activeSection === "vocabulary");
+  const advId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Adjectives").dataset.table;
   window.location.hash = "#table-" + advId;
   window.dispatchEvent(new window.Event("popstate"));
   check("#table-N reveals and expands that table", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
-    return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "grammar";
+    return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "vocabulary";
   })());
-  const verbsRouteId = [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
+  const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;
   window.dispatchEvent(new window.Event("popstate"));
   check("routing straight to the Verbs table reveals \"Show polite\"", document.getElementById("politeToggle").hidden === false);
@@ -1670,25 +1668,26 @@ async function main() {
   window.dispatchEvent(new window.Event("popstate"));
 
   console.log("Jumping to a table from the dropdown");
-  // On Grammar: open the menu, jump to Verbs, menu closes.
-  const verbsSec = [...document.querySelectorAll('.table-section[data-section="grammar"]')].find(s => s.querySelector('.section-title-text').textContent === "Verbs");
+  // On Vocabulary: open the menu, jump to Verbs, menu closes.
+  document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
+  const verbsSec = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs");
   document.querySelector(".tindex-trigger").click();
-  const verbsIdxLink = document.querySelector('#tableIndex .tindex-panel[data-section="grammar"] a[data-target="' + verbsSec.dataset.table + '"]');
+  const verbsIdxLink = document.querySelector('#tableIndex .tindex-panel[data-section="vocabulary"] a[data-target="' + verbsSec.dataset.table + '"]');
   verbsIdxLink.click();
   check("the target table is revealed and expanded", !verbsSec.classList.contains("page-hidden") && !verbsSec.classList.contains("collapsed"));
-  check("its section siblings are collapsed", [...document.querySelectorAll('.table-section[data-section="grammar"]')].filter(s => s !== verbsSec).every(s => s.classList.contains("collapsed")));
+  check("its section siblings are collapsed", [...document.querySelectorAll('.table-section[data-section="vocabulary"]')].filter(s => s !== verbsSec).every(s => s.classList.contains("collapsed")));
   check("picking a table closes the menu", document.getElementById("tindexMenu").hidden === true);
 
   document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
   check("Kanji shows the kanji section's tables", [...document.querySelectorAll('.table-section[data-section="kanji"]')].every(s => !s.classList.contains("page-hidden")));
-  check("Grammar tables are hidden again", document.querySelector('.table-section[data-category="Grammar"]').classList.contains("page-hidden"));
+  check("Vocabulary's tables are hidden again", document.querySelector('.table-section[data-category="Word Types"]').classList.contains("page-hidden"));
 
   console.log("The wordmark routes back to Vocabulary");
   document.querySelector(".wordmark").click();
   check("wordmark returns to the Vocabulary section", document.body.dataset.activeSection === "vocabulary" && document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').classList.contains("active"));
 
   console.log("Search reaches across every section");
-  document.querySelector('#siteNav .site-nav-link[data-section="grammar"]').click();
+  document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
   const input = document.getElementById("tableSearch");
   input.value = "beer";
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
@@ -1696,7 +1695,7 @@ async function main() {
   check("searching 'beer' finds the word first, then the one sentence that uses it", visibleRows.length === 2
     && visibleRows[0].closest(".table-section").dataset.table === "1" && visibleRows[1].closest(".table-section").dataset.table === "62");
   check("the match is highlighted", visibleRows[0] && !!visibleRows[0].querySelector("mark.search-hit"));
-  check("the match (a Food table) is revealed even though Grammar was open", !document.querySelector('.table-section[data-table="1"]').classList.contains("page-hidden"));
+  check("the match (a Food table) is revealed even though Kanji was open", !document.querySelector('.table-section[data-table="1"]').classList.contains("page-hidden"));
   check("category sub-headings are hidden during a search", [...document.querySelectorAll("#vocabulary .cat-heading")].every(h => h.classList.contains("search-hidden")));
   check("Tables stays in the bar during a search, dimmed and disabled -- nothing in the bar moves", (() => {
     const ti = document.getElementById("tableIndex"), trig = ti.querySelector(".tindex-trigger");
@@ -1725,12 +1724,12 @@ async function main() {
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
   check("clearing removes the katakana highlight too", !document.querySelector("td.jp .kr.search-hit"));
   check("clearing search shows every table again", document.querySelectorAll(".table-section.search-hidden").length === 0);
-  check("clearing search restores the Grammar section", document.querySelector('.table-section[data-category="Grammar"]').classList.contains("page-hidden") === false && document.querySelector('.table-section[data-table="1"]').classList.contains("page-hidden") === true);
+  check("clearing search restores the Kanji section", document.querySelector('.table-section[data-category="N5 Kanji"]').classList.contains("page-hidden") === false && document.querySelector('.table-section[data-table="1"]').classList.contains("page-hidden") === true);
   check("...and restores the category sub-headings for the active section", [...document.querySelectorAll("#vocabulary .cat-heading")].every(h => !h.classList.contains("search-hidden")));
-  check("...and restores the Grammar table-index dropdown", (() => {
+  check("...and restores the Kanji table-index dropdown", (() => {
     const ti = document.getElementById("tableIndex");
     const shown = [...ti.querySelectorAll('.tindex-panel')].filter(t => !t.classList.contains("page-hidden"));
-    return !ti.classList.contains("search-hidden") && shown.length === 1 && shown[0].dataset.section === "grammar";
+    return !ti.classList.contains("search-hidden") && shown.length === 1 && shown[0].dataset.section === "kanji";
   })());
 
   console.log("Column visibility switches (each one shows its own thing)");
@@ -1758,19 +1757,20 @@ async function main() {
   check("...and shows the readings again", document.querySelector(".vocab .furigana").getAttribute("aria-hidden") === null);
 
   console.log("Keyboard-operable table toggle");
-  const grammarSection = document.querySelector('.table-section[data-category="Grammar"]');
+  document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
+  const grammarSection = document.querySelector('.table-section[data-category="Word Types"]');
   const wasCollapsed = grammarSection.classList.contains("collapsed");
   grammarSection.querySelector(".section-toggle").click();
   check("clicking the toggle (the same activation a native button gets from Enter/Space) flips collapsed state", grammarSection.classList.contains("collapsed") !== wasCollapsed);
   check("aria-expanded tracks the toggle", grammarSection.querySelector(".section-toggle").getAttribute("aria-expanded") === String(!grammarSection.classList.contains("collapsed")));
 
   console.log("Opening or closing a table never makes a row appear or the tapped row move");
-  document.querySelector('#siteNav .site-nav-link[data-section="grammar"]').click();
+  document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
   const gTrigger = document.querySelector(".tindex-trigger");
-  const adjSection = document.querySelector('.table-section[data-section="grammar"]:not(.collapsed)') ||
-    document.querySelector('.table-section[data-section="grammar"]');
+  const adjSection = document.querySelector('.table-section[data-section="kanji"]:not(.collapsed)') ||
+    document.querySelector('.table-section[data-section="kanji"]');
   if (!adjSection.classList.contains("collapsed")) adjSection.querySelector(".section-toggle").click(); // start from collapsed
-  check("with every Grammar table collapsed the trigger still shows, labelled \"Tables\"",
+  check("with every Kanji table collapsed the trigger still shows, labelled \"Tables\"",
     gTrigger.hidden === false && gTrigger.querySelector(".tindex-trigger-label").textContent === "Tables");
   adjSection.querySelector(".section-toggle").click();
   check("still there, unchanged, once a table opens", gTrigger.hidden === false);
@@ -1799,11 +1799,11 @@ async function main() {
   expandAllBtn.click();
   check("clicking again collapses every table", allCollapsed() && !document.body.classList.contains("expand-all-mode") && expandAllBtn.textContent === "Expand all");
   check("a section keeps its own layout across navigation", (() => {
-    // Vocabulary: expand all, leave to Grammar, come back -- still expanded.
+    // Vocabulary: expand all, leave to Kanji, come back -- still expanded.
     expandAllBtn.click();
     const wasExpandAll = document.body.classList.contains("expand-all-mode");
-    document.querySelector('#siteNav .site-nav-link[data-section="grammar"]').click();
-    // Grammar wasn't left in expand-all, so it shows its own state, not Vocabulary's.
+    document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
+    // Kanji wasn't left in expand-all, so it shows its own state, not Vocabulary's.
     const grammarIndependent = !document.body.classList.contains("expand-all-mode") && expandAllBtn.textContent === "Expand all";
     document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
     const vocabRestored = document.body.classList.contains("expand-all-mode") && expandAllBtn.textContent === "Collapse all";
@@ -2021,17 +2021,17 @@ async function main() {
   check("afterprint clears print-target", !document.querySelector('.table-section[data-table="0"]').classList.contains("print-target"));
 
   console.log("Print a whole section or the whole reference");
-  document.querySelector('#siteNav .site-nav-link[data-section="grammar"]').click();
+  document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
   const printSection = document.querySelector('#optionsSheet .print-scope[data-scope="section"]');
   const printAll = document.querySelector('#optionsSheet .print-scope[data-scope="all"]');
   check("the Options sheet carries Print this section / Print whole reference", !!printSection && !!printAll && !document.querySelector(".print-menu-btn"));
   document.getElementById("optionsBtn").click();
   printSection.click();
   check("\"This section\" prints every table in the active section", document.body.classList.contains("print-only") &&
-    [...document.querySelectorAll('.table-section[data-section="grammar"]')].every(s => s.classList.contains("print-target")));
-  check("...and no other section's tables", [...document.querySelectorAll('.table-section:not([data-section="grammar"])')].every(s => !s.classList.contains("print-target")));
-  check("...even the collapsed ones in that section", [...document.querySelectorAll('.table-section[data-section="grammar"].collapsed')].length > 0 &&
-    [...document.querySelectorAll('.table-section[data-section="grammar"].collapsed')].every(s => s.classList.contains("print-target")));
+    [...document.querySelectorAll('.table-section[data-section="kanji"]')].every(s => s.classList.contains("print-target")));
+  check("...and no other section's tables", [...document.querySelectorAll('.table-section:not([data-section="kanji"])')].every(s => !s.classList.contains("print-target")));
+  check("...even the collapsed ones in that section", [...document.querySelectorAll('.table-section[data-section="kanji"].collapsed')].length > 0 &&
+    [...document.querySelectorAll('.table-section[data-section="kanji"].collapsed')].every(s => s.classList.contains("print-target")));
   check("the sheet closed itself after the pick", document.getElementById("optionsSheet").hidden === true);
   window.dispatchEvent(new window.Event("afterprint"));
   check("afterprint clears every print target", !document.body.classList.contains("print-only") && !document.querySelector(".table-section.print-target"));
@@ -2135,8 +2135,8 @@ async function main() {
       && new RegExp("^Reorder .+, " + (i + 1) + " of 7$").test(h.getAttribute("aria-label")));
   })());
   check("a multi-category section's header carries one too", !!freshFirstVocabGroup().querySelector(".cz-group-title .cz-drag-handle"));
-  check("Grammar (single category in its section) has no category drag handle -- nothing to drag it against", (() => {
-    const g = [...document.querySelectorAll("#customizePage .cz-group")].find(x => x.querySelector(".cz-group-name").textContent === "Grammar");
+  check("Kanji (single category in its section) has no category drag handle -- nothing to drag it against", (() => {
+    const g = [...document.querySelectorAll("#customizePage .cz-group")].find(x => x.querySelector(".cz-group-name").textContent === "N5 Kanji");
     return !g.querySelector(".cz-group-title .cz-drag-handle");
   })());
   check("clicking a category's handle (as a stray click after a drag might) doesn't also toggle its <details>", (() => {
@@ -2305,7 +2305,7 @@ async function main() {
     const pairs = cvNs.parseImport("帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
     check("a verb imports with its polite form, its group read from the pair (帰ります: u-verb)", pairs.length === 2
       && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "kaerimasu" && pairs[1].verb.verbClass === "ichidan");
-    const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Grammar");
+    const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types");
     const made = cvNs.addRow(String(verbsTable.id), pairs[0]);
     const row = verbsTable.rows.find(r => r.id === made.id);
     const vi = window.RaumeStudy.flashcards.vocabIndex, entry = vi.getVocabIndex()[made.id];
@@ -2381,11 +2381,11 @@ async function main() {
   cvNs.setRemote({ addRows() {}, deleteRows() {}, addTable() {}, deleteTable() {} });
   gear.click(); gear.click(); // reopen so it renders signed-in
   document.querySelector("#customizePage .cv-new-title").value = "Positions";
-  check("New table's Category is a pop-up of the real places: each Vocabulary square, Grammar, New category… (not Kanji)", (() => {
+  check("New table's Category is a pop-up of the real places: each Vocabulary group, New category… (not Kanji, no Grammar)", (() => {
     const sel = document.querySelector("#customizePage select.cv-new-cat");
     const groups = sel ? [...sel.querySelectorAll("optgroup")].map(g => g.label) : [];
     const opts = sel ? [...sel.options].map(o => o.value) : [];
-    return !!sel && groups.join() === "Vocabulary,Grammar" && opts.includes("Around Town") && opts.includes("Grammar")
+    return !!sel && groups.join() === "Vocabulary" && opts.includes("Around Town") && opts.includes("Small Words") && !opts.includes("Grammar")
       && opts.includes("__new") && !opts.includes("N5 Kanji") && sel.value === "" && !opts.includes("My vocabulary")
       && sel.closest(".cv-cat-field").nextElementSibling.hidden;
   })());
@@ -2394,7 +2394,7 @@ async function main() {
     sel.value = "__new";
     sel.dispatchEvent(new window.Event("change", { bubbles: true }));
     check("...New category… opens a name field", !sel.closest(".cv-cat-field").nextElementSibling.hidden);
-    sel.value = "Grammar";
+    sel.value = "Small Words";
     sel.dispatchEvent(new window.Event("change", { bubbles: true }));
   }
   {
@@ -2402,14 +2402,14 @@ async function main() {
     sel.value = ""; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
     document.querySelector("#customizePage .cv-new-btn").click();
     check("...Create table without a category makes nothing (Choose… asks for one)", !cvNs.customTables().some(t => t.title === "Positions"));
-    sel.value = "Grammar"; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
+    sel.value = "Small Words"; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
   }
   document.querySelector("#customizePage .cv-new-btn").click();
   const newTable = cvNs.customTables().find(t => t.title === "Positions");
-  check("...the table is filed under the picked category", !!newTable && newTable.category === "Grammar");
+  check("...the table is filed under the picked category", !!newTable && newTable.category === "Small Words");
   if (newTable) {
     const catField = () => document.querySelector('#customizePage select.cv-cat-input[data-table="' + newTable.id + '"]');
-    check("your own table shows its Category, editable", !!catField() && catField().value === "Grammar");
+    check("your own table shows its Category, editable", !!catField() && catField().value === "Small Words");
     catField().value = "People & Daily Life";
     catField().dispatchEvent(new window.Event("change", { bubbles: true }));
     check("...changing it files the table under that category", cvNs.customTables().find(t => t.id === newTable.id).category === "People & Daily Life");
@@ -2427,7 +2427,7 @@ async function main() {
     nameField2.dispatchEvent(new window.Event("change", { bubbles: true }));
     window.alert = realAlert;
     check("...but not a page's own name (Vocabulary): it says so and keeps the table where it was", cvNs.customTables().find(t => t.id === newTable.id).category === "Places" && /name of a page/.test(alerted[0] || ""));
-    catField().value = "Grammar";
+    catField().value = "Small Words";
     catField().dispatchEvent(new window.Event("change", { bubbles: true }));
   }
   const tableBtn = kind => document.querySelector('#customizePage .cv-table-btn[data-kind="' + kind + '"]');
@@ -2445,13 +2445,13 @@ async function main() {
     check("...your own table sits under its own category, ticked as current", (() => {
       const r = rows().find(b => b.dataset.id === newTable.id);
       const list = r && r.closest(".tpick-list");
-      return !!r && list.previousElementSibling.textContent === "Grammar" && r.getAttribute("aria-current") === "true"
+      return !!r && list.previousElementSibling.textContent === "Small Words" && r.getAttribute("aria-current") === "true"
         && !!r.querySelector(".tpick-check");
     })());
     type("posit");
     check("...typing narrows it to matching tables", rows().length >= 1 && rows().some(b => b.dataset.id === newTable.id)
       && rows().every(b => /posit/i.test(b.textContent) || /posit/i.test(b.closest(".tpick-list").previousElementSibling.textContent)));
-    type("grammar");
+    type("small words");
     check("...a category name matches all its tables", rows().some(b => b.dataset.id === newTable.id) && rows().length > 1);
     type("zzzzqq");
     check("...and says so when nothing matches", rows().length === 0 && /No tables match/.test(document.querySelector(".tpick-body").textContent));

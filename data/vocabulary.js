@@ -230,7 +230,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 6,
     title: "Adjectives",
-    category: "Grammar",
+    category: "Word Types",
     rows: [
     {"id":"v0111","jlpt":5,"type":"word","jp":[{"kanji":"大","reading":"おお"},{"text":"きい"}],"romaji":"ōkii","english":"big","adj":"i"},
     {"id":"v0112","jlpt":5,"type":"word","jp":[{"kanji":"小","reading":"ちい"},{"text":"さい"}],"romaji":"chiisai","english":"small","adj":"i"},
@@ -328,7 +328,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 7,
     title: "Verbs",
-    category: "Grammar",
+    category: "Word Types",
     rows: [
     {"id":"v0124","jlpt":2,"type":"verb-pair","forms":[{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でる"}],"romaji":"yuderu"},{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でます"}],"romaji":"yudemasu"}],"english":"to boil in water","verbClass":"ichidan","particles":[{"p":"を","role":"what you boil"}]},
     {"id":"v0125","jlpt":5,"type":"verb-pair","forms":[{"jp":[{"kanji":"切","reading":"き"},{"text":"る"}],"romaji":"kiru"},{"jp":[{"kanji":"切","reading":"き"},{"text":"ります"}],"romaji":"kirimasu"}],"english":"to cut, to slice","verbClass":"godan","verbNote":"Looks like a ru-verb (-iru) but conjugates as a u-verb: 切ります","particles":[{"p":"を","role":"what you cut"}]},
@@ -503,7 +503,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 9,
     title: "Particles",
     ordered: true,
-    category: "Grammar",
+    category: "Small Words",
     rows: [
     {"id":"v0227","jlpt":5,"type":"word","jp":[{"p":"は"}],"romaji":"wa","english":"topic, contrast"},
     {"id":"v0228","jlpt":5,"type":"word","jp":[{"p":"が"}],"romaji":"ga","english":"subject, emphasis"},
@@ -864,7 +864,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 32,
     title: "Question Words",
     ordered: true,
-    category: "Grammar",
+    category: "Small Words",
     rows: [
     {"id":"v0818","jlpt":5,"type":"word","jp":[{"kanji":"何","reading":"なに"}],"romaji":"nani","english":"what"},
     {"id":"v0819","jlpt":5,"type":"word","jp":[{"kanji":"誰","reading":"だれ"}],"romaji":"dare","english":"who"},
@@ -889,7 +889,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 33,
     title: "This, That & Over There",
     ordered: true,
-    category: "Grammar",
+    category: "Small Words",
     rows: [
     {"id":"v0828","jlpt":5,"type":"word","jp":[{"text":"これ"}],"romaji":"kore","english":"this, this one","enNote":"near me"},
     {"id":"v0829","jlpt":5,"type":"word","jp":[{"text":"それ"}],"romaji":"sore","english":"that, that one","enNote":"near you"},
@@ -1739,7 +1739,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 67,
     title: "Adverbs & Linking Words",
-    category: "Grammar",
+    category: "Word Types",
     rows: [
     {"id":"v1361","jlpt":5,"type":"word","jp":[{"text":"たくさん"}],"romaji":"takusan","english":"a lot, many"},
     {"id":"v1362","jlpt":5,"type":"word","jp":[{"kanji":"少","reading":"すこ"},{"text":"し"}],"romaji":"sukoshi","english":"a little"},
