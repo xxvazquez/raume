@@ -5060,10 +5060,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    What's this?: the picture large in the card, four words under it. Find
    it: the word in the card with a speaker, four pictures as the choices --
    always 2 x 2, kept to a hand's width on a wide window. Every drawing sits
-   on its own soft ground square (--pic-ground), like a photo, dimmed in
-   dark mode so it doesn't glare. */
+   on its own soft ground square (--pic-ground), like a photo; in dark mode
+   a dimmer paper, never a dark one -- black ears and faces would vanish. */
 :root { --pic-ground: #f3efe8; }
-:root[data-theme="dark"] { --pic-ground: #3a3936; }
+:root[data-theme="dark"] { --pic-ground: #c9c3b9; }
 .fc-pic { display: block; width: 100%; height: 100%; }
 .fc-pic-big { width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
 .fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }

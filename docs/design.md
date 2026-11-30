@@ -1431,7 +1431,8 @@ this?* puts the drawing at up to 180px in the card, four words under it as
 Listening's reveal); *Find it* puts the word in the card with a 44px
 speaker, and four drawings as 2 x 2 square tiles, at most 330px across.
 Every drawing sits on its own soft ground square (`--pic-ground`, warm
-paper `#f3efe8`, `#3a3936` in dark so it never glares), like a photo on
+paper `#f3efe8`; in dark a dimmer paper `#c9c3b9`, never a dark grey,
+where the panda's ears and the gorilla would vanish), like a photo on
 the white card. The drawings (`data/pictures.js`) share one flat style:
 soft fills from muted natural colours, a 1.5px warm hairline only on white
 shapes, one faint ground shadow, no outlines or gradients. The English
