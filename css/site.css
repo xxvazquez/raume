@@ -3436,6 +3436,10 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 /* Months of the Year: the month's name where a day has its date, a step
    down so September fits a phone's third of the card. */
 .cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
+/* Each month's season sign over its name, the Pictures well (--pic-ground)
+   as in Transport's tiles. */
+.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+body.hide-english .mon-pic { visibility: hidden; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
 /* An irregular reading in the calendar: its date, reading and kanji in the

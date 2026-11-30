@@ -324,3 +324,110 @@ window.RaumeStudy.data.opposites = (function () {
     v1424: gesture('') + '<path d="M28 82l44-32M72 82L28 50" stroke="#3f5f86" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="49" r="5" fill="#f2cba8"/><circle cx="74" cy="49" r="5" fill="#f2cba8"/>'
   };
 })();
+// Months -- Months of the Year's Year view (js/vocab/render.js monthsCell),
+// keyed by vocab id: each month's own Japanese season sign, from the New
+// Year's kadomatsu to December's snow. A sign, not the month itself, so
+// they stay out of the Pictures game.
+window.RaumeStudy.data.months = (function () {
+  "use strict";
+  var W = ' fill="#fff" stroke="#d5d9df" stroke-width="1.5"';
+  function sh(rx, cx, cy) { return '<ellipse cx="' + (cx || 50) + '" cy="' + (cy || 88) + '" rx="' + rx + '" ry="' + Math.max(2.5, rx / 8) + '" opacity=".08"/>'; }
+  function at(cx, cy, a, body) { return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + a + ')">' + body + '</g>'; }
+  function ring(n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i * 360 / n - 90, i); return s; }
+  function pt(r, deg) { var a = deg * Math.PI / 180; return (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }
+  // Plum: five round petals. Cherry: five petals notched at the tip.
+  function plum(cx, cy, r) {
+    return '<g transform="translate(' + cx + ' ' + cy + ')">' + ring(5, function (d) { return '<circle cx="' + pt(r * 0.55, d).replace(' ', '" cy="') + '" r="' + (r * 0.5).toFixed(1) + '" fill="#c75a6a"/>'; }) +
+      '<circle r="' + (r * 0.28).toFixed(1) + '" fill="#e3b53a"/></g>';
+  }
+  function sakura(cx, cy, r) {
+    var p = 'M0 0C' + pt(r, -120) + ' ' + pt(r * 1.05, -100) + ' ' + pt(r, -97) + 'L0 ' + (-r * 0.8).toFixed(1) + 'L' + pt(r, -83) + 'C' + pt(r * 1.05, -80) + ' ' + pt(r, -60) + ' 0 0Z';
+    return '<g transform="translate(' + cx + ' ' + cy + ')">' + ring(5, function (d) { return '<path d="' + p + '" fill="#eeaabb" transform="rotate(' + (d + 90) + ')"/>'; }) +
+      '<circle r="' + (r * 0.22).toFixed(1) + '" fill="#c96a7e"/></g>';
+  }
+  // A carp streamer on the pole at x = 22.
+  function carp(y, len, col) {
+    var e = 24 + len;
+    return '<path d="M24 ' + (y - 8) + 'C' + (24 + len * 0.5) + ' ' + (y - 11) + ' ' + (24 + len * 0.8) + ' ' + (y - 5) + ' ' + e + ' ' + (y - 9) + 'L' + (e - 7) + ' ' + y + 'L' + e + ' ' + (y + 9) + 'C' + (24 + len * 0.8) + ' ' + (y + 5) + ' ' + (24 + len * 0.5) + ' ' + (y + 11) + ' 24 ' + (y + 8) + 'Z" fill="' + col + '"/>' +
+      [40, 50, 60].filter(function (x) { return x < e - 12; }).map(function (x) { return '<path d="M' + x + ' ' + (y - 5) + 'a6 6 0 0 1 0 10" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>'; }).join('') +
+      '<circle cx="31" cy="' + (y - 2) + '" r="3.5" fill="#fff"/><circle cx="31" cy="' + (y - 2) + '" r="1.7" fill="#2b313a"/>';
+  }
+  // A firework: n rays from the centre, a spark at each tip.
+  function burst(cx, cy, r, col, n) {
+    return '<g transform="translate(' + cx + ' ' + cy + ')">' + ring(n, function (d) {
+      return '<path d="M' + pt(r * 0.35, d) + 'L' + pt(r * 0.85, d) + '" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="' + pt(r, d).replace(' ', '" cy="') + '" r="1.7" fill="' + col + '"/>';
+    }) + '</g>';
+  }
+  // A maple leaf, five lobes, its stem down.
+  function maple(cx, cy, r, a, col) {
+    var lobes = [[-150, 0.8], [-90, 1], [-30, 0.8], [25, 0.55], [155, 0.55]], pts = [];
+    lobes.forEach(function (l, i) {
+      pts.push(pt(r * l[1] * 0.6, l[0] - 16), pt(r * l[1], l[0]), pt(r * l[1] * 0.6, l[0] + 16));
+      var next = lobes[(i + 1) % lobes.length][0] + (i === lobes.length - 1 ? 360 : 0);
+      pts.push(pt(i === 3 ? r * 0.12 : r * 0.3, (l[0] + next) / 2));
+    });
+    return at(cx, cy, a, '<path d="M' + pts.join('L') + 'Z" fill="' + col + '"/><path d="M0 0L' + pt(r * 0.6, 90) + '" stroke="#8a4a3a" stroke-width="1.6" stroke-linecap="round"/>' +
+      [-150, -90, -30].map(function (d) { return '<path d="M0 0L' + pt(r * 0.7, d) + '" stroke="#fff" stroke-width="0.8" opacity=".35"/>'; }).join(''));
+  }
+  function bamboo(x, y, w, top) {
+    return '<path d="M' + x + ' ' + y + 'V' + (top + 8) + 'L' + (x + w) + ' ' + top + 'V' + y + 'Z" fill="#6f9a5a"/><path d="M' + x + ' ' + (top + 8) + 'L' + (x + w) + ' ' + top + 'L' + (x + w) + ' ' + (top + 3) + 'L' + (x + 2) + ' ' + (top + 10) + 'Z" fill="#d9e6b8"/>' +
+      '<path d="M' + x + ' ' + (top + 24) + 'h' + w + '" stroke="#55804a" stroke-width="1.5"/>';
+  }
+  function pine(x, dir) {
+    return [[-7, -6], [-9, -1], [-6, 5], [-3, -9]].map(function (v) {
+      return '<path d="M' + x + ' 58l' + (v[0] * dir) + ' ' + v[1] + '" stroke="#4f7a4a" stroke-width="3" stroke-linecap="round"/>';
+    }).join('');
+  }
+  function tanzaku(x, y, col) { return '<path d="M' + x + ' ' + y + 'v3" stroke="#8493a3" stroke-width="0.8"/><rect x="' + (x - 3) + '" y="' + (y + 3) + '" width="6" height="15" fill="' + col + '"/>'; }
+  function hydrangea() {
+    var s = '', cols = ['#7a8fd0', '#9c7fb6', '#8aa3d8'], k = 0;
+    for (var y = 26; y <= 66; y += 8) for (var x = 26 + ((y / 8) % 2) * 4; x <= 74; x += 8) {
+      if ((x - 50) * (x - 50) + (y - 46) * (y - 46) > 24 * 24) continue;
+      var c = cols[k++ % 3];
+      s += '<g transform="translate(' + x + ' ' + y + ')">' + ring(4, function (d) { return '<circle cx="' + pt(2.4, d + 45).replace(' ', '" cy="') + '" r="2.3" fill="' + c + '"/>'; }) + '</g>';
+    }
+    return s;
+  }
+  return {
+    // January: the New Year's kadomatsu -- three cut bamboo in a straw wrap, pine at its sides
+    v0560: sh(26) + bamboo(34, 62, 10, 22) + bamboo(45, 62, 10, 10) + bamboo(56, 62, 10, 20) + pine(32, 1) + pine(68, -1) +
+      '<rect x="30" y="58" width="40" height="28" rx="3" fill="#c9a66b"/><path d="M36 58v28M42 58v28M48 58v28M54 58v28M60 58v28M66 58v28" stroke="#b08f5a" stroke-width="1.2"/>' +
+      '<rect x="29" y="62" width="42" height="4" fill="#8a6a44"/><rect x="29" y="77" width="42" height="4" fill="#8a6a44"/>',
+    // February: plum blossom on a dark branch
+    v0561: '<path d="M12 84C28 72 34 62 46 54S70 36 86 20" stroke="#6b4f3a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M46 54C52 64 60 70 70 72" stroke="#6b4f3a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      plum(30, 68, 9) + plum(56, 44, 10) + plum(76, 28, 8) + plum(68, 72, 8) + '<circle cx="86" cy="19" r="3.5" fill="#c75a6a"/><circle cx="42" cy="60" r="3" fill="#c75a6a"/>',
+    // March: the hina dolls, the emperor and empress on the red step
+    v0562: sh(38) + '<rect x="12" y="68" width="76" height="4" fill="#c0504a"/><rect x="14" y="72" width="72" height="14" fill="#a8463f"/>' +
+      '<path d="M20 68L27 42Q34 38 41 42L48 68Z" fill="#3f5f86"/><path d="M30 42L34 52L38 42Z" fill="#fff"/><circle cx="34" cy="33" r="8" fill="#f2cba8"/><path d="M26 32a8 8 0 0 1 16 0c-4-3-12-3-16 0Z" fill="#2b313a"/><rect x="31" y="15" width="6" height="12" rx="1" fill="#2b313a"/><rect x="33" y="50" width="2.5" height="12" fill="#e8cfa6"/>' +
+      '<path d="M57 28Q58 20 66 20Q74 20 75 28L76 46H56Z" fill="#2b313a"/><path d="M52 68L59 42Q66 38 73 42L80 68Z" fill="#d0584e"/><path d="M62 42L66 54L70 42Z" fill="#e3b53a"/><path d="M63 42L66 50L69 42Z" fill="#fff"/><circle cx="66" cy="33" r="8" fill="#f2cba8"/><path d="M58 31a8 8 0 0 1 16 0c-4-4-12-4-16 0Z" fill="#2b313a"/><path d="M62 21l4-5 4 5Z" fill="#e3b53a"/><path d="M60 58l6-8 6 8Z" fill="#e3b53a"/>',
+    // April: cherry blossom
+    v0563: '<path d="M10 72C30 64 44 54 60 46S80 34 90 30" stroke="#6b4f3a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M44 54C46 64 52 72 60 76" stroke="#6b4f3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      sakura(28, 62, 12) + sakura(58, 42, 13) + sakura(80, 32, 10) + sakura(58, 74, 10) + sakura(40, 38, 8),
+    // May: koinobori, the carp streamers -- black, red, blue
+    v0564: sh(10, 22) + '<path d="M22 14V86" stroke="#8a6a44" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="12" r="3.5" fill="#e3b53a"/>' + carp(26, 62, "#2b313a") + carp(50, 54, "#d0584e") + carp(72, 44, "#5b8fc7"),
+    // June: the rainy season -- hydrangea in the rain
+    v0565: sh(24) + '<ellipse cx="34" cy="74" rx="14" ry="7" fill="#5f8a4a" transform="rotate(-25 34 74)"/><ellipse cx="66" cy="74" rx="14" ry="7" fill="#5f8a4a" transform="rotate(25 66 74)"/><path d="M50 70V86" stroke="#5f8a4a" stroke-width="3"/>' + hydrangea() +
+      '<path d="M16 14l-3 8M14 34l-3 8M86 12l-3 8M88 34l-3 8M30 10l-2 6M70 10l-2 6M16 56l-3 8M88 56l-3 8" stroke="#6f9cc9" stroke-width="2" stroke-linecap="round"/>',
+    // July: Tanabata -- bamboo hung with wishes on paper strips
+    v0566: sh(12, 46) + '<path d="M46 88C48 60 50 36 58 12" stroke="#6f9a5a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M49 60L72 48M51 42L28 30M54 28L76 18" stroke="#6f9a5a" stroke-width="2" stroke-linecap="round"/>' +
+      '<ellipse cx="76" cy="45" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-30 76 45)"/><ellipse cx="24" cy="28" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(30 24 28)"/><ellipse cx="80" cy="16" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-25 80 16)"/><ellipse cx="62" cy="10" rx="6" ry="2.2" fill="#6f9a5a" transform="rotate(-60 62 10)"/>' +
+      tanzaku(60, 54, "#d98c8c") + tanzaku(68, 50, "#e3b53a") + tanzaku(40, 36, "#6f9cc9") + tanzaku(32, 32, "#9c7fb6") + tanzaku(66, 23, "#d0584e"),
+    // August: summer fireworks
+    v0567: burst(38, 38, 26, "#d0584e", 14) + burst(38, 38, 11, "#e3b53a", 8) + burst(68, 62, 20, "#5b8fc7", 12) + burst(74, 22, 11, "#e3b53a", 8),
+    // September: tsukimi -- the full moon, susuki grass and moon-viewing dango
+    v0568: sh(22, 64) + '<circle cx="34" cy="30" r="17" fill="#e3c35a"/>' +
+      '<path d="M22 86Q20 60 30 34M24 86Q28 62 44 44M20 86Q14 66 14 50" stroke="#a88f5a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 34Q33 24 40 20M44 44Q48 38 54 36M14 50Q13 42 16 36" stroke="#c9b07a" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+      '<rect x="48" y="77" width="32" height="9" fill="#c9a66b"/><rect x="44" y="72" width="40" height="5" fill="#b08f5a"/><circle cx="52" cy="65" r="6"' + W + '/><circle cx="64" cy="65" r="6"' + W + '/><circle cx="76" cy="65" r="6"' + W + '/><circle cx="58" cy="55" r="6"' + W + '/><circle cx="70" cy="55" r="6"' + W + '/><circle cx="64" cy="45" r="6"' + W + '/>',
+    // October: persimmons ripe on the branch
+    v0569: '<path d="M12 26C34 22 56 24 88 18" stroke="#6b4f3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36 25v12M66 22v18" stroke="#6b4f3a" stroke-width="2"/>' +
+      '<ellipse cx="52" cy="32" rx="9" ry="4" fill="#7aa860" transform="rotate(20 52 32)"/><ellipse cx="80" cy="28" rx="8" ry="3.5" fill="#7aa860" transform="rotate(-15 80 28)"/>' +
+      '<ellipse cx="36" cy="50" rx="15" ry="13" fill="#e0884a"/><ellipse cx="66" cy="56" rx="17" ry="15" fill="#e0884a"/><ellipse cx="31" cy="45" rx="4" ry="2.5" fill="#fff" opacity=".3"/><ellipse cx="60" cy="50" rx="4.5" ry="3" fill="#fff" opacity=".3"/>' +
+      '<path d="M36 37l-7 2 5 2-2 5 4-3 4 3-2-5 5-2Z" fill="#5f8a4a"/><path d="M66 41l-8 2 6 2-2 6 4-4 4 4-2-6 6-2Z" fill="#5f8a4a"/>',
+    // November: red maple leaves
+    v0570: maple(42, 40, 30, -15, "#c9544a") + maple(70, 64, 21, 20, "#d9773f") + maple(26, 74, 15, 35, "#b0443e"),
+    // December: winter snow on a Japanese house
+    v0571: sh(40) + '<rect x="24" y="52" width="52" height="34"' + W + '/><rect x="43" y="64" width="14" height="22" fill="#9a7b5a"/><rect x="29" y="60" width="10" height="9" fill="#e3c35a"/><rect x="61" y="60" width="10" height="9" fill="#e3c35a"/>' +
+      '<path d="M14 54L26 34H74L86 54Z" fill="#4f5a68"/><path d="M22 38Q24 30 32 31H68Q76 30 78 38Q70 35 50 36Q30 35 22 38Z"' + W + '/><path d="M14 54L18 48L22 52L20 55Z"' + W + '/>' +
+      '<path d="M10 86Q50 79 90 86Z"' + W + '/>' + [[18, 16], [32, 12], [48, 20], [62, 12], [80, 18], [88, 32], [12, 36], [84, 46]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3"' + W.replace('1.5', '1') + '/>'; }).join('')
+  };
+})();
