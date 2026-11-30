@@ -3424,8 +3424,8 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
    top-aligned, so the dates in a row stay on one line when a tap adds a
    day's romaji. */
 .cal-day-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; height: 84px;
-  padding: 12px 4px 0; border-radius: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; min-height: 84px;
+  height: 100%; padding: 12px 4px 8px; border-radius: inherit;
 }
 /* The date leads, one step above the kanji (the list's 15px Japanese). */
 .cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
@@ -3687,7 +3687,24 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
   margin-top: 6px; padding: 4px 4px 5px; border-radius: 8px; background: var(--paper);
 }
 .shape-btn.shape-on .shape-ans, body.show-romaji .shape-ans { display: flex; }
-.shape-ans .dir-ro, .shape-ans .ksd-ro { margin-top: 0; }
+/* Every grid opens the same chip on a tap (Laura, 2026-11-30): the romaji
+   alone where the tile already shows its meaning (a date, a number, the
+   English, an hour on the dial), the romaji and English where it doesn't.
+   A line-shaped button (a Family heading, Time of Day's 今 pin and axis)
+   keeps it on the line, hugging its text. */
+.shape-ans > [class$="-ro"] { margin-top: 0; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.fam-hbtn .shape-ans, td.day-now .shape-ans { width: auto; margin: 0 0 0 4px; padding: 2px 6px; }
+/* On a clock the chip is a callout under the tapped tile, over the dial:
+   a dial's tiles sit by position, so a tile that grew would crowd its
+   neighbours. */
+.clk-btn .shape-ans {
+  position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 120px;
+  margin: 0; padding: 3px 7px; box-shadow: var(--control-lift);
+}
+body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody td.clk-cell:has(.shape-on) { z-index: 3; }
+/* Show romaji would open every callout at once over the dial; a tap still does. */
+body.show-romaji .clk-btn:not(.shape-on) .shape-ans { display: none; }
+td.day-am .shape-ans, td.day-pm .shape-ans { flex-basis: 100%; max-width: max-content; width: auto; margin-top: 3px; padding: 2px 6px; }
 .shape-en { display: none; font-size: 11px; line-height: 1.3; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
 .shape-en-note { display: block; color: var(--faint); }
 .shape-btn.shape-on .shape-en { display: block; }
@@ -3847,7 +3864,7 @@ body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
 .fam-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .fam-ro, body.show-romaji .fam-ro { display: block; }
 .fam-hbtn .fam-ro { margin-top: 0; }
-.shape-btn.shape-on.fam-hbtn .fam-ro, body.show-romaji .fam-hbtn .fam-ro { display: inline; }
+.shape-btn.shape-on.fam-hbtn .shape-ans, body.show-romaji .fam-hbtn .shape-ans { display: inline-flex; }
 /* A person with no word on this side: picture and English over a dash. */
 .table-section[data-fam="mine"] .fam-theirs.fam-solo .fam-word, .table-section[data-fam="theirs"] .fam-mine.fam-solo .fam-word,
 .table-section[data-fam="mine"] .fam-theirs.fam-solo .fam-ro, .table-section[data-fam="theirs"] .fam-mine.fam-solo .fam-ro { display: none; }
@@ -3943,7 +3960,6 @@ td.day-pm .day-btn { border-top-color: color-mix(in srgb, var(--ink) 30%, var(--
 .day-aw { font-size: 15px; line-height: 1.2; }
 .day-ard { font-size: 11px; color: var(--furigana); }
 .day-aen { font-size: 11px; color: var(--faint); }
-td.day-am .day-ro, td.day-pm .day-ro { flex-basis: 100%; }
 body.hide-furigana .day-rd, body.hide-furigana .day-ard,
 body.hide-japanese .day-rd, body.hide-japanese .day-jp, body.hide-japanese .day-aw, body.hide-japanese .day-ard, body.hide-japanese .day-ro,
 body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
