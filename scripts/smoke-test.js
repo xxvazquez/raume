@@ -333,7 +333,7 @@ async function main() {
   })());
   check("a closed kanji table is closed: its grid's display never outranks .collapsed", allCssRules.some(r =>
     r.selectorText === "body:not(.is-searching) .table-section.collapsed .vocab.vocab-kanji" && r.style.display === "none"));
-  check("Days of the Month opens as a calendar: Calendar | List under its title, a cell per date (31, not 何日) with the date, the reading over the kanji and the romaji, irregular days marked; a tap plays it and shows the romaji", (() => {
+  check("Days of the Month opens as a calendar: Calendar | List under its title, a cell per date (31, not 何日) with the date, the reading over the kanji and the romaji, irregular days marked; a tap plays it and shows the romaji, the second only hides it (no replay)", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
@@ -343,10 +343,13 @@ async function main() {
     const nan = [...s.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword")?.textContent.includes("何日"));
     if (!seg || !first || !nan) return false;
     const pressed = [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed")).join(",");
+    const speech = window.RaumeStudy.shared.speech, said = [], orig = speech.speak;
+    speech.speak = t => said.push(t);
     first.click();
     const shown = first.classList.contains("shape-on");
     first.click();
-    return s.classList.contains("view-shape") && pressed === "calendar:true,list:false" && cells.length === 31 && !nan.querySelector(".cal-day")
+    speech.speak = orig;
+    return said.join() === "ついたち" && s.classList.contains("view-shape") && pressed === "calendar:true,list:false" && cells.length === 31 && !nan.querySelector(".cal-day")
       && first.querySelector(".cal-num").textContent === "1" && first.querySelector(".cal-rd").textContent === "ついたち"
       && first.querySelector(".cal-jp").textContent === "一日" && first.querySelector(".cal-ro").textContent === "tsuitachi"
       && first.dataset.jpSpeak === "ついたち" && first.closest("tr").classList.contains("irregular-row")
