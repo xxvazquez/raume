@@ -1,6 +1,6 @@
 // Vocabulary page -- interaction half of RaumeStudy.vocab.
 //
-// Section routing (Vocabulary / Grammar / Kanji / Practice), the
+// Section routing (Vocabulary / Kanji / Notes / Practice), the
 // per-table accordion and overflow menus, print, cross-section search, the
 // column-visibility filter, the top navigation and the casual/polite toggle.
 // Augments the RaumeStudy.vocab object that js/vocab/render.js creates. Loaded
@@ -184,7 +184,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   vocab.updateOptionsDot = updateOptionsDot;
 
-  /* The four main study areas. Vocabulary / Grammar / Kanji each render a set
+  /* The four main study areas. Vocabulary / Kanji each render a set
      of table-sections (Vocabulary keeps its content-category sub-headings);
      Flashcards is its own page. Search is the one thing that reaches across
      section boundaries -- it reveals matches everywhere, then restores the
@@ -205,7 +205,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (help) help.classList.toggle('active', page === 'help');
   }
 
-  // Reflect the current view in the URL hash (#vocabulary / #grammar /
+  // Reflect the current view in the URL hash (#vocabulary /
   // #kanji / #practice / #table-N) so a section or a specific
   // table can be bookmarked, shared and survive a reload. `fromRoute` = we're
   // already responding to a hash, so don't push it again.
@@ -1027,8 +1027,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const note = h.match(/^notes\/(.+)$/);
     if (note) { vocab.showNotesPage({ noteId: decodeURIComponent(note[1]), fromRoute: true }); return; }
     if (m && document.getElementById('table-' + m[1])) { goToTable(m[1], { fromRoute: true }); return; }
-    // #travel: a section since folded into Vocabulary -- falls through to it.
-    if (h === 'grammar' || h === 'kanji') { showSection(h, { fromRoute: true }); return; }
+    // #travel and #grammar: sections since folded into Vocabulary -- they
+    // fall through to it.
+    if (h === 'kanji') { showSection(h, { fromRoute: true }); return; }
     showSection('vocabulary', { fromRoute: true });
   }
   vocab.routeFromHash = routeFromHash;
@@ -2366,7 +2367,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // device on sign-in (Supabase sync).
     if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.onChange(refreshAllTables);
 
-    // Landing view -- driven by the URL hash (#grammar, #table-15, …) so a
+    // Landing view -- driven by the URL hash (#kanji, #table-15, …) so a
     // section or table can be linked to and survives a reload.
     routeFromHash();
 

@@ -93,7 +93,7 @@ window.RaumeStudy.bugReports = (function () {
   }
 
   // Where I am, in the app's own words: "Practice › Games › Word chain".
-  var PAGE_NAMES = { vocabulary: "Vocabulary", grammar: "Grammar", kanji: "Kanji", notes: "Notes", customize: "Customize", help: "Help", flashcards: "Practice" };
+  var PAGE_NAMES = { vocabulary: "Vocabulary", kanji: "Kanji", notes: "Notes", customize: "Customize", help: "Help", flashcards: "Practice" };
   // Opened from Help, it's the screen I came from (Practice keeps its tab
   // and game in the page while hidden, so they still read).
   var cameFrom = "";

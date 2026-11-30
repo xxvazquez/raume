@@ -369,15 +369,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // A slashed eye -- the button's action is "hide this row," and a plain
   // open eye reads as "reveal" (the opposite) far more often than not.
   var EYE_ICON = '<i class="ic ic-eye" aria-hidden="true"></i>';
-  // The main study areas. Grammar and the N5 kanji are promoted out of the
-  // general vocabulary list into their own top-level sections; everything
-  // else lives under Vocabulary, still grouped by its category.
+  // The main study areas. The N5 kanji are promoted out of the general
+  // vocabulary list into their own top-level section; everything else --
+  // the word types and small words a Grammar section used to hold included
+  // -- lives under Vocabulary, grouped by its category.
   function sectionOf(category) {
-    if (category === 'Grammar') return 'grammar';
     if (category === 'N5 Kanji') return 'kanji';
     return 'vocabulary';
   }
-  var SECTION_ORDER = ['vocabulary', 'grammar', 'kanji'];
+  var SECTION_ORDER = ['vocabulary', 'kanji'];
   vocab.sectionOf = sectionOf;
   function rowHideButton() {
     return '<button type="button" class="row-hide-btn" aria-label="Hide this row">' + EYE_ICON + '</button>';
@@ -785,7 +785,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // Flashcards' Words to review has nothing to persist an icon against.
       (controls.addTable ? tableIconSlot(o.id) : '') +
       // Under a Vocabulary category heading (an h2) a table's title is an
-      // h3; Grammar and Kanji have no category headings, so theirs are h2.
+      // h3; Kanji has no category headings, so its are h2.
       '<' + hTag + ' class="section-title"><button type="button" class="section-toggle" aria-expanded="' + (o.collapsed ? 'false' : 'true') + '" aria-controls="vocab-' + o.id + '">' +
       '<span class="section-toggle-icon">' + CHEVRON_ICON + '</span>' +
       '<span class="section-title-text" id="secttl-' + o.id + '">' + esc(title) + '</span>' +
@@ -950,7 +950,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // green, a plane table teal). "" means the plain section tone.
   var CATEGORY_TILE = {
     'Food & Ingredients': 'green', 'Kitchen & Dining': 'orange', 'Numbers & Counting': 'blue',
-    'Time & Calendar': 'indigo', 'Grammar': 'purple', 'Around Town': 'teal',
+    'Time & Calendar': 'indigo', 'Word Types': 'purple', 'Small Words': 'purple', 'Around Town': 'teal',
     'People & Daily Life': 'clay', 'N5 Kanji': 'amber'
   };
   function tableTile(id, category) {
@@ -1044,11 +1044,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return { name: name, tables: orderTables(name, byName[name]) };
     });
   }
-  // The four-item top navigation: the three reference sections plus
+  // The four-item top navigation: the two reference sections, Notes and
   // Practice. Fixed -- it never changes with the data.
   function renderNav() {
     return '<a class="site-nav-link" href="#vocabulary" data-section="vocabulary">Vocabulary</a>' +
-      '<a class="site-nav-link" href="#grammar" data-section="grammar">Grammar</a>' +
       '<a class="site-nav-link" href="#kanji" data-section="kanji">Kanji</a>' +
       '<a class="site-nav-link" href="#notes" data-page="notes">Notes</a>' +
       '<a class="site-nav-link" href="#practice" data-page="flashcards">Practice</a>';
@@ -1061,7 +1060,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Panels with more than a handful of tables are marked --wide so CSS flows
   // them into two columns.
   function renderTableIndex(tables) {
-    var bySection = { vocabulary: [], grammar: [], kanji: [] };
+    var bySection = { vocabulary: [], kanji: [] };
     tables.forEach(function (t) { bySection[sectionOf(t.category)].push(t); });
     var panels = SECTION_ORDER.map(function (sec) {
       var groups = groupByCategory(bySection[sec], sec);
@@ -1107,12 +1106,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function catLabel(name, n) { return name + ', ' + n + (n === 1 ? ' table' : ' tables'); }
   // Assemble #vocabulary: every table, grouped section -> category -> table
   // (categories and tables alphabetical). The Vocabulary section carries a
-  // quiet, foldable category sub-heading before each of its groups; Grammar and Kanji
-  // are a single category, so they get none. Headings and sections all start
+  // quiet, foldable category sub-heading before each of its groups; Kanji
+  // is a single category, so it gets none. Headings and sections all start
   // page-hidden; routing (interactions.js -> showSection) reveals one section
   // at a time.
   function renderAll(tables) {
-    var bySection = { vocabulary: [], grammar: [], kanji: [] };
+    var bySection = { vocabulary: [], kanji: [] };
     tables.forEach(function (t) { bySection[sectionOf(t.category)].push(t); });
     var html = '';
     SECTION_ORDER.forEach(function (sec) {
@@ -1199,7 +1198,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.isUserHidden = isUserHidden;
   function reflowLayout() {
     if (!host || !vocabularyTables) return;
-    var bySection = { vocabulary: [], grammar: [], kanji: [] };
+    var bySection = { vocabulary: [], kanji: [] };
     vocabularyTables.forEach(function (t) { bySection[sectionOf(t.category)].push(t); });
     var ordered = [], parked = [];
     // Headings and sections are the host's direct children -- look them up
