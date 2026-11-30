@@ -3877,6 +3877,12 @@ async function main() {
     return document.querySelectorAll(".fc-review-card .fc-prompt-small").length === 0
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
+  check("the reveal names the word's table under the answer, its tile in the table's hue (never before Check)", (() => {
+    const src = document.querySelector(".fc-review-verdict .fc-stage-source");
+    const name = src && src.textContent.trim();
+    const t = name && window.RaumeStudy.data.vocabularyTables.find(x => window.RaumeStudy.vocab.tableTitle(x.id, x.title) === name);
+    return !!t && src.dataset.tile === window.RaumeStudy.vocab.tableTile(t.id, t.category) && !!src.querySelector(".set-tile svg");
+  })());
   check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English an ordinary word gets a Romaji line (its furigana already reads the kana), a bare kanji-table entry gets the kana reading instead (no furigana of its own) and never both; the meaning line under the answer for the other three directions", (() => {
     const direction = (document.querySelector(".fc-review-progress") || {}).textContent || "";
     if (direction.indexOf("Japanese → English") === 0) {
@@ -5887,7 +5893,7 @@ async function main() {
   xwPick("mode", "speedsort");
   const ssT = window.RaumeStudy.data.vocabularyTables;
   xwSource([ssT.find(t => t.title === "Fruits").id, ssT.find(t => t.title === "Family").id]);
-  check("a Speed sort round: the word, \"1 of N\", a bucket per kind, the clock running -- and a Sort by row on its setup screen", (() => {
+  check("a Speed sort round: the word, \"1 of N\", a bucket per kind (each table's in its tile and hue, the word plain), the clock running -- and a Sort by row on its setup screen", (() => {
     xwSetup();
     const sortRow = !!document.querySelector('#fcPanelGames [data-pick="sortBy"]');
     xwStart();
@@ -5895,6 +5901,8 @@ async function main() {
     return buckets.length === xw.state.puzzle.buckets.length && buckets.length >= 2
       && /^1 of \d+$/.test(document.querySelector("#fcPanelGames .fc-ss-count").textContent)
       && sortRow && xw.state.sortBy === "tables"
+      && buckets.every(b => b.dataset.tile && b.querySelector(".set-tile svg"))
+      && !document.querySelector("#fcPanelGames .fc-ss-card [data-tile], #fcPanelGames .fc-ss-card[data-tile]")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   const ssItem = () => xw.state.puzzle.items[Number(document.querySelector("#fcPanelGames .fc-ss-count").textContent.split(" of ")[0]) - 1];

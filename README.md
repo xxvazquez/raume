@@ -290,6 +290,8 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
   right meaning first, then what I typed), with the romaji underneath — or
   a bare kanji's kana reading.
 - Romaji and English prompts reveal the Japanese, always with its furigana.
+- Under it, the word's table: its tile in the category's colour and its
+  name. Only after Check, so it's never a clue.
 
 </details>
 
@@ -477,6 +479,8 @@ confetti; reduced motion is honoured.
 - Tap the bucket each word belongs in, against the clock. **Sort by** picks
   the buckets: *Tables*, *Adjectives* (い / な) or *Verbs* (u / ru /
   irregular).
+- Sorting by tables, each bucket wears its table's tile and category
+  colour; the word itself stays plain, so the colour never gives it away.
 - A wrong tap adds a second. Each answer shows the English with the clock
   stopped; **Next** or Enter goes on.
 

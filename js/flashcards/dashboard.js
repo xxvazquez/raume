@@ -1792,7 +1792,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // showing the same word twice on screen at once.
       '<span class="fc-verdict-badge fc-verdict-badge-' + verdictKind + '">' + verdictIcon + "</span>" +
       '<div class="fc-stage">' + stageHtml +
-        ((dir === "jp-en" && entry.kanji) || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + "</div>" +
+        ((dir === "jp-en" && entry.kanji) || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + sourceHtml(entry) + "</div>" +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos
       // happen), just not the default read.
@@ -1822,6 +1822,18 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // The written word's reveal: what was asked for as the answer, how it
   // went, and the other spelling -- the word with its kanji under kana, the
   // reading under kanji -- when that differs.
+  // Once checked, the word's table under the answer: its tile in the
+  // category hue and its name, so a colour reads the same here as in the
+  // tables and Library. Never before Check -- "Fruits" would be a clue.
+  function sourceHtml(entry) {
+    var v = window.RaumeStudy.vocab;
+    if (!entry || !entry.tableId || !v || !v.tableTile) return "";
+    var tile = v.tableTile(entry.tableId, entry.category);
+    var glyph = v.tableIconValue && v.tableIconValue(entry.tableId) ? v.tableIconGlyph(entry.tableId) : "";
+    return '<div class="fc-stage-source"' + (tile ? ' data-tile="' + tile + '"' : "") + '>' +
+      (glyph ? '<span class="set-tile" aria-hidden="true">' + glyph + "</span>" : "") +
+      esc(v.tableTitle ? v.tableTitle(entry.tableId, entry.tableTitle) : entry.tableTitle) + "</div>";
+  }
   function writeVerdictHtml(entry, direction, context) {
     var w = session.write || { misses: 0, hints: 0, revealed: true };
     var kana = expectedDisplayFor(entry, direction);
@@ -1838,7 +1850,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-stage"><div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
       '<div class="fc-stage-typed">' + how + "</div>" +
       (showJp ? '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span><span lang="ja">' + (context.html || esc(context.value)) + "</span></div>" : "") +
-      "</div>";
+      sourceHtml(entry) + "</div>";
   }
 
   // Move to the next card in place (keeping the answer field + its focus, so a
