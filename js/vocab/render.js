@@ -483,12 +483,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // without them (皿, 切れ: N3, not drilled past two) stays in the list.
   var COUNT_NUMS = ['いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう', 'なん'];
   var COUNT_KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '何'];
-  function countChange(form, plain) {
+  function countChange(form, plain, cls) {
     var p = 0, s = 0;
     while (p < form.length && p < plain.length && form[p] === plain[p]) p++;
     while (s < form.length - p && s < plain.length - p && form[form.length - 1 - s] === plain[plain.length - 1 - s]) s++;
     if (p === form.length && p === plain.length) return esc(form);
-    return esc(form.slice(0, p)) + '<b class="ctr-chg">' + esc(form.slice(p, form.length - s)) + '</b>' + esc(form.slice(form.length - s));
+    // A sound dropped rather than changed (よじ for よんじ): mark the one before it.
+    if (p + s >= form.length) p = Math.max(0, form.length - s - 1);
+    return esc(form.slice(0, p)) + '<b class="' + (cls || 'ctr-chg') + '">' + esc(form.slice(p, form.length - s)) + '</b>' + esc(form.slice(form.length - s));
   }
   // Hepburn as the rows spell it: きゅう is kyū, not kyuu.
   function countRomaji(form) {
@@ -517,28 +519,55 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       tile(10, 'ctr-q') + '</div>' +
       '<div class="ctr-grid">' + tiles + '</div></td>';
   }
-  // A table with view: "clock" (Hours) shows its hours round a clock face,
-  // each where it sits on a real dial (.clk-h1 ... .clk-h12): its reading
-  // over the kanji, and 何時 at the centre. An irregular hour's number is
-  // red -- the よ of よじ, the しち of しちじ, the く of くじ -- since the じ
-  // never changes. The face's hands are the tbody's ::before / ::after: the
-  // minute hand on 12 and the hour hand on data-hour, so the clock reads
-  // "4 o'clock" when 四時 is tapped (interactions.js); it opens on the hour
-  // it is now. A row that isn't an hour (時間, 〜ごろ) stays in the list.
+  // A table with view: "clock" (Hours, Minutes) shows its rows round a
+  // clock face, each where it sits on a real dial (.clk-p1 ... .clk-p12):
+  // an hour at its hour, a five-minute step where the minute hand points
+  // for it (5 at 1, 10 at 2 ...), its reading over the kanji; 何時 / 何分 at
+  // the centre and 半 under it, over 30. Only the sound that breaks the
+  // pattern is red, found as a counter's is (countChange): the よ of よじ,
+  // the っぷ of じゅっぷん. A long minute breaks after its tens, the units
+  // under them (にじゅう / ごふん, さんじゅっ / ぷん), to fit between its
+  // neighbours. The face's hands are the tbody's ::before (minute, on
+  // data-minute) and ::after (hour, on data-hour); the clock opens on the
+  // time it is now, to the five minutes, and a tap turns the hands
+  // (interactions.js): an hour reads "4 o'clock", a minute keeps the hour.
+  // 1-4 and 6-9 minutes have no place of their own on the dial and, like
+  // 時間 and 〜ごろ, stay in the list.
+  var CLOCK_ONES = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+  function clockNumber(n) {
+    return n < 10 ? CLOCK_ONES[n] : (n >= 20 ? CLOCK_ONES[Math.floor(n / 10)] : '') + 'じゅう' + CLOCK_ONES[n % 10];
+  }
   function clockCell(row) {
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
-    var m = /^(\d+) o'clock$/.exec(row.english), hour = m ? parseInt(m[1], 10) : 0;
-    var hub = writing === '何時';
-    if (!hub && !(hour >= 1 && hour <= 12)) return '';
-    var rd = row.irregular && /じ$/.test(reading)
-      ? '<b class="clk-chg">' + esc(reading.slice(0, -1)) + '</b>じ' : esc(reading);
-    return '<td class="shape-cell clk-cell ' + (hub ? 'clk-hub' : 'clk-h' + hour) + '">' +
-      '<button type="button" class="shape-btn clk-btn"' + (hub ? '' : ' data-hour="' + hour + '"') +
-      ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc((hub ? 'What time' : row.english) + ', ' + reading) + '">' +
+    var h = /^(\d+) o'clock$/.exec(row.english), m = /^(\d+) minutes?$/.exec(row.english);
+    var hour = h ? parseInt(h[1], 10) : 0, minute = m ? parseInt(m[1], 10) : 0;
+    var hub = writing.charAt(0) === '何', half = writing === '半';
+    var place, attr, rd, label = row.english;
+    if (hub) {
+      place = 'clk-hub'; attr = ''; label = /分/.test(writing) ? 'How many minutes' : 'What time';
+      rd = countChange(reading, 'なん' + (/分/.test(writing) ? 'ふん' : 'じ'), 'clk-chg');
+    } else if (half) {
+      place = 'clk-half'; attr = ' data-minute="30"'; rd = esc(reading); label = 'Half past';
+    } else if (hour >= 1 && hour <= 12) {
+      place = 'clk-p' + hour; attr = ' data-hour="' + hour + '"';
+      rd = countChange(reading, clockNumber(hour) + 'じ', 'clk-chg');
+    } else if (minute >= 5 && minute <= 55 && minute % 5 === 0) {
+      place = 'clk-p' + minute / 5; attr = ' data-minute="' + minute + '"';
+      rd = countChange(reading, clockNumber(minute) + 'ふん', 'clk-chg');
+      if (minute > 10) rd = rd.indexOf('っぷ</b>') >= 0 ? rd.replace('っぷ</b>', 'っ<br>ぷ</b>') : rd.replace(/^(.*?じゅう)/, '$1<br>');
+    } else return '';
+    return '<td class="shape-cell clk-cell ' + place + '">' +
+      '<button type="button" class="shape-btn clk-btn"' + attr +
+      ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(label + ', ' + reading) + '">' +
       '<span class="clk-rd" lang="ja">' + rd + '</span>' +
       '<span class="clk-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="clk-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
+  // A clock's hands on the time it is now, to the five minutes.
+  function clockNow() {
+    var now = new Date(), m = now.getMinutes() - now.getMinutes() % 5;
+    return ' data-hour="' + (now.getHours() % 12 || 12) + '"' + (m ? ' data-minute="' + m + '"' : '');
   }
   // The segment that turns each shape view on, beside List.
   var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock' };
@@ -910,7 +939,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // by name ("Cooking Ingredients, table") instead of a bare "table".
       '<table class="vocab' + (o.tableClass ? ' ' + o.tableClass : '') + '" id="vocab-' + o.id + '" aria-labelledby="secttl-' + o.id + '"><thead><tr>' +
       '<th>Japanese</th>' + sortHeader('English', 1, defaultSort) +
-      '</tr></thead><tbody' + (shape === 'clock' ? ' data-hour="' + (new Date().getHours() % 12 || 12) + '"' : '') + '>\n    ' +
+      '</tr></thead><tbody' + (shape === 'clock' ? clockNow() : '') + '>\n    ' +
       o.rowsHtml + '\n  </tbody></table></section>';
   }
   // Mastery ring on a Vocabulary table's row: how much of the table I know,

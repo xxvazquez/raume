@@ -598,8 +598,9 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         view:"counters" -- Counters -- a Grid | List switch and a
                         .ctr-card cell per row with counts: its 1-10 and 何 readings,
                         eleven hiragana forms, checked by validate-vocabulary.js;
-                        view:"clock" -- Hours -- a Clock | List switch and a .clk-cell
-                        per "N o'clock" row and 何時, each hour 1-12 once)
+                        view:"clock" -- Hours, Minutes -- a Clock | List switch and a
+                        .clk-cell per "N o'clock" or five-minute "N minutes" row, 何時 /
+                        何分 and 半; each hour 1-12 or each five minutes 5-55 once)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
