@@ -491,32 +491,28 @@ async function main() {
       && turned && !nine.classList.contains("shape-on") && hubKept && clockVar("hour", 4, "--clk-h") && clockVar("hour", 12, "--clk-h")
       && allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes("body.show-romaji .clk-ro") && r.style.display === "block");
   })());
-  check("Minutes opens on the same dial: each five minutes where the minute hand points for it (5 at 1 ... 55 at 11), only the changed sound red (っぷ, ぷ), long ones broken tens over units, 何分 at the centre, 半 turning the hand to 30, 1-4 and 6-9 in the list only; a tap turns the minute hand and keeps the hour", (() => {
+  check("Minutes opens as clock slices: Clock | List, every minute a tile (1-10 with 何分, then every five minutes with 半 after 三十分), its slice a CSS background (no inline <svg>), only the changed sound red, the first meaning under the kanji; a tap plays it and opens its romaji", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Minutes");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
-    const tb = s.querySelector("tbody");
-    const cell = p => s.querySelector("td.clk-p" + p);
-    const rd = p => cell(p)?.querySelector(".clk-rd");
-    const chg = p => rd(p)?.querySelector(".clk-chg")?.textContent || "";
-    const hub = s.querySelector("td.clk-hub"), half = s.querySelector("td.clk-half");
-    const placed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].every(p => cell(p)?.querySelector(".clk-btn").dataset.minute === String(p * 5)) && !cell(12);
-    const singles = ["v0649", "v0650", "v0651", "v0652", "v0654", "v0655", "v0656", "v0657"].every(id => s.querySelector('tr[data-vocab-id="' + id + '"]') && !s.querySelector('tr[data-vocab-id="' + id + '"] td.clk-cell'));
-    if (!hub || !half || !cell(4)) return false;
-    tb.dataset.hour = "4";
-    cell(4).querySelector(".clk-btn").click();
-    const turned = tb.dataset.minute === "20" && tb.dataset.hour === "4";
-    cell(4).querySelector(".clk-btn").click();
-    half.querySelector(".clk-btn").click();
-    const halfAt30 = tb.dataset.minute === "30";
-    half.querySelector(".clk-btn").click();
-    return s.dataset.view === "clock" && placed && singles && s.querySelectorAll("td.clk-cell").length === 13
-      && rd(2).innerHTML === 'じゅ<b class="clk-chg">っぷ</b>ん' && rd(4).innerHTML === 'にじゅ<b class="clk-chg">っ<br>ぷ</b>ん'
-      && rd(5).innerHTML === "にじゅう<br>ごふん" && rd(3).innerHTML === "じゅう<br>ごふん" && rd(1).textContent === "ごふん" && chg(1) === ""
-      && cell(6).querySelector(".clk-jp").textContent === "三十分" && cell(6).querySelector(".clk-ro").textContent === "sanjuppun"
-      && hub.querySelector(".clk-jp").textContent === "何分" && hub.querySelector(".clk-chg")?.textContent === "ぷ" && !hub.querySelector("[data-minute]")
-      && half.querySelector(".clk-jp").textContent === "半" && turned && halfAt30
-      && [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].every(m => clockVar("minute", m, "--clk-m"));
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const at = n => s.querySelector("td.min-s" + n);
+    const jp = n => at(n)?.querySelector(".min-jp").textContent;
+    const chg = n => at(n)?.querySelector(".min-chg")?.textContent || "";
+    const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(jp).join(" ");
+    const rule = sel => allCssRules.find(r => (r.selectorText || "") === sel);
+    const btn = at(6).querySelector(".min-btn");
+    btn.click();
+    const shown = btn.classList.contains("shape-on");
+    btn.click();
+    return s.dataset.view === "minutes" && s.classList.contains("view-shape") && pressed === "minutes:true:Clock,list:false:List"
+      && order === "一分 二分 三分 四分 五分 六分 七分 八分 九分 十分 何分 十五分 二十分 二十五分 三十分 半 三十五分 四十分 四十五分 五十分 五十五分"
+      && chg(1) === "っぷ" && chg(2) === "" && chg(3) === "ぷ" && chg(10) === "っぷ" && chg(11) === "ぷ" && chg(12) === "" && chg(13) === "っぷ"
+      && at(1).querySelector(".min-rd").textContent === "いっぷん" && at(1).querySelector(".min-en").textContent === "1 minute"
+      && at(16).querySelector(".min-pic.min-phalf") && at(11).querySelector(".min-pic.min-pq") && !s.querySelector("tbody svg")
+      && /svg/.test(rule(".min-p30")?.style.backgroundImage || "") && /svg/.test(rule(".min-phalf")?.style.backgroundImage || "")
+      && btn.dataset.jpSpeak === "ろっぷん" && btn.querySelector(".min-ro").textContent === "roppun" && shown && !btn.classList.contains("shape-on");
   })());
   check("This, That & Over There opens as the こそあど grid: Grid | List, こ / そ / あ columns headed by their glyph and meaning, rows labelled thing / before a noun / place / way, polite, each word in its place with its first sound in the column's hue; a tap plays it and shows its romaji", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "This, That & Over There");

@@ -214,24 +214,29 @@ list only.
 
 ### Clock
 
-Hours and Minutes (`view: "clock"`) open on **Clock | List**. The dial is a
-`--group-ground` circle as wide as the card allows (400px at most). Each
-row sits where it does on a real clock, at 40.5% of the dial from its centre
-(3 and 9 a point in, so 四十五分 stays on the face): an hour at its hour, a
-five-minute step where the minute hand points for it (5 at the 1). The reading
-is 11px over the kanji at 15px, no tile, a 44px hit area; a long minute breaks
-after its tens, units under them (にじゅう / ごふん, さんじゅっ / ぷん), so the
-bottom of a phone's ~327px dial (25, 30, 35) stays clear. 何時 / 何分 is the
-white cap at the centre, over the hands' pivot; 半 sits between it and 30.
-1–4 and 6–9 minutes have no place of their own on a dial and stay in the
-list, with 時間 and 〜ごろ. Two ink hands: the minute hand long and thin, the
-hour hand short and heavy, moving on half a degree a minute as a real one
-does. The clock opens on the time it is now (to the five minutes); a tapped
-hour turns it to that o'clock, a tapped minute turns the minute hand and
-keeps the hour -- with a short spring, none under reduced motion. Only the
-sound that breaks the pattern is red at 600 weight, found as a counter's is
-(よ of よじ, っぷ of じゅっぷん, ぷ of なんぷん); a tapped cell takes the
-section wash and shows its romaji.
+Hours (`view: "clock"`) opens on **Clock | List**. The dial is a
+`--group-ground` circle as wide as the card allows (400px at most). Each hour
+sits where it does on a real clock, at 40.5% of the dial from its centre (3
+and 9 a point in): the reading 11px over the kanji at 15px, no tile, a 44px
+hit area. 何時 is the white cap at the centre, over the hands' pivot. Two ink
+hands: the minute hand long and thin, the hour hand short and heavy, moving
+on half a degree a minute as a real one does. The clock opens on the time it
+is now (to the five minutes); a tapped hour turns it to that o'clock, with a
+short spring (none under reduced motion). Only the sound that breaks the
+pattern is red at 600 weight, found as a counter's is (よ of よじ, く of くじ).
+
+### Minutes
+
+Minutes (`view: "minutes"`) opens on **Clock | List** -- not on a dial: its
+readings (up to よんじゅうごふん) can't sit round a phone's dial with their
+furigana and still be read. Instead every minute is a tile, three a row (520px
+at most), in two groups under 12px `--faint` headings: 1 to 10, with 何分 after
+十分, then every five minutes, with 半 after 三十分. A tile is a 44px clock with
+its minutes filled in as a slice and a hand (the iPhone timer's picture, in
+the tint's blues on a white face) -- so 5 is a thin wedge, 45 three quarters,
+半 exactly half and 何分 a "?" -- then the reading (11px, the changed sound red
+at 600: いっぷん, さんぷん, にじゅっぷん), the kanji (16px) and the first meaning
+(11px `--faint`). The 1-4 and 6-9 minutes the dial had to leave out are here.
 
 ### こそあど grid
 

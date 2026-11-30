@@ -467,7 +467,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -537,20 +537,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       tile(10, 'ctr-q') + '</div>' +
       '<div class="ctr-grid">' + tiles + '</div></td>';
   }
-  // A table with view: "clock" (Hours, Minutes) shows its rows round a
-  // clock face, each where it sits on a real dial (.clk-p1 ... .clk-p12):
-  // an hour at its hour, a five-minute step where the minute hand points
-  // for it (5 at 1, 10 at 2 ...), its reading over the kanji; 何時 / 何分 at
-  // the centre and 半 under it, over 30. Only the sound that breaks the
+  // A table with view: "clock" (Hours) shows its hours round a clock face,
+  // each where it sits on a real dial (.clk-p1 ... .clk-p12), its reading
+  // over the kanji, 何時 at the centre. Only the sound that breaks the
   // pattern is red, found as a counter's is (countChange): the よ of よじ,
-  // the っぷ of じゅっぷん. A long minute breaks after its tens, the units
-  // under them (にじゅう / ごふん, さんじゅっ / ぷん), to fit between its
-  // neighbours. The face's hands are the tbody's ::before (minute, on
+  // the く of くじ. The face's hands are the tbody's ::before (minute, on
   // data-minute) and ::after (hour, on data-hour); the clock opens on the
-  // time it is now, to the five minutes, and a tap turns the hands
-  // (interactions.js): an hour reads "4 o'clock", a minute keeps the hour.
-  // 1-4 and 6-9 minutes have no place of their own on the dial and, like
-  // 時間 and 〜ごろ, stay in the list.
+  // time it is now, to the five minutes, and a tapped hour turns it to its
+  // o'clock (interactions.js). 時間 and 〜ごろ stay in the list.
   var CLOCK_ONES = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
   function clockNumber(n) {
     return n < 10 ? CLOCK_ONES[n] : (n >= 20 ? CLOCK_ONES[Math.floor(n / 10)] : '') + 'じゅう' + CLOCK_ONES[n % 10];
@@ -558,22 +552,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function clockCell(row) {
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
-    var h = /^(\d+) o'clock$/.exec(row.english), m = /^(\d+) minutes?$/.exec(row.english);
-    var hour = h ? parseInt(h[1], 10) : 0, minute = m ? parseInt(m[1], 10) : 0;
-    var hub = writing.charAt(0) === '何', half = writing === '半';
+    var h = /^(\d+) o'clock$/.exec(row.english), hour = h ? parseInt(h[1], 10) : 0;
+    var hub = writing === '何時';
     var place, attr, rd, label = row.english;
     if (hub) {
-      place = 'clk-hub'; attr = ''; label = /分/.test(writing) ? 'How many minutes' : 'What time';
-      rd = countChange(reading, 'なん' + (/分/.test(writing) ? 'ふん' : 'じ'), 'clk-chg');
-    } else if (half) {
-      place = 'clk-half'; attr = ' data-minute="30"'; rd = esc(reading); label = 'Half past';
+      place = 'clk-hub'; attr = ''; label = 'What time';
+      rd = countChange(reading, 'なんじ', 'clk-chg');
     } else if (hour >= 1 && hour <= 12) {
       place = 'clk-p' + hour; attr = ' data-hour="' + hour + '"';
       rd = countChange(reading, clockNumber(hour) + 'じ', 'clk-chg');
-    } else if (minute >= 5 && minute <= 55 && minute % 5 === 0) {
-      place = 'clk-p' + minute / 5; attr = ' data-minute="' + minute + '"';
-      rd = countChange(reading, clockNumber(minute) + 'ふん', 'clk-chg');
-      if (minute > 10) rd = rd.indexOf('っぷ</b>') >= 0 ? rd.replace('っぷ</b>', 'っ<br>ぷ</b>') : rd.replace(/^(.*?じゅう)/, '$1<br>');
     } else return '';
     return '<td class="shape-cell clk-cell ' + place + '">' +
       '<button type="button" class="shape-btn clk-btn"' + attr +
@@ -825,8 +812,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="day-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
       '<span class="shape-ans"><span class="day-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
+  // A table with view: "minutes" (Minutes) shows each minute as a tile in
+  // two groups -- 1 to 10, then every five minutes -- its picture a small
+  // clock with the minutes filled in as a slice (css/site.css .min-p*, a
+  // CSS background), then the reading over the kanji, only the sound that
+  // breaks the pattern red (いっぷん, にじゅっぷん; countChange), and its
+  // first meaning. 半 sits after 三十分 with half a clock, 何分 after 十分
+  // with a question. Each tile's place is its slot (.min-s1 ...); the two
+  // group headings are the tbody's ::before / ::after, so no row is added.
+  var MIN_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, '何分', 15, 20, 25, 30, '半', 35, 40, 45, 50, 55];
+  function minutesCell(row) {
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var m = /^(\d+) minutes?$/.exec(row.english), minute = m ? parseInt(m[1], 10) : 0;
+    var key = writing === '何分' || writing === '半' ? writing : minute, slot = MIN_SLOTS.indexOf(key) + 1;
+    if (!slot) return '';
+    var reading = jpReadingOf(row.jp);
+    var rd = key === '半' ? esc(reading) : countChange(reading, (key === '何分' ? 'なん' : clockNumber(minute)) + 'ふん', 'min-chg');
+    return '<td class="shape-cell min-cell min-s' + slot + '"><button type="button" class="shape-btn min-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) +
+      '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      '<span class="min-pic min-p' + (key === '何分' ? 'q' : key === '半' ? 'half' : minute) + '" aria-hidden="true"></span>' +
+      '<span class="min-rd" lang="ja">' + rd + '</span><span class="min-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="min-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
+      '<span class="shape-ans"><span class="min-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', day: 'Day', weeks: 'Timeline' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
