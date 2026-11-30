@@ -477,6 +477,30 @@ window.RaumeStudy.notes = (function () {
   // What a Japanese line says: each kanji as its furigana reading, as the
   // reference tables' speakers do -- a voice reading the bare kanji can
   // pick the wrong reading (上 alone as "jō").
+  // A digit before a kana counter (7じ, 15ふん, 18さい) is read in kana
+  // here, with the counter's own reading -- a voice left to read "7じ"
+  // says なな, "4じ" よん; it's しちじ, よじ.
+  var DIGIT = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+  var COUNTER_ONES = {
+    "じ": { 4: "よ", 7: "しち", 9: "く" },
+    "がつ": { 4: "し", 7: "しち", 9: "く" },
+    "ねん": { 4: "よ" },
+    "ふん": { 1: "いっ", 6: "ろっ", 8: "はっ" },
+    "さい": { 1: "いっ", 8: "はっ" }
+  };
+  function numberKana(n, counter) {
+    var ones = n % 10, rest = n - ones, out = "";
+    var th = Math.floor(rest / 1000) % 10, hu = Math.floor(rest / 100) % 10, te = Math.floor(rest / 10) % 10;
+    if (th) out += ({ 1: "せん", 3: "さんぜん", 8: "はっせん" })[th] || DIGIT[th] + "せん";
+    if (hu) out += ({ 1: "ひゃく", 3: "さんびゃく", 6: "ろっぴゃく", 8: "はっぴゃく" })[hu] || DIGIT[hu] + "ひゃく";
+    if (te) out += (te === 1 ? "" : DIGIT[te]) + "じゅう";
+    var key = counter === "ぷん" ? "ふん" : counter.indexOf("ねん") === 0 ? "ねん" : counter;
+    var map = COUNTER_ONES[key] || {};
+    if (ones) out += map[ones] || DIGIT[ones];
+    // 10ぷん, 20さい: the じゅう before the counter shortens to じゅっ.
+    else if (te && (key === "ふん" || key === "さい")) out = out.replace(/じゅう$/, "じゅっ");
+    return out || "ゼロ";
+  }
   function spokenText(el) {
     var clone = el.cloneNode(true);
     clone.querySelectorAll("ruby").forEach(function (ruby) {
@@ -487,6 +511,7 @@ window.RaumeStudy.notes = (function () {
     // A pair's arrow or slash (あかるい ↔ くらい) is a pause, not a word --
     // the voice otherwise reads the symbol's name between the two.
     return clone.textContent.replace(/[●Ｘ]/g, "")
+      .replace(/(\d+)\s*(じ(?![ゃゅょ])|がつ|ねん|ふん|ぷん|さい)/g, function (m, n, c) { return numberKana(+n, c) + c; })
       .replace(/\s*[↔⇔→←⇒⟷⟶/／・|]+\s*/g, "、")
       .replace(/\s+/g, " ").replace(/^、+|、+$/g, "").trim();
   }
@@ -1763,7 +1788,7 @@ window.RaumeStudy.notes = (function () {
   return {
     render: render,
     __testHooks: {
-      cleanNote: cleanNote, fillFrame: fillFrame, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,
+      cleanNote: cleanNote, fillFrame: fillFrame, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn, spokenText: spokenText,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.
       showLessonHtml: function (html, into) { hostEl = hostEl || into.parentElement; showLesson(parse(html), into); }
