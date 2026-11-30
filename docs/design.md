@@ -197,9 +197,10 @@ the row. Search, print and Cover answers show the list (a date would give the En
 ### Counters grid
 
 Counters (`view: "counters"`) opens on **Grid | List** the same way. Each
-counter is a `--group-ground` card (14px radius): a header line -- the counter
-kanji at 15px, its reading at 11px in the furigana tone, the meaning at 13px in
-ink with its note in grey, and 何〜 trailing -- then 1–10 as white (`--paper`)
+counter is a `--group-ground` card (14px radius): a two-line header inset
+12px -- the counter kanji at 20px with its reading at 12px in the furigana
+tone, the meaning under it at 13px in ink with its note in grey, and 何〜 as a
+44px white tile at the right -- then 1–10 as white (`--paper`)
 tiles, five a row (じゅっぽん at 11px needs ~56px; a phone tile is ~60). A tile
 is the number at 13px in grey, the reading at 11px, the kanji at 15px. Only
 the sound change is coloured -- the っぽ of いっぽん, the ぼ of さんぼん -- in
