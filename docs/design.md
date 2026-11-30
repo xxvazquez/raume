@@ -194,6 +194,11 @@ and kanji, as an irregular row's text does in the list; no wash. A tap plays
 the day and shows its romaji (11px italic) under the kanji without moving
 the row. Search, print and Cover answers show the list (a date would give the English away); a hold opens the row menu; Show romaji and the column switches apply in place. 何日 (no date) is in the list only.
 
+Months of the Year (`view: "months"`) opens on **Year | List** as the same
+tiles: the month's English name (13px, so September fits a phone's third)
+where a day has its date, three a row on a phone and four from 768px.
+しがつ, しちがつ and くがつ are red; 何月 is in the list only.
+
 ### Counters grid
 
 Counters (`view: "counters"`) opens on **Grid | List** the same way. Each
