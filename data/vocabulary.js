@@ -44,11 +44,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Counting People & Age",
     ordered: true,
     category: "Numbers & Counting",
+    view: "counters",
     rows: [
-    {"id":"v0720","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"人","reading":"にん"}],"romaji":"~nin","english":"people","enNote":"counting three or more"},
+    {"id":"v0720","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"人","reading":"にん"}],"romaji":"~nin","english":"people","enNote":"counting three or more","counts":["ひとり","ふたり","さんにん","よにん","ごにん","ろくにん","ななにん","はちにん","きゅうにん","じゅうにん","なんにん"]},
     {"id":"v0721","jlpt":5,"type":"word","jp":[{"kanji":"一人","reading":"ひとり"}],"romaji":"hitori","english":"one person, alone"},
     {"id":"v0722","jlpt":5,"type":"word","jp":[{"kanji":"二人","reading":"ふたり"}],"romaji":"futari","english":"two people"},
-    {"id":"v0729","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"歳","reading":"さい"}],"romaji":"~sai","english":"years of age"},
+    {"id":"v0729","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"歳","reading":"さい"}],"romaji":"~sai","english":"years of age","counts":["いっさい","にさい","さんさい","よんさい","ごさい","ろくさい","ななさい","はっさい","きゅうさい","じゅっさい","なんさい"]},
     {"id":"v1359","jlpt":5,"type":"word","jp":[{"text":"はたち"}],"romaji":"hatachi","english":"20 years old"},
     {"id":"v1601","jlpt":5,"type":"word","jp":[{"text":"とし"}],"romaji":"toshi","english":"age, year"},
     ]
@@ -57,11 +58,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 40,
     title: "Floors, Times, Order & Yen",
     category: "Numbers & Counting",
+    view: "counters",
     rows: [
-    {"id":"v0727","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"階","reading":"かい"}],"romaji":"~kai","english":"floors of a building"},
-    {"id":"v0728","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"回","reading":"かい"}],"romaji":"~kai","english":"times, occurrences"},
-    {"id":"v0730","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"番","reading":"ばん"}],"romaji":"~ban","english":"number","enNote":"place in a sequence"},
-    {"id":"v0723","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"円","reading":"えん"}],"romaji":"~en","english":"yen"},
+    {"id":"v0727","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"階","reading":"かい"}],"romaji":"~kai","english":"floors of a building","counts":["いっかい","にかい","さんがい","よんかい","ごかい","ろっかい","ななかい","はっかい","きゅうかい","じゅっかい","なんがい"]},
+    {"id":"v0728","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"回","reading":"かい"}],"romaji":"~kai","english":"times, occurrences","counts":["いっかい","にかい","さんかい","よんかい","ごかい","ろっかい","ななかい","はっかい","きゅうかい","じゅっかい","なんかい"]},
+    {"id":"v0730","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"番","reading":"ばん"}],"romaji":"~ban","english":"number","enNote":"place in a sequence","counts":["いちばん","にばん","さんばん","よんばん","ごばん","ろくばん","ななばん","はちばん","きゅうばん","じゅうばん","なんばん"]},
+    {"id":"v0723","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"円","reading":"えん"}],"romaji":"~en","english":"yen","counts":["いちえん","にえん","さんえん","よえん","ごえん","ろくえん","ななえん","はちえん","きゅうえん","じゅうえん","なんえん"]},
     ]
   },
   {
