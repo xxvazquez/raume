@@ -247,7 +247,22 @@ glyphs, each ringed in the card's white -- the distance axis, near to far,
 with no illustration. The grid stops at 520px, so an iPad keeps it a compact
 table. A tapped word takes a 16% wash of its column's hue and shows its romaji.
 
-All four views are shape views (`.view-shape`, one `td.shape-cell` per row,
+### Directions pictures
+
+Directions & Position (`view: "directions"`) opens on **Pictures | List**. A
+12-column grid (520px at most): each position word spans three -- four a row,
+in pairs that belong together (上 下, 中 外, 前 後ろ, 左 右, 横 隣, 間 まんなか,
+ちかく むこう) -- a `--group-ground` tile with its picture (56 x 35) over the
+reading at 11px and the kanji at 15px, words at the tile's foot so a kana-only
+word lines up with the kanji beside it. The pictures are the lesson notes'
+pictograms (`scripts/note_kit.py` PICT, plus まんなか and むこう): the box in
+`--faint`, the dot -- or the box the word means (隣, まんなか), or ちかく's halo --
+in the tint, as two CSS masks, so they follow dark mode and no row carries an
+inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
+columns wide where they do on a compass, round a tint needle pointing north.
+A tapped word shows its romaji.
+
+All five views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 
 ### Kanji grid and sheet

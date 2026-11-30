@@ -525,6 +525,30 @@ async function main() {
       && shown && !sono.classList.contains("shape-on")
       && has("body.show-romaji .ksd-ro", "display", "block") && has("body.hide-english .ksd-lab", "visibility", "hidden") && has("body.hide-japanese .ksd-jp", "visibility", "hidden");
   })());
+  check("Directions & Position opens as pictures: Pictures | List, each position word a picture (box and dot, as masks -- no inline <svg>) over its reading and kanji, in pairs (上 下 中 外 ...), the four directions placed as a compass; a tap plays the word and shows its romaji", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Directions & Position");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const order = ["ue", "shita", "naka", "soto", "mae", "ushiro", "hidari", "migi", "yoko", "tonari", "aida", "mannaka", "chikaku", "muko"];
+    const pos = order.every((k, i) => s.querySelectorAll("td.dir-pos.dir-o" + (i + 1) + ".dir-" + k + " .dir-pic").length === 1);
+    const compass = ["kita", "nishi", "higashi", "minami"].every(k => s.querySelectorAll("td.dir-cmp.dir-" + k).length === 1 && !s.querySelector("td.dir-" + k + " .dir-pic"));
+    const ue = s.querySelector("td.dir-ue"), naka = s.querySelector("td.dir-mannaka");
+    const btn = s.querySelector("td.dir-mae .dir-btn");
+    btn.click();
+    const shown = btn.classList.contains("shape-on");
+    btn.click();
+    const rule = sel => allCssRules.find(r => (r.selectorText || "") === sel);
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return s.classList.contains("view-shape") && s.dataset.view === "directions" && pressed === "directions:true:Pictures,list:false:List"
+      && pos && compass && !s.querySelector("tbody svg") && s.querySelectorAll("td.dir-cell").length === 18
+      && ue.querySelector(".dir-rd").textContent === "うえ" && ue.querySelector(".dir-jp").textContent === "上"
+      && !naka.querySelector(".dir-rd") && naka.querySelector(".dir-jp").textContent === "まんなか"
+      && btn.dataset.jpSpeak === "まえ" && btn.querySelector(".dir-ro").textContent === "mae" && shown && !btn.classList.contains("shape-on")
+      && order.every(k => /--dir-box/.test(rule(".dir-" + k)?.cssText || "") && /--dir-dot/.test(rule(".dir-" + k)?.cssText || ""))
+      && has("body.show-romaji .dir-ro", "display", "block") && has("body.hide-japanese .dir-jp", "visibility", "hidden");
+  })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const btn = s && s.querySelector('tr[data-vocab-id="v0003"] .ctr-n');

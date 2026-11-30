@@ -159,6 +159,21 @@ for (const table of tableList) {
 }
 console.log("こそあど validation passed.");
 
+// Directions & Position's pictures (js/vocab/render.js directionsCell) are
+// keyed by romaji: each of the 14 positions and 4 directions once, so no
+// picture goes missing and none shows twice.
+for (const table of tableList) {
+  if (table.view !== "directions") continue;
+  const keys = table.rows.map(row => (row.romaji || "").replace(/ō/g, "o"));
+  const want = ["ue", "shita", "naka", "soto", "mae", "ushiro", "hidari", "migi", "yoko", "tonari", "aida", "mannaka", "chikaku", "muko", "kita", "nishi", "higashi", "minami"];
+  const off = want.filter(k => keys.filter(x => x === k).length !== 1);
+  if (off.length) {
+    console.error("Directions validation failed: " + table.title + " needs one row each for " + off.join(", ") + ".");
+    process.exit(1);
+  }
+}
+console.log("Directions validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the

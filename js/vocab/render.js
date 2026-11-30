@@ -449,7 +449,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -596,8 +596,32 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="ksd-jp" lang="ja"><span class="ksd-k">' + esc(first) + '</span>' + esc(word.slice(1)) + '</span>' +
       '<span class="ksd-ro">' + esc(row.romaji || '') + '</span></button></td>';
   }
+  // A table with view: "directions" (Directions & Position) shows each
+  // position word as a picture -- a box and a dot where the word puts it,
+  // the pictures the lesson notes use (scripts/note_kit.py PICT) -- over
+  // its reading and kanji, in pairs that belong together (上 下, 中 外 ...),
+  // and the four directions as a compass round a needle pointing north.
+  // The pictures are CSS masks keyed by the word's romaji (.dir-ue ...):
+  // the box in grey, the dot in the tint. A word with no picture stays in
+  // the list.
+  var DIR_POS = ['ue', 'shita', 'naka', 'soto', 'mae', 'ushiro', 'hidari', 'migi', 'yoko', 'tonari', 'aida', 'mannaka', 'chikaku', 'muko'];
+  var DIR_COMPASS = ['kita', 'nishi', 'higashi', 'minami'];
+  function directionsCell(row) {
+    var key = (row.romaji || '').replace(/ō/g, 'o');
+    var pos = DIR_POS.indexOf(key), compass = DIR_COMPASS.indexOf(key) >= 0;
+    if (pos < 0 && !compass) return '';
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    return '<td class="shape-cell dir-cell ' + (compass ? 'dir-cmp' : 'dir-pos dir-o' + (pos + 1)) + ' dir-' + key + '">' +
+      '<button type="button" class="shape-btn dir-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' +
+      esc(row.english + (row.enNote ? ', ' + row.enNote : '') + ', ' + reading) + '">' +
+      (compass ? '' : '<span class="dir-pic" aria-hidden="true"></span>') +
+      (reading !== writing ? '<span class="dir-rd" lang="ja">' + esc(reading) + '</span>' : '') +
+      '<span class="dir-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="dir-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -937,7 +961,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
     // title of an open shape-view table (see calendarCell, countersCell,
-    // clockCell, kosoadoCell).
+    // clockCell, kosoadoCell, directionsCell).
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
