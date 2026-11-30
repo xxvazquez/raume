@@ -348,6 +348,14 @@ makes the pattern -- 先, 今, 来, 再来, 毎 -- is in the indigo tile hue; th
 that break it (去年, 今年, 一昨年) stay plain, so they stand out by it. 毎年's two
 readings sit one over the other. A missing word (さらいげつ) is a gap.
 
+Every grid opens the same answer on a tap: a white chip under the word
+(inset 4px, 8px radius), the romaji in it, and the English too where the
+tile doesn't already show its meaning (Directions, こそあど) -- a date, a
+number, an hour on the dial or English on the tile count as shown. A heading
+or Time of Day's pin and axis keep the chip on their line; on a clock it's a
+callout under the hour, over the dial, so no hour moves (and Show romaji
+leaves the clock's closed).
+
 All these views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 

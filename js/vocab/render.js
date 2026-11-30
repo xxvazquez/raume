@@ -488,7 +488,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="cal-num">' + day + '</span>' +
       '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
       '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
-      '<span class="cal-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="cal-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "counters" (Counters) shows each counter as a card:
   // its kanji, reading and meaning, 何〜 trailing, then 1-10 as tiles of
@@ -527,7 +527,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (i === 10 ? '' : '<span class="ctr-num">' + (i + 1) + '</span>') +
         '<span class="ctr-rd" lang="ja">' + countChange(form, COUNT_NUMS[i] + base) + '</span>' +
         '<span class="ctr-jp" lang="ja">' + esc(COUNT_KANJI[i] + writing) + '</span>' +
-        '<span class="ctr-ro">' + esc(countRomaji(form)) + '</span></button>';
+        '<span class="shape-ans"><span class="ctr-ro">' + esc(countRomaji(form)) + '</span></span></button>';
     }
     var tiles = '';
     for (var i = 0; i < 10; i++) tiles += tile(i, 'ctr-n');
@@ -580,7 +580,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(label + ', ' + reading) + '">' +
       '<span class="clk-rd" lang="ja">' + rd + '</span>' +
       '<span class="clk-jp" lang="ja">' + esc(writing) + '</span>' +
-      '<span class="clk-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="clk-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A clock's hands on the time it is now, to the five minutes.
   function clockNow() {
@@ -660,7 +660,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var reading = jpReadingOf(row.jp), person = FAM_PEOPLE[word], head = FAM_HEADS[word];
     if (!person && !head) return '';
     var speak = ' data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '"';
-    var ro = '<span class="fam-ro">' + esc(row.romaji || '') + '</span>';
+    var ro = '<span class="shape-ans"><span class="fam-ro">' + esc(row.romaji || '') + '</span></span>';
     if (head) {
       return '<td class="shape-cell fam-head fam-h-' + head[0] + '"><button type="button" class="shape-btn fam-hbtn"' + speak + '>' +
         (head[1] ? '<span class="fam-gen">' + head[1] + '</span>' : '') +
@@ -725,7 +725,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="opp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
       '<span class="opp-jp" lang="ja">' + esc(writing) + '</span>' +
       '<span class="opp-en">' + esc(row.english) + '</span>' +
-      '<span class="opp-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="opp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "day" (Time of Day) shows the day as it goes by:
   // a strip of sky, dawn to night (css/site.css, the tbody's ::before), one
@@ -745,7 +745,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!cls) return '';
     var meaning = String(row.english).split(',')[0];
     var btn = '<button type="button" class="shape-btn day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">';
-    var ro = '<span class="day-ro">' + esc(row.romaji || '') + '</span>';
+    var ro = '<span class="shape-ans"><span class="day-ro">' + esc(row.romaji || '') + '</span></span>';
     if (!place) {
       return '<td class="shape-cell day-cell ' + cls + '">' + btn +
         '<span class="day-aw" lang="ja">' + esc(word) + '</span><span class="day-ard" lang="ja">' + esc(reading) + '</span>' +
@@ -793,7 +793,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="day-rd" lang="ja">' + esc(reading).replace(/ \/ /g, '<br>') + '</span>' +
       '<span class="day-jp" lang="ja">' + written + '</span>' +
       '<span class="day-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
-      '<span class="day-ro">' + esc(row.romaji || '') + '</span></button></td>';
+      '<span class="shape-ans"><span class="day-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // The segment that turns each shape view on, beside List.
   var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day', weeks: 'Timeline' };
