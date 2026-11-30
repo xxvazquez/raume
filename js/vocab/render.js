@@ -446,10 +446,42 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Word rows and sentence rows (a custom table of my own sentences) share
   // this -- both render as Japanese (with a romaji reveal next to the speaker
   // button) + English, two columns, no separate Romaji column.
-  function wordRow(row) {
+  function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
-    return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) + '</tr>';
+    return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
+      (view === 'calendar' ? calendarCell(row) : '') + '</tr>';
   }
+  // A table with view: "calendar" (Days of the Month) can show its rows as
+  // a calendar grid instead of the list. Each row carries one extra cell,
+  // shown only in that view (css/site.css .view-cal): the date, then the
+  // reading over the kanji on a line of its own -- a <ruby> would spread
+  // 二十八日 out to the width of にじゅうはちにち -- and the romaji, which a
+  // tap shows (and plays the word). Same <tr>, so hiding a row, the level
+  // filter, the row washes and the hold menu all carry over. A row whose
+  // English isn't a date (何日) has no cell and stays in the list only.
+  function calendarCell(row) {
+    var day = parseInt(row.english, 10);
+    if (!day) return '';
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    return '<td class="cal-day"><button type="button" class="cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      '<span class="cal-num">' + day + '</span>' +
+      '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
+      '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="cal-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
+  // Which view a calendar table opens in, per device (raume-table-views:
+  // { tableId: "list" }); the calendar unless I last chose the list.
+  var VIEWS_KEY = 'raume-table-views';
+  function storedViews() {
+    try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  vocab.tableViewIsCalendar = function (id) { return storedViews()[id] !== 'list'; };
+  vocab.storeTableView = function (id, view) {
+    var all = storedViews();
+    if (view === 'list') all[id] = 'list'; else delete all[id];
+    try { localStorage.setItem(VIEWS_KEY, JSON.stringify(all)); } catch (e) { /* private mode: this session only */ }
+  };
   // row.jlpt -- the word's JLPT level (5 = N5 ... 1 = N1), from the widely
   // used Tanos / Waller lists, with an N5 class's own basics (greetings,
   // counters, numbers, dates) counted as N5. A word the lists leave out
@@ -715,13 +747,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function byEnglish(a, b) {
     return vocab.compareCellText(String(a.english || ''), String(b.english || ''), 'asc');
   }
-  function rowsHtmlFor(rows) {
+  function rowsHtmlFor(rows, view) {
     return rows.map(function (row) {
-      return row.type === 'verb-pair' ? verbPairRow(row) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row);
+      return row.type === 'verb-pair' ? verbPairRow(row) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row, view);
     }).join('\n    ');
   }
   // One row's <tr>, for repainting a row in place after its word is edited.
-  vocab.rowHtml = function (row) { return rowsHtmlFor([row]); };
+  // `section` (optional) is the table it sits in, for a calendar table's cell.
+  vocab.rowHtml = function (row, section) {
+    var t = section && tableById[section.dataset.table];
+    return rowsHtmlFor([row], t && t.view);
+  };
   // Column-visibility items for a table's ⋯ menu -- the same set as the
   // reference Options sheet's switches (index.html). An iOS segmented control is
   // single-select, so these multi-select toggles are checkmark menu items
@@ -771,7 +807,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (controls.print) ctrlParts.push('<button type="button" class="print-one print-icon-btn" aria-label="Print this table">' + PRINT_ICON + '</button>');
     var defaultSort = o.defaultSort !== false;
     var title = tableTitle(o.id, o.title);
-    return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') +
+    // Calendar | List, as a segmented control under the title of an open
+    // calendar table (see calendarCell).
+    var cal = o.view === 'calendar', calOn = cal && vocab.tableViewIsCalendar(o.id);
+    var viewSeg = cal ? '<div class="view-seg" role="group" aria-label="View">' +
+      '<button type="button" data-view="calendar" aria-pressed="' + calOn + '">Calendar</button>' +
+      '<button type="button" data-view="list" aria-pressed="' + !calOn + '">List</button></div>' : '';
+    return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') + (calOn ? ' view-cal' : '') +
       '" data-table="' + o.id + '" data-category="' + esc(o.category || '') + '"' +
       (controls.addTable && tableTile(o.id, o.category) ? ' data-tile="' + tableTile(o.id, o.category) + '"' : '') +
       (o.section ? ' data-section="' + esc(o.section) + '"' : '') +
@@ -790,7 +832,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="section-toggle-icon">' + CHEVRON_ICON + '</span>' +
       '<span class="section-title-text" id="secttl-' + o.id + '">' + esc(title) + '</span>' +
       '</button></' + hTag + '>' +
-      '<div class="controls">' + ctrlParts.join('') + '</div></div>' +
+      '<div class="controls">' + ctrlParts.join('') + '</div></div>' + viewSeg +
       // aria-labelledby the visible title so a screen reader announces the table
       // by name ("Cooking Ingredients, table") instead of a bare "table".
       '<table class="vocab' + (o.tableClass ? ' ' + o.tableClass : '') + '" id="vocab-' + o.id + '" aria-labelledby="secttl-' + o.id + '"><thead><tr>' +
@@ -811,7 +853,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     tableById[t.id] = t;
     return sectionMarkup({
       id: t.id, title: t.title, category: t.category, section: sectionOf(t.category), tableClass: t.tableClass,
-      rowsHtml: '',
+      rowsHtml: '', view: t.view,
       controls: { addTable: true, print: true },
       sectionClass: 'page-hidden rows-pending', collapsed: true, defaultSort: !isAuthored(t)
     });
@@ -843,7 +885,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     section.classList.remove('rows-pending');
     var tbody = section.querySelector('tbody');
     if (!tbody) return false;
-    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table));
+    var t = tableById[section.dataset.table];
+    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), t && t.view);
     for (var i = 0; i < tbody.rows.length; i++) tbody.rows[i].dataset.originalIndex = i;
     // What a row's state says about it (known / tricky wash, level filter,
     // hidden columns, its flashcard toggle) is applied by whoever owns it.

@@ -396,6 +396,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
+`raume-table-views` — a calendar table I last left on List (`{ "26": "list" }`; absent = Calendar; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
@@ -591,7 +592,9 @@ notes-frame.html        the sealed page a non-lesson note is shown in (its own C
 data/vocabulary.js      the vocabulary as plain data; every row has a permanent id
                         (adjective rows carry adj:"i" / adj:"na" for the type pill;
                         verb-pair rows carry verbClass:"godan" / "ichidan" / "irregular";
-                        kanji rows -- type:"kanji", the N5 Kanji tables -- see below)
+                        kanji rows -- type:"kanji", the N5 Kanji tables -- see below;
+                        a table with view:"calendar" -- Days of the Month -- gets a
+                        Calendar | List switch and one extra .cal-day cell per dated row)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,

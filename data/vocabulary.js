@@ -711,6 +711,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 26,
     title: "Days of the Month",
     category: "Time & Calendar",
+    view: "calendar",
     rows: [
     {"id":"v0573","jlpt":5,"type":"word","jp":[{"kanji":"一日","reading":"ついたち"}],"romaji":"tsuitachi","english":"1st","irregular":true},
     {"id":"v0574","jlpt":5,"type":"word","jp":[{"kanji":"二日","reading":"ふつか"}],"romaji":"futsuka","english":"2nd","irregular":true},
