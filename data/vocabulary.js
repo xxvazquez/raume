@@ -1093,7 +1093,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1582","type":"word","jp":[{"text":"バイク"}],"romaji":"baiku","english":"motorbike"},
     {"id":"v1602","jlpt":4,"type":"word","jp":[{"text":"ふね"}],"romaji":"fune","english":"boat, ship"},
     {"id":"v1616","jlpt":3,"type":"word","jp":[{"text":"とおり"}],"romaji":"tōri","english":"street"},
-    {"id":"v1632","jlpt":5,"type":"word","jp":[{"text":"じどうしゃ"}],"romaji":"jidōsha","english":"car, automobile"},
+    {"id":"v1632","jlpt":5,"type":"word","jp":[{"text":"じどうしゃ"}],"romaji":"jidōsha","english":"car, automobile","enNote":"formal, in compound words"},
     {"id":"v1681","jlpt":4,"type":"word","jp":[{"text":"くうこう"}],"romaji":"kūkō","english":"airport"},
     ]
   },

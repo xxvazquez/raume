@@ -3805,12 +3805,13 @@ body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
 .tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
 .tp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .tp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
-.tp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
+.tp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--ink-2); text-align: center; }
+.tp-note { font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
 .tp-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .tp-ro, body.show-romaji .tp-ro { display: block; }
 body.hide-furigana .tp-rd,
 body.hide-japanese .tp-rd, body.hide-japanese .tp-jp, body.hide-japanese .tp-ro,
-body.hide-english .tp-en, body.hide-english .tp-pic { visibility: hidden; }
+body.hide-english .tp-en, body.hide-english .tp-note, body.hide-english .tp-pic { visibility: hidden; }
 /* A table in groups (render.js groupBy -- Verbs): each group's header row
    is the list-header voice of the column headers, a little more room
    above it; sorting by a column hides them (.is-sorted). */
