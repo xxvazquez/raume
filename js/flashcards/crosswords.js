@@ -1399,15 +1399,21 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var PIC_CHOICES = 4;
   var picByWord = null;
   // A word's picture: its own, else the one drawn for the same word in
-  // another table (a class table repeats it under its own id).
+  // another table (a class table repeats it under its own id). A synonym
+  // points at its twin's ("=v0786"), so the two share one picture and a
+  // game only ever asks one of them.
   function pictureKey(id) {
     var pics = window.RaumeStudy.data.pictures || {}, idx = vocabIndex();
-    if (pics[id]) return id;
-    if (!picByWord) {
-      picByWord = {};
-      Object.keys(pics).forEach(function (k) { if (idx[k] && idx[k].jpPlain) picByWord[idx[k].jpPlain] = k; });
+    var key = pics[id] ? id : "";
+    if (!key) {
+      if (!picByWord) {
+        picByWord = {};
+        Object.keys(pics).forEach(function (k) { if (idx[k] && idx[k].jpPlain) picByWord[idx[k].jpPlain] = k; });
+      }
+      key = (idx[id] && picByWord[idx[id].jpPlain]) || "";
     }
-    return (idx[id] && picByWord[idx[id].jpPlain]) || "";
+    if (key && pics[key].charAt(0) === "=") key = pics[key].slice(1);
+    return pics[key] ? key : "";
   }
   function pictureSvg(key) {
     return '<svg class="fc-pic" viewBox="0 0 100 100" aria-hidden="true">' + ((window.RaumeStudy.data.pictures || {})[key] || "") + "</svg>";

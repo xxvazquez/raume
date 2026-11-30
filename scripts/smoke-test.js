@@ -6168,7 +6168,7 @@ async function main() {
   const picIds = ["Fruits", "Vegetables"].map(n => picT.find(t => t.title === n).id);
   xwPick("mode", "pictures");
   xwSource(picIds);
-  check("Pictures plays only words with a picture, loanwords (バナナ) included, one word per picture, and has no Script row", (() => {
+  check("Pictures plays only words with a picture, loanwords (バナナ) included, one word per picture (a synonym borrows its twin's), and has no Script row", (() => {
     const pics = window.RaumeStudy.data.pictures;
     xwSetup();
     const noScript = !document.querySelector('#fcPanelGames .fc-gs-pick[data-pick="script"]');
@@ -6176,7 +6176,7 @@ async function main() {
     xwStart();
     const words = xw.state.puzzle.placements;
     const want = picIds.reduce((n, id) => n + picT.find(t => t.id === id).rows.filter(r => pics[r.id]).length, 0);
-    return noScript && pool === want && want >= 20 && xw.pictureKey("v0034") === "v0034"
+    return noScript && pool === want && want >= 20 && xw.pictureKey("v0034") === "v0034" && xw.pictureKey("v1632") === "v0786"
       && words.every(w => pics[w.pic]) && new Set(words.map(w => w.pic)).size === words.length;
   })());
   const picBoard = () => document.querySelector("#fcPanelGames .fc-pics");
