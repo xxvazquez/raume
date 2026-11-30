@@ -186,8 +186,39 @@ window.RaumeStudy.shared = (function () {
       var synth = window.speechSynthesis;
       if (synth && (synth.speaking || synth.pending)) synth.cancel();
     }
+    // A digit before a kana counter (7じ, 15ふん, 18さい) is read in kana,
+    // with the counter's own reading -- a voice left to read "7じ" says
+    // なな, "4じ" よん; it's しちじ, よじ. Every speaker goes through
+    // speak(), so a note's line and a word I typed myself both read right.
+    // (No built-in row has a digit, so no prerendered clip's key changes.)
+    var DIGIT = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+    var COUNTER_ONES = {
+      "じ": { 4: "よ", 7: "しち", 9: "く" },
+      "がつ": { 4: "し", 7: "しち", 9: "く" },
+      "ねん": { 4: "よ" },
+      "ふん": { 1: "いっ", 6: "ろっ", 8: "はっ" },
+      "さい": { 1: "いっ", 8: "はっ" }
+    };
+    function numberKana(n, counter) {
+      var ones = n % 10, rest = n - ones, out = "";
+      var th = Math.floor(rest / 1000) % 10, hu = Math.floor(rest / 100) % 10, te = Math.floor(rest / 10) % 10;
+      if (th) out += ({ 1: "せん", 3: "さんぜん", 8: "はっせん" })[th] || DIGIT[th] + "せん";
+      if (hu) out += ({ 1: "ひゃく", 3: "さんびゃく", 6: "ろっぴゃく", 8: "はっぴゃく" })[hu] || DIGIT[hu] + "ひゃく";
+      if (te) out += (te === 1 ? "" : DIGIT[te]) + "じゅう";
+      var key = counter === "ぷん" ? "ふん" : counter.indexOf("ねん") === 0 ? "ねん" : counter;
+      var map = COUNTER_ONES[key] || {};
+      if (ones) out += map[ones] || DIGIT[ones];
+      // 10ぷん, 20さい: the じゅう before the counter shortens to じゅっ.
+      else if (te && (key === "ふん" || key === "さい")) out = out.replace(/じゅう$/, "じゅっ");
+      return out || "ゼロ";
+    }
+    function readNumbers(text) {
+      // A Japanese keyboard types full-width digits (７じ): the same numbers.
+      return String(text).replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); }).replace(/(\d+)\s*(じ(?![ゃゅょ])|がつ|ねん|ふん|ぷん|さい)/g, function (m, n, c) { return numberKana(+n, c) + c; });
+    }
     function speak(text) {
       if (!text) return;
+      text = readNumbers(text);
       stopAll();
       if (!playPrerendered(text)) speakWebSpeech(text);
     }
@@ -195,6 +226,7 @@ window.RaumeStudy.shared = (function () {
       hasJapaneseVoice: hasJapaneseVoice,
       onJapaneseVoiceReady: onJapaneseVoiceReady,
       loadAudioManifest: loadAudioManifest,
+      readNumbers: readNumbers,
       speak: speak
     };
   })();
