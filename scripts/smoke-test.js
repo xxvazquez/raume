@@ -370,8 +370,34 @@ async function main() {
     return listed && reversed && s.classList.contains("view-cal") && s.querySelector("tbody tr .cal-num").textContent === "1"
       && (stored === undefined || !("26" in views()));
   })());
-  check("the calendar is screen-only and steps aside for a search: its grid rules sit behind body:not(.is-searching) inside @media screen", allCssRules.some(r =>
-    r.selectorText === "body:not(.is-searching) .table-section.view-cal .vocab tbody" && r.style.display === "grid" && r.parentRule && /screen/.test(r.parentRule.conditionText || r.parentRule.media?.mediaText || "")));
+  check("the calendar is screen-only and steps aside for a search and for Cover answers (a date would give the English away): its grid rules sit behind both inside @media screen, and its switch hides with them and in print", (() => {
+    const grid = allCssRules.find(r => r.selectorText === "body:not(.is-searching):not(.selftest-mode) .table-section.view-cal .vocab tbody" && r.style.display === "grid");
+    const segOff = allCssRules.find(r => (r.selectorText || "").includes("body.selftest-mode .table-section > .view-seg") && r.style.display === "none");
+    const segPrint = allCssRules.find(r => r.selectorText === ".table-section > .view-seg" && r.style.display === "none" && /print/.test(r.parentRule?.conditionText || r.parentRule?.media?.mediaText || ""));
+    return !!grid && /screen/.test(grid.parentRule?.conditionText || grid.parentRule?.media?.mediaText || "") && !!segOff && !!segPrint;
+  })());
+  check("the calendar follows Options as the list does: Show romaji shows every day's romaji, Furigana / Japanese / English hide the reading / the Japanese / the date in place", (() => {
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return has("body.show-romaji .cal-ro", "display", "block") && has("body.hide-furigana .cal-rd", "visibility", "hidden")
+      && has("body.hide-japanese .cal-jp", "visibility", "hidden") && has("body.hide-japanese .cal-ro", "visibility", "hidden")
+      && has("body.hide-english .cal-num", "visibility", "hidden");
+  })());
+  check("holding a calendar day opens its row's menu (the hold's own tap doesn't also toggle the romaji)", await (async () => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
+    const btn = s && s.querySelector(".cal-day-btn");
+    if (!btn) return false;
+    const down = new window.Event("pointerdown", { bubbles: true });
+    Object.assign(down, { pointerType: "touch", button: 0, clientX: 10, clientY: 10 });
+    btn.dispatchEvent(down);
+    await new Promise(r => setTimeout(r, 550));
+    const menu = document.querySelector(".row-menu");
+    const ok = !!menu && menu.querySelector(".row-menu-preview .jpword")?.textContent.includes("一日");
+    document.dispatchEvent(new window.Event("pointerup", { bubbles: true }));
+    btn.click();
+    const swallowed = !btn.classList.contains("cal-on");
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return ok && swallowed && !document.querySelector(".row-menu");
+  })());
   check("the Kanji section: 102 N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
     const kanjiSecs = [...document.querySelectorAll('#vocabulary .table-section[data-category="N5 Kanji"]')];
     const rows = kanjiSecs.flatMap(s => [...s.querySelectorAll("tbody tr")]);
@@ -1184,7 +1210,7 @@ async function main() {
   check("a table's tile colour: its category's hue, then the icon group's for your own tables, then your own pick", (() => {
     const V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom, all = window.RaumeStudy.data.vocabularyTables;
     all.push({ id: "ct-test3", title: "Fruit", category: "My vocabulary", rows: [], __custom: true });
-    const known = V.tableTile("3", "Food & Ingredients");
+    const known = V.tableTile("3", "Food & Kitchen");
     const own = V.tableTile("ct-test3", "My vocabulary");
     tc.setColor("ct-test3", "clay");
     const picked = V.tableTile("ct-test3", "My vocabulary");
@@ -1194,6 +1220,16 @@ async function main() {
     all.pop();
     V.applyTableOrder();
     return known === "green" && own === "green" && picked === "clay" && bogus === "green";
+  })());
+  check("a saved order or my own table still naming a merged category (Food & Ingredients, Kitchen & Dining) reads as Food & Kitchen", (() => {
+    const tc = window.RaumeStudy.tableCustom, cv = window.RaumeStudy.customVocab;
+    tc.setTableOrder("Kitchen & Dining", ["11"]);
+    tc.setCategoryOrder("vocabulary", ["Kitchen & Dining", "Food & Ingredients", "World"]);
+    const order = tc.tableOrder("Food & Kitchen").join(), cats = tc.categoryOrder("vocabulary").join("|");
+    tc.setTableOrder("Food & Kitchen", ["4"]);
+    const merged = !("Kitchen & Dining" in tc.getAll().__order.tables);
+    tc.resetOrder();
+    return order === "11" && cats === "Food & Kitchen|World" && merged && tc.categoryName("Food & Ingredients") === "Food & Kitchen" && tc.categoryName("World") === "World" && !!cv;
   })());
   check("picking a colour re-tints the table header in place (data-tile) and Reset returns to the automatic one", (() => {
     const tc = window.RaumeStudy.tableCustom;
@@ -1284,7 +1320,7 @@ async function main() {
 
   console.log("Vocabulary section: content-category sub-headings + table-index dropdown");
   const catHeads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]')];
-  check("a sub-heading per Vocabulary category (Around Town / Food & Ingredients / Kitchen & Dining / Numbers & Counting / People & Daily Life / Small Words / Time & Calendar / Word Types)", catHeads.map(h => h.dataset.category).join("|") === "Around Town|Food & Ingredients|Kitchen & Dining|Numbers & Counting|People & Daily Life|Small Words|Time & Calendar|Word Types");
+  check("a sub-heading per Vocabulary category (Around Town / Food & Kitchen / Numbers & Counting / People & Daily Life / Small Words / Time & Calendar / Word Types / World)", catHeads.map(h => h.dataset.category).join("|") === "Around Town|Food & Kitchen|Numbers & Counting|People & Daily Life|Small Words|Time & Calendar|Word Types|World");
   check("sub-headings are visible on the Vocabulary page", catHeads.every(h => !h.classList.contains("page-hidden")));
   check("a category header folds its group of tables away and the fold is remembered, then unfolds again", (() => {
     const h = catHeads[0], cat = h.dataset.category, btn = h.querySelector(".cat-fold");
@@ -1400,7 +1436,7 @@ async function main() {
   })());
 
   console.log("Reference accessibility");
-  check("headings nest: a Vocabulary category is an h2 named in full on its fold button (Around Town, 8 tables -- the count itself aria-hidden), its tables h3; Kanji tables are h2", (() => {
+  check("headings nest: a Vocabulary category is an h2 named in full on its fold button (Around Town, 4 tables -- the count itself aria-hidden), its tables h3; Kanji tables are h2", (() => {
     const cat = document.querySelector('#vocabulary .cat-heading[data-category="Around Town"]');
     const n = [...document.querySelectorAll('#vocabulary .table-section[data-category="Around Town"]')].length;
     return cat.tagName === "H2" && cat.querySelector(".cat-fold").getAttribute("aria-label") === "Around Town, " + n + " tables"
@@ -2116,7 +2152,7 @@ async function main() {
   })());
 
   console.log("Customize page: reordering tables and categories");
-  const foodGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === "Food & Ingredients");
+  const foodGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === "Food & Kitchen");
   // One reorder control, as in iOS edit mode: the drag handle, which also
   // moves its item one step on Up / Down.
   const arrowKey = (el, key) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
@@ -2133,11 +2169,11 @@ async function main() {
   const foodIdsAfter = [...foodGroup().querySelectorAll(".cz-row")].map(r => r.dataset.tableId);
   check("moving a table down swaps it past the next one", foodIdsAfter[0] === foodIdsBefore[1] && foodIdsAfter[1] === foodIdsBefore[0]);
   check("the vocabulary section order follows in place", (() => {
-    const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Ingredients"]')].map(s => s.dataset.table);
+    const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Kitchen"]')].map(s => s.dataset.table);
     return secs[0] === foodIdsBefore[1] && secs[1] === foodIdsBefore[0];
   })());
   check("the Jump to a table list follows too", (() => {
-    const grp = [...document.querySelectorAll("#tindexMenu .tindex-cat-group")].find(g => g.querySelector(".tindex-cat-name") && g.querySelector(".tindex-cat-name").textContent === "Food & Ingredients");
+    const grp = [...document.querySelectorAll("#tindexMenu .tindex-cat-group")].find(g => g.querySelector(".tindex-cat-name") && g.querySelector(".tindex-cat-name").textContent === "Food & Kitchen");
     const links = [...grp.querySelectorAll("a[data-target]")].map(a => a.dataset.target);
     return links[0] === foodIdsBefore[1] && links[1] === foodIdsBefore[0];
   })());
@@ -2158,7 +2194,7 @@ async function main() {
   document.querySelector("#customizePage .cz-reset-order").click();
   check("Reset order clears the custom sequence and hides the control", !window.RaumeStudy.tableCustom.hasCustomOrder() && !document.querySelector("#customizePage .cz-reset-order"));
   check("...and the section order returns to A-Z", (() => {
-    const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Ingredients"]')].map(s => s.querySelector(".section-title-text").textContent);
+    const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Kitchen"]')].map(s => s.querySelector(".section-title-text").textContent);
     return secs[0] === "Cooking Ingredients" && secs[1] === "Drinks";
   })());
 
@@ -2170,8 +2206,8 @@ async function main() {
   const freshFirstVocabGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === vocabCats[0]);
   check("every row carries a drag handle -- a real button in the tab order, labelled with its position, for keyboard and screen-reader users too", (() => {
     const handles = [...foodGroup().querySelectorAll(".cz-row .cz-drag-handle")];
-    return handles.length === 7 && handles.every((h, i) => h.tagName === "BUTTON" && h.tabIndex === 0 && !h.hasAttribute("aria-hidden")
-      && new RegExp("^Reorder .+, " + (i + 1) + " of 7$").test(h.getAttribute("aria-label")));
+    return handles.length === 10 && handles.every((h, i) => h.tagName === "BUTTON" && h.tabIndex === 0 && !h.hasAttribute("aria-hidden")
+      && new RegExp("^Reorder .+, " + (i + 1) + " of 10$").test(h.getAttribute("aria-label")));
   })());
   check("a multi-category section's header carries one too", !!freshFirstVocabGroup().querySelector(".cz-group-title .cz-drag-handle"));
   check("Kanji (single category in its section) has no category drag handle -- nothing to drag it against", (() => {
@@ -2208,11 +2244,11 @@ async function main() {
     const last = rowsBefore[rowsBefore.length - 1]; // Vegetables, A-Z last
     const handle = last.querySelector(".cz-drag-handle");
     withMockRects(foodGroup().querySelector(".cz-list"), 44, () => {
-      dragGesture(handle, 6 * 44 + 22, 0, 101);
+      dragGesture(handle, 9 * 44 + 22, 0, 101);
     });
     const idsAfter = [...foodGroup().querySelectorAll(".cz-row")].map(r => r.dataset.tableId);
     return idsAfter[0] === last.dataset.tableId
-      && document.querySelector('#vocabulary .table-section[data-category="Food & Ingredients"]').dataset.table === last.dataset.tableId;
+      && document.querySelector('#vocabulary .table-section[data-category="Food & Kitchen"]').dataset.table === last.dataset.tableId;
   })());
   check("dropping a handle back where it picked up is a no-op -- no needless re-render (the same row node is still in the document)", (() => {
     const row = foodGroup().querySelector(".cz-row");

@@ -992,7 +992,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // content category's hue, else the hue of its icon's group (an apple table is
   // green, a plane table teal). "" means the plain section tone.
   var CATEGORY_TILE = {
-    'Food & Ingredients': 'green', 'Kitchen & Dining': 'orange', 'Numbers & Counting': 'blue',
+    'Food & Kitchen': 'green', 'World': 'orange', 'Numbers & Counting': 'blue',
     'Time & Calendar': 'indigo', 'Word Types': 'purple', 'Small Words': 'purple', 'Around Town': 'teal',
     'People & Daily Life': 'clay', 'N5 Kanji': 'amber'
   };
