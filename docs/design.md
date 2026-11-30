@@ -540,6 +540,10 @@ and Help.
   My words and Stats' Tricky words. The only bare characters are a Kanji
   table's own rows: their readings sit beside them, and a kanji card asks
   for the reading. In a line of text the word sits on the text's baseline.
+  Words set side by side (Match's Japanese tiles, Odd one out, Pictures' word
+  choices, Word chain's trail and finished chain) each keep room for
+  furigana, so a kana word and a kanji word share one baseline and
+  whatever sits under them one line.
 - **Furigana in every reference table** (word, verb and sentence rows) is
   start-aligned — a reading begins exactly where its kanji begin and never
   extends left of them. Consecutive kanji share one reading; the reading floats
