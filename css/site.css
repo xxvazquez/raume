@@ -3792,6 +3792,93 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
 .fam-p-yb { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.93) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23ee9a3a%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c0-11 7-17 15-17s15 6 15 17c-3-5-9-8-15-8s-12 3-15 8Z%22 fill=%22%234a3a30%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
 .fam-p-ys { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.93) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23df6b6b%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2233%22 cy=%2240%22 r=%226%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2267%22 cy=%2240%22 r=%226%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c1-10 7-16 15-16s14 6 15 16c-5-5-10-7-15-7s-10 2-15 7Z%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
 .fam-p-da { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.88) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23f2c94a%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cpath d=%22M33 46c0-14 7-21 17-21s17 7 17 21v6H33Z%22 fill=%22%236b4a36%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M36 40c2-8 7-12 14-12s12 4 14 12c-5-3-9-4-14-4s-9 1-14 4Z%22 fill=%22%236b4a36%22/%3E%3Cpath d=%22M58 27l7-4v8Zm0 0l-7-4v8Z%22 fill=%22%23e2574c%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
+/* Time of Day as the day (view: "day"; render.js dayCell): five columns,
+   one per part of the day. Row 1 is the 今 pin over the part it is now;
+   row 2 the sky, dawn to night, drawn as five pieces (the tbody's ::before,
+   one background per column: with four 4px gaps a column's offset is
+   exactly 0 / 25 / 50 / 75 / 100%), its outer corners rounded, and ::after
+   the pin's line down it; row 3 the axis, 午前 under the morning, 午後 from
+   the afternoon on; then each part's words, stacked in its column -- the
+   main word on a slightly deeper tile, then 今〜, then 毎〜. */
+@media screen {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody {
+    grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto 58px; gap: 4px; max-width: 520px; margin: 0 auto;
+    padding-top: 4px;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-c1) { grid-column: 1; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-c2) { grid-column: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-c3) { grid-column: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-c4) { grid-column: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-c5) { grid-column: 5; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-r1) { grid-row: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-r2) { grid-row: 5; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-r3) { grid-row: 6; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-now) { grid-row: 1; justify-self: center; }
+  /* At either end the pin leans inward, so it stays on the card. */
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="1"] tr:has(> .day-now) { justify-self: start; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="5"] tr:has(> .day-now) { justify-self: end; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-am) { grid-row: 3; grid-column: 1 / 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody tr:has(> .day-pm) { grid-row: 3; grid-column: 3 / 6; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="1"] tr:has(> .day-now), body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="1"]::after { grid-column: 1; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="2"] tr:has(> .day-now), body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="2"]::after { grid-column: 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="3"] tr:has(> .day-now), body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="3"]::after { grid-column: 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="4"] tr:has(> .day-now), body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="4"]::after { grid-column: 4; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="5"] tr:has(> .day-now), body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody[data-now="5"]::after { grid-column: 5; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.shape-cell { height: 100%; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.day-now, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.day-am, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.day-pm { background: transparent; border-radius: 0; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.day-r1 { background: color-mix(in srgb, var(--ink) 4%, var(--group-ground)); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody::before {
+    content: ""; grid-row: 2; grid-column: 1 / -1; border-radius: 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23c9dced%22/%3E%3Ccircle cx=%2230%22 cy=%2244%22 r=%229%22 fill=%22%23e9c46a%22/%3E%3Crect x=%22-300%22 y=%2244%22 width=%22660%22 height=%2214%22 fill=%22%239dbfa9%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23a3c7e3%22/%3E%3Ccircle cx=%2230%22 cy=%2218%22 r=%229%22 fill=%22%23efcd6a%22/%3E%3Cellipse cx=%2214%22 cy=%2234%22 rx=%228%22 ry=%223%22 fill=%22%23fff%22 opacity=%22.75%22/%3E%3Crect x=%22-300%22 y=%2246%22 width=%22660%22 height=%2212%22 fill=%22%239dbfa9%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23a7a6cc%22/%3E%3Ccircle cx=%2230%22 cy=%2245%22 r=%229%22 fill=%22%23dfa47c%22/%3E%3Crect x=%22-300%22 y=%2245%22 width=%22660%22 height=%2213%22 fill=%22%237f86ad%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%235a6592%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%227%22 fill=%22%23ece0b0%22/%3E%3Ccircle cx=%2237.5%22 cy=%2215.5%22 r=%226%22 fill=%22%235a6592%22/%3E%3Crect x=%22-300%22 y=%2246%22 width=%22660%22 height=%2212%22 fill=%22%23465079%22/%3E%3Crect x=%2212%22 y=%2238%22 width=%224%22 height=%224%22 fill=%22%23f1e5bd%22/%3E%3Crect x=%2244%22 y=%2240%22 width=%224%22 height=%224%22 fill=%22%23f1e5bd%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%232e3756%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%227%22 fill=%22%23ece0b0%22/%3E%3Ccircle cx=%2237.5%22 cy=%2215.5%22 r=%226%22 fill=%22%232e3756%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221.2%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2220%22 cy=%2230%22 r=%221%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2250%22 cy=%2234%22 r=%221.1%22 fill=%22%23fff%22/%3E%3Crect x=%22-300%22 y=%2248%22 width=%22660%22 height=%2210%22 fill=%22%23242c48%22/%3E%3C/svg%3E");
+    background-size: calc((100% - 16px) / 5) 100%; background-position: 0 0, 25% 0, 50% 0, 75% 0, 100% 0; background-repeat: no-repeat;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody::after {
+    content: ""; grid-row: 2; justify-self: center; width: 2px; margin: -6px 0 -4px; border-radius: 1px; background: var(--tint);
+  }
+}
+.day-btn {
+  display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 64px;
+  padding: 8px 2px 7px; border-radius: inherit; text-align: center;
+}
+/* The speaker centred at the foot of every tile: the tiles in a row share
+   a height, so it lines up across the row -- reading, word, meaning, play. */
+.day-sp {
+  order: 9; --ic-size: 15px; margin-top: auto; padding-top: 6px; color: var(--tint); box-sizing: content-box;
+  -webkit-mask-origin: content-box; mask-origin: content-box;
+}
+.day-ro { order: 8; }
+.day-rd { min-height: 13px; font-size: 11px; line-height: 13px; color: var(--furigana); white-space: nowrap; }
+.day-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+td.day-r1 .day-jp { font-size: 18px; }
+.day-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
+/* The meaning wraps rather than clips: "every / night" on two lines. */
+.day-en { margin-top: 3px; font-size: 11px; line-height: 1.25; color: var(--faint); overflow-wrap: anywhere; }
+.day-note { display: block; }
+.day-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.shape-btn.shape-on .day-ro, body.show-romaji .day-ro { display: block; }
+/* 今, the pin: a white capsule on the card with the line under it. The
+   axis words: the word, its reading, speaker and meaning on one line over
+   a rule, 午後's a shade deeper. */
+td.day-now .day-btn {
+  flex-direction: row; flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: baseline; column-gap: 5px; min-height: 44px; width: auto;
+  padding: 6px 12px; border-radius: 999px; background: var(--paper); box-shadow: var(--control-lift);
+}
+td.day-am .day-btn, td.day-pm .day-btn {
+  flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 5px; min-height: 36px; padding: 5px 2px 0;
+  border-top: 1.5px solid var(--line); border-radius: 0;
+}
+td.day-pm .day-btn { border-top-color: color-mix(in srgb, var(--ink) 30%, var(--paper)); }
+.day-aw { font-size: 15px; line-height: 1.2; }
+.day-ard { font-size: 11px; color: var(--furigana); }
+.day-aen { font-size: 11px; color: var(--faint); }
+td.day-now .day-sp, td.day-am .day-sp, td.day-pm .day-sp { order: 0; margin-top: 0; padding-top: 0; align-self: center; }
+/* On the axis the speaker keeps to the first line, so a tap that adds the
+   romaji line under it doesn't move it. */
+td.day-am .day-sp, td.day-pm .day-sp { align-self: flex-start; margin-top: 4px; }
+td.day-am .day-ro, td.day-pm .day-ro { flex-basis: 100%; }
+body.hide-furigana .day-rd, body.hide-furigana .day-ard,
+body.hide-japanese .day-rd, body.hide-japanese .day-jp, body.hide-japanese .day-aw, body.hide-japanese .day-ard, body.hide-japanese .day-ro,
+body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
 /* Known (the sheet's "Mark as known"): the tile goes sage -- the character
    and a small check in the state colour on its soft wash -- so what's left
    to learn is what stays grey. */

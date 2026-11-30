@@ -283,7 +283,27 @@ The switch flips every person at once; on Someone's family the polite お and
 with no word on this side keeps their picture and English over a grey dash,
 and doesn't respond to a tap.
 
-All six views are shape views (`.view-shape`, one `td.shape-cell` per row,
+### Time of Day
+
+Time of Day (`view: "day"`) opens on **Day | List**: five equal columns (520px
+at most), one per part of the day. Across the top runs the sky, dawn to
+night, flat in the Pictures' cool hues -- sunrise over green, the high sun, a
+lilac sunset, early night with lit windows, night with stars -- as five
+pieces of one 58px strip (the tbody's own background, its outer corners
+rounded), each drawn at its true shape and centred, its sky and ground
+running to the edges, so a sun stays round at any width. 今 is a white
+capsule pinned over the part of the day it is now, with a tint line down the
+sky; at either end it leans inward to stay on the card. Under the sky, 午前
+and 午後 sit on a rule each, 午前 under the morning, 午後 from the afternoon
+on, their speaker kept to the first line so a tap's romaji doesn't move it.
+Then each part's words stack in its column: the main word on a tile a shade
+deeper (18px), then 今〜 and 毎〜 (16px), 今 and 毎 in the indigo tile hue,
+so the pattern reads down a column. A tile is its reading (11px), the word,
+its first meaning (11px `--faint`, wrapping to two lines, never clipped) and,
+centred at its foot, the speaker in the tint -- tiles in a row share a
+height, so the speakers line up across it.
+
+All these views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
 
 ### Kanji grid and sheet

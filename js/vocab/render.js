@@ -449,7 +449,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'day' ? dayCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -658,8 +658,43 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="fam-jp" lang="ja">' + marked + '</span></span><span class="fam-none" aria-hidden="true">–</span>' +
       '<span class="fam-en">' + person[2] + '</span>' + ro + '</button></td>';
   }
+  // A table with view: "day" (Time of Day) shows the day as it goes by:
+  // a strip of sky, dawn to night (css/site.css, the tbody's ::before), one
+  // column per part of it -- 朝, 昼, 夕方, 晩, 夜 -- and that part's words
+  // stacked in its column, so 朝 今朝 毎朝 and 晩 今晩 毎晩 read down as
+  // the pattern they are (今 / 毎 tinted). 午前 and 午後 are the axis under
+  // the sky; 今 is a pin over the part of the day it is now (data-now on
+  // the tbody, set when the table is built), with a line down the sky. Each
+  // tile shows its speaker in the same corner and its first meaning. A word
+  // that isn't in the day stays in the list.
+  var DAY_PLACES = { '朝': [1, 1], '昼': [2, 1], '夕方': [3, 1], '晩': [4, 1], '夜': [5, 1],
+    '今朝': [1, 2], '今晩': [4, 2], 'ゆうべ': [5, 2], '毎朝': [1, 3], '毎晩': [4, 3] };
+  function dayCell(row) {
+    var word = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp), place = DAY_PLACES[word];
+    var cls = place ? 'day-c' + place[0] + ' day-r' + place[1] : word === '今' ? 'day-now' : word === '午前' ? 'day-am' : word === '午後' ? 'day-pm' : '';
+    if (!cls) return '';
+    var meaning = String(row.english).split(',')[0];
+    var btn = '<button type="button" class="shape-btn day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">';
+    var speaker = '<i class="ic ic-speak day-sp" aria-hidden="true"></i>', ro = '<span class="day-ro">' + esc(row.romaji || '') + '</span>';
+    if (!place) {
+      return '<td class="shape-cell day-cell ' + cls + '">' + btn +
+        '<span class="day-aw" lang="ja">' + esc(word) + '</span><span class="day-ard" lang="ja">' + esc(reading) + '</span>' + speaker +
+        '<span class="day-aen">' + esc(meaning) + '</span>' + ro + '</button></td>';
+    }
+    var written = place[1] > 1 && /^[今毎]/.test(word) ? '<span class="day-k">' + esc(word.charAt(0)) + '</span>' + esc(word.slice(1)) : esc(word);
+    return '<td class="shape-cell day-cell ' + cls + '">' + btn + speaker +
+      '<span class="day-rd" lang="ja">' + (reading !== word ? esc(reading) : '') + '</span>' +
+      '<span class="day-jp" lang="ja">' + written + '</span>' +
+      '<span class="day-en">' + esc(meaning) + (row.enNote ? ' <span class="day-note">' + esc(row.enNote) + '</span>' : '') + '</span>' + ro + '</button></td>';
+  }
+  // The part of the day it is now: 朝 4-9, 昼 10-15, 夕方 16-17, 晩 18-21, 夜 22-3.
+  function dayNow() {
+    var h = new Date().getHours();
+    return ' data-now="' + (h >= 4 && h < 10 ? 1 : h >= 10 && h < 16 ? 2 : h >= 16 && h < 18 ? 3 : h >= 18 && h < 22 ? 4 : 5) + '"';
+  }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', day: 'Day' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -1033,7 +1068,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // by name ("Cooking Ingredients, table") instead of a bare "table".
       '<table class="vocab' + (o.tableClass ? ' ' + o.tableClass : '') + '" id="vocab-' + o.id + '" aria-labelledby="secttl-' + o.id + '"><thead><tr>' +
       '<th>Japanese</th>' + sortHeader('English', 1, defaultSort) +
-      '</tr></thead><tbody' + (shape === 'clock' ? clockNow() : '') + '>\n    ' +
+      '</tr></thead><tbody' + (shape === 'clock' ? clockNow() : shape === 'day' ? dayNow() : '') + '>\n    ' +
       o.rowsHtml + '\n  </tbody></table></section>';
   }
   // Mastery ring on a Vocabulary table's row: how much of the table I know,

@@ -189,6 +189,20 @@ for (const table of tableList) {
 }
 console.log("Family validation passed.");
 
+// Time of Day's places (js/vocab/render.js dayCell) are keyed by the word:
+// each once, so every part of the day has its column and no tile is doubled.
+for (const table of tableList) {
+  if (table.view !== "day") continue;
+  const words = table.rows.map(row => row.jp.map(seg => seg.kanji || seg.text || "").join(""));
+  const want = ["朝", "昼", "夕方", "晩", "夜", "今朝", "今晩", "ゆうべ", "毎朝", "毎晩", "今", "午前", "午後"];
+  const off = want.filter(w => words.filter(x => x === w).length !== 1);
+  if (off.length) {
+    console.error("Time of Day validation failed: " + table.title + " needs one row each for " + off.join(", ") + ".");
+    process.exit(1);
+  }
+}
+console.log("Time of Day validation passed.");
+
 // Adjective classification guard. An い-adjective (adj: "i") must end in い; a
 // な-adjective (adj: "na") that *sounds* like it ends in い (きれい, 嫌い, 有名)
 // and an い-adjective that conjugates oddly (いい, かっこいい → よくない) are the
