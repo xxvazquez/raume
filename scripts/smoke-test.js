@@ -622,7 +622,7 @@ async function main() {
     sort.click();
     return grouped && asc && heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
   })());
-  check("Time of Day opens as the day: Day | List, the sky as the tbody's own background (no inline <svg>), a column per part of the day with its words stacked (朝 今朝 毎朝, 晩 今晩 毎晩), 今 / 毎 tinted, the speaker on every tile, 今 pinned over the part it is now, 午前 / 午後 as the axis", (() => {
+  check("Time of Day opens as the day: Day | List, the sky as the tbody's own background (no inline <svg>), a column per part of the day with its words stacked (朝 今朝 毎朝, 晩 今晩 毎晩), 今 / 毎 tinted, no speaker on a tile (a tap plays it), 今 pinned over the part it is now, 午前 / 午後 as the axis", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Time of Day");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
@@ -642,7 +642,7 @@ async function main() {
       && grid && /^[1-5]$/.test(tb.dataset.now) && !s.querySelector("tbody svg") && s.querySelectorAll("td.day-cell").length === 13
       && kesa.querySelector(".day-rd").textContent === "けさ" && kesa.querySelector(".day-k").textContent === "今" && kesa.querySelector(".day-en").textContent === "this morning"
       && s.querySelector("td.day-now .day-aw").textContent === "今" && s.querySelector("td.day-am .day-aw").textContent === "午前" && s.querySelector("td.day-pm .day-aw").textContent === "午後"
-      && tiles.length === 13 && tiles.every(b => b.querySelector(".ic-speak"))
+      && tiles.length === 13 && tiles.every(b => !b.querySelector(".ic-speak"))
       && btn.dataset.jpSpeak === "まいあさ" && btn.querySelector(".day-ro").textContent === "maiasa" && shown && !btn.classList.contains("shape-on")
       && has("body.show-romaji .day-ro", "display", "block") && has("body.hide-english .day-en", "visibility", "hidden");
   })());
@@ -668,7 +668,7 @@ async function main() {
       && s.querySelectorAll("td.tl-cell").length === 15 && !s.querySelector("tbody svg")
       && s.querySelector("td.tl-c3.tl-r6 .day-rd").innerHTML === "まいとし<br>まいねん"
       && btn.dataset.jpSpeak === "ことし" && btn.querySelector(".day-ro").textContent === "kotoshi" && shown && !btn.classList.contains("shape-on")
-      && [...s.querySelectorAll("td.tl-cell .tl-btn")].every(b => b.querySelector(".ic-speak"));
+      && [...s.querySelectorAll("td.tl-cell .tl-btn")].every(b => !b.querySelector(".ic-speak"));
   })());
   check("holding a counter's tile opens its row's menu", await (async () => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");

@@ -3897,13 +3897,6 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 64px;
   padding: 8px 2px 7px; border-radius: inherit; text-align: center;
 }
-/* The speaker centred at the foot of every tile: the tiles in a row share
-   a height, so it lines up across the row -- reading, word, meaning, play. */
-.day-sp {
-  order: 9; --ic-size: 15px; margin-top: auto; padding-top: 6px; color: var(--tint); box-sizing: content-box;
-  -webkit-mask-origin: content-box; mask-origin: content-box;
-}
-.day-ro { order: 8; }
 .day-rd { min-height: 13px; font-size: 11px; line-height: 13px; color: var(--furigana); white-space: nowrap; }
 .day-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
 td.day-r1 .day-jp { font-size: 18px; }
@@ -3914,7 +3907,7 @@ td.day-r1 .day-jp { font-size: 18px; }
 .day-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .day-ro, body.show-romaji .day-ro { display: block; }
 /* 今, the pin: a white capsule on the card with the line under it. The
-   axis words: the word, its reading, speaker and meaning on one line over
+   axis words: the word, its reading and meaning on one line over
    a rule, 午後's a shade deeper. */
 td.day-now .day-btn {
   flex-direction: row; flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: baseline; column-gap: 5px; min-height: 44px; width: auto;
@@ -3928,10 +3921,6 @@ td.day-pm .day-btn { border-top-color: color-mix(in srgb, var(--ink) 30%, var(--
 .day-aw { font-size: 15px; line-height: 1.2; }
 .day-ard { font-size: 11px; color: var(--furigana); }
 .day-aen { font-size: 11px; color: var(--faint); }
-td.day-now .day-sp, td.day-am .day-sp, td.day-pm .day-sp { order: 0; margin-top: 0; padding-top: 0; align-self: center; }
-/* On the axis the speaker keeps to the first line, so a tap that adds the
-   romaji line under it doesn't move it. */
-td.day-am .day-sp, td.day-pm .day-sp { align-self: flex-start; margin-top: 4px; }
 td.day-am .day-ro, td.day-pm .day-ro { flex-basis: 100%; }
 body.hide-furigana .day-rd, body.hide-furigana .day-ard,
 body.hide-japanese .day-rd, body.hide-japanese .day-jp, body.hide-japanese .day-aw, body.hide-japanese .day-ard, body.hide-japanese .day-ro,
