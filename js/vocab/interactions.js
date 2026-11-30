@@ -1539,6 +1539,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function restoreOrder(tbody) {
       const now = [...tbody.rows];
       placeInOrder(tbody, now.slice().sort(byOriginalIndex), now);
+      // A table in groups is back in them, so no column reads as sorted.
+      const table = tbody.closest('table');
+      if (table && table.classList.contains('is-sorted')) vocab.unsortTable(table);
     }
 
     let preSearch = null;
@@ -2526,7 +2529,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const levelChecks = document.getElementById('levelChecks');
     function levelSet() { return (document.body.dataset.jlptFilter || '').split(',').filter(Boolean); }
     function markLevelRows(sec, lv, on) {
-      sec.querySelectorAll('tbody tr').forEach(function (tr) {
+      sec.querySelectorAll('tbody tr[data-vocab-id]').forEach(function (tr) {
         tr.classList.toggle('level-out', !!lv.length && !on[tr.dataset.jlpt]);
       });
     }

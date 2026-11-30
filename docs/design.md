@@ -262,6 +262,30 @@ inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit f
 columns wide where they do on a compass, round a tint needle pointing north.
 A tapped word shows its romaji.
 
+### Opposites
+
+Adjectives (`view: "opposites"`) opens on **Opposites | List**. A 6-column
+grid, 520px at most, each opposite group on a row of its own: a pair is two
+tiles three columns wide, a group of three (a word with two opposites in the
+middle -- 安い 高い 低い) three tiles two wide. A tile is a `--group-ground`
+cell: a 56px drawing on the `--pic-ground` square, the reading (11px), the word
+(15px) and its English (11px `--faint`); the reading line is kept for a kana
+word too, so the words of a row line up. The drawings are the Pictures
+game's style (raume's own, `data/pictures.js` `RaumeStudy.data.opposites`), a
+pair showing one thing two ways -- the same ball big and small, one pencil
+long and short, a heart whole and broken -- so the difference is the only
+thing that changes. Then two header lines in the Compass voice (12px
+`--faint`): **Word pairs** (opposites no drawing can say, no picture) and
+**On their own** (the four colours, drawn, two a row, then the rest A-Z,
+three a row, no picture). A tapped word shows its romaji.
+
+### Groups in a list
+
+Verbs (`groupBy: "verbClass"`) lists u-verbs, ru-verbs and irregular verbs
+each under a header row in the column headers' voice (13px `--muted`, the
+same hairline), 20px above it to set the groups apart. A column sort hides
+the headers; a third tap on the column brings the groups back.
+
 ### Family
 
 Family (`view: "family"`) opens on **Family | List**, with **My family |

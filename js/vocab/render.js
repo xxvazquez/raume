@@ -62,8 +62,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const tbody=table?.querySelector('tbody');
     if(!tbody) return;
     const col=Number(button.dataset.sortCol);
+    // A table in groups (render.js groupBy) goes asc, desc, then back to
+    // its groups -- the order it was built in, headers and all.
+    const grouped=!!tbody.querySelector('.row-group-head');
+    if(grouped && button.dataset.sortDir==='desc'){
+      vocab.unsortTable(table);
+      return;
+    }
     const dir=button.dataset.sortDir==='asc' ? 'desc' : 'asc';
-    const rows=[...tbody.querySelectorAll('tr')];
+    const rows=[...tbody.querySelectorAll('tr:not(.row-group-head)')];
     rows.sort((a,b)=>cmp(val(a.cells[col]),val(b.cells[col]),dir));
     rows.forEach(r=>tbody.appendChild(r));
     table.querySelectorAll('.sort-button').forEach(b=>{
@@ -72,6 +79,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     button.classList.add('active');
     button.dataset.sortDir=dir;
+    table.classList.toggle('is-sorted', grouped);
+  };
+  // Back to the order the rows were built in, no column sorted.
+  vocab.unsortTable=function(table){
+    const tbody=table.querySelector('tbody');
+    [...tbody.rows].sort((a,b)=>Number(a.dataset.originalIndex)-Number(b.dataset.originalIndex)).forEach(r=>tbody.appendChild(r));
+    table.querySelectorAll('.sort-button').forEach(b=>{
+      b.classList.remove('active');
+      b.dataset.sortDir='';
+    });
+    table.classList.remove('is-sorted');
   };
 })();
 
@@ -449,7 +467,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'day' ? dayCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -658,6 +676,57 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="fam-jp" lang="ja">' + marked + '</span></span><span class="fam-none" aria-hidden="true">–</span>' +
       '<span class="fam-en">' + person[2] + '</span>' + ro + '</button></td>';
   }
+  // A table with view: "opposites" (Adjectives) shows its words as
+  // opposites: each group on a row of its own, a drawing over the reading,
+  // the word and its English (data/pictures.js RaumeStudy.data.opposites --
+  // the same thing both ways, a big ball and a small one). A word with two
+  // opposites sits between them (安い 高い 低い). Then "Word pairs" (two
+  // opposites no drawing can say) and "On their own" (the colours, drawn,
+  // then the rest, A-Z) -- headers that are the tbody's ::before / ::after,
+  // so no row is added. The order is CSS (.opp-o*), the list keeps its own.
+  var OPP_DRAWN = [['v0111', 'v0112'], ['v0115', 'v0116'], ['v0662', 'v0663'], ['v0670', 'v0671'], ['v0114', 'v0113', 'v0691'],
+    ['v0117', 'v0118'], ['v0509', 'v0510'], ['v0692', 'v0693'], ['v0511', 'v0512', 'v0672'], ['v0668', 'v0669'], ['v0518', 'v0519'],
+    ['v0522', 'v0673'], ['v0695', 'v0696'], ['v0675', 'v0676'], ['v0529', 'v0677'], ['v0119', 'v0120'], ['v0678', 'v0679'],
+    ['v0121', 'v0122'], ['v0513', 'v0514', 'v0515'], ['v0664', 'v0516', 'v0528'], ['v0524', 'v0523', 'v0700'], ['v0525', 'v0667', 'v0666'],
+    ['v0517', 'v0685'], ['v1484', 'v1485'], ['v0702', 'v0703'], ['v0665', 'v1013'], ['v0681', 'v1424']];
+  var OPP_PAIRS = [['v1487', 'v1488'], ['v0526', 'v0687']];
+  var OPP_COLOURS = ['v0704', 'v0705', 'v0706', 'v0707'];
+  var oppPlace = null;
+  function oppositesPlace(id) {
+    if (!oppPlace) {
+      oppPlace = {};
+      var n = 0;
+      var put = function (group, kind) {
+        group.forEach(function (gid, i) { oppPlace[gid] = { o: ++n, kind: kind, first: i === 0 }; });
+      };
+      OPP_DRAWN.forEach(function (g) { put(g, 'opp-' + g.length); });
+      n++;   // "Word pairs"
+      OPP_PAIRS.forEach(function (g) { put(g, 'opp-2'); });
+      n++;   // "On their own"
+      OPP_COLOURS.forEach(function (gid) { oppPlace[gid] = { o: ++n, kind: 'opp-2', first: false }; });
+    }
+    return oppPlace[id] || { o: 0, kind: 'opp-solo', first: false };
+  }
+  // One <img> of a data: URL per drawing, not an inline <svg> -- a
+  // drawing is a dozen shapes, and a row stays a handful of elements.
+  function oppositePicture(id) {
+    var pics = window.RaumeStudy.data.opposites || {}, pic = pics[id];
+    if (pic && pic.charAt(0) === '=') pic = pics[pic.slice(1)];
+    return pic ? '<img class="opp-pic" alt="" src="data:image/svg+xml,' +
+      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + pic + '</svg>') + '">' : '';
+  }
+  function oppositesCell(row) {
+    var place = oppositesPlace(row.id);
+    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
+    var reading = jpReadingOf(row.jp);
+    return '<td class="shape-cell opp-cell ' + place.kind + (place.o ? ' opp-o' + place.o : '') + (place.first ? ' opp-first' : '') + '">' +
+      '<button type="button" class="shape-btn opp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
+      oppositePicture(row.id) +
+      '<span class="opp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
+      '<span class="opp-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="opp-en">' + esc(row.english) + '</span>' +
+      '<span class="opp-ro">' + esc(row.romaji || '') + '</span></button></td>';
+  }
   // A table with view: "day" (Time of Day) shows the day as it goes by:
   // a strip of sky, dawn to night (css/site.css, the tbody's ::before), one
   // column per part of it -- 朝, 昼, 夕方, 晩, 夜 -- and that part's words
@@ -694,7 +763,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return ' data-now="' + (h >= 4 && h < 10 ? 1 : h >= 10 && h < 16 ? 2 : h >= 16 && h < 18 ? 3 : h >= 18 && h < 22 ? 4 : 5) + '"';
   }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', day: 'Day' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -972,10 +1041,29 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function byEnglish(a, b) {
     return vocab.compareCellText(String(a.english || ''), String(b.english || ''), 'asc');
   }
-  function rowsHtmlFor(rows, view) {
+  function rowsHtmlFor(rows, view, groupBy) {
+    var group = null;
     return rows.map(function (row) {
-      return row.type === 'verb-pair' ? verbPairRow(row) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row, view);
+      var head = '';
+      if (groupBy && row[groupBy] !== group) { group = row[groupBy]; head = groupHeadHtml(groupBy, group); }
+      return head + (row.type === 'verb-pair' ? verbPairRow(row) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row, view));
     }).join('\n    ');
+  }
+  // A table with groupBy (Verbs: "verbClass") lists its rows group by group
+  // -- u-verbs, ru-verbs, irregular verbs, each A-Z -- under an iOS list
+  // header row (.row-group-head). Sorting by a column sorts the whole table
+  // and hides the headers; a third tap on the column brings the groups back
+  // (sortTableFromButton). Only the table's display: ids, cards and the
+  // order Library and games use don't change.
+  var GROUPS = { verbClass: [['godan', 'u-verbs'], ['ichidan', 'ru-verbs'], ['irregular', 'Irregular verbs']] };
+  function groupRank(groupBy, value) {
+    var list = GROUPS[groupBy] || [];
+    for (var i = 0; i < list.length; i++) if (list[i][0] === value) return i;
+    return list.length;
+  }
+  function groupHeadHtml(groupBy, value) {
+    var g = (GROUPS[groupBy] || [])[groupRank(groupBy, value)];
+    return g ? '<tr class="row-group-head"><th colspan="2" scope="rowgroup">' + esc(g[1]) + '</th></tr>\n    ' : '';
   }
   // One row's <tr>, for repainting a row in place after its word is edited.
   // `section` (optional) is the table it sits in, for a shape view's cell.
@@ -1132,7 +1220,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       id: t.id, title: t.title, category: t.category, section: sectionOf(t.category), tableClass: t.tableClass,
       rowsHtml: '', view: t.view,
       controls: { addTable: true, print: true },
-      sectionClass: 'page-hidden rows-pending', collapsed: true, defaultSort: !isAuthored(t)
+      sectionClass: 'page-hidden rows-pending', collapsed: true, defaultSort: !isAuthored(t) && !t.groupBy
     });
   }
   // A table's rows are built the first time it opens -- or a search shows
@@ -1146,7 +1234,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function tableRows(id) {
     var t = tableById[id];
     if (!t) return [];
-    return orderCache[id] || (orderCache[id] = isAuthored(t) ? t.rows.slice() : t.rows.slice().sort(byEnglish));
+    return orderCache[id] || (orderCache[id] = isAuthored(t) ? t.rows.slice() : t.groupBy ? t.rows.slice().sort(function (a, b) {
+      return groupRank(t.groupBy, a[t.groupBy]) - groupRank(t.groupBy, b[t.groupBy]) || byEnglish(a, b);
+    }) : t.rows.slice().sort(byEnglish));
   }
   vocab.tableRows = tableRows;
   // The data changed under the tables (a word edit, a sync): orders and
@@ -1163,7 +1253,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var tbody = section.querySelector('tbody');
     if (!tbody) return false;
     var t = tableById[section.dataset.table];
-    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), t && t.view);
+    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), t && t.view, t && t.groupBy);
     for (var i = 0; i < tbody.rows.length; i++) tbody.rows[i].dataset.originalIndex = i;
     // What a row's state says about it (known / tricky wash, level filter,
     // hidden columns, its flashcard toggle) is applied by whoever owns it.
