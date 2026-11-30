@@ -5511,13 +5511,18 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 12px; border-radius: 14px; background: var(--paper); box-shadow: var(--control-lift);
 }
-/* Every chip keeps room for furigana, the word set on the bottom of it, so
-   kana-only and kanji words share one baseline and their English one line. */
-.fc-wc-chip-w {
-  display: flex; align-items: flex-end; justify-content: center; min-height: 2.1em;
-  font-size: 17px; line-height: 1.25; color: var(--ink);
-}
+.fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
 .fc-wc-chip-en { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+/* Words set side by side (Word chain's chips and finished chain, Match's
+   Japanese tiles, Odd one out, Pictures' word choices) each keep room for
+   furigana and sit on the bottom of it, so a kana word and a kanji word
+   share one baseline and whatever is under them one line. */
+:is(.fc-wc-chip-w, .fc-wc-chain-jp, .fc-oo-w, .fc-pic-name .fc-ls-written) {
+  display: flex; align-items: flex-end; justify-content: center; min-height: 1.9em;
+}
+.fc-wc-chain-jp { justify-content: flex-start; }
+.fc-mt-jp { display: flex; align-items: flex-end; }
+.fc-pic-name { justify-content: flex-start; }
 /* The kana a word links on: the section tint, in the word or its furigana. */
 :is(.fc-wc-chip, .fc-wc-chain, .fc-wc-en) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
 .fc-wc-chip-new { animation: fc-wc-in .3s cubic-bezier(.2, .8, .2, 1); }
@@ -5561,8 +5566,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    compact title, and the board takes the room for that -- behind the
    keyboard, so it's never seen. */
 .fc-wc.fc-wc-typing { min-height: 100vh; }
-/* A word with furigana inside a line of text sits on the text's baseline. */
-:is(.fc-wc-en, .fc-wc-msg, .fc-oo-reveal) .jpword { vertical-align: baseline; }
+/* A word with furigana inside a line of text, or beside a kana-only word,
+   sits on the text's baseline. */
+:is(.fc-wc-en, .fc-wc-msg, .fc-oo-reveal, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-oo-w, .fc-pic-name, .fc-mt-col) .jpword { vertical-align: baseline; }
 .fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
