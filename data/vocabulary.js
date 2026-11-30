@@ -1092,6 +1092,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 50,
     title: "Directions & Position",
+    view: "directions",
     category: "Around Town",
     rows: [
     {"id":"v0485","jlpt":5,"type":"word","jp":[{"kanji":"上","reading":"うえ"}],"romaji":"ue","english":"up, above"},
