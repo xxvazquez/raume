@@ -3687,6 +3687,63 @@ body.hide-english .dir-pic { visibility: hidden; }
 .dir-mannaka { --dir-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='6' y='16' width='18' height='18' rx='1.5'/%3E%3Crect x='56' y='16' width='18' height='18' rx='1.5'/%3E%3C/svg%3E"); --dir-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='31' y='16' width='18' height='18' rx='1.5' fill='black' fill-opacity='.3'/%3E%3C/svg%3E"); }
 .dir-chikaku { --dir-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='31' y='16' width='18' height='18' rx='1.5'/%3E%3C/svg%3E"); --dir-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle stroke='none' fill='black' fill-opacity='.16' cx='40' cy='25' r='21'/%3E%3Ccircle fill='black' stroke='none' cx='56' cy='16' r='4.2'/%3E%3C/svg%3E"); }
 .dir-muko { --dir-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 30 q9 -5 18 0 t18 0 t18 0 t18 0'/%3E%3Ccircle cx='40' cy='44' r='3'/%3E%3C/svg%3E"); --dir-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle fill='black' stroke='none' cx='40' cy='12' r='4.2'/%3E%3C/svg%3E"); }
+/* Adjectives as opposites (view: "opposites"; render.js oppositesCell). A
+   6-column grid, each opposite group on a row of its own -- a pair two
+   tiles of three columns, a group of three (安い 高い 低い) three of two --
+   then "Word pairs" and "On their own" (the colours, then the rest, three
+   a row), the tbody's ::before / ::after. A tile is the row's cell itself
+   (the <tr> is display: contents), so the order is .opp-o* on the cell and
+   the list keeps its A-Z. A group's first tile starts a row, so a word the
+   level filter hides never pulls the next pair's half up beside it. The
+   drawings are data/pictures.js RaumeStudy.data.opposites on the
+   --pic-ground square, 56px. */
+@media screen {
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody {
+    grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 auto;
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody tr:not(.row-hidden):not(.level-out) { display: contents; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-2 { grid-column: span 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-3, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-solo { grid-column: span 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-2.opp-first { grid-column: 1 / span 3; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-3.opp-first { grid-column: 1 / span 2; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-solo { order: 200; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before,
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::after {
+    grid-column: 1 / -1; margin: 10px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
+  }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before { content: "Word pairs"; order: 61; }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::after { content: "On their own"; order: 66; }
+  .opp-o1 { order: 1; } .opp-o2 { order: 2; } .opp-o3 { order: 3; } .opp-o4 { order: 4; } .opp-o5 { order: 5; } .opp-o6 { order: 6; }
+  .opp-o7 { order: 7; } .opp-o8 { order: 8; } .opp-o9 { order: 9; } .opp-o10 { order: 10; } .opp-o11 { order: 11; } .opp-o12 { order: 12; }
+  .opp-o13 { order: 13; } .opp-o14 { order: 14; } .opp-o15 { order: 15; } .opp-o16 { order: 16; } .opp-o17 { order: 17; } .opp-o18 { order: 18; }
+  .opp-o19 { order: 19; } .opp-o20 { order: 20; } .opp-o21 { order: 21; } .opp-o22 { order: 22; } .opp-o23 { order: 23; } .opp-o24 { order: 24; }
+  .opp-o25 { order: 25; } .opp-o26 { order: 26; } .opp-o27 { order: 27; } .opp-o28 { order: 28; } .opp-o29 { order: 29; } .opp-o30 { order: 30; }
+  .opp-o31 { order: 31; } .opp-o32 { order: 32; } .opp-o33 { order: 33; } .opp-o34 { order: 34; } .opp-o35 { order: 35; } .opp-o36 { order: 36; }
+  .opp-o37 { order: 37; } .opp-o38 { order: 38; } .opp-o39 { order: 39; } .opp-o40 { order: 40; } .opp-o41 { order: 41; } .opp-o42 { order: 42; }
+  .opp-o43 { order: 43; } .opp-o44 { order: 44; } .opp-o45 { order: 45; } .opp-o46 { order: 46; } .opp-o47 { order: 47; } .opp-o48 { order: 48; }
+  .opp-o49 { order: 49; } .opp-o50 { order: 50; } .opp-o51 { order: 51; } .opp-o52 { order: 52; } .opp-o53 { order: 53; } .opp-o54 { order: 54; }
+  .opp-o55 { order: 55; } .opp-o56 { order: 56; } .opp-o57 { order: 57; } .opp-o58 { order: 58; } .opp-o59 { order: 59; } .opp-o60 { order: 60; }
+  .opp-o61 { order: 61; } .opp-o62 { order: 62; } .opp-o63 { order: 63; } .opp-o64 { order: 64; } .opp-o65 { order: 65; } .opp-o66 { order: 66; }
+  .opp-o67 { order: 67; } .opp-o68 { order: 68; } .opp-o69 { order: 69; } .opp-o70 { order: 70; } .opp-o71 { order: 71; }
+}
+.opp-btn {
+  display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
+  padding: 8px 4px 9px; border-radius: inherit;
+}
+.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+.opp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
+.opp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
+.opp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
+.opp-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.shape-btn.shape-on .opp-ro, body.show-romaji .opp-ro { display: block; }
+body.hide-furigana .opp-rd,
+body.hide-japanese .opp-rd, body.hide-japanese .opp-jp, body.hide-japanese .opp-ro,
+body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
+/* A table in groups (render.js groupBy -- Verbs): each group's header row
+   is the list-header voice of the column headers, a little more room
+   above it; sorting by a column hides them (.is-sorted). */
+.vocab tbody tr.row-group-head th { padding-top: 20px; }
+.vocab.is-sorted tbody tr.row-group-head { display: none; }
 /* Family as the family (view: "family"; render.js familyCell). A
    12-column grid, a row band per generation, each a --group-ground card
    made of its people's cells (no gaps between them; the end cells round

@@ -231,6 +231,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 6,
     title: "Adjectives",
+    view: "opposites",
     category: "Word Types",
     rows: [
     {"id":"v0111","jlpt":5,"type":"word","jp":[{"kanji":"大","reading":"おお"},{"text":"きい"}],"romaji":"ōkii","english":"big","adj":"i"},
@@ -329,6 +330,7 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 7,
     title: "Verbs",
+    groupBy: "verbClass",
     category: "Word Types",
     rows: [
     {"id":"v0124","jlpt":2,"type":"verb-pair","forms":[{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でる"}],"romaji":"yuderu"},{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でます"}],"romaji":"yudemasu"}],"english":"to boil in water","verbClass":"ichidan","particles":[{"p":"を","role":"what you boil"}]},

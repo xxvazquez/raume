@@ -188,7 +188,7 @@ async function main() {
       const pending = secs().find(s => s.classList.contains("rows-pending"));
       pending.querySelector(".print-one").click();
       window.dispatchEvent(new window.Event("afterprint"));
-      return !pending.classList.contains("rows-pending") && pending.querySelectorAll("tbody tr").length === v.tableRows(pending.dataset.table).length;
+      return !pending.classList.contains("rows-pending") && pending.querySelectorAll("tbody tr[data-vocab-id]").length === v.tableRows(pending.dataset.table).length;
     })());
     // Everything below reads rows across every table.
     v.buildAllRows();
@@ -312,7 +312,7 @@ async function main() {
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
   check("renders 58 table sections", sections.length === 58);
-  const totalRows = document.querySelectorAll(".vocab tbody tr").length;
+  const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
   check("renders 1524 vocabulary rows", totalRows === 1524);
   check("a verb's ⓘ data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
@@ -574,6 +574,50 @@ async function main() {
       && ["gf", "gm", "un", "fa", "mo", "au", "ob", "os", "yb", "ys", "da"].every(k => /svg/.test(rule(".fam-p-" + k)?.style.backgroundImage || ""))
       && has(".table-section[data-fam=\"mine\"] .fam-theirs.fam-solo .fam-btn", "pointerEvents", "none")
       && has("body.show-romaji .fam-ro", "display", "block") && has("body.hide-english .fam-en", "visibility", "hidden");
+  })());
+  check("Adjectives opens as opposites: Opposites | List, each group on a row of its own -- a drawing (one <img>, no inline <svg>) over the reading, word and English -- 高い between 安い and 低い, then Word pairs and On their own (the colours drawn, the rest A-Z); the list keeps its A-Z order", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Adjectives");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const seg = s.querySelector(":scope > .view-seg");
+    const pressed = seg && [...seg.querySelectorAll("button")].map(b => b.dataset.view + ":" + b.getAttribute("aria-pressed") + ":" + b.textContent).join(",");
+    const cell = id => s.querySelector('tr[data-vocab-id="' + id + '"] td.opp-cell');
+    const o = id => Number((cell(id).className.match(/opp-o(\d+)/) || [])[1] || 0);
+    const big = cell("v0111"), takai = cell("v0113");
+    const rows = s.querySelectorAll("tbody tr[data-vocab-id]");
+    const btn = big.querySelector(".opp-btn");
+    btn.click();
+    const shown = btn.classList.contains("shape-on");
+    btn.click();
+    const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
+    return s.classList.contains("view-shape") && s.dataset.view === "opposites" && pressed === "opposites:true:Opposites,list:false:List"
+      && s.querySelectorAll("td.opp-cell").length === rows.length
+      && big.matches(".opp-2.opp-first.opp-o1") && cell("v0112").matches(".opp-2.opp-o2:not(.opp-first)")
+      && o("v0114") + 1 === o("v0113") && o("v0113") + 1 === o("v0691") && takai.matches(".opp-3")
+      && big.querySelector("img.opp-pic") && big.querySelector(".opp-rd").textContent === "おおきい" && big.querySelector(".opp-jp").textContent === "大きい" && big.querySelector(".opp-en").textContent === "big"
+      && cell("v0528").querySelector("img.opp-pic").src === cell("v0664").querySelector("img.opp-pic").src
+      && cell("v1487").matches(".opp-2.opp-first") && !cell("v1487").querySelector("img") && cell("v0704").querySelector("img.opp-pic")
+      && cell("v0123").matches(".opp-solo") && !cell("v0123").querySelector("img")
+      && btn.dataset.jpSpeak === "おおきい" && btn.querySelector(".opp-ro").textContent === "ōkii" && shown && !btn.classList.contains("shape-on")
+      && rows[0].querySelector(".meaning-text").textContent === "all right, OK"
+      && !Object.keys(window.RaumeStudy.data.pictures).some(k => k === "v0111")
+      && has("body.show-romaji .opp-ro", "display", "block") && has("body.hide-english .opp-pic", "visibility", "hidden");
+  })());
+  check("Verbs list group by group -- u-verbs, ru-verbs, irregular verbs, each A-Z under a header row; the English header sorts the whole table (headers hidden), and a third tap brings the groups back", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Verbs");
+    if (!s) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    const table = s.querySelector("table"), tbody = table.querySelector("tbody");
+    const heads = () => [...tbody.querySelectorAll("tr.row-group-head")].filter(h => window.getComputedStyle(h).display !== "none").map(h => h.textContent);
+    const firstId = () => tbody.querySelector("tr[data-vocab-id]").dataset.vocabId;
+    const grouped = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !s.querySelector(".sort-button.active")
+      && tbody.rows[0].matches(".row-group-head") && tbody.querySelector("tr.row-group-head:nth-child(1) + tr").dataset.vocabId === "v0734";
+    const sort = s.querySelector('.sort-button[data-sort-col="1"]');
+    sort.click();
+    const asc = heads().length === 0 && sort.dataset.sortDir === "asc" && firstId() !== "v0734";
+    sort.click();
+    sort.click();
+    return grouped && asc && heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
   })());
   check("Time of Day opens as the day: Day | List, the sky as the tbody's own background (no inline <svg>), a column per part of the day with its words stacked (朝 今朝 毎朝, 晩 今晩 毎晩), 今 / 毎 tinted, the speaker on every tile, 今 pinned over the part it is now, 午前 / 午後 as the axis", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Time of Day");
@@ -892,7 +936,7 @@ async function main() {
   check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the six exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
-    const rows = [...verbsSection.querySelectorAll("tbody tr")];
+    const rows = [...verbsSection.querySelectorAll("tbody tr[data-vocab-id]")];
     const badgeOk = rows.every(r => r.cells[1].querySelectorAll("button.verb-badge").length === 1 && r.cells[0].querySelectorAll(".verb-badge").length === 0
       && r.cells[1].querySelector(".verb-badge").textContent === "" && r.cells[1].querySelector(".verb-badge").dataset.reading);
     const irr = rows.filter(r => r.cells[1].querySelector(".verb-badge-irr"));
@@ -925,7 +969,7 @@ async function main() {
   })());
   check("verbs and が-taking adjectives show the particles they take as trailing chip buttons with no caption line, and none is left blank", (() => {
     const section = (name) => [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === name);
-    const row = (sec, romaji) => [...sec.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword").dataset.romaji === romaji);
+    const row = (sec, romaji) => [...sec.querySelectorAll("tbody tr[data-vocab-id]")].find(r => r.querySelector(".jpword").dataset.romaji === romaji);
     const chips = (r) => [...r.cells[1].querySelectorAll("button.particle-chip")].map(c => c.dataset.badge).join(",");
     const verbs = section("Verbs"), adjs = section("Adjectives");
     const eat = row(verbs, "taberu"), listen = row(verbs, "kiku"), go = row(verbs, "iku"), sleep = row(verbs, "neru"), suki = row(adjs, "suki");
@@ -936,13 +980,13 @@ async function main() {
       && chips(talk) === "と,を" && chips(doIt) === "を,に"
       && labelOf(listen, 1) === "Particle に: who you ask" && labelOf(doIt, 1) === "Particle に: what you choose"
       && document.querySelectorAll(".particle-note").length === 0
-      && [...verbs.querySelectorAll("tbody tr")].every(r => !r.cells[0].querySelector(".particle-chip"))
+      && [...verbs.querySelectorAll("tbody tr[data-vocab-id]")].every(r => !r.cells[0].querySelector(".particle-chip"))
       // chips trail the meaning (after it in the cell), so the meaning keeps one left edge
-      && [...verbs.querySelectorAll("tbody tr")].every(r => { const c = r.cells[1].querySelector(".meaning-cell"); return !c.querySelector(".particle-chip") || c.firstElementChild.classList.contains("meaning-text"); });
+      && [...verbs.querySelectorAll("tbody tr[data-vocab-id]")].every(r => { const c = r.cells[1].querySelector(".meaning-cell"); return !c.querySelector(".particle-chip") || c.firstElementChild.classList.contains("meaning-text"); });
   })());
   check("tapping a particle chip opens a popover with just that chip's own role, never the row's other particle too; the other chip's own tap swaps it; outside tap, Escape and Cover answers behave", (() => {
     const verbs = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === "Verbs");
-    const listen = [...verbs.querySelectorAll("tbody tr")].find(r => r.querySelector(".jpword").dataset.romaji === "kiku");
+    const listen = [...verbs.querySelectorAll("tbody tr[data-vocab-id]")].find(r => r.querySelector(".jpword").dataset.romaji === "kiku");
     const [wo, ni] = listen.querySelectorAll("button.particle-chip");
     const pop = () => document.querySelector(".role-pop");
     ni.click();
@@ -1023,11 +1067,11 @@ async function main() {
     tick("4");
     const one = document.body.dataset.jlptFilter === "4" && pressed() === "4"
       && secs().every(s => s.classList.contains("level-empty") === !s.querySelector('tbody tr[data-jlpt="4"]'))
-      && [...document.querySelectorAll("#vocabulary tbody tr")].every(r => r.classList.contains("level-out") === !fits(r, ["4"]))
+      && [...document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]")].every(r => r.classList.contains("level-out") === !fits(r, ["4"]))
       && !document.getElementById("optionsDot").hidden;
     tick("3");
     const two = document.body.dataset.jlptFilter === "4,3" && pressed() === "4,3"
-      && [...document.querySelectorAll("#vocabulary tbody tr")].every(r => r.classList.contains("level-out") === !fits(r, ["4", "3"]))
+      && [...document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]")].every(r => r.classList.contains("level-out") === !fits(r, ["4", "3"]))
       && secs().every(s => s.classList.contains("level-empty") === !s.querySelector('tbody tr[data-jlpt="4"], tbody tr[data-jlpt="3"]'));
     const search = document.getElementById("tableSearch");
     search.value = "to";
@@ -1808,7 +1852,7 @@ async function main() {
     const firstJp = q => {
       input.value = q;
       input.dispatchEvent(new window.Event("input", { bubbles: true }));
-      return [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden)')].map(r => {
+      return [...document.querySelectorAll('#vocabulary tbody tr[data-vocab-id]:not(.search-hidden)')].map(r => {
         const c = r.querySelector("td.jp").cloneNode(true);
         c.querySelectorAll(".visually-hidden, rt, .jp-romaji-line").forEach(n => n.remove());
         return c.textContent.replace(/\s+/g, "");

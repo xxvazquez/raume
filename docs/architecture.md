@@ -612,9 +612,17 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         List switch, My family | Someone's family (data-fam on the
                         section, not stored) and a .fam-person / .fam-head cell per
                         word, keyed by the word; each of its 22 words once;
+                        view:"opposites" -- Adjectives -- an Opposites | List switch
+                        and an .opp-cell per row, its group, order and size from
+                        render.js OPP_DRAWN / OPP_PAIRS / OPP_COLOURS by vocab id,
+                        its drawing from RaumeStudy.data.opposites;
                         view:"day" -- Time of Day -- a Day | List switch and a
                         .day-cell per word, keyed by the word, data-now on the
                         tbody; each of its 13 words once)
+                        A table may also carry groupBy (Verbs: "verbClass"): its rows
+                        are built group by group (render.js GROUPS), each under a
+                        tr.row-group-head; sorting by a column hides those, a third
+                        tap restores the groups (vocab.unsortTable)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
@@ -623,7 +631,10 @@ data/kana-strokes.js    every kana's stroke order (and ー), same source + licen
 data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures): vocab id ->
                         the inside of a 100x100 SVG, raume's own (CC BY-NC-SA); a word in
                         another table borrows its twin's picture by its written form, and a
-                        synonym is "=<twin's id>" (crosswords.js pictureKey)
+                        synonym is "=<twin's id>" (crosswords.js pictureKey); then
+                        RaumeStudy.data.opposites, the Adjectives table's opposite
+                        drawings by vocab id -- kept out of the game, as a pair's
+                        half alone (a small ball) wouldn't say which word it is
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below
