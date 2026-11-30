@@ -157,7 +157,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var clue = String(entry.englishDisplay || "").split(" / ")[0].trim();
       if (!clue) return;
       if (entry.englishNote) clue += " (" + entry.englishNote + ")";
-      if (isGiveaway(reading, foldRomajiForGrid(entry.romajiDisplay, reading), clue)) return;
+      // Pictures shows no English to give away -- バナナ is a fair picture.
+      if (!(state && state.mode === "pictures") && isGiveaway(reading, foldRomajiForGrid(entry.romajiDisplay, reading), clue)) return;
       var romaji = entry.romajiUsable ? foldRomajiForGrid(entry.romajiDisplay, reading) : "";
       if (romaji.length < MIN_LEN + 1 || romaji.length > MAX_LEN * 2) romaji = "";
       // tableId: Listening draws its wrong choices from the same table first;
@@ -1375,6 +1376,177 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       game++;
       hidePauseCard(boardEl);
       at = 0; score = 0; missed = []; played = false; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; pendingNext = false;
+      streak.reset();
+      var pb = document.getElementById("fcMtPause");
+      if (pb) pb.disabled = false;
+      countEl.classList.remove("fc-ws-count-done");
+      renderQuestion();
+    }
+    restart();
+    var api = { restart: restart, pause: pause };
+    activeGame = api;
+    return api;
+  }
+
+  // -----------------------------------------------------------------------
+  // Pictures -- recall a word from its picture (data/pictures.js), the
+  // English only once I've answered. Two kinds of question, mixed: What's
+  // this? (the picture, four Japanese words) and Find it (the word, written
+  // and played, four pictures). The other choices are other pictured words,
+  // from the same table first, so every picture means one word. Practice
+  // only, like Listening -- never an FSRS review.
+  // -----------------------------------------------------------------------
+  var PIC_CHOICES = 4;
+  var picByWord = null;
+  // A word's picture: its own, else the one drawn for the same word in
+  // another table (a class table repeats it under its own id).
+  function pictureKey(id) {
+    var pics = window.RaumeStudy.data.pictures || {}, idx = vocabIndex();
+    if (pics[id]) return id;
+    if (!picByWord) {
+      picByWord = {};
+      Object.keys(pics).forEach(function (k) { if (idx[k] && idx[k].jpPlain) picByWord[idx[k].jpPlain] = k; });
+    }
+    return (idx[id] && picByWord[idx[id].jpPlain]) || "";
+  }
+  function pictureSvg(key) {
+    return '<svg class="fc-pic" viewBox="0 0 100 100" aria-hidden="true">' + ((window.RaumeStudy.data.pictures || {})[key] || "") + "</svg>";
+  }
+  function buildPictures(words, limit) {
+    var picked = weightedOrder(words).slice(0, limit);
+    // Half of each kind, in a shuffled order.
+    var kinds = shuffle(picked.map(function (w, i) { return i % 2 ? "find" : "name"; }));
+    var questions = picked.map(function (w, qi) {
+      var others = shuffle(words.filter(function (o) { return o.id !== w.id && o.answer !== w.answer; }));
+      var sameTable = others.filter(function (o) { return o.tableId === w.tableId; });
+      var rest = others.filter(function (o) { return o.tableId !== w.tableId; });
+      var used = {};
+      used[w.answer] = true;
+      var wrong = [];
+      sameTable.concat(rest).some(function (o) {
+        if (used[o.answer]) return false;
+        used[o.answer] = true;
+        wrong.push(o);
+        return wrong.length === PIC_CHOICES - 1;
+      });
+      return { word: w, kind: kinds[qi], choices: shuffle([w].concat(wrong)) };
+    });
+    return { placements: picked, questions: questions };
+  }
+  function wirePictures(boardEl, countEl, p) {
+    var at, score, missed, game = 0, startedAt, pausedMs, pausedAt, done, pendingNext, streak = streakMeter();
+    function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
+    function renderQuestion() {
+      var q = p.questions[at], find = q.kind === "find";
+      count();
+      // What's this?: the picture big, the four words under it. Find it:
+      // the word (▶ plays it), four pictures under it.
+      boardEl.innerHTML =
+        '<div class="fc-ls-card fc-pic-card">' +
+        '<p class="fc-ss-count">' + (find ? "Find it" : "What’s this?") + "</p>" +
+        (find
+          ? '<p class="fc-pic-word">' + spokenWordHtml(q.word) + "</p>" +
+            (canSpeak() ? '<button type="button" class="fc-ls-say fc-pic-say" aria-label="Play the word">' + SPEAKER_ICON + "</button>" : "")
+          : '<div class="fc-pic-big" role="img" aria-label="A picture to name">' + pictureSvg(q.word.pic) + "</div>") +
+        '<p class="fc-ls-word fc-pic-en" aria-live="polite" hidden></p></div>' +
+        '<div class="fc-ls-choices ' + (find ? "fc-pic-grid" : "fc-pic-words") + '">' + q.choices.map(function (c, i) {
+          return find
+            ? '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-opt" data-i="' + i + '" data-no-tip aria-label="Picture ' + (i + 1) + '">' + pictureSvg(c.pic) + "</button>"
+            : '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-name" data-i="' + i + '">' + spokenWordHtml(c) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+      if (find && canSpeak()) speakWord(q.word);
+    }
+    function next() {
+      at++;
+      if (at >= p.questions.length) { finish(); return; }
+      renderQuestion();
+    }
+    function answer(btn) {
+      var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = game, rightBtn = null;
+      boardEl.querySelectorAll(".fc-ls-choice").forEach(function (b) {
+        b.disabled = true;
+        if (q.choices[+b.dataset.i] === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
+      });
+      if (!right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
+      answerFeel(rightBtn, btn);
+      streak.hit(right);
+      // Now the meaning, and the word said aloud, so the sound goes with it.
+      var en = boardEl.querySelector(".fc-pic-en");
+      en.textContent = q.word.clue;
+      en.hidden = false;
+      if (q.kind === "name" && canSpeak()) speakWord(q.word);
+      if (right) {
+        score++;
+        setTimeout(function () {
+          if (thisGame !== game || !boardEl.isConnected) return;
+          if (pausedAt !== null) pendingNext = true; else next();
+        }, 1300);
+      } else {
+        missed.push(q.word);
+        var nextBtn = boardEl.querySelector(".fc-ls-next");
+        nextBtn.hidden = false;
+        nextBtn.focus({ preventScroll: true });
+      }
+    }
+    function pause() {
+      if (done || pausedAt !== null || !boardEl.isConnected) return;
+      pausedAt = Date.now();
+      showPauseCard(boardEl, Math.min(at + 1, p.questions.length) + " / " + p.questions.length,
+        score + " right so far", {
+        resume: function () {
+          pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
+          if (pendingNext) { pendingNext = false; next(); }
+        },
+        restart: restart,
+        end: endEarly
+      });
+    }
+    // Stopped part-way: the words I answered count (see Listening's).
+    function endEarly() {
+      done = true;
+      document.getElementById("fcMtPause").disabled = true;
+      var answered = at + (boardEl.querySelector(".fc-ls-choice:disabled") ? 1 : 0);
+      if (answered) recordRun({ mode: "pictures", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
+        setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }), ended: true });
+      countEl.classList.add("fc-ws-count-done");
+      boardEl.classList.remove("fc-mt-paused");
+      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
+        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
+        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + p.questions.length + " words</p>" +
+        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + (answered === 1 ? " word" : " words") + " you answered count in your stats."
+          : "No word answered, so nothing is counted.") + "</p>" +
+        doneActionsHtml("fcPicAgain") + "</div>";
+      bindDoneActions("fcPicAgain");
+    }
+    function finish() {
+      done = true;
+      document.getElementById("fcMtPause").disabled = true;
+      var run = recordRun({ mode: "pictures", n: p.questions.length, ms: Date.now() - startedAt - pausedMs, right: score,
+        setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }) });
+      countEl.textContent = score + " / " + p.questions.length;
+      countEl.classList.add("fc-ws-count-done");
+      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
+        '<p class="fc-mt-done-time">' + score + " / " + p.questions.length + "</p>" +
+        accuracyStatsHtml("pictures", score, p.questions.length, run) +
+        (missed.length ? "" : '<p class="fc-mt-done-meta">Every word right</p>') +
+        doneActionsHtml("fcPicAgain") + "</div>" +
+        missedListHtml("Words to look at again", missed.map(function (w) {
+          return '<li><span class="fc-pic-thumb">' + pictureSvg(w.pic) + "</span>" +
+            '<span class="fc-ls-missed-word">' + spokenWordHtml(w) + '</span><span class="fc-ls-missed-en">' + esc(w.clue) + "</span></li>";
+        }));
+      bindDoneActions("fcPicAgain");
+    }
+    boardEl.addEventListener("click", function (e) {
+      if (e.target.closest(".fc-pic-say")) { speakWord(p.questions[at].word); return; }
+      var choice = e.target.closest(".fc-ls-choice");
+      if (choice && !choice.disabled) { answer(choice); return; }
+      if (e.target.closest(".fc-ls-next")) next();
+    });
+    function restart() {
+      game++;
+      hidePauseCard(boardEl);
+      at = 0; score = 0; missed = []; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; pendingNext = false;
       streak.reset();
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
@@ -3098,6 +3270,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       state.puzzle = buildListening(heard, state.size);
       return;
     }
+    // Pictures: only words with a picture, one word per picture; the
+    // Script doesn't narrow them (the word shows as written, with its
+    // reading and romaji).
+    if (state.mode === "pictures") {
+      var seenPic = {};
+      var pictured = [];
+      pool.forEach(function (w) {
+        var key = pictureKey(w.id);
+        if (!key || seenPic[key]) return;
+        seenPic[key] = true;
+        pictured.push({ id: w.id, clue: w.clue, answer: w.answer, speak: w.speak, tableId: w.tableId, weight: w.weight, pic: key });
+      });
+      state.poolCount = pictured.length;
+      state.puzzle = buildPictures(pictured, state.size);
+      return;
+    }
     // Word chain plays on the reading, whatever the Script -- the chain is
     // in the kana.
     if (state.mode === "wordchain") {
@@ -3164,7 +3352,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       : buildGrid(candidates, state.mode === "arroword", state.size);
   }
 
-  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
+  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
   var PUZZLE_MODES = ["crossword", "arroword", "wordsearch"];
   function modeOpts() {
     return MODE_OPTS.filter(function (o) { return (PUZZLE_MODES.indexOf(o[0]) !== -1) === (state.kind === "puzzles"); });
@@ -3176,7 +3364,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var ALL_WORDS = 9999;
   var GRID_SIZE_OPTS = [10, 15, 20, 30, 40];
   var GAME_SIZE_OPTS = [10, 15, 20, 30, 40, 60, 80, 100, ALL_WORDS];
-  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences"; }
+  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "pictures" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences"; }
   // Each written out as the row reads it ("15 words", "All words").
   // Sentences counts sentences, not words.
   function unitWord(n) { return state.mode === "sentences" ? (n === 1 ? "sentence" : "sentences") : (n === 1 ? "word" : "words"); }
@@ -3269,6 +3457,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     wordsearch: "Find the words hidden in a square of letters",
     match: "Pair each word with its meaning, against the clock",
     listening: "Hear a word, pick its meaning",
+    pictures: "Name the picture, find the word’s picture",
     kanatiles: "Spell the word from kana tiles",
     oddone: "Spot the word that doesn’t belong",
     speedsort: "Sort each word into its bucket, fast",
@@ -3325,7 +3514,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         why = "There aren’t enough " + levelsLabel() + " words here" + (state.poolCount ? " — these have " + state.poolCount : "") +
           ". Tick another JLPT level or All, or more tables under Words from.";
       }
-      if (state.mode !== "listening" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, state.script), scriptOpts()]);
+      if (state.mode !== "listening" && state.mode !== "pictures" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, state.script), scriptOpts()]);
     }
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
     if (state.mode === "speedsort" && state.sortAvail && state.sortAvail.length) picks.push(["sortBy", "Sort by", optionLabel(SORT_OPTS, state.sortBy), state.sortAvail]);
@@ -3877,6 +4066,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       : state.mode === "sentences" && state.exercise === "particles" ? "Read the English, then fill each circle with its particle — they fill left to right; tap a filled one to clear it. Stuck? Show answer, and the sentence comes back at the end."
       : state.mode === "sentences" ? "Read the English, then tap the Japanese pieces in order to say it. Tap a placed piece to take it back. Stuck? Show answer, and the sentence comes back at the end."
       : state.mode === "kanatiles" ? "Tap the kana in order to spell the word. Tap a placed one to take it back — a few tiles are look-alikes. Stuck? Show answer, and the word comes back at the end."
+      : state.mode === "pictures" ? "What’s this? asks the word for a picture; Find it shows a word — the speaker plays it — and asks for its picture. Keys 1–4 pick too. The meaning shows once you answer."
       : ls ? "Tap ▶ to hear a word, then pick its meaning. After you answer, you’ll see how it’s written."
       : mt ? "Tap a word, then its meaning — either side first. A wrong pair adds a second."
       : ws ? "Drag across a word, or tap its first and last letter. Words run in every direction — backwards and diagonally too."
@@ -3889,7 +4079,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // `bare`: no puzzle to play (too few words) -- the title and a ⋯ of
   // settings + Stats, so the fix is still at hand.
   function toolbarHtml(bare) {
-    var ws = state.mode === "wordsearch", ls = state.mode === "listening" || state.mode === "kanatiles" || state.mode === "oddone" || state.mode === "wordchain" || state.mode === "sentences";
+    var ws = state.mode === "wordsearch", ls = state.mode === "listening" || state.mode === "pictures" || state.mode === "kanatiles" || state.mode === "oddone" || state.mode === "wordchain" || state.mode === "sentences";
     // Listening and Kana tiles are games like Match: the same short menu,
     // a counter instead of Check.
     var mt = isGame(state.mode);
@@ -4303,6 +4493,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       bindMenu(panel, { reset: listen.restart });
       return;
     }
+    if (state.mode === "pictures") {
+      panel.innerHTML = toolbarHtml() + '<div class="fc-ls fc-pics"></div>';
+      bindControls(panel);
+      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
+      var pics = wirePictures(panel.querySelector(".fc-pics"), document.getElementById("fcLsCount"), p);
+      document.getElementById("fcMtPause").addEventListener("click", pics.pause);
+      bindMenu(panel, { reset: pics.restart });
+      return;
+    }
     if (state.mode === "speedsort") {
       panel.innerHTML = toolbarHtml() + '<div class="fc-ls fc-ss"></div>';
       bindControls(panel);
@@ -4487,7 +4686,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

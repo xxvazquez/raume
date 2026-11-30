@@ -1183,7 +1183,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var tenths = Math.floor(ms / 100), s = Math.floor(tenths / 10);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "." + (tenths % 10);
   }
-  var MODE_NAMES = { match: "Match", listening: "Listening", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Arroword", wordsearch: "Word search" };
+  var MODE_NAMES = { match: "Match", listening: "Listening", pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Arroword", wordsearch: "Word search" };
   // A recent game as an iOS subtitle cell: its name, the date and what's
   // not in the result on the grey line, the result trailing -- each fact
   // once ("9 / 10" already says ten words).

@@ -378,7 +378,7 @@ and Help.
   (`.set-tile`, iOS Settings — retention indigo, interval blue, per day
   green, fuzz slate), their hairlines inset to the text; and each puzzle /
   game style owns a hue on its Stats screen (crossword blue, arroword
-  indigo, word search teal, Match purple, Listening orange) for its headline
+  indigo, word search teal, Match purple, Listening orange, Pictures teal) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
@@ -1424,6 +1424,18 @@ is, and a filled Next round — the clock stopped. A game ended early shows its
 card with "Ended after 1 of 3 rounds" and a faint line saying what counts
 ("The 5 pairs I finished count in my stats; a best time needs the whole
 game.").
+
+**Pictures** is Listening's card and choices with pictures in them. *What's
+this?* puts the drawing at up to 180px in the card, four words under it as
+2 x 2 tiles (the word with its furigana, kana and romaji under it, as
+Listening's reveal); *Find it* puts the word in the card with a 44px
+speaker, and four drawings as 2 x 2 square tiles, at most 330px across.
+Every drawing sits on its own soft ground square (`--pic-ground`, warm
+paper `#f3efe8`, `#3a3936` in dark so it never glares), like a photo on
+the white card. The drawings (`data/pictures.js`) share one flat style:
+soft fills from muted natural colours, a 1.5px warm hairline only on white
+shapes, one faint ground shadow, no outlines or gradients. The English
+rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
