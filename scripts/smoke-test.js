@@ -2968,6 +2968,12 @@ async function main() {
       try { btn.click(); } finally { speech.speak = orig; }
       return said === "まちです" && btn.getAttribute("aria-label") === "Play 町です";
     })());
+    check("...reading a clock time, minutes and an age with the counter's own reading (7じ しちじ, 4じ よじ, 20ぷん にじゅっぷん, 18さい じゅうはっさい)", (() => {
+      const box = document.createElement("article");
+      box.className = "rn";
+      box.innerHTML = '<div class="rn-st"><div class="rn-jp">ごご 4じ 7じはん 8じ20ぷん 18さい</div></div>';
+      return nh.spokenText(box.querySelector(".rn-jp")) === "ごご よじ しちじはん はちじにじゅっぷん じゅうはっさい";
+    })());
     check("a word list folds like a reference table: its heading becomes the card's title row with the count, closed", (() => {
       const spot2 = document.createElement("p");
       host.appendChild(spot2);
