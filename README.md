@@ -464,7 +464,7 @@ confetti; reduced motion is honoured.
   Japanese words; *Find it* shows a word (the speaker plays it) and four pictures.
   The English only shows once I've answered.
 - Only words with a picture play — raume's own drawings
-  (`data/pictures.js`), food and kitchen so far. Loanwords like バナナ
+  (`data/pictures.js`), food, kitchen and animals so far. Loanwords like バナナ
   count here: there's no English on screen to give them away.
 - The other choices are other pictured words, from the same table first.
   End card and Stats as Listening's.
