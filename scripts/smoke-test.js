@@ -426,6 +426,23 @@ async function main() {
       && !mai.querySelector(".ctr-chg") && hai.querySelector(".ctr-note")?.textContent === "of a drink or food"
       && tiles[0].dataset.jpSpeak === "いっぽん" && shown && !tiles[0].classList.contains("shape-on");
   })());
+  check("Counting People & Age and Floors, Times, Order & Yen open as the same grid: a card for 人, 歳, 階, 回, 番, 円 (一人, 二人, はたち, とし in the list only), ひとり / ふたり all red, よにん's よ, さんがい's が", (() => {
+    const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counting People & Age");
+    const f = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Floors, Times, Order & Yen");
+    if (!s || !f) return false;
+    window.RaumeStudy.vocab.ensureRows(s); window.RaumeStudy.vocab.ensureRows(f);
+    const card = (x, id) => x.querySelector('tr[data-vocab-id="' + id + '"] td.ctr-card');
+    const nin = card(s, "v0720"), kai = card(f, "v0727"), en = card(f, "v0723");
+    if (!nin || !kai || !en) return false;
+    const n = (c, i) => c.querySelectorAll(".ctr-n")[i];
+    const chg = (c, i) => n(c, i).querySelector(".ctr-chg")?.textContent || "";
+    return s.classList.contains("view-shape") && f.classList.contains("view-shape")
+      && s.querySelectorAll("td.ctr-card").length === 2 && f.querySelectorAll("td.ctr-card").length === 4
+      && !card(s, "v0721") && !card(s, "v1359") && n(nin, 0).querySelector(".ctr-jp").textContent === "一人"
+      && chg(nin, 0) === "ひとり" && chg(nin, 1) === "ふたり" && chg(nin, 3) === "よ" && chg(nin, 2) === ""
+      && chg(kai, 2) === "が" && kai.querySelector(".ctr-q").dataset.jpSpeak === "なんがい" && chg(en, 3) === "よ"
+      && n(nin, 0).querySelector(".ctr-ro").textContent === "hitori";
+  })());
   check("Counters' List segment is the usual rows, remembered per device; its cards follow Options as the list does (Show romaji, Furigana, Japanese, English)", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const seg = s && s.querySelector(":scope > .view-seg");
@@ -549,6 +566,8 @@ async function main() {
       && ue.querySelector(".dir-rd").textContent === "うえ" && ue.querySelector(".dir-jp").textContent === "上"
       && !naka.querySelector(".dir-rd") && naka.querySelector(".dir-jp").textContent === "まんなか"
       && btn.dataset.jpSpeak === "まえ" && btn.querySelector(".dir-ro").textContent === "mae" && shown && !btn.classList.contains("shape-on")
+      && btn.querySelector(".shape-en").textContent === "front, before" && has(".shape-btn.shape-on .shape-en", "display", "block")
+      && s.querySelector("td.dir-chikaku .shape-en-note")?.textContent === "the area near a place"
       && order.every(k => /--dir-box/.test(rule(".dir-" + k)?.cssText || "") && /--dir-dot/.test(rule(".dir-" + k)?.cssText || ""))
       && has("body.show-romaji .dir-ro", "display", "block") && has("body.hide-japanese .dir-jp", "visibility", "hidden");
   })());
