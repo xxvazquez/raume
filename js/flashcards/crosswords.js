@@ -782,7 +782,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // history only ever compares like with like.
   function setupKey(n, script) {
     var src = state.source === "table" ? "tables:" + state.tables.map(String).sort().join(",") : state.source;
-    return src + "|" + (script || state.script) + "|" + n;
+    return src + "|" + (script || playScript()) + "|" + n;
   }
   function matchBestKey(p) { return setupKey(p.placements.length); }
   // The fastest whole game logged on these words (a game ended early never
@@ -3345,6 +3345,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (el.dataset.cols) el.classList.toggle("fc-xw-puzzle-compact", el.clientWidth < Number(el.dataset.cols) * ARROW_MIN);
   }
   window.addEventListener("resize", fitPuzzle);
+  // The script a round is played in. Kana tiles spells in kana, and a grid
+  // square can't hold a written word, so those fall back to Hiragana -- for
+  // that round only: state.script stays my own pick, so one round of Kana
+  // tiles doesn't leave Match on Hiragana afterwards.
+  function playScript() {
+    if (state.mode === "kanatiles") return state.script === "katakana" ? "katakana" : "hiragana";
+    return state.script === "native" && isGridMode() ? "hiragana" : state.script;
+  }
   function scriptOpts() {
     if (state.mode === "kanatiles") return SCRIPT_OPTS.filter(function (o) { return o[0] === "hiragana" || o[0] === "katakana"; });
     return isGridMode() ? SCRIPT_OPTS.filter(function (o) { return o[0] !== "native"; }) : SCRIPT_OPTS;
@@ -3365,10 +3373,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       state.puzzle = buildSentences(sentences, state.size);
       return;
     }
-    if (state.script === "native" && isGridMode()) state.script = "hiragana";
-    // Kana tiles spells in kana: romaji or the written form (kanji) aren't
-    // on offer, so either falls back to Hiragana.
-    if (state.mode === "kanatiles" && state.script !== "hiragana" && state.script !== "katakana") state.script = "hiragana";
+    var script = playScript();
     // First pick of "A table": the first one with enough words for a real
     // grid (the very first table can be a handful of counters).
     if (state.source === "table" && !state.tables.length) {
@@ -3428,9 +3433,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // script (ビール as びーる, 水 as ミズ), which just teaches a spelling
     // nobody uses.
     var eligible = pool.filter(function (w) {
-      if (state.script === "romaji") return !!w.romaji;
-      if (state.script === "hiragana") return /^[ぁ-ゖー]+$/.test(w.answer);
-      if (state.script === "katakana") return /^[ァ-ヶー]+$/.test(w.answer);
+      if (script === "romaji") return !!w.romaji;
+      if (script === "hiragana") return /^[ぁ-ゖー]+$/.test(w.answer);
+      if (script === "katakana") return /^[ァ-ヶー]+$/.test(w.answer);
       return !!writtenForm(w);
     });
     // Every eligible word is a candidate; the builder places up to Words of
@@ -3441,16 +3446,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // Tapped games show the romaji as written (ōi); a grid or a typed
       // answer needs the plain-letter spelling (ooi).
       var tapped = state.mode === "match" || state.mode === "oddone" || state.mode === "speedsort";
-      var answer = state.script === "romaji" ? (tapped && w.romajiShown ? w.romajiShown : w.romaji)
-        : state.script === "native" ? writtenForm(w)
-        : scriptedAnswer(w.answer, state.script);
+      var answer = script === "romaji" ? (tapped && w.romajiShown ? w.romajiShown : w.romaji)
+        : script === "native" ? writtenForm(w)
+        : scriptedAnswer(w.answer, script);
       return { id: w.id, clue: w.clue, answer: answer, tableId: w.tableId, weight: w.weight };
     }).filter(function (w) { if (seen[w.answer]) return false; seen[w.answer] = true; return true; });
     // A two-letter romaji word turns up by chance all over a word search's
     // filler -- finding "ki" there is luck, not recall.
-    if (state.mode === "wordsearch" && state.script === "romaji") candidates = candidates.filter(function (w) { return w.answer.length >= 3; });
+    if (state.mode === "wordsearch" && script === "romaji") candidates = candidates.filter(function (w) { return w.answer.length >= 3; });
     // Likewise a one-kanji word (水) is a single square to spot.
-    if (state.mode === "wordsearch" && state.script === "native") candidates = candidates.filter(function (w) { return w.answer.length >= 2; });
+    if (state.mode === "wordsearch" && script === "native") candidates = candidates.filter(function (w) { return w.answer.length >= 2; });
     // Match shows clues side by side, and Kana tiles asks me to spell the
     // English: two words that share a meaning would be a coin toss, so
     // keep only the first of them.
@@ -3472,7 +3477,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     state.puzzle = state.mode === "wordsearch" ? buildWordSearch(candidates, state.size)
       : state.mode === "match" ? buildMatch(candidates, state.size)
-      : state.mode === "kanatiles" ? buildKanaTiles(candidates, state.size, state.script)
+      : state.mode === "kanatiles" ? buildKanaTiles(candidates, state.size, script)
       : state.mode === "oddone" ? buildOddOne(candidates, state.size)
       : state.mode === "speedsort" ? buildSpeedSort(candidates, state.size, state.sortBy)
       : buildGrid(candidates, state.mode === "arroword", state.size);
@@ -3640,7 +3645,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         why = "There aren’t enough " + levelsLabel() + " words here" + (state.poolCount ? " — these have " + state.poolCount : "") +
           ". Tick another JLPT level or All, or more tables under Words from.";
       }
-      if (state.mode !== "listening" && state.mode !== "pictures" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, state.script), scriptOpts()]);
+      if (state.mode !== "listening" && state.mode !== "pictures" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, playScript()), scriptOpts()]);
     }
     if (state.mode === "pictures") picks.push(["answer", "Answer", optionLabel(ANSWER_OPTS, state.answer), ANSWER_OPTS]);
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
@@ -3661,7 +3666,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<span class="set-label">Words from</span><span class="fc-xw-menu-val">' + esc(sourceLabel()) + UPDOWN_ICON + "</span></button>") +
       picks.map(function (p) { return setupPickHtml(p[0], p[1], p[2]); }).join("") +
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
-      picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
+      picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>"
         // Pictures plays only drawn words: how many of these are, so a pool
         // that's mostly undrawn (few flashcards with pictures) is plain
@@ -4576,7 +4581,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     var arroword = state.mode === "arroword";
     var wordsearch = state.mode === "wordsearch";
-    var romajiMode = state.script === "romaji";
+    var romajiMode = playScript() === "romaji";
     var placedCount = p.placements.length;
     var wanted = Math.min(state.size, state.poolCount);
     // Only worth a line when the grid came up short -- a full puzzle
@@ -4584,7 +4589,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var footnote = placedCount < wanted ? placedCount + " of " + wanted + " words fit — New puzzle tries another mix." : "";
     var titleLabel = state.source === "table" ? tablesSummary() : "Flashcards";
     var printTitle = optionLabel(MODE_OPTS, state.mode);
-    var scriptLabel = SCRIPT_OPTS.filter(function (o) { return o[0] === state.script; })[0][1];
+    var scriptLabel = SCRIPT_OPTS.filter(function (o) { return o[0] === playScript(); })[0][1];
     var printMeta = titleLabel + " · " + placedCount + " words · " + scriptLabel;
 
     if (state.mode === "listening") {
@@ -4742,7 +4747,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     var gridEl = panel.querySelector(".fc-xw-grid");
-    var nav = wireGrid(gridEl, panel.querySelector(".fc-xw-clues"), panel.querySelector(".fc-xw-current"), p, arroword, state.script,
+    var nav = wireGrid(gridEl, panel.querySelector(".fc-xw-clues"), panel.querySelector(".fc-xw-current"), p, arroword, playScript(),
       function () { solved(p.placements.length, gridEl.querySelectorAll(".fc-xw-cell-input").length); });
 
     document.getElementById("fcXwCheck").addEventListener("click", function () {

@@ -5728,11 +5728,14 @@ async function main() {
       && (kanjiItem === -1 || shown.includes("（"));
   })());
   xwPick("mode", "crossword");
-  check("a crossword doesn't offer Japanese (a square can't take a whole kanji) -- it falls back to Hiragana", (() => {
+  check("a crossword doesn't offer Japanese (a square can't take a whole kanji) -- it plays in Hiragana, keeping Japanese as my pick for Word search", (() => {
     xwSetup();
     const opts = [...document.querySelectorAll('#fcPanelCrosswords .fc-gs-opt[data-pick="script"]')].map(o => o.dataset.value);
+    const ticked = document.querySelector('#fcPanelCrosswords .fc-gs-opt[data-pick="script"][aria-checked="true"]');
     xwStart();
-    return xw.state.script === "hiragana" && opts.indexOf("native") === -1 && opts.indexOf("hiragana") !== -1;
+    return xw.state.script === "native" && !!ticked && ticked.dataset.value === "hiragana"
+      && opts.indexOf("native") === -1 && opts.indexOf("hiragana") !== -1
+      && xw.state.puzzle.placements.every(p => /^[ぁ-ゖー]+$/.test(p.answer));
   })());
   xwPick("script", "romaji");
 
@@ -5858,12 +5861,15 @@ async function main() {
       && [...q.chars].sort().join() === q.tiles.filter(c => q.chars.includes(c)).sort().join()
       && kd.length === 3 && kd.every(c => /^[ァ-ヶ]$/.test(c) && !"コーヒ".includes(c));
   })());
+  const scriptBeforeKt = xw.state.script;
   xwPick("mode", "kanatiles");
-  check("Kana tiles offers only Hiragana / Katakana (it spells in kana), falling back to Hiragana, and only words really written that way", (() => {
+  check("Kana tiles offers only Hiragana / Katakana (it spells in kana), falling back to Hiragana for its rounds without overwriting my Script, and only words really written that way", (() => {
     xwSetup();
     const opts = [...document.querySelectorAll('#fcPanelGames .fc-gs-opt[data-pick="script"]')].map(o => o.dataset.value).join("|");
+    const ticked = document.querySelector('#fcPanelGames .fc-gs-opt[data-pick="script"][aria-checked="true"]');
     xwStart();
-    return opts === "hiragana|katakana" && xw.state.script === "hiragana"
+    return opts === "hiragana|katakana" && !!ticked && ticked.dataset.value === "hiragana"
+      && scriptBeforeKt !== "hiragana" && xw.state.script === scriptBeforeKt
       && xw.state.puzzle.questions.every(q => /^[ぁ-ゖー]+$/.test(q.word.answer));
   })());
   const ktQ = () => document.querySelector("#fcPanelGames .fc-kt-clue").textContent;
