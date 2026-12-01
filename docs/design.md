@@ -1280,7 +1280,8 @@ and Help.
   that column — its rows are content-driven, not a proportional grid. Its
   filter (All vocabulary / My flashcards / Archived) runs full width with
   equal segments. A category's header is the reference list's: name and
-  count leading, the fold chevron trailing. Its tables are one inset-grouped
+  its table count leading (tables, as on Vocabulary; each row gives its
+  words), the fold chevron trailing. Its tables are one inset-grouped
   card (rows back to back, an inset hairline from the title, corners on the
   first and last row only), as on the reference pages — not a stack of
   separate cards. A table row is tile, name over "N / M", then Add / Pause as
