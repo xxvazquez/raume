@@ -1786,6 +1786,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if ((dir === "jp-en" || dir === "ro-en") && entry.englishNote) {
       stageHtml += '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>";
     }
+    // A Picture → Romaji card never showed the English: it joins the answer.
+    if (card.direction === "pi-ro") stageHtml += '<div class="fc-stage-note">' + esc(entry.englishFull) + "</div>";
     // A Romaji -> English prompt can't tell namesakes apart (any of their
     // meanings was accepted) -- so the reveal names the others, kanji first.
     var sameSound = dir === "ro-en" ? homophonesOf(entry) : [];
@@ -1816,7 +1818,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
-      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + ".");
+      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + "." +
+      (card.direction === "pi-ro" ? " English: " + entry.englishFull + "." : ""));
     wireRatings(dyn);
     return true;
   }

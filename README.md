@@ -235,11 +235,13 @@ to flashcards**, or single words from **Library** or a search result.
   **EN → Japanese (kanji)**. A verb can add two more, each asking a
   different form every time, typed in romaji: **Verb → polite form** (〜ません,
   〜ました, 〜ませんでした, the て-form) and **Verb → plain form** (〜ない, 〜た,
-  〜なかった). Typed answers are romaji, unless I turn on **Answer in
+  〜なかった). A word with a drawing (the Pictures game's) can add
+  **Picture → Romaji**: its picture, and I type the word; the English shows
+  with the answer. Typed answers are romaji, unless I turn on **Answer in
   kana**.
-- **Study directions** in Settings picks which I get; the handwritten two
-  and verb forms are off until I turn them on.
-- **Answer in kana** (Settings, per device) has EN → Romaji cards take the
+- **Study directions** in Settings picks which I get; the handwritten two,
+  verb forms and picture cards are off until I turn them on.
+- **Answer in kana** (Settings, per device) has EN → Romaji and picture cards take the
   reading in kana instead: romaji I type turns into kana as I go, as a
   Japanese keyboard does, or type with a Japanese keyboard. It counts when it
   spells the reading or sounds like it (こうひい for コーヒー); the reveal

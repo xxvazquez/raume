@@ -19,11 +19,14 @@ window.RaumeStudy.flashcards.store = (function () {
   // 行って), jp-vn its plain set (ない, た, なかった). Two cards, not one, so
   // the newer plain forms keep their own schedule. Verbs only, off until
   // switched on.
-  var DIRECTIONS = ["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "en-wk", "jp-vf", "jp-vn"];
+  // pi-ro: a word's drawing (data/pictures.js) -> the word in romaji, as
+  // English -> Romaji asks it -- only for a word with a picture of its own
+  // (not a synonym sharing its twin's), off until switched on.
+  var DIRECTIONS = ["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
-  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d); }
+  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || d === "pi-ro"; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
   // instead. Per device, like the keyboard it's typed on -- not synced.
   // Kept in memory too, for when localStorage can't be used.
@@ -45,7 +48,8 @@ window.RaumeStudy.flashcards.store = (function () {
     "en-wr": "English → Japanese (kana)",
     "en-wk": "English → Japanese (kanji)",
     "jp-vf": "Verb → polite form",
-    "jp-vn": "Verb → plain form"
+    "jp-vn": "Verb → plain form",
+    "pi-ro": "Picture → Romaji"
   };
   var RATING_NAMES = ["Again", "Hard", "Good", "Easy"];
   // localStorage keys. Old "sakura-*" names (the app's former name) are moved
@@ -209,7 +213,7 @@ window.RaumeStudy.flashcards.store = (function () {
       // leaves its cards out of the queue/stats, never deletes or resets
       // them. The typed four are on by default, same as before this setting
       // existed; the two written ones are off (slow without a pen).
-      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": true, "en-ro": true, "en-wr": false, "en-wk": false, "jp-vf": false, "jp-vn": false }
+      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": true, "en-ro": true, "en-wr": false, "en-wk": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
     };
   }
   function emptyCache(userId) {

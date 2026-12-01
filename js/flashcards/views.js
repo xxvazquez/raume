@@ -112,6 +112,7 @@ window.RaumeStudy.flashcards.views = (function () {
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
         ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +
       '<li><span class="help-term">Writing</span><span class="help-desc">Off until you turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
+      '<li><span class="help-term">Picture cards</span><span class="help-desc">Off until you turn them on: a word’s drawing, and you type the word in romaji. Only words with a picture.</span></li>' +
       '<li><span class="help-term">Verb forms</span><span class="help-desc">Off until you turn them on: type a verb’s polite form (〜ません, 〜ました, て-form) or plain form (〜ない, 〜た) in romaji.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Dashboard</h3>' +
@@ -631,7 +632,7 @@ window.RaumeStudy.flashcards.views = (function () {
       }).join(""), "Study now only draws from the ticked directions. Turning one off keeps its cards and progress.") +
       '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
       setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana(), "kana"),
-        "English → Romaji cards take the reading in kana: romaji you type turns into kana as you go, or use a Japanese keyboard. Set on this device only.") +
+        "English → Romaji and Picture → Romaji cards take the reading in kana: romaji you type turns into kana as you go, or use a Japanese keyboard. Set on this device only.") +
       setGroup("Word cards",
         setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
         setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
