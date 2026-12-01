@@ -590,8 +590,8 @@ body {
 }
 /* Each item carries its own section tone on hover / when active -- the
    selected one on the neutral --tab-select pill (iOS 26's tab selection)
-   with its label in the deep section tone, the one place the section colour
-   is spent on the chrome. */
+   with its icon and label in the section's tint, as an iOS tab bar tints its
+   selected item -- the deep section tone read as one more grey. */
 @media (hover: hover) { .site-nav-link[data-section="vocabulary"]:hover { color: var(--sec-vocabulary); } }
 @media (hover: none) { .site-nav-link[data-section="vocabulary"]:active { color: var(--sec-vocabulary); } }
 @media (hover: hover) { .site-nav-link[data-section="kanji"]:hover { color: var(--sec-kanji); } }
@@ -601,7 +601,7 @@ body {
 @media (hover: hover) { .site-nav-link[data-page="flashcards"]:hover { color: var(--sec-flashcards); } }
 @media (hover: none) { .site-nav-link[data-page="flashcards"]:active { color: var(--sec-flashcards); } }
 .site-nav-link.active {
-  color: var(--section-strong);
+  color: var(--tint);
   font-weight: 500;
   background: var(--tab-select);
 }
@@ -7417,7 +7417,7 @@ mark.fc-diff-co {
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   }
-  .site-nav-link.active { background: var(--tab-select); color: var(--section-strong); }
+  .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
 }
 @media print {
   .options-sheet, .tindex-menu, .section-menu-list, .search-recents, .page-vocab .vocab-toolbar::before {
