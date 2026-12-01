@@ -469,7 +469,8 @@ confetti; reduced motion is honoured.
 
 - Two kinds of question, mixed: *What's this?* shows a picture and four
   Japanese words; *Find it* shows a word (the speaker plays it) and four pictures.
-  Words read as written — kanji with furigana, kana as they are, no romaji.
+  Words read as written — kanji with furigana, kana as they are, a verb in
+  its dictionary form, no romaji.
   The English only shows once I've answered.
 - Only words with a picture play — raume's own drawings
   (`data/pictures.js`), food, kitchen, animals, clothes, transport, weather, nature, places, the body, the home, everyday things, shops, eating out, free time, people, family, jobs, school, countries (their flags), famous places and verbs so far. Loanwords like バナナ

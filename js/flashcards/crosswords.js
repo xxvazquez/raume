@@ -1416,10 +1416,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return pics[key] ? key : "";
   }
   // A Pictures word as written, never romaji: kanji with their furigana,
-  // kana as they are (the kana line only when a kanji has no ruby).
+  // kana as they are (the kana line only when a kanji has no ruby). A verb
+  // shows its dictionary form only -- "plain / polite" on every choice is
+  // twice the reading for nothing.
   function pictureWordHtml(w) {
-    var written = String((vocabIndex()[w.id] || {}).jpPlain || w.answer).replace(/^〜/, "");
-    var ruby = jpShownHtml(w.id, written);
+    var e = vocabIndex()[w.id] || {}, full = String(e.jpPlain || w.answer).replace(/^〜/, ""), written = full.split(" / ")[0];
+    var ruby = written === full ? jpShownHtml(w.id, written)
+      : /[一-龯々]/.test(written) && e.jpInlineHtml ? e.jpInlineHtml.split('<span class="fc-jp-slash">')[0] : esc(written);
     return '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
       (written !== w.answer && ruby === esc(written) ? '<span class="fc-ls-sub" lang="ja">' + esc(w.answer) + "</span>" : "");
   }
@@ -4703,7 +4706,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

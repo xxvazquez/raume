@@ -6366,6 +6366,12 @@ async function main() {
     return noScript && pool === want && want >= 20 && xw.pictureKey("v0034") === "v0034" && xw.pictureKey("v1632") === "v0786"
       && words.every(w => pics[w.pic]) && new Set(words.map(w => w.pic)).size === words.length;
   })());
+  check("a verb plays in Pictures in its dictionary form only: 食べる with its furigana, never \"食べる / 食べます\"", (() => {
+    const html = xw.pictureWordHtml({ id: "v0139", answer: "たべる" });
+    const box = document.createElement("div");
+    box.innerHTML = html;
+    return xw.pictureKey("v0139") === "v0139" && !!box.querySelector("ruby, rt") && box.textContent.includes("食") && !/[/]|ます/.test(box.textContent);
+  })());
   const picBoard = () => document.querySelector("#fcPanelGames .fc-pics");
   const picCur = () => xw.state.puzzle.questions[Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]) - 1];
   check("a Pictures question: What's this? is the picture and four Japanese words (as written, no romaji), Find it the word and four pictures; both kinds in a game, the English hidden until answered", (() => {
