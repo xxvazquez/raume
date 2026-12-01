@@ -621,6 +621,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 12,
     title: "Taste & Texture",
     category: "Food & Kitchen",
+    view: "pictures",
     rows: [
     {"id":"v0302","jlpt":4,"type":"word","jp":[{"text":"まずい"}],"romaji":"mazui","english":"bad-tasting","adj":"i"},
     {"id":"v0303","jlpt":4,"type":"word","jp":[{"kanji":"苦","reading":"にが"},{"text":"い"}],"romaji":"nigai","english":"bitter","adj":"i"},
