@@ -1185,7 +1185,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       let info = rowInfo.get(row);
       if (info) return info;
       const text = vocab.rowSearchText(row);
-      const fold = window.RaumeStudy.kanaRomaji.foldRomaji;
+      // Called with the string alone: foldRomaji's second argument is
+      // keepLength, which a bare .map(foldRomaji) would set from the index.
+      const fold = s => window.RaumeStudy.kanaRomaji.foldRomaji(s);
       info = {
         level: String(vocab.jlptLevel(row)),
         kanjiTile: text.kanjiTile,
@@ -1211,7 +1213,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           const spellings = window.RaumeStudy.kanaRomaji.romajiSpellings(f.romaji);
           return {
             whole: spellings.reduce((all, r) => all.concat(alternativesOf(r)), []).map(fold),
-            words: spellings.reduce((all, r) => all.concat(String(r).split(/[\s-]+/).map(fold)), [])
+            // A sentence's punctuation isn't part of its words (Raishū, / ikimasu.).
+            words: spellings.reduce((all, r) => all.concat(String(r).split(/[\s-]+/)
+              .map(w => fold(w.replace(/[.,!?;:…"“”()]/g, ''))).filter(Boolean)), [])
           };
         }),
         english: text.english.toLocaleLowerCase()

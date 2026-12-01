@@ -1973,7 +1973,7 @@ async function main() {
     const cleared = readLocalStorage("raume-recent-searches") === null && panel.hidden;
     return emptyHidden && shown && listed.join("|") === "rice|water" && after.join("|") === "rice" && cleared;
   })());
-  check("search finds a verb's polite form, a kanji word by its kana reading, romaji typed without long vowels or in keyboard spellings, and English only where a word starts", (() => {
+  check("search finds a verb's polite form, a kanji word by its kana reading, romaji typed without long vowels or in keyboard spellings (mid-sentence too), and English only where a word starts", (() => {
     const input = document.getElementById("tableSearch");
     const firstJp = q => {
       input.value = q;
@@ -1984,13 +1984,14 @@ async function main() {
         return c.textContent.replace(/\s+/g, "");
       });
     };
-    const polite = firstJp("tabemasu"), reading = firstJp("たべもの"), shoyu = firstJp("shoyu"), kohi = firstJp("kohi"), mittu = firstJp("mittu"), eat = firstJp("eat"), honnya = firstJp("honnya");
+    const polite = firstJp("tabemasu"), reading = firstJp("たべもの"), shoyu = firstJp("shoyu"), kohi = firstJp("kohi"), mittu = firstJp("mittu"), eat = firstJp("eat"), honnya = firstJp("honnya"), toukyou = firstJp("toukyou");
     firstJp("たべもの");
     const readingTinted = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden) rt mark.search-hit')].length > 0;
     firstJp("");
     return polite.some(t => t.includes("食べます")) && reading.length === 1 && reading[0].startsWith("食べ物") && readingTinted
       && shoyu.some(t => t.startsWith("醤油")) && kohi.some(t => t.startsWith("コーヒー")) && mittu.some(t => t.startsWith("三つ"))
-      && honnya.some(t => t.startsWith("本屋")) && eat.some(t => t.startsWith("食べる")) && !eat.some(t => t.startsWith("温める"));
+      && honnya.some(t => t.startsWith("本屋")) && eat.some(t => t.startsWith("食べる")) && !eat.some(t => t.startsWith("温める"))
+      && toukyou.some(t => t.startsWith("来週")) && toukyou.some(t => t.startsWith("この電車"));
   })());
   check("an English word that folds like romaji doesn't drag in every reading it would start: see finds 見る first and not 千 (sen); sit finds only to sit down", (() => {
     const input = document.getElementById("tableSearch");
