@@ -1484,7 +1484,10 @@ with no outline, and the sign-in / entry cards are borderless white cards; "This
 device only" is the gently preferred path, so its button is the screen's one filled
 primary (44px, full width) and Sign in stays the white secondary.
 
-**Puzzles** (and Games) open on their **setup screen** (above, Controls);
+**Puzzles** (and Games) open on their **setup screen** (above, Controls),
+each style a tiled row as in Settings: a white glyph on the style's own
+`--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
+no two styles in a tab share one;
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
 screen: **‹ and the name** leading (back to setup), and trailing
 only what I use mid-play — **Hint** (white, lightbulb + word; "Reveal a

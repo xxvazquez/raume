@@ -3595,6 +3595,26 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     wordchain: "Each word starts on the last word’s final kana",
     sentences: "Build, complete and read whole sentences"
   };
+  // Each style's tile, as iOS Settings marks a row: a white glyph on the
+  // style's own hue -- the same hue its Stats wear -- so a game reads at a
+  // glance before its name does.
+  var MODE_TILES = {
+    crossword: ["blue", '<rect x="3" y="3" width="12" height="12" rx="1.8"/><path d="M3 7h12M3 11h12M7 3v12M11 3v12"/><path d="M11 3h4v4h-4z" fill="currentColor"/>'],
+    arroword: ["indigo", '<rect x="2.5" y="4.5" width="6" height="9" rx="1.5"/><path d="M10.5 9h5M13.5 7l2 2-2 2"/>'],
+    wordsearch: ["teal", '<circle cx="8" cy="8" r="5"/><path d="m11.8 11.8 3.7 3.7M5.8 8h4.4"/>'],
+    match: ["purple", '<rect x="2" y="4" width="5.5" height="10" rx="1.5"/><rect x="10.5" y="4" width="5.5" height="10" rx="1.5"/><path d="M7.5 9h3"/>'],
+    listening: ["orange", '<path d="M2.5 7v4h3l4 3V4l-4 3z"/><path d="M12 6.5a3.5 3.5 0 0 1 0 5M14.2 4.5a6.4 6.4 0 0 1 0 9"/>'],
+    pictures: ["teal", '<rect x="2.5" y="3.5" width="13" height="11" rx="2"/><circle cx="6.5" cy="7.3" r="1.3"/><path d="m2.5 13 4-3.8 3 2.8 2.2-2 3.8 3.5"/>'],
+    kanatiles: ["green", '<rect x="1.8" y="5.5" width="4.3" height="7" rx="1.2"/><rect x="6.85" y="5.5" width="4.3" height="7" rx="1.2"/><rect x="11.9" y="5.5" width="4.3" height="7" rx="1.2"/>'],
+    oddone: ["amber", '<circle cx="5.5" cy="5.5" r="2.3"/><circle cx="12.5" cy="5.5" r="2.3"/><circle cx="5.5" cy="12.5" r="2.3"/><rect x="10.2" y="10.2" width="4.6" height="4.6" rx=".8" fill="currentColor"/>'],
+    speedsort: ["clay", '<path d="M9 2.5v6.5M6.5 6.5 9 9l2.5-2.5"/><path d="M2.5 10.5v2.8a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-2.8"/>'],
+    wordchain: ["slate", '<path d="M7.3 10.7l3.4-3.4"/><path d="M8.6 5.4l1.3-1.3a2.9 2.9 0 0 1 4.1 4.1l-1.3 1.3M9.4 12.6l-1.3 1.3a2.9 2.9 0 0 1-4.1-4.1l1.3-1.3"/>'],
+    sentences: ["blue", '<path d="M4 3.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5l-3.5 2.5v-2.5H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/><path d="M5.5 7h7M5.5 9.5h4.5"/>']
+  };
+  function modeTile(mode) {
+    var t = MODE_TILES[mode];
+    return t ? '<span class="set-tile" data-tile="' + t[0] + '"><svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg></span>" : "";
+  }
   var CHECK_ICON = '<svg class="fc-gs-check" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 7.5 13.5 14.5 5"/></svg>';
   // Script, Word count, Sort by: the same row as Words from -- the value
   // and ⌃⌄ -- opening the same glass menu of checkmark rows; a tap picks
@@ -3656,8 +3676,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<h3 class="help-head set-head">' + (games ? "Game" : "Puzzle") + "</h3>" +
       '<div class="help-card set-card fc-gs-modes" role="radiogroup" aria-label="' + (games ? "Game" : "Puzzle") + '">' +
       modeOpts().map(function (o) {
-        return '<label class="set-row fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (o[0] === state.mode ? " checked" : "") + ">" +
-          '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(o[1]) + '</span><span class="help-desc">' + esc(MODE_BLURBS[o[0]]) + "</span></span>" + CHECK_ICON + "</label>";
+        return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (o[0] === state.mode ? " checked" : "") + ">" +
+          modeTile(o[0]) + '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(o[1]) + '</span><span class="help-desc">' + esc(MODE_BLURBS[o[0]]) + "</span></span>" + CHECK_ICON + "</label>";
       }).join("") + "</div></div>" +
       // Sentences has no Words from: it plays the sentence tables.
       '<div class="fc-gs-col"><h3 class="help-head set-head">' + (sentences ? "Sentences" : "Words") + "</h3>" +
@@ -4802,6 +4822,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     keep: keep,
     renderCrosswords: renderCrosswords,
     renderGames: renderGames,
+    // each style's hue, for its Stats (puzzle-stats.js)
+    modeHue: function (mode) { return MODE_TILES[mode] ? MODE_TILES[mode][0] : ""; },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,

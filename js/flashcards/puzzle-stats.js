@@ -23,9 +23,6 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     both: "Polite and casual", polite: "Polite", casual: "Casual" };
   var PRACTISE_WORDS = 20;
   var TITLE_CHEVRON = '<svg class="fc-xw-title-chev" viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
-  // Each style's own hue (the --tile palette), as Fitness gives each ring
-  // one: its headline figures and its trend line wear it.
-  var HUES = { crossword: "blue", arroword: "indigo", wordsearch: "teal", match: "purple", listening: "orange", pictures: "teal", kanatiles: "green", oddone: "amber", speedsort: "clay", wordchain: "slate", sentences: "blue" };
   var CHEVRON = '<svg class="fc-st-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7l3.5 4 3.5-4"/></svg>';
   var view = { kind: "games", mode: "match", open: null };
 
@@ -216,7 +213,9 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   function render(panel) {
     if (!panel) return;
     var st = runs().styleStats(view.mode, new Date());
-    panel.dataset.tile = HUES[view.mode] || "";
+    // Each style's own hue (its setup row's tile), as Fitness gives each
+    // ring one: its headline figures and its trend line wear it.
+    panel.dataset.tile = S.crosswords.modeHue(view.mode);
     panel.innerHTML =
       // Which style: a title menu, as the game screens have it -- five game
       // names were past what a phone's segmented control can hold.
