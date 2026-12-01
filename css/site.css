@@ -5565,8 +5565,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Pictures › Type it: Word chain's field under the picture, ringed green or
    coral once answered; the card's "What's this?" turns to Right / Not quite. */
 .fc-pic-form { margin-top: 16px; }
-.fc-wc-form.fc-pic-form-right { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
-.fc-wc-form.fc-pic-form-wrong { box-shadow: var(--control-lift), 0 0 0 2px var(--wrong); }
+/* :focus-within too -- the field keeps focus (and the keyboard), and the
+   focus ring further down would otherwise win. */
+.fc-wc-form.fc-pic-form-right, .fc-wc-form.fc-pic-form-right:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
+.fc-wc-form.fc-pic-form-wrong, .fc-wc-form.fc-pic-form-wrong:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--wrong); }
 .fc-ss-count.fc-pic-ok { color: var(--right-strong); }
 .fc-ss-count.fc-pic-bad { color: var(--wrong-strong); }
 /* A Picture → Romaji card's prompt: the Pictures game's own picture well. */
