@@ -5573,15 +5573,17 @@ async function main() {
     return same(xw.matchRounds(10), [5, 5]) && same(xw.matchRounds(15), [5, 5, 5]) && same(xw.matchRounds(6), [6])
       && forty.reduce((a, b) => a + b, 0) === 40 && forty.every(n => n <= 6 && n >= 5);
   })());
-  check("Puzzles offers only the grid styles; Match and Listening live in their own Games tab, which opens on its own setup screen", (() => {
+  check("Puzzles offers only the grid styles; Match and Listening live in their own Games tab, which opens on its own setup screen, every style marked by its own hue tile", (() => {
     const opts = sel => [...document.querySelectorAll(sel + " .fc-gs-radio")].map(o => o.value).join("|");
+    const tiled = sel => { const rows = [...document.querySelectorAll(sel + " .fc-gs-mode")], hues = rows.map(r => (r.querySelector(".set-tile[data-tile] svg") || {}).parentNode); return rows.length > 0 && hues.every(Boolean) && new Set(hues.map(t => t.dataset.tile)).size === rows.length; };
     xwSetup();
-    const puzzles = opts("#fcPanelCrosswords");
+    const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
     return puzzles === "crossword|arroword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|oddone|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
-      && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent);
+      && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
+      && puzzlesTiled && tiled("#fcPanelGames");
   })());
   xwStart();
   const mtTile = (side, i) => document.querySelector('#fcPanelGames .fc-mt-tile[data-side="' + side + '"][data-i="' + i + '"]');
