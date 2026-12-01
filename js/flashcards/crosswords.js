@@ -3651,8 +3651,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
       '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button></div>" +
-      '<div class="help-card set-card fc-gs-more"><button type="button" class="set-row set-action fc-gs-stats" id="fcGsStats">' +
-      '<span class="set-label">Stats</span>' + ROW_CHEVRON + "</button></div>" +
+      '<div class="help-card set-card fc-gs-more">' +
+      '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsHowto" aria-haspopup="dialog"><span class="set-label">How to play</span>' + ROW_CHEVRON + "</button>" +
+      '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsStats"><span class="set-label">Stats</span>' + ROW_CHEVRON + "</button></div>" +
       "</div></div>";
   }
   function renderSetup(panel) {
@@ -3680,6 +3681,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       rerender();
     });
     document.getElementById("fcGsStats").addEventListener("click", openStats);
+    document.getElementById("fcGsHowto").addEventListener("click", openHowTo);
   }
   function backToSetup() {
     state.started = false;
@@ -4170,23 +4172,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var hit = opts.filter(function (o) { return String(Array.isArray(o) ? o[0] : o) === String(value); })[0];
     return hit ? (Array.isArray(hit) ? hit[1] : String(hit)) : "";
   }
-  function howToText() {
-    var ws = state.mode === "wordsearch", ls = state.mode === "listening", mt = state.mode === "match";
-    return state.mode === "wordchain" ? "Type a word that starts with the kana the last one ends on — romaji turns into kana as you type, and あ | ア picks hiragana or katakana. Any word in the vocabulary counts. Hint shows the English of one that would work, and tapped again the word itself; ⓘ has the rules."
-      : state.mode === "speedsort" ? "Tap the bucket each word belongs in, as fast as you can. A wrong bucket adds a second."
-      : state.mode === "oddone" ? "Three of the four words come from one table. Tap the one that doesn’t belong."
-      : state.mode === "sentences" && state.exercise === "meaning" ? "Read the Japanese — ▶ plays it — and pick what it means. Keys 1–3 pick too. Its romaji shows once you answer. Stuck? Show answer, and the sentence comes back at the end."
-      : state.mode === "sentences" && state.exercise === "verbform" ? "Read the English, then pick the form of the verb it needs. The four forms always sit in the same places: present on top, past below, the negative on the right. Keys 1–4 pick too. Stuck? Show answer, and the sentence comes back at the end."
-      : state.mode === "sentences" && state.exercise === "particles" ? "Read the English, then fill each circle with its particle — they fill left to right; tap a filled one to clear it. Stuck? Show answer, and the sentence comes back at the end."
-      : state.mode === "sentences" ? "Read the English, then tap the Japanese pieces in order to say it. Tap a placed piece to take it back. Stuck? Show answer, and the sentence comes back at the end."
-      : state.mode === "kanatiles" ? "Tap the kana in order to spell the word. Tap a placed one to take it back — a few tiles are look-alikes. Stuck? Show answer, and the word comes back at the end."
-      : state.mode === "pictures" ? (state.answer === "type"
-          ? "Each picture asks for its word: type it in romaji or kana, then Enter. The word, its romaji and its meaning show once you answer; Enter again goes on after a miss."
-          : "What’s this? asks the word for a picture; Find it shows a word — the speaker plays it — and asks for its picture. Keys 1–4 pick too. The meaning shows once you answer. Answer › Type it asks you to type the word instead.")
-      : ls ? "Tap ▶ to hear a word, then pick its meaning. After you answer, you’ll see how it’s written."
-      : mt ? "Tap a word, then its meaning — either side first. A wrong pair adds a second."
-      : ws ? "Drag across a word, or tap its first and last letter. Words run in every direction — backwards and diagonally too."
-      : "Tap a square or a clue, then type — on a keyboard, romaji turns into kana. A right square turns green. Tap a crossing square again to switch direction.";
+  // How to play: the illustrated sheet (js/flashcards/how-to-play.js) for
+  // this style -- a Sentences exercise or Pictures' Type it its own.
+  function openHowTo() {
+    if (S.howToPlay) S.howToPlay.open(state.mode, { exercise: state.exercise, answer: state.answer });
   }
   function menuItemHtml(a, label) {
     return '<button type="button" class="fc-xw-menu-item" role="menuitem" id="fcXw' + a[0].charAt(0).toUpperCase() + a[0].slice(1) + '" data-action="' + a[0] + '">' +
@@ -4223,7 +4212,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (bare ? "" : menuItemHtml(["newMenu", "", NEW_ICON], newLabel).replace('class="fc-xw-menu-item"', 'class="fc-xw-menu-item fc-xw-menu-new"')) +
       actions.map(function (a) { return menuItemHtml(a, labels[a[0]] || a[1]); }).join("") +
       "</div></div>" +
-      '<p class="fc-xw-tip-pop" id="fcXwTipPop" role="note" hidden>' + howToText() + "</p>" +
       "</div></div>";
   }
 
@@ -4314,12 +4302,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var none = picker.querySelector(".fc-xw-table-none");
     if (none) none.hidden = any;
   }
-  // How to play: a small glass note under the toolbar, from ⋯.
-  function setTipOpen(open) {
-    var pop = currentPanel && currentPanel.querySelector("#fcXwTipPop");
-    if (pop) pop.hidden = !open;
-  }
-  // Wired once per panel: outside clicks and Escape close the sheet (and How to play).
+  // Wired once per panel: outside clicks and Escape close the sheet.
   var optionsDocWired = false;
   function wireOptionsDismiss() {
     if (optionsDocWired) return;
@@ -4327,8 +4310,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     document.addEventListener("click", function (e) {
       // A control inside the sheet can re-render the panel before this runs,
       // detaching the clicked node -- that was a click inside, not outside.
-      var tip = currentPanel && currentPanel.querySelector("#fcXwTipPop");
-      if (tip && !tip.hidden && !tip.contains(e.target) && !(e.target.closest && e.target.closest("#fcXwHowto"))) setTipOpen(false);
       if (!e.target.isConnected || !currentPanel) return;
       var panel = currentPanel;
       if (openPick) {
@@ -4341,7 +4322,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       setTablesOpen(panel, false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setTipOpen(false);
       var panel = currentPanel;
       if (!panel || (!state.tablesOpen && !openPick)) return;
       if (e.key === "Escape") {
@@ -4766,7 +4746,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function bindMenu(panel, actions) {
     actions.newMenu = function () { generate(); rerender(); };
     actions.stats = openStats;
-    actions.howto = function () { setTipOpen(true); };
+    actions.howto = openHowTo;
     var hint = panel.querySelector("#fcXwHint");
     if (hint && actions.hint) hint.addEventListener("click", actions.hint);
     var menu = panel.querySelector(".fc-xw-menu");

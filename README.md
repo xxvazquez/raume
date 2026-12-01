@@ -390,7 +390,10 @@ least 6 words. Clues that give the answer away are left out. Nothing is
 scheduled.
 
 The tab opens on a **setup screen**: the puzzle, then these rows, **Start**
-(off, with the reason, until there are enough words) and [Stats](#stats).
+(off, with the reason, until there are enough words), **How to play** and
+[Stats](#stats). How to play (also in ⋯) is a sheet of two or three steps for
+that puzzle or game — each a small drawing of the move beside one line — with
+its own steps for each Sentences exercise and Pictures' *Type it*.
 Choices are remembered on this device.
 
 | Setting | Choices |

@@ -588,6 +588,7 @@ js/
     views.js             the Library (key "manage") / Settings / Help tabs
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab
+    how-to-play.js       How to play: each puzzle and game's illustrated rules sheet
     crosswords.js        the Puzzles + Games tabs: crossword/arroword/word search generator, play + print; Match, Listening
     bootstrap.js         app shell + init
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
