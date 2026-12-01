@@ -5646,7 +5646,7 @@ async function main() {
   check("the finished Match is logged with its setup and both words of the wrong pair as missed, and its card offers Stats beside Play again", (() => {
     const last = window.RaumeStudy.flashcards.puzzleRuns.live("match").pop();
     const r0 = xw.state.puzzle.rounds[0];
-    return last.setup === "flashcards|romaji|" + xw.state.puzzle.placements.length
+    return last.setup === "flashcards|native|" + xw.state.puzzle.placements.length
       && last.missed.length === 2 && last.missed.includes(r0[0].id) && last.missed.includes(r0[1].id)
       && !!document.querySelector("#fcPanelGames .fc-mt-done-actions #fcDoneStats");
   })());
@@ -6587,7 +6587,7 @@ async function main() {
     return /best per pair/.test(panel.querySelector(".fc-st-hero").textContent) && panel.querySelectorAll(".fc-st-fig").length === 3
       && !!panel.querySelector(".fc-st-chart polyline") && !!panel.querySelector(".fc-st-best .fc-st-chev")
       && panel.querySelector(".fc-st-best-title").textContent === "Flashcards"
-      && /^Romaji · \d+ words · \d+ games?$/.test(panel.querySelector(".fc-st-best .fc-st-count").textContent)
+      && /^Japanese · \d+ words · \d+ games?$/.test(panel.querySelector(".fc-st-best .fc-st-count").textContent)
       && hist >= 1 && document.querySelector("#fcPanelStats .fc-st-best").getAttribute("aria-expanded") === "true"
       && panel.querySelectorAll(".fc-st-word").length >= 1
       && document.querySelectorAll("#fcPanelStats [style]").length === 0;
