@@ -3396,8 +3396,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (state.mode === "pictures") {
       var seenPic = {};
       var pictured = [];
+      // How many of Words from's words have a drawing at all, for the
+      // setup's count line (a synonym sharing one plays once, but counts).
+      state.picWords = 0; state.picFrom = pool.length;
       pool.forEach(function (w) {
         var key = pictureKey(w.id);
+        if (key) state.picWords++;
         if (!key || seenPic[key]) return;
         seenPic[key] = true;
         pictured.push({ id: w.id, clue: w.clue, answer: w.answer, speak: w.speak, tableId: w.tableId, weight: w.weight, pic: key });
@@ -3656,7 +3660,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       picks.map(function (p) { return setupPickHtml(p[0], p[1], p[2]); }).join("") +
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
-      (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
+      (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>"
+        // Pictures plays only drawn words: how many of these are, so a pool
+        // that's mostly undrawn (few flashcards with pictures) is plain
+        // before Start rather than a game of fruit.
+        : state.mode === "pictures" && state.picFrom ? '<p class="set-foot fc-gs-count">' + (state.picWords === state.picFrom ? (state.picFrom === 1 ? "This word has a picture." : "All " + state.picFrom + " words have pictures.")
+          : state.picWords + " of these " + state.picFrom + " words " + (state.picWords === 1 ? "has a picture" : "have pictures") + ".") + "</p>" : "") +
       '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button></div>" +
       '<div class="help-card set-card fc-gs-more">' +
       '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsHowto" aria-haspopup="dialog"><span class="set-label">How to play</span>' + ROW_CHEVRON + "</button>" +

@@ -6419,6 +6419,16 @@ async function main() {
     return noScript && pool === want && want >= 20 && xw.pictureKey("v0034") === "v0034" && xw.pictureKey("v1632") === "v0786"
       && words.every(w => pics[w.pic]) && new Set(words.map(w => w.pic)).size === words.length;
   })());
+  check("the Pictures setup says how many of Words from's words have pictures: all of Fruits + Vegetables, only some once Numbers joins", (() => {
+    xwSetup();
+    const line = () => (document.querySelector("#fcPanelGames .fc-gs-count") || {}).textContent;
+    const all = line();
+    xwSource(picIds.concat(picT.find(t => t.title === "Numbers").id));
+    xwSetup();
+    const some = line(), m = /^(\d+) of these (\d+) words have pictures\.$/.exec(some || "");
+    xwSource(picIds);
+    return /^All \d+ words have pictures\.$/.test(all || "") && !!m && Number(m[1]) < Number(m[2]);
+  })());
   check("a verb plays in Pictures in its dictionary form only: 食べる with its furigana, never \"食べる / 食べます\"", (() => {
     const html = xw.pictureWordHtml({ id: "v0139", answer: "たべる" });
     const box = document.createElement("div");
