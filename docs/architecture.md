@@ -689,6 +689,9 @@ Web Speech.
   It keys on the row's particle segment, not the text, so 歯 (は) keeps "ha";
   inside a phrase the voice reads particles right by itself. Every speaker
   and auto-play (tables, flashcards, puzzles, games) goes through it.
+  Beside the rows' readings the script also collects a counter's `counts`
+  (the Counters grid's 1-10 + 何 tiles) and each kanji's `on` / `kun`
+  readings as its sheet speaks them (hiragana, okurigana dot dropped).
 - **Regenerating** (from the GitHub Actions tab, "Generate pronunciation
   audio" workflow):
   1. Run with mode `preview` — asks the engine's own `GET /speakers` for its
