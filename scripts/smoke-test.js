@@ -3860,7 +3860,9 @@ async function main() {
     [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games|Library"
     && [...document.querySelectorAll("#flashcardsPage .fc-titlebar-btn")].map(b => b.textContent).join("|") === "Settings|Help");
   document.querySelector('.fc-tab[data-tab="manage"]').click();
+  const libraryHash = window.location.hash;
   fcOpenPushed("settings");
+  const settingsHash = window.location.hash;
   check("Settings opens as a pushed screen: its own title, a Back button, no segmented control",
     document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings"
     && !!document.getElementById("fcBack") && !document.querySelector("#flashcardsPage .fc-tabs"));
@@ -3885,6 +3887,17 @@ async function main() {
   }
   document.getElementById("fcBack").click();
   check("Back returns to the segment you came from", document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "manage");
+  check("each segment has its own address: Library is #practice/library, a pushed screen keeps it, #practice/games opens Games, the Dashboard is plain #practice", (() => {
+    const lengthBefore = window.history.length;
+    window.location.hash = "#practice/games";
+    window.dispatchEvent(new window.Event("popstate"));
+    const games = document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "games";
+    document.querySelector('.fc-tab[data-tab="dashboard"]').click();
+    const dashHash = window.location.hash;
+    document.querySelector('.fc-tab[data-tab="manage"]').click();
+    return libraryHash === "#practice/library" && settingsHash === "#practice/library" && games && dashHash === "#practice"
+      && window.location.hash === "#practice/library" && window.history.length === lengthBefore + 1;
+  })());
   fcStats();
 
   await flush(); // let the async weekly-activity load resolve and re-render
