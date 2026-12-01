@@ -6987,6 +6987,11 @@ async function main() {
       && fc.otherWordHint(easy, "en-ro", "takai") === ""
       && fc.otherWordHint(easy, "jp-ro", "kantan") === "";
   })());
+  check("an article in front of a meaning another word shares still counts (a teacher on 先生, which きょうし also means)", (() => {
+    const sensei = Object.values(vocabIndex).find(e => e.englishDisplay === "teacher" && e.romajiDisplay === "sensei");
+    return !!sensei && fc.checkAnswer(sensei, "jp-en", "a teacher") && fc.checkAnswer(sensei, "jp-en", "the teacher")
+      && fc.checkAnswer(sensei, "jp-en", "teacher") && !fc.checkAnswer(sensei, "jp-en", "a student");
+  })());
   check("one letter off on an English answer gets a spelling hint, not a grade (bannana, strawbery)", (() => {
     const banana = Object.values(vocabIndex).find(e => e.englishDisplay === "banana");
     const berry = Object.values(vocabIndex).find(e => e.englishDisplay === "strawberry");

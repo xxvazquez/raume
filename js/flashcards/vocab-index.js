@@ -26,10 +26,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       .replace(/[ēê]/g, "e").replace(/[ōô]/g, "o");
   }
 
-  // Long vowels can't be typed on a normal keyboard, so answer-checking is
-  // length-insensitive: after the macrons are folded (ō -> o), "ou"/"oo" ->
-  // "o", any doubled vowel -> single. Applied to BOTH the stored answer and
-  // the typed one, so "koohii" / "kouhii" / "kōhī" all compare equal.
+  // One long-vowel spelling to another ("ou"/"oo" -> "o", any doubled
+  // vowel -> single) -- for keying the units of the wrong-answer diff
+  // (romajiUnits). The answer check itself keeps the length (normalizeAnswer).
   function foldLongVowels(v) {
     return v.replace(/ou/g, "o").replace(/([aiueo])\1+/g, "$1");
   }
@@ -515,6 +514,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   function englishMatches(answers, norm, selfId) {
     var squashed = squashEnglish(norm);
     if (answers.some(function (a) { return a === norm || (squashed && squashEnglish(a) === squashed); })) return true;
+    // "a teacher" on 先生: the word under the article is this card's own,
+    // even when another card (きょうし) means it too.
+    var bare = norm.replace(ARTICLE, "");
+    if (bare !== norm && answers.indexOf(bare) !== -1) return true;
     var elsewhere = function (t) { return ownersOf(t).some(function (id) { return id !== selfId; }); };
     if (!squashed || elsewhere(norm) || elsewhere(norm.replace(ARTICLE, ""))) return false;
     var loose = looseEnglish(norm);
