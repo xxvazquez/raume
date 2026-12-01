@@ -276,8 +276,9 @@ window.RaumeStudy.flashcards.views = (function () {
         var tableIds = V.orderTables(cat, Object.keys(byCategory[cat]).map(function (k) {
           return { id: /^\d+$/.test(k) ? Number(k) : k, title: byCategory[cat][k].title };
         })).map(function (t) { return String(t.id); });
-        var totalInCategory = tableIds.reduce(function (n, k) { return n + byCategory[cat][k].ids.length; }, 0);
-        html += '<details open class="fc-manage-group"><summary class="fc-manage-group-title">' + window.RaumeStudy.vocab.categoryHeaderHtml(cat, totalInCategory) + "</summary>";
+        // The header counts the tables under it, as on the Vocabulary page;
+        // each table row already says its words ("N / M").
+        html += '<details open class="fc-manage-group"><summary class="fc-manage-group-title">' + window.RaumeStudy.vocab.categoryHeaderHtml(cat, tableIds.length) + "</summary>";
         // Bulk add for the whole category -- the "no way to add more than one
         // table at once" gap. Only worth showing when more than one table
         // still has words left to add. It's the card's last row, an iOS
