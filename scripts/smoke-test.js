@@ -2991,6 +2991,9 @@ async function main() {
     return g.length === 4 && g.every(d => !d.open && !!d.querySelector("summary h3") && !!d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
   })());
   check("it ends with the Ko-fi support link, opening in a new tab", (() => { const a = document.querySelector("#helpPage .help-support"); return !!a && a.href === "https://ko-fi.com/raume" && a.target === "_blank"; })());
+  check("the version line sits once, at the foot of Help, not under every page",
+    !document.querySelector(".site-footer") && document.querySelectorAll(".help-version").length === 1
+      && document.querySelector("#helpPage > .help-version:last-of-type") === document.querySelector("#helpPage > p:last-of-type"));
   check("its content is a real rundown, not a stub", document.querySelectorAll("#helpPage h3").length >= 3 && /Furigana/.test(document.getElementById("helpPage").textContent));
   check("no nav link is active on the Help page", !document.querySelector('#siteNav .site-nav-link.active'));
   check("the help button reflects the active state", helpBtn.classList.contains("active"));

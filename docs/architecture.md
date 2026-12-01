@@ -317,8 +317,8 @@ sheet reuses the table picker's `.tpick` glass sheet.
   reports aren't moved into an account on sign-in — the two modes never mix.
 - **A report:** `screen` (e.g. "Practice › Games › Word chain"; from Help,
   the screen Help was opened from), `body`, `device` (OS version, window
-  size, home-screen app or browser, theme), `build` (the footer's build
-  stamp), `screenshot` (a JPEG data URL, ≤1600px long side), `fixed` /
+  size, home-screen app or browser, theme), `build` (Help's version
+  line), `screenshot` (a JPEG data URL, ≤1600px long side), `fixed` /
   `fixed_at`, `created_at`.
 
 ### Reading all of an account's rows
@@ -899,7 +899,7 @@ fails, since it would silently read as ichidan in the UI.
 Pushing `main` triggers the GitHub Pages workflow
 (`.github/workflows/pages.yml`), which swaps the cache-busting token for each
 asset's content hash (`node scripts/stamp-asset-versions.js`), puts the commit
-SHA in the service-worker cache name, stamps the footer's version line (the text between
+SHA in the service-worker cache name, stamps Help's version line (the text between
 `<!--build-->` and `<!--/build-->` in `index.html` becomes
 "Version 1.0 (512) · 2 Oct 2026, 22:09 CEST" — `package.json`'s `version`
 (a trailing `.0` dropped), the build number (`git rev-list --count HEAD`, so the

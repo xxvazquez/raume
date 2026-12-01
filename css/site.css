@@ -456,12 +456,6 @@ body {
   border-radius: var(--radius-sheet);
 }
 
-/* The build stamp under every page: version + deploy date, one quiet line. */
-.site-footer {
-  padding: 20px 16px 24px; text-align: center;
-  color: var(--faint); font-size: var(--fs-micro); line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
 
 /* --- Masthead: the header of a reference book, not a hero ---------- */
 .masthead {
@@ -2623,6 +2617,12 @@ body.tpick-open { overflow: hidden; }
 .help-legal-row::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
 @media (hover: hover) { .help-legal-row:hover { background-color: var(--row-hover); } }
 .help-legal-val { margin-left: auto; color: var(--muted); text-align: right; }
+/* The version line closing Help -- centred, quiet, like the foot of an iOS
+   app's About screen. */
+.page-help .help-version {
+  margin: 28px 16px 0; text-align: center;
+  color: var(--faint); font-size: var(--fs-micro); line-height: 1.4; font-variant-numeric: tabular-nums;
+}
 .page-help .help-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .help-group summary {
   position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none;
@@ -4825,7 +4825,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     --section: #555; --section-strong: #444;
     --particle: #1b1b1b; /* on paper a particle reads by its bold weight alone */
   }
-  .masthead, .site-nav, .compact-title, .screen-title, .vocab-toolbar, .cat-heading, .table-index, .site-footer { display: none !important; }
+  .masthead, .site-nav, .compact-title, .screen-title, .vocab-toolbar, .cat-heading, .table-index { display: none !important; }
   .app-frame { max-width: none; margin: 0; border: 0; border-radius: 0; }
   .page { padding: 0; }
   /* Undo the on-screen short-section centering above -- a printed page has
@@ -6444,7 +6444,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    chrome hidden app-wide. */
 body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
   :is(.masthead, .site-nav, #flashcardsPage > .fc-titlebar, #flashcardsPage > .fc-back,
-      #flashcardsPage > .fc-sync-chip, #flashcardsPage > .fc-sync-detail, #flashcardsPage > .fc-tabs, .site-footer) {
+      #flashcardsPage > .fc-sync-chip, #flashcardsPage > .fc-sync-detail, #flashcardsPage > .fc-tabs) {
   display: none;
 }
 
