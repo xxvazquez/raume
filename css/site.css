@@ -3808,8 +3808,8 @@ body.hide-english .dir-pic { visibility: hidden; }
 /* Adjectives as opposites (view: "opposites"; render.js oppositesCell). A
    6-column grid, each opposite group on a row of its own -- a pair two
    tiles of three columns, a group of three (安い 高い 低い) three of two --
-   then "Word pairs" and "On their own" (the colours, then the rest, three
-   a row), the tbody's ::before / ::after. A tile is the row's cell itself
+   then "On their own" (the colours, then the rest, three a row), the
+   tbody's ::before. A tile is the row's cell itself
    (the <tr> is display: contents), so the order is .opp-o* on the cell and
    the list keeps its A-Z. A group's first tile starts a row, so a word the
    level filter hides never pulls the next pair's half up beside it. The
@@ -3825,12 +3825,9 @@ body.hide-english .dir-pic { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-2.opp-first { grid-column: 1 / span 3; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-3.opp-first { grid-column: 1 / span 2; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-solo { order: 200; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before,
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::after {
-    grid-column: 1 / -1; margin: 10px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before {
+    content: "On their own"; order: 65; grid-column: 1 / -1; margin: 10px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
   }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before { content: "Word pairs"; order: 61; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::after { content: "On their own"; order: 66; }
   .opp-o1 { order: 1; } .opp-o2 { order: 2; } .opp-o3 { order: 3; } .opp-o4 { order: 4; } .opp-o5 { order: 5; } .opp-o6 { order: 6; }
   .opp-o7 { order: 7; } .opp-o8 { order: 8; } .opp-o9 { order: 9; } .opp-o10 { order: 10; } .opp-o11 { order: 11; } .opp-o12 { order: 12; }
   .opp-o13 { order: 13; } .opp-o14 { order: 14; } .opp-o15 { order: 15; } .opp-o16 { order: 16; } .opp-o17 { order: 17; } .opp-o18 { order: 18; }

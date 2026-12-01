@@ -296,9 +296,8 @@ word too, so the words of a row line up. The drawings are the Pictures
 game's style (raume's own, `data/pictures.js` `RaumeStudy.data.opposites`), a
 pair showing one thing two ways -- the same ball big and small, one pencil
 long and short, a heart whole and broken -- so the difference is the only
-thing that changes. Then two header lines in the Compass voice (12px
-`--faint`): **Word pairs** (opposites no drawing can say, no picture) and
-**On their own** (the four colours, drawn, two a row, then the rest A-Z,
+thing that changes. Then one header line in the Compass voice (12px
+`--faint`): **On their own** (the four colours, drawn, two a row, then the rest A-Z,
 three a row, no picture). A tapped word shows its romaji.
 
 ### Transport pictures

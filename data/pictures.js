@@ -224,6 +224,11 @@ window.RaumeStudy.data.opposites = (function () {
       '<path d="M36 36h16v18c0 3-2 5-4 5s-4-2-4-5v-6c0-2-2-3-4-3s-4-1-4-4Z" fill="' + c + '"' + line + '/>' +
       '<ellipse cx="50" cy="36" rx="22" ry="7" fill="#9aa3ad"/><ellipse cx="50" cy="36" rx="19" ry="5.5" fill="' + c + '"' + line + '/>';
   }
+  // A test paper: a name line, then three answers, each marked by mark(y).
+  function test(mark) {
+    return sh(28) + '<rect x="24" y="12" width="52" height="72" rx="3"' + W + '/><path d="M30 22h18" stroke="#7e8892" stroke-width="2" stroke-linecap="round"/>' +
+      [40, 56, 72].map(function (y) { return '<path d="M30 ' + y + 'h18" stroke="#8493a3" stroke-width="2" stroke-linecap="round"/>' + mark(y); }).join('');
+  }
   function gesture(arms) {
     return sh(22) + '<path d="M36 86V62c0-10 28-10 28 0v24Z" fill="#7093be"/>' + arms + '<circle cx="50" cy="44" r="11" fill="#f2cba8"/><path d="M39 44a11 11 0 0 1 22 0c-4-4-8-5-11-5s-7 1-11 5Z" fill="#3b2f2a"/><circle cx="46" cy="46" r="1.4" fill="#3b3532"/><circle cx="54" cy="46" r="1.4" fill="#3b3532"/>';
   }
@@ -321,7 +326,18 @@ window.RaumeStudy.data.opposites = (function () {
     v1013: sh(24) + '<path d="M30 30l-8-18 16 10ZM70 30l8-18-16 10Z" fill="#e8cfa6"/><circle cx="50" cy="52" r="30" fill="#d0584e"/><path d="M22 40c4-14 14-22 28-22s24 8 28 22c-6-6-14-8-14-8l-6 6-8-6-8 6-6-6s-8 2-14 8Z" fill="#3b2f2a"/><path d="M34 44l12 6M66 44l-12 6" stroke="#3b2f2a" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="54" r="4" fill="#f0c94b"/><circle cx="60" cy="54" r="4" fill="#f0c94b"/><path d="M36 66c8 6 20 6 28 0v6c-8 6-20 6-28 0Z" fill="#7a3a32"/><path d="M38 67l3 6 3-5M62 67l-3 6-3-5" fill="#fff"/>',
     // all right / no good: ○ and × with the arms
     v0681: gesture('<path d="M38 64c-12-6-16-22-6-34 6-8 14-8 18-8s12 0 18 8c10 12 6 28-6 34" stroke="#7093be" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="50" cy="22" r="4" fill="#f2cba8"/>'),
-    v1424: gesture('') + '<path d="M28 82l44-32M72 82L28 50" stroke="#3f5f86" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="49" r="5" fill="#f2cba8"/><circle cx="74" cy="49" r="5" fill="#f2cba8"/>'
+    v1424: gesture('') + '<path d="M28 82l44-32M72 82L28 50" stroke="#3f5f86" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="49" r="5" fill="#f2cba8"/><circle cx="74" cy="49" r="5" fill="#f2cba8"/>',
+    // good at / bad at: the same test paper, all ○ with a hanamaru, or all ×
+    v1487: test(function (y) { return '<circle cx="62" cy="' + y + '" r="6.5" stroke="#d0584e" stroke-width="3" fill="none"/>'; }) +
+      '<g transform="translate(70 20)" stroke="#d0584e" stroke-width="2" fill="none"><path d="M-1.5 0a1.5 1.5 0 1 1 3 0a3.5 3.5 0 1 1-7 0a5.5 5.5 0 1 1 11 0"/>' +
+      [0, 60, 120, 180, 240, 300].map(function (d) { var a = d * Math.PI / 180; return '<circle cx="' + (9 * Math.cos(a)).toFixed(1) + '" cy="' + (9 * Math.sin(a)).toFixed(1) + '" r="3.2"/>'; }).join('') + '</g>',
+    v1488: test(function (y) { return '<path d="M56 ' + (y - 6) + 'l12 12M68 ' + (y - 6) + 'l-12 12" stroke="#d0584e" stroke-width="3" stroke-linecap="round"/>'; }),
+    // convenient / inconvenient: up to the top floor -- a lift, or the long stairs
+    v0526: sh(30) + '<rect x="24" y="12" width="44" height="74" rx="2" fill="#7e8892"/><rect x="40" y="15" width="12" height="6" rx="1" fill="#3d4650"/><path d="M46 16l3 4h-6Z" fill="#e3c35a"/>' +
+      '<rect x="29" y="24" width="34" height="62" fill="#f0d78a"/>' + person(46, 34, "#729d84") + '<rect x="29" y="24" width="8" height="62"' + W + '/><rect x="55" y="24" width="8" height="62"' + W + '/>' +
+      '<rect x="72" y="44" width="10" height="20" rx="2" fill="#3d4650"/><path d="M77 47l3 4h-6ZM77 61l3-4h-6Z" fill="#fff"/>',
+    v0687: sh(40) + '<path d="M26 86V76H37V66H48V56H59V46H70V36H81V26H90V86Z" fill="#9a7b5a"/><path d="M26 76H37M37 66H48M48 56H59M59 46H70M70 36H81M81 26H90" stroke="#c9a66b" stroke-width="2.5"/>' +
+      person(17, 36, "#729d84") + '<rect x="22" y="70" width="10" height="13" rx="2" fill="#5f6a76"/><path d="M24 70v-3h6v3" stroke="#5f6a76" stroke-width="1.5" fill="none"/>'
   };
 })();
 // Months -- Months of the Year's Year view (js/vocab/render.js monthsCell),
