@@ -110,14 +110,25 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Kick off the two slow reads both screens draw from (the week's reviews
   // for the streak and charts, the review insights for Missed today and
   // Words to review); each rerenders once it lands.
+  // A read that lands after invalidateInsights() has started a newer one
+  // (the first sync finishing, a review) is dropped: it was made from the
+  // older cache, and landing last it would overwrite the fresh result.
   function loadDashData() {
+    var gen = dashGen;
+    function current() { return gen === dashGen; }
     if (weeklyActivity === null && !weeklyActivityLoading) {
       weeklyActivityLoading = true;
-      loadWeeklyActivity().catch(function () { weeklyActivity = []; }).then(function () { weeklyActivityLoading = false; rerender(); });
+      loadWeeklyActivity().catch(function () { return []; }).then(function (days) {
+        if (!current()) return;
+        weeklyActivity = days; weeklyActivityLoading = false; rerender();
+      });
     }
     if (reviewInsights === null && !reviewInsightsLoading) {
       reviewInsightsLoading = true;
-      loadReviewInsights().catch(function () { reviewInsights = emptyInsights(); }).then(function () { reviewInsightsLoading = false; rerender(); });
+      loadReviewInsights().catch(function () { return { events: null, insights: emptyInsights() }; }).then(function (r) {
+        if (!current()) return;
+        reviewEvents = r.events; reviewInsights = r.insights; reviewInsightsLoading = false; rerender();
+      });
     }
   }
   var STATS_ROW_TILE = ["blue", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'];
@@ -900,7 +911,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Drops every cached derived-history view. Callers always want the weekly
   // chart refreshed alongside the insights (sign-in, mode switch, a new
   // review, the outbox draining), so both are cleared together.
+  var dashGen = 0;
   function invalidateInsights() {
+    dashGen++;
     reviewInsights = null; reviewEvents = null; reviewInsightsLoading = false;
     weeklyActivity = null; weeklyActivityLoading = false;
   }
@@ -995,8 +1008,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return events.concat(outboxReviewEvents(synced));
   }
   async function loadReviewInsights() {
-    if (!reviewEvents) reviewEvents = await fetchReviewEvents();
-    reviewInsights = computeInsights(reviewEvents);
+    var events = reviewEvents || await fetchReviewEvents();
+    return { events: events, insights: computeInsights(events) };
   }
   function last7DaysFromCounts(counts) {
     var days = [];
@@ -1011,8 +1024,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var counts = {};
     if (isGuestMode()) {
       getCache().reviewLogs.forEach(function (r) { counts[r.date] = (counts[r.date] || 0) + 1; });
-      weeklyActivity = last7DaysFromCounts(counts);
-      return;
+      return last7DaysFromCounts(counts);
     }
     var synced = {};
     try {
@@ -1033,7 +1045,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       var key = localDateStr(new Date(e.ts));
       counts[key] = (counts[key] || 0) + 1;
     });
-    weeklyActivity = last7DaysFromCounts(counts);
+    return last7DaysFromCounts(counts);
   }
 
   // -----------------------------------------------------------------------
