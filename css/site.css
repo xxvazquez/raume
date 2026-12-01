@@ -3300,6 +3300,7 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
 }
 .kanji-okuri, .kanji-sep { color: var(--faint); }
 .kanji-on, .kanji-kun { display: block; }
+.kanji-r { white-space: nowrap; }
 /* ・ is set full width -- its side bearings read as gaps around the dot
    ("なな ・ ななつ"); pull them in so the group reads as one list. */
 .kanji-readings .kanji-sep { margin: 0 -.3em; }

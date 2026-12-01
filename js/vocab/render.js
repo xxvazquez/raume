@@ -964,9 +964,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function kanjiRow(row) {
     var ch = row.jp[0].kanji;
     // On readings on one line, kun on the next, ・ between readings in a
-    // group -- so ジュウ and とお never read as one word.
+    // group -- so ジュウ and とお never read as one word. Each reading is
+    // one unbreakable piece: a narrow tile wraps between readings, never
+    // inside one (すくな / い).
     var sep = '<span class="kanji-sep">・</span>';
-    var on = (row.on || []).map(kanjiReadingHtml).join(sep), kun = (row.kun || []).map(kanjiReadingHtml).join(sep);
+    var piece = function (r) { return '<span class="kanji-r">' + kanjiReadingHtml(r) + '</span>'; };
+    var on = (row.on || []).map(piece).join(sep), kun = (row.kun || []).map(piece).join(sep);
     var readings = (on ? '<span class="kanji-on">' + on + '</span>' : '') + (kun ? '<span class="kanji-kun">' + kun + '</span>' : '');
     var known = window.RaumeStudy.knownKanji && window.RaumeStudy.knownKanji.isKnown(row.id);
     return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + ' class="kanji-tile' + (known ? ' kanji-known' : '') + '" tabindex="0" aria-haspopup="dialog">' +
