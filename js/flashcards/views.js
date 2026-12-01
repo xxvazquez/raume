@@ -626,36 +626,30 @@ window.RaumeStudy.flashcards.views = (function () {
       "The number on raume’s icon: the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — you’re asked when you turn it on.");
   }
   // Study directions as iOS Settings would put them: grouped by what the
-  // card shows, each row named for what I do, a grey example under it, a
-  // switch. [direction, title, example] -- the example's Japanese in kana.
+  // card shows, one line per row named for what I do, a switch. What needs
+  // saying waits behind its group's ⓘ, once. [header, [[direction, name]], ⓘ]
   var DIRECTION_GROUPS = [
-    ["Japanese word", [["jp-en", "Meaning", "See ぶどう, type grapes"], ["jp-ro", "Reading", "See ぶどう, type budō"]]],
-    ["Romaji", [["ro-en", "Meaning", "See budō, type grapes"]]],
-    ["English meaning", [["en-ro", "Say it in romaji", ""], ["en-wr", "Write it in kana", "By hand, stroke by stroke"], ["en-wk", "Write it in kanji", "By hand, stroke by stroke"]]],
-    ["Verbs", [["jp-vf", "Polite forms", "たべません, たべました, たべて"], ["jp-vn", "Plain forms", "たべない, たべた"]]],
-    ["Pictures", [["pi-ro", "Name the picture", ""]]]
+    ["Japanese word", [["jp-en", "Meaning"], ["jp-ro", "Reading"]],
+      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress."],
+    ["Romaji", [["ro-en", "Meaning"]], ""],
+    ["English meaning", [["en-ro", "Say it in romaji"], ["en-wr", "Write it in kana"], ["en-wk", "Write it in kanji"]],
+      "Write it in kana and Write it in kanji are drawn by hand on a pad, stroke by stroke. Only words with stroke data for every character."],
+    ["Verbs", [["jp-vf", "Polite forms"], ["jp-vn", "Plain forms"]],
+      "One card per verb, a different form each review, typed in romaji. Polite: たべません, たべました, たべて. Plain: たべない, たべた."],
+    ["Pictures", [["pi-ro", "Name the picture"]], "A word’s drawing; I type the word. Only words with a picture."]
   ];
-  // The two cards answered in romaji say kana while Answer in kana is on.
-  function directionExample(d) {
-    var kana = store.answerInKana();
-    if (d === "en-ro") return kana ? "See grapes, type ぶどう" : "See grapes, type budō";
-    if (d === "pi-ro") return kana ? "Type its word in kana" : "Type its word in romaji";
-    return "";
-  }
   function directionRowHtml(r, s) {
-    var d = r[0], sub = r[2] || directionExample(d);
+    var d = r[0];
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
-    return '<label class="set-row set-dir"><span class="set-dir-text"><span>' + esc(r[1]) + "</span>" +
-      '<span class="set-sub" data-example="' + d + '"' + (/[ぁ-ん]/.test(sub) ? ' lang="ja"' : "") + ">" + esc(sub) + "</span></span>" +
+    return '<label class="set-row set-dir"><span class="set-label">' + esc(r[1]) + "</span>" +
       '<input type="checkbox" class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
   }
   function renderSettings(panel) {
     var s = getCache().settings;
     var k = getKanaFsrs();
     panel.innerHTML =
-      DIRECTION_GROUPS.map(function (g, i) {
-        return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""),
-          i === 0 ? "Study now only deals the cards switched on here. Switching one off keeps its cards and progress." : "");
+      DIRECTION_GROUPS.map(function (g) {
+        return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
       }).join("") +
       '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
       setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana(), "kana"),
@@ -747,10 +741,6 @@ window.RaumeStudy.flashcards.views = (function () {
       }
       if (target.id === "fcAnswerKana") {
         store.setAnswerInKana(target.checked);
-        panel.querySelectorAll('.set-sub[data-example="en-ro"], .set-sub[data-example="pi-ro"]').forEach(function (el) {
-          el.textContent = directionExample(el.dataset.example);
-          if (/[ぁ-ん]/.test(el.textContent)) el.setAttribute("lang", "ja"); else el.removeAttribute("lang");
-        });
         var saved = document.getElementById("fcSettingsSaved");
         if (saved) saved.textContent = "Saved";
         return;
