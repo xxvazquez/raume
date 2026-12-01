@@ -3443,7 +3443,7 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 .cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
 /* Each month's season sign over its name, the Pictures well (--pic-ground)
    as in Transport's tiles. */
-.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
 body.hide-english .mon-pic { visibility: hidden; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
@@ -3754,7 +3754,7 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
    other picture in raume sits. */
 .dir-pic {
   flex: none; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 12px;
-  background: var(--pic-ground) var(--dir-img) center / 100% 100% no-repeat;
+  background: var(--tile-pic-ground) var(--dir-img) center / 100% 100% no-repeat;
 }
 .dir-rd { min-height: 14px; }
 .dir-rd { font-size: 11px; line-height: 1.25; color: var(--furigana); white-space: nowrap; }
@@ -3850,7 +3850,7 @@ body.hide-english .dir-pic { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
   padding: 8px 4px 9px; border-radius: inherit;
 }
-.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
 .opp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .opp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .opp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
@@ -3890,7 +3890,7 @@ body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
 /* The hidden <svg> shared.js measures Pictures drawings in: laid out (so
    getBBox works) but never seen or hit. */
 .pic-measure { position: absolute; left: -10000px; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none; }
-.tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+.tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
 .tp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .tp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .tp-n7 .tp-jp { font-size: 13px; }
@@ -4546,7 +4546,7 @@ button .particle[data-r], button .kr { cursor: inherit; }
   body:not(.no-progress-hl) #vocabulary tbody tr.known-row > td { background: var(--known-bg) !important; }
   body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row > td { background: var(--tricky-bg) !important; }
   /* A picture tile's cell is display: contents (nothing to paint), so the
-     tile itself takes the wash; the drawing keeps its own grey square.
+     tile itself takes the wash.
      Known's green is mixed into the grey tile, not the white card, or it
      barely shows beside the grey tiles round it. */
   body:not(.no-progress-hl) #vocabulary tbody tr.known-row .tp-btn { background: color-mix(in srgb, var(--tile-green) 24%, var(--group-ground)); }
@@ -5547,6 +5547,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    faces would vanish. */
 :root { --pic-ground: #eef0f4; }
 :root[data-theme="dark"] { --pic-ground: #c3c7cf; }
+/* A shape view's tile (Pictures, Transport, Opposites, Directions, the
+   Year) is grey already, so in light its drawing sits straight on it, no
+   square of a second grey; in dark the tile is too dark for the drawings,
+   so they keep the well there. */
+:root { --tile-pic-ground: transparent; }
+:root[data-theme="dark"] { --tile-pic-ground: var(--pic-ground); }
 .fc-pic { display: block; width: 100%; height: 100%; }
 .fc-pic-big { width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
 .fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }
