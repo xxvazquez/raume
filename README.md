@@ -476,8 +476,9 @@ confetti; reduced motion is honoured.
 - Only words with a picture play — raume's own drawings (`data/pictures.js`),
   food, kitchen, tastes and textures, animals, clothes, transport, weather,
   nature, places, the body, the home, everyday things, shops, eating out,
-  free time, people, family, jobs, school, countries (their flags), capital
-  cities (their landmarks), famous places and verbs so far. Loanwords like バナナ count here: there's no English on screen to give
+  free time, people, family, jobs, school, greetings (the moment each is
+  said), countries (their flags), capital cities (their landmarks), famous
+  places and verbs so far. Loanwords like バナナ count here: there's no English on screen to give
   them away.
 - The other choices are other pictured words, from the same table first.
   End card and Stats as Listening's.
