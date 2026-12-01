@@ -6980,6 +6980,27 @@ async function main() {
       && fc.otherWordHint(easy, "en-ro", "takai") === ""
       && fc.otherWordHint(easy, "jp-ro", "kantan") === "";
   })());
+  check("one letter off on an English answer gets a spelling hint, not a grade (bannana, strawbery)", (() => {
+    const banana = Object.values(vocabIndex).find(e => e.englishDisplay === "banana");
+    const berry = Object.values(vocabIndex).find(e => e.englishDisplay === "strawberry");
+    const ok = s => /spelling/.test(s);
+    return !!banana && !!berry && !fc.checkAnswer(banana, "jp-en", "bannana")
+      && ok(fc.spellingHint(banana, "jp-en", "bannana")) && ok(fc.spellingHint(banana, "ro-en", "banan"))
+      && ok(fc.spellingHint(banana, "jp-en", "bnaana")) && ok(fc.spellingHint(berry, "jp-en", "strawbery"))
+      && fc.spellingHint(banana, "jp-en", "banana") === ""
+      && fc.spellingHint(banana, "jp-en", "bnnaa") === ""
+      && fc.spellingHint(banana, "jp-ro", "bannana") === "";
+  })());
+  check("no spelling hint when the typo is a word itself, has a number, or the word is short (horse, 25 minutes, mlik)", (() => {
+    const all = Object.values(vocabIndex);
+    const house = all.find(e => e.englishAnswers.indexOf("house") !== -1);
+    const twenty = all.find(e => e.englishAnswers.indexOf("20 minutes") !== -1);
+    const milk = all.find(e => e.englishAnswers.indexOf("milk") !== -1);
+    return !!house && all.some(e => e.englishAnswers.indexOf("horse") !== -1) && !!twenty && !!milk
+      && fc.spellingHint(house, "jp-en", "horse") === "" && /spelling/.test(fc.spellingHint(house, "jp-en", "huose"))
+      && fc.spellingHint(twenty, "jp-en", "25 minutes") === ""
+      && fc.spellingHint(milk, "jp-en", "mlik") === "";
+  })());
   const listenEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "to hear, to listen, to ask");
   check("multi-answer English fields accept any listed alternative", !!listenEntry && fc.checkAnswer(listenEntry, "jp-en", "listen") && fc.checkAnswer(listenEntry, "jp-en", "ask"));
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
