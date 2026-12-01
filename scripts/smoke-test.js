@@ -5573,15 +5573,17 @@ async function main() {
     return same(xw.matchRounds(10), [5, 5]) && same(xw.matchRounds(15), [5, 5, 5]) && same(xw.matchRounds(6), [6])
       && forty.reduce((a, b) => a + b, 0) === 40 && forty.every(n => n <= 6 && n >= 5);
   })());
-  check("Puzzles offers only the grid styles; Match and Listening live in their own Games tab, which opens on its own setup screen", (() => {
+  check("Puzzles offers only the grid styles; Match and Listening live in their own Games tab, which opens on its own setup screen, every style marked by its own hue tile", (() => {
     const opts = sel => [...document.querySelectorAll(sel + " .fc-gs-radio")].map(o => o.value).join("|");
+    const tiled = sel => { const rows = [...document.querySelectorAll(sel + " .fc-gs-mode")], hues = rows.map(r => (r.querySelector(".set-tile[data-tile] svg") || {}).parentNode); return rows.length > 0 && hues.every(Boolean) && new Set(hues.map(t => t.dataset.tile)).size === rows.length; };
     xwSetup();
-    const puzzles = opts("#fcPanelCrosswords");
+    const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
     return puzzles === "crossword|arroword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|oddone|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
-      && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent);
+      && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
+      && puzzlesTiled && tiled("#fcPanelGames");
   })());
   xwStart();
   const mtTile = (side, i) => document.querySelector('#fcPanelGames .fc-mt-tile[data-side="' + side + '"][data-i="' + i + '"]');
@@ -5728,11 +5730,14 @@ async function main() {
       && (kanjiItem === -1 || shown.includes("（"));
   })());
   xwPick("mode", "crossword");
-  check("a crossword doesn't offer Japanese (a square can't take a whole kanji) -- it falls back to Hiragana", (() => {
+  check("a crossword doesn't offer Japanese (a square can't take a whole kanji) -- it plays in Hiragana, keeping Japanese as my pick for Word search", (() => {
     xwSetup();
     const opts = [...document.querySelectorAll('#fcPanelCrosswords .fc-gs-opt[data-pick="script"]')].map(o => o.dataset.value);
+    const ticked = document.querySelector('#fcPanelCrosswords .fc-gs-opt[data-pick="script"][aria-checked="true"]');
     xwStart();
-    return xw.state.script === "hiragana" && opts.indexOf("native") === -1 && opts.indexOf("hiragana") !== -1;
+    return xw.state.script === "native" && !!ticked && ticked.dataset.value === "hiragana"
+      && opts.indexOf("native") === -1 && opts.indexOf("hiragana") !== -1
+      && xw.state.puzzle.placements.every(p => /^[ぁ-ゖー]+$/.test(p.answer));
   })());
   xwPick("script", "romaji");
 
@@ -5858,12 +5863,15 @@ async function main() {
       && [...q.chars].sort().join() === q.tiles.filter(c => q.chars.includes(c)).sort().join()
       && kd.length === 3 && kd.every(c => /^[ァ-ヶ]$/.test(c) && !"コーヒ".includes(c));
   })());
+  const scriptBeforeKt = xw.state.script;
   xwPick("mode", "kanatiles");
-  check("Kana tiles offers only Hiragana / Katakana (it spells in kana), falling back to Hiragana, and only words really written that way", (() => {
+  check("Kana tiles offers only Hiragana / Katakana (it spells in kana), falling back to Hiragana for its rounds without overwriting my Script, and only words really written that way", (() => {
     xwSetup();
     const opts = [...document.querySelectorAll('#fcPanelGames .fc-gs-opt[data-pick="script"]')].map(o => o.dataset.value).join("|");
+    const ticked = document.querySelector('#fcPanelGames .fc-gs-opt[data-pick="script"][aria-checked="true"]');
     xwStart();
-    return opts === "hiragana|katakana" && xw.state.script === "hiragana"
+    return opts === "hiragana|katakana" && !!ticked && ticked.dataset.value === "hiragana"
+      && scriptBeforeKt !== "hiragana" && xw.state.script === scriptBeforeKt
       && xw.state.puzzle.questions.every(q => /^[ぁ-ゖー]+$/.test(q.word.answer));
   })());
   const ktQ = () => document.querySelector("#fcPanelGames .fc-kt-clue").textContent;
