@@ -917,9 +917,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // tag each so CSS can tint the two consistently down the Japanese column
   // (each form carries its own speaker + romaji reveal).
   var VERB_FORM_CLASS = ['verb-form-plain', 'verb-form-polite'];
-  function verbPairRow(row) {
+  // In the Pictures view a verb's tile is its dictionary form.
+  function verbPairRow(row, view) {
     var jp = row.forms.map(function (f, fi) { return '<div class="verb-form ' + (VERB_FORM_CLASS[fi] || '') + '"><div class="jp-line"><span class="jpword"' + romajiAttr(f.romaji) + '>' + jpGroupedSegments(f.jp) + '</span>' + speakButton(jpSpokenOf(f.jp)) + '</div></div>'; }).join('') + verbNote(row);
-    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + levelNote(row), row.enNote) + '</tr>';
+    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + levelNote(row), row.enNote) +
+      (view === 'pictures' ? picturesCell({ id: row.id, jp: row.forms[0].jp, romaji: row.forms[0].romaji, english: row.english, enNote: row.enNote }) : '') + '</tr>';
   }
   // A kanji row (the Kanji section): drawn as a tile in a grid -- the
   // character large, its readings and first meaning small under it
@@ -1159,7 +1161,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return rows.map(function (row) {
       var head = '';
       if (groupBy && row[groupBy] !== group) { group = row[groupBy]; head = groupHeadHtml(groupBy, group); }
-      return head + (row.type === 'verb-pair' ? verbPairRow(row) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row, view));
+      return head + (row.type === 'verb-pair' ? verbPairRow(row, view) : row.type === 'kanji' ? kanjiRow(row) : wordRow(row, view));
     }).join('\n    ');
   }
   // A table with groupBy (Verbs: "verbClass") lists its rows group by group
