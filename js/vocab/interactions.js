@@ -1546,7 +1546,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
     let preSearch = null;
     let lastSearchRows = 0;
-    function runSearch() {
+    function runSearch(typed) {
       // An iPhone keyboard types a curly apostrophe (o’clock); the tables use '.
       const q = input.value.trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
       // "n4" in the query, as a word of its own, is a level token ("n0":
@@ -1632,12 +1632,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // row, then the first table of my own it's in. raume's tables are
       // searched first so theirs is the one kept; a raume table I hid, or
       // a level filtered out, leaves the class row showing.
+      // Everything is ranked from the data first; only then are the tables
+      // with a match built and shown, best first (showResults).
       const seen = new Map();
       const passOrder = sections.map((section, originalIndex) => ({ section, originalIndex }))
         .sort((a, b) => isOwnTable(a.section) - isOwnTable(b.section) || a.originalIndex - b.originalIndex);
       passOrder.forEach(({ section, originalIndex }) => {
         const tbody = section.querySelector('tbody');
-        let sectionRows = 0, sectionBest = null;
         if (!q) {
           [...tbody.rows].forEach(row => row.classList.remove('search-hidden'));
           restoreOrder(tbody);
@@ -1650,15 +1651,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           return;
         }
         // A table the reader hid never turns up in results either.
-        // Ranked from the data; only a table with a match is built, then
-        // its rows are matched back to the results by id, in order.
         const userHidden = section.classList.contains('user-hidden');
         const own = isOwnTable(section);
         const results = vocab.tableRows(section.dataset.table).map((data, index) => {
           const info = infoFor(data);
           const hit = userHidden || (lvSet.length && lvSet.indexOf(info.level) === -1) ? { rank: null }
             : mq ? rankRow(info, mq, qx, prefixOnly, hide) : { rank: 0 };
-          const r = { data, index, hit, tr: null };
+          const r = { data, index, hit, tr: null, section };
           const kept = hit.rank !== null ? repeatOf(info, seen, own, r) : null;
           if (kept) {
             hit.rank = null;
@@ -1669,46 +1668,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           return r;
         });
         const matches = results.filter(r => r.hit.rank !== null);
-        if (matches.length) {
-          vocab.ensureRows(section);
-          const byId = new Map();
-          [...tbody.rows].sort(byOriginalIndex).forEach(tr => {
-            const k = tr.dataset.vocabId || '';
-            if (!byId.has(k)) byId.set(k, []);
-            byId.get(k).push(tr);
-          });
-          results.forEach(r => { const list = byId.get(r.data.id || ''); r.tr = list && list.length ? list.shift() : null; });
-        }
-        const ranked = [], shown = new Set();
-        matches.forEach(r => {
-          if (!r.tr) return;
-          shown.add(r.tr);
-          ranked.push({ row: r.tr, rank: r.hit.rank, index: r.index });
-          if (mq) highlightRow(r.tr, r.hit, mq);
-          sectionRows++;
-          if (sectionBest === null || r.hit.rank < sectionBest) sectionBest = r.hit.rank;
-        });
-        [...tbody.rows].forEach(tr => tr.classList.toggle('search-hidden', !shown.has(tr)));
-        ranked.sort((a, b) => a.rank - b.rank || a.index - b.index);
-        placeInOrder(tbody, ranked.map(r => r.row), [...tbody.rows].filter(row => !row.classList.contains('search-hidden')));
-
-        section.classList.remove('page-hidden');
-        section.classList.toggle('search-hidden', sectionRows === 0);
-        if (sectionRows > 0) { totalTables++; totalRows += sectionRows; expandSection(section); }
+        let best = null;
+        matches.forEach(r => { if (best === null || r.hit.rank < best) best = r.hit.rank; });
+        if (matches.length) { totalTables++; totalRows += matches.length; }
         // A sentence table (Everyday Sentences, or one of my own) follows the
         // word tables: "beer" finds the word first, then sentences using it.
-        sectionOrder.push({ section, rank: sectionBest === null ? Infinity : sectionBest, originalIndex, sentences: !!section.querySelector('table.vocab-sentences') });
-      });
-      // The row kept for a word names the tables of yours it stands for, under
-      // its meaning: the repeat is gone from the results, not from raume.
-      alsoRows.forEach(k => {
-        const cell = k.row.tr && k.row.tr.querySelector('.meaning-cell');
-        if (!cell) return;
-        const line = document.createElement('span');
-        line.className = 'search-also';
-        line.textContent = 'Also in: ' + k.also.join(', ');
-        cell.classList.add('has-also');
-        cell.appendChild(line);
+        sectionOrder.push({ section, rank: best === null ? Infinity : best, originalIndex, sentences: !!section.querySelector('table.vocab-sentences'), results, matches });
       });
       if (!q && preSearch) {
         document.body.classList.toggle('expand-all-mode', preSearch.expandAll);
@@ -1718,12 +1683,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       count.textContent = q ? totalRows + ' matching row' + (totalRows === 1 ? '' : 's') + ' · ' + totalTables + ' table' + (totalTables === 1 ? '' : 's') : '';
       lastSearchRows = totalRows;
       syncRecents();
-      if (vocab.updatePoliteVisibility) vocab.updatePoliteVisibility();
-      if (q) { if (vocab.updateAdjLegend) vocab.updateAdjLegend(); }
-      else if (vocab.syncTableIndexActive) vocab.syncTableIndexActive();
 
       // The best match overall should be first on the page; ties keep table order.
       const children = [...vocabHost.children];
+      const gen = ++searchGen;
       if (q) {
         // Tables with no match go last, behind every result: left between
         // two results (a word table and a sentence table), they split one
@@ -1731,9 +1694,84 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const unmatched = s => s.rank === Infinity ? 1 : 0;
         sectionOrder.sort((a, b) => (unmatched(a) - unmatched(b)) || (a.sentences - b.sentences) || a.rank - b.rank || a.originalIndex - b.originalIndex);
         placeInOrder(vocabHost, sectionOrder.map(s => s.section), children.filter(el => el.classList.contains('table-section')));
+        showInTurn(sectionOrder, { gen, mq, alsoRows, budget: typed ? 10 : Infinity });
       } else {
         placeInOrder(vocabHost, vocabOrder, children);
+        searchShown();
       }
+    }
+    // Building a table never opened is most of a search's cost (one
+    // letter opens ~45 of them, ~300 ms). Typed, the tables are built best
+    // first within a frame's budget and the rest over the next frames,
+    // below the ones already on screen, so nothing above them moves. A
+    // newer search stops an unfinished one.
+    let searchGen = 0;
+    function showInTurn(queue, job) {
+      const t0 = performance.now();
+      let i = 0;
+      for (; i < queue.length; i++) {
+        const s = queue[i];
+        if (s.matches.length && s.section.classList.contains('rows-pending') && performance.now() - t0 > job.budget) break;
+        showResults(s, job);
+      }
+      const rest = queue.slice(i);
+      // Unbuilt and not shown yet: no empty card in the results meanwhile.
+      rest.forEach(s => s.section.classList.add('search-hidden'));
+      searchShown();
+      if (!rest.length) return;
+      afterPaint(function () { if (job.gen === searchGen) showInTurn(rest, job); });
+    }
+    function afterPaint(fn) {
+      let done = false;
+      const once = function () { if (!done) { done = true; fn(); } };
+      requestAnimationFrame(function () { setTimeout(once, 0); });
+      setTimeout(once, 100);
+    }
+    function showResults(s, job) {
+      const section = s.section, tbody = section.querySelector('tbody');
+      if (s.matches.length) {
+        // Only a table with a match is built, then its rows are matched
+        // back to the results by id, in order.
+        vocab.ensureRows(section);
+        const byId = new Map();
+        [...tbody.rows].sort(byOriginalIndex).forEach(tr => {
+          const k = tr.dataset.vocabId || '';
+          if (!byId.has(k)) byId.set(k, []);
+          byId.get(k).push(tr);
+        });
+        s.results.forEach(r => { const list = byId.get(r.data.id || ''); r.tr = list && list.length ? list.shift() : null; });
+      }
+      const ranked = [], shown = new Set();
+      s.matches.forEach(r => {
+        if (!r.tr) return;
+        shown.add(r.tr);
+        ranked.push({ row: r.tr, rank: r.hit.rank, index: r.index });
+        if (job.mq) highlightRow(r.tr, r.hit, job.mq);
+      });
+      [...tbody.rows].forEach(tr => tr.classList.toggle('search-hidden', !shown.has(tr)));
+      ranked.sort((a, b) => a.rank - b.rank || a.index - b.index);
+      placeInOrder(tbody, ranked.map(r => r.row), [...tbody.rows].filter(row => !row.classList.contains('search-hidden')));
+      section.classList.remove('page-hidden');
+      section.classList.toggle('search-hidden', shown.size === 0);
+      if (shown.size) expandSection(section);
+      // The row kept for a word names the tables of yours it stands for, under
+      // its meaning: the repeat is gone from the results, not from raume.
+      job.alsoRows.forEach(k => {
+        if (k.row.section !== section) return;
+        const cell = k.row.tr && k.row.tr.querySelector('.meaning-cell');
+        if (!cell) return;
+        const line = document.createElement('span');
+        line.className = 'search-also';
+        line.textContent = 'Also in: ' + k.also.join(', ');
+        cell.classList.add('has-also');
+        cell.appendChild(line);
+      });
+    }
+    // What hangs off the rows on screen, once they've changed.
+    function searchShown() {
+      if (vocab.updatePoliteVisibility) vocab.updatePoliteVisibility();
+      if (document.body.classList.contains('is-searching')) { if (vocab.updateAdjLegend) vocab.updateAdjLegend(); }
+      else if (vocab.syncTableIndexActive) vocab.syncTableIndexActive();
     }
     vocab.refreshSearch = function () { if (input.value.trim()) runSearch(); };
     vocab.clearSearchQuery = function () {
@@ -1755,7 +1793,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function queuedSearch() {
       if (!searchQueued) return;
       searchQueued = false;
-      runSearch();
+      runSearch(true);
     }
     input.addEventListener('input', function (event) {
       if (!event.isTrusted) { runSearch(); return; }
