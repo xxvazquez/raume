@@ -5561,7 +5561,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 :root { --pic-ground: transparent; }
 :root[data-theme="dark"] { --pic-ground: #c3c7cf; }
 .fc-pic { display: block; width: 100%; height: 100%; }
-.fc-pic-big { width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
+.fc-pic-big { flex: none; width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
+/* Type it: the answer's lines wait in place, unseen, so the card never
+   changes size when they show. */
+.fc-pic-veiled { visibility: hidden; }
 /* Pictures › Type it: Word chain's field under the picture, ringed green or
    coral once answered; the card's "What's this?" turns to Right / Not quite. */
 .fc-pic-form { margin-top: 16px; }
