@@ -19,6 +19,33 @@ window.RaumeStudy.data.pictures = (function () {
       '<rect x="64" y="50" width="16" height="34" fill="#5b6f82"/><path d="M10 34h80" stroke="#fff" stroke-width="12"/><path d="M10 34h80" stroke="' + c +
       '" stroke-width="12" stroke-dasharray="10 10"/><path d="M10 40q5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0Z" fill="' + c + '"/>';
   }
+  // A standing person, 20 x 60 at scale 1, its top-left corner at x, y.
+  // k: m man, w woman, om / ow old man / woman, b boy, g girl, p anyone.
+  // dim draws a grey figure: me, beside the relative a family word names.
+  var FIG = { m: "#5b8fc7", w: "#5e9ea0", om: "#8a6a44", ow: "#7d5a9e", b: "#ee9a3a", g: "#d0584e", p: "#7aa860" };
+  function fig(x, y, s, k, dim, c) {
+    var grey = "#9aa3ad", top = dim ? grey : c || FIG[k], skin = dim ? grey : "#f2cba8",
+      hair = dim ? grey : k === "om" || k === "ow" ? "#c4cbd2" : "#3b2f2a",
+      skirt = k === "w" || k === "g" || k === "ow", leg = dim ? grey : skirt ? "#f2cba8" : "#3d4650";
+    var h = k === "w" ? '<path d="M3 9c0-6 3-9 7-9s7 3 7 9v9h-3V7c-2-1-6-1-8 0v11H3Z"/>'
+      : k === "om" ? '<path d="M3 11c0-4 1-6 2-7v7ZM17 11c0-4-1-6-2-7v7Z"/>'
+      : k === "ow" ? '<circle cx="10" cy="1.5" r="3"/><path d="M3 8a7 7 0 0 1 14 0c-4-2-10-2-14 0Z"/>'
+      : k === "g" ? '<circle cx="2.5" cy="9" r="3"/><circle cx="17.5" cy="9" r="3"/><path d="M3 8a7 7 0 0 1 14 0c-4-2-10-2-14 0Z"/>'
+      : '<path d="M3 8a7 7 0 0 1 14 0c-3-2-5-3-7-3s-4 1-7 3Z"/>';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M7 40v18M13 40v18" stroke="' + leg + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M3 24l-2 13M17 24l2 13" stroke="' + top + '" stroke-width="4" stroke-linecap="round"/>' +
+      (skirt ? '<path d="M5 17h10l5 27H0Z" fill="' + top + '"/>' : '<path d="M3 42V24c0-4 3-7 7-7s7 3 7 7v18Z" fill="' + top + '"/>') +
+      '<circle cx="10" cy="9" r="7" fill="' + skin + '"/><g fill="' + hair + '">' + h + '</g>' +
+      (k === "b" && !dim ? '<path d="M3 7a7 7 0 0 1 14 0ZM14 5.5h6V7h-6Z" fill="#3f5f86"/>' : '') +
+      (k === "om" || k === "ow" ? '<path d="M21 34v24" stroke="' + (dim ? grey : "#6b4e2e") + '" stroke-width="2" stroke-linecap="round"/>' : '') +
+      (dim ? '' : '<circle cx="7.5" cy="10" r=".9" fill="#3b3532"/><circle cx="12.5" cy="10" r=".9" fill="#3b3532"/>') + '</g>';
+  }
+  // A person from the chest up in a shirt of colour c, then extra on top.
+  function bust(c, extra) {
+    return '<path d="M20 88c0-18 12-26 30-26s30 8 30 26Z" fill="' + c + '"/><rect x="44" y="50" width="12" height="13" fill="#e0b08c"/><circle cx="50" cy="38" r="15" fill="#f2cba8"/>' +
+      '<path d="M35 37a15 15 0 0 1 30 0c-6-6-12-8-15-8s-9 2-15 8Z" fill="#3b2f2a"/><circle cx="45" cy="40" r="1.8" fill="#3b3532"/><circle cx="55" cy="40" r="1.8" fill="#3b3532"/>' +
+      '<path d="M46 46q4 3 8 0" stroke="#b5544a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + (extra || '');
+  }
   return {
     // --- Fruits ---
     v0033: S + '<path d="M50 32c-6-5-20-5-25 6-5 12 2 30 10 37 5 4 10 3 15 1 5 2 10 3 15-1 8-7 15-25 10-37-5-11-19-11-25-6Z" fill="#d0584e"/><path d="M50 32c0-6 1-10 4-14" stroke="#7a5638" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 24c4-7 12-8 16-6-3 6-10 9-16 6Z" fill="#7aa860"/><path d="M33 43c-3 5-3 11-1 15" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>',
@@ -319,7 +346,24 @@ window.RaumeStudy.data.pictures = (function () {
     v1683: '<circle cx="46" cy="54" r="26" fill="#6f9cc9"/><path d="M30 40c6-2 10 2 14 0 4 4 0 8-4 10-2 4-6 6-10 2-2-4-2-8 0-12ZM50 60c6-2 10 2 12 8-2 6-8 10-12 6-2-4 0-10 0-14ZM56 34c4 0 8 2 8 6-4 2-8 0-8-6Z" fill="#7aa860"/><path d="M14 64c10 18 60 14 70-18" stroke="#5b6f82" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/><g transform="rotate(-55 80 30)"><path d="M68 30h22c2 0 3 1 3 2s-1 2-3 2H68Z" fill="#5b6f82"/><path d="M80 31l-6 9h4l9-9ZM80 33l-6-9h4l9 9Z" fill="#5b6f82"/><path d="M68 30l-3-4h3l4 4Z" fill="#5b6f82"/></g>',
     v1684: '<rect x="10" y="68" width="80" height="18" rx="3" fill="#e8cfa6"/><path d="M10 70c10-4 20 4 30 0s20-4 30 0 14 2 20 0v-8H10Z" fill="#6f9cc9"/><path d="M48 78L58 24" stroke="#5b6f82" stroke-width="2.5" stroke-linecap="round"/><path d="M28 34c10-18 50-14 60 6Z" fill="#d0584e"/><path d="M48 25c-6 4-8 8-8 13M60 24c4 4 6 10 6 16" stroke="#fff" stroke-width="5"/><circle cx="26" cy="76" r="8" fill="none" stroke="#f2c94a" stroke-width="5"/><circle cx="18" cy="18" r="6" fill="#f2c94a"/>',
     v1685: S + '<path d="M14 50h72l6 30c-12 6-72 6-84 0Z" fill="#bb7f74"/><path d="M22 54l-4 26M78 54l4 26M50 54v30" stroke="#9a655c" stroke-width="2"/><rect x="10" y="44" width="80" height="8" rx="2" fill="#9e7448"/><path d="M36 44c0-8 28-8 28 0Z" fill="#7e8892"/><circle cx="44" cy="36" r="5.5" fill="#ee9a3a"/><circle cx="55" cy="35" r="5.5" fill="#ee9a3a"/><circle cx="50" cy="28" r="5.5" fill="#ee9a3a"/><path d="M50 22c2-2 5-2 6 0-2 1-4 1-6 0Z" fill="#7aa860"/>',
-    v1516: S + '<path d="M28 84L56 26M64 84L38 56" stroke="#9e7448" stroke-width="3.5" stroke-linecap="round"/><path d="M56 30C52 46 46 56 40 62l26 0" stroke="#5e9ea0" stroke-width="8" fill="none" stroke-linejoin="round"/><path d="M76 60v24M68 84h16" stroke="#7e8892" stroke-width="2.5"/><rect x="66" y="56" width="20" height="4" rx="1" fill="#7e8892"/><path d="M72 42h8l-1 14h-6Z" fill="#cfe0f2" stroke="#9aa3ad" stroke-width="1"/><path d="M72 48h8l-.6 8h-6.8Z" fill="#ee9a3a"/><path d="M77 46l4-8" stroke="#d0584e" stroke-width="1.5"/>'
+    v1516: S + '<path d="M28 84L56 26M64 84L38 56" stroke="#9e7448" stroke-width="3.5" stroke-linecap="round"/><path d="M56 30C52 46 46 56 40 62l26 0" stroke="#5e9ea0" stroke-width="8" fill="none" stroke-linejoin="round"/><path d="M76 60v24M68 84h16" stroke="#7e8892" stroke-width="2.5"/><rect x="66" y="56" width="20" height="4" rx="1" fill="#7e8892"/><path d="M72 42h8l-1 14h-6Z" fill="#cfe0f2" stroke="#9aa3ad" stroke-width="1"/><path d="M72 48h8l-.6 8h-6.8Z" fill="#ee9a3a"/><path d="M77 46l4-8" stroke="#d0584e" stroke-width="1.5"/>',
+    // --- People ---
+    v1017: S + '<circle cx="50" cy="24" r="10" fill="#5b6f82"/><path d="M34 62V48c0-8 7-12 16-12s16 4 16 12v14h-6v24H40V62Z" fill="#5b6f82"/>',
+    v1018: S + '<g fill="#5b6f82"><circle cx="24" cy="34" r="8"/><path d="M11 66V55c0-6 6-10 13-10s13 4 13 10v11h-5v20H16V66Z"/><circle cx="76" cy="34" r="8"/><path d="M63 66V55c0-6 6-10 13-10s13 4 13 10v11h-5v20H68V66Z"/></g><g fill="#3d4650"><circle cx="50" cy="28" r="9"/><path d="M35 62V50c0-7 7-11 15-11s15 4 15 11v12h-5v24H40V62Z"/></g>',
+    v1490: S + fig(38.5, 19.3, 1.15, "m"),
+    v1491: S + fig(38.5, 19.3, 1.15, "w"),
+    v1526: S + fig(41.5, 36.7, .85, "b") + '<circle cx="66" cy="80" r="6"' + W + '/>',
+    v1527: S + fig(41.5, 36.7, .85, "g") + '<path d="M62 84V64" stroke="#6f9d4c" stroke-width="2"/><circle cx="62" cy="62" r="5" fill="#f2c94a"/>',
+    v1014: S + fig(38.5, 19.3, 1.15, "p") + '<path d="M60 48l-8 6" stroke="#7aa860" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="55" r="3.5" fill="#f2cba8"/><path d="M50 54l-1-6" stroke="#f2cba8" stroke-width="2" stroke-linecap="round"/>',
+    v1613: '=v1014',
+    v1016: S + fig(18, 37.8, .83, "p", 1) + '<path d="M34 54l14-6" stroke="#9aa3ad" stroke-width="3.5" stroke-linecap="round"/><path d="M48 48l6-2" stroke="#9aa3ad" stroke-width="2" stroke-linecap="round"/>' + fig(58, 22.2, 1.1, "p", 0, "#5b8fc7"),
+    v1019: S + fig(24, 33.8, .9, "b") + fig(58, 33.8, .9, "g") + '<path d="M36 56c8-4 16-4 24 0" stroke="#ee9a3a" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M76 56l8-16" stroke="#d0584e" stroke-width="3.6" stroke-linecap="round"/><circle cx="85" cy="38" r="3" fill="#f2cba8"/>',
+    v1020: S + fig(16, 25.1, 1.05, "w", 1) + fig(62, 22.2, 1.1, "m") + '<path d="M50 30c-3-5-10-4-10 1 0 4 6 7 10 10 4-3 10-6 10-10 0-5-7-6-10-1Z" fill="#d0584e"/>',
+    v1303: '=v1020',
+    v1021: S + fig(16, 22.2, 1.1, "m", 1) + fig(62, 25.1, 1.05, "w") + '<path d="M50 30c-3-5-10-4-10 1 0 4 6 7 10 10 4-3 10-6 10-10 0-5-7-6-10-1Z" fill="#d0584e"/>',
+    v1520: S + '<ellipse cx="50" cy="68" rx="19" ry="15" fill="#cfe0f2"/><circle cx="36" cy="80" r="6" fill="#f2cba8"/><circle cx="64" cy="80" r="6" fill="#f2cba8"/><path d="M33 60l-6 8M67 60l6 8" stroke="#cfe0f2" stroke-width="7" stroke-linecap="round"/><circle cx="26" cy="69" r="4" fill="#f2cba8"/><circle cx="74" cy="69" r="4" fill="#f2cba8"/><circle cx="50" cy="38" r="17" fill="#f2cba8"/><path d="M48 21c2-4 7-4 6 1" stroke="#3b2f2a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="44" cy="38" r="1.8" fill="#3b3532"/><circle cx="56" cy="38" r="1.8" fill="#3b3532"/><circle cx="38" cy="44" r="3" fill="#e99aa8" opacity=".6"/><circle cx="62" cy="44" r="3" fill="#e99aa8" opacity=".6"/><ellipse cx="50" cy="47" rx="5.5" ry="3" fill="#6f9cc9"/><circle cx="50" cy="47" r="2" fill="#fff"/>',
+    v1531: S + fig(38, 22.2, 1.1, "w") + '<path d="M22 70h12l1 16H21Z" fill="#d9b17a"/><path d="M25 70c0-6 6-6 6 0" stroke="#8a6a44" stroke-width="1.6" fill="none"/><path d="M66 68h14l1 18H65Z" fill="#7093be"/><path d="M69 68c0-6 8-6 8 0" stroke="#3f5f86" stroke-width="1.6" fill="none"/>',
+    v1641: S + fig(12, 22.2, 1.1, "p", 0, "#5b8fc7") + fig(66, 22.2, 1.1, "p", 0, "#d0584e") + '<path d="M54 22l-10 18h8l-6 18 14-22h-8l6-14Z" fill="#e3b53a"/>'
   };
 })();
 // Opposites -- the Adjectives table's Opposites view (js/vocab/render.js
