@@ -1179,6 +1179,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 60,
     title: "Capital Cities",
     category: "World",
+    view: "pictures",
     rows: [
     {"id":"v1025","jlpt":3,"type":"word","jp":[{"text":"しゅと"}],"romaji":"shuto","english":"capital city"},
     {"id":"v1027","type":"word","jp":[{"text":"とうきょう"}],"romaji":"tōkyō","english":"Tokyo"},
