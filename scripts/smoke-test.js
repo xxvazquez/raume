@@ -5987,6 +5987,15 @@ async function main() {
       && pb([{ text: "いい" }, { p: "ね" }, { text: "。" }]) === "" && pb([{ text: "これ" }, { p: "か" }, { text: "それ" }]) === ""
       && pb([{ text: "パン" }, { p: "を" }, { text: "食べる" }, { p: "よ" }]) === "を";
   })());
+  check("a は / が blank the English can't decide takes either (日本語が／は わかりません), marked on just those sentences; elsewhere only the sentence's own particle (何が, never 何は)", (() => {
+    const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows);
+    const seg = (id, p) => rows.find(r => r.id === id).jp.find(s => s.p === p);
+    const both = seg("v1115", "が"), q = seg("v1273", "が");
+    const marked = rows.filter(r => Array.isArray(r.jp) && r.jp.some(s => s.alt)).map(r => r.id).sort().join();
+    return xw.particleOk(both, "が") && xw.particleOk(both, "は") && !xw.particleOk(both, "を") && !xw.particleOk(both, null)
+      && xw.particleOk(q, "が") && !xw.particleOk(q, "は")
+      && marked === "v1112,v1115,v1124,v1175,v1203,v1237,v1277";
+  })());
   xwPick("exercise", "particles");
   check("the Exercise row picks Particles: only sentences with a blank play, each offering six particles in one fixed order, its own among them", (() => {
     const order = ["は", "が", "を", "に", "で", "へ", "と", "も", "の", "から", "まで", "より", "か"];
