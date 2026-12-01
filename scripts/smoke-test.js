@@ -5752,8 +5752,11 @@ async function main() {
     wrong.click();
     const right = lsChoices()[q.choices.indexOf(q.word)];
     const word = document.querySelector("#fcPanelGames .fc-ls-word");
+    // the word as written, its furigana left out (a kanji word's <rt>s sit in its text)
+    const bare = word.cloneNode(true);
+    bare.querySelectorAll("rt").forEach(rt => rt.remove());
     return wrong.classList.contains("fc-ls-chosen-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.disabled)
-      && !word.hidden && word.textContent.includes(String(xwIndex[q.word.id].jpPlain || q.word.answer).replace(/^〜/, ""))
+      && !word.hidden && bare.textContent.includes(String(xwIndex[q.word.id].jpPlain || q.word.answer).replace(/^〜/, ""))
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
   })());
   check("answer feel: a drawn ✕ on the wrong pick, a ✓ and a ring on the right one, the in-a-row dots empty", (() => {
