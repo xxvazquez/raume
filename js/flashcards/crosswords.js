@@ -1484,11 +1484,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           '<button type="submit" class="fc-wc-go" aria-label="Answer">' + SEND_ICON + "</button></form>" +
           '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
       }
+      // The answer's lines are there from the start, only veiled, so the
+      // card keeps its size and shape when they show -- nothing under the
+      // picture moves, the field included.
+      var e = vocabIndex()[q.word.id] || {};
       boardEl.querySelector(".fc-pic-q").innerHTML = '<div class="fc-ls-card fc-pic-card">' +
         '<p class="fc-ss-count">What’s this?</p>' +
         '<div class="fc-pic-big" role="img" aria-label="A picture to name">' + pictureSvg(q.word.pic) + "</div>" +
-        '<p class="fc-pic-word fc-pic-said" hidden></p>' +
-        '<p class="fc-ls-word fc-pic-en" aria-live="polite" hidden></p></div>';
+        '<p class="fc-pic-word fc-pic-said fc-pic-veiled" aria-hidden="true">' + pictureWordHtml(q.word) +
+        (e.romajiDisplay ? '<span class="fc-ls-sub">' + esc(e.romajiDisplay) + "</span>" : "") + "</p>" +
+        '<p class="fc-ls-word fc-pic-en fc-pic-veiled" aria-hidden="true">' + esc(q.word.clue) + "</p></div>";
       var field = boardEl.querySelector(".fc-pic-field"), form = field.parentNode;
       field.value = "";
       field.readOnly = false;
@@ -1499,7 +1504,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function answerTyped() {
       var q = p.questions[at], field = boardEl.querySelector(".fc-pic-field");
       if (!q || q.kind !== "type" || revealed || done) return;
-      var right = picTypedRight(q.word, field.value.trim()), thisGame = game, e = vocabIndex()[q.word.id] || {};
+      var right = picTypedRight(q.word, field.value.trim()), thisGame = game;
       revealed = true;
       field.readOnly = true;
       var form = field.parentNode;
@@ -1511,12 +1516,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!right) { void form.offsetWidth; form.classList.add("fc-wc-shake"); }
       streak.hit(right);
       // The word as written and its romaji, then the meaning -- and said aloud.
-      var said = boardEl.querySelector(".fc-pic-said");
-      said.innerHTML = pictureWordHtml(q.word) + (e.romajiDisplay ? '<span class="fc-ls-sub">' + esc(e.romajiDisplay) + "</span>" : "");
-      said.hidden = false;
-      var en = boardEl.querySelector(".fc-pic-en");
-      en.textContent = q.word.clue;
-      en.hidden = false;
+      boardEl.querySelectorAll(".fc-pic-q .fc-pic-veiled").forEach(function (el) {
+        el.classList.remove("fc-pic-veiled");
+        el.removeAttribute("aria-hidden");
+      });
       if (canSpeak()) speakWord(q.word);
       if (right) {
         score++;

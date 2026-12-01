@@ -6447,7 +6447,9 @@ async function main() {
     const b = picBoard();
     return xw.state.answer === "type" && xw.state.puzzle.typed === true && xw.state.puzzle.questions.every(x => x.kind === "type")
       && !!b.querySelector(".fc-pic-big svg path") && !!b.querySelector(".fc-pic-form .fc-pic-field") && !b.querySelector(".fc-ls-choice")
-      && b.querySelector(".fc-pic-en").hidden && document.querySelectorAll("#fcPanelGames [style]").length === 0;
+      && b.querySelector(".fc-pic-en").classList.contains("fc-pic-veiled") && b.querySelector(".fc-pic-en").getAttribute("aria-hidden") === "true"
+      && b.querySelector(".fc-pic-said").classList.contains("fc-pic-veiled")
+      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   check("...the word's romaji, its kana or the word as written is right (Right, the word and its English show, and it moves on); anything else is Not quite with Next", (() => {
     const b = picBoard(), field = () => b.querySelector(".fc-pic-field"), form = () => b.querySelector(".fc-pic-form");
@@ -6457,7 +6459,8 @@ async function main() {
       && xw.picTypedRight(q.word, String(e.jpPlain).split(" / ")[0]) && !xw.picTypedRight(q.word, "zzz");
     send(e.romajiDisplay.split(" / ")[0]);
     const right = b.querySelector(".fc-pic-q .fc-ss-count").textContent === "Right" && form().classList.contains("fc-pic-form-right")
-      && !b.querySelector(".fc-pic-said").hidden && b.querySelector(".fc-pic-en").textContent === q.word.clue && b.querySelector(".fc-ls-next").hidden;
+      && !b.querySelector(".fc-pic-said.fc-pic-veiled") && !b.querySelector(".fc-pic-en").hasAttribute("aria-hidden")
+      && b.querySelector(".fc-pic-en").textContent === q.word.clue && b.querySelector(".fc-ls-next").hidden;
     return ok && right;
   })());
   await new Promise(r => setTimeout(r, 1400));
