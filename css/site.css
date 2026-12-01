@@ -3861,15 +3861,17 @@ body.hide-japanese .opp-rd, body.hide-japanese .opp-jp, body.hide-japanese .opp-
 body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
 /* Transport as pictures (view: "transport"; render.js transportCell), and
    every table drawn for the Pictures game the same way, in its own order
-   and without groups (view: "pictures"; render.js picturesCell). Three
-   a row (520px at most) under Trains, On the road and Air and sea. The row
+   and without groups (view: "pictures"; render.js picturesCell). As many
+   a row as fit, under Trains, On the road and Air and sea. The row
    and its cell are display: contents, so the button is the tile and a
    group's first cell's ::before (its data-group) is a header line across
    the grid -- no row added, the list keeps its order (.tp-o* is the
-   picture order). The drawings are the Pictures game's, 64px on the
-   --pic-ground square. */
+   picture order). The drawings are the Pictures game's, 64px. */
 @media screen {
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody { max-width: 520px; margin: 0 auto; }
+  /* As many tiles a row as fit, none narrower than a phone's third (98px
+     at 375px): three on a phone, two on the narrowest, more as the window
+     widens. */
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody tr:not(.row-hidden):not(.level-out):has(> td.tp-cell),
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody td.tp-cell { display: contents; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="transport"] .vocab tbody td.tp-cell[data-group]::before {

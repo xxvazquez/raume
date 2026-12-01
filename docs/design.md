@@ -302,8 +302,9 @@ three a row, no picture). A tapped word shows its romaji.
 
 ### Transport pictures
 
-Transport (`view: "transport"`) opens on **Pictures | List**. Three tiles a
-row (520px at most) under three header lines in the Compass voice (12px
+Transport (`view: "transport"`) opens on **Pictures | List**. As many tiles a
+row as fit, none under 96px -- three on a phone, two on the narrowest,
+more as the window widens -- under three header lines in the Compass voice (12px
 `--faint`): **Trains**, **On the road**, **Air and sea**. A tile is the
 Opposites tile a little roomier: a 64px drawing,
 the reading (11px, kept for a kana word so a row lines up), the word (15px)
