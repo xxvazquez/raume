@@ -1179,7 +1179,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // kept apart, and the visually-hidden notes for assistive tech
     // ("(ru-verb)") left out, so "ru" doesn't match every ru-verb.
     let rowInfo = new WeakMap();
-    if (vocab.onRowDataChange) vocab.onRowDataChange(function () { rowInfo = new WeakMap(); });
+    // Every meaning in the data, whole ("news", "glasses"), so a plural
+    // typed as itself is never folded into another word (see qx.singular).
+    let englishMeanings = new Set();
+    if (vocab.onRowDataChange) vocab.onRowDataChange(function () { rowInfo = new WeakMap(); englishMeanings = new Set(); });
     function infoFor(row) {
       let info = rowInfo.get(row);
       if (info) return info;
@@ -1215,6 +1218,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         }),
         english: text.english.toLocaleLowerCase()
       };
+      info.english.replace(/\([^)]*\)/g, ' ').split(/[,;]\s*/)
+        .forEach(m => { m = m.replace(/^\s*to\s+/, '').replace(/\s+/g, ' ').trim(); if (m) englishMeanings.add(m); });
       rowInfo.set(row, info);
       return info;
     }
@@ -1402,8 +1407,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         ].reduce((a, b) => b === null ? a : (a === null || b < a ? b : a), null);
         if (take(r)) romajiHits.push(i);
       });
+      let enQuery = q;
       if (!hide.english && take(rankWords(info.english, q, prefixOnly))) enHit = true;
-      return { rank: best, jpHit, enHit, readingHit, onHit, romajiHits };
+      else if (!hide.english && qx.singular && take(rankWords(info.english, qx.singular, prefixOnly))) {
+        enHit = true;
+        enQuery = qx.singular;
+      }
+      return { rank: best, jpHit, enHit, enQuery, readingHit, onHit, romajiHits };
     }
     function highlightRow(row, hit, q) {
       highlighted.add(row);
@@ -1411,7 +1421,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (hit.jpHit) highlightCell(info.jpCell, q);
       // Typed in hiragana, shown in katakana: mark it as shown.
       if (hit.onHit) highlightCell(info.jpCell, toHiragana(q).replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60)));
-      if (hit.enHit) highlightCell(info.enCell, q);
+      if (hit.enHit) highlightCell(info.enCell, hit.enQuery || q);
       if (hit.readingHit) info.jpwords.forEach(w => markReading(w, q));
       if (hit.romajiHits.length && !markKanjiReadings(row, q)) {
         hit.romajiHits.forEach(i => { const w = info.jpwords[i]; if (w && !markReading(w, q)) markRomaji(w, q); });
@@ -1589,8 +1599,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // Folding changed more than case, breaks and macrons (see rankRow).
         foldedWhole: latin && kr.foldRomaji(mq) !== mq.replace(/[\s'-]/g, '')
           .replace(/[āâ]/g, 'a').replace(/[īî]/g, 'i').replace(/[ūû]/g, 'u').replace(/[ēê]/g, 'e').replace(/[ōô]/g, 'o'),
-        kana: /[\u3040-\u30ff]/.test(mq) ? toHiragana(mq) : ''
+        kana: /[\u3040-\u30ff]/.test(mq) ? toHiragana(mq) : '',
+        // "bananas" / "a banana" -> "banana", tried on the English only
+        // when the query as typed finds nothing there.
+        singular: latin ? window.RaumeStudy.shared.singularEnglish(mq) : ''
       };
+      if (qx.singular === mq) qx.singular = '';
+      else if (qx.singular) { warmIndex(); if (englishMeanings.has(mq)) qx.singular = ''; }
       // A single Latin letter only matches words that start with it: "t"
       // appearing anywhere matches most of the page, which is noise to read
       // and hundreds of rows to lay out on a phone. One kana or kanji (水)

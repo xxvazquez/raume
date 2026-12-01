@@ -66,7 +66,7 @@ the grammar it shows.
 | --- | --- |
 | **Search** | One field for every section — Japanese, kana, romaji or English; <kbd>/</kbd> jumps to it. Results rank exact → starts with → ends with → contains, words before sentences, with the match highlighted. A single letter only finds words that start with it. A word that's also in a table of my own (a class table) shows once, in raume's table, with "Also in: Class" under its meaning. The search bar stays as it is while I type (**Tables** dims), and the results read as one list under one set of column headers. Clearing the search puts back the tables I had open. |
 | **JLPT level** | Type **n5** … **n1** as a word of its own for that level's words: **n4** lists them all, **n4 eat** only those matching *eat*. **n0** finds the words not on the JLPT lists. |
-| **What it understands** | Kana finds a kanji word by its reading (たべ → 食べる). Romaji works with or without long vowels and in a Japanese keyboard's spellings (*kohi*, *mittu*, *honnya*), and finds a verb's polite form (*tabemasu*). English matches where a word starts (*eat* finds *to eat*, not *heat*), a verb's *to* is never needed, and any one meaning typed whole is an exact match (*see* finds *to see, to watch* first). Only visible columns are searched, plus romaji. |
+| **What it understands** | Kana finds a kanji word by its reading (たべ → 食べる). Romaji works with or without long vowels and in a Japanese keyboard's spellings (*kohi*, *mittu*, *honnya*), and finds a verb's polite form (*tabemasu*). English matches where a word starts (*eat* finds *to eat*, not *heat*), a verb's *to* is never needed, and any one meaning typed whole is an exact match (*see* finds *to see, to watch* first). A plural or an article finds the word when nothing matches as typed (*bananas*, *a banana*). Only visible columns are searched, plus romaji. |
 | **+ on a result** | Adds the word to flashcards; it turns into Practice's cards icon (tap again to pause). |
 | **Recent searches** | Tap the empty field for my last eight — tap one to rerun it, **×** removes one, **Clear** all. Only searches I used (Return or a tap on a result) that found something are kept, on this device. |
 | **Tables** | The list button in the pinned search bar: every table in the section, with entry counts, the one I'm in marked. |
@@ -285,7 +285,11 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
 - Type only the meaning, never its grey note; brackets are optional, and so
   is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or
-  several together. A word with two readings (四: *yon / shi*) takes either.
+  several together.
+- Japanese has no plural or article, so neither matters: *grape* answers
+  ぶどう (*grapes*), and *bananas* or *a banana* answers バナナ — unless
+  what I typed is another word's own meaning (*glass* isn't *glasses*,
+  *sweet* isn't *sweets*). A word with two readings (四: *yon / shi*) takes either.
 - A noun + suru verb takes its optional を (`ryouri o shimasu`).
 - Not graded, just asked again: the right answer in the wrong language, or
   on English → Romaji another word with the same meaning (*easy*: やさしい /

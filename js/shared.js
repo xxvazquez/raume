@@ -18,6 +18,23 @@ window.RaumeStudy.shared = (function () {
       .replace(/'/g, "&#39;");
   }
 
+  // English with its article and plurals folded away: Japanese has neither,
+  // and the meanings mix both ("grapes" but "banana"), so "a banana",
+  // "bananas" and "grape" should still find or answer them. A rough
+  // singular per word -- every caller folds both sides, so it only has to
+  // be consistent, not correct English. Expects lower-case text.
+  var ENGLISH_ARTICLE = /^(?:a|an|the) (?=\S)/;
+  function singularWord(w) {
+    if (w.length < 4) return w;
+    if (/ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (/(?:ch|sh|x|ss|z)es$/.test(w) || (w.length > 5 && /oes$/.test(w))) return w.slice(0, -2);
+    if (/[^siu]s$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function singularEnglish(s) {
+    return String(s).replace(ENGLISH_ARTICLE, "").split(" ").map(singularWord).join(" ");
+  }
+
   // Spoken pronunciation. Prefers a prerendered native-voice clip (see
   // scripts/generate-audio.js -- VOICEVOX, generated offline, never at
   // runtime) and falls back to the browser's own Web Speech API for anything
@@ -567,5 +584,5 @@ window.RaumeStudy.shared = (function () {
     return pictureBoxes[key] || "0 0 100 100";
   }
 
-  return { escapeHtml: escapeHtml, speech: speech, confirmSheet: confirmSheet, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst, measurePictures: measurePictures, pictureViewBox: pictureViewBox };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst, measurePictures: measurePictures, pictureViewBox: pictureViewBox };
 })();
