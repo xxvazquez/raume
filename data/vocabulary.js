@@ -1365,6 +1365,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Greetings & Expressions",
     ordered: true,
     category: "People & Daily Life",
+    view: "pictures",
     rows: [
     {"id":"v1072","jlpt":5,"type":"word","jp":[{"text":"おはようございます"}],"romaji":"ohayō gozaimasu","english":"good morning"},
     {"id":"v1073","jlpt":5,"type":"word","jp":[{"text":"こんにちは"}],"romaji":"konnichiwa","english":"hello, good afternoon"},

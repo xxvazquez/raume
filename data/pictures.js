@@ -127,6 +127,48 @@ window.RaumeStudy.data.pictures = (function () {
     return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ' 9 17)"><rect x="1" y="2" width="17" height="18" rx="6" fill="#f2cba8"/>' +
       '<path d="M5.5 3v6M9.5 3v6M13.5 3v6M3 13h9" stroke="#d9a98a" stroke-width="1.2" stroke-linecap="round"/><rect x="1.5" y="19" width="16" height="10" rx="2" fill="' + c + '"/></g>';
   }
+  // The other person in a two-person scene, all grey (as fig's dim): the
+  // one in colour is the one saying the word.
+  function grey(person) { return person.replace(/#(3d4650|f2cba8|3b2f2a|3b3532|e0b08c|b5544a)/g, "#9aa3ad"); }
+  // A person bowing, seen from the side, in fig's 20 x 60 frame at scale s:
+  // legs upright, the body folded forward from the hips (deep: further),
+  // facing right, or left when flip.
+  function bow(x, y, s, c, flip, deep) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -s : s) + ' ' + s + ')' + (flip ? ' translate(-20 0)' : '') + '">' +
+      '<path d="M8 40v18M12 40v18" stroke="#3d4650" stroke-width="4.4" stroke-linecap="round"/><g transform="rotate(' + (deep ? 70 : 40) + ' 10 41)">' +
+      '<path d="M4 43V24c0-4 3-7 6-7s6 3 6 7v19Z" fill="' + c + '"/><path d="M11 24v15" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="10" cy="9" r="7" fill="#f2cba8"/><path d="M3 9a7 7 0 0 1 14 0c-3-1-5-2-7-2s-5 1-7 3Z" fill="#3b2f2a"/><path d="M3 9c0 3 1 5 3 6V8Z" fill="#3b2f2a"/><circle cx="14" cy="10" r=".9" fill="#3b3532"/></g></g>';
+  }
+  // The genkan, morning (sun in the window) or evening (moon): the step, the
+  // window, the open door; then the people.
+  function genkan(evening, people) {
+    var c = evening ? "#5b6f9e" : "#cfe0f2";
+    return '<rect x="8" y="82" width="84" height="6" rx="1" fill="#c4a374"/><rect x="32" y="8" width="22" height="22" fill="' + c + '"/>' +
+      (evening ? '<circle cx="43" cy="19" r="6" fill="#f2e3b8"/><circle cx="40" cy="17" r="5.5" fill="' + c + '"/>' : '<circle cx="43" cy="19" r="6.5" fill="#f2c94a"/>') +
+      '<rect x="32" y="8" width="22" height="22" fill="none" stroke="#8a6a44" stroke-width="2.5"/><rect x="58" y="8" width="32" height="74" fill="' + c + '"/>' +
+      '<path d="M58 82V8h32v74" stroke="#8a6a44" stroke-width="3" fill="none"/>' + people;
+  }
+  // A meal behind which someone sits, hands together: full and steaming
+  // (いただきます) or eaten, chopsticks on their rest (ごちそうさま).
+  function grace(full) {
+    var eyes = '<circle cx="45" cy="34" r="2.6" fill="#f2cba8"/><circle cx="55" cy="34" r="2.6" fill="#f2cba8"/><path d="M43 34q2 2 4 0M53 34q2 2 4 0" stroke="#3b3532" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    return '<g transform="translate(0 -6)">' + bust("#7d5a9e") + '</g>' + eyes + '<path d="M46 72V58c0-4 2-6 4-6s4 2 4 6v14Z" fill="#f2cba8"/><path d="M50 53v19" stroke="#d9a98a" stroke-width="1"/>' +
+      '<rect x="8" y="76" width="84" height="12" rx="2" fill="#c4a374"/>' +
+      (full ? '<path d="M20 52q-3-4 0-8t0-8M30 52q-3-4 0-8M70 52q-3-4 0-8t0-8M80 52q-3-4 0-8" stroke="#8e98a3" stroke-width="2" fill="none" stroke-linecap="round"/>' : '') +
+      '<path d="M12 64h26c0 9-6 14-13 14s-13-5-13-14Z" fill="#5b8fc7"/><path d="M62 64h26c0 9-6 14-13 14s-13-5-13-14Z" fill="#a83a33"/>' +
+      (full ? '<path d="M12 64c0-9 26-9 26 0Z"' + W + '/><ellipse cx="75" cy="64" rx="13" ry="4" fill="#c98a4a"/><path d="M70 63l3-2M78 64l2-2" stroke="#5e8a40" stroke-width="1.6"/><path d="M40 80l20-6M41 83l20-6" stroke="#8a6a44" stroke-width="1.8" stroke-linecap="round"/>'
+        : '<ellipse cx="25" cy="64" rx="13" ry="4" fill="#dfe8f2" stroke="#3f5f86" stroke-width="1.5"/><ellipse cx="75" cy="64" rx="13" ry="4" fill="#f2dede" stroke="#6e2620" stroke-width="1.5"/><rect x="44" y="79" width="12" height="3" rx="1.5" fill="#7e8892"/><path d="M36 79h28M36 82h28" stroke="#8a6a44" stroke-width="1.8" stroke-linecap="round"/>');
+  }
+  // The office at the end of the day: a colleague at the desk, someone
+  // leaving with a bag; the one in colour says it.
+  function office(leaverSays) {
+    var desk = '<rect x="10" y="10" width="26" height="20" fill="#ee9a3a" opacity=".55"/><rect x="10" y="10" width="26" height="20" fill="none" stroke="#8e98a3" stroke-width="2"/>' +
+      '<g transform="translate(-4 30) scale(.62)">' + bust("#5b8fc7") + '</g><rect x="6" y="62" width="48" height="6" fill="#8a6a44"/><path d="M10 68v18M50 68v18" stroke="#8a6a44" stroke-width="3"/>' +
+      '<path d="M38 48l12-2v12l-12 2Z" fill="#3d4650"/><path d="M44 59v3" stroke="#3d4650" stroke-width="2"/>';
+    var leaver = act(62, 22, 1.05, "#d0584e", "M3 24l-2 13M17 24l7-11", null, '<rect x="-3" y="32" width="8" height="10" rx="2" fill="#7a5638"/>');
+    return S + (leaverSays ? grey(desk) + leaver : desk + grey(leaver));
+  }
+  var WAVE = "M3 24l-2 13M17 24l7-11";
   // A face tasting something: a round head whose features say the taste,
   // the food that gives it at bottom right. skin tints the face (辛い).
   function taster(face, food, skin) {
@@ -738,6 +780,65 @@ window.RaumeStudy.data.pictures = (function () {
     v1509: '<path d="M10 66h80v20H10Z" fill="#6f9cc9"/><path d="M16 72h20M48 78h30M22 82h14" stroke="#a9c9ea" stroke-width="2" stroke-linecap="round"/><path d="M14 24c12 4 60 4 72 0l-2 8c-12 2-56 2-68 0Z" fill="#c9302c"/><rect x="18" y="32" width="64" height="5" fill="#3d4650"/><rect x="22" y="40" width="56" height="5" fill="#c9302c"/><path d="M30 32v40M70 32v40" stroke="#c9302c" stroke-width="6"/><path d="M48 37v8" stroke="#c9302c" stroke-width="4"/><path d="M30 72v6M70 72v6" stroke="#c9302c" stroke-opacity=".35" stroke-width="6"/>',
     v1510: '<path d="M8 76l30-40c4-4 8-6 12-6s8 2 12 6l30 40Z" fill="#5f80a8"/><path d="M38 36c4-4 8-6 12-6s8 2 12 6l6 8-6-2-4 4-4-4-4 4-4-4-4 4-4-4-6 2Z" fill="#fff"/><path d="M14 70c6-4 12-2 18 0s14 2 20-2 14-2 20 2" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 80h80v6H10Z" fill="#6f9cc9"/><path d="M60 14c4-2 8-2 10 0 4-2 10 0 10 4H58c0-2 0-4 2-4Z" fill="#fff" stroke="#d5d9df" stroke-width="1"/>',
     v1027: S + '<path d="M50 8v8" stroke="#d0584e" stroke-width="2"/><path d="M47 16h6l14 68h-8l-9-48-9 48h-8Z" fill="#d0584e"/><path d="M45 30h10M42 46h16M38 62h24" stroke="#fff" stroke-width="3"/><rect x="42" y="38" width="16" height="5" fill="#fff" stroke="#d0584e" stroke-width="1.5"/><path d="M44 24h12M40 54h20M36 72h28" stroke="#c9302c" stroke-width="1.2"/>',
+    // --- Greetings & Expressions: the moment it's said; in a scene of two,
+    // the one in colour says it ---
+    v1072: S + '<path d="M54 72h38" stroke="#c4a374" stroke-width="2"/><path d="M58 72a16 16 0 0 1 32 0Z" fill="#ee9a3a"/><path d="M74 48v-7M59 54l-5-4M89 54l5-4" stroke="#ee9a3a" stroke-width="2.5" stroke-linecap="round"/>' + act(22, 24, 1.05, "#5b8fc7", WAVE),
+    v1476: '=v1072',
+    v1073: S + '<circle cx="72" cy="26" r="10" fill="#f2c94a"/><path d="M72 10v-4M72 46v-4M56 26h-4M92 26h-4M61 15l-3-3M83 15l3-3M61 37l-3 3M83 37l3 3" stroke="#f2c94a" stroke-width="2.5" stroke-linecap="round"/>' + act(22, 24, 1.05, "#5b8fc7", WAVE),
+    v1074: S + '<path d="M76 12a14 14 0 1 0 10 24 11 11 0 1 1-10-24Z" fill="#e3b53a"/>' + star(60, 18, 3.5, "#e3b53a") + star(86, 52, 2.8, "#e3b53a") + star(62, 46, 2.2, "#e3b53a") + act(22, 24, 1.05, "#5b8fc7", WAVE),
+    v1075: S + act(16, 24, 1.05, "#5b8fc7", WAVE) + grey(act(64, 40, .7, "#5e9ea0", "M3 24l-2 13M17 24l7-11", null, null, true)) + '<path d="M56 60h-6M58 68h-8M56 76h-6" stroke="#8e98a3" stroke-width="2" stroke-linecap="round"/>',
+    v1658: '=v1075',
+    v1412: '=v1075',
+    v1659: '=v1075',
+    v1076: S + act(14, 24, 1.05, "#5b8fc7", "M3 24l-2 13M17 24l11 5") + grey(act(66, 24, 1.05, "#5e9ea0", "M3 24l-11 5M17 24l2 13")) + '<g transform="rotate(-8 50 54)"><rect x="42" y="48" width="16" height="11" rx="1"' + W + '/><path d="M45 52h8M45 55h5" stroke="#8e98a3" stroke-width="1.2"/></g>',
+    v1077: S + bow(6, 24, 1.05, "#5b8fc7", false, false) + grey(bow(73, 24, 1.05, "#5e9ea0", true, false)),
+    v1400: '=v1077',
+    v1415: S + act(16, 24, 1.05, "#5b8fc7", WAVE) + act(62, 24, 1.05, "#5e9ea0", "M3 24l-7-11M17 24l2 13"),
+    v1078: S + act(18, 24, 1.05, "#5b8fc7", "M3 24l5 10M17 24l-5 10", null, '<rect x="2" y="28" width="16" height="12" rx="1" fill="#d0584e"/><path d="M10 28v12M2 33h16" stroke="#f2c94a" stroke-width="2"/>') + grey(act(62, 24, 1.05, "#5e9ea0")) +
+      '<path d="M48 22c-3-3-6-1-4 2l4 4 4-4c2-3-1-5-4-2Z" fill="#d0584e"/>',
+    v1558: '=v1078',
+    v1655: S + grey(act(18, 24, 1.05, "#5b8fc7", "M3 24l5 10M17 24l-5 10", null, '<rect x="2" y="28" width="16" height="12" rx="1" fill="#d0584e"/><path d="M10 28v12M2 33h16" stroke="#f2c94a" stroke-width="2"/>')) +
+      act(62, 24, 1.05, "#5e9ea0", "M3 24l-6-10M17 24l2 13") + '<path d="M52 36q2-4 0-8M56 34q2-3 0-6" stroke="#8e98a3" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    v0810: grace(true),
+    v0811: grace(false),
+    v1665: '=v0811',
+    v0813: S + bust("#d0584e") + '<path d="M70 68l8-22" stroke="#d0584e" stroke-width="7" stroke-linecap="round"/><g transform="rotate(20 79 38)"><rect x="75" y="28" width="9" height="13" rx="4" fill="#f2cba8"/></g><rect x="8" y="78" width="84" height="10" rx="2" fill="#c4a374"/><path d="M24 78v-8h8v8"' + W + '/>',
+    v1079: S + act(38, 26, 1.05, "#5b8fc7", "M3 24C-6 12 0-4 10-5M17 24C26 12 20-4 10-5") + '<circle cx="78" cy="24" r="9" fill="none" stroke="#d0584e" stroke-width="4"/>',
+    v1080: S + act(38, 26, 1.05, "#5b8fc7", "M0 34L20 14M20 34L0 14") + '<path d="M70 16l14 14M84 16L70 30" stroke="#5b8fc7" stroke-width="4" stroke-linecap="round"/>',
+    v1081: S + bust("#5e9ea0") + '<g transform="rotate(-15 66 40)"><rect x="61" y="27" width="10" height="20" rx="2.5" fill="#3d4650"/><rect x="62.5" y="30" width="7" height="13" fill="#6f87a0"/></g><path d="M68 48l-2 14" stroke="#5e9ea0" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M78 24q4 4 0 8M83 20q7 8 0 16" stroke="#8e98a3" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    v1082: S + bust("#7aa860") + '<circle cx="76" cy="22" r="9" fill="#f2d24f"/><rect x="72" y="30" width="8" height="6" rx="1" fill="#7e8892"/><path d="M76 8V4M64 14l-3-3M88 14l3-3M62 26h-4M90 26h4" stroke="#e3b53a" stroke-width="2" stroke-linecap="round"/>',
+    v1421: S + bust("#7aa860") + '<path d="M28 70l4-30" stroke="#7aa860" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="28" r="5" fill="#f2cba8"/><path d="M68 16q0-7 7-7t7 7-7 6v4" stroke="#8e98a3" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="75" cy="31" r="2" fill="#8e98a3"/>' +
+      '<path d="M64 30c0 3-2 5-2 6a2 2 0 0 0 4 0c0-1-2-3-2-6Z" fill="#6aa6d8"/>',
+    v1363: S + '<path d="M8 14h84" stroke="#fff" stroke-width="12"/><path d="M8 14h84" stroke="#5e9ea0" stroke-width="12" stroke-dasharray="10 10"/><path d="M8 20q5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0 5 6 10 0Z" fill="#5e9ea0"/>' +
+      bow(34, 22, 1.15, "#7aa860", true, false) + '<rect x="10" y="70" width="80" height="16" rx="2" fill="#c4a374"/><rect x="68" y="58" width="18" height="12" rx="2" fill="#7e8892"/><rect x="71" y="61" width="12" height="4" fill="#cfe0f2"/>',
+    v1410: S + '<rect x="10" y="10" width="80" height="34" rx="2" fill="#3f5f56"/><path d="M18 20q4-3 8 0t8 0M18 30q4-3 8 0t8 0 8 0M62 22h18M66 32h12" stroke="#e8efe9" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      act(40, 26, 1.05, "#d0584e", "M3 24l-2 13M17 24l-6 9", null, '<rect x="3" y="26" width="7" height="5" rx="1" fill="#fff"/>'),
+    v1413: office(true),
+    v1414: office(false),
+    v1483: S + '<g transform="translate(50 52) rotate(-10)"><rect x="-14" y="-6" width="28" height="24" rx="8" fill="#f2cba8"/><rect x="-11" y="-28" width="10" height="26" rx="5" fill="#f2cba8"/><path d="M-8 2h18M-8 8h18M-8 14h16" stroke="#d9a98a" stroke-width="1.4" stroke-linecap="round"/><rect x="-14" y="17" width="28" height="12" rx="2" fill="#5b8fc7"/></g>' +
+      '<path d="M70 22l2-6M78 30l6-2M74 42l6 2" stroke="#e3b53a" stroke-width="2.4" stroke-linecap="round"/>',
+    v1554: S + '<rect x="24" y="54" width="52" height="28" rx="4" fill="#f2e3b8"/><path d="M24 62q6 5 13 0t13 0 13 0 13 0" stroke="#f0a8b8" stroke-width="5" fill="none"/><ellipse cx="50" cy="54" rx="26" ry="5" fill="#fff" stroke="#d5d9df" stroke-width="1.5"/>' +
+      '<path d="M38 52V40M50 52V38M62 52V40" stroke="#5b8fc7" stroke-width="3"/><g fill="#ee9a3a"><path d="M38 36c-2-3 0-6 0-6s2 3 0 6Z"/><path d="M50 34c-2-3 0-6 0-6s2 3 0 6Z"/><path d="M62 36c-2-3 0-6 0-6s2 3 0 6Z"/></g>' +
+      '<g><rect x="14" y="18" width="4" height="4" fill="#d0584e" transform="rotate(20 16 20)"/><rect x="80" y="20" width="4" height="4" fill="#5e9ea0" transform="rotate(40 82 22)"/><rect x="26" y="30" width="3" height="3" fill="#e3b53a"/><rect x="74" y="34" width="3" height="3" fill="#7d5a9e" transform="rotate(15 75 35)"/><circle cx="20" cy="44" r="2" fill="#5b8fc7"/><circle cx="84" cy="44" r="2" fill="#d0584e"/></g>',
+    v1557: S + '<g transform="rotate(-14 36 56)"><rect x="22" y="40" width="26" height="40" rx="3" fill="#e3b53a"/><path d="M48 48h4a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-4" stroke="#7e8892" stroke-width="3.5" fill="none"/><path d="M21 42c0-6 4-8 8-6 2-4 8-4 10 0 4-2 10 0 10 6Z" fill="#fff" stroke="#d5d9df" stroke-width="1.5"/></g>' +
+      '<g transform="translate(100 0) scale(-1 1) rotate(-14 36 56)"><rect x="22" y="40" width="26" height="40" rx="3" fill="#e3b53a"/><path d="M48 48h4a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-4" stroke="#7e8892" stroke-width="3.5" fill="none"/><path d="M21 42c0-6 4-8 8-6 2-4 8-4 10 0 4-2 10 0 10 6Z" fill="#fff" stroke="#d5d9df" stroke-width="1.5"/></g>' +
+      '<path d="M50 24v-8M42 26l-4-6M58 26l4-6" stroke="#e3b53a" stroke-width="2.4" stroke-linecap="round"/>',
+    v1572: S + '<rect x="8" y="64" width="84" height="22" rx="2" fill="#c4a374"/><ellipse cx="50" cy="64" rx="34" ry="4" fill="#8a6a44"/><g fill="#d9a441"><ellipse cx="28" cy="58" rx="10" ry="7"/><ellipse cx="50" cy="57" rx="10" ry="8"/><ellipse cx="72" cy="58" rx="10" ry="7"/></g><path d="M44 54q6-4 12 0" stroke="#b87d2a" stroke-width="1.5" fill="none"/>' +
+      point(46, 8, 180, "#5b8fc7"),
+    v1629: S + act(18, 24, 1.05, "#5e9ea0", "M3 24l-2 13M17 24l12 2") + '<g fill="#8a6a44"><rect x="60" y="52" width="24" height="5" rx="1"/><rect x="78" y="28" width="5" height="26" rx="1"/><rect x="61" y="57" width="3.5" height="26"/><rect x="79" y="57" width="3.5" height="26"/></g>' +
+      '<path d="M54 40q4 6 2 12" stroke="#8e98a3" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="2 3"/>',
+    v1653: '<rect x="56" y="10" width="30" height="26" fill="#5b6f9e"/><circle cx="71" cy="23" r="6" fill="#f2e3b8"/><circle cx="68" cy="21" r="5.5" fill="#5b6f9e"/><rect x="56" y="10" width="30" height="26" fill="none" stroke="#8a6a44" stroke-width="2.5"/>' +
+      '<rect x="10" y="62" width="80" height="22" rx="4"' + W + '/><path d="M36 64h52v16c0 3-2 4-4 4H36Z" fill="#5b8fc7"/><path d="M36 64h52" stroke="#3f5f86" stroke-width="2"/><ellipse cx="22" cy="62" rx="11" ry="5" fill="#fff" stroke="#d5d9df" stroke-width="1.5"/>' +
+      '<circle cx="24" cy="56" r="8" fill="#f2cba8"/><path d="M16 56a8 8 0 0 1 16-2c-4-1-8 0-16 2Z" fill="#3b2f2a"/><path d="M22 58q2 1.5 4 0" stroke="#3b3532" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
+    v1654: '=v1653',
+    v1656: S + bow(26, 24, 1.1, "#5e9ea0", false, true) + '<g fill="#5b8fc7"><path d="M60 86l4-12 9 4-2 8Z"/><path d="M76 86l2-11 10 3-1 8Z"/><path d="M68 70l7-5 5 6-6 3Z"/></g><path d="M18 30c0 3-2 5-2 6a2 2 0 0 0 4 0c0-1-2-3-2-6Z" fill="#6aa6d8"/>',
+    v1657: '=v1656',
+    v1660: genkan(false, grey(act(14, 12, 1.15, "#5e9ea0")) + act(62, 10, 1.15, "#5b8fc7", WAVE, null, '<rect x="18" y="30" width="8" height="10" rx="2" fill="#7a5638"/>', true)),
+    v1661: genkan(false, act(14, 10, 1.15, "#5e9ea0", WAVE) + grey(act(62, 12, 1.15, "#5b8fc7", null, null, '<rect x="18" y="30" width="8" height="10" rx="2" fill="#7a5638"/>', true))),
+    v1662: genkan(true, grey(act(14, 12, 1.15, "#5e9ea0")) + act(62, 10, 1.15, "#5b8fc7", WAVE, null, '<rect x="18" y="30" width="8" height="10" rx="2" fill="#7a5638"/>')),
+    v1663: genkan(true, act(14, 10, 1.15, "#5e9ea0", WAVE) + grey(act(62, 12, 1.15, "#5b8fc7", null, null, '<rect x="18" y="30" width="8" height="10" rx="2" fill="#7a5638"/>'))),
+    v1664: '=v1663',
     // --- Capital cities: each one's landmark ---
     v1025: S + '<g fill="#6f87a0"><rect x="16" y="58" width="14" height="28"/><rect x="32" y="46" width="12" height="40"/><rect x="46" y="52" width="16" height="34"/><rect x="64" y="62" width="20" height="24"/></g><g fill="#cfe0f2"><rect x="35" y="50" width="2.5" height="3"/><rect x="39" y="50" width="2.5" height="3"/><rect x="35" y="57" width="2.5" height="3"/><rect x="39" y="57" width="2.5" height="3"/><rect x="50" y="57" width="3" height="3"/><rect x="55" y="57" width="3" height="3"/><rect x="19" y="63" width="3" height="3"/><rect x="24" y="63" width="3" height="3"/></g>' + '<circle cx="50" cy="26" r="14" fill="#fff" stroke="#d0584e" stroke-width="3"/>' + star(50, 26.5, 9, "#d0584e"),
     v1029: S + '<rect x="12" y="66" width="76" height="18"' + W + '/><rect x="30" y="54" width="40" height="14"' + W + '/><path d="M34 54c0-14 7-22 16-22s16 8 16 22Z"' + W + '/><rect x="38" y="46" width="24" height="8"' + W + '/><path d="M37 48c2-12 7-17 13-17s11 5 13 17Z"' + W + '/><rect x="47" y="22" width="6" height="9"' + W + '/><circle cx="50" cy="20" r="2" fill="#7e8892"/><path d="M20 70v12M26 70v12M32 70v12M38 70v12M62 70v12M68 70v12M74 70v12M80 70v12M42 58v8M50 58v8M58 58v8" stroke="#d5d9df" stroke-width="1.5"/><path d="M45 72h10v12H45Z" fill="#7e8892"/>',
