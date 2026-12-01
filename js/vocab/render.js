@@ -1560,10 +1560,32 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // reader's custom table order for that category.
   // The N5 Kanji themes keep their authored order (numbers, time, people,
   // places, nature, verbs, adjectives) -- the order a learner meets them in.
+  // So do the categories a class teaches as a sequence (by table id, so a
+  // rename never moves one); a table not listed -- one of my own -- follows
+  // them A-Z. Topic categories (Food & Kitchen, Around Town, World) stay A-Z.
+  var TEACHING_ORDER = {
+    // Numbers, then counting with つ and people, then the counters.
+    'Numbers & Counting': [8, 38, 39, 0, 40],
+    // The week and its days, the clock, the parts of the day, then the
+    // calendar: months, dates, spans of time.
+    'Time & Calendar': [24, 27, 30, 31, 29, 25, 26, 28],
+    // こそあど and question words before the particles that join them.
+    'Small Words': [33, 32, 9],
+    'Word Types': [7, 6, 67],
+    // Greetings first, me and the people around me, then my day, and
+    // whole sentences last, built from all of it.
+    'People & Daily Life': [57, 34, 53, 64, 35, 66, 51, 54, 63, 55, 56, 69, 36, 62]
+  };
   function orderTables(categoryName, tables) {
+    var taught = TEACHING_ORDER[categoryName];
+    var rank = function (t) { var i = taught ? taught.indexOf(t.id) : -1; return i === -1 ? Infinity : i; };
     var sorted = tables.slice().sort(categoryName === 'N5 Kanji'
       ? function (a, b) { return a.id - b.id; }
-      : function (a, b) { return tableTitle(a.id, a.title).localeCompare(tableTitle(b.id, b.title)); });
+      : function (a, b) {
+        var ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra === Infinity ? 1 : rb === Infinity ? -1 : ra - rb;
+        return tableTitle(a.id, a.title).localeCompare(tableTitle(b.id, b.title));
+      });
     var tc = window.RaumeStudy.tableCustom;
     var custom = tc ? tc.tableOrder(categoryName) : null;
     return applyCustomOrder(sorted, custom, function (t) { return String(t.id); });

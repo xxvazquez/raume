@@ -259,7 +259,9 @@ window.RaumeStudy.flashcards.views = (function () {
       var key = entry.tableId;
       (tables[key] = tables[key] || { title: entry.tableTitle, ids: [] }).ids.push(id);
     });
-    var catNames = Object.keys(byCategory).sort(function (a, b) { return a.localeCompare(b); });
+    var V = window.RaumeStudy.vocab;
+    var catNames = V.orderedCategoryNames(Object.keys(byCategory), "vocabulary").filter(function (c) { return c !== "N5 Kanji"; })
+      .concat(Object.keys(byCategory).indexOf("N5 Kanji") !== -1 ? ["N5 Kanji"] : []);
 
     var html = '<div class="fc-manage-filters">' +
       [["all", "All vocabulary"], ["mine", "My flashcards"], ["archived", "Archived"]].map(function (f) {
@@ -270,7 +272,10 @@ window.RaumeStudy.flashcards.views = (function () {
       html += '<div class="fc-manage-list"><div class="fc-empty">Nothing here yet.</div></div>';
     } else {
       catNames.forEach(function (cat) {
-        var tableIds = Object.keys(byCategory[cat]).sort(function (a, b) { return byCategory[cat][a].title.localeCompare(byCategory[cat][b].title); });
+        // The same order as the reference page (render.js orderTables).
+        var tableIds = V.orderTables(cat, Object.keys(byCategory[cat]).map(function (k) {
+          return { id: /^\d+$/.test(k) ? Number(k) : k, title: byCategory[cat][k].title };
+        })).map(function (t) { return String(t.id); });
         var totalInCategory = tableIds.reduce(function (n, k) { return n + byCategory[cat][k].ids.length; }, 0);
         html += '<details open class="fc-manage-group"><summary class="fc-manage-group-title">' + window.RaumeStudy.vocab.categoryHeaderHtml(cat, totalInCategory) + "</summary>";
         // Bulk add for the whole category -- the "no way to add more than one
