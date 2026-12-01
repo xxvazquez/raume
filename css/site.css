@@ -3044,15 +3044,20 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    reading and tags each ruby with its counts; the arithmetic is here, in em,
    so it holds at every table's size: reading width - kanji width - room.
    The kanji sheet's example words (js/vocab/render.js kanjiSheetHtml) are
-   set the same way. */
+   set the same way.
+   The kanji and the reading share one grid cell, the reading lifted by its
+   own height and given no width of its own, so it can't widen the box.
+   Not an absolutely positioned <rt>: WebKit's ruby layout (iOS 27) stopped
+   drawing those at all, and every reference table lost its furigana. */
 :is(.vocab, .kanji-sheet) .jpword ruby.rb {
   --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .58em);
-  display: inline-block; position: relative; line-height: 1;
+  display: inline-grid; line-height: 1;
   margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
 }
+:is(.vocab, .kanji-sheet) .jpword ruby.rb rb { grid-area: 1 / 1; }
 :is(.vocab, .kanji-sheet) .jpword ruby.rb rt.furigana {
-  position: absolute; bottom: 100%; left: 0;
-  margin-bottom: 1px; white-space: nowrap; line-height: 1;
+  display: block; grid-area: 1 / 1; align-self: start; width: 0;
+  transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
 :is(.vocab, .kanji-sheet) .jpword ruby.rt-1 { --rt: 1; }
 :is(.vocab, .kanji-sheet) .jpword ruby.rt-2 { --rt: 2; }
