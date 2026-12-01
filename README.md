@@ -472,7 +472,7 @@ confetti; reduced motion is honoured.
   Words read as written — kanji with furigana, kana as they are, no romaji.
   The English only shows once I've answered.
 - Only words with a picture play — raume's own drawings
-  (`data/pictures.js`), food, kitchen, animals, clothes, transport, weather, nature and places so far. Loanwords like バナナ
+  (`data/pictures.js`), food, kitchen, animals, clothes, transport, weather, nature, places and the body so far. Loanwords like バナナ
   count here: there's no English on screen to give them away.
 - The other choices are other pictured words, from the same table first.
   End card and Stats as Listening's.
