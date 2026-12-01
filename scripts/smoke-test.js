@@ -6434,7 +6434,7 @@ async function main() {
       : b.querySelectorAll(".fc-pic-opt svg path").length >= 4 && b.querySelectorAll(".fc-pic-opt").length === 4 && !!b.querySelector(".fc-pic-word").textContent && !b.querySelector(".fc-pic-big");
     const kinds = xw.state.puzzle.questions.map(x => x.kind);
     const noRomaji = [...b.querySelectorAll(".fc-pic-name, .fc-pic-word")].every(el => !/[a-z]/i.test(el.textContent));
-    return shape && noRomaji && en.hidden && en.textContent === "" && kinds.includes("name") && kinds.includes("find")
+    return shape && noRomaji && en.classList.contains("fc-pic-veiled") && en.getAttribute("aria-hidden") === "true" && kinds.includes("name") && kinds.includes("find")
       && xw.state.puzzle.questions.every(x => x.choices.length === 4 && x.choices.includes(x.word) && new Set(x.choices.map(c => c.pic)).size === 4)
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
@@ -6444,7 +6444,7 @@ async function main() {
     b.querySelector('.fc-ls-choice[data-i="' + wrong + '"]').click();
     return b.querySelector('.fc-ls-choice[data-i="' + wrong + '"]').classList.contains("fc-ls-chosen-wrong")
       && b.querySelector('.fc-ls-choice[data-i="' + right + '"]').classList.contains("fc-mt-right")
-      && !b.querySelector(".fc-pic-en").hidden && b.querySelector(".fc-pic-en").textContent === q.word.clue
+      && !b.querySelector(".fc-pic-en").classList.contains("fc-pic-veiled") && b.querySelector(".fc-pic-en").textContent === q.word.clue
       && !b.querySelector(".fc-ls-next").hidden;
   })());
   check("a finished Pictures game is logged as a pictures run, each miss listed with its picture", (() => {

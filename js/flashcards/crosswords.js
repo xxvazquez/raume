@@ -1546,7 +1546,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           ? '<p class="fc-pic-word">' + pictureWordHtml(q.word) + "</p>" +
             (canSpeak() ? '<button type="button" class="fc-ls-say fc-pic-say" aria-label="Play the word">' + SPEAKER_ICON + "</button>" : "")
           : '<div class="fc-pic-big" role="img" aria-label="A picture to name">' + pictureSvg(q.word.pic) + "</div>") +
-        '<p class="fc-ls-word fc-pic-en" aria-live="polite" hidden></p></div>' +
+        // The meaning waits in place, unseen, so showing it never moves the
+        // choices under it.
+        '<p class="fc-ls-word fc-pic-en fc-pic-veiled" aria-live="polite" aria-hidden="true">' + esc(q.word.clue) + "</p></div>" +
         '<div class="fc-ls-choices ' + (find ? "fc-pic-grid" : "fc-pic-words") + '">' + q.choices.map(function (c, i) {
           return find
             ? '<button type="button" class="fc-mt-tile fc-ls-choice fc-pic-opt" data-i="' + i + '" data-no-tip aria-label="Picture ' + (i + 1) + '">' + pictureSvg(c.pic) + "</button>"
@@ -1572,8 +1574,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       streak.hit(right);
       // Now the meaning, and the word said aloud, so the sound goes with it.
       var en = boardEl.querySelector(".fc-pic-en");
-      en.textContent = q.word.clue;
-      en.hidden = false;
+      en.classList.remove("fc-pic-veiled");
+      en.removeAttribute("aria-hidden");
+      en.textContent = q.word.clue; // set again, so a screen reader announces it
       if (q.kind === "name" && canSpeak()) speakWord(q.word);
       if (right) {
         score++;
