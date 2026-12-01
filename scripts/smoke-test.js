@@ -4462,7 +4462,7 @@ async function main() {
       && Object.values(idx).filter(e => !e.kanji && /[一-鿏々]/.test(e.jpPlain)).every(e => [...e.jpPlain].every(ch => !/[一-鿏々]/.test(ch) || !!window.RaumeStudy.data.kanjiStrokes[ch])));
     await fcx.dataOps.addVocabs(["v0015"]);
     Object.keys(c.cards).forEach(id => { if (c.cards[id].direction === "en-wr" && c.cards[id].vocabId === "v0015") delete c.cards[id]; });
-    check("writing and verb forms are off by default", saved.settings.enabled_directions["en-wr"] === false && saved.settings.enabled_directions["jp-vf"] === false && saved.settings.enabled_directions["jp-vn"] === false);
+    check("writing and verb forms are off by default", saved.settings.enabled_directions["en-wr"] === false && saved.settings.enabled_directions["jp-vf"] === false && saved.settings.enabled_directions["jp-vn"] === false && saved.settings.enabled_directions["pi-ro"] === false);
     await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "en-wr": true, "en-wk": false });
     const wr = Object.values(c.cards).filter(x => x.vocabId === "v0015" && x.direction === "en-wr");
     check("switching it on gives words already in study their writing card, once", wr.length === 1 && wr[0].active);
@@ -6693,15 +6693,15 @@ async function main() {
       && document.querySelectorAll("#fcPanelSettings .set-info").length >= 3 && shown && foot.hidden;
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
-  check("all 8 directions are offered as a setting", dirChecks.length === 8);
-  check("the four typed ones are on by default, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$/.test(cb.dataset.direction)));
+  check("all 9 directions are offered as a setting", dirChecks.length === 9);
+  check("the four typed ones are on by default, the two written ones, verb forms and pictures off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^pi-ro$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
   check("the last direction can't be turned off: its tick comes back with a note",
     document.getElementById("fcDirError").hidden === false
     && [...document.querySelectorAll(".fc-dir-checkbox")].filter(cb => cb.checked).length === 1);
-  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !/^en-w/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
+  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !/^en-w|^pi-ro$/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
   document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]').checked = false;
   fcChange(document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]'));
   await flush();
@@ -6883,13 +6883,25 @@ async function main() {
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
   const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "0");
   check("the Numbers table now carries real romaji (not kana), so the row is romaji-usable", !!numberEntry && numberEntry.romajiUsable === true);
-  check("...so the four typed directions are offered for it", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^en-w/.test(d))) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro"]));
+  check("...so the four typed directions are offered for it", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro"]));
   check("a verb offers Verb → polite form (jp-vf) and Verb → plain form (jp-vn); a noun neither", (() => {
     const dirs = fc.directionsForEntry(Object.values(vocabIndex).find(e => e.romajiDisplay === "iku / ikimasu"));
     const labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
     return dirs.indexOf("jp-vf") !== -1 && dirs.indexOf("jp-vn") !== -1
       && fc.directionsForEntry(beerEntry).indexOf("jp-vf") === -1 && fc.directionsForEntry(beerEntry).indexOf("jp-vn") === -1
       && labels["jp-vf"] === "Verb → polite form" && labels["jp-vn"] === "Verb → plain form";
+  })());
+  check("Picture → Romaji (pi-ro): a word with its own drawing gets one, shown as its picture and checked as English → Romaji with the English in the reveal; a synonym sharing its twin's drawing (じどうしゃ -> 車) gets none", (() => {
+    const vi = window.RaumeStudy.flashcards.vocabIndex, labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
+    const car = vocabIndex.v0786, jidousha = vocabIndex.v1632;
+    const view = vi.cardView(car, { direction: "pi-ro", reps: 0 });
+    const prompt = fc.promptFor(view.entry, view.direction);
+    return car.pictureKey === "v0786" && fc.directionsForEntry(car).indexOf("pi-ro") !== -1
+      && !!jidousha && jidousha.pictureKey === "" && fc.directionsForEntry(jidousha).indexOf("pi-ro") === -1
+      && view.direction === "en-ro" && /fc-prompt-pic/.test(prompt.html) && /<svg class="fc-pic"/.test(prompt.html) && !/kuruma|くるま|車/.test(prompt.html)
+      && fc.checkAnswer(view.entry, "en-ro", "kuruma") && !fc.checkAnswer(view.entry, "en-ro", "car")
+      && labels["pi-ro"] === "Picture → Romaji" && window.RaumeStudy.flashcards.store.isOptInDirection("pi-ro")
+      && vi.cardView(car, { direction: "en-ro", reps: 0 }).entry === car;
   })());
   check("each Verb → form card asks a different form of its own set each review, checked as romaji (行く: polite past negative, then 行って; plain: 行かない, 行った)", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
@@ -6909,7 +6921,7 @@ async function main() {
       && kuru.entry.jpReading === "きて" && fc.checkAnswer(kuru.entry, "jp-ro", "kite")
       && vi.cardView(iku, { direction: "jp-en", reps: 2 }).entry === iku;
   })());
-  check("a kana word offers the typed four and kana writing (no kanji to write)", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr"]));
+  check("a kana word offers the typed four, kana writing (no kanji to write) and, drawn, its picture card", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "pi-ro"]));
   check("the jp-en/jp-ro prompt for a word entry carries a speaker button keyed to its reading", (() => {
     const prompt = fc.promptFor(beerEntry, "jp-en");
     return prompt.lang === "ja" && /class="jp-speak-btn" data-jp-speak="[^"]+"/.test(prompt.html);
