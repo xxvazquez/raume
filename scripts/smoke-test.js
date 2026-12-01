@@ -158,6 +158,12 @@ async function main() {
       search("");
       return ok;
     })());
+    check("a search that finds nothing says \"No matches\", not \"0 matching rows · 0 tables\"", (() => {
+      search("zzqxv");
+      const ok = document.getElementById("searchCount").textContent === "No matches";
+      search("");
+      return ok;
+    })());
     check("Options › JLPT level marks a table with none of that level empty from its data, built or not", (() => {
       document.body.dataset.jlptFilter = "4";
       v.markLevelEmpty();
