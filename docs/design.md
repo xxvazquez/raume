@@ -713,7 +713,8 @@ and Help.
     (`--seg-track`, rgba(118,118,128) at 12% light / 24% dark, no border or
     lift) with 2px padding, the selected segment raised on a thumb
     (`--seg-thumb`: white in light, a grey a step above the track in dark;
-    `--seg-thumb-shadow`), its label in ink (`--seg-thumb-ink`), weight 600.
+    `--seg-thumb-shadow`: iOS 26's barely-there lift, a hairline and a
+    tight faint shadow, never a soft drop under it), its label in ink (`--seg-thumb-ink`), weight 600.
     Neutral, not the section tone: the pale section wash it used to be
     (2026-09-27) blended into the white and grey around it (2026-11-25). Single-select only — never several segments raised at once. A
     multi-select on/off set is switches (the reference Options sheet's Japanese /
