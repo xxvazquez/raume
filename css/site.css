@@ -1837,7 +1837,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn-lrow-l[data-kind="example"], .rn-lrow-l[data-kind="note"] { color: var(--muted); }
 .rn-lrow-l[data-kind="kana"] { padding-top: 0; font: 600 calc(18px * var(--dt))/1.4 var(--font-jp); }
 /* A tip / watch out / note / kana lead: the list rows' 30px lead (a
-   drawing on the pale picture ground, a numbered dot, or the kana itself),
+   drawing (on the picture ground in dark), a numbered dot, or the kana itself),
    so the text beside it starts on the same edge as a list's. */
 .rn-lrow-l.rn-lrow-lead { width: 30px; height: 30px; max-width: none; padding: 0; display: flex; align-items: center; justify-content: center; }
 .rn-lrow-lead:is([data-kind="tip"], [data-kind="warn"]) { border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
@@ -1868,8 +1868,8 @@ body.icon-picker-open { overflow: hidden; }
 .rn-lead { text-align: center; padding-top: 2px; }
 .rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
 .rn-lead.rn-em.rn-em-long { font-size: 13px; line-height: 26px; white-space: nowrap; }
-/* A row's picture (note_kit PICS): the Pictures game's drawings on the same
-   pale ground square, at list-icon size. */
+/* A row's picture (note_kit PICS): the Pictures game's drawings at list-icon
+   size, on the picture ground in dark. */
 .rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
 .rn-lead.rn-num {
@@ -3443,7 +3443,7 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 .cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
 /* Each month's season sign over its name, the Pictures well (--pic-ground)
    as in Transport's tiles. */
-.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
+.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
 body.hide-english .mon-pic { visibility: hidden; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
@@ -3754,7 +3754,7 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
    other picture in raume sits. */
 .dir-pic {
   flex: none; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 12px;
-  background: var(--tile-pic-ground) var(--dir-img) center / 100% 100% no-repeat;
+  background: var(--pic-ground) var(--dir-img) center / 100% 100% no-repeat;
 }
 .dir-rd { min-height: 14px; }
 .dir-rd { font-size: 11px; line-height: 1.25; color: var(--furigana); white-space: nowrap; }
@@ -3850,7 +3850,7 @@ body.hide-english .dir-pic { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
   padding: 8px 4px 9px; border-radius: inherit;
 }
-.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
+.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
 .opp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .opp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .opp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
@@ -3890,7 +3890,17 @@ body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
 /* The hidden <svg> shared.js measures Pictures drawings in: laid out (so
    getBBox works) but never seen or hit. */
 .pic-measure { position: absolute; left: -10000px; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none; }
-.tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--tile-pic-ground); }
+.tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
+/* A tile's reading sits over its kanji only (render.js tileWord): drawn
+   from data-rd just above the kanji run, centred on it, in the empty
+   reading line the tile keeps above the word. */
+.tile-rk { position: relative; }
+.tile-rk::before {
+  content: attr(data-rd); position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  font-size: 11px; line-height: 14px; font-weight: 400; color: var(--furigana); white-space: nowrap; pointer-events: none;
+}
+.fam-jp .tile-rk::before { line-height: 13px; }
+body.hide-furigana .tile-rk::before { visibility: hidden; }
 .tp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .tp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .tp-n7 .tp-jp { font-size: 13px; }
@@ -5541,18 +5551,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Pictures (crosswords.js wirePictures): Listening's card and choices.
    What's this?: the picture large in the card, four words under it. Find
    it: the word in the card with a speaker, four pictures as the choices --
-   always 2 x 2, kept to a hand's width on a wide window. Every drawing sits
-   on its own cool grey well (--pic-ground, iOS's image-well grey), like a
-   photo; in dark mode a dimmer grey, never a dark one -- black ears and
-   faces would vanish. */
-:root { --pic-ground: #eef0f4; }
+   always 2 x 2, kept to a hand's width on a wide window. In dark every drawing
+   sits on its own light well (--pic-ground), like a photo -- never a dark
+   grey, where black ears and faces would vanish. In light there is no well: the drawing sits straight
+   on whatever holds it (a white card, a grey tile, a game's white tile) --
+   a grey square inside it only ever read as a box. */
+:root { --pic-ground: transparent; }
 :root[data-theme="dark"] { --pic-ground: #c3c7cf; }
-/* A shape view's tile (Pictures, Transport, Opposites, Directions, the
-   Year) is grey already, so in light its drawing sits straight on it, no
-   square of a second grey; in dark the tile is too dark for the drawings,
-   so they keep the well there. */
-:root { --tile-pic-ground: transparent; }
-:root[data-theme="dark"] { --tile-pic-ground: var(--pic-ground); }
 .fc-pic { display: block; width: 100%; height: 100%; }
 .fc-pic-big { width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
 .fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }
@@ -5562,7 +5567,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-pic-name .fc-ls-written { font-size: 19px; }
 .fc-ls-choices.fc-pic-grid, .fc-ls-choices.fc-pic-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fc-ls-choices.fc-pic-grid { max-width: 330px; margin-inline: auto; }
-.fc-ls-choice.fc-pic-opt { display: block; aspect-ratio: 1; padding: 6px; background: var(--pic-ground); }
+.fc-ls-choice.fc-pic-opt { display: block; aspect-ratio: 1; padding: 6px; }
+/* A picture choice is a white tile like the word choices in light; dark
+   keeps the well (no weight, so right / wrong still win). */
+:where(:root[data-theme="dark"]) .fc-ls-choice.fc-pic-opt { background: var(--pic-ground); }
 .fc-ls-choice.fc-pic-opt.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); }
 .fc-ls-choice.fc-pic-opt.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); }
 .fc-pic-thumb { flex: none; width: 40px; height: 40px; padding: 2px; box-sizing: border-box; border-radius: 10px; background: var(--pic-ground); }
