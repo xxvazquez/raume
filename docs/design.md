@@ -196,7 +196,7 @@ the row. Search, print and Cover answers show the list (a date would give the En
 
 Months of the Year (`view: "months"`) opens on **Year | List** as the same
 tiles, each led by its month's Japanese season sign in raume's picture style
-on a 56px `--pic-ground` well (kadomatsu, plum, hina dolls, cherry blossom,
+at 56px (kadomatsu, plum, hina dolls, cherry blossom,
 koinobori, hydrangea in the rain, Tanabata, fireworks, the moon-viewing
 moon, persimmons, maple leaves, snow on a house), then the month's English name (13px, so September fits a phone's third)
 where a day has its date, three a row on a phone and four from 768px.
@@ -268,7 +268,7 @@ Directions & Position (`view: "directions"`) opens on **Pictures | List**. A
 in pairs that belong together (上 下, 中 外, 前 後ろ, 左 右, 横 隣, 間 まんなか,
 ちかく むこう) -- a `--group-ground` tile with its picture over the reading at 11px and the
 kanji at 15px. The pictures are raume's own drawings in the Pictures style,
-56px in the `--pic-ground` well (12px radius) like every picture in raume:
+56px, like every picture on a tile:
 one muted blue box and one red ball, placed where the word puts it (上 on
 top, 中 inside an open box, 前 in front, 後ろ peeking from behind, 横 beside,
 間 between two boxes, まんなか the middle of three balls), a table for 下,
@@ -290,7 +290,7 @@ Adjectives (`view: "opposites"`) opens on **Opposites | List**. A 6-column
 grid, 520px at most, each opposite group on a row of its own: a pair is two
 tiles three columns wide, a group of three (a word with two opposites in the
 middle -- 安い 高い 低い) three tiles two wide. A tile is a `--group-ground`
-cell: a 56px drawing on the `--pic-ground` square, the reading (11px), the word
+cell: a 56px drawing, the reading (11px), the word
 (15px) and its English (11px `--faint`); the reading line is kept for a kana
 word too, so the words of a row line up. The drawings are the Pictures
 game's style (raume's own, `data/pictures.js` `RaumeStudy.data.opposites`), a
@@ -305,7 +305,7 @@ three a row, no picture). A tapped word shows its romaji.
 Transport (`view: "transport"`) opens on **Pictures | List**. Three tiles a
 row (520px at most) under three header lines in the Compass voice (12px
 `--faint`): **Trains**, **On the road**, **Air and sea**. A tile is the
-Opposites tile a little roomier: a 64px drawing on the `--pic-ground` square,
+Opposites tile a little roomier: a 64px drawing,
 the reading (11px, kept for a kana word so a row lines up), the word (15px)
 and its English (11px `--ink-2`), a note on a line of its own in `--faint`
 (じどうしゃ: formal, in compound words). The drawings are the Pictures game's own
@@ -1587,6 +1587,12 @@ the white card. The drawings (`data/pictures.js`) share one flat style:
 soft fills from muted natural colours, a 1.5px cool hairline (`#d5d9df`)
 only on white shapes, one faint ground shadow, no outlines or gradients. The English
 rises in under the card once answered.
+
+A shape view's tile (Pictures, Transport, Opposites, Directions, the Year)
+is `--group-ground` grey already, so in light its drawing sits straight on
+the tile with no well of its own (`--tile-pic-ground`, transparent) -- a
+second grey square inside a grey tile only read as a box. In dark the tile
+is too dark for the drawings, so they keep the `--pic-ground` well there.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
