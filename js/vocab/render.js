@@ -116,6 +116,24 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return segments.map(function (seg) { return seg.reading || seg.kanji || seg.text || seg.p; }).join('');
   }
   vocab.jpReadingOf = jpReadingOf;
+  // A shape-view tile's word with its reading over its kanji only (お湯:
+  // ゆ over 湯, not おゆ over the whole word): each run of kanji carries its
+  // reading in data-rd, drawn above it by CSS (.tile-rk::before), so the
+  // word's text stays the word. The tile's reading line above stays as the
+  // room it's drawn in.
+  function tileWord(segments) {
+    var out = [], run = null;
+    segments.forEach(function (seg) {
+      if (seg.kanji) {
+        if (run) { run.kanji += seg.kanji; run.reading += seg.reading || ''; }
+        else out.push(run = { kanji: seg.kanji, reading: seg.reading || '' });
+      } else { run = null; out.push(esc(seg.text || seg.p || '')); }
+    });
+    return out.map(function (x) {
+      if (typeof x === 'string') return x;
+      return x.reading && x.reading !== x.kanji ? '<span class="tile-rk" data-rd="' + esc(x.reading) + '">' + esc(x.kanji) + '</span>' : esc(x.kanji);
+    }).join('');
+  }
   // What a speaker says. Same as the reading, except a particle standing on
   // its own: written は / へ, it's said "wa" / "e" -- and a lone kana can't
   // tell it apart from 歯 (は, tooth), so it's decided here, from the row's
@@ -633,14 +651,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var key = (row.romaji || '').replace(/ō/g, 'o');
     var pos = DIR_POS.indexOf(key), compass = DIR_COMPASS.indexOf(key) >= 0;
     if (pos < 0 && !compass) return '';
-    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell dir-cell ' + (compass ? 'dir-cmp' : 'dir-pos dir-o' + (pos + 1)) + ' dir-' + key + '">' +
       '<button type="button" class="shape-btn dir-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' +
       esc(row.english + (row.enNote ? ', ' + row.enNote : '') + ', ' + reading) + '">' +
       (compass ? '' : '<span class="dir-pic" aria-hidden="true"></span>') +
-      '<span class="dir-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
-      '<span class="dir-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="dir-rd" lang="ja"></span>' +
+      '<span class="dir-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
       '<span class="shape-ans"><span class="dir-ro">' + esc(row.romaji || '') + '</span>' + '<span class="shape-en">' + esc(row.english) + (row.enNote ? '<span class="shape-en-note">' + esc(row.enNote) + '</span>' : '') + '</span></span></button></td>';
   }
   // A table with view: "family" (Family) shows its words as the family:
@@ -673,11 +690,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (head[1] ? '' : '<span class="fam-gen">parent</span>') + ro + '</button></td>';
     }
     var marked = person[1] === 'theirs'
-      ? esc(word).replace(/^お/, '<span class="fam-k">お</span>').replace(/さん$/, '<span class="fam-k">さん</span>') : esc(word);
+      ? tileWord(row.jp).replace(/^お/, '<span class="fam-k">お</span>').replace(/さん$/, '<span class="fam-k">さん</span>') : tileWord(row.jp);
     return '<td class="shape-cell fam-person fam-at-' + person[0] + ' fam-' + person[1] + (person[3] ? ' fam-solo' : '') + '">' +
       '<button type="button" class="shape-btn fam-btn"' + speak + '>' +
       '<span class="fam-pic fam-p-' + person[0] + '" aria-hidden="true"></span>' +
-      '<span class="fam-word"><span class="fam-rd" lang="ja">' + (reading !== word ? esc(reading) : '') + '</span>' +
+      '<span class="fam-word"><span class="fam-rd" lang="ja"></span>' +
       '<span class="fam-jp" lang="ja">' + marked + '</span></span><span class="fam-none" aria-hidden="true">–</span>' +
       '<span class="fam-en">' + person[2] + '</span>' + ro + '</button></td>';
   }
@@ -724,13 +741,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function oppositePicture(id) { return pictureImg(window.RaumeStudy.data.opposites, id, 'opp-pic'); }
   function oppositesCell(row) {
     var place = oppositesPlace(row.id);
-    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell opp-cell ' + place.kind + (place.o ? ' opp-o' + place.o : '') + (place.first ? ' opp-first' : '') + '">' +
       '<button type="button" class="shape-btn opp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
       oppositePicture(row.id) +
-      '<span class="opp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
-      '<span class="opp-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="opp-rd" lang="ja"></span>' +
+      '<span class="opp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
       '<span class="opp-en">' + esc(row.english) + '</span>' +
       '<span class="shape-ans"><span class="opp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
@@ -753,12 +769,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     var place = tpPlace[row.id], img = place && pictureImg(window.RaumeStudy.data.pictures, row.id, 'tp-pic', true);
     if (!img) return '';
-    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell tp-cell tp-o' + place.o + '"' + (place.group ? ' data-group="' + esc(place.group) + '"' : '') + '>' +
       '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
-      '<span class="tp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
-      '<span class="tp-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="tp-rd" lang="ja"></span>' +
+      '<span class="tp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
       '<span class="tp-en">' + esc(row.english) + '</span>' + (row.enNote ? '<span class="tp-note">' + esc(row.enNote) + '</span>' : '') +
       '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
@@ -777,8 +792,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var n = writing.length, fit = n >= 9 ? ' tp-wide' : n === 8 ? ' tp-n8' : n === 7 ? ' tp-n7' : '';
     return '<td class="shape-cell tp-cell' + fit + '">' +
       '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
-      '<span class="tp-rd" lang="ja">' + (reading !== writing ? esc(reading) : '') + '</span>' +
-      '<span class="tp-jp" lang="ja">' + esc(writing) + '</span>' +
+      '<span class="tp-rd" lang="ja"></span>' +
+      '<span class="tp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
       '<span class="tp-en">' + esc(row.english) + '</span>' + (row.enNote ? '<span class="tp-note">' + esc(row.enNote) + '</span>' : '') +
       '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }

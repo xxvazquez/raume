@@ -403,6 +403,10 @@ leaves the clock's closed).
 
 All these views are shape views (`.view-shape`, one `td.shape-cell` per row,
 `.shape-btn` for what a tap plays): the pattern the next ones follow.
+A tile's reading sits over its kanji only, as furigana does in print
+(お湯: ゆ over 湯, never おゆ over the whole word) -- each kanji run's reading
+drawn from `data-rd` (`.tile-rk::before`, render.js `tileWord`) into the
+reading line kept above the word.
 
 ### Kanji grid and sheet
 

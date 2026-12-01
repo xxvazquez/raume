@@ -579,8 +579,8 @@ async function main() {
     const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
     return s.classList.contains("view-shape") && s.dataset.view === "directions" && pressed === "directions:true:Pictures,list:false:List"
       && pos && compass && !s.querySelector("tbody svg") && s.querySelectorAll("td.dir-cell").length === 18
-      && ue.querySelector(".dir-rd").textContent === "うえ" && ue.querySelector(".dir-jp").textContent === "上"
-      && naka.querySelector(".dir-rd").textContent === "" && naka.querySelector(".dir-jp").textContent === "まんなか"
+      && ue.querySelector(".dir-jp .tile-rk").dataset.rd === "うえ" && ue.querySelector(".dir-jp").textContent === "上"
+      && !naka.querySelector(".tile-rk") && naka.querySelector(".dir-jp").textContent === "まんなか"
       && btn.dataset.jpSpeak === "まえ" && btn.querySelector(".dir-ro").textContent === "mae" && shown && !btn.classList.contains("shape-on")
       && btn.querySelector(".shape-en").textContent === "front, before" && has(".shape-btn.shape-on .shape-en", "display", "block")
       && s.querySelector("td.dir-chikaku .shape-en-note")?.textContent === "the area near a place" && !!btn.querySelector(".shape-ans .shape-en")
@@ -597,10 +597,10 @@ async function main() {
     const shown = td => !!td && window.getComputedStyle(td.closest("tr")).display !== "none";
     const fa = at("fa", "mine"), faP = at("fa", "theirs"), gf = at("gf", "theirs"), da = at("da", "mine");
     if (!fam || !fa || !faP || !gf || !da) return false;
-    const mine = shown(fa) && !shown(faP) && shown(gf) && fa.querySelector(".fam-jp").textContent === "父" && fa.querySelector(".fam-rd").textContent === "ちち"
+    const mine = shown(fa) && !shown(faP) && shown(gf) && fa.querySelector(".fam-jp").textContent === "父" && fa.querySelector(".fam-jp .tile-rk").dataset.rd === "ちち"
       && fa.querySelector(".fam-en").textContent === "father" && !!fa.querySelector(".fam-pic.fam-p-fa");
     fam.querySelector('[data-fam="theirs"]').click();
-    const theirs = s.dataset.fam === "theirs" && !shown(fa) && shown(faP) && faP.querySelector(".fam-jp").innerHTML === '<span class="fam-k">お</span>父<span class="fam-k">さん</span>'
+    const theirs = s.dataset.fam === "theirs" && !shown(fa) && shown(faP) && faP.querySelector(".fam-jp").innerHTML === '<span class="fam-k">お</span><span class="tile-rk" data-rd="とう">父</span><span class="fam-k">さん</span>'
       && fam.querySelector('[data-fam="theirs"]').getAttribute("aria-pressed") === "true";
     fam.querySelector('[data-fam="mine"]').click();
     const heads = ["family:家族", "parents:両親", "oya:おや", "siblings:兄弟", "children:子ども"].every(h => s.querySelector("td.fam-h-" + h.split(":")[0] + " .fam-hw")?.textContent === h.split(":")[1]);
@@ -632,7 +632,7 @@ async function main() {
       && s.querySelectorAll("td.opp-cell").length === rows.length
       && big.matches(".opp-2.opp-first.opp-o1") && cell("v0112").matches(".opp-2.opp-o2:not(.opp-first)")
       && o("v0114") + 1 === o("v0113") && o("v0113") + 1 === o("v0691") && takai.matches(".opp-3")
-      && big.querySelector("img.opp-pic") && big.querySelector(".opp-rd").textContent === "おおきい" && big.querySelector(".opp-jp").textContent === "大きい" && big.querySelector(".opp-en").textContent === "big"
+      && big.querySelector("img.opp-pic") && big.querySelector(".opp-jp .tile-rk").dataset.rd === "おお" && big.querySelector(".opp-jp").textContent === "大きい" && big.querySelector(".opp-en").textContent === "big"
       && cell("v0528").querySelector("img.opp-pic").src === cell("v0664").querySelector("img.opp-pic").src
       && cell("v1487").matches(".opp-2.opp-first") && cell("v1487").querySelector("img.opp-pic") && cell("v0687").querySelector("img.opp-pic") && cell("v0704").querySelector("img.opp-pic")
       && cell("v0123").matches(".opp-solo") && !cell("v0123").querySelector("img")
@@ -658,8 +658,8 @@ async function main() {
       && s.querySelectorAll("td.tp-cell img.tp-pic").length === s.querySelectorAll("td.tp-cell").length && !s.querySelector("tbody svg")
       && [...s.querySelectorAll("td.tp-cell[data-group]")].map(t => t.dataset.group).sort().join(",") === "Air and sea,On the road,Trains"
       && eki.matches(".tp-o1[data-group=\"Trains\"]") && cell("v0790").matches(".tp-o15[data-group=\"Air and sea\"]")
-      && eki.querySelector(".tp-rd").textContent === "えき" && eki.querySelector(".tp-jp").textContent === "駅" && eki.querySelector(".tp-en").textContent === "station"
-      && cell("v1632").querySelector("img").src === cell("v0786").querySelector("img").src && cell("v1632").querySelector(".tp-rd").textContent === ""
+      && eki.querySelector(".tp-jp .tile-rk").dataset.rd === "えき" && eki.querySelector(".tp-jp").textContent === "駅" && eki.querySelector(".tp-en").textContent === "station"
+      && cell("v1632").querySelector("img").src === cell("v0786").querySelector("img").src && !cell("v1632").querySelector(".tile-rk")
       && btn.dataset.jpSpeak === "えき" && btn.querySelector(".tp-ro").textContent === "eki" && shown && !btn.classList.contains("shape-on")
       && has("body.show-romaji .tp-ro", "display", "block") && has("body.hide-english .tp-pic", "visibility", "hidden");
   })());
@@ -683,7 +683,7 @@ async function main() {
         window.RaumeStudy.vocab.ensureRows(sc);
         const eat = vb.querySelector('tr[data-vocab-id="v0139"] td.tp-cell');
         return vb.dataset.view === "pictures" && sc.dataset.view === "pictures" && !!eat && eat.querySelector(".tp-jp").textContent === "食べる"
-          && eat.querySelector(".tp-rd").textContent === "たべる" && !vb.querySelector('tr[data-vocab-id="v0137"] td.tp-cell')
+          && eat.querySelector(".tp-jp .tile-rk").outerHTML === '<span class="tile-rk" data-rd="た">食</span>' && !vb.querySelector('tr[data-vocab-id="v0137"] td.tp-cell')
           && sc.querySelectorAll("td.tp-cell").length >= 15;
       })();
   })());
