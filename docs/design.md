@@ -325,8 +325,10 @@ An undrawn word is only in the list. A seven-character word steps down to
 one (バースデーパーティー) takes two tiles' width. Each drawing is framed on
 what it draws, not its 100 x 100 box -- measured once in the browser
 (`shared.js` pictureViewBox) -- so a shopfront drawn low sits centred like a
-flag drawn high; the Pictures game frames them the same way. Verbs stays a
-list (its groups and plain/polite rows).
+flag drawn high; the Pictures game frames them the same way. Verbs and
+School do it too: a verb's tile is its dictionary form, in the table's group
+order (u-verbs, ru-verbs, irregular), the group headers and plain/polite
+rows being the List's.
 
 ### Groups in a list
 

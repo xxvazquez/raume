@@ -339,6 +339,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Verbs",
     groupBy: "verbClass",
     category: "Word Types",
+    view: "pictures",
     rows: [
     {"id":"v0124","jlpt":2,"type":"verb-pair","forms":[{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でる"}],"romaji":"yuderu"},{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でます"}],"romaji":"yudemasu"}],"english":"to boil in water","verbClass":"ichidan","particles":[{"p":"を","role":"what you boil"}]},
     {"id":"v0125","jlpt":5,"type":"verb-pair","forms":[{"jp":[{"kanji":"切","reading":"き"},{"text":"る"}],"romaji":"kiru"},{"jp":[{"kanji":"切","reading":"き"},{"text":"ります"}],"romaji":"kirimasu"}],"english":"to cut, to slice","verbClass":"godan","verbNote":"Looks like a ru-verb (-iru) but conjugates as a u-verb: 切ります","particles":[{"p":"を","role":"what you cut"}]},
@@ -1651,6 +1652,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 63,
     title: "School",
     category: "People & Daily Life",
+    view: "pictures",
     rows: [
     {"id":"v1306","jlpt":4,"type":"word","jp":[{"kanji":"小学校","reading":"しょうがっこう"}],"romaji":"shōgakkō","english":"elementary school, primary school"},
     {"id":"v1307","jlpt":4,"type":"word","jp":[{"kanji":"小学生","reading":"しょうがくせい"}],"romaji":"shōgakusei","english":"elementary school pupil"},

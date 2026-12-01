@@ -663,7 +663,7 @@ async function main() {
       && btn.dataset.jpSpeak === "えき" && btn.querySelector(".tp-ro").textContent === "eki" && shown && !btn.classList.contains("shape-on")
       && has("body.show-romaji .tp-ro", "display", "block") && has("body.hide-english .tp-pic", "visibility", "hidden");
   })());
-  check("a table drawn for the Pictures game opens as pictures too: Shops & Shopping shows Pictures | List and a tile for each drawn word in the table's order (the undrawn ones stay in the list); a word too long for a tile gets two (バースデーパーティー)", (() => {
+  check("a table drawn for the Pictures game opens as pictures too: Shops & Shopping shows Pictures | List and a tile for each drawn word in the table's order (the undrawn ones stay in the list); a word too long for a tile gets two (バースデーパーティー); Verbs (each verb in its dictionary form, 食べる) and School too", (() => {
     const find = t => [...sections].find(x => x.querySelector(".section-title-text")?.textContent === t);
     const s = find("Shops & Shopping"), ft = find("Free Time");
     if (!s || !ft) return false;
@@ -676,12 +676,23 @@ async function main() {
     return s.dataset.view === "pictures" && s.classList.contains("view-shape") && seg && seg.querySelector('button[data-view="pictures"]').textContent === "Pictures"
       && tiles.length >= 10 && tiles.join() === drawn.join() && !s.querySelector("tbody svg") && !s.querySelector("td.tp-cell[data-group]")
       && ft.querySelector('tr[data-vocab-id="v1552"] td.tp-cell').classList.contains("tp-wide")
-      && !ft.querySelector('tr[data-vocab-id="v1065"] td.tp-cell').matches(".tp-wide, .tp-n7, .tp-n8");
+      && !ft.querySelector('tr[data-vocab-id="v1065"] td.tp-cell').matches(".tp-wide, .tp-n7, .tp-n8")
+      && (() => {
+        const vb = find("Verbs"), sc = find("School");
+        window.RaumeStudy.vocab.ensureRows(vb);
+        window.RaumeStudy.vocab.ensureRows(sc);
+        const eat = vb.querySelector('tr[data-vocab-id="v0139"] td.tp-cell');
+        return vb.dataset.view === "pictures" && sc.dataset.view === "pictures" && !!eat && eat.querySelector(".tp-jp").textContent === "食べる"
+          && eat.querySelector(".tp-rd").textContent === "たべる" && !vb.querySelector('tr[data-vocab-id="v0137"] td.tp-cell')
+          && sc.querySelectorAll("td.tp-cell").length >= 15;
+      })();
   })());
   check("Verbs list group by group -- u-verbs, ru-verbs, irregular verbs, each A-Z under a header row; the English header sorts the whole table (headers hidden), and a third tap brings the groups back", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Verbs");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
+    // Verbs opens as pictures; the groups are the List's.
+    s.querySelector('.view-seg button[data-view="list"]').click();
     const table = s.querySelector("table"), tbody = table.querySelector("tbody");
     const heads = () => [...tbody.querySelectorAll("tr.row-group-head")].filter(h => window.getComputedStyle(h).display !== "none").map(h => h.textContent);
     const firstId = () => tbody.querySelector("tr[data-vocab-id]").dataset.vocabId;
@@ -692,7 +703,9 @@ async function main() {
     const asc = heads().length === 0 && sort.dataset.sortDir === "asc" && firstId() !== "v0734";
     sort.click();
     sort.click();
-    return grouped && asc && heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
+    const back = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
+    s.querySelector('.view-seg button[data-view="pictures"]').click();
+    return grouped && asc && back && s.classList.contains("view-shape");
   })());
   check("Time of Day opens as the day: Day | List, the sky as the tbody's own background (no inline <svg>), a column per part of the day with its words stacked (朝 今朝 毎朝, 晩 今晩 毎晩), 今 / 毎 tinted, no speaker on a tile (a tap plays it), 今 pinned over the part it is now, 午前 / 午後 as the axis", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Time of Day");
