@@ -26,7 +26,10 @@
   was ~2 MB of markup and ~40k elements per launch (~4.8k now). So nothing
   may assume a table's rows exist: search ranks rows from the data
   (`tableRows` for a table's order, `rowSearchText` for exactly the text a
-  row shows) and builds only the tables it shows; the JLPT filter's empty
+  row shows) and builds only the tables it shows -- typed, best match
+  first within a frame's budget and the rest over the next frames
+  (`interactions.js` `showInTurn`), so one letter's ~45 tables don't stall
+  the first paint; the JLPT filter's empty
   tables come from the data too. State that lives on a row — the known /
   tricky wash, `.level-out`, hidden-column `aria-hidden`, the flashcard
   toggle — is applied to built rows and, for a table built later, by an
