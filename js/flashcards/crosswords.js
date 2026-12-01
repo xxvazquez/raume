@@ -2023,6 +2023,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var PARTICLE_CHOICES = 6;
   // Which of a row's jp segments are blanks: a particle in PARTICLE_ORDER,
   // か only where it closes the sentence (nothing but punctuation after it).
+  // A blank's particle, or its `alt` where both are natural Japanese for the
+  // English (日本語が／は わかりません): a は / が the sentence alone can't
+  // decide is never marked wrong.
+  function particleOk(seg, got) { return !!got && (got === seg.p || got === seg.alt); }
   function particleBlanks(jp) {
     var out = [];
     jp.forEach(function (s, i) {
@@ -2161,7 +2165,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           return V.jpSegmentsHtml([s]);
         }
         var got = filled[b], cls = "fc-sp-blank" + (got ? " fc-sp-filled" : "");
-        if (marked) cls += got === s.p ? " fc-sp-right" : " fc-sp-wrong";
+        if (marked) cls += particleOk(s, got) ? " fc-sp-right" : " fc-sp-wrong";
         else if (b === next) cls += " fc-sp-next";
         // A 。 after the circle holds on to it: a line never starts with it.
         var after = segs[k + 1], punct = after && after.text ? (after.text.match(LEADING_PUNCT) || [""])[0] : "";
@@ -2169,7 +2173,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         var btn = '<button type="button" class="' + cls + '" data-b="' + b + '" aria-label="' +
           (got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
           '<span class="fc-sp-got">' + esc(got || "") + "</span>" +
-          (marked && got !== s.p ? '<span class="fc-sp-fix">' + esc(s.p) + "</span>" : "") + "</button>";
+          (marked && !particleOk(s, got) ? '<span class="fc-sp-fix">' + esc(s.p) + "</span>" : "") + "</button>";
         return punct ? '<span class="fc-sp-tail">' + btn + esc(punct) + "</span>" : btn;
       }).join(""));
     }
@@ -2191,7 +2195,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function checkParticles() {
       var cur = q();
-      var right = cur.word.blanks.every(function (i, b) { return filled[b] === cur.word.jp[i].p; });
+      var right = cur.word.blanks.every(function (i, b) { return particleOk(cur.word.jp[i], filled[b]); });
       drawBlanks(true);
       if (right) {
         streak.hit(true);
@@ -4782,7 +4786,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, particleOk: particleOk, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

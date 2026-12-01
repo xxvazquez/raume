@@ -554,7 +554,10 @@ confetti; reduced motion is honoured.
   - *Particles*: the sentence with each particle a circle to fill, from six
     particle buttons. The circles fill left to right; tap one to clear it.
     Only grammar particles and a question's closing か are blanks — never
-    よ / ね / な, which are tone, not rules.
+    よ / ね / な, which are tone, not rules. Where the English can't decide
+    between は and が and both are natural (日本語が／は わかりません,
+    きょうだいが／は いますか — seven sentences, marked `alt` on the
+    particle), either is right.
   - *Verb form*: the sentence's verb is a blank; pick its form from four of
     the same verb, always in the same places — present on top, past below,
     the negative on the right (ます / ません / ました / ませんでした, the
