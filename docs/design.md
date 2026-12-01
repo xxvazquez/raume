@@ -927,7 +927,9 @@ and Help.
   amber when offline or something's queued, the glyph tinting to match). The
   nav is still top tabs, but the selected one is a **capsule** — the neutral
   `--tab-select` pill (ink 11% light / 14% dark, iOS 26's tab selection, shared
-  with the phone tab bar), `--section-strong` text, weight 500 — instead of a
+  with the phone tab bar), `--tint` text (the section's saturated
+  tint, as iOS tints a selected tab; the deep `--section-strong` read as one
+  more grey), weight 500 — instead of a
   tinted block over a 3px underline; the rest are plain secondary text. Its
   label is the one place a section tone is spent on the chrome. The table
   index marks the table I'm in the same way. That is the layout from 641px up.
@@ -941,7 +943,7 @@ and Help.
   a row of table tiles, and content scrolling under it still shows through; the blur sits on
   the bar itself, which has no `position: fixed` children. Five equal tabs, an
   icon over a 10.5px label (iOS's ~10pt), unselected in `--muted`, the selected
-  one in its section tone on a rounded neutral highlight (`--tab-select`, ink 11%,
+  one in its section's `--tint` on a rounded neutral highlight (`--tab-select`, ink 11%,
   concentric inside the capsule), same weight. (2026-10-08 — replacing
   the traditional square, full-width bar.) Nothing is added or removed (same
   five links, same taps); the icons are CSS masks on `.site-nav-link::before`
