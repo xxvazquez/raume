@@ -414,8 +414,8 @@ window.RaumeStudy.flashcards.kana = (function () {
       // No repeated prompt here -- the original above (.fc-prompt) never
       // goes anywhere once checked, so echoing it again just below was
       // showing the same word twice on screen at once.
-      '<span class="fc-verdict-badge fc-verdict-badge-' + (session.correct ? "ok" : "bad") + '">' + (session.correct ? VERDICT_OK_ICON : VERDICT_BAD_ICON) + "</span>" +
-      '<div class="fc-stage">' + stageHtml +
+      '<div class="fc-stage">' +
+        '<span class="fc-verdict-badge fc-verdict-badge-' + (session.correct ? "ok" : "bad") + '">' + (session.correct ? VERDICT_OK_ICON : VERDICT_BAD_ICON) + "</span>" + stageHtml +
       // A sokuon word is a word: its meaning, as a word card's reveal has it.
       (item.english ? '<div class="fc-stage-meaning"><span class="fc-answer-label">English</span>' + esc(item.english) + "</div>" : "") + "</div>" +
       ratingRowHtml(session.correct === false) +

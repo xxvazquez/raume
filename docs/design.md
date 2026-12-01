@@ -88,13 +88,18 @@ and fixed glyphs keep their size, as iOS's do.
   and a phone's on-screen keyboard doesn't close) and what I typed becomes
   one quiet secondary line below the answer — never struck through, which
   was hard to read (a one-letter romaji slip gets the same letter-level
-  marks as the answer above it). Japanese → English adds no kana line under
-  a word (its furigana already reads it — a second line only pushed the
-  English answer down); only a bare kanji card shows its reading there. The ratings are a plain text action row — no pills, no
-  track, no key chip — a hairline above marking them off from the card, each
-  label (15px 500, its interval 12px under it) coloured only in its own tone;
-  the usual choice (Good after a right answer, Again after a miss) reads
-  full-strength, the other three at reduced (not faint) opacity — same weight.
+  marks as the answer above it). Once checked, Japanese → English shows the
+  word's romaji right under it (15px secondary; a bare kanji card its kana
+  reading instead), never further down the answer. A word with a drawing
+  shows it (136px max, on `--pic-ground`) at the head of the answer — the
+  word, its picture and its meaning seen together is what a visual learner
+  remembers; the card no longer names the word's table (noise while
+  studying). The ratings are four equal tiles (12px radius, 52px tall) on
+  `--group-ground`, the Kanji grid's tile — no hairline above — each label
+  (15px 500, its interval 12px `--faint` under it) in its own tone, all at
+  full strength; the usual choice (Good after a right answer, Again after a
+  miss) sits on its tone's pale `-soft` fill instead, its place in the row
+  the second cue. Fading the other three read as disabled.
   The speaker glyph beside the prompt stays small but takes a 44pt tap area, and hangs out of the line so the word itself — not word + speaker — is what's centred. The card is top-anchored (no re-centring
   when the answer drops in), and a `<progress>` bar under the meta line shows
   the session. On a phone the chrome (meta line, padding, rating row, the
@@ -530,9 +535,7 @@ and Help.
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
-  reference list, Library's table rows, the review card's reveal (a 22px
-  tile and the table's name under the answer, `.fc-stage-source` — after
-  Check only, as a hint it would give the answer away) and Speed sort's
+  reference list, Library's table rows and Speed sort's
   table buckets (tile over the name on a 14% wash). Never on a word being
   answered — in Match or Odd one out a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
@@ -1828,9 +1831,9 @@ skipped, so the change never waits on it. The active sub-tab
 section tone — clearly the live one against the muted rest.
 
 The review card itself is a plain white card (no border or shadow); the answer
-panel under it is unboxed — the large answer text does the work — and the
-rating row is four plain text actions (no fill, no border) under one hairline
-divider, each label coloured in its own tone rather than a separate chip.
+panel under it is unboxed — the word's drawing and the large answer text do
+the work — and the rating row is four equal grey tiles under it, each
+label coloured in its own tone rather than a separate chip.
 
 ## Dark mode
 

@@ -4191,26 +4191,24 @@ async function main() {
     return document.querySelectorAll(".fc-review-card .fc-prompt-small").length === 0
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
-  check("the reveal names the word's table under the answer, its tile in the table's hue (never before Check)", (() => {
-    const src = document.querySelector(".fc-review-verdict .fc-stage-source");
-    const name = src && src.textContent.trim();
-    const named = name ? window.RaumeStudy.data.vocabularyTables.filter(x => window.RaumeStudy.vocab.tableTitle(x.id, x.title) === name) : [];
-    return named.some(t => src.dataset.tile === window.RaumeStudy.vocab.tableTile(t.id, t.category)) && !!src.querySelector(".set-tile svg");
+  check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
+  check("a word with a drawing shows it over the answer once checked (never on a Picture card, whose prompt it is)", (() => {
+    const progress = document.querySelector(".fc-review-progress");
+    const view = document.querySelector(".fc-stage-pic");
+    if (progress && progress.dataset.direction === "pi-ro") return !view;
+    const prompt = document.querySelector(".fc-review-card .fc-prompt");
+    const vi = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
+    const plain = prompt ? prompt.textContent.replace(/\s+/g, "") : "";
+    const entry = Object.values(vi).find(e => e.pictureKey && plain && (e.jpPlain === plain || e.englishDisplay === plain));
+    return entry ? !!(view && view.querySelector("svg *")) : true;
   })());
-  check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English an ordinary word gets a Romaji line (its furigana already reads the kana), a bare kanji-table entry gets the kana reading instead (no furigana of its own) and never both; the meaning line under the answer for the other three directions", (() => {
+  check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English the romaji (or a bare kanji's kana reading) sits right under the word, with no extra line in the answer; the meaning line under the answer for the other three directions", (() => {
     const direction = ((document.querySelector(".fc-review-progress") || {}).dataset || {}).direction || "";
     if (direction === "jp-en") {
       const readingEl = document.querySelector(".fc-prompt-reading");
-      const prompt = document.querySelector(".fc-review-card .fc-prompt");
       const answer = document.querySelector(".fc-stage-expected, .fc-stage-compare .fc-answer-right");
-      const meaningEl = document.querySelector(".fc-stage-meaning");
       if (!readingEl || !answer || !answer.textContent.trim().length) return false;
-      // A bare kanji-table entry: the kana reading shows under the word instead
-      // (no furigana of its own to read it), so no extra Romaji line.
-      if (!readingEl.hidden && prompt.querySelector("ruby")) return !meaningEl;
-      // An ordinary word: furigana already reads it above, so the context line
-      // here is the one new thing -- Romaji.
-      return !!meaningEl && /Romaji/.test(meaningEl.textContent) && meaningEl.textContent.trim().length > "Romaji".length;
+      return !readingEl.hidden && readingEl.textContent.trim().length > 0 && !document.querySelector(".fc-stage-meaning");
     }
     const meaningEl = document.querySelector(".fc-stage-meaning");
     // A Japanese meaning line keeps its furigana, like Japanese everywhere else.

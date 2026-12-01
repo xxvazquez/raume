@@ -1712,17 +1712,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     promptEl.innerHTML = prompt.html || esc(prompt.text) +
       (prompt.note ? '<span class="fc-prompt-note">' + esc(prompt.note) + "</span>" : "");
 
-    // The reading, right under the word -- only for a kanji card's bare
-    // character (Japanese -> English), and only once checked, so it can't
-    // be used to dodge the meaning question above it. A word's prompt
-    // already carries its furigana, so a second kana line under it said
-    // nothing new and pushed the English answer -- what a miss needs to
-    // show -- down the card.
+    // Once checked, a Japanese -> English card says how the word sounds
+    // right under it: the romaji, or for a kanji table's bare character
+    // (no furigana of its own) the kana reading. Never before Check -- it
+    // would be a clue -- and never on Japanese -> Romaji, which asks for it.
     var readingEl = shell.querySelector(".fc-prompt-reading");
-    var showReading = session.checked && prompt.lang === "ja" && dir === "jp-en" && entry.kanji &&
-      !!entry.jpReading && entry.jpReading !== entry.jpPlain;
-    readingEl.hidden = !showReading;
-    readingEl.textContent = showReading ? entry.jpReading : "";
+    var bareKanji = !!entry.kanji && !!entry.jpReading && entry.jpReading !== entry.jpPlain;
+    var readingText = !(session.checked && prompt.lang === "ja" && dir === "jp-en") ? ""
+      : entry.kanji ? (bareKanji ? entry.jpReading : "") : (entry.romajiDisplay || "");
+    readingEl.hidden = !readingText;
+    readingEl.textContent = readingText;
 
     var input = shell.querySelector("#fcAnswerInput");
     // Name the field with the prompt it belongs to, so a screen-reader user
@@ -1803,6 +1802,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + esc(h.englishFull) + "</span>";
         }).join("") + "</div>"
       : "";
+    // The word's own drawing (data/pictures.js), once checked: the word, its
+    // picture and its meaning seen together are what make it stick. Not on
+    // a Picture -> Romaji card, whose prompt already is the drawing.
+    var picKey = card.direction === "pi-ro" ? "" : entry.pictureKey;
+    var picHtml = picKey && window.RaumeStudy.data.pictures && window.RaumeStudy.data.pictures[picKey]
+      ? '<div class="fc-pic-big fc-stage-pic" aria-hidden="true"><svg class="fc-pic" viewBox="' + window.RaumeStudy.shared.pictureViewBox(picKey) + '">' +
+        window.RaumeStudy.data.pictures[picKey] + "</svg></div>"
+      : "";
     var verdictKind = session.correct ? "ok" : (cmp.near ? "almost" : "bad");
     var verdictIcon = verdictKind === "ok" ? VERDICT_OK_ICON : (verdictKind === "almost" ? VERDICT_ALMOST_ICON : VERDICT_BAD_ICON);
     dyn.innerHTML =
@@ -1810,9 +1817,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // No repeated prompt here -- the original above (.fc-prompt) never
       // goes anywhere once checked, so echoing it again just below was
       // showing the same word twice on screen at once.
-      '<span class="fc-verdict-badge fc-verdict-badge-' + verdictKind + '">' + verdictIcon + "</span>" +
-      '<div class="fc-stage">' + stageHtml +
-        ((dir === "jp-en" && entry.kanji) || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + sourceHtml(entry) + "</div>" +
+      '<div class="fc-stage">' + picHtml +
+        '<span class="fc-verdict-badge fc-verdict-badge-' + verdictKind + '">' + verdictIcon + "</span>" + stageHtml +
+        (dir === "jp-en" || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + "</div>" +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos
       // happen), just not the default read.
@@ -1843,19 +1850,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // The written word's reveal: what was asked for as the answer, how it
   // went, and the other spelling -- the word with its kanji under kana, the
   // reading under kanji -- when that differs.
-  // Once checked, the word's table under the answer: its tile in the
-  // category hue and its name, so a colour reads the same here as in the
-  // tables and Library. Never before Check -- "Fruits" would be a clue.
-  function sourceHtml(entry) {
-    var v = window.RaumeStudy.vocab;
-    // Counters is table 0, so test for a missing id, not a falsy one.
-    if (!entry || entry.tableId == null || entry.tableId === "" || !v || !v.tableTile) return "";
-    var tile = v.tableTile(entry.tableId, entry.category);
-    var glyph = v.tableIconValue && v.tableIconValue(entry.tableId) ? v.tableIconGlyph(entry.tableId) : "";
-    return '<div class="fc-stage-source"' + (tile ? ' data-tile="' + tile + '"' : "") + '>' +
-      (glyph ? '<span class="set-tile" aria-hidden="true">' + glyph + "</span>" : "") +
-      esc(v.tableTitle ? v.tableTitle(entry.tableId, entry.tableTitle) : entry.tableTitle) + "</div>";
-  }
   function writeVerdictHtml(entry, direction, context) {
     var w = session.write || { misses: 0, hints: 0, revealed: true };
     var kana = expectedDisplayFor(entry, direction);
@@ -1868,11 +1862,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var showJp = context.value !== kana;
     return '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1" aria-label="' +
       esc(how + ". Answer: " + kana + "." + (showJp ? " " + context.label + ": " + context.value + "." : "")) + '">' +
-      '<span class="fc-verdict-badge fc-verdict-badge-' + kind + '">' + icon + "</span>" +
-      '<div class="fc-stage"><div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
+      '<div class="fc-stage"><span class="fc-verdict-badge fc-verdict-badge-' + kind + '">' + icon + "</span>" +
+      '<div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
       '<div class="fc-stage-typed">' + how + "</div>" +
       (showJp ? '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span><span lang="ja">' + (context.html || esc(context.value)) + "</span></div>" : "") +
-      sourceHtml(entry) + "</div>";
+      "</div>";
   }
 
   // Move to the next card in place (keeping the answer field + its focus, so a
