@@ -663,6 +663,21 @@ async function main() {
       && btn.dataset.jpSpeak === "えき" && btn.querySelector(".tp-ro").textContent === "eki" && shown && !btn.classList.contains("shape-on")
       && has("body.show-romaji .tp-ro", "display", "block") && has("body.hide-english .tp-pic", "visibility", "hidden");
   })());
+  check("a table drawn for the Pictures game opens as pictures too: Shops & Shopping shows Pictures | List and a tile for each drawn word in the table's order (the undrawn ones stay in the list); a word too long for a tile gets two (バースデーパーティー)", (() => {
+    const find = t => [...sections].find(x => x.querySelector(".section-title-text")?.textContent === t);
+    const s = find("Shops & Shopping"), ft = find("Free Time");
+    if (!s || !ft) return false;
+    window.RaumeStudy.vocab.ensureRows(s);
+    window.RaumeStudy.vocab.ensureRows(ft);
+    const pics = window.RaumeStudy.data.pictures;
+    const drawn = [...s.querySelectorAll("tbody tr[data-vocab-id]")].filter(tr => pics[tr.dataset.vocabId]).map(tr => tr.dataset.vocabId);
+    const tiles = [...s.querySelectorAll("td.tp-cell")].map(td => td.closest("tr").dataset.vocabId);
+    const seg = s.querySelector(":scope > .view-seg");
+    return s.dataset.view === "pictures" && s.classList.contains("view-shape") && seg && seg.querySelector('button[data-view="pictures"]').textContent === "Pictures"
+      && tiles.length >= 10 && tiles.join() === drawn.join() && !s.querySelector("tbody svg") && !s.querySelector("td.tp-cell[data-group]")
+      && ft.querySelector('tr[data-vocab-id="v1552"] td.tp-cell').classList.contains("tp-wide")
+      && !ft.querySelector('tr[data-vocab-id="v1065"] td.tp-cell').matches(".tp-wide, .tp-n7, .tp-n8");
+  })());
   check("Verbs list group by group -- u-verbs, ru-verbs, irregular verbs, each A-Z under a header row; the English header sorts the whole table (headers hidden), and a third tap brings the groups back", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Verbs");
     if (!s) return false;

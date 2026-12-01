@@ -1427,7 +1427,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (written !== w.answer && ruby === esc(written) ? '<span class="fc-ls-sub" lang="ja">' + esc(w.answer) + "</span>" : "");
   }
   function pictureSvg(key) {
-    return '<svg class="fc-pic" viewBox="0 0 100 100" aria-hidden="true">' + ((window.RaumeStudy.data.pictures || {})[key] || "") + "</svg>";
+    return '<svg class="fc-pic" viewBox="' + window.RaumeStudy.shared.pictureViewBox(key) + '" aria-hidden="true">' + ((window.RaumeStudy.data.pictures || {})[key] || "") + "</svg>";
   }
   function buildPictures(words, limit) {
     var picked = weightedOrder(words).slice(0, limit);
@@ -1448,6 +1448,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       });
       return { word: w, kind: kinds[qi], choices: shuffle([w].concat(wrong)) };
     });
+    // Every drawing a game can show, framed in one go (shared.js).
+    window.RaumeStudy.shared.measurePictures(words.map(function (w) { return w.pic; }));
     return { placements: picked, questions: questions };
   }
   function wirePictures(boardEl, countEl, p) {
