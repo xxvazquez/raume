@@ -314,6 +314,20 @@ and its English (11px `--ink-2`), a note on a line of its own in `--faint`
 contents`, so the button is the tile and a group's first cell carries the
 header as its `::before` -- no row is added. A tapped word shows its romaji.
 
+### Picture tables
+
+Every other table whose words are mostly drawn for the Pictures game (the
+Food & Kitchen tables, Home, Body & Health, Everyday Things, Shops & Shopping,
+Free Time, People, Jobs, Places, Countries, and more: `view: "pictures"`)
+opens the same way: Transport's tiles, in the table's own order, no groups.
+An undrawn word is only in the list. A seven-character word steps down to
+13px and an eight-character one to 11.5px so it fits a phone's tile; a longer
+one (バースデーパーティー) takes two tiles' width. Each drawing is framed on
+what it draws, not its 100 x 100 box -- measured once in the browser
+(`shared.js` pictureViewBox) -- so a shopfront drawn low sits centred like a
+flag drawn high; the Pictures game frames them the same way. Verbs stays a
+list (its groups and plain/polite rows).
+
 ### Groups in a list
 
 Verbs (`groupBy: "verbClass"`) lists u-verbs, ru-verbs and irregular verbs

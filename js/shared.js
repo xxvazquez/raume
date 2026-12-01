@@ -528,5 +528,44 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, speech: speech, confirmSheet: confirmSheet, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  // A Pictures drawing's viewBox, centred on what it draws. Each drawing
+  // (data/pictures.js) sits in a 100 x 100 frame with its own margins -- a
+  // shopfront low under its awning, a flag high -- so a tile or the game
+  // would show them off-centre. Measured in the browser once per drawing
+  // (getBBox, the shadow included, strokes not), all of a table's at once
+  // in one hidden <svg> so it costs a single layout; the scale stays the
+  // drawing's own, only the frame moves.
+  var pictureBoxes = {};
+  function measurePictures(keys) {
+    var pics = (window.RaumeStudy.data || {}).pictures || {}, todo = [];
+    keys.forEach(function (k) {
+      var inner = pics[k];
+      if (inner && inner.charAt(0) === "=") { k = inner.slice(1); inner = pics[k]; }
+      if (inner && !pictureBoxes[k] && todo.indexOf(k) === -1) todo.push(k);
+    });
+    if (!todo.length || !document.body) return;
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "pic-measure");
+    svg.innerHTML = todo.map(function (k) { return "<g>" + pics[k] + "</g>"; }).join("");
+    document.body.appendChild(svg);
+    todo.forEach(function (k, i) {
+      var box = "0 0 100 100";
+      try {
+        var b = svg.children[i].getBBox();
+        if (b.width && b.height) box = Math.round(b.x + b.width / 2 - 50) + " " + Math.round(b.y + b.height / 2 - 50) + " 100 100";
+      } catch (e) { /* not rendered: keep the drawing's own frame */ }
+      pictureBoxes[k] = box;
+    });
+    svg.remove();
+  }
+  function pictureViewBox(key) {
+    var pics = (window.RaumeStudy.data || {}).pictures || {};
+    if (pics[key] && pics[key].charAt(0) === "=") key = pics[key].slice(1);
+    if (!pictureBoxes[key]) measurePictures([key]);
+    return pictureBoxes[key] || "0 0 100 100";
+  }
+
+  return { escapeHtml: escapeHtml, speech: speech, confirmSheet: confirmSheet, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst, measurePictures: measurePictures, pictureViewBox: pictureViewBox };
 })();
