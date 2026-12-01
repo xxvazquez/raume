@@ -476,7 +476,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!root || !vocab.setTableRing) return;
     const studied = studiedVocab(cards);
     const progress = {};
-    let any = false;
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       if (vocab.sectionOf && vocab.sectionOf(t.category) !== 'vocabulary') return;
       const p = { total: 0, known: 0, tricky: 0, learning: 0 };
@@ -487,12 +486,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         else if (tricky[r.id]) p.tricky++;
         else if (studied[r.id]) p.learning++;
       });
-      if (p.known || p.tricky || p.learning) any = true;
-      progress[String(t.id)] = p;
+      // A table with nothing studied or marked yet gets no ring, rather
+      // than an empty one saying "0 of 18 known" about words never added.
+      if (p.known || p.tricky || p.learning) progress[String(t.id)] = p;
     });
-    // Nothing studied and nothing marked: no rings at all, rather than a
-    // page of empty ones.
-    vocab.tableProgress = any ? progress : {};
+    vocab.tableProgress = progress;
     root.querySelectorAll('.table-section[data-section="vocabulary"]').forEach(function (sec) {
       const p = vocab.tableProgress[sec.dataset.table];
       vocab.setTableRing(sec, p && p.total ? p : null);

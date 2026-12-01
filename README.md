@@ -150,7 +150,7 @@ dot on it means something is off its default.
 | **Edit a word** | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere — tables, search, print, flashcards (history kept). **Restore original** undoes it. Synced when signed in. |
 | **Known words** | A soft green wash. Mark them myself, or a word turns green once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins. |
 | **Tricky words** | A soft amber wash for a word I keep forgetting in flashcards. Known wins over it. |
-| **Table rings** | Each Vocabulary table's row carries a small ring: known in green, tricky in amber, still learning (reviewed at least once) in pale green, the rest a grey track. Same tests as the washes; a hold or VoiceOver gives the numbers ("9 of 18 known, 2 tricky"). No rings until something is studied or marked known; Highlight progress hides them too. |
+| **Table rings** | Each Vocabulary table's row carries a small ring: known in green, tricky in amber, still learning (reviewed at least once) in pale green, the rest a grey track. Same tests as the washes; a hold or VoiceOver gives the numbers ("9 of 18 known, 2 tricky"). A table gets its ring once one of its words is studied or marked known; Highlight progress hides them too. |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red. |
 | **Hide a row** | The eye icon takes a row out of view; **Show all** brings them back. |
 | **Hide a table** | ⋯ › **Hide table** removes it from the pages, Tables list and search; **Show** on Customize brings it back. Flashcards aren't affected (that's Pause table). |

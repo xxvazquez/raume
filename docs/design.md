@@ -625,7 +625,7 @@ and Help.
   the `--row-line` track, 3.5px stroke from twelve o'clock. Its label is the
   numbers (`role="img"`, so a hold or hover names it). Counts come from
   `refreshKnownRows` in one pass over the dataset and only rings whose
-  counts moved repaint. None at all until something is studied or known;
+  counts moved repaint. A table has none until one of its words is studied or known;
   Highlight progress and print hide them.
 - **Sentence tables** (`tableClass: "vocab-sentences"` — Everyday
   Sentences, or a table of my own that is mostly sentences): stacked rows, not two columns —
