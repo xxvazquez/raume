@@ -685,10 +685,14 @@ and Help.
   card's explainer sits behind a small ⓘ after its header (`.set-info`, the
   Dashboard's retention ⓘ) and shows as a grey footnote only when tapped. Numbers are plain right-aligned values
   I tap to edit (no grey box), on/off is a 51×31 iOS switch (`.set-switch`),
-  study directions are checkmark rows, Back up & restore is two tint-text action
-  rows. Changes save as I make them — a number when I leave its field, a
-  tick or switch at once — with no Save button; the last direction can't be
-  unticked.
+  Back up & restore is two tint-text action rows. Study directions are
+  grouped by what the card shows (Japanese word / Romaji / English meaning /
+  Verbs / Pictures), each row (`.set-dir`) a title naming what I do
+  ("Meaning", "Write it in kana"), a 13px grey example under it (`.set-sub`,
+  "See ぶどう, type grapes") and a switch -- never arrow labels; the explainer
+  ⓘ sits on the first header. Changes save as I make them — a number when I
+  leave its field, a switch at once — with no Save button; the last
+  direction can't be switched off.
 - **Grammar notes** — a row's badges (い / な, 五段 / 一段 / 変格, particle
   chips) are not painted on the row: they stay in the DOM (`.row-badges`,
   hidden) as data and for screen readers, and one **ⓘ** (`.row-info-btn`)

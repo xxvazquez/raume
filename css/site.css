@@ -2669,7 +2669,7 @@ body.tpick-open { overflow: hidden; }
 /* Settings rows (iOS Settings): 44px, label left, value or control right,
    hairlines inset from the leading edge, a short grey footnote under each
    card. Numbers are plain right-aligned values -- no grey box -- that I
-   tap to edit; on/off is an iOS switch; directions are checkmark rows. */
+   tap to edit; on/off is an iOS switch, Study directions included. */
 .set-card, .set-card-actions { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
 .set-row {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -2689,9 +2689,10 @@ body.tpick-open { overflow: hidden; }
 }
 .set-row-tiled .set-label { display: inline-flex; align-items: center; }
 .set-card > .set-row-tiled + .set-row-tiled::before { left: 58px; }
-.set-card .set-row.fc-direction-check { border-radius: 0; padding: 0 16px; border-top: 0; font-size: 15px; }
-@media (hover: hover) { .set-card .set-row.fc-direction-check:hover { background: var(--row-hover); } }
-@media (hover: none) { .set-card .set-row.fc-direction-check:active { background: var(--row-hover); } }
+/* A Study directions row: what I do, a grey example under it, a switch. */
+.set-dir { padding-top: 8px; padding-bottom: 8px; }
+.set-dir-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-sub { color: var(--muted); font-size: var(--fs-small); line-height: 1.3; }
 .set-value { display: inline-flex; align-items: baseline; gap: 4px; color: var(--muted); }
 /* A number setting: a pop-up row (value + ⌃⌄), the select laid over it. */
 .set-pick { position: relative; cursor: pointer; }

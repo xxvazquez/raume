@@ -382,7 +382,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // chip -- resolves ids back to word/kana text via vocabIndex / the kanaId's
   // embedded character, since dataOps.pendingItems() only hands back raw
   // ids/payloads (it doesn't depend on either lookup itself).
-  var KANA_DIR_LABEL = { k2r: "Kana → romaji", r2k: "Romaji → kana" };
+  var KANA_DIR_LABEL = { k2r: "Read the kana", r2k: "Write the kana" };
   function describePendingItem(item) {
     if (item.kind === "review") {
       var entry = item.vocabId && vidx.getVocabIndex()[item.vocabId];
