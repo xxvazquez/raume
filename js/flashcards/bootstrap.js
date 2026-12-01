@@ -707,7 +707,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // behavior be tested without a live Supabase project.
   S.__testHooks = {
     normalizeAnswer: vidx.normalizeAnswer, checkAnswer: vidx.checkAnswer, otherLanguageHint: vidx.otherLanguageHint, otherWordHint: vidx.otherWordHint,
-    getVocabIndex: vidx.getVocabIndex, directionsForEntry: vidx.directionsForEntry,
+    spellingHint: vidx.spellingHint, getVocabIndex: vidx.getVocabIndex, directionsForEntry: vidx.directionsForEntry,
     isRomajiUsable: vidx.isRomajiUsable, promptFor: vidx.promptFor
   };
 })();

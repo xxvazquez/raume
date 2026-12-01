@@ -299,6 +299,10 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
 - Not graded, just asked again: the right answer in the wrong language, or
   on Say it in romaji another word with the same meaning (*easy*: やさしい /
   かんたん).
+- A typo in an English answer — one letter extra, missing, wrong or two
+  swapped (*bannana*, *strawbery*) on a meaning of five letters or more —
+  gets "Check the spelling" and one more go; the same slip twice is graded.
+  Not when what I typed is a word itself (*horse* for *house*).
 - Meaning from the romaji accepts the meaning of any word spelled the same
   (*atsui*: 暑い / 熱い / 厚い) and lists the others under **Same sound**.
 

@@ -593,6 +593,34 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return shared ? "That word means this too — this card wants another one." : "";
   }
 
+  // One slip of a finger on an English answer -- a letter extra, missing,
+  // wrong or two swapped ("bannana", "strawbery", "techaer") -- on a meaning
+  // of five letters or more is a typo, not a lapse: a hint and one more go,
+  // like the cases above. Never when what I typed is some word's own
+  // meaning ("horse" on "house" is the wrong word), never with a number in
+  // it ("25 minutes" for "20 minutes" is a wrong number), and short words
+  // are too close to each other to guess at ("cat", "car").
+  function withinOneEdit(a, b) {
+    if (a === b || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0;
+    while (i < a.length && i < b.length && a.charAt(i) === b.charAt(i)) i++;
+    if (a.length === b.length) {
+      return a.slice(i + 1) === b.slice(i + 1)
+        || (a.charAt(i) === b.charAt(i + 1) && a.charAt(i + 1) === b.charAt(i) && a.slice(i + 2) === b.slice(i + 2));
+    }
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  function spellingHint(entry, direction, input) {
+    if (direction !== "jp-en" && direction !== "ro-en") return "";
+    var norm = normalizeAnswer(input, false);
+    if (!norm || /\d/.test(norm) || ownersOf(norm).length) return "";
+    var typed = squashEnglish(norm.replace(/^to /, ""));
+    return entry.englishAnswers.some(function (a) {
+      var target = squashEnglish(a.replace(/^to /, ""));
+      return target.length >= 5 && withinOneEdit(typed, target);
+    }) ? "Check the spelling — one letter is off." : "";
+  }
+
   var esc = window.RaumeStudy.shared.escapeHtml;
 
   // Character-level alignment (Levenshtein) between what was typed and a
@@ -723,7 +751,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
     isKanaTarget: isKanaTarget, typedKana: typedKana,
     expectedDisplayFor: expectedDisplayFor, contextDisplayFor: contextDisplayFor, checkAnswer: checkAnswer,
-    otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, homophonesOf: homophonesOf, cardView: cardView,
+    otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, spellingHint: spellingHint, homophonesOf: homophonesOf, cardView: cardView,
     answerCompareHtml: answerCompareHtml,
     normalizeAnswer: normalizeAnswer, isRomajiUsable: isRomajiUsable,
     getRawVocabRow: getRawVocabRow

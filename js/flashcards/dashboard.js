@@ -1461,6 +1461,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // Another word that also fits the English prompt gets the same treatment.
     session.hint = session.correct ? ""
       : otherLanguageHint(entry, dir, input.value) || otherWordHint(entry, dir, input.value);
+    // A typo gets one more go per card -- the same slip twice is graded.
+    if (!session.correct && !session.hint && !session.spellHinted) {
+      session.hint = vidx.spellingHint(entry, dir, input.value);
+      session.spellHinted = !!session.hint;
+    }
     if (session.hint) {
       if (!syncReviewCard()) rerender();
       input.select();
@@ -1939,6 +1944,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.checked = false;
     session.userAnswer = "";
     session.hint = "";
+    session.spellHinted = false;
     session.write = null;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.

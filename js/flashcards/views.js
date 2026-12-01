@@ -103,6 +103,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Plurals</span><span class="help-desc">Don’t matter, and nor does a or the: grape for grapes, bananas for banana.</span></li>' +
       '<li><span class="help-term">Grey note</span><span class="help-desc">A hint like “before a noun” — type just the meaning.</span></li>' +
       '<li><span class="help-term">Wrong language</span><span class="help-desc">Romaji on an English card (or the reverse) isn’t marked wrong — type the other one.</span></li>' +
+      '<li><span class="help-term">Typo</span><span class="help-desc">One letter off in the English (bannana) gets one more go before it’s marked.</span></li>' +
       '<li><span class="help-term">Another word</span><span class="help-desc">A different word for the same English (kantan for “easy”) isn’t marked wrong — try again.</span></li>' +
       '<li><span class="help-term">Same sound</span><span class="help-desc">Romaji like atsui can be several words — any of their meanings counts.</span></li>' +
       '<li><span class="help-term">Audio</span><span class="help-desc">Plays when the answer shows; the speaker plays it again.</span></li>' +
