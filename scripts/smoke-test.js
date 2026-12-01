@@ -2378,7 +2378,6 @@ async function main() {
     const off = document.body.classList.contains("no-progress-hl") && hl.getAttribute("aria-pressed") === "false"
       && !document.getElementById("optionsDot").hidden;
     hl.click();
-    console.log("DBG", off, document.body.classList.contains("no-progress-hl"), document.getElementById("optionsDot").hidden, allCssRules.filter(r => r.selectorText && r.selectorText.includes("tricky-row")).map(r=>r.selectorText).join(" || "));
     check("Options › Highlight progress turns the green / amber off and on (a dot while off)", off
       && !document.body.classList.contains("no-progress-hl") && document.getElementById("optionsDot").hidden
       && allCssRules.some(r => r.selectorText && r.selectorText.includes("body:not(.no-progress-hl)") && r.selectorText.includes("tr.tricky-row")));
@@ -3605,7 +3604,6 @@ async function main() {
     card.lapses = 2;
     window.RaumeStudy.vocab.refreshKnownRows();
     const after = row().classList.contains("tricky-row");
-    console.log("DBG2", before, after, row() && row().className, card.vocabId, window.RaumeStudy.vocab.isWordKnown(card.vocabId));
     window.RaumeStudy.knownKanji.setKnown(card.vocabId, true);
     const knownWins = !row().classList.contains("tricky-row") && row().classList.contains("known-row");
     Object.assign(card, was);
