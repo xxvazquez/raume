@@ -51,6 +51,16 @@ function jpSpokenOf(segments) {
   return jpReadingOf(segments);
 }
 
+// Mirrors js/vocab/render.js's kanjiReadingRowHtml: a kanji sheet's reading
+// is spoken as hiragana with its okurigana dot dropped (ジュウ -> じゅう,
+// ひと.つ -> ひとつ).
+function kanjiReadingSpoken(reading) {
+  return reading.replace(".", "").replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+}
+
+// Everything a speaker can play: each row's reading and its forms', a
+// counter's 1-10 + 何 forms (the Counters grid's tiles) and a kanji's
+// on / kun readings (its sheet's reading rows).
 function collectReadings() {
   const source = fs.readFileSync(path.join(__dirname, "..", "data", "vocabulary.js"), "utf8");
   const sandbox = { window: {} };
@@ -61,6 +71,8 @@ function collectReadings() {
     for (const row of table.rows) {
       if (row.jp) readings.add(jpSpokenOf(row.jp));
       if (row.forms) for (const f of row.forms) if (f.jp) readings.add(jpSpokenOf(f.jp));
+      if (row.counts) for (const c of row.counts) readings.add(c);
+      for (const r of (row.on || []).concat(row.kun || [])) readings.add(kanjiReadingSpoken(r));
     }
   }
   readings.delete("");
