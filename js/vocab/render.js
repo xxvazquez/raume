@@ -685,16 +685,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // opposites: each group on a row of its own, a drawing over the reading,
   // the word and its English (data/pictures.js RaumeStudy.data.opposites --
   // the same thing both ways, a big ball and a small one). A word with two
-  // opposites sits between them (安い 高い 低い). Then "Word pairs" (two
-  // opposites no drawing can say) and "On their own" (the colours, drawn,
-  // then the rest, A-Z) -- headers that are the tbody's ::before / ::after,
+  // opposites sits between them (安い 高い 低い). Then "On their own" (the
+  // colours, drawn, then the rest, A-Z) -- a header that is the tbody's ::before,
   // so no row is added. The order is CSS (.opp-o*), the list keeps its own.
   var OPP_DRAWN = [['v0111', 'v0112'], ['v0115', 'v0116'], ['v0662', 'v0663'], ['v0670', 'v0671'], ['v0114', 'v0113', 'v0691'],
     ['v0117', 'v0118'], ['v0509', 'v0510'], ['v0692', 'v0693'], ['v0511', 'v0512', 'v0672'], ['v0668', 'v0669'], ['v0518', 'v0519'],
     ['v0522', 'v0673'], ['v0695', 'v0696'], ['v0675', 'v0676'], ['v0529', 'v0677'], ['v0119', 'v0120'], ['v0678', 'v0679'],
     ['v0121', 'v0122'], ['v0513', 'v0514', 'v0515'], ['v0664', 'v0516', 'v0528'], ['v0524', 'v0523', 'v0700'], ['v0525', 'v0667', 'v0666'],
-    ['v0517', 'v0685'], ['v1484', 'v1485'], ['v0702', 'v0703'], ['v0665', 'v1013'], ['v0681', 'v1424']];
-  var OPP_PAIRS = [['v1487', 'v1488'], ['v0526', 'v0687']];
+    ['v0517', 'v0685'], ['v1484', 'v1485'], ['v0702', 'v0703'], ['v0665', 'v1013'], ['v0681', 'v1424'], ['v1487', 'v1488'], ['v0526', 'v0687']];
   var OPP_COLOURS = ['v0704', 'v0705', 'v0706', 'v0707'];
   var oppPlace = null;
   function oppositesPlace(id) {
@@ -705,8 +703,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         group.forEach(function (gid, i) { oppPlace[gid] = { o: ++n, kind: kind, first: i === 0 }; });
       };
       OPP_DRAWN.forEach(function (g) { put(g, 'opp-' + g.length); });
-      n++;   // "Word pairs"
-      OPP_PAIRS.forEach(function (g) { put(g, 'opp-2'); });
       n++;   // "On their own"
       OPP_COLOURS.forEach(function (gid) { oppPlace[gid] = { o: ++n, kind: 'opp-2', first: false }; });
     }

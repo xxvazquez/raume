@@ -613,7 +613,7 @@ async function main() {
       && has(".table-section[data-fam=\"mine\"] .fam-theirs.fam-solo .fam-btn", "pointerEvents", "none")
       && has("body.show-romaji .fam-ro", "display", "block") && has("body.hide-english .fam-en", "visibility", "hidden");
   })());
-  check("Adjectives opens as opposites: Opposites | List, each group on a row of its own -- a drawing (one <img>, no inline <svg>) over the reading, word and English -- 高い between 安い and 低い, then Word pairs and On their own (the colours drawn, the rest A-Z); the list keeps its A-Z order", (() => {
+  check("Adjectives opens as opposites: Opposites | List, each group on a row of its own -- a drawing (one <img>, no inline <svg>) over the reading, word and English -- 高い between 安い and 低い, then On their own (the colours drawn, the rest A-Z); the list keeps its A-Z order", (() => {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Adjectives");
     if (!s) return false;
     window.RaumeStudy.vocab.ensureRows(s);
@@ -634,7 +634,7 @@ async function main() {
       && o("v0114") + 1 === o("v0113") && o("v0113") + 1 === o("v0691") && takai.matches(".opp-3")
       && big.querySelector("img.opp-pic") && big.querySelector(".opp-rd").textContent === "おおきい" && big.querySelector(".opp-jp").textContent === "大きい" && big.querySelector(".opp-en").textContent === "big"
       && cell("v0528").querySelector("img.opp-pic").src === cell("v0664").querySelector("img.opp-pic").src
-      && cell("v1487").matches(".opp-2.opp-first") && !cell("v1487").querySelector("img") && cell("v0704").querySelector("img.opp-pic")
+      && cell("v1487").matches(".opp-2.opp-first") && cell("v1487").querySelector("img.opp-pic") && cell("v0687").querySelector("img.opp-pic") && cell("v0704").querySelector("img.opp-pic")
       && cell("v0123").matches(".opp-solo") && !cell("v0123").querySelector("img")
       && btn.dataset.jpSpeak === "おおきい" && btn.querySelector(".opp-ro").textContent === "ōkii" && shown && !btn.classList.contains("shape-on")
       && rows[0].querySelector(".meaning-text").textContent === "all right, OK"
