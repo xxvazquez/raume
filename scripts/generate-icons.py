@@ -4,13 +4,13 @@
     python3 scripts/generate-icons.py            # write into the repo
     python3 scripts/generate-icons.py /tmp/out   # write elsewhere to preview
 
-logo.png is the master mark (a non-square canvas with the circular art roughly
-centred). Each output is the art cropped to its bounding box, padded to a
-square, and centred with equal margins on an opaque #f4f6f8 tile -- the
-manifest's theme/background colour -- at a per-target size. Plain icons fill
-most of the tile; maskable icons sit smaller so the art stays inside the 80%
-safe zone; the favicon is its own small file so index.html no longer ships the
-~530 KB master art as a favicon.
+logo.png is the master mark: Ra, the hiragana ら drawn as raume's mascot (a
+white brush-weight ら with a face in its bowl, on a transparent canvas). Each
+output is the mark cropped to its bounding box, padded to a square, and
+centred with equal margins on an opaque --tile-teal (#5e9ea0) tile at a
+per-target size. The mark takes about 60% of the tile, as an iOS glyph icon
+does; maskable icons sit smaller so it stays inside the 80% safe zone; the
+favicon fills more of its tile so the ら still reads at 16px.
 
 Requires Pillow + NumPy (dev-time only -- not part of the site).
 """
@@ -19,17 +19,17 @@ from PIL import Image
 import numpy as np
 
 SRC = "logo.png"
-BG = (244, 246, 248)  # #f4f6f8
-ALPHA_FLOOR = 24  # ignore logo.png's faint sub-24 edge noise when finding the art
+BG = (94, 158, 160)  # --tile-teal #5e9ea0
+ALPHA_FLOOR = 24  # ignore faint antialiased edge pixels when finding the mark's bounds
 
 TARGETS = [
     # (path, pixel size, art size as a fraction of the tile)
-    ("icons/icon-192.png", 192, 0.84),
-    ("icons/icon-512.png", 512, 0.84),
-    ("icons/icon-maskable-192.png", 192, 0.76),
-    ("icons/icon-maskable-512.png", 512, 0.76),
-    ("icons/apple-touch-icon.png", 180, 0.82),
-    ("favicon.png", 48, 0.92),
+    ("icons/icon-192.png", 192, 0.62),
+    ("icons/icon-512.png", 512, 0.62),
+    ("icons/icon-maskable-192.png", 192, 0.52),
+    ("icons/icon-maskable-512.png", 512, 0.52),
+    ("icons/apple-touch-icon.png", 180, 0.62),
+    ("favicon.png", 48, 0.74),
 ]
 
 
