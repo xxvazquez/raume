@@ -28,6 +28,10 @@ and fixed glyphs keep their size, as iOS's do.
 
 - **Space Grotesk** is used in exactly one place — the `raume` wordmark in the
   desktop top bar (the phone has no wordmark row).
+- **The mark is Ra** — raume's mascot, the hiragana ら (raume's "ra") drawn
+  as a white brush-weight letter with an ink face in its bowl, on a
+  `--tile-teal` tile. It lives on the home-screen icon and the favicon only;
+  the app itself shows no logo.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
 - **Japanese** (any `[lang="ja"]`) uses the system's Japanese face through

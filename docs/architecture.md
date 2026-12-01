@@ -756,9 +756,10 @@ Installable and offline-capable once visited.
   refreshes the cache for next time. `notes-frame.html` (the Notes page's
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
-- App icons and the favicon are generated from `logo.png` (the master mark, a
-  circular sun-over-water motif) by `scripts/generate-icons.py`: cropped to its
-  bounding box, padded square, centred on an opaque `#f4f6f8` tile — 192/512
+- App icons and the favicon are generated from `logo.png` (the master mark:
+  Ra, a white hiragana ら with a face in its bowl, on a transparent canvas) by
+  `scripts/generate-icons.py`: cropped to its bounding box, padded square,
+  centred on an opaque `--tile-teal` (`#5e9ea0`) tile at ~60% — 192/512
   plain, 192/512 maskable (inside the 80% safe zone), a 180 for iOS, and a 48px
   `favicon.png`. `logo.png` itself is not served. Rerun the script after editing
   `logo.png`; it needs Pillow + NumPy (dev-time only).
