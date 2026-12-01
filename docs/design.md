@@ -1175,7 +1175,7 @@ and Help.
   padding) nothing is boxed: each idea is a row led in the list rows'
   30px column, so every line of text in a section starts on one edge — a
   tip by a lightbulb (or the kit's own drawing for it), Watch out by an
-  orange warning sign, both on the pale picture ground; Note N by a
+  orange warning sign, both on the picture ground in dark; Note N by a
   numbered dot; the kana or letter a tip is about at 18px; an example by
   nothing. The word (Tip, Watch out, Example) stays for VoiceOver. Only a
   Pattern or an explainer's own name (い-adjective shortened to い-adj.)
@@ -1580,19 +1580,15 @@ this?* puts the drawing at up to 180px in the card, four words under it as
 2 x 2 tiles (the word with its furigana, kana and romaji under it, as
 Listening's reveal); *Find it* puts the word in the card with a 44px
 speaker, and four drawings as 2 x 2 square tiles, at most 330px across.
-Every drawing sits on its own cool grey well (`--pic-ground`, `#eef0f4`,
-iOS's image-well grey, never a warm paper; in dark a dimmer `#c3c7cf`,
-never a dark grey, where the panda's ears and the gorilla would vanish), like a photo on
-the white card. The drawings (`data/pictures.js`) share one flat style:
+In light a drawing has no well of its own (`--pic-ground` is transparent):
+it sits straight on whatever holds it -- the white card, a tile's grey, a
+choice's white tile -- since a grey square inside those only read as a box.
+In dark it keeps a light well (`#c3c7cf`, never a dark grey, where the
+panda's ears and the gorilla would vanish), like a photo; a picture choice
+is then that grey instead of the dark tile. The drawings (`data/pictures.js`) share one flat style:
 soft fills from muted natural colours, a 1.5px cool hairline (`#d5d9df`)
 only on white shapes, one faint ground shadow, no outlines or gradients. The English
 rises in under the card once answered.
-
-A shape view's tile (Pictures, Transport, Opposites, Directions, the Year)
-is `--group-ground` grey already, so in light its drawing sits straight on
-the tile with no well of its own (`--tile-pic-ground`, transparent) -- a
-second grey square inside a grey tile only read as a box. In dark the tile
-is too dark for the drawings, so they keep the `--pic-ground` well there.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
