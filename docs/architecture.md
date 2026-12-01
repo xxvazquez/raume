@@ -757,9 +757,9 @@ Installable and offline-capable once visited.
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
 - App icons and the favicon are generated from `logo.png` (the master mark:
-  Ra, a white hiragana ら with a face in its bowl, on a transparent canvas) by
+  Kitsune, a folded-paper fox head, on a transparent canvas) by
   `scripts/generate-icons.py`: cropped to its bounding box, padded square,
-  centred on an opaque `--tile-teal` (`#5e9ea0`) tile at ~60% — 192/512
+  centred optically on an opaque `--tile-blue` (`#7093be`) tile at ~60% — 192/512
   plain, 192/512 maskable (inside the 80% safe zone), a 180 for iOS, and a 48px
   `favicon.png`. `logo.png` itself is not served. Rerun the script after editing
   `logo.png`; it needs Pillow + NumPy (dev-time only).
