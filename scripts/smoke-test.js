@@ -771,6 +771,13 @@ async function main() {
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     return ok && swallowed && !document.querySelector(".row-menu");
   })());
+  check("Vocabulary categories taught as a sequence list their tables in teaching order; topic categories stay A-Z", (() => {
+    const titles = cat => [...document.querySelectorAll('#vocabulary .table-section[data-category="' + cat + '"]')].map(s => s.querySelector(".section-title").textContent.trim());
+    const time = titles("Time & Calendar"), nums = titles("Numbers & Counting"), people = titles("People & Daily Life"), food = titles("Food & Kitchen");
+    return time[0] === "Days of the Week" && time.indexOf("Hours") < time.indexOf("Months of the Year")
+      && nums[0] === "Numbers" && people[0] === "Greetings & Expressions" && people[people.length - 1] === "Everyday Sentences"
+      && food.join() === food.slice().sort((a, b) => a.localeCompare(b)).join();
+  })());
   check("the Kanji section: 102 N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
     const kanjiSecs = [...document.querySelectorAll('#vocabulary .table-section[data-category="N5 Kanji"]')];
     const rows = kanjiSecs.flatMap(s => [...s.querySelectorAll("tbody tr")]);
@@ -1128,7 +1135,8 @@ async function main() {
     return opened && !pop();
   })());
   check("a row with grammar shows one ⓘ instead of badges; it opens every note on the row in one popover", (() => {
-    const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelectorAll(".row-badges [data-badge]").length >= 2);
+    // Not a verb: its ⓘ also lists its forms, lines no badge stands for.
+    const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelectorAll(".row-badges [data-badge]").length >= 2 && !r.closest('.table-section[data-table="7"]'));
     if (!row) return false;
     const btn = row.querySelector(".row-info-btn");
     const hiddenRule = allCssRules.find(r => r.selectorText === ".meaning-cell .row-badges" && r.style.display === "none");

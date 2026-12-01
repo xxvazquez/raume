@@ -162,7 +162,7 @@ dot on it means something is off its default.
 | | |
 | --- | --- |
 | **Icon and colour** | About 165 icons or my own upload, and nine muted colours. Also from ⋯ › **Choose icon…** on a table. |
-| **Name and order** | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. |
+| **Name and order** | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. Out of the box, a category taught as a sequence lists its tables in that order — Numbers before the counters; Days of the Week, the clock, then the calendar; こそあど and question words before Particles; Greetings first and Everyday Sentences last — and the topic categories (Food & Kitchen, Around Town, World) run A–Z. Practice › Library follows the same order. |
 | **Add a word** | To any table. The **Table** picker searches by name or category, with recent picks on top. |
 | **Import a list** | Paste text or a `.csv` / `.txt`, one word per line: `帰(かえ)る,kaeru,to return`. A verb can bring its polite form: `帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home`. Three columns pasted from a spreadsheet work too. Rows that don't parse are listed with the reason. |
 | **New table** | Needs an account. Its **Category** is a Vocabulary category or a new one I name. |
