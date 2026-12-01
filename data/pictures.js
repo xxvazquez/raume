@@ -363,7 +363,27 @@ window.RaumeStudy.data.pictures = (function () {
     v1021: S + fig(16, 22.2, 1.1, "m", 1) + fig(62, 25.1, 1.05, "w") + '<path d="M50 30c-3-5-10-4-10 1 0 4 6 7 10 10 4-3 10-6 10-10 0-5-7-6-10-1Z" fill="#d0584e"/>',
     v1520: S + '<ellipse cx="50" cy="68" rx="19" ry="15" fill="#cfe0f2"/><circle cx="36" cy="80" r="6" fill="#f2cba8"/><circle cx="64" cy="80" r="6" fill="#f2cba8"/><path d="M33 60l-6 8M67 60l6 8" stroke="#cfe0f2" stroke-width="7" stroke-linecap="round"/><circle cx="26" cy="69" r="4" fill="#f2cba8"/><circle cx="74" cy="69" r="4" fill="#f2cba8"/><circle cx="50" cy="38" r="17" fill="#f2cba8"/><path d="M48 21c2-4 7-4 6 1" stroke="#3b2f2a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="44" cy="38" r="1.8" fill="#3b3532"/><circle cx="56" cy="38" r="1.8" fill="#3b3532"/><circle cx="38" cy="44" r="3" fill="#e99aa8" opacity=".6"/><circle cx="62" cy="44" r="3" fill="#e99aa8" opacity=".6"/><ellipse cx="50" cy="47" rx="5.5" ry="3" fill="#6f9cc9"/><circle cx="50" cy="47" r="2" fill="#fff"/>',
     v1531: S + fig(38, 22.2, 1.1, "w") + '<path d="M22 70h12l1 16H21Z" fill="#d9b17a"/><path d="M25 70c0-6 6-6 6 0" stroke="#8a6a44" stroke-width="1.6" fill="none"/><path d="M66 68h14l1 18H65Z" fill="#7093be"/><path d="M69 68c0-6 8-6 8 0" stroke="#3f5f86" stroke-width="1.6" fill="none"/>',
-    v1641: S + fig(12, 22.2, 1.1, "p", 0, "#5b8fc7") + fig(66, 22.2, 1.1, "p", 0, "#d0584e") + '<path d="M54 22l-10 18h8l-6 18 14-22h-8l6-14Z" fill="#e3b53a"/>'
+    v1641: S + fig(12, 22.2, 1.1, "p", 0, "#5b8fc7") + fig(66, 22.2, 1.1, "p", 0, "#d0584e") + '<path d="M54 22l-10 18h8l-6 18 14-22h-8l6-14Z" fill="#e3b53a"/>',
+    // --- Family: the relative in colour, me as the grey child ---
+    v0842: S + fig(26, 22.2, 1.1, "m") + fig(58, 48.3, .65, "p", 1),
+    v0843: '=v0842',
+    v0844: S + fig(26, 25.1, 1.05, "w") + fig(58, 48.3, .65, "p", 1),
+    v0845: '=v0844',
+    v0841: S + fig(10, 25.1, 1.05, "m") + fig(44, 51.2, .6, "p", 1) + fig(68, 25.1, 1.05, "w"),
+    v1625: '=v0841',
+    v0846: S + fig(28, 51.2, .6, "p", 1) + fig(52, 36.7, .85, "b"),
+    v0847: '=v0846',
+    v0850: S + fig(30, 45.4, .7, "p", 1) + fig(56, 57, .5, "b"),
+    v0851: '=v0850',
+    v0848: S + fig(28, 51.2, .6, "p", 1) + fig(52, 36.7, .85, "g"),
+    v0849: '=v0848',
+    v0852: S + fig(30, 45.4, .7, "p", 1) + fig(56, 57, .5, "g"),
+    v0853: '=v0852',
+    v0854: S + fig(14, 36.7, .85, "b") + fig(42, 48.3, .65, "p", 1) + fig(66, 57, .5, "g"),
+    v0840: S + fig(6, 25.1, 1.05, "m") + fig(28, 25.1, 1.05, "w") + fig(53, 42.5, .75, "b") + fig(72, 51.2, .6, "g"),
+    v0856: S + fig(24, 25.1, 1.05, "om") + fig(60, 48.3, .65, "p", 1),
+    v0857: S + fig(24, 25.1, 1.05, "ow") + fig(60, 48.3, .65, "p", 1),
+    v0855: S + fig(18, 42.5, .75, "b") + fig(64, 45.4, .7, "g") + '<circle cx="50" cy="78" r="7" fill="#d0584e"/><path d="M44 76c4 2 8 2 12 0" stroke="#fff" stroke-width="1.5" fill="none"/>'
   };
 })();
 // Opposites -- the Adjectives table's Opposites view (js/vocab/render.js
