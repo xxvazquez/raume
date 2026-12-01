@@ -76,6 +76,32 @@ window.RaumeStudy.data.pictures = (function () {
       '<path d="M22 62c8-6 18-4 26-8s18-2 26 2M26 72c8-2 16 0 22-4s16-2 22 0" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/>' +
       '<circle cx="73" cy="26" r="17" fill="#cfe0f2"/><g transform="translate(73 26) scale(1.3) translate(-74 -27)">' + HEAD[animal] + '</g>';
   }
+  // A flag, 72 x 48 at 14, 26; body draws its colours, then the hairline.
+  function flag(body) {
+    return S + body + '<rect x="14" y="26" width="72" height="48" fill="none" stroke="#d5d9df" stroke-width="1.5"/>';
+  }
+  function bands(cols, across) {
+    var out = "", n = cols.length;
+    for (var i = 0; i < n; i++) out += across ? '<rect x="' + (14 + 72 * i / n) + '" y="26" width="' + (72 / n + .2) + '" height="48" fill="' + cols[i] + '"/>'
+      : '<rect x="14" y="' + (26 + 48 * i / n) + '" width="72" height="' + (48 / n + .2) + '" fill="' + cols[i] + '"/>';
+    return out;
+  }
+  // The Union Jack in the box x, y, w, h (the whole UK flag, or a canton).
+  function unionJack(x, y, w, h) {
+    var r = x + w, b = y + h, cx = x + w / 2, cy = y + h / 2;
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#2f4c6e"/><path d="M' + x + ' ' + y + 'L' + r + ' ' + b + 'M' + r + ' ' + y + 'L' + x + ' ' + b +
+      '" stroke="#fff" stroke-width="' + h / 5 + '"/><path d="M' + x + ' ' + y + 'L' + r + ' ' + b + 'M' + r + ' ' + y + 'L' + x + ' ' + b + '" stroke="#d0584e" stroke-width="' + h / 15 +
+      '"/><path d="M' + cx + ' ' + y + 'V' + b + 'M' + x + ' ' + cy + 'H' + r + '" stroke="#fff" stroke-width="' + h / 3 + '"/><path d="M' + cx + ' ' + y + 'V' + b + 'M' + x + ' ' + cy + 'H' + r +
+      '" stroke="#d0584e" stroke-width="' + h / 5 + '"/>';
+  }
+  function star(x, y, r, c) {
+    var d = "";
+    for (var i = 0; i < 10; i++) {
+      var a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r;
+      d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + " " + (y + q * Math.sin(a)).toFixed(1);
+    }
+    return '<path d="' + d + 'Z" fill="' + c + '"/>';
+  }
   // A person from the chest up in a shirt of colour c, then extra on top.
   function bust(c, extra) {
     return '<path d="M20 88c0-18 12-26 30-26s30 8 30 26Z" fill="' + c + '"/><rect x="44" y="50" width="12" height="13" fill="#e0b08c"/><circle cx="50" cy="38" r="15" fill="#f2cba8"/>' +
@@ -609,7 +635,36 @@ window.RaumeStudy.data.pictures = (function () {
     v0282: S + '<path d="M12 80L80 24" stroke="#c4a374" stroke-width="2.5" stroke-linecap="round"/><path d="M28 70c-6-6-2-16 6-20l18-14c8-6 18-2 18 6 0 6-4 10-8 12L44 68c-6 4-12 6-16 2Z" fill="#8a4a2a"/><path d="M34 60l20-16" stroke="#c9785a" stroke-width="3" stroke-linecap="round"/><path d="M62 74h24c0 6-5 10-12 10s-12-4-12-10Z"' + W + '/><circle cx="74" cy="74" r="5" fill="#ee9a3a"/>',
     v0288: plate('<g fill="#c9853a"><path d="M24 64c0-8 6-12 12-12 4 0 8 2 10 6l8 8c3 3 1 7-3 7-3 4-8 2-8-1l-8 1c-6 0-11-3-11-9Z"/><path d="M48 54c0-8 6-12 12-12 4 0 8 2 10 6l8 8c3 3 1 7-3 7-3 4-8 2-8-1l-8 1c-6 0-11-3-11-9Z"/></g><g fill="#f6f2ea"><circle cx="54" cy="70" r="3"/><circle cx="78" cy="60" r="3"/></g>'),
     v0289: plate('<g fill="#b5703a"><path d="M20 62l14-14 6 4 10 10-4 4-10-6-8 8Z"/><path d="M50 56l14-14 6 4 10 10-4 4-10-6-8 8Z"/></g><g fill="#f6f2ea"><circle cx="30" cy="58" r="1"/><circle cx="36" cy="54" r="1"/><circle cx="60" cy="52" r="1"/><circle cx="66" cy="48" r="1"/><circle cx="44" cy="62" r="1"/></g>'),
-    v0290: plate('<path d="M24 62c0-10 10-16 22-14 6-6 18-4 22 4 6 2 8 8 4 12-4 6-14 8-22 6-10 2-26 2-26-8Z" fill="#6b2a26"/><path d="M50 50c0 6-2 12-6 16" stroke="#4a1a18" stroke-width="2" fill="none"/><path d="M32 56c4-3 8-4 12-3M56 54c4-1 8 0 10 2" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
+    v0290: plate('<path d="M24 62c0-10 10-16 22-14 6-6 18-4 22 4 6 2 8 8 4 12-4 6-14 8-22 6-10 2-26 2-26-8Z" fill="#6b2a26"/><path d="M50 50c0 6-2 12-6 16" stroke="#4a1a18" stroke-width="2" fill="none"/><path d="M32 56c4-3 8-4 12-3M56 54c4-1 8 0 10 2" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>'),
+    // --- Countries: each one's flag ---
+    v1026: flag('<rect x="14" y="26" width="72" height="48" fill="#fff"/><circle cx="50" cy="50" r="14" fill="#c9302c"/>'),
+    v1028: flag(bands(["#d0584e", "#fff", "#d0584e", "#fff", "#d0584e", "#fff", "#d0584e"]) + '<rect x="14" y="26" width="32" height="27" fill="#2f4c6e"/><path d="M19 31h24M21 37h20M19 43h24M21 49h20" stroke="#fff" stroke-width="1.6" stroke-dasharray="1.6 3.4"/>'),
+    v1030: flag(bands(["#7fb0dc", "#fff", "#7fb0dc"]) + '<circle cx="50" cy="50" r="5" fill="#e3b53a"/>'),
+    v1032: flag(bands(["#ee9a3a", "#fff", "#5f8a4a"]) + '<circle cx="50" cy="50" r="6" fill="none" stroke="#2f4c6e" stroke-width="1.5"/><circle cx="50" cy="50" r="1.5" fill="#2f4c6e"/>'),
+    v1034: flag(bands(["#d0584e", "#fff", "#2b2b2b"]) + '<path d="M46 44h8l-1 11h-6Z" fill="#c9a04a"/><path d="M43 46l3 2M57 46l-3 2" stroke="#c9a04a" stroke-width="2"/>'),
+    v1036: flag('<rect x="14" y="26" width="72" height="48" fill="#2f4c6e"/>' + unionJack(14, 26, 36, 24) + star(32, 62, 6, "#fff") + star(72, 33, 3, "#fff") + star(63, 47, 3, "#fff") + star(79, 45, 3, "#fff") + star(72, 66, 3, "#fff") + star(71, 54, 1.8, "#fff")),
+    v1038: flag(bands(["#c9302c", "#fff", "#2f4c8e"])),
+    v1040: flag(bands(["#d0584e", "#fff", "#fff", "#d0584e"], true) + '<path d="M50 35l3 6 4-2-1 8 5-3 1 3 5 1-3 4 1 2-9 1-1 1h-1v6h-2v-6h-1l-1-1-9-1 1-2-3-4 5-1 1-3 5 3-1-8 4 2Z" fill="#d0584e"/>'),
+    v1042: flag('<rect x="14" y="26" width="72" height="48" fill="#3f6fa8"/><path d="M38 26v48M14 50h72" stroke="#f2c94a" stroke-width="9"/>'),
+    v1044: flag(bands(["#fff", "#d0584e"])),
+    v1046: flag(bands(["#d0584e", "#fff", "#d0584e", "#fff", "#d0584e", "#fff", "#d0584e"]) + '<rect x="14" y="26" width="36" height="27" fill="#2f4c6e"/><circle cx="28" cy="39.5" r="8" fill="#f2c94a"/><circle cx="30.5" cy="39.5" r="6.8" fill="#2f4c6e"/>' + star(41, 39.5, 5, "#f2c94a")),
+    v1335: flag(unionJack(14, 26, 72, 48)),
+    v1336: flag('<rect x="14" y="26" width="72" height="48" fill="#fff"/><path d="M40 50a10 10 0 0 1 20 0 5 5 0 0 1-10 0 5 5 0 0 0-10 0Z" fill="#c9302c"/><path d="M40 50a10 10 0 0 0 20 0 5 5 0 0 1-10 0 5 5 0 0 0-10 0Z" fill="#2f4c8e"/><path d="M22 37l7-6M24 40l7-6M26 43l7-6M67 31l7 6M69 34l-1 1M72 37l3 3M71 43l7-6M73 46l7-6M75 49l7-6M22 63l7 6M25 60l7 6M28 57l7 6" stroke="#2b2b2b" stroke-width="2.2"/>'),
+    v1337: flag('<rect x="14" y="26" width="72" height="48" fill="#d0584e"/>' + star(26, 38, 7, "#f2c94a") + star(37, 30, 2.4, "#f2c94a") + star(41, 35, 2.4, "#f2c94a") + star(41, 42, 2.4, "#f2c94a") + star(37, 47, 2.4, "#f2c94a")),
+    v1338: flag(bands(["#2b2b2b", "#d0584e", "#f2c94a"])),
+    v1339: flag(bands(["#2f4c8e", "#fff", "#d0584e"], true)),
+    v1340: flag(bands(["#fff", "#3f6fa8", "#d0584e"])),
+    v1341: flag(bands(["#4f8a4a", "#fff", "#d0584e"], true)),
+    v1433: flag('<rect x="14" y="26" width="72" height="48" fill="#4f8a4a"/><path d="M50 30l32 20-32 20-32-20Z" fill="#f2c94a"/><circle cx="50" cy="50" r="10" fill="#2f4c8e"/><path d="M40 48c6-3 14-3 20 2" stroke="#fff" stroke-width="2" fill="none"/>'),
+    v1434: flag(bands(["#3f6fa8", "#f2c94a"])),
+    v1435: flag(bands(["#4f8a4a", "#fff", "#d0584e"], true) + '<path d="M44 54c2 4 10 4 12 0" stroke="#5f8a4a" stroke-width="2" fill="none"/><circle cx="50" cy="48" r="5" fill="#8a6a44"/>'),
+    v1436: flag(bands(["#d0584e", "#f2c94a", "#f2c94a", "#d0584e"]) + '<rect x="30" y="45" width="8" height="10" rx="2" fill="#c9473f"/><path d="M29 44h10" stroke="#c9a04a" stroke-width="2.5"/>'),
+    v1437: flag('<rect x="14" y="26" width="29" height="48" fill="#3f7a3f"/><rect x="43" y="26" width="43" height="48" fill="#d0584e"/><circle cx="43" cy="50" r="9" fill="#f2c94a"/><rect x="39" y="45" width="8" height="10" rx="2" fill="#fff" stroke="#d0584e" stroke-width="2"/>'),
+    v1438: flag('<rect x="14" y="26" width="72" height="48" fill="#2f4c6e"/>' + unionJack(14, 26, 36, 24) + star(70, 36, 4.6, "#fff") + star(70, 36, 3, "#d0584e") + star(63, 49, 4.6, "#fff") + star(63, 49, 3, "#d0584e") + star(78, 47, 4.6, "#fff") + star(78, 47, 3, "#d0584e") + star(70, 64, 4.6, "#fff") + star(70, 64, 3, "#d0584e")),
+    v1439: flag(bands(["#d0584e", "#fff", "#d0584e"], true)),
+    v1440: flag(bands(["#d0584e", "#fff", "#2f4c6e", "#2f4c6e", "#fff", "#d0584e"])),
+    v1441: flag(bands(["#d0584e", "#fff"])),
+    v1442: S + '<rect x="26" y="26" width="48" height="48" fill="#d0584e"/><path d="M50 35v30M35 50h30" stroke="#fff" stroke-width="9"/>'
   };
 })();
 // Opposites -- the Adjectives table's Opposites view (js/vocab/render.js
