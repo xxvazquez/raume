@@ -48,7 +48,16 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // -----------------------------------------------------------------------
   // App shell / tab routing
   // -----------------------------------------------------------------------
-  var activeTab = "dashboard";
+  // Each segment but the Dashboard has its own address (#practice/games), so
+  // a reload -- pull to refresh -- lands back on it. Switching segments only
+  // replaces the address: they're one place, not a trail for Back.
+  var TAB_SLUGS = { kana: "kana", crosswords: "puzzles", games: "games", manage: "library" };
+  function tabFromSlug(slug) {
+    for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
+    return null;
+  }
+  var hashTab = (location.hash || "").match(/^#(?:practice|flashcards)\/(\w+)$/);
+  var activeTab = (hashTab && tabFromSlug(hashTab[1])) || "dashboard";
   // Settings and Help are screens I visit, not places I switch between
   // -- they open like a pushed iOS screen (a Back button, their own title)
   // instead of being two more segments. Back returns to whichever of the
@@ -293,6 +302,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     var stats = computeStats(new Date());
     var pushed = activeTab === "stats" ? S.puzzleStats.title() : PUSHED_TABS[activeTab];
     if (!pushed) { lastMainTab = activeTab; backTab = null; }
+    if (document.body.dataset.activePage === "flashcards") {
+      var address = S.practiceHash();
+      if (location.hash !== "#" + address) {
+        try { history.replaceState(history.state, "", "#" + address); } catch (e) { location.replace("#" + address); }
+      }
+    }
     var backLabel = backTab ? PUSHED_TABS[backTab] : "Practice";
     // Five segments -- the most an iOS segmented control holds and still
     // reads at a glance; nothing more joins without restructuring.
@@ -537,6 +552,19 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     activeTab = t;
   };
   S.getActiveTab = function () { return activeTab; };
+  // The page's address for the segment on screen (a pushed screen keeps its
+  // segment's), and the way back to one from an address.
+  S.practiceHash = function () {
+    var slug = TAB_SLUGS[PUSHED_TABS[activeTab] ? lastMainTab : activeTab];
+    return slug ? "practice/" + slug : "practice";
+  };
+  S.showTabFromSlug = function (slug) {
+    var t = tabFromSlug(slug) || "dashboard";
+    if (t === activeTab || (PUSHED_TABS[activeTab] && t === lastMainTab)) return;
+    activeTab = t;
+    backTab = null;
+    if (root()) render();
+  };
 
   // The reader's own vocabulary (js/vocab/custom-vocab.js): while signed in,
   // Supabase is authoritative and local edits are pushed straight to the

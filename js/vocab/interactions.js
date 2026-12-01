@@ -980,7 +980,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.body.dataset.activePage = 'flashcards';
     showStandalonePage('flashcards');
     markActiveNav(null);
-    setHash('practice', opts.fromRoute);
+    const fc = window.RaumeStudy.flashcards;
+    setHash(fc && fc.practiceHash ? fc.practiceHash() : 'practice', opts.fromRoute);
     window.scrollTo({ top: 0 });
   };
 
@@ -1071,7 +1072,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const h = (location.hash || '').replace(/^#/, '');
     const m = h.match(/^table-(.+)$/);
     // #flashcards: the page's old name, so older bookmarks still land here.
-    if (h === 'practice' || h === 'flashcards') { vocab.showFlashcardsPage({ fromRoute: true }); return; }
+    // #practice/games and the like name the segment.
+    const practice = h.match(/^(?:practice|flashcards)(?:\/(\w+))?$/);
+    if (practice) {
+      const fc = window.RaumeStudy.flashcards;
+      if (fc && fc.showTabFromSlug) fc.showTabFromSlug(practice[1] || '');
+      vocab.showFlashcardsPage({ fromRoute: true });
+      return;
+    }
     if (h === 'customize') { vocab.showCustomizePage({ fromRoute: true }); return; }
     if (h === 'help') { vocab.showHelpPage({ fromRoute: true }); return; }
     if (h === 'notes') { vocab.showNotesPage({ fromRoute: true }); return; }
