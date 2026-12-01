@@ -179,7 +179,7 @@ flowchart LR
   schedule. Off by default like the writing ones (`store.isOptInDirection`);
   their columns are `enabled_jp_vf` / `enabled_jp_vn` and their cards need the
   widened direction check in
-  `supabase/schema.sql`. **pi-ro** (Picture → Romaji) is the same kind of
+  `supabase/schema.sql`. **pi-ro** (Name the picture) is the same kind of
   derived card: `cardView` shows the word's drawing (`entry.pictureKey`,
   data/pictures.js: its own, else the same word's in another table; a
   synonym drawn as its twin, `"=v0786"`, gets none) and reviews it as an

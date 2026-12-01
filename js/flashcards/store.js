@@ -40,16 +40,20 @@ window.RaumeStudy.flashcards.store = (function () {
     try { if (on) localStorage.setItem(ANSWER_KANA_KEY, "1"); else localStorage.removeItem(ANSWER_KANA_KEY); } catch (e) {}
   }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
+  // Each card's name in words -- what I do with it, as Settings and the
+  // review card's header read it. The card itself shows what it starts
+  // from, so the two Meaning cards (from the word, from its romaji) need
+  // nothing more.
   var DIRECTION_LABEL = {
-    "jp-en": "Japanese → English",
-    "jp-ro": "Japanese → Romaji",
-    "ro-en": "Romaji → English",
-    "en-ro": "English → Romaji",
-    "en-wr": "English → Japanese (kana)",
-    "en-wk": "English → Japanese (kanji)",
-    "jp-vf": "Verb → polite form",
-    "jp-vn": "Verb → plain form",
-    "pi-ro": "Picture → Romaji"
+    "jp-en": "Meaning",
+    "jp-ro": "Reading",
+    "ro-en": "Meaning",
+    "en-ro": "Say it in romaji",
+    "en-wr": "Write it in kana",
+    "en-wk": "Write it in kanji",
+    "jp-vf": "Polite form",
+    "jp-vn": "Plain form",
+    "pi-ro": "Name the picture"
   };
   var RATING_NAMES = ["Again", "Hard", "Good", "Easy"];
   // localStorage keys. Old "sakura-*" names (the app's former name) are moved

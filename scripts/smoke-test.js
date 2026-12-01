@@ -1301,7 +1301,7 @@ async function main() {
     const rule = allCssRules.find(r => r.selectorText === ".search-box:focus-within");
     return !!rule && rule.style.outline.includes("2px") && rule.style.boxShadow === "";
   })());
-  check("the kana group picker and study-directions block render as iOS-style checkmark rows, not checkbox squares", (() => {
+  check("the kana group picker renders as iOS-style checkmark rows, not checkbox squares", (() => {
     const hidden = allCssRules.find(r => r.selectorText
       && /\.fc-kana-group input\[type="checkbox"\]/.test(r.selectorText)
       && r.style.position === "absolute" && r.style.opacity === "0");
@@ -4181,8 +4181,8 @@ async function main() {
     return named.some(t => src.dataset.tile === window.RaumeStudy.vocab.tableTile(t.id, t.category)) && !!src.querySelector(".set-tile svg");
   })());
   check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English an ordinary word gets a Romaji line (its furigana already reads the kana), a bare kanji-table entry gets the kana reading instead (no furigana of its own) and never both; the meaning line under the answer for the other three directions", (() => {
-    const direction = (document.querySelector(".fc-review-progress") || {}).textContent || "";
-    if (direction.indexOf("Japanese → English") === 0) {
+    const direction = ((document.querySelector(".fc-review-progress") || {}).dataset || {}).direction || "";
+    if (direction === "jp-en") {
       const readingEl = document.querySelector(".fc-prompt-reading");
       const prompt = document.querySelector(".fc-review-card .fc-prompt");
       const answer = document.querySelector(".fc-stage-expected, .fc-stage-compare .fc-answer-right");
@@ -4477,7 +4477,7 @@ async function main() {
       && document.getElementById("fcAnswerForm").hidden && document.querySelector(".fc-prompt").textContent === "water"
       && host.querySelectorAll(".fcw-slot").length === 2 && !!host.querySelector(".fcw-pad")
       && /^1 of 2/.test(host.querySelector(".fcw-status").textContent) && document.querySelectorAll(".fc-rating-btn").length === 0
-      && /English → Japanese \(kana\)/.test(document.querySelector(".fc-review-progress").textContent));
+      && /^Write it in kana · /.test(document.querySelector(".fc-review-progress").textContent));
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     check("Enter doesn't check a writing card -- only the pad does", document.querySelectorAll(".fc-rating-btn").length === 0);
     fcx.writeCard.submit(kw.parsePath(K["み"].p[1])); // み's second stroke first
@@ -4510,7 +4510,7 @@ async function main() {
     go.click();
     const kHost = document.querySelector(".fc-write-host");
     check("the kanji card asks for the word as written: one square for 水", kHost.querySelectorAll(".fcw-slot").length === 1
-      && /English → Japanese \(kanji\)/.test(document.querySelector(".fc-review-progress").textContent));
+      && /^Write it in kanji · /.test(document.querySelector(".fc-review-progress").textContent));
     window.RaumeStudy.data.kanjiStrokes["水"].p.forEach(d => fcx.writeCard.submit(kw.parsePath(d)));
     const kDyn = document.querySelector(".fc-review-dynamic");
     check("...and its reveal gives the reading under it", kDyn.querySelector(".fc-stage-expected").textContent === "水"
@@ -6772,6 +6772,13 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 9 directions are offered as a setting", dirChecks.length === 9);
+  check("Study directions read as iOS Settings: five groups by what the card shows, each row a title, a grey example and a switch -- no arrows", (() => {
+    const heads = [...document.querySelectorAll("#fcPanelSettings .set-head")].map(h => h.textContent.trim());
+    const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
+    return ["Japanese word", "Romaji", "English meaning", "Verbs", "Pictures"].every((h, i) => heads[i] === h)
+      && rows.length === 9 && rows.every(r => r.querySelector(".set-sub").textContent.trim() && r.querySelector("input.set-switch.fc-dir-checkbox"))
+      && !/→/.test(rows.map(r => r.textContent).join(""));
+  })());
   check("the four typed ones are on by default, the two written ones, verb forms and pictures off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^pi-ro$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
@@ -6967,7 +6974,7 @@ async function main() {
     const labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
     return dirs.indexOf("jp-vf") !== -1 && dirs.indexOf("jp-vn") !== -1
       && fc.directionsForEntry(beerEntry).indexOf("jp-vf") === -1 && fc.directionsForEntry(beerEntry).indexOf("jp-vn") === -1
-      && labels["jp-vf"] === "Verb → polite form" && labels["jp-vn"] === "Verb → plain form";
+      && labels["jp-vf"] === "Polite form" && labels["jp-vn"] === "Plain form";
   })());
   check("Picture → Romaji (pi-ro): a word with its own drawing gets one, shown as its picture and checked as English → Romaji with the English in the reveal; a synonym sharing its twin's drawing (じどうしゃ -> 車) gets none", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex, labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
@@ -6978,7 +6985,7 @@ async function main() {
       && !!jidousha && jidousha.pictureKey === "" && fc.directionsForEntry(jidousha).indexOf("pi-ro") === -1
       && view.direction === "en-ro" && /fc-prompt-pic/.test(prompt.html) && /<svg class="fc-pic"/.test(prompt.html) && !/kuruma|くるま|車/.test(prompt.html)
       && fc.checkAnswer(view.entry, "en-ro", "kuruma") && !fc.checkAnswer(view.entry, "en-ro", "car")
-      && labels["pi-ro"] === "Picture → Romaji" && window.RaumeStudy.flashcards.store.isOptInDirection("pi-ro")
+      && labels["pi-ro"] === "Name the picture" && window.RaumeStudy.flashcards.store.isOptInDirection("pi-ro")
       && vi.cardView(car, { direction: "en-ro", reps: 0 }).entry === car;
   })());
   check("each Verb → form card asks a different form of its own set each review, checked as romaji (行く: polite past negative, then 行って; plain: 行かない, 行った)", (() => {

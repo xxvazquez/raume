@@ -1689,8 +1689,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var prompt = promptFor(entry, dir);
     var context = contextDisplayFor(entry, dir);
 
-    shell.querySelector(".fc-review-progress").textContent =
-      DIRECTION_LABEL[card.direction] + " · " + (session.index + 1) + " / " + session.queue.length;
+    var progressEl = shell.querySelector(".fc-review-progress");
+    progressEl.textContent = DIRECTION_LABEL[card.direction] + " · " + (session.index + 1) + " / " + session.queue.length;
+    progressEl.dataset.direction = card.direction;
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
     var promptEl = shell.querySelector(".fc-prompt");

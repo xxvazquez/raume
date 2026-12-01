@@ -230,18 +230,23 @@ to flashcards**, or single words from **Library** or a search result.
 
 - Real **FSRS-6** scheduling via
   [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
-- Up to six cards per word: **JP → EN · JP → Romaji · Romaji → EN ·
-  EN → Romaji**, and two handwritten, **EN → Japanese (kana)** and
-  **EN → Japanese (kanji)**. A verb can add two more, each asking a
-  different form every time, typed in romaji: **Verb → polite form** (〜ません,
-  〜ました, 〜ませんでした, the て-form) and **Verb → plain form** (〜ない, 〜た,
-  〜なかった). A word with a drawing (the Pictures game's) can add
-  **Picture → Romaji**: its picture, and I type the word; the English shows
-  with the answer. Typed answers are romaji, unless I turn on **Answer in
-  kana**.
-- **Study directions** in Settings picks which I get; the handwritten two,
-  verb forms and picture cards are off until I turn them on.
-- **Answer in kana** (Settings, per device) has EN → Romaji and picture cards take the
+- Up to six cards per word, each named for what I do: from the Japanese
+  word, **Meaning** (type the English) and **Reading** (type the romaji);
+  from its romaji, **Meaning**; from the English, **Say it in romaji**, and
+  two handwritten, **Write it in kana** and **Write it in kanji**. A verb
+  can add two more, each asking a different form every time, typed in
+  romaji: **Polite forms** (〜ません, 〜ました, 〜ませんでした, the て-form)
+  and **Plain forms** (〜ない, 〜た, 〜なかった). A word with a drawing (the
+  Pictures game's) can add **Name the picture**: its picture, and I type
+  the word; the English shows with the answer. Typed answers are romaji,
+  unless I turn on **Answer in kana**.
+- Settings lists them as iOS Settings would: grouped by what the card shows
+  (Japanese word, Romaji, English meaning, Verbs, Pictures), each row its
+  name, a grey example ("See ぶどう, type grapes") and a switch. The
+  handwritten two, verb forms and picture cards are off until I turn them
+  on. The review card's header names the card the same way ("Meaning ·
+  3 / 14").
+- **Answer in kana** (Settings, per device) has Say it in romaji and picture cards take the
   reading in kana instead: romaji I type turns into kana as I go, as a
   Japanese keyboard does, or type with a Japanese keyboard. It counts when it
   spells the reading or sounds like it (こうひい for コーヒー); the reveal
@@ -292,9 +297,9 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
   *sweet* isn't *sweets*). A word with two readings (四: *yon / shi*) takes either.
 - A noun + suru verb takes its optional を (`ryouri o shimasu`).
 - Not graded, just asked again: the right answer in the wrong language, or
-  on English → Romaji another word with the same meaning (*easy*: やさしい /
+  on Say it in romaji another word with the same meaning (*easy*: やさしい /
   かんたん).
-- Romaji → English accepts the meaning of any word spelled the same
+- Meaning from the romaji accepts the meaning of any word spelled the same
   (*atsui*: 暑い / 熱い / 厚い) and lists the others under **Same sound**.
 
 </details>
@@ -302,7 +307,7 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
 <details>
 <summary><b>What the answer reveals</b></summary>
 
-- Japanese → English shows the English under the word (a miss shows the
+- Meaning (from the Japanese) shows the English under the word (a miss shows the
   right meaning first, then what I typed), with the romaji underneath — or
   a bare kanji's kana reading.
 - Romaji and English prompts reveal the Japanese, always with its furigana.
@@ -313,7 +318,7 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
 
 ### Writing cards
 
-**English → Japanese** cards are written on a pad — best with a pen, but a
+**Write it in kana / kanji** cards are written on a pad — best with a pen, but a
 finger or mouse works. Under the English, one square per character; write
 each character stroke by stroke, in order.
 
