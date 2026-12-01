@@ -1478,9 +1478,17 @@ screen: **‹ and the name** leading (back to setup), and trailing
 only what I use mid-play — **Hint** (white, lightbulb + word; "Reveal a
 letter" / "Reveal a word" as its title), filled **Check** (or the quiet
 count / clock) — then ⋯. A wide window adds a white **New puzzle** before
-Hint. The ⋯ menu: New puzzle (phone only), then How to play (a
-small glass note under the toolbar), Reveal puzzle / Clear / Save as PDF,
-Stats. **Words from** is one multi-select checklist (Mail's mailbox picker,
+Hint. The ⋯ menu: New puzzle (phone only), then How to play, Reveal
+puzzle / Clear / Save as PDF, Stats. **How to play** (also a row above
+Stats on the setup screen) is the iOS sheet the confirmations use: "How to
+play" over the style's name, then two or three steps, each a drawing in a
+fixed 140 × 84 `--group-ground` well beside a 15px title and one 13px
+muted line, Done under it (`js/flashcards/how-to-play.js`). The drawings
+are made of the app's own pieces at fixed sizes — white chips, letter
+squares, the answer field, the Pictures drawings, the section-tone ring for
+"tap this", sage for right, coral for wrong — never screenshots, so they
+stay sharp, keep their shape at every width and follow the screens they
+show. **Words from** is one multi-select checklist (Mail's mailbox picker,
 not a menu of one): Flashcards ticked on top, then every table by category
 as checkmark rows under a "Words from" title and a Done button — tick as
 many tables as I like; ticking one leaves Flashcards, ticking Flashcards

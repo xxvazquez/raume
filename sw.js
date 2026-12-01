@@ -74,6 +74,7 @@ const VERSIONED = [
   'js/flashcards/views.js',
   'js/flashcards/kana-data.js',
   'js/flashcards/kana.js',
+  'js/flashcards/how-to-play.js',
   'js/flashcards/crosswords.js',
   'js/flashcards/puzzle-pdf.js',
   'js/flashcards/puzzle-stats.js',

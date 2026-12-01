@@ -5213,14 +5213,27 @@ async function main() {
     return items.join("|") === "New puzzle|How to play|Reveal puzzle|Clear answers|Save as PDF|Stats"
       && !menu.querySelector("select, #fcXwSource") && menu.querySelector(".section-menu-list").hidden;
   })());
-  check("the clue bar holds its place from the start (a quiet prompt until a square is picked, so the grid never moves) -- ⋯ › How to play opens a short note, Escape closes it", (() => {
+  check("the clue bar holds its place from the start (a quiet prompt until a square is picked, so the grid never moves) -- ⋯ › How to play opens the illustrated sheet, Escape closes it", (() => {
     const bar = document.querySelector("#fcPanelCrosswords .fc-xw-current");
-    const pop = document.getElementById("fcXwTipPop");
-    if (bar.hidden || !bar.classList.contains("fc-xw-current-idle") || !/Tap a square/.test(bar.textContent) || !pop.hidden) return false;
+    if (bar.hidden || !bar.classList.contains("fc-xw-current-idle") || !/Tap a square/.test(bar.textContent) || document.querySelector(".htp-host")) return false;
     document.getElementById("fcXwHowto").click();
-    const opened = !pop.hidden && /Tap a square/.test(pop.textContent);
+    const sheet = document.querySelector(".htp-host [role=dialog]");
+    const opened = !!sheet && /Crossword/.test(sheet.querySelector(".htp-name").textContent)
+      && sheet.querySelectorAll(".htp-step").length === 3 && sheet.querySelectorAll(".htp-step .htp-ill .htp-sq").length > 0
+      && document.activeElement && document.activeElement.id === "htpDone";
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
-    return opened && pop.hidden;
+    return opened && !document.querySelector(".htp-host");
+  })());
+  check("How to play covers every puzzle and game, each Sentences exercise and Pictures' Type it: two or three steps, each a drawing with a title and one line", (() => {
+    const htp = window.RaumeStudy.flashcards.howToPlay, box = document.createElement("div");
+    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["pictures"], ["pictures", { answer: "type" }], ["kanatiles"], ["oddone"], ["speedsort"], ["wordchain"],
+      ["sentences", { exercise: "build" }], ["sentences", { exercise: "particles" }], ["sentences", { exercise: "verbform" }], ["sentences", { exercise: "meaning" }]];
+    return cases.every(([m, o]) => {
+      box.innerHTML = htp.sheetHtml(m, o);
+      const st = [...box.querySelectorAll(".htp-step")];
+      return st.length >= 2 && st.length <= 3 && st.every(s => s.querySelector(".htp-ill").children.length && s.querySelector(".htp-step-title").textContent && s.querySelector(".htp-step-desc").textContent)
+        && !box.querySelector("[style]");
+    }) && !!htp.sheetHtml("pictures", {}).match(/<svg/);
   })());
   check("Romaji is the default script -- a beginner without kana memorized yet still gets a working puzzle -- and its cells skip the Japanese IME hint",
     xw.state.script === "romaji"
@@ -6437,6 +6450,15 @@ async function main() {
     const last = window.RaumeStudy.flashcards.puzzleRuns.live("pictures").pop();
     return !!picBoard().querySelector(".fc-mt-done") && !!last && last.n === n && last.right === 0 && last.missed.length === n
       && picBoard().querySelectorAll(".fc-pic-thumb svg path").length >= n;
+  })());
+  check("the setup screen's How to play row opens this style's sheet (Pictures: its two steps), Done closes it", (() => {
+    xwSetup();
+    xwPanel().querySelector("#fcGsHowto").click();
+    const sheet = document.querySelector(".htp-host");
+    const ok = !!sheet && sheet.querySelector(".htp-name").textContent === "Pictures" && sheet.querySelectorAll(".htp-step").length === 2
+      && sheet.querySelectorAll(".htp-pic svg").length >= 2;
+    document.getElementById("htpDone").click();
+    return ok && !document.querySelector(".htp-host");
   })());
   check("Pictures › Answer › Type it: an Answer row on the setup screen (Pictures only), then every question a picture over one field", (() => {
     xwSetup();

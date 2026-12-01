@@ -5590,6 +5590,68 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice.fc-pic-opt.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); }
 .fc-ls-choice.fc-pic-opt.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); }
 .fc-pic-thumb { flex: none; width: 40px; height: 40px; padding: 2px; box-sizing: border-box; border-radius: 10px; background: var(--pic-ground); }
+/* How to play (js/flashcards/how-to-play.js): the iOS sheet the
+   confirmations use, holding a list of steps -- a small drawing in a fixed
+   140 x 84 well beside its title and one line. The drawings are built
+   from the app's own pieces at fixed sizes, so they never shrink or change
+   shape; a phone gives the text the rest of the width. */
+.ios-confirm-group.htp-group { text-align: left; max-height: min(78vh, 640px); overflow-y: auto; padding: 18px 16px 6px; }
+.htp-head { text-align: center; margin-bottom: 6px; }
+.htp-title { margin: 0; font: 600 17px/1.3 var(--font-ui); color: var(--ink); }
+.htp-name { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
+.htp-steps { list-style: none; margin: 0; padding: 0; }
+.htp-step { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.htp-step + .htp-step { border-top: 1px solid var(--row-line); }
+.htp-ill {
+  flex: none; width: 140px; min-height: 84px; box-sizing: border-box; padding: 8px;
+  display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--group-ground);
+}
+.htp-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.htp-step-title { font-size: 15px; line-height: 1.3; color: var(--ink); }
+.htp-step-desc { font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
+.htp-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.htp-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.htp-four { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; }
+.htp-four-sm .htp-chip { padding: 3px 4px; font-size: 11px; }
+.htp-chip {
+  display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; border-radius: 8px;
+  background: var(--paper); box-shadow: var(--control-lift); color: var(--ink); font-size: 12px; line-height: 1.35; white-space: nowrap;
+}
+.htp-on { box-shadow: 0 0 0 2px var(--section); }
+.htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: 0 0 0 1.5px var(--right); }
+.htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: 0 0 0 1.5px var(--wrong); }
+.htp-arrow { color: var(--faint); font-size: 12px; }
+.htp-note { font-size: 12px; color: var(--muted); }
+.htp-note-bad { color: var(--wrong-strong); }
+.htp-grid { display: inline-flex; flex-direction: column; gap: 2px; }
+.htp-grid-row { display: flex; gap: 2px; }
+.htp-sq {
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 11px;
+}
+.htp-sq-black { background: color-mix(in srgb, var(--ink) 72%, transparent); }
+.htp-sq-on { background: var(--section-soft); }
+.htp-sq-ok { background: var(--right-soft); color: var(--right-strong); }
+.htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: 11px; }
+.htp-field {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: 14px;
+  background: var(--paper); box-shadow: var(--control-lift); font-size: 12px; color: var(--ink);
+}
+.htp-field-ph { color: var(--faint); }
+.htp-field-ok { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
+.htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: 12px; }
+.htp-pic { flex: none; display: block; width: 40px; height: 40px; border-radius: 8px; background: var(--pic-ground); }
+.htp-pic svg { display: block; width: 100%; height: 100%; }
+.htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section-strong); color: var(--paper); }
+.htp-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 1.5px dashed var(--faint); }
+.htp-circle {
+  flex: none; width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1.5px solid var(--faint); background: var(--paper); font-size: 12px;
+}
+.htp-circle.htp-on { border-color: var(--section); box-shadow: none; }
+.htp-bucket { padding: 4px 8px; border-radius: 10px; background: var(--paper); box-shadow: var(--control-lift); font-size: 12px; color: var(--ink); }
+.htp-bucket.htp-on { box-shadow: 0 0 0 2px var(--section); }
+@media (min-width: 641px) { .htp-host .ios-confirm-sheet { width: 400px; } }
 /* Kana tiles: Listening's white card holding the English, a small speaker
    and one slot per kana -- empty slots a soft ground-grey square, filled
    ones the picked-tile wash; right washes the row sage, wrong coral with
