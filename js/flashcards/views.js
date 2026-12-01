@@ -107,6 +107,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Another word</span><span class="help-desc">A different word for the same English (kantan for “easy”) isn’t marked wrong — try again.</span></li>' +
       '<li><span class="help-term">Same sound</span><span class="help-desc">Romaji like atsui can be several words — any of their meanings counts.</span></li>' +
       '<li><span class="help-term">Audio</span><span class="help-desc">Plays when the answer shows; the speaker plays it again.</span></li>' +
+      '<li><span class="help-term">Picture</span><span class="help-desc">A word with a drawing shows it with the answer.</span></li>' +
       '<li><span class="help-term">Kanji cards</span><span class="help-desc">Its meaning, and any one reading — yama or san.</span></li>' +
       '<li><span class="help-term">New words</span><span class="help-desc">Each starts on its meaning; its other cards follow once I’ve seen it.</span></li>' +
       '<li><span class="help-term">Study directions</span><span class="help-desc">Settings switches each kind of card on or off, grouped by what the card shows — progress is kept.</span></li>' +

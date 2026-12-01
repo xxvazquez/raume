@@ -5837,8 +5837,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    wash of the category hue (the right/wrong states below still win). */
 .fc-ss-bucket[data-tile] { background: color-mix(in srgb, var(--tile) 14%, var(--paper)); }
 .fc-ss-bucket-table { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.fc-ss-bucket-table .set-tile, .fc-stage-source .set-tile { width: 22px; height: 22px; border-radius: 6px; margin: 0; padding: 4px; box-sizing: border-box; }
-.fc-ss-bucket-table .set-tile svg, .fc-stage-source .set-tile svg { width: 100%; height: 100%; }
+.fc-ss-bucket-table .set-tile { width: 22px; height: 22px; border-radius: 6px; margin: 0; padding: 4px; box-sizing: border-box; }
+.fc-ss-bucket-table .set-tile svg { width: 100%; height: 100%; }
 .fc-ss-bucket.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); }
 .fc-ss-bucket.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
 .fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
@@ -6513,7 +6513,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
    here would just repeat that answer. Hidden via the `hidden` attribute
    (set in dashboard.js), not display/visibility, so it takes no layout
    space at all when it doesn't apply. */
-.fc-prompt-reading { font-size: 13px; color: var(--muted); text-align: center; margin: -14px 0 20px; }
+.fc-prompt-reading { font-size: 15px; color: var(--muted); text-align: center; margin: -16px 0 20px; }
 .fc-answer-form { display: flex; gap: 8px; width: 78%; max-width: 380px; margin: 0 0 22px; }
 /* A bare underline, not a boxed/filled field -- the approved design's whole
    point is that answering shows nothing but the prompt and this one quiet
@@ -6572,7 +6572,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
 /* Full card width, but a centred column internally, same as the card itself
    -- the tag and stage panel need the full width to centre their own content
    in, the way the approved design shows them. */
-.fc-review-verdict { align-self: stretch; display: flex; flex-direction: column; align-items: center; margin-bottom: 4px; }
+.fc-review-verdict { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
 /* The verdict is a small coloured mark alone -- no text, no pill. The
    "You wrote" line below already says what happened; this just tells me
    which way it went at a glance. */
@@ -6586,8 +6586,11 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
 .fc-verdict-badge-bad { background: var(--wrong-soft); color: var(--wrong-strong); }
 .fc-review-card:has(.fc-verdict-ok) { animation: fc-flash-right .9s ease-out; }
 .fc-review-card:has(.fc-verdict-bad) { animation: fc-flash-wrong .9s ease-out; }
-.fc-stage { align-self: stretch; padding: 0 0 10px; margin-bottom: 2px; }
-.fc-stage-expected { font: 500 24px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
+.fc-stage { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+.fc-stage > :last-child { margin-bottom: 0; }
+/* The word's drawing heads the answer, on its usual picture ground. */
+.fc-stage-pic { width: min(36vw, 136px); border-radius: 20px; margin: 0 auto 14px; }
+.fc-stage-expected { font: 500 28px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
 /* A meaning's note ("before a noun") -- under the English prompt and under
    an English answer, quiet grey: context to read, not part of the answer. */
 .fc-prompt-note { display: block; margin-top: 4px; font: 400 15px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); }
@@ -6599,13 +6602,11 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
 .fc-answer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .fc-answer-label { font: 400 12px/1.2 var(--font-ui); color: var(--faint); }
 .fc-answer-text { font: 400 16px/1.3 var(--font-ui); }
-.fc-answer-right .fc-answer-text { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+.fc-answer-right .fc-answer-text { font-size: 28px; line-height: 1.25; overflow-wrap: anywhere; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
 /* Quiet but readable in both themes -- secondary grey at full strength, not
    faded further (it read as nearly invisible in dark mode). */
 .fc-stage-typed { font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage-meaning { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
-/* The word's table, once checked: its tile (category hue) and name. */
-.fc-stage-source { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--fs-small); color: var(--muted); }
 .fc-review-dynamic { align-self: stretch; }
 mark.fc-diff-you {
   background: transparent; color: var(--wrong-strong); text-decoration: underline;
@@ -6621,38 +6622,32 @@ mark.fc-diff-co {
 .fc-diff-note { font-size: 11px; color: var(--muted); opacity: .75; margin: 4px 0 0; }
 .fc-diff-note b { color: var(--ink); font-weight: 600; opacity: 1; }
 
-/* Rating row: no pill, no track, no borders -- four quiet text actions in a
-   row, coloured only by their own label text, a hairline divider marking
-   them off from the answer above. Reads as a native iOS text-action row,
-   not four buttons. Shared by the vocabulary word card and kana.js's review
-   card (which reuses every .fc-review-* / .fc-rating-* class here -- see
-   the note further down). */
+/* Rating row: four tiles on the card's grey (--group-ground, the Kanji
+   grid's tile), each label in its own tone, all at full strength. The usual pick
+   (Good after a right answer, Again after a miss) sits on its tone's pale
+   fill instead -- a second cue besides its place in the row. Shared by the
+   vocabulary word card and kana.js's review card. */
 .fc-rating-row {
-  align-self: stretch; width: 100%; display: flex;
-  margin-top: 18px; padding-top: 4px; border-top: 0.5px solid var(--line);
+  align-self: stretch; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin-top: 20px;
 }
 .fc-rating-btn {
-  flex: 1; appearance: none; border: 0; border-radius: 10px; padding: 10px 2px;
+  appearance: none; border: 0; border-radius: 12px; padding: 10px 2px 9px; min-height: 52px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  text-align: center; cursor: pointer; background: transparent;
+  text-align: center; cursor: pointer; background: var(--group-ground);
   transition: background .12s ease, opacity .12s ease;
 }
-@media (hover: hover) { .fc-rating-btn:hover:not([disabled]) { background: var(--row-hover-overlay); } }
-@media (hover: none) { .fc-rating-btn:active:not([disabled]) { background: var(--row-hover-overlay); } }
-.fc-rating-btn:active { opacity: .6; }
+@media (hover: hover) { .fc-rating-btn:hover:not([disabled]) { filter: brightness(.97); } }
+.fc-rating-btn:active:not([disabled]) { opacity: .7; }
 .fc-rating-btn .fc-rating-name { display: block; font: 500 15px/1.2 var(--font-ui); color: inherit; }
-.fc-rating-btn .fc-rating-interval { display: block; font-size: 12px; color: var(--muted); opacity: .75; font-weight: 400; }
+.fc-rating-btn .fc-rating-interval { display: block; font-size: 12px; color: var(--faint); font-weight: 400; }
 .fc-rating-btn[data-rating="again"] .fc-rating-name { color: var(--wrong-strong); }
 .fc-rating-btn[data-rating="hard"] .fc-rating-name { color: var(--fc-hard-strong); }
 .fc-rating-btn[data-rating="good"] .fc-rating-name { color: var(--right-strong); }
 .fc-rating-btn[data-rating="easy"] .fc-rating-name { color: var(--accent-strong); }
 .fc-rating-btn[disabled] { opacity: .45; cursor: not-allowed; }
-/* The usual choice (Good after a right answer, Again after a miss) stays
-   full-strength; the other three sit at reduced -- not faint -- opacity, so
-   they read as available, just not the default pick. Opacity alone marks
-   it: same weight, same size. */
-.fc-rating-row:not(.fc-rating-row-missed) .fc-rating-btn:not([data-rating="good"]),
-.fc-rating-row-missed .fc-rating-btn:not([data-rating="again"]) { opacity: .62; }
+.fc-rating-row:not(.fc-rating-row-missed) .fc-rating-btn[data-rating="good"] { background: var(--right-soft); }
+.fc-rating-row-missed .fc-rating-btn[data-rating="again"] { background: var(--wrong-soft); }
 .fc-session-done { text-align: center; padding: 40px 16px; color: var(--muted); }
 .fc-session-done-title { margin: 0 0 8px; font-size: var(--fs-section-title); color: var(--ink); font-weight: 500; }
 .fc-session-done-stats { margin: 0 0 4px; font-size: var(--fs-nav-sub); color: var(--muted); }
@@ -6674,7 +6669,7 @@ mark.fc-diff-co {
    rules so those, at equal specificity, still win for the Kana drill (their
    own sizes -- unaffected). */
 /* The prompt is the one thing on the card -- iOS large-title scale. */
-.fc-review-card .fc-prompt { font-size: calc(32px * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
+.fc-review-card .fc-prompt { font-size: calc(36px * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
 
 /* Kana tab. The review card reuses every .fc-review-* / .fc-rating-* rule
    above; only the prompt glyph and the group picker need their own styling.
@@ -6691,7 +6686,6 @@ mark.fc-diff-co {
   .fc-review-card { padding: 15px 15px 20px; }
   .fc-review-card .fc-prompt { margin-bottom: 22px; }
   .fc-review-card .fc-prompt-kana { font-size: 29px; margin-bottom: 22px; }
-  .fc-stage { padding: 0 0 8px; }
 }
 /* Desktop: the shared --fs-* scale is tuned for the reference tables, and on a
    roomy window the study card's reading text (the answer I type, the revealed

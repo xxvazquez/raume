@@ -311,12 +311,16 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
 <details>
 <summary><b>What the answer reveals</b></summary>
 
-- Meaning (from the Japanese) shows the English under the word (a miss shows the
-  right meaning first, then what I typed), with the romaji underneath — or
-  a bare kanji's kana reading.
+- Meaning (from the Japanese) puts the romaji right under the word — or a
+  bare kanji's kana reading — and the English under that (a miss shows the
+  right meaning first, then what I typed).
 - Romaji and English prompts reveal the Japanese, always with its furigana.
-- Under it, the word's table: its tile in the category's colour and its
-  name. Only after Check, so it's never a clue.
+- A word with a drawing (the Pictures game's) shows it over the answer, so
+  the word, its picture and its meaning are seen together. Only after
+  Check, so it's never a clue; not on Picture cards, whose prompt it is.
+- Then the four ratings as tiles — Again, Hard, Good, Easy, each in its own
+  colour, all at full strength; the usual pick (Good after a right answer,
+  Again after a miss) sits on its colour's pale fill.
 
 </details>
 
