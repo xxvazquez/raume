@@ -129,7 +129,7 @@ window.RaumeStudy.bugReports = (function () {
       .filter(Boolean).join(" · ");
   }
   function buildLine() {
-    var f = document.querySelector(".site-footer");
+    var f = document.querySelector(".help-version");
     return f ? f.textContent.replace(/\s+/g, " ").trim() : "";
   }
 
