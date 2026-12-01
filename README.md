@@ -241,8 +241,8 @@ to flashcards**, or single words from **Library** or a search result.
   the word; the English shows with the answer. Typed answers are romaji,
   unless I turn on **Answer in kana**.
 - Settings lists them as iOS Settings would: grouped by what the card shows
-  (Japanese word, Romaji, English meaning, Verbs, Pictures), each row its
-  name, a grey example ("See ぶどう, type grapes") and a switch. The
+  (Japanese word, Romaji, English meaning, Verbs, Pictures), each row one
+  line, its name and a switch; a group's ⓘ says what needs saying. The
   handwritten two, verb forms and picture cards are off until I turn them
   on. The review card's header names the card the same way ("Meaning ·
   3 / 14").

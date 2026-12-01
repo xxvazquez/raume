@@ -6772,11 +6772,11 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 9 directions are offered as a setting", dirChecks.length === 9);
-  check("Study directions read as iOS Settings: five groups by what the card shows, each row a title, a grey example and a switch -- no arrows", (() => {
+  check("Study directions read as iOS Settings: five groups by what the card shows, each row one line -- its name and a switch, no arrows, no subtitle", (() => {
     const heads = [...document.querySelectorAll("#fcPanelSettings .set-head")].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     return ["Japanese word", "Romaji", "English meaning", "Verbs", "Pictures"].every((h, i) => heads[i] === h)
-      && rows.length === 9 && rows.every(r => r.querySelector(".set-sub").textContent.trim() && r.querySelector("input.set-switch.fc-dir-checkbox"))
+      && rows.length === 9 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))
       && !/→/.test(rows.map(r => r.textContent).join(""));
   })());
   check("the four typed ones are on by default, the two written ones, verb forms and pictures off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^pi-ro$/.test(cb.dataset.direction)));
