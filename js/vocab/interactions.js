@@ -1693,7 +1693,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         syncExpandAllBtn();
         preSearch = null;
       }
-      count.textContent = q ? totalRows + ' matching row' + (totalRows === 1 ? '' : 's') + ' · ' + totalTables + ' table' + (totalTables === 1 ? '' : 's') : '';
+      // Nothing found says so in words -- "0 matching rows · 0 tables" read
+      // like a result.
+      count.textContent = !q ? '' : !totalRows ? 'No matches'
+        : totalRows + ' matching row' + (totalRows === 1 ? '' : 's') + ' · ' + totalTables + ' table' + (totalTables === 1 ? '' : 's');
       lastSearchRows = totalRows;
       syncRecents();
 
