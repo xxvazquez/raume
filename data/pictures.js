@@ -758,6 +758,63 @@ window.RaumeStudy.data.pictures = (function () {
     v0145: S + act(12, 22.2, 1.1, "#5b8fc7", "M3 24l-2 13M17 24l6-9 1-9") + act(66, 22.2, 1.1, "#d0584e", "M17 24l2 13M3 24l-6-9-1-9"),
     v0147: '<path d="M14 86V32M26 86V32" stroke="#7e8892" stroke-width="3"/><path d="M14 44h12M14 56h12M14 68h12M14 80h12" stroke="#7e8892" stroke-width="2.5"/><rect x="12" y="28" width="22" height="5" rx="2" fill="#d0584e"/><path d="M30 32l50 46h8" stroke="#e3b53a" stroke-width="7" fill="none" stroke-linejoin="round"/>' + '<g transform="rotate(42 50 50)">' + act(42, 6, .7, "#ee9a3a", "M3 24l-5-10M17 24l5-10", "M7 40l8 6M13 40l8 4") + '</g>',
     v0142: S + act(38, 22.2, 1.1, "#5b8fc7", "M3 24l-2 13M17 24l5-8-4-7", 0, '<circle cx="18" cy="9" r="2.4" fill="#f2cba8"/>') + '<path d="M82 22c-3 3-3 9 0 12M76 18c-5 5-5 17 0 22M70 23c-2 2-2 8 0 10" stroke="#5b8fc7" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    // The rest of Verbs: a scene that says the word, not a thing in it.
+    v0128: S + act(14, 22.2, 1.1, "#7d5a9e", "M3 24l18 4M17 24l14 5") + '<path d="M50 50q3-4 0-8t0-8M56 52q3-4 0-8t0-8" stroke="#ee9a3a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="45" cy="54" r="3" fill="#f2cba8"/><circle cx="48" cy="57" r="3" fill="#f2cba8"/>' +
+      '<rect x="60" y="44" width="28" height="40" rx="5" fill="#5b6f82"/><rect x="64" y="50" width="20" height="20" rx="2" fill="#ee9a3a"/><path d="M66 55h16M66 60h16M66 65h16" stroke="#d0584e" stroke-width="2"/><rect x="66" y="74" width="16" height="4" rx="2" fill="#3d4650"/>',
+    v0132: S + '<path d="M30 86c2-6 5-6 5-11 3 3 3 7 5 11ZM46 88c2-8 5-8 5-13 3 5 3 8 5 13ZM62 86c2-6 5-6 5-11 3 3 3 7 5 11Z" fill="#ee9a3a"/>' +
+      '<path d="M18 56h60c0 12-13 20-30 20S18 68 18 56Z" fill="#3d4650"/><path d="M78 58l14-6" stroke="#6b4e2e" stroke-width="5" stroke-linecap="round"/><path d="M22 56c8-4 44-4 52 0" stroke="#7aa860" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M28 48q18-40 40-6" stroke="#9aa3ad" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>' +
+      '<rect x="30" y="30" width="9" height="4" rx="1.5" fill="#7aa860" transform="rotate(-30 34 32)"/><ellipse cx="46" cy="18" rx="4" ry="2.6" fill="#ee9a3a"/><rect x="56" y="20" width="8" height="4" rx="1.5" fill="#d0584e" transform="rotate(25 60 22)"/><ellipse cx="64" cy="34" rx="3.5" ry="2.4" fill="#7aa860"/>',
+    v0141: '<path d="M10 42c10-6 18-8 26-4 6-6 14-8 20-4 8-6 20-6 34 4v4H10Z" fill="#8fb27a"/><path d="M28 94L47 40h6L72 94Z" fill="#d9c49a"/><path d="M50 46v6M50 60v8M50 76v10" stroke="#fff" stroke-width="2"/>' +
+      '<rect x="62" y="28" width="12" height="10" fill="#c98b5a"/><path d="M60 29l8-7 8 7Z" fill="#5b6f82"/>' + act(42, 30, .78, "#ee9a3a", "M3 24l-4 11M17 24l4 11", "M7 40l-3 18M13 40l3 18", '<rect x="3" y="19" width="14" height="17" rx="4" fill="#5b6f82"/>', true),
+    v0144: S + '<path d="M24 80q26 8 52 0" stroke="#9aa3ad" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/><rect x="44" y="72" width="12" height="12" fill="#5b6f82"/><ellipse cx="50" cy="72" rx="30" ry="6" fill="#7e8892"/>' +
+      '<path d="M37 70c-3-10 5-16 5-26h16c0 10 8 16 5 26Z" fill="#c98a4a"/><ellipse cx="50" cy="44" rx="8" ry="2.5" fill="#a0683a"/>' +
+      '<path d="M6 76l26-14M94 76l-26-14" stroke="#7093be" stroke-width="9" stroke-linecap="round"/><ellipse cx="36" cy="58" rx="5.5" ry="8" fill="#f2cba8"/><ellipse cx="64" cy="58" rx="5.5" ry="8" fill="#f2cba8"/>',
+    v0741: '<path d="M8 86h88" stroke="#9aa3ad" stroke-width="2.5"/><rect x="4" y="14" width="52" height="66" rx="6" fill="#5e9ea0"/><rect x="8" y="22" width="16" height="16" rx="2" fill="#cfe0f2"/><rect x="30" y="20" width="22" height="56" fill="#2f3b45"/>' +
+      '<rect x="28" y="74" width="26" height="4" fill="#7e8892"/><circle cx="16" cy="80" r="7" fill="#3d4650"/>' + act(40, 20, 1.08, "#d0584e", "M3 24l-2 13M17 24l7 10", "M7 40L4 50M13 40L21 60"),
+    v0745: S + '<rect x="30" y="80" width="40" height="6" fill="#3d4650"/><path d="M32 80V40c0-10 8-16 18-16s18 6 18 16v40Z" fill="#d0584e"/><rect x="38" y="42" width="24" height="5" rx="2" fill="#7e2f2a"/><rect x="40" y="58" width="20" height="14" rx="1" fill="#e07a6e"/>' +
+      '<g transform="rotate(-8 52 36)"><rect x="40" y="24" width="26" height="18"' + W + '/><path d="M40 24l13 9 13-9" stroke="#d5d9df" stroke-width="1.5" fill="none"/></g>' +
+      '<path d="M94 16l-22 8" stroke="#5b8fc7" stroke-width="9" stroke-linecap="round"/><ellipse cx="69" cy="26" rx="6" ry="5" fill="#f2cba8"/>',
+    v0746: '<path d="M10 70h80" stroke="#9e7448" stroke-width="5" stroke-linecap="round"/><path d="M20 72v14M80 72v14" stroke="#9e7448" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M43 66c-5-8-3-16 3-20v-8h8v8c6 4 8 12 3 20Z" fill="#5b8fc7"/><path d="M36 66l-5-2M64 66l5-2M38 61l-5-4M62 61l5-4" stroke="#9aa3ad" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M72 8L57 34" stroke="#7aa860" stroke-width="9" stroke-linecap="round"/><ellipse cx="54" cy="38" rx="6.5" ry="6" fill="#f2cba8"/>',
+    v0747: '<path d="M6 78h88" stroke="#9e7448" stroke-width="5" stroke-linecap="round"/><ellipse cx="72" cy="72" rx="16" ry="4"' + W + '/>' +
+      '<rect x="40" y="30" width="14" height="26" rx="4"' + W + '/><path d="M41 38h12" stroke="#5b8fc7" stroke-width="3"/><g fill="#9aa3ad"><circle cx="44" cy="33" r="1"/><circle cx="47" cy="32" r="1"/><circle cx="50" cy="33" r="1"/></g>' +
+      '<path d="M2 52l30-2" stroke="#d0584e" stroke-width="9" stroke-linecap="round"/><ellipse cx="38" cy="49" rx="6" ry="6" fill="#f2cba8"/>' +
+      '<path d="M98 60l-26 0" stroke="#5b8fc7" stroke-width="9" stroke-linecap="round"/><path d="M72 55c-8 0-14 2-16 6h18Z" fill="#f2cba8"/><path d="M56 42q8-2 12 6" stroke="#9aa3ad" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="2 3"/>',
+    v0754: S + '<rect x="8" y="44" width="46" height="5" rx="2" fill="#9e7448"/><path d="M13 49v9M49 49v9" stroke="#7a5638" stroke-width="3"/><rect x="8" y="58" width="46" height="6" rx="2" fill="#9e7448"/><path d="M13 64v20M49 64v20" stroke="#7a5638" stroke-width="3"/>' +
+      '<path d="M30 82l9-34" stroke="#3d4650" stroke-width="2"/><path d="M34 64l5-18 6 2-5 18Z" fill="#5b8fc7"/><path d="M39 46c1-3 4-3 5 0" stroke="#3d4650" stroke-width="2" fill="none"/>' +
+      act(64, 34, .82, "#7d5a9e", "M3 24l-4 11M17 24l4 11", "M7 40l-4 18M13 40l4 18", 0, true),
+    v0755: '<rect x="4" y="70" width="92" height="16" rx="2" fill="#c98a6a"/><path d="M4 78h92" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M22 70v16" stroke="#fff" stroke-width="3"/>' +
+      '<g fill="#fff" stroke="#d5d9df" stroke-width="1.5"><circle cx="14" cy="22" r="6"/><circle cx="23" cy="17" r="7"/><circle cx="31" cy="23" r="5"/></g>' +
+      '<g transform="rotate(18 40 76)">' + act(26, 16, 1, "#5b8fc7", "M3 24l-8 8M17 24l8-6", "M7 40l-10 8-2 10M13 40l6 10 6 8") + '</g>' +
+      '<g transform="rotate(18 70 76)">' + act(62, 18, .96, "#7aa860", "M3 24l8-6M17 24l-8 8", "M7 40l6 10 6 8M13 40l-10 8-2 10") + '</g>',
+    v0756: '<rect x="4" y="70" width="92" height="16" rx="2" fill="#c98a6a"/><path d="M4 78h92" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M8 30v56M92 30v56" stroke="#7e8892" stroke-width="3"/>' +
+      '<path d="M8 44c8 0 16 6 26 8M92 44c-8 0-16 8-24 12" stroke="#f2c94a" stroke-width="3" fill="none"/>' +
+      act(39, 14, 1.1, "#d0584e", "M3 24l-6-14M17 24l6-14", "M7 40l-6 18M13 40l8 17"),
+    v0757: '<path d="M44 10l-4 10M60 6l-4 10M86 10l-4 10M70 30l-3 8M52 28l-3 8M90 36l-3 8" stroke="#6f9cc9" stroke-width="2" stroke-linecap="round"/>' + S +
+      act(16, 26, 1, "#5e9ea0", "M3 24L1 10M17 24L30 30") + '<path d="M17 21v15" stroke="#3d4650" stroke-width="2"/><path d="M2 22c0-12 8-18 15-18s15 6 15 18Z" fill="#5b8fc7"/>' +
+      '<path d="M45 56h20" stroke="#3d4650" stroke-width="2"/><path d="M49 52.5l17 3.5-17 3.5Z" fill="#d0584e"/>' +
+      act(66, 26, 1, "#ee9a3a", "M3 24L-3 30M17 24l2 13"),
+    v0758: S + '<rect x="6" y="12" width="40" height="40" fill="#c4a374"/><path d="M6 25h40M6 38h40" stroke="#9e7448" stroke-width="2"/><g fill="#5b8fc7"><rect x="9" y="15" width="4" height="10"/><rect x="21" y="28" width="4" height="10"/><rect x="33" y="41" width="4" height="10"/></g><g fill="#d0584e"><rect x="14" y="16" width="4" height="9"/><rect x="28" y="29" width="4" height="9"/><rect x="11" y="42" width="4" height="9"/></g><g fill="#7aa860"><rect x="38" y="15" width="4" height="10"/><rect x="15" y="29" width="4" height="9"/><rect x="22" y="42" width="4" height="9"/></g>' +
+      act(18, 28, .95, "#7d5a9e", "M3 24l-2 13M17 24l14 2") + '<rect x="4" y="62" width="50" height="24" fill="#9e7448"/><rect x="4" y="60" width="52" height="4" fill="#7a5638"/>' +
+      '<rect x="44" y="44" width="14" height="10" rx="1" fill="#5e9ea0"/><path d="M51 44v10" stroke="#fff" stroke-width="1.2"/>' + act(64, 26, 1, "#5b8fc7", "M17 24l2 13M3 24l-8 2"),
+    v0759: S + '<rect x="24" y="34" width="52" height="50" rx="4" fill="#9e7448"/><rect x="32" y="40" width="36" height="6" rx="3" fill="#3d4650"/><rect x="30" y="56" width="40" height="22" fill="#cfe0f2"/>' +
+      '<g fill="#5b8fc7"><rect x="34" y="66" width="12" height="12"/></g><rect x="48" y="62" width="10" height="16" fill="#d0584e"/><rect x="60" y="68" width="8" height="10" fill="#7aa860"/>' +
+      '<g transform="rotate(-20 52 30)"><rect x="40" y="18" width="22" height="16" rx="1" fill="#5e9ea0"/><path d="M40 22h22" stroke="#fff" stroke-width="1.2"/></g>' +
+      '<path d="M94 12l-24 10" stroke="#d0584e" stroke-width="9" stroke-linecap="round"/><ellipse cx="66" cy="24" rx="6" ry="5" fill="#f2cba8"/>',
+    v0769: '<path d="M20 88c0-18 12-26 30-26s30 8 30 26Z" fill="#5e9ea0"/><rect x="44" y="50" width="12" height="13" fill="#e0b08c"/><circle cx="50" cy="38" r="15" fill="#f2cba8"/><path d="M35 37a15 15 0 0 1 30 0c-6-6-12-8-15-8s-9 2-15 8Z" fill="#3b2f2a"/>' +
+      '<path d="M41 35.5l6-2.5M59 35.5l-6-2.5" stroke="#3b2f2a" stroke-width="1.6" stroke-linecap="round"/><circle cx="45" cy="40" r="1.8" fill="#3b3532"/><circle cx="55" cy="40" r="1.8" fill="#3b3532"/><path d="M44 47.5q1.5-2 3 0t3 0 3 0 3 0" stroke="#b5544a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M74 86l8-32-12-24" stroke="#5e9ea0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="67" cy="27" r="6" fill="#f2cba8"/><path d="M32 30c-3 4-4 7-2 9s5 0 4-3c0-2-1-4-2-6Z" fill="#6f9cc9"/>',
+    v1423: '<path d="M20 88c0-18 12-26 30-26s30 8 30 26Z" fill="#7aa860"/><rect x="44" y="50" width="12" height="13" fill="#e0b08c"/><circle cx="50" cy="38" r="15" fill="#f2cba8"/><path d="M35 37a15 15 0 0 1 30 0c-6-6-12-8-15-8s-9 2-15 8Z" fill="#3b2f2a"/><circle cx="45" cy="40" r="1.8" fill="#3b3532"/><circle cx="55" cy="40" r="1.8" fill="#3b3532"/>' +
+      '<path d="M44 48q6 3 12 0" stroke="#b5544a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M62 88l-8-18" stroke="#7aa860" stroke-width="10" stroke-linecap="round" fill="none"/>' +
+      '<rect x="43" y="45" width="16" height="23" rx="6" fill="#f2cba8" stroke="#e0b08c" stroke-width="1"/><path d="M47 45v9M51 44v10M55 45v9" stroke="#e0b08c" stroke-width="1.2"/>' +
+      '<path d="M38 48q-4 8 0 16M33 45q-5 11 0 22M64 48q4 8 0 16M69 45q5 11 0 22" stroke="#9aa3ad" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    v1512: S + '<rect x="56" y="18" width="36" height="68" fill="#5b6f82"/><rect x="60" y="22" width="28" height="64" fill="#f6e08a"/>' +
+      act(64, 27, .98, "#d0584e", "M3 24l-2 13M17 24l4-10 0-10") + act(14, 27, .98, "#5b8fc7", "M3 24l6 8 9 0M17 24l3 8", "M7 40l-2 18M13 40l2 18", '<rect x="12" y="23" width="14" height="12" fill="#7d5a9e"/><path d="M19 23v12M12 29h14" stroke="#f2c94a" stroke-width="2"/>'),
+    v0752: S + '<rect x="6" y="30" width="34" height="50" rx="2" fill="#3d3532"/><rect x="6" y="48" width="38" height="6" fill="#fff"/><path d="M12 48v4M18 48v4M24 48v4M30 48v4M36 48v4" stroke="#3d3532" stroke-width="2"/><rect x="12" y="34" width="20" height="10" fill="#fff"/>' +
+      '<rect x="44" y="66" width="16" height="4" fill="#9e7448"/><path d="M48 70v14M56 70v14" stroke="#9e7448" stroke-width="3"/>' + act(44, 22, .8, "#ee9a3a", "M3 24l-8 6M17 24l-6 8", "M7 40l-6 2 0 14M13 40l-4 2 0 14") +
+      fig(70, 22, 1.1, "w") + '<path d="M72 50l-30-12" stroke="#5e9ea0" stroke-width="4" stroke-linecap="round"/>',
     v0136: '=v0071',
     v0146: '=v1571',
     v0154: '=v1617',
