@@ -484,6 +484,10 @@ confetti; reduced motion is honoured.
   them away.
 - The other choices are other pictured words, from the same table first.
   End card and Stats as Listening's.
+- **Answer › Type it** (setup screen) is the harder way: every question is a
+  picture, and I type its word — romaji (any spelling the flashcards take),
+  kana, or the word as written. The word, its romaji and the English show
+  once I've answered; a typed game has its own line in Stats.
 
 </details>
 

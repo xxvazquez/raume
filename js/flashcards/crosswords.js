@@ -1431,6 +1431,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function buildPictures(words, limit) {
     var picked = weightedOrder(words).slice(0, limit);
+    // Answer › Type it: every question is the picture, and I type its word.
+    if (state.answer === "type") {
+      window.RaumeStudy.shared.measurePictures(picked.map(function (w) { return w.pic; }));
+      return { placements: picked, typed: true, questions: picked.map(function (w) { return { word: w, kind: "type" }; }) };
+    }
     // Half of each kind, in a shuffled order.
     var kinds = shuffle(picked.map(function (w, i) { return i % 2 ? "find" : "name"; }));
     var questions = picked.map(function (w, qi) {
@@ -1452,12 +1457,83 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     window.RaumeStudy.shared.measurePictures(words.map(function (w) { return w.pic; }));
     return { placements: picked, questions: questions };
   }
+  // Type it: right when it's the word's romaji (any spelling the flashcards
+  // take), its reading in kana (romaji turned to kana, or a Japanese
+  // keyboard's kana), or the word as written.
+  function picTypedRight(w, typed) {
+    var e = vocabIndex()[w.id];
+    if (!e || !typed) return false;
+    if (typed === String(e.jpPlain).split(" / ")[0]) return true;
+    if (/[a-z]/i.test(typed) && S.vocabIndex.checkAnswer(e, "jp-ro", typed)) return true;
+    var fold = function (s) {
+      return String(s || "").replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s・〜~]/g, "");
+    };
+    var kana = fold(S.vocabIndex.typedKana(typed));
+    return !!kana && [e.jpReading, w.answer].some(function (r) { return r && fold(r) === kana; });
+  }
   function wirePictures(boardEl, countEl, p) {
-    var at, score, missed, game = 0, startedAt, pausedMs, pausedAt, done, pendingNext, streak = streakMeter();
+    var at, score, missed, game = 0, startedAt, pausedMs, pausedAt, done, pendingNext, revealed, streak = streakMeter();
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
+    // Type it: the picture over one field that stays put question to
+    // question, so a phone's keyboard stays up; Enter answers, then goes on.
+    function renderTyped(q) {
+      if (!boardEl.querySelector(".fc-pic-form")) {
+        boardEl.innerHTML = '<div class="fc-pic-q"></div>' +
+          '<form class="fc-wc-form fc-pic-form" autocomplete="off"><input class="fc-wc-field fc-pic-field" type="text" lang="ja" placeholder="Romaji or kana"' +
+          ' aria-label="The word, in romaji or kana" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
+          '<button type="submit" class="fc-wc-go" aria-label="Answer">' + SEND_ICON + "</button></form>" +
+          '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+      }
+      boardEl.querySelector(".fc-pic-q").innerHTML = '<div class="fc-ls-card fc-pic-card">' +
+        '<p class="fc-ss-count">What’s this?</p>' +
+        '<div class="fc-pic-big" role="img" aria-label="A picture to name">' + pictureSvg(q.word.pic) + "</div>" +
+        '<p class="fc-pic-word fc-pic-said" hidden></p>' +
+        '<p class="fc-ls-word fc-pic-en" aria-live="polite" hidden></p></div>';
+      var field = boardEl.querySelector(".fc-pic-field"), form = field.parentNode;
+      field.value = "";
+      field.readOnly = false;
+      form.classList.remove("fc-pic-form-right", "fc-pic-form-wrong", "fc-wc-shake");
+      boardEl.querySelector(".fc-ls-next").hidden = true;
+      field.focus({ preventScroll: true });
+    }
+    function answerTyped() {
+      var q = p.questions[at], field = boardEl.querySelector(".fc-pic-field");
+      if (!q || q.kind !== "type" || revealed || done) return;
+      var right = picTypedRight(q.word, field.value.trim()), thisGame = game, e = vocabIndex()[q.word.id] || {};
+      revealed = true;
+      field.readOnly = true;
+      var form = field.parentNode;
+      form.classList.add(right ? "fc-pic-form-right" : "fc-pic-form-wrong");
+      // Said in words too, not by the field's colour alone.
+      var ask = boardEl.querySelector(".fc-pic-q .fc-ss-count");
+      ask.textContent = right ? "Right" : "Not quite";
+      ask.classList.add(right ? "fc-pic-ok" : "fc-pic-bad");
+      if (!right) { void form.offsetWidth; form.classList.add("fc-wc-shake"); }
+      streak.hit(right);
+      // The word as written and its romaji, then the meaning -- and said aloud.
+      var said = boardEl.querySelector(".fc-pic-said");
+      said.innerHTML = pictureWordHtml(q.word) + (e.romajiDisplay ? '<span class="fc-ls-sub">' + esc(e.romajiDisplay) + "</span>" : "");
+      said.hidden = false;
+      var en = boardEl.querySelector(".fc-pic-en");
+      en.textContent = q.word.clue;
+      en.hidden = false;
+      if (canSpeak()) speakWord(q.word);
+      if (right) {
+        score++;
+        setTimeout(function () {
+          if (thisGame !== game || !boardEl.isConnected) return;
+          if (pausedAt !== null) pendingNext = true; else next();
+        }, 1300);
+      } else {
+        missed.push(q.word);
+        boardEl.querySelector(".fc-ls-next").hidden = false;
+      }
+    }
     function renderQuestion() {
       var q = p.questions[at], find = q.kind === "find";
+      revealed = false;
       count();
+      if (q.kind === "type") { renderTyped(q); return; }
       // What's this?: the picture big, the four words under it. Find it:
       // the word (▶ plays it), four pictures under it.
       boardEl.innerHTML =
@@ -1483,6 +1559,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function answer(btn) {
       var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = game, rightBtn = null;
+      revealed = true;
       boardEl.querySelectorAll(".fc-ls-choice").forEach(function (b) {
         b.disabled = true;
         if (q.choices[+b.dataset.i] === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
@@ -1525,9 +1602,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function endEarly() {
       done = true;
       document.getElementById("fcMtPause").disabled = true;
-      var answered = at + (boardEl.querySelector(".fc-ls-choice:disabled") ? 1 : 0);
+      var answered = at + (revealed ? 1 : 0);
       if (answered) recordRun({ mode: "pictures", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
-        setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }), ended: true });
+        setup: picSetup(), missed: missed.map(function (w) { return w.id; }), ended: true });
       countEl.classList.add("fc-ws-count-done");
       boardEl.classList.remove("fc-mt-paused");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
@@ -1542,7 +1619,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       done = true;
       document.getElementById("fcMtPause").disabled = true;
       var run = recordRun({ mode: "pictures", n: p.questions.length, ms: Date.now() - startedAt - pausedMs, right: score,
-        setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }) });
+        setup: picSetup(), missed: missed.map(function (w) { return w.id; }) });
       countEl.textContent = score + " / " + p.questions.length;
       countEl.classList.add("fc-ws-count-done");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
@@ -1556,6 +1633,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         }));
       bindDoneActions("fcPicAgain");
     }
+    // Typed games keep their own Stats line ("Typed" in place of the script).
+    function picSetup() { return setupKey(p.questions.length, p.typed ? "typed" : undefined); }
+    boardEl.addEventListener("submit", function (e) {
+      if (!e.target.closest(".fc-pic-form")) return;
+      e.preventDefault();
+      if (revealed) { if (!boardEl.querySelector(".fc-ls-next").hidden) next(); } else answerTyped();
+    });
     boardEl.addEventListener("click", function (e) {
       if (e.target.closest(".fc-pic-say")) { speakWord(p.questions[at].word); return; }
       var choice = e.target.closest(".fc-ls-choice");
@@ -1570,6 +1654,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
       countEl.classList.remove("fc-ws-count-done");
+      boardEl.innerHTML = "";
       renderQuestion();
     }
     restart();
@@ -1830,6 +1915,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // doesn't show the register anyway.
   // -----------------------------------------------------------------------
   var REGISTER_OPTS = [["both", "Polite and casual"], ["polite", "Polite"], ["casual", "Casual"]];
+  // Pictures: pick the word from four, or the harder way, type it.
+  var ANSWER_OPTS = [["choose", "Pick from four"], ["type", "Type it"]];
   var EXERCISE_OPTS = [["build", "Build"], ["particles", "Particles"], ["verbform", "Verb form"], ["meaning", "Meaning"]];
   var MEANING_CHOICES = 3;
   // What two sentences share, for the look-alikes: their content pieces
@@ -3170,7 +3257,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "sortBy", "register", "exercise"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "sortBy", "register", "exercise", "answer"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -3196,7 +3283,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function freshState(kind) {
     var st = { kind: kind, source: "flashcards", tables: [], levels: [], tablesOpen: false, mode: kind === "games" ? "match" : "crossword",
-      script: "romaji", size: 15, sortBy: "tables", register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", started: false };
+      script: "romaji", size: 15, sortBy: "tables", register: "both", exercise: "build", answer: "choose", puzzle: null, poolCount: 0, notes: "", started: false };
     var saved = loadSetup(kind);
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
@@ -3207,6 +3294,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (typeof saved.sortBy === "string") st.sortBy = saved.sortBy;
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
+    if (ANSWER_OPTS.some(function (o) { return o[0] === saved.answer; })) st.answer = saved.answer;
     return st;
   }
   // Filled in at the end of this file: MODE_OPTS and SCRIPT_OPTS come later.
@@ -3538,6 +3626,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       if (state.mode !== "listening" && state.mode !== "pictures" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, state.script), scriptOpts()]);
     }
+    if (state.mode === "pictures") picks.push(["answer", "Answer", optionLabel(ANSWER_OPTS, state.answer), ANSWER_OPTS]);
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
     if (state.mode === "speedsort" && state.sortAvail && state.sortAvail.length) picks.push(["sortBy", "Sort by", optionLabel(SORT_OPTS, state.sortBy), state.sortAvail]);
     // Two columns on a wide window (the style; then Words, Start and
@@ -4088,7 +4177,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       : state.mode === "sentences" && state.exercise === "particles" ? "Read the English, then fill each circle with its particle — they fill left to right; tap a filled one to clear it. Stuck? Show answer, and the sentence comes back at the end."
       : state.mode === "sentences" ? "Read the English, then tap the Japanese pieces in order to say it. Tap a placed piece to take it back. Stuck? Show answer, and the sentence comes back at the end."
       : state.mode === "kanatiles" ? "Tap the kana in order to spell the word. Tap a placed one to take it back — a few tiles are look-alikes. Stuck? Show answer, and the word comes back at the end."
-      : state.mode === "pictures" ? "What’s this? asks the word for a picture; Find it shows a word — the speaker plays it — and asks for its picture. Keys 1–4 pick too. The meaning shows once you answer."
+      : state.mode === "pictures" ? (state.answer === "type"
+          ? "Each picture asks for its word: type it in romaji or kana, then Enter. The word, its romaji and its meaning show once you answer; Enter again goes on after a miss."
+          : "What’s this? asks the word for a picture; Find it shows a word — the speaker plays it — and asks for its picture. Keys 1–4 pick too. The meaning shows once you answer. Answer › Type it asks you to type the word instead.")
       : ls ? "Tap ▶ to hear a word, then pick its meaning. After you answer, you’ll see how it’s written."
       : mt ? "Tap a word, then its meaning — either side first. A wrong pair adds a second."
       : ws ? "Drag across a word, or tap its first and last letter. Words run in every direction — backwards and diagonally too."
@@ -4708,7 +4799,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, buildPictures: buildPictures, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, buildSentences: buildSentences, particleBlanks: particleBlanks, verbGrid: verbGrid, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, buildTypedChain: buildTypedChain, chainKey: chainKey, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

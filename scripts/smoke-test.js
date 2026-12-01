@@ -6438,6 +6438,40 @@ async function main() {
     return !!picBoard().querySelector(".fc-mt-done") && !!last && last.n === n && last.right === 0 && last.missed.length === n
       && picBoard().querySelectorAll(".fc-pic-thumb svg path").length >= n;
   })());
+  check("Pictures › Answer › Type it: an Answer row on the setup screen (Pictures only), then every question a picture over one field", (() => {
+    xwSetup();
+    const row = xwPanel().querySelector('.fc-gs-pick[data-pick="answer"]');
+    if (!row || !/Pick from four/.test(row.textContent)) return false;
+    xwPick("answer", "type");
+    xwStart();
+    const b = picBoard();
+    return xw.state.answer === "type" && xw.state.puzzle.typed === true && xw.state.puzzle.questions.every(x => x.kind === "type")
+      && !!b.querySelector(".fc-pic-big svg path") && !!b.querySelector(".fc-pic-form .fc-pic-field") && !b.querySelector(".fc-ls-choice")
+      && b.querySelector(".fc-pic-en").hidden && document.querySelectorAll("#fcPanelGames [style]").length === 0;
+  })());
+  check("...the word's romaji, its kana or the word as written is right (Right, the word and its English show, and it moves on); anything else is Not quite with Next", (() => {
+    const b = picBoard(), field = () => b.querySelector(".fc-pic-field"), form = () => b.querySelector(".fc-pic-form");
+    const send = text => { field().value = text; form().dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })); };
+    const q = picCur(), e = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex()[q.word.id];
+    const ok = xw.picTypedRight(q.word, e.romajiDisplay.split(" / ")[0]) && xw.picTypedRight(q.word, e.jpReading)
+      && xw.picTypedRight(q.word, String(e.jpPlain).split(" / ")[0]) && !xw.picTypedRight(q.word, "zzz");
+    send(e.romajiDisplay.split(" / ")[0]);
+    const right = b.querySelector(".fc-pic-q .fc-ss-count").textContent === "Right" && form().classList.contains("fc-pic-form-right")
+      && !b.querySelector(".fc-pic-said").hidden && b.querySelector(".fc-pic-en").textContent === q.word.clue && b.querySelector(".fc-ls-next").hidden;
+    return ok && right;
+  })());
+  await new Promise(r => setTimeout(r, 1400));
+  check("...a miss says Not quite and waits; Enter (the form again) goes on, the same field staying", (() => {
+    const b = picBoard(), field = b.querySelector(".fc-pic-field"), form = b.querySelector(".fc-pic-form");
+    const before = Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]);
+    field.value = "zzz";
+    form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    const missed = b.querySelector(".fc-pic-q .fc-ss-count").textContent === "Not quite" && !b.querySelector(".fc-ls-next").hidden && field.readOnly;
+    form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    const after = Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]);
+    return before === 2 && missed && after === 3 && b.querySelector(".fc-pic-field") === field && field.value === "" && !field.readOnly;
+  })());
+  xwPick("answer", "choose");
   // That game missed every word on purpose: clear it, so its misses don't
   // crowd Tricky words for the checks below. Then back on Listening, where
   // the stats checks expect to start.
