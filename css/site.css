@@ -4545,6 +4545,12 @@ button .particle[data-r], button .kr { cursor: inherit; }
 @media screen {
   body:not(.no-progress-hl) #vocabulary tbody tr.known-row > td { background: var(--known-bg) !important; }
   body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row > td { background: var(--tricky-bg) !important; }
+  /* A picture tile's cell is display: contents (nothing to paint), so the
+     tile itself takes the wash; the drawing keeps its own grey square.
+     Known's green is mixed into the grey tile, not the white card, or it
+     barely shows beside the grey tiles round it. */
+  body:not(.no-progress-hl) #vocabulary tbody tr.known-row .tp-btn { background: color-mix(in srgb, var(--tile-green) 24%, var(--group-ground)); }
+  body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row .tp-btn { background: var(--tricky-bg); }
 }
 
 /* Mastery ring (render.js tableRingHtml): on each Vocabulary table's row,
