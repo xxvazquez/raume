@@ -158,7 +158,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Match</span><span class="help-desc">Tap a word, then its meaning, against the clock. A wrong pair adds a second.</span></li>' +
       '<li><span class="help-term">Pace medal</span><span class="help-desc">Match’s end card: gold under 2s a pair, silver under 3s, bronze under 4s.</span></li>' +
       '<li><span class="help-term">Listening</span><span class="help-desc">Tap ▶ to hear a word, then pick its meaning.</span></li>' +
-      '<li><span class="help-term">Pictures</span><span class="help-desc">Name a picture in Japanese, or find the picture for a word. The English shows after.</span></li>' +
+      '<li><span class="help-term">Pictures</span><span class="help-desc">Name a picture in Japanese, or find the picture for a word. The English shows after. Answer › Type it: type each picture’s word instead.</span></li>' +
       '<li><span class="help-term">Kana tiles</span><span class="help-desc">Spell the word by tapping its kana in order; some tiles are look-alikes.</span></li>' +
       '<li><span class="help-term">Odd one out</span><span class="help-desc">Three words share a table: tap the one that doesn’t. Needs two or more themed tables.</span></li>' +
       '<li><span class="help-term">Speed sort</span><span class="help-desc">Tap the bucket each word belongs in — a table (in its colour), い / な, or u / ru — against the clock.</span></li>' +
