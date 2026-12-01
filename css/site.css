@@ -7600,7 +7600,7 @@ mark.fc-diff-co {
 @media (hover: hover) { .fc-gs-opt:hover { background: var(--row-hover-overlay); outline: 0; } }
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
-.fc-gs-why { margin-top: 8px; }
+.fc-gs-why, .fc-gs-count { margin-top: 8px; }
 .fc-gs-go { display: flex; justify-content: center; margin: 24px 0; }
 .fc-gs-start { min-width: 220px; min-height: 50px; font-size: var(--fs-body); }
 .fc-gs-start:disabled { opacity: .4; cursor: default; }

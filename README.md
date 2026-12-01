@@ -484,7 +484,9 @@ confetti; reduced motion is honoured.
   free time, people, family, jobs, school, greetings (the moment each is
   said), countries (their flags), capital cities (their landmarks), famous
   places and verbs so far. Loanwords like バナナ count here: there's no English on screen to give
-  them away.
+  them away. Under Words from, the setup says how many of those words have
+  a picture ("14 of these 75 words have pictures"), so a pool that's
+  mostly undrawn is plain before Start.
 - The other choices are other pictured words, from the same table first.
   End card and Stats as Listening's.
 - **Answer › Type it** (setup screen) is the harder way: every question is a
