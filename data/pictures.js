@@ -341,9 +341,9 @@ window.RaumeStudy.data.months = (function () {
       '<circle r="' + (r * 0.28).toFixed(1) + '" fill="#e3b53a"/></g>';
   }
   function sakura(cx, cy, r) {
-    var p = 'M0 0C' + pt(r, -120) + ' ' + pt(r * 1.05, -100) + ' ' + pt(r, -97) + 'L0 ' + (-r * 0.8).toFixed(1) + 'L' + pt(r, -83) + 'C' + pt(r * 1.05, -80) + ' ' + pt(r, -60) + ' 0 0Z';
-    return '<g transform="translate(' + cx + ' ' + cy + ')">' + ring(5, function (d) { return '<path d="' + p + '" fill="#eeaabb" transform="rotate(' + (d + 90) + ')"/>'; }) +
-      '<circle r="' + (r * 0.22).toFixed(1) + '" fill="#c96a7e"/></g>';
+    return '<g transform="translate(' + cx + ' ' + cy + ')"><path d="' + ring(5, function (d) {
+      return 'M0 0C' + pt(r, d - 30) + ' ' + pt(r * 1.05, d - 10) + ' ' + pt(r, d - 7) + 'L' + pt(r * 0.8, d) + 'L' + pt(r, d + 7) + 'C' + pt(r * 1.05, d + 10) + ' ' + pt(r, d + 30) + ' 0 0Z';
+    }) + '" fill="#eeaabb"/><circle r="' + (r * 0.22).toFixed(1) + '" fill="#c96a7e"/></g>';
   }
   // A carp streamer on the pole at x = 22.
   function carp(y, len, col) {
@@ -352,11 +352,10 @@ window.RaumeStudy.data.months = (function () {
       [40, 50, 60].filter(function (x) { return x < e - 12; }).map(function (x) { return '<path d="M' + x + ' ' + (y - 5) + 'a6 6 0 0 1 0 10" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>'; }).join('') +
       '<circle cx="31" cy="' + (y - 2) + '" r="3.5" fill="#fff"/><circle cx="31" cy="' + (y - 2) + '" r="1.7" fill="#2b313a"/>';
   }
-  // A firework: n rays from the centre, a spark at each tip.
+  // A firework: n rays from the centre.
   function burst(cx, cy, r, col, n) {
-    return '<g transform="translate(' + cx + ' ' + cy + ')">' + ring(n, function (d) {
-      return '<path d="M' + pt(r * 0.35, d) + 'L' + pt(r * 0.85, d) + '" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="' + pt(r, d).replace(' ', '" cy="') + '" r="1.7" fill="' + col + '"/>';
-    }) + '</g>';
+    return '<path transform="translate(' + cx + ' ' + cy + ')" d="' + ring(n, function (d) { return 'M' + pt(r * 0.35, d) + 'L' + pt(r, d); }) +
+      '" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>';
   }
   // A maple leaf, five lobes, its stem down.
   function maple(cx, cy, r, a, col) {
@@ -384,7 +383,7 @@ window.RaumeStudy.data.months = (function () {
     for (var y = 26; y <= 66; y += 8) for (var x = 26 + ((y / 8) % 2) * 4; x <= 74; x += 8) {
       if ((x - 50) * (x - 50) + (y - 46) * (y - 46) > 24 * 24) continue;
       var c = cols[k++ % 3];
-      s += '<g transform="translate(' + x + ' ' + y + ')">' + ring(4, function (d) { return '<circle cx="' + pt(2.4, d + 45).replace(' ', '" cy="') + '" r="2.3" fill="' + c + '"/>'; }) + '</g>';
+      s += '<circle cx="' + x + '" cy="' + y + '" r="4.2" fill="' + c + '"/>';
     }
     return s;
   }
@@ -404,13 +403,13 @@ window.RaumeStudy.data.months = (function () {
     v0563: '<path d="M10 72C30 64 44 54 60 46S80 34 90 30" stroke="#6b4f3a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M44 54C46 64 52 72 60 76" stroke="#6b4f3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
       sakura(28, 62, 12) + sakura(58, 42, 13) + sakura(80, 32, 10) + sakura(58, 74, 10) + sakura(40, 38, 8),
     // May: koinobori, the carp streamers -- black, red, blue
-    v0564: sh(10, 22) + '<path d="M22 14V86" stroke="#8a6a44" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="12" r="3.5" fill="#e3b53a"/>' + carp(26, 62, "#2b313a") + carp(50, 54, "#d0584e") + carp(72, 44, "#5b8fc7"),
+    v0564: sh(10, 22) + '<path d="M22 16V86" stroke="#8a6a44" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="14" r="3.5" fill="#e3b53a"/>' + carp(26, 62, "#2b313a") + carp(50, 54, "#d0584e") + carp(72, 44, "#5b8fc7"),
     // June: the rainy season -- hydrangea in the rain
     v0565: sh(24) + '<ellipse cx="34" cy="74" rx="14" ry="7" fill="#5f8a4a" transform="rotate(-25 34 74)"/><ellipse cx="66" cy="74" rx="14" ry="7" fill="#5f8a4a" transform="rotate(25 66 74)"/><path d="M50 70V86" stroke="#5f8a4a" stroke-width="3"/>' + hydrangea() +
       '<path d="M16 14l-3 8M14 34l-3 8M86 12l-3 8M88 34l-3 8M30 10l-2 6M70 10l-2 6M16 56l-3 8M88 56l-3 8" stroke="#6f9cc9" stroke-width="2" stroke-linecap="round"/>',
     // July: Tanabata -- bamboo hung with wishes on paper strips
     v0566: sh(12, 46) + '<path d="M46 88C48 60 50 36 58 12" stroke="#6f9a5a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M49 60L72 48M51 42L28 30M54 28L76 18" stroke="#6f9a5a" stroke-width="2" stroke-linecap="round"/>' +
-      '<ellipse cx="76" cy="45" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-30 76 45)"/><ellipse cx="24" cy="28" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(30 24 28)"/><ellipse cx="80" cy="16" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-25 80 16)"/><ellipse cx="62" cy="10" rx="6" ry="2.2" fill="#6f9a5a" transform="rotate(-60 62 10)"/>' +
+      '<ellipse cx="76" cy="45" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-30 76 45)"/><ellipse cx="24" cy="28" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(30 24 28)"/><ellipse cx="80" cy="16" rx="7" ry="2.5" fill="#6f9a5a" transform="rotate(-25 80 16)"/><ellipse cx="64" cy="16" rx="6" ry="2.2" fill="#6f9a5a" transform="rotate(-60 64 16)"/>' +
       tanzaku(60, 54, "#d98c8c") + tanzaku(68, 50, "#e3b53a") + tanzaku(40, 36, "#6f9cc9") + tanzaku(32, 32, "#9c7fb6") + tanzaku(66, 23, "#d0584e"),
     // August: summer fireworks
     v0567: burst(38, 38, 26, "#d0584e", 14) + burst(38, 38, 11, "#e3b53a", 8) + burst(68, 62, 20, "#5b8fc7", 12) + burst(74, 22, 11, "#e3b53a", 8),
@@ -424,7 +423,7 @@ window.RaumeStudy.data.months = (function () {
       '<ellipse cx="36" cy="50" rx="15" ry="13" fill="#e0884a"/><ellipse cx="66" cy="56" rx="17" ry="15" fill="#e0884a"/><ellipse cx="31" cy="45" rx="4" ry="2.5" fill="#fff" opacity=".3"/><ellipse cx="60" cy="50" rx="4.5" ry="3" fill="#fff" opacity=".3"/>' +
       '<path d="M36 37l-7 2 5 2-2 5 4-3 4 3-2-5 5-2Z" fill="#5f8a4a"/><path d="M66 41l-8 2 6 2-2 6 4-4 4 4-2-6 6-2Z" fill="#5f8a4a"/>',
     // November: red maple leaves
-    v0570: maple(42, 40, 30, -15, "#c9544a") + maple(70, 64, 21, 20, "#d9773f") + maple(26, 74, 15, 35, "#b0443e"),
+    v0570: maple(42, 42, 27, -15, "#c9544a") + maple(70, 64, 21, 20, "#d9773f") + maple(26, 74, 15, 35, "#b0443e"),
     // December: winter snow on a Japanese house
     v0571: sh(40) + '<rect x="24" y="52" width="52" height="34"' + W + '/><rect x="43" y="64" width="14" height="22" fill="#9a7b5a"/><rect x="29" y="60" width="10" height="9" fill="#e3c35a"/><rect x="61" y="60" width="10" height="9" fill="#e3c35a"/>' +
       '<path d="M14 54L26 34H74L86 54Z" fill="#4f5a68"/><path d="M22 38Q24 30 32 31H68Q76 30 78 38Q70 35 50 36Q30 35 22 38Z"' + W + '/><path d="M14 54L18 48L22 52L20 55Z"' + W + '/>' +
