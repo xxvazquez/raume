@@ -405,14 +405,30 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return index;
   }
   function getVocabIndex() {
-    if (!vocabIndex) vocabIndex = buildVocabIndex();
+    if (!vocabIndex) { vocabIndex = buildVocabIndex(); englishOwners = null; }
     return vocabIndex;
+  }
+  // Every exact English answer -> the entries it belongs to, so a loose
+  // match (below) never accepts a word that is another entry's own meaning.
+  var englishOwners = null;
+  function ownersOf(norm) {
+    if (!englishOwners) {
+      englishOwners = {};
+      var index = getVocabIndex();
+      Object.keys(index).forEach(function (id) {
+        index[id].englishAnswers.forEach(function (a) {
+          var list = englishOwners[a] || (englishOwners[a] = []);
+          if (list.indexOf(id) === -1) list.push(id);
+        });
+      });
+    }
+    return englishOwners[norm] || [];
   }
   // Drop the cached index + raw-row map so the next read rebuilds from the
   // live dataset -- called after custom vocab is added or synced in
   // (js/vocab/custom-vocab.js merges its rows straight into
   // RaumeStudy.data.vocabularyTables, which this index is built from).
-  function resetIndex() { vocabIndex = null; rawRowById = null; }
+  function resetIndex() { vocabIndex = null; rawRowById = null; englishOwners = null; }
   // A kanji is studied from the character: its meaning and its readings.
   // Romaji or English -> kanji would be a vocabulary card, and "san" alone
   // can't say which kanji it means.
@@ -490,9 +506,19 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // English with its apostrophes, hyphens and spaces left out -- a phone
   // keyboard buries ' and -, so "oclock" is o'clock and "tshirt" T-shirt.
   function squashEnglish(s) { return s.replace(/['\s-]/g, ""); }
-  function englishMatches(answers, norm) {
-    var loose = squashEnglish(norm);
-    return answers.some(function (a) { return a === norm || (loose && squashEnglish(a) === loose); });
+  // "grape", "bananas" and "a banana" count (shared.singularEnglish).
+  var ARTICLE = window.RaumeStudy.shared.ENGLISH_ARTICLE;
+  function looseEnglish(s) { return squashEnglish(window.RaumeStudy.shared.singularEnglish(s)); }
+  // `selfId` is the entry being answered: a typed word that is some other
+  // entry's own meaning ("glass" on めがね "glasses", "sweet" on おかし
+  // "sweets", "new" on ニュース "news") is that word, not a plural slip.
+  function englishMatches(answers, norm, selfId) {
+    var squashed = squashEnglish(norm);
+    if (answers.some(function (a) { return a === norm || (squashed && squashEnglish(a) === squashed); })) return true;
+    var elsewhere = function (t) { return ownersOf(t).some(function (id) { return id !== selfId; }); };
+    if (!squashed || elsewhere(norm) || elsewhere(norm.replace(ARTICLE, ""))) return false;
+    var loose = looseEnglish(norm);
+    return answers.some(function (a) { return looseEnglish(a) === loose; });
   }
   function checkAnswer(entry, direction, input) {
     if (isKanaTarget(direction)) {
@@ -506,22 +532,24 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var isRomajiTarget = direction === "jp-ro" || direction === "en-ro";
     var norm = normalizeAnswer(input, isRomajiTarget);
     var answers = isRomajiTarget ? entry.romajiAnswers : entry.englishAnswers;
-    if (isRomajiTarget ? answers.indexOf(norm) !== -1 : englishMatches(answers, norm)) return true;
-    if (allAlternativesTyped(answers, input, isRomajiTarget)) return true;
+    if (isRomajiTarget ? answers.indexOf(norm) !== -1 : englishMatches(answers, norm, entry.vocabId)) return true;
+    if (allAlternativesTyped(answers, input, isRomajiTarget, entry.vocabId)) return true;
     // "atsui" alone could be any of its namesakes -- their meanings count too.
     return direction === "ro-en" && homophonesOf(entry).some(function (h) {
-      return englishMatches(h.englishAnswers, norm);
+      return englishMatches(h.englishAnswers, norm, h.vocabId);
     });
   }
   // Several right answers typed together -- "grandfather, old man",
   // "yon / shi", "this or this one" -- count when every one of them is right.
   // "or" is tried apart from the marks, since it can be an answer itself
   // (か: "question marker / or").
-  function allAlternativesTyped(answers, input, romaji) {
+  function allAlternativesTyped(answers, input, romaji, selfId) {
     return [/\s*(?:\/|,|;)\s*/, /\s*(?:\/|,|;|\bor\b)\s*/i].some(function (sep) {
       var parts = String(input == null ? "" : input).split(sep)
         .map(function (p) { return normalizeAnswer(p, romaji); }).filter(Boolean);
-      return parts.length > 1 && parts.every(function (p) { return answers.indexOf(p) !== -1; });
+      return parts.length > 1 && parts.every(function (p) {
+        return romaji ? answers.indexOf(p) !== -1 : englishMatches(answers, p, selfId);
+      });
     });
   }
   // The other entries sharing this one's romaji spelling (see buildVocabIndex).
