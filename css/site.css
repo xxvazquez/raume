@@ -3871,7 +3871,7 @@ body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
   /* As many tiles a row as fit, none narrower than a phone's third (98px
      at 375px): three on a phone, two on the narrowest, more as the window
      widens. */
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-flow: row dense; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody tr:not(.row-hidden):not(.level-out):has(> td.tp-cell),
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody td.tp-cell { display: contents; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="transport"] .vocab tbody td.tp-cell[data-group]::before {

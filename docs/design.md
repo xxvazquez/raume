@@ -323,7 +323,8 @@ Free Time, People, Jobs, Places, Countries, and more: `view: "pictures"`)
 opens the same way: Transport's tiles, in the table's own order, no groups.
 An undrawn word is only in the list. A seven-character word steps down to
 13px and an eight-character one to 11.5px so it fits a phone's tile; a longer
-one (バースデーパーティー) takes two tiles' width. Each drawing is framed on
+one (バースデーパーティー) takes two tiles' width; the grid packs densely, so
+the gap a wide tile leaves at a row's end takes the next word that fits. Each drawing is framed on
 what it draws, not its 100 x 100 box -- measured once in the browser
 (`shared.js` pictureViewBox) -- so a shopfront drawn low sits centred like a
 flag drawn high; the Pictures game frames them the same way. Verbs and
