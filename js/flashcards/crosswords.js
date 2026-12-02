@@ -138,8 +138,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // Turns a list of vocab-index entries into puzzle words: kana reading
   // only, giveaways dropped, trimmed to a usable grid length (a counter's leading 〜 is
-  // stripped, same as the romaji answers), deduplicated by reading -- two
-  // entries that read the same would just collide on the grid. Each word
+  // stripped, same as the romaji answers), one entry per word. Each word
   // also carries a romaji spelling when the vocab index considers the row's
   // own romaji field usable (isRomajiUsable) -- null otherwise, which Romaji
   // mode filters out rather than showing a broken answer.
@@ -152,8 +151,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var reading = String(entry.jpReading || "").replace(/^〜/, "").trim();
       if (reading.length < MIN_LEN || reading.length > MAX_LEN) return;
       if (!KANA_ONLY.test(reading)) return;
-      if (seen[reading]) return;
-      seen[reading] = true;
+      // One entry per word: the same word in two tables (雨 in Weather and
+      // a class table) plays once, but two words that only share a reading
+      // (切る, 着る) are both words -- a game that shows or plays the kana
+      // alone sorts them out itself (generate()).
+      var wordKey = reading + "|" + String(entry.jpPlain || "");
+      if (seen[wordKey]) return;
+      seen[wordKey] = true;
       var clue = String(entry.englishDisplay || "").split(" / ")[0].trim();
       if (!clue) return;
       if (entry.englishNote) clue += " (" + entry.englishNote + ")";
@@ -768,10 +772,33 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     for (var i = 0; i < count; i++) sizes.push(Math.floor(n / count) + (i < n % count ? 1 : 0));
     return sizes;
   }
+  // A clue's meanings, to tell two words apart: "easy, simple" and "easy"
+  // (かんたん, やさしい) share one, so neither can stand beside the other as
+  // a choice. A note stays part of its meaning -- "that (near you, before
+  // a noun)" is not "that, that one (near you)" -- and "1,000" has no space
+  // after its comma, so it stays whole.
+  function meaningSet(clue) {
+    var out = {};
+    String(clue).toLowerCase().split(/,\s+(?![^(]*\))/).forEach(function (m) {
+      m = m.replace(/^to\s+/, "").trim();
+      if (m) out[m] = true;
+    });
+    return out;
+  }
+  function meaningsOverlap(a, b) {
+    var A = meaningSet(a), B = meaningSet(b);
+    return Object.keys(A).some(function (k) { return B[k]; });
+  }
+  // Two words that share a meaning never sit in the same round: with both
+  // on the board, either Japanese fits either English.
   function buildMatch(words, limit) {
     var picked = weightedOrder(words).slice(0, limit);
-    var rounds = [], at = 0;
-    matchRounds(picked.length).forEach(function (size) { rounds.push(picked.slice(at, at + size)); at += size; });
+    var sizes = matchRounds(picked.length), rounds = sizes.map(function () { return []; });
+    picked.forEach(function (w) {
+      function open(r, i) { return r.length < sizes[i]; }
+      var at = rounds.findIndex(function (r, i) { return open(r, i) && !r.some(function (o) { return meaningsOverlap(o.clue, w.clue); }); });
+      rounds[at === -1 ? rounds.findIndex(open) : at].push(w);
+    });
     return { placements: picked, rounds: rounds };
   }
   function formatClock(ms) {
@@ -1214,20 +1241,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var LISTEN_CHOICES = 4;
   // Each question's wrong choices: other words from the same table first
   // (a clue from another topic is too easy to rule out), never two with the
-  // same English -- the choices would be a coin toss.
+  // same meaning (meaningsOverlap) -- the choices would be a coin toss.
   function buildListening(words, limit) {
     var picked = weightedOrder(words).slice(0, limit);
     var questions = picked.map(function (w) {
-      var used = {};
-      used[w.clue.toLowerCase()] = true;
       var others = shuffle(words.filter(function (o) { return o.id !== w.id; }));
       var sameTable = others.filter(function (o) { return o.tableId === w.tableId; });
       var rest = others.filter(function (o) { return o.tableId !== w.tableId; });
       var wrong = [];
       sameTable.concat(rest).some(function (o) {
-        var key = o.clue.toLowerCase();
-        if (used[key]) return false;
-        used[key] = true;
+        if ([w].concat(wrong).some(function (c) { return meaningsOverlap(c.clue, o.clue); })) return false;
         wrong.push(o);
         return wrong.length === LISTEN_CHOICES - 1;
       });
@@ -2909,6 +2932,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     Object.keys(index).forEach(function (id) {
       var e = index[id];
       if (!e || e.kanji) return;
+      // A particle (は, から, だけ) isn't a word to play in しりとり.
+      var raw = rawRow(id);
+      if (raw && Array.isArray(raw.jp) && raw.jp.length && raw.jp.every(function (s) { return s.p; })) return;
       var reading = String(e.jpReading || "").replace(/^〜/, "").trim();
       if (!KANA_ONLY.test(reading)) return;
       var head = chainHead(reading), tail = chainTail(reading);
@@ -2980,7 +3006,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-wc-chip-en">' + esc(w.clue) + "</span></span>";
   }
   var SEND_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/></svg>';
-  var WC_RULES = "A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
+  var WC_RULES = "A particle (は, から) is not a word here. A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
   function wireTypedChain(boardEl, countEl, p) {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
     var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
@@ -3385,13 +3411,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var pool = wordPool();
     // Listening: I hear the word, so the script doesn't narrow anything --
     // every word in the pool, deduped on the English (a question can't have
-    // two right answers).
+    // two right answers) and on the sound (きる is 切る or 着る -- only one
+    // of them plays).
     if (state.mode === "listening") {
-      var seenEn = {};
+      var seenEn = {}, seenSound = {};
       var heard = pool.filter(function (w) {
         var key = w.clue.toLowerCase();
-        if (seenEn[key]) return false;
-        seenEn[key] = true;
+        if (seenEn[key] || seenSound[w.answer]) return false;
+        seenEn[key] = seenSound[w.answer] = true;
         return true;
       });
       state.poolCount = heard.length;
@@ -3443,7 +3470,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // them. Deduped again on the final answer -- folding to one script or to
     // romaji can make two readings spell the same.
     var seen = {};
-    var candidates = eligible.map(function (w) {
+    var shown = eligible.map(function (w) {
       // Tapped games show the romaji as written (ōi); a grid or a typed
       // answer needs the plain-letter spelling (ooi).
       var tapped = state.mode === "match" || state.mode === "oddone" || state.mode === "speedsort";
@@ -3451,7 +3478,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         : script === "native" ? writtenForm(w)
         : scriptedAnswer(w.answer, script);
       return { id: w.id, clue: w.clue, answer: answer, tableId: w.tableId, weight: w.weight };
-    }).filter(function (w) { if (seen[w.answer]) return false; seen[w.answer] = true; return true; });
+    });
+    // Speed sort and Odd one out ask where a word belongs. When the same
+    // spelling belongs in two places -- きる is 切る (u-verb) and 着る
+    // (ru-verb), a word in two tables -- the question has no one answer,
+    // so the spelling sits out.
+    if (state.mode === "speedsort" || state.mode === "oddone") {
+      var placeOf = function (w) {
+        if (state.mode === "oddone" || state.sortBy === "tables") return String(w.tableId);
+        var row = rawRow(w.id) || {};
+        return String(state.sortBy === "adj" ? row.adj : row.verbClass);
+      };
+      var places = {};
+      shown.forEach(function (w) { (places[w.answer] = places[w.answer] || {})[placeOf(w)] = true; });
+      shown = shown.filter(function (w) { return Object.keys(places[w.answer]).length === 1; });
+    }
+    var candidates = shown.filter(function (w) { if (seen[w.answer]) return false; seen[w.answer] = true; return true; });
     // A two-letter romaji word turns up by chance all over a word search's
     // filler -- finding "ki" there is luck, not recall.
     if (state.mode === "wordsearch" && script === "romaji") candidates = candidates.filter(function (w) { return w.answer.length >= 3; });
@@ -4828,7 +4870,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildOddOne: buildOddOne, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

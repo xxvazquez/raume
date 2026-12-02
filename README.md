@@ -473,7 +473,8 @@ confetti; reduced motion is honoured.
 <summary><b>Match</b></summary>
 
 - Tap a word, then its meaning. A wrong pair shakes and adds a second.
-- Rounds of up to 6 pairs, with a break between them; **⏸** pauses.
+- Rounds of up to 6 pairs, with a break between them; **⏸** pauses. Two
+  words that share a meaning (やさしい, かんたん) never meet in one round.
 - A chip by the clock says how far ahead or behind my best I am.
 - The end card: my time, pairs, misses, and a pace medal — **gold** under
   2s a pair, **silver** under 3s, **bronze** under 4s — with my last ten
@@ -485,7 +486,8 @@ confetti; reduced motion is honoured.
 <summary><b>Listening</b></summary>
 
 - Tap **▶** to hear a word and pick its English from four; nothing written
-  shows until I answer.
+  shows until I answer. No two choices share a meaning (*easy* and *easy,
+  simple*), and of two words that sound alike (切る, 着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words
   to hear again.
 
@@ -540,7 +542,8 @@ confetti; reduced motion is honoured.
 
 - Tap the bucket each word belongs in, against the clock. **Sort by** picks
   the buckets: *Tables*, *Adjectives* (い / な) or *Verbs* (u / ru /
-  irregular).
+  irregular). A spelling that belongs in two buckets (*kiru*: 切る is a
+  u-verb, 着る a ru-verb) sits out.
 - Sorting by tables, each bucket wears its table's tile and category
   colour; the word itself stays plain, so the colour never gives it away.
 - A wrong tap adds a second. Each answer shows the English with the clock
@@ -553,8 +556,8 @@ confetti; reduced motion is honoured.
 
 - しりとり: type a word that starts with the kana the last one ended on.
   Romaji turns into kana as I type; **あ | ア** picks the script.
-- Any word in the whole vocabulary counts; *Words from* picks the first word
-  and the hints.
+- Any word in the whole vocabulary counts, except a particle (は, から);
+  *Words from* picks the first word and the hints.
 - The card under the trail: the kana to start with, and the last word with
   what it means (英語 means “English”).
 - On a phone, typing scrolls the game's toolbar to the top, so the trail,
