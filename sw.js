@@ -90,9 +90,16 @@ const NAV_TIMEOUT_MS = 3000;
 
 // Always downloaded fresh on install: the page itself names this deploy's
 // asset URLs. Everything else that's already cached under the same URL is
-// reused -- a versioned URL's bytes never change, and the unversioned icons
-// and fonts are refreshed by stale-while-revalidate whenever they're used.
-const ALWAYS_FETCH = ['./', 'index.html', 'manifest.webmanifest', 'notes-frame.html'];
+// reused -- a versioned URL's bytes never change, and the unversioned fonts
+// are refreshed by stale-while-revalidate whenever they're used. The icons
+// are refetched too: the browser rarely asks for them through the worker,
+// so a copied-over old icon would outlive a new one indefinitely.
+const ALWAYS_FETCH = [
+  './', 'index.html', 'manifest.webmanifest', 'notes-frame.html',
+  'favicon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
