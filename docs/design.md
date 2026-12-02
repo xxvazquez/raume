@@ -162,31 +162,30 @@ Functional roles, each one job — all muted:
 
 ### Per-section tone
 
-Five hues, spread wide enough to read as genuinely different places: a
-slate-blue, a mauve, an ochre, the sage, the lavender. Used **only** on
+Four soft, muted hues that sit together as one family (Mist), spread wide
+enough to read as genuinely different places: denim, sand, sage, lilac. Used **only** on
 structural and interactive elements (the active nav capsule, category
 headings + rules, active tabs/filters, focus, sort accents) — never a row or a
 large surface. `-strong` variants are the ones used at body-text size and all
 clear AA on `--paper`. `--section` is switched by `body[data-active-*]`:
 
-- `--sec-vocabulary` — slate-blue (`#4F7389`)
-- `--sec-grammar` — mauve (`#875A78`)
-- `--sec-kanji` — ochre (`#8D7550`)
-- `--sec-flashcards` — lavender (`#82799B`), the same as the primary accent
+- `--sec-vocabulary` — denim (`#6F8AA8`, soft `#D6E1EE`, strong `#46607E`)
+- `--sec-kanji` — sand (`#B08F6C`, soft `#EEDFCF`, strong `#85603D`)
+- `--sec-notes` — sage (`#7F9E87`, soft `#D9E6DC`, strong `#4F6D59`)
+- `--sec-flashcards` — lilac (`#9686B0`, soft `#E4DCEE`, strong `#6A5684`),
+  the same as the primary accent
 
-The five hues sit well over 20° apart (the smoke test enforces it), light and
+The hues sit well over 20° apart (the smoke test enforces it), light and
 dark, so moving between sections reads as a change of place.
 
-**The tint** (`--tint`, switched with the section): what iOS paints
-everything I can act on in — filled and secondary buttons, plain action
+**The tint** (`--tint`, switched with the section): everything I can act on — filled and secondary buttons, plain action
 rows (Options › Expand all / Print, Settings › Back up, Library's Add and
 Add all), every text bar button (Tables, Options, ‹ Practice, Settings /
 Help, Done, Show all), checkmarks, a switch that's on, and the table rows'
 speaker. One
-per section, a more saturated sibling of its tone (`--tint-vocabulary`
-`#2C6A90`, grammar `#8C3D73`, kanji `#86601C`, notes `#2F7A5E`, flashcards
-`#6650A6`; lighter in dark): the muted `-strong` tones sat too close to ink
-to read as "tap me". Each clears 4.5:1 on the card and the grouped ground.
+per section, the deep shade of its soft tone, so it stays in the family
+(the same values as `-strong`; the light shade in dark). Each clears 4.5:1
+on the card and the grouped ground.
 
 ### Calendar view
 
@@ -929,9 +928,8 @@ and Help.
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
-  nav is still top tabs, but the selected one is a **capsule** — the neutral
-  `--tab-select` pill (ink 11% light / 14% dark, iOS 26's tab selection, shared
-  with the phone tab bar), `--tint` text (the section's saturated
+  nav is still top tabs, but the selected one is a **capsule** — a soft pill of
+  its section's colour (`--section-soft`, shared with the phone tab bar), `--tint` text (the section's saturated
   tint, as iOS tints a selected tab; the deep `--section-strong` read as one
   more grey), weight 500 — instead of a
   tinted block over a 3px underline; the rest are plain secondary text. Its
@@ -947,8 +945,8 @@ and Help.
   a row of table tiles, and content scrolling under it still shows through; the blur sits on
   the bar itself, which has no `position: fixed` children. Five equal tabs, an
   icon over a 10.5px label (iOS's ~10pt), unselected in `--muted`, the selected
-  one in its section's `--tint` on a rounded neutral highlight (`--tab-select`, ink 11%,
-  concentric inside the capsule), same weight. (2026-10-08 — replacing
+  one in its section's `--tint` on a rounded soft pill of its section colour
+  (`--section-soft`, concentric inside the capsule), same weight. (2026-10-08 — replacing
   the traditional square, full-width bar.) Nothing is added or removed (same
   five links, same taps); the icons are CSS masks on `.site-nav-link::before`
   (inline `data:` SVGs, allowed by the CSP's `img-src`), so the JS-built markup
