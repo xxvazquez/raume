@@ -59,36 +59,36 @@
   --line: #dfe3e8;           /* hairline row rules */
   --line-strong: #c8cfd8;    /* borders, header + nav underlines */
 
-  /* Primary accent -- the dusty lavender #82799B. The colour of everything
+  /* Primary accent -- the soft lilac #9686B0, Practice's colour. The colour of everything
      I act on: active tabs, progress fills, focus, key interactive edges;
      also the generic accent where nothing section-specific applies. Primary
      buttons use `-strong` so white text on the fill clears AA. */
-  --accent: #82799b;
-  --accent-strong: #574d73;
-  --accent-soft: #ebe9f2;
+  --accent: #9686b0;
+  --accent-strong: #6a5684;
+  --accent-soft: #e4dcee;
 
-  /* Per-section identity. Four muted hues, spread wide enough to read as
-     genuinely different places: slate-blue, mauve, sage, lavender. Used on
+  /* Per-section identity. Four soft, muted hues that sit together as one
+     family, spread wide enough to read as genuinely different places:
+     denim, sand, sage, lilac. Used on
      structural / interactive elements only (page-title ink, nav underline +
      active block, category headings + their rules, active filters/tabs,
      focus, sort + chevron accents) -- never a row or a large surface.
      `--section*` is switched by the body[data-active-*] rules below. `-strong`
      variants are the ones used at body-text size and all clear AA on
      --paper. */
-  --sec-vocabulary: #4f7389;   --sec-vocabulary-soft: #e3ebef;   --sec-vocabulary-strong: #395767;
-  --sec-kanji:      #8d7550;   --sec-kanji-soft:      #efe9df;   --sec-kanji-strong:      #66522f;
-  --sec-notes:      #5f8175;   --sec-notes-soft:      #e4ece8;   --sec-notes-strong:      #456056;
-  --sec-flashcards: #82799b;   --sec-flashcards-soft: #e9e7f1;   --sec-flashcards-strong: #574d73;
+  --sec-vocabulary: #6f8aa8;   --sec-vocabulary-soft: #d6e1ee;   --sec-vocabulary-strong: #46607e;
+  --sec-kanji:      #b08f6c;   --sec-kanji-soft:      #eedfcf;   --sec-kanji-strong:      #85603d;
+  --sec-notes:      #7f9e87;   --sec-notes-soft:      #d9e6dc;   --sec-notes-strong:      #4f6d59;
+  --sec-flashcards: #9686b0;   --sec-flashcards-soft: #e4dcee;   --sec-flashcards-strong: #6a5684;
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
-  /* The tint: what iOS paints everything I can act on in -- action rows,
-     plain buttons, checkmarks, a switch that's on, the row speaker. One per
-     section, a more saturated sibling of its tone: the muted -strong tones
-     sit too close to ink to read as "tap me", and the mid tones fall under
-     AA as text. Each clears 4.5:1 on the card and the grouped ground. */
-  --tint-vocabulary: #2c6a90; --tint-kanji: #86601c;
-  --tint-notes: #2f7a5e; --tint-flashcards: #6650a6;
+  /* The tint: everything I can act on -- action rows, plain buttons,
+     checkmarks, a switch that's on, the row speaker. One per section, the
+     deep shade of its soft tone, so it stays in the family; each clears
+     4.5:1 on the card and the grouped ground. */
+  --tint-vocabulary: #46607e; --tint-kanji: #85603d;
+  --tint-notes: #4f6d59; --tint-flashcards: #6a5684;
   --tint: var(--tint-vocabulary);
 
   /* Row highlight. Vocab table rows wash in the live section tone (see
@@ -294,9 +294,9 @@
   --line: #343a41;
   --line-strong: #474e56;
 
-  --accent: #a99fc4;
-  --accent-strong: #c3bcd8;
-  --accent-soft: #2c2a37;
+  --accent: #ab9cc6;
+  --accent-strong: #cdbde3;
+  --accent-soft: #352d42;
 
   --particle: #7db4e6;
   --adj-i-ink: #b39ddb;
@@ -304,15 +304,15 @@
   --verb-godan-ink: #7fc4bd;
   --verb-ichidan-ink: #d99b6c;
 
-  --sec-vocabulary: #83a7bd;   --sec-vocabulary-soft: #222d34;   --sec-vocabulary-strong: #a9c6d6;
-  --sec-kanji:      #c2a87e;   --sec-kanji-soft:      #302a21;   --sec-kanji-strong:      #dbc6a2;
-  --sec-notes:      #8bb0a4;   --sec-notes-soft:      #212f2b;   --sec-notes-strong:      #aed0c5;
-  --sec-flashcards: #a99fc4;   --sec-flashcards-soft: #2b2937;   --sec-flashcards-strong: #c6bfda;
+  --sec-vocabulary: #8fa6c0;   --sec-vocabulary-soft: #283442;   --sec-vocabulary-strong: #b7c8dc;
+  --sec-kanji:      #c2a684;   --sec-kanji-soft:      #3d3226;   --sec-kanji-strong:      #e0c3a3;
+  --sec-notes:      #93b09a;   --sec-notes-soft:      #2c3a30;   --sec-notes-strong:      #b5cdbb;
+  --sec-flashcards: #ab9cc6;   --sec-flashcards-soft: #352d42;   --sec-flashcards-strong: #cdbde3;
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
-  --tint-vocabulary: #7db5da; --tint-kanji: #d8b06c;
-  --tint-notes: #80c6aa; --tint-flashcards: #b4a4ea;
+  --tint-vocabulary: #b7c8dc; --tint-kanji: #e0c3a3;
+  --tint-notes: #b5cdbb; --tint-flashcards: #cdbde3;
   --tint: var(--tint-vocabulary);
 
   --irregular-ink: #ec8379;
@@ -565,9 +565,8 @@ body {
   border-radius: 999px;
 }
 /* Each item carries its own section tone on hover / when active -- the
-   selected one on the neutral --tab-select pill (iOS 26's tab selection)
-   with its icon and label in the section's tint, as an iOS tab bar tints its
-   selected item -- the deep section tone read as one more grey. */
+   selected one on a soft pill of its section's colour, its icon and label
+   in the deep shade of the same hue. */
 @media (hover: hover) { .site-nav-link[data-section="vocabulary"]:hover { color: var(--sec-vocabulary); } }
 @media (hover: none) { .site-nav-link[data-section="vocabulary"]:active { color: var(--sec-vocabulary); } }
 @media (hover: hover) { .site-nav-link[data-section="kanji"]:hover { color: var(--sec-kanji); } }
@@ -579,7 +578,7 @@ body {
 .site-nav-link.active {
   color: var(--tint);
   font-weight: 500;
-  background: var(--tab-select);
+  background: var(--section-soft);
 }
 
 /* --- Page shell ------------------------------------------------- */
@@ -7449,7 +7448,7 @@ mark.fc-diff-co {
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   }
-  .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
+  .site-nav-link.active { background: var(--section-soft); color: var(--tint); }
 }
 @media print {
   .options-sheet, .tindex-menu, .section-menu-list, .search-recents, .page-vocab .vocab-toolbar::before {
