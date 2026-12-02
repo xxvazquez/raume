@@ -2541,7 +2541,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // Only a couple of verbs are irregular; a third bucket once there are two.
       keys = ["godan", "ichidan"].concat(groups.irregular && groups.irregular.length >= 2 ? ["irregular"] : []);
     }
-    var LABELS = { i: "い-adjective", na: "な-adjective", godan: "u-verb", ichidan: "ru-verb", irregular: "irregular verb" };
+    // "irr-verb", short enough to stay on one line in a phone's third of a
+    // row; VoiceOver still hears "irregular verb" (the bucket's aria-label).
+    var LABELS = { i: "い-adjective", na: "な-adjective", godan: "u-verb", ichidan: "ru-verb", irregular: "irr-verb" };
     return keys.map(function (k) { return { key: k, label: by === "tables" ? tableInfo(k).name : LABELS[k], table: by === "tables", words: groups[k] }; });
   }
   function sortOpts(words) { return SORT_OPTS.filter(function (o) { return !!sortBuckets(words, o[0]); }); }
@@ -2609,7 +2611,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           // red, い purple, な green), so the colour means the same thing
           // everywhere.
           return '<button type="button" class="fc-mt-tile fc-ss-bucket' + (glyph ? " fc-ss-bucket-table" : "") + '" data-b="' + i + '"' +
-            (tile ? ' data-tile="' + tile + '"' : "") + (b.table ? "" : ' data-group="' + b.key + '"') + ">" + glyph + esc(b.label) + "</button>";
+            (tile ? ' data-tile="' + tile + '"' : "") + (b.table ? "" : ' data-group="' + b.key + '"') +
+            (b.key === "irregular" ? ' aria-label="irregular verb"' : "") + ">" + glyph + esc(b.label) + "</button>";
         }).join("") + "</div>" +
         // An exception's note sits under the bins it explains, over Next:
         // nothing above it moves when it shows, and the card keeps no empty
