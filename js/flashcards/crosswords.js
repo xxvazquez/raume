@@ -794,10 +794,23 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function buildMatch(words, limit) {
     var picked = weightedOrder(words).slice(0, limit);
     var sizes = matchRounds(picked.length), rounds = sizes.map(function () { return []; });
+    function clashes(r, w, skip) { return r.some(function (o) { return o !== skip && meaningsOverlap(o.clue, w.clue); }); }
     picked.forEach(function (w) {
       function open(r, i) { return r.length < sizes[i]; }
-      var at = rounds.findIndex(function (r, i) { return open(r, i) && !r.some(function (o) { return meaningsOverlap(o.clue, w.clue); }); });
-      rounds[at === -1 ? rounds.findIndex(open) : at].push(w);
+      var at = rounds.findIndex(function (r, i) { return open(r, i) && !clashes(r, w); });
+      if (at !== -1) { rounds[at].push(w); return; }
+      // The last open seat is beside its twin: trade places with a word in
+      // another round that sits fine in the open one.
+      var free = rounds.findIndex(open);
+      var swapped = rounds.some(function (r, j) {
+        if (j === free) return false;
+        return r.some(function (o, k) {
+          if (clashes(r, w, o) || clashes(rounds[free], o)) return false;
+          r[k] = w; rounds[free].push(o);
+          return true;
+        });
+      });
+      if (!swapped) rounds[free].push(w);
     });
     return { placements: picked, rounds: rounds };
   }
