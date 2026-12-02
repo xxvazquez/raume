@@ -5213,8 +5213,9 @@ async function main() {
     const modes = [...panel.querySelectorAll(".fc-gs-radio")];
     const rows = [...panel.querySelectorAll(".fc-gs-words .fc-gs-pick .set-label")].map(l => l.textContent);
     return !panel.querySelector(".fc-xw-grid") && !panel.querySelector(".fc-xw-actions")
-      && modes.map(r => r.value).join() === "crossword,arroword,wordsearch" && modes[0].checked
-      && rows.join("|") === "Words from|JLPT level|Script|Word count"
+      && modes.map(r => r.value).join() === "crossword,wordsearch" && modes[0].checked
+      && rows.join("|") === "Words from|JLPT level|Script|Word count|Layout"
+      && panel.querySelector('.fc-gs-opt[data-pick="layout"][aria-checked="true"]').dataset.value === "numbered"
       && panel.querySelector("#fcXwSource .fc-xw-menu-val").textContent === "Flashcards"
       && panel.querySelector('.fc-gs-opt[data-pick="script"][aria-checked="true"]').dataset.value === "hiragana"
       && !document.getElementById("fcGsStart").disabled && !!document.getElementById("fcGsStats");
@@ -5222,7 +5223,7 @@ async function main() {
   check("Words from, Script and Word count are one kind of row -- the value and ⌃⌄ -- and Script / Word count open the same glass menu of checkmark rows: a tap picks and closes it, Escape closes it", (() => {
     const panel = document.getElementById("fcPanelCrosswords");
     const rows = [...panel.querySelectorAll(".fc-gs-words .fc-gs-pick")];
-    const same = rows.length === 4 && rows.every(r => r.tagName === "BUTTON" && r.querySelector(".fc-xw-updown") && !r.querySelector("select, .fc-xw-row-chev"));
+    const same = rows.length === 5 && rows.every(r => r.tagName === "BUTTON" && r.querySelector(".fc-xw-updown") && !r.querySelector("select, .fc-xw-row-chev"));
     const row = panel.querySelector('.fc-gs-pick[data-pick="size"]'), menu = document.getElementById("fcGsMenu-size");
     row.click();
     const opened = !menu.hidden && row.getAttribute("aria-expanded") === "true" && menu.classList.contains("fc-xw-sheet")
@@ -5405,14 +5406,17 @@ async function main() {
   })());
   document.getElementById("fcXwReset").click();
 
-  xwPick("mode", "arroword");
-  check("switching to Arroword puts the clues in squares inside the grid, with an arrow-led list (for a phone) in reading order, no numbers", (() => {
+  xwPick("layout", "arrows");
+  check("Layout › Arrows is the same Crossword row, its title still Crossword, and logs as an arroword", xw.state.mode === "arroword"
+    && document.querySelector("#fcPanelCrosswords .fc-xw-title-text").textContent === "Crossword"
+    && window.RaumeStudy.flashcards.puzzleRuns.styleOf("arroword") === "crossword");
+  check("switching Layout to Arrows puts the clues in squares inside the grid, with an arrow-led list (for a phone) in reading order, no numbers", (() => {
     const rows = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-clues-arroword li")];
     const p = window.RaumeStudy.flashcards.crosswords.__testHooks.state.puzzle;
     return !!document.querySelector("#fcPanelCrosswords .fc-xw-cell-clue") && rows.length === p.placements.length
       && rows.every(li => li.querySelector("b .fc-xw-arrow-svg") && !li.hasAttribute("value") && li.dataset.start);
   })());
-  check("a fresh Arroword puzzle's cells are empty again -- switching style starts a new grid", [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value === ""));
+  check("a fresh Arrows puzzle's cells are empty again -- switching style starts a new grid", [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value === ""));
   check("an arroword clue cell is keyboard-reachable and knows which cell its word starts at", (() => {
     const cc = document.querySelector("#fcPanelCrosswords .fc-xw-cell-clue");
     return cc.getAttribute("tabindex") === "0" && /^\d+,\d+$/.test(cc.dataset.start);
@@ -5658,7 +5662,7 @@ async function main() {
     const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
-    return puzzles === "crossword|arroword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|speedsort|wordchain|sentences"
+    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
       && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
       && puzzlesTiled && tiled("#fcPanelGames");
@@ -5814,6 +5818,8 @@ async function main() {
       && (kanjiItem === -1 || shown.includes("（"));
   })());
   xwPick("mode", "crossword");
+  check("back from Word search, Crossword keeps the layout I picked (Arrows)", xw.state.mode === "arroword" && xw.state.layout === "arrows");
+  xwPick("layout", "numbered");
   check("a crossword doesn't offer Japanese (a square can't take a whole kanji) -- it plays in Hiragana, keeping Japanese as my pick for Word search", (() => {
     xwSetup();
     const opts = [...document.querySelectorAll('#fcPanelCrosswords .fc-gs-opt[data-pick="script"]')].map(o => o.dataset.value);
@@ -6744,8 +6750,8 @@ async function main() {
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());
   document.querySelector('#fcPanelOverview [data-dash-go="stats-puzzles"]').click();
-  check("See stats on the Puzzles card opens Puzzle stats with the three grid styles", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Puzzle stats"
-    && [...document.getElementById("fcStMode").options].map(o => o.textContent).join("|") === "Crossword|Arroword|Word search");
+  check("See stats on the Puzzles card opens Puzzle stats with its styles, Crossword holding both layouts", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Puzzle stats"
+    && [...document.getElementById("fcStMode").options].map(o => o.textContent).join("|") === "Crossword|Word search");
   document.getElementById("fcBack").click();
   check("Back from Puzzle stats returns to the Stats screen", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Stats"
     && /Practice/.test(document.getElementById("fcBack").textContent));

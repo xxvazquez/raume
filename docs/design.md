@@ -529,8 +529,8 @@ and Help.
   flame orange, as Health does); Settings' FSRS rows lead with a 28px tile
   (`.set-tile`, iOS Settings — retention indigo, interval blue, per day
   green, fuzz slate), their hairlines inset to the text; and each puzzle /
-  game style owns a hue on its Stats screen (crossword blue, arroword
-  indigo, word search teal, Match purple, Listening orange, Pictures teal) for its headline
+  game style owns a hue on its Stats screen (crossword blue —
+  both layouts — word search teal, Match purple, Listening orange, Pictures teal) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the

@@ -81,13 +81,18 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   }
   function announce() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function all() { return load().slice(); }
+  // The style a run counts under: an arroword is Crossword's Arrows
+  // layout, so its runs are Crossword's (logged as "arroword" all along).
+  function styleOf(mode) { return mode === "arroword" ? "crossword" : mode; }
   // Every counted game: markers out, and a style's games before its last
   // reset out. `mode` (optional) narrows to one style.
   function live(mode) {
     var runs = load(), resetAt = {};
-    runs.forEach(function (r) { if (r.reset && (!resetAt[r.mode] || r.at > resetAt[r.mode])) resetAt[r.mode] = r.at; });
+    if (mode) mode = styleOf(mode);
+    runs.forEach(function (r) { var s = styleOf(r.mode); if (r.reset && (!resetAt[s] || r.at > resetAt[s])) resetAt[s] = r.at; });
     return runs.filter(function (r) {
-      return !r.reset && (!mode || r.mode === mode) && !(resetAt[r.mode] && r.at <= resetAt[r.mode]);
+      var s = styleOf(r.mode);
+      return !r.reset && (!mode || s === mode) && !(resetAt[s] && r.at <= resetAt[s]);
     });
   }
 
@@ -129,7 +134,8 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // Clears one style's numbers: its games go, a marker stays (see top).
   function reset(mode) {
     if (MODES.indexOf(mode) === -1) return;
-    save(load().filter(function (r) { return r.mode !== mode; })
+    mode = styleOf(mode);
+    save(load().filter(function (r) { return styleOf(r.mode) !== mode; })
       .concat([{ id: newId(), at: new Date().toISOString(), mode: mode, n: 0, ms: 0, reset: true }]));
   }
 
@@ -253,7 +259,8 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
       st.totalMs += r.ms; st.words += r.n; st.help += r.help || 0; st.misses += r.miss || 0; st.right += r.right || 0;
       var m = measure(r);
       if (st.best === null || better(mode, m, st.best)) st.best = m;
-      var key = r.setup || "";
+      // Each layout keeps its own bests: an arroword's key says Arrows.
+      var key = r.setup ? r.setup + (r.mode === "arroword" ? "|arrows" : "") : "";
       (bySetup[key] = bySetup[key] || []).push(r);
     });
     if (mode === "match") st.bestRound = bestRound();
@@ -293,7 +300,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
 
   return {
     record: record, all: all, live: live, reset: reset, summary: summary,
-    styleStats: styleStats, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, GAME_MODES: GAME_MODES, sanitize: function (arr) { return capped(clean(arr)); },
+    styleStats: styleStats, styleOf: styleOf, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, GAME_MODES: GAME_MODES, sanitize: function (arr) { return capped(clean(arr)); },
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY, MAX: MAX
   };

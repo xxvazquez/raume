@@ -144,7 +144,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       ];
     }
   };
-  var NAMES = { crossword: "Crossword", arroword: "Arroword", wordsearch: "Word search", match: "Match", listening: "Listening",
+  var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening",
     pictures: "Pictures", kanatiles: "Kana tiles", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 

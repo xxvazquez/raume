@@ -1,8 +1,8 @@
 // Flashcards -- the Stats screen for Puzzles and Games
 // (RaumeStudy.flashcards.puzzleStats).
 //
-// A pushed screen, like Settings and Help: "Puzzle stats" (crossword,
-// arroword, word search) or "Game stats" (Match, Listening), a segmented
+// A pushed screen, like Settings and Help: "Puzzle stats" (crossword --
+// both layouts -- and word search) or "Game stats" (Match, Listening), a segmented
 // control to pick the style, then iOS Settings groups off puzzle-runs.js --
 // Overview, the trend over the last 30 games, personal bests per setup
 // (tap one for its history), the words I miss most across every puzzle
@@ -16,7 +16,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var S = window.RaumeStudy.flashcards;
   var esc = window.RaumeStudy.shared.escapeHtml;
   var MODES = {
-    puzzles: [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"]],
+    puzzles: [["crossword", "Crossword"], ["wordsearch", "Word search"]],
     games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
   };
   // A game that's gone from Games (Odd one out, 2026-12) keeps its stats:
@@ -43,10 +43,11 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   // Opens on a style: the one asked for, else the one I played last.
   function open(kind, mode) {
     view.kind = kind;
+    mode = runs().styleOf(mode);
     var modes = modesOf(kind).map(function (m) { return m[0]; });
     if (modes.indexOf(mode) === -1) {
-      var last = runs().live().filter(function (r) { return modes.indexOf(r.mode) !== -1; }).pop();
-      mode = last ? last.mode : modes[0];
+      var last = runs().live().filter(function (r) { return modes.indexOf(runs().styleOf(r.mode)) !== -1; }).pop();
+      mode = last ? runs().styleOf(last.mode) : modes[0];
     }
     view.mode = mode;
     view.open = null;
@@ -88,7 +89,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
         .filter(function (t) { return ids.indexOf(String(t.id)) !== -1; }).map(function (t) { return t.title; });
       name = titles.length && titles.length <= 2 ? titles.join(", ") : ids.length + " tables";
     }
-    return { title: name || src, detail: (SCRIPTS[parts[1]] || parts[1]) + " · " + parts[2] + (src === "sentences" ? " sentences" : " words") };
+    return { title: name || src, detail: (parts[3] === "arrows" ? "Arrows · " : "") + (SCRIPTS[parts[1]] || parts[1]) + " · " + parts[2] + (src === "sentences" ? " sentences" : " words") };
   }
   function setupLabel(key) { var sp = setupParts(key); return sp.title + " · " + sp.detail; }
 
