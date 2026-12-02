@@ -538,8 +538,8 @@ confetti; reduced motion is honoured.
 <summary><b>Speed sort</b></summary>
 
 - Tap the bucket each word belongs in, against the clock. **Sort by** picks
-  the buckets: *Tables*, *Adjectives* (い / な) or *Verbs* (u / ru /
-  irregular). A spelling that belongs in two buckets (*kiru*: 切る is a
+  the buckets: *Tables*, *Adjectives* (い / な) or *Verbs* (u-verb / ru-verb /
+  irr-verb). A spelling that belongs in two buckets (*kiru*: 切る is a
   u-verb, 着る a ru-verb) sits out.
 - Sorting by tables, each bucket wears its table's tile and category
   colour; sorting verbs or adjectives, its group's colour from the tables'
