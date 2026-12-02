@@ -889,7 +889,12 @@ fails, since it would silently read as ichidan in the UI.
   as parallel processes; `--serial` runs them in one page, in order. A new
   check goes in the area it exercises; a helper more than one area needs goes
   at the top of `main()`. An area that depends on earlier state sets it up
-  itself when run alone (games enters guest mode on Practice). It **cannot** reach Supabase, so the signed-in path needs a manual
+  itself when run alone (games enters guest mode on Practice). The page runs
+  on an http origin (`http://raume.test/`) served from the repo, so
+  localStorage works and every persistence check really runs (a `file://` page
+  in jsdom can't store anything); a refused write is tested with
+  `withoutStorage()`. Each area ends with a page-health check that fails on an
+  uncaught page error, a missing file or any off-site request. It **cannot** reach Supabase, so the signed-in path needs a manual
   check.
 - Testing the service worker needs a real server (`python3 -m http.server`) —
   browsers won't register one on `file://`. Everything else works from `file://`.
