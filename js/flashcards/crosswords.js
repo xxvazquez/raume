@@ -2585,6 +2585,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var items = weightedOrder(pool, function (it) { return it.word.weight || 1; }).slice(0, limit);
     return { placements: items.map(function (it) { return it.word; }), items: items, buckets: buckets.map(function (b) { return { key: b.key, label: b.label, table: b.table }; }) };
   }
+  // The exceptions a teacher points out when one is sorted the wrong way:
+  // a u-verb that looks like a ru-verb (かえる, はいる, しる, きる "cut" end
+  // in -eru / -iru), a な-adjective that looks like an い-adjective (きれい,
+  // ゆうめい, きらい end in い). Read from the word itself, so every such
+  // word gets its line, not a hand-kept list. "" when there's nothing to say.
+  var E_ROW = "えけげせぜてでねへべぺめれ", I_ROW = "いきぎしじちぢにひびぴみり";
+  function sortWhy(w) {
+    var row = rawRow(w.id) || {}, kana = toHiragana(String(w.answer || ""));
+    if (row.adj === "na" && /い$/.test(kana)) return "A な-adjective, though it ends in い";
+    if (row.verbClass === "godan" && /る$/.test(kana) && kana.length > 1) {
+      var before = kana.charAt(kana.length - 2);
+      if (E_ROW.indexOf(before) !== -1) return "A u-verb, though it ends in -eru";
+      if (I_ROW.indexOf(before) !== -1) return "A u-verb, though it ends in -iru";
+    }
+    return "";
+  }
   // How long a sorted word's English stays up before the next word.
   var SORT_READ_MS = 3000, SORT_READ_WRONG_MS = 4500;
   function wireSpeedSort(boardEl, clockEl, p, romajiMode) {
@@ -2607,7 +2623,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-ss-card"><p class="fc-ss-count">' + (at + 1) + " of " + total + "</p>" +
         '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(it.word.answer) : jpShownHtml(it.word.id, it.word.answer)) + "</p>" +
-        '<p class="fc-ss-en" aria-live="polite"></p></div>' +
+        '<p class="fc-ss-en" aria-live="polite"></p>' +
+        // Room for the exception line is kept in a word-class sort, so the
+        // buckets stay put whether it shows or not.
+        (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") + "</div>" +
         '<div class="fc-ss-buckets" data-n="' + p.buckets.length + '">' + p.buckets.map(function (b, i) {
           // A table's bin carries its tile and category hue, as in the
           // tables; the word being sorted stays plain, or its colour would
@@ -2642,6 +2661,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         var was = boardEl.querySelector('.fc-ss-bucket[data-b="' + it.bucket + '"]');
         was.classList.add("fc-ss-was");
         answerFeel(was, btn);
+        var whyEl = boardEl.querySelector(".fc-ss-why"), why = whyEl ? sortWhy(it.word) : "";
+        if (why) { whyEl.textContent = why; whyEl.classList.add("fc-ss-en-shown"); }
       }
       var en = boardEl.querySelector(".fc-ss-en");
       en.textContent = it.word.clue;
@@ -4696,7 +4717,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, sortWhy: sortWhy, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states
