@@ -5008,8 +5008,11 @@ async function main() {
     return !!kc && Array.isArray(kc.logsOutbox) && kc.logsOutbox.length === 0
       && kanaDataOps.kanaPendingCount() === 0;
   })());
+  // The signed-in key exists (the sign-in/out checks above reset it to an
+  // empty account cache), but no reviewed card may ever land in it.
   if (storageUsable) check("guest reviews land in raume-kana-v1, never a signed-in cache key",
-    !!readLocalStorage("raume-kana-v1") && readLocalStorage("raume-kana-cache-v1") === null);
+    /"reps":1/.test(readLocalStorage("raume-kana-v1") || "")
+    && Object.keys((JSON.parse(readLocalStorage("raume-kana-cache-v1") || "{}").cards) || {}).length === 0);
 
   }
   if (want("games")) {
@@ -5533,7 +5536,20 @@ async function main() {
   check("a kana grid takes romaji from a keyboard: \"ka\" fills か and turns green, the next square takes focus; arrows move", (() => {
     xwPick("script", "hiragana");
     const kr = window.RaumeStudy.kanaRomaji;
-    const pl = xw.state.puzzle.placements.find(p => /^[あ-ゔ][あ-ゔ]/.test(p.answer) && !/^[ぁぃぅぇぉゃゅょっゎん]/.test(p.answer.slice(1)));
+    // A word whose first square no word in the other direction crosses: on a
+    // crossing square typing follows the grid's current direction, and an
+    // arrow across it first turns that direction. A puzzle without one is
+    // drawn again.
+    const crossed = (pls, p) => pls.some(q => q.dir !== p.dir && (q.dir === "down"
+      ? q.col === p.col && p.row >= q.row && p.row < q.row + q.answer.length
+      : q.row === p.row && p.col >= q.col && p.col < q.col + q.answer.length));
+    let pl = null;
+    for (let tries = 0; !pl && tries < 10; tries++) {
+      if (tries) { xwPick("script", "romaji"); xwPick("script", "hiragana"); }
+      const pls = xw.state.puzzle.placements;
+      pl = pls.find(p => /^[あ-ゔ][あ-ゔ]/.test(p.answer) && !/^[ぁぃぅぇぉゃゅょっゎん]/.test(p.answer.slice(1)) && !crossed(pls, p));
+    }
+    if (!pl) return false;
     const at = (r, c) => document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
     const first = at(pl.row, pl.col);
     first.focus();
