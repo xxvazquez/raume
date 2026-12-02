@@ -3130,9 +3130,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // -----------------------------------------------------------------------
   // Games start on Japanese -- each word as it's written, furigana over any
   // kanji -- so a round reads the real script and romaji stays the crutch
-  // one tap away. Puzzles start on romaji: a grid's squares hold kana or
-  // letters, never the written form, and hiragana would turn バナナ into
-  // ばなな. A choice I've made is remembered over either default.
+  // one tap away. Puzzles start on Hiragana: a romaji grid practises
+  // spelling romaji, not Japanese. A grid needs one script for its words to
+  // cross, so バナナ reads ばなな there, as in a Japanese puzzle book's
+  // all-kana grid. A choice I've made is remembered over either default.
   // Puzzles (grids to solve) and Games (timed / scored rounds) are two
   // tabs drawn by this one module, each keeping its own settings and its
   // current puzzle or game; `state` is whichever tab is showing.
@@ -3168,7 +3169,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function freshState(kind) {
     var st = { kind: kind, source: "flashcards", tables: [], levels: [], tablesOpen: false, mode: kind === "games" ? "match" : "crossword",
-      script: kind === "games" ? "native" : "romaji", size: 15, sortBy: "tables", register: "both", exercise: "build", answer: "choose", puzzle: null, poolCount: 0, notes: "", started: false };
+      script: kind === "games" ? "native" : "hiragana", size: 15, sortBy: "tables", register: "both", exercise: "build", answer: "choose", puzzle: null, poolCount: 0, notes: "", started: false };
     var saved = loadSetup(kind);
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
