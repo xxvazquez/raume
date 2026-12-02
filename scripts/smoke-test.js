@@ -5664,7 +5664,7 @@ async function main() {
     document.querySelector('.fc-tab[data-tab="games"]').click();
     return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
-      && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
+      && /Pair words and meanings/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
       && puzzlesTiled && tiled("#fcPanelGames");
   })());
   xwStart();
