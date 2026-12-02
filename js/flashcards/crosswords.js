@@ -3180,6 +3180,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
     if (ANSWER_OPTS.some(function (o) { return o[0] === saved.answer; })) st.answer = saved.answer;
+    st.size = Math.min(st.size, sizeMax(st.mode));
     return st;
   }
   // Filled in at the end of this file: MODE_OPTS and SCRIPT_OPTS come later.
@@ -3377,9 +3378,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return MODE_OPTS.filter(function (o) { return (PUZZLE_MODES.indexOf(o[0]) !== -1) === (state.kind === "puzzles"); });
   }
   var SCRIPT_OPTS = [["romaji", "Romaji"], ["native", "Japanese"], ["hiragana", "Hiragana"], ["katakana", "Katakana"]];
-  // A grid stops fitting (and building fast) past 40 words; Match and
-  // Listening are just longer games, so they go up to the whole pool.
-  var GRID_MAX_WORDS = 40;
+  // A grid stops fitting (and building fast) past 40 words. Match stops at
+  // 100 (17 rounds): *All* made a 154-round game nobody finishes. The other
+  // games are just longer runs, so they go up to the whole pool.
+  var GRID_MAX_WORDS = 40, MATCH_MAX_WORDS = 100;
   var ALL_WORDS = 9999;
   var GRID_SIZE_OPTS = [10, 15, 20, 30, 40];
   var GAME_SIZE_OPTS = [10, 15, 20, 30, 40, 60, 80, 100, ALL_WORDS];
@@ -3387,8 +3389,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Each written out as the row reads it ("15 words", "All words").
   // Sentences counts sentences, not words.
   function unitWord(n) { return state.mode === "sentences" ? (n === 1 ? "sentence" : "sentences") : (n === 1 ? "word" : "words"); }
+  function sizeMax(mode) { return !isGame(mode) ? GRID_MAX_WORDS : mode === "match" ? MATCH_MAX_WORDS : ALL_WORDS; }
   function sizeOpts() {
-    return (isGame(state.mode) ? GAME_SIZE_OPTS : GRID_SIZE_OPTS).map(function (n) {
+    var max = sizeMax(state.mode);
+    return (isGame(state.mode) ? GAME_SIZE_OPTS : GRID_SIZE_OPTS).filter(function (n) { return n <= max; }).map(function (n) {
       return [String(n), n === ALL_WORDS ? "All " + unitWord(2) : n + " " + unitWord(n)];
     });
   }
@@ -3590,7 +3594,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // Flashcards, where Words from can change it again.
         if (state.source === "tricky" && (state.mode === "sentences") !== (r.value === "sentences")) { state.source = "flashcards"; state.tables = []; }
         state.mode = r.value;
-        if (!isGame(state.mode) && state.size > GRID_MAX_WORDS) state.size = GRID_MAX_WORDS;
+        state.size = Math.min(state.size, sizeMax(state.mode));
         saveSetup();
         generate();
         rerender();

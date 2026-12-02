@@ -422,7 +422,7 @@ Choices are remembered on this device.
 | **Words from** | *Flashcards* (leaning toward words I'm still learning) or any number of tables, in or out of flashcards |
 | **JLPT level** | *All*, or tick one level or several (N5 + N4, or *Not on the lists*) to play only their words. Puzzles and every game, Sentences included (its sentences' levels) |
 | **Script** | *Romaji* (long vowels spelled out: *koohii*), *Japanese* (as written, furigana over kanji — not in Crossword or Arroword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Romaji*; the last choice is remembered. A word is never forced into a script it isn't written in |
-| **Word count** | 10–40; Match and Listening up to 100 or *All* |
+| **Word count** | 10–40; games up to 100 or *All* (Match stops at 100) |
 
 In play, one toolbar row: **‹** and the name (back to setup), **Hint**,
 **Check** and **⋯** (*New puzzle*, *How to play*, *Reveal*, *Clear*, *Save as

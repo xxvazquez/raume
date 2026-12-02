@@ -5864,6 +5864,20 @@ async function main() {
     xwStart();
     return none;
   })());
+  check("Word count offers All words for Listening but stops at 100 for Match, and All drops to 100 on switching to Match", (() => {
+    xwSetup();
+    const opt = v => !!document.querySelector('#fcGsMenu-size .fc-gs-opt[data-value="' + v + '"]');
+    const before = xw.state.size;
+    const lsAll = opt(9999);
+    xw.state.size = 9999;
+    const radio = v => { const r = document.querySelector('#fcPanelGames .fc-gs-radio[value="' + v + '"]'); r.checked = true; r.dispatchEvent(new window.Event("change", { bubbles: true })); };
+    radio("match");
+    const mt = !opt(9999) && opt(100) && xw.state.size === 100;
+    radio("listening");
+    xw.state.size = before;
+    xwStart();
+    return lsAll && mt;
+  })());
   document.body.classList.add("ja-voice-ready");
   document.getElementById("fcLsRetry").click();
   const lsQ = () => xw.state.puzzle.questions;
