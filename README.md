@@ -526,8 +526,11 @@ confetti; reduced motion is honoured.
 <summary><b>Kana tiles</b></summary>
 
 - Spell the word from a bank of its kana plus 3 look-alike decoys.
-- Tap a placed tile to take it back. A miss (or **Show answer**) shows the
-  spelling and the word comes back at the end. Hiragana or katakana only.
+- Tap a placed tile to take it back. A miss (or **Show answer**) fills the
+  slots with the right kana in green, a tile I misplaced stays coral in the
+  bank, and the word as written (furigana over its kanji) and its romaji
+  show small under the slots; the word comes back at the end. Hiragana or
+  katakana only.
 
 </details>
 
@@ -583,7 +586,10 @@ confetti; reduced motion is honoured.
     よ / ね / な, which are tone, not rules. Where the English can't decide
     between は and が and both are natural (日本語が／は わかりません,
     きょうだいが／は いますか — seven sentences, marked `alt` on the
-    particle), either is right.
+    particle), either is right. Once checked, every circle holds the right
+    particle in green; a wrong pick stays in front of it, small and struck
+    through in coral, and only the romaji and ▶ follow — the sentence
+    isn't shown twice.
   - *Verb form*: the sentence's verb is a blank; pick its form from four of
     the same verb, always in the same places — present on top, past below,
     the negative on the right (ます / ません / ました / ませんでした, the

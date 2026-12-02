@@ -1803,8 +1803,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       slots.classList.add("fc-kt-wrong");
       reveal();
     }
-    // A miss, typed or asked for: the word comes back once at the end, its
-    // spelling shows, and Next waits.
+    // A miss, typed or asked for: the word comes back once at the end and
+    // Next waits. The spelling fills the slots themselves, in green, as a
+    // teacher writes the right kana into the boxes; a tile I put in the
+    // wrong place stays in the bank in coral, my mistake beside the fix.
+    // Under the slots, smaller: the word as written (furigana over any
+    // kanji) and its romaji.
     function reveal() {
       var cur = q();
       locked = true;
@@ -1814,8 +1818,19 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         retried[cur.word.id] = true;
         queue.push(cur);
       }
+      boardEl.querySelectorAll(".fc-kt-slot").forEach(function (slot, i) {
+        var t = placed[i];
+        if (t !== undefined && cur.tiles[t] !== cur.chars[i]) boardEl.querySelector('.fc-kt-tile[data-t="' + t + '"]').classList.add("fc-kt-tile-wrong");
+        slot.textContent = cur.chars[i];
+        slot.setAttribute("aria-label", cur.chars[i]);
+      });
+      boardEl.querySelector(".fc-kt-slots").classList.add("fc-ans-in");
+      var entry = vocabIndex()[cur.word.id] || {}, written = firstForm(entry.jpPlain || cur.word.answer);
+      var romaji = String(entry.romajiDisplay || cur.word.romajiShown || cur.word.romaji || "").split(" / ")[0];
       var ans = boardEl.querySelector(".fc-kt-answer");
-      ans.innerHTML = spokenWordHtml(cur.word);
+      ans.innerHTML = '<span class="visually-hidden">Answer: ' + esc(cur.word.answer) + ". </span>" +
+        (written !== cur.word.answer && /[一-龯々]/.test(written) ? '<span class="fc-kt-written" lang="ja">' + jpShownHtml(cur.word.id, written) + "</span>" : "") +
+        '<span class="fc-kt-romaji">' + esc(romaji) + "</span>";
       ans.hidden = false;
       boardEl.querySelectorAll(".fc-kt-tile").forEach(function (t) { t.disabled = true; });
       boardEl.querySelector(".fc-kt-reveal").hidden = true;
@@ -2147,8 +2162,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     // The sentence with its blanks: each a circle, as a Japanese worksheet
     // marks a particle to fill in, holding my choice; the one to fill next
-    // is outlined in the tint. Once marked, a wrong one shows the right
-    // particle under it.
+    // is outlined in the tint. Once marked, every blank holds the right
+    // particle in green -- the answer where the question was -- and a wrong
+    // pick stays in front of it, small and struck through in coral, as a
+    // teacher's red pen leaves the mistake beside the fix.
     function blankLineHtml(cur, marked) {
       var next = filled.indexOf(null), held = "";
       var LEADING_PUNCT = /^[。、！？!?…」]+/;
@@ -2162,16 +2179,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           if (held && s.text) { var rest = s.text.slice(held.length); held = ""; return rest ? V.jpSegmentsHtml([{ text: rest }]) : ""; }
           return V.jpSegmentsHtml([s]);
         }
-        var got = filled[b], cls = "fc-sp-blank" + (got ? " fc-sp-filled" : "");
-        if (marked) cls += particleOk(s, got) ? " fc-sp-right" : " fc-sp-wrong";
+        var got = filled[b], ok = marked && particleOk(s, got), cls = "fc-sp-blank" + (got ? " fc-sp-filled" : "");
+        if (marked) cls += " fc-sp-right fc-ans-in";
         else if (b === next) cls += " fc-sp-next";
+        var shown = marked && !ok ? s.p : got;
         // A 。 after the circle holds on to it: a line never starts with it.
         var after = segs[k + 1], punct = after && after.text ? (after.text.match(LEADING_PUNCT) || [""])[0] : "";
         held = punct;
         var btn = '<button type="button" class="' + cls + '" data-b="' + b + '" aria-label="' +
-          (got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
-          '<span class="fc-sp-got">' + esc(got || "") + "</span>" +
-          (marked && !particleOk(s, got) ? '<span class="fc-sp-fix">' + esc(s.p) + "</span>" : "") + "</button>";
+          (marked ? "Blank " + (b + 1) + ": " + shown + (ok ? "" : got ? ", not " + got : ", the answer") : got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
+          (marked && !ok && got ? '<s class="fc-sp-was">' + esc(got) + "</s>" : "") +
+          '<span class="fc-sp-got">' + esc(shown || "") + "</span></button>";
         return punct ? '<span class="fc-sp-tail">' + btn + esc(punct) + "</span>" : btn;
       }).join(""));
     }
@@ -2214,7 +2232,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (i < mv.tile || i >= mv.tile + span) return wbr + V.jpSegmentsHtml(segs);
         if (i > mv.tile) return "";
         // The closing 。 holds on to the verb: a line never starts with it.
-        return wbr + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
+        return wbr + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right fc-ans-in" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
           (filledWith ? V.jpSegmentsHtml(filledWith) : "") + "</span>" + esc(cur.grid.punct) + "</span>";
       }).join(""));
     }
@@ -2324,11 +2342,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       locked = true;
       var ans = boardEl.querySelector(".fc-sb-answer");
       // Whenever the line above already reads as the whole sentence -- a
-      // right answer, Verb form's filled blank, Meaning's card -- only the
-      // romaji and ▶ follow, never the Japanese again. A wrong Build or
-      // Particles answer shows the sentence as it should be.
+      // right answer, Particles' and Verb form's filled blanks, Meaning's
+      // card -- only the romaji and ▶ follow, never the Japanese again. A
+      // wrong Build shows the sentence as it should be.
       ans.innerHTML = (reordered ? '<span class="fc-sb-answer-head">Also right, as written</span>' + sentenceHtml(cur.word, true)
-        : right || verbform || meaning ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur);
+        : right || particles || verbform || meaning ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur);
       ans.hidden = false;
       boardEl.querySelectorAll(".fc-sb-tile").forEach(function (t) { t.disabled = true; });
       boardEl.querySelectorAll(".fc-vf-choice, .fc-mn-choice").forEach(function (b) { b.disabled = true; });

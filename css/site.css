@@ -239,6 +239,13 @@
   --fs-small: calc(13px * var(--dt));
   --fs-micro: calc(11.5px * var(--dt));
   --fs-subhead: calc(15px * var(--dt)); /* card / section sub-headings inside Flashcards */
+  /* One type scale for every game card, so the answer never reads like a
+     note: the Japanese word asked, an English prompt, the answer once
+     shown (English or the written form), then a note or the romaji. */
+  --game-word: 30px;
+  --game-prompt: 19px;
+  --game-answer: 17px;
+  --game-note: var(--fs-small);
   /* A card/section heading that sits directly above a text input -- every
      text input is forced to 16px on a touch screen (the shared rule further
      down) so iOS/WebKit doesn't zoom the page on focus, which left a
@@ -5508,8 +5515,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-hint { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .fc-ls-hint[hidden], .fc-ls-word[hidden], .fc-ls-next[hidden], .fc-kt-reveal[hidden] { display: none; }
 .fc-ls-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
-.fc-ls-written { font-size: 28px; line-height: 1.2; color: var(--ink); }
-.fc-ls-sub { color: var(--muted); font-size: var(--fs-small); }
+.fc-ls-written { font-size: var(--game-word); line-height: 1.2; color: var(--ink); }
+.fc-ls-sub { color: var(--muted); font-size: var(--game-note); }
 .fc-ls-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
 .fc-ls-choice { text-align: center; }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
@@ -5549,7 +5556,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-prompt-pic { margin: 0 auto; }
 .fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }
 .fc-ls-say.fc-pic-say { width: 44px; height: 44px; }
-.fc-pic-en { font-size: 17px; color: var(--ink); }
+.fc-pic-en { font-size: var(--game-answer); color: var(--ink); }
 .fc-pic-name { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .fc-pic-name .fc-ls-written { font-size: 19px; }
 .fc-ls-choices.fc-pic-grid, .fc-ls-choices.fc-pic-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5630,7 +5637,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    the kana large, a used tile dimmed in place so nothing shifts. Slots
    and tiles shrink together on a long word rather than wrapping. */
 .fc-kt-card { gap: 12px; }
-.fc-kt-clue { margin: 0; color: var(--ink); font-size: 20px; line-height: 1.3; text-align: center; }
+.fc-kt-clue { margin: 0; color: var(--ink); font-size: var(--game-prompt); line-height: 1.3; text-align: center; }
 .fc-kt-say {
   appearance: none; border: 0; padding: 0; position: relative; display: flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; margin-top: -6px; border-radius: 50%; background: transparent; color: var(--tint); cursor: pointer;
@@ -5646,8 +5653,15 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-kt-slot.fc-kt-filled { background: color-mix(in srgb, var(--section) 12%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section) 30%, transparent); cursor: pointer; }
 .fc-kt-right .fc-kt-slot { background: color-mix(in srgb, var(--right) 18%, var(--paper)); box-shadow: none; color: var(--right-strong); }
 .fc-kt-wrong .fc-kt-slot { background: color-mix(in srgb, var(--wrong) 16%, var(--paper)); box-shadow: none; }
+/* Shown after a miss: the right kana fill the slots, in the right answer's
+   green, and the tiles I misplaced keep a coral wash in the bank. */
+.fc-kt-slots.fc-ans-in .fc-kt-slot { background: color-mix(in srgb, var(--right) 18%, var(--paper)); box-shadow: none; color: var(--right-strong); }
+.fc-kt-tile.fc-kt-tile-wrong:disabled { opacity: 1; background: color-mix(in srgb, var(--wrong) 16%, var(--paper)); color: var(--wrong-strong); box-shadow: none; }
 .fc-kt-wrong { animation: fc-ws-miss .3s ease; }
-.fc-kt-answer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
+.fc-kt-answer { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 0; }
+.fc-kt-written { font: 400 var(--game-answer)/1.5 var(--font-jp); color: var(--ink); }
+.fc-kt-written rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
+.fc-kt-romaji { font-size: var(--game-note); color: var(--muted); }
 .fc-kt-answer[hidden] { display: none; }
 .fc-kt-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px auto 0; }
 /* Row width = its column count of 52px tiles + 8px gaps (set per
@@ -5675,7 +5689,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    in their blue. Right washes the line sage, wrong coral with the shake;
    then the whole sentence, its romaji and ▶. */
 .fc-sb-card { gap: 14px; }
-.fc-sb-clue { margin: 0; color: var(--ink); font-size: 19px; line-height: 1.35; text-align: center; }
+.fc-sb-clue { margin: 0; color: var(--ink); font-size: var(--game-prompt); line-height: 1.35; text-align: center; }
 .fc-sb-line {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px;
   width: 100%; min-height: 60px; padding: 8px; box-sizing: border-box;
@@ -5713,7 +5727,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    lines, never a lone い？ under the rest. */
 .fc-sb-whole, .fc-sp-line { word-break: keep-all; overflow-wrap: anywhere; }
 .fc-sb-whole, .fc-sp-line, .fc-sb-clue { line-break: strict; text-wrap: balance; }
-.fc-sb-romaji { color: var(--muted); font-size: 14px; }
+.fc-sb-romaji { color: var(--muted); font-size: var(--game-note); }
 .fc-sb-say { margin-top: 0; }
 .fc-ls-missed li.fc-sb-missed { flex-direction: column; align-items: flex-start; gap: 2px; }
 .fc-sb-missed .fc-sb-whole { font-size: 17px; }
@@ -5737,12 +5751,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-blank::after { content: ""; position: absolute; inset: -6px; }
 .fc-sp-blank:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .fc-sp-blank.fc-sp-right { border-color: transparent; background: color-mix(in srgb, var(--right) 20%, var(--paper)); color: var(--right-strong); }
-.fc-sp-blank.fc-sp-wrong { border-color: transparent; background: color-mix(in srgb, var(--wrong) 18%, var(--paper)); color: var(--wrong-strong); text-decoration: line-through; }
 .fc-sp-blank:disabled { cursor: default; }
-.fc-sp-fix {
-  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px;
-  font-size: 14px; font-weight: 700; line-height: 1; color: var(--right-strong); text-decoration: none;
-}
+/* A wrong pick inside its corrected blank, before the right particle:
+   smaller, coral, struck through -- in the line, so it never meets the
+   furigana of the line below. */
+.fc-sp-was { margin-right: .2em; font-size: .7em; font-weight: 700; color: var(--wrong-strong); text-decoration: line-through 2px; }
 /* Verb form: the verb's blank is the particle circle drawn long -- a
    capsule a few kana wide -- that takes the right form, furigana and all,
    once answered. The four forms are Listening's 2 × 2 choices, the
@@ -5770,10 +5783,19 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-line.fc-sb-right, .fc-sp-line.fc-sb-wrong { background: none; }
 .fc-sp-line.fc-sb-wrong { animation: fc-ws-miss .3s ease; }
 /* Room under the last line for a wrong circle's right particle. */
-.fc-sp-line.fc-sb-wrong:has(.fc-sp-fix) { padding-bottom: 10px; }
 .fc-sp-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; margin: 14px auto 0; }
 .fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 700; color: var(--particle); }
+/* The answer arriving in place: each slot or blank pops in, left to
+   right, one after the other. */
+@keyframes fc-ans-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+.fc-kt-slots.fc-ans-in .fc-kt-slot, .fc-sp-blank.fc-ans-in { animation: fc-ans-pop .26s ease-out both; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(2), .fc-sp-blank.fc-ans-in[data-b="1"] { animation-delay: .06s; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(3), .fc-sp-blank.fc-ans-in[data-b="2"] { animation-delay: .12s; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(4), .fc-sp-blank.fc-ans-in[data-b="3"] { animation-delay: .18s; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(5) { animation-delay: .24s; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(n+6) { animation-delay: .3s; }
 @media (prefers-reduced-motion: reduce) {
+  .fc-kt-slots.fc-ans-in .fc-kt-slot, .fc-sp-blank.fc-ans-in { animation: none; }
   .fc-sb-wrong, .fc-sp-line.fc-sb-wrong, .fc-sb-answer:not([hidden]) { animation: none; }
   .fc-sb-tile { transition: none; }
 }
@@ -5783,12 +5805,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    miss the right one takes a sage ring for a moment before the next word. */
 .fc-ss-card { gap: 6px; padding: 18px 16px 22px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.fc-ss-word { margin: 0; color: var(--ink); font-size: 30px; line-height: 1.25; text-align: center; }
+.fc-ss-word { margin: 0; color: var(--ink); font-size: var(--game-word); line-height: 1.25; text-align: center; }
 /* Answer, then note: the English in ink at Pictures' 17px, the exception
    note under it smaller and grey, so the two never read as one. */
-.fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: 17px; line-height: 1.4; text-align: center; visibility: hidden; }
+.fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
 .fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
-.fc-ss-why { margin: 0; min-height: 1.4em; color: var(--faint); font-size: var(--fs-small); line-height: 1.4; text-align: center; visibility: hidden; }
+.fc-ss-why { margin: 0; min-height: 1.4em; color: var(--faint); font-size: var(--game-note); line-height: 1.4; text-align: center; visibility: hidden; }
 /* The same note under a missed exception in the end list. */
 .fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
 .fc-ss-why.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }

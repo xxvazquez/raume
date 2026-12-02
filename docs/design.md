@@ -1649,11 +1649,25 @@ one 56px row per word in order, a 28px tile saying how the link went
 hue, named for VoiceOver), the word at 17px with furigana over its romaji,
 the English trailing at 15px grey, hairlines inset to the text. Its Stats hue is slate.
 
-**Kana tiles** keeps Listening's toolbar and card: the English at 20px, a
+**Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
+`--game-word` 30px for a Japanese word asked (Speed sort, Listening's
+revealed word), `--game-prompt` 19px for an English prompt (Kana tiles,
+Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
+and Pictures' English, Kana tiles' written form), `--game-note` 13px for a
+note or the romaji. **The answer appears where the question was**: Kana
+tiles' slots fill with the right kana, Particles' circles and Verb form's
+capsule with the right form, all in the right answer's sage, popping in
+left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
+wrong pick stays beside it in coral, as a teacher's red pen leaves the
+mistake next to the fix.
+
+**Kana tiles** keeps Listening's toolbar and card: the English at 19px, a
 20px tint speaker under it, then one slot per kana — empty slots a soft
 `--group-ground` square (10px corners, up to 44px, shrinking together on a
 long word), filled ones the picked-tile section wash; right washes the row
-sage, wrong coral with Match's shake and the spelling shown under it. The
+sage, wrong coral with Match's shake, then the right kana fill the slots in
+sage, a misplaced tile coral in the bank, and the word as written and its
+romaji sit small under the slots on one line. The
 bank below the card is Match's white tiles made square (52px, 14px corners,
 the kana at 24px), a used tile dimmed in place so nothing shifts, laid out in
 **balanced rows** of at most five (6 → 3 + 3, 7 → 4 + 3; `data-cols` sets the
@@ -1667,18 +1681,20 @@ right washes it sage, wrong coral with the shake. The bank below is Kana
 tiles' white capsules sized to their words (44px tall, 12px corners, the
 Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
-order stays readable. The answer — "The sentence" in grey after a miss, the
-sentence at 19px, its romaji, ▶ — rises in under the line; a right answer
-shows only the romaji and ▶, since the line already reads as the sentence.
+order stays readable. The answer — "The sentence" in grey after a missed
+Build, the sentence at 19px, its romaji, ▶ — rises in under the line;
+anywhere the line already reads as the sentence (a right answer,
+Particles' and Verb form's filled blanks) only the romaji and ▶ follow.
 Their room is held, unseen, from the start in every exercise, so the
 choices under the card never drop when I answer (a miss in Build or
-Particles still grows by the sentence it adds). Its Stats hue is
+Build still grows by the sentence it adds). Its Stats hue is
 blue (puzzles' blue never shares the Game stats screen). Its **Particles**
 exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana
 wide: an outline while empty (the next one a thicker tint ring), my choice
-inside in particle blue once filled; marked, it fills sage or coral, a wrong
-one struck through with the right particle bold and small under it. Six
+inside in particle blue once filled; marked, every circle fills sage with
+the right particle, a wrong pick in front of it at .7em, coral and struck
+through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's capsules, particle blue, always in
 one order (は が を に で へ と も の から まで より か). **Verb form** draws the
 verb's blank as that circle made long — a capsule a few kana wide — and
