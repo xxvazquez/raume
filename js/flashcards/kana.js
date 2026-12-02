@@ -176,7 +176,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   // "o" and "oo" stay distinct. The si/ti/sya-style alternates in
   // kana-data.js are orthography, not vowels, and pass straight through.
   function normalizeKana(v) {
-    return String(v == null ? "" : v).trim().toLowerCase()
+    return window.RaumeStudy.kanaRomaji.foldWidth(v).trim().toLowerCase()
       .replace(/[āâ]/g, "aa").replace(/[īî]/g, "ii").replace(/[ūû]/g, "uu")
       .replace(/[ēê]/g, "ee").replace(/[ōô]/g, "oo")
       .replace(/ou/g, "oo");

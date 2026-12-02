@@ -1568,7 +1568,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     let lastSearchRows = 0;
     function runSearch(typed) {
       // An iPhone keyboard types a curly apostrophe (o’clock); the tables use '.
-      const q = input.value.trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
+      const q = window.RaumeStudy.kanaRomaji.foldWidth(input.value).trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
       // "n4" in the query, as a word of its own, is a level token ("n0":
       // words not on the JLPT lists): results
       // are that JLPT level's rows -- every one of them on its own ("n5"),

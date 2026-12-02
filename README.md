@@ -287,6 +287,8 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
   `kinen`, `deep fry` / `deep-fry`).
 - A Japanese keyboard's spellings count — `tu`, `si`, `sya`, `cch`, `nn`,
   `m` before b / p — and the particles は / へ / を take `ha` / `he` / `wo`.
+- Its full-width letters and digits (`ｔａｂｅ`, `３`) count as plain ones,
+  in answers and in search alike.
 - Type only the meaning, never its grey note; brackets are optional, and so
   is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or

@@ -1463,6 +1463,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function picTypedRight(w, typed) {
     var e = vocabIndex()[w.id];
     if (!e || !typed) return false;
+    typed = window.RaumeStudy.kanaRomaji.foldWidth(typed);
     if (typed === String(e.jpPlain).split(" / ")[0]) return true;
     if (/[a-z]/i.test(typed) && S.vocabIndex.checkAnswer(e, "jp-ro", typed)) return true;
     var fold = function (s) {

@@ -35,7 +35,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
 
   function normalizeAnswer(s, romaji) {
     // An iPhone keyboard types a curly apostrophe (o’clock) -- the same mark.
-    var v = String(s == null ? "" : s).replace(/[‘’ʼ`´]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
+    var v = window.RaumeStudy.kanaRomaji.foldWidth(s).replace(/[‘’ʼ`´]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
     // Sentence punctuation isn't meaningful for matching -- a phrase card whose
     // answer is "Onamae wa?" / "What is your name?" has to accept the same
     // words typed without the mark. Kept for the expected-answer *display*
