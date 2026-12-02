@@ -6307,6 +6307,12 @@ async function main() {
       && !document.querySelector("#fcPanelGames .fc-ss-card [data-tile], #fcPanelGames .fc-ss-card[data-tile]")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
+  check("a missed exception says why: かえる / はいる are u-verbs though they end in -eru / -iru, きれい a な-adjective though it ends in い; a regular word says nothing",
+    xw.sortWhy({ id: "v0150", answer: "かえる" }) === "A u-verb, though it ends in -eru"
+    && xw.sortWhy({ id: "v0738", answer: "はいる" }) === "A u-verb, though it ends in -iru"
+    && xw.sortWhy({ id: "v0525", answer: "きれい" }) === "A な-adjective, though it ends in い"
+    && xw.sortWhy({ id: "v0124", answer: "ゆでる" }) === "" && xw.sortWhy({ id: "v0119", answer: "すき" }) === ""
+    && !document.querySelector("#fcPanelGames .fc-ss-why"));
   const ssItem = () => xw.state.puzzle.items[Number(document.querySelector("#fcPanelGames .fc-ss-count").textContent.split(" of ")[0]) - 1];
   const ssFirst = ssItem();
   check("a wrong bucket: it washes coral, the right one takes a ring, a second goes on the clock -- and the English shows, the clock stopped, with Next", (() => {

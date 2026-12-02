@@ -538,7 +538,9 @@ confetti; reduced motion is honoured.
 - Sorting by tables, each bucket wears its table's tile and category
   colour; the word itself stays plain, so the colour never gives it away.
 - A wrong tap adds a second. Each answer shows the English with the clock
-  stopped; **Next** or Enter goes on.
+  stopped; **Next** or Enter goes on. A missed exception says why in one
+  grey line: かえる, はいる, しる are u-verbs though they end in -eru / -iru;
+  きれい, ゆうめい, きらい, とくい are な-adjectives though they end in い.
 
 </details>
 
