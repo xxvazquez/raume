@@ -28,9 +28,9 @@ and fixed glyphs keep their size, as iOS's do.
 
 - **Space Grotesk** is used in exactly one place — the `raume` wordmark in the
   desktop top bar (the phone has no wordmark row).
-- **The mark is Kitsune** — raume's mascot, a fox head folded from paper:
-  flat white and pale-blue planes, ink eyes and nose, on a `--tile-blue`
-  tile. It lives on the home-screen icon and the favicon only;
+- **The mark is a zebra and a shiba** — raume's two mascots cheek to cheek
+  under Mount Fuji on a blue ground, in the cute sticker style (soft dark
+  outline, rosy cheeks). It lives on the home-screen icon and the favicon only;
   the app itself shows no logo.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
@@ -1635,7 +1635,7 @@ so pale shapes (a daikon, bean sprouts) need no special ground. No
 gradients or filters; shading is a second flat fill (`fl()`), the outline
 drawn last on top (`ol()`). The tables are being redrawn into it one at a
 time -- Fruits, Vegetables, Meals & Dishes, Proteins &
-Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out, Animals, Nature, Weather & Seasons, Clothes, Shops & Shopping, Home, Everyday Things, Transport, Places, Famous Places, Capital Cities, Countries, Body & Health, People, School and Jobs so far (2026-12-02); the rest still wear the
+Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out, Animals, Nature, Weather & Seasons, Clothes, Shops & Shopping, Home, Everyday Things, Transport, Places, Famous Places, Capital Cities, Countries, Body & Health, People, School, Jobs and Family so far (2026-12-02); the rest still wear the
 earlier flat style. The English rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
