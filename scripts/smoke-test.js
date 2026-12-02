@@ -5216,7 +5216,7 @@ async function main() {
       && modes.map(r => r.value).join() === "crossword,arroword,wordsearch" && modes[0].checked
       && rows.join("|") === "Words from|JLPT level|Script|Word count"
       && panel.querySelector("#fcXwSource .fc-xw-menu-val").textContent === "Flashcards"
-      && panel.querySelector('.fc-gs-opt[data-pick="script"][aria-checked="true"]').dataset.value === "romaji"
+      && panel.querySelector('.fc-gs-opt[data-pick="script"][aria-checked="true"]').dataset.value === "hiragana"
       && !document.getElementById("fcGsStart").disabled && !!document.getElementById("fcGsStats");
   })());
   check("Words from, Script and Word count are one kind of row -- the value and ⌃⌄ -- and Script / Word count open the same glass menu of checkmark rows: a tap picks and closes it, Escape closes it", (() => {
@@ -5269,7 +5269,8 @@ async function main() {
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     return one && two && cleared && menu().hidden;
   })());
-  xwStart();
+  // The checks below type letters, so they play a romaji grid.
+  xwPick("script", "romaji");
   check("the Puzzles tab renders a puzzle once there are enough flashcard words -- never fewer than 6 of them",
     !!document.querySelector("#fcPanelCrosswords .fc-xw-grid") && xw.state.puzzle.placements.length >= 6);
   check("no element relies on an inline style=\"\" attribute here either (blocked by CSP style-src)", document.querySelectorAll("#fcPanelCrosswords [style]").length === 0);
@@ -5316,7 +5317,7 @@ async function main() {
         && !box.querySelector("[style]");
     }) && !!htp.sheetHtml("pictures", {}).match(/<svg/);
   })());
-  check("Romaji is the default script -- a beginner without kana memorized yet still gets a working puzzle -- and its cells skip the Japanese IME hint",
+  check("a Romaji puzzle's cells skip the Japanese IME hint",
     xw.state.script === "romaji"
     && !document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[lang="ja"]'));
   document.getElementById("fcXwReveal").click();
