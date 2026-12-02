@@ -323,8 +323,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<rect class="fc-bar-track" x="0" y="0" width="100" height="6" rx="3"></rect>' +
       (pct > 0 ? '<rect class="fc-bar-fill" x="0" y="0" width="' + Math.max(pct, 3) + '" height="6" rx="3"></rect>' : "") + "</svg>";
   }
-  // "in 8 minutes" for something imminent, "Tomorrow at 09:30" for something
-  // further out -- both straight off each card's real FSRS `due`.
+  // "in 8 minutes", "in 3 hours", "in 2 days" -- straight off a card's real
+  // FSRS `due`.
   function verboseUntil(now, ts) {
     var ms = ts - now.getTime();
     if (ms <= 0) return "now";
@@ -334,17 +334,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (hrs < 24) return "in " + hrs + " hour" + (hrs === 1 ? "" : "s");
     var days = Math.round(hrs / 24);
     return "in " + days + " day" + (days === 1 ? "" : "s");
-  }
-  function friendlyWhen(now, ts) {
-    var d = new Date(ts);
-    var time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
-    var startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
-    var dStart = new Date(ts); dStart.setHours(0, 0, 0, 0);
-    var dayDiff = Math.round((dStart.getTime() - startToday.getTime()) / 86400000);
-    if (dayDiff <= 0) return "Today at " + time;
-    if (dayDiff === 1) return "Tomorrow at " + time;
-    if (dayDiff < 7) return d.toLocaleDateString(undefined, { weekday: "long" }) + " at " + time;
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " at " + time;
   }
   // --- Dashboard: Today's rings and the streak strip ---------------------
   // Apple Fitness, not a points game: three rings to close each day, outer

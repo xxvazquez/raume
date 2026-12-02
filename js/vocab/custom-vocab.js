@@ -520,8 +520,8 @@ window.RaumeStudy.customVocab = (function () {
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,
-    isSignedIn: isSignedIn, tableExists: tableExists,
-    customTables: customTables, customRows: customRows, hasAny: hasAny,
+    isSignedIn: isSignedIn,
+    customTables: customTables, customRows: customRows,
     DEFAULT_CATEGORY: DEFAULT_CATEGORY,
     sanitize: sanitize, GUEST_KEY: GUEST_KEY
   };

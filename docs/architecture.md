@@ -195,7 +195,7 @@ flowchart LR
   `writeCharsFor(entry, direction)` picks one, `store.isWriteDirection(d)` tells
   the two apart from the typed four. Both are off by default (`enabled_en_wr`,
   `enabled_en_wk`, false when absent) and their cards are added beside the others when a word is added, plus
-  `dataOps.ensureWritingCards()` backfills words already in study when one is
+  `ensureWritingCards()` in data-ops.js backfills words already in study when one is
   switched on and after each sign-in fetch. Remotely the written rows go up in
   their own upsert, so a project whose `flashcards_direction_check` predates it
   still adds the word; switching it on there reports that `schema.sql` needs

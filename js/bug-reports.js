@@ -558,6 +558,6 @@ window.RaumeStudy.bugReports = (function () {
   return { open: open, close: close, currentScreen: currentScreen, reportsText: reportsText,
     // Tests plug in their own device store ({ get, put } returning promises)
     // and their own sign-out.
-    __testHooks: { loadLocal: loadLocal, listReports: listReports, deviceLine: deviceLine, setBackend: function (b) { backend = b; },
+    __testHooks: { setBackend: function (b) { backend = b; },
       setPlainSignOut: function (f) { var old = plainSignOut; plainSignOut = f; return old; } } };
 })();

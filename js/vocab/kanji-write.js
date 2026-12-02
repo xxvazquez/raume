@@ -282,7 +282,7 @@ window.RaumeStudy.kanjiWrite = (function () {
   function close() { st = null; }
 
   return {
-    parsePath: parsePath, resample: resample, judge: judge, nextKanjiId: nextKanjiId,
+    parsePath: parsePath, resample: resample, judge: judge,
     open: start, submit: submit, isOpen: isOpen, close: close, OUTLINE_KEY: OUTLINE_KEY
   };
 })();
