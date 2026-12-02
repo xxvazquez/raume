@@ -763,9 +763,11 @@ Installable and offline-capable once visited.
   `scripts/generate-launch-images.py` into `icons/launch/`.
 - The service-worker cache is named `raume-<sha>` — one per deploy, previous one
   dropped on activate. Installing a new deploy copies every file whose URL
-  (content hash) didn't change over from the previous cache, and the icons and
-  fonts too (stale-while-revalidate refreshes those); only the page, the
-  manifest and changed files are downloaded. Only the precache list in `sw.js`
+  (content hash) didn't change over from the previous cache, and the fonts
+  too (stale-while-revalidate refreshes those); the page, the manifest, the
+  icons and changed files are downloaded. The icons are always refetched
+  because the browser seldom requests them through the worker, so a copied
+  old icon would otherwise stay forever. Only the precache list in `sw.js`
   has to stay in sync with what `index.html` requests.
 - Opening the app is network-first (the newest page names the newest asset
   URLs), but waits at most 3 s (`NAV_TIMEOUT_MS`): on a weak signal it opens
