@@ -187,6 +187,13 @@ per section, the deep shade of its soft tone, so it stays in the family
 (the same values as `-strong`; the light shade in dark). Each clears 4.5:1
 on the card and the grouped ground.
 
+### Shape views (off for now)
+
+Every Vocabulary table opens as its plain list: the shape views below are
+switched off (`SHAPE_VIEWS_ON` in `js/vocab/render.js`) and the drawings
+live only in the Pictures game. Their code and styles are kept as they were,
+so the sections below describe them for when they come back.
+
 ### Calendar view
 
 A table whose content is a calendar (`view: "calendar"` — Days of the Month)

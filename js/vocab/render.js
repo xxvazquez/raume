@@ -893,6 +893,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="min-en">' + esc(String(row.english).split(',')[0]) + '</span>' +
       '<span class="shape-ans"><span class="min-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
+  // Shape views are switched off for now: every table opens as its plain
+  // list and the drawings stay in the Pictures game. The views' code below
+  // is kept as it was, so turning this back on brings them all back.
+  var SHAPE_VIEWS_ON = false;
+  function viewOf(t) { return SHAPE_VIEWS_ON && t ? t.view : undefined; }
   // The segment that turns each shape view on, beside List.
   var SHAPE_VIEWS = { calendar: 'Calendar', months: 'Year', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', pictures: 'Pictures', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
   // Which view a shape-view table opens in, per device (raume-table-views:
@@ -1207,7 +1212,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // `section` (optional) is the table it sits in, for a shape view's cell.
   vocab.rowHtml = function (row, section) {
     var t = section && tableById[section.dataset.table];
-    return rowsHtmlFor([row], t && t.view);
+    return rowsHtmlFor([row], viewOf(t));
   };
   // Column-visibility items for a table's ⋯ menu -- the same set as the
   // reference Options sheet's switches (index.html). An iOS segmented control is
@@ -1356,7 +1361,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     tableById[t.id] = t;
     return sectionMarkup({
       id: t.id, title: t.title, category: t.category, section: sectionOf(t.category), tableClass: t.tableClass,
-      rowsHtml: '', view: t.view,
+      rowsHtml: '', view: viewOf(t),
       controls: { addTable: true, print: true },
       sectionClass: 'page-hidden rows-pending', collapsed: true, defaultSort: !isAuthored(t) && !t.groupBy
     });
@@ -1391,7 +1396,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var tbody = section.querySelector('tbody');
     if (!tbody) return false;
     var t = tableById[section.dataset.table];
-    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), t && t.view, t && t.groupBy);
+    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), viewOf(t), t && t.groupBy);
     for (var i = 0; i < tbody.rows.length; i++) tbody.rows[i].dataset.originalIndex = i;
     // What a row's state says about it (known / tricky wash, level filter,
     // hidden columns, its flashcard toggle) is applied by whoever owns it.
