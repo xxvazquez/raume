@@ -762,13 +762,12 @@ Installable and offline-capable once visited.
   refreshes the cache for next time. `notes-frame.html` (the Notes page's
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
-- App icons and the favicon are generated from `logo.png` (the master mark:
-  Kitsune, a folded-paper fox head, on a transparent canvas) by
-  `scripts/generate-icons.py`: cropped to its bounding box, padded square,
-  centred optically on an opaque `--tile-blue` (`#7093be`) tile at ~60% — 192/512
-  plain, 192/512 maskable (inside the 80% safe zone), a 180 for iOS, and a 48px
-  `favicon.png`. `logo.png` itself is not served. Rerun the script after editing
-  `logo.png`; it needs Pillow + NumPy (dev-time only).
+- App icons and the favicon are generated from `logo.png` (the master icon:
+  the zebra and shiba under Mount Fuji, a full-bleed 1024px square with its
+  own blue ground) by `scripts/generate-icons.py`: scaled to each size and
+  reduced to a 256-colour palette — 192/512 plain, 192/512 maskable, a 180 for
+  iOS, and a 48px `favicon.png`. `logo.png` itself is not served. Rerun the
+  script after editing `logo.png`; it needs Pillow (dev-time only).
 
 ## Development
 
@@ -777,7 +776,7 @@ npm run validate            # check every JS file parses + the vocab data is wel
 npm install && npm test     # render the page in jsdom and exercise it; runs the SW test too
 node scripts/smoke-test.js games   # just one area: reference | flashcards | games
 npm run generate:vocab-ids  # assign ids to any new vocab rows
-npm run generate:icons      # rebuild the favicon + PWA icons from logo.png (Pillow + NumPy)
+npm run generate:icons      # rebuild the favicon + PWA icons from logo.png (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
 ```
