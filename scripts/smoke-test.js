@@ -5307,7 +5307,7 @@ async function main() {
   })());
   check("How to play covers every puzzle and game, each Sentences exercise and Pictures' Type it: two or three steps, each a drawing with a title and one line", (() => {
     const htp = window.RaumeStudy.flashcards.howToPlay, box = document.createElement("div");
-    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["pictures"], ["pictures", { answer: "type" }], ["kanatiles"], ["oddone"], ["speedsort"], ["wordchain"],
+    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["pictures"], ["pictures", { answer: "type" }], ["kanatiles"], ["speedsort"], ["wordchain"],
       ["sentences", { exercise: "build" }], ["sentences", { exercise: "particles" }], ["sentences", { exercise: "verbform" }], ["sentences", { exercise: "meaning" }]];
     return cases.every(([m, o]) => {
       box.innerHTML = htp.sheetHtml(m, o);
@@ -5657,7 +5657,7 @@ async function main() {
     const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
-    return puzzles === "crossword|arroword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|oddone|speedsort|wordchain|sentences"
+    return puzzles === "crossword|arroword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
       && /Pair each word/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
       && puzzlesTiled && tiled("#fcPanelGames");
@@ -6254,65 +6254,6 @@ async function main() {
   xwPick("exercise", "build");
   xwPick("mode", "listening");
 
-  console.log("Flashcards: Odd one out");
-  check("Odd one out sets are three words from one table and one from another -- and a word in two tables (or sharing its English with one) never plays", (() => {
-    const w = (id, clue, answer, tableId) => ({ id, clue, answer, tableId });
-    const words = [w("a1", "apple", "ringo", "A"), w("a2", "peach", "momo", "A"), w("a3", "grapes", "budo", "A"), w("a4", "tea", "cha", "A"),
-      w("b1", "shoe", "kutsu", "B"), w("b2", "hat", "boshi", "B"), w("b3", "tea", "ocha", "B")];
-    const p = xw.buildOddOne(words, 20);
-    const single = xw.buildOddOne(words.filter(x => x.tableId === "A"), 5);
-    return p.questions.length === 20 && p.questions.every(q => {
-      const odd = q.words[q.odd], rest = q.words.filter((x, i) => i !== q.odd);
-      return q.words.length === 4 && rest.every(x => x.tableId === q.baseTable) && odd.tableId === q.oddTable && q.oddTable !== q.baseTable
-        && q.words.every(x => x.clue !== "tea");
-    }) && single.questions.length === 0;
-  })());
-  xwPick("mode", "oddone");
-  const ooTables = ["Fruits", "Vegetables", "Drinks", "Family"].map(n => window.RaumeStudy.data.vocabularyTables.find(t => t.title === n).id);
-  xw.state.source = "table"; xw.state.tables = ooTables.slice(); xw.state.puzzle = null;
-  window.RaumeStudy.flashcards.render();
-  const ooQ = () => xw.state.puzzle.questions[xw.state.puzzle.questions.findIndex((q, i) => i === Number(document.getElementById("fcLsCount").textContent.split(" / ")[0]) - 1)];
-  check("an Odd one out set: the question, four word tiles with their English hidden, a counter", (() => {
-    const tiles = [...document.querySelectorAll("#fcPanelGames .fc-oo-word")];
-    return tiles.length === 4 && tiles.every(t => t.querySelector(".fc-oo-en").hidden)
-      && /doesn’t belong/.test(document.querySelector("#fcPanelGames .fc-oo-ask").textContent)
-      && document.getElementById("fcLsCount").textContent === "1 / " + xw.state.puzzle.questions.length
-      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
-  })());
-  const ooFirst = ooQ();
-  check("a wrong pick: ✕ on it, ✓ on the odd one, every English shown, the tables named, and Next waits", (() => {
-    document.querySelector('#fcPanelGames .fc-oo-word[data-i="' + ((ooFirst.odd + 1) % 4) + '"]').click();
-    const tiles = [...document.querySelectorAll("#fcPanelGames .fc-oo-word")];
-    const reveal = document.querySelector("#fcPanelGames .fc-oo-reveal").textContent;
-    return tiles[ooFirst.odd].classList.contains("fc-mt-right") && tiles[(ooFirst.odd + 1) % 4].classList.contains("fc-ls-chosen-wrong")
-      && tiles.every(t => !t.querySelector(".fc-oo-en").hidden && t.disabled)
-      && / is .+ — the rest are .+\./.test(reveal) && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
-  })());
-  document.querySelector("#fcPanelGames .fc-ls-next").click();
-  await fastGamePauses(window, async () => { for (let k = 0; k < 40 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
-    const before = document.getElementById("fcLsCount").textContent;
-    document.querySelector('#fcPanelGames .fc-oo-word[data-i="' + ooQ().odd + '"]').click();
-    for (let waited = 0; waited < 4000; waited += 25) {
-      if (document.querySelector("#fcPanelGames .fc-mt-done") || document.getElementById("fcLsCount").textContent !== before) break;
-      await new Promise(r => setTimeout(r, 25));
-    }
-  } });
-  check("a right pick moves on by itself; the end scores it, lists the odd one you missed, and logs an oddone game", (() => {
-    const done = document.querySelector("#fcPanelGames .fc-mt-done");
-    const n = xw.state.puzzle.questions.length;
-    const last = window.RaumeStudy.flashcards.puzzleRuns.live("oddone").pop();
-    return !!done && done.querySelector(".fc-mt-done-time").textContent === (n - 1) + " / " + n
-      && !!last && last.right === n - 1 && last.missed.join() === String(ooFirst.words[ooFirst.odd].id);
-  })());
-  xwSource([ooTables[0]]);
-  check("from a single table the setup screen says it needs two or more themed tables, and Start stays off", (() => {
-    const why = document.querySelector("#fcPanelGames .fc-gs-why");
-    return !!why && /two or more themed tables/.test(why.textContent) && document.getElementById("fcGsStart").disabled
-      && !document.querySelector("#fcPanelGames .fc-oo-word");
-  })());
-  xwSource("flashcards");
-  xwPick("mode", "listening");
-
   console.log("Flashcards: Speed sort");
   check("Speed sort offers only the sorts the words can fill -- tables from two or three tables, い / な, u / ru (+ irregular) -- in English names", (() => {
     const w = (id, tableId) => ({ id, clue: id, answer: id, tableId });
@@ -6421,7 +6362,7 @@ async function main() {
   check("Word chain: the first word in the trail, \"Starts with\" its last kana, a field to type in, Hint, and Skip in ⋯ -- nothing to tap instead", (() => {
     const p = xw.state.puzzle;
     const menu = [...document.querySelectorAll("#fcPanelGames .fc-xw-menu-item")].map(b => b.textContent).join("|");
-    return !!p.start && wcEl(".fc-wc-kana").textContent === p.start.tail && !document.querySelector("#fcPanelGames .fc-oo-word")
+    return !!p.start && wcEl(".fc-wc-kana").textContent === p.start.tail
       && document.querySelectorAll("#fcPanelGames .fc-wc-chip").length === 1 && wcEl(".fc-wc-chip-en").textContent === p.start.clue && !!wcEl(".fc-wc-field") && !!document.getElementById("fcXwHint")
       && !document.querySelector('#fcPanelGames [data-pick="script"]') && /^New game\|Skip this link\|How to play/.test(menu)
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
@@ -6676,9 +6617,21 @@ async function main() {
     const sel = document.getElementById("fcStMode");
     const segs = [...sel.options].map(o => o.textContent);
     return !panel.hidden && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Game stats"
-      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Pictures|Kana tiles|Odd one out|Speed sort|Word chain|Sentences"
+      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Pictures|Kana tiles|Speed sort|Word chain|Sentences"
       && sel.value === "listening" && panel.querySelector(".fc-st-modes .fc-xw-title-text").textContent === "Listening"
       && /accuracy/.test(panel.querySelector(".fc-st-hero").textContent) && /Reset Listening stats/.test(panel.textContent);
+  })());
+  check("Odd one out is gone from Games, but its logged games keep their stats: in the menu while they exist, no Practise these, gone after Reset", (() => {
+    const runs = window.RaumeStudy.flashcards.puzzleRuns, stats = window.RaumeStudy.flashcards.puzzleStats;
+    const gone = ![...document.querySelectorAll("#fcPanelGames [data-mode], #fcPanelGames option")].some(o => /oddone|Odd one out/.test(o.value + o.textContent));
+    runs.record({ mode: "oddone", n: 10, ms: 30000, right: 8, setup: "flashcards|native|10", missed: [] });
+    stats.open("games", "oddone");
+    const panel = document.getElementById("fcPanelStats"), sel = document.getElementById("fcStMode");
+    const listed = [...sel.options].some(o => o.value === "oddone") && sel.value === "oddone" && !document.getElementById("fcStPractise");
+    runs.reset("oddone");
+    stats.open("games", "listening");
+    const after = ![...document.getElementById("fcStMode").options].some(o => o.value === "oddone");
+    return gone && listed && after && !!panel;
   })());
   (sel => { sel.value = "match"; sel.dispatchEvent(new window.Event("change")); })(document.getElementById("fcStMode"));
   check("Match stats: best pace, a trend line once there are two games, a personal best per setup that opens its history, and Tricky words with Practise these", (() => {

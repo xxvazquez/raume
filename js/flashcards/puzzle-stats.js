@@ -19,6 +19,12 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     puzzles: [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"]],
     games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
   };
+  // A game that's gone from Games (Odd one out, 2026-12) keeps its stats:
+  // it stays in the menu while it has games logged, with nothing to play.
+  var RETIRED = { oddone: true };
+  function modesOf(kind) {
+    return MODES[kind].filter(function (m) { return !RETIRED[m[0]] || runs().live(m[0]).length; });
+  }
   var SCRIPTS = { romaji: "Romaji", native: "Japanese", hiragana: "Hiragana", katakana: "Katakana", kana: "Kana", typed: "Typed",
     both: "Polite and casual", polite: "Polite", casual: "Casual" };
   var PRACTISE_WORDS = 20;
@@ -37,7 +43,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   // Opens on a style: the one asked for, else the one I played last.
   function open(kind, mode) {
     view.kind = kind;
-    var modes = MODES[kind].map(function (m) { return m[0]; });
+    var modes = modesOf(kind).map(function (m) { return m[0]; });
     if (modes.indexOf(mode) === -1) {
       var last = runs().live().filter(function (r) { return modes.indexOf(r.mode) !== -1; }).pop();
       mode = last ? last.mode : modes[0];
@@ -205,7 +211,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     }).join("");
     // The action is the card's last row, tint text -- iOS Settings' way.
     return group("Tricky words", rows +
-      (practise.length >= 6
+      (practise.length >= 6 && !RETIRED[view.mode]
         ? '<button type="button" class="set-row set-action" id="fcStPractise">Practise these in ' + esc(modeName(view.mode)) + "</button>"
         : ""));
   }
@@ -221,7 +227,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       // names were past what a phone's segmented control can hold.
       '<label class="fc-xw-title fc-st-modes"><span class="fc-xw-title-text">' + esc(modeName(view.mode)) + "</span>" + TITLE_CHEVRON +
       '<select class="fc-xw-pick-select" id="fcStMode" aria-label="' + (view.kind === "games" ? "Game" : "Puzzle") + '">' +
-      MODES[view.kind].map(function (m) {
+      modesOf(view.kind).map(function (m) {
         return '<option value="' + m[0] + '"' + (m[0] === view.mode ? " selected" : "") + ">" + esc(m[1]) + "</option>";
       }).join("") + "</select></label>" +
       (st.played
@@ -255,6 +261,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
         confirm: "Reset Stats",
         onConfirm: function () {
           runs().reset(mode);
+          // A retired game with nothing left leaves the menu: on to the first.
+          if (RETIRED[mode]) { view.mode = modesOf(view.kind)[0][0]; view.open = null; }
           render(panel);
         }
       });

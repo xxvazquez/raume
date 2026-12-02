@@ -536,7 +536,7 @@ and Help.
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
   reference list, Library's table rows and Speed sort's
   table buckets (tile over the name on a 14% wash). Never on a word being
-  answered — in Match or Odd one out a shared hue would be the answer.
+  answered — in Match or Speed sort a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
   desktop): a category header is 12px / 500 in secondary grey (`--muted`), inset
   16px to line up with the row content; a collapsed row title is 14px / 400 in
@@ -644,12 +644,12 @@ and Help.
   and each phrase held whole in a no-wrap `.jp-phrase` — a ruby is a break
   point of its own, so `<wbr>` alone still split と言 / います.
 - **A kanji always carries its furigana**, wherever a word is shown: the
-  reference tables, every puzzle and game (Match tiles, Odd one out, Speed
+  reference tables, every puzzle and game (Match tiles, Speed
   sort, Listening's answer, Word chain's trail, card and hints), Library,
   My words and Stats' Tricky words. The only bare characters are a Kanji
   table's own rows: their readings sit beside them, and a kanji card asks
   for the reading. In a line of text the word sits on the text's baseline.
-  Words set side by side (Match's Japanese tiles, Odd one out, Pictures' word
+  Words set side by side (Match's Japanese tiles, Pictures' word
   choices, Word chain's trail and finished chain) each keep room for
   furigana, so a kana word and a kanji word share one baseline and
   whatever sits under them one line.
@@ -1649,13 +1649,6 @@ one 56px row per word in order, a 28px tile saying how the link went
 hue, named for VoiceOver), the word at 17px with furigana over its romaji,
 the English trailing at 15px grey, hairlines inset to the text. Its Stats hue is slate.
 
-**Odd one out** keeps Listening's toolbar: a quiet "Which one doesn’t
-belong?" over a 2 × 2 of Match's white tiles, each word centred at 20px;
-answering drops each word's English under it (13px grey) and marks the
-tiles as Listening's choices do — the odd one sage with ✓, a wrong pick
-coral with ✕ — then one line under the grid names the tables. Its Stats
-hue is amber.
-
 **Kana tiles** keeps Listening's toolbar and card: the English at 20px, a
 20px tint speaker under it, then one slot per kana — empty slots a soft
 `--group-ground` square (10px corners, up to 44px, shrinking together on a
@@ -1717,7 +1710,7 @@ wrong pick. The end card is Match's; the missed words sit under it as Word
 chain's chain does (`missedListHtml`) — a list header with no colon
 ("Words to listen to again"), then their own inset-grouped white card of
 hairline rows: a round grey speaker, the word and its reading, the English
-trailing. Kana tiles, Odd one out and Speed sort list theirs the same way,
+trailing. Kana tiles and Speed sort list theirs the same way,
 never as rows inside the result card; a word missed twice is listed once.
 
 Saved as a PDF (`js/flashcards/puzzle-pdf.js`), a puzzle is a worksheet drawn

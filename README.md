@@ -457,7 +457,7 @@ sit beside the grid.
 
 ### Games
 
-**Match**, **Listening**, **Pictures**, **Kana tiles**, **Odd one out**, **Speed sort**,
+**Match**, **Listening**, **Pictures**, **Kana tiles**, **Speed sort**,
 **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. On a keyboard,
 arrows move, Enter or Space picks and 1–4 picks a choice. Switching tab
 pauses a game; coming back finds it where I left it, and nothing else (a
@@ -525,15 +525,6 @@ confetti; reduced motion is honoured.
 - Spell the word from a bank of its kana plus 3 look-alike decoys.
 - Tap a placed tile to take it back. A miss (or **Show answer**) shows the
   spelling and the word comes back at the end. Hiragana or katakana only.
-
-</details>
-
-<details>
-<summary><b>Odd one out</b></summary>
-
-- Four words, three from one table: tap the odd one. Answering names the
-  tables ("*imoto* is Family — the rest are Drinks").
-- Needs two or more themed tables.
 
 </details>
 
@@ -614,6 +605,8 @@ confetti; reduced motion is honoured.
 - **Tricky words** — words missed in two or more games; **Practise these**
   plays just them.
 - **Reset** — clears that style's stats on every device, after asking.
+- **Odd one out** left Games (2026-12): Speed sort's *Tables* asks the same
+  thing. Its logged games stay in Game stats until I reset them.
 
 Nothing here touches my flashcard schedule.
 
