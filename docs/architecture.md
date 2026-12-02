@@ -676,7 +676,8 @@ art/mascot/             the zebra and shiba artwork (PNG), not served: cheek-to-
                         blue) and its variations -- blushing, smiling, chatting, studying,
                         beach, dancing, onigiri, hug, winter, writing, jumping, gaming,
                         music, travel, ramen, surprised, rainy, sakura, tree-nap,
-                        sunglasses, sick
+                        sunglasses, sick; logo-tree-nap is a candidate icon (its own
+                        rounded tile, so it would need the tile trimmed off to replace logo.png)
 scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
                         note_kit.py (builds lesson notes for the Notes page)
 private-notes/          gitignored: my own lesson files and the notes they build
