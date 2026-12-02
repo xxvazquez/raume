@@ -1619,10 +1619,19 @@ it sits straight on whatever holds it -- the white card, a tile's grey, a
 choice's white tile -- since a grey square inside those only read as a box.
 In dark it keeps a light well (`#c3c7cf`, never a dark grey, where the
 panda's ears and the gorilla would vanish), like a photo; a picture choice
-is then that grey instead of the dark tile. The drawings (`data/pictures.js`) share one flat style:
-soft fills from muted natural colours, a 1.5px cool hairline (`#d5d9df`)
-only on white shapes, one faint ground shadow, no outlines or gradients. The English
-rises in under the card once answered.
+is then that grey instead of the dark tile. The drawings (`data/pictures.js`) are
+illustrations in one sticker style: every shape has a soft dark-brown
+outline (`#3b2f2b`, 2.4 units at the 100-unit frame, round joins), a base
+colour, one shade on the side away from the light (lower right) and a small
+white highlight, over one faint ground shadow. Shapes are rounded and
+chunky, colours warm and natural (a red apple is red), things are the
+Japanese version (kabocha, negi, nashi), and animals are little characters
+with faces. The outline is what keeps a drawing whole on the dark well too,
+so pale shapes (a daikon, bean sprouts) need no special ground. No
+gradients or filters; shading is a second flat fill (`fl()`), the outline
+drawn last on top (`ol()`). The tables are being redrawn into it one at a
+time -- Fruits and Vegetables first (2026-12-02); the rest still wear the
+earlier flat style. The English rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's

@@ -504,7 +504,7 @@ confetti; reduced motion is honoured.
   Words read as written — kanji with furigana, kana as they are, a verb in
   its dictionary form, no romaji.
   The English only shows once I've answered.
-- Only words with a picture play — raume's own drawings (`data/pictures.js`),
+- Only words with a picture play — raume's own illustrations (`data/pictures.js`, outlined and shaded),
   food, kitchen, tastes and textures, animals, clothes, transport, weather,
   nature, places, the body, the home, everyday things, shops, eating out,
   free time, people, family, jobs, school, greetings (the moment each is
