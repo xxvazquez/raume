@@ -1044,11 +1044,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       splitEl.setAttribute("aria-label", (Math.abs(d) / 1000).toFixed(1) + " seconds " + (ahead ? "ahead of" : "behind") + " your best");
       splitEl.hidden = false;
     }
-    // Pause only means something mid-round: dimmed on a break or at the end.
+    // Pause only means something mid-round: dimmed on a break, at the end,
+    // and before the first tap (no clock running, nothing to pause).
     function setPhase(ph) {
       phase = ph;
       var btn = document.getElementById("fcMtPause");
-      if (btn) btn.disabled = ph !== "play";
+      if (btn) btn.disabled = ph !== "play" || !started;
     }
     function elapsed() { return acc + (runAt === null ? 0 : Date.now() - runAt) + penalty; }
     function run() {
@@ -1109,13 +1110,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       next.focus();
     }
     function pause() {
-      if (phase !== "play" || !boardEl.isConnected) return;
+      if (phase !== "play" || !started || !boardEl.isConnected) return;
       setPhase("paused");
       halt();
       select(null);
       showPauseCard(boardEl, formatClock(elapsed()),
         p.rounds.length > 1 ? "Round " + (round + 1) + " of " + p.rounds.length : "", {
-        resume: function () { hidePauseCard(boardEl); setPhase("play"); if (started) run(); },
+        resume: function () { hidePauseCard(boardEl); setPhase("play"); run(); },
         restart: restart,
         end: endEarly
       });
@@ -1176,7 +1177,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     boardEl.addEventListener("click", function (e) {
       var tile = e.target.closest(".fc-mt-tile");
       if (!tile || tile.disabled || phase !== "play") return;
-      if (runAt === null) { started = true; run(); }
+      if (!started) { started = true; setPhase("play"); }
+      if (runAt === null) run();
       // Nothing picked yet, or another tile on the same side: (re)pick it.
       // Tapping the picked tile again lets it go.
       if (!selected || selected.dataset.side === tile.dataset.side) {

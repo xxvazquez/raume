@@ -5748,6 +5748,12 @@ async function main() {
     return !!best && best.ms > 0 && best.pairs >= 5 && best.pairs <= 6;
   })());
   await (async () => {
+    const pauseBtn = document.getElementById("fcMtPause");
+    const offBefore = pauseBtn.disabled;
+    document.dispatchEvent(new window.Event("visibilitychange"));
+    pauseBtn.click();
+    check("before the first tap there is nothing to pause: ⏸ is dimmed and leaving brings no Paused card",
+      offBefore && !document.querySelector("#fcPanelGames .fc-mt-pause"));
     mtTile("l", 0).click(); mtTile("r", 0).click();
     await new Promise(r => setTimeout(r, 120));
     document.getElementById("fcMtPause").click();
