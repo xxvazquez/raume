@@ -5093,13 +5093,14 @@ async function main() {
     && xw.isGiveaway("トイレットペーパー", "toirettopepa", "toilet paper") && !xw.isGiveaway("キャベツ", "kyabetsu", "cabbage")
     && !xw.isGiveaway("こうちゃ", "kocha", "black tea") && !xw.isGiveaway("みず", "mizu", "water")
     && !xw.isGiveaway("ナイフ", "naifu", "fork"));
-  check("the word pool only ever offers pure kana, 2-10 characters, deduplicated by reading", (() => {
+  check("the word pool only ever offers pure kana, 2-10 characters, one entry per word", (() => {
     const biggest = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass !== "vocab-sentences").sort((a, b) => b.rows.length - a.rows.length)[0];
     const pool = xw.tableWordPool([biggest.id]);
-    const seen = new Set();
+    const seen = new Set(), index = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
     return pool.length > 0 && pool.every(w => {
-      if (seen.has(w.answer)) return false;
-      seen.add(w.answer);
+      const key = w.answer + "|" + index[w.id].jpPlain;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return /^[ぁ-ゖァ-ー]+$/.test(w.answer) && w.answer.length >= 2 && w.answer.length <= 10;
     });
   })());
@@ -5821,14 +5822,30 @@ async function main() {
   // what it was asked to say; the choice logic is what's tested.
   const speech = window.RaumeStudy.shared.speech, realSpeak = speech.speak, spoken = [];
   speech.speak = t => spoken.push(t);
-  check("Listening questions: the right word plus 3 wrong choices, never two with the same English, from the same table first", (() => {
+  const meanings = c => c.toLowerCase().split(/,\s+(?![^(]*\))/).map(m => m.replace(/^to\s+/, "").trim());
+  const sharesMeaning = (a, b) => meanings(a.clue).some(m => meanings(b.clue).includes(m));
+  check("Listening questions: the right word plus 3 wrong choices, never two sharing a meaning, from the same table first", (() => {
     const pool = xw.tableWordPool(xw.state.tables.length ? xw.state.tables : [1]);
     const p = xw.buildListening(pool, 10);
     return p.questions.length === Math.min(10, pool.length) && p.questions.every(q => {
-      const en = q.choices.map(c => c.clue.toLowerCase());
-      return q.choices.length === 4 && q.choices.indexOf(q.word) !== -1 && new Set(en).size === 4
-        && q.choices.filter(c => c.tableId === q.word.tableId).length === Math.min(4, pool.filter(w => w.tableId === q.word.tableId).length);
+      const clash = q.choices.some((a, i) => q.choices.some((b, j) => i < j && sharesMeaning(a, b)));
+      // Another table's word only once the same table has no fitting one left.
+      const spare = pool.some(w => w.tableId === q.word.tableId && q.choices.indexOf(w) === -1 && !q.choices.some(c => sharesMeaning(c, w)));
+      return q.choices.length === 4 && q.choices.indexOf(q.word) !== -1 && !clash
+        && (!spare || q.choices.every(c => c.tableId === q.word.tableId));
     });
+  })());
+  check("Listening never pairs やさしい (easy) with かんたん (easy, simple), and Match never puts two words sharing a meaning in one round", (() => {
+    const pool = xw.tableWordPool([6]);
+    const yasashii = pool.find(w => w.answer === "やさしい"), kantan = pool.find(w => w.answer === "かんたん");
+    const p = xw.buildListening(pool, pool.length);
+    const m = xw.buildMatch(pool, pool.length);
+    return !!yasashii && !!kantan && p.questions.every(q => !(q.choices.includes(yasashii) && q.choices.includes(kantan)))
+      && m.rounds.every(r => !r.some((a, i) => r.some((b, j) => i < j && sharesMeaning(a, b))));
+  })());
+  check("two words that only share a reading both play: 切る and 着る", (() => {
+    const kiru = xw.tableWordPool([7]).filter(w => w.answer === "きる");
+    return kiru.length === 2 && kiru[0].clue !== kiru[1].clue;
   })());
   document.body.classList.remove("ja-voice-ready");
   document.querySelector('.fc-tab[data-tab="games"]').click();
@@ -6389,6 +6406,8 @@ async function main() {
     return !!n && n.tail === n.key.slice(-2, -1) && !wcDict.all.some(w => w.tail === "ん")
       && /<u>.<\/u>[んン]$/.test(xw.chainWordHtml(n, true));
   })());
+  check("a particle is never a しりとり word (は, から, だけ), but a one-kana noun is (手)", !wcDict.all.some(w => ["は", "から", "だけ", "も"].includes(w.written))
+    && wcDict.all.some(w => w.written === "手"));
   const wcEl = sel => document.querySelector("#fcPanelGames " + sel);
   const wcType = text => {
     const f = wcEl(".fc-wc-field");
