@@ -5820,17 +5820,28 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    then the buckets as a row of Match's white tiles (2 or 3 across). The
    bucket I tapped washes sage (right) or coral with a shake (wrong); on a
    miss the right one takes a sage ring for a moment before the next word. */
-.fc-ss-card { gap: 6px; padding: 18px 16px 22px; }
+.fc-ss-card { gap: 6px; padding: 14px 16px 16px; }
+/* The reading over the word needs its own air under the count. */
+.fc-ss-count + .fc-ss-word { margin-top: 8px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .fc-ss-word { margin: 0; color: var(--ink); font-size: var(--game-word); line-height: 1.25; text-align: center; }
 /* Answer, then note: the English in ink at Pictures' 17px, the exception
    note under it smaller and grey, so the two never read as one. */
 .fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
 .fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
-.fc-ss-why { margin: 0; min-height: 1.4em; color: var(--faint); font-size: var(--game-note); line-height: 1.4; text-align: center; visibility: hidden; }
+.fc-ss-next-row { flex-direction: column; align-items: center; gap: 10px; }
+.fc-ss-why { display: none; margin: 0; color: var(--muted); font-size: var(--game-note); line-height: 1.4; text-align: center; }
 /* The same note under a missed exception in the end list. */
 .fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
-.fc-ss-why.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
+.fc-ss-why.fc-ss-en-shown { display: block; animation: fc-fb-rise .3s ease-out both; }
+/* Word-class bins in their group's colour: a light wash, the label in the
+   group's ink. A pick's sage / coral (below) still wins. */
+.fc-ss-bucket[data-group="godan"] { --grp: var(--verb-godan-ink); }
+.fc-ss-bucket[data-group="ichidan"] { --grp: var(--verb-ichidan-ink); }
+.fc-ss-bucket[data-group="irregular"] { --grp: var(--irregular-ink); }
+.fc-ss-bucket[data-group="i"] { --grp: var(--adj-i-ink); }
+.fc-ss-bucket[data-group="na"] { --grp: var(--adj-na-ink); }
+.fc-ss-bucket[data-group] { background: color-mix(in srgb, var(--grp) 13%, var(--paper)); color: var(--grp); box-shadow: none; font-weight: 500; }
 .fc-ss-buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .fc-ss-buckets[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fc-ss-bucket { min-height: 64px; justify-content: center; text-align: center; font-size: var(--fs-nav); }
@@ -5843,6 +5854,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-bucket.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); }
 .fc-ss-bucket.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
 .fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
+/* A coloured bin keeps its group's colour once answered -- a coral or sage
+   fill would blur into terracotta and red -- and says right / wrong with
+   the ring and the ✓ / ✕ mark instead. */
+.fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-mt-wrong, .fc-ss-was), .fc-ss-bucket[data-group]:disabled {
+  background: color-mix(in srgb, var(--grp) 13%, var(--paper)); color: var(--grp);
+}
+.fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-ss-was) { box-shadow: 0 0 0 2px var(--right); }
+.fc-ss-bucket[data-group].fc-mt-wrong { box-shadow: 0 0 0 2px var(--wrong); }
 /* Word chain's finish card sets the whole chain as one wrapping line. */
 .fc-wc-en { margin: 0; color: var(--muted); font-size: var(--fs-small); text-align: center; }
 /* The finished chain: a white inset-grouped card under the result card,

@@ -2565,7 +2565,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // word gets its line, not a hand-kept list. "" when there's nothing to say.
   var E_ROW = "えけげせぜてでねへべぺめれ", I_ROW = "いきぎしじちぢにひびぴみり";
   function sortWhy(w) {
-    var row = rawRow(w.id) || {}, kana = toHiragana(String(w.answer || ""));
+    // The reading, never the shown answer: in Japanese script that's 帰る.
+    var row = rawRow(w.id) || {}, kana = toHiragana(firstForm((vocabIndex()[w.id] || {}).jpReading || w.answer));
     if (row.adj === "na" && /い$/.test(kana)) return "A な-adjective, though it ends in い";
     if (row.verbClass === "godan" && /る$/.test(kana) && kana.length > 1) {
       var before = kana.charAt(kana.length - 2);
@@ -2596,20 +2597,25 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-ss-card"><p class="fc-ss-count">' + (at + 1) + " of " + total + "</p>" +
         '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(it.word.answer) : jpShownHtml(it.word.id, it.word.answer)) + "</p>" +
-        '<p class="fc-ss-en" aria-live="polite"></p>' +
-        // Room for the exception line is kept in a word-class sort, so the
-        // buckets stay put whether it shows or not.
-        (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") + "</div>" +
+        '<p class="fc-ss-en" aria-live="polite"></p></div>' +
         '<div class="fc-ss-buckets" data-n="' + p.buckets.length + '">' + p.buckets.map(function (b, i) {
           // A table's bin carries its tile and category hue, as in the
           // tables; the word being sorted stays plain, or its colour would
           // give the bin away.
           var v = window.RaumeStudy.vocab, tile = b.table && v.tableTile ? v.tableTile(b.key, tableInfo(b.key).category) : "";
           var glyph = b.table && v.tableIconValue && v.tableIconValue(b.key) ? '<span class="set-tile" aria-hidden="true">' + v.tableIconGlyph(b.key) + "</span>" : "";
+          // A word-class bin wears its group's colour, the one the tables'
+          // grammar notes use (u-verb teal, ru-verb terracotta, irregular
+          // red, い purple, な green), so the colour means the same thing
+          // everywhere.
           return '<button type="button" class="fc-mt-tile fc-ss-bucket' + (glyph ? " fc-ss-bucket-table" : "") + '" data-b="' + i + '"' +
-            (tile ? ' data-tile="' + tile + '"' : "") + ">" + glyph + esc(b.label) + "</button>";
+            (tile ? ' data-tile="' + tile + '"' : "") + (b.table ? "" : ' data-group="' + b.key + '"') + ">" + glyph + esc(b.label) + "</button>";
         }).join("") + "</div>" +
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        // An exception's note sits under the bins it explains, over Next:
+        // nothing above it moves when it shows, and the card keeps no empty
+        // line for it.
+        '<div class="fc-ls-next-row fc-ss-next-row">' + (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") +
+        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function next() {
       at++;
