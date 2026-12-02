@@ -6307,6 +6307,15 @@ async function main() {
       && !document.querySelector("#fcPanelGames .fc-ss-card [data-tile], #fcPanelGames .fc-ss-card[data-tile]")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
+  check("Japanese script keeps verbs: a Verbs table plays its words as written (茹でる), not none of them", (() => {
+    const verbs = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs");
+    const keep = { source: xw.state.source, tables: xw.state.tables, script: xw.state.script, sortBy: xw.state.sortBy, mode: xw.state.mode, puzzle: xw.state.puzzle, poolCount: xw.state.poolCount };
+    Object.assign(xw.state, { source: "table", tables: [String(verbs.id)], script: "native", sortBy: "verb", mode: "speedsort" });
+    xw.generate();
+    const ok = xw.state.puzzle.items.length > 0 && xw.state.puzzle.items.every(it => /^[ぁ-ゖァ-ヶー一-龯々]+$/.test(it.word.answer));
+    Object.assign(xw.state, keep);
+    return ok;
+  })());
   check("a missed exception says why: かえる / はいる are u-verbs though they end in -eru / -iru, きれい a な-adjective though it ends in い; a regular word says nothing",
     xw.sortWhy({ id: "v0150", answer: "かえる" }) === "A u-verb, though it ends in -eru"
     && xw.sortWhy({ id: "v0738", answer: "はいる" }) === "A u-verb, though it ends in -iru"

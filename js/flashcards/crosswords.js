@@ -3255,7 +3255,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function writtenForm(w) {
     var entry = vocabIndex()[w.id];
-    var written = String((entry && entry.jpPlain) || w.answer).replace(/^〜/, "").trim();
+    // A verb's plain form reads "茹でる / 茹でます": the dictionary form is the word.
+    var written = String((entry && entry.jpPlain) || w.answer).split(" / ")[0].replace(/^〜/, "").trim();
     return /^[ぁ-ゖァ-ヶー一-龯々]+$/.test(written) ? written : null;
   }
 
