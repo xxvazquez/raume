@@ -1631,7 +1631,7 @@ so pale shapes (a daikon, bean sprouts) need no special ground. No
 gradients or filters; shading is a second flat fill (`fl()`), the outline
 drawn last on top (`ol()`). The tables are being redrawn into it one at a
 time -- Fruits, Vegetables, Meals & Dishes, Proteins &
-Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture and Eating Out so far (2026-12-02); the rest still wear the
+Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out and Animals so far (2026-12-02); the rest still wear the
 earlier flat style. The English rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
