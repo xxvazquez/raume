@@ -112,10 +112,12 @@ and fixed glyphs keep their size, as iOS's do.
 
 ## Colour
 
-A small set of **muted, desaturated tones** — nothing bright, nothing neon: a
-dusty lavender (`#82799B`), a soft sage (`#78968B`) and a muted coral (`#C77C72`)
-on a grey grouped ground. Deeper ink and colour that signals hierarchy rather
-than decorating. No true red except the one destructive-delete `--danger`.
+The **Mist** palette: soft, muted tones that sit together as one family —
+nothing bright, nothing neon, never a childish rainbow. A cool pale grey ground
+(`#F1F3F5`), white cards, a soft slate ink (`#3F4650`), a pale sage-mist for
+right (`#DFE8DC`, text `#4D6A50`) and a pale clay-rose for wrong (`#EFDCD7`,
+text `#8B5249`): pastel fills, text in a deep shade of the same hue. Colour
+signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
 glass menus and sheets (`--glass-shadow`), the very soft lift under white
 controls on the ground (`--control-lift`, with a 0.5px hairline) and the switch
@@ -125,12 +127,12 @@ the ground is *darker* than the card). All CSS custom properties in
 
 | Hex (light) | Variable | Used for |
 |---|---|---|
-| `#1F2836` | `--ink` | primary text — dark cool ink for headings, numbers, Japanese (~12:1, clears AAA) |
-| `#55606F` / `#78838F` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
+| `#3F4650` | `--ink` | primary text — a soft slate for headings, numbers, Japanese (~9.5:1, clears AAA) |
+| `#5A6370` / `#666F7A` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
 | `#5A6675` / `#5C6A79` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has an 11px floor |
-| `#F2F3F7` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
+| `#F1F3F5` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
 | `#FFFFFF` | `--paper` | the sheet, cards, table surface |
-| `#E2E5EA` / `#C8CFD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
+| `#DFE3E8` / `#C8CFD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
 | `#D0D5DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DBDFE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#82799B` / `#574D73` / `#EBE9F2` | `--accent` / `-strong` / `-soft` | **primary accent** — dusty lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
@@ -139,10 +141,10 @@ the ground is *darker* than the card). All CSS custom properties in
 
 Functional roles, each one job — all muted:
 
-- **sage green** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
+- **sage-mist** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
   "done / on schedule / progressing": the Library "in my deck" glyph, the
   in-flashcards row toggle, the Reviews-completed stat rule, a cleared queue;
-- **coral** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
+- **clay-rose** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
   warm attention family: cards due, words missed, retention slipping, the sync
   chip, **and** a wrong answer in review. Warm enough to pull the eye,
   desaturated enough it never reads as an alarm;

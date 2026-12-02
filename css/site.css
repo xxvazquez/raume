@@ -46,17 +46,17 @@
      legible; size and position (small, above the kanji) are what keep it
      from competing. All body-text tokens clear WCAG AA (>= 4.5:1) on
      --paper; --ink clears AAA. */
-  --ink: #1f2836;            /* primary -- page/section titles, numbers, Japanese (~12:1) */
-  --ink-2: #303b49;          /* meaning column -- dark, a hair below --ink */
-  --muted: #55606f;          /* secondary -- labels, active nav siblings (AA) */
+  --ink: #3f4650;            /* primary -- page/section titles, numbers, Japanese (~9.5:1): a soft slate, not near-black */
+  --ink-2: #48505b;          /* meaning column -- dark, a hair below --ink */
+  --muted: #5a6370;          /* secondary -- labels, active nav siblings (AA) */
   --romaji: #5a6675;         /* romaji column -- clearly third, still AA */
   --faint: #666f7a;          /* tertiary -- counts, captions, chevrons (AA on paper and on the grey ground) */
   --furigana: #5c6a79;       /* reading over kanji -- blue-grey, AA-legible */
 
-  --page-bg: #f6f7f9;        /* near-white ground (~#F7F8F9) -- cards lift off it on a real border + shadow */
+  --page-bg: #f1f3f5;        /* the Mist ground, a cool pale grey -- cards lift off it on a real border + shadow */
   --paper: #ffffff;          /* the sheet, cards, table surface */
 
-  --line: #e2e5ea;           /* hairline row rules */
+  --line: #dfe3e8;           /* hairline row rules */
   --line-strong: #c8cfd8;    /* borders, header + nav underlines */
 
   /* Primary accent -- the dusty lavender #82799B. The colour of everything
@@ -105,23 +105,24 @@
      at once. */
   --irregular-ink: #b8392f;
 
-  /* Study feedback + progress. Sage = right / done / progressing; the muted
-     coral = a wrong answer, and (as the attention tokens below)
-     anything that wants a glance -- missed words, due cards. Both stay soft;
-     neither is a true red or a bright validation green. */
-  --wrong: #c77c72;
-  --wrong-soft: #f6e5e2;
-  --wrong-strong: #9c5248;
-  --right: #5f8175;
-  --right-soft: #e3ece8;
-  --right-strong: #456056;
+  /* Study feedback + progress. Sage-mist = right / done / progressing; the
+     clay-rose = a wrong answer, and (as the attention tokens below)
+     anything that wants a glance -- missed words, due cards. Soft pastel
+     fills with a deep shade of the same hue for text; never a true red or
+     a bright validation green, and always with a ✓ / ✗ or a word. */
+  --wrong: #c4948a;
+  --wrong-soft: #efdcd7;
+  --wrong-strong: #8b5249;
+  --right: #86a589;
+  --right-soft: #dfe8dc;
+  --right-strong: #4d6a50;
 
-  /* Attention -- the muted coral again, kept as one warm family: cards due,
+  /* Attention -- the clay-rose again, kept as one warm family: cards due,
      words missed, retention slipping, the sync chip. Warm enough to pull
-     the eye, desaturated enough it never reads as an alarm. */
-  --warn: #c77c72;
-  --warn-soft: #f6e5e2;
-  --warn-strong: #9c5248;
+     the eye, soft enough it never reads as an alarm. */
+  --warn: #c4948a;
+  --warn-soft: #efdcd7;
+  --warn-strong: #8b5249;
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
      (coral), Good (sage) and Easy (lavender): a muted ochre, its only use. */
@@ -136,7 +137,7 @@
      identity alone. */
   --fc-state-new: #9aa6b4;
   --fc-state-learning: #bd9757;
-  --fc-state-review: #6f9285;
+  --fc-state-review: #86a589;
 
   /* Search-match highlight -- a soft coral tint so a hit reads against the
      cool greys without the glow of a highlighter. */
@@ -153,7 +154,7 @@
   --accent-dark: var(--accent-strong);
   --surface: #eef0f3;
   /* The ground an open table's white card sits on (iOS "grouped" background). */
-  --group-ground: #f2f3f7;
+  --group-ground: #f1f3f5;
   /* Text-field fill + border, and the two structural line weights that want
      tuning per theme (see the dark block). */
   --field-fill: #eef0f3;
@@ -280,18 +281,18 @@
   --seg-thumb: color-mix(in srgb, #fff 28%, var(--paper));
   --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, .24);
   --tab-select: color-mix(in srgb, var(--ink) 14%, transparent);
-  --ink: #eef1f5;
-  --ink-2: #dbe1e8;
+  --ink: #dde2e8;
+  --ink-2: #ccd3db;
   --muted: #9ba7b4;
   --romaji: #9fabb9;
   --faint: #8794a2;
   --furigana: #8e9aa9;   /* a clear step below --romaji again -- still AA on --paper */
 
-  --page-bg: #16181c;
-  --paper: #232529;
+  --page-bg: #191c20;
+  --paper: #23272c;
 
-  --line: #34363c;
-  --line-strong: #474a52;
+  --line: #343a41;
+  --line-strong: #474e56;
 
   --accent: #a99fc4;
   --accent-strong: #c3bcd8;
@@ -316,16 +317,16 @@
 
   --irregular-ink: #ec8379;
 
-  --wrong: #d69488;
-  --wrong-soft: #362824;
-  --wrong-strong: #e6aca1;
-  --right: #82ab9d;
-  --right-soft: #1f302b;
-  --right-strong: #a8cdbf;
+  --wrong: #cc9a90;
+  --wrong-soft: #3d2d2a;
+  --wrong-strong: #e2bdb5;
+  --right: #8fae92;
+  --right-soft: #2b382d;
+  --right-strong: #b7cfb5;
 
-  --warn: #d69488;
-  --warn-soft: #362824;
-  --warn-strong: #e6aca1;
+  --warn: #cc9a90;
+  --warn-soft: #3d2d2a;
+  --warn-strong: #e2bdb5;
 
   --fc-hard: #cbab74;
   --fc-hard-soft: #332c1e;
@@ -333,7 +334,7 @@
 
   --fc-state-new: #6b7688;
   --fc-state-learning: #cbab74;
-  --fc-state-review: #82ab9d;
+  --fc-state-review: #8fae92;
 
   --hl: #4a352f;
   --hl-ink: #f0d4cc;
