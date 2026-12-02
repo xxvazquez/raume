@@ -67,20 +67,12 @@
   --accent-strong: #574d73;
   --accent-soft: #ebe9f2;
 
-  /* Secondary accent -- the soft sage #78968B, doubling as the
-     progress/"done" colour below. Legend terms, grammar particles,
-     supporting highlights. */
-  --accent-2: #5f8175;
-  --accent-2-strong: #456056;
-  --accent-2-soft: #e4ece8;
-
   /* Per-section identity. Four muted hues, spread wide enough to read as
      genuinely different places: slate-blue, mauve, sage, lavender. Used on
      structural / interactive elements only (page-title ink, nav underline +
      active block, category headings + their rules, active filters/tabs,
      focus, sort + chevron accents) -- never a row or a large surface.
-     `--section*` is switched by the body[data-active-*] rules below;
-     `--section-ink` (page titles) is derived from it on `body`. `-strong`
+     `--section*` is switched by the body[data-active-*] rules below. `-strong`
      variants are the ones used at body-text size and all clear AA on
      --paper. */
   --sec-vocabulary: #4f7389;   --sec-vocabulary-soft: #e3ebef;   --sec-vocabulary-strong: #395767;
@@ -90,7 +82,6 @@
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
-  --section-ink: var(--ink);
   /* The tint: what iOS paints everything I can act on in -- action rows,
      plain buttons, checkmarks, a switch that's on, the row speaker. One per
      section, a more saturated sibling of its tone: the muted -strong tones
@@ -115,7 +106,7 @@
   --irregular-ink: #b8392f;
 
   /* Study feedback + progress. Sage = right / done / progressing; the muted
-     coral = a wrong answer, and (as --rose* / the attention tokens below)
+     coral = a wrong answer, and (as the attention tokens below)
      anything that wants a glance -- missed words, due cards. Both stay soft;
      neither is a true red or a bright validation green. */
   --wrong: #c77c72;
@@ -200,15 +191,6 @@
   /* List-row separators: iOS's opaque separator weight -- the softer
      --line read as barely there between rows. */
   --row-line: #d0d5dc;
-  --band: var(--paper);
-  --row-alt: #eef0f3;
-  --classic-band: var(--paper);
-  --classic-band-line: var(--line-strong);
-  --classic-band-text: var(--faint);
-  --rose: var(--wrong);
-  --rose-soft: var(--wrong-soft);
-  --rose-blush: var(--wrong-soft);
-  --rose-dark: var(--wrong-strong);
   --irregular: var(--irregular-ink);
   /* Grammatical particles (は, を, から, …) -- their own blue, deliberately
      more saturated than any section accent so a marked particle reads as a
@@ -216,7 +198,7 @@
   --particle: #2f6fb0;
 
   /* い/な-adjective badge colours -- deliberately as saturated as --particle
-     above, not as muted as --accent-strong/--accent-2-strong (those are
+     above, not as muted as --accent-strong (that one is
      tuned for buttons and large fills; a small badge needs more contrast
      from plain --ink to actually read as "coloured" rather than "black" at
      a glance). Purple/green, same split as the accent pair. */
@@ -234,7 +216,6 @@
   --verb-ichidan-ink: #96562f;
 
   --radius-panel: 8px;
-  --radius-control: 5px;
   --radius-icon: 4px;
 
   --nav-h: 39px;
@@ -309,10 +290,6 @@
   --accent-strong: #c3bcd8;
   --accent-soft: #2c2a37;
 
-  --accent-2: #86a89d;
-  --accent-2-strong: #a6c6bc;
-  --accent-2-soft: #202f2b;
-
   --particle: #7db4e6;
   --adj-i-ink: #b39ddb;
   --adj-na-ink: #7fc79a;
@@ -385,9 +362,6 @@ body[data-active-page="flashcards"] {
   --tint: var(--tint-flashcards);
   --section: var(--sec-flashcards); --section-soft: var(--sec-flashcards-soft); --section-strong: var(--sec-flashcards-strong);
 }
-/* Page titles carry the section identity as a barely-tinted ink -- resolved
-   here on <body> so it tracks whichever --section the rules above set. */
-body { --section-ink: color-mix(in srgb, var(--ink) 84%, var(--section)); }
 
 * { box-sizing: border-box; }
 
@@ -4536,7 +4510,6 @@ button .particle[data-r], button .kr { cursor: inherit; }
 
 .irregular-row td { color: var(--irregular-ink) !important; }
 .irregular-row .furigana { color: var(--irregular-ink) !important; }
-.irregular-row .irr { font-weight: 500; }
 
 /* Known words (interactions.js refreshKnownRows): the row stays exactly as
    it is, on a soft pastel green -- the table-tile green, barely there. No
@@ -4548,10 +4521,10 @@ button .particle[data-r], button .kr { cursor: inherit; }
    progress, so the
    Options sheet's Highlight progress switch turns them off together
    (body.no-progress-hl); an irregular row's red text stays either way. */
-:root { --known-bg: color-mix(in srgb, var(--tile-green) 14%, var(--paper)); --known-ink: var(--right-strong); }
+:root { --known-bg: color-mix(in srgb, var(--tile-green) 14%, var(--paper)); }
 :root[data-theme="dark"] { --known-bg: color-mix(in srgb, var(--tile-green) 22%, var(--paper)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --known-bg: color-mix(in srgb, var(--tile-green) 22%, var(--paper)); } }
-:root { --tricky-bg: color-mix(in srgb, var(--fc-hard) 20%, var(--paper)); --tricky-ink: var(--fc-hard-strong); }
+:root { --tricky-bg: color-mix(in srgb, var(--fc-hard) 20%, var(--paper)); }
 :root[data-theme="dark"] { --tricky-bg: color-mix(in srgb, var(--fc-hard) 24%, var(--paper)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tricky-bg: color-mix(in srgb, var(--fc-hard) 24%, var(--paper)); } }
 @media screen {
@@ -4965,13 +4938,11 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
    Flashcards -- additive feature, same visual language as the rest of the
    app. It picks up the lavender --section tone (set by
    body[data-active-page="flashcards"]); the only extra palette is one
-   "danger" pair for the single genuinely destructive action: permanently
+   "danger" red for the single genuinely destructive action: permanently
    deleting learning history.
    --------------------------------------------------------------------- */
 :root {
   --danger: #b3261e;
-  --danger-dark: #8c1d17;
-  --danger-soft: #fbe9e7;
 }
 
 /* Row-action icons (hide) sit in their own cluster pinned to the

@@ -1763,7 +1763,7 @@ window.RaumeStudy.notes = (function () {
   return {
     render: render,
     __testHooks: {
-      cleanNote: cleanNote, fillFrame: fillFrame, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,
+      cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.
       showLessonHtml: function (html, into) { hostEl = hostEl || into.parentElement; showLesson(parse(html), into); }

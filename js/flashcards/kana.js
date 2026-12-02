@@ -532,8 +532,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
-      checkKana: checkKana, buildQueue: buildQueue, selectedItems: selectedItems,
-      setGroup: setGroup, studyUnits: studyUnits
+      checkKana: checkKana, buildQueue: buildQueue,
+      setGroup: setGroup
     }
   };
 })();

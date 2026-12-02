@@ -492,7 +492,7 @@ window.RaumeStudy.flashcards.backup = (function () {
     available: available, mode: mode, buildBackup: buildBackup, fileName: fileName, downloadBackup: downloadBackup,
     parseBackup: parseBackup, applyBackup: applyBackup,
     saveText: saveText, needsShareTap: needsShareTap, lastBackupAt: lastBackupAt,
-    buildAccountBackup: buildAccountBackup, prepareAccountBackup: prepareAccountBackup,
-    restoreAccount: restoreAccount, mergedSettings: mergedSettings
+    prepareAccountBackup: prepareAccountBackup,
+    restoreAccount: restoreAccount
   };
 })();

@@ -261,5 +261,5 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     });
   }
 
-  return { open: open, render: render, title: title, kindOf: kindOf, setupLabel: setupLabel, view: view };
+  return { open: open, render: render, title: title, view: view };
 })();

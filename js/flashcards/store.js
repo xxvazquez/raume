@@ -555,7 +555,7 @@ window.RaumeStudy.flashcards.store = (function () {
     DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isOptInDirection: isOptInDirection, isVerbFormDirection: isVerbFormDirection, RATING_NAMES: RATING_NAMES,
     answerInKana: answerInKana, setAnswerInKana: setAnswerInKana,
     CACHE_SCHEMA_VERSION: CACHE_SCHEMA_VERSION,
-    getStoredMode: getStoredMode, setStoredMode: setStoredMode,
+    setStoredMode: setStoredMode,
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayBefore: dayBefore,
     getLeechKept: getLeechKept, keepLeech: keepLeech, unkeepLeech: unkeepLeech,

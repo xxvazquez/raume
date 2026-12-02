@@ -316,6 +316,6 @@ window.RaumeStudy.icons = (function () {
 
   return {
     render: render, has: has, names: Object.keys(PATHS), groups: GROUPS,
-    groupOf: groupOf, suggest: suggest, colors: COLORS, hasColor: hasColor, groupColor: function (icon) { return GROUP_COLOR[groupOf(icon)] || ""; }
+    suggest: suggest, colors: COLORS, hasColor: hasColor, groupColor: function (icon) { return GROUP_COLOR[groupOf(icon)] || ""; }
   };
 })();
