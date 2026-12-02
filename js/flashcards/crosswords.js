@@ -2087,6 +2087,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     return out.length === row.tiles.length ? out : null;
   }
+  // Build's right answers: the sentence as written, and each other order of
+  // its pieces a native speaker would say too (the row's `orders`, checked
+  // by hand -- 日本語を 毎日 一時間 as well as 毎日 一時間 日本語を).
+  function buildAnswers(row) {
+    return [row.tiles.join("")].concat((row.orders || []).map(function (o) {
+      return o.map(function (i) { return row.tiles[i]; }).join("");
+    }));
+  }
   function sentencePool() {
     var tricky = {};
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
@@ -2114,7 +2122,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!segs && (state.exercise === "build" || state.exercise === "verbform")) return;
         var V = window.RaumeStudy.vocab;
         out.push({
-          id: row.id, clue: row.english, tiles: row.tiles, segs: segs, answer: row.tiles.join(""), blanks: blanks, mainVerb: row.mainVerb || null,
+          id: row.id, clue: row.english, tiles: row.tiles, segs: segs, answer: row.tiles.join(""), answers: buildAnswers(row), blanks: blanks, mainVerb: row.mainVerb || null,
           romaji: row.romaji, jp: row.jp, speak: (V.jpSpokenOf || V.jpReadingOf)(row.jp), tableId: t.id, weight: tricky[row.id] ? 2 : 1
         });
       });
@@ -2138,10 +2146,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           return { word: s, choices: choices };
         }
         var order = s.tiles.map(function (t, i) { return i; });
-        // Never dealt already in order (the same text counts as in order).
+        // Never dealt already in a right order (the same text counts).
         for (var tries = 0; tries < 8; tries++) {
           order = shuffle(order);
-          if (order.map(function (i) { return s.tiles[i]; }).join("") !== s.answer) break;
+          if (s.answers.indexOf(order.map(function (i) { return s.tiles[i]; }).join("")) === -1) break;
         }
         return { word: s, order: order };
       })
@@ -2154,10 +2162,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Each phrase then held whole (render.js), so no break slips in beside
   // a kanji's furigana either (土よう / 日).
   function phraseWrap(html) { return window.RaumeStudy.vocab.phraseWrap(html); }
-  function sentenceHtml(s) {
+  // `bare`: the Japanese alone, when the romaji and ▶ follow it anyway.
+  function sentenceHtml(s, bare) {
     var V = window.RaumeStudy.vocab;
     return '<span class="fc-sb-whole jpword" lang="ja">' + phraseWrap(V.jpSegmentsHtml(phrased(s))) + "</span>" +
-      '<span class="fc-sb-romaji">' + esc(s.romaji) + "</span>";
+      (bare ? "" : '<span class="fc-sb-romaji">' + esc(s.romaji) + "</span>");
   }
   function wireSentences(boardEl, countEl, p) {
     // `queue`: the questions still to go -- a missed sentence goes back on
@@ -2346,7 +2355,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function answerSlotHtml(cur) {
       return '<p class="fc-sb-answer" aria-live="polite" hidden>' + romajiSayHtml(cur).replace("<button ", '<button tabindex="-1" ') + "</p>";
     }
-    function showWhole(right) {
+    // `reordered`: right, in another natural order than the table's -- the
+    // table's order then shows too, so the romaji under it matches.
+    function showWhole(right, reordered) {
       var cur = q();
       locked = true;
       var ans = boardEl.querySelector(".fc-sb-answer");
@@ -2354,7 +2365,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // right answer, Verb form's filled blank, Meaning's card -- only the
       // romaji and ▶ follow, never the Japanese again. A wrong Build or
       // Particles answer shows the sentence as it should be.
-      ans.innerHTML = (right || verbform || meaning ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word)) + romajiSayHtml(cur);
+      ans.innerHTML = (reordered ? '<span class="fc-sb-answer-head">Also right, as written</span>' + sentenceHtml(cur.word, true)
+        : right || verbform || meaning ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur);
       ans.hidden = false;
       boardEl.querySelectorAll(".fc-sb-tile").forEach(function (t) { t.disabled = true; });
       boardEl.querySelectorAll(".fc-vf-choice, .fc-mn-choice").forEach(function (b) { b.disabled = true; });
@@ -2366,13 +2378,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function check() {
       var cur = q(), built = placed.map(function (t) { return cur.word.tiles[t]; }).join("");
-      var right = built === cur.word.answer;
+      var right = cur.word.answers.indexOf(built) !== -1;
       var line = boardEl.querySelector(".fc-sb-line");
       if (right) {
         streak.hit(true);
         line.classList.add("fc-sb-right");
         if (!retried[cur.word.id]) score++;
-        showWhole(true);
+        showWhole(true, built !== cur.word.answer);
         return;
       }
       line.classList.add("fc-sb-wrong");

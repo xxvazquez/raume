@@ -567,7 +567,10 @@ confetti; reduced motion is honoured.
 - **Exercise** picks how I practise the Everyday Sentences table:
   - *Build*: see the English, tap the Japanese pieces into order. The pieces
     carry their furigana; particles are blue. Tap a placed piece to send it
-    back. Sentences of three pieces or more.
+    back. Sentences of three pieces or more. Another natural order of the
+    pieces counts too (日本語を 毎日 一時間 as well as 毎日 一時間 日本語を),
+    each checked by hand (`orders` on the row); the table's order then shows
+    under it.
   - *Particles*: the sentence with each particle a circle to fill, from six
     particle buttons. The circles fill left to right; tap one to clear it.
     Only grammar particles and a question's closing か are blanks — never
