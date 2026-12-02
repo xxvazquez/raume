@@ -405,7 +405,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
-`raume-table-views` — a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
+`raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in render.js); a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
@@ -603,6 +603,8 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         (adjective rows carry adj:"i" / adj:"na" for the type pill;
                         verb-pair rows carry verbClass:"godan" / "ichidan" / "irregular";
                         kanji rows -- type:"kanji", the N5 Kanji tables -- see below;
+                        shape views are off (SHAPE_VIEWS_ON = false: viewOf() hands
+                        every table no view, so each is its plain list); when on:
                         a table with view:"calendar" -- Days of the Month -- gets a
                         Calendar | List switch and one extra .cal-day cell per dated row;
                         view:"months" -- Months of the Year -- Year | List and the same
