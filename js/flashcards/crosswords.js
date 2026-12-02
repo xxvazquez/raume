@@ -66,10 +66,28 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A verb's row holds both forms ("帰る / 帰ります"): a game plays the
   // first, so only its ruby is taken.
   function firstForm(plain) { return String(plain || "").split(" / ")[0].replace(/^〜/, "").trim(); }
+  // Furigana set as the tables set it (render.js jpGroupedHtml): kanji in a
+  // row share one reading, and a reading runs on over the kana after it
+  // rather than pushing a gap into the word (温める, never 温 める). A game's
+  // Japanese ends at its tile, blank or card edge, so no room past the end.
+  function rubyHtml(segs) {
+    var V = window.RaumeStudy.vocab;
+    return V.jpGroupedHtml ? V.jpGroupedHtml(segs, { plain: true, endRoom: 0 }) : V.jpSegmentsHtml(segs);
+  }
+  // A word's own segments (a verb's dictionary form), its leading 〜 off --
+  // only while they still spell `text` (an edited word keeps the index's).
+  function wordRubyHtml(id, text) {
+    var row = rawRow(id), segs = row && (row.jp || (row.forms && row.forms[0] && row.forms[0].jp));
+    if (!Array.isArray(segs)) return null;
+    segs = segs.map(function (g, i) { return i === 0 && g.text && g.text.charAt(0) === "〜" ? { text: g.text.slice(1) } : g; })
+      .filter(function (g) { return g.wbr || g.kanji || g.p || g.text; });
+    var plain = segs.map(function (g) { return g.kanji || g.p || g.text || ""; }).join("");
+    return plain === text ? '<span class="jpword">' + rubyHtml(segs) + "</span>" : null;
+  }
   function jpShownHtml(id, text) {
     var e = vocabIndex()[id];
     if (!e || e.kanji || !e.jpInlineHtml || !/[一-龯々]/.test(text) || firstForm(e.jpPlain) !== text) return esc(text);
-    return e.jpInlineHtml.split('<span class="fc-jp-slash">')[0].replace(/^(<span class="jpword">)〜/, "$1");
+    return wordRubyHtml(id, text) || e.jpInlineHtml.split('<span class="fc-jp-slash">')[0].replace(/^(<span class="jpword">)〜/, "$1");
   }
 
   // -----------------------------------------------------------------------
@@ -1169,7 +1187,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       setPhase("play");
       boardEl.innerHTML =
         (p.rounds.length > 1 ? '<p class="fc-mt-round">Round ' + (round + 1) + " of " + p.rounds.length + "</p>" : "") +
-        '<div class="fc-mt-cols">' +
+        '<div class="fc-mt-cols" data-rows="' + words.length + '">' +
         '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("l", i, words[i].answer, words[i].id); }).join("") + "</div>" +
         '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("r", i, words[i].clue); }).join("") + "</div>" +
         "</div>";
@@ -1491,8 +1509,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // twice the reading for nothing.
   function pictureWordHtml(w) {
     var e = vocabIndex()[w.id] || {}, full = String(e.jpPlain || w.answer).replace(/^〜/, ""), written = full.split(" / ")[0];
-    var ruby = written === full ? jpShownHtml(w.id, written)
-      : /[一-龯々]/.test(written) && e.jpInlineHtml ? e.jpInlineHtml.split('<span class="fc-jp-slash">')[0] : esc(written);
+    var ruby = jpShownHtml(w.id, written);
     return '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
       (written !== w.answer && ruby === esc(written) ? '<span class="fc-ls-sub" lang="ja">' + esc(w.answer) + "</span>" : "");
   }
@@ -2141,8 +2158,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function phraseWrap(html) { return window.RaumeStudy.vocab.phraseWrap(html); }
   // `bare`: the Japanese alone, when the romaji and ▶ follow it anyway.
   function sentenceHtml(s, bare) {
-    var V = window.RaumeStudy.vocab;
-    return '<span class="fc-sb-whole jpword" lang="ja">' + phraseWrap(V.jpSegmentsHtml(phrased(s))) + "</span>" +
+    return '<span class="fc-sb-whole jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(s))) + "</span>" +
       (bare ? "" : '<span class="fc-sb-romaji">' + esc(s.romaji) + "</span>");
   }
   function wireSentences(boardEl, countEl, p) {
@@ -2158,7 +2174,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function q() { return queue[0]; }
     function tileHtml(cur, i, cls) {
       return '<button type="button" class="fc-sb-tile' + (cls || "") + '" data-t="' + i + '" lang="ja">' +
-        '<span class="jpword">' + V.jpSegmentsHtml(cur.word.segs[i]) + "</span></button>";
+        '<span class="jpword">' + rubyHtml(cur.word.segs[i]) + "</span></button>";
     }
     // The sentence with its blanks: each a circle, as a Japanese worksheet
     // marks a particle to fill in, holding my choice; the one to fill next
@@ -2170,15 +2186,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var next = filled.indexOf(null), held = "";
       var LEADING_PUNCT = /^[。、！？!?…」]+/;
       // A particle is never split, so it is still the row's own segment.
-      var segs = phrased(cur.word);
-      return phraseWrap(segs.map(function (s, k) {
-        if (s.wbr) return "<wbr>";
+      var segs = phrased(cur.word), out = [], run = [];
+      // The words between two blanks are set as one run, so a reading can
+      // run on over the kana after its kanji (rubyHtml); a blank ends a run.
+      function flush() { if (run.length) out.push(rubyHtml(run)); run = []; }
+      segs.forEach(function (s, k) {
+        if (s.wbr) { run.push(s); return; }
         var i = cur.word.jp.indexOf(s), b = i === -1 ? -1 : cur.word.blanks.indexOf(i);
         if (b === -1) {
           // Punctuation the blank before it already took.
-          if (held && s.text) { var rest = s.text.slice(held.length); held = ""; return rest ? V.jpSegmentsHtml([{ text: rest }]) : ""; }
-          return V.jpSegmentsHtml([s]);
+          if (held && s.text) { var rest = s.text.slice(held.length); held = ""; if (rest) run.push({ text: rest }); return; }
+          run.push(s);
+          return;
         }
+        flush();
         var got = filled[b], ok = marked && particleOk(s, got), cls = "fc-sp-blank" + (got ? " fc-sp-filled" : "");
         if (marked) cls += " fc-sp-right fc-ans-in";
         else if (b === next) cls += " fc-sp-next";
@@ -2190,8 +2211,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           (marked ? "Blank " + (b + 1) + ": " + shown + (ok ? "" : got ? ", not " + got : ", the answer") : got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
           (marked && !ok && got ? '<s class="fc-sp-was">' + esc(got) + "</s>" : "") +
           '<span class="fc-sp-got">' + esc(shown || "") + "</span></button>";
-        return punct ? '<span class="fc-sp-tail">' + btn + esc(punct) + "</span>" : btn;
-      }).join(""));
+        out.push(punct ? '<span class="fc-sp-tail">' + btn + esc(punct) + "</span>" : btn);
+      });
+      flush();
+      return phraseWrap(out.join(""));
     }
     function drawBlanks(marked) {
       boardEl.querySelector(".fc-sp-line").innerHTML = blankLineHtml(q(), marked);
@@ -2224,17 +2247,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Verb form: the sentence with its verb a wide blank (filled with the
     // right form once answered), and the 2 × 2 grid of forms under the card.
     function verbLineHtml(cur, filledWith) {
-      var mv = cur.word.mainVerb, span = mv.span || 1;
-      return phraseWrap(cur.word.segs.map(function (segs, i) {
+      var mv = cur.word.mainVerb, span = mv.span || 1, out = [], run = [];
+      // As in Particles: the words around the blank are each one run.
+      function flush() { if (run.length) out.push(rubyHtml(run)); run = []; }
+      cur.word.segs.forEach(function (segs, i) {
         // A line may break between pieces, never before one opening on a
         // particle (it stays with the word before it).
-        var wbr = i && !(segs[0] && segs[0].p) ? "<wbr>" : "";
-        if (i < mv.tile || i >= mv.tile + span) return wbr + V.jpSegmentsHtml(segs);
-        if (i > mv.tile) return "";
+        var wbr = i && !(segs[0] && segs[0].p);
+        if (i < mv.tile || i >= mv.tile + span) { if (wbr) run.push({ wbr: true }); run = run.concat(segs); return; }
+        if (i > mv.tile) return;
+        flush();
         // The closing 。 holds on to the verb: a line never starts with it.
-        return wbr + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right fc-ans-in" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
-          (filledWith ? V.jpSegmentsHtml(filledWith) : "") + "</span>" + esc(cur.grid.punct) + "</span>";
-      }).join(""));
+        out.push((wbr ? "<wbr>" : "") + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right fc-ans-in" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
+          (filledWith ? rubyHtml(filledWith) : "") + "</span>" + esc(cur.grid.punct) + "</span>");
+      });
+      flush();
+      return phraseWrap(out.join(""));
     }
     function renderVerbForm(cur) {
       boardEl.innerHTML =
@@ -2245,7 +2273,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-choices fc-vf-grid" role="group" aria-label="Forms of the verb">' + cur.grid.choices.map(function (segs, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice fc-vf-choice" data-i="' + i + '" lang="ja" aria-label="' +
             esc(segs.map(function (g) { return g.kanji || g.text; }).join("") + ", " + VERB_GRID_LABELS[i]) + '">' +
-            '<span class="jpword">' + V.jpSegmentsHtml(segs) + "</span></button>";
+            '<span class="jpword">' + rubyHtml(segs) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
@@ -2273,7 +2301,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-card fc-sb-card fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
         // The romaji's line is held open under the Japanese, so ▶ never
         // moves when it fills.
-        '<p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(V.jpSegmentsHtml(phrased(cur.word))) + "</p>" +
+        '<p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(cur.word))) + "</p>" +
         answerSlotHtml(cur) +
         (canSpeak() ? '<button type="button" class="fc-kt-say fc-sb-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "") + "</div>" +
         '<div class="fc-ls-choices fc-mn-choices" role="group" aria-label="What it means">' + cur.meaning.choices.map(function (en, i) {
@@ -2792,7 +2820,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function chainWordHtml(w, first) {
     var entry = vocabIndex()[w.id] || {};
     var box = document.createElement("span");
-    box.innerHTML = w.written !== w.answer && entry.jpInlineHtml ? entry.jpInlineHtml : esc(w.written);
+    box.innerHTML = w.written !== w.answer && entry.jpInlineHtml ? jpShownHtml(w.id, w.written) : esc(w.written);
     var kana = [];
     (function walk(el) {
       Array.prototype.forEach.call(el.childNodes, function (n) {
