@@ -3,7 +3,7 @@
 // word, keyed by vocab id. Each is the inside of an
 // <svg viewBox="0 0 100 100">: a soft dark outline round every shape, a base
 // colour, one shade and a highlight, a faint ground shadow (Fruits,
-// Vegetables, Meals & Dishes, Proteins & Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out, Animals, Nature, Weather & Seasons, Clothes, Shops & Shopping, Home, Everyday Things, Transport, Places, Famous Places and Capital Cities so far; the older ones are flat, a hairline only on white
+// Vegetables, Meals & Dishes, Proteins & Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out, Animals, Nature, Weather & Seasons, Clothes, Shops & Shopping, Home, Everyday Things, Transport, Places, Famous Places, Capital Cities and Countries so far; the older ones are flat, a hairline only on white
 // shapes); the ground colour behind it comes from site.css
 // (--pic-ground), so a drawing never paints its own background. A word is
 // drawn when a simple picture can make it unmistakable; two different words
@@ -83,9 +83,10 @@ window.RaumeStudy.data.pictures = (function () {
       '<path d="M22 62c8-6 18-4 26-8s18-2 26 2M26 72c8-2 16 0 22-4s16-2 22 0" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/>' +
       '<circle cx="73" cy="26" r="17" fill="#cfe0f2"/><g transform="translate(73 26) scale(1.3) translate(-74 -27)">' + HEAD[animal] + '</g>';
   }
-  // A flag, 72 x 48 at 14, 26; body draws its colours, then the hairline.
+  // A flag, 72 x 48 at 14, 26: body draws its colours, then a highlight and the
+  // outline (no fold shading: on a striped flag it reads as one more stripe).
   function flag(body) {
-    return S + body + '<rect x="14" y="26" width="72" height="48" fill="none" stroke="#d5d9df" stroke-width="1.5"/>';
+    return S + body + '<path d="M18 30h10" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>' + ol("M14 26h72v48H14Z");
   }
   function bands(cols, across) {
     var out = "", n = cols.length;
@@ -712,7 +713,7 @@ window.RaumeStudy.data.pictures = (function () {
     v1439: flag(bands(["#d0584e", "#fff", "#d0584e"], true)),
     v1440: flag(bands(["#d0584e", "#fff", "#2f4c6e", "#2f4c6e", "#fff", "#d0584e"])),
     v1441: flag(bands(["#d0584e", "#fff"])),
-    v1442: S + '<rect x="26" y="26" width="48" height="48" fill="#d0584e"/><path d="M50 35v30M35 50h30" stroke="#fff" stroke-width="9"/>',
+    v1442: S + '<rect x="26" y="26" width="48" height="48" fill="#d0584e"/><path d="M50 35v30M35 50h30" stroke="#fff" stroke-width="9"/><path d="M30 30h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>' + ol("M26 26h48v48H26Z"),
     // --- School ---
     v1307: S + '<rect x="37" y="47" width="22" height="19" rx="3" fill="#c9302c"/>' + fig(38.5, 30.9, .95, "p", 0, "#5b8fc7") + '<path d="M40 37a8 8 0 0 1 16 0Z" fill="#f2c94a"/><path d="M38 37h20" stroke="#f2c94a" stroke-width="2.5" stroke-linecap="round"/>',
     v1309: S + fig(38.5, 22.2, 1.1, "m", 0, "#2b313a") + '<path d="M45 42h9" stroke="#2b313a" stroke-width="3"/><g fill="#e3b53a"><circle cx="49.5" cy="47" r="1.2"/><circle cx="49.5" cy="53" r="1.2"/><circle cx="49.5" cy="59" r="1.2"/><circle cx="49.5" cy="65" r="1.2"/></g>',
