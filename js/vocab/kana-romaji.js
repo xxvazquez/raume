@@ -237,6 +237,15 @@ window.RaumeStudy.kanaRomaji = (function () {
       : out.replace(/ou/g, "o").replace(/([aiueo])\1+/g, "$1");
   }
 
+  // A Japanese keyboard's full-width letters and digits (ｔａｂｅ, ３) as plain
+  // ASCII, so a search or a typed answer reads the same whichever mode the
+  // keyboard was in.
+  function foldWidth(s) {
+    return String(s == null ? "" : s).replace(/[\uff10-\uff19\uff21-\uff3a\uff41-\uff5a]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+    });
+  }
+
   // A reading's other written spelling, for matching: Hepburn marks ん before
   // a vowel or y with an apostrophe (kin'en, hon'ya), where a Japanese
   // keyboard types it nn (kinnen, honnya). The fold above can't turn nn back
@@ -247,7 +256,7 @@ window.RaumeStudy.kanaRomaji = (function () {
   }
 
   return {
-    toRomaji: toRomaji, toKana: toKana, decorate: decorate, isKana: isKana, foldRomaji: foldRomaji,
+    toRomaji: toRomaji, toKana: toKana, decorate: decorate, isKana: isKana, foldRomaji: foldRomaji, foldWidth: foldWidth,
     romajiSpellings: romajiSpellings
   };
 })();

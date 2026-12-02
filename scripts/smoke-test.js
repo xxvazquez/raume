@@ -19,7 +19,8 @@
 //   node scripts/smoke-test.js --serial     all three in one page, in order
 const path = require("path");
 const { spawn } = require("child_process");
-const { JSDOM } = require("jsdom");
+const fs = require("fs");
+const { JSDOM, VirtualConsole, requestInterceptor } = require("jsdom");
 
 const AREAS = ["reference", "flashcards", "games"];
 const args = process.argv.slice(2);
@@ -72,11 +73,36 @@ async function fastGamePauses(win, run) {
 }
 
 async function main() {
-  const url = "file://" + path.resolve("index.html");
-  const dom = await JSDOM.fromFile(path.resolve("index.html"), {
-    url,
+  // The page runs on an http origin served straight from the repo, as GitHub
+  // Pages serves it: on a file:// URL jsdom gives the page an opaque origin
+  // where localStorage throws, which quietly turned every "is it saved?"
+  // check into a skip. Anything the page fetches is read from disk; a file
+  // that isn't there is a 404 and anything off-site is refused -- both are
+  // recorded and fail the run at the end, as do uncaught page errors.
+  const ORIGIN = "http://raume.test/";
+  const root = path.resolve(".");
+  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+    ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg" };
+  const pageProblems = [];
+  const serveRepo = requestInterceptor(request => {
+    const u = new URL(request.url);
+    if (u.origin + "/" !== ORIGIN) { pageProblems.push("off-site request: " + request.url); return new Response("", { status: 404 }); }
+    const file = path.join(root, decodeURIComponent(u.pathname));
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      pageProblems.push("missing resource: " + u.pathname);
+      return new Response("", { status: 404 });
+    }
+    return new Response(fs.readFileSync(file), { headers: { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" } });
+  });
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.forwardTo(console, { jsdomErrors: "none" });
+  virtualConsole.on("jsdomError", e => pageProblems.push((e.type || "error") + ": " + (e.cause && e.cause.stack ? e.cause.stack.split("\n").slice(0, 3).join(" | ") : e.message)));
+  const dom = new JSDOM(fs.readFileSync(path.resolve("index.html")), {
+    url: ORIGIN + "index.html",
+    contentType: "text/html",
     runScripts: "dangerously",
-    resources: "usable",
+    resources: { interceptors: [serveRepo] },
+    virtualConsole,
     pretendToBeVisual: true,
     // js/config.js holds whoever's real project credentials once they've
     // completed SUPABASE_SETUP.md -- this test needs the "not configured yet"
@@ -104,6 +130,7 @@ async function main() {
   const { window } = dom;
   window.print = () => {}; // jsdom has no print engine
   window.scrollTo = () => {};
+  window.scrollBy = () => {};
   window.HTMLElement.prototype.scrollIntoView = () => {};
 
   await new Promise((resolve, reject) => {
@@ -1927,6 +1954,17 @@ async function main() {
     const straight = count("o'clock"), curly = count("o’clock");
     count("");
     return straight > 0 && curly === straight;
+  })());
+  check("a Japanese keyboard's full-width letters search like plain ones (ｔａｂｅ finds the tabe rows)", (() => {
+    const input = document.getElementById("tableSearch");
+    const count = q => {
+      input.value = q;
+      input.dispatchEvent(new window.Event("input", { bubbles: true }));
+      return document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden)').length;
+    };
+    const plain = count("tabe"), wide = count("ｔａｂｅ");
+    count("");
+    return plain > 0 && wide === plain;
   })());
   check("a phone's small title bar: aria-hidden, fixed, never takes a tap, and its height reserved under the sticky search bar, searching or not", (() => {
     const bar = document.getElementById("compactTitle");
@@ -6969,6 +7007,13 @@ async function main() {
       && ["shabu-shabu", "shabu shabu", "shabushabu"].every(t => fc.checkAnswer(shabu, "en-ro", t))
       && !fc.checkAnswer(honya, "en-ro", "hanya");
   })());
+  check("full-width letters from a Japanese keyboard are a right romaji answer (ｓｕｓｈｉ)", (() => {
+    const e = Object.values(fc.getVocabIndex()).find(x => x.romajiUsable && (x.romajiAnswers || []).some(a => /^[a-z]{4,}$/.test(a)));
+    const plain = e && e.romajiAnswers.find(a => /^[a-z]{4,}$/.test(a));
+    const wide = plain && plain.replace(/[a-z]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xfee0));
+    return !!e && fc.checkAnswer(e, "en-ro", plain) && fc.checkAnswer(e, "en-ro", wide)
+      && !fc.checkAnswer(e, "en-ro", wide.slice(1));
+  })());
   check("an iPhone's curly apostrophe is a right English answer (1 o’clock)", (() => {
     const e = Object.values(fc.getVocabIndex()).find(x => /^1 o'clock/.test(x.englishDisplay || ""));
     return !!e && fc.checkAnswer(e, "jp-en", "1 o’clock") && fc.checkAnswer(e, "jp-en", "1 o'clock");
@@ -7092,6 +7137,8 @@ async function main() {
   })());
 
   }
+  console.log("Page health");
+  check("no uncaught page errors, missing resources or off-site requests" + (pageProblems.length ? ":\n      " + pageProblems.join("\n      ") : ""), pageProblems.length === 0);
   console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed.");
   process.exit(failures === 0 ? 0 : 1);
 }
