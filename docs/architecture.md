@@ -897,13 +897,19 @@ fails, since it would silently read as ichidan in the UI.
 ## Deploying
 
 Pushing `main` triggers the GitHub Pages workflow
-(`.github/workflows/pages.yml`), which swaps the cache-busting token for each
+(`.github/workflows/pages.yml`), which strips the stylesheet's comments
+(`node scripts/strip-css-comments.js` -- about half of `css/site.css`
+gzipped; the source keeps them), swaps the cache-busting token for each
 asset's content hash (`node scripts/stamp-asset-versions.js`), puts the commit
 SHA in the service-worker cache name, stamps Help's version line (the text between
 `<!--build-->` and `<!--/build-->` in `index.html` becomes
 "Version 1.0 (512) · 2 Oct 2026, 22:09 CEST" — `package.json`'s `version`
 (a trailing `.0` dropped), the build number (`git rev-list --count HEAD`, so the
-checkout fetches the full history) and the commit time in Warsaw) and deploys.
+checkout fetches the full history) and the commit time in Warsaw) and deploys only what the app serves --
+`index.html`, `notes-frame.html`, `manifest.webmanifest`, `favicon.png`,
+`sw.js`, `.nojekyll`, the licence files and `audio/ css/ data/ fonts/ icons/
+js/ vendor/`, copied into `_site/`. A new top-level file the app loads has
+to join that list.
 Bump `version` for a release worth naming; the build number moves by itself. Set the repo's Pages source to "GitHub Actions" once.
 
 `.github/workflows/generate-audio.yml` is separate and manual-only

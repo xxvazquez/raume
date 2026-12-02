@@ -26,10 +26,12 @@ jobs:
           fetch-depth: 0 # the whole history, so the build number can count it
       - uses: actions/configure-pages@v5
       - name: Cache-bust static assets
-        # Each asset's ?v= becomes its own content hash, so a deploy changes
-        # only the URLs of files that changed; the commit SHA then names the
-        # service-worker cache (and anything left unstamped).
+        # The stylesheet ships without its comments (half its gzipped size);
+        # then each asset's ?v= becomes its own content hash, so a deploy
+        # changes only the URLs of files that changed; the commit SHA then
+        # names the service-worker cache (and anything left unstamped).
         run: |
+          node scripts/strip-css-comments.js
           node scripts/stamp-asset-versions.js
           sed -i "s/__CACHEBUST__/${GITHUB_SHA}/g" index.html sw.js
       - name: Stamp version and date in the footer
@@ -42,9 +44,17 @@ jobs:
           WHEN=$(TZ=Europe/Warsaw git log -1 --format=%cd --date=format-local:'%-d %b %Y, %H:%M %Z')
           STAMP="Version ${VERSION} (${BUILD}) · ${WHEN}"
           sed -i "s|<!--build-->[^<]*<!--/build-->|${STAMP}|" index.html
+      - name: Collect the files the app serves
+        # Only what the page, the worker and the manifest load, plus the
+        # licences -- not the scripts, docs, schema or logo master.
+        run: |
+          mkdir _site
+          cp -R index.html notes-frame.html manifest.webmanifest favicon.png sw.js .nojekyll \
+            LICENSE.md LICENSE-CONTENT.md NOTICE \
+            audio css data fonts icons js vendor _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
