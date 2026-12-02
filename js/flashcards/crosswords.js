@@ -1390,11 +1390,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function renderQuestion() {
       var q = p.questions[at];
       count();
+      // One row, as a player's: ▶ and beside it "Tap to listen", then the
+      // word in the same place once answered -- the card keeps its height,
+      // so the choices under it never move and no empty room waits for it.
       boardEl.innerHTML =
-        '<div class="fc-ls-card">' +
+        '<div class="fc-ls-card fc-ls-listen">' +
         '<button type="button" class="fc-ls-play" aria-label="' + (played ? "Play the word again" : "Play the word") + '">' + PLAY_ICON + "</button>" +
-        '<p class="fc-ls-hint">' + (played ? "Tap to hear it again" : "Tap to listen") + "</p>" +
-        '<p class="fc-ls-word" aria-live="polite" hidden></p></div>' +
+        '<div class="fc-ls-side"><p class="fc-ls-hint">' + (played ? "Tap to hear it again" : "Tap to listen") + "</p>" +
+        '<p class="fc-ls-word" aria-live="polite" hidden></p></div></div>' +
         '<div class="fc-ls-choices">' + q.choices.map(function (c, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice" data-i="' + i + '">' + esc(c.clue) + "</button>";
         }).join("") + "</div>" +
@@ -1782,15 +1785,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-kt-slots" aria-label="Your spelling">' + cur.chars.map(function (c, i) {
           return '<button type="button" class="fc-kt-slot" data-slot="' + i + '" lang="ja" aria-label="Empty"></button>';
         }).join("") + "</div>" +
-        '<p class="fc-kt-answer" aria-live="polite" hidden></p></div>' +
+        "</div>" +
         // Balanced rows, at most 5 tiles each (a phone's width): 6 tiles
         // sit 3 + 3 and 7 sit 4 + 3, never one left alone on a row.
         '<div class="fc-kt-bank" data-cols="' + Math.ceil(cur.tiles.length / Math.ceil(cur.tiles.length / 5)) + '">' + cur.tiles.map(function (c, i) {
           return '<button type="button" class="fc-kt-tile" data-t="' + i + '" lang="ja">' + esc(c) + "</button>";
         }).join("") + "</div>" +
-        // Show answer and Next share the row: one gives way to the other,
-        // so nothing under the bank moves.
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal">Show answer</button>' +
+        // Show answer and Next share the row: one gives way to the other.
+        // The word as written and its romaji show over them once revealed,
+        // under the bank, so the card and the bank never move.
+        '<div class="fc-ls-next-row fc-next-stack"><p class="fc-kt-answer" aria-live="polite" hidden></p>' +
+        '<button type="button" class="fc-btn fc-kt-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function drawSlots() {
@@ -2224,12 +2229,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
-        '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its particles blank">' + blankLineHtml(cur, false) + "</p>" +
-        answerSlotHtml(cur) + "</div>" +
+        '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its particles blank">' + blankLineHtml(cur, false) + "</p></div>" +
         '<div class="fc-sp-choices" role="group" aria-label="Particles">' + cur.choices.map(function (c) {
           return '<button type="button" class="fc-sb-tile fc-sp-choice" data-p="' + esc(c) + '" lang="ja">' + esc(c) + "</button>";
         }).join("") + "</div>" +
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
+        '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function checkParticles() {
@@ -2268,14 +2272,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
-        '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its verb blank">' + verbLineHtml(cur, null) + "</p>" +
-        answerSlotHtml(cur) + "</div>" +
+        '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its verb blank">' + verbLineHtml(cur, null) + "</p></div>" +
         '<div class="fc-ls-choices fc-vf-grid" role="group" aria-label="Forms of the verb">' + cur.grid.choices.map(function (segs, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice fc-vf-choice" data-i="' + i + '" lang="ja" aria-label="' +
             esc(segs.map(function (g) { return g.kanji || g.text; }).join("") + ", " + VERB_GRID_LABELS[i]) + '">' +
             '<span class="jpword">' + rubyHtml(segs) + "</span></button>";
         }).join("") + "</div>" +
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
+        '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function answerVerbForm(btn) {
@@ -2337,10 +2340,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
-        '<div class="fc-sb-line" aria-label="Your sentence"><span class="fc-sb-line-empty">Tap the pieces in order</span></div>' +
-        answerSlotHtml(cur) + "</div>" +
+        '<div class="fc-sb-line" aria-label="Your sentence"><span class="fc-sb-line-empty">Tap the pieces in order</span></div></div>' +
         '<div class="fc-sb-bank">' + cur.order.map(function (i) { return tileHtml(cur, i); }).join("") + "</div>" +
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
+        '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function drawLine() {
@@ -2358,8 +2360,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return '<span class="fc-sb-romaji">' + esc(cur.word.romaji) + "</span>" +
         (canSpeak() && !meaning ? '<button type="button" class="fc-kt-say fc-sb-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "");
     }
-    // Their room is held, unseen, from the start (css/site.css), so the
-    // choices under the card never drop when I answer.
+    // The romaji and ▶ an answer adds: under the choices, over Next, in
+    // Build, Particles and Verb form (so nothing above them moves and the
+    // card keeps no empty room); in Meaning's card, held open under the
+    // Japanese (css/site.css), so ▶ never moves.
     function answerSlotHtml(cur) {
       return '<p class="fc-sb-answer" aria-live="polite" hidden>' + romajiSayHtml(cur).replace("<button ", '<button tabindex="-1" ') + "</p>";
     }
@@ -2617,7 +2621,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // An exception's note sits under the bins it explains, over Next:
         // nothing above it moves when it shows, and the card keeps no empty
         // line for it.
-        '<div class="fc-ls-next-row fc-ss-next-row">' + (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") +
+        '<div class="fc-ls-next-row fc-next-stack">' + (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
     }
     function next() {
