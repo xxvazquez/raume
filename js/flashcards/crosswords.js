@@ -1043,6 +1043,78 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (document.body.dataset.activePage !== "flashcards" && activeGame && activeGame.pause) activeGame.pause();
   }).observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
 
+  // Listening, Pictures, Kana tiles and Sentences share one frame around
+  // their questions: a clock that leaves out the time on the pause card,
+  // the pause card itself, End game (what I answered counts, logged as
+  // ended, so never a best -- see Match's) and Restart. Each game hands it
+  // what differs: o = { mode, total, unit ("word" / "sentence"), verb
+  // ("answered" / "finished"), againId, setup(), at(), score(), answered(),
+  // missedIds(), reset() -- clears the game's own state and draws its first
+  // question }.
+  function quizShell(boardEl, countEl, o) {
+    var startedAt, pausedMs, pausedAt, waiting;
+    var sh = { done: false, game: 0 };
+    function pauseButton(on) { var pb = document.getElementById("fcMtPause"); if (pb) pb.disabled = !on; }
+    // Time played: the pause card's time left out.
+    function ms() { return (pausedAt || Date.now()) - startedAt - pausedMs; }
+    // A step that comes due while paused (the next question after a right
+    // answer) waits for Resume; one from a game since restarted is dropped.
+    sh.when = function (thisGame, fn) {
+      if (thisGame !== sh.game || !boardEl.isConnected) return;
+      if (pausedAt !== null) waiting = fn; else fn();
+    };
+    sh.pause = function () {
+      if (sh.done || pausedAt !== null || !boardEl.isConnected) return;
+      pausedAt = Date.now();
+      showPauseCard(boardEl, Math.min(o.at() + 1, o.total) + " / " + o.total, o.score() + " right so far", {
+        resume: function () {
+          pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
+          var fn = waiting; waiting = null;
+          if (fn) fn();
+        },
+        restart: sh.restart,
+        end: sh.endEarly
+      });
+    };
+    sh.endEarly = function () {
+      sh.done = true;
+      pauseButton(false);
+      var answered = o.answered(), score = o.score();
+      function units(n) { return " " + o.unit + (n === 1 ? "" : "s"); }
+      if (answered) recordRun({ mode: o.mode, n: answered, ms: ms(), right: score, setup: o.setup(), missed: o.missedIds(), ended: true });
+      countEl.classList.add("fc-ws-count-done");
+      boardEl.classList.remove("fc-mt-paused");
+      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
+        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
+        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + o.total + units(2) + "</p>" +
+        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + units(answered) + " you " + o.verb + " count in your stats."
+          : "No " + o.unit + " " + o.verb + ", so nothing is counted.") + "</p>" +
+        doneActionsHtml(o.againId) + "</div>";
+      bindDoneActions(o.againId);
+    };
+    // The last question done: the game's time, for its finish card.
+    sh.finish = function () {
+      sh.done = true;
+      pauseButton(false);
+      countEl.classList.add("fc-ws-count-done");
+      return ms();
+    };
+    sh.restart = function () {
+      sh.game++;
+      hidePauseCard(boardEl);
+      startedAt = Date.now(); pausedMs = 0; pausedAt = null; waiting = null; sh.done = false;
+      pauseButton(true);
+      countEl.classList.remove("fc-ws-count-done");
+      o.reset();
+    };
+    sh.api = function () {
+      var api = { restart: sh.restart, pause: sh.pause };
+      activeGame = api;
+      return api;
+    };
+    return sh;
+  }
+
   function wireMatch(boardEl, clockEl, p, romajiMode) {
     // The clock only runs while I play: `acc` holds the time banked
     // before the last stop, `runAt` when it last started (null = stopped
@@ -1293,8 +1365,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-ls-sub"><span lang="ja">' + (written !== w.answer && ruby === esc(written) ? esc(w.answer) + " · " : "") + "</span>" + esc(romaji) + "</span>";
   }
   function wireListening(boardEl, countEl, p) {
-    // `pausedMs`: time spent on the pause card, left out of the game's time.
-    var at, score, missed, game = 0, played, startedAt, pausedMs, pausedAt, done, pendingNext, streak = streakMeter();
+    var at, score, missed, played, streak = streakMeter();
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
     function renderQuestion() {
       var q = p.questions[at];
@@ -1318,7 +1389,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       speakWord(p.questions[at].word);
     }
     function answer(btn) {
-      var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = game, rightBtn = null;
+      var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = sh.game, rightBtn = null;
       boardEl.querySelectorAll(".fc-ls-choice").forEach(function (b) {
         b.disabled = true;
         if (q.choices[+b.dataset.i] === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
@@ -1333,10 +1404,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (right) {
         score++;
         // Paused in the moment before it moves on: it moves on at Resume.
-        setTimeout(function () {
-          if (thisGame !== game || !boardEl.isConnected) return;
-          if (pausedAt !== null) pendingNext = true; else next();
-        }, 1100);
+        setTimeout(function () { sh.when(thisGame, next); }, 1100);
       } else {
         missed.push(q.word);
         var nextBtn = boardEl.querySelector(".fc-ls-next");
@@ -1344,44 +1412,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         nextBtn.focus({ preventScroll: true });
       }
     }
-    function pause() {
-      if (done || pausedAt !== null || !boardEl.isConnected) return;
-      pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(at + 1, p.questions.length) + " / " + p.questions.length,
-        score + " right so far", {
-        resume: function () {
-          pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
-          if (pendingNext) { pendingNext = false; next(); }
-        },
-        restart: restart,
-        end: endEarly
-      });
-    }
-    // Stopped part-way: the words I answered count (logged as ended, so
-    // never a best -- see Match's).
-    function endEarly() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var answered = at + (boardEl.querySelector(".fc-ls-choice:disabled") ? 1 : 0);
-      if (answered) recordRun({ mode: "listening", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
-        setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }), ended: true });
-      countEl.classList.add("fc-ws-count-done");
-      boardEl.classList.remove("fc-mt-paused");
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
-        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + p.questions.length + " words</p>" +
-        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + (answered === 1 ? " word" : " words") + " you answered count in your stats."
-          : "No word answered, so nothing is counted.") + "</p>" +
-        doneActionsHtml("fcLsAgain") + "</div>";
-      bindDoneActions("fcLsAgain");
-    }
     function finish() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var run = recordRun({ mode: "listening", n: p.questions.length, ms: Date.now() - startedAt - pausedMs, right: score,
+      var run = recordRun({ mode: "listening", n: p.questions.length, ms: sh.finish(), right: score,
         setup: setupKey(p.questions.length), missed: missed.map(function (w) { return w.id; }) });
       countEl.textContent = score + " / " + p.questions.length;
-      countEl.classList.add("fc-ws-count-done");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
         '<p class="fc-mt-done-time">' + score + " / " + p.questions.length + "</p>" +
         accuracyStatsHtml("listening", score, p.questions.length, run) +
@@ -1410,20 +1444,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (say) speakWord(missed[+say.dataset.m]);
     });
     // Same words, same questions, from the top.
-    function restart() {
-      game++;
-      hidePauseCard(boardEl);
-      at = 0; score = 0; missed = []; played = false; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; pendingNext = false;
+    function reset() {
+      at = 0; score = 0; missed = []; played = false;
       streak.reset();
-      var pb = document.getElementById("fcMtPause");
-      if (pb) pb.disabled = false;
-      countEl.classList.remove("fc-ws-count-done");
       renderQuestion();
     }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
+    var sh = quizShell(boardEl, countEl, { mode: "listening", total: p.questions.length, unit: "word", verb: "answered", againId: "fcLsAgain",
+      setup: function () { return setupKey(p.questions.length); }, at: function () { return at; }, score: function () { return score; },
+      answered: function () { return at + (boardEl.querySelector(".fc-ls-choice:disabled") ? 1 : 0); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
+    sh.restart();
+    return sh.api();
   }
 
   // -----------------------------------------------------------------------
@@ -1511,7 +1541,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return !!kana && [e.jpReading, w.answer].some(function (r) { return r && fold(r) === kana; });
   }
   function wirePictures(boardEl, countEl, p) {
-    var at, score, missed, game = 0, startedAt, pausedMs, pausedAt, done, pendingNext, revealed, streak = streakMeter();
+    var at, score, missed, revealed, streak = streakMeter();
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
     // Type it: the picture over one field that stays put question to
     // question, so a phone's keyboard stays up; Enter answers, then goes on.
@@ -1542,8 +1572,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function answerTyped() {
       var q = p.questions[at], field = boardEl.querySelector(".fc-pic-field");
-      if (!q || q.kind !== "type" || revealed || done) return;
-      var right = picTypedRight(q.word, field.value.trim()), thisGame = game;
+      if (!q || q.kind !== "type" || revealed || sh.done) return;
+      var right = picTypedRight(q.word, field.value.trim()), thisGame = sh.game;
       revealed = true;
       field.readOnly = true;
       var form = field.parentNode;
@@ -1562,10 +1592,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (canSpeak()) speakWord(q.word);
       if (right) {
         score++;
-        setTimeout(function () {
-          if (thisGame !== game || !boardEl.isConnected) return;
-          if (pausedAt !== null) pendingNext = true; else next();
-        }, 1300);
+        setTimeout(function () { sh.when(thisGame, next); }, 1300);
       } else {
         missed.push(q.word);
         boardEl.querySelector(".fc-ls-next").hidden = false;
@@ -1602,7 +1629,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       renderQuestion();
     }
     function answer(btn) {
-      var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = game, rightBtn = null;
+      var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = sh.game, rightBtn = null;
       revealed = true;
       boardEl.querySelectorAll(".fc-ls-choice").forEach(function (b) {
         b.disabled = true;
@@ -1619,10 +1646,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (q.kind === "name" && canSpeak()) speakWord(q.word);
       if (right) {
         score++;
-        setTimeout(function () {
-          if (thisGame !== game || !boardEl.isConnected) return;
-          if (pausedAt !== null) pendingNext = true; else next();
-        }, 1300);
+        setTimeout(function () { sh.when(thisGame, next); }, 1300);
       } else {
         missed.push(q.word);
         var nextBtn = boardEl.querySelector(".fc-ls-next");
@@ -1630,43 +1654,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         nextBtn.focus({ preventScroll: true });
       }
     }
-    function pause() {
-      if (done || pausedAt !== null || !boardEl.isConnected) return;
-      pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(at + 1, p.questions.length) + " / " + p.questions.length,
-        score + " right so far", {
-        resume: function () {
-          pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
-          if (pendingNext) { pendingNext = false; next(); }
-        },
-        restart: restart,
-        end: endEarly
-      });
-    }
-    // Stopped part-way: the words I answered count (see Listening's).
-    function endEarly() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var answered = at + (revealed ? 1 : 0);
-      if (answered) recordRun({ mode: "pictures", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
-        setup: picSetup(), missed: missed.map(function (w) { return w.id; }), ended: true });
-      countEl.classList.add("fc-ws-count-done");
-      boardEl.classList.remove("fc-mt-paused");
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
-        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + p.questions.length + " words</p>" +
-        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + (answered === 1 ? " word" : " words") + " you answered count in your stats."
-          : "No word answered, so nothing is counted.") + "</p>" +
-        doneActionsHtml("fcPicAgain") + "</div>";
-      bindDoneActions("fcPicAgain");
-    }
     function finish() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var run = recordRun({ mode: "pictures", n: p.questions.length, ms: Date.now() - startedAt - pausedMs, right: score,
+      var run = recordRun({ mode: "pictures", n: p.questions.length, ms: sh.finish(), right: score,
         setup: picSetup(), missed: missed.map(function (w) { return w.id; }) });
       countEl.textContent = score + " / " + p.questions.length;
-      countEl.classList.add("fc-ws-count-done");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
         '<p class="fc-mt-done-time">' + score + " / " + p.questions.length + "</p>" +
         accuracyStatsHtml("pictures", score, p.questions.length, run) +
@@ -1691,21 +1682,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (choice && !choice.disabled) { answer(choice); return; }
       if (e.target.closest(".fc-ls-next")) next();
     });
-    function restart() {
-      game++;
-      hidePauseCard(boardEl);
-      at = 0; score = 0; missed = []; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; pendingNext = false;
+    function reset() {
+      at = 0; score = 0; missed = [];
       streak.reset();
-      var pb = document.getElementById("fcMtPause");
-      if (pb) pb.disabled = false;
-      countEl.classList.remove("fc-ws-count-done");
       boardEl.innerHTML = "";
       renderQuestion();
     }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
+    var sh = quizShell(boardEl, countEl, { mode: "pictures", total: p.questions.length, unit: "word", verb: "answered", againId: "fcPicAgain",
+      setup: picSetup, at: function () { return at; }, score: function () { return score; },
+      answered: function () { return at + (revealed ? 1 : 0); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
+    sh.restart();
+    return sh.api();
   }
 
   // -----------------------------------------------------------------------
@@ -1760,7 +1747,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function wireKanaTiles(boardEl, countEl, p) {
     // `queue`: the questions still to go -- a missed word goes back on the
     // end, once. `placed`: the bank indexes in the slots, in order.
-    var queue, at, score, missed, retried, placed, game = 0, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
+    var queue, at, score, missed, retried, placed, locked, streak = streakMeter();
     var total = p.questions.length;
     function count() { setCount(countEl, Math.min(at + 1, total), total); }
     function q() { return queue[0]; }
@@ -1801,18 +1788,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function check() {
       var cur = q(), spelled = placed.map(function (t) { return cur.tiles[t]; }).join("");
-      var right = spelled === cur.word.answer, thisGame = game;
+      var right = spelled === cur.word.answer, thisGame = sh.game;
       locked = true;
       var slots = boardEl.querySelector(".fc-kt-slots");
       if (right) {
         streak.hit(true);
         slots.classList.add("fc-kt-right");
         if (!retried[cur.word.id]) score++;
-        setTimeout(function () {
-          if (thisGame !== game || !boardEl.isConnected) return;
-          if (pausedAt !== null) { pendingNext = true; return; }
-          next();
-        }, 900);
+        setTimeout(function () { sh.when(thisGame, next); }, 900);
         return;
       }
       slots.classList.add("fc-kt-wrong");
@@ -1838,7 +1821,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       nextBtn.hidden = false;
       nextBtn.focus({ preventScroll: true });
     }
-    var pendingNext = false;
     function next() {
       queue.shift();
       at++;
@@ -1846,7 +1828,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       render();
     }
     boardEl.addEventListener("click", function (e) {
-      if (done) return;
+      if (sh.done) return;
       if (e.target.closest(".fc-ls-next")) { next(); return; }
       if (e.target.closest(".fc-kt-say")) { speakWord(q().word); return; }
       if (locked) return;
@@ -1865,12 +1847,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     function stats(right, n, run) { return accuracyStatsHtml("kanatiles", right, n, run); }
     function finish() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var run = recordRun({ mode: "kanatiles", n: total, ms: Date.now() - startedAt - pausedMs, right: score,
+      var run = recordRun({ mode: "kanatiles", n: total, ms: sh.finish(), right: score,
         setup: setupKey(total), missed: missed.map(function (w) { return w.id; }) });
       countEl.textContent = score + " / " + total;
-      countEl.classList.add("fc-ws-count-done");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
         '<p class="fc-mt-done-time">' + score + " / " + total + "</p>" +
         stats(score, total, run) +
@@ -1881,50 +1860,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         }));
       bindDoneActions("fcKtAgain");
     }
-    function pause() {
-      if (done || pausedAt !== null || !boardEl.isConnected) return;
-      pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(at + 1, total) + " / " + total, score + " right so far", {
-        resume: function () {
-          pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
-          if (pendingNext) { pendingNext = false; next(); }
-        },
-        restart: restart,
-        end: endEarly
-      });
-    }
-    // Stopped part-way: the words I finished count (see Listening's).
-    function endEarly() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var answered = Math.min(at + (locked ? 1 : 0), total);
-      if (answered) recordRun({ mode: "kanatiles", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
-        setup: setupKey(total), missed: missed.map(function (w) { return w.id; }), ended: true });
-      countEl.classList.add("fc-ws-count-done");
-      boardEl.classList.remove("fc-mt-paused");
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
-        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + total + " words</p>" +
-        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + (answered === 1 ? " word" : " words") + " you finished count in your stats."
-          : "No word finished, so nothing is counted.") + "</p>" +
-        doneActionsHtml("fcKtAgain") + "</div>";
-      bindDoneActions("fcKtAgain");
-    }
-    function restart() {
-      game++;
-      hidePauseCard(boardEl);
+    function reset() {
       queue = p.questions.slice(); at = 0; score = 0; missed = []; retried = {};
       streak.reset();
-      startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; pendingNext = false;
-      var pb = document.getElementById("fcMtPause");
-      if (pb) pb.disabled = false;
-      countEl.classList.remove("fc-ws-count-done");
       render();
     }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
+    var sh = quizShell(boardEl, countEl, { mode: "kanatiles", total: total, unit: "word", verb: "finished", againId: "fcKtAgain",
+      setup: function () { return setupKey(total); }, at: function () { return at; }, score: function () { return score; },
+      answered: function () { return Math.min(at + (locked ? 1 : 0), total); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
+    sh.restart();
+    return sh.api();
   }
 
   // -----------------------------------------------------------------------
@@ -2186,7 +2131,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function wireSentences(boardEl, countEl, p) {
     // `queue`: the questions still to go -- a missed sentence goes back on
     // the end, once. `placed`: the bank indexes on the line, in order.
-    var queue, at, score, missed, retried, placed, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
+    var queue, at, score, missed, retried, placed, locked, streak = streakMeter();
     var total = p.questions.length;
     var V = window.RaumeStudy.vocab;
     var particles = state.exercise === "particles", verbform = state.exercise === "verbform", meaning = state.exercise === "meaning", exercise = state.exercise;
@@ -2423,7 +2368,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       render();
     }
     boardEl.addEventListener("click", function (e) {
-      if (done) return;
+      if (sh.done) return;
       if (e.target.closest(".fc-ls-next")) { next(); return; }
       if (e.target.closest(".fc-sb-say")) { speakWord(q().word); return; }
       if (locked) return;
@@ -2467,12 +2412,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     function setup() { return "sentences|" + state.register + "|" + total + (exercise === "build" ? "" : "|" + exercise); }
     function finish() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var run = recordRun({ mode: "sentences", n: total, ms: Date.now() - startedAt - pausedMs, right: score,
+      var run = recordRun({ mode: "sentences", n: total, ms: sh.finish(), right: score,
         setup: setup(), missed: missed.map(function (s) { return s.id; }) });
       countEl.textContent = score + " / " + total;
-      countEl.classList.add("fc-ws-count-done");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
         '<p class="fc-mt-done-time">' + score + " / " + total + "</p>" +
         accuracyStatsHtml("sentences", score, total, run) +
@@ -2483,46 +2425,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         }));
       bindDoneActions("fcSbAgain");
     }
-    function pause() {
-      if (done || pausedAt !== null || !boardEl.isConnected) return;
-      pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(at + 1, total) + " / " + total, score + " right so far", {
-        resume: function () { pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl); },
-        restart: restart,
-        end: endEarly
-      });
-    }
-    // Stopped part-way: the sentences I finished count.
-    function endEarly() {
-      done = true;
-      document.getElementById("fcMtPause").disabled = true;
-      var answered = Math.min(at + (locked ? 1 : 0), total);
-      if (answered) recordRun({ mode: "sentences", n: answered, ms: (pausedAt || Date.now()) - startedAt - pausedMs, right: score,
-        setup: setup(), missed: missed.map(function (s) { return s.id; }), ended: true });
-      countEl.classList.add("fc-ws-count-done");
-      boardEl.classList.remove("fc-mt-paused");
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + score + " / " + answered + "</p>" +
-        '<p class="fc-mt-done-meta">Ended after ' + answered + " of " + total + " sentences</p>" +
-        '<p class="fc-mt-done-note">' + (answered ? "The " + answered + (answered === 1 ? " sentence" : " sentences") + " you finished count in your stats."
-          : "No sentence finished, so nothing is counted.") + "</p>" +
-        doneActionsHtml("fcSbAgain") + "</div>";
-      bindDoneActions("fcSbAgain");
-    }
-    function restart() {
-      hidePauseCard(boardEl);
+    function reset() {
       queue = p.questions.slice(); at = 0; score = 0; missed = []; retried = {};
       streak.reset();
-      startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false;
-      var pb = document.getElementById("fcMtPause");
-      if (pb) pb.disabled = false;
-      countEl.classList.remove("fc-ws-count-done");
       render();
     }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
+    var sh = quizShell(boardEl, countEl, { mode: "sentences", total: total, unit: "sentence", verb: "finished", againId: "fcSbAgain",
+      setup: setup, at: function () { return at; }, score: function () { return score; },
+      answered: function () { return Math.min(at + (locked ? 1 : 0), total); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
+    sh.restart();
+    return sh.api();
   }
 
   // A table's name (my own, if I renamed it) and category.
