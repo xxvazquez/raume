@@ -582,7 +582,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     A("kanji-25", "kanji", "kanji", 25, "25 kanji known", "Mark 25 N5 kanji as Known in the Kanji section.", "amber", "字"),
     A("kanji-50", "kanji", "kanji", 50, "50 kanji known", "Mark 50 N5 kanji as Known.", "amber", "字"),
     A("kanji-all", "kanji", "kanji", "all", "Every N5 kanji", "Mark every N5 kanji as Known.", "amber", "字"),
-    A("puzzles-1", "puzzles", "puzzles", 1, "First puzzle", "Solve a crossword, arroword or word search.", "teal", "puzzles"),
+    A("puzzles-1", "puzzles", "puzzles", 1, "First puzzle", "Solve a crossword or word search.", "teal", "puzzles"),
     A("puzzles-10", "puzzles", "puzzles", 10, "10 puzzles", "Solve ten puzzles.", "teal", "puzzles"),
     A("puzzles-50", "puzzles", "puzzles", 50, "50 puzzles", "Solve 50 puzzles.", "teal", "puzzles"),
     A("games-1", "games", "games", 1, "First game", "Finish a game.", "purple", "games"),
@@ -1184,7 +1184,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var tenths = Math.floor(ms / 100), s = Math.floor(tenths / 10);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "." + (tenths % 10);
   }
-  var MODE_NAMES = { match: "Match", listening: "Listening", pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Arroword", wordsearch: "Word search" };
+  var MODE_NAMES = { match: "Match", listening: "Listening", pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search" };
   // A recent game as an iOS subtitle cell: its name, the date and what's
   // not in the result on the grey line, the result trailing -- each fact
   // once ("9 / 10" already says ten words).

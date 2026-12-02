@@ -404,7 +404,7 @@ counts too). Same review card as words, with its own FSRS settings.
 
 ### Puzzles
 
-**Crossword**, **Arroword** or **Word search**, built fresh each time from at
+**Crossword** or **Word search**, built fresh each time from at
 least 6 words. Clues that give the answer away are left out. Nothing is
 scheduled.
 
@@ -421,8 +421,9 @@ Choices are remembered on this device.
 | --- | --- |
 | **Words from** | *Flashcards* (leaning toward words I'm still learning) or any number of tables, in or out of flashcards |
 | **JLPT level** | *All*, or tick one level or several (N5 + N4, or *Not on the lists*) to play only their words. Puzzles and every game, Sentences included (its sentences' levels) |
-| **Script** | *Romaji* (long vowels spelled out: *koohii*), *Japanese* (as written, furigana over kanji — not in Crossword or Arroword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Hiragana* (a romaji grid practises spelling, not Japanese); the last choice is remembered. A word is never forced into a script it isn't written in |
+| **Script** | *Romaji* (long vowels spelled out: *koohii*), *Japanese* (as written, furigana over kanji — not in Crossword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Hiragana* (a romaji grid practises spelling, not Japanese); the last choice is remembered. A word is never forced into a script it isn't written in |
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100) |
+| **Layout** | Crossword only: *Numbered* (clues listed beside the grid) or *Arrows* (each clue in a square before its answer, an arrow pointing in — the arroword) |
 
 In play, one toolbar row: **‹** and the name (back to setup), **Hint**,
 **Check** and **⋯** (*New puzzle*, *How to play*, *Reveal*, *Clear*, *Save as
@@ -430,7 +431,7 @@ PDF*, *Stats*). On a wide window the clue lists and a scratch **Notes** pad
 sit beside the grid.
 
 <details>
-<summary><b>Crossword / arroword</b></summary>
+<summary><b>Crossword</b></summary>
 
 - Tap a square or clue and type; tap a crossing square again to switch
   direction. On a hardware keyboard, romaji turns into kana in a kana grid.
@@ -441,7 +442,9 @@ sit beside the grid.
   marks filled squares.
 - **Save as PDF**: an A4 worksheet with an Answers page (on a phone, the
   share sheet).
-- A solve goes to the Dashboard and Stats; *Reveal* doesn't count.
+- A solve goes to the Dashboard and Stats; *Reveal* doesn't count. Both
+  layouts share Crossword's Stats, each with its own bests (an Arrows
+  best says so).
 
 </details>
 

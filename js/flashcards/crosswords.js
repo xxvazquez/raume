@@ -3177,7 +3177,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "sortBy", "register", "exercise", "answer"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "sortBy", "register", "exercise", "answer", "layout"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -3215,6 +3215,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
     if (ANSWER_OPTS.some(function (o) { return o[0] === saved.answer; })) st.answer = saved.answer;
+    st.layout = st.mode === "arroword" || (st.mode !== "crossword" && saved.layout === "arrows") ? "arrows" : "numbered";
     st.size = Math.min(st.size, sizeMax(st.mode));
     return st;
   }
@@ -3408,10 +3409,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       : buildGrid(candidates, state.mode === "arroword", state.size);
   }
 
-  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Arroword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
+  // Crossword is one puzzle in two layouts: numbered clues beside the grid
+  // ("crossword") or each clue in a square before its answer, with an arrow
+  // ("arroword", still the mode inside -- the builder, the PDF and every
+  // logged run go by it). Setup shows one Crossword row and a Layout row.
+  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Crossword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
   var PUZZLE_MODES = ["crossword", "arroword", "wordsearch"];
+  var LAYOUT_OPTS = [["numbered", "Numbered"], ["arrows", "Arrows"]];
+  function gridModeFor(layout) { return layout === "arrows" ? "arroword" : "crossword"; }
   function modeOpts() {
-    return MODE_OPTS.filter(function (o) { return (PUZZLE_MODES.indexOf(o[0]) !== -1) === (state.kind === "puzzles"); });
+    return MODE_OPTS.filter(function (o) { return o[0] !== "arroword" && (PUZZLE_MODES.indexOf(o[0]) !== -1) === (state.kind === "puzzles"); });
   }
   var SCRIPT_OPTS = [["romaji", "Romaji"], ["native", "Japanese"], ["hiragana", "Hiragana"], ["katakana", "Katakana"]];
   // A grid stops fitting (and building fast) past 40 words. Match stops at
@@ -3511,8 +3518,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // line on how it plays), then the words -- where from, the script, how
   // many -- as Settings value rows, then Start. Stats sits below.
   var MODE_BLURBS = {
-    crossword: "Numbered clues beside the grid",
-    arroword: "Each clue in a square before its answer",
+    crossword: "Fill in the grid from its clues",
     wordsearch: "Find the words hidden in a square of letters",
     match: "Pair each word with its meaning, against the clock",
     listening: "Hear a word, pick its meaning",
@@ -3527,7 +3533,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // glance before its name does.
   var MODE_TILES = {
     crossword: ["blue", '<rect x="3" y="3" width="12" height="12" rx="1.8"/><path d="M3 7h12M3 11h12M7 3v12M11 3v12"/><path d="M11 3h4v4h-4z" fill="currentColor"/>'],
-    arroword: ["indigo", '<rect x="2.5" y="4.5" width="6" height="9" rx="1.5"/><path d="M10.5 9h5M13.5 7l2 2-2 2"/>'],
     wordsearch: ["teal", '<circle cx="8" cy="8" r="5"/><path d="m11.8 11.8 3.7 3.7M5.8 8h4.4"/>'],
     match: ["purple", '<rect x="2" y="4" width="5.5" height="10" rx="1.5"/><rect x="10.5" y="4" width="5.5" height="10" rx="1.5"/><path d="M7.5 9h3"/>'],
     listening: ["orange", '<path d="M2.5 7v4h3l4 3V4l-4 3z"/><path d="M12 6.5a3.5 3.5 0 0 1 0 5M14.2 4.5a6.4 6.4 0 0 1 0 9"/>'],
@@ -3589,6 +3594,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     if (state.mode === "pictures") picks.push(["answer", "Answer", optionLabel(ANSWER_OPTS, state.answer), ANSWER_OPTS]);
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
+    if (isGridMode()) picks.push(["layout", "Layout", optionLabel(LAYOUT_OPTS, state.layout), LAYOUT_OPTS]);
     if (state.mode === "speedsort" && state.sortAvail && state.sortAvail.length) picks.push(["sortBy", "Sort by", optionLabel(SORT_OPTS, state.sortBy), state.sortAvail]);
     // Two columns on a wide window (the style; then Words, Start and
     // Stats), one stacked column on a phone.
@@ -3596,7 +3602,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<h3 class="help-head set-head">' + (games ? "Game" : "Puzzle") + "</h3>" +
       '<div class="help-card set-card fc-gs-modes" role="radiogroup" aria-label="' + (games ? "Game" : "Puzzle") + '">' +
       modeOpts().map(function (o) {
-        return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (o[0] === state.mode ? " checked" : "") + ">" +
+        var on = o[0] === state.mode || (o[0] === "crossword" && state.mode === "arroword");
+        return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (on ? " checked" : "") + ">" +
           modeTile(o[0]) + '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(o[1]) + '</span><span class="help-desc">' + esc(MODE_BLURBS[o[0]]) + "</span></span>" + CHECK_ICON + "</label>";
       }).join("") + "</div></div>" +
       // Sentences has no Words from: it plays the sentence tables.
@@ -3629,12 +3636,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // the rest: crossing between them, it can't follow -- back to
         // Flashcards, where Words from can change it again.
         if (state.source === "tricky" && (state.mode === "sentences") !== (r.value === "sentences")) { state.source = "flashcards"; state.tables = []; }
-        state.mode = r.value;
+        state.mode = r.value === "crossword" ? gridModeFor(state.layout) : r.value;
         state.size = Math.min(state.size, sizeMax(state.mode));
         saveSetup();
         generate();
         rerender();
-        var again = currentPanel && currentPanel.querySelector('.fc-gs-radio[value="' + state.mode + '"]');
+        var again = currentPanel && currentPanel.querySelector('.fc-gs-radio[value="' + r.value + '"]');
         if (again) again.focus({ preventScroll: true });
       });
     });
@@ -4389,6 +4396,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         }
         openPick = null;
         state[key] = key === "size" ? parseInt(opt.dataset.value, 10) : opt.dataset.value;
+        if (key === "layout") state.mode = gridModeFor(state.layout);
         saveSetup();
         generate();
         rerender();
