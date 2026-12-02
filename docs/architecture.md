@@ -673,7 +673,8 @@ icons/                  PWA app icons — see scripts/generate-icons.py; launch/
 logo.png                master mark; source art for the favicon + icons, not served
 art/mascot/             the zebra and shiba artwork (PNG), not served: cheek-to-cheek
                         (the icon's original, before its sky was matched to the tile
-                        blue) and its variations -- blushing, smiling, chatting, studying
+                        blue) and its variations -- blushing, smiling, chatting, studying,
+                        beach, dancing, onigiri, hug, winter
 scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
                         note_kit.py (builds lesson notes for the Notes page)
 private-notes/          gitignored: my own lesson files and the notes they build
