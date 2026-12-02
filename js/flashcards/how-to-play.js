@@ -104,12 +104,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
         [chip("Show answer", "", false), "Stuck?", "Show answer, and the word comes back at the end."]
       ];
     },
-    oddone: function () {
-      return [
-        ['<span class="htp-four">' + chip("りんご") + chip("もも") + chip("バナナ") + chip("ねこ", "on") + "</span>", "Three belong together", "They come from one table, the fourth from another."],
-        [row([chip("ねこ", "ok")]), "Tap the odd one", "The word that doesn’t belong."]
-      ];
-    },
     speedsort: function () {
       return [
         [col([chip("もも", "on"), row(['<span class="htp-bucket htp-on">Fruits</span>', '<span class="htp-bucket">Animals</span>'])]), "Sort each word", "Tap the bucket it belongs in, as fast as you can."],
@@ -151,7 +145,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     }
   };
   var NAMES = { crossword: "Crossword", arroword: "Arroword", wordsearch: "Word search", match: "Match", listening: "Listening",
-    pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
+    pictures: "Pictures", kanatiles: "Kana tiles", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 
   function steps(mode, o) { return STEPS[mode] ? STEPS[mode](o || {}) : []; }

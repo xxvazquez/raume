@@ -164,7 +164,6 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Listening</span><span class="help-desc">Tap ▶ to hear a word, then pick its meaning.</span></li>' +
       '<li><span class="help-term">Pictures</span><span class="help-desc">Name a picture in Japanese, or find the picture for a word. The English shows after. Answer › Type it: type each picture’s word instead.</span></li>' +
       '<li><span class="help-term">Kana tiles</span><span class="help-desc">Spell the word by tapping its kana in order; some tiles are look-alikes.</span></li>' +
-      '<li><span class="help-term">Odd one out</span><span class="help-desc">Three words share a table: tap the one that doesn’t. Needs two or more themed tables.</span></li>' +
       '<li><span class="help-term">Speed sort</span><span class="help-desc">Tap the bucket each word belongs in — a table (in its colour), い / な, or u / ru — against the clock.</span></li>' +
       '<li><span class="help-term">Sentences</span><span class="help-desc">Build: tap the pieces into order. Particles: fill each circle. Verb form: pick the verb’s form. Meaning: pick the English.</span></li>' +
       '<li><span class="help-term">Word chain</span><span class="help-desc">Type a word starting with the kana the last one ends on; romaji turns into kana. ⓘ has the rules.</span></li>' +

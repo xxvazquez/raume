@@ -5515,8 +5515,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
 /* Once answered: the right choice clearly green, a wrong pick clearly red,
    the other two stepped back. */
-.fc-ls-choice.fc-mt-right, .fc-oo-word.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); font-weight: 500; }
-.fc-ls-choice.fc-ls-chosen-wrong, .fc-oo-word.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
+.fc-ls-choice.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); font-weight: 500; }
+.fc-ls-choice.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
 /* A mark as well as the colour, so right and wrong never rest on hue
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 36px; }
@@ -5777,21 +5777,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-sb-wrong, .fc-sp-line.fc-sb-wrong, .fc-sb-answer:not([hidden]) { animation: none; }
   .fc-sb-tile { transition: none; }
 }
-/* Odd one out: a quiet question over a 2 × 2 of Match's white tiles, the
-   word centred and large; answering drops each word's English under it,
-   washes the odd one sage (my wrong pick coral, with ✕), and one grey
-   line under the grid names the tables. */
-.fc-oo-ask { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-small); text-align: center; }
-.fc-oo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fc-oo-word {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 84px; text-align: center;
-}
-.fc-oo-w { font-size: 20px; line-height: 1.25; }
-.fc-oo-en { color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
-.fc-oo-en[hidden] { display: none; }
-.fc-oo-reveal { margin: 14px 0 0; color: var(--ink); font-size: var(--fs-nav); line-height: 1.4; text-align: center; }
-.fc-oo-reveal[hidden] { display: none; }
 /* Speed sort: Listening's white card with "7 of 20" and the word large,
    then the buckets as a row of Match's white tiles (2 or 3 across). The
    bucket I tapped washes sage (right) or coral with a shake (wrong); on a
@@ -5849,7 +5834,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    Japanese tiles, Odd one out, Pictures' word choices) each keep room for
    furigana and sit on the bottom of it, so a kana word and a kanji word
    share one baseline and whatever is under them one line. */
-:is(.fc-wc-chip-w, .fc-wc-chain-jp, .fc-oo-w, .fc-pic-name .fc-ls-written) {
+:is(.fc-wc-chip-w, .fc-wc-chain-jp, .fc-pic-name .fc-ls-written) {
   display: flex; align-items: flex-end; justify-content: center; min-height: 1.9em;
 }
 .fc-wc-chain-jp { justify-content: flex-start; }
@@ -5900,7 +5885,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc.fc-wc-typing { min-height: 100vh; }
 /* A word with furigana inside a line of text, or beside a kana-only word,
    sits on the text's baseline. */
-:is(.fc-wc-en, .fc-wc-msg, .fc-oo-reveal, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-oo-w, .fc-pic-name, .fc-mt-col) .jpword { vertical-align: baseline; }
+:is(.fc-wc-en, .fc-wc-msg, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-pic-name, .fc-mt-col) .jpword { vertical-align: baseline; }
 .fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
@@ -5911,8 +5896,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    and a wrong pick washes coral with a firmer shake and a ✕. The English
    and the line under the grid rise into place. All under half a second,
    only in answer to a tap; reduced motion leaves the end state. */
-.fc-ls-choice, .fc-oo-word, .fc-ss-bucket { position: relative; transition: background-color .15s ease, box-shadow .15s ease, opacity .25s ease, transform .12s ease; }
-.fc-ls-choice:active:not(:disabled), .fc-oo-word:active:not(:disabled), .fc-ss-bucket:active:not(:disabled) { transform: scale(.97); }
+.fc-ls-choice, .fc-ss-bucket { position: relative; transition: background-color .15s ease, box-shadow .15s ease, opacity .25s ease, transform .12s ease; }
+.fc-ls-choice:active:not(:disabled), .fc-ss-bucket:active:not(:disabled) { transform: scale(.97); }
 .fc-ls-choice { padding-inline: 26px; }
 .fc-mt-tile.fc-fb { isolation: isolate; overflow: hidden; background-color: var(--paper); }
 .fc-fb::after {
@@ -5930,10 +5915,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-fb-mark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw .28s .15s ease-out forwards; }
 .fc-ls-choice:disabled:not(.fc-mt-right):not(.fc-ls-chosen-wrong),
-.fc-oo-word:disabled:not(.fc-mt-right):not(.fc-ls-chosen-wrong),
 .fc-ss-bucket:disabled:not(.fc-mt-right):not(.fc-mt-wrong):not(.fc-ss-was) { opacity: .45; }
-.fc-oo-en:not([hidden]) { animation: fc-fb-rise .3s .1s ease-out both; }
-.fc-oo-reveal:not([hidden]), .fc-ls-word:not([hidden]), .fc-kt-answer:not([hidden]) { animation: fc-fb-rise .3s .2s ease-out both; }
+.fc-ls-word:not([hidden]), .fc-kt-answer:not([hidden]) { animation: fc-fb-rise .3s .2s ease-out both; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
 .fc-fb-roll { animation: fc-fb-roll .32s cubic-bezier(.2, .8, .2, 1); }

@@ -418,7 +418,7 @@ the Dashboard's rings last drew up from nothing (once a day; browser-local)), `r
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
 an array of `{ id, at, mode, n, ms, miss | right | help, setup, splits, missed }` — `mode` is
-match / listening / kanatiles / oddone / speedsort / wordchain / sentences / crossword / arroword / wordsearch; `setup` is
+match / listening / kanatiles / speedsort / wordchain / sentences / crossword / arroword / wordsearch (plus `oddone`, a retired game whose logged runs keep their stats); `setup` is
 `source|script|count` (source `flashcards`, `tables:<ids>` or `tricky`; script `kana|type` for Word chain;
 Sentences is `sentences|both·polite·casual|count` (`|particles`, `|verbform` or `|meaning` added for those exercises), `missed` its sentence ids,
 typed since 2026-10 — older `kana` runs were the pick-from-four version); a Word chain run also keeps
