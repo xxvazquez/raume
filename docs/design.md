@@ -1623,7 +1623,9 @@ In dark it keeps a light well (`#c3c7cf`, never a dark grey, where the
 panda's ears and the gorilla would vanish), like a photo; a picture choice
 is then that grey instead of the dark tile. The drawings (`data/pictures.js`) are
 illustrations in one sticker style: every shape has a soft dark-brown
-outline (`#3b2f2b`, 2.4 units at the 100-unit frame, round joins), a base
+outline (`#3b2f2b`, round joins) about 2% of the drawing's size -- 1.7
+units at the 100-unit frame, the sticker apps' weight; heavier read as
+clip art -- a base
 colour, one shade on the side away from the light (lower right) and a small
 white highlight, over one faint ground shadow. Shapes are rounded and
 chunky, colours warm and natural (a red apple is red), things are the
