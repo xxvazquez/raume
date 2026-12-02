@@ -63,11 +63,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A word's Japanese as a game shows it: kanji always with their furigana
   // (the tables' ruby), kana and romaji as they are. `text` is what the
   // game has for the word; only its own written form gets the ruby.
+  // A verb's row holds both forms ("帰る / 帰ります"): a game plays the
+  // first, so only its ruby is taken.
+  function firstForm(plain) { return String(plain || "").split(" / ")[0].replace(/^〜/, "").trim(); }
   function jpShownHtml(id, text) {
     var e = vocabIndex()[id];
-    if (!e || e.kanji || !e.jpInlineHtml || !/[一-龯々]/.test(text) ||
-      String(e.jpPlain || "").replace(/^〜/, "").trim() !== text) return esc(text);
-    return e.jpInlineHtml.replace(/^(<span class="jpword">)〜/, "$1");
+    if (!e || e.kanji || !e.jpInlineHtml || !/[一-龯々]/.test(text) || firstForm(e.jpPlain) !== text) return esc(text);
+    return e.jpInlineHtml.split('<span class="fc-jp-slash">')[0].replace(/^(<span class="jpword">)〜/, "$1");
   }
 
   // -----------------------------------------------------------------------
@@ -1357,7 +1359,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // The word as written, its kana and its romaji -- shown once answered.
   function spokenWordHtml(w) {
     var entry = vocabIndex()[w.id] || {};
-    var written = String(entry.jpPlain || w.answer).replace(/^〜/, "");
+    var written = firstForm(entry.jpPlain || w.answer);
     var romaji = String(entry.romajiDisplay || "").split(" / ")[0];
     var ruby = jpShownHtml(w.id, written);
     // With furigana over the kanji, the kana line under it would say it twice.
@@ -2736,7 +2738,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var head = chainHead(reading), tail = chainTail(reading);
       var clue = String(e.englishDisplay || "").split(" / ")[0].trim();
       if (!head || !tail || !clue) return;
-      var written = String(e.jpPlain || "").replace(/^〜/, "").trim();
+      var written = firstForm(e.jpPlain);
       if (!/^[ぁ-ゖァ-ヶー一-龯々]+$/.test(written)) written = reading;
       var key = chainKey(reading);
       if ((d.byKey[key] || []).some(function (o) { return o.written === written; })) return;
@@ -3185,8 +3187,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function writtenForm(w) {
     var entry = vocabIndex()[w.id];
-    // A verb's plain form reads "茹でる / 茹でます": the dictionary form is the word.
-    var written = String((entry && entry.jpPlain) || w.answer).split(" / ")[0].replace(/^〜/, "").trim();
+    var written = firstForm((entry && entry.jpPlain) || w.answer);
     return /^[ぁ-ゖァ-ヶー一-龯々]+$/.test(written) ? written : null;
   }
 
@@ -4655,7 +4656,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, sortWhy: sortWhy, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, pictureKey: pictureKey, pictureWordHtml: pictureWordHtml, picTypedRight: picTypedRight, buildKanaTiles: buildKanaTiles, kanaDecoys: kanaDecoys, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, sortWhy: sortWhy, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

@@ -6316,6 +6316,10 @@ async function main() {
       && !document.querySelector("#fcPanelGames .fc-ss-card [data-tile], #fcPanelGames .fc-ss-card[data-tile]")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
+  check("a verb shows only its dictionary form in a game, kanji with furigana: 帰る, never 帰る / 帰ります", (() => {
+    const shown = xw.jpShownHtml("v0150", "帰る"), said = xw.spokenWordHtml({ id: "v0150", answer: "かえる" });
+    return /<rt[^>]*>かえ<\/rt>/.test(shown) && !/帰ります|fc-jp-slash/.test(shown) && !/帰ります/.test(said) && /<rt/.test(said);
+  })());
   check("Japanese script keeps verbs: a Verbs table plays its words as written (茹でる), not none of them", (() => {
     const verbs = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs");
     const keep = { source: xw.state.source, tables: xw.state.tables, script: xw.state.script, sortBy: xw.state.sortBy, mode: xw.state.mode, puzzle: xw.state.puzzle, poolCount: xw.state.poolCount };
