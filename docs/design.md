@@ -1630,7 +1630,7 @@ with faces. The outline is what keeps a drawing whole on the dark well too,
 so pale shapes (a daikon, bean sprouts) need no special ground. No
 gradients or filters; shading is a second flat fill (`fl()`), the outline
 drawn last on top (`ol()`). The tables are being redrawn into it one at a
-time -- Fruits and Vegetables first (2026-12-02); the rest still wear the
+time -- Fruits, Vegetables and Meals & Dishes so far (2026-12-02); the rest still wear the
 earlier flat style. The English rises in under the card once answered.
 
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
