@@ -6015,21 +6015,27 @@ async function main() {
     return !document.querySelector("#fcPanelGames .fc-kt-slot.fc-kt-filled")
       && [...document.querySelectorAll("#fcPanelGames .fc-kt-tile")].every(t => !t.disabled);
   })());
-  check("a wrong spelling: the slots wash coral, the right spelling shows, Next waits -- and the word comes back at the end", (() => {
+  check("a wrong spelling: the right kana fill the slots in green, the misplaced tile stays coral in the bank, Next waits -- and the word comes back at the end", (() => {
     const wrongLast = ktFirst.tiles.find(c => c !== ktFirst.chars[ktFirst.chars.length - 1] && !ktFirst.chars.slice(0, -1).includes(c)) || ktFirst.tiles.find(c => !ktFirst.chars.includes(c));
     ktFirst.chars.slice(0, -1).forEach(ktTap);
     ktTap(wrongLast);
-    const ok = document.querySelector("#fcPanelGames .fc-kt-slots").classList.contains("fc-kt-wrong")
+    const slots = document.querySelector("#fcPanelGames .fc-kt-slots");
+    const ok = slots.classList.contains("fc-kt-wrong") && slots.classList.contains("fc-ans-in")
+      && [...slots.querySelectorAll(".fc-kt-slot")].map(x => x.textContent).join("") === ktFirst.chars.join("")
+      && document.querySelectorAll("#fcPanelGames .fc-kt-tile-wrong").length === 1
+      && document.querySelector("#fcPanelGames .fc-kt-tile-wrong").textContent === wrongLast
       && !document.querySelector("#fcPanelGames .fc-kt-answer").hidden && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok && ktQ() !== ktFirst.word.clue;
   })());
   const ktShown = ktCur();
-  check("Show answer: the spelling shows, the tiles lock, Next takes its place -- and the word counts as missed", (() => {
+  check("Show answer: the spelling fills the empty slots, the tiles lock, Next takes its place -- and the word counts as missed", (() => {
     const reveal = document.querySelector("#fcPanelGames .fc-kt-reveal");
     if (!reveal || reveal.hidden || reveal.classList.contains("fc-btn-primary")) return false;
     reveal.click();
     const ok = reveal.hidden && !document.querySelector("#fcPanelGames .fc-kt-answer").hidden
+      && [...document.querySelectorAll("#fcPanelGames .fc-kt-slot")].map(x => x.textContent).join("") === ktShown.chars.join("")
+      && !document.querySelector("#fcPanelGames .fc-kt-tile-wrong")
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden
       && [...document.querySelectorAll("#fcPanelGames .fc-kt-tile")].every(t => t.disabled);
     document.querySelector("#fcPanelGames .fc-ls-next").click();
@@ -6163,7 +6169,7 @@ async function main() {
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   const spFirst = spCur();
-  check("a wrong particle: its circle washes coral with the right one under it, the sentence shows whole, Next waits; it comes back at the end", (() => {
+  check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, Next waits; it comes back at the end", (() => {
     const q = spFirst, right = q.word.blanks.map(i => q.word.jp[i].p);
     const wrong = q.choices.find(c => c !== right[0]);
     spPick(wrong);
@@ -6174,8 +6180,11 @@ async function main() {
     }
     right.slice(1).forEach(spPick);
     const first = document.querySelector('#fcPanelGames .fc-sp-blank[data-b="0"]');
-    const ok = first.classList.contains("fc-sp-wrong") && first.querySelector(".fc-sp-fix").textContent === right[0]
-      && !document.querySelector("#fcPanelGames .fc-sb-answer").hidden && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
+    const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
+    const ok = first.classList.contains("fc-sp-right") && first.querySelector(".fc-sp-got").textContent === right[0]
+      && first.querySelector(".fc-sp-was").textContent === wrong
+      && !ans.hidden && !ans.querySelector(".fc-sb-answer-head") && !!ans.querySelector(".fc-sb-romaji")
+      && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
   })());
