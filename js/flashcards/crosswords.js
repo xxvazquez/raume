@@ -3477,19 +3477,19 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<label class="fc-xw-search">' + SEARCH_ICON + '<input type="search" id="fcXwSearch" placeholder="Search" aria-label="Search tables" autocomplete="off"></label>' +
       tableChecklistHtml() + "</div>";
   }
-  // The setup screen, as an iOS game's: which one (checkmark rows with a
-  // line on how it plays), then the words -- where from, the script, how
+  // The setup screen, as an iOS game's: which one (checkmark rows with one
+  // short line on how it plays -- one line on an iPhone, never wrapped), then the words -- where from, the script, how
   // many -- as Settings value rows, then Start. Stats sits below.
   var MODE_BLURBS = {
     crossword: "Fill in the grid from its clues",
-    wordsearch: "Find the words hidden in a square of letters",
-    match: "Pair each word with its meaning, against the clock",
+    wordsearch: "Find words hidden in the letters",
+    match: "Pair words and meanings, fast",
     listening: "Hear a word, pick its meaning",
-    pictures: "Name the picture, find the word’s picture",
+    pictures: "Match words and pictures",
     kanatiles: "Spell the word from kana tiles",
-    speedsort: "Sort each word into its bucket, fast",
-    wordchain: "Each word starts on the last word’s final kana",
-    sentences: "Build, complete and read whole sentences"
+    speedsort: "Sort each word into its group",
+    wordchain: "Start on the last word’s kana",
+    sentences: "Build and complete sentences"
   };
   // Each style's tile, as iOS Settings marks a row: a white glyph on the
   // style's own hue -- the same hue its Stats wear -- so a game reads at a
