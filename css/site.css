@@ -5784,9 +5784,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-card { gap: 6px; padding: 18px 16px 22px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .fc-ss-word { margin: 0; color: var(--ink); font-size: 30px; line-height: 1.25; text-align: center; }
-.fc-ss-en { margin: 0; min-height: 1.4em; color: var(--muted); font-size: var(--fs-nav); line-height: 1.4; text-align: center; visibility: hidden; }
+/* Answer, then note: the English in ink at Pictures' 17px, the exception
+   note under it smaller and grey, so the two never read as one. */
+.fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: 17px; line-height: 1.4; text-align: center; visibility: hidden; }
 .fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
 .fc-ss-why { margin: 0; min-height: 1.4em; color: var(--faint); font-size: var(--fs-small); line-height: 1.4; text-align: center; visibility: hidden; }
+/* The same note under a missed exception in the end list. */
+.fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
 .fc-ss-why.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
 .fc-ss-buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .fc-ss-buckets[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }

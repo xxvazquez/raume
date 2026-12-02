@@ -2510,7 +2510,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var items = weightedOrder(pool, function (it) { return it.word.weight || 1; }).slice(0, limit);
     return { placements: items.map(function (it) { return it.word; }), items: items, buckets: buckets.map(function (b) { return { key: b.key, label: b.label, table: b.table }; }) };
   }
-  // The exceptions a teacher points out when one is sorted the wrong way:
+  // The exceptions a teacher points out whenever one comes up:
   // a u-verb that looks like a ru-verb (かえる, はいる, しる, きる "cut" end
   // in -eru / -iru), a な-adjective that looks like an い-adjective (きれい,
   // ゆうめい, きらい end in い). Read from the word itself, so every such
@@ -2586,9 +2586,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         var was = boardEl.querySelector('.fc-ss-bucket[data-b="' + it.bucket + '"]');
         was.classList.add("fc-ss-was");
         answerFeel(was, btn);
-        var whyEl = boardEl.querySelector(".fc-ss-why"), why = whyEl ? sortWhy(it.word) : "";
-        if (why) { whyEl.textContent = why; whyEl.classList.add("fc-ss-en-shown"); }
       }
+      // The exception's note shows right or wrong: a lucky tap still
+      // learns the rule.
+      var whyEl = boardEl.querySelector(".fc-ss-why"), why = whyEl ? sortWhy(it.word) : "";
+      if (why) { whyEl.textContent = why; whyEl.classList.add("fc-ss-en-shown"); }
       var en = boardEl.querySelector(".fc-ss-en");
       en.textContent = it.word.clue;
       en.classList.add("fc-ss-en-shown");
@@ -2607,8 +2609,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     function mistakesHtml() {
       return missedListHtml("Sorted the wrong way", mistakes.map(function (m) {
+        var why = p.buckets[m.right].table ? "" : sortWhy(m.word);
         return '<li><span class="fc-ls-missed-word">' + spokenWordHtml(m.word) + '</span><span class="fc-ls-missed-en">' +
-          esc(p.buckets[m.right].label) + ", not " + esc(p.buckets[m.chosen].label) + "</span></li>";
+          esc(p.buckets[m.right].label) + ", not " + esc(p.buckets[m.chosen].label) +
+          (why ? '<span class="fc-ss-missed-why">' + esc(why) + "</span>" : "") + "</span></li>";
       }));
     }
     function finish() {
