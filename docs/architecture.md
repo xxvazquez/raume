@@ -651,7 +651,10 @@ data/kana-strokes.js    every kana's stroke order (and ー), same source + licen
 data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures): vocab id ->
                         the inside of a 100x100 SVG, raume's own (CC BY-NC-SA); a word in
                         another table borrows its twin's picture by its written form, and a
-                        synonym is "=<twin's id>" (crosswords.js pictureKey); then
+                        synonym is "=<twin's id>" (crosswords.js pictureKey); each is
+                        built at load by the helpers at the file's top (fl / ol / sh,
+                        e / sd / hl / ln / dt / rr), so it stores a few numbers per
+                        shape rather than spelled-out SVG; then
                         RaumeStudy.data.opposites, the Adjectives table's opposite
                         drawings by vocab id -- kept out of the game, as a pair's
                         half alone (a small ball) wouldn't say which word it is; and
