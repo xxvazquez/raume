@@ -149,7 +149,17 @@ async function main() {
   function readLocalStorage(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return undefined; } // undefined = inaccessible here, not "empty"
   }
-  const storageUsable = readLocalStorage("raume-flashcards-mode") !== undefined;
+  // Every "is it saved?" check below needs real storage; without it they'd
+  // all have to pass vacuously, so stop instead.
+  if (readLocalStorage("raume-flashcards-mode") === undefined) throw new Error("localStorage is not usable in this page -- the persistence checks can't run");
+  // The page with no usable storage (a refused write, or a browser that
+  // blocks it): every read and write throws while fn runs.
+  const withoutStorage = fn => {
+    const real = Object.getOwnPropertyDescriptor(window, "localStorage");
+    const deny = () => { throw new window.DOMException("denied", "SecurityError"); };
+    Object.defineProperty(window, "localStorage", { configurable: true, get: () => ({ getItem: deny, setItem: deny, removeItem: deny, clear: deny, key: deny, length: 0 }) });
+    try { return fn(); } finally { if (real) Object.defineProperty(window, "localStorage", real); else delete window.localStorage; }
+  };
   const fcOpenPushed = t => {
     const back = document.getElementById("fcBack");
     if (back) back.click();
@@ -412,19 +422,18 @@ async function main() {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Days of the Month");
     const seg = s && s.querySelector(":scope > .view-seg");
     if (!seg) return false;
-    // undefined = storage inaccessible in this page (the view then lasts the session only).
-    const views = () => { const v = readLocalStorage("raume-table-views"); return v === undefined ? undefined : JSON.parse(v || "{}"); };
+    const views = () => JSON.parse(readLocalStorage("raume-table-views") || "{}");
     seg.querySelector('[data-view="list"]').click();
     const stored = views();
     const listed = !s.classList.contains("view-shape") && seg.querySelector('[data-view="list"]').getAttribute("aria-pressed") === "true"
-      && (stored === undefined || (stored["26"] === "list" && !window.RaumeStudy.vocab.tableViewIsShape("26")));
+      && stored["26"] === "list" && !window.RaumeStudy.vocab.tableViewIsShape("26");
     const sort = s.querySelector(".sort-button");
     sort.dataset.sortDir = "asc";
     window.RaumeStudy.vocab.sortTableFromButton(sort);
     const reversed = s.querySelector("tbody tr .cal-num")?.textContent === "31";
     seg.querySelector('[data-view="calendar"]').click();
     return listed && reversed && s.classList.contains("view-shape") && s.querySelector("tbody tr .cal-num").textContent === "1"
-      && (stored === undefined || !("26" in views()));
+      && !("26" in views());
   })());
   check("the calendar is screen-only and steps aside for a search and for Cover answers (a date would give the English away): its grid rules sit behind both inside @media screen, and its switch hides with them and shows on screen only", (() => {
     const grid = allCssRules.find(r => r.selectorText === "body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody" && r.style.display === "grid");
@@ -500,13 +509,13 @@ async function main() {
     const s = [...sections].find(x => x.querySelector(".section-title-text")?.textContent === "Counters");
     const seg = s && s.querySelector(":scope > .view-seg");
     if (!seg) return false;
-    const views = () => { const v = readLocalStorage("raume-table-views"); return v === undefined ? undefined : JSON.parse(v || "{}"); };
+    const views = () => JSON.parse(readLocalStorage("raume-table-views") || "{}");
     seg.querySelector('[data-view="list"]').click();
     const stored = views();
-    const listed = !s.classList.contains("view-shape") && (stored === undefined || stored["0"] === "list");
+    const listed = !s.classList.contains("view-shape") && stored["0"] === "list";
     seg.querySelector('[data-view="counters"]').click();
     const has = (sel, prop, val) => allCssRules.some(r => (r.selectorText || "").split(/,\s*/).includes(sel) && r.style[prop] === val);
-    return listed && s.classList.contains("view-shape") && (stored === undefined || !("0" in views()))
+    return listed && s.classList.contains("view-shape") && !("0" in views())
       && has("body.show-romaji .ctr-ro", "display", "block") && has("body.hide-furigana .ctr-rd", "visibility", "hidden")
       && has("body.hide-japanese .ctr-jp", "visibility", "hidden") && has("body.hide-english .ctr-en", "visibility", "hidden");
   })());
@@ -1748,10 +1757,10 @@ async function main() {
     btn.click();
     const folded = h.classList.contains("cat-folded") && btn.getAttribute("aria-expanded") === "false"
       && tables.length > 0 && tables.every(s => s.classList.contains("cat-folded"))
-      && (!storageUsable || JSON.parse(readLocalStorage("raume-folded-categories") || "[]").includes(cat));
+      && JSON.parse(readLocalStorage("raume-folded-categories") || "[]").includes(cat);
     btn.click();
     return folded && !h.classList.contains("cat-folded") && btn.getAttribute("aria-expanded") === "true"
-      && tables.every(s => !s.classList.contains("cat-folded")) && (!storageUsable || readLocalStorage("raume-folded-categories") === null);
+      && tables.every(s => !s.classList.contains("cat-folded")) && readLocalStorage("raume-folded-categories") === null;
   })());
   check("the reading column and its category rules share one width cap", (() => {
     const mw = el => window.getComputedStyle(el).maxWidth;
@@ -1933,9 +1942,9 @@ async function main() {
     const offAtStart = !!sw && sw.closest("#optionsSheet") && sw.getAttribute("aria-pressed") === "false" && !document.body.classList.contains("show-romaji");
     sw.click();
     const on = document.body.classList.contains("show-romaji") && sw.getAttribute("aria-pressed") === "true"
-      && dot.hidden === false && (!storageUsable || readLocalStorage("raume-show-romaji") === "1");
+      && dot.hidden === false && readLocalStorage("raume-show-romaji") === "1";
     sw.click();
-    const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && (!storageUsable || readLocalStorage("raume-show-romaji") === "0");
+    const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && readLocalStorage("raume-show-romaji") === "0";
     return offAtStart && on && off && !!rule && rule.style.display === "block";
   })());
   check("a romaji-only match tints the furigana it spells, adds no romaji line, and clears with the query (shi -> し over 塩)", (() => {
@@ -1984,17 +1993,15 @@ async function main() {
       && !search
       && allCssRules.some(r => r.selectorText === ".compact-title" && !r.media && r.style.display === "none");
   })());
-  // Recents live in localStorage, which this harness can't always reach
-  // (see storageUsable); without it the list just never opens.
-  if (!storageUsable) check("recent searches stay closed (and nothing throws) without localStorage", (() => {
+  check("recent searches stay closed (and nothing throws) when storage is refused", () => withoutStorage(() => {
     const input = document.getElementById("tableSearch");
     input.focus(); input.value = "water"; input.dispatchEvent(new window.Event("input", { bubbles: true })); input.blur();
     input.value = ""; input.dispatchEvent(new window.Event("input", { bubbles: true })); input.focus();
     const closed = document.getElementById("searchRecents").hidden;
     input.blur();
     return closed;
-  })());
-  else check("recent searches: a used query that found something is kept (Return or a tap on a result; not a miss, not one just left half-typed), lists under the empty focused field, and removes one at a time", (() => {
+  }));
+  check("recent searches: a used query that found something is kept (Return or a tap on a result; not a miss, not one just left half-typed), lists under the empty focused field, and removes one at a time", (() => {
     const input = document.getElementById("tableSearch");
     const panel = document.getElementById("searchRecents");
     const type = q => { input.value = q; input.dispatchEvent(new window.Event("input", { bubbles: true })); };
@@ -2460,7 +2467,7 @@ async function main() {
     firstRow.querySelector(".row-hide-btn").click();
     return ok && back && firstRow.classList.contains("row-hidden");
   })());
-  check("Edit in the hold menu changes a built-in word in place (meanings comma-separated, the note grey in the row and the preview); Restore original puts it back" + (storageUsable ? "" : " -- here, with no storage, a refused save changes nothing"), (() => {
+  check("Edit in the hold menu changes a built-in word in place (meanings comma-separated, the note grey in the row and the preview); Restore original puts it back; a save storage refuses changes nothing", (() => {
     const row = [...drinksSectionManage.querySelectorAll("tbody tr[data-vocab-id]")].find(tr => !tr.classList.contains("row-hidden"));
     const id = row.dataset.vocabId, before = window.RaumeStudy.vocab.rawRow(id).english;
     const menuFor = () => { drinksSectionManage.querySelector('tr[data-vocab-id="' + id + '"] td:nth-child(2)').dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true })); };
@@ -2470,13 +2477,14 @@ async function main() {
     if (sheet.hidden || !form || sheet.querySelector(".we-restore")) return false;
     sheet.querySelector('.we-input[name="en"]').value = "edited meaning; second";
     sheet.querySelector('.we-input[name="note"]').value = "a note";
+    const rowNow = () => drinksSectionManage.querySelector('tr[data-vocab-id="' + id + '"]'); // a saved edit re-renders the row
+    // Storage refuses the save: the form stays open saying so, and the word
+    // is left exactly as it was.
+    withoutStorage(() => form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })));
+    const refused = !sheet.hidden && /storage/.test(sheet.querySelector(".we-error:not([hidden])")?.textContent || "")
+      && rowNow().querySelector(".meaning-text").textContent.trim() === before && !window.RaumeStudy.wordEdits.isEdited(id);
     form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    const tr = drinksSectionManage.querySelector('tr[data-vocab-id="' + id + '"]');
-    // No storage in this harness: the save is refused, the form stays open
-    // saying so, and the word is left exactly as it was.
-    if (!storageUsable) return !sheet.hidden && !sheet.querySelector(".we-error").hidden
-      && tr.querySelector(".meaning-text").textContent.trim() === before && !window.RaumeStudy.wordEdits.isEdited(id)
-      && (sheet.querySelector(".we-cancel").click(), sheet.hidden);
+    const tr = rowNow();
     const edited = sheet.hidden && tr.querySelector(".meaning-text").firstChild.textContent.trim() === "edited meaning, second"
       && tr.querySelector(".meaning-note").textContent === "a note" && window.RaumeStudy.wordEdits.isEdited(id);
     menuFor();
@@ -2485,7 +2493,7 @@ async function main() {
     sheet.querySelector(".we-restore").click();
     const back = drinksSectionManage.querySelector('tr[data-vocab-id="' + id + '"] .meaning-text').textContent.trim() === before
       && !window.RaumeStudy.wordEdits.isEdited(id) && sheet.hidden;
-    return edited && !!peekNote && back && document.querySelectorAll("[style]").length === 0;
+    return refused && edited && !!peekNote && back && document.querySelectorAll("[style]").length === 0;
   })());
   const status = drinksSectionManage.querySelector(".rows-hidden-status");
   check("the status line appears and reports the count", status.hidden === false && status.querySelector(".rows-hidden-count").textContent === "1 row hidden");
@@ -3387,12 +3395,10 @@ async function main() {
   // this pageview regardless); this test mirrors that same defensiveness
   // rather than asserting on window.localStorage directly.
 
-  if (storageUsable) {
-    check("the head migration moves old sakura- keys onto the raume- prefix", (() => {
-      return readLocalStorage("raume-flashcards-cache-v1") === "{}" && readLocalStorage("raume-kana-cache-v1") === "{}"
-        && readLocalStorage("sakura-flashcards-cache-v1") === null && readLocalStorage("sakura-kana-cache-v1") === null;
-    })());
-  }
+  check("the head migration moves old sakura- keys onto the raume- prefix", (() => {
+    return readLocalStorage("raume-flashcards-cache-v1") === "{}" && readLocalStorage("raume-kana-cache-v1") === "{}"
+      && readLocalStorage("sakura-flashcards-cache-v1") === null && readLocalStorage("sakura-kana-cache-v1") === null;
+  })());
 
   document.querySelector('#siteNav .site-nav-link[data-page="flashcards"]').click();
   check("with sign-ups off (config.allowSignups false) the form offers Sign in only -- no Sign up link that would just error", (() => {
@@ -3502,7 +3508,7 @@ async function main() {
     return fast === 7 && timedOut;
   })();
   check("a hung sync request is timed out (so it can't leave the queue wedged forever)", timeoutOk);
-  if (storageUsable) check("guest mode is remembered in localStorage", readLocalStorage("raume-flashcards-mode") === "guest");
+  check("guest mode is remembered in localStorage", readLocalStorage("raume-flashcards-mode") === "guest");
   check("with nothing added yet, the Dashboard shows an empty state (not a grid of zeroes)",
     !document.querySelector(".fc-stats-grid") && /No flashcards yet/.test(document.querySelector("#fcPanelDashboard").textContent));
   document.querySelector('.fc-tab[data-tab="manage"]').click();
@@ -3613,7 +3619,7 @@ async function main() {
   const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
   fcDashboard();
   check("adding a word in guest mode updates the count with zero network calls", totalTileAfter === "4");
-  if (storageUsable) check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
+  check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
 
   console.log("Flashcards: words you've mastered turn green on their own");
   check("a word turns green once its Japanese -> English card is mature (3+ weeks), and your own Mark as not known still wins", (() => {
@@ -3717,7 +3723,7 @@ async function main() {
       const r2 = await backupApi.downloadBackup();
       check("on desktop / Android it's a plain download, its URL not revoked straight away",
         r2 === "download" && shared === null && clicked === backupApi.fileName() && revoked === 0);
-      if (storageUsable) check("a saved backup is remembered on this device for Settings' \"last backed up\"", !!backupApi.lastBackupAt() && Date.now() - Date.parse(backupApi.lastBackupAt()) < 60000);
+      check("a saved backup is remembered on this device for Settings' \"last backed up\"", !!backupApi.lastBackupAt() && Date.now() - Date.parse(backupApi.lastBackupAt()) < 60000);
     } finally {
       if (realUA) Object.defineProperty(nav, "userAgent", realUA); else delete nav.userAgent;
       delete nav.share; delete nav.canShare;
@@ -3909,7 +3915,7 @@ async function main() {
     document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings"
     && !!document.getElementById("fcBack") && !document.querySelector("#flashcardsPage .fc-tabs"));
   check("Settings offers Save a backup / Restore in guest mode", !!document.getElementById("fcBackupExport") && !!document.getElementById("fcBackupImport") && !!document.getElementById("fcBackupFile"));
-  check("...the Save row's value says when this device last saved one", document.getElementById("fcBackupLast").textContent === (storageUsable ? "Today" : "Never"));
+  check("...the Save row's value says when this device last saved one", document.getElementById("fcBackupLast").textContent === "Today");
   check("...with its explainer behind the header's ⓘ, not a standing footnote", document.getElementById("fcBackupFoot").hidden === true
     && document.querySelector('.set-info[aria-controls="fcBackupFoot"]') !== null);
   {
@@ -4956,7 +4962,7 @@ async function main() {
   check("clearing every group disables Study and says so", document.getElementById("fcKanaStart").disabled && /at least one/i.test(document.getElementById("fcKanaSummary").textContent));
   document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').click();
   check("re-selecting a group re-enables Study", !document.getElementById("fcKanaStart").disabled);
-  if (storageUsable) check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
+  check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
 
   check("the picker has no direction choice -- kana -> romaji is the only drill",
     !document.querySelector("#fcPanelKana .fc-kana-dir-cb") && !/Romaji → kana/.test(document.getElementById("fcPanelKana").textContent));
@@ -4990,7 +4996,7 @@ async function main() {
     document.getElementById("fcKanaInput") === kanaInput
     && document.querySelectorAll("#fcPanelKana .fc-rating-btn").length === 0
     && !kanaInput.classList.contains("fc-answer-locked"));
-  if (storageUsable) check("the reviewed kana is now an FSRS card in local storage", /"reps":1/.test(readLocalStorage("raume-kana-v1") || ""));
+  check("the reviewed kana is now an FSRS card in local storage", /"reps":1/.test(readLocalStorage("raume-kana-v1") || ""));
   document.getElementById("fcKanaEnd").click();
   check("ending shows a wrap-up", /reviewed/.test((document.querySelector("#fcPanelKana .fc-session-done") || {}).textContent || ""));
   document.getElementById("fcKanaBack").click();
@@ -5010,7 +5016,7 @@ async function main() {
   })());
   // The signed-in key exists (the sign-in/out checks above reset it to an
   // empty account cache), but no reviewed card may ever land in it.
-  if (storageUsable) check("guest reviews land in raume-kana-v1, never a signed-in cache key",
+  check("guest reviews land in raume-kana-v1, never a signed-in cache key",
     /"reps":1/.test(readLocalStorage("raume-kana-v1") || "")
     && Object.keys((JSON.parse(readLocalStorage("raume-kana-cache-v1") || "{}").cards) || {}).length === 0);
 
@@ -6841,7 +6847,6 @@ async function main() {
     const now = new Date();
     const counts = fcNs.appBadge.count(now) === fcNs.dashboard.studyNowCount(now) + fcNs.kana.toStudyCount(now);
     if (!sw || sw.checked || !counts || !/App icon/.test(sw.closest(".set-card").previousElementSibling.textContent)) return false;
-    if (!storageUsable) return true; // can't remember the choice here (see storageUsable)
     window.__badgeCalls.length = 0;
     const on = await fcNs.appBadge.setOn(true);
     const set = window.__badgeCalls.slice(-1)[0] === fcNs.appBadge.count(new Date());
@@ -6913,7 +6918,7 @@ async function main() {
   fcChange(document.getElementById("fcKanaMaxInterval"));
   await flush();
   check("picking a value updates the row's shown value", document.getElementById("fcKanaMaxInterval").closest(".set-pick").querySelector(".set-pick-val").textContent === "1 year");
-  if (storageUsable) check("the kana knobs persist to the kana cache, independent of the vocab knobs", (() => {
+  check("the kana knobs persist to the kana cache, independent of the vocab knobs", (() => {
     const f = (JSON.parse(readLocalStorage("raume-kana-v1") || "{}").fsrs) || {};
     return f.fsrs_request_retention === 0.85 && f.new_per_day === 5 && f.fsrs_maximum_interval === 365;
   })());
@@ -6985,20 +6990,14 @@ async function main() {
     && !!goAccountBtn && /^Sign in/.test(goAccountBtn.textContent));
   goAccountBtn.click();
   check("switching to sign-in returns to the entry choice", !document.querySelector(".fc-stats-grid") && !!document.getElementById("fcUseGuest"));
-  if (storageUsable) {
-    check("...forgets the guest *preference*...", readLocalStorage("raume-flashcards-mode") !== "guest");
-    check("...but never touches the guest data itself", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
-  } else {
-    // Without persistent storage in this sandbox, "not forgotten" shows up
-    // as the in-memory fallback instead: picking guest mode again still has
-    // the card we just added, proving setStoredMode/loadCache's in-memory
-    // fallback (not just localStorage) is what's actually keeping state.
-    document.getElementById("fcUseGuest").click();
-    fcStats(); // the last screen left open was Help
-    const totalTileAgain = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
-    fcDashboard();
-    check("...the in-memory fallback keeps the session's guest data reachable regardless", totalTileAgain === "24"); // 12 + the three Study from words (4 cards each)
-  }
+  check("...forgets the guest *preference*...", readLocalStorage("raume-flashcards-mode") !== "guest");
+  check("...but never touches the guest data itself", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
+  // Picking guest again finds the same deck: 12 + the three Study from words (4 cards each).
+  document.getElementById("fcUseGuest").click();
+  fcStats(); // the last screen left open was Help
+  const totalTileAgain = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+  fcDashboard();
+  check("...so choosing guest again picks the same deck back up", totalTileAgain === "24");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
 
   console.log("Flashcards: answer checking and vocab index (pure-logic hooks)");
