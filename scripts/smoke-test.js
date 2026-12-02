@@ -5846,9 +5846,12 @@ async function main() {
     const pool = xw.tableWordPool([6]);
     const yasashii = pool.find(w => w.answer === "やさしい"), kantan = pool.find(w => w.answer === "かんたん");
     const p = xw.buildListening(pool, pool.length);
-    const m = xw.buildMatch(pool, pool.length);
+    // Rounds are random, so build many: one twin pair left for the last
+    // open seat used to slip through now and then.
+    const matches = Array.from({ length: 60 }, () => xw.buildMatch(pool, pool.length));
     return !!yasashii && !!kantan && p.questions.every(q => !(q.choices.includes(yasashii) && q.choices.includes(kantan)))
-      && m.rounds.every(r => !r.some((a, i) => r.some((b, j) => i < j && sharesMeaning(a, b))));
+      && matches.every(m => m.placements.length === pool.length && [].concat(...m.rounds).length === pool.length
+        && m.rounds.every(r => !r.some((a, i) => r.some((b, j) => i < j && sharesMeaning(a, b)))));
   })());
   check("two words that only share a reading both play: 切る and 着る", (() => {
     const kiru = xw.tableWordPool([7]).filter(w => w.answer === "きる");
