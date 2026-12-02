@@ -507,7 +507,9 @@ and Help.
   menu, Print inside it, appears on its title row once it's open; the
   hairline is inset to start under the title, and cells only group with
   neighbours that are on screen); every table has a 28px **icon tile** — an 8px-radius
-  square with a white glyph, filled in a soft, muted hue **per content category**
+  square in a soft pastel of a muted hue **per content category**, its glyph in a
+  deep shade of the same hue (30% of the hue on the card, the glyph 62% of it toward
+  dark ink; in dark a dusky fill and a light glyph)
   (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#729d84` green, World
   `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9c7fb6`
   purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
@@ -584,7 +586,7 @@ and Help.
   collapsed table's whole row is its toggle; ⋯ menus use the horizontal ⋯ glyph
   (never Android's vertical ⋮); the
   masthead icons are 44px; `--faint` is AA on both `--paper` and the grey ground
-  and the tile hues clear 3:1 against their white glyph; sheets use `dvh` so the
+  and each tile's deep glyph clears 3:1 on its pastel fill; sheets use `dvh` so the
   iOS toolbar doesn't clip them; `theme-color` has light and dark variants tinted
   to the masthead.
   The table-index dropdown uses the same tile (22px, `.tindex-icon`, tinted from
@@ -1487,8 +1489,8 @@ device only" is the gently preferred path, so its button is the screen's one fil
 primary (44px, full width) and Sign in stays the white secondary.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
-each style a tiled row as in Settings: a white glyph on the style's own
-`--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
+each style a tiled row as in Settings: a deep glyph on a pastel of the
+style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
 no two styles in a tab share one;
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
 screen: **‹ and the name** leading (back to setup), and trailing

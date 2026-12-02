@@ -409,8 +409,7 @@ least 6 words. Clues that give the answer away are left out. Nothing is
 scheduled.
 
 The tab opens on a **setup screen**: the puzzle (each style marked by its
-own tile, as iOS Settings marks a row — a white glyph on the hue its Stats
-wear), then these rows, **Start**
+own soft pastel tile in the hue its Stats wear), then these rows, **Start**
 (off, with the reason, until there are enough words), **How to play** and
 [Stats](#stats). How to play (also in ⋯) is a sheet of two or three steps for
 that puzzle or game — each a small drawing of the move beside one line — with

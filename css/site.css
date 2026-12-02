@@ -1365,22 +1365,24 @@ main.app:focus { outline: none; }
 #vocabulary .table-section.collapsed > .section-head .section-menu,
 #vocabulary .table-section.collapsed > .section-head .section-menu ~ .print-icon-btn { display: none; }
 
-/* Icon tile (iOS Settings style): a small rounded square with a white glyph,
-   filled in a soft, muted hue. Each table's hue is a key (data-tile, set in
+/* Icon tile: a small rounded square, a soft pastel of its hue with the
+   glyph in a deep shade of the same hue (Mist -- calm, never a white glyph
+   on a strong fill). Each table's hue is a key (data-tile, set in
    js/vocab/render.js): its own pick, else its content category's (Food &
    Kitchen green, World orange, Numbers blue, Time indigo, Word Types and
    Small Words purple, Around Town teal, People clay, N5 Kanji amber),
    else its icon group's. The hues are dusty mid-tones, not
    system-bright, so they sit with the app's cool palette; the colour is the
-   only colour in a row. No key = the section tone. Dark mode dims the fill a
-   touch so the tile doesn't glare. */
+   only colour in a row. No key = the section tone. In dark the fill sits
+   dusky on the card and the glyph turns light. */
 :root {
   --tile-green: #729d84; --tile-orange: #bc8755; --tile-blue: #7093be;
   --tile-indigo: #8487c0; --tile-purple: #9c7fb6; --tile-teal: #5e9ea0;
   --tile-amber: #b08f4c; --tile-clay: #bb7f74; --tile-slate: #8493a3;
   --tile-k: 100%;
+  --tile-fill: 30%; --tile-glyph: 62%; --tile-deep: #1d2330;
 }
-:root[data-theme="dark"] { --tile-k: 80%; }
+:root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }
 [data-tile="green"] { --tile: var(--tile-green); }   [data-tile="orange"] { --tile: var(--tile-orange); }
 [data-tile="blue"] { --tile: var(--tile-blue); }     [data-tile="indigo"] { --tile: var(--tile-indigo); }
 [data-tile="purple"] { --tile: var(--tile-purple); } [data-tile="teal"] { --tile: var(--tile-teal); }
@@ -1390,8 +1392,8 @@ main.app:focus { outline: none; }
 #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
   width: 28px; height: 28px; margin-top: 0; padding: 5.5px; box-sizing: border-box;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000);
-  color: #fff;
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
+  color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 #vocabulary .section-toggle-icon { margin-top: 0; }
 
@@ -1485,8 +1487,8 @@ svg.si { stroke-width: 1.6; }
 /* Same tile as the table rows, a size down for the compact menu. */
 .tindex-icon {
   flex: 0 0 auto; width: 22px; height: 22px; padding: 4.5px; box-sizing: border-box;
-  border-radius: 6px; color: #fff;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000);
+  border-radius: 6px; color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .tindex-icon .si { display: block; width: 100%; height: 100%; }
 
@@ -1739,7 +1741,7 @@ body.icon-picker-open { overflow: hidden; }
    reference tables' tiles. */
 .rn-tile-ic {
   flex: none; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--rn) var(--tile-k), #000); color: #fff;
+  background: color-mix(in srgb, var(--rn) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--rn) var(--tile-glyph), var(--tile-deep));
 }
 .rn-tile-ic svg { width: 16px; height: 16px; }
 /* A section is one card: the header band (tile, title, "1 · Grammar",
@@ -2156,7 +2158,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cz-row-icon { width: 28px; height: 28px; }
 .cz-row-icon .section-icon:not(.section-icon-empty) {
   padding: 5.5px; box-sizing: border-box; border-radius: 8px;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000); color: #fff;
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 /* A fixed-ish basis, not flex:1 -- one of ~25 rows, so a name field stretched
    to fill the whole 720px page read as an oversized box for a short word. A
@@ -2199,8 +2201,8 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 /* The same icon tile as the reference rows (see "Icon tile" above). */
 .fc-manage-table-icon {
   flex: 0 0 auto; align-self: center; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
-  border-radius: 8px; color: #fff;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000);
+  border-radius: 8px; color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .fc-manage-table-icon .si { display: block; width: 100%; height: 100%; }
 
@@ -2331,8 +2333,8 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .tpick-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .tpick-tile {
   flex: 0 0 auto; display: flex; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
-  border-radius: 8px; color: #fff;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000);
+  border-radius: 8px; color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .tpick-tile .si { display: block; width: 100%; height: 100%; }
 .tpick-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -2614,7 +2616,7 @@ body.tpick-open { overflow: hidden; }
 .help-tile {
   flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000); color: #fff;
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 .help-tile svg { display: block; }
 .help-sum { min-width: 0; }
@@ -2668,7 +2670,7 @@ body.tpick-open { overflow: hidden; }
 .set-tile {
   flex: none; width: 28px; height: 28px; border-radius: 7px; margin-right: 14px;
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000); color: #fff;
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 .set-row-tiled .set-label { display: inline-flex; align-items: center; }
 .set-card > .set-row-tiled + .set-row-tiled::before { left: 58px; }
@@ -3669,7 +3671,7 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
 }
 .ksd-ic {
   position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 6px;
-  border-radius: 8px; color: #fff; background: color-mix(in srgb, var(--tile) var(--tile-k), #000); box-shadow: 0 0 0 3px var(--paper);
+  border-radius: 8px; color: color-mix(in srgb, var(--tile) var(--tile-glyph), var(--tile-deep)); background: color-mix(in srgb, var(--tile) var(--tile-fill), var(--paper)); box-shadow: 0 0 0 3px var(--paper);
 }
 .ksd-ic::before {
   content: ""; width: 17px; height: 17px; background: currentColor;
@@ -6143,7 +6145,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-title-tile {
   flex: none; width: 24px; height: 24px; border-radius: 7px;
   display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000); color: #fff;
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
   font: 500 13px/1 var(--font-ui);
 }
 .fc-title-tile svg { display: block; }
@@ -7208,7 +7210,8 @@ mark.fc-diff-co {
 .fc-trend + .fc-trend::before { content: ""; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid var(--row-line); }
 .fc-trend-tile {
   flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  color: #fff; background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-k), #000);
+  color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .fc-trend-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .fc-trend-name { color: var(--ink); font-size: var(--fs-body); }
