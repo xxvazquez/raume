@@ -1665,6 +1665,13 @@ the kana after it instead of pushing a gap into the word (温める, never
 温 める). Unlike a table's tall line, a game line gives each reading its
 height above the kanji, so nothing above it is ever written over.
 
+**A game card holds only what's on screen** (2026-12-02): whatever an
+answer adds beyond filling the blank — Speed sort's exception note, Kana
+tiles' written form, Sentences' romaji and ▶ (Meaning's aside) — sits
+under the choices, over Next (`.fc-next-stack`). Nothing I'm tapping moves,
+and no card keeps empty room for an answer to come. Pictures' 2 × 2 is at
+most 280px across, so Next clears the tab bar.
+
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
 `--game-word` 30px for a Japanese word asked (Speed sort, Listening's
 revealed word), `--game-prompt` 19px for an English prompt (Kana tiles,
@@ -1731,10 +1738,12 @@ second with the answer), and stacks the three English choices full width as
 Listening's tiles: sentences are too long for its 2 × 2.
 
 **Listening** keeps Match's toolbar, with a quiet "3 / 15" counter where the
-clock was. One white card holds a 76px round ▶ filled in the section's strong
-tone (a press scales it to 94%), a grey "Tap to listen" under it until the
-first play, and — once answered — the word as written at 28px with its kana
-and romaji in grey. Under the card, the four choices are Match's white tiles in
+clock was. One white card is one row, as a player's: a 64px round ▶ filled
+in the section's strong tone (a press scales it to 94%), and beside it,
+left-aligned, a grey "Tap to listen" — or, once answered, in the same place,
+the word as written at 20px (an eleven-kana greeting stays on one line) with
+its furigana and romaji. The card is always ▶'s height, so the choices
+never move. Under the card, the four choices are Match's white tiles in
 a 2x2 grid (one column under 380px), centred. After an answer the right one
 washes sage with a ✓, a wrong pick coral with a ✕ (the mark, not only the
 hue), the other two drop to half opacity; Next (filled) appears only after a

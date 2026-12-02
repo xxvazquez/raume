@@ -5533,6 +5533,16 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-hint[hidden], .fc-ls-word[hidden], .fc-ls-next[hidden], .fc-kt-reveal[hidden] { display: none; }
 .fc-ls-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
 .fc-ls-written { font-size: var(--game-word); line-height: 1.2; color: var(--ink); }
+/* Listening's card is one row: ▶, then the hint -- or, once answered, the
+   word -- left-aligned beside it, in one stacked cell so the card is
+   always ▶'s height. ▶ at 64px and the word at 20px keep an eleven-kana
+   greeting (よろしくおねがいします) on one line on an iPhone. */
+.fc-ls-listen { flex-direction: row; justify-content: flex-start; gap: 16px; padding: 14px 16px; }
+.fc-ls-listen .fc-ls-play { flex: none; width: 64px; height: 64px; }
+.fc-ls-side { flex: 1 1 auto; min-width: 0; display: grid; align-items: center; }
+.fc-ls-side > * { grid-area: 1 / 1; }
+.fc-ls-listen .fc-ls-word { align-items: flex-start; text-align: left; }
+.fc-ls-listen .fc-ls-written { font-size: 20px; }
 .fc-ls-sub { color: var(--muted); font-size: var(--game-note); }
 .fc-ls-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
 .fc-ls-choice { text-align: center; }
@@ -5577,7 +5587,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-pic-name { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .fc-pic-name .fc-ls-written { font-size: 19px; }
 .fc-ls-choices.fc-pic-grid, .fc-ls-choices.fc-pic-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fc-ls-choices.fc-pic-grid { max-width: 330px; margin-inline: auto; }
+/* 2 × 2 pictures at most 280px across, so Next clears the tab bar. */
+.fc-ls-choices.fc-pic-grid { max-width: 280px; margin-inline: auto; }
 .fc-ls-choice.fc-pic-opt { display: block; aspect-ratio: 1; padding: 6px; }
 /* A picture choice is a white tile like the word choices in light; dark
    keeps the well (no weight, so right / wrong still win). */
@@ -5735,7 +5746,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-answer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; text-align: center; }
 /* Unanswered, the romaji and ▶ are there but unseen: their room is held,
    so nothing under the card moves when they show. */
-.fc-sb-answer[hidden] { display: flex; visibility: hidden; }
+.fc-sb-answer[hidden] { display: flex; visibility: hidden; } /* Meaning's card: its line held open */
 .fc-sb-answer-head { font-size: var(--fs-small); color: var(--muted); }
 .fc-sb-whole { font: 400 19px/1.6 var(--font-jp); color: var(--ink); }
 /* As the sentence tables: a line breaks only between phrases (crosswords.js
@@ -5829,7 +5840,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    note under it smaller and grey, so the two never read as one. */
 .fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
 .fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
-.fc-ss-next-row { flex-direction: column; align-items: center; gap: 10px; }
+/* What an answer adds beyond the card -- an exception's note, the written
+   form, the romaji and ▶ -- sits under the choices, over Next (2026-12-02):
+   nothing I'm tapping moves, and no card holds empty room for it. */
+.fc-next-stack { flex-direction: column; align-items: center; gap: 10px; }
+.fc-next-stack .fc-sb-answer[hidden] { display: none; }
 .fc-ss-why { display: none; margin: 0; color: var(--muted); font-size: var(--game-note); line-height: 1.4; text-align: center; }
 /* The same note under a missed exception in the end list. */
 .fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
