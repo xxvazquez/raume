@@ -831,6 +831,10 @@ async function main() {
   check("tapping a kanji tile opens its sheet -- readings, strokes and radical, an example with furigana, the reader's words that use it folded away (not repeating the example), Add to flashcards -- and Escape closes it, back on the tile", (() => {
     const sheet = document.getElementById("kanjiSheet"), scrim = document.getElementById("kanjiScrim");
     const tile = [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === "新");
+    // A tile is tapped where it shows: its table open on the Kanji page (a
+    // hidden one can't take focus back).
+    const sec = tile.closest(".table-section"), secWas = sec.className;
+    sec.classList.remove("collapsed", "page-hidden");
     const closedAtStart = sheet.hidden && scrim.hidden;
     tile.querySelector(".kanji-char").click();
     const opened = !sheet.hidden && !scrim.hidden && sheet.querySelector(".ks-char").textContent === "新"
@@ -842,7 +846,9 @@ async function main() {
       && sheet.querySelector(".ks-add").dataset.vocabId === tile.dataset.vocabId
       && document.activeElement === sheet.querySelector(".ks-close");
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    return closedAtStart && opened && sheet.hidden && scrim.hidden && sheet.innerHTML === "" && document.activeElement === tile;
+    const focusBack = document.activeElement === tile;
+    sec.className = secWas;
+    return closedAtStart && opened && sheet.hidden && scrim.hidden && sheet.innerHTML === "" && focusBack;
   })());
   check("readings are one row each, Contacts-style -- the kind over the kana, its romaji beside it in the row's own spelling, a speaker that plays it as hiragana -- and tapping the row plays it too", (() => {
     const sheet = document.getElementById("kanjiSheet");
@@ -1869,7 +1875,7 @@ async function main() {
   check("a table title row's focus ring rings the whole row, rounded -- not a square box around the title text", (() => {
     const r = allCssRules.find(x => x.selectorText === "#vocabulary .section-toggle:focus-visible::after");
     return !!r && r.style.borderRadius === "12px" && /var\(--section\)/.test(r.style.boxShadow)
-      && allCssRules.some(x => x.selectorText === "#vocabulary .section-toggle:focus-visible" && x.style.outline === "none");
+      && allCssRules.some(x => x.selectorText === "#vocabulary .section-toggle:focus-visible" && x.style.outlineStyle === "none");
   })());
   check("the phone tab bar takes its own denser glass fill (--tabbar-bg), solid under Reduce Transparency", (() => {
     return allCssRules.some(x => x.selectorText === ".site-nav" && /--tabbar-bg/.test(x.style.background))
