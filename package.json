@@ -12,8 +12,8 @@
     "vendor:libs": "cp node_modules/ts-fsrs/dist/index.umd.js vendor/ts-fsrs.js && cp node_modules/ts-fsrs/LICENSE vendor/ts-fsrs.LICENSE.txt && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js && cp node_modules/@supabase/supabase-js/LICENSE vendor/supabase.LICENSE.txt"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "2.112.4",
     "jsdom": "^30.0.1",
-    "ts-fsrs": "6.0.0-beta.7",
-    "@supabase/supabase-js": "2.112.4"
+    "ts-fsrs": "6.0.1"
   }
 }

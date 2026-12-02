@@ -4,7 +4,7 @@
   (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory((global.FSRS = {})));
 })(this, function(exports) {
 Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 	var __defProp = Object.defineProperty;
 	var __esmMin = (fn, res, err) => () => {
 		if (err) throw err[0];
@@ -14,23 +14,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			throw err = [e], e;
 		}
 	};
-	var __exportAll = (all, no_symbols) => {
-		let target = {};
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
 		for (var name in all) {
 			__defProp(target, name, {
 				get: all[name],
 				enumerable: true
 			});
 		}
-		if (!no_symbols) {
+		if (!(flags & 1)) {
 			__defProp(target, Symbol.toStringTag, { value: "Module" });
 		}
-		return target;
+		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 
-//#endregion
-
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/typeof.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/typeof.js
 	function _typeof(o) {
 		"@babel/helpers - typeof";
 		return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
@@ -41,24 +39,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	}
 	var init_typeof = __esmMin((() => {}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/toPrimitive.js
-	function toPrimitive(t, r) {
+// \0@oxc-project+runtime@0.157.0/helpers/esm/toPrimitive.js
+	function toPrimitive(t, e) {
 		if ("object" != _typeof(t) || !t) return t;
-		var e = t[Symbol.toPrimitive];
-		if (void 0 !== e) {
-			var i = e.call(t, r || "default");
+		var r;
+		if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) {
+			var i = r.call(t, e || "default");
 			if ("object" != _typeof(i)) return i;
 			throw new TypeError("@@toPrimitive must return a primitive value.");
 		}
-		return ("string" === r ? String : Number)(t);
+		return ("string" === e ? String : Number)(t);
 	}
 	var init_toPrimitive = __esmMin((() => {
 		init_typeof();
 	}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/toPropertyKey.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/toPropertyKey.js
 	function toPropertyKey(t) {
 		var i = toPrimitive(t, "string");
 		return "symbol" == _typeof(i) ? i : i + "";
@@ -68,8 +64,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		init_toPrimitive();
 	}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/defineProperty.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/defineProperty.js
 	function _defineProperty(e, r, t) {
 		return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
 			value: t,
@@ -82,17 +77,64 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		init_toPropertyKey();
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/schema-Cg0snmtp.js
+// ../srs-kit/dist/esm/schema-DqIdTp8W.js
 	function isObject$1(value) {
 		return !!value && !Array.isArray(value) && typeof value === "object";
+	}
+	function isFiniteNumber(value) {
+		return Number.isFinite(value);
 	}
 	function isFunction(fn) {
 		return typeof fn === "function";
 	}
+	/**
+	* Write an own data property without invoking a target setter.
+	* The target must be a library-owned mutable ordinary record.
+	*/
+	function defineOwnDataField(target, key, value) {
+		const record = target;
+		if (key in target) {
+			const existing = Object.getOwnPropertyDescriptor(target, key);
+			if (existing && "value" in existing && existing.writable) {
+				record[key] = value;
+				return;
+			}
+		} else {
+			const prototype = Object.getPrototypeOf(target);
+			if (prototype === Object.prototype || prototype === null) {
+				record[key] = value;
+				return;
+			}
+		}
+		Object.defineProperty(target, key, {
+			value,
+			writable: true,
+			enumerable: true,
+			configurable: true
+		});
+	}
 	function assignObjectFields(target, source) {
 		const fields = source;
-		for (const key in fields) if (Object.hasOwn(fields, key)) target[key] = fields[key];
+		for (const key in fields) if (Object.hasOwn(fields, key)) defineOwnDataField(target, key, fields[key]);
+	}
+	/**
+	* Shallow-copy own enumerable string and symbol values.
+	* Later sources override earlier sources.
+	*
+	* This is a record merge, not a general-purpose Object.assign replacement.
+	*/
+	function assignEnumerableDataFields(target, ...sources) {
+		for (const source of sources) {
+			if (source == null) continue;
+			const fields = Object(source);
+			assignObjectFields(target, fields);
+			for (const key of Object.getOwnPropertySymbols(fields)) {
+				var _Object$getOwnPropert;
+				if (!((_Object$getOwnPropert = Object.getOwnPropertyDescriptor(fields, key)) === null || _Object$getOwnPropert === void 0 ? void 0 : _Object$getOwnPropert.enumerable)) continue;
+				defineOwnDataField(target, key, fields[key]);
+			}
+		}
+		return target;
 	}
 	function isPromiseLike(value) {
 		return "then" in value && typeof value.then === "function";
@@ -166,7 +208,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			}
 		};
 	}
-	function composeMiddleware(handlers, context, terminal) {
+	function runMiddlewares(handlers, context, terminal) {
 		if (handlers.length === 0) {
 			terminal(context);
 			return;
@@ -188,9 +230,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		};
 		dispatch(0);
 	}
-	var SRSSchemaError, emptyObjectSchema, numberSchema, dateSchema;
-	var init_schema_Cg0snmtp = __esmMin((() => {
+	var emptyRecordPrototype, SRSSchemaError, emptyObjectSchema, numberSchema, dateSchema, desiredRetentionSchema, elapsedDaysSchema, scheduledDaysSchema, fractionalDaysConfigSchema;
+	var init_schema_DqIdTp8W = __esmMin((() => {
 		init_defineProperty();
+		emptyRecordPrototype = Object.freeze(Object.create(null));
 		SRSSchemaError = class SRSSchemaError extends Error {
 			constructor(issues) {
 				var _Error, _Error$captureStackTr;
@@ -205,12 +248,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			if (!isObject$1(value) || Object.keys(value).length > 0) return { issues: [{ message: "Expected empty object" }] };
 			return { value: {} };
 		});
-		numberSchema = defineSchema((value) => typeof value === "number" && Number.isFinite(value) ? { value } : { issues: [{ message: "Expected finite number" }] });
+		numberSchema = defineSchema((value) => isFiniteNumber(value) ? { value } : { issues: [{ message: "Expected finite number" }] });
 		dateSchema = defineSchema((value) => isValidDate$1(value) ? { value } : { issues: [{ message: "Expected valid Date" }] });
+		desiredRetentionSchema = defineSchema((value) => isFiniteNumber(value) && value > 0 && value < 1 ? { value } : { issues: [{ message: "desiredRetention must be finite and in (0, 1)" }] });
+		elapsedDaysSchema = defineSchema((value) => isFiniteNumber(value) && value >= 0 ? { value } : { issues: [{ message: "elapsedDays must be finite and non-negative" }] });
+		scheduledDaysSchema = defineSchema((value) => isFiniteNumber(value) && value >= 0 ? { value } : { issues: [{ message: "scheduledDays must be finite and non-negative" }] });
+		fractionalDaysConfigSchema = defineSchema((value) => {
+			if (!isObject$1(value)) return { issues: [{ message: "Expected fractional days config" }] };
+			const fractionalDays = value.fractionalDays === void 0 ? false : value.fractionalDays;
+			if (typeof fractionalDays !== "boolean") return { issues: [{ message: "Expected fractionalDays to be a boolean" }] };
+			return { value: { fractionalDays } };
+		});
 	}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/objectSpread2.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/objectSpread2.js
 	function ownKeys(e, r) {
 		var t = Object.keys(e);
 		if (Object.getOwnPropertySymbols) {
@@ -236,34 +287,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		init_defineProperty();
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/define-chrono-B71PK6Yo.js
-	function defineChronoProjection(validate) {
+// ../srs-kit/dist/esm/define-chrono-C3QDeBIF.js
+	function defineChronoTimeNormalizer(validate) {
 		return defineSchema(validate);
 	}
-	function resolveChronoProjection(projection) {
-		if (typeof projection === "function") return defineChronoProjection(projection);
-		return projection;
+	function resolveChronoTimeNormalizer(normalize) {
+		if (typeof normalize === "function") return defineChronoTimeNormalizer(normalize);
+		return normalize;
 	}
 	function defineChrono(definition) {
 		var _definition$defaultVa;
 		return {
 			schema: _objectSpread2(_objectSpread2(_objectSpread2({ time: definition.schema.time }, definition.schema.config ? { config: definition.schema.config } : {}), definition.schema.card ? { card: definition.schema.card } : {}), definition.schema.revlog ? { revlog: definition.schema.revlog } : {}),
-			projection: resolveChronoProjection(definition.projection),
+			normalize: resolveChronoTimeNormalizer(definition.normalize),
 			defaultValue: (_definition$defaultVa = definition.defaultValue) !== null && _definition$defaultVa !== void 0 ? _definition$defaultVa : {},
 			create: definition.create
 		};
 	}
-	var init_define_chrono_B71PK6Yo = __esmMin((() => {
-		init_schema_Cg0snmtp();
+	var init_define_chrono_C3QDeBIF = __esmMin((() => {
+		init_schema_DqIdTp8W();
 		init_objectSpread2();
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/state-RShdT6C8.js
+// ../srs-kit/dist/esm/state-NPwq38gs.js
 	var Rating, ratings, grades, ratingSchema, gradeSchema, State, states, stateSchema;
-	var init_state_RShdT6C8 = __esmMin((() => {
-		init_schema_Cg0snmtp();
+	var init_state_NPwq38gs = __esmMin((() => {
+		init_schema_DqIdTp8W();
 		Rating = Object.freeze({
 			Manual: 0,
 			Again: 1,
@@ -301,15 +350,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		stateSchema = defineSchema((value) => value === State.New || value === State.Learning || value === State.Review || value === State.Relearning ? { value } : { issues: [{ message: "Expected state" }] });
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/middleware-CDczamF7.js
+// ../srs-kit/dist/esm/middleware-DRu8gnqy.js
 	function defineMiddleware(definition) {
 		return definition;
 	}
 	var statsConfigSchema, statsFieldsSchema, schedulerStatsMiddleware;
-	var init_middleware_CDczamF7 = __esmMin((() => {
-		init_schema_Cg0snmtp();
-		init_state_RShdT6C8();
+	var init_middleware_DRu8gnqy = __esmMin((() => {
+		init_state_NPwq38gs();
+		init_schema_DqIdTp8W();
 		statsConfigSchema = defineSchema((value) => {
 			if (!isObject$1(value)) return { issues: [{ message: "Expected stats config object" }] };
 			const { clearStatsOnForget } = value;
@@ -320,8 +368,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		statsFieldsSchema = defineSchema((value) => {
 			if (!isObject$1(value)) return { issues: [{ message: "Expected stats object" }] };
 			const { reps, lapses } = value;
-			if (typeof reps !== "number" || !Number.isInteger(reps) || reps < 0) return { issues: [{ message: "Expected non-negative integer reps" }] };
-			if (typeof lapses !== "number" || !Number.isInteger(lapses) || lapses < 0) return { issues: [{ message: "Expected non-negative integer lapses" }] };
+			if (typeof reps !== "number" || !Number.isSafeInteger(reps) || reps < 0) return { issues: [{ message: "Expected non-negative integer reps" }] };
+			if (typeof lapses !== "number" || !Number.isSafeInteger(lapses) || lapses < 0) return { issues: [{ message: "Expected non-negative integer lapses" }] };
 			return { value: {
 				reps,
 				lapses
@@ -368,18 +416,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/model/index.js
+// ../srs-kit/dist/esm/model/index.js
 	function defineModel(definition) {
 		return definition;
 	}
-	var init_model$5 = __esmMin((() => {}));
+	var init_model$6 = __esmMin((() => {}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/status-DH1g9iw0.js
+// ../srs-kit/dist/esm/status-aJAVjOeP.js
 	var scheduleStatuses, scheduleStatusSchema;
-	var init_status_DH1g9iw0 = __esmMin((() => {
-		init_schema_Cg0snmtp();
+	var init_status_aJAVjOeP = __esmMin((() => {
+		init_schema_DqIdTp8W();
 		scheduleStatuses = Object.freeze([
 			"new",
 			"learning",
@@ -388,27 +434,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		scheduleStatusSchema = defineSchema((value) => value === "new" || value === "learning" || value === "review" ? { value } : { issues: [{ message: "Expected schedule status" }] });
 	}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/objectWithoutPropertiesLoose.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/objectWithoutPropertiesLoose.js
 	function _objectWithoutPropertiesLoose(r, e) {
 		if (null == r) return {};
 		var t = {};
 		for (var n in r) if ({}.hasOwnProperty.call(r, n)) {
-			if (e.includes(n)) continue;
+			if (-1 !== e.indexOf(n)) continue;
 			t[n] = r[n];
 		}
 		return t;
 	}
 	var init_objectWithoutPropertiesLoose = __esmMin((() => {}));
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/objectWithoutProperties.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/objectWithoutProperties.js
 	function _objectWithoutProperties(e, t) {
 		if (null == e) return {};
 		var o, r, i = _objectWithoutPropertiesLoose(e, t);
 		if (Object.getOwnPropertySymbols) {
-			var s = Object.getOwnPropertySymbols(e);
-			for (r = 0; r < s.length; r++) o = s[r], t.includes(o) || {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]);
+			var n = Object.getOwnPropertySymbols(e);
+			for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]);
 		}
 		return i;
 	}
@@ -416,8 +460,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		init_objectWithoutPropertiesLoose();
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/scheduler-Bx8PjBjh.js
+// ../srs-kit/dist/esm/scheduler-B7ow3Zw2.js
 	function getAttachedValue(target, key) {
 		return target[key];
 	}
@@ -430,7 +473,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 		return target;
 	}
-	function composeSchema(ctx) {
+	function createSchedulerSchema(ctx) {
 		const { model, chrono, middlewares } = ctx;
 		const modelConfigSchema = model.schema.config;
 		const chronoSchema = chrono.schema;
@@ -482,14 +525,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				if (!isObject$1(value)) return { issues: [{ message: "Expected scheduler config object" }] };
 				const modelResult = validateSync(modelConfigSchema, value);
 				if (modelResult.issues) return modelResult;
-				let chronoValue = {};
-				if (chronoConfigSchema) {
-					const chronoResult = validateSync(chronoConfigSchema, value.chrono);
-					if (chronoResult.issues) return chronoResult;
-					chronoValue = chronoResult.value;
-				}
-				const result = { chrono: chronoValue };
+				const result = {};
 				assignObjectFields(result, modelResult.value);
+				if (chronoConfigSchema) {
+					const chronoResult = validateSync(chronoConfigSchema, value);
+					if (chronoResult.issues) return chronoResult;
+					assignObjectFields(result, chronoResult.value);
+				}
 				for (const schema of middlewareConfigSchemas) {
 					const middlewareResult = validateSync(schema, value);
 					if (middlewareResult.issues) return middlewareResult;
@@ -512,7 +554,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						firstMiddlewareFields = fields;
 						continue;
 					}
-					(_combinedFields = combinedFields) !== null && _combinedFields !== void 0 || (combinedFields = Object.assign({}, firstMiddlewareFields));
+					(_combinedFields = combinedFields) !== null && _combinedFields !== void 0 || (combinedFields = _objectSpread2({}, firstMiddlewareFields));
 					assignObjectFields(combinedFields, fields);
 				}
 				return { value: {
@@ -525,11 +567,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				const modelResult = validateSync(model.schema.memoryState, value);
 				if (modelResult.issues) return modelResult;
 				const memoryState = modelResult.value;
-				const card = Object.assign({}, memoryState);
+				const card = _objectSpread2({}, memoryState);
 				if (chronoCardSchema) {
 					const chronoCard = validateSync(chronoCardSchema, value);
 					if (chronoCard.issues) return chronoCard;
-					Object.assign(card, chronoCard.value);
+					assignEnumerableDataFields(card, chronoCard.value);
 				}
 				const coreFields = parseCoreFields(value);
 				if (coreFields.issues) return coreFields;
@@ -538,7 +580,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				for (const schema of middlewareCardSchemas) {
 					const middlewareCard = validateSync(schema, value);
 					if (middlewareCard.issues) return middlewareCard;
-					Object.assign(card, middlewareCard.value);
+					assignEnumerableDataFields(card, middlewareCard.value);
 				}
 				return { value: rememberAttachedValue(card, parsedCardMemoryStateSymbol, memoryState) };
 			}),
@@ -550,7 +592,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				if (chronoRevlogSchema) {
 					const chronoRevlog = validateSync(chronoRevlogSchema, value);
 					if (chronoRevlog.issues) return chronoRevlog;
-					Object.assign(result, chronoRevlog.value);
+					assignEnumerableDataFields(result, chronoRevlog.value);
 				}
 				const coreFields = parseCoreFields(value, { rating: true });
 				if (coreFields.issues) return coreFields;
@@ -560,48 +602,36 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				for (const schema of middlewareRevlogSchemas) {
 					const middlewareRevlog = validateSync(schema, value);
 					if (middlewareRevlog.issues) return middlewareRevlog;
-					Object.assign(result, middlewareRevlog.value);
+					assignEnumerableDataFields(result, middlewareRevlog.value);
 				}
 				return { value: result };
 			}),
 			scheduleStatus: scheduleStatusSchema
 		};
 	}
-	function applyMiddlewareCardDefaults(target, middlewares, ctx) {
-		for (const middleware of middlewares) {
-			var _middleware$defaultVa;
-			const defaultValue = (_middleware$defaultVa = middleware.defaultValue) === null || _middleware$defaultVa === void 0 ? void 0 : _middleware$defaultVa.card;
-			if (isFunction(defaultValue)) Object.assign(target, defaultValue(ctx));
-		}
-	}
 	function resolveChronoDefault(value) {
 		return isFunction(value) ? value : void 0;
 	}
-	function applyNewCardDefaults(ctx) {
-		const { target, defaultValue, middlewares, chronoDefault, time } = ctx;
-		if (chronoDefault) Object.assign(target, chronoDefault({
-			config: defaultValue.config.chrono,
-			time
-		}));
-		applyMiddlewareCardDefaults(target, middlewares, defaultValue);
-	}
-	function useComposeDefaultValue(ctx) {
+	function createSchedulerDefaultValue(ctx) {
 		var _chrono$defaultValue;
 		const { model, chrono, middlewares } = ctx;
 		const chronoCardDefault = resolveChronoDefault((_chrono$defaultValue = chrono.defaultValue) === null || _chrono$defaultValue === void 0 ? void 0 : _chrono$defaultValue.card);
+		const cardDefaults = middlewares.map((middleware) => {
+			var _middleware$defaultVa;
+			return (_middleware$defaultVa = middleware.defaultValue) === null || _middleware$defaultVa === void 0 ? void 0 : _middleware$defaultVa.card;
+		}).filter(isFunction);
 		return { newCard(defaultValue, time) {
 			const { config } = defaultValue;
-			const card = model.defaultValue.memoryState({ config });
+			const card = Object.assign(Object.create(emptyRecordPrototype), model.defaultValue.memoryState({ config }));
 			card.state = State.New;
 			card.scheduleStatus = "new";
-			applyNewCardDefaults({
-				target: card,
-				defaultValue,
-				middlewares,
-				chronoDefault: chronoCardDefault,
-				time
-			});
-			return card;
+			if (chronoCardDefault) Object.assign(card, chronoCardDefault({
+				config,
+				time,
+				previous: null
+			}));
+			for (const getDefaults of cardDefaults) Object.assign(card, getDefaults(defaultValue));
+			return Object.setPrototypeOf(card, Object.prototype);
 		} };
 	}
 	function flattenMiddlewares(node) {
@@ -617,7 +647,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			let middlewares;
 			let defaultValue;
 			let schedulerSchema;
-			let compositionReady = false;
+			let initialized = false;
 			const getMiddlewares = () => {
 				var _middlewares;
 				(_middlewares = middlewares) !== null && _middlewares !== void 0 || (middlewares = flattenMiddlewares(node));
@@ -629,7 +659,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				chronoDef: chrono,
 				get defaultValue() {
 					var _defaultValue;
-					(_defaultValue = defaultValue) !== null && _defaultValue !== void 0 || (defaultValue = useComposeDefaultValue({
+					(_defaultValue = defaultValue) !== null && _defaultValue !== void 0 || (defaultValue = createSchedulerDefaultValue({
 						model,
 						chrono,
 						middlewares: getMiddlewares()
@@ -638,7 +668,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				},
 				get schema() {
 					var _schedulerSchema;
-					(_schedulerSchema = schedulerSchema) !== null && _schedulerSchema !== void 0 || (schedulerSchema = composeSchema({
+					(_schedulerSchema = schedulerSchema) !== null && _schedulerSchema !== void 0 || (schedulerSchema = createSchedulerSchema({
 						model,
 						chrono,
 						middlewares: getMiddlewares()
@@ -646,10 +676,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					return schedulerSchema;
 				},
 				create(ctx) {
-					if (!compositionReady) {
+					if (!initialized) {
 						schedulerSchema = scheduler.schema;
 						defaultValue = scheduler.defaultValue;
-						compositionReady = true;
+						initialized = true;
 					}
 					return new BaseScheduler({
 						model,
@@ -678,11 +708,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return build();
 	}
 	var _excluded, parsedModelConfigSymbol, parsedCardMemoryStateSymbol, DEFAULT_DESIRED_RETENTION, FORWARD_PREPARE_OPTIONS, ReviewInput, BaseScheduler, emptyMiddlewares;
-	var init_scheduler_Bx8PjBjh = __esmMin((() => {
-		init_schema_Cg0snmtp();
-		init_state_RShdT6C8();
-		init_status_DH1g9iw0();
+	var init_scheduler_B7ow3Zw2 = __esmMin((() => {
+		init_state_NPwq38gs();
+		init_status_aJAVjOeP();
+		init_schema_DqIdTp8W();
 		init_objectWithoutProperties();
+		init_objectSpread2();
 		init_defineProperty();
 		_excluded = ["now"];
 		parsedModelConfigSymbol = Symbol("parsedModelConfig");
@@ -721,9 +752,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				_defineProperty(this, "schedulerDefinition", void 0);
 				_defineProperty(this, "defaultValue", void 0);
 				_defineProperty(this, "schema", void 0);
+				_defineProperty(this, "nextIntervalHandlers", void 0);
 				_defineProperty(this, "reviewHandlers", void 0);
+				_defineProperty(this, "reviewIntervalHandlers", void 0);
 				_defineProperty(this, "rollbackHandlers", void 0);
-				_defineProperty(this, "newCard", (options) => {
+				_defineProperty(this, "createNewCard", (options) => {
 					const { now, input } = parse(this.schema.cardInitInput, options === void 0 ? {} : options);
 					return this.defaultValue.newCard({
 						operation: "newCard",
@@ -731,6 +764,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						input
 					}, this.parseNow(now));
 				});
+				_defineProperty(this, "newCard", this.createNewCard);
 				_defineProperty(
 					this,
 					/**
@@ -745,7 +779,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						const { history } = input;
 						if (history.length === 0) return [];
 						const results = new Array(history.length);
-						const initialCard = input.initialCard == null ? this.newCard({ now: history[0].reviewTime }) : input.initialCard;
+						const initialCard = input.initialCard == null ? this.createNewCard({ now: history[0].reviewTime }) : input.initialCard;
 						let card = parse(this.schema.card, initialCard);
 						for (let index = 0; index < history.length; index++) {
 							const review = history[index];
@@ -766,6 +800,34 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						config: this.config,
 						input: card
 					}, now);
+				});
+				_defineProperty(this, "nextInterval", (memoryState, desiredRetention, context) => {
+					const grade = parse(gradeSchema, context.grade);
+					const elapsedDays = parse(elapsedDaysSchema, context.elapsedDays);
+					const retention = parse(desiredRetentionSchema, desiredRetention);
+					const card = Object.freeze(parse(this.schema.card, context.card));
+					const _memoryState = getAttachedValue(card, parsedCardMemoryStateSymbol);
+					if (!_memoryState) throw new Error("Parsed scheduler card is missing model memory state");
+					const nextMemoryState = parse(this.schedulerDefinition.model.schema.memoryState, memoryState);
+					const candidate = this.createCandidate(_memoryState, elapsedDays, void 0, [grade, nextMemoryState], retention);
+					const ctx = {
+						instance: this,
+						config: this.config,
+						input: Object.freeze({
+							card,
+							grade,
+							desiredRetention: retention
+						}),
+						elapsedDays,
+						scheduledDays: void 0,
+						candidate
+					};
+					runMiddlewares(this.nextIntervalHandlers, ctx, (ctx) => {
+						var _ctx$scheduledDays;
+						const memoryState = ctx.candidate.step(ctx.input.grade);
+						(_ctx$scheduledDays = ctx.scheduledDays) !== null && _ctx$scheduledDays !== void 0 || (ctx.scheduledDays = ctx.candidate.nextInterval(memoryState, parse(desiredRetentionSchema, ctx.candidate.desiredRetention[ctx.input.grade])));
+					});
+					return parse(scheduledDaysSchema, ctx.scheduledDays);
 				});
 				_defineProperty(this, "review", (input) => {
 					const { card: inputCard, grade: inputGrade } = input;
@@ -792,6 +854,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					const revlog = parse(this.schema.revlog, inputRevlog);
 					const card = parse(this.schema.card, inputCard);
 					const ctx = {
+						instance: this,
 						config: this.config,
 						input: {
 							card: Object.freeze(card),
@@ -799,7 +862,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						},
 						result: { card: {} }
 					};
-					composeMiddleware(this.rollbackHandlers, ctx, (ctx) => this.finalizeRollback(ctx));
+					runMiddlewares(this.rollbackHandlers, ctx, (ctx) => this.finalizeRollback(ctx));
 					this.applyRollbackChronoDefaults(ctx.result, revlog);
 					return parse(this.schema.card, ctx.result.card);
 				});
@@ -816,14 +879,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					config: getAttachedValue(config, parsedModelConfigSymbol),
 					bypass: true
 				});
-				this.chrono = Reflect.apply(chrono.create, chrono, [{ config: config.chrono }]);
-				this.reviewHandlers = middlewares.map((middleware) => {
+				this.chrono = Reflect.apply(chrono.create, chrono, [{ config }]);
+				this.nextIntervalHandlers = middlewares.map((middleware) => {
 					var _middleware$handlers;
-					return (_middleware$handlers = middleware.handlers) === null || _middleware$handlers === void 0 ? void 0 : _middleware$handlers.review;
+					return (_middleware$handlers = middleware.handlers) === null || _middleware$handlers === void 0 ? void 0 : _middleware$handlers.nextInterval;
 				});
-				this.rollbackHandlers = middlewares.map((middleware) => {
+				this.reviewHandlers = middlewares.map((middleware) => {
 					var _middleware$handlers2;
-					return (_middleware$handlers2 = middleware.handlers) === null || _middleware$handlers2 === void 0 ? void 0 : _middleware$handlers2.rollback;
+					return (_middleware$handlers2 = middleware.handlers) === null || _middleware$handlers2 === void 0 ? void 0 : _middleware$handlers2.review;
+				});
+				this.reviewIntervalHandlers = this.reviewHandlers.flatMap((handler, index) => [handler, this.nextIntervalHandlers[index]]);
+				this.rollbackHandlers = middlewares.map((middleware) => {
+					var _middleware$handlers3;
+					return (_middleware$handlers3 = middleware.handlers) === null || _middleware$handlers3 === void 0 ? void 0 : _middleware$handlers3.rollback;
 				});
 			}
 			get definition() {
@@ -834,20 +902,34 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				return this.prepareParsedReview(parsedCard, now);
 			}
 			prepareParsedReview(parsedCard, now, { freezeCard = true } = {}) {
+				var _time$previous;
 				const memoryState = getAttachedValue(parsedCard, parsedCardMemoryStateSymbol);
 				if (!memoryState) throw new Error("Parsed scheduler card is missing model memory state");
 				const card = freezeCard ? Object.freeze(parsedCard) : parsedCard;
-				const time = parse(this.schedulerDefinition.chrono.projection, {
+				const time = parse(this.schedulerDefinition.chrono.normalize, {
 					card,
 					time: now
 				});
-				const elapsedDays = card.state === State.New ? 0 : this.chrono.difference(time.previous, time.current);
+				const _elapsedDays = card.state === State.New ? 0 : this.chrono.difference((_time$previous = time.previous) !== null && _time$previous !== void 0 ? _time$previous : time.current, now);
+				const elapsedDays = elapsedDaysSchema.parse(_elapsedDays);
 				const retrievability = this.model.forgettingCurve(memoryState, elapsedDays);
-				const memoryStateByGrade = /* @__PURE__ */ new Map();
+				return {
+					card,
+					time,
+					elapsedDays,
+					memoryState,
+					retrievability,
+					candidate: this.createCandidate(memoryState, elapsedDays, retrievability)
+				};
+			}
+			createCandidate(memoryState, elapsedDays, retrievability, initial, desiredRetention = DEFAULT_DESIRED_RETENTION) {
+				const memoryStateByGrade = new Map(initial ? [initial] : void 0);
 				const gradeByMemoryState = /* @__PURE__ */ new Map();
 				const step = (grade) => {
 					let nextMemoryState = memoryStateByGrade.get(grade);
 					if (nextMemoryState === void 0) {
+						var _retrievability;
+						(_retrievability = retrievability) !== null && _retrievability !== void 0 || (retrievability = this.model.forgettingCurve(memoryState, elapsedDays));
 						nextMemoryState = this.model.step({
 							memoryState,
 							rating: grade,
@@ -875,28 +957,28 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					return value;
 				};
 				return {
-					card,
-					time,
-					elapsedDays,
-					memoryState,
-					retrievability,
-					candidate: {
-						step,
-						findGrade,
-						nextInterval
-					}
+					desiredRetention: {
+						[Rating.Again]: desiredRetention,
+						[Rating.Hard]: desiredRetention,
+						[Rating.Good]: desiredRetention,
+						[Rating.Easy]: desiredRetention
+					},
+					step,
+					findGrade,
+					nextInterval
 				};
 			}
 			runReview(prepared, grade, now) {
 				const ctx = {
+					instance: this,
 					config: this.config,
 					input: new ReviewInput({
 						card: prepared.card,
 						grade,
 						now
 					}),
-					desiredRetention: DEFAULT_DESIRED_RETENTION,
 					elapsedDays: prepared.elapsedDays,
+					retrievability: prepared.retrievability,
 					scheduledDays: void 0,
 					candidate: prepared.candidate,
 					result: {
@@ -904,7 +986,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						revlog: {}
 					}
 				};
-				composeMiddleware(this.reviewHandlers, ctx, (ctx) => this.finalizeReview(prepared, ctx));
+				runMiddlewares(this.reviewIntervalHandlers, ctx, (ctx) => {
+					var _ctx$scheduledDays2;
+					const memoryState = ctx.candidate.step(ctx.input.grade);
+					(_ctx$scheduledDays2 = ctx.scheduledDays) !== null && _ctx$scheduledDays2 !== void 0 || (ctx.scheduledDays = ctx.candidate.nextInterval(memoryState, parse(desiredRetentionSchema, ctx.candidate.desiredRetention[ctx.input.grade])));
+					this.finalizeReview(prepared, ctx, memoryState);
+				});
 				this.applyReviewChronoDefaults(prepared, ctx);
 				return ctx.result;
 			}
@@ -914,18 +1001,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					revlog: parse(this.schema.revlog, result.revlog)
 				};
 			}
-			finalizeReview(prepared, ctx) {
-				var _ctx$scheduledDays;
+			finalizeReview(prepared, ctx, newMemoryState) {
 				const { memoryState } = prepared;
 				const { grade } = ctx.input;
 				const result = ctx.result;
-				const newMemoryState = ctx.candidate.step(grade);
-				(_ctx$scheduledDays = ctx.scheduledDays) !== null && _ctx$scheduledDays !== void 0 || (ctx.scheduledDays = ctx.candidate.nextInterval(newMemoryState, ctx.desiredRetention));
-				Object.assign(result.card, newMemoryState, {
+				assignEnumerableDataFields(result.card, newMemoryState, {
 					state: State.Review,
 					scheduleStatus: "review"
 				});
-				Object.assign(result.revlog, memoryState, {
+				assignEnumerableDataFields(result.revlog, memoryState, {
 					rating: grade,
 					state: prepared.card.state,
 					scheduleStatus: prepared.card.scheduleStatus
@@ -935,44 +1019,42 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			finalizeRollback(ctx) {
 				const result = ctx.result;
 				const revlog = ctx.input.revlog;
-				Object.assign(result.card, parse(this.schedulerDefinition.model.schema.memoryState, revlog));
+				assignEnumerableDataFields(result.card, parse(this.schedulerDefinition.model.schema.memoryState, revlog));
 				result.card.state = revlog.state;
 				result.card.scheduleStatus = revlog.scheduleStatus;
 				return result.card;
 			}
 			applyReviewChronoDefaults(prepared, ctx) {
-				if (ctx.scheduledDays === void 0) throw new Error("Expected scheduledDays after review middleware");
-				this.applyChronoDefaults(ctx.result, prepared, ctx.scheduledDays);
-			}
-			applyChronoDefaults(result, prepared, scheduledDays) {
 				var _this$schedulerDefini, _this$schedulerDefini2;
+				const { result, scheduledDays, input: { now } } = ctx;
+				if (scheduledDays === void 0) throw new Error("Expected scheduledDays after review middleware");
 				const chronoCardDefault = (_this$schedulerDefini = this.schedulerDefinition.chrono.defaultValue) === null || _this$schedulerDefini === void 0 ? void 0 : _this$schedulerDefini.card;
-				if (chronoCardDefault) Object.assign(result.card, chronoCardDefault({
-					config: this.config.chrono,
-					time: this.chrono.add(prepared.time.current, scheduledDays),
-					previous: prepared.time
+				if (chronoCardDefault) assignEnumerableDataFields(result.card, chronoCardDefault({
+					config: this.config,
+					time: this.chrono.add(now, scheduledDays),
+					previous: now
 				}));
 				const chronoRevlogDefault = (_this$schedulerDefini2 = this.schedulerDefinition.chrono.defaultValue) === null || _this$schedulerDefini2 === void 0 ? void 0 : _this$schedulerDefini2.revlog;
-				if (chronoRevlogDefault) Object.assign(result.revlog, chronoRevlogDefault({
-					config: this.config.chrono,
+				if (chronoRevlogDefault) assignEnumerableDataFields(result.revlog, chronoRevlogDefault({
+					config: this.config,
 					time: prepared.time.current,
-					previous: prepared.time
+					previous: {
+						previous: prepared.time.previous,
+						current: now
+					}
 				}));
 			}
 			applyRollbackChronoDefaults(result, revlog) {
 				var _this$schedulerDefini3, _this$schedulerDefini4;
 				if (!this.schedulerDefinition.chrono.schema.card) return;
-				const projection = parse(this.schedulerDefinition.chrono.projection, { revlog });
+				const normalizedTime = parse(this.schedulerDefinition.chrono.normalize, { revlog });
 				const isNew = revlog.state === State.New;
 				const cardFields = (_this$schedulerDefini3 = this.schedulerDefinition.chrono.defaultValue) === null || _this$schedulerDefini3 === void 0 || (_this$schedulerDefini4 = _this$schedulerDefini3.card) === null || _this$schedulerDefini4 === void 0 ? void 0 : _this$schedulerDefini4.call(_this$schedulerDefini3, {
-					config: this.config.chrono,
-					previous: isNew ? void 0 : {
-						previous: 0,
-						current: projection.previous
-					},
-					time: isNew ? projection.previous : projection.current
+					config: this.config,
+					previous: isNew ? null : normalizedTime.previous,
+					time: normalizedTime.current
 				});
-				if (cardFields) Object.assign(result.card, cardFields);
+				if (cardFields) assignEnumerableDataFields(result.card, cardFields);
 			}
 			parseNow(now) {
 				return now === void 0 ? this.chrono.now() : parse(this.schedulerDefinition.chrono.schema.time, now);
@@ -981,21 +1063,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		emptyMiddlewares = [];
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/index.js
+// ../srs-kit/dist/esm/index.js
 	var init_esm = __esmMin((() => {
-		init_schema_Cg0snmtp();
-		init_middleware_CDczamF7();
-		init_state_RShdT6C8();
-		init_model$5();
-		init_scheduler_Bx8PjBjh();
+		init_schema_DqIdTp8W();
+		init_define_chrono_C3QDeBIF();
+		init_middleware_DRu8gnqy();
+		init_state_NPwq38gs();
+		init_model$6();
+		init_scheduler_B7ow3Zw2();
 	}));
 
-//#endregion
-//#region ../srs-kit/dist/esm/chrono/date/index.js
+// ../srs-kit/dist/esm/chrono/date/index.js
 init_esm();
-	init_schema_Cg0snmtp();
-	init_define_chrono_B71PK6Yo();
+	init_define_chrono_C3QDeBIF();
+	init_schema_DqIdTp8W();
 	const MS_PER_DAY$1 = 864e5;
 	function isValidDate(value) {
 		return dateSchema.safeParse(value).success;
@@ -1014,61 +1095,68 @@ init_esm();
 		} };
 	});
 	const dateRevlogFieldsSchema = defineSchema((value) => {
-		if (!isObject$1(value) || !("dueAt" in value) || !("reviewTime" in value)) return invalidDateFields();
-		const { dueAt, reviewTime } = value;
-		if (!isValidDate(dueAt) || !isValidDate(reviewTime)) return invalidDateFields();
-		return { value: {
-			dueAt,
-			reviewTime
-		} };
+		if (!isObject$1(value) || !("reviewTime" in value)) return invalidDateFields();
+		const card = dateCardFieldsSchema["~standard"].validate(value);
+		if (card.issues) return card;
+		const { reviewTime } = value;
+		if (!isValidDate(reviewTime)) return invalidDateFields();
+		const revlog = card.value;
+		revlog.reviewTime = reviewTime;
+		return { value: revlog };
 	});
+	const differenceByMode$1 = {
+		elapsed: elapsedUtcDays,
+		calendar: dateDiffInDays$1
+	};
 	const dateChrono = defineChrono({
 		schema: {
+			config: fractionalDaysConfigSchema,
 			card: dateCardFieldsSchema,
 			revlog: dateRevlogFieldsSchema,
 			time: dateSchema
 		},
-		projection(value) {
+		normalize(value) {
 			if (!isObject$1(value)) return { issues: [{ message: "Expected valid Date fields" }] };
 			if ("card" in value) {
-				var _card$value$lastRevie;
 				const card = dateCardFieldsSchema["~standard"].validate(value.card);
 				if (card.issues) return card;
 				const time = dateSchema["~standard"].validate(value.time);
 				if (time.issues) return time;
 				return { value: {
-					previous: (_card$value$lastRevie = card.value.lastReviewAt) !== null && _card$value$lastRevie !== void 0 ? _card$value$lastRevie : card.value.dueAt,
-					current: time.value
+					previous: card.value.lastReviewAt,
+					current: card.value.dueAt
 				} };
 			}
 			const revlog = dateRevlogFieldsSchema["~standard"].validate(value.revlog);
 			if (revlog.issues) return revlog;
 			return { value: {
-				previous: revlog.value.dueAt,
-				current: revlog.value.reviewTime
+				previous: revlog.value.lastReviewAt,
+				current: revlog.value.dueAt
 			} };
 		},
 		defaultValue: {
 			card({ previous, time }) {
-				var _previous$current;
 				return {
 					dueAt: time,
-					lastReviewAt: (_previous$current = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current !== void 0 ? _previous$current : null
+					lastReviewAt: previous !== null && previous !== void 0 ? previous : null
 				};
 			},
 			revlog({ time, previous }) {
-				var _previous$previous, _previous$current2;
+				var _previous$previous, _previous$current;
 				return {
-					dueAt: (_previous$previous = previous === null || previous === void 0 ? void 0 : previous.previous) !== null && _previous$previous !== void 0 ? _previous$previous : time,
-					reviewTime: (_previous$current2 = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current2 !== void 0 ? _previous$current2 : time
+					dueAt: time,
+					lastReviewAt: (_previous$previous = previous === null || previous === void 0 ? void 0 : previous.previous) !== null && _previous$previous !== void 0 ? _previous$previous : null,
+					reviewTime: (_previous$current = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current !== void 0 ? _previous$current : time
 				};
 			}
 		},
-		create() {
+		create({ config }) {
+			const differenceMode = config.fractionalDays ? "elapsed" : "calendar";
+			const difference = differenceByMode$1[differenceMode];
 			return {
 				now: now$2,
 				compare: compare$1,
-				difference: difference$1,
+				difference,
 				add: add$1
 			};
 		}
@@ -1079,19 +1167,21 @@ init_esm();
 		const rightTime = right.getTime();
 		return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
 	};
-	const difference$1 = (from, to) => dateDiffInDays$1(from, to);
 	const add$1 = (from, days) => new Date(from.getTime() + days * MS_PER_DAY$1);
+	/** Elapsed UTC time in fixed 24-hour days, independent of calendar boundaries. */
+	function elapsedUtcDays(from, to) {
+		return (to.getTime() - from.getTime()) / MS_PER_DAY$1;
+	}
 	function dateDiffInDays$1(last, cur) {
 		const utc1 = Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate());
 		const utc2 = Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate());
 		return Math.floor((utc2 - utc1) / MS_PER_DAY$1);
 	}
 
-//#endregion
-//#region ../srs-kit/dist/esm/chrono/numeric/index.js
-	init_schema_Cg0snmtp();
-	init_define_chrono_B71PK6Yo();
-	const numericProjectionSchema = defineChronoProjection((value) => {
+// ../srs-kit/dist/esm/chrono/numeric/index.js
+	init_define_chrono_C3QDeBIF();
+	init_schema_DqIdTp8W();
+	const numericTimeNormalizer = defineChronoTimeNormalizer((value) => {
 		const time = numberSchema["~standard"].validate(value.time);
 		if (time.issues) return time;
 		return { value: {
@@ -1101,7 +1191,7 @@ init_esm();
 	});
 	const numericChrono = defineChrono({
 		schema: { time: numberSchema },
-		projection: numericProjectionSchema,
+		normalize: numericTimeNormalizer,
 		create() {
 			return {
 				now: now$1,
@@ -1114,10 +1204,9 @@ init_esm();
 	const difference = (from, to) => to - from;
 	const add = (from, days) => from + days;
 
-//#endregion
-//#region ../srs-kit/dist/esm/chrono/temporal-instant/index.js
-	init_schema_Cg0snmtp();
-	init_define_chrono_B71PK6Yo();
+// ../srs-kit/dist/esm/chrono/temporal-instant/index.js
+	init_define_chrono_C3QDeBIF();
+	init_schema_DqIdTp8W();
 	function getTemporalInstantConstructor() {
 		const temporal = globalThis.Temporal;
 		if ((temporal === null || temporal === void 0 ? void 0 : temporal.Instant) === void 0) throw new ReferenceError("Temporal.Instant is not available in this runtime. Install a Temporal polyfill or upgrade to Node.js 26+ for native Temporal support. See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal#browser_compatibility");
@@ -1138,11 +1227,11 @@ init_esm();
 		if (typeof timezone !== "string") return { issues: [{ message: "Expected timezone to be a string" }] };
 		const timezoneId = parseTimeZoneId(timezone);
 		if (timezoneId === void 0) return { issues: [{ message: "Expected valid timezone" }] };
-		const fractionalDays = value.fractionalDays === void 0 ? false : value.fractionalDays;
-		if (typeof fractionalDays !== "boolean") return { issues: [{ message: "Expected fractionalDays to be a boolean" }] };
+		const fractional = fractionalDaysConfigSchema["~standard"].validate(value);
+		if (fractional.issues) return fractional;
 		return { value: {
 			timezone: timezoneId,
-			fractionalDays
+			fractionalDays: fractional.value.fractionalDays
 		} };
 	});
 	const temporalInstantSchema = defineSchema((value) => {
@@ -1167,15 +1256,14 @@ init_esm();
 		} };
 	});
 	const temporalInstantRevlogFieldsSchema = defineSchema((value) => {
-		if (!isObject$1(value) || !("dueAt" in value) || !("reviewTime" in value)) return invalidInstantFields();
-		const dueAt = temporalInstantSchema.safeParse(value.dueAt);
-		if (!dueAt.success) return invalidInstantFields();
+		if (!isObject$1(value) || !("reviewTime" in value)) return invalidInstantFields();
+		const card = temporalInstantCardFieldsSchema["~standard"].validate(value);
+		if (card.issues) return card;
 		const reviewTime = temporalInstantSchema.safeParse(value.reviewTime);
 		if (!reviewTime.success) return invalidInstantFields();
-		return { value: {
-			dueAt: dueAt.data,
-			reviewTime: reviewTime.data
-		} };
+		const revlog = card.value;
+		revlog.reviewTime = reviewTime.data;
+		return { value: revlog };
 	});
 	const MS_PER_DAY = 864e5;
 	function utcDateDifferenceInDays(from, to) {
@@ -1203,39 +1291,38 @@ init_esm();
 			revlog: temporalInstantRevlogFieldsSchema,
 			time: temporalInstantSchema
 		},
-		projection(value) {
+		normalize(value) {
 			if (!isObject$1(value)) return { issues: [{ message: "Expected Temporal.Instant fields" }] };
 			if ("card" in value) {
-				var _card$value$lastRevie;
 				const card = temporalInstantCardFieldsSchema["~standard"].validate(value.card);
 				if (card.issues) return card;
 				const time = temporalInstantSchema["~standard"].validate(value.time);
 				if (time.issues) return time;
 				return { value: {
-					previous: (_card$value$lastRevie = card.value.lastReviewAt) !== null && _card$value$lastRevie !== void 0 ? _card$value$lastRevie : card.value.dueAt,
-					current: time.value
+					previous: card.value.lastReviewAt,
+					current: card.value.dueAt
 				} };
 			}
 			const revlog = temporalInstantRevlogFieldsSchema["~standard"].validate(value.revlog);
 			if (revlog.issues) return revlog;
 			return { value: {
-				previous: revlog.value.dueAt,
-				current: revlog.value.reviewTime
+				previous: revlog.value.lastReviewAt,
+				current: revlog.value.dueAt
 			} };
 		},
 		defaultValue: {
 			card({ previous, time }) {
-				var _previous$current;
 				return {
 					dueAt: time,
-					lastReviewAt: (_previous$current = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current !== void 0 ? _previous$current : null
+					lastReviewAt: previous !== null && previous !== void 0 ? previous : null
 				};
 			},
 			revlog({ time, previous }) {
-				var _previous$previous, _previous$current2;
+				var _previous$previous, _previous$current;
 				return {
-					dueAt: (_previous$previous = previous === null || previous === void 0 ? void 0 : previous.previous) !== null && _previous$previous !== void 0 ? _previous$previous : time,
-					reviewTime: (_previous$current2 = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current2 !== void 0 ? _previous$current2 : time
+					dueAt: time,
+					lastReviewAt: (_previous$previous = previous === null || previous === void 0 ? void 0 : previous.previous) !== null && _previous$previous !== void 0 ? _previous$previous : null,
+					reviewTime: (_previous$current = previous === null || previous === void 0 ? void 0 : previous.current) !== null && _previous$current !== void 0 ? _previous$current : time
 				};
 			}
 		},
@@ -1285,8 +1372,7 @@ init_esm();
 		return shifted.add({ milliseconds }).toInstant();
 	}
 
-//#endregion
-//#region src/help.ts
+// src/help.ts
 	function clamp(value, min, max) {
 		return Math.min(Math.max(value, min), max);
 	}
@@ -1296,8 +1382,7 @@ init_esm();
 	}
 	var init_help = __esmMin((() => {}));
 
-//#endregion
-//#region src/kit/schema-utils.ts
+// src/kit/schema-utils.ts
 	function isObject(value) {
 		return typeof value === "object" && value !== null;
 	}
@@ -1308,13 +1393,12 @@ init_esm();
 	}
 	var init_schema_utils = __esmMin((() => {}));
 
-//#endregion
-//#region src/kit/schema.ts
+// src/kit/schema.ts
 	var FSRSMemoryStateSchema;
-	var init_schema = __esmMin((() => {
+	var init_schema$1 = __esmMin((() => {
 		init_schema_utils();
 		FSRSMemoryStateSchema = defineSchema((value) => {
-			if (isObject(value) && typeof value.stability === "number" && typeof value.difficulty === "number") return { value: {
+			if (isObject(value) && isFiniteNumber(value.stability) && isFiniteNumber(value.difficulty)) return { value: {
 				stability: value.stability,
 				difficulty: value.difficulty
 			} };
@@ -1322,8 +1406,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/error.ts
+// src/error.ts
 	var FSRSError, FSRSValidationError;
 	var init_error = __esmMin((() => {
 		FSRSError = class FSRSError extends Error {
@@ -1344,12 +1427,13 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/legacy/convert.ts
+// src/legacy/convert.ts
 	init_error();
-	init_state_RShdT6C8();
+	init_state_NPwq38gs();
 	init_objectSpread2();
+	/** @deprecated Use the selected scheduler/model schemas and explicit input conversion at application boundaries. */
 	var TypeConvert = class TypeConvert {
+		/** @deprecated Map legacy card fields to the selected scheduler's card input and deserialize dates explicitly. */
 		static card(card) {
 			return _objectSpread2(_objectSpread2({}, card), {}, {
 				state: TypeConvert.state(card.state),
@@ -1357,22 +1441,29 @@ init_esm();
 				last_review: card.last_review ? TypeConvert.time(card.last_review) : void 0
 			});
 		}
+		/** @deprecated Use ratingSchema for numeric values; map string labels explicitly before validation. */
 		static rating(value) {
 			if (typeof value === "string") {
-				const ret = Rating[`${value.charAt(0).toUpperCase()}${value.slice(1).toLowerCase()}`];
+				const firstLetter = value.charAt(0).toUpperCase();
+				const restOfString = value.slice(1).toLowerCase();
+				const ret = Rating[`${firstLetter}${restOfString}`];
 				if (ret === void 0) throw new FSRSValidationError(`Invalid rating:[${value}]`);
 				return ret;
 			} else if (typeof value === "number") return value;
 			throw new FSRSValidationError(`Invalid rating:[${value}]`);
 		}
+		/** @deprecated Use stateSchema for numeric values; map string labels explicitly before validation. */
 		static state(value) {
 			if (typeof value === "string") {
-				const ret = State[`${value.charAt(0).toUpperCase()}${value.slice(1).toLowerCase()}`];
+				const firstLetter = value.charAt(0).toUpperCase();
+				const restOfString = value.slice(1).toLowerCase();
+				const ret = State[`${firstLetter}${restOfString}`];
 				if (ret === void 0) throw new FSRSValidationError(`Invalid state:[${value}]`);
 				return ret;
 			} else if (typeof value === "number") return value;
 			throw new FSRSValidationError(`Invalid state:[${value}]`);
 		}
+		/** @deprecated Use new Date(value) for supported serialized inputs and reject invalid dates before passing them to dateChrono. */
 		static time(value) {
 			if (value instanceof Date) return value;
 			const date = new Date(value);
@@ -1384,6 +1475,7 @@ init_esm();
 			} else if (typeof value === "number") return new Date(value);
 			throw new FSRSValidationError(`Invalid date:[${value}]`);
 		}
+		/** @deprecated Map review logs to the selected scheduler's revlog input; preserve pre-review timestamps for rollback. */
 		static review_log(log) {
 			return _objectSpread2(_objectSpread2({}, log), {}, {
 				due: TypeConvert.time(log.due),
@@ -1394,8 +1486,7 @@ init_esm();
 		}
 	};
 
-//#endregion
-//#region src/middlewares/fuzzing/core.ts
+// src/middlewares/fuzzing/core.ts
 	const FUZZ_RANGES = Object.freeze([
 		{
 			start: 2.5,
@@ -1445,43 +1536,43 @@ init_esm();
 	}
 	const fnv1aMulberry32Rng = (seed) => mulberry32(fnv1a32(seed));
 	/**
-	* Returns an integer interval with optional deterministic fuzzing applied.
+	* Applies deterministic fuzzing, preserving unfuzzed fractional intervals when configured.
 	*/
 	function withFuzzing(interval, elapsedDays, config, seed) {
-		if (!config.enableFuzz || interval < 2.5) return Math.round(interval);
+		if (!config.enableFuzz || interval < 2.5) return config.fractionalDays ? interval : Math.round(interval);
 		const { minInterval, maxInterval } = getFuzzRange(interval, elapsedDays, config.maximumInterval);
 		const fuzzFactor = fnv1aMulberry32Rng(seed !== null && seed !== void 0 ? seed : String(Date.now()))();
 		return Math.floor(fuzzFactor * (maxInterval - minInterval + 1) + minInterval);
 	}
 
-//#endregion
-//#region src/legacy/help.ts
+// src/legacy/help.ts
 	init_error();
-	init_state_RShdT6C8();
+	init_state_NPwq38gs();
 	/**
 	* 计算日期和时间的偏移，并返回一个新的日期对象。
 	* @param now 当前日期和时间
 	* @param t 时间偏移量，当 isDay 为 true 时表示天数，为 false 时表示分钟
 	* @param isDay （可选）是否按天数单位进行偏移，默认为 false，表示按分钟单位计算偏移
 	* @returns 偏移后的日期和时间对象
+	* @deprecated Use scheduler.chrono.add(date, days); convert minute offsets to days.
 	*/
 	function date_scheduler(now, t, isDay) {
 		return new Date(isDay ? TypeConvert.time(now).getTime() + t * 24 * 60 * 60 * 1e3 : TypeConvert.time(now).getTime() + t * 60 * 1e3);
 	}
+	/** @deprecated Use scheduler.chrono.difference(from, to) in days; choose fractional-day and rounding behavior explicitly. */
 	function date_diff(now, pre, unit) {
 		if (!now || !pre) throw new FSRSValidationError("Invalid date");
 		const diff = TypeConvert.time(now).getTime() - TypeConvert.time(pre).getTime();
 		let r = 0;
 		switch (unit) {
 			case "days":
-				r = Math.floor(diff / (1440 * 60 * 1e3));
+				r = Math.floor(diff / 864e5);
 				break;
-			case "minutes":
-				r = Math.floor(diff / (60 * 1e3));
-				break;
+			case "minutes": r = Math.floor(diff / 6e4);
 		}
 		return r;
 	}
+	/** @deprecated Format dates in the application with Intl.DateTimeFormat or an explicit formatter if the legacy output format is required. */
 	function formatDate(dateInput) {
 		const date = TypeConvert.time(dateInput);
 		const year = date.getFullYear();
@@ -1510,6 +1601,7 @@ init_esm();
 		"month",
 		"year"
 	];
+	/** @deprecated Format relative times in the application with Intl.RelativeTimeFormat; select units and rounding explicitly. */
 	function show_diff_message(due, last_review, unit, timeUnit = TIMEUNITFORMAT) {
 		due = TypeConvert.time(due);
 		last_review = TypeConvert.time(last_review);
@@ -1523,6 +1615,7 @@ init_esm();
 		}
 		return `${Math.floor(diff)}${unit ? timeUnit[i] : ""}`;
 	}
+	/** @deprecated Use grades from @open-spaced-repetition/srs-kit/primitives. */
 	const Grades = Object.freeze([
 		Rating.Again,
 		Rating.Hard,
@@ -1537,18 +1630,20 @@ init_esm();
 			max_ivl: maxInterval
 		};
 	}
+	/** @deprecated Use the configured scheduler.chrono.difference(from, to); preserve UTC calendar-day semantics explicitly if needed. */
 	function dateDiffInDays(last, cur) {
 		const utc1 = Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate());
 		const utc2 = Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate());
 		return Math.floor((utc2 - utc1) / 864e5);
 	}
 
-//#endregion
-//#region src/legacy/abstract_scheduler.ts
+// src/legacy/abstract_scheduler.ts
 	init_error();
-	init_state_RShdT6C8();
+	init_state_NPwq38gs();
 	init_defineProperty();
+	/** @deprecated Use defineScheduler with an explicit model, chrono, and middleware. */
 	var AbstractScheduler = class {
+		/** @deprecated Use defineScheduler(...).create({ config }). */
 		constructor(card, now, model, parameters, strategies) {
 			_defineProperty(this, "last", void 0);
 			_defineProperty(this, "current", void 0);
@@ -1579,6 +1674,7 @@ init_esm();
 			this.current.reps += 1;
 			this._seed = `${this.review_time.getTime()}_${this.current.reps}_${this.current.difficulty * this.current.stability}`;
 		}
+		/** @deprecated Use scheduler.preview({ card, now }) from the new scheduler API. */
 		preview() {
 			return {
 				[Rating.Again]: this.review(Rating.Again),
@@ -1591,6 +1687,7 @@ init_esm();
 		*previewIterator() {
 			for (const grade of Grades) yield this.review(grade);
 		}
+		/** @deprecated Use scheduler.review({ card, now, grade }) from the new scheduler API. */
 		review(grade) {
 			const { state } = this.last;
 			let item;
@@ -1603,9 +1700,7 @@ init_esm();
 				case State.Relearning:
 					item = this.learningState(grade);
 					break;
-				case State.Review:
-					item = this.reviewState(grade);
-					break;
+				case State.Review: item = this.reviewState(grade);
 			}
 			return item;
 		}
@@ -1624,18 +1719,16 @@ init_esm();
 		}
 	};
 
-//#endregion
-//#region package.json
-	var version = "6.0.0-beta.7";
+// package.json
+	var version = "6.0.1";
 
-//#endregion
-//#region src/models/fsrs-5/constants.ts
-	var FSRS5_DECAY, FSRS5_FACTOR, FSRS5_W17_W18_CEILING, INIT_S_MAX$3, FSRS5_MODEL_BOUNDS, FSRS5_DEFAULT_WEIGHTS, FSRS5ParameterBounds;
-	var init_constants$4 = __esmMin((() => {
+// src/models/fsrs-5/constants.ts
+	var FSRS5_DECAY, FSRS5_FACTOR, FSRS5_W17_W18_CEILING, INIT_S_MAX$4, FSRS5_MODEL_BOUNDS, FSRS5_DEFAULT_WEIGHTS, FSRS5ParameterBounds;
+	var init_constants$5 = __esmMin((() => {
 		FSRS5_DECAY = .5;
 		FSRS5_FACTOR = 19 / 81;
 		FSRS5_W17_W18_CEILING = 2;
-		INIT_S_MAX$3 = 100;
+		INIT_S_MAX$4 = 100;
 		FSRS5_MODEL_BOUNDS = Object.freeze({
 			sMin: .01,
 			sMax: 36500,
@@ -1686,12 +1779,11 @@ init_esm();
 		];
 	}));
 
-//#endregion
-//#region src/models/fsrs-6/constants.ts
-	var FSRS6_DECAY, INIT_S_MAX$2, FSRS6_MODEL_BOUNDS, FSRS6_DEFAULT_WEIGHTS, FSRS6ParameterBounds;
-	var init_constants$3 = __esmMin((() => {
+// src/models/fsrs-6/constants.ts
+	var FSRS6_DECAY, INIT_S_MAX$3, FSRS6_MODEL_BOUNDS, FSRS6_DEFAULT_WEIGHTS, FSRS6ParameterBounds;
+	var init_constants$4 = __esmMin((() => {
 		FSRS6_DECAY = .1542;
-		INIT_S_MAX$2 = 100;
+		INIT_S_MAX$3 = 100;
 		FSRS6_MODEL_BOUNDS = Object.freeze({
 			sMin: .001,
 			sMax: 36500,
@@ -1746,33 +1838,107 @@ init_esm();
 		];
 	}));
 
-//#endregion
-//#region src/legacy/constant.ts
+// src/legacy/constant.ts
+	init_constants$5();
 	init_constants$4();
-	init_constants$3();
 	const default_request_retention = .9;
 	const default_maximum_interval = 36500;
 	const default_enable_fuzz = false;
 	const default_enable_short_term = true;
-	const FSRSVersion = `v${version} using FSRS-6.0`;
+	/** Package version only; read the selected model name from scheduler.definition.model.name. */
+	const FSRSVersion = `v${version}`;
 	const S_MIN = FSRS6_MODEL_BOUNDS.sMin;
 	const S_MAX = FSRS6_MODEL_BOUNDS.sMax;
 	const INIT_S_MAX = 100;
 	const default_w = FSRS6_DEFAULT_WEIGHTS;
 	const W17_W18_Ceiling = 2;
+	/** @deprecated Use clipFSRS6Parameters from ts-fsrs/models/fsrs-6 to clip weights; it returns weights, not a bounds array. */
 	const CLAMP_PARAMETERS = FSRS6ParameterBounds;
 
-//#endregion
-//#region src/middlewares/learning-steps/schema.ts
+// src/middlewares/learning-steps/core.ts
 	init_esm();
-	const STEP_UNIT_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[mhd]$/;
+	init_error();
+	const DECIMAL_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+	const ConvertStepUnitToMinutes = (step) => {
+		if (typeof step !== "string" || step.length < 2) throw new FSRSValidationError(`Invalid step value: ${step}`);
+		const unit = step.slice(-1);
+		const numericPart = step.slice(0, -1);
+		if (!DECIMAL_PATTERN.test(numericPart)) throw new FSRSValidationError(`Invalid step value: ${step}`);
+		const value = Number(numericPart);
+		if (!Number.isFinite(value)) throw new FSRSValidationError(`Invalid step value: ${step}`);
+		let minutes;
+		switch (unit) {
+			case "m":
+				minutes = value;
+				break;
+			case "h":
+				minutes = value * 60;
+				break;
+			case "d":
+				minutes = value * 1440;
+				break;
+			default: throw new FSRSValidationError(`Invalid step unit: ${step}, expected m/h/d`);
+		}
+		if (!Number.isFinite(minutes) || !Number.isFinite(minutes * 60)) throw new FSRSValidationError(`Invalid step value: ${step}`);
+		return minutes;
+	};
+	/**
+	* Calculates the grade-specific schedule for the current learning step.
+	*
+	* The focused config keeps this core independent from the legacy
+	* `FSRSParameters` shape so it can also drive the scheduler middleware.
+	*/
+	const calculateLearningSteps = (config, state, learningStep) => {
+		const steps = state === State.Relearning || state === State.Review ? config.relearningSteps : config.learningSteps;
+		const stepsLength = steps.length;
+		if (stepsLength === 0 || learningStep >= stepsLength) return {};
+		const learningStepUnit = steps[Math.max(0, learningStep)];
+		if (state === State.Review) return { [Rating.Again]: {
+			scheduledMinutes: ConvertStepUnitToMinutes(learningStepUnit),
+			nextStep: 0
+		} };
+		const firstMinutes = ConvertStepUnitToMinutes(steps[0]);
+		const secondMinutes = stepsLength > 1 ? ConvertStepUnitToMinutes(steps[1]) : void 0;
+		const hardMinutes = secondMinutes === void 0 ? firstMinutes * 1.5 : (firstMinutes + secondMinutes) / 2;
+		const result = {
+			[Rating.Again]: {
+				scheduledMinutes: firstMinutes,
+				nextStep: 0
+			},
+			[Rating.Hard]: {
+				scheduledMinutes: hardMinutes,
+				nextStep: learningStep
+			}
+		};
+		const nextStepUnit = steps[learningStep + 1];
+		if (nextStepUnit) {
+			const nextMinutes = learningStep === 0 && secondMinutes !== void 0 ? secondMinutes : ConvertStepUnitToMinutes(nextStepUnit);
+			if (nextMinutes > 0) result[Rating.Good] = {
+				scheduledMinutes: nextMinutes,
+				nextStep: learningStep + 1
+			};
+		}
+		return result;
+	};
+
+// src/middlewares/learning-steps/schema.ts
+	init_esm();
 	const defaultLearningSteps = Object.freeze(["1m", "10m"]);
 	const defaultRelearningSteps = Object.freeze(["10m"]);
+	const defaultGraduatingInterval = 1;
 	function isStepUnit(value) {
-		return typeof value === "string" && STEP_UNIT_PATTERN.test(value) && Number.isFinite(Number(value.slice(0, -1)));
+		if (typeof value !== "string") return false;
+		try {
+			const minutes = ConvertStepUnitToMinutes(value);
+			return Number.isFinite(minutes * 9e4);
+		} catch (_unused) {
+			return false;
+		}
 	}
 	function isStepList(value) {
-		return Array.isArray(value) && value.every(isStepUnit);
+		if (!Array.isArray(value) || Object.getOwnPropertyNames(value).length - 1 < value.length) return false;
+		for (let index = 0; index < value.length; index++) if (!Object.hasOwn(value, index) || !isStepUnit(value[index])) return false;
+		return true;
 	}
 	const learningStepsConfigSchema = defineSchema((value) => {
 		if (!isObject$1(value)) return { issues: [{ message: "Expected learning steps config object" }] };
@@ -1780,31 +1946,35 @@ init_esm();
 		if (typeof enableShortTerm !== "boolean") return { issues: [{ message: "Expected enableShortTerm boolean" }] };
 		if (!isStepList(learningSteps)) return { issues: [{ message: "Expected valid learningSteps array" }] };
 		if (!isStepList(relearningSteps)) return { issues: [{ message: "Expected valid relearningSteps array" }] };
+		const { graduatingInterval = 1, allowModelOverride = false } = value;
+		if (!isFiniteNumber(graduatingInterval) || graduatingInterval <= 0) return { issues: [{ message: "Expected positive graduatingInterval days" }] };
+		if (typeof allowModelOverride !== "boolean") return { issues: [{ message: "Expected allowModelOverride boolean" }] };
 		return { value: {
 			enableShortTerm,
 			learningSteps,
-			relearningSteps
+			relearningSteps,
+			graduatingInterval,
+			allowModelOverride
 		} };
 	});
 	const learningStepFieldsSchema = defineSchema((value) => {
 		if (!isObject$1(value)) return { issues: [{ message: "Expected learning step fields object" }] };
 		const { learningStep } = value;
 		if (learningStep === void 0) return { value: { learningStep: 0 } };
-		if (typeof learningStep !== "number" || !Number.isInteger(learningStep) || learningStep < 0) return { issues: [{ message: "Expected non-negative integer learningStep" }] };
+		if (typeof learningStep !== "number" || !Number.isSafeInteger(learningStep) || learningStep < 0) return { issues: [{ message: "Expected non-negative integer learningStep" }] };
 		return { value: { learningStep } };
 	});
 
-//#endregion
-//#region src/models/fsrs-6/parameters.ts
-	var decaySchema, clipFSRS6Parameters, checkFSRS6Parameters, migrateFSRS6Parameters, fsrs6ConfigSchema;
-	var init_parameters$4 = __esmMin((() => {
+// src/models/fsrs-6/parameters.ts
+	var decaySchema$1, clipFSRS6Parameters, checkFSRS6Parameters, migrateFSRS6Parameters, fsrs6ConfigSchema;
+	var init_parameters$5 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_schema_utils();
+		init_constants$5();
 		init_constants$4();
-		init_constants$3();
-		decaySchema = defineSchema((value) => typeof value === "number" && value >= .1 && value <= .8 ? { value } : { issues: [{ message: "Expected decay between 0.1 and 0.8" }] });
+		decaySchema$1 = defineSchema((value) => typeof value === "number" && value >= .1 && value <= .8 ? { value } : { issues: [{ message: "Expected decay between 0.1 and 0.8" }] });
 		clipFSRS6Parameters = (parameters, numRelearningSteps = 0, enableShortTerm = true) => {
 			const clip = FSRS6ParameterBounds(2, enableShortTerm).slice(0, parameters.length);
 			if (Math.max(0, numRelearningSteps) > 1 && parameters.length >= 19) {
@@ -1823,13 +1993,13 @@ init_esm();
 			if (!(parameters.length === FSRS6_DEFAULT_WEIGHTS.length && clipped.every((value, index) => value === parameters[index]))) throw new FSRSValidationError("Expected FSRS6 weights within model bounds.");
 			return parameters;
 		};
-		migrateFSRS6Parameters = (parameters, numRelearningSteps = 0, enableShortTerm = true) => {
+		migrateFSRS6Parameters = (parameters) => {
 			if (!Array.isArray(parameters) || parameters.length === 0) return [...FSRS6_DEFAULT_WEIGHTS];
 			switch (parameters.length) {
-				case 21: return clipFSRS6Parameters(Array.from(parameters), numRelearningSteps, enableShortTerm);
-				case 19: return clipFSRS6Parameters(Array.from(parameters), numRelearningSteps, enableShortTerm).concat([0, FSRS5_DECAY]);
+				case 21: return Array.from(parameters);
+				case 19: return Array.from(parameters).concat([0, FSRS5_DECAY]);
 				case 17: {
-					const weights = clipFSRS6Parameters(Array.from(parameters), numRelearningSteps, enableShortTerm);
+					const weights = Array.from(parameters);
 					weights[4] = +(weights[5] * 2 + weights[4]).toFixed(8);
 					weights[5] = +(Math.log(weights[5] * 3 + 1) / 3).toFixed(8);
 					weights[6] = +(weights[6] + .5).toFixed(8);
@@ -1844,7 +2014,7 @@ init_esm();
 			}
 		};
 		fsrs6ConfigSchema = defineSchema((value) => {
-			if (isObject$1(value) && isNumberArray(value.weights) && typeof value.enableShortTerm === "boolean" && typeof value.numRelearningSteps === "number" && Number.isFinite(value.numRelearningSteps)) return { value: {
+			if (isObject$1(value) && isNumberArray(value.weights) && typeof value.enableShortTerm === "boolean" && typeof value.numRelearningSteps === "number" && Number.isSafeInteger(value.numRelearningSteps) && value.numRelearningSteps >= 0) return { value: {
 				weights: value.weights,
 				enableShortTerm: value.enableShortTerm,
 				numRelearningSteps: value.numRelearningSteps
@@ -1853,11 +2023,10 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/legacy/default.ts
+// src/legacy/default.ts
 	init_error();
-	init_parameters$4();
-	init_state_RShdT6C8();
+	init_parameters$5();
+	init_state_NPwq38gs();
 	/**
 	* @returns The input if the parameters are valid, throws if they are invalid
 	* @example
@@ -1868,6 +2037,7 @@ init_esm();
 	* } catch (e: any) {
 	*   alert(e);
 	* }
+	* @deprecated Use the selected model's parameter helpers, such as migrateFSRS6Parameters and checkFSRS6Parameters from ts-fsrs/models/fsrs-6.
 	*/
 	const checkParameters = (parameters) => {
 		if (parameters.find((param) => !Number.isFinite(param)) !== void 0) throw new FSRSValidationError(`Non-finite or NaN value in parameters ${parameters}`);
@@ -1878,12 +2048,13 @@ init_esm();
 		].includes(parameters.length)) throw new FSRSValidationError(`Invalid parameter length: ${parameters.length}. Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively.`);
 		return parameters;
 	};
+	/** @deprecated Use DefaultScheduler(options) or defineScheduler(...).create({ config }). */
 	const generatorParameters = (props) => {
 		var _props$enable_short_t, _props$enable_fuzz;
 		const learning_steps = Array.isArray(props === null || props === void 0 ? void 0 : props.learning_steps) ? props.learning_steps : defaultLearningSteps;
 		const relearning_steps = Array.isArray(props === null || props === void 0 ? void 0 : props.relearning_steps) ? props.relearning_steps : defaultRelearningSteps;
 		const enable_short_term = (_props$enable_short_t = props === null || props === void 0 ? void 0 : props.enable_short_term) !== null && _props$enable_short_t !== void 0 ? _props$enable_short_t : true;
-		const w = migrateFSRS6Parameters((props === null || props === void 0 ? void 0 : props.w) ? Array.from(props.w) : void 0, relearning_steps.length, enable_short_term);
+		const w = migrateFSRS6Parameters((props === null || props === void 0 ? void 0 : props.w) ? Array.from(props.w) : void 0);
 		return {
 			request_retention: (props === null || props === void 0 ? void 0 : props.request_retention) || .9,
 			maximum_interval: (props === null || props === void 0 ? void 0 : props.maximum_interval) || 36500,
@@ -1901,6 +2072,7 @@ init_esm();
 	* ```typescript
 	* const card: Card = createEmptyCard(new Date());
 	* ```
+	* @deprecated Use scheduler.newCard({ now }) from DefaultScheduler or defineScheduler.
 	*/
 	function createEmptyCard(now) {
 		return {
@@ -1916,23 +2088,23 @@ init_esm();
 		};
 	}
 
-//#endregion
-//#region src/models/fsrs-6/algorithm.ts
+// src/models/fsrs-6/algorithm.ts
 	function forgetting_curve$4(decayOrParams, elapsed_days, stability) {
 		const { decay, factor } = computeDecayFactor(decayOrParams);
 		return roundTo(Math.pow(1 + factor * elapsed_days / stability, decay), 8);
 	}
 	var computeDecayFactor, FSRS6Algorithm;
-	var init_algorithm$4 = __esmMin((() => {
+	var init_algorithm$5 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_defineProperty();
 		computeDecayFactor = (decayOrParams) => {
 			const decay = typeof decayOrParams === "number" ? -decayOrParams : -decayOrParams[20];
+			const factor = Math.exp(Math.pow(decay, -1) * Math.log(.9)) - 1;
 			return {
 				decay,
-				factor: roundTo(Math.exp(Math.pow(decay, -1) * Math.log(.9)) - 1, 8)
+				factor: roundTo(factor, 8)
 			};
 		};
 		FSRS6Algorithm = class {
@@ -1964,11 +2136,12 @@ init_esm();
 				};
 			}
 			init_stability(g) {
-				return Math.max(this.weights[g - 1], .1);
+				return clamp(this.weights[g - 1], this.bounds.sMin, this.bounds.sMax);
 			}
 			init_difficulty(g) {
 				const w = this.weights;
-				return roundTo(w[4] - Math.exp((g - 1) * w[5]) + 1, 8);
+				const d = w[4] - Math.exp((g - 1) * w[5]) + 1;
+				return roundTo(d, 8);
 			}
 			next_interval(s, desired_retention) {
 				if (!Number.isFinite(desired_retention) || desired_retention <= 0 || desired_retention > 1) throw new FSRSValidationError("Desired retention rate should be in the range (0,1]");
@@ -2003,7 +2176,8 @@ init_esm();
 			next_short_term_stability(s, g) {
 				const w = this.weights;
 				const sinc = Math.pow(s, -w[19]) * Math.exp(w[17] * (g - 3 + w[18]));
-				return roundTo(clamp(s * (g >= Rating.Hard ? Math.max(sinc, 1) : sinc), this.bounds.sMin, this.bounds.sMax), 8);
+				const maskedSinc = g >= Rating.Hard ? Math.max(sinc, 1) : sinc;
+				return roundTo(clamp(s * maskedSinc, this.bounds.sMin, this.bounds.sMax), 8);
 			}
 			next_state(memory_state, t, g, r) {
 				const { difficulty: d, stability: s } = memory_state !== null && memory_state !== void 0 ? memory_state : {
@@ -2033,7 +2207,8 @@ init_esm();
 						w_17 = w[17];
 						w_18 = w[18];
 					}
-					new_s = clamp(roundTo(s / Math.exp(w_17 * w_18), 8), this.bounds.sMin, s_after_fail);
+					const next_s_min = s / Math.exp(w_17 * w_18);
+					new_s = clamp(roundTo(next_s_min, 8), this.bounds.sMin, s_after_fail);
 				} else new_s = this.next_recall_stability(d, s, r, grade);
 				return {
 					difficulty: this.next_difficulty(d, grade),
@@ -2043,21 +2218,19 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/kit/index.ts
+// src/kit/index.ts
 	var init_kit = __esmMin((() => {
-		init_schema();
+		init_schema$1();
 	}));
 
-//#endregion
-//#region src/models/fsrs-6/model.ts
+// src/models/fsrs-6/model.ts
 	var createFSRS6Model, FSRS6Model;
-	var init_model$4 = __esmMin((() => {
+	var init_model$5 = __esmMin((() => {
 		init_esm();
 		init_kit();
-		init_algorithm$4();
-		init_constants$3();
-		init_parameters$4();
+		init_algorithm$5();
+		init_constants$4();
+		init_parameters$5();
 		createFSRS6Model = (config) => {
 			const bounds = FSRS6_MODEL_BOUNDS;
 			const algo = new FSRS6Algorithm(config.weights, config.enableShortTerm, FSRS6_MODEL_BOUNDS);
@@ -2105,9 +2278,10 @@ init_esm();
 					difficulty: 0
 				};
 			} },
-			create({ config, migrate = true, check = true, bypass = false }) {
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
 				if (bypass) return createFSRS6Model(config);
-				const weights = migrate ? migrateFSRS6Parameters(config.weights, config.numRelearningSteps, config.enableShortTerm) : config.weights;
+				let weights = migrate ? migrateFSRS6Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS6Parameters(weights, config.numRelearningSteps, config.enableShortTerm);
 				if (check) checkFSRS6Parameters(weights, config.numRelearningSteps, config.enableShortTerm);
 				const $config = fsrs6ConfigSchema.parse({
 					weights,
@@ -2119,8 +2293,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-6/index.ts
+// src/models/fsrs-6/index.ts
 	var fsrs_6_exports = /* @__PURE__ */ __exportAll({
 		FSRS6Algorithm: () => FSRS6Algorithm,
 		FSRS6Model: () => FSRS6Model,
@@ -2131,78 +2304,19 @@ init_esm();
 		checkFSRS6Parameters: () => checkFSRS6Parameters,
 		clipFSRS6Parameters: () => clipFSRS6Parameters,
 		computeDecayFactor: () => computeDecayFactor,
-		decaySchema: () => decaySchema,
+		decaySchema: () => decaySchema$1,
 		forgettingCurve: () => forgetting_curve$4,
 		fsrs6ConfigSchema: () => fsrs6ConfigSchema,
 		migrateFSRS6Parameters: () => migrateFSRS6Parameters
 	});
 	var init_fsrs_6 = __esmMin((() => {
-		init_algorithm$4();
-		init_constants$3();
-		init_model$4();
-		init_parameters$4();
+		init_algorithm$5();
+		init_constants$4();
+		init_model$5();
+		init_parameters$5();
 	}));
 
-//#endregion
-//#region src/middlewares/learning-steps/core.ts
-	init_esm();
-	init_error();
-	const DECIMAL_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-	const ConvertStepUnitToMinutes = (step) => {
-		if (typeof step !== "string" || step.length < 2) throw new FSRSValidationError(`Invalid step value: ${step}`);
-		const unit = step.slice(-1);
-		const numericPart = step.slice(0, -1);
-		if (!DECIMAL_PATTERN.test(numericPart)) throw new FSRSValidationError(`Invalid step value: ${step}`);
-		const value = Number(numericPart);
-		if (!Number.isFinite(value)) throw new FSRSValidationError(`Invalid step value: ${step}`);
-		switch (unit) {
-			case "m": return value;
-			case "h": return value * 60;
-			case "d": return value * 1440;
-			default: throw new FSRSValidationError(`Invalid step unit: ${step}, expected m/h/d`);
-		}
-	};
-	/**
-	* Calculates the grade-specific schedule for the current learning step.
-	*
-	* The focused config keeps this core independent from the legacy
-	* `FSRSParameters` shape so it can also drive the scheduler middleware.
-	*/
-	const calculateLearningSteps = (config, state, learningStep) => {
-		const steps = state === State.Relearning || state === State.Review ? config.relearningSteps : config.learningSteps;
-		const stepsLength = steps.length;
-		if (stepsLength === 0 || learningStep >= stepsLength) return {};
-		const learningStepUnit = steps[Math.max(0, learningStep)];
-		if (state === State.Review) return { [Rating.Again]: {
-			scheduledMinutes: ConvertStepUnitToMinutes(learningStepUnit),
-			nextStep: 0
-		} };
-		const firstMinutes = ConvertStepUnitToMinutes(steps[0]);
-		const secondMinutes = stepsLength > 1 ? ConvertStepUnitToMinutes(steps[1]) : void 0;
-		const hardMinutes = secondMinutes === void 0 ? Math.round(firstMinutes * 1.5) : Math.round((firstMinutes + secondMinutes) / 2);
-		const result = {
-			[Rating.Again]: {
-				scheduledMinutes: firstMinutes,
-				nextStep: 0
-			},
-			[Rating.Hard]: {
-				scheduledMinutes: hardMinutes,
-				nextStep: learningStep
-			}
-		};
-		const nextStepUnit = steps[learningStep + 1];
-		if (nextStepUnit) {
-			const nextMinutes = learningStep === 0 && secondMinutes !== void 0 ? secondMinutes : ConvertStepUnitToMinutes(nextStepUnit);
-			if (nextMinutes > 0) result[Rating.Good] = {
-				scheduledMinutes: Math.round(nextMinutes),
-				nextStep: learningStep + 1
-			};
-		}
-		return result;
-	};
-
-//#endregion
-//#region src/middlewares/monotonic-interval/core.ts
+// src/middlewares/monotonic-interval/core.ts
 /**
 	* Keeps rating intervals monotonic after rounding and fuzzing.
 	*
@@ -2229,30 +2343,44 @@ init_esm();
 			Math.min(Math.max(candidates[3], third === 0 ? 0 : third + 1), maximumInterval)
 		];
 	}
+	const SECONDS_PER_DAY = 86400;
+	const toSeconds = (days) => Math.round(days * SECONDS_PER_DAY);
+	/**
+	* Keeps the current rating interval after every lower rating.
+	*
+	* Once a day interval appears, later ratings advance by at least one day and
+	* sub-day candidates are ignored. Otherwise sub-day intervals never decrease,
+	* and a candidate that is not lower than the previous one advances by one
+	* second when it would land on the same second as the previous result. Zero-day
+	* intervals may remain equal.
+	*/
 	function calculateScheduleDay(candidates, maximumInterval) {
 		var _scheduledDay;
-		const currentInterval = candidates[candidates.length - 1];
 		let scheduledDay;
-		for (const interval of candidates) {
-			if (interval < 1) continue;
-			if (scheduledDay === void 0) scheduledDay = Math.min(interval, maximumInterval);
-			else scheduledDay = Math.min(Math.max(interval, scheduledDay + 1), maximumInterval);
+		let subDay = candidates[0];
+		for (let index = 0; index < candidates.length; index++) {
+			const interval = candidates[index];
+			if (interval >= 1) scheduledDay = Math.min(scheduledDay === void 0 ? interval : Math.max(interval, scheduledDay + 1), maximumInterval);
+			else if (scheduledDay === void 0 && index > 0) {
+				const raised = Math.max(interval, subDay);
+				subDay = subDay > 0 && toSeconds(interval) >= toSeconds(candidates[index - 1]) && toSeconds(raised) === toSeconds(subDay) ? subDay + 1 / SECONDS_PER_DAY : raised;
+			}
 		}
-		return (_scheduledDay = scheduledDay) !== null && _scheduledDay !== void 0 ? _scheduledDay : currentInterval;
+		return (_scheduledDay = scheduledDay) !== null && _scheduledDay !== void 0 ? _scheduledDay : subDay;
 	}
 
-//#endregion
-//#region src/legacy/strategies/types.ts
+// src/legacy/strategies/types.ts
+/** @deprecated Use defineScheduler and defineMiddleware to compose scheduling policies. */
 	let StrategyMode = /* @__PURE__ */ function(StrategyMode) {
 		StrategyMode["SCHEDULER"] = "Scheduler";
 		StrategyMode["LEARNING_STEPS"] = "LearningSteps";
 		return StrategyMode;
 	}({});
 
-//#endregion
-//#region src/legacy/impl/basic_scheduler.ts
-	init_state_RShdT6C8();
+// src/legacy/impl/basic_scheduler.ts
+	init_state_NPwq38gs();
 	init_defineProperty();
+	const SECONDS_PER_MINUTE$1 = 60;
 	var BasicScheduler = class extends AbstractScheduler {
 		constructor(card, now, model, parameters, strategies) {
 			super(card, now, model, parameters, strategies);
@@ -2279,7 +2407,7 @@ init_esm();
 				this.learningStepsResult = steps;
 			}
 			return {
-				scheduled_minutes: Math.max(0, (_steps$grade$schedule = (_steps$grade = steps[grade]) === null || _steps$grade === void 0 ? void 0 : _steps$grade.scheduledMinutes) !== null && _steps$grade$schedule !== void 0 ? _steps$grade$schedule : 0),
+				scheduled_minutes: Math.round(Math.max(0, (_steps$grade$schedule = (_steps$grade = steps[grade]) === null || _steps$grade === void 0 ? void 0 : _steps$grade.scheduledMinutes) !== null && _steps$grade$schedule !== void 0 ? _steps$grade$schedule : 0) * SECONDS_PER_MINUTE$1) / SECONDS_PER_MINUTE$1,
 				next_steps: Math.max(0, (_steps$grade$nextStep = (_steps$grade2 = steps[grade]) === null || _steps$grade2 === void 0 ? void 0 : _steps$grade2.nextStep) !== null && _steps$grade$nextStep !== void 0 ? _steps$grade$nextStep : 0)
 			};
 		}
@@ -2292,12 +2420,12 @@ init_esm();
 				nextCard.learning_steps = next_steps;
 				nextCard.scheduled_days = 0;
 				nextCard.state = to_state;
-				nextCard.due = date_scheduler(this.review_time, Math.round(scheduled_minutes), false);
+				nextCard.due = date_scheduler(this.review_time, scheduled_minutes, false);
 			} else {
 				nextCard.state = State.Review;
 				if (scheduled_minutes >= 1440) {
 					nextCard.learning_steps = next_steps;
-					nextCard.due = date_scheduler(this.review_time, Math.round(scheduled_minutes), false);
+					nextCard.due = date_scheduler(this.review_time, scheduled_minutes, false);
 					nextCard.scheduled_days = Math.floor(scheduled_minutes / 1440);
 				} else {
 					nextCard.learning_steps = 0;
@@ -2400,7 +2528,8 @@ init_esm();
 		}
 		scheduler_next_interval(card, elapsed_days) {
 			const params = this.parameters;
-			return withFuzzing(this.model.nextInterval(card, params.request_retention), elapsed_days, {
+			const base = this.model.nextInterval(card, params.request_retention);
+			return withFuzzing(base, elapsed_days, {
 				enableFuzz: params.enable_fuzz,
 				maximumInterval: params.maximum_interval
 			}, this._seed);
@@ -2418,9 +2547,8 @@ init_esm();
 		}
 	};
 
-//#endregion
-//#region src/legacy/impl/long_term_scheduler.ts
-	init_state_RShdT6C8();
+// src/legacy/impl/long_term_scheduler.ts
+	init_state_NPwq38gs();
 	var LongTermScheduler = class extends AbstractScheduler {
 		newState(grade) {
 			const exist = this.next.get(grade);
@@ -2492,10 +2620,11 @@ init_esm();
 		}
 		scheduler_next_interval(card, elapsed_days) {
 			const params = this.parameters;
-			return withFuzzing(this.model.nextInterval({
+			const base = this.model.nextInterval({
 				stability: card.stability,
 				difficulty: card.difficulty
-			}, params.request_retention), elapsed_days, {
+			}, params.request_retention);
+			return withFuzzing(base, elapsed_days, {
 				enableFuzz: params.enable_fuzz,
 				maximumInterval: params.maximum_interval
 			}, this._seed);
@@ -2537,10 +2666,9 @@ init_esm();
 		}
 	};
 
-//#endregion
-//#region src/legacy/reschedule.ts
+// src/legacy/reschedule.ts
 	init_error();
-	init_state_RShdT6C8();
+	init_state_NPwq38gs();
 	init_defineProperty();
 	init_objectSpread2();
 	/**
@@ -2653,67 +2781,69 @@ init_esm();
 		}
 	};
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/checkPrivateRedeclaration.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/checkPrivateRedeclaration.js
 	function _checkPrivateRedeclaration(e, t) {
 		if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
 	}
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/classPrivateFieldInitSpec.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/classPrivateFieldInitSpec.js
 	function _classPrivateFieldInitSpec(e, t, a) {
 		_checkPrivateRedeclaration(e, t), t.set(e, a);
 	}
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/assertClassBrand.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/assertClassBrand.js
 	function _assertClassBrand(e, t, n) {
 		if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
 		throw new TypeError("Private element is not present on this object");
 	}
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/classPrivateFieldGet2.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/classPrivateFieldGet2.js
 	function _classPrivateFieldGet2(s, a) {
 		return s.get(_assertClassBrand(s, a));
 	}
 
-//#endregion
-//#region \0@oxc-project+runtime@0.139.0/helpers/esm/classPrivateFieldSet2.js
+// \0@oxc-project+runtime@0.157.0/helpers/esm/classPrivateFieldSet2.js
 	function _classPrivateFieldSet2(s, a, r) {
 		return s.set(_assertClassBrand(s, a), r), r;
 	}
 
-//#endregion
-//#region src/legacy/fsrs.ts
+// src/legacy/fsrs.ts
 	init_error();
 	init_fsrs_6();
-	init_model$4();
-	init_state_RShdT6C8();
+	init_model$5();
+	init_state_NPwq38gs();
 	init_defineProperty();
 	init_objectSpread2();
 	var _parameters = /* @__PURE__ */ new WeakMap();
 	var _model = /* @__PURE__ */ new WeakMap();
 	/**
-	* @deprecated This class will be removed after all tests are migrated and passing.
-	* Use Scheduler going forward.
+	* @deprecated Use DefaultScheduler or defineScheduler for scheduling. Select FSRS-6 explicitly when retaining the legacy model.
 	*/
 	var FSRS = class {
+		/** @deprecated Use DefaultScheduler(options) or defineScheduler(...).create({ config }). */
 		constructor(parameters = {}) {
 			_defineProperty(this, "strategyHandler", /* @__PURE__ */ new Map());
 			_defineProperty(this, "Scheduler", void 0);
 			_classPrivateFieldInitSpec(this, _parameters, void 0);
 			_classPrivateFieldInitSpec(this, _model, void 0);
+			_defineProperty(this, "prepare_parameters", (parameters) => {
+				const generated = generatorParameters(parameters);
+				generated.w = clipFSRS6Parameters(Array.from(generated.w), generated.relearning_steps.length, generated.enable_short_term);
+				return generated;
+			});
 			this.parameters = parameters;
 		}
+		/** @deprecated Use the model property of a scheduler created with DefaultScheduler or defineScheduler. */
 		get model() {
 			return _classPrivateFieldGet2(_model, this);
 		}
+		/** @deprecated Use scheduler.config on a scheduler created with DefaultScheduler or defineScheduler. */
 		get parameters() {
 			return _classPrivateFieldGet2(_parameters, this);
 		}
+		/** @deprecated Create a new scheduler with the updated config; scheduler.config is readonly. */
 		set parameters(parameters) {
-			const normalized = generatorParameters(parameters);
+			const normalized = this.prepare_parameters(parameters);
 			_classPrivateFieldSet2(_parameters, this, new Proxy(normalized, this.params_handler_proxy()));
 			this.rebuildModel();
 			this.Scheduler = normalized.enable_short_term ? BasicScheduler : LongTermScheduler;
@@ -2732,16 +2862,18 @@ init_esm();
 			const _this = this;
 			return { set: (target, prop, value) => {
 				if (prop === "enable_short_term") _this.Scheduler = value === true ? BasicScheduler : LongTermScheduler;
-				else if (prop === "w") value = migrateFSRS6Parameters(value, target.relearning_steps.length, target.enable_short_term);
+				else if (prop === "w") value = clipFSRS6Parameters(migrateFSRS6Parameters(value), target.relearning_steps.length, target.enable_short_term);
 				Reflect.set(target, prop, value);
 				if (prop === "enable_short_term" || prop === "w") _this.rebuildModel();
 				return true;
 			} };
 		}
+		/** @deprecated Compose policies with defineScheduler(...).use(defineMiddleware(...)). */
 		useStrategy(mode, handler) {
 			this.strategyHandler.set(mode, handler);
 			return this;
 		}
+		/** @deprecated Create a new scheduler definition with only the required middleware. */
 		clearStrategy(mode) {
 			if (mode) this.strategyHandler.delete(mode);
 			else this.strategyHandler.clear();
@@ -2760,6 +2892,7 @@ init_esm();
 		* const f = fsrs();
 		* const recordLog = f.repeat(card, new Date());
 		* ```
+		* @deprecated Use scheduler.preview({ card, now }) with the new card shape.
 		*/
 		repeat(card, now) {
 			return this.getScheduler(card, now).preview();
@@ -2775,6 +2908,7 @@ init_esm();
 		* const f = fsrs();
 		* const recordLogItem = f.next(card, new Date(), Rating.Again);
 		* ```
+		* @deprecated Use scheduler.review({ card, now, grade }) with the new card shape.
 		*/
 		next(card, now, grade) {
 			const instance = this.getScheduler(card, now);
@@ -2787,6 +2921,7 @@ init_esm();
 		* @param card  Card to be processed
 		* @param now  Current time or scheduled time
 		* @returns  The retrievability of the card
+		* @deprecated Use scheduler.model.forgettingCurve(memoryState, elapsedDays). Return 0 for New cards and clamp elapsedDays to at least zero; preserve floored elapsed 24-hour days for legacy parity rather than assuming calendar-day chronology is equivalent.
 		*/
 		retrievability(card, now) {
 			const processedCard = TypeConvert.card(card);
@@ -2807,6 +2942,7 @@ init_esm();
 		* const { card, log } = repeat[Rating.Hard];
 		* const rollbackCard = f.rollback(card, log);
 		* ```
+		* @deprecated Use scheduler.rollback({ card, revlog }) with matching new-format records.
 		*/
 		rollback(card, log) {
 			const processedCard = TypeConvert.card(card);
@@ -2827,7 +2963,6 @@ init_esm();
 					last_due = processedLog.review;
 					last_review = processedLog.due;
 					last_lapses = processedCard.lapses - (processedLog.rating === Rating.Again && processedLog.state === State.Review ? 1 : 0);
-					break;
 			}
 			return _objectSpread2(_objectSpread2({}, processedCard), {}, {
 				due: last_due,
@@ -2855,6 +2990,7 @@ init_esm();
 		* const { card, log } = scheduling_cards[Rating.Hard];
 		* const forgetCard = f.forget(card, new Date(), true);
 		* ```
+		* @deprecated Use scheduler.forget({ card, now }); configure clearStatsOnForget explicitly to preserve the desired counter behavior.
 		*/
 		forget(card, now, reset_count = false) {
 			const processedCard = TypeConvert.card(card);
@@ -2921,6 +3057,7 @@ init_esm();
 		* )
 		* console.log(results_short)
 		* ```
+		* @deprecated Use Reschedule from ts-fsrs/reschedule; convert history to rating/reviewTime records.
 		*/
 		reschedule(current_card, reviews = [], options = {}) {
 			const { reviewsOrderBy, skipManual = true, now = /* @__PURE__ */ new Date(), update_memory_state: updateMemoryState = false } = options;
@@ -2939,8 +3076,7 @@ init_esm();
 	};
 	/**
 	* Create a new instance of TS-FSRS
-	* @deprecated This function will be removed after all tests are migrated and passing.
-	* Use Scheduler going forward.
+	* @deprecated Use DefaultScheduler or defineScheduler for scheduling. Select FSRS-6 explicitly when retaining the legacy model.
 	* @param params FSRSParameters
 	* @example
 	* ```typescript
@@ -2960,28 +3096,169 @@ init_esm();
 		return new FSRS(params || {});
 	};
 
-//#endregion
-//#region src/middlewares/desired-retention/schema.ts
-	init_esm();
-	const desiredRetentionConfigSchema = defineSchema((value) => {
-		if (!isObject$1(value) || typeof value.desiredRetention !== "number" || !Number.isFinite(value.desiredRetention) || value.desiredRetention <= 0 || value.desiredRetention > 1) return { issues: [{ message: "Expected desiredRetention in (0, 1]" }] };
-		return { value: { desiredRetention: value.desiredRetention } };
+// src/middlewares/cost-adr/constants.ts
+/** Default used by fsrs-rs examples/cost_adr.rs, ExampleConfig::default(). */
+	const COST_ADR_DEFAULT_GOAL_COST_WEIGHT = 64;
+	const COST_ADR_DEFAULT_POLICY = Object.freeze({
+		coefficients: Object.freeze([
+			-.202,
+			9.14,
+			-.0978,
+			.226,
+			-5.31,
+			-7.44,
+			24.1,
+			-.375,
+			1.81,
+			-22.9,
+			-5.82,
+			22.3,
+			1.72,
+			-1.99,
+			-19.4
+		]),
+		costWeightMin: 0,
+		costWeightMax: 1024,
+		retentionMin: .3,
+		retentionMax: .995,
+		bounds: Object.freeze({
+			sMin: 1e-4,
+			sMax: 36500,
+			dMin: 1,
+			dMax: 10
+		})
 	});
 
-//#endregion
-//#region src/middlewares/desired-retention/middleware.ts
+// src/middlewares/cost-adr/core.ts
+	init_help();
+	function evaluateCostAdrRetention(policy, memoryState, costWeight) {
+		const { bounds, coefficients } = policy;
+		const stability = clamp(memoryState.stability, bounds.sMin, bounds.sMax);
+		const difficulty = clamp(memoryState.difficulty, bounds.dMin, bounds.dMax);
+		const logMin = Math.log(bounds.sMin);
+		const xs = clamp((Math.log(stability) - logMin) / (Math.log(bounds.sMax) - logMin), 0, 1);
+		const xd = clamp((difficulty - bounds.dMin) / (bounds.dMax - bounds.dMin), 0, 1);
+		const weight = clamp(costWeight, policy.costWeightMin, policy.costWeightMax);
+		const logWeightMin = Math.log1p(policy.costWeightMin);
+		const z = clamp((Math.log1p(weight) - logWeightMin) / (Math.log1p(policy.costWeightMax) - logWeightMin), 0, 1);
+		const features = [
+			1,
+			xs,
+			xd,
+			xs * xd,
+			xs * xs
+		];
+		const dot = (offset) => features.reduce((sum, feature, index) => sum + coefficients[offset + index] * feature, 0);
+		const value = dot(0) - softplus(dot(5)) * z - softplus(dot(10)) * z * z;
+		const exp = Math.exp(-Math.abs(value));
+		const sigmoid = value >= 0 ? 1 / (1 + exp) : exp / (1 + exp);
+		return clamp(policy.retentionMin + (policy.retentionMax - policy.retentionMin) * sigmoid, policy.retentionMin, policy.retentionMax);
+	}
+	function softplus(value) {
+		if (value > 20) return value;
+		if (value < -20) return Math.exp(value);
+		return Math.log1p(Math.exp(value));
+	}
+
+// src/middlewares/cost-adr/schema.ts
 	init_esm();
-	const schedulerDesiredRetentionMiddleware = defineMiddleware({
-		name: Symbol("ts-fsrs.desired-retention"),
-		schema: { config: desiredRetentionConfigSchema },
-		handlers: { review(ctx, next) {
-			ctx.desiredRetention = ctx.config.desiredRetention;
+	init_schema_utils();
+	const costAdrPolicySchema = defineSchema((value) => {
+		if (!isObject$1(value) || !isNumberArray(value.coefficients) || value.coefficients.length !== 15 || value.coefficients.some((coefficient) => coefficient < -64 || coefficient > 64) || !isFiniteNumber(value.costWeightMin) || !isFiniteNumber(value.costWeightMax) || value.costWeightMin < 0 || value.costWeightMax <= value.costWeightMin || Math.log1p(value.costWeightMax) <= Math.log1p(value.costWeightMin) || !isFiniteNumber(value.retentionMin) || !isFiniteNumber(value.retentionMax) || value.retentionMin <= 0 || value.retentionMax <= value.retentionMin || value.retentionMax >= 1) return { issues: [{ message: "Expected valid Cost ADR policy" }] };
+		const { bounds } = value;
+		if (!isObject$1(bounds) || !isFiniteNumber(bounds.sMin) || !isFiniteNumber(bounds.sMax) || !isFiniteNumber(bounds.dMin) || !isFiniteNumber(bounds.dMax) || bounds.sMin <= 0 || bounds.sMax <= bounds.sMin || Math.log(bounds.sMax) <= Math.log(bounds.sMin) || bounds.dMax <= bounds.dMin || !Number.isFinite(bounds.dMax - bounds.dMin)) return { issues: [{ message: "Expected valid Cost ADR bounds" }] };
+		return { value: {
+			coefficients: Array.from(value.coefficients),
+			costWeightMin: value.costWeightMin,
+			costWeightMax: value.costWeightMax,
+			retentionMin: value.retentionMin,
+			retentionMax: value.retentionMax,
+			bounds: {
+				sMin: bounds.sMin,
+				sMax: bounds.sMax,
+				dMin: bounds.dMin,
+				dMax: bounds.dMax
+			}
+		} };
+	});
+	const costAdrConfigSchema = defineSchema((value) => {
+		if (!isObject$1(value) || !isFiniteNumber(value.goalCostWeight) || value.goalCostWeight < 0 || value.goalCostWeight > 1024) return { issues: [{ message: "Expected finite goalCostWeight in [0, 1024]" }] };
+		const policy = costAdrPolicySchema["~standard"].validate(value.costAdrPolicy);
+		if (policy.issues) return policy;
+		return { value: {
+			costAdrPolicy: policy.value,
+			goalCostWeight: value.goalCostWeight
+		} };
+	});
+
+// src/middlewares/cost-adr/middleware.ts
+	init_esm();
+	init_schema$1();
+	const costAdrRetentionsSymbol = Symbol("ts-fsrs.cost-adr.retentions");
+	/**
+	* Use instead of fixed desired-retention middleware. Interval limits belong to
+	* schedulerMaximumIntervalMiddleware.
+	*/
+	const schedulerCostAdrMiddleware = defineMiddleware({
+		name: Symbol("ts-fsrs.cost-adr"),
+		schema: { config: costAdrConfigSchema },
+		handlers: { nextInterval(ctx, next) {
+			var _candidate$costAdrRet;
+			const { costAdrPolicy, goalCostWeight } = ctx.config;
+			const candidate = ctx.candidate;
+			(_candidate$costAdrRet = candidate[costAdrRetentionsSymbol]) !== null && _candidate$costAdrRet !== void 0 || (candidate[costAdrRetentionsSymbol] = {
+				retentions: candidate.desiredRetention,
+				lastGrade: 0
+			});
+			const cached = candidate[costAdrRetentionsSymbol];
+			for (const grade of grades) {
+				if (grade > ctx.input.grade) break;
+				if (grade <= cached.lastGrade) continue;
+				cached.retentions[grade] = evaluateCostAdrRetention(costAdrPolicy, parse(FSRSMemoryStateSchema, candidate.step(grade)), goalCostWeight);
+				cached.lastGrade = grade;
+			}
 			next();
 		} }
 	});
 
-//#endregion
-//#region src/middlewares/fuzzing/card-id.ts
+// src/middlewares/desired-retention/schema.ts
+	init_esm();
+	const desiredRetentionConfigSchema = defineSchema((value) => {
+		if (!isObject$1(value)) return { issues: [{ message: "Expected desiredRetention in (0, 1)" }] };
+		const retention = value.desiredRetention;
+		const desiredRetention = {};
+		if (typeof retention === "number") {
+			const result = desiredRetentionSchema.safeParse(retention);
+			if (!result.success) return { issues: [{ message: "Expected desiredRetention in (0, 1)" }] };
+			for (const grade of grades) desiredRetention[grade] = result.data;
+		} else {
+			if (!isObject$1(retention)) return { issues: [{ message: "Expected desiredRetention in (0, 1)" }] };
+			for (const grade of grades) {
+				const result = desiredRetentionSchema.safeParse(retention[grade]);
+				if (!result.success) return { issues: [{ message: "Expected desiredRetention in (0, 1)" }] };
+				desiredRetention[grade] = result.data;
+			}
+		}
+		return { value: { desiredRetention } };
+	});
+
+// src/middlewares/desired-retention/middleware.ts
+	init_esm();
+	const retentionInjectedSymbol = Symbol("ts-fsrs.desired-retention.injected");
+	const schedulerDesiredRetentionMiddleware = defineMiddleware({
+		name: Symbol("ts-fsrs.desired-retention"),
+		schema: { config: desiredRetentionConfigSchema },
+		handlers: { nextInterval(ctx, next) {
+			const candidate = ctx.candidate;
+			if (ctx.input.desiredRetention === void 0 && !candidate[retentionInjectedSymbol]) {
+				for (const grade of grades) candidate.desiredRetention[grade] = ctx.config.desiredRetention[grade];
+				candidate[retentionInjectedSymbol] = true;
+			}
+			next();
+		} }
+	});
+
+// src/middlewares/fuzzing/card-id.ts
 	function createCardId() {
 		const crypto = globalThis.crypto;
 		if (typeof (crypto === null || crypto === void 0 ? void 0 : crypto.randomUUID) === "function") return crypto.randomUUID();
@@ -2994,8 +3271,7 @@ init_esm();
 		return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 	}
 
-//#endregion
-//#region src/middlewares/fuzzing/schema.ts
+// src/middlewares/fuzzing/schema.ts
 	init_esm();
 	function parseCardId(value) {
 		if (typeof value === "string" && value.length > 0) return value;
@@ -3005,10 +3281,13 @@ init_esm();
 		if (!isObject$1(value)) return { issues: [{ message: "Expected fuzzing config object" }] };
 		const { enableFuzz, maximumInterval } = value;
 		if (typeof enableFuzz !== "boolean") return { issues: [{ message: "Expected enableFuzz boolean" }] };
-		if (typeof maximumInterval !== "number" || !Number.isInteger(maximumInterval) || maximumInterval <= 0) return { issues: [{ message: "Expected positive integer maximumInterval" }] };
+		if (typeof maximumInterval !== "number" || !Number.isSafeInteger(maximumInterval) || maximumInterval <= 0) return { issues: [{ message: "Expected positive integer maximumInterval" }] };
+		const fractional = fractionalDaysConfigSchema["~standard"].validate(value);
+		if (fractional.issues) return fractional;
 		return { value: {
 			enableFuzz,
-			maximumInterval
+			maximumInterval,
+			fractionalDays: fractional.value.fractionalDays
 		} };
 	});
 	const fuzzingCardInitInputSchema = defineSchema((value) => {
@@ -3022,7 +3301,7 @@ init_esm();
 		const cardId = parseCardId(value.cardId);
 		if (cardId === void 0) return { issues: [{ message: "Expected card cardId" }] };
 		const { reps } = value;
-		if (typeof reps !== "number" || !Number.isInteger(reps) || reps < 0) return { issues: [{ message: "Expected non-negative integer reps" }] };
+		if (typeof reps !== "number" || !Number.isSafeInteger(reps) || reps < 0) return { issues: [{ message: "Expected non-negative integer reps" }] };
 		return { value: {
 			cardId,
 			reps
@@ -3034,12 +3313,28 @@ init_esm();
 		return cardId === void 0 ? { issues: [{ message: "Expected revlog cardId" }] } : { value: { cardId } };
 	});
 
-//#endregion
-//#region src/middlewares/fuzzing/middleware.ts
+// src/middlewares/fuzzing/middleware.ts
 	init_esm();
 	const fuzzingDecoratorSymbol = Symbol("ts-fsrs.fuzzing.decorator");
 	function createSchedulerFuzzingMiddleware(options = {}) {
 		const { fuzzingRange = FUZZ_RANGES, rng = fnv1aMulberry32Rng } = options;
+		function decorateInterval(ctx, reps) {
+			if (!ctx.config.enableFuzz) return;
+			const candidate = ctx.candidate;
+			if (candidate[fuzzingDecoratorSymbol]) return;
+			candidate[fuzzingDecoratorSymbol] = true;
+			const nextInterval = candidate.nextInterval;
+			const seed = `${ctx.input.card.cardId}${reps}`;
+			let fuzzFactor;
+			candidate.nextInterval = (memoryState, desiredRetention) => {
+				var _fuzzFactor;
+				const interval = nextInterval(memoryState, desiredRetention);
+				if (interval < 2.5) return ctx.config.fractionalDays ? interval : Math.round(interval);
+				const { minInterval, maxInterval } = getFuzzRange(interval, ctx.elapsedDays, ctx.config.maximumInterval, fuzzingRange);
+				(_fuzzFactor = fuzzFactor) !== null && _fuzzFactor !== void 0 || (fuzzFactor = rng(seed)());
+				return Math.floor(fuzzFactor * (maxInterval - minInterval + 1) + minInterval);
+			};
+		}
 		return defineMiddleware({
 			name: Symbol("ts-fsrs.fuzzing"),
 			schema: {
@@ -3060,52 +3355,36 @@ init_esm();
 				};
 			} },
 			handlers: {
+				nextInterval(ctx, next) {
+					decorateInterval(ctx, ctx.input.card.reps + 1);
+					if (ctx.config.enableFuzz) ctx.scheduledDays = void 0;
+					next();
+				},
 				review(ctx, next) {
-					var _ctx$result$card$reps2, _ctx$result$card2, _ctx$result$card2$rep;
+					var _ctx$result$card, _ctx$result$card$reps;
 					const card = ctx.input.card;
-					if (!ctx.config.enableFuzz) {
-						var _ctx$result$card, _ctx$result$card$reps;
-						next();
-						ctx.result.card.cardId = card.cardId;
-						(_ctx$result$card$reps = (_ctx$result$card = ctx.result.card).reps) !== null && _ctx$result$card$reps !== void 0 || (_ctx$result$card.reps = card.reps + 1);
-						ctx.result.revlog.cardId = card.cardId;
-						return;
-					}
-					const reps = (_ctx$result$card$reps2 = ctx.result.card.reps) !== null && _ctx$result$card$reps2 !== void 0 ? _ctx$result$card$reps2 : card.reps + 1;
-					const candidate = ctx.candidate;
-					if (!candidate[fuzzingDecoratorSymbol]) {
-						const nextInterval = candidate.nextInterval;
-						const seed = `${card.cardId}${reps}`;
-						candidate.nextInterval = (memoryState, desiredRetention) => {
-							const interval = nextInterval(memoryState, desiredRetention);
-							if (interval < 2.5) return Math.round(interval);
-							const { minInterval, maxInterval } = getFuzzRange(interval, ctx.elapsedDays, ctx.config.maximumInterval, fuzzingRange);
-							const fuzzFactor = rng(seed)();
-							return Math.floor(fuzzFactor * (maxInterval - minInterval + 1) + minInterval);
-						};
-						candidate[fuzzingDecoratorSymbol] = true;
-					}
-					ctx.scheduledDays = void 0;
+					const reps = card.reps + 1;
+					decorateInterval(ctx, reps);
 					next();
 					ctx.result.card.cardId = card.cardId;
-					(_ctx$result$card2$rep = (_ctx$result$card2 = ctx.result.card).reps) !== null && _ctx$result$card2$rep !== void 0 || (_ctx$result$card2.reps = reps);
+					(_ctx$result$card$reps = (_ctx$result$card = ctx.result.card).reps) !== null && _ctx$result$card$reps !== void 0 || (_ctx$result$card.reps = reps);
 					ctx.result.revlog.cardId = card.cardId;
 				},
 				rollback(ctx, next) {
-					var _ctx$result$card3, _ctx$result$card3$rep;
+					var _ctx$result$card2, _ctx$result$card2$rep;
 					next();
 					ctx.result.card.cardId = ctx.input.revlog.cardId;
-					(_ctx$result$card3$rep = (_ctx$result$card3 = ctx.result.card).reps) !== null && _ctx$result$card3$rep !== void 0 || (_ctx$result$card3.reps = Math.max(0, ctx.input.card.reps - 1));
+					(_ctx$result$card2$rep = (_ctx$result$card2 = ctx.result.card).reps) !== null && _ctx$result$card2$rep !== void 0 || (_ctx$result$card2.reps = Math.max(0, ctx.input.card.reps - 1));
 				}
 			}
 		});
 	}
 	const schedulerFuzzingMiddleware = createSchedulerFuzzingMiddleware();
 
-//#endregion
-//#region src/middlewares/learning-steps/middleware.ts
+// src/middlewares/learning-steps/middleware.ts
 	init_esm();
 	const MINUTES_PER_DAY = 1440;
+	const SECONDS_PER_MINUTE = 60;
 	const resolvedStepsSymbol = Symbol("ts-fsrs.learning-steps.resolved");
 	const schedulerLearningStepsMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.learning-steps"),
@@ -3118,49 +3397,20 @@ init_esm();
 			return { learningStep: 0 };
 		} },
 		handlers: {
+			nextInterval: scheduleLearningSteps,
 			review(ctx, next) {
-				const card = ctx.input.card;
-				if (!ctx.config.enableShortTerm) {
-					next();
-					ctx.result.revlog.learningStep = card.learningStep;
-					ctx.result.card.learningStep = 0;
-					return;
-				}
-				const candidate = ctx.candidate;
-				let resolved = candidate[resolvedStepsSymbol];
-				if (!resolved) {
-					resolved = {
-						steps: calculateLearningSteps(ctx.config, card.state, card.learningStep),
-						scheduledMinutes: {}
-					};
-					candidate[resolvedStepsSymbol] = resolved;
-					const resolvedSteps = resolved;
-					const nextInterval = candidate.nextInterval;
-					candidate.nextInterval = (memoryState, desiredRetention) => {
-						const grade = candidate.findGrade(memoryState);
-						if (grade === void 0) return nextInterval(memoryState, desiredRetention);
-						const step = resolvedSteps.steps[grade];
-						const scheduledMinutes = step ? getScheduledMinutes(resolvedSteps, grade, step) : void 0;
-						if (scheduledMinutes !== void 0 && scheduledMinutes > 0) return scheduledMinutes / MINUTES_PER_DAY;
-						return nextInterval(memoryState, desiredRetention);
-					};
-				}
-				const step = resolved.steps[ctx.input.grade];
-				const scheduledMinutes = step ? getScheduledMinutes(resolved, ctx.input.grade, step) : void 0;
+				const resolved = ctx.config.enableShortTerm ? resolveLearningSteps(ctx) : void 0;
 				next();
-				if (scheduledMinutes !== void 0 && scheduledMinutes > 0) ctx.scheduledDays = scheduledMinutes / MINUTES_PER_DAY;
+				const { card, grade } = ctx.input;
+				const { graduatingInterval } = ctx.config;
+				const scheduledDays = ctx.scheduledDays;
+				const step = (resolved === null || resolved === void 0 ? void 0 : resolved.stepIntervals[grade]) !== void 0 ? resolved.steps[grade] : void 0;
 				ctx.result.revlog.learningStep = card.learningStep;
 				ctx.result.card.learningStep = 0;
-				if (step && scheduledMinutes !== void 0) {
-					if (scheduledMinutes > 0 && scheduledMinutes < MINUTES_PER_DAY) {
-						ctx.result.card.learningStep = Math.max(0, step.nextStep);
-						ctx.result.card.state = nextLearningState(card.state);
-						ctx.result.card.scheduleStatus = "learning";
-					} else if (scheduledMinutes >= MINUTES_PER_DAY) {
-						ctx.result.card.learningStep = Math.max(0, step.nextStep);
-						ctx.result.card.state = State.Review;
-						ctx.result.card.scheduleStatus = "review";
-					}
+				if (grade === Rating.Again && (resolved === null || resolved === void 0 ? void 0 : resolved.overridesStep[grade]) === true || scheduledDays !== void 0 && scheduledDays < graduatingInterval) {
+					ctx.result.card.state = nextLearningState(card.state);
+					ctx.result.card.scheduleStatus = "learning";
+					if (step) ctx.result.card.learningStep = Math.max(0, step.nextStep);
 				}
 			},
 			rollback(ctx, next) {
@@ -3169,38 +3419,101 @@ init_esm();
 			}
 		}
 	});
+	function scheduleLearningSteps(ctx, next) {
+		if (!ctx.config.enableShortTerm) {
+			next();
+			return;
+		}
+		const resolved = resolveLearningSteps(ctx);
+		next();
+		const { grade } = ctx.input;
+		const stepInterval = resolved.stepIntervals[grade];
+		if (stepInterval !== void 0 && !resolved.overridesStep[grade]) ctx.scheduledDays = stepInterval;
+		return resolved;
+	}
+	function resolveLearningSteps(ctx) {
+		const candidate = ctx.candidate;
+		const cached = candidate[resolvedStepsSymbol];
+		if (cached) return cached;
+		const { card } = ctx.input;
+		const { config } = ctx;
+		const stepList = card.state === State.Relearning || card.state === State.Review ? config.relearningSteps : config.learningSteps;
+		const steps = calculateLearningSteps(config, card.state, card.learningStep);
+		const stepIntervals = {};
+		for (const grade of grades) {
+			const step = steps[grade];
+			if (!step) continue;
+			const minutes = Math.round(Math.max(0, step.scheduledMinutes) * SECONDS_PER_MINUTE) / SECONDS_PER_MINUTE;
+			if (minutes > 0) stepIntervals[grade] = minutes / MINUTES_PER_DAY;
+		}
+		const resolved = {
+			steps,
+			hasSteps: stepList.length > 0,
+			stepIntervals,
+			overridesStep: {}
+		};
+		candidate[resolvedStepsSymbol] = resolved;
+		const nextInterval = candidate.nextInterval;
+		candidate.nextInterval = (memoryState, desiredRetention) => {
+			const grade = candidate.findGrade(memoryState);
+			if (grade === void 0) return nextInterval(memoryState, desiredRetention);
+			const interval = getLearningStepInterval(resolved, grade, config, () => nextInterval(memoryState, desiredRetention));
+			const stepInterval = resolved.stepIntervals[grade];
+			resolved.overridesStep[grade] = stepInterval !== void 0 && interval !== stepInterval;
+			return interval;
+		};
+		return resolved;
+	}
+	/**
+	* Applies steps and graduation to a grade's interval. The model interval is
+	* only evaluated when a policy needs it.
+	*
+	* Examples with steps `['1m', '10m']` / `['10m']` and `graduatingInterval: 1`:
+	*
+	* | Card                | Grade | Override | Step  | Model | Interval       |
+	* | ------------------- | ----- | -------- | ----- | ----- | -------------- |
+	* | New                 | Good  | off      | 10m   | -     | 10m            |
+	* | New                 | Again | on       | 1m    | 3s    | 1m             |
+	* | New                 | Hard  | on       | 5.5m  | 14h   | 14h            |
+	* | Review              | Again | on       | 10m   | 13d   | 1d (capped)    |
+	* | Learning, last step | Good  | on/off   | -     | 7m    | 1d (graduates) |
+	* | Review              | Good  | on/off   | -     | 2h    | 1d             |
+	* | Review, empty steps | Good  | on/off   | -     | 2h    | 2h             |
+	*/
+	function getLearningStepInterval(resolved, grade, { allowModelOverride, graduatingInterval }, modelInterval) {
+		const stepInterval = resolved.stepIntervals[grade];
+		switch (grade) {
+			case Rating.Again:
+				if (stepInterval === void 0) return modelInterval();
+				return allowModelOverride ? Math.max(stepInterval, Math.min(modelInterval(), graduatingInterval)) : stepInterval;
+			default:
+				if (stepInterval === void 0) return resolved.hasSteps ? Math.max(modelInterval(), graduatingInterval) : modelInterval();
+				return allowModelOverride ? Math.max(stepInterval, modelInterval()) : stepInterval;
+		}
+	}
 	function nextLearningState(state) {
 		if (state === State.New) return State.Learning;
 		if (state === State.Review) return State.Relearning;
 		return state;
 	}
-	function getScheduledMinutes(resolved, grade, step) {
-		const cached = resolved.scheduledMinutes[grade];
-		if (cached !== void 0) return cached;
-		const scheduledMinutes = Math.round(Math.max(0, step.scheduledMinutes));
-		resolved.scheduledMinutes[grade] = scheduledMinutes;
-		return scheduledMinutes;
-	}
 
-//#endregion
-//#region src/middlewares/leech/schema.ts
+// src/middlewares/leech/schema.ts
 	init_esm();
 	const DEFAULT_LEECH_THRESHOLD = 0;
 	const leechConfigSchema = defineSchema((value) => {
 		if (!isObject$1(value)) return { issues: [{ message: "Expected leech config object" }] };
 		const leechThreshold = value.leechThreshold === void 0 ? 0 : value.leechThreshold;
-		if (typeof leechThreshold !== "number" || !Number.isInteger(leechThreshold) || leechThreshold < 0) return { issues: [{ message: "Expected non-negative integer leechThreshold" }] };
+		if (typeof leechThreshold !== "number" || !Number.isSafeInteger(leechThreshold) || leechThreshold < 0) return { issues: [{ message: "Expected non-negative integer leechThreshold" }] };
 		return { value: { leechThreshold } };
 	});
 	const leechCardFieldsSchema = defineSchema((value) => {
 		if (!isObject$1(value)) return { issues: [{ message: "Expected leech card fields" }] };
 		const { lapses } = value;
-		if (typeof lapses !== "number" || !Number.isInteger(lapses) || lapses < 0) return { issues: [{ message: "Expected non-negative integer lapses" }] };
+		if (typeof lapses !== "number" || !Number.isSafeInteger(lapses) || lapses < 0) return { issues: [{ message: "Expected non-negative integer lapses" }] };
 		return { value: { lapses } };
 	});
 
-//#endregion
-//#region src/middlewares/leech/middleware.ts
+// src/middlewares/leech/middleware.ts
 	init_esm();
 	/** Register before middleware that writes scheduleStatus after next(). */
 	const schedulerLeechMiddleware = defineMiddleware({
@@ -3235,40 +3548,37 @@ init_esm();
 		}
 	});
 
-//#endregion
-//#region src/middlewares/monotonic-interval/schema.ts
+// src/middlewares/monotonic-interval/schema.ts
 	init_esm();
 	const DEFAULT_MAXIMUM_INTERVAL = 36500;
 	const monotonicIntervalConfigSchema = defineSchema((value) => {
 		if (!isObject$1(value)) return { issues: [{ message: "Expected monotonic interval config" }] };
 		const maximumInterval = value.maximumInterval === void 0 ? DEFAULT_MAXIMUM_INTERVAL : value.maximumInterval;
-		if (typeof maximumInterval !== "number" || !Number.isInteger(maximumInterval) || maximumInterval <= 0) return { issues: [{ message: "Expected positive integer maximumInterval" }] };
+		if (typeof maximumInterval !== "number" || !Number.isSafeInteger(maximumInterval) || maximumInterval <= 0) return { issues: [{ message: "Expected positive integer maximumInterval" }] };
 		return { value: { maximumInterval } };
 	});
 
-//#endregion
-//#region src/middlewares/maximum-interval/middleware.ts
+// src/middlewares/maximum-interval/middleware.ts
 	init_esm();
 	/** Register after learning steps so explicit steps can keep their exact delay. */
 	const schedulerMaximumIntervalMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.maximum-interval"),
 		schema: { config: monotonicIntervalConfigSchema },
-		handlers: { review(ctx, next) {
+		handlers: { nextInterval(ctx, next) {
 			next();
 			if (ctx.scheduledDays !== void 0) ctx.scheduledDays = Math.min(ctx.scheduledDays, ctx.config.maximumInterval);
 		} }
 	});
 
-//#endregion
-//#region src/middlewares/monotonic-interval/middleware.ts
+// src/middlewares/monotonic-interval/middleware.ts
 	init_esm();
 	/** Register after fuzzing and learning steps, when present. */
 	const schedulerMonotonicIntervalMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.monotonic-interval"),
 		schema: { config: monotonicIntervalConfigSchema },
-		handlers: { review(ctx, next) {
+		handlers: { nextInterval(ctx, next) {
 			const { grade } = ctx.input;
-			const interval = (rating) => ctx.candidate.nextInterval(ctx.candidate.step(rating), ctx.desiredRetention);
+			const interval = (rating) => ctx.candidate.nextInterval(ctx.candidate.step(rating), parse(desiredRetentionSchema, ctx.candidate.desiredRetention[rating]));
 			const schedule = (...candidates) => calculateScheduleDay(candidates, ctx.config.maximumInterval);
 			next();
 			const scheduledDays = ctx.scheduledDays;
@@ -3282,28 +3592,27 @@ init_esm();
 				case Rating.Good:
 					ctx.scheduledDays = schedule(interval(Rating.Again), interval(Rating.Hard), scheduledDays);
 					break;
-				case Rating.Easy:
-					ctx.scheduledDays = schedule(interval(Rating.Again), interval(Rating.Hard), interval(Rating.Good), scheduledDays);
-					break;
+				case Rating.Easy: ctx.scheduledDays = schedule(interval(Rating.Again), interval(Rating.Hard), interval(Rating.Good), scheduledDays);
 			}
 		} }
 	});
 
-//#endregion
-//#region src/middlewares/scheduled-days/schema.ts
+// src/middlewares/scheduled-days/schema.ts
 	init_esm();
 	const scheduledDaysFieldsSchema = defineSchema((value) => {
-		if (!isObject$1(value) || typeof value.scheduledDays !== "number" || !Number.isFinite(value.scheduledDays)) return { issues: [{ message: "Expected finite scheduledDays" }] };
-		return { value: { scheduledDays: value.scheduledDays } };
+		if (!isObject$1(value)) return { issues: [{ message: "Expected object with scheduledDays" }] };
+		const scheduledDays = scheduledDaysSchema.safeParse(value.scheduledDays);
+		if (!scheduledDays.success) return scheduledDays;
+		return { value: { scheduledDays: scheduledDays.data } };
 	});
 
-//#endregion
-//#region src/middlewares/scheduled-days/middleware.ts
+// src/middlewares/scheduled-days/middleware.ts
 	init_esm();
 	/** Register before interval middleware so it records their final value on unwind. */
 	const schedulerScheduledDaysMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.scheduled-days"),
 		schema: {
+			config: fractionalDaysConfigSchema,
 			card: scheduledDaysFieldsSchema,
 			revlog: scheduledDaysFieldsSchema
 		},
@@ -3315,7 +3624,8 @@ init_esm();
 				var _ctx$scheduledDays;
 				const previousScheduledDays = ctx.input.card.scheduledDays;
 				next();
-				ctx.result.card.scheduledDays = Math.max(0, Math.floor((_ctx$scheduledDays = ctx.scheduledDays) !== null && _ctx$scheduledDays !== void 0 ? _ctx$scheduledDays : 0));
+				const days = Math.max(0, (_ctx$scheduledDays = ctx.scheduledDays) !== null && _ctx$scheduledDays !== void 0 ? _ctx$scheduledDays : 0);
+				ctx.result.card.scheduledDays = ctx.config.fractionalDays ? days : Math.floor(days);
 				ctx.result.revlog.scheduledDays = previousScheduledDays;
 			},
 			rollback(ctx, next) {
@@ -3325,13 +3635,12 @@ init_esm();
 		}
 	});
 
-//#endregion
-//#region src/models/fsrs-3/algorithm.ts
+// src/models/fsrs-3/algorithm.ts
 	function forgetting_curve$3(elapsed_days, stability) {
 		return roundTo(Math.pow(.9, elapsed_days / stability), 8);
 	}
 	var FSRS3Algorithm;
-	var init_algorithm$3 = __esmMin((() => {
+	var init_algorithm$4 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
@@ -3400,10 +3709,9 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/models/fsrs-3/constants.ts
+// src/models/fsrs-3/constants.ts
 	var FSRS3_MODEL_BOUNDS, FSRS3_DEFAULT_WEIGHTS, FSRS3ParameterBounds;
-	var init_constants$2 = __esmMin((() => {
+	var init_constants$3 = __esmMin((() => {
 		FSRS3_MODEL_BOUNDS = Object.freeze({
 			sMin: .01,
 			sMax: 36500,
@@ -3442,19 +3750,18 @@ init_esm();
 		];
 	}));
 
-//#endregion
-//#region src/models/fsrs-3/parameters.ts
+// src/models/fsrs-3/parameters.ts
 	var clipFSRS3Parameters, checkFSRS3Parameters, migrateFSRS3Parameters, fsrs3ConfigSchema;
-	var init_parameters$3 = __esmMin((() => {
+	var init_parameters$4 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_schema_utils();
-		init_constants$2();
+		init_constants$3();
 		clipFSRS3Parameters = (parameters) => {
-			return FSRS3ParameterBounds().map(([min, max], index) => {
+			return FSRS3ParameterBounds().slice(0, parameters.length).map(([min, max], index) => {
 				var _parameters$index;
-				return clamp((_parameters$index = parameters[index]) !== null && _parameters$index !== void 0 ? _parameters$index : FSRS3_DEFAULT_WEIGHTS[index], min, max);
+				return clamp((_parameters$index = parameters[index]) !== null && _parameters$index !== void 0 ? _parameters$index : 0, min, max);
 			});
 		};
 		checkFSRS3Parameters = (parameters) => {
@@ -3464,7 +3771,7 @@ init_esm();
 		};
 		migrateFSRS3Parameters = (parameters) => {
 			if (!Array.isArray(parameters) || parameters.length === 0) return [...FSRS3_DEFAULT_WEIGHTS];
-			return clipFSRS3Parameters(parameters);
+			return parameters.slice(0, FSRS3_DEFAULT_WEIGHTS.length);
 		};
 		fsrs3ConfigSchema = defineSchema((value) => {
 			if (isObject$1(value) && isNumberArray(value.weights)) return { value: { weights: value.weights } };
@@ -3472,15 +3779,14 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-3/model.ts
+// src/models/fsrs-3/model.ts
 	var createFSRS3Model, FSRS3Model;
-	var init_model$3 = __esmMin((() => {
+	var init_model$4 = __esmMin((() => {
 		init_esm();
 		init_kit();
-		init_algorithm$3();
-		init_constants$2();
-		init_parameters$3();
+		init_algorithm$4();
+		init_constants$3();
+		init_parameters$4();
 		createFSRS3Model = (config) => {
 			const bounds = FSRS3_MODEL_BOUNDS;
 			const algo = new FSRS3Algorithm(config.weights, bounds);
@@ -3528,9 +3834,10 @@ init_esm();
 					difficulty: 0
 				};
 			} },
-			create({ config, migrate = true, check = true, bypass = false }) {
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
 				if (bypass) return createFSRS3Model(config);
-				const weights = migrate ? migrateFSRS3Parameters(config.weights) : config.weights;
+				let weights = migrate ? migrateFSRS3Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS3Parameters(weights);
 				if (check) checkFSRS3Parameters(weights);
 				const $config = fsrs3ConfigSchema.parse({ weights });
 				return createFSRS3Model(Object.freeze($config));
@@ -3538,8 +3845,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-3/index.ts
+// src/models/fsrs-3/index.ts
 	var fsrs_3_exports = /* @__PURE__ */ __exportAll({
 		FSRS3Algorithm: () => FSRS3Algorithm,
 		FSRS3Model: () => FSRS3Model,
@@ -3553,19 +3859,18 @@ init_esm();
 		migrateFSRS3Parameters: () => migrateFSRS3Parameters
 	});
 	var init_fsrs_3 = __esmMin((() => {
-		init_algorithm$3();
-		init_constants$2();
-		init_model$3();
-		init_parameters$3();
+		init_algorithm$4();
+		init_constants$3();
+		init_model$4();
+		init_parameters$4();
 	}));
 
-//#endregion
-//#region src/models/fsrs-4/algorithm.ts
+// src/models/fsrs-4/algorithm.ts
 	function forgetting_curve$2(elapsed_days, stability) {
 		return roundTo(Math.pow(1 + elapsed_days / (9 * stability), -1), 8);
 	}
 	var FSRS4Algorithm;
-	var init_algorithm$2 = __esmMin((() => {
+	var init_algorithm$3 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
@@ -3582,7 +3887,8 @@ init_esm();
 			}
 			init_difficulty(g) {
 				const w = this.weights;
-				return clamp(roundTo(w[4] - (g - 3) * w[5], 8), this.bounds.dMin, this.bounds.dMax);
+				const d = w[4] - (g - 3) * w[5];
+				return clamp(roundTo(d, 8), this.bounds.dMin, this.bounds.dMax);
 			}
 			next_interval(s, desired_retention) {
 				if (!Number.isFinite(desired_retention) || desired_retention <= 0 || desired_retention > 1) throw new FSRSValidationError("Requested retention rate should be in the range (0,1]");
@@ -3634,10 +3940,9 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/models/fsrs-4/constants.ts
+// src/models/fsrs-4/constants.ts
 	var FSRS4_MODEL_BOUNDS, FSRS4_DEFAULT_WEIGHTS, FSRS4ParameterBounds;
-	var init_constants$1 = __esmMin((() => {
+	var init_constants$2 = __esmMin((() => {
 		FSRS4_MODEL_BOUNDS = Object.freeze({
 			sMin: .01,
 			sMax: 36500,
@@ -3684,19 +3989,18 @@ init_esm();
 		];
 	}));
 
-//#endregion
-//#region src/models/fsrs-4/parameters.ts
+// src/models/fsrs-4/parameters.ts
 	var clipFSRS4Parameters, checkFSRS4Parameters, migrateFSRS4Parameters, fsrs4ConfigSchema;
-	var init_parameters$2 = __esmMin((() => {
+	var init_parameters$3 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_schema_utils();
-		init_constants$1();
+		init_constants$2();
 		clipFSRS4Parameters = (parameters) => {
-			return FSRS4ParameterBounds().map(([min, max], index) => {
+			return FSRS4ParameterBounds().slice(0, parameters.length).map(([min, max], index) => {
 				var _parameters$index;
-				return clamp((_parameters$index = parameters[index]) !== null && _parameters$index !== void 0 ? _parameters$index : FSRS4_DEFAULT_WEIGHTS[index], min, max);
+				return clamp((_parameters$index = parameters[index]) !== null && _parameters$index !== void 0 ? _parameters$index : 0, min, max);
 			});
 		};
 		checkFSRS4Parameters = (parameters) => {
@@ -3706,7 +4010,7 @@ init_esm();
 		};
 		migrateFSRS4Parameters = (parameters) => {
 			if (!Array.isArray(parameters) || parameters.length === 0) return [...FSRS4_DEFAULT_WEIGHTS];
-			return clipFSRS4Parameters(parameters);
+			return parameters.slice(0, FSRS4_DEFAULT_WEIGHTS.length);
 		};
 		fsrs4ConfigSchema = defineSchema((value) => {
 			if (isObject$1(value) && isNumberArray(value.weights)) return { value: { weights: value.weights } };
@@ -3714,15 +4018,14 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-4/model.ts
+// src/models/fsrs-4/model.ts
 	var createFSRS4Model, FSRS4Model;
-	var init_model$2 = __esmMin((() => {
+	var init_model$3 = __esmMin((() => {
 		init_esm();
 		init_kit();
-		init_algorithm$2();
-		init_constants$1();
-		init_parameters$2();
+		init_algorithm$3();
+		init_constants$2();
+		init_parameters$3();
 		createFSRS4Model = (config) => {
 			const bounds = FSRS4_MODEL_BOUNDS;
 			const algo = new FSRS4Algorithm(config.weights, FSRS4_MODEL_BOUNDS);
@@ -3770,9 +4073,10 @@ init_esm();
 					difficulty: 0
 				};
 			} },
-			create({ config, migrate = true, check = true, bypass = false }) {
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
 				if (bypass) return createFSRS4Model(config);
-				const weights = migrate ? migrateFSRS4Parameters(config.weights) : config.weights;
+				let weights = migrate ? migrateFSRS4Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS4Parameters(weights);
 				if (check) checkFSRS4Parameters(weights);
 				const $config = fsrs4ConfigSchema.parse({ weights });
 				return createFSRS4Model(Object.freeze($config));
@@ -3780,8 +4084,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-4/index.ts
+// src/models/fsrs-4/index.ts
 	var fsrs_4_exports = /* @__PURE__ */ __exportAll({
 		FSRS4Algorithm: () => FSRS4Algorithm,
 		FSRS4Model: () => FSRS4Model,
@@ -3794,19 +4097,18 @@ init_esm();
 		migrateFSRS4Parameters: () => migrateFSRS4Parameters
 	});
 	var init_fsrs_4 = __esmMin((() => {
-		init_algorithm$2();
-		init_constants$1();
-		init_model$2();
-		init_parameters$2();
+		init_algorithm$3();
+		init_constants$2();
+		init_model$3();
+		init_parameters$3();
 	}));
 
-//#endregion
-//#region src/models/fsrs-4dot5/constants.ts
-	var FSRS4Dot5_DECAY, FSRS4Dot5_FACTOR, INIT_S_MAX$1, FSRS4Dot5_MODEL_BOUNDS, FSRS4Dot5_DEFAULT_WEIGHTS, FSRS4Dot5ParameterBounds;
-	var init_constants = __esmMin((() => {
+// src/models/fsrs-4dot5/constants.ts
+	var FSRS4Dot5_DECAY, FSRS4Dot5_FACTOR, INIT_S_MAX$2, FSRS4Dot5_MODEL_BOUNDS, FSRS4Dot5_DEFAULT_WEIGHTS, FSRS4Dot5ParameterBounds;
+	var init_constants$1 = __esmMin((() => {
 		FSRS4Dot5_DECAY = .5;
 		FSRS4Dot5_FACTOR = 19 / 81;
-		INIT_S_MAX$1 = 100;
+		INIT_S_MAX$2 = 100;
 		FSRS4Dot5_MODEL_BOUNDS = Object.freeze({
 			sMin: .01,
 			sMax: 36500,
@@ -3853,17 +4155,16 @@ init_esm();
 		];
 	}));
 
-//#endregion
-//#region src/models/fsrs-4dot5/algorithm.ts
+// src/models/fsrs-4dot5/algorithm.ts
 	function forgetting_curve$1(elapsed_days, stability) {
 		return roundTo(Math.pow(1 + FSRS4Dot5_FACTOR * elapsed_days / stability, -FSRS4Dot5_DECAY), 8);
 	}
 	var FSRS4Dot5Algorithm;
-	var init_algorithm$1 = __esmMin((() => {
+	var init_algorithm$2 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
-		init_constants();
+		init_constants$1();
 		init_defineProperty();
 		FSRS4Dot5Algorithm = class {
 			constructor(weights, bounds) {
@@ -3873,11 +4174,12 @@ init_esm();
 				if (!Array.isArray(weights) || weights.length !== 17) throw new FSRSValidationError(`FSRS4Dot5Algorithm requires exactly 17 weights, but received ${weights === null || weights === void 0 ? void 0 : weights.length}`);
 			}
 			init_stability(g) {
-				return Math.max(this.weights[g - 1], .1);
+				return clamp(this.weights[g - 1], this.bounds.sMin, this.bounds.sMax);
 			}
 			init_difficulty(g) {
 				const w = this.weights;
-				return clamp(roundTo(w[4] - (g - 3) * w[5], 8), this.bounds.dMin, this.bounds.dMax);
+				const d = w[4] - (g - 3) * w[5];
+				return clamp(roundTo(d, 8), this.bounds.dMin, this.bounds.dMax);
 			}
 			next_interval(s, desired_retention) {
 				if (!Number.isFinite(desired_retention) || desired_retention <= 0 || desired_retention > 1) throw new FSRSValidationError("Desired retention rate should be in the range (0,1]");
@@ -3930,15 +4232,14 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/models/fsrs-4dot5/parameters.ts
+// src/models/fsrs-4dot5/parameters.ts
 	var clipFSRS4Dot5Parameters, checkFSRS4Dot5Parameters, migrateFSRS4Dot5Parameters, fsrs4Dot5ConfigSchema;
-	var init_parameters$1 = __esmMin((() => {
+	var init_parameters$2 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_schema_utils();
-		init_constants();
+		init_constants$1();
 		clipFSRS4Dot5Parameters = (parameters) => {
 			return FSRS4Dot5ParameterBounds().slice(0, parameters.length).map(([min, max], index) => clamp(parameters[index] || 0, min, max));
 		};
@@ -3949,7 +4250,7 @@ init_esm();
 		};
 		migrateFSRS4Dot5Parameters = (parameters) => {
 			if (!Array.isArray(parameters) || parameters.length === 0) return [...FSRS4Dot5_DEFAULT_WEIGHTS];
-			return clipFSRS4Dot5Parameters(parameters);
+			return parameters.slice(0, FSRS4Dot5_DEFAULT_WEIGHTS.length);
 		};
 		fsrs4Dot5ConfigSchema = defineSchema((value) => {
 			if (isObject$1(value) && isNumberArray(value.weights)) return { value: { weights: value.weights } };
@@ -3957,15 +4258,14 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-4dot5/model.ts
+// src/models/fsrs-4dot5/model.ts
 	var createFSRS4Dot5Model, FSRS4Dot5Model;
-	var init_model$1 = __esmMin((() => {
+	var init_model$2 = __esmMin((() => {
 		init_esm();
 		init_kit();
-		init_algorithm$1();
-		init_constants();
-		init_parameters$1();
+		init_algorithm$2();
+		init_constants$1();
+		init_parameters$2();
 		createFSRS4Dot5Model = (config) => {
 			const bounds = FSRS4Dot5_MODEL_BOUNDS;
 			const algo = new FSRS4Dot5Algorithm(config.weights, FSRS4Dot5_MODEL_BOUNDS);
@@ -4013,9 +4313,10 @@ init_esm();
 					difficulty: 0
 				};
 			} },
-			create({ config, migrate = true, check = true, bypass = false }) {
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
 				if (bypass) return createFSRS4Dot5Model(config);
-				const weights = migrate ? migrateFSRS4Dot5Parameters(config.weights) : config.weights;
+				let weights = migrate ? migrateFSRS4Dot5Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS4Dot5Parameters(weights);
 				if (check) checkFSRS4Dot5Parameters(weights);
 				const $config = fsrs4Dot5ConfigSchema.parse({ weights });
 				return createFSRS4Dot5Model(Object.freeze($config));
@@ -4023,8 +4324,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-4dot5/index.ts
+// src/models/fsrs-4dot5/index.ts
 	var fsrs_4dot5_exports = /* @__PURE__ */ __exportAll({
 		FSRS4Dot5Algorithm: () => FSRS4Dot5Algorithm,
 		FSRS4Dot5Model: () => FSRS4Dot5Model,
@@ -4039,23 +4339,22 @@ init_esm();
 		migrateFSRS4Dot5Parameters: () => migrateFSRS4Dot5Parameters
 	});
 	var init_fsrs_4dot5 = __esmMin((() => {
-		init_algorithm$1();
-		init_constants();
-		init_model$1();
-		init_parameters$1();
+		init_algorithm$2();
+		init_constants$1();
+		init_model$2();
+		init_parameters$2();
 	}));
 
-//#endregion
-//#region src/models/fsrs-5/algorithm.ts
+// src/models/fsrs-5/algorithm.ts
 	function forgetting_curve(elapsed_days, stability) {
 		return roundTo(Math.pow(1 + FSRS5_FACTOR * elapsed_days / stability, -FSRS5_DECAY), 8);
 	}
 	var FSRS5Algorithm;
-	var init_algorithm = __esmMin((() => {
+	var init_algorithm$1 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
-		init_constants$4();
+		init_constants$5();
 		init_defineProperty();
 		FSRS5Algorithm = class {
 			constructor(weights, enableShortTerm, bounds) {
@@ -4066,11 +4365,12 @@ init_esm();
 				if (!Array.isArray(weights) || weights.length !== 19) throw new FSRSValidationError(`FSRS5Algorithm requires exactly 19 weights, but received ${weights === null || weights === void 0 ? void 0 : weights.length}`);
 			}
 			init_stability(g) {
-				return Math.max(this.weights[g - 1], .1);
+				return clamp(this.weights[g - 1], this.bounds.sMin, this.bounds.sMax);
 			}
 			init_difficulty(g) {
 				const w = this.weights;
-				return clamp(roundTo(w[4] - Math.exp((g - 1) * w[5]) + 1, 8), this.bounds.dMin, this.bounds.dMax);
+				const d = w[4] - Math.exp((g - 1) * w[5]) + 1;
+				return clamp(roundTo(d, 8), this.bounds.dMin, this.bounds.dMax);
 			}
 			next_interval(s, desired_retention) {
 				if (!Number.isFinite(desired_retention) || desired_retention <= 0 || desired_retention > 1) throw new FSRSValidationError("Requested retention rate should be in the range (0,1]");
@@ -4133,7 +4433,8 @@ init_esm();
 						w_17 = this.weights[17];
 						w_18 = this.weights[18];
 					}
-					new_s = clamp(roundTo(s / Math.exp(w_17 * w_18), 8), this.bounds.sMin, s_after_fail);
+					const next_s_min = s / Math.exp(w_17 * w_18);
+					new_s = clamp(roundTo(next_s_min, 8), this.bounds.sMin, s_after_fail);
 				} else new_s = this.next_recall_stability(d, s, r, grade);
 				return {
 					difficulty: this.next_difficulty(d, grade),
@@ -4143,15 +4444,14 @@ init_esm();
 		};
 	}));
 
-//#endregion
-//#region src/models/fsrs-5/parameters.ts
+// src/models/fsrs-5/parameters.ts
 	var clipFSRS5Parameters, checkFSRS5Parameters, migrateFSRS5Parameters, fsrs5ConfigSchema;
-	var init_parameters = __esmMin((() => {
+	var init_parameters$1 = __esmMin((() => {
 		init_esm();
 		init_error();
 		init_help();
 		init_schema_utils();
-		init_constants$4();
+		init_constants$5();
 		clipFSRS5Parameters = (parameters) => {
 			return FSRS5ParameterBounds().slice(0, parameters.length).map(([min, max], index) => clamp(parameters[index] || 0, min, max));
 		};
@@ -4162,15 +4462,15 @@ init_esm();
 		};
 		migrateFSRS5Parameters = (parameters) => {
 			if (!Array.isArray(parameters) || parameters.length === 0) return [...FSRS5_DEFAULT_WEIGHTS];
-			if (parameters.length > 19) return clipFSRS5Parameters(parameters);
+			if (parameters.length > 19) return parameters.slice(0, 19);
 			switch (parameters.length) {
-				case 19: return clipFSRS5Parameters(parameters);
+				case 19: return Array.from(parameters);
 				case 17: {
-					const weights = clipFSRS5Parameters(parameters);
+					const weights = Array.from(parameters);
 					weights[4] = roundTo(weights[5] * 2 + weights[4], 8);
 					weights[5] = roundTo(Math.log(weights[5] * 3 + 1) / 3, 8);
 					weights[6] = roundTo(weights[6] + .5, 8);
-					return clipFSRS5Parameters(weights.concat([0, 0]));
+					return weights.concat([0, 0]);
 				}
 				default: throw new FSRSValidationError(`Invalid parameters length "${parameters.length}", expected 17 or 19.`);
 			}
@@ -4184,15 +4484,14 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-5/model.ts
+// src/models/fsrs-5/model.ts
 	var createFSRS5Model, FSRS5Model;
-	var init_model = __esmMin((() => {
+	var init_model$1 = __esmMin((() => {
 		init_esm();
 		init_kit();
-		init_algorithm();
-		init_constants$4();
-		init_parameters();
+		init_algorithm$1();
+		init_constants$5();
+		init_parameters$1();
 		createFSRS5Model = (config) => {
 			const bounds = FSRS5_MODEL_BOUNDS;
 			const algo = new FSRS5Algorithm(config.weights, config.enableShortTerm, FSRS5_MODEL_BOUNDS);
@@ -4240,9 +4539,10 @@ init_esm();
 					difficulty: 0
 				};
 			} },
-			create({ config, migrate = true, check = true, bypass = false }) {
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
 				if (bypass) return createFSRS5Model(config);
-				const weights = migrate ? migrateFSRS5Parameters(config.weights) : config.weights;
+				let weights = migrate ? migrateFSRS5Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS5Parameters(weights);
 				if (check) checkFSRS5Parameters(weights);
 				const $config = fsrs5ConfigSchema.parse({
 					weights,
@@ -4253,8 +4553,7 @@ init_esm();
 		});
 	}));
 
-//#endregion
-//#region src/models/fsrs-5/index.ts
+// src/models/fsrs-5/index.ts
 	var fsrs_5_exports = /* @__PURE__ */ __exportAll({
 		FSRS5Algorithm: () => FSRS5Algorithm,
 		FSRS5Model: () => FSRS5Model,
@@ -4270,14 +4569,403 @@ init_esm();
 		migrateFSRS5Parameters: () => migrateFSRS5Parameters
 	});
 	var init_fsrs_5 = __esmMin((() => {
-		init_algorithm();
-		init_constants$4();
-		init_model();
-		init_parameters();
+		init_algorithm$1();
+		init_constants$5();
+		init_model$1();
+		init_parameters$1();
 	}));
 
-//#endregion
-//#region src/scheduler/preset.ts
+// src/models/fsrs-7/constants.ts
+	var INIT_S_MAX$1, FSRS7_MODEL_BOUNDS, sMin, dMin, dMax, FSRS7ParameterBounds, FSRS7_DEFAULT_WEIGHTS, MIN_T, LOG_MIN_T, DR_MIN, DR_MAX;
+	var init_constants = __esmMin((() => {
+		INIT_S_MAX$1 = 100;
+		FSRS7_MODEL_BOUNDS = Object.freeze({
+			sMin: 1e-4,
+			sMax: 36500,
+			stabilityFastMin: 1e-4,
+			stabilityFastMax: 36500,
+			dMin: 1,
+			dMax: 10
+		});
+		({sMin, dMin, dMax} = FSRS7_MODEL_BOUNDS);
+		FSRS7ParameterBounds = () => [
+			[sMin, 100 / 2],
+			[sMin, 100],
+			[sMin, 100],
+			[sMin, 100],
+			[dMin, dMax],
+			[.001, 4],
+			[.1, 4],
+			[0, 4],
+			[0, 1.2],
+			[.3, 3],
+			[.01, 1.5],
+			[.1, 1],
+			[0, 3.5],
+			[0, 1],
+			[1, 7],
+			[0, 4],
+			[0, 2],
+			[.5, 6],
+			[.001, 1.5],
+			[.001, 1],
+			[0, 5],
+			[0, 1],
+			[1, 7],
+			[.01, .25],
+			[.01, .95],
+			[.2, .85],
+			[.5, .99],
+			[.01, 1],
+			[.1, 1],
+			[0, .9],
+			[.1, 1.1],
+			[0, 1],
+			[0, .6],
+			[0, .6]
+		];
+		FSRS7_DEFAULT_WEIGHTS = Object.freeze([
+			.1104,
+			2.2395,
+			3.9221,
+			11.7841,
+			6.1686,
+			.6457,
+			3.6807,
+			1.9795,
+			0,
+			1.3826,
+			.7024,
+			.5999,
+			.8146,
+			.6398,
+			1,
+			1.3207,
+			.6707,
+			3.8668,
+			.4416,
+			.0934,
+			1.8631,
+			.6162,
+			1.0869,
+			.1567,
+			.0801,
+			.2421,
+			.9464,
+			.1433,
+			.7145,
+			0,
+			.5667,
+			.3734,
+			.5333,
+			.3048
+		]);
+		MIN_T = 1 / 86400;
+		LOG_MIN_T = Math.log(MIN_T);
+		DR_MIN = 1e-4;
+		DR_MAX = .9999;
+	}));
+
+// src/models/fsrs-7/algorithm.ts
+	function prepare_fast(w, s) {
+		const decay = -clamp(w[23] * Math.pow(s, w[33] - .3), .01, .95);
+		return {
+			decay,
+			scale: (Math.exp(Math.min(Math.log(w[25]) / decay, 60)) - 1) / s
+		};
+	}
+	function fast_component(t, params) {
+		const days = Math.max(t, 0);
+		const { decay, scale } = params;
+		const base = 1 + scale * days;
+		return {
+			recall: Math.pow(base, decay),
+			derivative: decay * Math.pow(base, decay - 1) * scale
+		};
+	}
+	/** Clamp the state and prepare time-independent values once per curve or interval solve. */
+	function prepare_curve(w, state, bounds) {
+		const { sMin, sMax, stabilityFastMin, stabilityFastMax, dMin, dMax } = bounds;
+		const s = clamp(state.stability, sMin, sMax);
+		const sFast = clamp(state.stabilityFast, stabilityFastMin, stabilityFastMax);
+		const d = clamp(state.difficulty, dMin, dMax);
+		const fast = prepare_fast(w, sFast);
+		const decay = -clamp(w[24], .01, .95);
+		const scale = (Math.pow(w[26], 1 / decay) - 1) * Math.exp((d - 5) * (w[32] - .3)) / s;
+		const weight1 = w[27] * Math.pow(sFast, -w[29]);
+		const weight2 = w[28] * Math.pow(s, w[30]) * Math.exp((d - 5) * (w[31] - .5));
+		return {
+			fast,
+			decay,
+			scale,
+			weight1,
+			weight2,
+			total: weight1 + weight2
+		};
+	}
+	function compute_curve(t, params) {
+		const { decay, scale, weight1, weight2, total } = params;
+		const days = Math.max(t, 0);
+		const fast = fast_component(days, params.fast);
+		const base = 1 + scale * days;
+		const slow = Math.pow(base, decay);
+		const derivative = decay * Math.pow(base, decay - 1) * scale;
+		return {
+			retrievability: (weight1 * fast.recall + weight2 * slow) / total * .99998 + 1e-5,
+			derivative: (weight1 * fast.derivative + weight2 * derivative) / total * .99998,
+			fast: fast.recall,
+			slow,
+			fastWeight: weight1,
+			slowWeight: weight2,
+			total
+		};
+	}
+	/**
+	* Evaluate the FSRS-7 dual-trace curve using the standard model bounds.
+	* Does not validate weights; callers must supply valid FSRS-7 weights.
+	*/
+	function curve(weights, elapsedDays, state) {
+		return compute_curve(elapsedDays, prepare_curve(weights, state, FSRS7_MODEL_BOUNDS));
+	}
+	var FSRS7Algorithm;
+	var init_algorithm = __esmMin((() => {
+		init_esm();
+		init_error();
+		init_help();
+		init_constants();
+		init_defineProperty();
+		FSRS7Algorithm = class {
+			constructor(weights, bounds) {
+				this.weights = weights;
+				this.bounds = bounds;
+				_defineProperty(this, "logSMax", void 0);
+				if (!Array.isArray(weights) || weights.length !== 34 || !weights.every(Number.isFinite)) throw new FSRSValidationError("FSRS7Algorithm requires exactly 34 finite weights");
+				this.logSMax = Math.log(bounds.sMax);
+			}
+			init_stability(grade) {
+				return clamp(this.weights[grade - 1], this.bounds.sMin, this.bounds.sMax);
+			}
+			init_difficulty(grade) {
+				const w = this.weights;
+				return w[4] - Math.exp(w[5] * (grade - 1)) + 1;
+			}
+			/**
+			* Retrievability and its elapsed-day derivative, plus the raw trace recalls
+			* and the unnormalised weights mixing them.
+			*/
+			curve(t, state) {
+				return compute_curve(t, prepare_curve(this.weights, state, this.bounds));
+			}
+			/** Raw fractional days for retention in (0,1); rates >= 0.9999 yield zero. */
+			next_interval(state, desiredRetention) {
+				const { sMin, sMax, stabilityFastMin, stabilityFastMax } = this.bounds;
+				if (!Number.isFinite(desiredRetention) || desiredRetention <= 0 || desiredRetention >= 1) throw new FSRSValidationError("Desired retention rate should be in the range (0,1)");
+				const target = clamp(desiredRetention, DR_MIN, DR_MAX);
+				if (target >= .9999) return 0;
+				const s = clamp(state.stability, sMin, sMax);
+				const sFast = clamp(state.stabilityFast, stabilityFastMin, stabilityFastMax);
+				const maxStability = Math.max(s, sFast);
+				const params = prepare_curve(this.weights, state, this.bounds);
+				let logT = Math.log(maxStability);
+				for (let i = 0; i < 7; i++) {
+					logT = clamp(logT, LOG_MIN_T, this.logSMax);
+					const t = clamp(Math.exp(logT), MIN_T, sMax);
+					const { retrievability, derivative } = compute_curve(t, params);
+					logT -= clamp((retrievability - target) / Math.min(derivative * t, -1e-12), -4, 4);
+					if (!Number.isFinite(logT)) break;
+				}
+				const interval = clamp(Math.exp(logT), 0, sMax);
+				if (Math.abs(compute_curve(interval, params).retrievability - target) <= .001) return interval;
+				let low = 0;
+				let high = Math.min(Math.max(maxStability, 1), sMax);
+				while (compute_curve(high, params).retrievability > target && high < sMax) high = Math.min(high * 2, sMax);
+				for (let i = 0; i < 50; i++) {
+					const mid = (low + high) / 2;
+					if (compute_curve(mid, params).retrievability > target) low = mid;
+					else high = mid;
+				}
+				return (low + high) / 2;
+			}
+			next_stability(s, d, r, grade, start) {
+				const w = this.weights;
+				const fail = w[start + 3] * (Math.pow(s + 1, w[start + 4]) - 1) * Math.exp((1 - r) * w[start + 5]);
+				const pls = Math.min(s, fail);
+				if (grade === Rating.Again) return pls;
+				const hardPenalty = grade === Rating.Hard ? w[start + 6] : 1;
+				const easyBonus = grade === Rating.Easy ? w[start + 7] : 1;
+				const increase = Math.exp(w[start] - 1.5) * (11 - d) * Math.pow(s, -w[start + 1]) * (Math.exp((1 - r) * w[start + 2]) - 1) * hardPenalty * easyBonus + 1;
+				return Math.max(pls, s * increase);
+			}
+			next_state(memoryState, elapsedDays, rating, retrievability) {
+				const { sMin, sMax, stabilityFastMin, stabilityFastMax, dMin, dMax } = this.bounds;
+				if (!Number.isSafeInteger(rating) || rating < Rating.Manual || rating > Rating.Easy) throw new FSRSValidationError(`Invalid grade "${rating}"`);
+				const state = memoryState === null ? {
+					stability: 0,
+					stabilityFast: 0,
+					difficulty: 0
+				} : memoryState;
+				if (rating === Rating.Manual) return {
+					stability: state.stability,
+					stabilityFast: state.stabilityFast,
+					difficulty: state.difficulty
+				};
+				const grade = rating;
+				if (state.stability === 0 && state.stabilityFast === 0 && state.difficulty === 0) {
+					const stability = this.init_stability(grade);
+					return {
+						stability: clamp(roundTo(stability, 8), sMin, sMax),
+						stabilityFast: clamp(roundTo(stability * .8, 8), stabilityFastMin, stabilityFastMax),
+						difficulty: clamp(roundTo(this.init_difficulty(grade), 8), dMin, dMax)
+					};
+				}
+				if (state.stability <= 0 || state.stabilityFast <= 0) throw new FSRSValidationError("Invalid FSRS7 memory state: both stabilities must be positive");
+				if (retrievability !== void 0 && (!Number.isFinite(retrievability) || retrievability <= 0 || retrievability >= 1)) throw new FSRSValidationError("Retrievability should be in the range (0,1)");
+				const s = clamp(state.stability, sMin, sMax);
+				const sFast = clamp(state.stabilityFast, stabilityFastMin, stabilityFastMax);
+				const d = clamp(state.difficulty, dMin, dMax);
+				const r = retrievability !== null && retrievability !== void 0 ? retrievability : compute_curve(elapsedDays, prepare_curve(this.weights, state, this.bounds)).retrievability;
+				const stability = this.next_stability(s, d, r, grade, 7);
+				let stabilityFast = this.next_stability(sFast, d, fast_component(elapsedDays, prepare_fast(this.weights, sFast)).recall, grade, 15);
+				if (grade === Rating.Again) stabilityFast = Math.min(stabilityFast, stability * .8);
+				let deltaD = -this.weights[6] * (grade - 3);
+				if (grade === Rating.Again) deltaD *= r + .1;
+				const difficulty = .01 * this.init_difficulty(Rating.Easy) + .99 * (d + (10 - d) * deltaD / 9);
+				return {
+					stability: clamp(roundTo(stability, 8), sMin, sMax),
+					stabilityFast: clamp(roundTo(stabilityFast, 8), stabilityFastMin, stabilityFastMax),
+					difficulty: clamp(roundTo(difficulty, 8), dMin, dMax)
+				};
+			}
+		};
+	}));
+
+// src/models/fsrs-7/parameters.ts
+/** FSRS-7's fast trace is intrinsic; clipping is independent of learning steps. */
+	function clipFSRS7Parameters(parameters) {
+		const clipped = Array.from(parameters);
+		if (clipped.length < FSRS7_DEFAULT_WEIGHTS.length) return clipped;
+		for (const [index, [min, max]] of FSRS7ParameterBounds().entries()) {
+			const low = index > 0 && index < 4 ? Math.max(min, clipped[index - 1]) : index === 26 ? Math.max(min, clipped[25]) : min;
+			clipped[index] = clamp(Number.isFinite(clipped[index]) ? clipped[index] : low, low, max);
+		}
+		return clipped;
+	}
+	function checkFSRS7Parameters(parameters) {
+		if (parameters.length !== FSRS7_DEFAULT_WEIGHTS.length || !clipFSRS7Parameters(parameters).every((value, index) => value === parameters[index])) throw new FSRSValidationError("Expected FSRS7 weights within model bounds.");
+		return parameters;
+	}
+	/** Previous FSRS parameter layouts cannot be converted into the dual-trace model. */
+	function migrateFSRS7Parameters(parameters) {
+		if (!parameters || parameters.length === 0) return [...FSRS7_DEFAULT_WEIGHTS];
+		if (parameters.length !== FSRS7_DEFAULT_WEIGHTS.length) throw new FSRSValidationError(`Invalid parameters length "${parameters.length}", expected 34. FSRS-7 requires its own weights; replay review history to migrate memory states.`);
+		return Array.from(parameters);
+	}
+	var init_parameters = __esmMin((() => {
+		init_error();
+		init_help();
+		init_constants();
+	}));
+
+// src/models/fsrs-7/schema.ts
+	var decaySchema, fsrs7ConfigSchema, FSRS7MemoryStateSchema;
+	var init_schema = __esmMin((() => {
+		init_esm();
+		init_schema_utils();
+		init_constants();
+		decaySchema = defineSchema((value) => {
+			if (isFiniteNumber(value) && value >= .01 && value <= .95) return { value };
+			return { issues: [{ message: "Expected finite decay in the range [0.01, 0.95]" }] };
+		});
+		fsrs7ConfigSchema = defineSchema((value) => {
+			if (isObject$1(value) && isNumberArray(value.weights) && value.weights.length === FSRS7_DEFAULT_WEIGHTS.length) return { value: { weights: value.weights } };
+			return { issues: [{ message: `Expected FSRS7 config with exactly ${FSRS7_DEFAULT_WEIGHTS.length} finite weights` }] };
+		});
+		FSRS7MemoryStateSchema = defineSchema((value) => {
+			if (isObject$1(value) && isFiniteNumber(value.stability) && isFiniteNumber(value.stabilityFast) && isFiniteNumber(value.difficulty)) return { value: {
+				stability: value.stability,
+				stabilityFast: value.stabilityFast,
+				difficulty: value.difficulty
+			} };
+			return { issues: [{ message: "Expected FSRS7 memory state with finite stability, stabilityFast and difficulty" }] };
+		});
+	}));
+
+// src/models/fsrs-7/model.ts
+	function createFSRS7Model(config) {
+		const bounds = FSRS7_MODEL_BOUNDS;
+		const algorithm = new FSRS7Algorithm(config.weights, bounds);
+		return {
+			config,
+			bounds,
+			algorithm,
+			step: ({ memoryState, elapsedDays, rating, retrievability }) => algorithm.next_state(memoryState, elapsedDays, rating, retrievability),
+			nextInterval: (state, desiredRetention) => algorithm.next_interval(state, desiredRetention),
+			forgettingCurve: (state, elapsedDays) => algorithm.curve(elapsedDays, state).retrievability,
+			forward({ history, initialState }) {
+				const states = [];
+				let state = initialState !== null && initialState !== void 0 ? initialState : null;
+				for (const { rating, deltaT } of history) {
+					state = algorithm.next_state(state, deltaT, rating);
+					states.push(state);
+				}
+				return states;
+			}
+		};
+	}
+	var FSRS7Model;
+	var init_model = __esmMin((() => {
+		init_esm();
+		init_algorithm();
+		init_constants();
+		init_parameters();
+		init_schema();
+		FSRS7Model = defineModel({
+			name: "fsrs-7",
+			schema: {
+				config: fsrs7ConfigSchema,
+				memoryState: FSRS7MemoryStateSchema
+			},
+			defaultValue: { memoryState() {
+				return {
+					stability: 0,
+					stabilityFast: 0,
+					difficulty: 0
+				};
+			} },
+			create({ config, migrate = true, clip = true, check = true, bypass = false }) {
+				if (bypass) return createFSRS7Model(config);
+				let weights = migrate ? migrateFSRS7Parameters(config.weights) : config.weights;
+				if (clip && Array.isArray(weights)) weights = clipFSRS7Parameters(weights);
+				if (check) checkFSRS7Parameters(weights);
+				return createFSRS7Model(Object.freeze(fsrs7ConfigSchema.parse({ weights })));
+			}
+		});
+	}));
+
+// src/models/fsrs-7/index.ts
+	var fsrs_7_exports = /* @__PURE__ */ __exportAll({
+		FSRS7Algorithm: () => FSRS7Algorithm,
+		FSRS7MemoryStateSchema: () => FSRS7MemoryStateSchema,
+		FSRS7Model: () => FSRS7Model,
+		FSRS7ParameterBounds: () => FSRS7ParameterBounds,
+		FSRS7_DEFAULT_WEIGHTS: () => FSRS7_DEFAULT_WEIGHTS,
+		FSRS7_MODEL_BOUNDS: () => FSRS7_MODEL_BOUNDS,
+		checkFSRS7Parameters: () => checkFSRS7Parameters,
+		clipFSRS7Parameters: () => clipFSRS7Parameters,
+		curve: () => curve,
+		decaySchema: () => decaySchema,
+		fsrs7ConfigSchema: () => fsrs7ConfigSchema,
+		migrateFSRS7Parameters: () => migrateFSRS7Parameters
+	});
+	var init_fsrs_7 = __esmMin((() => {
+		init_algorithm();
+		init_constants();
+		init_model();
+		init_parameters();
+		init_schema();
+	}));
+
+// src/scheduler/preset.ts
 	init_esm();
 	init_error();
 	const defaultSchedulerMiddlewares = [
@@ -4330,11 +5018,18 @@ init_esm();
 				model: FSRS6Model,
 				migrateParameters: migrateFSRS6Parameters
 			};
+		},
+		"FSRS-7": async () => {
+			const { FSRS7Model, migrateFSRS7Parameters } = await Promise.resolve().then(() => (init_fsrs_7(), fsrs_7_exports));
+			return {
+				model: FSRS7Model,
+				migrateParameters: migrateFSRS7Parameters
+			};
 		}
 	};
 	const schedulerPresetCache = /* @__PURE__ */ new Map();
 	async function getSchedulerPreset(version) {
-		const resolvedVersion = version !== null && version !== void 0 ? version : "FSRS-6";
+		const resolvedVersion = version !== null && version !== void 0 ? version : "FSRS-7";
 		if (!Object.hasOwn(schedulerPresetLoaders, resolvedVersion)) throw new FSRSValidationError(`Unsupported FSRS version "${version}"`);
 		let preset = schedulerPresetCache.get(resolvedVersion);
 		if (!preset) {
@@ -4347,34 +5042,48 @@ init_esm();
 		return preset;
 	}
 
-//#endregion
-//#region src/scheduler/default-scheduler.ts
+// src/scheduler/default-scheduler.ts
 	async function DefaultScheduler(options = {}) {
-		const preset = await getSchedulerPreset(options.version);
-		const { weights, enableShortTerm = true, desiredRetention = .9, learningSteps = defaultLearningSteps, relearningSteps = defaultRelearningSteps, enableFuzz = false, maximumInterval = DEFAULT_MAXIMUM_INTERVAL } = options;
+		var _options$version;
+		const version = (_options$version = options.version) !== null && _options$version !== void 0 ? _options$version : "FSRS-7";
+		const isFSRS7 = version === "FSRS-7";
+		const preset = await getSchedulerPreset(version);
+		const { weights, enableShortTerm = true, desiredRetention = .9, learningSteps = defaultLearningSteps, relearningSteps = defaultRelearningSteps, allowModelOverride = isFSRS7, enableFuzz = false, maximumInterval = DEFAULT_MAXIMUM_INTERVAL } = options;
 		const migratedWeights = preset.migrateParameters(weights ? Array.from(weights) : void 0, relearningSteps.length, enableShortTerm);
 		return preset.definition.create({ config: {
+			fractionalDays: isFSRS7,
 			weights: migratedWeights,
 			enableShortTerm,
 			numRelearningSteps: relearningSteps.length,
 			desiredRetention,
 			learningSteps: Array.from(learningSteps),
 			relearningSteps: Array.from(relearningSteps),
+			graduatingInterval: options.graduatingInterval,
+			allowModelOverride,
 			enableFuzz,
 			maximumInterval,
 			clearStatsOnForget: options.clearStatsOnForget
 		} });
 	}
 
-//#endregion
-//#region src/index.ts
+// src/index.ts
 	init_esm();
 	init_help();
-	init_schema();
+	init_schema$1();
+	init_schema_DqIdTp8W();
+	init_define_chrono_C3QDeBIF();
+	init_state_NPwq38gs();
+	init_middleware_DRu8gnqy();
+	/* @__PURE__ */ init_model$6();
+	init_scheduler_B7ow3Zw2();
+	/* @__PURE__ */ init_help();
+	init_constants$5();
+	init_constants$4();
 
-//#endregion
 exports.AbstractScheduler = AbstractScheduler;
 exports.CLAMP_PARAMETERS = CLAMP_PARAMETERS;
+exports.COST_ADR_DEFAULT_GOAL_COST_WEIGHT = COST_ADR_DEFAULT_GOAL_COST_WEIGHT;
+exports.COST_ADR_DEFAULT_POLICY = COST_ADR_DEFAULT_POLICY;
 exports.ConvertStepUnitToMinutes = ConvertStepUnitToMinutes;
 exports.DEFAULT_LEECH_THRESHOLD = DEFAULT_LEECH_THRESHOLD;
 exports.DEFAULT_MAXIMUM_INTERVAL = DEFAULT_MAXIMUM_INTERVAL;
@@ -4399,12 +5108,15 @@ exports.calculateScheduleDay = calculateScheduleDay;
 exports.calculateScheduleDays = calculateScheduleDays;
 exports.checkParameters = checkParameters;
 exports.clamp = clamp;
+exports.costAdrConfigSchema = costAdrConfigSchema;
+exports.costAdrPolicySchema = costAdrPolicySchema;
 exports.createEmptyCard = createEmptyCard;
 exports.createSchedulerFuzzingMiddleware = createSchedulerFuzzingMiddleware;
 exports.dateChrono = dateChrono;
 exports.dateDiffInDays = dateDiffInDays;
 exports.date_diff = date_diff;
 exports.date_scheduler = date_scheduler;
+exports.defaultGraduatingInterval = defaultGraduatingInterval;
 exports.defaultLearningSteps = defaultLearningSteps;
 exports.defaultRelearningSteps = defaultRelearningSteps;
 exports.default_enable_fuzz = default_enable_fuzz;
@@ -4414,8 +5126,11 @@ exports.default_request_retention = default_request_retention;
 exports.default_w = default_w;
 exports.defineChrono = defineChrono;
 exports.defineMiddleware = defineMiddleware;
+exports.defineModel = defineModel;
 exports.defineScheduler = defineScheduler;
 exports.desiredRetentionConfigSchema = desiredRetentionConfigSchema;
+exports.desiredRetentionSchema = desiredRetentionSchema;
+exports.elapsedDaysSchema = elapsedDaysSchema;
 exports.fnv1aMulberry32Rng = fnv1aMulberry32Rng;
 exports.formatDate = formatDate;
 exports.fsrs = fsrs;
@@ -4436,6 +5151,8 @@ exports.numericChrono = numericChrono;
 exports.ratingSchema = ratingSchema;
 exports.roundTo = roundTo;
 exports.scheduledDaysFieldsSchema = scheduledDaysFieldsSchema;
+exports.scheduledDaysSchema = scheduledDaysSchema;
+exports.schedulerCostAdrMiddleware = schedulerCostAdrMiddleware;
 exports.schedulerDesiredRetentionMiddleware = schedulerDesiredRetentionMiddleware;
 exports.schedulerFuzzingMiddleware = schedulerFuzzingMiddleware;
 exports.schedulerLearningStepsMiddleware = schedulerLearningStepsMiddleware;
