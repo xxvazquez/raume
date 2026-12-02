@@ -1580,7 +1580,10 @@ a bare ⏸ glyph (32px, like ⋯; dimmed on a break or at the end) before it,
 and ⋯ holding New game / How to play / Restart / Stats. The board is two columns of solid
 white tiles on the ground (`--control-lift`, 14px corners, at least 52px
 tall, text wrapping) — the reading leading at 17px, the English trailing at
-14px — under a quiet "Round 1 of 3". A picked tile takes a section-tone ring
+14px — under a quiet "Round 1 of 3". The columns are one grid of rows, so
+a two-line English tile makes its whole row taller and every tile stays
+level with its neighbour; a Japanese tile centres its word and furigana as
+one group. A picked tile takes a section-tone ring
 and faint fill; a right pair washes sage and then goes invisible in place so
 nothing shifts; a wrong pair washes coral with the word search's small shake
 (none under reduced motion). The end is one white card that plays once, in
@@ -1648,6 +1651,12 @@ one 56px row per word in order, a 28px tile saying how the link went
 (slate flag for the first word, green ✓ right, amber ! missed — glyph and
 hue, named for VoiceOver), the word at 17px with furigana over its romaji,
 the English trailing at 15px grey, hairlines inset to the text. Its Stats hue is slate.
+
+**Game furigana is set like the tables'** (2026-12-02, crosswords.js
+`rubyHtml`): kanji in a row share one reading, and a reading runs on over
+the kana after it instead of pushing a gap into the word (温める, never
+温 める). Unlike a table's tall line, a game line gives each reading its
+height above the kanji, so nothing above it is ever written over.
 
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
 `--game-word` 30px for a Japanese word asked (Speed sort, Listening's

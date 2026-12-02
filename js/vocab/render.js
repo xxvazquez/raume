@@ -102,6 +102,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Exposed so js/flashcards/vocab-index.js can render the exact same furigana markup
   // for a vocab entry's Japanese prompt instead of duplicating this logic.
   vocab.jpSegmentsHtml = jpSegments;
+  vocab.jpGroupedHtml = function (segments, opts) { return jpGroupedSegments(segments, opts); };
   // And js/flashcards/crosswords.js's Sentences, so a sentence there wraps
   // between phrases as it does in the tables.
   vocab.phraseSegments = phraseSegments;
@@ -189,8 +190,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // under the CSP) -- rt-N (reading length), kb-N (kanji count), rm-N (plain
   // kana after it, rm-x = to the end) -- and CSS does the arithmetic in em,
   // so it holds at every table's font size.
+  // The games set their furigana the same way (vocab.jpGroupedHtml), with
+  // `opts`: plain -- kana without the reading layer; endRoom -- the room after
+  // the last kana (a game tile or a blank ends there; a table cell doesn't).
   var RT_MAX = 12, KB_MAX = 8, RM_MAX = 8;
-  function jpGroupedSegments(segments) {
+  function jpGroupedSegments(segments, opts) {
+    opts = opts || {};
     var groups = [];
     segments.forEach(function (seg) {
       var last = groups[groups.length - 1];
@@ -204,11 +209,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (groups[j].kanji) return String(Math.min(RM_MAX, chars));
         chars += String(groups[j].text || groups[j].p || '').length;
       }
-      return 'x';
+      return opts.endRoom == null ? 'x' : String(Math.min(RM_MAX, chars + opts.endRoom));
     }
     return groups.map(function (seg, i) {
       if (seg.wbr) return '<wbr>';
-      if (!seg.kanji) return jpSegments([seg], true);
+      if (!seg.kanji) return jpSegments([seg], !opts.plain);
       var cls = 'rb rt-' + Math.min(RT_MAX, seg.reading.length) + ' kb-' + Math.min(KB_MAX, seg.kanji.length) + ' rm-' + roomAfter(i);
       return '<ruby class="' + cls + '"><rb class="jpmain">' + esc(seg.kanji) +
         '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>';
