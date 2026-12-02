@@ -6342,6 +6342,7 @@ async function main() {
     xw.sortWhy({ id: "v0150", answer: "かえる" }) === "A u-verb, though it ends in -eru"
     && xw.sortWhy({ id: "v0738", answer: "はいる" }) === "A u-verb, though it ends in -iru"
     && xw.sortWhy({ id: "v0525", answer: "きれい" }) === "A な-adjective, though it ends in い"
+    && xw.sortWhy({ id: "v0150", answer: "帰る" }) === "A u-verb, though it ends in -eru"
     && xw.sortWhy({ id: "v0124", answer: "ゆでる" }) === "" && xw.sortWhy({ id: "v0119", answer: "すき" }) === ""
     && !document.querySelector("#fcPanelGames .fc-ss-why"));
   const ssItem = () => xw.state.puzzle.items[Number(document.querySelector("#fcPanelGames .fc-ss-count").textContent.split(" of ")[0]) - 1];

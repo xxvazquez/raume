@@ -1627,9 +1627,16 @@ rises in under the card once answered.
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
 white tiles, 64px tall, 2 or 3 across (sorting by tables, each carries its
-table's 22px tile over the name on a 14% wash of its category hue). The bucket I tap washes sage
-(right) or coral with the shake (wrong), and on a miss the right one takes a
-2px sage ring for a moment before the next word. *Sort by* is a ⋯ value row
+table's 22px tile over the name on a 14% wash of its category hue). Sorting
+by verbs or adjectives, each bucket wears its group's colour — the one the
+tables' grammar notes use (u-verb teal, ru-verb terracotta, irregular red,
+い purple, な green) — as a 13% wash with the label in the group's ink, so a
+colour means one group everywhere (2026-12-02). A plain bucket I tap washes
+sage (right) or coral with the shake (wrong); a coloured one keeps its colour
+and says it with a 2px sage or coral ring and the ✓ / ✕ mark (a coral fill
+would blur into terracotta and red). On a miss the right one takes the sage
+ring. The card keeps one line for the English and no more; an exception's
+note sits under the buckets, over Next, so nothing above it moves. *Sort by* is a ⋯ value row
 offered only for this game, listing only the sorts the words can fill. Its
 Stats hue is clay.
 
