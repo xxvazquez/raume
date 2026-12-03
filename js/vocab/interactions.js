@@ -2456,7 +2456,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (!go) return;
         setAccountMenu(false);
         if (go.dataset.menuGo === 'account') openAccount();
-        else if (go.dataset.menuGo === 'customize') { const c = document.getElementById('customizeToggle'); if (c) c.click(); }
+        // A menu row opens its screen (already there: stays), never closes it
+        // the way the masthead glyph's second tap does.
+        else if (go.dataset.menuGo === 'customize') vocab.showCustomizePage();
         else if (go.dataset.menuGo === 'practice-settings') openPracticeScreen('settings');
         else if (go.dataset.menuGo === 'help') {
           // Help for the screen I'm on: on Practice, the Flashcards Help
@@ -2464,7 +2466,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           // (Before Practice has a title bar -- the sign-in choice -- the
           // reference Help instead of a tap that does nothing.)
           if (document.body.dataset.activePage === 'flashcards' && openPracticeScreen('help')) return;
-          const h = document.getElementById('helpToggle'); if (h) h.click();
+          vocab.showHelpPage();
         }
         else if (go.dataset.menuGo === 'signout') { const fc = window.RaumeStudy.flashcards; if (fc && fc.signOut) fc.signOut(); }
       });
