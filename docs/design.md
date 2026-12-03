@@ -530,9 +530,11 @@ and Help.
   desktop): a category header is 12px / 500 in secondary grey (`--muted`), inset
   16px to line up with the row content; a collapsed row title is 14px / 400 in
   `--ink` — the same size once the table is open; the phone's large screen title 28px.
-- **On a wide desktop window the list is a `--reading-w: 700px` centred column**
+- **On a wide desktop window the list is a centred `--column-w` (760px) column**
   (`.page-vocab`), not the full 1180px sheet — an inset list stays an inset
   list, closer to Apple's own measure than the 900px an earlier pass tried.
+  Every page shares that one column (Notes, Practice, Customize, Help), so
+  switching tabs never moves the content's edges.
   900px still read as stranded on the left rather than centred: the sheet's
   own white edge is nearly invisible against the page past the masthead, so
   the gap either side of a too-wide column doesn't register as "centred," just
@@ -785,7 +787,7 @@ and Help.
     like the Kana tab — the puzzle / game list on the left; Words, Start and
     Stats on the right — so the whole setup is in view and no half of the
     screen sits empty; narrower, one 560px column. The 640px game boards centre in
-    Practice's 900px column under the full-width toolbar. Never a
+    Practice's column under the full-width toolbar. Never a
     row of pills over the content (2026-09-28).
   - **Options sheet** (`.options-sheet`, opened by the sticky bar's `.options-btn`):
     an inset-grouped list on `--group-ground` — 13px sentence-case group headers
@@ -1091,7 +1093,7 @@ and Help.
   held in memory — so what a reader leaves open survives an actual reload,
   and everything starts collapsed for anyone who hasn't touched it yet:
   - **The page is on the grey ground** (`.page-customize`, like every other
-    page); content keeps its 720px reading width via `.page-customize > *`, so the
+    page); content keeps the shared `--column-w` via `.page-customize > *`, so the
     ground spans the sheet. Everything below is a borderless white `--radius-card` card.
   - **The table list** reads Section → category → table as one outline, as
     an iOS sidebar draws it: every row 44pt, back to back, closed by a
@@ -1353,10 +1355,10 @@ and Help.
   rule, here and in Library's filter). Wider: the title is visually hidden (the
   top bar names the page, as on the reference pages), segments leading and
   Settings / Help trailing on one row.
-- **Flashcards is one centred 900px column** past phone width — title bar,
+- **Flashcards is the one centred `--column-w` column** past phone width — title bar,
   tabs and every panel on the same edges (padding on
-  `#flashcardsPage`, so the inline-flex tabs line up too). Customize (720px)
-  and Help (680px) centre on their own widths the same way, so no page hugs
+  `#flashcardsPage`, so the inline-flex tabs line up too). Customize
+  and Help centre on the same column, so no page hugs
   the left edge of a wide window. **Library** fills
   that column — its rows are content-driven, not a proportional grid. Its
   filter (All vocabulary / My flashcards / Archived) runs full width with
