@@ -849,7 +849,7 @@ window.RaumeStudy.customize = (function () {
           ? e.target.closest(".cv-cat-new").previousElementSibling.querySelector("select") : null;
       if (catSel && cv()) {
         var catName = categoryValue(catSel);
-        if (catName) { try { cv().setTableCategory(catSel.dataset.table, catName); } catch (err) { window.alert(err.message); } }
+        if (catName) { try { cv().setTableCategory(catSel.dataset.table, catName); } catch (err) { window.RaumeStudy.shared.notice("Couldn’t move the table", err.message); } }
       }
     });
     host.addEventListener("keydown", function (e) {
@@ -952,7 +952,7 @@ window.RaumeStudy.customize = (function () {
         cvTarget.add = cvTarget.import = made.id;
         pendingFocus = ".cv-add-input";
       }
-      catch (err) { window.alert(err.message); }
+      catch (err) { window.RaumeStudy.shared.notice("Couldn’t make the table", err.message); }
     });
   }
   function readImportFile(host, fileInput) {

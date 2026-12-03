@@ -7836,6 +7836,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ios-confirm-group { background: var(--paper); } }
 .ios-confirm-msg { padding: 14px 20px; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; border-bottom: 1px solid var(--row-line); }
 .ios-confirm-msg p { margin: 0; }
+.ios-confirm-msg-only { border-bottom: 0; }   /* a notice: nothing under the message but OK, in its own group */
 .ios-confirm-msg .ios-confirm-title { margin-bottom: 4px; font-weight: 600; }
 .ios-confirm-destroy, .ios-confirm-cancel {
   appearance: none; border: 0; width: 100%; min-height: 56px; cursor: pointer;

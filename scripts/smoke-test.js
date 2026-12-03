@@ -2549,11 +2549,14 @@ async function main() {
     catField().value = "__new";
     catField().dispatchEvent(new window.Event("change", { bubbles: true }));
     const nameField2 = catField().closest(".cv-cat-field").nextElementSibling.querySelector(".cv-cat-name");
-    const alerted = []; const realAlert = window.alert; window.alert = m => alerted.push(m);
+    const realAlert = window.alert; let alerted = false; window.alert = () => { alerted = true; };
     nameField2.value = "vocabulary";
     nameField2.dispatchEvent(new window.Event("change", { bubbles: true }));
     window.alert = realAlert;
-    check("...but not a page's own name (Vocabulary): it says so and keeps the table where it was", cvNs.customTables().find(t => t.id === newTable.id).category === "Places" && /name of a page/.test(alerted[0] || ""));
+    const notice = document.querySelector(".ios-confirm");
+    check("...but not a page's own name (Vocabulary): an OK notice says so (never window.alert) and the table stays where it was", cvNs.customTables().find(t => t.id === newTable.id).category === "Places"
+      && !alerted && !!notice && /name of a page/.test(notice.textContent) && !notice.querySelector("#iosConfirmGo") && notice.querySelector("#iosConfirmCancel").textContent === "OK");
+    if (notice) notice.querySelector("#iosConfirmCancel").click();
     catField().value = "Small Words";
     catField().dispatchEvent(new window.Event("change", { bubbles: true }));
   }

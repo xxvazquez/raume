@@ -269,6 +269,8 @@ window.RaumeStudy.shared = (function () {
   // o.other: { confirm, onConfirm } -- a second, red choice under the first,
   // for the sheet that asks which of two ways to go (Sign out: keep my
   // unsent reports, or delete them).
+  // With no o.confirm it is a notice (see notice() below): the message and
+  // one OK in Cancel's place.
   function confirmSheet(o) {
     var old = document.querySelector(".ios-confirm");
     if (old) old.remove();
@@ -277,12 +279,12 @@ window.RaumeStudy.shared = (function () {
     host.className = "ios-confirm";
     host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="iosConfirmMsg">' +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg" id="iosConfirmMsg">' +
+      '<div class="ios-confirm-group"><div class="ios-confirm-msg' + (o.confirm ? "" : " ios-confirm-msg-only") + '" id="iosConfirmMsg">' +
       (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") +
       "<p>" + escapeHtml(o.message) + "</p></div>" +
-      '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" +
+      (o.confirm ? '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") +
       (o.other ? '<button type="button" class="ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" : "") + "</div>" +
-      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">Cancel</button></div>';
+      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button></div>";
     document.body.appendChild(host);
     function close() {
       document.removeEventListener("keydown", onKey);
@@ -293,10 +295,16 @@ window.RaumeStudy.shared = (function () {
     document.addEventListener("keydown", onKey);
     host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
     document.getElementById("iosConfirmCancel").addEventListener("click", close);
-    document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });
+    if (o.confirm) document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });
     if (o.other) document.getElementById("iosConfirmOther").addEventListener("click", function () { close(); o.other.onConfirm(); });
     document.getElementById("iosConfirmCancel").focus({ preventScroll: true });
   }
+
+  // Something went wrong (a sync that failed, a name that isn't allowed):
+  // the same sheet with what happened as its title, why in grey, and OK.
+  function notice(title, message) { confirmSheet({ title: title, message: message }); }
+  // The usual failed-write notice: what failed, and the reason if there is one.
+  function failNotice(title, e) { notice(title, (e && e.message) || "Check your connection and try again."); }
 
   // Undo, as in Mail: a small glass capsule near the bottom after an action
   // that's easy to make by mistake -- what happened, and Undo. It stays for
@@ -545,5 +553,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

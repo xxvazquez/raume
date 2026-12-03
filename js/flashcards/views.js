@@ -462,7 +462,7 @@ window.RaumeStudy.flashcards.views = (function () {
     } catch (e) {
       if (btn) btn.disabled = false;
       if (label) label.textContent = originalLabel;
-      window.alert("Couldn't update flashcards — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   }
   // Swipe a Library word left for its button's action (Pause, Restore or
@@ -524,7 +524,7 @@ window.RaumeStudy.flashcards.views = (function () {
     } catch (e) {
       btn.textContent = originalText;
       btn.disabled = false;
-      window.alert("Couldn't update flashcards — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   }
   // Category-wide "Add all": every not-yet-active word across every table in
@@ -555,7 +555,7 @@ window.RaumeStudy.flashcards.views = (function () {
     } catch (e) {
       btn.textContent = originalText;
       btn.disabled = false;
-      window.alert("Couldn't update flashcards — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   }
 
@@ -689,7 +689,7 @@ window.RaumeStudy.flashcards.views = (function () {
     // never loses the change -- this just makes sure a failure is reported
     // instead of vanishing as an unhandled rejection, like add/remove/delete.
     function reportSettingsError(e) {
-      window.alert("Saved on this device, but couldn't sync — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Saved on this device, but couldn’t sync", e);
     }
     // Saves run one after another, so two quick edits can't race each other.
     var saving = Promise.resolve();
@@ -947,7 +947,7 @@ window.RaumeStudy.flashcards.views = (function () {
     } catch (e) {
       btn.textContent = originalText;
       btn.disabled = false;
-      window.alert("Couldn't add this table to flashcards — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Couldn’t add this table to flashcards", e);
     }
   });
 

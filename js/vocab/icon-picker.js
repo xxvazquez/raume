@@ -92,7 +92,7 @@ window.RaumeStudy.iconPicker = (function () {
       var f = file.files && file.files[0];
       file.value = "";
       if (!f) return;
-      if (f.size > MAX_UPLOAD_BYTES) { window.alert("That image is too large — pick one under 512 KB."); return; }
+      if (f.size > MAX_UPLOAD_BYTES) { window.RaumeStudy.shared.notice("That image is too large", "Pick one under 512 KB."); return; }
       var reader = new FileReader();
       reader.onload = function () { downscale(String(reader.result), function (url) { if (url) finish(url); }); };
       reader.readAsDataURL(f);

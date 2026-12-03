@@ -1799,6 +1799,10 @@ tables (**Delete Table**) use it too; never the browser's `window.confirm`.
 With `safe: true`, for the rare sheet whose action destroys nothing (an
 account backup's **Save…**, its merging **Restore**), the button is the
 tinted semibold `.ios-confirm-go` instead of red.
+Something that went wrong (a failed sync, a name that isn't allowed, an
+image too large) is the same sheet as a notice (`shared.notice` /
+`failNotice`): what happened as the title, why in grey, and **OK** in
+Cancel's place; never the browser's `window.alert`.
 What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass capsule
 centred near the bottom (just above the tab bar on a phone), what happened
