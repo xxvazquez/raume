@@ -184,11 +184,11 @@ dot on it means something is off its default.
 | --------------------------------- | --------------------------------------------------------------------------- |
 | **Japanese / Furigana / English** | Hide a column (never both text columns)                                     |
 | **Romaji**                        | Every word's romaji under it, in every table. Off by default                |
-| **JLPT level**                    | **All levels**, or one level or several (N5 + N4, **Not on the lists**). Tables, topics and search keep to them |
+| **JLPT level**                    | One row; it opens **All levels**, or one level or several (N5 + N4, **Not on the lists**). Tables, topics and search keep to them |
 | **Cover answers**                 | Blanks the English (and the kanji readings); tap a row to reveal it         |
 | **Show polite**                   | Switches verbs to 〜ます. Only while the Verbs table is open                |
 | **Highlight progress**            | The Known green and Tricky amber washes, on or off together                 |
-| **Expand all · Print**            | Open every table; print the section or everything as A4                     |
+| **Expand all · Print**            | Open every table; **Print** opens **This section** or **Whole reference**, as A4 |
 | **On the rows**                   | What the colours mean (Known green, Tricky amber, Irregular red), and the + and ⋯ |
 
 ### Making it mine

@@ -869,7 +869,8 @@ stage of study shares one level (小学生 / 中学生 / 高校生 N4). Rows ren
 Options › JLPT level filter: `body[data-jlpt-filter]` in CSS, `.level-empty`
 on tables / headings / directory links left with none; the search's `n4`
 token) and a `.level-note` the ⓘ reads. Options › JLPT level is a
-checklist: `body[data-jlpt-filter="5,4"]`, rows outside it `.level-out`; per
+checklist on a page pushed inside the sheet (`.opt-page`, `showOptionsPage`
+in `interactions.js`; `#levelValue` names the choice on the main page): `body[data-jlpt-filter="5,4"]`, rows outside it `.level-out`; per
 device (`raume-jlpt-filter`, "5,4"). A custom row has no level of its own: at merge time
 (`custom-vocab.js` `builtInLevels`) it takes the level of the built-in word
 written the same, else of the one read the same when that reading has a

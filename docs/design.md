@@ -718,7 +718,12 @@ and Help.
   level is never shown: it's a filter (Options › JLPT level, the search's
   `n4`), never a colour. Several levels can be picked at once, so Options
   › JLPT level is a list of checkmark rows (All levels, N5 … N1, Not on
-  the lists, `.opt-check`), iOS's multi-select, not a pop-up row.
+  the lists, `.opt-check`), iOS's multi-select, not a pop-up row. It sits
+  one level down: the main page has one **JLPT level** row (the choice in
+  grey, "N5, N4", then a chevron) that pushes the checklist inside the
+  sheet, "‹ Options" leading and the page's name centred in the sheet's
+  bar; **Print** pushes the same way (This section / Whole reference).
+  Closing the sheet always reopens it on the main page.
 - **Controls library** — one set of components everywhere, tokens `--seg-track`,
   `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-on`, `--radius-button`:
   - **Chevron**: one glyph, `shared.js` `chevron("right" | "down" | "updown")`
