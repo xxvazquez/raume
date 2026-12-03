@@ -2720,7 +2720,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
     var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
     var total = p.links;
-    var field, msg, needEl, enEl, trailEl, kata = false, pendN = "", shownN = "";
+    var field, msg, needEl, trailEl, kata = false, pendN = "", shownN = "";
     function last() { return trail[trail.length - 1]; }
     function count() { setCount(countEl, Math.min(at + 1, total), total); }
     function render() {
@@ -2729,7 +2729,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-card fc-ss-card fc-wc-need">' +
         '<button type="button" class="fc-wc-info" aria-label="Word chain rules" aria-expanded="false">' + INFO_ICON + "</button>" +
         '<p class="fc-xw-tip-pop fc-wc-rules" role="note" hidden>' + WC_RULES + "</p>" +
-        '<p class="fc-ss-count">Starts with</p><p class="fc-wc-kana" lang="ja"></p><p class="fc-wc-en"></p></div>' +
+        '<p class="fc-ss-count">Starts with</p><p class="fc-wc-kana" lang="ja"></p></div>' +
         '<form class="fc-wc-form" autocomplete="off"><input class="fc-wc-field" type="text" lang="ja" aria-label="The next word, in romaji or kana"' +
         ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
         '<span class="fc-wc-script" role="group" aria-label="Type in">' +
@@ -2740,18 +2740,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       field = boardEl.querySelector(".fc-wc-field");
       msg = boardEl.querySelector(".fc-wc-msg");
       needEl = boardEl.querySelector(".fc-wc-kana");
-      enEl = boardEl.querySelector(".fc-wc-en");
       trailEl = boardEl.querySelector(".fc-wc-trail");
       showNeed();
     }
     function showNeed() {
       var w = last();
       count();
+      // The word the kana comes from is the trail's last chip (its last
+      // kana underlined, its English under it), scrolled into view.
       needEl.textContent = w.tail;
-      // The word the kana comes from (its last kana underlined, as in the
-      // trail) and what it means -- "means" so an English that's itself a
-      // word (英語, "English") never reads as a label.
-      enEl.innerHTML = '<span lang="ja">' + chainWordHtml(w, true) + "</span> means “" + esc(w.clue) + "”";
       trailEl.scrollLeft = trailEl.scrollWidth;
     }
     function say(text, cls) {

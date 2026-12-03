@@ -549,8 +549,8 @@ confetti; reduced motion is honoured.
   Romaji turns into kana as I type; **あ | ア** picks the script.
 - Any word in the whole vocabulary counts, except a particle (は, から);
   *Words from* picks the first word and the hints.
-- The card under the trail: the kana to start with, and the last word with
-  what it means (英語 means “English”).
+- The trail's last chip is the word to follow, with what it means; the card
+  under it shows the kana to start with.
 - On a phone, typing scrolls the game's toolbar to the top, so the trail,
   card and field all sit above the keyboard.
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ

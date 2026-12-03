@@ -1707,8 +1707,9 @@ the chain so far is a sideways-scrolling row of white chips
 (`--control-lift`, 14px corners) — the written form at 17px, kanji with
 their furigana, the kana it links on in the section tint, semibold
 (in the furigana when that's where it is) — the newest sliding in from the right. Under it Speed sort's card:
-a quiet "Starts with", the kana at 44px in `--section-strong`, the last
-word and its English as one grey line, and a bare ⓘ in its corner opening
+a quiet "Starts with", the kana at 44px in `--section-strong` (the word
+it comes from is the trail's last chip, so the card doesn't repeat it),
+and a bare ⓘ in its corner opening
 the rules as a glass note. Then the field: a 44px white capsule like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.

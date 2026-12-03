@@ -5985,7 +5985,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-ss-was) { box-shadow: 0 0 0 2px var(--right); }
 .fc-ss-bucket[data-group].fc-mt-wrong { box-shadow: 0 0 0 2px var(--wrong); }
 /* Word chain's finish card sets the whole chain as one wrapping line. */
-.fc-wc-en { margin: 0; color: var(--muted); font-size: var(--fs-small); text-align: center; }
 /* The finished chain: a white inset-grouped card under the result card,
    Settings' tiled rows -- hairlines inset to the text, not the tile. */
 .fc-wc-chain { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
@@ -6028,7 +6027,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    room above the reading as under the word. */
 .fc-mt-jp { display: flex; align-items: center; }
 /* The kana a word links on: the section tint, in the word or its furigana. */
-:is(.fc-wc-chip, .fc-wc-chain, .fc-wc-en) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
+:is(.fc-wc-chip, .fc-wc-chain) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
 .fc-wc-chip-new { animation: fc-wc-in var(--dur-feedback) var(--ease-decel); }
 @keyframes fc-wc-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .fc-wc-need { position: relative; }
@@ -6076,7 +6075,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc.fc-wc-typing { min-height: 100vh; }
 /* A word with furigana inside a line of text, or beside a kana-only word,
    sits on the text's baseline. */
-:is(.fc-wc-en, .fc-wc-msg, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-mt-col) .jpword { vertical-align: baseline; }
+:is(.fc-wc-msg, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-mt-col) .jpword { vertical-align: baseline; }
 .fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
