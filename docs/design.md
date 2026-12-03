@@ -531,8 +531,8 @@ and Help.
   A header is always one step below the rows it labels, as in iOS / macOS lists.
   The same voice runs through the rest of the app: Practice › Library (a table
   row is the 28px tile + a 14px title + its progress, its category header the
-  12px grey label), the Customize page (category titles 12px grey, name fields
-  14px, the tile on each row) and the Kana picker (each script's name is the grey
+  12px grey label), the Customize page (an outline: section and category rows
+  15px ink, table name fields 14px, the tile on each table row) and the Kana picker (each script's name is the grey
   header above one white card of rows). Card titles that carry a description
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
   review (a synthetic table with no table id, so no tile) — stay 15px / 500 in
@@ -1061,10 +1061,15 @@ and Help.
   - **The page is on the grey ground** (`.page-customize`, like every other
     page); content keeps its 720px reading width via `.page-customize > *`, so the
     ground spans the sheet. Everything below is a borderless white `--radius-card` card.
-  - **The table list** reads Section → category → table as list rows: a
-    section-level heading (`.cz-section-label`) and a category heading
-    (`.cz-group-title`, the 12px grey header voice), each closed by an inset
-    hairline. As in iOS Settings a row is plain ink with its table count as a
+  - **The table list** reads Section → category → table as one outline, as
+    an iOS sidebar draws it: every row 44pt, back to back, closed by a
+    hairline; the section row (`.cz-section-label`) and category row
+    (`.cz-group-title`) both 15px ink, depth shown by the indent (a category
+    16px in, a table 16px further -- on a phone, at its category's indent,
+    so the longest names still fit), each hairline starting where its row's
+    content does. A row without a drag grip keeps the grip's column empty
+    (`--cz-grip`), so every count and chevron stands in one column; a name
+    too long for its field ends in an ellipsis. As in iOS Settings a row is plain ink with its table count as a
     trailing secondary value and a chevron that points right while closed and
     turns down when open (`.disclosure-caret`, shared by every collapsible row
     on the page) — no coloured marker bars. A section with more than one category (Vocabulary's eight)
@@ -1072,9 +1077,7 @@ and Help.
     eyebrow above them; a section that's just one category sharing the
     section's own name (none since Grammar folded into Vocabulary) skips the redundant
     eyebrow-then-identical-row and renders as a single merged heading instead
-    (`.cz-group-title-solo`), sized and weighted identically to the eyebrow
-    (`--fs-subhead`/500) since both are playing the same "top of a section"
-    role and need to read as one consistent level, not two different sizes.
+    (`.cz-group-title-solo`) at the section's level.
     The 2 top-level rows (Vocabulary/Kanji) sit inside one
     shared card (`.cz-groups`), iOS Settings grouped-list style — each row's
     own bottom hairline is the only separator between rows (no divider after
