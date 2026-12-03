@@ -178,6 +178,28 @@ async function main() {
   const gakkou = kd.itemsFor(["hira-sokuon"]).find(it => it.romaji === "gakkou");
 
   if (want("reference")) {
+  console.log("Sentences break where a teacher would");
+  (() => {
+    const v = window.RaumeStudy.vocab;
+    const phrases = row => {
+      const html = v.phraseWrap(v.jpGroupedHtml(v.phraseSegments(row), { plain: true }));
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      box.querySelectorAll("rt, rp").forEach(n => n.remove());
+      return [...box.childNodes].map(n => n.nodeName === "BR" ? "/" : n.nodeName === "WBR" ? "|" : n.textContent).join("");
+    };
+    const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).filter(r => Array.isArray(r.tiles));
+    const of = id => phrases(rows.find(r => r.id === id));
+    check("a sentence breaks only between phrases: never before an ending, an auxiliary or after この / もう; a new utterance on its own line",
+      of("v1152") === "高い！/もう少し|安いの、|ある？"
+      && rows.some(r => phrases(r) === "大学で|日本語を|べんきょうしています。")
+      && rows.some(r => phrases(r) === "もう少し|ゆっくり|話してください。")
+      && rows.some(r => phrases(r) === "すみません、|このかばんは|いくらですか。"));
+    // 22px on a 375px phone beside the speaker column holds 13 characters:
+    // a phrase longer than 12 would overflow the line, since it never breaks.
+    const long = rows.map(phrases).filter(p => p.split(/[|/]/).some(x => x.length > 12));
+    check("every sentence's phrases fit a phone line (12 characters at most) -- " + (long[0] || "all fit"), long.length === 0);
+  })();
   console.log("Tables build their rows on open");
   (() => {
     const v = window.RaumeStudy.vocab, input = document.getElementById("tableSearch");
@@ -5865,6 +5887,12 @@ async function main() {
     return !!mnFirst && document.querySelectorAll("#fcPanelGames .fc-mn-choices .fc-mn-choice").length === 3
       && !document.querySelector("#fcPanelGames .fc-sb-answer") && !document.querySelector("#fcPanelGames .fc-sb-clue")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
+  })());
+  check("Meaning's sentence stands on the ground, no card, its speaker in a column of its own beside it", (() => {
+    const q = document.querySelector("#fcPanelGames .fc-mn-q");
+    const say = q && q.querySelector(":scope > .fc-mn-say");
+    return !!q && !q.closest(".fc-ls-card") && !q.classList.contains("fc-ls-card")
+      && !!q.querySelector(":scope > .fc-mn-jp") && (!say || !q.querySelector(".fc-mn-jp .fc-mn-say"));
   })());
   check("a wrong meaning: ✕ on yours, ✓ on the right one, still no romaji, one speaker only, and Next", (() => {
     const wrong = (mnFirst.meaning.answer + 1) % 3;
