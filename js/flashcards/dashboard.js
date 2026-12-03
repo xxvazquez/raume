@@ -1991,7 +1991,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       rerender();
     } catch (e) {
       if (pause) pause.disabled = false;
-      window.alert("Couldn't update flashcards — " + (e.message || "check your connection and try again."));
+      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   });
 
