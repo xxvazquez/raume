@@ -2146,12 +2146,15 @@ async function main() {
   check("no hide-section button", !document.querySelector(".hide-section"));
   check("no table-pick checkboxes", !document.querySelector(".table-pick"));
 
+  // The reference sheet's print block (other screens, notes among them,
+  // have print blocks of their own).
+  const refPrintMedia = () => allCssRules.find(r => r.media && /^print$/.test(r.media.mediaText) && [...r.cssRules].some(x => x.selectorText === ".vocab td"));
   check("print gives furigana room by raising the shared first-line geometry (--row-top), not a padding that would break the one-line row", (() => {
     // Word rows keep the screen's --row-top / --l1 geometry in print so the
     // word and the English's first line stay on one line; print only grows
     // the room above that line. A uniform padding-top on .vocab td (or a
     // .vocab td.jp override) would pull the two apart.
-    const printMedia = allCssRules.find(r => r.media && /^print$/.test(r.media.mediaText));
+    const printMedia = refPrintMedia();
     if (!printMedia) return false;
     const printRules = [...printMedia.cssRules];
     const screenBase = allCssRules.find(r => !((r.parentRule || {}).media) && r.selectorText === ".vocab:not(.vocab-sentences)");
@@ -2164,7 +2167,7 @@ async function main() {
       && !printRules.some(r => r.selectorText === ".vocab td.jp");
   })());
   check("print adds a vertical hairline between columns (not on screen)", (() => {
-    const printMedia = allCssRules.find(r => r.media && /^print$/.test(r.media.mediaText));
+    const printMedia = refPrintMedia();
     const printRule = printMedia && [...printMedia.cssRules].find(r => r.selectorText === ".vocab :is(th, td):not(:first-child)");
     const screenRule = allCssRules.find(r => !((r.parentRule || {}).media) && r.selectorText === ".vocab :is(th, td):not(:first-child)");
     return !!printRule && parseFloat(printRule.style.borderLeft) > 0 && /solid/.test(printRule.style.borderLeft) && !screenRule;
@@ -2946,6 +2949,23 @@ async function main() {
       speech.speak = t => { said = t; };
       try { btn.click(); } finally { speech.speak = orig; }
       return said === "まちです" && btn.getAttribute("aria-label") === "Play 町です";
+    })());
+    check("a note's words that raume has are underlined -- across its spaces -- but never a particle, a clock time or a name's first kana", (() => {
+      const spot3 = document.createElement("p");
+      host.appendChild(spot3);
+      nh.showLessonHtml('<html><head><meta name="raume-note" content="1"></head><body><article class="rn"><section class="rn-sec" data-tile="blue">' +
+        '<h2 class="rn-sec-head">Day</h2><div class="rn-st"><div class="rn-jp">わたしは 7じに おきます。しごとに いきます。ごちそうさま でした。たつおさん</div></div></section></article></body></html>', spot3);
+      const words = [...host.querySelectorAll(".rn")[1].querySelectorAll(".nw")].map(w => w.textContent.replace(/\s+/g, ""));
+      const ok = ["わたし", "おきます", "しごと", "いきます", "ごちそうさまでした"].every(w => words.includes(w))
+        && !words.some(w => /^[はに]$|じ|たつ/.test(w));
+      const w = [...host.querySelectorAll(".rn")[1].querySelectorAll(".nw")].find(x => x.textContent === "しごと");
+      w.click();
+      const pop = document.querySelector(".nw-pop");
+      const opens = !!pop && /しごと|仕事/.test(pop.textContent) && !!pop.querySelector(".nw-open[data-open][data-table]");
+      document.body.click();
+      const closed = !document.querySelector(".nw-pop");
+      host.querySelectorAll(".rn")[1].remove();
+      return ok && opens && closed;
     })());
     check("every speaker reads a clock time, minutes and an age with the counter's own reading (7じ しちじ, 4じ よじ, 20ぷん にじゅっぷん, 18さい じゅうはっさい)", (() => {
       const box = document.createElement("article");

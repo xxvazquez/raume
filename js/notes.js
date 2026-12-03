@@ -563,6 +563,7 @@ window.RaumeStudy.notes = (function () {
     labelRows(body);
     tipGlyphs(body);
     into.replaceWith(body);
+    linkWords(body);
     body.addEventListener("click", onLessonClick);
     body.addEventListener("keydown", function (e) {
       if (body.classList.contains("rn-editing")) {
@@ -814,6 +815,8 @@ window.RaumeStudy.notes = (function () {
     var bar = hostEl.querySelector(".notes-findbar");
     if (bar) bar.hidden = true;
     setRomaji(null);
+    closeWordPop();
+    unlinkWords(body);
     body.querySelectorAll(".rn-sec").forEach(function (sec) { setSec(sec, true); });
     body.querySelectorAll(".rn-fold").forEach(function (f) { setFold(f, true); });
     editables(body).forEach(function (el) {
@@ -1218,6 +1221,221 @@ window.RaumeStudy.notes = (function () {
     });
     return ids;
   }
+  // ---------------------------------------------------------------------
+  // Words in a note that raume's tables have: a dotted underline, and a tap
+  // opens the word (reading, meaning, speaker) with Open in Vocabulary.
+  // Matched as the note is drawn, longest word first, never stored in the
+  // note. Left plain: numbers, counters, clock times and dates (Numbers &
+  // Counting, Days of the Month, Hours, Minutes), particles, one-kana
+  // words, and words I already know (the tables' Known).
+  // ---------------------------------------------------------------------
+  var LINK_SKIP_CATEGORY = "Numbers & Counting";
+  var LINK_SKIP_TABLES = { 9: true, 26: true, 30: true, 31: true }; // Particles, Days of the Month, Hours, Minutes
+  var LINK_SKIP_IN = "rt, rp, a, button, code, pre, input, textarea, .nw, .rn-ro, .rn-en, .rn-ex-ro, .rn-ex-en, .rn-lrow-l, .rn-sec-head, .rn-fold-head, .rw-tg-h, [contenteditable='true'], [contenteditable='plaintext-only']";
+  var HAS_JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
+  var KANA_ONLY = /^[\u3040-\u30ff]+$/;
+  var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";
+  function segsPlain(jp) { return (jp || []).map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""); }
+  function segsReading(jp) { return (jp || []).map(function (g) { return g.kanji ? (g.reading || g.kanji) : (g.text || g.p || ""); }).join(""); }
+  function linkIndex() {
+    var map = {}, longest = 0, tables = {};
+    var tc = window.RaumeStudy.tableCustom, vidx = fc.vocabIndex || {};
+    function add(form, id) {
+      form = normWord(form);
+      if (!form || /[0-9０-９〜~]/.test(form) || (form.length < 2 && KANA_ONLY.test(form))) return;
+      var ids = map[form] || (map[form] = []);
+      if (ids.indexOf(id) === -1) ids.push(id);
+      if (form.length > longest) longest = form.length;
+    }
+    (window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences" || t.category === LINK_SKIP_CATEGORY || LINK_SKIP_TABLES[t.id]) return;
+      if (tc && tc.isHidden && tc.isHidden(t.id)) return;
+      t.rows.forEach(function (row) {
+        if (!row.id) return;
+        tables[row.id] = t;
+        var jps = row.type === "verb-pair" ? (row.forms || []).map(function (f) { return f.jp; }) : [row.jp];
+        if (row.type === "verb-pair" && vidx.verbFormsOf) {
+          // A conjugated form needs three characters at least: した or
+          // でて alone is too often the end of something else.
+          (vidx.verbFormsOf(row, segsPlain, segsReading) || []).forEach(function (f) {
+            if (segsReading(f.jp).length > 2) jps.push(f.jp);
+          });
+        }
+        jps.forEach(function (jp) {
+          if (!jp) return;
+          add(segsPlain(jp), row.id);
+          add(segsReading(jp), row.id);
+        });
+      });
+    });
+    return { map: map, longest: longest, tables: tables };
+  }
+  // Underlines the words of `root` (a drawn lesson or written note). Each
+  // element's own text and ruby are read as one line, so a word split by
+  // its furigana (<ruby>高<rt>たか</rt></ruby>い) still matches; a word never
+  // spans two elements.
+  function linkWords(root) {
+    if (!root) return;
+    var idx = linkIndex();
+    if (!idx.longest) return;
+    var v = vocab(), known = v.knownWordTest ? v.knownWordTest() : function () { return false; };
+    var parents = [], seen = new Set();
+    var walker = document.createTreeWalker(root, 4), t;
+    while ((t = walker.nextNode())) {
+      var par = t.parentElement;
+      if (!par || seen.has(par) || !HAS_JAPANESE.test(t.nodeValue)) continue;
+      if (par.closest(LINK_SKIP_IN)) continue;
+      // Text inside a ruby's base belongs to the ruby's parent's line.
+      var line = par.tagName === "RUBY" ? par.parentElement : par;
+      if (!line || seen.has(line) || line.closest(LINK_SKIP_IN)) continue;
+      seen.add(par); seen.add(line);
+      parents.push(line);
+    }
+    parents.forEach(function (line) { linkLine(line, idx, known); });
+  }
+  function linkLine(line, idx, known) {
+    // The line as units -- one per character of its own text, one per
+    // ruby -- read without its spaces, since a lesson note spaces its
+    // phrases (ごちそうさま でした is one expression). Another element in
+    // the line (a bold particle) ends a word.
+    var units = [], cs = "", unitAt = [], first = [], last = [];
+    function push(u, text) {
+      units.push(u);
+      for (var k = 0; k < text.length; k++) {
+        unitAt.push(units.length - 1); first.push(k === 0); last.push(k === text.length - 1);
+      }
+      cs += text;
+    }
+    Array.prototype.forEach.call(line.childNodes, function (n) {
+      if (n.nodeType === 3) {
+        for (var k = 0; k < n.nodeValue.length; k++) {
+          if (/\s/.test(n.nodeValue.charAt(k))) units.push({ node: n, at: k, space: true });
+          else push({ node: n, at: k }, n.nodeValue.charAt(k));
+        }
+      } else if (n.nodeType === 1 && n.tagName === "RUBY") {
+        var base = Array.prototype.filter.call(n.childNodes, function (c) { return !(c.nodeType === 1 && /^(RT|RP)$/.test(c.tagName)); })
+          .map(function (c) { return c.textContent; }).join("").replace(/\s+/g, "");
+        push({ node: n, ruby: true }, base || "\u0000");
+      } else {
+        push({ node: n, stop: true }, "\u0000");
+      }
+    });
+    var hits = [], i = 0;
+    while (i < cs.length) {
+      var hit = null, len;
+      if (first[i]) {
+        for (len = Math.min(idx.longest, cs.length - i); len > 1 || (len === 1 && !KANA_ONLY.test(cs.charAt(i))); len--) {
+          if (!last[i + len - 1]) continue;
+          var ids = idx.map[cs.substr(i, len)];
+          // Two kana run straight on into more kana are likely part of a
+          // longer word or a name (たつ in たつおさん), unless a particle
+          // follows (うちに).
+          if (ids && len === 2 && KANA_ONLY.test(cs.substr(i, 2)) && /[\u3040-\u309f]/.test(cs.charAt(i + 2)) && LINK_PARTICLE_NEXT.indexOf(cs.charAt(i + 2)) === -1) ids = null;
+          if (ids) { hit = ids; break; }
+        }
+      }
+      if (!hit) { i++; continue; }
+      // A word I know is passed over whole -- no smaller word inside it lights up.
+      var fresh = hit.filter(function (id) { return !known(id); });
+      if (fresh.length) hits.push({ from: unitAt[i], to: unitAt[i + len - 1], ids: hit });
+      i += len;
+    }
+    // Last first: wrapping a word splits its text node, and the part left
+    // behind keeps the earlier offsets.
+    for (var h = hits.length - 1; h >= 0; h--) {
+      var a = units[hits[h].from], b = units[hits[h].to];
+      var range = document.createRange();
+      if (a.ruby) range.setStartBefore(a.node); else range.setStart(a.node, a.at);
+      if (b.ruby) range.setEndAfter(b.node); else range.setEnd(b.node, b.at + 1);
+      var span = document.createElement("span");
+      span.className = "nw";
+      span.setAttribute("role", "button");
+      span.setAttribute("tabindex", "0");
+      span.dataset.ids = hits[h].ids.join(" ");
+      try { range.surroundContents(span); } catch (e) { /* a stray element in the way: left plain */ }
+    }
+  }
+  // Undoes linkWords (before editing: the note's own HTML never gets them).
+  function unlinkWords(root) {
+    if (!root) return;
+    root.querySelectorAll(".nw").forEach(function (w) { w.replaceWith.apply(w, Array.prototype.slice.call(w.childNodes)); });
+    root.normalize();
+  }
+  // The word's popover: the tables' popover (.role-pop) under the word
+  // (over it when there's no room), one entry per row it could be.
+  var wordPop = null, wordPopOwner = null;
+  function closeWordPop() {
+    if (!wordPop) return false;
+    wordPop.remove();
+    wordPop = null;
+    if (wordPopOwner) wordPopOwner.classList.remove("nw-on");
+    wordPopOwner = null;
+    return true;
+  }
+  function openWordPop(w) {
+    var again = wordPopOwner === w;
+    closeWordPop();
+    if (again) return;
+    var v = vocab(), idx = fc.vocabIndex || {}, tc = window.RaumeStudy.tableCustom;
+    var tables = linkIndex().tables;
+    var html = w.dataset.ids.split(" ").map(function (id) {
+      var row = idx.getRawVocabRow ? idx.getRawVocabRow(id) : null, t = tables[id];
+      if (!row || !t) return "";
+      var form = row.type === "verb-pair" ? row.forms[0] : row;
+      var name = (tc && tc.nameOf && tc.nameOf(t.id)) || t.title;
+      var jp = v.jpGroupedHtml ? v.jpGroupedHtml(form.jp) : esc(segsPlain(form.jp));
+      return '<div class="nw-entry">' +
+        '<div class="nw-word"><span class="nw-jp" lang="ja">' + jp + "</span>" +
+        '<button type="button" class="nw-say" data-say="' + esc(v.jpSpokenOf ? v.jpSpokenOf(form.jp) : segsReading(form.jp)) + '" aria-label="Play ' + esc(segsPlain(form.jp)) + '">' + SPEAKER_ICON + "</button></div>" +
+        (form.romaji ? '<div class="nw-ro">' + esc(form.romaji) + "</div>" : "") +
+        '<div class="nw-en">' + esc(row.english || "") + (row.enNote ? ' <span class="nw-note">' + esc(row.enNote) + "</span>" : "") + "</div>" +
+        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '">Open in Vocabulary<span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
+    }).join("");
+    if (!html) return;
+    wordPop = document.createElement("div");
+    wordPop.className = "role-pop nw-pop";
+    wordPop.setAttribute("role", "dialog");
+    wordPop.setAttribute("aria-label", shownText(w));
+    wordPop.innerHTML = html;
+    document.body.appendChild(wordPop);
+    var r = w.getBoundingClientRect();
+    var pw = wordPop.offsetWidth, ph = wordPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, window.innerWidth - pw - 8));
+    var below = r.bottom + ph + 10 <= window.innerHeight - 8 || r.top - ph - 10 < 8;
+    wordPop.style.left = left + "px";
+    wordPop.style.top = (below ? r.bottom + 10 : r.top - ph - 10) + "px";
+    wordPop.style.setProperty("--arrow-x", (r.left + r.width / 2 - left) + "px");
+    wordPop.classList.toggle("role-pop-below", below);
+    w.classList.add("nw-on");
+    wordPopOwner = w;
+    wordPop.addEventListener("click", function (e) {
+      var say = e.target.closest(".nw-say");
+      if (say) { e.stopPropagation(); if (shared.speech) shared.speech.speak(say.dataset.say); return; }
+      var open = e.target.closest(".nw-open");
+      if (!open) return;
+      e.stopPropagation();
+      closeWordPop();
+      if (v.openWordFromNote) v.openWordFromNote(open.dataset.open, open.dataset.table);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var w = e.target && e.target.closest && e.target.closest(".nw");
+    if (w && hostEl && hostEl.contains(w)) {
+      // Not the line's own tap (romaji, uncover): the word answers it.
+      e.stopPropagation();
+      openWordPop(w);
+      return;
+    }
+    if (wordPop && !wordPop.contains(e.target)) closeWordPop();
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && closeWordPop()) return;
+    var w = (e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("nw") ? e.target : null;
+    if (w) { e.preventDefault(); e.stopPropagation(); openWordPop(w); }
+  }, true);
+  document.addEventListener("scroll", function () { closeWordPop(); }, { passive: true, capture: true });
+  window.addEventListener("resize", function () { closeWordPop(); });
+
   function wordLabel(id) {
     var row = fc.vocabIndex && fc.vocabIndex.getRawVocabRow ? fc.vocabIndex.getRawVocabRow(id) : null;
     var jp = row ? (row.type === "verb-pair" ? row.forms[0].jp : row.jp) : null;
@@ -1742,6 +1960,7 @@ window.RaumeStudy.notes = (function () {
         hostEl.querySelector("#notesEdit").hidden = false;
         if (writeNext === want) { writeNext = null; startWriting(note, rec); return; }
         writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)); } });
+        linkWords(hostEl.querySelector(".rw-read"));
         return;
       }
       if (isKitOriginal(doc)) fromKit(doc);

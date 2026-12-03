@@ -2316,6 +2316,48 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .rn-st .rn-jp, .rn-no-english .rn-en, .rn-quiz .rn-jp { transition: none; }
 }
+/* A word in a note that's in raume's tables (notes.js linkWords): a quiet
+   dotted underline in the Notes tint, and a tap opens it in the tables'
+   popover -- the word, its reading and meaning, a speaker, and Open in
+   Vocabulary, which shows its row lit for a moment (.row-found). */
+.nw {
+  cursor: pointer; border-radius: 4px;
+  -webkit-text-decoration-line: underline; text-decoration-line: underline;
+  -webkit-text-decoration-style: dotted; text-decoration-style: dotted;
+  -webkit-text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent); text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent);
+  text-decoration-thickness: 1.5px; text-underline-offset: .3em;
+}
+.nw-on { background: var(--section-soft); }
+.nw:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+.role-pop.nw-pop { width: min(300px, calc(100vw - 16px)); max-width: none; padding: 10px 14px 0; white-space: normal; }
+.nw-entry + .nw-entry { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--row-line); }
+.nw-word { display: flex; align-items: center; min-height: 32px; }
+.nw-jp { font-family: var(--font-jp); font-size: 20px; line-height: 1.35; }
+.nw-jp rt { font-size: 11px; color: var(--furigana, var(--muted)); }
+.nw-say {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px -14px -6px auto;
+  padding: 0; border: 0; background: none; color: var(--tint); cursor: pointer;
+}
+.nw-say svg { width: 16px; height: 16px; }
+.nw-ro { font-size: var(--fs-romaji); font-style: italic; color: var(--romaji, var(--muted)); line-height: 1.3; }
+.nw-en { margin: 2px 0 8px; font-size: var(--fs-english); color: var(--ink-2); line-height: 1.35; }
+.nw-note { color: var(--faint); }
+.nw-open {
+  display: flex; align-items: center; gap: 6px; width: calc(100% + 28px); min-height: 44px; margin: 0 -14px; padding: 0 14px;
+  border: 0; border-top: 1px solid var(--row-line); background: none; font: inherit; font-size: var(--fs-body); color: var(--tint);
+  text-align: left; cursor: pointer;
+}
+.nw-open:active { opacity: .55; }
+.nw-table { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--faint); }
+.nw-open .rn-chev { color: var(--faint); }
+.vocab-bar > .note-back { flex: none; min-height: 44px; margin: -6px 2px -6px -5px; white-space: nowrap; }
+.note-back[hidden] { display: none; }
+#vocabulary tbody tr.row-found > td { animation: row-found 2s var(--ease-out); }
+@keyframes row-found {
+  0%, 35% { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--tint) 22%, transparent); }
+  100% { box-shadow: inset 0 0 0 100vmax transparent; }
+}
+@media print { .nw { text-decoration: none; } .note-back { display: none !important; } }
 /* Print a note (⋯ › Print, or Save as PDF from the print sheet): only the
    note, whole and open, on the A4 page -- its title and date line, then
    every section and fold unfolded, every covered line, reading and search
