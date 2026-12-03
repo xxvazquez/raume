@@ -279,6 +279,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function showSection(name, opts) {
     opts = opts || {};
     closeKanjiSheet();
+    setNoteBack(null);
     if (vocab.clearSearchQuery) vocab.clearSearchQuery();
     applyTableOrder();
     document.body.dataset.activeSection = name;
@@ -1026,6 +1027,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   function showStandalonePage(which) {
     closeKanjiSheet();
+    if (which !== 'vocab') setNoteBack(null);
     var ids = { vocab: 'vocabPage', flashcards: 'flashcardsPage', notes: 'notesPage', customize: 'customizePage', help: 'helpPage' };
     Object.keys(ids).forEach(function (k) {
       var el = document.getElementById(ids[k]);
@@ -1095,6 +1097,67 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     markActiveNav(null);
     if (setHash('help', opts.fromRoute)) utilityDepth++;
     window.scrollTo({ top: 0 });
+  };
+
+  // A word tapped in a note (notes.js linkWords): its table opens with the
+  // row brought into view and lit for a moment, under a "‹ Notes" that
+  // takes me back to the note where I left it -- a pushed screen, as Help
+  // is. Going anywhere else from here (a tab, another page) drops it.
+  var noteOrigin = null; // var, not let: showSection can run before this line does
+  function setNoteBack(origin) {
+    noteOrigin = origin;
+    let back = document.getElementById('noteBack');
+    if (!origin) { if (back) back.hidden = true; return; }
+    if (!back) {
+      back = document.createElement('button');
+      back.type = 'button';
+      back.id = 'noteBack';
+      back.className = 'fc-back note-back';
+      back.innerHTML = UTILITY_BACK_ICON + 'Notes';
+      // Leading the sticky search bar, so it stays in reach at the row.
+      const bar = document.querySelector('#vocabPage .vocab-bar');
+      if (!bar) return;
+      bar.insertBefore(back, bar.firstChild);
+      back.addEventListener('click', leaveForNote);
+    }
+    back.hidden = false;
+  }
+  function leaveForNote() {
+    const from = noteOrigin;
+    if (!from) return;
+    // Back where the note was: once it's drawn again (it loads from the
+    // device copy), at the place I tapped the word.
+    const restore = function () {
+      let tries = 0;
+      (function again() {
+        const room = document.documentElement.scrollHeight - window.innerHeight;
+        if (room >= from.y || ++tries > 30) { window.scrollTo(0, Math.min(from.y, Math.max(0, room))); return; }
+        setTimeout(again, 50);
+      })();
+    };
+    if (location.hash === '#table-' + from.table) {
+      const once = function () { window.removeEventListener('popstate', once); restore(); };
+      window.addEventListener('popstate', once);
+      history.back();
+    } else {
+      try { history.replaceState(null, '', '#' + from.hash); } catch (e) { /* the route below still runs */ }
+      routeFromHash();
+      restore();
+    }
+  }
+  vocab.openWordFromNote = function (vocabId, tableId) {
+    const origin = { hash: (location.hash || '').replace(/^#/, '') || 'notes', y: window.scrollY || 0, table: String(tableId) };
+    const section = document.querySelector('#vocabulary .table-section[data-table="' + tableId + '"]');
+    if (!section) return;
+    goToTable(tableId);
+    setNoteBack(origin);
+    const row = section.querySelector('tbody tr[data-vocab-id="' + vocabId + '"]');
+    if (!row) return;
+    row.scrollIntoView({ block: 'center' });
+    row.classList.remove('row-found');
+    void row.offsetWidth; // restart the fade if it's the same row again
+    row.classList.add('row-found');
+    setTimeout(function () { row.classList.remove('row-found'); }, 2000);
   };
 
   // "Show polite" only does anything to verb tables (only the Verbs table has

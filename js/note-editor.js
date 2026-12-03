@@ -270,7 +270,8 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll("rt").forEach(function (n) { n.remove(); });
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
-    c.querySelectorAll(".rw-img-open").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
+    // .nw: a word Notes links to Vocabulary while I read (notes.js linkWords).
+    c.querySelectorAll(".rw-img-open, .nw").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
     c.querySelectorAll(".rw-open, .rw-img-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);
