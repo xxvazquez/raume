@@ -2972,7 +2972,7 @@ async function main() {
   check("clicking the menu button opens it", drinksSectionFc.querySelector(".section-menu-list").hidden === false && fcMenuBtn.getAttribute("aria-expanded") === "true");
   const addTableBtn = drinksSectionFc.querySelector(".section-menu-list .fc-add-table-btn");
   check("the menu holds an \"Add to flashcards\" action for this table", !!addTableBtn && addTableBtn.dataset.table === "2");
-  check("no \"Manage rows\" mode left to find -- the eye icon is just always there", !document.querySelector(".manage-rows-toggle"));
+  check("no \"Manage rows\" mode left to find -- Hide row is always in the hold menu", !document.querySelector(".manage-rows-toggle"));
   document.body.click();
   check("clicking elsewhere dismisses the menu", drinksSectionFc.querySelector(".section-menu-list").hidden === true);
   check("no element relies on an inline style=\"\" attribute, even after rendering the new controls", document.querySelectorAll("[style]").length === 0);
