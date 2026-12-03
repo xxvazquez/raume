@@ -5947,6 +5947,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-xw-actions .fc-fb-streak.fc-fb-hot { padding: 0 8px; background: color-mix(in srgb, var(--section) 14%, var(--paper)); }
   .fc-xw-actions .fc-ws-count { padding: 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
+  /* Word chain alone also carries Hint: six items were one too many, so
+     its streak steps out on a phone -- the count still says where I am,
+     and the finish card lists every link right or missed. */
+  .fc-xw-actions-end:has(.fc-xw-hint) .fc-fb-streak { display: none; }
 }
 @keyframes fc-fb-wash { to { transform: scale(1); } }
 @keyframes fc-fb-press { 35% { transform: scale(.95); } }
