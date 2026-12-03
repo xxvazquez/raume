@@ -211,7 +211,7 @@ dot on it means something is off its default.
 |                        |                                                                                   |
 | ---------------------- | --------------------------------------------------------------------------------- |
 | **Icon and colour**    | About 165 icons or my own upload, and nine muted colours. Also from ⋯ › **Choose icon…** |
-| **Name and order**     | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. Sequences keep their teaching order (Numbers before counters, Greetings first); topic categories run A–Z. Practice › Library follows the same order |
+| **Name and order**     | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. Tables run A–Z within each category until I move one. Practice › Library follows the same order |
 | **Add a word**         | To any table. The **Table** picker searches by name or category, recent picks on top |
 | **Import a list**      | Paste text or a `.csv` / `.txt`, one word per line (below). Rows that don't parse are listed with the reason |
 | **New table**          | Needs an account. Its **Category** is a Vocabulary category or a new one I name   |
