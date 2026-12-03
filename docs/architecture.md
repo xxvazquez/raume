@@ -281,7 +281,7 @@ and deleting need a connection and say so when they fail.
   on a word listed in two word lists (`tiles`): a class note lists each
   word once, so it reviews at a glance. The kit's docstring holds the
   house rules every note follows (one shape, no word lists, each thing said
-  once, no arrows — pairs are two columns, a row led by one of raume's own drawings (`PICS`, the note kit's own; never an emoji) where it helps, no empty
+  once, no arrows — pairs are two columns, no pictures or emoji (the kit's old `PICS` row pictures are on their way out), no empty
   tips, consistent spelling, sentence romaji capitalised with a full stop,
   meanings split by commas); `render()` stops on the ones it can check. A lesson note is
   named by its date — "Sat 21 Nov 2026" (`lesson_name`; notes saved earlier as "Sat, Nov 21st 2026" count too, and the app shows either as the device writes dates) — in its
@@ -589,7 +589,7 @@ js/
     views.js             the Library (key "manage") / Settings / Help tabs
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab
-    how-to-play.js       How to play: each puzzle and game's illustrated rules sheet
+    how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
     crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening
     bootstrap.js         app shell + init
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
@@ -618,8 +618,8 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         view:"kosoado" -- This, That & Over There -- a Grid | List
                         switch and a .ksd-cell per word, placed by its first sound
                         and the rest; the twelve こそあ words once each;
-                        view:"directions" -- Directions & Position -- a Pictures |
-                        List switch and a .dir-cell per word (its drawing retired); the 14 positions and 4
+                        view:"directions" -- Directions & Position -- a Positions |
+                        List switch and a .dir-cell per word; the 14 positions and 4
                         directions once each; view:"family" -- Family -- a Family |
                         List switch, My family | Someone's family (data-fam on the
                         section, not stored) and a .fam-person / .fam-head cell per

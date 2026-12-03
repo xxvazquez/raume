@@ -1,15 +1,34 @@
 # Design
 
-The target is iOS 26 (Liquid Glass): content first, chrome that recedes. One
-system across the whole app — a grey grouped ground, white borderless cards
-(20px, `--radius-card`) sitting directly on it, hairlines between rows (inset
-at the text, running to the card's trailing edge),
-capsule controls, and floating chrome (the sticky search band, sheets, ⋯ menus)
-in translucent glass. A small set of muted tones carries hierarchy — dusty
-lavender for what I act on, soft sage for progress, muted coral for attention,
-deep ink for anything I read. Calm, not washed out. This note records the
-rules so they stay consistent; it is the single source for the system, and the
-sections below cover each part of it.
+raume follows Apple's design philosophy (clarity, deference, depth,
+consistency, simplicity, precision) in five rules every screen keeps:
+
+1. **The Japanese is the content; everything else recedes.** Neutral Mist
+   surfaces, the words carry the hierarchy. No illustrations anywhere --
+   no drawings, mascots, scenes or picture cards; meaning comes from the
+   Japanese, text, tiles, the icon library's line glyphs and small UI
+   diagrams made of the app's own pieces.
+2. **One structure per kind of thing.** A list is an inset-grouped list of
+   44pt rows; a choice opens a sheet; depth is a pushed screen with
+   "‹ back"; every study activity (review, kana, games, puzzles) is a focus
+   mode: the activity and one toolbar row, navigation chrome out of the way.
+3. **Colour has three jobs.** The section tint for where I am and what I
+   can act on; `--right` / `--wrong` for right and wrong, always with
+   ✓ / ✕; `--particle` blue for grammar. Everything else is neutral.
+4. **One type ramp, one motion vocabulary.** The `--fs-*` / `--game-*`
+   tokens; motion only to explain a change of state.
+5. **Easy to use by touch, at a glance.** 44pt hit areas; state never by
+   colour alone.
+
+Section colours and the Practice segmented control stay as they are.
+Changes are incremental: the existing tokens used consistently, no broad
+redesigns. The materials today are the iOS 26 generation's -- a grey
+grouped ground, white borderless cards (20px, `--radius-card`) sitting
+directly on it, hairlines between rows (inset at the text, running to the
+card's trailing edge), capsule controls, and floating chrome (the sticky
+search band, sheets, ⋯ menus) in translucent glass. Calm, not washed out.
+This note records the rules so they stay consistent; it is the single
+source for the system, and the sections below cover each part of it.
 
 ## Type
 
@@ -28,18 +47,18 @@ and fixed glyphs keep their size, as iOS's do.
 
 - **Space Grotesk** is used in exactly one place — the `raume` wordmark in the
   desktop top bar (the phone has no wordmark row).
-- **The mark is a zebra and a shiba** — raume's two mascots cheek to cheek
-  under Mount Fuji on a blue ground, in the cute sticker style (soft dark
-  outline, rosy cheeks). It lives on the home-screen icon and the favicon only;
-  the app itself shows no logo.
+- **The home-screen icon and favicon** (`logo.png` → `icons/`) are the only
+  mark; the app itself shows no logo. Whether the current icon stays is an
+  open question -- nothing inside the app borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
 - **Japanese** (any `[lang="ja"]`) uses the system's Japanese face through
   `--font-jp` — Noto on Android, Hiragino on Apple, Yu Gothic / Meiryo on
   Windows — never Inter's fallback, so kanji keep Japanese glyph shapes.
-- Hierarchy comes from size, spacing, position, and colour — **not** bold weight
-  or high contrast. Default weight is 400; 500 marks a genuinely active or
-  labelled state. One type scale (`--fs-*` tokens: `--fs-micro` 11.5 · `--fs-small`
+- Hierarchy comes from size, spacing, position, and colour first; weight is
+  one step of the ramp, not decoration. 400 for reading text, 500 for a
+  genuinely active or labelled state, 600 for titles and the selected
+  segment, 700 only for grammatical particles. One type scale (`--fs-*` tokens: `--fs-micro` 11.5 · `--fs-small`
   13 · `--fs-english` 13.5 · `--fs-nav` 14 · `--fs-subhead` 15 · `--fs-card-heading`
   17 (a card/section heading sitting directly above a text input, kept a
   step above the field; `--fs-subhead` alone also sizes non-heading content like
@@ -188,11 +207,10 @@ on the card and the grouped ground.
 
 Every Vocabulary table opens as its plain list: the shape views below are
 switched off (`SHAPE_VIEWS_ON` in `js/vocab/render.js`). raume uses no
-illustrations, so their drawings are gone too (month signs, opposites,
-directions, family, the day's sky) and the Transport and picture-table
-views with them; the rest of their code and styles are kept, so the
-sections below describe them for when they come back -- a view that leaned
-on a drawing needs rethinking first.
+illustrations, so the Transport and picture-table views are gone; the rest
+of their code and styles are kept, so the sections below describe them as
+text, tiles and layout only. A view comes back only with no drawing in it
+(Directions, Family, Time of Day and Weeks need rework first).
 
 ### Calendar view
 
@@ -211,10 +229,7 @@ the day and shows its romaji (11px italic) under the kanji without moving
 the row. Search, print and Cover answers show the list (a date would give the English away); a hold opens the row menu; Show romaji and the column switches apply in place. 何日 (no date) is in the list only.
 
 Months of the Year (`view: "months"`) opens on **Year | List** as the same
-tiles, each led by its month's Japanese season sign in raume's picture style
-at 56px (kadomatsu, plum, hina dolls, cherry blossom,
-koinobori, hydrangea in the rain, Tanabata, fireworks, the moon-viewing
-moon, persimmons, maple leaves, snow on a house), then the month's English name (13px, so September fits a phone's third)
+tiles, each the month's word, then its English name (13px, so September fits a phone's third)
 where a day has its date, three a row on a phone and four from 768px.
 しがつ, しちがつ and くがつ are red; 何月 is in the list only.
 
@@ -256,7 +271,7 @@ readings (up to よんじゅうごふん) can't sit round a phone's dial with th
 furigana and still be read. Instead every minute is a tile, three a row (520px
 at most), in two groups under 12px `--faint` headings: 1 to 10, with 何分 after
 十分, then every five minutes, with 半 after 三十分. A tile is a 44px clock with
-its minutes filled in as a slice and a hand (the iPhone timer's picture, in
+its minutes filled in as a slice and a hand (as the iPhone timer shows it, in
 the tint's blues on a white face) -- so 5 is a thin wedge, 45 three quarters,
 半 exactly half and 何分 a "?" -- then the reading (11px, the changed sound red
 at 600: いっぷん, さんぷん, にじゅっぷん), the kanji (16px) and the first meaning
@@ -279,20 +294,13 @@ table. A tapped word takes a 16% wash of its column's hue and opens its answer.
 
 ### Directions
 
-Directions & Position (`view: "directions"`) opens on **Pictures | List**. A
+Directions & Position (`view: "directions"`) opens on **Positions | List**. A
 12-column grid (520px at most): each position word spans three -- four a row,
 in pairs that belong together (上 下, 中 外, 前 後ろ, 左 右, 横 隣, 間 まんなか,
-ちかく むこう) -- a `--group-ground` tile with its picture over the reading at 11px and the
-kanji at 15px. The pictures were raume's own drawings (retired with the rest),
-56px, like every picture on a tile:
-one muted blue box and one red ball, placed where the word puts it (上 on
-top, 中 inside an open box, 前 in front, 後ろ peeking from behind, 横 beside,
-間 between two boxes, まんなか the middle of three balls), a table for 下,
-signposts for 左 and 右, a house for 外 and ちかく, two houses for 隣 (the one
-next door in the tint), a river for むこう. They are CSS backgrounds, so no
-row carries an inline `<svg>`. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
+ちかく むこう) -- a `--group-ground` tile with the reading at 11px over the
+kanji at 15px. Under a "Compass" header (12px `--faint`), 北 東 南 西 sit four
 columns wide where they do on a compass, round a tint needle pointing north.
-The words hang from the picture, a reading line kept even when a word has none
+A reading line is kept even when a word has none
 (まんなか), so the words in a row line up whatever a tap opens under them.
 A tapped word opens its answer (here and in the こそあど grid, whose tiles show
 no meaning of their own): a white chip under the word, inset 4px, 8px radius,
@@ -306,15 +314,11 @@ Adjectives (`view: "opposites"`) opens on **Opposites | List**. A 6-column
 grid, 520px at most, each opposite group on a row of its own: a pair is two
 tiles three columns wide, a group of three (a word with two opposites in the
 middle -- 安い 高い 低い) three tiles two wide. A tile is a `--group-ground`
-cell: a 56px drawing, the reading (11px), the word
+cell: the reading (11px), the word
 (15px) and its English (11px `--faint`); the reading line is kept for a kana
-word too, so the words of a row line up. The drawings (retired with the
-rest) were a
-pair showing one thing two ways -- the same ball big and small, one pencil
-long and short, a heart whole and broken -- so the difference is the only
-thing that changes. Then one header line in the Compass voice (12px
-`--faint`): **On their own** (the four colours, drawn, two a row, then the rest A-Z,
-three a row, no picture). A tapped word shows its romaji.
+word too, so the words of a row line up. Then one header line in the Compass voice (12px
+`--faint`): **On their own** (the four colours two a row, then the rest A-Z,
+three a row). A tapped word shows its romaji.
 
 ### Groups in a list
 
@@ -331,30 +335,21 @@ it always opens on My family). A 12-column grid, 520px at most, a card per
 generation: grandparents (two), parents with uncle and aunt (four), brothers
 and sisters (four, older first), children. A card is its people's
 `--group-ground` cells side by side with no gap, the end ones rounding its
-corners. A person is a drawing cropped as an iOS contact photo -- head and
-shoulders in a 56px white circle (`--pic-ground` in dark) -- over the reading (11px), the
-word (17px) and what they are in English (11px `--faint`). The drawings were
-the Pictures style (flat soft fills, no outlines but on white): grey hair and
-glasses for the grandparents, a beard for the uncle, the younger ones a size
-smaller; CSS background images, so no row carries an inline `<svg>`. The group
+corners. A person is the reading (11px), the word (17px) and what they
+are in English (11px `--faint`). The group
 words head the cards on their own 44px line (12px `--faint` generation, the
 word at 15px, its reading at 11px), おや at the far end of the parents' line.
 The switch flips every person at once; on Someone's family the polite お and
 さん take the indigo tile hue (darkened toward ink, plain in dark). A person
-with no word on this side keeps their picture and English over a grey dash,
+with no word on this side keeps their English over a grey dash,
 and doesn't respond to a tap.
 
 ### Time of Day
 
 Time of Day (`view: "day"`) opens on **Day | List**: five equal columns (520px
-at most), one per part of the day. Across the top runs the sky, dawn to
-night, flat in the Pictures' cool hues -- sunrise over green, the high sun, a
-lilac sunset, early night with lit windows, night with stars -- as five
-pieces of one 58px strip (the tbody's own background, its outer corners
-rounded), each drawn at its true shape and centred, its sky and ground
-running to the edges, so a sun stays round at any width. 今 is a white
-capsule pinned over the part of the day it is now, with a tint line down the
-sky; at either end it leans inward to stay on the card. Under the sky, 午前
+at most), one per part of the day. 今 is a white capsule pinned over the
+part of the day it is now; at either end it leans inward to stay on the
+card. Under it, 午前
 and 午後 sit on a rule each, 午前 under the morning, 午後 from the afternoon
 on.
 Then each part's words stack in its column: the main word on a tile a shade
@@ -369,9 +364,8 @@ Weeks, Months & Years (`view: "weeks"`) opens on **Timeline | List**: time
 going by, top to bottom. A 52px first column of time labels -- before last,
 last, this · now, next, after next, then every set a little apart -- each on
 a dot on a line running down it, now's dot and words in the tint. Then three
-equal columns (520px at most), week, month and year, each under a small
-drawing in the indigo tile hue: a week strip with its weekend shaded, a month
-page with today filled, a year of twelve months with this one filled. The
+equal columns (520px at most), week, month and year, each under its
+header. The
 tiles are Time of Day's (reading, word, first meaning; a tap plays it), 92px
 tall; the this-row's take a shade of the tint. The prefix that
 makes the pattern -- 先, 今, 来, 再来, 毎 -- is in the indigo tile hue; the words
@@ -1169,8 +1163,7 @@ and Help.
   folds the card (title `--fs-section-title`, band 64px). Inside (16px
   padding) nothing is boxed: each idea is a row led in the list rows'
   30px column, so every line of text in a section starts on one edge — a
-  tip by a lightbulb (or the kit's own drawing for it), Watch out by an
-  orange warning sign, both on the picture ground in dark; Note N by a
+  tip by a lightbulb glyph, Watch out by a warning glyph; Note N by a
   numbered dot; the kana or letter a tip is about at 18px; an example by
   nothing. The word (Tip, Watch out, Example) stays for VoiceOver. Only a
   Pattern or an explainer's own name (い-adjective shortened to い-adj.)
@@ -1178,8 +1171,8 @@ and Help.
   ≤96px). A hairline under each row draws where one idea ends. What a
   line is for ("leaving home") rides on its English line in grey after a
   "·", never as a header over the Japanese, which would sit it lower than
-  its partner in the next column. List rows lead with raume's own
-  drawings (`note_kit.py` `PICS`), never emoji. A right / wrong example
+  its partner in the next column. No pictures and no emoji: the kit's
+  old `PICS` row pictures are on their way out. A right / wrong example
   (✓ / ✗) is its own 16px Japanese line under the explanation. Two-column lists of short
   pairs (Polite | Casual, Word | Not, Wrong | Right) stay side by side
   with their header on a phone too, as a table would, instead of
@@ -1199,9 +1192,8 @@ and Help.
   examples are all word-sized sets them side by side in columns (`.rn-exs`,
   7.5rem minimum: two on a phone, more when wider), sentences stay stacked (a pattern's
   older "romaji · English" line is split on the way in). Word lists read
-  like a reference table (hairline rows, the picture leading, a pair's ↔
-  faint, the English trailing or from halfway across on a wide window; one
-  picture column for every row once a list has pairs). Patterns are set
+  like a reference table (hairline rows, a pair's ↔
+  faint, the English trailing or from halfway across on a wide window). Patterns are set
   12% larger, the part that changes on a soft chip of the section's hue —
   the hue that marks it in the examples.
   Japanese breaks at its spaces, never inside a word. The bar is
@@ -1280,9 +1272,9 @@ and Help.
 ## Motion
 
 Light throughout — short opacity/transform transitions, chevron rotations, one
-card wash on a checked answer. A single `@media (prefers-reduced-motion: reduce)`
+card wash on a checked answer. One global `@media (prefers-reduced-motion: reduce)`
 block near-instants all of it and drops every delay, so nothing staggered
-waits hidden.
+waits hidden; a few components add local overrides of their own.
 
 **Answer feel** (the games; `answerFeel` in `crosswords.js`, `.fc-fb-*` in
 CSS). Fitness-quiet, never Duolingo: each motion under half a second and only
@@ -1474,12 +1466,12 @@ count / clock) — then ⋯. A wide window adds a white **New puzzle** before
 Hint. The ⋯ menu: New puzzle (phone only), then How to play, Reveal
 puzzle / Clear / Save as PDF, Stats. **How to play** (also a row above
 Stats on the setup screen) is the iOS sheet the confirmations use: "How to
-play" over the style's name, then two or three steps, each a drawing in a
+play" over the style's name, then two or three steps, each a UI diagram in a
 fixed 140 × 84 `--group-ground` well beside a 15px title and one 13px
-muted line, Done under it (`js/flashcards/how-to-play.js`). The drawings
+muted line, Done under it (`js/flashcards/how-to-play.js`). The diagrams
 are made of the app's own pieces at fixed sizes — white chips, letter
 squares, the answer field, the section-tone ring for
-"tap this", sage for right, coral for wrong — never screenshots, so they
+"tap this", `--right` for right, `--wrong` for wrong — never pictures or screenshots, so they
 stay sharp, keep their shape at every width and follow the screens they
 show. **Words from** is one multi-select checklist (Mail's mailbox picker,
 not a menu of one): Flashcards ticked on top, then every table by category
