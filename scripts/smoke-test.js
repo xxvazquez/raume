@@ -2080,10 +2080,12 @@ async function main() {
       && row.querySelector("td.jp").getAttribute("aria-description") === "Known");
     check("a Known / Tricky row draws no glyph over the word's ::after, so tapping it still shows the romaji",
       !allCssRules.some(r => r.selectorText && /tr\.(known|tricky)-row/.test(r.selectorText) && r.selectorText.includes("jpword::after")));
-    check("Options › Row colours names Known, Tricky and Irregular, each with its swatch", (() => {
-      const g = [...document.querySelectorAll("#optionsSheet .opt-group")].find(x => (x.querySelector(".opt-head") || {}).textContent === "Row colours");
+    check("Options › On the rows names Known, Tricky and Irregular, each with its swatch, then the + and ⋯ (one group, no Row icons group)", (() => {
+      const heads = [...document.querySelectorAll("#optionsSheet .opt-head")].map(h => h.textContent);
+      const g = [...document.querySelectorAll("#optionsSheet .opt-group")].find(x => (x.querySelector(".opt-head") || {}).textContent === "On the rows");
       const names = g ? [...g.querySelectorAll(".opt-legend-name")].map(n => n.textContent) : [];
-      return names.join() === "Known,Tricky,Irregular" && g.querySelectorAll(".opt-swatch").length === 3;
+      return !heads.includes("Row icons") && !heads.includes("Row colours")
+        && names.join() === "Known,Tricky,Irregular,Add to flashcards,Table menu" && g.querySelectorAll(".opt-swatch").length === 3;
     })());
     const ring = sec.querySelector(":scope > .section-head > .table-ring");
     const total = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === sec.dataset.table).rows.length;

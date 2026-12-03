@@ -610,7 +610,7 @@ and Help.
   whisper of sage (`--known-bg`: `--right` at 9% on paper, 13% in dark --
   the same hue as right answers and the rings' known arc), nothing hidden; the cell is announced as "Known"
   (`aria-description`). No glyph beside the word — the wash is enough, and
-  the Options sheet's **Row colours** group names it (a ✓ / ! there also
+  the Options sheet's **On the rows** group names it (a ✓ / ! there also
   took the `.jpword::after` the tapped romaji draws into). Print leaves it out.
 - **Tricky words** (`tr.tricky-row`): the same, in the Hard rating's amber
   (`--tricky-bg`: `--fc-hard` at 12% on paper, 15% in dark), announced as
@@ -950,11 +950,13 @@ and Help.
   become text bar buttons on a phone; Library's buttons keep a one-word label
   (Add / Pause / Resume / Restore); the per-row glyphs (speaker, hide, chevron, +, ⋯ —
   CSS-masked `.ic` elements in the button's colour, see `docs/architecture.md`)
-  are spelled out in the Options sheet's **Row icons** group — iOS subtitle
-  cells: the glyph in its own column, a 15px name, one 13px grey line under it,
-  the hairline starting at the words. The row washes get the same treatment
-  in a **Row colours** group under it — a 16px rounded swatch of each wash
-  (Known, Tricky) and a red *Aa* (Irregular) in the glyph column. Standard iOS glyphs
+  name themselves on a hold (below); the two a row can't explain on its own,
+  + and ⋯, are spelled out in the Options sheet's **On the rows** group
+  (the speaker and chevron say what they do) — iOS subtitle cells: the glyph
+  in its own column, a 14px name, one 13px grey line under it, the hairline
+  starting at the words. The row washes lead the same group — a 16px
+  rounded swatch of each wash (Known, Tricky) and a red *Aa* (Irregular) in
+  the glyph column. Standard iOS glyphs
   (⋯, ×, chevrons) may stay bare. Every icon-only control also names itself
   (`shared.js` iconTips, `.icon-tip`): the pointer resting on it half a second
   shows its title / `aria-label` in a small glass label under it (the iPadOS
