@@ -776,7 +776,10 @@ and Help.
     a search field. No native `<select>` — its menu looked different on every
     platform and beside Words from's sheet; keyboard focus lights the row in
     the section tone, never an inset ring the card's corners would cut),
-    then a filled 50px **Start** capsule, centred, and a Stats row. From
+    then a filled 50px **Start** capsule, centred, and a Stats row. On a
+    phone, where the setup runs past the tab bar, Start floats just above the
+    bar (sticky, the bar's glass shadow) until its own place scrolls into
+    view, so it's never hidden under it. From
     760px wide (iPad) the setup is two equal columns under the segment bar,
     like the Kana tab — the puzzle / game list on the left; Words, Start and
     Stats on the right — so the whole setup is in view and no half of the

@@ -7771,6 +7771,14 @@ mark.fc-diff-co {
 .fc-gs-go { display: flex; justify-content: center; margin: 24px 0; }
 .fc-gs-start { min-width: 220px; min-height: 50px; font-size: var(--fs-body); }
 .fc-gs-start:disabled { opacity: .4; cursor: default; }
+/* On a phone the setup runs past the tab bar: Start floats just above it
+   until its own place scrolls into view, so it's never hidden under the
+   bar, with the tab bar's own shadow. The row lets taps through to the
+   rows behind it; only the button takes them. */
+@media (max-width: 640px) {
+  .fc-gs-go { position: sticky; z-index: 1; bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 12px); pointer-events: none; }
+  .fc-gs-start { pointer-events: auto; box-shadow: var(--glass-shadow); }
+}
 .fc-xw-title-back { flex: none; margin-left: -5px; color: var(--section-strong); }
 .fc-xw-actions, .fc-xw-current { max-width: none; }
 .fc-xw-actions { margin-bottom: 14px; }
