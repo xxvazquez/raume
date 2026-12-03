@@ -5860,17 +5860,17 @@ async function main() {
   xwStart();
   const mnCur = () => xw.state.puzzle.questions.find(q => q.word.id === document.querySelector("#fcPanelGames .fc-mn-card").dataset.sentence);
   const mnFirst = mnCur();
-  check("a Meaning question: the Japanese with its furigana, its romaji kept back, and three English choices stacked", (() => {
+  check("a Meaning question: the Japanese with its furigana, no romaji, and three English choices stacked", (() => {
     return !!mnFirst && document.querySelectorAll("#fcPanelGames .fc-mn-choices .fc-mn-choice").length === 3
-      && document.querySelector("#fcPanelGames .fc-sb-answer").hidden && !document.querySelector("#fcPanelGames .fc-sb-clue")
+      && !document.querySelector("#fcPanelGames .fc-sb-answer") && !document.querySelector("#fcPanelGames .fc-sb-clue")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
-  check("a wrong meaning: ✕ on yours, ✓ on the right one, then the romaji (and one ▶ only) and Next", (() => {
+  check("a wrong meaning: ✕ on yours, ✓ on the right one, still no romaji, one speaker only, and Next", (() => {
     const wrong = (mnFirst.meaning.answer + 1) % 3;
     document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + wrong + '"]').click();
     const ok = document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + wrong + '"]').classList.contains("fc-ls-chosen-wrong")
       && document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + mnFirst.meaning.answer + '"]').classList.contains("fc-mt-right")
-      && document.querySelector("#fcPanelGames .fc-sb-answer").textContent.includes(mnFirst.word.romaji)
+      && !document.querySelector("#fcPanelGames .fc-sb-romaji")
       && document.querySelectorAll("#fcPanelGames .fc-sb-say").length <= 1 && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
