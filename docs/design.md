@@ -606,13 +606,13 @@ and Help.
   flattened for print. In dark the ground is *darker* than the card
   (`--page-bg` under `--paper`), as on iOS.
 - **Known words** (`tr.known-row`): the row stays exactly as it is on a
-  soft pastel green (`--known-bg`: the table-tile green at 14% on paper, 22%
-  in dark), nothing hidden; the cell is announced as "Known"
+  whisper of sage (`--known-bg`: `--right` at 9% on paper, 13% in dark --
+  the same hue as right answers and the rings' known arc), nothing hidden; the cell is announced as "Known"
   (`aria-description`). No glyph beside the word — the wash is enough, and
   the Options sheet's **Row colours** group names it (a ✓ / ! there also
   took the `.jpword::after` the tapped romaji draws into). Print leaves it out.
 - **Tricky words** (`tr.tricky-row`): the same, in the Hard rating's amber
-  (`--tricky-bg`: `--fc-hard` at 20% on paper, 24% in dark), announced as
+  (`--tricky-bg`: `--fc-hard` at 12% on paper, 15% in dark), announced as
   "Tricky". Known wins. Options › Study ›
   **Highlight progress** turns both washes off together (`body.no-progress-hl`).
 - **Table rings** (`.table-ring`, render.js `tableRingHtml`): a 20px
