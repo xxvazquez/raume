@@ -411,7 +411,9 @@ and, where another deal could work, **Try again**.
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100) |
 | **Layout** | Crossword only: *Numbered* (clues listed beside the grid) or *Arrows* (each clue in a square before its answer, an arrow pointing in — the arroword) |
 
-In play, one toolbar row: **‹** and the name (back to setup), **Hint**,
+In play the puzzle or game is a focus mode, as a review is: the top bar, the
+Practice title and tabs and the phone's tab bar step out, leaving one toolbar
+row: **‹** and the name (back to setup, where they return), **Hint**,
 **Check** and **⋯** (*New puzzle*, *How to play*, *Reveal*, *Clear*, *Save as
 PDF*, *Stats*). On a wide window the clue lists and a scratch **Notes** pad
 sit beside the grid.

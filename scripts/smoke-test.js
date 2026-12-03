@@ -4855,6 +4855,8 @@ async function main() {
   check("no element relies on an inline style=\"\" attribute here either (blocked by CSP style-src)", document.querySelectorAll("#fcPanelCrosswords [style]").length === 0);
   check("a fresh puzzle's cells are live, empty text inputs -- a fill-in grid, not a picture of one",
     [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.tagName === "INPUT" && i.value === ""));
+  check("in play the puzzle is a focus mode, as a review is: the masthead, tabs and Practice title bar step out while the ‹ name button is on screen", allCssRules.some(r => r.selectorText
+    && r.selectorText.includes("#fcXwBack") && r.selectorText.includes(".masthead") && r.selectorText.includes(".site-nav") && r.selectorText.includes(".fc-tabs") && r.style.display === "none"));
   check("one toolbar row: ‹ and the puzzle's name (back to setup), then Hint, Check (filled) and ⋯ -- no row of setting pills", (() => {
     const bar = document.querySelector("#fcPanelCrosswords .fc-xw-actions");
     const title = bar.querySelector(".fc-xw-title");

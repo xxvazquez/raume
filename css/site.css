@@ -4621,7 +4621,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
   .app-frame { background: transparent; }
   .page-vocab, .page-flashcards, .page-customize, .page-notes, .page-help { border-radius: 0; }
   /* A running session hides the bar, so give its space back. */
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done)) { padding-bottom: 0; }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) { padding-bottom: 0; }
   /* Large screen titles: the screens that have a title carry it big. Undoes
      the visually-hidden clip above -- back in normal flow, on screen. */
   .screen-title {
@@ -6374,14 +6374,16 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    nav, and the page's own title/sync-status/tab row -- is choosing where to
    go next. None of that applies mid-session: it's a phone-height's worth of
    controls sitting above a small card that's the one thing actually in use.
-   Hide it all for as long as a review card (or its wrap-up) is on screen.
-   `:has()` picks this up for both js/flashcards/dashboard.js's session and
-   kana.js's -- they render the same markup into their own tabpanel -- with
-   no JS flag to keep in sync. Gated on #flashcardsPage itself being visible
+   Hide it all for as long as a review card (or its wrap-up) is on screen,
+   or a puzzle or game is in play (its toolbar's ‹ name, #fcXwBack, exists
+   only then; ‹ goes back to the setup screen and the chrome returns).
+   `:has()` picks this up for js/flashcards/dashboard.js's session, kana.js's
+   (the same markup in its own tabpanel) and crosswords.js's play, with no
+   JS flag to keep in sync. Gated on #flashcardsPage itself being visible
    so a session left running by navigating away via the *main* nav (which
    hides the page but doesn't tear its content down) doesn't strand the
    chrome hidden app-wide. */
-body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))
+body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack))
   :is(.masthead, .site-nav, #flashcardsPage > .fc-titlebar, #flashcardsPage > .fc-back,
       #flashcardsPage > .fc-sync-chip, #flashcardsPage > .fc-sync-detail, #flashcardsPage > .fc-tabs) {
   display: none;
@@ -8030,7 +8032,7 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%);
     mask-image: linear-gradient(to bottom, transparent, #000 60%);
   }
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done))::after { display: none; }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack))::after { display: none; }
 }
 @media print { body::after { display: none; } }
 
