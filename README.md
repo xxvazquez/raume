@@ -291,7 +291,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 
 |                         |                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **The day**             | Today's date in Japanese, then **Morning**, **Meals**, **Day** and **Evening**, each optional, with a field, **Hint** and Add (↑). Several sentences at once become several rows; an unfinished line stays as a draft. The speaker by the date reads the whole entry |
+| **The day**             | Today's date in Japanese, then **Morning**, **Meals**, **Day** and **Evening**, each optional, with a field, **Hint** and Add (↑, or `⌘Return`). Return starts a new line and the field grows, so an answer can run long; each line or sentence becomes its own row; an unfinished line stays as a draft. The speaker by the date reads the whole entry |
 | **Today's question**    | Each section asks one question in Japanese with its readings (何時におきましたか。 What time did you get up?), a different one each day. They grow with the diary: one fact for the first 10 days, then two joined or a reason (～て, ～から), from 30 days mostly "write about this morning" |
 | **Hint**                | Only when I tap it: the answer's frame (＿時におきました。) and grammar in one line, **Another question**, a word search that writes the word in (verbs offer ～ました, ～ませんでした, ～て) and the diary's patterns. N5 kanji only |
 | **What I write**        | Known words get their readings (さむい finds 寒い), particles after a known noun turn blue, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare, dotted underline |

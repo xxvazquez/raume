@@ -3147,9 +3147,17 @@ async function main() {
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
     check("as I type, Add wakes up and what I wrote is kept as a draft on this device", !page.querySelector('[data-add="morning"]').disabled
       && /七時に起きました/.test(window.localStorage.getItem("raume-journal-drafts")));
-    field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    check("plain Return is a new line, not Add", !page.querySelector('.jr-sec[data-sec="morning"] .jr-sent'));
+    field.dispatchEvent(new window.CompositionEvent("compositionstart", { bubbles: true }));
+    window.RaumeStudy.journal.__testHooks.refresh();
+    check("a redraw waits while the keyboard is converting kana (the field I'm typing in stays)", page.querySelector('[data-write="morning"]') === field);
+    field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true }));
+    check("...and ⌘Return doesn't add mid-conversion either", !page.querySelector('.jr-sec[data-sec="morning"] .jr-sent'));
+    field.dispatchEvent(new window.CompositionEvent("compositionend", { bubbles: true }));
+    field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true }));
     const sent = page.querySelector('.jr-sec[data-sec="morning"] .jr-sent');
-    check("Return adds it to its section with its readings, under the morning's question, and the field empties", !!sent && !!sent.querySelector("ruby rt")
+    check("⌘Return adds it to its section with its readings, under the morning's question, and the field empties", !!sent && !!sent.querySelector("ruby rt")
       && page.querySelector('.jr-sec[data-sec="morning"] .jr-card').firstElementChild.classList.contains("jr-q")
       && page.querySelector('[data-write="morning"]').value === "" && !/七時/.test(window.localStorage.getItem("raume-journal-drafts")));
     const saved = JSON.parse(window.localStorage.getItem(J.storeKey()));
@@ -3157,10 +3165,10 @@ async function main() {
     check("...saved on this device straight away, as written (segments, word notes)", !!day && day.s.length === 1 && plain(day.s[0].jp) === "七時に起きました。" && day.dirty === true
       && day.s[0].parts.some(p => p.id === "v0159"));
     field = page.querySelector('[data-write="evening"]');
-    field.value = "九時にうちへかえりました。本を読みました。";
+    field.value = "九時にうちへかえりました。\n本を読みました";
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
     page.querySelector('[data-add="evening"]').click();
-    check("two sentences written at once become two rows", page.querySelectorAll('.jr-sec[data-sec="evening"] .jr-sent').length === 2);
+    check("two sentences written at once (one per line) become two rows", page.querySelectorAll('.jr-sec[data-sec="evening"] .jr-sent').length === 2);
 
     // Hint, only when asked.
     page.querySelector('[data-write="day"]').value = "スーパーへ";
