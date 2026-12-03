@@ -794,7 +794,16 @@ window.RaumeStudy.customize = (function () {
       }
       var reset = e.target.closest && e.target.closest(".cz-row-reset");
       if (reset && tc()) { tc().clear(reset.dataset.resetFor); return; }
-      if (e.target.closest && e.target.closest(".cz-reset-order") && tc()) tc().resetOrder();
+      // Reset order undoes every move at once, so it asks first.
+      if (e.target.closest && e.target.closest(".cz-reset-order") && tc()) {
+        window.RaumeStudy.shared.confirmSheet({
+          title: "Reset the order?",
+          message: "Every table and category goes back to its original place. Names, icons and hidden tables stay as they are.",
+          confirm: "Reset Order",
+          onConfirm: function () { if (tc()) tc().resetOrder(); }
+        });
+        return;
+      }
       if (e.target.closest && e.target.closest(".cv-add-btn")) { addWord(host); return; }
       if (e.target.closest && e.target.closest(".cv-new-btn")) { createTable(host); return; }
       if (e.target.closest && e.target.closest(".cv-import-btn")) { runImport(host); return; }
