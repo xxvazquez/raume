@@ -1671,7 +1671,7 @@ height above the kanji, so nothing above it is ever written over.
 
 **A game card holds only what's on screen** (2026-12-02): whatever an
 answer adds beyond filling the blank — Speed sort's exception note, Kana
-tiles' written form, Sentences' romaji and ▶ (Meaning's aside) — sits
+tiles' written form, Sentences' romaji and ▶ (Meaning's: its speaker leads the card) — sits
 under the choices, over Next (`.fc-next-stack`). Nothing I'm tapping moves,
 and no card keeps empty room for an answer to come.
 
@@ -1735,10 +1735,11 @@ word (食 / べに), into even centred lines (no lone い？ under the rest) —
 a particle's romaji never shows inside a tile: tapping it is the tile's. Answered, Listening's ✓ / ✕
 marks the choices and the blank fills sage with the right form, so the line
 reads as the finished sentence; under it only the romaji and ▶. **Meaning**
-puts the Japanese first in the card at 22px, its romaji's line held open
-under it (filled once answered, so ▶ beneath never moves — one ▶, never a
-second with the answer), and stacks the three English choices full width as
-Listening's tiles: sentences are too long for its 2 × 2.
+is Listening's card: one row, the same 52px tinted speaker leading and the
+Japanese at 22px left-aligned beside it, its romaji's line held open under
+the Japanese (filled once answered, so the card never changes height — one
+speaker, never a second with the answer). The three English choices stack
+full width as Listening's tiles: sentences are too long for its 2 × 2.
 
 **Listening** keeps Match's toolbar, with a quiet "3 / 15" counter where the
 clock was. One white card is one row: a 52px round speaker button in iOS's

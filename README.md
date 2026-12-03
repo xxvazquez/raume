@@ -566,7 +566,7 @@ confetti; reduced motion is honoured.
     plain る / ない / た / なかった, or たい / たくない / たかった /
     たくなかった). Only the English tells them apart. 71 sentences, each
     with its verb marked by hand.
-  - *Meaning*: read the Japanese (▶ plays it) and pick its English from
+  - *Meaning*: read the Japanese (the speaker beside it plays it) and pick its English from
     three. The wrong two are the sentences that look most like it — the
     same words or pattern, a question among questions, from either
     register — never one that means the same. The romaji shows once I
