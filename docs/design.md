@@ -1318,7 +1318,8 @@ the counter's number rolls up. In the pick-one games a white capsule of five
 6px dots sits before the counter: each right answer in a row fills one in the
 section tint (it pops), the fifth turns the capsule the section wash with one
 soft glow and "5 in a row" (the words dropped at phone width, where the glow
-says it), then they empty; a miss empties them.
+says it), then they empty; a miss empties them. Word chain, whose toolbar
+also carries Hint, drops the dots at phone width -- five items, not six.
 
 Every control takes the same focus ring: a 2px `--section` outline at a 2px
 offset (the search box included). A table's title row and a Vocabulary
