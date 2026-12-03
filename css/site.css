@@ -2669,6 +2669,7 @@ body.tpick-open { overflow: hidden; }
   background: var(--switch-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s ease;
 }
 .set-switch:checked { background: var(--switch-on); }
+.set-switch:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .set-switch:checked::after { transform: translateX(16px); }
 .set-action {
   appearance: none; border: 0; background: transparent; text-align: left;

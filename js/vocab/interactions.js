@@ -2284,7 +2284,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // so several can be flipped in one visit; Up/Down walks the visible rows.
     const optionsBtn = document.getElementById('optionsBtn');
     const optionsSheet = document.getElementById('optionsSheet');
-    function optionRows() { return [...optionsSheet.querySelectorAll('.opt-row:not([hidden])')]; }
+    // A switch row is a <label>; its switch is what takes focus.
+    function optionRows() {
+      return [...optionsSheet.querySelectorAll('.opt-row:not([hidden])')].map(r => r.querySelector('input') || r);
+    }
     if (optionsBtn && optionsSheet) {
       optionsBtn.addEventListener('click', function () {
         if (optionsSheetOpen()) { closeOptionsSheet(); return; }
