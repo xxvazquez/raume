@@ -2055,18 +2055,20 @@ details[open] > .disclosure-caret::after { transform: rotate(90deg); }
 .cz-groups {
   background: var(--paper); border-radius: var(--radius-card); padding: 6px 14px; margin: 0 0 16px;
 }
-.cz-section-block:last-child > .cz-section-label,
-.cz-section-block:last-child > .cz-group > .cz-group-title-solo {
+/* The card's last visible row drops its hairline -- the closed last
+   section's own row, or the last row inside it once it's open. */
+.cz-section-block:last-child:not([open]) > .cz-section-label,
+.cz-section-block:last-child > .cz-group:last-child:not([open]) > .cz-group-title,
+.cz-section-block:last-child .cz-group:last-child[open] > .cz-list > .cz-row:last-child,
+.cz-section-block[open]:last-child > .cz-section-body > .cz-group:last-child:not([open]) > .cz-group-title {
   border-bottom: 0;
 }
-/* Same size/weight as .cz-group-title-solo (below) -- both are playing the
-   same role, the top of a section, so they read as one consistent level
-   whether that section merged into a single row or kept its eyebrow. Also
-   collapsible now (Vocabulary's categories all hide together when it's
-   closed), so it picks up cursor/caret via .disclosure-caret too. */
+/* The section row -- the same 44pt row as everything below it (a merged
+   solo section is a .cz-group-title at this level), collapsible via
+   .disclosure-caret. */
 .cz-section-label {
   display: flex; align-items: center; gap: 8px;
-  margin: 0 0 10px; padding: 10px 0;
+  margin: 0; padding: 0; min-height: 44px; box-sizing: border-box;
   font-size: var(--fs-subhead); font-weight: 400; letter-spacing: 0;
   border-bottom: 1px solid var(--row-line);
 }
@@ -2074,24 +2076,27 @@ details[open] > .disclosure-caret::after { transform: rotate(90deg); }
    separator from the text to the card's right side -- the card's 14px
    becomes each row's own trailing padding, so content stays put. */
 .cz-groups .cz-section-label, .cz-groups .cz-group-title, .cz-groups .cz-row { margin-right: -14px; padding-right: 14px; }
-/* The 10px only separates an open section's row from its tables; closed,
-   it pushed the last row up off the card's centre. */
-.cz-section-block:not([open]) > .cz-section-label { margin-bottom: 0; }
-.cz-group { margin-top: 10px; }
-.cz-section-block > .cz-group:first-of-type,
-.cz-section-body > .cz-group:first-of-type { margin-top: 0; }
-/* Category row -- the list's grey header voice over its tables, closed by
-   a hairline. */
+/* One outline, as an iOS sidebar draws it: every row is a 44pt row in
+   ink, back to back with no gaps (a gap under a hairline left each title
+   off-centre between its two lines), and depth is the indent -- a
+   category sits 16px in under its section, a table 16px further, each
+   hairline starting where its row's content does. Sections and
+   categories read 15px; a table's name field keeps the list's 14px. */
 .cz-group-title {
-  display: flex; align-items: center; gap: 9px;
-  margin: 0 0 8px; padding: 8px 0;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; padding: 0; min-height: 44px; box-sizing: border-box;
   border-bottom: 1px solid var(--row-line);
-  font-size: 12px; font-weight: 500; letter-spacing: 0;
-  color: var(--muted);
+  font-size: var(--fs-subhead); font-weight: 400; letter-spacing: 0;
+  color: var(--ink);
 }
-/* The merged solo case carries the section's own job -- matching the eyebrow
-   it's standing in for -- so it reads as a section row, a size up, in ink. */
-.cz-group-title-solo { padding-top: 10px; padding-bottom: 10px; font-size: var(--fs-subhead); font-weight: 400; letter-spacing: 0; color: var(--ink); }
+.cz-section-body .cz-group-title { margin-left: 16px; }
+.cz-groups .cz-list { margin-left: 16px; }
+.cz-section-body .cz-list { margin-left: 32px; }
+/* A row with no grip keeps the grip's column empty, so every count and
+   chevron in the card stands in one column. */
+.cz-groups { --cz-grip: 28px; }
+.cz-groups .cz-section-label,
+.cz-groups .cz-group-title:not(:has(.cz-drag-handle)) { padding-right: calc(14px + 8px + 6px + var(--cz-grip)); }   /* trailing pad + gap + grip's margin + grip */
 /* The count is the row's trailing value, just before the chevron. */
 .cz-group-count { margin-left: auto; font-weight: 400; color: var(--faint); }
 .cz-section-label::after, .cz-group-title::after { margin-left: 10px; }
@@ -2137,6 +2142,11 @@ details[open] > .disclosure-caret::after { transform: rotate(90deg); }
      what it took from the gaps and its own size rather than the field. */
   .cz-row { gap: 6px; }
   .cz-drag-handle { width: 24px; height: 24px; }
+  .cz-groups { --cz-grip: 24px; }
+  /* A phone keeps a table at its category's indent -- 16px more cut the
+     longest names (Today, Yesterday & Tomorrow); the icon tile already
+     marks it as a table. */
+  .cz-section-body .cz-list { margin-left: 16px; }
 }
 body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cz-row-icon { width: 28px; height: 28px; }
@@ -2160,6 +2170,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   border: 0; border-radius: 8px;
   background: transparent; color: var(--ink);
   font: 400 var(--fs-nav)/1.2 var(--font-ui); padding: 6px;
+  text-overflow: ellipsis;   /* a long name (a custom one runs to 40) ends in an ellipsis, as an iOS row's title does */
 }
 @media (hover: hover) { .cz-row-name:hover { background: color-mix(in srgb, var(--field-fill) 60%, transparent); } }
 @media (hover: none) { .cz-row-name:active { background: color-mix(in srgb, var(--field-fill) 60%, transparent); } }
