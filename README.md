@@ -566,13 +566,13 @@ confetti; reduced motion is honoured.
     plain る / ない / た / なかった, or たい / たくない / たかった /
     たくなかった). Only the English tells them apart. 71 sentences, each
     with its verb marked by hand.
-  - *Meaning*: read the Japanese (the speaker beside it plays it) and pick its English from
+  - *Meaning*: read the Japanese (the speaker under it plays it) and pick its English from
     three. The wrong two are the sentences that look most like it — the
     same words or pattern, a question among questions, from either
-    register — never one that means the same. The romaji shows once I
-    answer.
+    register — never one that means the same. No romaji, before or after:
+    the furigana give every reading.
 - **Register** picks *Polite*, *Casual* or both; no *Words from*.
-- Each answer shows the romaji and ▶ (and, after a miss, the sentence as it
+- Each answer in Build, Particles and Verb form shows the romaji and ▶ (and, after a miss, the sentence as it
   should be). A miss (or **Show answer**) comes back at the end; missed
   sentences join Tricky words. A sentence whose Japanese I edited sits out
   of Build and Verb form, whose pieces no longer match it.
