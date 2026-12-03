@@ -4252,39 +4252,42 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     activeGame = null;
     currentPanel = panel;
     panelPuzzle = null;
-    // Below MIN_WORDS there's no real puzzle to show -- say why, and what
-    // would fix it, instead of a two-word grid.
-    function notEnough(msg, canRetry) {
-      panel.innerHTML = toolbarHtml(true) + '<p class="fc-xw-footnote">' + msg + "</p>" +
-        (canRetry ? '<div class="fc-xw-actions"><button type="button" class="fc-btn" id="fcXwNew">Try again</button></div>' : "");
+    // Below MIN_WORDS there's no real puzzle to show -- iOS's empty-state
+    // view instead of a two-word grid: what's missing, one grey line on
+    // why, and the way forward (Choose tables opens Words from on the setup
+    // screen; Try again deals the same words again where luck is the issue).
+    function notEnough(title, msg, canRetry) {
+      var pick = state.mode !== "sentences";
+      panel.innerHTML = toolbarHtml(true) + '<div class="fc-empty fc-xw-empty"><p class="fc-empty-title">' + title + "</p>" +
+        '<p class="fc-empty-sub">' + msg + "</p>" +
+        (pick ? '<button type="button" class="fc-btn fc-btn-primary" id="fcXwChoose">Choose tables</button>' : "") +
+        (canRetry ? '<button type="button" class="fc-btn" id="fcXwRetry">Try again</button>' : "") + "</div>";
       bindControls(panel);
       bindMenu(panel, {});
-      var retry = document.getElementById("fcXwNew");
+      var retry = document.getElementById("fcXwRetry"), choose = document.getElementById("fcXwChoose");
       if (retry) retry.addEventListener("click", function () { generate(); rerender(); });
+      if (choose) choose.addEventListener("click", function () { backToSetup(); setTablesOpen(currentPanel, true); });
     }
     if (!state.started) { renderSetup(panel); return; }
-    var more = state.source === "table" ? "go back and tick another table under Words from" : "go back and pick tables under Words from, or add words to flashcards";
+    var orFlashcards = state.source === "flashcards" ? " Choose tables, or add words to flashcards." : "";
     if (!state.puzzle) generate();
     if (state.poolCount < MIN_WORDS) {
-      notEnough(state.source === "table" && !state.tables.length
-        ? "Choose a table to build a puzzle from (Words from, on the setup screen)."
-        : "A puzzle needs at least " + MIN_WORDS + " usable words" + (state.poolCount ? " — this has " + state.poolCount : "") + ". To get more, " + more + ".", false);
+      if (state.source === "table" && !state.tables.length) notEnough("No tables chosen", "Choose a table to build a puzzle from.", false);
+      else notEnough("Not enough words", "A puzzle needs at least " + MIN_WORDS + " usable words" + (state.poolCount ? " — this has " + state.poolCount : "") + "." + orFlashcards, false);
       return;
     }
     var p = state.puzzle;
     panelPuzzle = p;
     if (state.mode === "speedsort" && !p.items.length) {
-      notEnough("Speed sort needs at least 3 words of each kind: from two tables, い- and な-adjectives, or u- and ru-verbs. " +
-        "Go back and tick more tables under Words from.", false);
+      notEnough("Not enough to sort", "Speed sort needs at least 3 words of each kind: from two tables, い- and な-adjectives, or u- and ru-verbs.", false);
       return;
     }
     if (state.mode === "wordchain" && !p.start) {
-      notEnough("None of these words can start a chain — each ends on a kana no other word starts with. " +
-        "Go back and tick more tables under Words from.", false);
+      notEnough("No chain to start", "None of these words can start a chain — each ends on a kana no other word starts with.", false);
       return;
     }
     if (p.placements.length < MIN_WORDS && state.mode !== "speedsort" && state.mode !== "wordchain") {
-      notEnough("These words don’t cross each other enough for a " + MIN_WORDS + "-word puzzle. Try again, or " + more + ".", true);
+      notEnough("Not enough crossings", "These words don’t cross each other enough for a " + MIN_WORDS + "-word puzzle." + orFlashcards, true);
       return;
     }
     var arroword = state.mode === "arroword";

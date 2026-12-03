@@ -1136,7 +1136,9 @@ and Help.
   segmented control (All · WSJJ · Mine) sits over the list and
   filters it. Signed out (or with no notes yet) it's iOS's empty-state view
   straight on the ground: a large thin grey document glyph, a 20px title,
-  one grey line and the filled tint button — no card. Like Practice, its list title is the phone's large title
+  one grey line and the filled tint button — no card. A puzzle or game
+  whose words can't make one uses the same view (`.fc-empty`): title, grey
+  line, filled **Choose tables**, white **Try again** under it. Like Practice, its list title is the phone's large title
   and is visually hidden on a wider window (the top bar names it). A note opens as a pushed screen: "‹ Notes", the note's name as
   the large title (plain text — Rename lives in ⋯; a pencil on the title read
   as a second Edit beside the bar's) — then one row — the lesson date left, **Quiz** (a white
