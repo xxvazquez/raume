@@ -1009,8 +1009,9 @@ and Help.
   first result table (every table's columns are the same widths), as plain
   labels -- results are ranked by match, so there's no sort to change.
 - **Table column headers** (`.vocab th`) are the list's header row in the iOS
-  voice: 13px sentence-case medium-weight secondary text ("Japanese",
-  "English" — never a tracked ALL-CAPS micro-label) in a ~44px-tall row, closed by
+  voice: 13px sentence-case regular-weight tertiary text (`--faint`;
+  "Japanese", "English" — never a tracked ALL-CAPS micro-label) in a compact
+  ~32px strip, so it reads as the label over the rows, not a row, closed by
   the same hairline as the body rows (everywhere, Flashcards' Words to review included). The sort control is one up/down chevron pair (`SORT_ICON` in
   `js/vocab/render.js`) rather than a text arrow glyph: the chevron matching the
   current direction is full strength in the section tone, the other a ghost,

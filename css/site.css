@@ -3334,14 +3334,15 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
 
 .vocab th {
   text-align: left;
-  color: var(--muted);
+  color: var(--faint);
   background: var(--paper);
-  /* iOS list-header voice: a 13px sentence-case secondary label in a
-     44pt-tall row -- not the 11px tracked ALL-CAPS micro-label, which read
-     as fine print. */
+  /* iOS list-header voice: a 13px sentence-case label -- not the 11px
+     tracked ALL-CAPS micro-label, which read as fine print. Tertiary grey,
+     regular weight and a compact strip rather than a 44pt row, so it reads
+     as the label over the rows, never as one more row. */
   font-size: var(--fs-small);
-  font-weight: 500;
-  padding: 13px 14px 11px 0;
+  font-weight: 400;
+  padding: 8px 14px 7px 0;
   /* A plain hairline closes the header row, the same rule as between body
      rows -- no coloured or heavier rule under a heading, in the reference
      pages and Flashcards' Words to review alike. */
