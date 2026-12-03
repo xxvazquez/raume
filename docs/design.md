@@ -132,10 +132,12 @@ and fixed glyphs keep their size, as iOS's do.
 ## Colour
 
 The **Mist** palette: soft, muted tones that sit together as one family —
-nothing bright, nothing neon, never a childish rainbow. A cool pale grey ground
-(`#F1F3F5`), white cards, a soft slate ink (`#3F4650`), a pale sage-mist for
-right (`#DFE8DC`, text `#4D6A50`) and a pale clay-rose for wrong (`#EFDCD7`,
-text `#8B5249`): pastel fills, text in a deep shade of the same hue. Colour
+nothing bright, nothing neon, never a childish rainbow. Every hue comes from the
+logo's own family -- Fuji lavender, the coral sun, the sage cloud, the
+wordmark's violet-slate ink -- so the app and the mark read as one. A pale lavender-grey ground
+(`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale sage for
+right (`#E6E9DC`, text `#56603E`) and a pale sun-coral for wrong (`#F8E0DA`,
+text `#9E4A3D`): pastel fills, text in a deep shade of the same hue. Colour
 signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
 glass menus and sheets (`--glass-shadow`), the very soft lift under white
@@ -146,15 +148,15 @@ the ground is *darker* than the card). All CSS custom properties in
 
 | Hex (light) | Variable | Used for |
 |---|---|---|
-| `#3F4650` | `--ink` | primary text — a soft slate for headings, numbers, Japanese (~9.5:1, clears AAA) |
-| `#5A6370` / `#666F7A` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
-| `#5A6675` / `#5C6A79` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has an 11px floor |
-| `#F1F3F5` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
+| `#3D3F4D` | `--ink` | primary text — a soft violet-slate (the wordmark's hue) for headings, numbers, Japanese (~10:1, clears AAA) |
+| `#585A6A` / `#676979` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
+| `#5A5C70` / `#5C5F78` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has an 11px floor |
+| `#F2F2F6` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
 | `#FFFFFF` | `--paper` | the sheet, cards, table surface |
-| `#DFE3E8` / `#C8CFD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
+| `#E0E0E8` / `#CBCBD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
 | `#D0D5DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
-| `#DBDFE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
-| `#82799B` / `#574D73` / `#EBE9F2` | `--accent` / `-strong` / `-soft` | **primary accent** — dusty lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
+| `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
+| `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
 | `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **bold** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark; flattens to bold-black in print |
 | `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small capsule). `#B39DDB` / `#7FC79A` in dark |
 
@@ -191,10 +193,10 @@ headings + rules, active tabs/filters, focus, sort accents) — never a row or a
 large surface. `-strong` variants are the ones used at body-text size and all
 clear AA on `--paper`. `--section` is switched by `body[data-active-*]`:
 
-- `--sec-vocabulary` — denim (`#6F8AA8`, soft `#D6E1EE`, strong `#46607E`)
-- `--sec-kanji` — sand (`#B08F6C`, soft `#EEDFCF`, strong `#85603D`)
-- `--sec-notes` — sage (`#7F9E87`, soft `#D9E6DC`, strong `#4F6D59`)
-- `--sec-flashcards` — lilac (`#9686B0`, soft `#E4DCEE`, strong `#6A5684`),
+- `--sec-vocabulary` — periwinkle denim (`#7689B2`, soft `#DBE1EF`, strong `#4A5A82`)
+- `--sec-kanji` — peach sand, a step toward the sun (`#C09878`, soft `#F1E2D6`, strong `#835A3D`)
+- `--sec-notes` — the logo's sage (`#98A282`, soft `#E4E7D9`, strong `#555E3E`)
+- `--sec-flashcards` — Fuji lavender (`#9080B8`, soft `#E4DEF0`, strong `#63558A`),
   the same as the primary accent
 
 The hues sit well over 20° apart (the smoke test enforces it), light and
@@ -485,15 +487,15 @@ and Help.
   square in a soft pastel of a muted hue **per content category**, its glyph in a
   deep shade of the same hue (30% of the hue on the card, the glyph 62% of it toward
   dark ink; in dark a dusky fill and a light glyph)
-  (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#729d84` green, World
-  `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9c7fb6`
+  (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#8f9a72` sage, World
+  `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9a82bc`
   purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
-  `#bb7f74` clay, N5 Kanji `#b08f4c` amber). The tile key is
+  `#d88a7a` coral, N5 Kanji `#b08f4c` amber). The tile key is
   `data-tile` on the `.table-section` (and the Customize row), resolved in
   `render.js` `tableTile()`: the reader's pick, else the category's, else — a
   table of my own — the hue of its icon's group (Food & drink green, Travel
   teal, Home & objects orange, Nature & weather blue, the rest slate). The
-  picker's nine swatches add clay `#bb7f74` and slate `#8493a3`; the hues are
+  picker's nine swatches add clay `#d88a7a` and slate `#8c8ea6`; the hues are
   `--tile-<key>` tokens, dark mode dims the fill to 80%, print drops the tile).
   These dusty mid-tones are the only colour in a row and say which group a
   table is in; the rest of the row stays neutral. **The same `--tile` hues

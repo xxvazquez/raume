@@ -2344,7 +2344,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // The status-bar tint follows the masthead (--paper) -- set on every
       // theme-color meta so an explicit Light / Dark wins over the OS setting.
       document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-        meta.setAttribute('content', resolved === 'dark' ? '#232529' : '#ffffff');
+        meta.setAttribute('content', resolved === 'dark' ? '#24252d' : '#ffffff');
       });
       try {
         if (choice === 'system') localStorage.removeItem(THEME_KEY);
