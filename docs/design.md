@@ -1386,7 +1386,10 @@ also carries Hint, drops the dots at phone width -- five items, not six.
 Every control takes the same focus ring: a 2px `--section` outline at a 2px
 offset (the search box included). A table's title row and a Vocabulary
 category header ring the whole row instead, rounded (12px / 10px) and inset
-like an iOS list row, never a square box hugging the title text. The page
+like an iOS list row, never a square box hugging the title text. Selected
+text takes the section's hue as a clear pastel (a lighter, more saturated
+step of `--section`; a deep one in dark), never a grey that reads as the
+ground. The page
 opens with a **Skip to content** link, out of sight until a keyboard focuses
 it, then a white capsule over the masthead; it moves focus to `<main>`
 without touching the hash route. Headings run h1 (the section's name) → h2
