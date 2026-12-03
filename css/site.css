@@ -127,10 +127,12 @@
   --fc-state-learning: #bd9757;
   --fc-state-review: #7bae8e;
 
-  /* Search-match highlight -- a soft coral tint so a hit reads against the
-     cool greys without the glow of a highlighter. */
-  --hl: #f6ddd6;
-  --hl-ink: #8a4235;
+  /* Search-match highlight -- a pastel butter yellow, the highlighter
+     colour iOS finds with (Safari, Books, Notes). The one hue not from the
+     logo: coral is wrong's, and a coral hit read as a mistake. Clear of
+     Tricky's beige amber. */
+  --hl: #fbeeb0;
+  --hl-ink: #6b5714;
 
   --shadow-menu: 0 10px 26px rgba(30, 27, 40, .18);
   /* Cards lift off the near-white ground with a visible border AND a real
@@ -349,8 +351,8 @@
   --fc-state-learning: #cbab74;
   --fc-state-review: #85a38f;
 
-  --hl: #4d3530;
-  --hl-ink: #f2d3ca;
+  --hl: #514822;
+  --hl-ink: #f3e4ad;
 
   --surface: #2c2c35;
   /* Dark grouped ground is darker than the card, as on iOS. */
@@ -4486,8 +4488,8 @@ button .particle[data-r], button .kr { cursor: inherit; }
 .table-ring .ring-learning { stroke: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
 body.no-progress-hl #vocabulary .table-ring { display: none; }
 
-/* Search match: a warm muted-terracotta highlight -- the one warm note on
-   the page, so a hit is unmistakable against the cool greys. No bold. */
+/* Search match: a butter-yellow highlight (--hl), unmistakable against
+   the cool greys and never mistaken for wrong's coral. No bold. */
 mark.search-hit {
   background: var(--hl);
   color: var(--hl-ink);
