@@ -183,6 +183,22 @@
   --radius-tile: 14px;
   --radius-field: 10px;
   --radius-icon-tile: 8px;
+  /* Motion: one ramp. A press, a toggle (chevron, switch), a fade, a sheet
+     or toast rising, an answer's feedback (rise, shake, roll), a slower
+     wash or pop, a pushed screen. Drawn sequences (stroke order, rings, the
+     end card's choreography) and every stagger delay keep their own timing. */
+  --dur-press: .12s;
+  --dur-quick: .15s;
+  --dur-fade: .2s;
+  --dur-sheet: .26s;
+  --dur-feedback: .3s;
+  --dur-slow: .45s;
+  --dur-push: .36s;
+  --ease-standard: ease;
+  --ease-out: ease-out;
+  --ease-in-out: ease-in-out;
+  --ease-decel: cubic-bezier(.2, .8, .2, 1); /* things that travel */
+  --ease-spring: cubic-bezier(.3, 1.5, .5, 1); /* one small overshoot */
   /* List-row separators: iOS's opaque separator weight -- the softer
      --line read as barely there between rows. */
   --row-line: #d0d5dc;
@@ -414,7 +430,7 @@ body {
   height: 40px; transform: translateY(-100%);
   background: var(--paper); border-bottom: 1px solid var(--card-line);
   font: 500 var(--fs-small)/1 var(--font-ui); color: var(--muted);
-  transition: transform .15s ease, background-color .15s ease, color .15s ease;
+  transition: transform var(--dur-quick) var(--ease-standard), background-color var(--dur-quick) var(--ease-standard), color var(--dur-quick) var(--ease-standard);
 }
 .pull-refresh-pulling, .pull-refresh-ready, .pull-refresh-busy { transform: translateY(0); }
 .pull-refresh-ready { color: var(--accent-dark); }
@@ -1230,7 +1246,7 @@ main.app:focus { outline: none; }
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   width: 16px; height: 16px; margin-left: auto; color: var(--faint);
 }
-.cat-fold-icon svg { transition: transform .15s ease; }
+.cat-fold-icon svg { transition: transform var(--dur-quick) var(--ease-standard); }
 .cat-heading.cat-folded .cat-fold-icon svg { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .cat-fold-icon svg { transition: none; } }
 @media screen { body:not(.is-searching) #vocabulary .table-section.cat-folded { display: none; } }
@@ -1387,9 +1403,9 @@ main.app:focus { outline: none; }
   width: 16px;
   height: 16px;
   color: var(--faint);
-  transition: color .12s ease;
+  transition: color var(--dur-press) var(--ease-standard);
 }
-.section-toggle-icon svg { transition: transform .15s ease; }
+.section-toggle-icon svg { transition: transform var(--dur-quick) var(--ease-standard); }
 @media (hover: hover) { .section-toggle:hover .section-toggle-icon, .section-toggle:hover .section-title-text { color: var(--section-strong); } }
 @media (hover: none) { .section-toggle:active .section-toggle-icon, .section-toggle:active .section-title-text { color: var(--section-strong); } }
 .table-section.collapsed .section-toggle-icon svg { transform: rotate(-90deg); }
@@ -1401,7 +1417,7 @@ main.app:focus { outline: none; }
   font-size: var(--fs-section-title);
   font-weight: 500;
   color: var(--ink);
-  transition: color .12s ease;
+  transition: color var(--dur-press) var(--ease-standard);
 }
 @media (max-width: 700px) {
   .section-head { align-items: flex-start; }
@@ -1423,7 +1439,7 @@ svg.si { stroke-width: 1.6; }
   width: 18px; height: 18px;
   color: var(--muted);
   cursor: pointer;
-  transition: color .12s ease, opacity .12s ease;
+  transition: color var(--dur-press) var(--ease-standard), opacity var(--dur-press) var(--ease-standard);
 }
 .section-icon { display: block; width: 100%; height: 100%; }
 @media (hover: hover) { .section-icon-btn:hover { color: var(--section-strong); } }
@@ -1727,7 +1743,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn-sec-title { display: block; font: 600 var(--fs-section-title)/1.25 var(--font-ui); }
 .rn-sec-btn .rn-sub { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--rn-strong); }
 .rn-sec-btn .rn-chev { color: var(--rn-strong); }
-.rn-chev { flex: none; color: var(--faint); transition: transform .2s ease; }
+.rn-chev { flex: none; color: var(--faint); transition: transform var(--dur-fade) var(--ease-standard); }
 [aria-expanded="true"] > .rn-chev { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .rn-chev { transition: none; } }
 .rn-sec-body { padding: 4px 16px 12px; }
@@ -1756,7 +1772,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn .rn-jl .jp-speak-btn { flex: none; position: relative; margin-left: auto; }
 .rn-jl .jp-speak-btn::after { content: ""; position: absolute; inset: -13px -10px; }
 .rn-st .rn-jp:has(+ .rn-ro:not(:empty)), .rn-jl:has(+ .rn-ro:not(:empty)) .rn-jp { cursor: pointer; }
-.rn-st .rn-jp { border-radius: 6px; transition: background-color .2s; }
+.rn-st .rn-jp { border-radius: 6px; transition: background-color var(--dur-fade); }
 .rn-st .rn-jp:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .rn-st .rn-jp.rn-speaking { background: var(--rn-soft); }
 .rn-ro { font-size: var(--fs-romaji); color: var(--romaji, var(--muted)); font-style: italic; line-height: 1.3; }
@@ -1941,7 +1957,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn-no-furigana rt { visibility: hidden; }
 .rn-no-english .rn-st:not(.rn-shown) .rn-en,
 .rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-jp, .rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-ro {
-  filter: blur(5px); opacity: .55; cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter .2s, opacity .2s;
+  filter: blur(5px); opacity: .55; cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter var(--dur-fade), opacity var(--dur-fade);
 }
 @media (prefers-reduced-motion: reduce) {
   .rn-st .rn-jp, .rn-no-english .rn-en, .rn-quiz .rn-jp { transition: none; }
@@ -2025,7 +2041,7 @@ body.icon-picker-open { overflow: hidden; }
 .disclosure-caret::after {
   content: ""; display: inline-block; width: 13px; height: 13px; flex: 0 0 auto; margin: 0 0 0 auto;
   background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform .15s ease;
+  transition: transform var(--dur-quick) var(--ease-standard);
 }
 details[open] > .disclosure-caret::after { transform: rotate(90deg); }
 
@@ -2282,7 +2298,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
   background: color-mix(in srgb, var(--page-bg) 88%, transparent);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: inset 0 1px 0 var(--glass-rim), var(--shadow-menu);
-  animation: ios-sheet-up .26s ease-out;
+  animation: ios-sheet-up var(--dur-sheet) var(--ease-out);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tpick-sheet { background: var(--page-bg); } }
 .tpick-sheet:focus { outline: none; }
@@ -2623,7 +2639,7 @@ body.tpick-open { overflow: hidden; }
 .help-group summary::after {
   content: ""; position: absolute; right: 16px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px;
   background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform .15s ease;
+  transition: transform var(--dur-quick) var(--ease-standard);
 }
 .help-group[open] summary::after { transform: rotate(90deg); }
 @media (hover: hover) { .help-group summary:hover { background: var(--row-hover); } }
@@ -2685,11 +2701,11 @@ body.tpick-open { overflow: hidden; }
    a native switch (with its haptic tick on iPhone); drawn here. */
 .set-switch {
   appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: var(--radius-button);
-  background: var(--switch-off); cursor: pointer; position: relative; transition: background .15s ease;
+  background: var(--switch-off); cursor: pointer; position: relative; transition: background var(--dur-quick) var(--ease-standard);
 }
 .set-switch::after {
   content: ""; position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--switch-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s ease;
+  background: var(--switch-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform var(--dur-quick) var(--ease-standard);
 }
 .set-switch:checked { background: var(--switch-on); }
 .set-switch:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
@@ -3149,7 +3165,7 @@ body.ja-voice-ready .jp-speak-btn {
   color: var(--tint);
   opacity: .7;
   cursor: pointer;
-  transition: opacity .12s ease;
+  transition: opacity var(--dur-press) var(--ease-standard);
 }
 .vocab tbody tr:focus-within .jp-speak-btn, .jp-speak-btn:focus-visible { opacity: 1; }
 @media (hover: hover) { .vocab tbody tr:hover .jp-speak-btn { opacity: 1; } }
@@ -3209,7 +3225,7 @@ body.ja-voice-ready .jp-speak-btn {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .12s ease, transform .12s ease;
+  transition: opacity var(--dur-press) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 /* The caret: a 4px CSS triangle sitting in the gap between the bubble and
    the kana, tip down. Its own fade mirrors the bubble's exactly. */
@@ -3224,7 +3240,7 @@ body.ja-voice-ready .jp-speak-btn {
   border-top-color: rgba(28, 28, 30, .92);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .12s ease;
+  transition: opacity var(--dur-press) var(--ease-standard);
 }
 @media (hover: hover) { .kr:hover::after { opacity: 1; transform: translateX(-50%) scale(1); } }
 @media (hover: hover) { .kr:hover::before { opacity: 1; } }
@@ -3325,7 +3341,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   min-height: 92px; padding: 10px 6px 10px;
   border-radius: var(--radius-tile); background: var(--group-ground);
-  cursor: pointer; transition: background .12s ease, transform .12s ease;
+  cursor: pointer; transition: background var(--dur-press) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.row-hidden { display: none; }
 @media (hover: hover) { body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
@@ -3504,7 +3520,7 @@ body.hide-english .ctr-en { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::before,
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::after {
     content: ""; position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 3px;
-    background: var(--ink); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1);
+    background: var(--ink); transition: transform var(--dur-feedback) var(--ease-spring);
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody::before {
     width: 3px; height: 31%; margin-left: -1.5px; transform: rotate(calc(var(--clk-m, 0) * 6deg));
@@ -4142,7 +4158,7 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 /* A reading row (Contacts' phone-number row): the kind small and grey over
    the kana, its romaji beside it, the speaker trailing. The whole row plays,
    with the Settings rows' neutral press fill. */
-.ks-reading { cursor: pointer; transition: background .12s ease; }
+.ks-reading { cursor: pointer; transition: background var(--dur-press) var(--ease-standard); }
 .ks-reading:active { background-color: var(--row-press); }
 .ks-reading-main { display: flex; flex-direction: column; min-width: 0; }
 .ks-reading-kind { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
@@ -4177,8 +4193,8 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .so-svg { display: block; width: 100%; height: 100%; }
 .so-svg path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .so-guide path { stroke: var(--row-line); }
-.so-strokes path { stroke: var(--so, var(--ink)); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: so-draw .55s ease-in-out forwards; }
-.so-nums text { font: 600 8.5px var(--font-ui); fill: var(--so, var(--section-strong)); opacity: 0; animation: so-num .2s ease forwards; }
+.so-strokes path { stroke: var(--so, var(--ink)); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: so-draw .55s var(--ease-in-out) forwards; }
+.so-nums text { font: 600 8.5px var(--font-ui); fill: var(--so, var(--section-strong)); opacity: 0; animation: so-num var(--dur-fade) var(--ease-standard) forwards; }
 /* Hidden until its turn: a round cap would otherwise leave a dot where
    each waiting stroke begins. */
 @keyframes so-draw { from { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
@@ -4250,7 +4266,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-top .ks-close { justify-self: end; }
 .kw-card { padding: 16px 16px 12px; }
 .kw-pad-wrap { width: min(300px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 18px; background: var(--group-ground); }
-.kw-pad-wrap.kw-miss { animation: fc-ws-miss .3s ease; }
+.kw-pad-wrap.kw-miss { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 .kw-pad { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .kw-pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .kw-grid path { stroke: var(--row-line); stroke-width: .5; stroke-dasharray: 2 2; }
@@ -4258,7 +4274,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-pad.kw-outline .kw-guide path { stroke: color-mix(in srgb, var(--ink) 11%, transparent); }
 .kw-stroke { stroke: var(--so, var(--ink)); stroke-width: 4.5; }
 .kw-live { stroke: var(--ink); stroke-width: 4.5; }
-.kw-hint-stroke { stroke: var(--so, var(--ink)); stroke-width: 4.5; opacity: .45; stroke-dasharray: 1; stroke-dashoffset: 1; animation: so-draw .7s ease-in-out forwards; }
+.kw-hint-stroke { stroke: var(--so, var(--ink)); stroke-width: 4.5; opacity: .45; stroke-dasharray: 1; stroke-dashoffset: 1; animation: so-draw .7s var(--ease-in-out) forwards; }
 .kw-status { margin: 10px 0 0; text-align: center; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kw-misses { color: var(--wrong-strong); }
 .kw-finish { margin: 12px 0 2px; text-align: center; }
@@ -4300,7 +4316,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .ks-words summary { list-style: none; cursor: pointer; }
 .ks-words summary::-webkit-details-marker { display: none; }
 .ks-words summary .ks-val { margin-left: auto; }
-.ks-chev { display: inline-flex; color: var(--faint); transform: rotate(-90deg); transition: transform .15s ease; }
+.ks-chev { display: inline-flex; color: var(--faint); transform: rotate(-90deg); transition: transform var(--dur-quick) var(--ease-standard); }
 .ks-words[open] .ks-chev { transform: none; }
 .ks-words .ks-example { min-height: 0; padding-top: 19px; padding-bottom: 6px; }
 .ks-words .ks-example-jp { font-size: 17px; }
@@ -4419,7 +4435,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .1s ease;
+  transition: opacity var(--dur-press) var(--ease-standard);
 }
 @media (hover: hover) { .particle[data-r]:hover::after { opacity: 1; } }
 @media (hover: none) { .particle[data-r]:hover::after { opacity: 0; } }
@@ -4672,7 +4688,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
     background: transparent; color: transparent;
-    transition: background-color .2s ease, color .2s ease;
+    transition: background-color var(--dur-fade) var(--ease-standard), color var(--dur-fade) var(--ease-standard);
   }
   body.title-collapsed .compact-title {
     background: color-mix(in srgb, var(--group-ground) 72%, transparent);
@@ -4988,7 +5004,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .row-info-btn {
   display: inline-flex; vertical-align: middle; margin-left: 5px; padding: 2px;
   appearance: none; border: 0; background: transparent; cursor: pointer;
-  color: var(--muted); opacity: .75; transition: opacity .12s ease, color .12s ease;
+  color: var(--muted); opacity: .75; transition: opacity var(--dur-press) var(--ease-standard), color var(--dur-press) var(--ease-standard);
 }
 .row-info-btn[aria-expanded="true"] { opacity: 1; color: var(--section-strong); }
 @media (hover: hover) { .row-info-btn:hover { opacity: 1; color: var(--section-strong); } }
@@ -5012,7 +5028,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   background: transparent;
   padding: 2px;
   cursor: pointer;
-  transition: opacity .12s ease;
+  transition: opacity var(--dur-press) var(--ease-standard);
 }
 .fc-toggle-btn { color: var(--faint) !important; opacity: .45; }
 .vocab tbody tr:focus-within .fc-toggle-btn, .fc-toggle-btn:focus-visible, .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
@@ -5254,7 +5270,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ws-cell:focus { outline: 0; }
 .fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
-.fc-ws-miss { animation: fc-ws-miss .3s ease; }
+.fc-ws-miss { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 @keyframes fc-ws-miss { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
 .fc-ws-count { color: var(--muted); font-size: var(--fs-nav); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
@@ -5292,7 +5308,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-hud-time { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
 .fc-mt-hud .fc-mt-clock {
   font: 600 30px/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink);
-  transition: color .2s ease;
+  transition: color var(--dur-fade) var(--ease-standard);
 }
 .fc-mt-hud .fc-mt-clock.fc-ws-count-done { color: var(--muted); }
 .fc-mt-hud-meta {
@@ -5303,7 +5319,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-hud-round:empty, .fc-mt-hud-best:empty { display: none; }
 .fc-mt-prog { grid-column: 1 / -1; display: flex; gap: 8px; height: 4px; }
 .fc-mt-prog-round { flex: 1; display: flex; gap: 3px; }
-.fc-mt-seg { flex: 1; border-radius: 2px; background: var(--line); transition: background-color .3s ease; }
+.fc-mt-seg { flex: 1; border-radius: 2px; background: var(--line); transition: background-color var(--dur-feedback) var(--ease-standard); }
 .fc-mt-seg-on { background: var(--section); }
 /* The two columns are one grid, filled column by column (data-rows = the
    round's pairs), so a two-line English tile makes its whole row taller
@@ -5322,7 +5338,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 14px/1.3 var(--font-ui); text-align: left; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: background-color .15s ease, box-shadow .15s ease, opacity .2s ease;
+  transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-fade) var(--ease-standard);
 }
 /* Line-height trimmed so a kanji's furigana fits the tile's 52px, as kana do. */
 .fc-mt-jp { font-size: 17px; line-height: 1.15; }
@@ -5331,7 +5347,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
 .fc-mt-right { background: color-mix(in srgb, var(--right) 16%, var(--paper)); color: var(--right-strong); cursor: default; }
 .fc-mt-gone { visibility: hidden; }
-.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss .3s ease; }
+.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 @media (prefers-reduced-motion: reduce) { .fc-mt-wrong { animation: none; } .fc-mt-tile { transition: none; } }
 /* Match's own tiles: taller on a tall phone (the board fills the screen
    rather than leaving its lower half empty), every word centred, the word
@@ -5342,7 +5358,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-cols .fc-mt-tile {
   min-height: clamp(56px, 9.5svh, 84px); padding: 8px 12px; border-radius: var(--radius-tile);
   text-align: center; justify-content: center;
-  transition: background-color .15s ease, box-shadow .15s ease, color .15s ease, transform .12s ease;
+  transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), color var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-mt-cols .fc-mt-jp { font-size: 20px; font-weight: 500; line-height: 1.2; }
 .fc-mt-cols .fc-mt-ro { font-size: 16px; font-weight: 500; }
@@ -5352,13 +5368,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-cols .fc-mt-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-mt-cols .fc-mt-right {
   background: var(--right-soft); color: var(--right-strong); box-shadow: none;
-  animation: fc-mt-clear .48s cubic-bezier(.3, .7, .3, 1) forwards;
+  animation: fc-mt-clear var(--dur-slow) var(--ease-decel) forwards;
 }
 .fc-mt-cols .fc-mt-wrong {
   background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none;
-  animation: fc-mt-nudge .3s ease;
+  animation: fc-mt-nudge var(--dur-feedback) var(--ease-standard);
 }
-.fc-mt-enter .fc-mt-tile { animation: fc-mt-rise .32s cubic-bezier(.2, .8, .2, 1) both; }
+.fc-mt-enter .fc-mt-tile { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
 .fc-mt-enter .fc-mt-tile:nth-child(2) { animation-delay: 30ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(3) { animation-delay: 60ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(4) { animation-delay: 90ms; }
@@ -5368,7 +5384,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @keyframes fc-mt-nudge { 30% { transform: translateX(-3px); } 70% { transform: translateX(2px); } }
 @keyframes fc-mt-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* The break and finish cards come in as a continuation of the board. */
-.fc-mt-game .fc-mt-done { animation: fc-mt-rise .3s cubic-bezier(.2, .8, .2, 1) both; }
+.fc-mt-game .fc-mt-done { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
 /* The header already shows the stopped clock and the round, so Match's
    pause card is the word and its buttons only. */
 .fc-mt-game .fc-mt-pause :is(.fc-mt-done-time, .fc-mt-done-meta) { display: none; }
@@ -5444,9 +5460,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: var(--radius-button);
   background: color-mix(in srgb, var(--section) 14%, var(--paper)); color: var(--section-strong);
   font: 600 var(--fs-small)/1 var(--font-ui);
-  animation: fc-mt-badge .5s .75s cubic-bezier(.3, 1.5, .5, 1) both;
+  animation: fc-mt-badge var(--dur-slow) .75s var(--ease-spring) both;
 }
-.fc-mt-delta { animation: fc-fb-rise .35s .9s ease-out both; }
+.fc-mt-delta { animation: fc-fb-rise var(--dur-feedback) .9s var(--ease-out) both; }
 .fc-mt-pace { --tier: var(--section); display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0 0; }
 .fc-mt-tier-gold { --tier: var(--tile-amber); }
 .fc-mt-tier-silver { --tier: var(--tile-slate); }
@@ -5457,15 +5473,15 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-ring-track { stroke: color-mix(in srgb, var(--tier) 18%, var(--paper)); }
 .fc-mt-ring-arc {
   stroke: var(--tier); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
-  animation: fc-fb-draw 1s .35s cubic-bezier(.3, .7, .2, 1) forwards;
+  animation: fc-fb-draw 1s .35s var(--ease-decel) forwards;
 }
 .fc-mt-ring-val {
   position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  animation: fc-mt-pop .45s 1.2s cubic-bezier(.3, 1.6, .5, 1) both;
+  animation: fc-mt-pop var(--dur-slow) 1.2s var(--ease-spring) both;
 }
 .fc-mt-ring-num { font-size: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-mt-ring-lbl { font-size: var(--fs-micro); color: var(--muted); }
-.fc-mt-tier-name, .fc-mt-tier-next { margin: 0; animation: fc-fb-rise .35s 1.35s ease-out both; }
+.fc-mt-tier-name, .fc-mt-tier-next { margin: 0; animation: fc-fb-rise var(--dur-feedback) 1.35s var(--ease-out) both; }
 .fc-mt-tier-name { font-size: var(--fs-nav); font-weight: 600; color: color-mix(in srgb, var(--tier) 72%, var(--ink)); }
 .fc-mt-tier-next { font-size: var(--fs-small); color: var(--muted); }
 .fc-mt-history { align-self: stretch; margin: 10px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -5473,11 +5489,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-spark { display: block; width: 100%; height: auto; overflow: visible; }
 .fc-mt-spark polyline {
   fill: none; stroke: var(--section); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw .9s 1.5s ease-out forwards;
+  stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw .9s 1.5s var(--ease-out) forwards;
 }
 .fc-mt-spark circle {
   fill: var(--section-strong, var(--section)); stroke: var(--paper); stroke-width: 2;
-  transform-box: fill-box; transform-origin: center; animation: fc-mt-pop .4s 2.3s cubic-bezier(.3, 1.6, .5, 1) both;
+  transform-box: fill-box; transform-origin: center; animation: fc-mt-pop var(--dur-slow) 2.3s var(--ease-spring) both;
 }
 @keyframes fc-mt-badge { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes fc-mt-pop { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
@@ -5496,7 +5512,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   appearance: none; display: flex; align-items: center; justify-content: center;
   width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
   background: color-mix(in srgb, var(--tint) 16%, var(--paper)); color: var(--tint); cursor: pointer;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform var(--dur-press) var(--ease-standard);
 }
 .fc-ls-play:active { transform: scale(.94); }
 .fc-ls-play:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; }
@@ -5618,7 +5634,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    green, and the tiles I misplaced keep a coral wash in the bank. */
 .fc-kt-slots.fc-ans-in .fc-kt-slot { background: color-mix(in srgb, var(--right) 18%, var(--paper)); box-shadow: none; color: var(--right-strong); }
 .fc-kt-tile.fc-kt-tile-wrong:disabled { opacity: 1; background: color-mix(in srgb, var(--wrong) 16%, var(--paper)); color: var(--wrong-strong); box-shadow: none; }
-.fc-kt-wrong { animation: fc-ws-miss .3s ease; }
+.fc-kt-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 .fc-kt-answer { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 0; }
 .fc-kt-written { font: 400 var(--game-answer)/1.5 var(--font-jp); color: var(--ink); }
 .fc-kt-written rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
@@ -5636,7 +5652,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   display: flex; align-items: center; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 24px/1 var(--font-ui); cursor: pointer;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity .15s ease, transform .1s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-kt-tile:active { transform: scale(.94); }
 .fc-kt-tile:disabled { opacity: .3; cursor: default; }
@@ -5658,14 +5674,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
 .fc-sb-right { background: color-mix(in srgb, var(--right) 16%, var(--paper)); }
-.fc-sb-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss .3s ease; }
+.fc-sb-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
   appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
   display: inline-flex; align-items: flex-end; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 19px/1.2 var(--font-jp); cursor: pointer;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity .15s ease, transform .1s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-sb-tile ruby { ruby-position: over; }
 .fc-sb-tile rt, .fc-sb-whole rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
@@ -5690,7 +5706,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-missed li.fc-sb-missed { flex-direction: column; align-items: flex-start; gap: 2px; }
 .fc-sb-missed .fc-sb-whole { font-size: 17px; }
 .fc-sb-missed .fc-ls-missed-en { margin-left: 0; text-align: left; }
-.fc-sb-answer:not([hidden]) { animation: fc-fb-rise .3s .2s ease-out both; }
+.fc-sb-answer:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* Particles: the sentence at 22px with each particle a circle -- how a
    Japanese worksheet marks one to fill in -- a kana wide, an outline while
    empty (the next one in the tint, thicker), my choice inside once
@@ -5746,14 +5762,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mn-choice { text-align: left; font-size: 15px; line-height: 1.35; padding: 12px 40px 12px 16px; }
 /* Each circle says right or wrong itself: no wash on the whole line. */
 .fc-sp-line.fc-sb-right, .fc-sp-line.fc-sb-wrong { background: none; }
-.fc-sp-line.fc-sb-wrong { animation: fc-ws-miss .3s ease; }
+.fc-sp-line.fc-sb-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 /* Room under the last line for a wrong circle's right particle. */
 .fc-sp-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; margin: 14px auto 0; }
 .fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 700; color: var(--particle); }
 /* The answer arriving in place: each slot or blank pops in, left to
    right, one after the other. */
 @keyframes fc-ans-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
-.fc-kt-slots.fc-ans-in .fc-kt-slot, .fc-sp-blank.fc-ans-in { animation: fc-ans-pop .26s ease-out both; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot, .fc-sp-blank.fc-ans-in { animation: fc-ans-pop var(--dur-sheet) var(--ease-out) both; }
 .fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(2), .fc-sp-blank.fc-ans-in[data-b="1"] { animation-delay: .06s; }
 .fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(3), .fc-sp-blank.fc-ans-in[data-b="2"] { animation-delay: .12s; }
 .fc-kt-slots.fc-ans-in .fc-kt-slot:nth-child(4), .fc-sp-blank.fc-ans-in[data-b="3"] { animation-delay: .18s; }
@@ -5776,7 +5792,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Answer, then note: the English in ink at the game answer's 17px, the exception
    note under it smaller and grey, so the two never read as one. */
 .fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
-.fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
+.fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
 /* What an answer adds beyond the card -- an exception's note, the written
    form, the romaji and ▶ -- sits under the choices, over Next (2026-12-02):
    nothing I'm tapping moves, and no card holds empty room for it. */
@@ -5785,7 +5801,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-why { display: none; margin: 0; color: var(--muted); font-size: var(--game-note); line-height: 1.4; text-align: center; }
 /* The same note under a missed exception in the end list. */
 .fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
-.fc-ss-why.fc-ss-en-shown { display: block; animation: fc-fb-rise .3s ease-out both; }
+.fc-ss-why.fc-ss-en-shown { display: block; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
 /* Word-class bins in their group's colour: a light wash, the label in the
    group's ink. A pick's sage / coral (below) still wins. */
 .fc-ss-bucket[data-group="godan"] { --grp: var(--verb-godan-ink); }
@@ -5859,7 +5875,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-jp { display: flex; align-items: center; }
 /* The kana a word links on: the section tint, in the word or its furigana. */
 :is(.fc-wc-chip, .fc-wc-chain, .fc-wc-en) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
-.fc-wc-chip-new { animation: fc-wc-in .3s cubic-bezier(.2, .8, .2, 1); }
+.fc-wc-chip-new { animation: fc-wc-in var(--dur-feedback) var(--ease-decel); }
 @keyframes fc-wc-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .fc-wc-need { position: relative; }
 .fc-wc-kana { margin: 0; font-size: 44px; line-height: 1.15; color: var(--section-strong); }
@@ -5896,7 +5912,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-info::after, .fc-wc-go::after, .fc-xw-sheet-done::after {
   content: ""; position: absolute; inset: min(0px, calc(50% - 22px)); /* 44pt hit area */
 }
-.fc-wc-shake { animation: fc-fb-shake .34s ease-out; }
+.fc-wc-shake { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-wc-msg { min-height: 1.45em; margin: 10px 0 0; color: var(--muted); font-size: var(--fs-nav); line-height: 1.45; text-align: center; }
 .fc-wc-msg-bad { color: var(--wrong-strong); }
 .fc-wc-msg-hint { color: var(--ink); }
@@ -5917,43 +5933,43 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    and a wrong pick washes coral with a firmer shake and a ✕. The English
    and the line under the grid rise into place. All under half a second,
    only in answer to a tap; reduced motion leaves the end state. */
-.fc-ls-choice, .fc-ss-bucket { position: relative; transition: background-color .15s ease, box-shadow .15s ease, opacity .25s ease, transform .12s ease; }
+.fc-ls-choice, .fc-ss-bucket { position: relative; transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-sheet) var(--ease-standard), transform var(--dur-press) var(--ease-standard); }
 .fc-ls-choice:active:not(:disabled), .fc-ss-bucket:active:not(:disabled) { transform: scale(.97); }
 .fc-ls-choice { padding-inline: 26px; }
 .fc-mt-tile.fc-fb { isolation: isolate; overflow: hidden; background-color: var(--paper); }
 .fc-fb::after {
   content: ""; position: absolute; z-index: -1; left: -30%; top: -60%; width: 160%; height: 220%;
   border-radius: 50%; background: var(--fb-wash, transparent); transform: scale(0);
-  animation: fc-fb-wash .45s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation: fc-fb-wash var(--dur-slow) var(--ease-decel) forwards;
 }
 .fc-fb.fc-mt-right { --fb-wash: color-mix(in srgb, var(--right) 24%, var(--paper)); }
-.fc-fb.fc-mt-wrong, .fc-fb.fc-ls-chosen-wrong { --fb-wash: color-mix(in srgb, var(--wrong) 20%, var(--paper)); animation: fc-fb-shake .34s ease-out; }
-.fc-fb-press { animation: fc-fb-press .3s cubic-bezier(.3, 1.4, .5, 1); }
-.fc-fb-ring { animation: fc-fb-ring .5s ease-out forwards; }
+.fc-fb.fc-mt-wrong, .fc-fb.fc-ls-chosen-wrong { --fb-wash: color-mix(in srgb, var(--wrong) 20%, var(--paper)); animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
+.fc-fb-press { animation: fc-fb-press var(--dur-feedback) var(--ease-spring); }
+.fc-fb-ring { animation: fc-fb-ring var(--dur-slow) var(--ease-out) forwards; }
 .fc-fb-mark {
   position: absolute; top: 8px; right: 8px; width: 15px; height: 15px;
   fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
-.fc-fb-mark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw .28s .15s ease-out forwards; }
+.fc-fb-mark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw var(--dur-sheet) .15s var(--ease-out) forwards; }
 .fc-ls-choice:disabled:not(.fc-mt-right):not(.fc-ls-chosen-wrong),
 .fc-ss-bucket:disabled:not(.fc-mt-right):not(.fc-mt-wrong):not(.fc-ss-was) { opacity: .45; }
-.fc-ls-word:not([hidden]), .fc-kt-answer:not([hidden]) { animation: fc-fb-rise .3s .2s ease-out both; }
+.fc-ls-word:not([hidden]), .fc-kt-answer:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
-.fc-fb-roll { animation: fc-fb-roll .32s cubic-bezier(.2, .8, .2, 1); }
+.fc-fb-roll { animation: fc-fb-roll var(--dur-feedback) var(--ease-decel); }
 /* Right in a row: five small dots in a white capsule beside the counter,
    filling in the section tint; the fifth pops, the capsule takes the
    section wash, glows once and says "5 in a row". */
 .fc-fb-streak {
   display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-button);
-  background: var(--paper); box-shadow: var(--control-lift); transition: background-color .3s ease;
+  background: var(--paper); box-shadow: var(--control-lift); transition: background-color var(--dur-feedback) var(--ease-standard);
 }
-.fc-fb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color .2s ease; }
+.fc-fb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color var(--dur-fade) var(--ease-standard); }
 .fc-fb-dot.fc-fb-on { background: var(--section); }
-.fc-fb-dot.fc-fb-pop { animation: fc-fb-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.fc-fb-dot.fc-fb-pop { animation: fc-fb-pop var(--dur-slow) var(--ease-spring); }
 .fc-fb-hot-lbl { display: none; font: 600 var(--fs-micro)/1 var(--font-ui); color: var(--section-strong); white-space: nowrap; }
-.fc-fb-streak.fc-fb-hot { background: color-mix(in srgb, var(--section) 14%, var(--paper)); animation: fc-fb-glow 1.1s ease-out; }
-.fc-fb-hot .fc-fb-hot-lbl { display: inline; animation: fc-fb-rise .3s ease-out both; }
+.fc-fb-streak.fc-fb-hot { background: color-mix(in srgb, var(--section) 14%, var(--paper)); animation: fc-fb-glow 1.1s var(--ease-out); }
+.fc-fb-hot .fc-fb-hot-lbl { display: inline; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
 /* On a phone the label would crowd the title: the glow says it alone. */
 @media (max-width: 420px) { .fc-fb-hot .fc-fb-hot-lbl { display: none; } }
 /* A phone's toolbar has Hint, pause, the streak, the count and ⋯ beside the
@@ -6249,7 +6265,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-manage-group-title::after {
   content: ""; display: inline-block; width: 13px; height: 13px; flex: 0 0 auto; align-self: center; margin-left: auto;
   background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform .15s ease;
+  transition: transform var(--dur-quick) var(--ease-standard);
 }
 .fc-manage-group[open] > .fc-manage-group-title::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .fc-manage-group-title::after { transition: none; } }
@@ -6298,7 +6314,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 @media (hover: hover) { .fc-manage-table-toggle:hover { color: var(--section-strong); } }
 @media (hover: none) { .fc-manage-table-toggle:active { color: var(--section-strong); } }
-.fc-manage-table-toggle svg { transition: transform .15s ease; }
+.fc-manage-table-toggle svg { transition: transform var(--dur-quick) var(--ease-standard); }
 .fc-manage-table:not(.fc-manage-table-collapsed) .fc-manage-table-toggle svg { transform: rotate(0deg); }
 .fc-manage-table.fc-manage-table-collapsed .fc-manage-table-toggle svg { transform: rotate(-90deg); }
 .fc-manage-table.fc-manage-table-collapsed .fc-manage-list { display: none; }
@@ -6484,7 +6500,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
   background: var(--bar-track); color: var(--bar-fill);
 }
 .fc-progress::-webkit-progress-bar { background: var(--bar-track); }
-.fc-progress::-webkit-progress-value { background: var(--bar-fill); border-radius: 999px; transition: width .25s ease; }
+.fc-progress::-webkit-progress-value { background: var(--bar-fill); border-radius: 999px; transition: width var(--dur-sheet) var(--ease-standard); }
 .fc-progress::-moz-progress-bar { background: var(--bar-fill); border-radius: 999px; }
 .fc-prompt { font-size: var(--game-prompt); line-height: 1.4; margin-bottom: 20px; color: var(--ink); }
 .fc-prompt .jpword ruby, .fc-stage-meaning .jpword ruby { ruby-position: over; ruby-align: start; }
@@ -6571,8 +6587,8 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-verdict-badge-ok { background: var(--right-soft); color: var(--right-strong); }
 .fc-verdict-badge-almost { background: var(--fc-hard-soft); color: var(--fc-hard-strong); }
 .fc-verdict-badge-bad { background: var(--wrong-soft); color: var(--wrong-strong); }
-.fc-review-card:has(.fc-verdict-ok) { animation: fc-flash-right .9s ease-out; }
-.fc-review-card:has(.fc-verdict-bad) { animation: fc-flash-wrong .9s ease-out; }
+.fc-review-card:has(.fc-verdict-ok) { animation: fc-flash-right .9s var(--ease-out); }
+.fc-review-card:has(.fc-verdict-bad) { animation: fc-flash-wrong .9s var(--ease-out); }
 .fc-stage { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
 .fc-stage > :last-child { margin-bottom: 0; }
 /* The word's drawing heads the answer, on its usual picture ground. */
@@ -6622,7 +6638,7 @@ mark.fc-diff-co {
   appearance: none; border: 0; border-radius: var(--radius-tile); padding: 10px 2px 9px; min-height: 52px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-align: center; cursor: pointer; background: var(--group-ground);
-  transition: background .12s ease, opacity .12s ease;
+  transition: background var(--dur-press) var(--ease-standard), opacity var(--dur-press) var(--ease-standard);
 }
 @media (hover: hover) { .fc-rating-btn:hover:not([disabled]) { filter: brightness(.97); } }
 .fc-rating-btn:active:not([disabled]) { opacity: .7; }
@@ -6845,7 +6861,7 @@ mark.fc-diff-co {
   display: flex; align-items: center; gap: 8px;
   color: var(--ink); font-size: var(--fs-small); cursor: pointer;
   padding: 8px 6px; border-radius: 6px;
-  transition: background .12s ease;
+  transition: background var(--dur-press) var(--ease-standard);
 }
 .fc-kana-group { font-size: var(--fs-subhead); } /* an iOS list row, not a caption */
 /* Hover / press: the Settings rows' neutral fill, never a tinted block. */
@@ -6874,7 +6890,7 @@ mark.fc-diff-co {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   opacity: 0;
-  transition: opacity .12s ease;
+  transition: opacity var(--dur-press) var(--ease-standard);
 }
 .fc-kana-group:has(input:checked)::after,
 .fc-direction-check:has(input:checked)::after {
@@ -6969,7 +6985,7 @@ mark.fc-diff-co {
 :root[data-theme="dark"] .fc-ring-track { stroke: color-mix(in srgb, var(--tile) 22%, var(--paper)); }
 .fc-ring-arc { stroke: var(--tile); stroke-linecap: round; }
 .fc-ring-lap { stroke: color-mix(in srgb, var(--tile) 82%, #000); filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .35)); }
-.fc-rings-animate .fc-ring-arc { animation: fc-ring-in .7s cubic-bezier(.3, .7, .2, 1) both; }
+.fc-rings-animate .fc-ring-arc { animation: fc-ring-in .7s var(--ease-decel) both; }
 .fc-rings-animate .fc-ring[data-i="1"] .fc-ring-arc { animation-delay: .08s; }
 .fc-rings-animate .fc-ring[data-i="2"] .fc-ring-arc { animation-delay: .16s; }
 .fc-rings-animate .fc-ring-lap { animation-delay: .7s; }
@@ -7848,7 +7864,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 #fcPanelStats { --st-hue: var(--tile, var(--section)); --st-hue-ink: color-mix(in srgb, var(--st-hue) 72%, var(--ink)); }
 .fc-st-fig-val { font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--st-hue-ink); font-variant-numeric: tabular-nums; }
 .fc-st-fig-lbl { color: var(--muted); font-size: var(--fs-micro); }
-.fc-st-chev { margin-left: 8px; color: var(--faint); transition: transform .15s ease; flex: none; }
+.fc-st-chev { margin-left: 8px; color: var(--faint); transition: transform var(--dur-quick) var(--ease-standard); flex: none; }
 .fc-st-best[aria-expanded="true"] .fc-st-chev { transform: rotate(180deg); }
 .fc-st-best .set-value { display: inline-flex; align-items: center; }
 .fc-st-chart .fc-st-hit { cursor: pointer; }
@@ -7898,7 +7914,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .ios-confirm-scrim { position: absolute; inset: 0; background: rgba(12, 14, 20, .32); }
 .ios-confirm-sheet {
   position: relative; display: flex; flex-direction: column; gap: 8px;
-  padding: 0 8px calc(8px + env(safe-area-inset-bottom)); animation: ios-sheet-up .22s ease-out;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom)); animation: ios-sheet-up var(--dur-sheet) var(--ease-out);
 }
 .ios-confirm-group {
   border-radius: var(--radius-menu); overflow: hidden; text-align: center;
@@ -7942,7 +7958,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   font: 400 var(--fs-nav)/1.3 var(--font-ui); color: var(--ink);
-  animation: undo-toast-in .2s ease-out;
+  animation: undo-toast-in var(--dur-fade) var(--ease-out);
 }
 .undo-toast-msg { min-width: 0; padding: 8px 0; }
 .undo-toast-btn {
@@ -7973,7 +7989,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   font: 400 12px/1.35 var(--font-ui); color: var(--ink);
   pointer-events: none;
-  animation: icon-tip-in .12s ease-out;
+  animation: icon-tip-in var(--dur-press) var(--ease-out);
 }
 @keyframes icon-tip-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .icon-tip { animation: none; } }
@@ -7988,7 +8004,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 #fcPanelManage .fc-manage-row, #customizePage .cv-owned-row { touch-action: pan-y; }
 #fcPanelManage .fc-manage-list, #customizePage .cv-owned-list { overflow: hidden; overflow: clip; }
 .swipe-live { position: relative; background: var(--paper); z-index: 1; }
-.swipe-settle { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.swipe-settle { transition: transform var(--dur-sheet) var(--ease-decel); }
 .swipe-action {
   position: absolute; top: 0; bottom: 0; left: 100%; width: 88px;
   appearance: none; border: 0; cursor: pointer;
@@ -8014,7 +8030,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .row-menu-stack {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(300px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px;
-  animation: row-menu-in .18s cubic-bezier(.2, .8, .2, 1);
+  animation: row-menu-in var(--dur-fade) var(--ease-decel);
 }
 .row-menu-stack.row-menu-placed { transform: translateX(-50%); }
 .row-menu-preview {
@@ -8064,11 +8080,11 @@ html[data-vt] .masthead { view-transition-name: top-bar; }
 html[data-vt] .compact-title { view-transition-name: small-title; }
 html[data-vt="done"] :is(.fc-review-card, .fc-session-done) { view-transition-name: session-card; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-vt="push"]::view-transition-old(root) { animation: vt-under-left .38s cubic-bezier(.2, .8, .2, 1) both; }
-  html[data-vt="push"]::view-transition-new(root) { animation: vt-in-right .38s cubic-bezier(.2, .8, .2, 1) both; }
-  html[data-vt="pop"]::view-transition-old(root) { animation: vt-out-right .34s cubic-bezier(.2, .8, .2, 1) both; z-index: 1; }
-  html[data-vt="pop"]::view-transition-new(root) { animation: vt-back-from-left .34s cubic-bezier(.2, .8, .2, 1) both; }
-  html[data-vt="done"]::view-transition-group(session-card) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  html[data-vt="push"]::view-transition-old(root) { animation: vt-under-left var(--dur-push) var(--ease-decel) both; }
+  html[data-vt="push"]::view-transition-new(root) { animation: vt-in-right var(--dur-push) var(--ease-decel) both; }
+  html[data-vt="pop"]::view-transition-old(root) { animation: vt-out-right var(--dur-push) var(--ease-decel) both; z-index: 1; }
+  html[data-vt="pop"]::view-transition-new(root) { animation: vt-back-from-left var(--dur-push) var(--ease-decel) both; }
+  html[data-vt="done"]::view-transition-group(session-card) { animation-duration: var(--dur-feedback); animation-timing-function: var(--ease-decel); }
 }
 @keyframes vt-in-right { from { transform: translateX(100%); } }
 @keyframes vt-out-right { to { transform: translateX(100%); } }

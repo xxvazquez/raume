@@ -16,7 +16,8 @@ consistency, simplicity, precision) in five rules every screen keeps:
    can act on; `--right` / `--wrong` for right and wrong, always with
    ✓ / ✕; `--particle` blue for grammar. Everything else is neutral.
 4. **One type ramp, one motion vocabulary.** The `--fs-*` / `--game-*`
-   tokens; motion only to explain a change of state.
+   tokens, the `--dur-*` / `--ease-*` motion ramp; motion only to explain a
+   change of state.
 5. **Easy to use by touch, at a glance.** 44pt hit areas; state never by
    colour alone.
 
@@ -1314,6 +1315,18 @@ Light throughout — short opacity/transform transitions, chevron rotations, one
 card wash on a checked answer. One global `@media (prefers-reduced-motion: reduce)`
 block near-instants all of it and drops every delay, so nothing staggered
 waits hidden; a few components add local overrides of their own.
+
+**The ramp** (tokens in `:root`): `--dur-press` .12s (a press, a tap's
+colour), `--dur-quick` .15s (a toggle: chevron, switch, fold), `--dur-fade`
+.2s (a fade or colour change, a small popover), `--dur-sheet` .26s (a sheet
+or toast rising), `--dur-feedback` .3s (an answer's rise, shake or roll),
+`--dur-slow` .45s (a wash, a pop, a pair clearing), `--dur-push` .36s (a
+pushed screen, both ways). Easings: `--ease-standard` for state changes,
+`--ease-out` for things arriving, `--ease-decel` (.2, .8, .2, 1) for things
+that travel, `--ease-spring` (.3, 1.5, .5, 1) for the one small overshoot of
+a right answer or a pop, `--ease-in-out` for a stroke being drawn. Drawn
+sequences (stroke order, the Dashboard rings, the end card's choreography),
+the spinner and every stagger delay keep their own timing.
 
 **Answer feel** (the games; `answerFeel` in `crosswords.js`, `.fc-fb-*` in
 CSS). Fitness-quiet, never Duolingo: each motion under half a second and only
