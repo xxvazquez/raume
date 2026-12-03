@@ -1384,7 +1384,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   };
 
   var TINDEX_ICON = '<svg class="tindex-trigger-icon" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6.5 4.5h9M6.5 9h9M6.5 13.5h9"/><circle cx="2.8" cy="4.5" r=".9" fill="currentColor" stroke="none"/><circle cx="2.8" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="2.8" cy="13.5" r=".9" fill="currentColor" stroke="none"/></svg>';
-  var CHEVRON_ICON = '<svg viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
+  var CHEVRON_ICON = window.RaumeStudy.shared.chevron("down");
   // Empty icon slot -- a quiet "+", "click to choose". A dashed square here read
   // as an unchecked checkbox, worst as a column of them on the Customize page.
   // Filled slots render the chosen icon (js/vocab/icons.js) or an uploaded

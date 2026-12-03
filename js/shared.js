@@ -535,6 +535,18 @@ window.RaumeStudy.shared = (function () {
   // answer line, like Messages' send. Return still checks; this is the
   // visible way to. It never takes focus from the field (a phone's keyboard
   // stays up) -- see keepFieldFocus.
+  // One chevron for the whole app, iOS's disclosure indicator: a 13px
+  // glyph, one stroke weight; "right" for a row that opens something,
+  // "down" for a fold (CSS turns it), "updown" for a pop-up value. Colour
+  // comes from where it sits (--faint on a row, the tint on a control).
+  var CHEVRON_PATHS = {
+    right: "M6.5 3.5 12 9l-5.5 5.5",
+    down: "M3.5 6.5 9 12l5.5-5.5",
+    updown: "M5.5 7 9 3.5 12.5 7M5.5 11 9 14.5 12.5 11"
+  };
+  function chevron(dir, cls) {
+    return '<svg' + (cls ? ' class="' + cls + '"' : "") + ' viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + CHEVRON_PATHS[dir] + '"/></svg>';
+  }
   var CHECK_BUTTON_HTML = '<button type="submit" class="fc-check-btn" aria-label="Check answer">' +
     '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>';
   function keepFieldFocus(form) {
@@ -553,5 +565,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();
