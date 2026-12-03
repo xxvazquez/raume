@@ -5764,7 +5764,8 @@ async function main() {
   const spFirst = spCur();
   check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, Next waits; it comes back at the end", (() => {
     const q = spFirst, right = q.word.blanks.map(i => q.word.jp[i].p);
-    const wrong = q.choices.find(c => c !== right[0]);
+    // one the blank really rejects -- a は / が blank takes either
+    const wrong = q.choices.find(c => !xw.particleOk(q.word.jp[q.word.blanks[0]], c));
     spPick(wrong);
     if (right.length > 1) {
       document.querySelector('#fcPanelGames .fc-sp-blank[data-b="0"]').click(); // clears it again
