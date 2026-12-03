@@ -2284,6 +2284,8 @@ async function main() {
   })());
   check("a Reset order control appears once something is reordered", !!document.querySelector("#customizePage .cz-reset-order"));
   document.querySelector("#customizePage .cz-reset-order").click();
+  check("Reset order asks first and changes nothing on its own", !!document.getElementById("iosConfirmGo") && window.RaumeStudy.tableCustom.hasCustomOrder());
+  document.getElementById("iosConfirmGo").click();
   check("Reset order clears the custom sequence and hides the control", !window.RaumeStudy.tableCustom.hasCustomOrder() && !document.querySelector("#customizePage .cz-reset-order"));
   check("...and the section order returns to A-Z", (() => {
     const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Kitchen"]')].map(s => s.querySelector(".section-title-text").textContent);
