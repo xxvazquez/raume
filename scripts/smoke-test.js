@@ -565,6 +565,27 @@ async function main() {
     const outOfOrder = !kw.judge(kw.parsePath(S["三"].p[2]), S["三"].p[0]).ok; // 三's bottom stroke drawn first
     return own && reversed && moved && outOfOrder;
   })());
+  check("‹ / › in a kanji's sheet step through its table in order (counted, stopping at the ends), as do ← / → and a sideways swipe", (() => {
+    const sheet = document.getElementById("kanjiSheet"), ch = () => sheet.querySelector(".ks-char").textContent;
+    [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === "二").click();
+    const counted = /2 of \d+/.test(sheet.querySelector(".ks-pos").textContent);
+    sheet.querySelector('.ks-step[data-step="1"]').click();
+    const next = ch() === "三";
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    const first = ch() === "一" && sheet.querySelector('.ks-step[data-step="-1"]').disabled;
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    const stays = ch() === "一";
+    const el = sheet.querySelector(".ks-meaning"), touch = (type, x, y) => {
+      const e = new window.Event(type, { bubbles: true });
+      e[type === "touchend" ? "changedTouches" : "touches"] = [{ clientX: x, clientY: y }];
+      el.dispatchEvent(e);
+    };
+    touch("touchstart", 300, 200); touch("touchend", 200, 210);
+    const swiped = ch() === "二";
+    window.RaumeStudy.vocab.closeKanjiSheet();
+    return counted && next && first && stays && swiped;
+  })());
   check("Write it opens a pad from the kanji sheet, counts strokes and misses, finishes, and Back returns to the sheet", (() => {
     const kw = window.RaumeStudy.kanjiWrite, S = window.RaumeStudy.data.kanjiStrokes;
     const sheet = document.getElementById("kanjiSheet");

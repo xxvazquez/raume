@@ -4590,6 +4590,22 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 }
 @media (hover: hover) { .ks-close:hover { color: var(--ink); } }
 @media (hover: none) { .ks-close:active { color: var(--ink); } }
+/* ‹ 3 of 14 ›: stepping through the table's kanji without closing the
+   sheet. Plain tinted chevrons (dimmed at either end) round a quiet count. */
+.ks-pager { display: flex; align-items: center; justify-content: space-between; margin: -6px 0 6px; }
+.ks-step {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--section-strong); cursor: pointer;
+}
+.ks-step:disabled { color: var(--faint); cursor: default; }
+@media (hover: hover) { .ks-step:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+@media (hover: none) { .ks-step:not(:disabled):active { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+.ks-pos { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kanji-sheet.ks-from-next > :not(.ks-grab):not(.ks-pager) { animation: ks-in-next var(--dur-sheet) var(--ease-decel); }
+.kanji-sheet.ks-from-prev > :not(.ks-grab):not(.ks-pager) { animation: ks-in-prev var(--dur-sheet) var(--ease-decel); }
+@keyframes ks-in-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes ks-in-prev { from { opacity: 0; transform: translateX(-24px); } }
 .ks-group-head { margin: 0; padding: 14px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .ks-card { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
 /* Two cards back to back (no group header between) keep the grouped-list gap. */
@@ -7839,11 +7855,11 @@ mark.fc-diff-co {
    each drew a 16-36pt box.) */
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
 .print-one, .fc-tab, .fc-titlebar-btn, .fc-back, .fc-pz-link,
-.tindex-trigger, .options-btn, .ks-close, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
+.tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
 .fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
 .print-one::after, .fc-tab::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
-.tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
+.tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
 .info-btn::after, .kw-back::after, .account-menu-seg button::after, .cz-row-vis::after, .clear-search::after {
   content: ""; position: absolute;

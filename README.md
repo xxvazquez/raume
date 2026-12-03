@@ -169,7 +169,7 @@ The JLPT level stays out of it: levels are for filtering. Mimetic words
 |                  |                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | **Grid**         | Each theme is a grid of tiles: the kanji, its on (katakana) and kun (hiragana) readings and its first meaning. Themes run in teaching order, kanji in natural order (一 二 三…) |
-| **Kanji sheet**  | Tap a tile: each reading with romaji and a speaker, stroke count, radical, an example word, **Words with** it and **Add to flashcards**. The ⓘ beside **Readings** and **Writing** explains each for a beginner |
+| **Kanji sheet**  | Tap a tile: each reading with romaji and a speaker, stroke count, radical, an example word, **Words with** it and **Add to flashcards**. **‹ / ›**, a sideways swipe or `←` / `→` step through the table, stopping at either end. The ⓘ beside **Readings** and **Writing** explains each for a beginner |
 | **Stroke order** | The sheet draws the kanji stroke by stroke, each stroke numbered; **Replay** draws it again |
 | **Write it**     | A pad under the drawing: draw each stroke in order. A right stroke snaps clean, a wrong one shakes and counts a miss, three misses show a hint. **Outline** shows the kanji to trace. Then **Again** or **Next kanji**. Practice only |
 | **Known**        | **Mark as known** turns the tile green with a check; the Dashboard counts them. Synced when signed in |

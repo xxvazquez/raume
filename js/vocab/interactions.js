@@ -409,18 +409,51 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // kanjiSheetHtml); the ✕, the scrim, Escape or leaving the page close it.
   let kanjiOpener = null;
   let wordEditId = null; // the word open in the edit sheet (Edit a word, below)
-  function openKanjiSheet(tile) {
+  // ‹ / › under the sheet's title -- or a sideways swipe, or ← / → -- step
+  // through the tiles of the table it came from, in the order they show
+  // (the table's own sort and filter). It stops at either end, as Photos
+  // does, rather than wrapping round.
+  function kanjiSiblings(tile) {
+    const body = tile.closest('tbody');
+    if (!body) return [tile];
+    return [...body.querySelectorAll('tr.kanji-tile')]
+      .filter(r => r === tile || (!r.matches('.search-hidden, .row-hidden') && getComputedStyle(r).display !== 'none'));
+  }
+  function kanjiPagerHtml(tile) {
+    const list = kanjiSiblings(tile), i = list.indexOf(tile);
+    if (list.length < 2) return '';
+    const chev = window.RaumeStudy.shared.chevron;
+    return '<div class="ks-pager">' +
+      '<button type="button" class="ks-step" data-step="-1" aria-label="Previous kanji"' + (i <= 0 ? ' disabled' : '') + '>' + chev('left') + '</button>' +
+      '<span class="ks-pos">' + (i + 1) + ' of ' + list.length + '</span>' +
+      '<button type="button" class="ks-step" data-step="1" aria-label="Next kanji"' + (i >= list.length - 1 ? ' disabled' : '') + '>' + chev('right') + '</button></div>';
+  }
+  function stepKanji(dir) {
+    const sheet = document.getElementById('kanjiSheet');
+    if (!sheet || sheet.hidden || !kanjiOpener || !sheet.querySelector('.ks-pager')) return false;
+    const list = kanjiSiblings(kanjiOpener), next = list[list.indexOf(kanjiOpener) + dir];
+    if (!next) return false;
+    closeKanjiPop();
+    openKanjiSheet(next, dir);
+    return true;
+  }
+  function openKanjiSheet(tile, dir) {
     const sheet = document.getElementById('kanjiSheet'), scrim = document.getElementById('kanjiScrim');
     const html = sheet && vocab.kanjiSheetHtml(tile.dataset.vocabId);
     if (!html) return;
-    sheet.innerHTML = html;
+    sheet.innerHTML = html.replace('<div class="ks-top">', kanjiPagerHtml(tile) + '<div class="ks-top">');
+    // A step slides the new kanji in from the side it came from.
+    sheet.classList.remove('ks-from-next', 'ks-from-prev');
+    if (dir) { void sheet.offsetWidth; sheet.classList.add(dir > 0 ? 'ks-from-next' : 'ks-from-prev'); }
+    sheet.scrollTop = 0;
     sheet.hidden = false;
     if (scrim) scrim.hidden = false;
     // Its add-to-flashcards button shows the word's real state.
     const views = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.views;
     if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
     kanjiOpener = tile;
-    sheet.querySelector('.ks-close').focus({ preventScroll: true });
+    const keep = dir && sheet.querySelector('.ks-step[data-step="' + dir + '"]:not([disabled])');
+    (keep || sheet.querySelector('.ks-close')).focus({ preventScroll: true });
   }
   function closeKanjiSheet() {
     const sheet = document.getElementById('kanjiSheet'), scrim = document.getElementById('kanjiScrim');
@@ -611,6 +644,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const t = event.target;
     if (!t || !t.closest) return;
     if (t.closest('.ks-close, #kanjiScrim')) { closeKanjiSheet(); return; }
+    const step = t.closest('#kanjiSheet .ks-step');
+    if (step) { stepKanji(Number(step.dataset.step)); return; }
     // A card header's ⓘ opens its explainer in a popover (again: closes it); any
     // other tap closes an open one.
     // Replay: a fresh copy of the drawing restarts its CSS animation.
@@ -621,7 +656,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       closeKanjiPop();
       const sheet = document.getElementById('kanjiSheet');
       window.RaumeStudy.kanjiWrite.open(sheet, kanjiOpener.dataset.vocabId, function (id) {
-        sheet.innerHTML = vocab.kanjiSheetHtml(id);
+        // Write it's Next kanji may have moved on: the sheet (and ‹ / ›)
+        // follow it to that tile.
+        const body = kanjiOpener.closest('tbody');
+        const tile = body && [...body.querySelectorAll('tr.kanji-tile')].find(r => r.dataset.vocabId === id);
+        if (tile) kanjiOpener = tile;
+        sheet.innerHTML = vocab.kanjiSheetHtml(id).replace('<div class="ks-top">', (tile ? kanjiPagerHtml(tile) : '') + '<div class="ks-top">');
         const views = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.views;
         if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
         const w = sheet.querySelector('.ks-write');
@@ -667,11 +707,32 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const sheet = document.getElementById('kanjiSheet');
     if (event.key === 'Escape' && sheet && !sheet.hidden) { if (!closeKanjiPop()) closeKanjiSheet(); return; }
     const t = event.target;
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && sheet && !sheet.hidden && !(t && t.closest && t.closest('input, textarea, [contenteditable="true"]'))) {
+      if (stepKanji(event.key === 'ArrowRight' ? 1 : -1)) event.preventDefault();
+      return;
+    }
     if ((event.key === 'Enter' || event.key === ' ') && t && t.matches && t.matches('#vocabulary .vocab-kanji tr.kanji-tile')) {
       event.preventDefault();
       openKanjiSheet(t);
     }
   });
+
+  // A sideways swipe on the sheet steps like ‹ / ›; mostly-vertical moves
+  // stay the sheet's own scroll, and the Write it pad keeps its strokes.
+  (function () {
+    let x0 = null, y0 = 0;
+    document.addEventListener('touchstart', function (e) {
+      const sheet = e.target.closest && e.target.closest('#kanjiSheet');
+      x0 = sheet && e.touches.length === 1 && sheet.querySelector('.ks-pager') ? e.touches[0].clientX : null;
+      y0 = x0 === null ? 0 : e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) stepKanji(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
 
   /* A word's context menu, as iOS shows one: hold a reference row (or
      right-click it) and the word lifts into a small preview with its
