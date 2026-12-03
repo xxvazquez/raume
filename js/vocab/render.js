@@ -1652,7 +1652,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
             // as "Around Town8".
             '<button type="button" class="cat-fold" aria-expanded="true" aria-label="' + esc(catLabel(g.name, g.tables.length)) + '">' +
             '<span class="cat-heading-name">' + esc(g.name) + '</span>' +
-            '<span class="cat-heading-count" aria-hidden="true">' + g.tables.length + '</span>' +
+            '<span class="cat-heading-count' + (g.tables.length === 1 ? ' is-one' : '') + '" aria-hidden="true">' + g.tables.length + '</span>' +
             '<span class="cat-fold-icon">' + CHEVRON_ICON + '</span></button></h2>';
         }
         g.tables.forEach(function (t) { html += renderTable(t) + '\n'; });
@@ -1743,7 +1743,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           if (h) {
             h.classList.toggle('user-hidden', shown === 0);
             var count = h.querySelector('.cat-heading-count');
-            if (count) count.textContent = shown;
+            if (count) { count.textContent = shown; count.classList.toggle('is-one', shown === 1); }
             var fold = h.querySelector('.cat-fold');
             if (fold) fold.setAttribute('aria-label', catLabel(g.name, shown));
             ordered.push(h);

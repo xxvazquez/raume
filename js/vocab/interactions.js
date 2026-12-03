@@ -2773,7 +2773,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const n = shownByCat[h.dataset.category] || 0;
         h.classList.toggle('level-empty', !!lv.length && n === 0);
         const count = h.querySelector('.cat-heading-count');
-        if (count && !h.classList.contains('user-hidden')) { count.textContent = n; count.setAttribute('aria-label', n + ' tables'); }
+        if (count && !h.classList.contains('user-hidden')) { count.textContent = n; count.classList.toggle('is-one', n === 1); count.setAttribute('aria-label', n + ' tables'); }
       });
       // The Tables directory leaves them out too: a jump to nothing.
       const emptyIds = {};
