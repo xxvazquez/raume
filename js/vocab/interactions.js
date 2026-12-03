@@ -189,8 +189,58 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
      Flashcards is its own page. Search is the one thing that reaches across
      section boundaries -- it reveals matches everywhere, then restores the
      active section when the query is cleared. */
-  function markActiveNav(sectionName) {
+  // Help and Customize are screens I visit from where I am, not places of
+  // their own: each opens like a pushed iOS screen -- "‹ Vocabulary" back
+  // to where I was, scrolled as I left it, and that tab stays lit in the
+  // nav. Going from one to the other keeps the one origin; reached by URL
+  // alone (a reload), Back goes to Vocabulary. utilityDepth: the history
+  // entries pushed since leaving the origin, so Back is a real Back.
+  var UTILITY_PAGES = { help: true, customize: true };
+  var UTILITY_HOME = { hash: 'vocabulary', label: 'Vocabulary', page: null, section: 'vocabulary', y: 0 };
+  var UTILITY_BACK_ICON = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
+  var utilityFrom = null, utilityDepth = 0;
+  function noteUtilityOrigin(fromRoute) {
     const page = document.body.dataset.activePage;
+    if (fromRoute) { utilityDepth = 0; return; }
+    if (UTILITY_PAGES[page]) return;
+    utilityDepth = 0;
+    const own = page === 'flashcards' || page === 'notes';
+    const section = own ? null : (document.body.dataset.activeSection || 'vocabulary');
+    utilityFrom = {
+      hash: (location.hash || '').replace(/^#/, '') || section || page,
+      label: page === 'flashcards' ? 'Practice' : page === 'notes' ? 'Notes' : section === 'kanji' ? 'Kanji' : 'Vocabulary',
+      page: own ? page : null, section: section, y: window.scrollY || 0
+    };
+  }
+  vocab.utilityBackHtml = function () {
+    return '<button type="button" class="fc-back utility-back">' + UTILITY_BACK_ICON + (utilityFrom || UTILITY_HOME).label + '</button>';
+  };
+  vocab.leaveUtilityPage = function () {
+    const from = utilityFrom || UTILITY_HOME;
+    if (utilityDepth > 0) {
+      const restore = function () {
+        window.removeEventListener('popstate', restore);
+        requestAnimationFrame(function () { window.scrollTo(0, from.y); });
+      };
+      window.addEventListener('popstate', restore);
+      history.go(-utilityDepth);
+    } else {
+      try { history.replaceState(null, '', '#' + from.hash); } catch (e) { /* the route below still runs */ }
+      routeFromHash();
+      window.scrollTo(0, from.y);
+    }
+    utilityDepth = 0;
+  };
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.utility-back')) vocab.leaveUtilityPage();
+  });
+
+  function markActiveNav(sectionName) {
+    const shown = document.body.dataset.activePage;
+    // On Help or Customize, the tab I came from stays lit.
+    const from = UTILITY_PAGES[shown] ? (utilityFrom || UTILITY_HOME) : null;
+    const page = from ? from.page : shown;
+    if (from) sectionName = from.section;
     document.querySelectorAll('#siteNav .site-nav-link').forEach(function (link) {
       // A page tab (Notes, Practice) is on while its page is; a section
       // tab while the reference shows that section.
@@ -200,9 +250,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       link.classList.toggle('active', on);
     });
     const gear = document.getElementById('customizeToggle');
-    if (gear) gear.classList.toggle('active', page === 'customize');
+    if (gear) gear.classList.toggle('active', shown === 'customize');
     const help = document.getElementById('helpToggle');
-    if (help) help.classList.toggle('active', page === 'help');
+    if (help) help.classList.toggle('active', shown === 'help');
   }
 
   // Reflect the current view in the URL hash (#vocabulary /
@@ -210,9 +260,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // table can be bookmarked, shared and survive a reload. `fromRoute` = we're
   // already responding to a hash, so don't push it again.
   function setHash(h, fromRoute) {
-    if (fromRoute) return;
-    if (('#' + h) === location.hash) return;
+    if (fromRoute) return false;
+    if (('#' + h) === location.hash) return false;
     try { history.pushState(null, '', '#' + h); } catch (e) { location.hash = h; }
+    return true;
   }
 
   // Re-sequence #vocabulary + the table directory to the current custom order
@@ -999,6 +1050,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // owns everything inside it.
   vocab.showCustomizePage = function (opts) {
     opts = opts || {};
+    noteUtilityOrigin(opts.fromRoute);
     if (vocab.clearSearchQuery) vocab.clearSearchQuery();
     document.body.dataset.activeSection = '';
     document.body.dataset.activePage = 'customize';
@@ -1006,7 +1058,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var customizePage = document.getElementById('customizePage');
     if (window.RaumeStudy.customize && customizePage) window.RaumeStudy.customize.render(customizePage);
     markActiveNav(null);
-    setHash('customize', opts.fromRoute);
+    if (setHash('customize', opts.fromRoute)) utilityDepth++;
     window.scrollTo({ top: 0 });
   };
 
@@ -1030,12 +1082,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // reached from the masthead "?" (its content lives in index.html).
   vocab.showHelpPage = function (opts) {
     opts = opts || {};
+    noteUtilityOrigin(opts.fromRoute);
     if (vocab.clearSearchQuery) vocab.clearSearchQuery();
     document.body.dataset.activeSection = '';
     document.body.dataset.activePage = 'help';
+    const back = document.querySelector('#helpPage > .utility-back');
+    if (back) back.outerHTML = vocab.utilityBackHtml();
     showStandalonePage('help');
     markActiveNav(null);
-    setHash('help', opts.fromRoute);
+    if (setHash('help', opts.fromRoute)) utilityDepth++;
     window.scrollTo({ top: 0 });
   };
 
@@ -2146,14 +2201,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const customizeToggle = document.getElementById('customizeToggle');
     if (customizeToggle) {
       customizeToggle.addEventListener('click', function () {
-        if (document.body.dataset.activePage === 'customize') showSection('vocabulary');
+        if (document.body.dataset.activePage === 'customize') vocab.leaveUtilityPage();
         else vocab.showCustomizePage();
       });
     }
     const helpToggle = document.getElementById('helpToggle');
     if (helpToggle) {
       helpToggle.addEventListener('click', function () {
-        if (document.body.dataset.activePage === 'help') showSection('vocabulary');
+        if (document.body.dataset.activePage === 'help') vocab.leaveUtilityPage();
         else vocab.showHelpPage();
       });
     }

@@ -1252,6 +1252,11 @@ and Help.
   the English switch blur what they cover (5px, 55%), and a tap uncovers
   the whole item; reduced motion drops the fade. Non-lesson HTML is shown as its author made it,
   in a white rounded sheet (always light) sized to the note.
+- **Help and Customize** (the masthead's, reached from any page) open like a
+  pushed screen: a "‹ Vocabulary" back (`.utility-back`, named for the page
+  I came from) above the large title, that page's tab still lit in the nav,
+  Back returning me where I was scrolled. Going from one to the other keeps
+  the one origin; reached by URL alone, Back goes to Vocabulary.
 - **The masthead Help page** (`.page-help`) is a short menu of four disclosure
   rows in one white card (see the type-scale note above) — no rules between
   bullets, no ALL-CAPS headings, nothing open until tapped. Under it, a

@@ -332,7 +332,8 @@ each character stroke by stroke, in order.
 Five segments — **Dashboard**, **Kana**, **Puzzles**, **Games**, **Library** —
 with **Settings** and **Help** beside the title (on a phone, in the account
 menu). Settings, Help, Awards and Stats slide in as pushed screens with a
-**‹** back button.
+**‹** back button. The masthead's Help and Customize open the same way from
+any page: **‹ Vocabulary** (or wherever I was) back, that tab still lit.
 
 | Screen | What it does |
 | --- | ------------ |

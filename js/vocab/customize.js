@@ -555,7 +555,7 @@ window.RaumeStudy.customize = (function () {
         eyebrow + '<div class="cz-section-body">' + body + "</div></details>";
     }).join("");
     var canResetOrder = tc() && tc().hasCustomOrder();
-    return '<div class="cz-intro">' +
+    return (V().utilityBackHtml ? V().utilityBackHtml() : "") + '<div class="cz-intro">' +
       "<h1>Customize tables" + infoButtonHtml("main", czInfoMainOpen, "What this page does") + "</h1>" +
       infoPanelHtml("main", czInfoMainOpen,
         '<p>Give any vocabulary table your own name and icon, and put the tables and categories in the order you want. Changes save as you make them and show up everywhere the table appears — its section header, the “Jump to a table” list, and Practice › Library.</p>' +
