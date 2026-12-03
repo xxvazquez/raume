@@ -2113,7 +2113,11 @@ details[open] > .disclosure-caret::after { transform: rotate(45deg); }
    hit area around the small glyph. */
 .cz-drag-handle { position: relative; border-radius: 8px; }
 .cz-drag-handle:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; color: var(--ink); }
-.cz-drag-handle::after { content: ""; position: absolute; inset: -8px; }
+.cz-drag-handle::after {
+  content: ""; position: absolute; top: min(-8px, calc(50% - 22px)); bottom: min(-8px, calc(50% - 22px));
+  left: -3px; width: 44px;   /* starts halfway to Hide (6px before it), reaches past the trailing edge */
+}
+.cz-row .cz-row-vis::after { left: -1px; right: -3px; }   /* 44pt, ending halfway to the handle */
 /* A category row has both the handle and the caret, each with an auto
    margin -- they split the free space, which left each handle stranded
    mid-row at a different spot. The caret takes the slack and the handle
