@@ -2867,10 +2867,6 @@ body.tpick-open { overflow: hidden; }
 @media (hover: hover) { .show-all-rows:hover { text-decoration: underline; } }
 @media (hover: none) { .show-all-rows:active { text-decoration: underline; } }
 
-/* .row-hide-btn's own layout/visibility lives with the other two row-action
-   icons below -- it's always one of the three now, not a separate mode. */
-@media (hover: hover) { .row-hide-btn:hover { color: var(--section-strong) !important; } }
-@media (hover: none) { .row-hide-btn:active { color: var(--section-strong) !important; } }
 .vocab tbody tr.row-hidden { display: none; }
 .table-section.collapsed .vocab { display: none; }
 
@@ -4534,7 +4530,6 @@ body.hide-furigana .vocab .furigana {
   color: transparent !important;
 }
 /* Keep the row action icons usable even when their column's text is hidden. */
-body.hide-english .vocab td:last-child .row-hide-btn,
 body.hide-english .vocab td:last-child .fc-toggle-btn { color: var(--faint) !important; }
 
 /* "Cover answers" mode (body.selftest-mode): a session-only cover-and-check
@@ -4548,7 +4543,6 @@ body.selftest-mode .vocab tbody td:nth-child(2) mark.search-hit { color: transpa
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) { color: var(--ink-2) !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { color: var(--hl-ink) !important; background: var(--hl) !important; }
 /* Keep the row action icons readable while the English text is blanked. */
-body.selftest-mode .vocab tbody td:nth-child(2) .row-hide-btn,
 body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--faint) !important; }
 
 /* --- Focus + selection ------------------------------------------- */
@@ -4799,7 +4793,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
   #vocabulary .table-section:not(.collapsed) .vocab :is(th, td):first-child,
   .vocab :is(th, td):first-child { padding-left: 14px !important; }
   /* Drop the row actions in print. */
-  .sort-button, .row-hide-btn, .row-info-btn, .fc-toggle-btn, .jp-speak-btn { display: none !important; }
+  .sort-button, .row-info-btn, .fc-toggle-btn, .jp-speak-btn { display: none !important; }
   .vocab.vocab-kanji .meaning-cell { display: block !important; }
   .vocab.vocab-kanji .meaning-text { display: inline !important; }
   .kanji-gloss { display: none !important; }
@@ -4999,19 +4993,17 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .row-info-btn[aria-expanded="true"] { opacity: 1; color: var(--section-strong); }
 @media (hover: hover) { .row-info-btn:hover { opacity: 1; color: var(--section-strong); } }
 @media (hover: none) { .row-info-btn:active { opacity: 1; color: var(--section-strong); } }
-/* A row's icons (+, ⓘ, the eye) sit 10px apart and their touch areas meet
-   halfway, never overlapping: the eye's used to reach over the right of
-   the ⓘ, so a tap on the ⓘ hid the row. Each keeps the full 44pt height;
-   the last keeps its reach past the row's edge. */
-.row-actions > .row-info-btn, .row-actions > .row-hide-btn { margin-left: 10px; }
-.row-actions > :is(.fc-toggle-btn, .row-info-btn, .row-hide-btn)::after { left: -5px; right: -5px; }
-.row-actions > :is(.fc-toggle-btn, .row-info-btn, .row-hide-btn):last-child::after { right: min(-5px, calc(50% - 22px)); }
+/* A row's icons (the search-time +, then ⓘ) each get a full 44pt: 26px
+   apart, so neighbours' touch areas meet halfway and never overlap. */
+body.is-searching .row-actions > .fc-toggle-btn + .row-info-btn { margin-left: 26px; }
+.row-actions > :is(.fc-toggle-btn, .row-info-btn)::after {
+  left: min(-13px, calc(50% - 22px)); right: min(-13px, calc(50% - 22px));
+}
 /* Nothing to explain while the English is hidden or covered (a particle's
    role would give the answer away), so the ⓘ fades with the row icons. */
 body.hide-english .vocab .row-info-btn,
 body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
-.fc-toggle-btn,
-.row-hide-btn {
+.fc-toggle-btn {
   display: inline-flex;
   vertical-align: middle;
   margin-left: 5px;
@@ -5022,8 +5014,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   cursor: pointer;
   transition: opacity .12s ease;
 }
-.fc-toggle-btn,
-.row-hide-btn { color: var(--faint) !important; opacity: .45; }
+.fc-toggle-btn { color: var(--faint) !important; opacity: .45; }
 .vocab tbody tr:focus-within .fc-toggle-btn, .fc-toggle-btn:focus-visible, .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
 @media (hover: hover) { .vocab tbody tr:hover .fc-toggle-btn { opacity: 1; } }
 /* Only while searching (body.is-searching) -- see js/vocab/render.js. */
@@ -5041,7 +5032,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .ic-speak { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7v4h3l4 3V4L5 7H2Z'/%3E%3Cpath d='M12 6.3a3 3 0 0 1 0 5.4'/%3E%3Cpath d='M14.2 4.3a6 6 0 0 1 0 9.4'/%3E%3C/svg%3E"); }
 .ic-info { --ic-size: 15px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 8.2v4.4' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='5.7' r='.9' fill='black' stroke='none'/%3E%3C/svg%3E"); }
-.ic-eye { --ic-size: 14px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='M3.5 3.5l11 11'/%3E%3C/svg%3E"); }
 .ic-add { --ic-size: 14px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v10M4 9h10'/%3E%3C/svg%3E"); }
 .fc-toggle-btn[aria-pressed="true"] .ic-add { --ic-size: 16px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' fill='black'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
 .ks-reading .jp-speak-btn .ic { --ic-size: 18px; }
@@ -5052,11 +5042,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    Quiet enough not to speckle the table, clear enough to pick out the rows
    I've added. */
 .fc-toggle-btn[aria-pressed="true"] { color: var(--sec-flashcards) !important; }
-.vocab tbody tr:focus-within .row-hide-btn, .row-hide-btn:focus-visible { opacity: 1; }
-@media (hover: hover) { .vocab tbody tr:hover .row-hide-btn { opacity: 1; } }
 @media (hover: none) {
-  .fc-toggle-btn,
-  .row-hide-btn { opacity: .8; }               /* secondary -- grey, not tinted, but plainly there */
+  .fc-toggle-btn { opacity: .8; }               /* secondary -- grey, not tinted, but plainly there */
   .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
 }
 
@@ -7288,11 +7275,11 @@ mark.fc-diff-co {
 /* (The search bar's Tables / Options, the kanji sheet's buttons and speakers,
    the small ⓘ and Library's table chevron joined after a tap-target audit --
    each drew a 16-36pt box.) */
-.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-hide-btn, .fc-toggle-btn, .row-info-btn,
+.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
 .print-one, .fc-tab, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
 .fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis { position: relative; }
-.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-hide-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
+.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
 .print-one::after, .fc-tab::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,

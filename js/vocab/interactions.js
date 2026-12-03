@@ -647,13 +647,22 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const tr = t && t.closest && t.closest('#vocabulary tbody tr[data-vocab-id]');
     return tr && !tr.classList.contains('kanji-tile') && !tr.closest('.vocab-kanji') ? tr : null;
   }
+  // Hide row (the hold menu's): out of view until Show all, with an Undo.
+  function hideRow(row) {
+    const section = row.closest('.table-section');
+    row.classList.add('row-hidden');
+    updateHiddenStatus(section);
+    window.RaumeStudy.shared.undoToast({
+      message: 'Row hidden',
+      onUndo: function () { row.classList.remove('row-hidden'); updateHiddenStatus(section); }
+    });
+  }
   function openRowMenu(tr) {
     closeRowMenu();
     const esc = window.RaumeStudy.shared.escapeHtml;
     const body = document.body.classList;
     const speak = tr.querySelector('.jp-speak-btn');
     const fcBtn = tr.querySelector('.fc-toggle-btn');
-    const hideBtn = tr.querySelector('.row-hide-btn');
     const jpCell = tr.querySelector('td.jp');
     const jpWord = jpCell && jpCell.querySelector('.jpword');
     const romaji = jpWord && jpWord.dataset.romaji;
@@ -673,7 +682,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const known = wordKnown(tr.dataset.vocabId);
     items.push(['known', known ? 'Mark as not known' : 'Mark as known', known ? '<path d="M4 9.5l3.2 3L14 5.5"/><path d="M3 15 15 3"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>']);
     if (editableRow(tr)) items.push(['edit', 'Edit', '<path d="M11.5 3.5l3 3L6 15H3v-3l8.5-8.5Z"/><path d="M10 5l3 3"/>']);
-    if (hideBtn) items.push(['hide', 'Hide row', '<path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/>']);
+    items.push(['hide', 'Hide row', '<path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/>']);
     const el = document.createElement('div');
     el.className = 'row-menu';
     el.innerHTML = '<div class="row-menu-scrim"></div>' +
@@ -710,7 +719,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       closeRowMenu();
       if (act === 'play') speak.click();
       else if (act === 'fc') fcBtn.click();
-      else if (act === 'hide') hideBtn.click();
+      else if (act === 'hide') hideRow(tr);
       else if (act === 'edit') openWordEdit(tr);
       else if (act === 'known' && window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.setKnown(tr.dataset.vocabId, !wordKnown(tr.dataset.vocabId));
       else if (act === 'copy') {
@@ -2080,16 +2089,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.jp-speak-btn'))) {
         event.stopPropagation();
         window.RaumeStudy.shared.speech.speak(el.dataset.jpSpeak);
-      } else if ((el = t.closest('.row-hide-btn'))) {
-        event.stopPropagation();
-        const section = el.closest('.table-section');
-        const row = el.closest('tr');
-        row.classList.add('row-hidden');
-        updateHiddenStatus(section);
-        window.RaumeStudy.shared.undoToast({
-          message: 'Row hidden',
-          onUndo: function () { row.classList.remove('row-hidden'); updateHiddenStatus(section); }
-        });
       } else if ((el = t.closest('.show-all-rows'))) {
         event.stopPropagation();
         const section = el.closest('.table-section');

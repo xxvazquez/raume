@@ -240,7 +240,7 @@ async function main() {
     const rows = document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]");
     const ic = document.querySelectorAll("#vocabulary tbody .ic");
     const btn = document.querySelector("#vocabulary tbody .fc-toggle-btn");
-    return rows.length > 1000 && !document.querySelector("#vocabulary tbody svg") && ic.length > rows.length * 3
+    return rows.length > 1000 && !document.querySelector("#vocabulary tbody svg") && ic.length > rows.length * 2
       && !!btn && btn.querySelectorAll(".ic").length === 1;
   })());
   console.log("Global pull-to-refresh (touch)");
@@ -2026,13 +2026,13 @@ async function main() {
 
   console.log("Hiding a row");
   const drinksSectionManage = document.querySelector('.table-section[data-table="1"]');
-  const firstEyeBtn = drinksSectionManage.querySelector(".row-hide-btn");
-  check("the eye icon is there on every row by default -- no mode to turn on first", window.getComputedStyle(firstEyeBtn).display !== "none");
+  check("no row carries a hide eye -- Hide row lives in the hold menu", !document.querySelector("#vocabulary .row-hide-btn"));
   const firstRow = drinksSectionManage.querySelector("tbody tr");
-  firstRow.querySelector(".row-hide-btn").click();
-  check("clicking the eye hides that row", firstRow.classList.contains("row-hidden"));
-  firstRow.classList.remove("row-hidden");
-  check("holding (or right-clicking) a row opens its context menu -- a preview and Copy / Add to flashcards / Hide row -- and Hide row there is the eye", (() => {
+  const hideViaMenu = row => {
+    row.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    document.querySelector('.row-menu-item[data-act="hide"]').click();
+  };
+  check("holding (or right-clicking) a row opens its context menu -- a preview and Copy / Add to flashcards / Hide row -- and Hide row hides it", (() => {
     firstRow.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     const menu = document.querySelector(".row-menu");
     const acts = menu ? [...menu.querySelectorAll(".row-menu-item")].map(b => b.dataset.act) : [];
@@ -2041,8 +2041,7 @@ async function main() {
       && document.querySelectorAll("[style]").length === 0;
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const closed = !document.querySelector(".row-menu");
-    firstRow.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
-    document.querySelector('.row-menu-item[data-act="hide"]').click();
+    hideViaMenu(firstRow);
     return ok && closed && !document.querySelector(".row-menu") && firstRow.classList.contains("row-hidden");
   })());
   check("...and offers Undo, which brings it straight back", (() => {
@@ -2050,7 +2049,7 @@ async function main() {
     const ok = !!toast && toast.getAttribute("role") === "status" && /Row hidden/.test(toast.textContent);
     toast.querySelector(".undo-toast-btn").click();
     const back = !firstRow.classList.contains("row-hidden") && drinksSectionManage.querySelector(".rows-hidden-status").hidden;
-    firstRow.querySelector(".row-hide-btn").click();
+    hideViaMenu(firstRow);
     return ok && back && firstRow.classList.contains("row-hidden");
   })());
   check("Edit in the hold menu changes a built-in word in place (meanings comma-separated, the note grey in the row and the preview); Restore original puts it back; a save storage refuses changes nothing", (() => {
@@ -2946,8 +2945,8 @@ async function main() {
   // The permanent per-row icon was removed as clutter (Manage owns bulk
   // add/remove); it's back only as a search-result affordance, hidden at rest.
   const rowToggle = firstRowFc.querySelector(".fc-toggle-btn");
-  check("each row has an add toggle keyed to its vocab id, in the row-action cluster before the hide button", !!rowToggle && rowToggle.dataset.vocabId === firstRowFc.dataset.vocabId
-    && /^fc-toggle-btn,(row-info-btn,)?row-hide-btn$/.test([...firstRowFc.querySelector(".row-actions").children].map(c => c.className.split(" ")[0]).join(",")));
+  check("each row has an add toggle keyed to its vocab id, first in the row-action cluster", !!rowToggle && rowToggle.dataset.vocabId === firstRowFc.dataset.vocabId
+    && /^fc-toggle-btn(,row-info-btn)?$/.test([...firstRowFc.querySelector(".row-actions").children].map(c => c.className.split(" ")[0]).join(",")));
   check("...hidden while nothing is being searched", window.getComputedStyle(rowToggle).display === "none");
   const searchBox = document.getElementById("tableSearch");
   searchBox.value = "cooking oil";

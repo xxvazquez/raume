@@ -407,9 +407,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // row-actions cluster, mirrored to the other side).
     return '<td class="jp' + adjClass(row.adj) + '" lang="ja"><div class="jp-line">' + inner + speakButton(jpSpokenOf(row.jp)) + '</div>' + adjNote(row) + '</td>';
   }
-  // A slashed eye -- the button's action is "hide this row," and a plain
-  // open eye reads as "reveal" (the opposite) far more often than not.
-  var EYE_ICON = '<i class="ic ic-eye" aria-hidden="true"></i>';
   // The main study areas. The N5 kanji are promoted out of the general
   // vocabulary list into their own top-level section; everything else --
   // the word types and small words a Grammar section used to hold included
@@ -420,9 +417,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   var SECTION_ORDER = ['vocabulary', 'kanji'];
   vocab.sectionOf = sectionOf;
-  function rowHideButton() {
-    return '<button type="button" class="row-hide-btn" aria-label="Hide this row">' + EYE_ICON + '</button>';
-  }
   // The add-to-flashcards toggle. Always in the DOM but hidden by CSS unless a
   // search is running (body.is-searching) -- the moment I want it is right
   // after finding a word, and a permanent third icon on every row was judged
@@ -448,8 +442,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function rowInfoButton() {
     return '<button type="button" class="row-info-btn" aria-label="Details" aria-expanded="false">' + INFO_ICON + '</button>';
   }
+  // Hide row lives in the row's hold menu (js/vocab/interactions.js), as
+  // iOS keeps an occasional action in a context menu: an eye on every row
+  // crowded the ⓘ under 44pt and took width from the English.
   function rowActions(vocabId, hasInfo) {
-    return '<span class="row-actions">' + flashcardToggle(vocabId) + (hasInfo ? rowInfoButton() : '') + rowHideButton() + '</span>';
+    return '<span class="row-actions">' + flashcardToggle(vocabId) + (hasInfo ? rowInfoButton() : '') + '</span>';
   }
   // The flex row lives on a <div> wrapper, not the <td> itself -- table-layout:
   // fixed's column-width percentages stop being respected on a cell whose own
