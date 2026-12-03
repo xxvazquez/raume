@@ -12,7 +12,7 @@ cooking or studying, and for printing clean A4 study sheets.
 | --------------- | ---------------------------------------------------------------- |
 | **Reference**   | Vocabulary and Kanji tables — furigana, search, audio, print |
 | **Practice**    | FSRS-6 flashcards (up to six directions per word, plus verb forms), a kana drill, puzzles and games |
-| **Notes**       | My own class notes, private to my account                    |
+| **Notes**       | My own class notes, private to my account, and my Journal    |
 | **Storage**     | Guest (this browser only) or a Supabase account that syncs       |
 | **Stack**       | Plain HTML, CSS and `<script>` tags — no framework, no build step |
 
@@ -23,7 +23,7 @@ cooking or studying, and for printing clean A4 study sheets.
   - [Sections](#sections) · [Finding words](#finding-words) ·
     [Reading the tables](#reading-the-tables) · [Kanji](#kanji) ·
     [Options](#options) · [Making it mine](#making-it-mine) ·
-    [Class notes](#class-notes) · [Around the app](#around-the-app)
+    [Class notes](#class-notes) · [Journal](#journal) · [Around the app](#around-the-app)
 - [Practice](#practice)
   - [How cards work](#how-cards-work) · [Reviewing](#reviewing) ·
     [Writing cards](#writing-cards) · [Screens](#screens) ·
@@ -54,7 +54,7 @@ python3 -m http.server
 | -------------- | ------------ |
 | **Vocabulary** | The landing page: words grouped by topic — Around Town, Food & Kitchen, Numbers & Counting, People & Daily Life, Time & Calendar, **World** (Countries, Capital Cities, Languages & Nationalities, Famous Places) — and, as a textbook's glossary groups them, **Word Types** (Verbs, plain and polite; Adjectives, い / な; Adverbs & Linking Words) and **Small Words** (Particles, Question Words, This / That / Over There — こそあど). People & Daily Life ends with **Everyday Sentences**: 211 N5 sentences, polite and casual (casual ones marked in grey). Grammar was its own section until 2026-11-30; an old `#grammar` link lands here. Food & Ingredients and Kitchen & Dining became one Food & Kitchen the same day; a saved order or folded heading under an old name carries over |
 | **Kanji**      | The 102 N5 kanji in seven themes — see [Kanji](#kanji) |
-| **Notes**      | My own class notes — see [Class notes](#class-notes) |
+| **Notes**      | My own class notes — see [Class notes](#class-notes) — and my diary, see [Journal](#journal) |
 | **Practice**   | Flashcards, the Kana drill, Puzzles and Games — see [Practice](#practice) |
 
 In sentence tables (Everyday Sentences) each row's ⓘ names
@@ -77,7 +77,7 @@ teacher would break it on the board: between phrases (このかばんは |
 | **Topic headers** | In Vocabulary, tap one to fold its tables away until I tap it again. Search still looks inside, and jumping to one of its tables opens it. |
 | **Opening a table** | The row I tapped stays put. While it's open, its title pins under the search bar; closing it from there keeps my place. |
 | **Back to top** | Tap the section I'm on to scroll to the top; tap again to go to its start. |
-| **URL** | Follows the view (`#kanji`, `#table-15`, `#notes`, `#practice`, a Practice segment as `#practice/games`, Settings, Help and Stats as `#practice/settings`, `#practice/help`, `#practice/stats`), so any view can be bookmarked and a reload lands back on it. |
+| **URL** | Follows the view (`#kanji`, `#table-15`, `#notes`, `#notes/journal`, `#practice`, a Practice segment as `#practice/games`, Settings, Help and Stats as `#practice/settings`, `#practice/help`, `#practice/stats`), so any view can be bookmarked and a reload lands back on it. |
 
 ### Reading the tables
 
@@ -190,6 +190,23 @@ has no word lists — the kit writes the lesson's words to a `.csv` beside it
 for **Import a list** into that class's table (Class): every word
 of the lesson, even ones raume's own tables have, so the table is the list
 of what that class taught. Lesson files stay in gitignored `private-notes/`.
+
+### Journal
+
+Notes › **Journal** (Lessons | Journal over the list): my day, written by
+me in Japanese, the way a teacher sets a diary. Works signed out too.
+
+| | |
+| --- | --- |
+| **The day** | Today's date in Japanese, then **Morning**, **Meals**, **Day** and **Evening**, each optional: its sentences, then a field to write in with **Hint** and Add (↑). Return adds what I wrote; several sentences at once become several rows; an unfinished line stays as a draft on the device. The speaker by the date reads the whole entry. |
+| **Today's question** | While a section is empty, today's page asks one question about it in Japanese with its readings (何時におきましたか。 What time did you get up?), answered about my own day. A different one each day. They step down as the diary grows: one fact for the first 10 days written, then two joined or a reason (～て, ～から), from 30 days on mostly "write about this morning". Once I've written, the question steps out. |
+| **Hint** | Only when I tap it: how to answer the question (its frame, ＿時におきました。, and the grammar in one line) with **Another question**, then a search of raume's words by English, romaji or kana — tapping a word writes it in where I was typing; a verb also offers ～ました, ～ませんでした and ～て, an い-adjective its past — and the diary's patterns (went to buy: 買いに行きました, ～て、, ～から、, ～から～まで, ～たかったです …). Questions and patterns use the N5 kanji only. |
+| **What I write** | Words raume knows get their readings (kana I type stays kana: さむい finds 寒い), を and a particle right after a known noun turn blue, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare (dotted underline) and the sheet lists it. |
+| **Tap a sentence** | Its romaji and English, then **Check** (the two slips a beginner makes most, ✕ / ✓: さむいでした → さむかったです, 今日に → 今日; the row says "Check:" too), **Words** (each with its dictionary form and what happened to it: 起きる → polite past, ru-verb), **Particles** and **Grammar** (～て、, ～てから, ～から、, ～から～まで, ～に行きました, ～たかったです). **Edit** changes the Japanese and adds my English, keeping every piece I didn't touch exactly as it was. |
+| **Words in this entry** | Folded at the foot: each word with New / In Practice; **Add N new words to Practice** puts the new ones in the usual queue. |
+| **Past days** | Under today, by month: the date and the day's first sentence. Each opens as a pushed screen (‹ Journal) and can still be changed. |
+| **Saved as written** | A sentence keeps its own Japanese, English and word notes; nothing is read again from the tables, so an old entry never changes under me. |
+| **Offline and sync** | Saved on the device as I write. Signed in, a changed day goes up a moment later, days changed elsewhere come down when the Journal opens or the connection returns, and the later edit of a day wins; a day changed offline keeps its changes until they're up. |
 
 ### Around the app
 

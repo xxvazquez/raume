@@ -265,6 +265,7 @@
         <li><span class="help-term">Customize</span><span class="help-desc">Rename, recolour and reorder tables — the sliders icon (on a phone, the account menu).</span></li>
         <li><span class="help-term">Your vocabulary</span><span class="help-desc">On Customize: add words one by one or paste a list, <code>帰(かえ)る,kaeru,to return</code>.</span></li>
         <li><span class="help-term">Notes</span><span class="help-desc">Your class notes, private to your account. A note’s ⋯ marks, renames or adds its words to Practice.</span></li>
+        <li><span class="help-term">Journal</span><span class="help-desc">Notes › Journal: my day, written in Japanese. Each section asks a question; Hint shows how to answer it and finds words. Tap a sentence to see its words, grammar and anything to check.</span></li>
         <li><span class="help-term">Sync</span><span class="help-desc">Sign in on Practice. The person icon’s dot: green synced, amber waiting.</span></li>
         <li><span class="help-term">Offline</span><span class="help-desc">Keeps working; changes wait on this device, even after signing out, and sync when you’re back.</span></li>
         <li><span class="help-term">Back up</span><span class="help-desc">Practice › Settings › Back up &amp; restore: one file with your notes, cards and progress.</span></li>
@@ -352,7 +353,9 @@
        puzzle-pdf.js  .puzzlePdf   Puzzles' Save as PDF: the worksheet drawn on A4 canvases, packed as a PDF
        puzzle-stats.js .puzzleStats the Stats screen for Puzzles and Games (overview, trend, bests, tricky words)
        bootstrap.js   (root)       app shell, sign-in form, tab routing, DOMContentLoaded init
-  11. js/notes.js         -> RaumeStudy.notes      (the #notes page: the reader's own class notes, private
+  11. js/journal.js       -> RaumeStudy.journal    (Notes › Journal: my diary in Japanese, a day at a time,
+                       saved on this device and synced to the account; reads .flashcards)
+      js/notes.js         -> RaumeStudy.notes      (the #notes page: the reader's own class notes, private
                        to their account; reads .flashcards.dataOps for the account)
   12. js/bug-reports.js   -> RaumeStudy.bugReports (Report a Problem: the account menu's / Help's sheet,
                        reports kept in the account or on this device; reads .flashcards.dataOps)
@@ -393,6 +396,7 @@
 <script defer src="js/flashcards/puzzle-pdf.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/puzzle-stats.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/bootstrap.js?v=__CACHEBUST__"></script>
+<script defer src="js/journal.js?v=__CACHEBUST__"></script>
 <script defer src="js/notes.js?v=__CACHEBUST__"></script>
 <script defer src="js/bug-reports.js?v=__CACHEBUST__"></script>
 <script defer src="js/sw-register.js?v=__CACHEBUST__"></script>

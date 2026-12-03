@@ -295,6 +295,25 @@ create table if not exists public.bug_reports (
   constraint bug_reports_shot_size check (screenshot is null or octet_length(screenshot) <= 3145728)
 );
 create index if not exists bug_reports_user_idx on public.bug_reports (user_id, created_at desc);
+-- Notes › Journal (js/journal.js): my diary, one row per day. body holds
+-- the day's sentences as written ({ v: 1, s: [...] }) -- the Japanese, the
+-- English and each sentence's word notes, never rebuilt from the tables.
+-- The server's clock stamps every save (journal_touch), so a day changed on
+-- two devices is settled by the later save.
+create table if not exists public.journal_entries (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  day date not null,
+  body jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day),
+  constraint journal_body_size check (octet_length(body::text) <= 1048576)
+);
+create index if not exists journal_entries_user_updated_idx on public.journal_entries (user_id, updated_at);
+create or replace function public.journal_touch() returns trigger
+  language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
+drop trigger if exists journal_touch on public.journal_entries;
+create trigger journal_touch before insert or update on public.journal_entries
+  for each row execute function public.journal_touch();
 create index if not exists custom_rows_user_idx on public.custom_rows (user_id);
 -- A verb of my own carries its polite form and group too:
 -- { jp, romaji, verbClass } (js/vocab/custom-vocab.js). Null for other words.
@@ -309,6 +328,7 @@ alter table public.custom_tables enable row level security;
 alter table public.custom_rows enable row level security;
 alter table public.notes enable row level security;
 alter table public.bug_reports enable row level security;
+alter table public.journal_entries enable row level security;
 
 -- drop-then-create (rather than a bare `create policy`) so this file can be
 -- re-run after a change like the one above without erroring on policies
@@ -347,4 +367,8 @@ create policy "notes: owner full access" on public.notes
 
 drop policy if exists "bug_reports: owner full access" on public.bug_reports;
 create policy "bug_reports: owner full access" on public.bug_reports
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "journal_entries: owner full access" on public.journal_entries;
+create policy "journal_entries: owner full access" on public.journal_entries
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
