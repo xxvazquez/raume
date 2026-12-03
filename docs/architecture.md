@@ -254,9 +254,9 @@ own saves are the exception, below).
   note is an HTML file with `<meta name="raume-note" content="written">`
   and an `article.rw` of blocks (`p`, `h1`–`h3`, `ul` / `ol`, `ul.rw-todo`
   with `li.rw-done`, `div.rw-tg` toggles, `blockquote`, `div.rw-co`
-  callouts, `pre`, `hr`, `figure.rw-img` (`.rw-sq` for square corners) with a JPEG data URL ≤ 1600px) and
+  callouts, `pre`, `hr`, `table` (a `thead` row of `th`, a `tbody` of `td`, no attributes; cells hold only inline text and `br`, every row the same width -- `fixTables` makes any table so, pasted or saved), `figure.rw-img` (`.rw-sq` for square corners) with a JPEG data URL ≤ 1600px) and
   inline `b i u s code a`, `mark.rw-hl` / `span.rw-c` with `data-c` (a tile
-  hue). One allowlist (`clean`) runs on load, on save and on reading. The
+  hue). One allowlist (`clean`) runs on load, on save, on reading and on a paste holding a table (`text/html`, or tab-separated lines); a drawn table sits in a `div.rw-tbl` holder that is never saved. The
   editor is one `contenteditable` driven by `execCommand` (native undo and
   IME); colours and inline code wrap the DOM directly. It saves 1.5 s
   after I stop and on Done (`title`, `html`, `size`); a failed save keeps

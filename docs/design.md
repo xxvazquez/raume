@@ -1193,7 +1193,13 @@ and Help.
   swatches). "/" opens the same block list, filtered as I type (only
   while typing it; moving the caret past a "/" never opens it). Markdown
   shortcuts at a line's start (# ## ### - 1. [] > ```, ---) turn into
-  their block on the space. Paragraphs are 12px apart.
+  their block on the space. Paragraphs are 12px apart. Tables are the
+  reference tables' hairline rows on the sheet, no box: a 13px grey header
+  row, 15px cells 72px wide at least, Japanese wrapping only after its
+  punctuation (`keep-all`); a wider table scrolls sideways. While the caret
+  is in one, a 32px glass ⋯ sits over its top corner and opens a white
+  menu card of 44pt rows (Add row / column, Delete row / column greyed
+  when they can't, Delete table in `--wrong`).
 - **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
   the app's segmented control, under the Notes title. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the
