@@ -379,6 +379,10 @@ body {
   --row-press: color-mix(in srgb, var(--section) 30%, var(--section-soft));
   --row-hover-overlay: color-mix(in srgb, var(--section) 22%, transparent);
   --row-press-overlay: color-mix(in srgb, var(--section) 32%, transparent);
+  /* An open table's header band -- its title row and column labels -- in a
+     paler wash of the section tone, so a table's head reads as a head and
+     two tables in one card (search results) part at a glance. */
+  --table-head: color-mix(in srgb, var(--section-soft) 60%, var(--paper));
 }
 /* Which section's tone is live. */
 body[data-active-section="kanji"] {
@@ -1333,8 +1337,11 @@ main.app:focus { outline: none; }
      them round. */
   margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 38px; --chev-right: 16px;
   border-top-left-radius: inherit; border-top-right-radius: inherit;
-  background: var(--paper);
+  background: var(--table-head);
 }
+/* Title row and column labels are one band, so no hairline between them;
+   the band's edge divides it from the rows. */
+#vocabulary .table-section:not(.collapsed) > .section-head::after { display: none; }
 /* Pinned, the title's round corners sit over its own table's white rows,
    so they'd read square: paint the ground back into the two corners
    (--card-top-r is 0 for a table that isn't first in its card). */
@@ -1345,11 +1352,6 @@ main.app:focus { outline: none; }
     radial-gradient(circle at 100% 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top left / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat,
     radial-gradient(circle at 0 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top right / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat;
 }
-/* Open, the title's hairline starts where the header and row lines under
-   it do -- inset to the text's leading edge -- and runs to the card's
-   trailing edge, so every line of the table starts and stops together. */
-#vocabulary .table-section:not(.collapsed) > .section-head::after,
-#vocabulary .table-section:not(.collapsed) > .section-head:has(> .section-icon:not(.section-icon-empty))::after { left: 16px; right: 0; }
 #vocabulary .table-section.menu-open:not(.collapsed) > .section-head { z-index: 44; }
 /* Open or closed, the row's title is the same 14px -- growing it on open
    would move the row I just tapped. */
@@ -3366,6 +3368,10 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
   border-bottom: 1px solid var(--row-line);
   white-space: nowrap;
 }
+/* The column labels sit on the table's header band (--table-head), under
+   its title row; the band's edge closes them, so no hairline. Only the
+   thead -- a tbody th is a group header among the rows. */
+.vocab thead th { background: var(--table-head); border-bottom: 0; }
 .vocab td {
   /* Word and verb tables replace the vertical padding and alignment with
      their shared first-line geometry (--row-top / --l1, below). */
@@ -3389,7 +3395,8 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
    be the table's last row -- in the last table showing, its hairline would
    run across the card's rounded foot. (Between tables it stays: it's the
    divider before the next one.) */
-body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab tbody tr:not(:has(~ tr:not(.search-hidden))) td { border-bottom: 0; }
+body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab tbody tr:not(:has(~ tr:not(.search-hidden))) td,
+body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.search-hidden))) { border-bottom: 0; }
 /* Hover: a very subtle wash of the live section tone -- no edge, no fill. */
 /* 14%, not less: a fainter wash is the grey of the ground around the card,
    so the hovered row seemed to drop out of it. */
@@ -5248,7 +5255,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     display: block !important; margin: 1px 0 3px; font-size: 10px; line-height: 1.35; letter-spacing: 0;
     color: var(--muted); text-wrap: balance;
   }
-  .vocab th { font-size: 11px; color: var(--faint); padding: 7px 14px 6px !important; }
+  .vocab th { font-size: 11px; color: var(--faint); padding: 7px 14px 6px !important; background: none !important; }
   .vocab thead { display: table-header-group; }
   .vocab tr { break-inside: avoid; page-break-inside: avoid; }
   /* Word and verb rows keep the screen's shared first-line geometry

@@ -1022,8 +1022,12 @@ and Help.
 - **Table column headers** (`.vocab th`) are the list's header row in the iOS
   voice: 13px sentence-case regular-weight tertiary text (`--faint`;
   "Japanese", "English" — never a tracked ALL-CAPS micro-label) in a compact
-  ~32px strip, so it reads as the label over the rows, not a row, closed by
-  the same hairline as the body rows (everywhere, Flashcards' Words to review included). The sort control is one up/down chevron pair (`SORT_ICON` in
+  ~32px strip, so it reads as the label over the rows, not a row. An open
+  table's title row and these labels share one header band, `--table-head`
+  (a paler wash of the section tone), with no hairline inside it; the band's
+  edge divides it from the white rows, so each table's head stands out and
+  two tables in one card (search results) part at a glance (everywhere,
+  Flashcards' Words to review included). The sort control is one up/down chevron pair (`SORT_ICON` in
   `js/vocab/render.js`) rather than a text arrow glyph: the chevron matching the
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
