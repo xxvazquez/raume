@@ -1727,7 +1727,10 @@ inside in particle blue once filled; marked, every circle fills sage with
 the right particle, a wrong pick in front of it at .7em, coral and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's capsules, particle blue, always in
-one order (は が を に で へ と も の から まで より か). **Verb form** draws the
+one order (は が を に で へ と も の から まで より か). Answered, under the
+romaji and ▶, one grey line at `--game-note` (Speed sort's why-line) names
+what each particle does there, the particle blue and bold (は the topic ·
+を what the verb acts on). **Verb form** draws the
 verb's blank as that circle made long — a capsule a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
 **always in the same places**: present on top, past below, the negative on

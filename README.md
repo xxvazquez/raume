@@ -559,7 +559,9 @@ confetti; reduced motion is honoured.
     particle), either is right. Once checked, every circle holds the right
     particle in green; a wrong pick stays in front of it, small and struck
     through in coral, and only the romaji and ▶ follow — the sentence
-    isn't shown twice.
+    isn't shown twice. Under them one grey line says what each particle
+    does in that sentence (は the topic · から the starting point), set by
+    hand per sentence (`why` on the particle in `data/vocabulary.js`).
   - *Verb form*: the sentence's verb is a blank; pick its form from four of
     the same verb, always in the same places — present on top, past below,
     the negative on the right (ます / ません / ました / ませんでした, the
