@@ -5675,7 +5675,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-listen .fc-ls-written { font-size: 20px; }
 .fc-ls-sub { color: var(--muted); font-size: var(--game-note); }
 .fc-ls-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
-.fc-ls-choice { text-align: center; }
+.fc-ls-choice { text-align: center; font-size: var(--game-answer); }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
 /* Once answered: the right choice clearly green, a wrong pick clearly red,
    the other two stepped back. */
