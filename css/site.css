@@ -9,18 +9,6 @@
   src: url("../fonts/InterVariable.woff2") format("woff2");
 }
 
-/* Space Grotesk -- self-hosted (fonts/SpaceGrotesk.woff2, SIL OFL, see
-   fonts/SpaceGrotesk.LICENSE.txt). Latin weight 400 only, and used for
-   exactly one thing: the "raume" wordmark. A modern geometric-humanist
-   sans that reads as personality next to Inter's neutral UI voice. */
-@font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/SpaceGrotesk.woff2") format("woff2");
-}
-
 @page {
   size: A4 portrait;
   margin: 15mm 14mm 16mm;
@@ -452,18 +440,13 @@ body {
    20px glyph), so the row is pulled out by the same amount to keep the last
    glyph on the page's right margin. */
 .masthead-right { display: flex; align-items: center; gap: 0; margin-right: -8px; }
-/* The one place a second typeface earns its keep: Space Grotesk gives the
-   wordmark a modern, distinct voice while every UI/informational element
-   stays in Inter. */
-.wordmark {
-  font-family: "Space Grotesk", var(--font-ui);
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: .005em;
-  color: var(--ink);
-  text-decoration: none;
-  line-height: 1;
-}
+/* The raume logo (icons/logo-horizontal*.png, from brand/): the mark and
+   wordmark as one image, its letters in --ink -- the dark copy carries dark
+   mode's ink, swapped in by the resolved theme. */
+.wordmark { display: inline-flex; line-height: 0; text-decoration: none; }
+.wordmark img { width: auto; height: 32px; }
+.logo-dark, :root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: block; }
 /* iOS bar-button glyphs: no box, no outline -- a bare 20px icon in secondary
    grey inside a 40px tap target. The page a glyph opens (Customize, Help)
    shows as the tinted one, the way a selected bar item does on iOS. */
@@ -2566,6 +2549,9 @@ body.tpick-open { overflow: hidden; }
 
 /* --- Help page (#help) ------------------------------------------- */
 .page-help > * { max-width: 680px; }
+/* The logo at the foot of Help, over the version: an About screen's app mark. */
+.help-logo { display: flex; justify-content: center; margin: 28px auto 0; }
+.help-logo img { width: auto; height: 96px; }
 .page-help h1 {
   font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink);
 }

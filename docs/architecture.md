@@ -642,7 +642,7 @@ data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTIC
                         then (paths only) every other kanji the vocabulary uses
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 vendor/                 vendored ts-fsrs + supabase-js
-fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
+fonts/                  self-hosted Inter (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below
                         (not committed until generated; absent means Web Speech only)
 supabase/schema.sql     Postgres tables + Row Level Security
@@ -650,7 +650,8 @@ sw.js                   service worker (offline app shell)
 manifest.webmanifest    PWA manifest
 favicon.png             48px favicon (index.html links this, not logo.png)
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
-logo.png                master mark; source art for the favicon + icons, not served
+logo.png                master app icon (the mark on white); source of the favicon + icons, not served
+brand/                  the raume logo kit: every lockup and size, light/ and dark/, not served
 scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
                         note_kit.py (builds lesson notes for the Notes page)
 private-notes/          gitignored: my own lesson files and the notes they build
@@ -745,11 +746,17 @@ Installable and offline-capable once visited.
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
 - App icons and the favicon are generated from `logo.png` (the master icon:
-  the zebra and shiba under Mount Fuji, a full-bleed 1024px square with its
-  own blue ground) by `scripts/generate-icons.py`: scaled to each size and
-  reduced to a 256-colour palette — 192/512 plain, 192/512 maskable, a 180 for
-  iOS, and a 48px `favicon.png`. `logo.png` itself is not served. Rerun the
-  script after editing `logo.png`; it needs Pillow (dev-time only).
+  the raume mark -- Fuji, the sun, clouds and a wave -- on a white 1024px
+  square) by `scripts/generate-icons.py`: 192/512 PWA icons, maskable
+  copies, a 180px `apple-touch-icon.png` for iOS, and a 48px `favicon.png`.
+  `logo.png` itself is not served. Rerun the script after editing
+  `logo.png`; it needs Pillow (dev-time only).
+- The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
+  bar) and `icons/logo-vertical.png` (the foot of Help), each with a
+  `-dark` copy whose letters carry dark mode's `--ink`; CSS shows the one
+  for the resolved theme. They are precached bare, like the app icons.
+  `brand/` holds the full logo kit (vertical, horizontal, app icon, mark,
+  every size, light and dark) as the source for any new use.
 
 ## Development
 
