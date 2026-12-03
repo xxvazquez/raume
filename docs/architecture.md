@@ -700,7 +700,7 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
-                        then (paths only) every other kanji the vocabulary uses
+                        then (paths only) every other kanji the vocabulary uses; runs after first paint
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter (SIL OFL)
@@ -917,7 +917,10 @@ file is adapted from KanjiVG, CC BY-SA 3.0 — with `data/kana-strokes.js` (same
 shape, `p` only; written cards), the only files not under LICENSE.md
 (`data/kanji-strokes.LICENSE.txt`, NOTICE; credited with links under the drawing,
 on the Help page and in README). Keep that attribution wherever the data is shown;
-it loads right after `vocabulary.js` (which assigns `RaumeStudy.data`). The smoke
+it isn't on the launch path: `index.html` only preloads it (a `<link rel="preload">`, so the
+deploy still stamps its `?v=`), and `bootstrap.js` `loadKanjiStrokes` runs it right after
+the first paint, then rebuilds the vocab index (en-wk cards need it) and redraws Practice
+unless a review is under way. Never load it on demand: it stays precached. The smoke
 test checks every kanji has as many strokes there as its row's `strokes`. Its ⓘ explainers are copy in `render.js`
 `KANJI_HELP`, kanji marked `{漢字|かんじ}` for furigana.
 

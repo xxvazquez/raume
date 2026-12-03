@@ -138,6 +138,15 @@ async function main() {
     setTimeout(() => reject(new Error("page did not finish loading (external scripts) within 5s")), 5000);
   });
   const document = window.document;
+  // Kanji stroke order arrives just after the first paint, not with the page.
+  await new Promise((resolve, reject) => {
+    const t0 = Date.now();
+    (function wait() {
+      if (window.RaumeStudy.data.kanjiStrokes) return setTimeout(resolve, 0);
+      if (Date.now() - t0 > 5000) return reject(new Error("kanji stroke order never loaded after first paint"));
+      setTimeout(wait, 20);
+    })();
+  });
 
   // Helpers every area uses -- defined once here so an area can run alone.
   const allCssRules = (() => {
@@ -515,6 +524,11 @@ async function main() {
     const escPop = !document.querySelector(".kanji-help-pop") && !sheet.hidden;
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     return opened && allRuby && tappedAway && escPop && sheet.hidden;
+  })());
+  check("kanji stroke order is off the launch path: index.html only preloads it, and it runs after the first paint", (() => {
+    const html = fs.readFileSync(path.resolve("index.html"), "utf8");
+    return !/<script[^>]+kanji-strokes/.test(html) && /<link rel="preload" as="script" id="kanjiStrokesSrc"/.test(html)
+      && document.querySelectorAll('script[src*="kanji-strokes"]').length === 1 && !!window.RaumeStudy.data.kanjiStrokes["休"];
   })());
   check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes, a credit -- and Replay starts over", (() => {
     const S = window.RaumeStudy.data.kanjiStrokes;
