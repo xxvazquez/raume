@@ -272,8 +272,9 @@ own saves are the exception, below).
   as a lesson note. On upload it's named by its date, like the kit's notes ("Sat 21 Nov 2026", shown as the device writes dates).
 - **Any other HTML** — never enters the page. It's copied into
   `notes-frame.html` inside `<iframe sandbox="allow-same-origin allow-popups
-  allow-popups-to-escape-sandbox">`: no `allow-scripts`, so nothing in it can
-  run, and the frame's own CSP (`script-src 'none'`, styles and https/data
+  allow-popups-to-escape-sandbox allow-modals">`: no `allow-scripts`, so nothing in it can
+  run (`allow-modals` is only for ⋯ › Print, which calls the frame's own
+  `print()`), and the frame's own CSP (`script-src 'none'`, styles and https/data
   images and fonts allowed) is what the note's `<style>` and `style=""` are
   checked against. `allow-same-origin` only lets the app write the note in
   and measure it; the frame is sized to the note through a constructed

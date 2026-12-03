@@ -179,7 +179,8 @@ site). Needs an account.
 | **Reading bar** | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** cover or hide those lines. |
 | **Edit** | Every line becomes editable, with ⊖ to delete a row. **Done** saves, **Cancel** puts it back. |
 | **Search all notes** | The field over the list searches every note (offline too) and carries the search into the note I open. |
-| **⋯ on a note** | **Add words to Practice** (the note's words raume has; sentences skipped), **Mark as**, **Rename**, **Lesson date**, **Replace**, **Delete** (asks first). |
+| **⋯ on a note** | **Add words to Practice** (the note's words raume has; sentences skipped), **Print**, **Mark as**, **Rename**, **Lesson date**, **Replace**, **Delete** (asks first). |
+| **Print** | ⋯ › **Print** puts the note on A4, or Save as PDF from the print sheet (on iPhone, Share › Print, then Share › Save to Files). Only the note prints: its title and date, every section and fold open, nothing covered by Quiz or the English / Furigana switches, the section bands in their colours, always light. A row, tip or picture never splits across two pages, and a heading never sits alone at the foot of one. A note in the sealed frame prints as its own page. |
 | **Other HTML** | Older lesson-kit pages are drawn the same way. Anything else shows as written, in a sealed frame where nothing runs. |
 | **Offline** | Every note is also kept on the device; signing out removes that copy. |
 

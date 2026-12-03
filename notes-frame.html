@@ -3,7 +3,8 @@
 <!--
   The sealed page a class note is shown in (js/notes.js). The Notes screen
   loads it in an <iframe sandbox="allow-same-origin allow-popups
-  allow-popups-to-escape-sandbox"> -- no allow-scripts, so nothing in a note
+  allow-popups-to-escape-sandbox allow-modals"> -- allow-modals only for
+  Print -- no allow-scripts, so nothing in a note
   can ever run -- and copies the note's styles and body in. This page's own
   policy is the one the note's markup is checked against: its <style> blocks
   and style="" attributes work here (raume's own page forbids them), but no
