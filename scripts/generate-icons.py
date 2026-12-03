@@ -4,9 +4,9 @@
     python3 scripts/generate-icons.py            # write into the repo
     python3 scripts/generate-icons.py /tmp/out   # write elsewhere to preview
 
-logo.png is the master icon: raume's zebra and shiba cheek to cheek under
-Mount Fuji, a full-bleed 1024px square that already carries its own blue
-ground. Each output is that square scaled to the target size and reduced
+logo.png is the master icon: the raume mark (Fuji, the sun, a cloud and a
+wave; brand/light/raume-mark-1024.png) on a white full-bleed 1024px
+square. Each output is that square scaled to the target size and reduced
 to a 256-colour palette (no dither), which halves the files with no visible
 change; iOS rounds the corners itself.
 

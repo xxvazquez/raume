@@ -201,7 +201,7 @@ async function main() {
   check("the dedicated favicon is precached (not the master art)", cache.entries.has(resolveUrl("favicon.png")) && !cache.entries.has(resolveUrl("logo.png")));
   check("manifest is precached", cache.entries.has(resolveUrl("manifest.webmanifest")));
   check("the self-hosted Inter font is precached (bare URL)", cache.entries.has(resolveUrl("fonts/InterVariable.woff2")));
-  check("the self-hosted Space Grotesk wordmark font is precached (bare URL)", cache.entries.has(resolveUrl("fonts/SpaceGrotesk.woff2")));
+  check("the raume logo, light and dark, is precached (bare URL)", ["icons/logo-horizontal.png", "icons/logo-horizontal-dark.png", "icons/logo-vertical.png", "icons/logo-vertical-dark.png"].every((i) => cache.entries.has(resolveUrl(i))));
   REFERENCE_SHELL.concat(FLASHCARDS_SHELL, NOTES_SHELL).forEach((p) => {
     check("precached under its exact ?v= URL: " + p, cache.entries.has(resolveUrl(p + "?v=" + V1)));
     check("NOT precached under a bare (unversioned) URL: " + p, !cache.entries.has(resolveUrl(p)));

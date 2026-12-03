@@ -31,8 +31,11 @@ const UNVERSIONED = [
   'icons/icon-maskable-192.png',
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
+  'icons/logo-horizontal.png',
+  'icons/logo-horizontal-dark.png',
+  'icons/logo-vertical.png',
+  'icons/logo-vertical-dark.png',
   'fonts/InterVariable.woff2',
-  'fonts/SpaceGrotesk.woff2',
   'notes-frame.html',
 ];
 
@@ -97,7 +100,8 @@ const ALWAYS_FETCH = [
   './', 'index.html', 'manifest.webmanifest', 'notes-frame.html',
   'favicon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png',
+  'icons/apple-touch-icon.png', 'icons/logo-horizontal.png', 'icons/logo-horizontal-dark.png',
+  'icons/logo-vertical.png', 'icons/logo-vertical-dark.png',
 ];
 
 self.addEventListener('install', (event) => {

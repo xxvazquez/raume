@@ -25,7 +25,7 @@ their English glosses — are not claimed.
 Name and marks
 --------------
 
-"raume", the raume wordmark, and the logo (logo.png / icons/) are not
+"raume", the raume wordmark, and the logo (brand/, logo.png, icons/) are not
 licensed under LICENSE.md or LICENSE-CONTENT.md. Noncommercial use of the
 software does not grant any right to use the name, wordmark, or logo, or to
 present a modified copy in a way that implies endorsement by or affiliation
@@ -40,7 +40,6 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   js/vocab/icons.js          ISC          icon paths adapted from Lucide,
                                           vendor/lucide.LICENSE.txt
   fonts/InterVariable.woff2  OFL 1.1      fonts/Inter.LICENSE.txt
-  fonts/SpaceGrotesk.woff2   OFL 1.1      fonts/SpaceGrotesk.LICENSE.txt
   data/kanji-strokes.js      CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kana-strokes.js       CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
 

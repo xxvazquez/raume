@@ -45,11 +45,13 @@ constructed stylesheet (no `style` attribute), is re-read on returning to
 the app, is 1 everywhere else, and is pinned to 1 in print. Tab-bar labels
 and fixed glyphs keep their size, as iOS's do.
 
-- **Space Grotesk** is used in exactly one place — the `raume` wordmark in the
-  desktop top bar (the phone has no wordmark row).
-- **The home-screen icon and favicon** (`logo.png` → `icons/`) are the only
-  mark; the app itself shows no logo. The current icon is to be replaced
-  with one that has no illustration -- nothing inside the app borrows from it.
+- **The logo** (`brand/`): the raume mark -- Fuji, the sun, a cloud and a
+  wave in the Mist pastels -- with the `raume` wordmark. The horizontal
+  lockup leads the desktop / iPad top bar (32px tall), the vertical one
+  sits at the foot of Help over the version (96px); the phone has no
+  wordmark row. Its letters are `--ink`, light or dark. The mark alone on
+  white is the home-screen icon and favicon (`logo.png` → `icons/`). It is
+  the brand mark, the one picture in raume; nothing else borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
 - **Japanese** (any `[lang="ja"]`) uses the system's Japanese face through
