@@ -189,7 +189,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var n = Object.keys(masteredWords()).length;
     return n ? n + " mastered" : stats.total + " cards";
   }
-  var ROW_CHEVRON = '<svg class="fc-xw-row-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5 11.5 9 7 13.5"/></svg>';
+  var ROW_CHEVRON = window.RaumeStudy.shared.chevron("right", "fc-xw-row-chev");
   // The Stats screen (pushed from the Dashboard's Stats row): the journey
   // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
   // when there's news, then every chart and card, and Words to review.
@@ -415,7 +415,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // drilling one table -- a class's list before the lesson -- then back to
   // everything. Tables grouped by category, named as Customize names them.
   // Only there when my flashcards span two tables or more.
-  var UPDOWN_ICON = '<svg class="fc-xw-updown" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7 9 3.5 12.5 7M5.5 11 9 14.5 12.5 11"/></svg>';
+  var UPDOWN_ICON = window.RaumeStudy.shared.chevron("updown", "fc-xw-updown");
   // JLPT levels are choices too (their words from every table), grouped
   // first, above the tables: each level alone, then the easiest ones
   // together -- N5 + N4, N5 + N4 + N3 -- the way I climb them.

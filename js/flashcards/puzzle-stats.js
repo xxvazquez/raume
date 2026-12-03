@@ -29,8 +29,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var SCRIPTS = { romaji: "Romaji", native: "Japanese", hiragana: "Hiragana", katakana: "Katakana", kana: "Kana", typed: "Typed",
     both: "Polite and casual", polite: "Polite", casual: "Casual" };
   var PRACTISE_WORDS = 20;
-  var TITLE_CHEVRON = '<svg class="fc-xw-title-chev" viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
-  var CHEVRON = '<svg class="fc-st-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7l3.5 4 3.5-4"/></svg>';
+  var TITLE_CHEVRON = window.RaumeStudy.shared.chevron("down", "fc-xw-title-chev");
+  var CHEVRON = window.RaumeStudy.shared.chevron("down", "fc-st-chev");
   var view = { kind: "games", mode: "match", open: null };
 
   function runs() { return S.puzzleRuns; }

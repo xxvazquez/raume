@@ -3220,7 +3220,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
 
   // A native <select> laid invisibly over a control, so a tap opens the
   // platform's own picker (the wheel/menu on iOS). 16px so iOS never zooms.
-  var UPDOWN_ICON = '<svg class="fc-xw-updown" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7 9 3.5 12.5 7M5.5 11 9 14.5 12.5 11"/></svg>';
+  var UPDOWN_ICON = window.RaumeStudy.shared.chevron("updown", "fc-xw-updown");
   // The toolbar's title: the puzzle or game I'm on, as an iOS title
   // menu ("Word search ⌄") -- the one setting I switch often.
   // In play it leads back to the setup screen, ‹ and the name, as an iOS
@@ -3273,7 +3273,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // number of tables ticked at once (Mail's mailbox picker, not a menu of
   // one); the row names what's picked. A search field over the list
   // narrows 30-odd tables to the one I'm after.
-  var ROW_CHEVRON = '<svg class="fc-xw-row-chev" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5 11.5 9 7 13.5"/></svg>';
+  var ROW_CHEVRON = window.RaumeStudy.shared.chevron("right", "fc-xw-row-chev");
   function sourceLabel() {
     return state.source === "table" ? tablesSummary() : state.source === "tricky" ? "Tricky words" : "Flashcards";
   }

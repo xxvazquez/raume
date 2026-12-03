@@ -582,7 +582,7 @@ and Help.
   `icons.suggest(name)` (keyword aliases over the icon set, `js/vocab/icons.js`),
   (`DEFAULT_TABLE_ICONS` in `js/vocab/render.js`) unless the reader picked one.
   The category name is a quiet label above its card, and a button: tapping
-  it folds the card away (its 12px chevron at the trailing edge, in line
+  it folds the card away (its 13px chevron at the trailing edge, in line
   with the rows' own — down open, right folded; a 44px hit area that
   doesn't move the header). The fold is remembered; search and print
   ignore it. Scoped to `#vocabulary` /
@@ -687,6 +687,11 @@ and Help.
   lists") instead of showing nothing, so every word row has its ⓘ.
 - **Controls library** — one set of components everywhere, tokens `--seg-track`,
   `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-on`, `--radius-button`:
+  - **Chevron**: one glyph, `shared.js` `chevron("right" | "down" | "updown")`
+    -- 13px, one stroke weight -- and `--chevron`, the same glyph as a CSS
+    mask for a chevron drawn in a `::after`. `--faint` on a row's trailing
+    edge; the tint only on a control that acts (Tables, a title menu). A fold
+    turns it 90deg; nothing draws its own.
   - **Segmented control** (`.fc-manage-filters`, the Flashcards tabs, the
     Appearance picker, Word chain's あ | ア): UIKit's own — a grey capsule track
     (`--seg-track`, rgba(118,118,128) at 12% light / 24% dark, no border or

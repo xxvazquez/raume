@@ -579,7 +579,7 @@ window.RaumeStudy.notes = (function () {
   // Each section is a card whose header band folds it, led by its kind's
   // tile; inside it, everything under a heading of its own folds too
   // (makeFolds), so the note opens as an outline.
-  var CHEVRON = '<svg class="rn-chev" viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5-5 5"/></svg>';
+  var CHEVRON = window.RaumeStudy.shared.chevron("right", "rn-chev");
   function glyph(d) { return '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
   // A section's kind is its hue (note_kit.py KINDS): Grammar, Conversation,
   // Vocabulary, Practice, Watch out, Reference.

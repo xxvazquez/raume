@@ -34,7 +34,7 @@ window.RaumeStudy.flashcards.views = (function () {
   // Same chevron used for every other collapse/expand control in the app
   // (sidebar groups, Overview rows) -- kept here rather than exported from
   // the vocab modules since it's a tiny, self-contained bit of markup.
-  var CHEVRON_ICON = '<svg viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
+  var CHEVRON_ICON = window.RaumeStudy.shared.chevron("down");
 
   // The per-table Manage actions. Each carries a full label ("Pause table")
   // and a short one ("Pause") -- a phone shows the short word, never a bare
@@ -581,7 +581,7 @@ window.RaumeStudy.flashcards.views = (function () {
   // A number is a pop-up row, as iOS Settings has it: the value and ⌃⌄,
   // a native select laid invisibly over the row opening the system picker.
   // A typed field gave no sign it could be changed at all.
-  var UPDOWN = '<svg class="fc-xw-updown" viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7 9 3.5 12.5 7M5.5 11 9 14.5 12.5 11"/></svg>';
+  var UPDOWN = window.RaumeStudy.shared.chevron("updown", "fc-xw-updown");
   var PICK_STEPS = {
     retention: [70, 75, 80, 85, 88, 90, 92, 95, 97, 99],
     interval: [30, 90, 180, 365, 730, 1825, 3650, 36500],
