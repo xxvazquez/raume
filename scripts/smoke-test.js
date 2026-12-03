@@ -6480,8 +6480,23 @@ async function main() {
   const goAccountBtn = document.querySelector('#accountMenu [data-menu-go="account"]');
   check("the account button opens its menu at any width, and a guest's Account row reads Sign in", !document.getElementById("accountMenu").hidden
     && !!goAccountBtn && /^Sign in/.test(goAccountBtn.textContent));
+  check("set up for accounts, a guest's Sign in opens a Sign In sheet over the screen they're on, with Cancel -- guest mode untouched", (() => {
+    const cfg = window.RaumeStudy.config;
+    cfg.url = "https://example.invalid"; cfg.anonKey = "test";
+    const page = document.body.dataset.activePage;
+    goAccountBtn.click();
+    const sheet = document.querySelector(".fc-auth-sheet");
+    const shown = !!sheet && document.body.dataset.activePage === page && /Sign In/.test(sheet.querySelector(".tpick-title").textContent)
+      && !!sheet.querySelector("#fcEmail") && !!sheet.querySelector("#fcPassword") && readLocalStorage("raume-flashcards-mode") === "guest"
+      && sheet.querySelectorAll("[style]").length === 0;
+    document.getElementById("fcAuthCancel").click();
+    const cancelled = !document.querySelector(".fc-auth-sheet") && readLocalStorage("raume-flashcards-mode") === "guest" && !document.body.classList.contains("tpick-open");
+    cfg.url = ""; cfg.anonKey = "";
+    document.getElementById("accountToggle").click();
+    return shown && cancelled;
+  })());
   goAccountBtn.click();
-  check("switching to sign-in returns to the entry choice", !document.querySelector(".fc-stats-grid") && !!document.getElementById("fcUseGuest"));
+  check("without an account service set up, Sign in returns to the entry choice instead (it says what's missing)", !document.querySelector(".fc-stats-grid") && !!document.getElementById("fcUseGuest"));
   check("...forgets the guest *preference*...", readLocalStorage("raume-flashcards-mode") !== "guest");
   check("...but never touches the guest data itself", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
   // Picking guest again finds the same deck: 12 + the three Study from words (4 cards each).

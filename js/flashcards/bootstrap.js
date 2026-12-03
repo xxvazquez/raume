@@ -153,53 +153,107 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         : "") +
       "</form>";
   }
-  function bindAuthForm() {
+  // sheet: the guest's Sign In sheet (openSignInSheet below) -- it redraws
+  // itself rather than the page, and guest mode is only let go for the
+  // moment the account is asked, coming straight back if it says no.
+  function bindAuthForm(sheet) {
+    var redraw = sheet ? renderAuthSheet : render;
     document.getElementById("fcAuthForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       authError = ""; authNotice = "";
       var email = document.getElementById("fcEmail").value.trim();
+      var wasGuest = false;
       try {
         if (authMode === "reset") {
           var resetRes = await resetPassword(email);
           if (resetRes.error) throw resetRes.error;
           authNotice = "If an account exists for that email, a link to reset your password is on its way.";
           authMode = "signin";
-          render();
+          redraw();
           return;
         }
         var password = document.getElementById("fcPassword").value;
+        // The session that lands must not be read as a guest's.
+        if (sheet && isGuestMode()) { wasGuest = true; setStoredMode(null); }
         var res = authMode === "signup" ? await signUp(email, password) : await signIn(email, password);
         if (res.error) throw res.error;
         if (authMode === "signup" && res.data && !res.data.session) {
+          if (wasGuest) setStoredMode("guest");
           authError = "Check your email to confirm your account, then sign in.";
           authMode = "signin";
-          render();
+          redraw();
+          return;
         }
         // A successful sign-in re-renders via onAuthChange once the session
-        // lands -- nothing else to do here.
+        // lands; the sheet only has to go.
+        if (sheet) { closeAuthSheet(); invalidateInsights(); refreshRowToggleButtons(); render(); }
       } catch (e) {
+        if (wasGuest) setStoredMode("guest");
         authError = e.message || String(e);
-        render();
+        redraw();
       }
     });
     var switchBtn = document.getElementById("fcAuthSwitch");
     if (switchBtn) switchBtn.addEventListener("click", function () {
       authMode = authMode === "signup" ? "signin" : "signup";
       authError = ""; authNotice = "";
-      render();
+      redraw();
     });
     var forgotBtn = document.getElementById("fcForgotPassword");
     if (forgotBtn) forgotBtn.addEventListener("click", function () {
       authMode = "reset";
       authError = ""; authNotice = "";
-      render();
+      redraw();
     });
     var backBtn = document.getElementById("fcAuthBack");
     if (backBtn) backBtn.addEventListener("click", function () {
       authMode = "signin";
       authError = ""; authNotice = "";
-      render();
+      redraw();
     });
+  }
+
+  // Sign in from the account menu while a guest: a sheet over whatever
+  // screen I'm on (the table sheet's: Cancel, title), the form in a white
+  // card. Cancel leaves guest mode and its cards exactly as they were;
+  // only a session landing ends it.
+  var authSheet = null, authOpener = null;
+  function authSheetKey(e) { if (e.key === "Escape") closeAuthSheet(); }
+  function closeAuthSheet() {
+    if (!authSheet) return;
+    document.removeEventListener("keydown", authSheetKey);
+    authSheet.remove();
+    authSheet = null;
+    document.body.classList.remove("tpick-open");
+    authMode = "signin"; authError = ""; authNotice = "";
+    if (authOpener && authOpener.focus && document.contains(authOpener)) authOpener.focus({ preventScroll: true });
+  }
+  function renderAuthSheet() {
+    if (!authSheet) return;
+    var title = authMode === "signup" ? "Sign Up" : authMode === "reset" ? "Reset Password" : "Sign In";
+    var sheet = authSheet.querySelector(".fc-auth-sheet");
+    sheet.innerHTML = '<div class="tpick-head"><button type="button" class="tpick-cancel" id="fcAuthCancel">Cancel</button>' +
+      '<h2 class="tpick-title" id="fcAuthTitle">' + title + "</h2><span></span></div>" +
+      '<div class="tpick-body"><p class="fc-auth-lede">My cards, reviews and settings sync to my account, on every device I sign in on.</p>' +
+      authFormHtml() + "</div>";
+    document.getElementById("fcAuthCancel").addEventListener("click", closeAuthSheet);
+    // The sheet's one action, so it's the filled button.
+    sheet.querySelector('#fcAuthForm button[type="submit"]').classList.add("fc-btn-primary");
+    bindAuthForm(true);
+    if (!("ontouchstart" in window)) document.getElementById("fcEmail").focus({ preventScroll: true });
+  }
+  function openSignInSheet() {
+    closeAuthSheet();
+    authOpener = document.activeElement;
+    authMode = "signin"; authError = ""; authNotice = "";
+    authSheet = document.createElement("div");
+    authSheet.className = "tpick";
+    authSheet.innerHTML = '<div class="tpick-scrim"></div><div class="tpick-sheet fc-auth-sheet" role="dialog" aria-modal="true" aria-labelledby="fcAuthTitle" tabindex="-1"></div>';
+    document.body.appendChild(authSheet);
+    document.body.classList.add("tpick-open");
+    authSheet.querySelector(".tpick-scrim").addEventListener("click", closeAuthSheet);
+    document.addEventListener("keydown", authSheetKey);
+    renderAuthSheet();
   }
 
   // Landed here from a "reset your password" email link -- initAuth() (in
@@ -519,10 +573,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // Called back into by the view modules (dashboard.js, views.js).
   S.render = render;
-  // The account menu's Account row: a guest goes to the sign-in screen --
-  // only the "use guest mode" preference is forgotten, the guest cache (its
-  // own localStorage key) is left exactly as it is -- anyone signed in to
-  // Flashcards.
+  // The account menu's Account row: a guest gets the Sign In sheet over the
+  // screen they're on (true: nothing else to do) -- the guest cards stay
+  // as they are until a session lands; anyone else goes to Practice.
+  S.openSignIn = function () {
+    if (!isGuestMode() || !configured()) return false;
+    openSignInSheet();
+    return true;
+  };
+  // (Without an account service set up there's no sheet: a guest is taken
+  // back to the entry choice, which says what's missing -- only the "use
+  // guest mode" preference is forgotten, never the guest's cards.)
   S.openAccount = function () {
     if (isGuestMode()) { setStoredMode(null); invalidateInsights(); refreshRowToggleButtons(); }
     render();
