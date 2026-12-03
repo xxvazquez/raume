@@ -3527,7 +3527,7 @@ async function main() {
   }
   document.getElementById("fcBack").click();
   check("Back returns to the segment you came from", document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "manage");
-  check("each segment has its own address: Library is #practice/library, a pushed screen keeps it, #practice/games opens Games, the Dashboard is plain #practice", (() => {
+  check("each segment has its own address: Library is #practice/library, Settings #practice/settings, #practice/games opens Games, the Dashboard is plain #practice", (() => {
     const lengthBefore = window.history.length;
     window.location.hash = "#practice/games";
     window.dispatchEvent(new window.Event("popstate"));
@@ -3535,7 +3535,7 @@ async function main() {
     document.querySelector('.fc-tab[data-tab="dashboard"]').click();
     const dashHash = window.location.hash;
     document.querySelector('.fc-tab[data-tab="manage"]').click();
-    return libraryHash === "#practice/library" && settingsHash === "#practice/library" && games && dashHash === "#practice"
+    return libraryHash === "#practice/library" && settingsHash === "#practice/settings" && games && dashHash === "#practice"
       && window.location.hash === "#practice/library" && window.history.length === lengthBefore + 1;
   })());
   fcStats();

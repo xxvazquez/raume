@@ -1853,7 +1853,8 @@ nothing more joins without restructuring. Settings and Help
 are plain tint-text buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control. A pushed screen
-(Settings, Help, Stats, Awards) slides in from the right over the screen it
+(Settings, Help, Stats, Awards; Settings, Help and Stats each with its own
+address, `#practice/settings`) slides in from the right over the screen it
 came from, which eases a third left and dims; Back runs it in reverse and
 puts me back where I was scrolled; as a session ends the review card
 turns into the wrap-up. A View Transition (`bootstrap.js` `render`,

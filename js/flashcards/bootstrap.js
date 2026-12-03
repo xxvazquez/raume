@@ -56,8 +56,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
     return null;
   }
+  // Settings, Help and the Dashboard's Stats have their own address too
+  // (#practice/settings), so a reload stays on them; Back from one reached
+  // that way goes to the Dashboard. Awards keeps Stats' address, and a
+  // puzzle's Stats its segment's -- both need the screen they came from.
+  var PUSHED_SLUGS = { settings: "settings", help: "help", overview: "stats" };
+  function pushedFromSlug(slug) {
+    for (var t in PUSHED_SLUGS) if (PUSHED_SLUGS[t] === slug) return t;
+    return null;
+  }
   var hashTab = (location.hash || "").match(/^#(?:practice|flashcards)\/(\w+)$/);
-  var activeTab = (hashTab && tabFromSlug(hashTab[1])) || "dashboard";
+  var activeTab = (hashTab && (tabFromSlug(hashTab[1]) || pushedFromSlug(hashTab[1]))) || "dashboard";
   // Settings and Help are screens I visit, not places I switch between
   // -- they open like a pushed iOS screen (a Back button, their own title)
   // instead of being two more segments. Back returns to whichever of the
@@ -612,12 +621,13 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // The page's address for the segment on screen (a pushed screen keeps its
   // segment's), and the way back to one from an address.
   S.practiceHash = function () {
-    var slug = TAB_SLUGS[PUSHED_TABS[activeTab] ? lastMainTab : activeTab];
+    var own = PUSHED_SLUGS[activeTab] || PUSHED_SLUGS[backTab];
+    var slug = own || TAB_SLUGS[PUSHED_TABS[activeTab] ? lastMainTab : activeTab];
     return slug ? "practice/" + slug : "practice";
   };
   S.showTabFromSlug = function (slug) {
-    var t = tabFromSlug(slug) || "dashboard";
-    if (t === activeTab || (PUSHED_TABS[activeTab] && t === lastMainTab)) return;
+    var t = tabFromSlug(slug) || pushedFromSlug(slug) || "dashboard";
+    if (t === activeTab || t === backTab || (PUSHED_TABS[activeTab] && !PUSHED_SLUGS[activeTab] && !PUSHED_SLUGS[backTab] && t === lastMainTab)) return;
     activeTab = t;
     backTab = null;
     if (root()) render();
