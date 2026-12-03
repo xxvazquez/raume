@@ -1422,10 +1422,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     return { placements: picked, questions: questions };
   }
-  // The triangle's box runs x 8-21; the viewBox shifts it so that box
-  // sits 1px right of centre -- a play glyph's optical centre, as SF
-  // Symbols' play.fill -- with no padding on the button to throw it off.
-  var PLAY_ICON = '<svg viewBox="1.5 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>';
+  // Listening's button: the tables' speaker glyph, drawn large -- it says
+  // a word, it doesn't play media, so no ▶. The viewBox nudges it 0.5
+  // right so the cone and waves sit optically centred in the circle.
+  var LISTEN_ICON = '<svg viewBox="0.5 0 18 18" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   var SPEAKER_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   function speakWord(w) { window.RaumeStudy.shared.speech.speak(w.speak || w.answer); }
   // Sound comes from a prerendered clip or the device's Japanese voice;
@@ -1447,12 +1447,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function renderQuestion() {
       var q = p.questions[at];
       count();
-      // One row, as a player's: ▶ and beside it "Tap to listen", then the
+      // One row: the speaker and beside it "Tap to listen", then the
       // word in the same place once answered -- the card keeps its height,
       // so the choices under it never move and no empty room waits for it.
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-ls-listen">' +
-        '<button type="button" class="fc-ls-play" aria-label="' + (played ? "Play the word again" : "Play the word") + '">' + PLAY_ICON + "</button>" +
+        '<button type="button" class="fc-ls-play" aria-label="' + (played ? "Play the word again" : "Play the word") + '">' + LISTEN_ICON + "</button>" +
         '<div class="fc-ls-side"><p class="fc-ls-hint">' + (played ? "Tap to hear it again" : "Tap to listen") + "</p>" +
         '<p class="fc-ls-word" aria-live="polite" hidden></p></div></div>' +
         '<div class="fc-ls-choices">' + q.choices.map(function (c, i) {

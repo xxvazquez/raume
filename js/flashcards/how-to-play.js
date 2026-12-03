@@ -41,7 +41,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       (text ? '<span class="htp-field-tx">' + esc(text) + "</span>" : '<span class="htp-field-ph">Romaji or kana</span>') +
       '<span class="htp-go" aria-hidden="true">↑</span></span>';
   }
-  var PLAY = '<span class="htp-play" aria-hidden="true"><svg viewBox="0 0 18 18" width="14" height="14"><path d="M6 4.5v9l7.5-4.5z" fill="currentColor"/></svg></span>';
+  var PLAY = '<span class="htp-play" aria-hidden="true"><svg viewBox="0.5 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg></span>';
   function note(t, kind) { return '<span class="htp-note' + (kind ? " htp-note-" + kind : "") + '">' + esc(t) + "</span>"; }
 
   // --- the steps ----------------------------------------------------------
@@ -74,7 +74,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     },
     listening: function () {
       return [
-        [PLAY, "Tap ▶ to hear a word", "Play it again as often as you like."],
+        [PLAY, "Tap the speaker to hear a word", "Play it again as often as you like."],
         [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, you see how it’s written."]
       ];
     },
@@ -114,7 +114,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       }
       if (o.exercise === "meaning") {
         return [
-          [row([chip("すしをたべます"), PLAY]), "Read the Japanese", "▶ plays it."],
+          [row([chip("すしをたべます"), PLAY]), "Read the Japanese", "The speaker plays it."],
           [col([en("I eat sushi.", "ok"), en("I drink water.")]), "Pick what it means", "Its romaji shows once you answer."]
         ];
       }

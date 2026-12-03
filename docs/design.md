@@ -1741,11 +1741,13 @@ second with the answer), and stacks the three English choices full width as
 Listening's tiles: sentences are too long for its 2 × 2.
 
 **Listening** keeps Match's toolbar, with a quiet "3 / 15" counter where the
-clock was. One white card is one row, as a player's: a 64px round ▶ filled
-in the section's strong tone (a press scales it to 94%), and beside it,
+clock was. One white card is one row: a 52px round speaker button in iOS's
+tinted style -- a pale wash of the section tint, the tables' speaker glyph
+in the tint, never a solid disc or a media ▶ (it says a word, it doesn't
+play a track); a press scales it to 94% -- and beside it,
 left-aligned, a grey "Tap to listen" — or, once answered, in the same place,
 the word as written at 20px (an eleven-kana greeting stays on one line) with
-its furigana and romaji. The card is always ▶'s height, so the choices
+its furigana and romaji. The card is always the button's height, so the choices
 never move. Under the card, the four choices are Match's white tiles in
 a 2x2 grid (one column under 380px), centred. After an answer the right one
 washes sage with a ✓, a wrong pick coral with a ✕ (the mark, not only the
