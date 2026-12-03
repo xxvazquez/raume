@@ -2222,7 +2222,10 @@ details.cv-card:not([open]) { padding-top: 12px; padding-bottom: 12px; }
    stay out of the way, the common one doesn't need an extra click. */
 @media (hover: hover) { .cv-card-summary:hover { color: var(--accent-strong); } }
 @media (hover: none) { .cv-card-summary:active { color: var(--accent-strong); } }
-details.cv-card:not([open]) .cv-card-summary { margin-bottom: 0; }
+/* The whole row is the target: the summary reaches over the card's
+   padding (same place on screen, a 44pt+ row to a finger). */
+.cv-card-summary { padding: 12px 16px; margin: -12px -16px 0; border-radius: var(--radius-card); }
+details.cv-card:not([open]) .cv-card-summary { margin-bottom: -12px; }
 /* Add a word / New table / Import a list are one inset-grouped card of
    disclosure rows: back to back, a hairline between, corners on the ends. */
 details.cv-card:has(+ details.cv-card) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -5879,10 +5882,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    field, the selected segment raised on the thumb. */
 .fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .fc-wc-kana-btn {
-  appearance: none; border: 0; padding: 0; position: relative; width: 40px; height: 32px; border-radius: var(--radius-button);
+  appearance: none; border: 0; padding: 0; position: relative; width: 44px; height: 32px; border-radius: var(--radius-button);
   background: transparent; color: var(--muted); font: 400 15px/1 var(--font-ui); cursor: pointer;
 }
-.fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px -2px; } /* 44pt hit area */
+.fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
 .fc-wc-kana-btn[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .fc-wc-kana-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
 .fc-wc-go {
@@ -5965,6 +5968,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-xw-actions .fc-fb-streak.fc-fb-hot { padding: 0 8px; background: color-mix(in srgb, var(--section) 14%, var(--paper)); }
   .fc-xw-actions .fc-ws-count { padding: 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
+  /* 44pt still, reaching over what doesn't act rather than a neighbour:
+     left into the free toolbar (Match, ⋯ beside it), or right over the
+     quiet streak (Word chain, Hint beside it). */
+  .fc-xw-actions .fc-mt-pause-btn::after { left: -16px; right: 0; }
+  .fc-xw-actions .fc-mt-pause-btn:has(+ .fc-fb-streak)::after { left: -6px; right: -10px; }
   /* Word chain alone also carries Hint: six items were one too many, so
      its streak steps out on a phone -- the count still says where I am,
      and the finish card lists every link right or missed. */
@@ -7298,12 +7306,12 @@ mark.fc-diff-co {
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
 .print-one, .fc-tab, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis { position: relative; }
+.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
 .print-one::after, .fc-tab::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
-.info-btn::after, .kw-back::after, .account-menu-seg button::after, .cz-row-vis::after {
+.info-btn::after, .kw-back::after, .account-menu-seg button::after, .cz-row-vis::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
   left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px));
