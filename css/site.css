@@ -7295,8 +7295,11 @@ mark.fc-diff-co {
    is open lifts its controls above every other row's. */
 #vocabulary .table-section.menu-open .section-head > .controls { z-index: 70; }
 /* Past phone width the section links are a 33px capsule row (the phone's
-   are the tab bar's own tall items, whose ::before is the glyph). */
+   are the tab bar's own tall items, whose ::before is the glyph). The
+   capsule's base overflow-x: auto clipped those pads to 41pt; the four
+   links always fit from 641px, so nothing needs scrolling. */
 @media (min-width: 641px) {
+  .site-nav { overflow: visible; }
   .site-nav-link { position: relative; }
   .site-nav-link::after { content: ""; position: absolute; top: min(-6px, calc(50% - 22px)); bottom: min(-6px, calc(50% - 22px)); left: 0; right: 0; }
 }
