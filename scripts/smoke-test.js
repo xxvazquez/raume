@@ -2163,7 +2163,9 @@ async function main() {
   check("clicking the gear reveals the Customize page", document.getElementById("customizePage").hidden === false);
   check("...and hides the vocabulary view", document.getElementById("vocabPage").hidden === true);
   check("its own title is a real <h1>, this screen's entry point for a screen reader", document.querySelector(".cz-intro h1").textContent.startsWith("Customize tables"));
-  check("no nav link is active on the Customize page", !document.querySelector('#siteNav .site-nav-link.active'));
+  check("Customize opens like a pushed screen: \"‹ Vocabulary\" back, and the Vocabulary tab stays lit",
+    document.querySelector("#customizePage > .utility-back").textContent === "Vocabulary"
+      && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
   check("it lists every one of the 58 tables", czRows.length === 58);
   check("each row has a name field, a reset control and a Hide button", [...czRows].every(r => r.querySelector(".cz-row-name") && r.querySelector(".cz-row-reset[data-reset-for]") && r.querySelector(".cz-row-vis")));
@@ -2645,9 +2647,16 @@ async function main() {
     !document.querySelector(".site-footer") && document.querySelectorAll(".help-version").length === 1
       && document.querySelector("#helpPage > .help-version:last-of-type") === document.querySelector("#helpPage > p:last-of-type"));
   check("its content is a real rundown, not a stub", document.querySelectorAll("#helpPage h3").length >= 3 && /Furigana/.test(document.getElementById("helpPage").textContent));
-  check("no nav link is active on the Help page", !document.querySelector('#siteNav .site-nav-link.active'));
+  check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
+    document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"
+      && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
   check("the help button reflects the active state", helpBtn.classList.contains("active"));
+  document.querySelector("#helpPage > .utility-back").click();
+  await new Promise(r => setTimeout(r, 50));
+  check("its ‹ back returns to the page it was opened from", document.getElementById("helpPage").hidden === true
+    && document.getElementById("vocabPage").hidden === false && document.body.dataset.activePage === "vocabulary");
   window.location.hash = "#help";
+  await new Promise(r => setTimeout(r, 50));
   check("the #help hash routes to it", document.getElementById("helpPage").hidden === false && document.body.dataset.activePage === "help");
 
   console.log("Report a Problem (the account menu's row, Help's card)");
