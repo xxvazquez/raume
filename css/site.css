@@ -177,6 +177,12 @@
   --radius-card: 20px;
   --radius-menu: 22px;
   --radius-sheet: 30px;
+  /* Below the card: a tile picked or filled by touch in a set (game tiles
+     and their slots, the rating buttons, the Kanji grid); a text field or a
+     field-styled pop-up row; a 28-30px glyph tile (smaller ones scale down). */
+  --radius-tile: 14px;
+  --radius-field: 10px;
+  --radius-icon-tile: 8px;
   /* List-row separators: iOS's opaque separator weight -- the softer
      --line read as barely there between rows. */
   --row-line: #d0d5dc;
@@ -548,7 +554,7 @@ body {
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
 /* Each item carries its own section tone on hover / when active -- the
    selected one on a soft pill of its section's colour, its icon and label
@@ -779,7 +785,7 @@ body {
   background: var(--paper);
   border: 0; /* the edge is the shadow's hairline -- a real border drew it twice */
   box-shadow: var(--control-lift);
-  border-radius: 999px; /* iOS 26 search: a capsule */
+  border-radius: var(--radius-button); /* iOS 26 search: a capsule */
 }
 /* Search is one of the app's strongest features and should read as its own
    tool, not just another toolbar control at the same weight as the column
@@ -1350,7 +1356,7 @@ main.app:focus { outline: none; }
 #vocabulary .section-head { align-items: center; }
 #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
   width: 28px; height: 28px; margin-top: 0; padding: 5.5px; box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: var(--radius-icon-tile);
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
   color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
@@ -1473,7 +1479,7 @@ svg.si { stroke-width: 1.6; }
 .icon-picker-head { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--row-line); }
 .icon-picker-search {
   flex: 1 1 auto; min-width: 0;
-  appearance: none; border: 0; border-radius: 8px;
+  appearance: none; border: 0; border-radius: var(--radius-button);
   background: var(--field-fill); color: var(--ink);
   font: 400 var(--fs-small)/1 var(--font-ui); padding: 7px 10px;
 }
@@ -1489,7 +1495,7 @@ svg.si { stroke-width: 1.6; }
 .icon-picker-colors-label { margin-right: 4px; color: var(--muted); font: 400 var(--fs-small)/1 var(--font-ui); }
 .swatch {
   appearance: none; border: 0; background: transparent; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: var(--radius-button);
   color: var(--muted); font: 400 var(--fs-small)/1 var(--font-ui);
   outline: 2px solid transparent; outline-offset: 0;
 }
@@ -1704,7 +1710,7 @@ body.icon-picker-open { overflow: hidden; }
 /* Section kind tile: the glyph white on the section's hue, as the
    reference tables' tiles. */
 .rn-tile-ic {
-  flex: none; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 28px; height: 28px; border-radius: var(--radius-icon-tile); display: inline-flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--rn) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--rn) var(--tile-glyph), var(--tile-deep));
 }
 .rn-tile-ic svg { width: 16px; height: 16px; }
@@ -1783,7 +1789,7 @@ body.icon-picker-open { overflow: hidden; }
    drawing (on the picture ground in dark), a numbered dot, or the kana itself),
    so the text beside it starts on the same edge as a list's. */
 .rn-lrow-l.rn-lrow-lead { width: 30px; height: 30px; max-width: none; padding: 0; display: flex; align-items: center; justify-content: center; }
-.rn-lrow-lead:is([data-kind="tip"], [data-kind="warn"]) { border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
+.rn-lrow-lead:is([data-kind="tip"], [data-kind="warn"]) { border-radius: var(--radius-icon-tile); background: var(--pic-ground); overflow: hidden; }
 .rn-lrow-lead svg { display: block; width: 100%; height: 100%; }
 .rn-lrow-lead .rn-lead-num {
   width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -1813,7 +1819,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn-lead.rn-em.rn-em-long { font-size: 13px; line-height: 26px; white-space: nowrap; }
 /* A row's frequency bars (note_kit BARS): a small diagram at
    list-icon size, on the light well in dark. */
-.rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
+.rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: var(--radius-icon-tile); background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
 .rn-lead.rn-num {
   width: 24px; height: 24px; margin: 3px auto 0; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -1967,7 +1973,7 @@ body.icon-picker-open { overflow: hidden; }
    under the message, a tinted (not red) confirm button. */
 .ios-confirm-field {
   display: block; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 9px 12px;
-  border: 0; border-radius: 10px; background: var(--paper); box-shadow: var(--control-lift);
+  border: 0; border-radius: var(--radius-field); background: var(--paper); box-shadow: var(--control-lift);
   color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui); text-align: left;
 }
 .ios-confirm-field:focus { outline: 2px solid var(--section); outline-offset: 0; }
@@ -2139,7 +2145,7 @@ details[open] > .disclosure-caret::after { transform: rotate(90deg); }
 body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cz-row-icon { width: 28px; height: 28px; }
 .cz-row-icon .section-icon:not(.section-icon-empty) {
-  padding: 5.5px; box-sizing: border-box; border-radius: 8px;
+  padding: 5.5px; box-sizing: border-box; border-radius: var(--radius-icon-tile);
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 /* A fixed-ish basis, not flex:1 -- one of ~25 rows, so a name field stretched
@@ -2155,7 +2161,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
    read as a disabled form. */
 .cz-row-name {
   appearance: none; width: calc(100% + 6px); margin-left: -6px;
-  border: 0; border-radius: 8px;
+  border: 0; border-radius: var(--radius-field);
   background: transparent; color: var(--ink);
   font: 400 var(--fs-nav)/1.2 var(--font-ui); padding: 6px;
   text-overflow: ellipsis;   /* a long name (a custom one runs to 40) ends in an ellipsis, as an iOS row's title does */
@@ -2184,7 +2190,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 /* The same icon tile as the reference rows (see "Icon tile" above). */
 .fc-manage-table-icon {
   flex: 0 0 auto; align-self: center; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
-  border-radius: 8px; color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .fc-manage-table-icon .si { display: block; width: 100%; height: 100%; }
@@ -2225,7 +2231,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .cv-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .cv-field > span { font-size: var(--fs-micro); color: var(--muted); }
 .cv-field input, .cv-field select, .cv-import-text {
-  width: 100%; border: 0; border-radius: 8px;
+  width: 100%; border: 0; border-radius: var(--radius-field);
   background: var(--field-fill); color: var(--ink);
   font: 400 var(--fs-small)/1.3 var(--font-ui); padding: 7px 9px;
 }
@@ -2243,7 +2249,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .cv-table-btn {
   position: relative; appearance: none; border: 0; width: 100%; cursor: pointer;
   display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px;
-  border-radius: 8px; background: var(--field-fill); color: var(--ink);
+  border-radius: var(--radius-field); background: var(--field-fill); color: var(--ink);
   font: 400 var(--fs-small)/1.3 var(--font-ui); text-align: left;
 }
 .cv-table-btn::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
@@ -2287,7 +2293,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .tpick-title { margin: 0; font: 600 var(--fs-body)/1.2 var(--font-ui); color: var(--ink); }
 .tpick-search-field {
   display: flex; align-items: center; gap: 7px; margin: 4px 16px 4px; padding: 0 12px;
-  min-height: 36px; border-radius: 999px; background: var(--paper); box-shadow: var(--control-lift);
+  min-height: 36px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift);
   color: var(--muted);
 }
 .tpick-search-glyph { display: flex; }
@@ -2316,7 +2322,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .tpick-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .tpick-tile {
   flex: 0 0 auto; display: flex; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
-  border-radius: 8px; color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
+  border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
 }
 .tpick-tile .si { display: block; width: 100%; height: 100%; }
@@ -2460,7 +2466,7 @@ body.tpick-open { overflow: hidden; }
    trimmed to compensate keeps the control the same size everywhere,
    16px text included. */
 .cv-owned-search, .cv-owned-sort-select {
-  width: 100%; height: 36px; border: 0; border-radius: 8px;
+  width: 100%; height: 36px; border: 0; border-radius: var(--radius-button);
   background: var(--field-fill); color: var(--ink);
   font: 400 var(--fs-small)/1 var(--font-ui); padding: 0 9px;
 }
@@ -2526,7 +2532,7 @@ body.tpick-open { overflow: hidden; }
 @media (hover: none) { .cv-del-row:active { color: var(--wrong-strong); } }
 .cv-owned-row-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cv-edit-input {
-  flex: 1 1 260px; border: 0; border-radius: 8px;
+  flex: 1 1 260px; border: 0; border-radius: var(--radius-field);
   background: var(--field-fill); font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--ink);
   padding: 5px 8px;
 }
@@ -2604,7 +2610,7 @@ body.tpick-open { overflow: hidden; }
 /* An iOS Settings-style tile leads each topic: a white glyph on a soft
    muted hue (the same --tile palette as the table rows). */
 .help-tile {
-  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: var(--radius-icon-tile);
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
@@ -2658,7 +2664,7 @@ body.tpick-open { overflow: hidden; }
 /* A tiled row (iOS Settings): 28px tile, the label beside it, the hairline
    above the next tiled row inset to the text rather than the tile. */
 .set-tile {
-  flex: none; width: 28px; height: 28px; border-radius: 7px; margin-right: 14px;
+  flex: none; width: 28px; height: 28px; border-radius: var(--radius-icon-tile); margin-right: 14px;
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
@@ -2675,7 +2681,7 @@ body.tpick-open { overflow: hidden; }
    as oversized). An <input type="checkbox" switch>, so WebKit treats it as
    a native switch (with its haptic tick on iPhone); drawn here. */
 .set-switch {
-  appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: 999px;
+  appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: var(--radius-button);
   background: var(--switch-off); cursor: pointer; position: relative; transition: background .15s ease;
 }
 .set-switch::after {
@@ -3315,7 +3321,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile {
      lines of readings run under it (centred, 四 and 七 rode higher). */
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   min-height: 92px; padding: 10px 6px 10px;
-  border-radius: 14px; background: var(--group-ground);
+  border-radius: var(--radius-tile); background: var(--group-ground);
   cursor: pointer; transition: background .12s ease, transform .12s ease;
 }
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.row-hidden { display: none; }
@@ -3384,7 +3390,7 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody tr:not(:has(> td.shape-cell)) { display: none; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody td:not(.shape-cell) { display: none; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape .vocab tbody td.shape-cell {
-    display: block; padding: 0 !important; border: 0; border-radius: 14px; background: var(--group-ground);
+    display: block; padding: 0 !important; border: 0; border-radius: var(--radius-tile); background: var(--group-ground);
   }
   /* Counters: one card a row on a phone. Its numbers sit at the card's
      foot, so two cards side by side keep their tiles level when one
@@ -3658,7 +3664,7 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
 }
 .ksd-ic {
   position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 6px;
-  border-radius: 8px; color: color-mix(in srgb, var(--tile) var(--tile-glyph), var(--tile-deep)); background: color-mix(in srgb, var(--tile) var(--tile-fill), var(--paper)); box-shadow: 0 0 0 3px var(--paper);
+  border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile) var(--tile-glyph), var(--tile-deep)); background: color-mix(in srgb, var(--tile) var(--tile-fill), var(--paper)); box-shadow: 0 0 0 3px var(--paper);
 }
 .ksd-ic::before {
   content: ""; width: 17px; height: 17px; background: currentColor;
@@ -4164,7 +4170,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
    0.7s after -- its number fading in as it starts. Reduced motion: the
    finished drawing with its numbers, no animation. */
 .ks-so { justify-content: center; gap: 16px; padding: 14px 16px; }
-.ks-so-box { width: 156px; height: 156px; border-radius: 14px; background: var(--group-ground); }
+.ks-so-box { width: 156px; height: 156px; border-radius: var(--radius-tile); background: var(--group-ground); }
 .so-svg { display: block; width: 100%; height: 100%; }
 .so-svg path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .so-guide path { stroke: var(--row-line); }
@@ -4610,12 +4616,12 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: var(--tabbar-gap);
     height: var(--tabbar-h); gap: 0; padding: 4px;
     align-items: stretch; overflow: visible;
-    border: 0; border-radius: 999px;
+    border: 0; border-radius: var(--radius-button);
   }
   .site-nav-link {
     flex: 1 1 0; min-width: 0;
     flex-direction: column; justify-content: center; gap: 2px;
-    padding: 4px 2px 3px; border-radius: 999px; background: none;
+    padding: 4px 2px 3px; border-radius: var(--radius-button); background: none;
     font-size: 10px; letter-spacing: -.01em; color: var(--muted); /* iOS 26 tab labels are 10pt */
     white-space: nowrap;
   }
@@ -5309,7 +5315,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-col { display: contents; }
 .fc-mt-tile {
   appearance: none; border: 0; margin: 0; cursor: pointer;
-  min-height: 52px; padding: 10px 14px; border-radius: 14px;
+  min-height: 52px; padding: 10px 14px; border-radius: var(--radius-tile);
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 14px/1.3 var(--font-ui); text-align: left; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -5331,7 +5337,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    springs once and fades where it stood; a wrong one washes clay and
    nudges once. A new round's tiles rise in row by row. */
 .fc-mt-cols .fc-mt-tile {
-  min-height: clamp(56px, 9.5svh, 84px); padding: 8px 12px; border-radius: 16px;
+  min-height: clamp(56px, 9.5svh, 84px); padding: 8px 12px; border-radius: var(--radius-tile);
   text-align: center; justify-content: center;
   transition: background-color .15s ease, box-shadow .15s ease, color .15s ease, transform .12s ease;
 }
@@ -5382,7 +5388,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The live split beside the clock: a small tabular capsule, sage when
    ahead of my best at this round, coral when behind. */
 .fc-mt-split {
-  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-button);
   font: 500 var(--fs-micro)/1.2 var(--font-ui); font-variant-numeric: tabular-nums;
 }
 .fc-mt-split[hidden] { display: none; }
@@ -5432,7 +5438,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-finish .fc-mt-done-time { font-size: 46px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 .fc-mt-finish .fc-mt-done-meta { margin: 0; }
 .fc-mt-badge {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: 14px;
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: var(--radius-button);
   background: color-mix(in srgb, var(--section) 14%, var(--paper)); color: var(--section-strong);
   font: 600 var(--fs-small)/1 var(--font-ui);
   animation: fc-mt-badge .5s .75s cubic-bezier(.3, 1.5, .5, 1) both;
@@ -5536,7 +5542,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-step + .htp-step { border-top: 1px solid var(--row-line); }
 .htp-ill {
   flex: none; width: 140px; min-height: 84px; box-sizing: border-box; padding: 8px;
-  display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--group-ground);
+  display: flex; align-items: center; justify-content: center; border-radius: var(--radius-tile); background: var(--group-ground);
 }
 .htp-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .htp-step-title { font-size: var(--fs-subhead); line-height: 1.3; color: var(--ink); }
@@ -5566,7 +5572,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-sq-ok { background: var(--right-soft); color: var(--right-strong); }
 .htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: 11px; }
 .htp-field {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: 14px;
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift); font-size: 12px; color: var(--ink);
 }
 .htp-field-ph { color: var(--faint); }
@@ -5599,7 +5605,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-kt-slots { display: flex; justify-content: center; gap: 6px; width: 100%; }
 .fc-kt-slot {
   appearance: none; border: 0; margin: 0; padding: 0; flex: 0 1 44px; min-width: 0; aspect-ratio: 1;
-  display: flex; align-items: center; justify-content: center; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; border-radius: var(--radius-tile);
   background: var(--group-ground); color: var(--ink); font: 400 22px/1 var(--font-ui); cursor: default;
 }
 .fc-kt-slot.fc-kt-filled { background: color-mix(in srgb, var(--section) 12%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section) 30%, transparent); cursor: pointer; }
@@ -5623,7 +5629,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-kt-bank[data-cols="4"] { max-width: 232px; }
 .fc-kt-bank[data-cols="5"] { max-width: 292px; }
 .fc-kt-tile {
-  appearance: none; border: 0; margin: 0; padding: 0; width: 52px; height: 52px; border-radius: 14px;
+  appearance: none; border: 0; margin: 0; padding: 0; width: 52px; height: 52px; border-radius: var(--radius-tile);
   display: flex; align-items: center; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 24px/1 var(--font-ui); cursor: pointer;
@@ -5645,14 +5651,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-line {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px;
   width: 100%; min-height: 60px; padding: 8px; box-sizing: border-box;
-  border-radius: 14px; background: var(--group-ground);
+  border-radius: var(--radius-tile); background: var(--group-ground);
 }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
 .fc-sb-right { background: color-mix(in srgb, var(--right) 16%, var(--paper)); }
 .fc-sb-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss .3s ease; }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
-  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: 12px;
+  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
   display: inline-flex; align-items: flex-end; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 19px/1.2 var(--font-jp); cursor: pointer;
@@ -5723,11 +5729,15 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
 @media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: 15px; padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
-/* Meaning: the Japanese leads the card at 22px, its romaji's line held
-   open under it (as every exercise's, so ▶ below never moves); the three English choices are Listening's
-   tiles stacked full width -- sentences are too long for its 2 × 2. */
-.fc-mn-jp { margin: 0; font-size: 22px; line-height: 1.7; text-align: center; }
-.fc-mn-card { gap: 6px; }
+/* Meaning: Listening's card -- one row, its tinted speaker leading and the
+   Japanese at 22px left-aligned beside it, the romaji's line under the
+   Japanese once answered; the three English choices are Listening's tiles
+   stacked full width -- sentences are too long for its 2 × 2. */
+.fc-mn-card { flex-direction: row; align-items: center; gap: 14px; padding: 12px 16px; }
+.fc-mn-card .fc-ls-play { flex: none; }
+.fc-mn-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.fc-mn-jp { margin: 0; font-size: 22px; line-height: 1.7; text-align: left; }
+.fc-mn-text .fc-sb-answer { align-items: flex-start; text-align: left; }
 
 .fc-mn-choices { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
 .fc-mn-choice { text-align: left; font-size: 15px; line-height: 1.35; padding: 12px 40px 12px 16px; }
@@ -5829,7 +5839,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-trail::-webkit-scrollbar { display: none; }
 .fc-wc-chip {
   flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 6px 12px; border-radius: 14px; background: var(--paper); box-shadow: var(--control-lift);
+  padding: 6px 12px; border-radius: var(--radius-tile); background: var(--paper); box-shadow: var(--control-lift);
 }
 .fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
 .fc-wc-chip-en { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
@@ -5859,7 +5869,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @media (hover: hover) { .fc-wc-info:hover { color: var(--section-strong); } }
 @media (hover: none) { .fc-wc-info:active { color: var(--section-strong); } }
 .fc-xw-tip-pop.fc-wc-rules { top: 44px; right: 8px; text-align: left; }
-.fc-wc-form { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 14px; padding: 0 4px 0 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--control-lift); }
+.fc-wc-form { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 14px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
 .fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
 .fc-wc-field {
   flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent;
@@ -5867,9 +5877,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 /* あ | ア: which kana romaji turns into -- a small segmented control in the
    field, the selected segment raised on the thumb. */
-.fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: 18px; background: var(--seg-track); }
+.fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .fc-wc-kana-btn {
-  appearance: none; border: 0; padding: 0; position: relative; width: 40px; height: 32px; border-radius: 16px;
+  appearance: none; border: 0; padding: 0; position: relative; width: 40px; height: 32px; border-radius: var(--radius-button);
   background: transparent; color: var(--muted); font: 400 15px/1 var(--font-ui); cursor: pointer;
 }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px -2px; } /* 44pt hit area */
@@ -5932,7 +5942,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    filling in the section tint; the fifth pops, the capsule takes the
    section wash, glows once and says "5 in a row". */
 .fc-fb-streak {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px;
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift); transition: background-color .3s ease;
 }
 .fc-fb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color .2s ease; }
@@ -6601,7 +6611,7 @@ mark.fc-diff-co {
   margin-top: 20px;
 }
 .fc-rating-btn {
-  appearance: none; border: 0; border-radius: 12px; padding: 10px 2px 9px; min-height: 52px;
+  appearance: none; border: 0; border-radius: var(--radius-tile); padding: 10px 2px 9px; min-height: 52px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-align: center; cursor: pointer; background: var(--group-ground);
   transition: background .12s ease, opacity .12s ease;
@@ -6752,7 +6762,7 @@ mark.fc-diff-co {
 /* iOS fields: a borderless fill, 44pt tall -- the same field as My
    vocabulary's (.cv-field), no bordered rectangle. */
 .fc-auth-field input {
-  height: 44px; border: 0; border-radius: 10px; padding: 0 14px;
+  height: 44px; border: 0; border-radius: var(--radius-field); padding: 0 14px;
   font-size: var(--fs-body); color: var(--ink); background: var(--field-fill);
 }
 .fc-auth-field input:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
@@ -6782,7 +6792,7 @@ mark.fc-diff-co {
 .fc-sync-chip {
   display: inline-flex; align-items: center; gap: 9px;
   margin: -4px 0 18px; padding: 5px 6px 5px 12px;
-  border: 0; border-radius: 999px;
+  border: 0; border-radius: var(--radius-button);
   font: 500 var(--fs-small)/1 var(--font-ui);
 }
 .fc-sync-chip[hidden] { display: none; }
@@ -7109,7 +7119,7 @@ mark.fc-diff-co {
   color: var(--warn-strong);
   background: var(--warn-soft);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
 @media (max-width: 560px) {
   /* Japanese pair + badge on the top line (badge pushed to the right edge),
@@ -7436,7 +7446,7 @@ mark.fc-diff-co {
   :root { --nav-h: 54px; }
   .site-nav {
     width: max-content; max-width: calc(100% - 32px); margin: 6px auto 8px; top: 6px;
-    padding: 4px; gap: 2px; border-radius: 999px;
+    padding: 4px; gap: 2px; border-radius: var(--radius-button);
     background: var(--paper);
     -webkit-backdrop-filter: none; backdrop-filter: none;
     box-shadow: var(--control-lift), 0 0 0 100vmax var(--group-ground);
@@ -7466,7 +7476,7 @@ mark.fc-diff-co {
   .site-nav {
     grid-row: 1; grid-column: 1; justify-self: center; align-self: start;
     position: sticky; top: 12px; z-index: 50; margin-top: 12px;
-    padding: 4px; gap: 2px; border-radius: 999px;
+    padding: 4px; gap: 2px; border-radius: var(--radius-button);
     background: var(--paper); box-shadow: var(--control-lift);
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
@@ -7919,7 +7929,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   display: flex; align-items: center; gap: 4px;
   width: max-content; max-width: calc(100vw - 32px);
   padding: 0 4px 0 18px; min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);

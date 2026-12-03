@@ -2115,15 +2115,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       miss();
     }
-    // Meaning: the Japanese and ▶ in the card, three English choices under it.
+    // Meaning: one row as Listening's card -- its speaker button, then the
+    // Japanese with its romaji's line under it -- three English choices
+    // under the card.
     function renderMeaning(cur) {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
-        // The romaji's line is held open under the Japanese, so ▶ never
-        // moves when it fills.
-        '<p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(cur.word))) + "</p>" +
-        answerSlotHtml(cur) +
-        (canSpeak() ? '<button type="button" class="fc-kt-say fc-sb-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "") + "</div>" +
+        (canSpeak() ? '<button type="button" class="fc-ls-play fc-sb-say" aria-label="Hear it">' + LISTEN_ICON + "</button>" : "") +
+        '<div class="fc-mn-text"><p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(cur.word))) + "</p>" +
+        answerSlotHtml(cur) + "</div></div>" +
         '<div class="fc-ls-choices fc-mn-choices" role="group" aria-label="What it means">' + cur.meaning.choices.map(function (en, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice fc-mn-choice" data-i="' + i + '">' + esc(en) + "</button>";
         }).join("") + "</div>" +
