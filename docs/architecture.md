@@ -281,7 +281,7 @@ and deleting need a connection and say so when they fail.
   on a word listed in two word lists (`tiles`): a class note lists each
   word once, so it reviews at a glance. The kit's docstring holds the
   house rules every note follows (one shape, no word lists, each thing said
-  once, no arrows — pairs are two columns, no pictures or emoji (the kit's old `PICS` row pictures are on their way out), no empty
+  once, no arrows — pairs are two columns, no pictures or emoji (the one drawn lead is `BARS`, the always-to-never frequency meter), no empty
   tips, consistent spelling, sentence romaji capitalised with a full stop,
   meanings split by commas); `render()` stops on the ones it can check. A lesson note is
   named by its date — "Sat 21 Nov 2026" (`lesson_name`; notes saved earlier as "Sat, Nov 21st 2026" count too, and the app shows either as the device writes dates) — in its

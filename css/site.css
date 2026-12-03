@@ -1852,8 +1852,8 @@ body.icon-picker-open { overflow: hidden; }
 .rn-lead { text-align: center; padding-top: 2px; }
 .rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
 .rn-lead.rn-em.rn-em-long { font-size: 13px; line-height: 26px; white-space: nowrap; }
-/* A row's picture (note_kit PICS): the note kit's own drawings at
-   list-icon size, on the picture ground in dark. */
+/* A row's frequency bars (note_kit BARS): a small diagram at
+   list-icon size, on the light well in dark. */
 .rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
 .rn-lead.rn-num {
@@ -5525,7 +5525,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 36px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
-/* The light well a lesson note's drawing sits on in dark (.rn-pic) --
+/* The light well a lesson note's frequency bars sit on in dark (.rn-pic) --
    never a dark grey, where black lines would vanish. In light there is no
    well. */
 :root { --pic-ground: transparent; }
