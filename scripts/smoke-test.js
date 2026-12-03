@@ -433,12 +433,12 @@ async function main() {
     const back = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
     return grouped && asc && back;
   })());
-  check("Vocabulary categories taught as a sequence list their tables in teaching order; topic categories stay A-Z", (() => {
+  check("every Vocabulary category lists its tables A-Z by title", (() => {
     const titles = cat => [...document.querySelectorAll('#vocabulary .table-section[data-category="' + cat + '"]')].map(s => s.querySelector(".section-title").textContent.trim());
-    const time = titles("Time & Calendar"), nums = titles("Numbers & Counting"), people = titles("People & Daily Life"), food = titles("Food & Kitchen");
-    return time[0] === "Days of the Week" && time.indexOf("Hours") < time.indexOf("Months of the Year")
-      && nums[0] === "Numbers" && people[0] === "Greetings & Expressions" && people[people.length - 1] === "Everyday Sentences"
-      && food.join() === food.slice().sort((a, b) => a.localeCompare(b)).join();
+    return ["Time & Calendar", "Numbers & Counting", "People & Daily Life", "Food & Kitchen"].every(cat => {
+      const t = titles(cat);
+      return t.length > 1 && t.join() === t.slice().sort((a, b) => a.localeCompare(b)).join();
+    });
   })());
   check("the Kanji section: 102 N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
     const kanjiSecs = [...document.querySelectorAll('#vocabulary .table-section[data-category="N5 Kanji"]')];
