@@ -482,7 +482,7 @@ confetti; reduced motion is honoured.
 <details>
 <summary><b>Listening</b></summary>
 
-- Tap **▶** to hear a word and pick its English from four; nothing written
+- Tap the **speaker** to hear a word and pick its English from four; nothing written
   shows until I answer. No two choices share a meaning (*easy* and *easy,
   simple*), and of two words that sound alike (切る, 着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words

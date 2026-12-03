@@ -5467,9 +5467,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @keyframes fc-mt-badge { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes fc-mt-pop { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
 /* Listening (js/flashcards/crosswords.js wireListening): one white card
-   with a big round ▶ in the section tint, the word appearing under it once
-   answered; four choices under it as Match's tiles (2x2, one column on a
-   narrow phone); Next only after a wrong answer. */
+   led by a speaker button, the word appearing beside it once answered;
+   four choices under it as Match's tiles (2x2, one column on a narrow
+   phone); Next only after a wrong answer. The button is iOS's tinted
+   style -- a pale wash of the tint, the glyph in the tint -- not a solid
+   disc: it's the one control on the card, and that's enough to find it. */
 .fc-ls { max-width: 640px; margin-inline: auto; } /* centred, as Match */
 .fc-ls-card {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -5477,8 +5479,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-ls-play {
   appearance: none; display: flex; align-items: center; justify-content: center;
-  width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--section-strong); color: var(--paper); cursor: pointer;
+  width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--tint) 16%, var(--paper)); color: var(--tint); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s ease;
 }
 .fc-ls-play:active { transform: scale(.94); }
@@ -5487,12 +5489,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-hint[hidden], .fc-ls-word[hidden], .fc-ls-next[hidden], .fc-kt-reveal[hidden] { display: none; }
 .fc-ls-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
 .fc-ls-written { font-size: var(--game-word); line-height: 1.2; color: var(--ink); }
-/* Listening's card is one row: ▶, then the hint -- or, once answered, the
-   word -- left-aligned beside it, in one stacked cell so the card is
-   always ▶'s height. ▶ at 64px and the word at 20px keep an eleven-kana
-   greeting (よろしくおねがいします) on one line on an iPhone. */
-.fc-ls-listen { flex-direction: row; justify-content: flex-start; gap: 16px; padding: 14px 16px; }
-.fc-ls-listen .fc-ls-play { flex: none; width: 64px; height: 64px; }
+/* Listening's card is one row: the speaker, then the hint -- or, once
+   answered, the word -- left-aligned beside it, in one stacked cell so the
+   card never changes height. The 52px button and the word at 20px keep an
+   eleven-kana greeting (よろしくおねがいします) on one line on an iPhone. */
+.fc-ls-listen { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 12px 16px; }
+.fc-ls-listen .fc-ls-play { flex: none; }
 .fc-ls-side { flex: 1 1 auto; min-width: 0; display: grid; align-items: center; }
 .fc-ls-side > * { grid-area: 1 / 1; }
 .fc-ls-listen .fc-ls-word { align-items: flex-start; text-align: left; }
@@ -5564,7 +5566,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-field-ph { color: var(--faint); }
 .htp-field-ok { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
 .htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: 12px; }
-.htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section-strong); color: var(--paper); }
+.htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--tint) 16%, var(--paper)); color: var(--tint); }
 .htp-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 1.5px dashed var(--faint); }
 .htp-circle {
   flex: none; width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
