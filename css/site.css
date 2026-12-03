@@ -689,7 +689,10 @@ body {
 /* A name wraps rather than truncates -- "Signs, Doors & Pla…" told me nothing. */
 .tindex-tname { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 @media (hover: hover) { .tindex-menu a:hover { background: var(--row-hover-overlay); } }
-@media (hover: none) { .tindex-menu a:active { background: var(--row-hover-overlay); } }
+@media (hover: none) {
+  .tindex-menu a { min-height: 44px; }   /* a finger's row; a pointer keeps the compact 32 */
+  .tindex-menu a:active { background: var(--row-hover-overlay); }
+}
 /* The table I'm viewing now -- the neutral selection pill with its name
    in the section tone, instantly locatable in the directory. */
 .tindex-menu a.current {
@@ -4234,7 +4237,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 }
 .ks-so-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .ks-replay, .ks-write {
-  appearance: none; padding: 6px 14px; border: 0; border-radius: 999px;
+  appearance: none; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px;
   background: var(--paper); box-shadow: var(--control-lift);
   color: var(--tint); font: 500 14px/1.2 var(--font-ui); cursor: pointer;
 }
@@ -4996,8 +4999,6 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .row-info-btn[aria-expanded="true"] { opacity: 1; color: var(--section-strong); }
 @media (hover: hover) { .row-info-btn:hover { opacity: 1; color: var(--section-strong); } }
 @media (hover: none) { .row-info-btn:active { opacity: 1; color: var(--section-strong); } }
-.row-info-btn::after { content: ""; position: absolute; inset: -8px; }
-.row-info-btn { position: relative; }
 /* A row's icons (+, ⓘ, the eye) sit 10px apart and their touch areas meet
    halfway, never overlapping: the eye's used to reach over the right of
    the ⓘ, so a tap on the ⓘ hid the row. Each keeps the full 44pt height;
@@ -7287,14 +7288,15 @@ mark.fc-diff-co {
 /* (The search bar's Tables / Options, the kanji sheet's buttons and speakers,
    the small ⓘ and Library's table chevron joined after a tap-target audit --
    each drew a 16-36pt box.) */
-.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-hide-btn, .fc-toggle-btn,
+.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-hide-btn, .fc-toggle-btn, .row-info-btn,
 .print-one, .fc-tab, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.fc-stat-info, .fc-manage-table-toggle { position: relative; }
-.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-hide-btn::after, .fc-toggle-btn::after,
+.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis { position: relative; }
+.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-hide-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
 .print-one::after, .fc-tab::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
-#kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after {
+#kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
+.info-btn::after, .kw-back::after, .account-menu-seg button::after, .cz-row-vis::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
   left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px));
