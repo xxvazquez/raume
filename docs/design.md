@@ -1581,35 +1581,47 @@ the text: the English leading, and once found the reading in grey as the
 trailing value and a sage checkmark after it (its slot always held, so
 nothing shifts).
 
-**Match** swaps Check for a quiet tabular clock ("0:12.3", sage when done) —
-with, after each round once a best on the same words exists, a small tabular
-split capsule before it ("−1.4s" on `--right-soft`, "+0.9s" on `--wrong-soft`),
-the clock itself never changing size —
-a bare ⏸ glyph (32px, like ⋯; dimmed on a break or at the end) before it,
-and ⋯ holding New game / How to play / Restart / Stats. The board is two columns of solid
-white tiles on the ground (`--control-lift`, 14px corners, at least 52px
-tall, text wrapping) — the reading leading at 17px, the English trailing at
-14px — under a quiet "Round 1 of 3". The columns are one grid of rows, so
-a two-line English tile makes its whole row taller and every tile stays
-level with its neighbour; a Japanese tile centres its word and furigana as
-one group. A picked tile takes a section-tone ring
-and faint fill; a right pair washes sage and then goes invisible in place so
-nothing shifts; a wrong pair washes coral with the word search's small shake
-(none under reduced motion). The end is one white card that plays once, in
-order: the time large (46px, semibold, tabular) counting up over ~700ms; a
-"★ New best" capsule in the section wash popping in; one grey line ("2.1s
-faster than before · 10 pairs · 1 miss" / "0.8s off your best · …"); a 120px
-ring drawing closed around the pace per pair ("1.6s / a pair") in the medal's
-hue — gold `--tile-amber` under 2s, silver `--tile-slate` under 3s, bronze
-`--tile-clay` under 4s, the section tint with no medal yet — on an 18% track,
-the tier named under it in its own ink and what the next tier needs in grey;
-then, over a hairline, "Last 10 games" / "Your 2nd fastest of 14" and a
-full-width sparkline of those runs in the section tint (higher is faster) that
-draws itself, this run's dot popping last; then a filled Play again and white
+**Match** keeps only ⏸ (a bare 32px glyph, like ⋯; dimmed on a break or
+at the end) and ⋯ (New game / How to play / Restart / Stats) in the toolbar.
+Its own header sits over the board and stays put through breaks and the
+pause card: the clock as the screen's one big number (30px semibold,
+tabular, grey once done), after each round, once a best on the same words
+exists, a small split capsule beside it ("−1.4s" on `--right-soft`, "+0.9s"
+on `--wrong-soft`); "Round 1 of 3" and "Best 0:24.3" quiet and right-aligned;
+under them a 4px progress line, a segment a pair, rounds set apart by a
+wider gap, filling in the section tint. The board is two columns of solid
+white tiles on the ground (`--control-lift`, 16px corners), at least 56px
+tall and up to 84px on a tall phone (9.5svh) so the board fills the screen
+rather than leaving its lower half empty, every word centred: the Japanese
+the lead at 20px medium (romaji 16px medium in its place), the English a size
+down (14.5px) in `--ink-2`. The columns are one grid of rows, so a two-line
+English tile makes its whole row taller and every tile stays level with its
+neighbour. A new round's tiles rise in row by row (30ms apart); a press
+sinks a tile to 97%; a picked tile takes an inset tint ring and faint fill; a
+right pair turns `--right-soft` / `--right-strong`, springs once (to 104%)
+and fades where it stood, its place kept so nothing under my finger moves; a
+wrong pair washes `--wrong-soft` / `--wrong-strong` with one 3px nudge.
+Reduced motion keeps only the colours. The break and end cards rise in as a
+continuation of the board, and under each sits that round's (or game's)
+pairs as the missed-words card: the ones I missed first, a clay ✕ before
+them, a sage ✓ before the rest, the word (furigana, romaji under it) left
+and its meaning right. The end card (the header gone; the card has the
+time) plays once, in order: the time large (46px, semibold, tabular)
+counting up over ~700ms; a "★ New best" capsule in the section wash popping
+in; one grey line ("2.1s faster than before · 10 pairs · 1 miss" / "0.8s off
+your best · …"); a 120px ring drawing closed around the pace per pair ("1.6s
+/ a pair") in the medal's hue — gold `--tile-amber` under 2s, silver
+`--tile-slate` under 3s, bronze `--tile-clay` under 4s, the section tint with
+no medal yet — on an 18% track, the tier named under it in its own ink and
+what the next tier needs in grey; then, over a hairline, "Last 10 games" /
+"Your 2nd fastest of 14" and a full-width sparkline of those runs in the
+section tint (higher is faster) that draws itself, this run's dot popping
+last; then a filled Play again and white
 Stats. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
 the board: *Paused* (a small grey title, the clock large, "Round 2 of 3",
-a filled Resume, then white Restart and End game), the board's tiles hidden
+a filled Resume, then white Restart and End game; in Match just *Paused* at
+17px and the buttons, its header already showing the clock and round), the board's tiles hidden
 rather than dimmed so a stopped clock isn't study time; between rounds,
 "Round 1 of 3 done" with that round's time large, its misses and the split
 against my best on one grey line, "Your fastest round yet" in sage when it

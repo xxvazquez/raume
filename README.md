@@ -463,13 +463,18 @@ confetti; reduced motion is honoured.
 <details>
 <summary><b>Match</b></summary>
 
-- Tap a word, then its meaning. A wrong pair shakes and adds a second.
+- Tap a word, then its meaning. A right pair springs and fades; a wrong
+  one nudges and adds a second.
+- Over the board: the clock, the round, my best on these words and a
+  progress line, a segment a pair.
 - Rounds of up to 6 pairs, with a break between them; **⏸** pauses. Two
   words that share a meaning (やさしい, かんたん) never meet in one round.
 - A chip by the clock says how far ahead or behind my best I am.
 - The end card: my time, pairs, misses, and a pace medal — **gold** under
   2s a pair, **silver** under 3s, **bronze** under 4s — with my last ten
   games on the same words.
+- Under each round break and the end card, that round's (or game's)
+  pairs: the ones I missed first, marked ✕, the rest ✓.
 
 </details>
 
