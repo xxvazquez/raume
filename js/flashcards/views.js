@@ -610,7 +610,7 @@ window.RaumeStudy.flashcards.views = (function () {
   }
   function setSwitch(id, label, on, tile) {
     return '<label class="set-row' + (tile ? " set-row-tiled" : "") + '"><span class="set-label">' + setTile(tile) + esc(label) + '</span>' +
-      '<input type="checkbox" class="set-switch" id="' + id + '"' + (on ? " checked" : "") + "></label>";
+      '<input type="checkbox" switch class="set-switch" id="' + id + '"' + (on ? " checked" : "") + "></label>";
   }
   // A group's explainer waits behind an ⓘ on its header (the Dashboard's
   // retention ⓘ, same look) instead of standing under the card.
@@ -647,7 +647,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var d = r[0];
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
     return '<label class="set-row set-dir"><span class="set-label">' + esc(r[1]) + "</span>" +
-      '<input type="checkbox" class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
+      '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
   }
   function renderSettings(panel) {
     var s = getCache().settings;
