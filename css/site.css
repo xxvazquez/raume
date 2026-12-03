@@ -79,14 +79,6 @@
   --tint-notes: #555e3e; --tint-flashcards: #63558a;
   --tint: var(--tint-vocabulary);
 
-  /* Row highlight. Vocab table rows wash in the live section tone (see
-     .vocab tbody tr:hover); every other tappable row -- Settings, Help,
-     game setup, Notes, menus -- uses these, iOS's grey cell highlight:
-     --row-hover / --row-press on solid cards, the -overlay pair on glass. */
-  --row-hover: color-mix(in srgb, var(--ink) 7%, var(--paper));
-  --row-press: color-mix(in srgb, var(--ink) 12%, var(--paper));
-  --row-hover-overlay: color-mix(in srgb, var(--ink) 8%, transparent);
-  --row-press-overlay: color-mix(in srgb, var(--ink) 13%, transparent);
 
   /* Irregular rows: their text in red, no wash -- the row's background is
      left free for my progress (known green / tricky amber), so both read
@@ -376,6 +368,18 @@
   --row-line: #3b434e;
 }
 
+/* Row highlight: every tappable row -- vocab tables, Settings, Help, game
+   setup, Notes, menus -- washes in the live section tone, so a highlighted
+   row never reads as the grey ground it sits on (a grey wash was the
+   ground's own colour). --row-hover / --row-press on solid cards, the
+   -overlay pair on glass. Declared on body, where the section rules below
+   set --section, so each page gets its own tone. */
+body {
+  --row-hover: var(--section-soft);
+  --row-press: color-mix(in srgb, var(--section) 30%, var(--section-soft));
+  --row-hover-overlay: color-mix(in srgb, var(--section) 22%, transparent);
+  --row-press-overlay: color-mix(in srgb, var(--section) 32%, transparent);
+}
 /* Which section's tone is live. */
 body[data-active-section="kanji"] {
   --tint: var(--tint-kanji);
@@ -3369,7 +3373,7 @@ body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):n
 /* Hover: a very subtle wash of the live section tone -- no edge, no fill. */
 /* 14%, not less: a fainter wash is the grey of the ground around the card,
    so the hovered row seemed to drop out of it. */
-@media (hover: hover) { .vocab tbody tr:hover td { background: color-mix(in srgb, var(--section) 14%, var(--paper)); } }
+@media (hover: hover) { .vocab tbody tr:hover td { background: var(--row-hover); } }
 
 /* Two columns. Japanese gets 46%, not a sliver -- it carries the speaker
    button alongside the word (see .jp-line), and the

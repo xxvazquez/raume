@@ -820,9 +820,11 @@ and Help.
   - **Checkmark rows** (kana groups, study directions): the row is the tap
     target and a tick appears at the trailing edge. They sit in the Settings card
     model — the card has no side padding and clips its rows, so a row's hover /
-    press fill (`--row-hover` / `--row-press`, neutral `--ink` 7% / 12% --
-    iOS's grey cell highlight, never a section tint; every tappable list row
-    and menu item shares the pair, the menus their `-overlay` twins) runs edge
+    press fill (`--row-hover` / `--row-press`: the live section's pastel
+    `--section-soft`, deepened toward `--section` on press -- a grey wash was
+    the ground's own colour, so a highlighted row didn't read as one; every
+    tappable list row, vocab rows included, and menu item shares the pair, the
+    menus their `-overlay` twins) runs edge
     to edge and rounds with the card; 44px rows, hairlines inset 16px from the leading edge.
   - **Touch has no hover.** Every `:hover` rule sits behind
     `@media (hover: hover)` (a mouse or an iPad trackpad): iOS Safari leaves a
