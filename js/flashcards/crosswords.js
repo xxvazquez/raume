@@ -1869,6 +1869,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A blank's particle, or its `alt` where both are natural Japanese for the
   // English (日本語が／は わかりません): a は / が the sentence alone can't
   // decide is never marked wrong.
+  // What a blank's particle does in its sentence: its `why`, set by hand
+  // per sentence in data/vocabulary.js (a word's particles[].role is per
+  // word, not per sentence). A blank with none gets no note.
+  var PARTICLE_WHY = {
+    topic: "the topic", contrast: "the topic, set against others", subj: "the subject",
+    obj: "what the verb acts on", gaobj: "what's liked, wanted, known or done well", exist: "what there is",
+    time: "the time it happens", dest: "where to", dir: "toward", at: "where it is", onto: "where it's put",
+    into: "what I get on", choice: "the choice", source: "who it's from", purpose: "what I go to do",
+    place: "where it happens", means: "by what means", among: "the group chosen from", when: "when it happens",
+    enough: "that will do", cause: "the cause", teform: "and (joins two descriptions)", adv: "makes 先 \u201cfirst\u201d",
+    from: "the starting point", until: "until, as far as", because: "the reason", route: "the way along",
+    and: "and", with: "together with", quote: "the words said or read", also: "also", neg: "with a negative: not any",
+    permit: "with いい: it's all right to", forbid: "with いけない: not allowed", of: "joins two nouns",
+    one: "the one (a thing)", casualq: "a casual question", q: "a question", than: "than", but: "but",
+    soft: "but, softening what follows"
+  };
   function particleOk(seg, got) { return !!got && (got === seg.p || got === seg.alt); }
   function particleBlanks(jp) {
     var out = [];
@@ -2174,6 +2190,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     // The romaji and ▶ under the sentence (Meaning's card has had its ▶
     // from the start).
+    // Particles' one line on why: each blank's particle and what it does.
+    function particleWhyHtml(cur) {
+      var seen = {}, parts = [];
+      cur.word.blanks.forEach(function (i) {
+        var seg = cur.word.jp[i], what = PARTICLE_WHY[seg.why], key = seg.p + seg.why;
+        if (!what || seen[key]) return;
+        seen[key] = true;
+        parts.push('<span class="particle" lang="ja">' + esc(seg.p) + "</span> " + esc(what));
+      });
+      return parts.length ? '<span class="fc-ss-why fc-ss-en-shown">' + parts.join(" · ") + "</span>" : "";
+    }
     function romajiSayHtml(cur) {
       return '<span class="fc-sb-romaji">' + esc(cur.word.romaji) + "</span>" +
         (canSpeak() && !meaning ? '<button type="button" class="fc-kt-say fc-sb-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "");
@@ -2197,7 +2224,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // the sentence as it should be. Meaning adds nothing.
       if (ans) {
         ans.innerHTML = (reordered ? '<span class="fc-sb-answer-head">Also right, as written</span>' + sentenceHtml(cur.word, true)
-          : right || particles || verbform ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur);
+          : right || particles || verbform ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur) +
+          (particles ? particleWhyHtml(cur) : "");
         ans.hidden = false;
       }
       boardEl.querySelectorAll(".fc-sb-tile").forEach(function (t) { t.disabled = true; });

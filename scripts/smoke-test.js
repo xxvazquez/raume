@@ -5763,7 +5763,7 @@ async function main() {
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   const spFirst = spCur();
-  check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, Next waits; it comes back at the end", (() => {
+  check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, one line on why, Next waits; it comes back at the end", (() => {
     const q = spFirst, right = q.word.blanks.map(i => q.word.jp[i].p);
     // one the blank really rejects -- a は / が blank takes either
     const wrong = q.choices.find(c => !xw.particleOk(q.word.jp[q.word.blanks[0]], c));
@@ -5779,6 +5779,7 @@ async function main() {
     const ok = first.classList.contains("fc-sp-right") && first.querySelector(".fc-sp-got").textContent === right[0]
       && first.querySelector(".fc-sp-was").textContent === wrong
       && !ans.hidden && !ans.querySelector(".fc-sb-answer-head") && !!ans.querySelector(".fc-sb-romaji")
+      && ans.querySelectorAll(".fc-ss-why").length === 1 && ans.querySelector(".fc-ss-why .particle").textContent === right[0]
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
