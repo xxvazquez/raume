@@ -875,7 +875,9 @@ and Help.
   dot on its corner) sits at the title row's trailing edge (the masthead is
   pinned over it; titles leave 48px for it). It opens `#accountMenu`, a glass
   menu of words: who I am + sync state, Account (reads "Sign in" for a guest
-  and opens the sign-in screen) / Practice settings (on Practice only — its
+  and opens the Sign In sheet over the current screen: the table sheet's
+  Cancel · title head, one grey line, the form in a white card with a filled
+  Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
   title bar keeps no Settings / Help buttons on a phone) / Customize tables /
   Help (Practice's own Help while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),

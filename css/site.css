@@ -6741,6 +6741,11 @@ mark.fc-diff-co {
 .fc-auth-error { color: var(--danger); font-size: var(--fs-small); margin-bottom: 10px; }
 .fc-auth-switch { margin-top: 12px; font-size: var(--fs-small); color: var(--muted); }
 .fc-auth-switch button { appearance: none; border: 0; background: transparent; color: var(--accent-dark); font: inherit; font-weight: 500; padding: 0; cursor: pointer; }
+/* The guest's Sign In sheet (bootstrap.js openSignInSheet): one grey line,
+   then the form in a white card, as a Settings group. */
+.fc-auth-lede { margin: 12px 16px 8px; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
+.fc-auth-sheet .fc-auth { max-width: none; margin: 0; padding: 16px; border-radius: var(--radius-card); background: var(--paper); }
+.fc-auth-sheet .fc-auth .fc-btn { width: 100%; min-height: 44px; }
 /* Offline / pending-sync status. The only signal that reviews aren't on the
    account yet, so it has to actually register -- a filled pill with an edge,
    not the hairline ghost it used to be. Still quiet by the site's standards:

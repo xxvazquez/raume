@@ -2161,9 +2161,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // for a guest straight to its sign-in screen (flashcards.openAccount) --
     // otherwise a guest lands on the dashboard they're already on and
     // nothing seems to happen.
+    // A guest's Sign in opens a sheet over this screen; signed in, Account
+    // goes to Practice.
     function openAccount() {
-      if (vocab.showFlashcardsPage) vocab.showFlashcardsPage();
       const fc = window.RaumeStudy.flashcards;
+      if (fc && fc.openSignIn && fc.openSignIn()) return;
+      if (vocab.showFlashcardsPage) vocab.showFlashcardsPage();
       if (fc && fc.openAccount) fc.openAccount();
     }
     const accountToggle = document.getElementById('accountToggle');

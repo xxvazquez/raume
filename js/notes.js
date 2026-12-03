@@ -1721,6 +1721,7 @@ window.RaumeStudy.notes = (function () {
       }
       if ((el = t.closest("[data-study]"))) { setStudy(el.dataset.study, !study[el.dataset.study]); return; }
       if (t.closest("#notesSignIn")) {
+        if (fc.openSignIn && fc.openSignIn()) return;
         if (vocab().showFlashcardsPage) vocab().showFlashcardsPage();
         if (fc.openAccount) fc.openAccount();
         return;

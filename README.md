@@ -601,6 +601,9 @@ Nothing here touches my flashcard schedule.
 ## Accounts and storage
 
 Practice starts by asking me to pick one of two modes. The two never mix.
+As a guest, **Sign in** (account menu, or the Notes page) opens a Sign In
+sheet over the screen I'm on: Cancel leaves the guest cards as they were, and
+guest mode ends only once the account signs me in.
 
 |  | **Guest** | **Signed in** |
 | --- | --- | --- |
