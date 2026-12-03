@@ -34,26 +34,26 @@
      legible; size and position (small, above the kanji) are what keep it
      from competing. All body-text tokens clear WCAG AA (>= 4.5:1) on
      --paper; --ink clears AAA. */
-  --ink: #3f4650;            /* primary -- page/section titles, numbers, Japanese (~9.5:1): a soft slate, not near-black */
-  --ink-2: #48505b;          /* meaning column -- dark, a hair below --ink */
-  --muted: #5a6370;          /* secondary -- labels, active nav siblings (AA) */
-  --romaji: #5a6675;         /* romaji column -- clearly third, still AA */
-  --faint: #666f7a;          /* tertiary -- counts, captions, chevrons (AA on paper and on the grey ground) */
-  --furigana: #5c6a79;       /* reading over kanji -- blue-grey, AA-legible */
+  --ink: #3d3f4d;            /* primary -- page/section titles, numbers, Japanese (~9.5:1): a soft slate, not near-black */
+  --ink-2: #464858;          /* meaning column -- dark, a hair below --ink */
+  --muted: #585a6a;          /* secondary -- labels, active nav siblings (AA) */
+  --romaji: #5a5c70;         /* romaji column -- clearly third, still AA */
+  --faint: #676979;          /* tertiary -- counts, captions, chevrons (AA on paper and on the grey ground) */
+  --furigana: #5c5f78;       /* reading over kanji -- blue-grey, AA-legible */
 
-  --page-bg: #f1f3f5;        /* the Mist ground, a cool pale grey -- cards lift off it on a real border + shadow */
+  --page-bg: #f2f2f6;        /* the Mist ground, a cool pale grey -- cards lift off it on a real border + shadow */
   --paper: #ffffff;          /* the sheet, cards, table surface */
 
-  --line: #dfe3e8;           /* hairline row rules */
-  --line-strong: #c8cfd8;    /* borders, header + nav underlines */
+  --line: #e0e0e8;           /* hairline row rules */
+  --line-strong: #cbcbd8;    /* borders, header + nav underlines */
 
-  /* Primary accent -- the soft lilac #9686B0, Practice's colour. The colour of everything
+  /* Primary accent -- the logo's Fuji lavender #9080B8, Practice's colour. The colour of everything
      I act on: active tabs, progress fills, focus, key interactive edges;
      also the generic accent where nothing section-specific applies. Primary
      buttons use `-strong` so white text on the fill clears AA. */
-  --accent: #9686b0;
-  --accent-strong: #6a5684;
-  --accent-soft: #e4dcee;
+  --accent: #9080b8;
+  --accent-strong: #63558a;
+  --accent-soft: #e4def0;
 
   /* Per-section identity. Four soft, muted hues that sit together as one
      family, spread wide enough to read as genuinely different places:
@@ -64,10 +64,10 @@
      `--section*` is switched by the body[data-active-*] rules below. `-strong`
      variants are the ones used at body-text size and all clear AA on
      --paper. */
-  --sec-vocabulary: #6f8aa8;   --sec-vocabulary-soft: #d6e1ee;   --sec-vocabulary-strong: #46607e;
-  --sec-kanji:      #b08f6c;   --sec-kanji-soft:      #eedfcf;   --sec-kanji-strong:      #85603d;
-  --sec-notes:      #7f9e87;   --sec-notes-soft:      #d9e6dc;   --sec-notes-strong:      #4f6d59;
-  --sec-flashcards: #9686b0;   --sec-flashcards-soft: #e4dcee;   --sec-flashcards-strong: #6a5684;
+  --sec-vocabulary: #7689b2;   --sec-vocabulary-soft: #dbe1ef;   --sec-vocabulary-strong: #4a5a82;
+  --sec-kanji:      #c09878;   --sec-kanji-soft:      #f1e2d6;   --sec-kanji-strong:      #835a3d;
+  --sec-notes:      #98a282;   --sec-notes-soft:      #e4e7d9;   --sec-notes-strong:      #555e3e;
+  --sec-flashcards: #9080b8;   --sec-flashcards-soft: #e4def0;   --sec-flashcards-strong: #63558a;
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
@@ -75,8 +75,8 @@
      checkmarks, a switch that's on, the row speaker. One per section, the
      deep shade of its soft tone, so it stays in the family; each clears
      4.5:1 on the card and the grouped ground. */
-  --tint-vocabulary: #46607e; --tint-kanji: #85603d;
-  --tint-notes: #4f6d59; --tint-flashcards: #6a5684;
+  --tint-vocabulary: #4a5a82; --tint-kanji: #835a3d;
+  --tint-notes: #555e3e; --tint-flashcards: #63558a;
   --tint: var(--tint-vocabulary);
 
   /* Row highlight. Vocab table rows wash in the live section tone (see
@@ -98,19 +98,19 @@
      anything that wants a glance -- missed words, due cards. Soft pastel
      fills with a deep shade of the same hue for text; never a true red or
      a bright validation green, and always with a ✓ / ✗ or a word. */
-  --wrong: #c4948a;
-  --wrong-soft: #efdcd7;
-  --wrong-strong: #8b5249;
-  --right: #86a589;
-  --right-soft: #dfe8dc;
-  --right-strong: #4d6a50;
+  --wrong: #e89080;
+  --wrong-soft: #f8e0da;
+  --wrong-strong: #9e4a3d;
+  --right: #a0aa84;
+  --right-soft: #e6e9dc;
+  --right-strong: #56603e;
 
   /* Attention -- the clay-rose again, kept as one warm family: cards due,
      words missed, retention slipping, the sync chip. Warm enough to pull
      the eye, soft enough it never reads as an alarm. */
-  --warn: #c4948a;
-  --warn-soft: #efdcd7;
-  --warn-strong: #8b5249;
+  --warn: #e89080;
+  --warn-soft: #f8e0da;
+  --warn-strong: #9e4a3d;
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
      (coral), Good (sage) and Easy (lavender): a muted ochre, its only use. */
@@ -123,14 +123,14 @@
      at a glance: neutral slate untouched, ochre in-progress, sage
      graduated-to-review. The legend labels each, so colour never carries
      identity alone. */
-  --fc-state-new: #9aa6b4;
+  --fc-state-new: #a0a2b6;
   --fc-state-learning: #bd9757;
-  --fc-state-review: #86a589;
+  --fc-state-review: #a0aa84;
 
   /* Search-match highlight -- a soft coral tint so a hit reads against the
      cool greys without the glow of a highlighter. */
-  --hl: #f0dcd6;
-  --hl-ink: #7a4038;
+  --hl: #f6ddd6;
+  --hl-ink: #8a4235;
 
   --shadow-menu: 0 10px 26px rgba(30, 27, 40, .18);
   /* Cards lift off the near-white ground with a visible border AND a real
@@ -140,14 +140,14 @@
   /* Aliases so the Flashcards stylesheet below keeps running against one
      palette and one type scale rather than its own. */
   --accent-dark: var(--accent-strong);
-  --surface: #eef0f3;
+  --surface: #efeff4;
   /* The ground an open table's white card sits on (iOS "grouped" background). */
-  --group-ground: #f1f3f5;
+  --group-ground: #f2f2f6;
   /* Text-field fill + border, and the two structural line weights that want
      tuning per theme (see the dark block). */
-  --field-fill: #eef0f3;
+  --field-fill: #efeff4;
   --field-line: var(--line-strong);
-  --card-line: #dbdfe6;
+  --card-line: #dcdce6;
   /* Controls library (iOS 26): a segmented control is UIKit's -- a grey
      capsule track (no border, no lift) with the selected segment raised on
      a white thumb, its label in ink, semibold. Neutral, not the section
@@ -272,22 +272,22 @@
   --seg-thumb: color-mix(in srgb, #fff 28%, var(--paper));
   --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, .24);
   --tab-select: color-mix(in srgb, var(--ink) 14%, transparent);
-  --ink: #dde2e8;
-  --ink-2: #ccd3db;
-  --muted: #9ba7b4;
-  --romaji: #9fabb9;
-  --faint: #8794a2;
-  --furigana: #8e9aa9;   /* a clear step below --romaji again -- still AA on --paper */
+  --ink: #e0e0ea;
+  --ink-2: #cfd0dc;
+  --muted: #a0a1b4;
+  --romaji: #a3a5ba;
+  --faint: #8b8da2;
+  --furigana: #9194aa;   /* a clear step below --romaji again -- still AA on --paper */
 
-  --page-bg: #191c20;
-  --paper: #23272c;
+  --page-bg: #1a1a21;
+  --paper: #24252d;
 
-  --line: #343a41;
-  --line-strong: #474e56;
+  --line: #363744;
+  --line-strong: #4a4b5a;
 
-  --accent: #ab9cc6;
-  --accent-strong: #cdbde3;
-  --accent-soft: #352d42;
+  --accent: #a798cc;
+  --accent-strong: #cdc2e6;
+  --accent-soft: #332d45;
 
   --particle: #7db4e6;
   --adj-i-ink: #b39ddb;
@@ -295,42 +295,42 @@
   --verb-godan-ink: #7fc4bd;
   --verb-ichidan-ink: #d99b6c;
 
-  --sec-vocabulary: #8fa6c0;   --sec-vocabulary-soft: #283442;   --sec-vocabulary-strong: #b7c8dc;
-  --sec-kanji:      #c2a684;   --sec-kanji-soft:      #3d3226;   --sec-kanji-strong:      #e0c3a3;
-  --sec-notes:      #93b09a;   --sec-notes-soft:      #2c3a30;   --sec-notes-strong:      #b5cdbb;
-  --sec-flashcards: #ab9cc6;   --sec-flashcards-soft: #352d42;   --sec-flashcards-strong: #cdbde3;
+  --sec-vocabulary: #8fa0c6;   --sec-vocabulary-soft: #272f44;   --sec-vocabulary-strong: #bcc7e2;
+  --sec-kanji:      #cfa98a;   --sec-kanji-soft:      #3e3128;   --sec-kanji-strong:      #e8c8ae;
+  --sec-notes:      #a9b291;   --sec-notes-soft:      #31352a;   --sec-notes-strong:      #ccd3b6;
+  --sec-flashcards: #a798cc;   --sec-flashcards-soft: #332d45;   --sec-flashcards-strong: #cdc2e6;
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
-  --tint-vocabulary: #b7c8dc; --tint-kanji: #e0c3a3;
-  --tint-notes: #b5cdbb; --tint-flashcards: #cdbde3;
+  --tint-vocabulary: #bcc7e2; --tint-kanji: #e8c8ae;
+  --tint-notes: #ccd3b6; --tint-flashcards: #cdc2e6;
   --tint: var(--tint-vocabulary);
 
   --irregular-ink: #ec8379;
 
-  --wrong: #cc9a90;
-  --wrong-soft: #3d2d2a;
-  --wrong-strong: #e2bdb5;
-  --right: #8fae92;
-  --right-soft: #2b382d;
-  --right-strong: #b7cfb5;
+  --wrong: #e39c8c;
+  --wrong-soft: #45302b;
+  --wrong-strong: #f0c2b7;
+  --right: #aab48f;
+  --right-soft: #31362a;
+  --right-strong: #cdd5b5;
 
-  --warn: #cc9a90;
-  --warn-soft: #3d2d2a;
-  --warn-strong: #e2bdb5;
+  --warn: #e39c8c;
+  --warn-soft: #45302b;
+  --warn-strong: #f0c2b7;
 
   --fc-hard: #cbab74;
   --fc-hard-soft: #332c1e;
   --fc-hard-strong: #ddc498;
 
-  --fc-state-new: #6b7688;
+  --fc-state-new: #6e7085;
   --fc-state-learning: #cbab74;
-  --fc-state-review: #8fae92;
+  --fc-state-review: #aab48f;
 
-  --hl: #4a352f;
-  --hl-ink: #f0d4cc;
+  --hl: #4d3530;
+  --hl-ink: #f2d3ca;
 
-  --surface: #2b2d33;
+  --surface: #2c2c35;
   /* Dark grouped ground is darker than the card, as on iOS. */
   --group-ground: var(--page-bg);
 
@@ -340,8 +340,8 @@
      *lighter* than --paper, so a text field reads as a raised panel. Give
      fields their own fill + border, per theme: a well below the ground and a
      border a clear step up from --line. */
-  --field-fill: #131820;
-  --field-line: #4b5563;
+  --field-fill: #14141b;
+  --field-line: #4f5063;
   /* Hairline under the pull-to-refresh bar; cards themselves have no outline. */
   --card-line: #39414d;
   /* Table row rules had nearly vanished; give them a hair more. */
@@ -1347,9 +1347,9 @@ main.app:focus { outline: none; }
    only colour in a row. No key = the section tone. In dark the fill sits
    dusky on the card and the glyph turns light. */
 :root {
-  --tile-green: #729d84; --tile-orange: #bc8755; --tile-blue: #7093be;
-  --tile-indigo: #8487c0; --tile-purple: #9c7fb6; --tile-teal: #5e9ea0;
-  --tile-amber: #b08f4c; --tile-clay: #bb7f74; --tile-slate: #8493a3;
+  --tile-green: #8f9a72; --tile-orange: #bc8755; --tile-blue: #7093be;
+  --tile-indigo: #8487c0; --tile-purple: #9a82bc; --tile-teal: #5e9ea0;
+  --tile-amber: #b08f4c; --tile-clay: #d88a7a; --tile-slate: #8c8ea6;
   --tile-k: 100%;
   --tile-fill: 30%; --tile-glyph: 62%; --tile-deep: #1d2330;
 }
