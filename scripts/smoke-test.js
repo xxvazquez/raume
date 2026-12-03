@@ -3028,8 +3028,8 @@ async function main() {
       && /七時に起きました/.test(window.localStorage.getItem("raume-journal-drafts")));
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     const sent = page.querySelector('.jr-sec[data-sec="morning"] .jr-sent');
-    check("Return adds it to its section with its readings; the morning's question steps out, the field empties", !!sent && !!sent.querySelector("ruby rt")
-      && !page.querySelector('.jr-sec[data-sec="morning"] .jr-q') && !!page.querySelector('.jr-sec[data-sec="meals"] .jr-q')
+    check("Return adds it to its section with its readings, under the morning's question, and the field empties", !!sent && !!sent.querySelector("ruby rt")
+      && page.querySelector('.jr-sec[data-sec="morning"] .jr-card').firstElementChild.classList.contains("jr-q")
       && page.querySelector('[data-write="morning"]').value === "" && !/七時/.test(window.localStorage.getItem("raume-journal-drafts")));
     const saved = JSON.parse(window.localStorage.getItem(J.storeKey()));
     const day = saved && saved.days[Object.keys(saved.days)[0]];

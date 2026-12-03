@@ -4,8 +4,8 @@
 // route asks for it.
 //
 // I write it myself. A day is four optional sections (Morning, Meals, Day,
-// Evening), each a list of sentences I typed. While a section is empty,
-// today's page asks one question about it in Japanese, the way a teacher
+// Evening), each a list of sentences I typed. On today's page each
+// section asks one question about it in Japanese, the way a teacher
 // sets a diary: 何時におきましたか。 -- answered about my own day, the
 // question already showing the form (～ました). A different question each
 // day; they step down as the diary grows (one fact, then two joined with
@@ -618,11 +618,11 @@ window.RaumeStudy.journal = (function () {
       '<button type="button" class="jr-hint-btn" data-hint="' + sec.key + '">Hint</button>' +
       '<button type="button" class="jr-send" data-add="' + sec.key + '" aria-label="Add sentence"' + (text.trim() ? "" : " disabled") + ">" + SEND + "</button></li>";
   }
-  // Today, an empty section asks its question; once I've written, the
-  // sentences answer it and it steps out. A past day just has its writing.
+  // Today, every section asks its question at the top, over what I've
+  // written; a past day just has its writing.
   function sectionHtml(d, sec) {
     var list = d.s.filter(function (s) { return s.sec === sec.key; });
-    var q = !list.length && !pushed ? questionFor(d, sec.key) : null;
+    var q = pushed ? null : questionFor(d, sec.key);
     return '<section class="jr-sec" data-sec="' + sec.key + '">' +
       '<h2 class="help-head jr-sec-head">' + esc(sec.label) + "</h2>" +
       '<ul class="jr-card">' + (q ? questionHtml(q) : "") + list.map(sentenceHtml).join("") +
@@ -831,9 +831,7 @@ window.RaumeStudy.journal = (function () {
     drawHint();
   }
   function hintQuestion() {
-    if (pushed) return null;
-    var d = dayOf(shownDay);
-    return d.s.some(function (s) { return s.sec === hint.key; }) ? null : questionFor(d, hint.key);
+    return pushed ? null : questionFor(dayOf(shownDay), hint.key);
   }
   function drawHint() {
     if (!sheet || !hint) return;
