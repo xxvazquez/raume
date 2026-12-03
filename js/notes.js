@@ -1821,12 +1821,15 @@ window.RaumeStudy.notes = (function () {
           return '<button type="button" class="fc-tab' + (markFilter === f[0] ? " active" : "") + '" role="tab" aria-selected="' + (markFilter === f[0]) + '" data-note-filter="' + f[0] + '">' + esc(f[1]) + "</button>";
         }).join("") + "</div>"
       : "";
-    if (!shown.length) {
-      return head + filterHtml + '<p class="notes-filter-empty">No ' + esc(MARKS[markFilter] ? MARKS[markFilter].label : "") + " notes yet.</p>";
-    }
     var searchHtml = '<label class="search-box notes-search' + (listQuery ? " has-value" : "") + '">' + SEARCH_ICON +
       '<input type="search" id="notesSearch" placeholder="Search all notes" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
       '<button type="button" class="clear-search" data-clear="notesSearch" aria-label="Clear search">×</button></label>';
+    // A filter with nothing in it keeps the search field and the filter in
+    // place; only the list below them is empty, so nothing jumps.
+    if (!shown.length) {
+      return head + searchHtml + '<div id="notesResults" hidden></div><div id="notesGroups">' + filterHtml +
+        '<p class="notes-filter-empty">' + (markFilter === "mine" ? "No notes of my own yet." : "No " + esc(MARKS[markFilter] ? MARKS[markFilter].label : "") + " notes yet.") + "</p></div>";
+    }
     var months = [], byMonth = {};
     shown.slice().sort(byDate).forEach(function (n) {
       var k = String(n.note_date || "").slice(0, 7);
