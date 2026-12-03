@@ -4275,7 +4275,9 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   .kw-hint-stroke { animation: none; stroke-dashoffset: 0; }
 }
 .ks-credit { margin: 0; padding: 6px 16px 0; font-size: var(--fs-micro); color: var(--faint); }
-.ks-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ks-credit a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* 44pt to a finger, though the line is footnote-sized. */
+.ks-credit a::after { content: ""; position: absolute; left: -4px; right: -4px; top: calc(50% - 22px); bottom: calc(50% - 22px); }
 .ks-rad { font-size: 17px; color: var(--ink-2); }
 /* Words with 月: every one from the reader's tables, folded into one
    disclosure row until asked for; the rows are a compact list. */
@@ -6469,15 +6471,17 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    (set in dashboard.js), not display/visibility, so it takes no layout
    space at all when it doesn't apply. */
 .fc-prompt-reading { font-size: var(--fs-subhead); color: var(--muted); text-align: center; margin: -16px 0 20px; }
-.fc-answer-form { display: flex; gap: 8px; width: 78%; max-width: 380px; margin: 0 0 22px; }
+.fc-answer-form { display: flex; gap: 8px; width: 78%; max-width: 380px; margin: -10px 0 22px; }
 /* A bare underline, not a boxed/filled field -- the approved design's whole
    point is that answering shows nothing but the prompt and this one quiet
    line; a filled grey box read as its own competing surface. Narrower than
    the card, centred, and its text centred inside it too (the approved
-   mockup's .input-line sets text-align:center). */
+   mockup's .input-line sets text-align:center). The line is 34px of it;
+   10px of clear padding above (taken back by the form's margin) makes the
+   field 44pt to a finger without moving it. */
 .fc-answer-form input {
-  flex: 1 1 auto; min-width: 0; height: 34px; border: 0; border-bottom: 1.5px solid var(--field-line);
-  border-radius: 0; padding: 0 2px 9px; font-size: 16px; color: var(--ink); background: transparent;
+  flex: 1 1 auto; min-width: 0; height: 44px; border: 0; border-bottom: 1.5px solid var(--field-line);
+  border-radius: 0; padding: 10px 2px 9px; font-size: 16px; color: var(--ink); background: transparent;
   text-align: center;
 }
 .fc-answer-form input:focus-visible { outline: none; border-color: var(--section); }
@@ -6488,7 +6492,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-answer-form { position: relative; }
 .fc-answer-form input { padding-left: 34px; padding-right: 34px; }
 .fc-check-btn {
-  position: absolute; right: 0; top: 0; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  position: absolute; right: 0; top: 10px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--section-strong); color: var(--paper); cursor: pointer;
 }
@@ -6657,7 +6661,7 @@ mark.fc-diff-co {
   .fc-review-card { padding: 28px 26px; }
   .fc-review-card .fc-prompt-kana { font-size: 38px; }
   .fc-review-card .fc-prompt-kana-word { font-size: 28px; }
-  .fc-answer-form input { height: 40px; }
+  .fc-answer-form input { height: 50px; }
 }
 /* flex-start, not the default stretch: "Directions" has two rows against the
    scripts' five, and stretching it to match left a tall box mostly empty.
@@ -7292,7 +7296,7 @@ mark.fc-diff-co {
    are the tab bar's own tall items, whose ::before is the glyph). */
 @media (min-width: 641px) {
   .site-nav-link { position: relative; }
-  .site-nav-link::after { content: ""; position: absolute; top: -6px; bottom: -6px; left: 0; right: 0; }
+  .site-nav-link::after { content: ""; position: absolute; top: min(-6px, calc(50% - 22px)); bottom: min(-6px, calc(50% - 22px)); left: 0; right: 0; }
 }
 /* A table row's ⋯ and print glyphs sit 5px apart -- fine for a pointer, but
    their 44pt pads would overlap under a finger (an iPad gets the desktop
