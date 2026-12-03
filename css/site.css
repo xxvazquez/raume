@@ -5069,8 +5069,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    the Settings tab's own), capped so 30-odd tables don't shove the puzzle
    off the screen. */
 .fc-xw-table-picker { margin: 6px 0 4px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; }
-.fc-xw-table-cat + .fc-xw-table-cat { margin-top: 10px; }
-.fc-xw-table-cat-name { font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--faint); margin: 0 6px 2px; }
 /* Footnote under a group, iOS-style: secondary text, inset to the card's
    text edge. */
 .fc-xw-footnote { margin: 0 16px 14px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
@@ -7609,10 +7607,22 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 /* Words from: the title row and search stay put; only the list scrolls. */
 #fcXwSheet { display: flex; flex-direction: column; overflow: hidden; }
 #fcXwSheet[hidden] { display: none; }
-/* Four tables in view (a category caption + four 35.5px rows) and half
-   of the next, so the cut-off row says the list scrolls -- a short iOS
+/* Four tables in view (a category header + four 44pt rows) and half of
+   the next, so the cut-off row says the list scrolls -- a short iOS
    popover, not one that covers half the screen. */
-.fc-xw-sheet .fc-xw-table-picker { flex: 1 1 auto; min-height: 0; max-height: 178px; margin: 0; }
+.fc-xw-sheet .fc-xw-table-picker { flex: 1 1 auto; min-height: 0; max-height: 236px; margin: 0; }
+/* Grouped as the Options sheet is: each category a list header over a
+   white card of 44pt checkmark rows, hairlines inset to the text. */
+.fc-xw-table-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.fc-xw-table-cat + .fc-xw-table-cat { margin-top: 0; }
+.fc-xw-table-cat:first-child { padding-top: 4px; }
+.fc-xw-table-cat-name { margin: 0; padding: 12px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
+.fc-xw-table-list .fc-direction-check {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; font-size: var(--fs-subhead);
+}
+.fc-xw-table-list .fc-direction-check:not([hidden]) ~ .fc-direction-check::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--row-line);
+}
 .fc-xw-table-cat[hidden], .fc-xw-table-check[hidden] { display: none; }
 .fc-xw-table-none { margin: 14px 6px; color: var(--muted); font-size: var(--fs-small); }
 .fc-xw-search {
