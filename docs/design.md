@@ -113,7 +113,7 @@ and fixed glyphs keep their size, as iOS's do.
   marks as the answer above it). Once checked, Japanese → English shows the
   word's romaji right under it (15px secondary; a bare kanji card its kana
   reading instead), never further down the answer. The card no longer names the word's
-  table (noise while studying). The ratings are four equal tiles (12px radius, 52px tall) on
+  table (noise while studying). The ratings are four equal tiles (`--radius-tile`, 52px tall) on
   `--group-ground`, the Kanji grid's tile — no hairline above — each label
   (15px 500, its interval 12px `--faint` under it) in its own tone, all at
   full strength; the usual choice (Good after a right answer, Again after a
@@ -820,9 +820,14 @@ and Help.
   float shadow, and a near-opaque `@supports` fallback. Content surfaces (list
   cards, tables, the review card) stay solid. The search bar's blur sits on a
   `::before` layer: backdrop-filter on the bar itself would become the
-  containing block for its `position: fixed` bottom sheets. Radii: cards 20px
-  (`--radius-card`), menus 22px, sheet tops 30px, buttons / segmented controls
-  / the search field are capsules.
+  containing block for its `position: fixed` bottom sheets. Radii, one token per
+  kind of thing: cards 20px (`--radius-card`), menus 22px (`--radius-menu`),
+  sheet tops 30px (`--radius-sheet`); every button, chip, badge, segmented
+  control, switch and search field is a capsule (`--radius-button`); a tile
+  picked or filled by touch in a set -- game tiles and their slots, the
+  rating buttons, the Kanji grid -- is 14px (`--radius-tile`); a text field
+  or field-styled pop-up row is 10px (`--radius-field`); a 28-30px glyph tile
+  is 8px (`--radius-icon-tile`), smaller ones scaled down with it.
 - **Swipe actions** (`shared.swipeRows`): a Library word or one of my own
   words slides left on a touch screen to show its action, an 88px block on
   the right edge in white text — red Delete, orange Pause, the section tone
@@ -1588,7 +1593,7 @@ exists, a small split capsule beside it ("−1.4s" on `--right-soft`, "+0.9s"
 on `--wrong-soft`); "Round 1 of 3" and "Best 0:24.3" quiet and right-aligned;
 under them a 4px progress line, a segment a pair, rounds set apart by a
 wider gap, filling in the section tint. The board is two columns of solid
-white tiles on the ground (`--control-lift`, 16px corners), at least 56px
+white tiles on the ground (`--control-lift`, `--radius-tile`), at least 56px
 tall and up to 84px on a tall phone (9.5svh) so the board fills the screen
 rather than leaving its lower half empty, every word centred: the Japanese
 the lead at 20px medium (romaji 16px medium in its place), the English a size
@@ -1689,7 +1694,7 @@ mistake next to the fix.
 
 **Kana tiles** keeps Listening's toolbar and card: the English at 19px, a
 20px tint speaker under it, then one slot per kana — empty slots a soft
-`--group-ground` square (10px corners, up to 44px, shrinking together on a
+`--group-ground` square (`--radius-tile`, up to 44px, shrinking together on a
 long word), filled ones the picked-tile section wash; right washes the row
 sage, wrong coral with Match's shake, then the right kana fill the slots in
 sage, a misplaced tile coral in the bank, and the word as written and its
@@ -1704,7 +1709,7 @@ Stats hue is green.
 the line I build — a `--group-ground` well (14px corners, at least 60px
 tall) that wraps like text, "Tap the pieces in order" in grey while empty;
 right washes it sage, wrong coral with the shake. The bank below is Kana
-tiles' white capsules sized to their words (44px tall, 12px corners, the
+tiles' white tiles sized to their words (44px tall, `--radius-tile`, the
 Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer — "The sentence" in grey after a missed
