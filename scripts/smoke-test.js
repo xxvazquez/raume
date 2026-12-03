@@ -1438,6 +1438,7 @@ async function main() {
     return shown.length === 1 && shown[0].dataset.section === "kanji";
   })());
   check("the Kanji nav link is active", kanjiNav.classList.contains("active"));
+  check("the search field is named for the section: Search kanji", document.getElementById("tableSearch").getAttribute("aria-label") === "Search kanji");
   check("the Vocabulary nav link is no longer active", !document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').classList.contains("active"));
   check("Kanji has no in-flow category sub-heading (single category)", ![...document.querySelectorAll('#vocabulary .cat-heading:not(.page-hidden)')].length);
   check("tapping the section you're on while scrolled only scrolls back to the top", (() => {

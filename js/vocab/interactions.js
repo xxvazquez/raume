@@ -288,6 +288,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const screenTitle = document.getElementById('screenTitle');
     const navLink = document.querySelector('#siteNav .site-nav-link[data-section="' + name + '"]');
     if (screenTitle && navLink) screenTitle.textContent = navLink.textContent;
+    // The shared search field is named for the section it searches.
+    const search = document.getElementById('tableSearch');
+    if (search && navLink) search.setAttribute('aria-label', 'Search ' + navLink.textContent.trim().toLowerCase());
     showStandalonePage('vocab');
     // Reset the "jump to a table" dropdown to this section (closed).
     const tableIndex = document.getElementById('tableIndex');
