@@ -398,7 +398,10 @@ own soft pastel tile in the hue its Stats wear), then these rows, **Start**
 [Stats](#stats). How to play (also in ⋯) is a sheet of two or three steps for
 that puzzle or game — each a small diagram of the move beside one line — with
 its own steps for each Sentences exercise.
-Choices are remembered on this device.
+Choices are remembered on this device. When the words can't make the
+puzzle or game (too few, too few crossings, nothing to sort or chain), Start
+says so and offers **Choose tables** (back to setup with *Words from* open)
+and, where another deal could work, **Try again**.
 
 | Setting | Choices |
 | --- | --- |
