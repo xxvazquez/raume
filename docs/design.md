@@ -175,7 +175,9 @@ Functional roles, each one job — all muted:
   and Easy (lavender). Also the Learning segment of the Card-progress bar;
 - red text (`--irregular-ink`, no wash) marks irregular rows — printed too —
   leaving the row's background for progress (known green / tricky amber);
-- the search-match highlight is a soft coral tint (`--hl` / `--hl-ink`) behind
+- the search-match highlight is a pastel butter yellow (`--hl` `#fbeeb0`, dark
+  `#514822`; `--hl-ink`) -- the highlighter colour iOS finds with, the one hue
+  not from the logo, since coral means wrong -- behind
   only the matched run — romaji included — never an underline or a whole-cell bar.
   A match through a kanji's reading tints the word as written, never the
   furigana: "sukoshi" tints 少し (the whole kanji, then the kana after it),
