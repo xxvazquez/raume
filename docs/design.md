@@ -1607,8 +1607,11 @@ start" until one is picked), so the first tap never pushes the grid down; moving
 square focuses without the browser's scroll, and the page moves only to bring a hidden square
 (and its clue bar) back into view — the
 how-to lives behind a bare ⓘ beside Check (a small glass popover), not as a
-standing line. The grid draws only the letter squares — white with a
-hairline, blanks are the page ground — shrinking to a 24px floor before it
+standing line. Every puzzle's grid sits on one white card (`--radius-card`,
+12px inset; `.fc-xw-gridwrap`), as wide as the lists under it on a phone and
+hugging the grid beside them, so a crossword and a word search read as one
+treatment. The grid draws only the letter squares — a hairline square, blanks
+the card itself — shrinking to a 24px floor before it
 scrolls; the active word takes `--accent-soft`, the focused square a
 `--section-strong` ring. Check's verdict is the green / red soft fill. Across
 and Down are inset-grouped cards (side by side when there's room), compact rows
@@ -1618,7 +1621,7 @@ tinted.
 A **word search** swaps Check for a quiet "3 / 15" count — Listening's
 format, short enough for a phone's action row; "3 of 15 words found" for a
 screen reader — (sage once all are found) and draws no cell lines — a lined grid reads as a crossword.
-The letters sit in one white card (`--radius-card`, 12px inset), 44px
+The letters sit on the same grid card as a crossword's, 44px
 squares (a full touch target; 20px letters, 18px on a phone) shrinking with
 the row so a 40-word block fits a phone — past ten columns 38px squares and
 smaller letters — romaji set in capitals. Wide, the grid shares one row with

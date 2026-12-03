@@ -3070,8 +3070,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A wide window puts the clues beside the grid -- but only when the grid
   // fits there at full cell size. Otherwise the puzzle stacks (clues below,
   // grid across the whole width) rather than pushing the page sideways.
-  // Sizes match .fc-xw-cell / .fc-ws-cell and the 260px + 24px clue column.
-  var GRID_CELL = 40, ARROW_CELL = 56, WS_CELL = 44, WS_CELL_DENSE = 38, SIDE_COLUMN = 284;
+  // Sizes match .fc-xw-cell / .fc-ws-cell, the grid card's 25px of padding
+  // (.fc-xw-gridwrap) and the 260px + 24px clue column.
+  var GRID_CELL = 40, ARROW_CELL = 56, WS_CELL = 44, WS_CELL_DENSE = 38, GRID_CARD_PAD = 25, SIDE_COLUMN = 284;
   // An arroword whose squares would shrink under ARROW_MIN can't hold 11px
   // clue text: it goes compact -- arrows alone in the squares, the clues
   // listed under the grid.
@@ -4411,7 +4412,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       toolbarHtml() +
       (footnote ? '<p class="fc-xw-footnote">' + esc(footnote) + "</p>" : "") +
       '<div class="fc-xw-puzzle print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + (wordsearch ? " fc-xw-puzzle-ws" : "") +
-      '" data-natural="' + (wordsearch ? p.cols * (p.cols > 10 ? WS_CELL_DENSE : WS_CELL) + 24 : p.cols * (arroword ? ARROW_CELL : GRID_CELL)) + '"' + (arroword ? ' data-cols="' + p.cols + '"' : "") + ">" +
+      '" data-natural="' + ((wordsearch ? p.cols * (p.cols > 10 ? WS_CELL_DENSE : WS_CELL) : p.cols * (arroword ? ARROW_CELL : GRID_CELL)) + GRID_CARD_PAD) + '"' + (arroword ? ' data-cols="' + p.cols + '"' : "") + ">" +
       '<header class="fc-xw-print-head"><h2 class="fc-xw-print-title">' + esc(printTitle) + "</h2>" +
       '<p class="fc-xw-print-meta">' + esc(printMeta) + "</p></header>" +
       (wordsearch ? "" : '<p class="fc-xw-current fc-xw-current-idle" aria-live="polite">Tap a square or a clue to start</p>') +
