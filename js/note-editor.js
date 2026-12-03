@@ -32,7 +32,7 @@ window.RaumeStudy.noteEditor = (function () {
   var DROP = /^(script|style|iframe|frame|frameset|object|embed|applet|meta|base|link|template|form|input|button|textarea|select|video|audio|source|picture|canvas|svg|math|title|head|rt|rp)$/;
   // Every class a written note may carry.
   var CLASSES = {
-    "rw-todo": 1, "rw-done": 1, "rw-tg": 1, "rw-tg-h": 1, "rw-tg-b": 1, "rw-open": 1, "rw-co": 1, "rw-img": 1,
+    "rw-todo": 1, "rw-done": 1, "rw-tg": 1, "rw-tg-h": 1, "rw-tg-b": 1, "rw-open": 1, "rw-co": 1, "rw-img": 1, "rw-sq": 1,
     "rw-hl": 1, "rw-c": 1
   };
   // Colours come from raume's tile hues only.
@@ -206,7 +206,8 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
     c.querySelectorAll(".rw-img-open").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
-    c.querySelectorAll(".rw-open").forEach(function (n) { n.classList.remove("rw-open"); });
+    c.querySelectorAll(".rw-open, .rw-img-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on"); });
+    c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);
     c.normalize();
     return c.innerHTML;
@@ -486,11 +487,17 @@ window.RaumeStudy.noteEditor = (function () {
     ed.body.addEventListener("keydown", onKey);
     ed.body.addEventListener("paste", onPaste);
     ed.body.addEventListener("drop", function (e) { e.preventDefault(); });
-    // A to-do's tick: the box drawn in its left edge.
+    // A to-do's tick: the box drawn in its left edge. A picture: its
+    // corners (rounded or square) and Delete, over its top corner.
     ed.body.addEventListener("click", function (e) {
-      var li = e.target.closest && e.target.closest(".rw-todo > li");
+      var t = e.target, btn = t.closest && t.closest(".rw-pic-tools button");
+      if (btn) { e.preventDefault(); picAction(btn); return; }
+      var fig = t.closest && t.closest("figure.rw-img");
+      picTools(fig);
+      var li = t.closest && t.closest(".rw-todo > li");
       if (li && e.offsetX < 30) { li.classList.toggle("rw-done"); changed(); }
     });
+    ed.body.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".rw-pic-tools")) e.preventDefault(); });
     // Tapping the bar must leave the caret (and the keyboard) where it was.
     ed.bar.addEventListener("mousedown", function (e) { if (!e.target.closest("input")) e.preventDefault(); });
     ed.bar.addEventListener("click", onBar);
@@ -637,6 +644,36 @@ window.RaumeStudy.noteEditor = (function () {
       '<button type="button" class="rw-sw rw-sw-none rw-sw-text" data-fg="" aria-label="Default text colour">A</button>' +
       HUES.map(function (h) { return '<button type="button" class="rw-sw rw-sw-text" data-fg="' + h + '" data-c="' + h + '" aria-label="' + HUE_NAMES[h] + ' text">A</button>'; }).join("") + "</div>" +
       "</div>";
+  }
+
+  // ---- a picture's choices ----
+  function picTools(fig) {
+    ed.body.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
+    ed.body.querySelectorAll(".rw-img-on").forEach(function (n) { n.classList.remove("rw-img-on"); });
+    if (!fig) return;
+    fig.classList.add("rw-img-on");
+    var sq = fig.classList.contains("rw-sq");
+    var bar = document.createElement("span");
+    bar.className = "rw-pic-tools";
+    bar.contentEditable = "false";
+    bar.innerHTML = '<button type="button" data-pic="round" aria-pressed="' + !sq + '">Rounded</button>' +
+      '<button type="button" data-pic="square" aria-pressed="' + sq + '">Square</button>' +
+      '<button type="button" class="rw-pic-del" data-pic="delete" aria-label="Delete picture">' + G('<path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10"/>', 16) + "</button>";
+    fig.appendChild(bar);
+  }
+  function picAction(btn) {
+    var fig = btn.closest("figure.rw-img");
+    if (!fig) return;
+    var k = btn.dataset.pic;
+    if (k === "delete") {
+      var next = fig.nextElementSibling;
+      fig.remove();
+      if (next) putCaret(next);
+    } else {
+      fig.classList.toggle("rw-sq", k === "square");
+      picTools(fig);
+    }
+    changed();
   }
 
   // ---- shortcuts ----
