@@ -165,7 +165,7 @@ window.RaumeStudy.kanjiWrite = (function () {
       '<path class="kw-live" d=""/></svg></div>' + status + "</div>" +
       '<div class="ks-card">' +
       '<label class="ks-row kw-switch-row"><span class="ks-label">Outline</span>' +
-      '<input type="checkbox" class="set-switch kw-outline-switch"' + (st.outline ? " checked" : "") + "></label></div>" +
+      '<input type="checkbox" switch class="set-switch kw-outline-switch"' + (st.outline ? " checked" : "") + "></label></div>" +
       // Undo / Clear only while writing -- the finish card has its own actions.
       (finished ? "" : '<div class="kw-actions">' +
         '<button type="button" class="fc-btn kw-undo"' + (st.i ? "" : " disabled") + ">Undo</button>" +

@@ -660,7 +660,7 @@ and Help.
   over each white card of 44px rows (label left, value or control right); the
   card's explainer sits behind a small ⓘ after its header (`.set-info`, the
   Dashboard's retention ⓘ) and shows as a grey footnote only when tapped. Numbers are plain right-aligned values
-  I tap to edit (no grey box), on/off is a 51×31 iOS switch (`.set-switch`),
+  I tap to edit (no grey box), on/off is the one switch (`.set-switch`, 42×26),
   Back up & restore is two tint-text action rows. Study directions are
   grouped by what the card shows (Japanese word / Romaji / English meaning /
   Verbs), each row (`.set-dir`) one 44px line: a name for what I
@@ -697,12 +697,15 @@ and Help.
     Furigana / English) or checkmark items in a ⋯ menu (the dashboard's Words to
     review: `.col-menu-item`, `role="menuitemcheckbox"`, tick leading, a ground
     band setting the group off from Print).
-  - **Switch** (the Options sheet's `.opt-switch` rows — Japanese / Furigana /
-    Romaji / English, Cover answers, Show polite — plus Settings › Fuzz): a 34–38px grey track whose thumb slides right when on, the
-    track filling with the section's tint (`--switch-on` = `--tint`; the muted
-    section tones read as a disabled grey track). The Options switches are `<button aria-pressed>` rows (pressed = on; a
-    column switch is on while the column shows); the track and thumb are
-    `::before` / `::after`.
+  - **Switch** — one component everywhere (`.set-switch`: Settings, the
+    Options sheet's Japanese / Furigana / Romaji / English, Cover answers,
+    Show polite, Highlight progress, a kanji's Write it outline): an
+    `<input type="checkbox" switch>` (WebKit's native switch, with its haptic
+    on iPhone), drawn 42×26 — a grey track whose thumb slides right when on,
+    the track filling with the section's tint (`--switch-on` = `--tint`; the
+    muted section tones read as a disabled grey track). Its row is a
+    `<label>`, so the whole row flips it; a column switch is on while the
+    column shows.
   - **Buttons** (all capsules): *filled* (`.fc-btn-primary`, the tint, no
     shadow; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
     no border — never a grey tint), *tinted* (per-word Pause / Restore,

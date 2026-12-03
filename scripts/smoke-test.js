@@ -1369,7 +1369,7 @@ async function main() {
   check("no dot while everything is at its default", optionsDot.hidden === true);
   check("the column switches, Cover answers, Show polite, Expand all and Print live in the sheet", (() => {
     const inSheet = sel => !!optionsSheet.querySelector(sel);
-    return ["japanese", "furigana", "english"].every(k => inSheet('.opt-switch[data-col="' + k + '"]'))
+    return ["japanese", "furigana", "english"].every(k => inSheet('.opt-switch input[data-col="' + k + '"]'))
       && inSheet("#selftestToggle") && inSheet("#politeToggle") && inSheet("#expandAllBtn")
       && inSheet('.print-scope[data-scope="section"]') && inSheet('.print-scope[data-scope="all"]')
       && inSheet(".adj-legend") && inSheet(".verb-legend") && inSheet(".particle-legend")
@@ -1525,9 +1525,9 @@ async function main() {
   check("Options › Show › Romaji: off by default; on shows every row's romaji, lights the dot and is remembered; off again restores it", (() => {
     const sw = document.getElementById("romajiToggle"), dot = document.getElementById("optionsDot");
     const rule = allCssRules.find(r => r.selectorText === "body.show-romaji .vocab .jpword[data-romaji]:not(.jp-romaji-hit)::after");
-    const offAtStart = !!sw && sw.closest("#optionsSheet") && sw.getAttribute("aria-pressed") === "false" && !document.body.classList.contains("show-romaji");
+    const offAtStart = !!sw && sw.closest("#optionsSheet") && sw.matches('input[type="checkbox"][switch].set-switch') && !sw.checked && !document.body.classList.contains("show-romaji");
     sw.click();
-    const on = document.body.classList.contains("show-romaji") && sw.getAttribute("aria-pressed") === "true"
+    const on = document.body.classList.contains("show-romaji") && sw.checked
       && dot.hidden === false && readLocalStorage("raume-show-romaji") === "1";
     sw.click();
     const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && readLocalStorage("raume-show-romaji") === "0";
@@ -1697,13 +1697,13 @@ async function main() {
   console.log("\"Show polite\" only appears where verb rows are actually visible");
   check("hidden on Vocabulary while Verbs is closed", (() => {
     document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-    return document.getElementById("politeToggle").hidden === true;
+    return document.getElementById("politeToggle").closest(".opt-row").hidden === true;
   })());
   check("shown once the Verbs table is expanded", (() => {
     const verbs = [...document.querySelectorAll('#vocabulary .table-section:not(.page-hidden)')]
       .find(s => s.querySelector('.verb-form'));
     verbs.querySelector('.section-toggle').click();
-    return document.getElementById("politeToggle").hidden === false;
+    return document.getElementById("politeToggle").closest(".opt-row").hidden === false;
   })());
 
   console.log("Directory shows aligned counts");
@@ -1724,7 +1724,7 @@ async function main() {
   const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;
   window.dispatchEvent(new window.Event("popstate"));
-  check("routing straight to the Verbs table reveals \"Show polite\"", document.getElementById("politeToggle").hidden === false);
+  check("routing straight to the Verbs table reveals \"Show polite\"", document.getElementById("politeToggle").closest(".opt-row").hidden === false);
   window.location.hash = "";
   window.dispatchEvent(new window.Event("popstate"));
   check("an empty hash routes back to Vocabulary", document.body.dataset.activeSection === "vocabulary");
@@ -1833,12 +1833,12 @@ async function main() {
   })());
 
   console.log("Column visibility switches (each one shows its own thing)");
-  const colBtn = k => document.querySelector('.opt-switch[data-col="' + k + '"]');
-  const colHidden = k => !colBtn(k).classList.contains("active");
+  const colBtn = k => document.querySelector('.opt-switch input[data-col="' + k + '"]');
+  const colHidden = k => !colBtn(k).checked;
   check("there's no Romaji switch any more -- it's not a column", !colBtn("romaji"));
-  check("every column switch starts on (pressed means showing)", ["japanese", "furigana", "english"].every(k => colBtn(k).getAttribute("aria-pressed") === "true" && !colHidden(k)));
+  check("every column switch starts on (pressed means showing)", ["japanese", "furigana", "english"].every(k => !colHidden(k)));
   colBtn("english").click();
-  check("switching a column off hides it — the switch reads off, body carries hide-english", colBtn("english").getAttribute("aria-pressed") === "false" && colHidden("english") && document.body.classList.contains("hide-english"));
+  check("switching a column off hides it — the switch reads off, body carries hide-english", colHidden("english") && document.body.classList.contains("hide-english"));
   check("...and the Options button shows a dot with an updated label", optionsDot.hidden === false && optionsBtn.getAttribute("aria-label") === "Options (some changed)");
   check("its cells are aria-hidden and its sort control is disabled", document.querySelector(".vocab td:nth-child(2)").getAttribute("aria-hidden") === "true" && document.querySelector(".vocab th:nth-child(2) .sort-button").disabled === true);
   check("the header keeps its label -- only tbody cells go transparent (CSS), and the header itself stays out of aria-hidden (JS)", (() => {
@@ -1930,12 +1930,12 @@ async function main() {
   console.log("Cover answers mode (blank the English column, tap a row to check)");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   const selftestBtn = document.getElementById("selftestToggle");
-  check("the control is labelled plainly", !!selftestBtn && selftestBtn.textContent.trim() === "Cover answers");
-  check("the control starts off", selftestBtn.getAttribute("aria-pressed") === "false" && !document.body.classList.contains("selftest-mode"));
+  check("the control is labelled plainly", !!selftestBtn && selftestBtn.closest(".opt-row").textContent.trim() === "Cover answers");
+  check("the control starts off", !selftestBtn.checked && !document.body.classList.contains("selftest-mode"));
   const selftestHint = document.getElementById("selftestHint");
   check("the how-to hint is hidden until the mode is on", !!selftestHint && window.getComputedStyle(selftestHint).display === "none");
   selftestBtn.click();
-  check("clicking it turns on the mode and lights the button", document.body.classList.contains("selftest-mode") && selftestBtn.getAttribute("aria-pressed") === "true" && selftestBtn.classList.contains("active"));
+  check("clicking it turns on the mode and lights the button", document.body.classList.contains("selftest-mode") && selftestBtn.checked);
   check("...and the hint line appears", window.getComputedStyle(selftestHint).display !== "none" && /tap a row/i.test(selftestHint.textContent));
   check("...and the Options dot lights so a covered table never looks broken", document.getElementById("optionsDot").hidden === false);
   const stRow = document.querySelector('#vocabulary .table-section[data-section="vocabulary"]:not(.page-hidden) tbody tr');
@@ -1945,7 +1945,7 @@ async function main() {
   check("tapping again re-hides it", !stRow.classList.contains("revealed"));
   stRow.classList.add("revealed");
   selftestBtn.click();
-  check("leaving the mode clears it, the hint, and every revealed row", !document.body.classList.contains("selftest-mode") && selftestBtn.getAttribute("aria-pressed") === "false" && window.getComputedStyle(selftestHint).display === "none" && !document.querySelector("#vocabulary .vocab tbody tr.revealed"));
+  check("leaving the mode clears it, the hint, and every revealed row", !document.body.classList.contains("selftest-mode") && !selftestBtn.checked && window.getComputedStyle(selftestHint).display === "none" && !document.querySelector("#vocabulary .vocab tbody tr.revealed"));
   check("...and the dot clears again", document.getElementById("optionsDot").hidden === true);
 
   console.log("Table directory: every table visible at once, click to jump");
@@ -2012,7 +2012,7 @@ async function main() {
       && !row.querySelector("td.jp").hasAttribute("aria-description"));
     const hl = document.getElementById("progressHlToggle");
     hl.click();
-    const off = document.body.classList.contains("no-progress-hl") && hl.getAttribute("aria-pressed") === "false"
+    const off = document.body.classList.contains("no-progress-hl") && !hl.checked
       && !document.getElementById("optionsDot").hidden;
     hl.click();
     check("Options › Highlight progress turns the green / amber off and on (a dot while off)", off

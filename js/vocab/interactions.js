@@ -176,7 +176,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const cl = document.body.classList;
     const pt = document.getElementById('politeToggle');
     const changed = cl.contains('hide-japanese') || cl.contains('hide-furigana') || cl.contains('hide-english')
-      || cl.contains('show-romaji') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.hidden)
+      || cl.contains('show-romaji') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
       || !!document.body.dataset.jlptFilter;
     dot.hidden = !changed;
     const btn = document.getElementById('optionsBtn');
@@ -1045,7 +1045,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function updatePoliteVisibility() {
     const pt = document.getElementById('politeToggle');
     if (!pt) return;
-    pt.hidden = !document.querySelector('#vocabulary .table-section:not(.page-hidden):not(.collapsed):not(.search-hidden) .verb-form');
+    pt.closest('.opt-row').hidden = !document.querySelector('#vocabulary .table-section:not(.page-hidden):not(.collapsed):not(.search-hidden) .verb-form');
     updateOptionsDot();
   }
   vocab.updatePoliteVisibility = updatePoliteVisibility;
@@ -1971,10 +1971,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.querySelectorAll('.col-menu-item').forEach(b => {
         b.setAttribute('aria-checked', String(!isHidden(b.dataset.col)));
       });
-      document.querySelectorAll('.opt-switch[data-col]').forEach(b => {
-        const on = !isHidden(b.dataset.col);
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', String(on));
+      document.querySelectorAll('.opt-switch input[data-col]').forEach(b => {
+        b.checked = !isHidden(b.dataset.col);
       });
       updateOptionsDot();
       document.querySelectorAll('.vocab').forEach(applyColAria);
@@ -2008,14 +2006,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const willHide = !document.body.classList.contains(cls);
       // Never hide the last remaining column (furigana isn't a column, so it
       // doesn't count toward that).
-      if (willHide && key in COL_INDEX && visibleColKeys().length <= 1) return;
+      if (willHide && key in COL_INDEX && visibleColKeys().length <= 1) { applyColVisibility(); return; }
       document.body.classList.toggle(cls, willHide);
       applyColVisibility();
       if (document.body.dataset.activePage !== 'flashcards') runSearch();
     }
     document.addEventListener('click', function (event) {
-      const button = event.target.closest && event.target.closest('.col-menu-item, .opt-switch[data-col]');
+      const button = event.target.closest && event.target.closest('.col-menu-item');
       if (button && button.dataset.col) toggleColumn(button.dataset.col);
+    });
+    document.addEventListener('change', function (event) {
+      const sw = event.target;
+      if (sw.matches && sw.matches('.opt-switch input[data-col]')) toggleColumn(sw.dataset.col);
     });
   });
 
@@ -2545,10 +2547,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const politeToggle = document.getElementById('politeToggle');
     function applyPoliteMode(on) {
       document.body.classList.toggle('show-polite', on);
-      if (politeToggle) {
-        politeToggle.classList.toggle('active', on);
-        politeToggle.setAttribute('aria-pressed', String(on));
-      }
+      if (politeToggle) politeToggle.checked = on;
       try { localStorage.setItem(POLITE_KEY, on ? '1' : '0'); } catch (e) {}
       updateOptionsDot();
     }
@@ -2556,9 +2555,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       let startPolite = false;
       try { startPolite = localStorage.getItem(POLITE_KEY) === '1'; } catch (e) {}
       applyPoliteMode(startPolite);
-      politeToggle.addEventListener('click', function () {
-        applyPoliteMode(!document.body.classList.contains('show-polite'));
-      });
+      politeToggle.addEventListener('change', function () { applyPoliteMode(politeToggle.checked); });
     }
     updatePoliteVisibility();
 
@@ -2568,8 +2565,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const romajiToggle = document.getElementById('romajiToggle');
     function applyRomajiMode(on) {
       document.body.classList.toggle('show-romaji', on);
-      romajiToggle.classList.toggle('active', on);
-      romajiToggle.setAttribute('aria-pressed', String(on));
+      romajiToggle.checked = on;
       try { localStorage.setItem(ROMAJI_KEY, on ? '1' : '0'); } catch (e) {}
       updateOptionsDot();
     }
@@ -2577,9 +2573,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       let startRomaji = false;
       try { startRomaji = localStorage.getItem(ROMAJI_KEY) === '1'; } catch (e) {}
       applyRomajiMode(startRomaji);
-      romajiToggle.addEventListener('click', function () {
-        applyRomajiMode(!document.body.classList.contains('show-romaji'));
-      });
+      romajiToggle.addEventListener('change', function () { applyRomajiMode(romajiToggle.checked); });
     }
 
     // Options › JLPT level: All levels, or any levels ticked (N5 + N4) --
@@ -2667,10 +2661,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const progressToggle = document.getElementById('progressHlToggle');
     function applyProgressHl(on) {
       document.body.classList.toggle('no-progress-hl', !on);
-      if (progressToggle) {
-        progressToggle.classList.toggle('active', on);
-        progressToggle.setAttribute('aria-pressed', String(on));
-      }
+      if (progressToggle) progressToggle.checked = on;
       try { localStorage.setItem(PROGRESS_HL_KEY, on ? '1' : '0'); } catch (e) {}
       updateOptionsDot();
     }
@@ -2678,9 +2669,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       let startHl = true;
       try { startHl = localStorage.getItem(PROGRESS_HL_KEY) !== '0'; } catch (e) {}
       applyProgressHl(startHl);
-      progressToggle.addEventListener('click', function () {
-        applyProgressHl(document.body.classList.contains('no-progress-hl'));
-      });
+      progressToggle.addEventListener('change', function () { applyProgressHl(progressToggle.checked); });
     }
 
     // "Cover answers" (id/class keep the older "selftest" name): a session-only
@@ -2692,16 +2681,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function applySelftestMode(on) {
       document.body.classList.toggle('selftest-mode', on);
       if (!on) document.querySelectorAll('#vocabulary .vocab tbody tr.revealed').forEach(function (r) { r.classList.remove('revealed'); });
-      if (selftestToggle) {
-        selftestToggle.classList.toggle('active', on);
-        selftestToggle.setAttribute('aria-pressed', String(on));
-      }
+      if (selftestToggle) selftestToggle.checked = on;
       updateOptionsDot();
     }
     if (selftestToggle) {
-      selftestToggle.addEventListener('click', function () {
-        applySelftestMode(!document.body.classList.contains('selftest-mode'));
-      });
+      selftestToggle.addEventListener('change', function () { applySelftestMode(selftestToggle.checked); });
     }
     // Tap anywhere on a row -- but not on one of its buttons (sort, hide,
     // add-to-flashcards) -- to reveal or re-hide its blanked answer.

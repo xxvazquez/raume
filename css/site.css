@@ -977,7 +977,7 @@ body { --switch-on: var(--tint); }
   font: 400 15px/1.2 var(--font-ui);
   cursor: pointer;
 }
-/* Inset hairline between rows (a gradient, since ::after draws the switch thumb). */
+/* Inset hairline between rows (a gradient, so ::before / ::after stay free). */
 .opt-row + .opt-row {
   background-image: linear-gradient(var(--row-line), var(--row-line));
   background-repeat: no-repeat;
@@ -1006,33 +1006,10 @@ body { --switch-on: var(--tint); }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .opt-legend-name { font-size: 15px; line-height: 1.3; color: var(--ink); }
 .opt-legend-sub { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
-/* iOS switch at the trailing edge: track + thumb drawn on the row, filled with
-   the section tone when on (aria-pressed / .active). */
-.opt-switch::before {
-  content: "";
-  position: absolute; right: 16px; top: 50%;
-  /* The same compact switch as Settings (.set-switch) -- one switch
-     app-wide, 42 x 26: iOS's shape, a size that sits quietly in a 44px row
-     (51 x 31 read as oversized here). The thumb sits 2px inside the
-     track at either end: off at 16 + 42 - 2 - 22 = 34px from the row's
-     edge, on at 16 + 2 = 18px. */
-  width: 42px; height: 26px; margin-top: -13px;
-  border-radius: 999px;
-  background: var(--switch-off);
-  transition: background .15s ease;
-}
-.opt-switch::after {
-  content: "";
-  position: absolute; right: 34px; top: 50%;
-  width: 22px; height: 22px; margin-top: -11px;
-  border-radius: 50%;
-  background: var(--switch-thumb);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
-  transition: right .15s ease;
-}
-.opt-switch.active::before { background: var(--switch-on); }
-.opt-switch.active::after { right: 18px; }
-.opt-switch { padding-right: 72px; } /* the label clears the 42px switch */
+/* A switch row: the label, then the app's one switch (.set-switch, the
+   same <input type="checkbox" switch> as Settings) at the trailing edge;
+   the whole row is its <label>, so a tap anywhere on it flips it. */
+.opt-switch { justify-content: space-between; gap: 12px; padding-right: 16px; }
 /* A multi-select list (JLPT level): iOS checkmark rows, the tinted check
    trailing on each one ticked. */
 .opt-check { justify-content: space-between; padding-right: 16px; }
@@ -1044,7 +1021,6 @@ body { --switch-on: var(--tint); }
    so the row rule stands down for it. */
 .level-empty { display: none !important; }
 body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out { display: none; }
-@media (prefers-reduced-motion: reduce) { .opt-switch::before, .opt-switch::after { transition: none; } }
 .expand-bar.search-hidden { display: none; }
 /* Footnote under the list: what the badges mean, only for a table that has them. */
 .opt-foot { padding: 0 16px; }
@@ -2674,6 +2650,10 @@ body.tpick-open { overflow: hidden; }
 @media (hover: hover) { .set-pick:hover { background: var(--row-hover); } }
 @media (hover: none) { .set-pick:active { background: var(--row-hover); } }
 .set-pick:has(.set-pick-select:focus-visible) { box-shadow: inset 0 0 0 2px var(--section); }
+/* The app's one switch (Settings, Options, a kanji's Write it): iOS's
+   shape at 42 x 26, a size that sits quietly in a 44px row (51 x 31 read
+   as oversized). An <input type="checkbox" switch>, so WebKit treats it as
+   a native switch (with its haptic tick on iPhone); drawn here. */
 .set-switch {
   appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: 999px;
   background: var(--switch-off); cursor: pointer; position: relative; transition: background .15s ease;

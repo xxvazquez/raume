@@ -131,10 +131,10 @@
         <div class="opt-group">
           <h3 class="opt-head">Show</h3>
           <div class="opt-list">
-            <button type="button" class="opt-row opt-switch active" data-col="japanese" aria-pressed="true">Japanese</button>
-            <button type="button" class="opt-row opt-switch active" data-col="furigana" aria-pressed="true">Furigana</button>
-            <button type="button" class="opt-row opt-switch" id="romajiToggle" aria-pressed="false" title="Show each word's romaji under it">Romaji</button>
-            <button type="button" class="opt-row opt-switch active" data-col="english" aria-pressed="true">English</button>
+            <label class="opt-row opt-switch">Japanese<input type="checkbox" switch class="set-switch" data-col="japanese" checked></label>
+            <label class="opt-row opt-switch">Furigana<input type="checkbox" switch class="set-switch" data-col="furigana" checked></label>
+            <label class="opt-row opt-switch" title="Show each word's romaji under it">Romaji<input type="checkbox" switch class="set-switch" id="romajiToggle"></label>
+            <label class="opt-row opt-switch">English<input type="checkbox" switch class="set-switch" data-col="english" checked></label>
           </div>
         </div>
         <div class="opt-group">
@@ -152,9 +152,9 @@
         <div class="opt-group">
           <h3 class="opt-head">Study</h3>
           <div class="opt-list">
-            <button type="button" class="opt-row opt-switch" id="selftestToggle" aria-pressed="false" title="Cover the English column — tap a row to reveal its answer">Cover answers</button>
-            <button type="button" class="opt-row opt-switch" id="politeToggle" aria-pressed="false" title="Switch verb tables between the plain form and the polite 〜ます form">Show polite</button>
-            <button type="button" class="opt-row opt-switch active" id="progressHlToggle" aria-pressed="true" title="Known words in green, tricky words in amber">Highlight progress</button>
+            <label class="opt-row opt-switch" title="Cover the English column — tap a row to reveal its answer">Cover answers<input type="checkbox" switch class="set-switch" id="selftestToggle"></label>
+            <label class="opt-row opt-switch" title="Switch verb tables between the plain form and the polite 〜ます form">Show polite<input type="checkbox" switch class="set-switch" id="politeToggle"></label>
+            <label class="opt-row opt-switch" title="Known words in green, tricky words in amber">Highlight progress<input type="checkbox" switch class="set-switch" id="progressHlToggle" checked></label>
           </div>
         </div>
         <div class="opt-group expand-bar">
