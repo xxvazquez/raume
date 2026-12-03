@@ -5709,7 +5709,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-answer:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* Particles: the sentence at 22px with each particle a circle -- how a
    Japanese worksheet marks one to fill in -- a kana wide, an outline while
-   empty (the next one in the tint, thicker), my choice inside once
+   empty (the next one in the tint, the same 1.5px ring), my choice inside once
    filled; marked, it fills sage or coral, a wrong one with the right
    particle small under it. The six choices are the bank's capsules. */
 .fc-sp-line { margin: 0; text-align: center; font: 400 22px/2.1 var(--font-jp); color: var(--ink); }
@@ -5718,9 +5718,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   appearance: none; position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-width: 1.45em; height: 1.45em; margin: 0 .12em; padding: 0 .2em; box-sizing: border-box; vertical-align: middle;
   border: 1.5px solid var(--line-strong); border-radius: .725em; background: var(--paper);
-  font: inherit; line-height: 1; color: var(--particle); font-weight: 700; cursor: pointer;
+  font: inherit; line-height: 1; color: var(--particle); font-weight: 500; cursor: pointer;
 }
-.fc-sp-blank.fc-sp-next { border: 2px solid var(--tint); }
+.fc-sp-blank.fc-sp-next { border-color: var(--tint); }
 .fc-sp-blank.fc-sp-filled { border-color: color-mix(in srgb, var(--particle) 45%, transparent); }
 .fc-sp-blank::after { content: ""; position: absolute; inset: -6px; }
 .fc-sp-blank:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
@@ -5729,7 +5729,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* A wrong pick inside its corrected blank, before the right particle:
    smaller, coral, struck through -- in the line, so it never meets the
    furigana of the line below. */
-.fc-sp-was { margin-right: .2em; font-size: .7em; font-weight: 700; color: var(--wrong-strong); text-decoration: line-through 2px; }
+.fc-sp-was { margin-right: .2em; font-size: .7em; font-weight: 500; color: var(--wrong-strong); text-decoration: line-through 2px; }
 /* Verb form: the verb's blank is the particle circle drawn long -- a
    capsule a few kana wide -- that takes the right form, furigana and all,
    once answered. The four forms are Listening's 2 × 2 choices, the
@@ -5765,7 +5765,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-line.fc-sb-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 /* Room under the last line for a wrong circle's right particle. */
 .fc-sp-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; margin: 14px auto 0; }
-.fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 700; color: var(--particle); }
+.fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 500; color: var(--particle); }
+/* Every particle in the Sentences game -- in the line, the tiles and the
+   why-line -- as light as the circles and choices. */
+.fc-sp-line .particle, .fc-sb-whole .particle, .fc-sb-tile .particle, .fc-ss-why .particle { font-weight: 500; }
 /* The answer arriving in place: each slot or blank pops in, left to
    right, one after the other. */
 @keyframes fc-ans-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
