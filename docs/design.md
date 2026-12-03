@@ -135,8 +135,8 @@ The **Mist** palette: soft, muted tones that sit together as one family —
 nothing bright, nothing neon, never a childish rainbow. Every hue comes from the
 logo's own family -- Fuji lavender, the coral sun, the sage cloud, the
 wordmark's violet-slate ink -- so the app and the mark read as one. A pale lavender-grey ground
-(`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale sage for
-right (`#E6E9DC`, text `#56603E`) and a pale sun-coral for wrong (`#F8E0DA`,
+(`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale mint-sage for
+right (`#DCEDE2`, text `#3D6A4F`; greener than the Notes sage so the two never blur) and a pale sun-coral for wrong (`#F8E0DA`,
 text `#9E4A3D`): pastel fills, text in a deep shade of the same hue. Colour
 signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
