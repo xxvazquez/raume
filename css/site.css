@@ -1142,7 +1142,11 @@ body.selftest-mode .selftest-hint { display: block; }
    than jammed against it. Not a media query -- on a narrower viewport the
    cap is simply never reached, so this has no effect below ~700px (a phone
    or a split-screen window). */
-.page-vocab { --reading-w: 700px; }
+/* One column for every page past phone width (Vocabulary, Kanji, Notes,
+   Practice, Customize, Help), so switching tabs never moves the content's
+   edges. */
+:root { --column-w: 760px; }
+.page-vocab { --reading-w: var(--column-w); }
 .table-index,
 .page-vocab .vocab-toolbar,
 #vocabulary .table-section,
@@ -1597,7 +1601,7 @@ body.icon-picker-open { overflow: hidden; }
    sits in a white sheet (notes-frame.html, always light: it's the note's
    own page), as tall as the note, so the screen scrolls as one. */
 /* One reading column, centred in the page like the other tabs' content. */
-.notes-wrap { max-width: 860px; margin: 0 auto; }
+.notes-wrap { max-width: var(--column-w); margin: 0 auto; }
 .page-notes h1 { font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink); overflow-wrap: anywhere; }
 .notes-titlebar { align-items: center; }
 .notes-titlebar h1 { min-width: 0; }
@@ -2450,7 +2454,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 
 /* --- Customize page (#customize) ---------------------------------- */
 /* The ground spans the whole sheet; the content keeps its reading width. */
-.page-customize > * { max-width: 720px; }
+.page-customize > * { max-width: var(--column-w); }
 .cz-intro h1 { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; margin: 0 0 8px; color: var(--ink); }
 /* The first card sits a clear step below the title, like every screen. */
 .cz-intro { margin-bottom: 8px; }
@@ -3009,7 +3013,7 @@ body.tpick-open { overflow: hidden; }
 .cv-edit-error { flex: 1 1 100%; margin-top: 4px; }
 
 /* --- Help page (#help) ------------------------------------------- */
-.page-help > * { max-width: 680px; }
+.page-help > * { max-width: var(--column-w); }
 /* The logo at the foot of Help, over the version: an About screen's app mark. */
 .help-logo { display: flex; justify-content: center; margin: 28px auto 0; }
 .help-logo img { width: auto; height: 96px; }
@@ -6490,19 +6494,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--group-ground); color: var(--tint); cursor: pointer;
 }
 .fc-ws-done .fc-ws-clue { color: var(--muted); }
-/* Help and Settings are prose, not a data surface -- hold them to a readable
-   measure (same as the masthead Help page) instead of ~130-char lines across
-   the full sheet. Manage keeps the full width (its rows are content-driven,
-   not a proportional grid, so they don't balloon the way the Dashboard's did
-   -- see the cap on #fcPanelDashboard below). */
-#fcPanelHelp, #fcPanelSettings, #fcPanelStats, #fcPanelAwards { max-width: 680px; }
-/* The Dashboard's tiles and cards are sized as fractions of the container, so
-   an uncapped sheet let a 2-up row balloon into two ~600px panels holding a
-   couple of words each. Capped, left-aligned like the vocabulary tables'
-   --reading-w (a different cap: this one's sized for a row of stat tiles and
-   two-up cards, not prose). */
-#fcPanelDashboard { max-width: 900px; }
-
 /* The dashboard's ~9 pieces (next review, today, Study now, 4 stat tiles,
    3 charts) used to each carry their own border and shadow, reading as a stack of independent widgets instead of one screen.
    They now share 3 cards -- "right now", "my stats", "my progress" --
@@ -7980,16 +7971,12 @@ mark.fc-diff-co {
 @media print {
   .app-frame { display: block; }
 }
-/* Flashcards on a wide window: one centred 900px column (the dashboard's
-   own cap) for everything -- title bar, status, tabs and every panel --
-   instead of a title bar spanning 1124px over a left-aligned dashboard.
+/* Practice, Customize and Help on a wide window: the shared --column-w,
+   centred -- title bar, status, tabs and every panel on one pair of edges.
    Padding, not per-child margins, so inline-flex rows (the tabs) line up on
    the same edge. */
 @media (min-width: 641px) {
-  #flashcardsPage { padding-left: max(28px, calc((100% - 900px) / 2)); padding-right: max(28px, calc((100% - 900px) / 2)); }
-  /* Customize and Help: the same, on their own reading widths. */
-  #customizePage { padding-left: max(28px, calc((100% - 720px) / 2)); padding-right: max(28px, calc((100% - 720px) / 2)); }
-  #helpPage { padding-left: max(28px, calc((100% - 680px) / 2)); padding-right: max(28px, calc((100% - 680px) / 2)); }
+  #flashcardsPage, #customizePage, #helpPage { padding-left: max(28px, calc((100% - var(--column-w)) / 2)); padding-right: max(28px, calc((100% - var(--column-w)) / 2)); }
 }
 /* Flashcards header: the tabs share the title bar. Phone: large title and
    Settings / Help on the first row, the tabs full width under them. Wider:
