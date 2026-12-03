@@ -49,7 +49,8 @@ and fixed glyphs keep their size, as iOS's do.
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
   lockup leads the desktop / iPad top bar (32px tall), the vertical one
   sits at the foot of Help over the version (96px); the phone has no
-  wordmark row. Its letters are `--ink`, light or dark. The mark alone on
+  wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
+  #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
   white is the home-screen icon and favicon (`logo.png` → `icons/`). It is
   the brand mark, the one picture in raume; nothing else borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no

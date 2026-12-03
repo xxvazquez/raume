@@ -441,8 +441,8 @@ body {
    glyph on the page's right margin. */
 .masthead-right { display: flex; align-items: center; gap: 0; margin-right: -8px; }
 /* The raume logo (icons/logo-horizontal*.png, from brand/): the mark and
-   wordmark as one image, its letters in --ink -- the dark copy carries dark
-   mode's ink, swapped in by the resolved theme. */
+   wordmark as one image, its letters the logo sheet's own ink (#282b35, near
+   white in the dark copy), swapped in by the resolved theme. */
 .wordmark { display: inline-flex; line-height: 0; text-decoration: none; }
 .wordmark img { width: auto; height: 32px; }
 .logo-dark, :root[data-theme="dark"] .logo-light { display: none; }
