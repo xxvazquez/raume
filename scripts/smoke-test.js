@@ -2795,6 +2795,45 @@ async function main() {
   check("Vocabulary takes you back to the reference", document.getElementById("vocabPage").hidden === false && document.getElementById("notesPage").hidden === true);
   window.location.hash = "";
   (() => {
+    // A note written in raume (js/note-editor.js).
+    const ne = window.RaumeStudy.noteEditor;
+    const body = '<p><b><mark class="rw-hl" data-c="amber" style="color:red">Asking</mark></b> 今日は高い。</p>' +
+      '<ul class="rw-todo nope"><li class="rw-done">Counters</li></ul><div class="rw-tg"><p class="rw-tg-h">More</p><div class="rw-tg-b"><p>もう少し</p></div></div>' +
+      '<p><a href="javascript:alert(1)" onclick="window.__ran=1">bad</a><a href="https://example.com">good</a><script>window.__ran=1</script>' +
+      '<img src="https://example.com/x.png"><span data-c="pink">plain</span></p><figure class="rw-img"><img src="data:image/png;base64,iVBORw0KGgo="></figure>';
+    const file = ne.fileHtml("At the shop", body);
+    check("a written note is its own kind of file (raume-note: written, article.rw), never a lesson note", ne.isWritten(new window.DOMParser().parseFromString(file, "text/html"))
+      && !window.RaumeStudy.notes.__testHooks.isLessonNote(new window.DOMParser().parseFromString(file, "text/html")));
+    const kept = ne.__testHooks.clean(file);
+    check("...cleaned to its own markup: no script, on*, style=\"\", javascript: link, outside picture or unknown class or colour", !/script|onclick|style=|javascript:|example\.com\/x|nope|data-c="pink"/.test(kept)
+      && /href="https:\/\/example\.com"/.test(kept) && /<mark class="rw-hl" data-c="amber">/.test(kept) && /<img src="data:image\/png/.test(kept) && /plain/.test(kept));
+    const host = document.getElementById("notesPage");
+    const spot = document.createElement("p");
+    host.appendChild(spot);
+    const ticks = [];
+    const rd = ne.showWritten(file, spot, { onTick: b => ticks.push(b) });
+    check("reading it: furigana on words raume knows, a speaker on each block with Japanese, toggles closed", !!rd.querySelector("ruby rt")
+      && rd.querySelectorAll(".rw-say").length === 2 && !rd.querySelector(".rw-tg.rw-open") && !host.querySelector("[style]") && !window.__ran);
+    rd.querySelector(".rw-tg-h").click();
+    check("...a toggle opens on a tap", !!rd.querySelector(".rw-tg.rw-open"));
+    const out = ne.__testHooks.serialize(rd);
+    check("...and saves back as written: no furigana, speakers or open state", !/<rt|<ruby|rw-say|rw-open/.test(out) && /今日は高い/.test(out));
+    rd.remove();
+    const box = document.createElement("div");
+    host.appendChild(box);
+    const saved = [];
+    const handle = ne.open(box, { title: "At the shop", html: file, onSave: (t, h) => saved.push([t, h]) });
+    const edit = box.querySelector(".rw-edit");
+    check("writing: the note opens in the editor, title and blocks as saved, with its bar", ne.isOpen() && box.querySelector(".rw-title").textContent === "At the shop"
+      && !!edit && !!edit.querySelector(".rw-todo .rw-done") && box.querySelectorAll(".rw-bar [data-bar]").length === 7);
+    check("...every bar glyph names itself", Array.from(box.querySelectorAll(".rw-bar-btn")).every(b => b.getAttribute("aria-label")));
+    edit.dispatchEvent(new window.Event("input", { bubbles: true }));
+    handle.close();
+    check("...Done saves the note whole, as a written-note file", saved.length === 1 && saved[0][0] === "At the shop" && ne.isWritten(new window.DOMParser().parseFromString(saved[0][1], "text/html"))
+      && !ne.isOpen());
+    box.remove();
+  })();
+  (() => {
     const nh = window.RaumeStudy.notes.__testHooks;
     const lesson = '<html><head><meta name="raume-note" content="1"><meta name="raume-note-date" content="2026-11-21">' +
       '<title>Sat, Nov 21st 2026</title><style>body{color:red}</style><script>window.__ran=1</script></head><body><article class="rn">' +

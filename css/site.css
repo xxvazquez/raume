@@ -2081,6 +2081,167 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .notes-tools :is(.notes-editing-btn, .notes-edit-btn) { min-height: 44px; padding: 0 10px; }
 .notes-tools .notes-done { font-weight: 600; }
 .notes-tools .notes-done:disabled { opacity: .45; }
+
+/* A note written in raume (js/note-editor.js): the same blocks read and
+   edited. Text is the reading size; headings step down the ramp from the
+   note title's 22px; callouts, code and pictures sit on the grey ground
+   like a lesson note's cards. Colour only from the tile hues. */
+.rw { font: 400 calc(15px * var(--dt))/1.65 var(--font-ui); color: var(--ink); padding-bottom: 30px; overflow-wrap: anywhere; }
+.rw > :first-child { margin-top: 0; }
+.rw p { margin: 0 0 12px; min-height: 1.65em; }
+.rw h1, .rw h2, .rw h3 { color: var(--ink); font-weight: 600; margin: 26px 0 8px; line-height: 1.3; }
+.rw h1 { font-size: calc(21px * var(--dt)); }
+.rw h2 { font-size: calc(18px * var(--dt)); }
+.rw h3 { font-size: var(--fs-subhead); }
+.rw ul, .rw ol { margin: 0 0 12px; padding-left: 24px; }
+.rw li { margin: 4px 0; padding-left: 2px; }
+.rw li::marker { color: var(--faint); }
+.rw .rw-todo { list-style: none; padding-left: 0; }
+.rw .rw-todo > li { position: relative; padding-left: 30px; }
+.rw .rw-todo > li::before {
+  content: ""; position: absolute; left: 2px; top: calc(.825em - 10px); width: 20px; height: 20px; box-sizing: border-box;
+  border: 1.5px solid var(--faint); border-radius: 50%;
+}
+.rw .rw-todo > li.rw-done::before { border-color: var(--tint); background: var(--tint); }
+/* The tick, cut from the page colour so it reads in both themes. */
+.rw .rw-todo > li.rw-done::after {
+  content: ""; position: absolute; left: 6px; top: calc(.825em - 6px); width: 12px; height: 12px; background: var(--paper);
+  -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7l4.6-5.1'/%3E%3C/svg%3E");
+  mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7l4.6-5.1'/%3E%3C/svg%3E");
+}
+.rw .rw-todo > li.rw-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
+.rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
+.rw pre, .rw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper); border-radius: var(--radius-field); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.rw code { font-size: .88em; padding: 1px 5px; background: var(--paper); border-radius: 5px; }
+.rw pre code { padding: 0; background: none; font-size: inherit; }
+.rw hr { border: 0; height: 1px; background: var(--line); margin: 16px 0; }
+.rw a { color: var(--tint); text-decoration: underline; text-underline-offset: 2px; }
+.rw .rw-co { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper); border-radius: var(--radius-tile); }
+.rw .rw-co > p:last-child, .rw .rw-tg-b > p:last-child, .rw blockquote > p:last-child, .rw li > p { margin-bottom: 0; }
+.rw .rw-tg { margin: 0 0 12px; }
+.rw .rw-tg-h { position: relative; margin: 0; padding-left: 24px; cursor: pointer; }
+.rw .rw-tg-h::before {
+  content: ""; position: absolute; left: 6px; top: calc(.825em - 4px); width: 7px; height: 7px;
+  border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg);
+  transition: transform var(--dur-quick) var(--ease-standard);
+}
+.rw .rw-tg-b { padding: 4px 0 0 24px; }
+.rw-read .rw-tg:not(.rw-open) > .rw-tg-b { display: none; }
+.rw-read .rw-tg.rw-open > .rw-tg-h::before, .rw-edit .rw-tg-h::before { transform: rotate(45deg); }
+.rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
+.rw figure.rw-img { margin: 8px 0 12px; }
+.rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-tile); background: var(--paper); }
+.rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-tile); }
+.rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--tile) 26%, var(--paper)); }
+.rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
+.rw .rw-c { color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
+:root[data-theme="dark"] .rw .rw-c { color: var(--tile); }
+:is(.rw, .rw-format) [data-c="amber"] { --tile: var(--tile-amber); }
+:is(.rw, .rw-format) [data-c="green"] { --tile: var(--tile-green); }
+:is(.rw, .rw-format) [data-c="blue"] { --tile: var(--tile-blue); }
+:is(.rw, .rw-format) [data-c="purple"] { --tile: var(--tile-purple); }
+:is(.rw, .rw-format) [data-c="clay"] { --tile: var(--tile-clay); }
+.rw-read ruby rt { font-size: 10px; color: var(--furigana); font-weight: 400; }
+.rw-read .rw-say { margin-left: 6px; }
+.rw-empty { color: var(--faint); }
+
+/* The full-screen picture: black, Done top right, tap anywhere to close. */
+.rw-viewer {
+  position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 10, 14, .94); padding: calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));
+}
+.rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #fff; font-weight: 600; min-height: 44px; }
+
+/* Writing: the note's title becomes the first field, and the page's own
+   chrome steps out (the tab bar too -- the keyboard bar takes its place). */
+.notes-writing :is(.notes-titlebar, .notes-reader-date, .notes-findbar, #notesFindNone) { display: none; }
+body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
+@media (max-width: 640px) {
+  body:has(#notesPage:not([hidden]) .rw-editor) { padding-bottom: 96px; }
+  body:has(#notesPage:not([hidden]) .rw-editor)::after { display: none; }
+}
+.rw-editor { position: relative; }
+.rw-title {
+  margin: 4px 0 12px; font: 600 calc(22px * var(--dt))/1.25 var(--font-ui); color: var(--ink);
+  outline: 0;
+}
+.rw-title:empty::before { content: attr(data-placeholder); color: var(--faint); }
+.rw-edit:focus-visible, .rw-title:focus-visible { outline: 0; }
+.rw-edit { outline: 0; min-height: 40vh; caret-color: var(--tint); }
+.rw-edit figure.rw-img img { cursor: default; }
+
+/* The bar: under the top bar on a wide screen, just above the keyboard on
+   a phone (note-editor.js placeBar lifts it there). One glass capsule of
+   44pt glyphs; + and Aa open their panel over it. */
+.rw-bar { position: sticky; top: calc(var(--nav-h, 0px) + 8px); z-index: 55; margin: 0 0 14px; }
+.rw-bar-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 3px 6px;
+  border-radius: var(--radius-button);
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow);
+}
+@media (min-width: 768px) { .rw-bar-row { justify-content: flex-start; } .rw-bar-kbd { margin-left: auto; } }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .rw-bar-row { background: var(--paper); } }
+.rw-bar-btn {
+  appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
+  min-width: 44px; height: 40px; padding: 0 8px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color var(--dur-press) var(--ease-standard);
+}
+.rw-bar-btn svg { display: block; }
+.rw-bar-btn[aria-expanded="true"] { background: var(--tab-select); color: var(--tint); }
+@media (hover: hover) { .rw-bar-btn:hover { background: var(--accent-soft); } }
+@media (hover: none) { .rw-bar-btn:active { background: var(--accent-soft); } }
+.rw-aa { font: 600 15px/1 var(--font-ui); letter-spacing: -.01em; }
+@media (max-width: 767px) {
+  .rw-bar { position: fixed; top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: var(--tabbar-gap, 12px); margin: 0; }
+  .rw-editor.rw-kbd-up .rw-bar { bottom: 6px; }
+}
+.rw-panel {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); max-height: min(50vh, 360px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
+}
+@media (min-width: 768px) { .rw-panel { bottom: auto; top: calc(100% + 8px); right: auto; width: 320px; } }
+.rw-panel[hidden] { display: none; }
+.rw-blocks { display: flex; flex-direction: column; padding: 4px 0; }
+.rw-block-item {
+  appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px;
+  font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink);
+}
+.rw-block-item.rw-on { background: var(--accent-soft); }
+@media (hover: hover) { .rw-block-item:hover { background: var(--accent-soft); } }
+@media (hover: none) { .rw-block-item:active { background: var(--accent-soft); } }
+.rw-block-ic {
+  flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--group-ground); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rw-ic-t { font: 600 12px/1 var(--font-ui); }
+.rw-panel-none { margin: 0; padding: 12px 14px; color: var(--faint); font-size: var(--fs-small); }
+.rw-format { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.rw-seg { display: flex; padding: 2px; gap: 2px; border-radius: var(--radius-field); background: var(--group-ground); }
+.rw-fmt {
+  flex: 1 1 0; min-width: 0; height: 40px; appearance: none; border: 0; background: none; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); font: 400 16px/1 var(--font-ui);
+}
+.rw-fmt b { font-weight: 700; }
+.rw-fmt i { font-family: Georgia, serif; }
+.rw-fmt[aria-pressed="true"] { background: var(--paper); color: var(--tint); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+:root[data-theme="dark"] .rw-fmt[aria-pressed="true"] { background: var(--line-strong); }
+.rw-swatches { display: flex; align-items: center; gap: 6px; }
+.rw-sw-label { flex: 1 1 auto; font-size: var(--fs-small); color: var(--muted); }
+.rw-sw {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: color-mix(in srgb, var(--tile) 26%, var(--paper));
+  display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--font-ui);
+}
+.rw-sw[data-c="amber"]:not(.rw-sw-text) { background: var(--hl); }
+.rw-sw-none { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
+.rw-sw-text { background: var(--group-ground); color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
+.rw-sw-none.rw-sw-text { background: var(--group-ground); box-shadow: none; color: var(--ink); }
+:root[data-theme="dark"] .rw-sw-text:not(.rw-sw-none) { color: var(--tile); }
 .rn-editing [contenteditable] {
   outline: none; border-radius: 6px; cursor: text; -webkit-user-select: text; user-select: text;
   box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--rn) 35%, var(--paper));

@@ -230,7 +230,8 @@ or null; a later `add column`, so an account whose database predates it
 still loads its notes, just without marks, until `supabase/schema.sql` is
 re-run), and the file's whole text in `html` (≤ 5 MB, a check constraint). The list selects every column but `html`, through
 `fetchAllRows`. There is no outbox: adding, renaming, re-dating, replacing
-and deleting need a connection and say so when they fail.
+and deleting need a connection and say so when they fail (a written note's
+own saves are the exception, below).
 
 - **Device copy** — IndexedDB `raume-notes`, store `notes`, one record per
   note per account (`key` = `<user id>:<note id>`): the list's columns plus
@@ -247,6 +248,22 @@ and deleting need a connection and say so when they fail.
   embeds go. Its look is `.rn` in `css/site.css`; its study controls
   (`raume-notes-study` in `localStorage`), tap-to-reveal and tap-to-hear
   (`shared.speech`) are `notes.js`.
+- **Written notes** — `js/note-editor.js` (`RaumeStudy.noteEditor`,
+  loaded before `notes.js`). Notes › Add › Write a note inserts a row
+  (`source` `mine`, today's date) and opens it in the editor; a written
+  note is an HTML file with `<meta name="raume-note" content="written">`
+  and an `article.rw` of blocks (`p`, `h1`–`h3`, `ul` / `ol`, `ul.rw-todo`
+  with `li.rw-done`, `div.rw-tg` toggles, `blockquote`, `div.rw-co`
+  callouts, `pre`, `hr`, `figure.rw-img` with a JPEG data URL ≤ 1600px) and
+  inline `b i u s code a`, `mark.rw-hl` / `span.rw-c` with `data-c` (a tile
+  hue). One allowlist (`clean`) runs on load, on save and on reading. The
+  editor is one `contenteditable` driven by `execCommand` (native undo and
+  IME); colours and inline code wrap the DOM directly. It saves 1.5 s
+  after I stop and on Done (`title`, `html`, `size`); a failed save keeps
+  the text in the device copy with `pending: true` (the list sync keeps it),
+  sent again on `online` and after the next list load. Pictures decode via
+  `createImageBitmap` (the CSP's `img-src` has no `blob:`). Reading draws it
+  natively (`.rw` in `css/site.css`), furigana from `journal.segments`.
 - **Older lesson pages** — a page from the standalone lesson kit
   (`main.page` with `.st .jp` stacks and a `.tb-group` of `data-pref`
   buttons) is converted on open (`fromKit`): its classes mapped to `rn-*`,
@@ -634,6 +651,8 @@ js/
     bootstrap.js         app shell + init
   journal.js            Notes › Journal: my day in Japanese (today's questions, Hint,
                         my sentences saved as written; localStorage + journal_entries)
+  note-editor.js        Notes › Write a note: the editor (blocks, bar, "/" menu, pictures)
+                        and reading a written note (allowlist, furigana, speakers)
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
                         lesson notes drawn natively, any other HTML in the sealed frame
   bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),
