@@ -2316,6 +2316,44 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .rn-st .rn-jp, .rn-no-english .rn-en, .rn-quiz .rn-jp { transition: none; }
 }
+/* Print a note (⋯ › Print, or Save as PDF from the print sheet): only the
+   note, whole and open, on the A4 page -- its title and date line, then
+   every section and fold unfolded, every covered line, reading and search
+   miss back in view. The section bands keep their hues (they're how a
+   lesson reads), and a row, tip or example never splits across sheets. */
+@media print {
+  .page-notes .notes-nav, .page-notes .notes-findbar, .page-notes .notes-filter-empty,
+  .page-notes .notes-flash, .page-notes .notes-loading,
+  .rn .rn-chev, .rn .rn-fold-n, .rw .rw-say { display: none !important; }
+  .notes-titlebar { position: static !important; padding: 0 !important; margin: 0 0 2px !important; background: none !important; }
+  .notes-titlebar h1 { font-size: 22px; }
+  .notes-reader-date { margin: 0 0 14px; }
+  .rn, .rw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rn { padding-bottom: 0; }
+  .rn .rn-sec-body[hidden] { display: grid !important; }
+  .rn .rn-fold-body[hidden] { display: block !important; }
+  .rn .rn-fold-head { min-height: 0; padding: 14px 0 6px; cursor: auto; }
+  .rn .rn-sec-btn { cursor: auto; }
+  .rn-searching .rn-miss { display: revert !important; }
+  .rn-no-furigana rt { visibility: visible; }
+  .rn .rn-st .rn-jp, .rn .rn-st .rn-ro, .rn .rn-st .rn-en { filter: none !important; opacity: 1 !important; }
+  /* The card's clip goes (a clipped box can't run on to the next sheet),
+     so the band rounds itself: on white paper it reads as the section's
+     heading strip. */
+  .rn-sec { overflow: visible; margin-top: 18px; }
+  .rn .rn-sec-btn { border-radius: var(--radius-card); }
+  .rn .rn-fold-head { border-bottom: 0; }
+  /* A heading keeps its first rows with it: an invisible tail below it
+     reserves room, so one that would land at a sheet's foot moves over. */
+  .rn-sec-head, .rn-fold-head, .rn-h3, .rw :is(h1, h2, h3), .rw .rw-tg-h { break-inside: avoid; break-after: avoid; }
+  .rn-sec-head::after, .rn-h3::after, .rw :is(h1, h2, h3)::after { content: ""; display: block; height: 30mm; margin-bottom: -30mm; }
+  .rn .rn-fold-head { padding-bottom: calc(6px + 30mm); margin-bottom: -30mm; }
+  .rn :is(.rn-lrow, .rn-r, .rn-tile, .rn-st, .rn-ex, .rn-tip, .rn-formula),
+  .rw :is(p, li, blockquote, tr, img, figure, pre) { break-inside: avoid; }
+  .rw-read { padding: 0; margin: 0; border-radius: 0; background: none; }
+  .rw .rw-tg > .rw-tg-b { display: block !important; }
+  .rw .rw-tg-h::before { display: none !important; }
+}
 @media (max-width: 700px) {
   .rn-two { grid-template-columns: 1fr; }
   .rn-qa .rn-r, .rn-qa.rn-labelled .rn-r { grid-template-columns: 30px 1fr; row-gap: 8px; }

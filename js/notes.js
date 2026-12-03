@@ -69,6 +69,7 @@ window.RaumeStudy.notes = (function () {
     rename: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.3 3.7 14.3 5.7 6 14H4v-2z"/></svg>',
     date: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="13" height="12" rx="2"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>',
     replace: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a6 6 0 0 1 10.3-4.2L15 6.5M15 2.8v3.7h-3.7M15 9a6 6 0 0 1-10.3 4.2L3 11.5M3 15.2v-3.7h3.7"/></svg>',
+    print: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>',
     practice: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
     delete: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10M7.6 8v4.5M10.4 8v4.5"/></svg>'
   };
@@ -1091,7 +1092,9 @@ window.RaumeStudy.notes = (function () {
     frame.className = "note-frame";
     frame.hidden = true;
     frame.title = into.dataset.title || "Note";
-    frame.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+    // allow-modals only so Print can open the print sheet for the frame
+    // itself: with no allow-scripts, nothing in the note can ever use it.
+    frame.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals");
     frame.setAttribute("referrerpolicy", "no-referrer");
     frame.addEventListener("load", function () {
       if (!frame.isConnected || !/notes-frame\.html$/.test(frame.src)) return;
@@ -1710,7 +1713,7 @@ window.RaumeStudy.notes = (function () {
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Note options">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list" role="menu" hidden>' +
       checkItem("english", "English") + checkItem("furigana", "Furigana") +
-      menuItem("practice", "Add words to Practice", false, true) +
+      menuItem("practice", "Add words to Practice", false, true) + menuItem("print", "Print") +
       '<p class="notes-menu-head" role="presentation">Mark as</p>' +
       MARK_ORDER.map(function (k) { return markItem(k, note); }).join("") +
       menuItem("rename", "Rename") + menuItem("date", "Lesson date") + menuItem("replace", "Replace with a new file") + menuItem("delete", "Delete", true) +
@@ -1752,6 +1755,18 @@ window.RaumeStudy.notes = (function () {
       var status = document.getElementById("notesReaderStatus");
       if (status && openId === want) status.textContent = "Couldn’t open this note — " + problem(err);
     });
+  }
+
+  // Print (or Save as PDF from the print sheet): a lesson or written note
+  // prints from this page, whose print rules leave only the note -- every
+  // section and fold open, on white A4. A note in the sealed frame prints
+  // the frame's own page, the only way its own styles reach the paper.
+  function printNote() {
+    var frame = hostEl && hostEl.querySelector(".note-frame:not([hidden])");
+    if (frame && frame.contentWindow) {
+      try { frame.contentWindow.print(); return; } catch (e) { /* print the page below */ }
+    }
+    window.print();
   }
 
   function rerender() {
@@ -1878,7 +1893,7 @@ window.RaumeStudy.notes = (function () {
         closeMenu(el);
         var note = findNote(openId);
         if (!note) return;
-        ({ rename: rename, date: redate, replace: replace, delete: remove, practice: practiceSheet })[el.dataset.noteAction](note);
+        ({ rename: rename, date: redate, replace: replace, delete: remove, practice: practiceSheet, print: printNote })[el.dataset.noteAction](note);
       }
     });
   }
