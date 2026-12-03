@@ -133,6 +133,9 @@
      Tricky's beige amber. */
   --hl: #fbeeb0;
   --hl-ink: #6b5714;
+  /* Text selection: the section's hue as a clear pastel. A plain mix of
+     the muted section tone came out the same grey as the ground. */
+  --sel-l: 0.86;
 
   --shadow-menu: 0 10px 26px rgba(30, 27, 40, .18);
   /* Cards lift off the near-white ground with a visible border AND a real
@@ -353,6 +356,7 @@
 
   --hl: #514822;
   --hl-ink: #f3e4ad;
+  --sel-l: 0.42;
 
   --surface: #2c2c35;
   /* Dark grouped ground is darker than the card, as on iOS. */
@@ -4706,7 +4710,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
 
 /* --- Focus + selection ------------------------------------------- */
 :focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
-::selection { background: color-mix(in srgb, var(--section) 22%, transparent); }
+::selection { background: color-mix(in srgb, var(--section) 40%, transparent); background: oklch(from var(--section) var(--sel-l) calc(c * 1.6) h); }
 
 /* --- Responsive -------------------------------------------------- */
 @media (min-width: 641px) {
