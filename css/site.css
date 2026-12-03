@@ -6085,9 +6085,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice:active:not(:disabled), .fc-ss-bucket:active:not(:disabled) { transform: scale(.97); }
 .fc-ls-choice { padding-inline: 26px; }
 .fc-mt-tile.fc-fb { isolation: isolate; overflow: hidden; background-color: var(--paper); }
+/* The wash is the tile's own shape, revealed from the middle by a growing
+   ellipse: a scaled oversize ellipse left a pale band at the rounded
+   bottom edge, since overflow doesn't clip a transformed child to the
+   radius in WebKit. */
 .fc-fb::after {
-  content: ""; position: absolute; z-index: -1; left: -30%; top: -60%; width: 160%; height: 220%;
-  border-radius: 50%; background: var(--fb-wash, transparent); transform: scale(0);
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  border-radius: inherit; background: var(--fb-wash, transparent); clip-path: ellipse(0 0 at 50% 50%);
   animation: fc-fb-wash var(--dur-slow) var(--ease-decel) forwards;
 }
 .fc-fb.fc-mt-right { --fb-wash: color-mix(in srgb, var(--right) 24%, var(--paper)); }
@@ -6144,7 +6148,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
      and the finish card lists every link right or missed. */
   .fc-xw-actions-end:has(.fc-xw-hint) .fc-fb-streak { display: none; }
 }
-@keyframes fc-fb-wash { to { transform: scale(1); } }
+@keyframes fc-fb-wash { to { clip-path: ellipse(75% 75% at 50% 50%); } }
 @keyframes fc-fb-press { 35% { transform: scale(.95); } }
 @keyframes fc-fb-shake { 18% { transform: translateX(-8px); } 36% { transform: translateX(7px); } 54% { transform: translateX(-4px); } 72% { transform: translateX(2px); } }
 @keyframes fc-fb-ring {
