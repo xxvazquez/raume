@@ -2919,7 +2919,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       closePop();
       if (popBlocked()) return;
       const row = btn.closest('tr');
-      const badges = row ? [...row.querySelectorAll('.row-badges [data-badge], .row-badges [data-pattern], .row-badges [data-forms], .row-badges [data-level]')] : [];
+      const badges = row ? [...row.querySelectorAll('.row-badges [data-badge], .row-badges [data-pattern], .row-badges [data-note], .row-badges [data-forms], .row-badges [data-level]')] : [];
       if (!badges.length) return;
       pop = document.createElement('div');
       pop.className = 'role-pop role-pop-list';
@@ -2928,7 +2928,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       badges.forEach(function (b) {
         const line = document.createElement('div');
         line.className = 'role-pop-line';
-        if (b.dataset.pattern) { line.textContent = b.dataset.pattern; pop.appendChild(line); return; } // a sentence's pattern: words only
+        if (b.dataset.pattern || b.dataset.note) { line.textContent = b.dataset.pattern || b.dataset.note; pop.appendChild(line); return; } // a sentence's pattern or a row's note: words only
         if (b.dataset.level) {
           line.className = 'role-pop-line role-pop-level';
           line.lang = 'en';

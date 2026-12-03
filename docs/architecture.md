@@ -875,6 +875,10 @@ device (`raume-jlpt-filter`, "5,4"). A custom row has no level of its own: at me
 written the same, else of the one read the same when that reading has a
 single level. Puzzles / Games setup carries a `levels` list — none (All)
 or any of "5"…"1" (`wordPool()` filters by the vocab index's `jlpt`; Tricky
+`enNote` is English only. Japanese that helps with a word (a phrase it lives in,
+`infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
+optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a
+kanji's sheet, and never in a flashcard answer.
 words ignores it; a setup saved with the older single `level` is read as a
 one-item list).
 

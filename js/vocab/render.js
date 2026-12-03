@@ -511,7 +511,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // button) + English, two columns, no separate Romaji column.
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
-    return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
+    return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + infoNote(row) + levelNote(row), row.enNote) +
       (view === 'calendar' ? calendarCell(row) : view === 'months' ? monthsCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
@@ -894,13 +894,20 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function patternBadge(row) {
     return row.pattern ? '<span class="pattern-note" data-pattern="' + esc(row.pattern) + '"><span class="visually-hidden">' + esc(row.pattern) + '</span></span>' : '';
   }
+  // row.infoNote -- a phrase the word lives in (のどがかわく: to get
+  // thirsty), or a kanji's other word. It's Japanese, so it never sits in
+  // the English column: one plain line behind the row's ⓘ (and under a
+  // kanji's meaning in its sheet).
+  function infoNote(row) {
+    return row.infoNote ? '<span class="info-note" data-note="' + esc(row.infoNote) + '"><span class="visually-hidden">' + esc(row.infoNote) + '</span></span>' : '';
+  }
   // forms[0] is the plain/dictionary form, forms[1] the polite (-masu) form --
   // tag each so CSS can tint the two consistently down the Japanese column
   // (each form carries its own speaker + romaji reveal).
   var VERB_FORM_CLASS = ['verb-form-plain', 'verb-form-polite'];
   function verbPairRow(row, view) {
     var jp = row.forms.map(function (f, fi) { return '<div class="verb-form ' + (VERB_FORM_CLASS[fi] || '') + '"><div class="jp-line"><span class="jpword"' + romajiAttr(f.romaji) + '>' + jpGroupedSegments(f.jp) + '</span>' + speakButton(jpSpokenOf(f.jp)) + '</div></div>'; }).join('') + verbNote(row);
-    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + levelNote(row), row.enNote) + '</tr>';
+    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + infoNote(row) + levelNote(row), row.enNote) + '</tr>';
   }
   // A kanji row (the Kanji section): drawn as a tile in a grid -- the
   // character large, its readings and first meaning small under it
@@ -1106,7 +1113,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<div class="ks-grab" aria-hidden="true"></div>' +
       '<div class="ks-top"><span class="ks-char" lang="ja">' + esc(ch) + '</span>' +
       '<div class="ks-title"><h2 class="ks-meaning" id="kanjiSheetTitle">' + esc(row.english) + '</h2>' +
-      (row.enNote ? '<p class="ks-note">' + esc(row.enNote) + '</p>' : '') + knownButtonHtml(row.id) + '</div>' +
+      (row.enNote || row.infoNote ? '<p class="ks-note">' + esc(row.enNote || row.infoNote) + '</p>' : '') + knownButtonHtml(row.id) + '</div>' +
       speakButton(jpSpokenOf(row.jp)) +
       '<button type="button" class="ks-close" aria-label="Close">' + CLOSE_ICON + '</button></div>' +
       cardHead('readings') + '<div class="ks-card">' +
