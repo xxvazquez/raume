@@ -1337,7 +1337,9 @@ main.app:focus { outline: none; }
   --tile-indigo: #8487c0; --tile-purple: #9a82bc; --tile-teal: #5e9ea0;
   --tile-amber: #b08f4c; --tile-clay: #d88a7a; --tile-slate: #8c8ea6;
   --tile-k: 100%;
-  --tile-fill: 30%; --tile-glyph: 62%; --tile-deep: #1d2330;
+  /* 52% keeps every hue's glyph at 4.5:1 on its fill (clay is the
+     lowest) -- the あ / 字 tiles are 13px text, not a line drawing. */
+  --tile-fill: 30%; --tile-glyph: 52%; --tile-deep: #1d2330;
 }
 :root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }
 [data-tile="green"] { --tile: var(--tile-green); }   [data-tile="orange"] { --tile: var(--tile-orange); }
