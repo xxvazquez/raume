@@ -166,7 +166,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Speed sort</span><span class="help-desc">Tap the bucket each word belongs in — a table, い / な, or u / ru, each in its own colour — against the clock.</span></li>' +
       '<li><span class="help-term">Sentences</span><span class="help-desc">Build: tap the pieces into order. Particles: fill each circle. Verb form: pick the verb’s form. Meaning: pick the English.</span></li>' +
       '<li><span class="help-term">Word chain</span><span class="help-desc">Type a word starting with the kana the last one ends on; romaji turns into kana. ⓘ has the rules.</span></li>' +
-      '<li><span class="help-term">In a row</span><span class="help-desc">The five dots by the counter fill with each right answer in a row; a miss empties them.</span></li>' +
+      '<li><span class="help-term">In a row</span><span class="help-desc">The five dots by the counter fill with each right answer in a row; a miss empties them. Word chain on a phone shows the count alone.</span></li>' +
       '<li><span class="help-term">Stats</span><span class="help-desc">On the setup screen or ⋯, for puzzles too: bests, a trend, and your tricky words — Practise these plays just them.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Syncing</h3>' +
