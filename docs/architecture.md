@@ -878,7 +878,9 @@ or any of "5"…"1" (`wordPool()` filters by the vocab index's `jlpt`; Tricky
 `enNote` is English only. Japanese that helps with a word (a phrase it lives in,
 `infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
 optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a
-kanji's sheet, and never in a flashcard answer.
+kanji's sheet, and never in a flashcard answer. Every kanji in it carries its
+furigana as `{足|た}りる` (consecutive kanji share one: `{三時半|さんじはん}`);
+`validate-vocabulary.js` fails on a bare kanji, or on Japanese in an `enNote`.
 words ignores it; a setup saved with the older single `level` is read as a
 one-item list).
 

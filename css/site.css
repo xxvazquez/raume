@@ -5399,6 +5399,8 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
    between them, so the four read as one group under the grammar lines. */
 .role-pop-head { color: var(--muted); font-size: 12px; }
 .role-pop-level { color: var(--muted); }
+/* A row's note (render.js infoNote) and a kanji sheet's: furigana at the app's 11px floor. */
+.role-pop-line rt, .ks-note rt { font-size: 11px; color: var(--furigana); }
 .role-pop-line.role-pop-form { margin-top: 3px; padding-top: 0; border-top: 0; color: var(--muted); }
 .role-pop-form-jp { margin-right: 6px; color: var(--ink); font-size: 15px; }
 .role-pop::after {
