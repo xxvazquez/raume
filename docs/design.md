@@ -1654,8 +1654,9 @@ wider gap, filling in the section tint. The board is two columns of solid
 white tiles on the ground (`--control-lift`, `--radius-tile`), at least 56px
 tall and up to 84px on a tall phone (9.5svh) so the board fills the screen
 rather than leaving its lower half empty, every word centred: the Japanese
-the lead at 20px medium (romaji 16px medium in its place), the English a size
-down (14.5px) in `--ink-2`. The columns are one grid of rows, so a two-line
+the lead at 20px medium (romaji 16px medium in its place), the English at
+`--game-answer` (17px, every game's answer size) in the softer `--ink-2`.
+The columns are one grid of rows, so a two- or three-line
 English tile makes its whole row taller and every tile stays level with its
 neighbour. A new round's tiles rise in row by row (30ms apart); a press
 sinks a tile to 97%; a picked tile takes an inset tint ring and faint fill; a
