@@ -48,8 +48,8 @@ and fixed glyphs keep their size, as iOS's do.
 - **Space Grotesk** is used in exactly one place — the `raume` wordmark in the
   desktop top bar (the phone has no wordmark row).
 - **The home-screen icon and favicon** (`logo.png` → `icons/`) are the only
-  mark; the app itself shows no logo. Whether the current icon stays is an
-  open question -- nothing inside the app borrows from it.
+  mark; the app itself shows no logo. The current icon is to be replaced
+  with one that has no illustration -- nothing inside the app borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
 - **Japanese** (any `[lang="ja"]`) uses the system's Japanese face through
