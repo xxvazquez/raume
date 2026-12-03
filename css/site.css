@@ -4503,9 +4503,9 @@ mark.search-hit {
 .vocab td.jp mark.search-hit,
 .vocab td.jp .kr.search-hit { color: inherit; }
 .vocab td.jp .kr.search-hit { background: var(--hl); border-radius: 2px; }
-/* In furigana the tint hugs the kana -- padding would widen the reading and
-   shift it over its kanji. */
-rt mark.search-hit { padding: 0; border-radius: 1px; }
+/* A match through a reading tints its kanji (interactions.js), hugging
+   the glyph -- padding would widen the kanji and shift its reading. */
+rb mark.search-hit { padding: 0; }
 
 .vocab th { position: relative; }
 .sort-button {

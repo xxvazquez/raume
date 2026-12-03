@@ -1430,17 +1430,23 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       let n, pos = 0;
       while ((n = walker.nextNode())) {
         const text = n.textContent;
-        segs.push({ node: n, start: pos, text });
+        segs.push({ node: n, start: pos, text, rt: n.nodeType === 3 ? n.parentElement.closest('rt') : null });
         pos += text.length;
       }
       const full = segs.map(s => s.text).join('').toLocaleLowerCase();
+      // A match that runs through a kanji's reading tints the word as
+      // written: that whole kanji, never its furigana (すこ + し over 少し
+      // read as two half-words). The reading stays its own grey; a kanji
+      // matched as itself tints only what matched, as before.
+      const rubies = new Set();
       let from = 0, at;
       while ((at = full.indexOf(q, from)) !== -1) {
         const end = at + q.length;
         segs.forEach(s => {
           const sEnd = s.start + s.text.length;
           if (sEnd <= at || s.start >= end) return;
-          if (s.node.nodeType === 3) {
+          if (s.rt) { const ruby = s.rt.closest('ruby'); if (ruby) rubies.add(ruby); }
+          else if (s.node.nodeType === 3) {
             const lo = Math.max(0, at - s.start), hi = Math.min(s.text.length, end - s.start);
             markTextNode(s.node, lo, hi - lo);
           } else {
@@ -1449,6 +1455,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         });
         from = end;
       }
+      tintKanji(rubies);
+    }
+    // The kanji under each matched reading, tinted whole (its reading is
+    // never tinted, highlightCell / markReading).
+    function tintKanji(rubies) {
+      rubies.forEach(ruby => {
+        ruby.querySelectorAll('rb').forEach(rb => {
+          const t = rb.firstChild;
+          if (t && t.nodeType === 3 && t.textContent && !rb.querySelector('mark')) markTextNode(t, 0, t.textContent.length);
+        });
+      });
     }
 
     // Ranks a row against the query using the indexed text -- no DOM work.
@@ -1533,7 +1550,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (!k) return false;
       const hideFuri = document.body.classList.contains('hide-furigana');
       // The reading's own pieces in order: furigana and kana text, katakana
-      // units whole -- never the kanji under a furigana.
+      // units whole. A match through a furigana tints its kanji instead.
       const segs = [];
       let pos = 0;
       const walker = document.createTreeWalker(jpword, NodeFilter.SHOW_TEXT + NodeFilter.SHOW_ELEMENT, {
@@ -1553,15 +1570,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const full = stretchLongVowels(toHiragana(segs.map(x => x.text).join('')), kr);
       const at = full.indexOf(k);
       if (at === -1) return false;
-      const end = at + k.length;
+      const end = at + k.length, rubies = new Set();
       segs.forEach(x => {
         const xEnd = x.start + x.text.length;
         if (xEnd <= at || x.start >= end) return;
-        if (x.node.nodeType === 3) {
+        const rt = x.node.nodeType === 3 && x.node.parentElement.closest('rt');
+        if (rt) { if (rt.closest('ruby')) rubies.add(rt.closest('ruby')); }
+        else if (x.node.nodeType === 3) {
           const lo = Math.max(0, at - x.start), hi = Math.min(x.text.length, end - x.start);
           markTextNode(x.node, lo, hi - lo);
         } else x.node.classList.add('search-hit');
       });
+      tintKanji(rubies);
       return true;
     }
     // A kanji row already shows its readings (スイ みず), so a romaji hit

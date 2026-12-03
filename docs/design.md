@@ -177,6 +177,10 @@ Functional roles, each one job — all muted:
   leaving the row's background for progress (known green / tricky amber);
 - the search-match highlight is a soft coral tint (`--hl` / `--hl-ink`) behind
   only the matched run — romaji included — never an underline or a whole-cell bar.
+  A match through a kanji's reading tints the word as written, never the
+  furigana: "sukoshi" tints 少し (the whole kanji, then the kana after it),
+  and the reading above keeps its own grey; a partial reading still tints
+  the whole kanji. A kanji matched as itself tints only what matched.
   A search changes nothing above the results: the large title, the account
   button and the bar's **Tables** stay where they were (Tables dimmed and
   disabled -- results span every section), so the field never moves or
@@ -412,7 +416,7 @@ washes it in the section tone, a press scales it to 97%. It is still a real
 table underneath (display swapped to grid), so search, hide, print and the
 Tables directory are unchanged; in a search-results table a kanji row is an
 ordinary row: the character, its kana readings under it (a romaji match
-tints the reading it spells), the romaji below those on a tap of the
+tints the reading it spells -- here the readings are text, not furigana), the romaji below those on a tap of the
 character -- the rest of the row opens the sheet -- and the English beside. On paper each tile
 is one rounded (10px) mid-grey hairline frame, with none of the word
 tables' cell rules inside it, and carries its readings (on in katakana, kun

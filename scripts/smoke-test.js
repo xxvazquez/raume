@@ -1560,17 +1560,28 @@ async function main() {
     const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && readLocalStorage("raume-show-romaji") === "0";
     return offAtStart && on && off && !!rule && rule.style.display === "block";
   })());
-  check("a romaji-only match tints the furigana it spells, adds no romaji line, and clears with the query (shi -> し over 塩)", (() => {
+  check("a romaji-only match tints the kanji whose reading it spells, never the furigana, adds no romaji line, and clears with the query (shi -> 塩)", (() => {
     const input = document.getElementById("tableSearch");
     input.value = "shi";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     const jpword = saltRow.querySelector('.jpword[data-romaji]');
-    const marks = [...jpword.querySelectorAll('rt mark.search-hit')].map(m => m.textContent);
-    const hit = !saltRow.classList.contains("search-hidden") && marks.join("|") === "し"
-      && !jpword.querySelector('.jp-romaji-line') && !jpword.querySelector('rb mark, .jpmain mark');
+    const marks = [...jpword.querySelectorAll('rb mark.search-hit')].map(m => m.textContent);
+    const hit = !saltRow.classList.contains("search-hidden") && marks.join("|") === "塩"
+      && !jpword.querySelector('.jp-romaji-line') && !jpword.querySelector('rt mark');
     input.value = "";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     return hit && !jpword.querySelector('mark');
+  })());
+  check("a reading match tints the word as written: sukoshi -> 少し in もう少し安いの、ある？, the furigana untinted", (() => {
+    const input = document.getElementById("tableSearch");
+    input.value = "sukoshi";
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    const row = document.querySelector('#vocabulary tr[data-vocab-id="v1152"]:not(.search-hidden)');
+    const marks = row ? [...row.querySelectorAll("td.jp mark.search-hit")].map(m => m.textContent).join("") : "";
+    const ok = marks === "少し" && !row.querySelector("td.jp rt mark");
+    input.value = "";
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    return ok;
   })());
   check("an iPhone's curly apostrophe searches like a straight one (o’clock finds the o'clock rows)", (() => {
     const input = document.getElementById("tableSearch");
@@ -1650,7 +1661,8 @@ async function main() {
     };
     const polite = firstJp("tabemasu"), reading = firstJp("たべもの"), shoyu = firstJp("shoyu"), kohi = firstJp("kohi"), mittu = firstJp("mittu"), eat = firstJp("eat"), honnya = firstJp("honnya"), toukyou = firstJp("toukyou");
     firstJp("たべもの");
-    const readingTinted = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden) rt mark.search-hit')].length > 0;
+    const shown = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden)')];
+    const readingTinted = shown.some(r => r.querySelector('rb mark.search-hit')) && !shown.some(r => r.querySelector('rt mark'));
     firstJp("");
     return polite.some(t => t.includes("食べます")) && reading.length === 1 && reading[0].startsWith("食べ物") && readingTinted
       && shoyu.some(t => t.startsWith("醤油")) && kohi.some(t => t.startsWith("コーヒー")) && mittu.some(t => t.startsWith("三つ"))
@@ -1677,15 +1689,16 @@ async function main() {
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     return /^(4|four)$/.test(found[0] || "") && found.indexOf("lamb, mutton") > 0;
   })());
-  check("a reading split over furigana and okurigana is tinted across both (ookii -> おお + きい on 大きい)", (() => {
+  check("a reading split over furigana and okurigana tints the word as written (ookii -> 大きい, おお untinted)", (() => {
     const input = document.getElementById("tableSearch");
     input.value = "ookii";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     const w = document.querySelector('#vocabulary .jpword[data-romaji="ōkii"]');
     const marks = w ? [...w.querySelectorAll('mark.search-hit')].map(m => m.textContent).join("") : "";
+    const rtTinted = !!(w && w.querySelector("rt mark"));
     input.value = "";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
-    return marks === "おおきい";
+    return marks === "大きい" && !rtTinted;
   })());
   check("a doubled vowel matches the long-vowel mark: koohii tints コーヒー itself, no romaji line", (() => {
     const input = document.getElementById("tableSearch");
