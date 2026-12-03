@@ -1481,7 +1481,7 @@ window.RaumeStudy.notes = (function () {
   function listHtml() {
     var u = user();
     var addBtn = u ? '<button type="button" class="fc-titlebar-btn notes-add" id="notesAdd" aria-label="Add notes">' + PLUS_ICON + "Add</button>" : "";
-    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1>' + addBtn + "</div>" + flashHtml();
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1>' + addBtn + "</div>" + segHtml() + flashHtml();
     if (!u) {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
       if (!ready) return head;
@@ -1530,6 +1530,19 @@ window.RaumeStudy.notes = (function () {
             '<span class="notes-row-sub">' + esc(isLessonTitle(n) ? "Lesson notes" : shortDate(n.note_date)) + "</span></span></button></li>";
         }).join("") + "</ul>";
     }).join("") + "</div>";
+  }
+  // Lessons | Journal: my class notes, or my diary (js/journal.js), which
+  // works signed out too.
+  function segHtml() {
+    if (!window.RaumeStudy.journal) return "";
+    return '<div class="fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
+      '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="lessons">Lessons</button>' +
+      '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="journal">Journal</button></div>';
+  }
+  function journalDay(id) {
+    if (id === "journal") return "";
+    var m = /^journal-(\d{4}-\d\d-\d\d)$/.exec(id || "");
+    return m ? m[1] : null;
   }
   function noteTile(n) {
     return markOf(n) ? '<span class="set-tile" data-tile="' + markOf(n).tile + '" aria-hidden="true">' + markOf(n).icon + "</span>"
@@ -1651,6 +1664,16 @@ window.RaumeStudy.notes = (function () {
     if (!host) return;
     var wasNote = openId;
     openId = opts.noteId || null;
+    // #notes/journal and #notes/journal-<day>: the Journal draws the page.
+    var jday = journalDay(openId), journal = window.RaumeStudy.journal;
+    if (jday != null && journal) {
+      shownId = null;
+      host.classList.remove("notes-editing");
+      journal.render(host, { day: jday || null });
+      if (!wired) { wire(host); wired = true; }
+      return;
+    }
+    if (journal) journal.leave(host);
     var u = user();
     if (u && listFor !== u.id) { notes = null; listFor = null; }
     if (u && !notes && !loading) loadList();
@@ -1697,6 +1720,11 @@ window.RaumeStudy.notes = (function () {
         if (field) { field.value = ""; field.dispatchEvent(new Event("input", { bubbles: true })); field.focus(); }
         return;
       }
+      if ((el = t.closest("[data-notes-seg]"))) {
+        if (vocab().showNotesPage) vocab().showNotesPage(el.dataset.notesSeg === "journal" ? { noteId: "journal" } : {});
+        return;
+      }
+      if (host.classList.contains("journal-on")) return;
       if (t.closest("#notesAdd, [data-notes-add]")) { addSheet(); return; }
       if ((el = t.closest("[data-note-filter]"))) { markFilter = el.dataset.noteFilter; rerender(); return; }
       if (t.closest("#notesBack")) { back(); return; }

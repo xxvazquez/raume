@@ -211,7 +211,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       [teJp, teKana, teRo]
     ];
     return parts.map(function (p, i) {
-      return { label: VF_LABELS[i], html: jpHtmlFn(p[0]), plain: jpPlainOf(p[0]), reading: p[1], romaji: p[2] };
+      return { label: VF_LABELS[i], html: jpHtmlFn(p[0]), plain: jpPlainOf(p[0]), reading: p[1], romaji: p[2], jp: p[0] };
     });
   }
   // A verb's seven forms split between its two cards: jp-vf asks the polite
@@ -735,6 +735,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, spellingHint: spellingHint, homophonesOf: homophonesOf, cardView: cardView,
     answerCompareHtml: answerCompareHtml,
     normalizeAnswer: normalizeAnswer, isRomajiUsable: isRomajiUsable,
-    getRawVocabRow: getRawVocabRow
+    getRawVocabRow: getRawVocabRow,
+    // The Journal (js/journal.js) conjugates its sentences' verbs with the
+    // same forms the verb cards ask.
+    verbFormsOf: verbFormsOf
   };
 })();

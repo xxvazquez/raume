@@ -1170,6 +1170,25 @@ and Help.
     the import format) lives in an `.info-panel` (an unboxed footnote) toggled
     by an adjacent `.info-btn` — a bare "i" glyph that takes the accent tint
     while open — instead of sitting on the page unconditionally.
+- **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
+  the app's segmented control, under the Notes title. The entry is the
+  page: the date in Japanese (17px, 600) over the English one in grey, the
+  section-tinted round speaker beside it; then each section's grey header
+  over one white card: today's question while it's empty (Japanese 17px
+  with furigana, English in grey), my sentences — Japanese 19px with 11px
+  furigana, the English under it in `--fs-english` grey, the whole row a
+  button, a slip named in `--wrong-strong` words ("Check: さむいでした") —
+  and last the field, like a message field: a `--group-ground` capsule
+  (18px radius, 17px Japanese, growing a row at a time), a tinted **Hint**
+  text button and a round tinted Add (↑, grey while empty). Words in
+  this entry is one quiet grey disclosure row at the foot (count, chevron
+  turning); past days are the notes list's card of rows. Every sheet is the
+  kanji sheet (bottom sheet on a phone; the edit form from the top, like
+  Edit a word). Hint: the question card (frame, note, Another question),
+  the search capsule, then Words (a tap writes it in; a verb's forms as
+  small `--group-ground` tiles) and Patterns. A slip in the sentence sheet
+  reads ✕ wrong / ✓ fix in `--wrong-strong` / `--right-strong`. A kanji
+  without a reading has a dotted underline, never a colour.
 - **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
   sage tone, `--sec-notes`, a document glyph in the phone tab bar) is an inset-grouped list
   like Help: a month list header over a white card of 44px rows (indigo

@@ -289,6 +289,46 @@ and deleting need a connection and say so when they fail.
   description. Lesson files are personal content: they live in
   `private-notes/` (gitignored) or outside the repo, never in Git.
 
+### Journal
+
+`js/journal.js` (`RaumeStudy.journal`, loaded before `notes.js`; Notes ›
+Journal at `#notes/journal`, a past day at `#notes/journal-YYYY-MM-DD` —
+`notes.js` hands the page over for those ids). One record per day:
+`{ day, s: [sentence], q, at, server, dirty, rev }` (`q`: how many times
+Another question moved a section on). A sentence is
+`{ id, sec, how: "own", jp: [segments], en, parts }`:
+`jp` is raume's segment format with `m: 1` on a reading set by hand,
+`parts` the notes it's explained with (`t: word | verb | adj | particle |
+grammar | slip`, `id`, `jp`, `base`, `en`, `cls`, `note`, a slip's `fix`).
+All of it is written once, when the sentence is added or edited — never
+read again from the tables.
+
+- **Questions and patterns**: `QUESTIONS` (per section, `lv` 1–3, with
+  an answer frame and a one-line note) and `PATTERNS`, written as
+  `漢字(よみ)` and N5 kanji only (the reference smoke test checks both).
+  `questionFor(day, section)` picks from the current level and the one
+  below it by the date's day number, so a section's question holds all
+  day and moves on the next; the level counts days written before today
+  (10 → 2, 30 → 3).
+- **My own text**: `resegment(oldSegs, text)` keeps every old segment
+  outside the changed stretch, reads the rest against a map of every table
+  word and verb / adjective form under its kanji and its kana (longest
+  match; です / でした stay whole), takes `漢字(よみ)` as a hand reading, and
+  leaves an unknown kanji with `reading: ""`. `grammarOf` names the
+  sentence's joins and forms and its slips (an い-adjective + でした; 今日,
+  きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
+  (also returning each form's segments), い-adjectives through `statePast`.
+- **Drafts**: `raume-journal-drafts` (`{ "YYYY-MM-DD:section": text }`,
+  browser-local) holds what's in a field until it's added.
+- **Storage**: `localStorage` `raume-journal-v1:<user id | guest>`
+  (`{ days, pulled }`). Signed in, `journal_entries` (`user_id`, `day`,
+  `body` jsonb `{ v: 1, s }`, `updated_at` set by the `journal_touch`
+  trigger; primary key `(user_id, day)`, owner-only RLS). Sync pulls rows
+  newer than `pulled` (paged by day), replacing a day unless it's `dirty`
+  here — then the later of the two edits wins — and upserts each dirty day,
+  taking the server's `updated_at` as its time. Runs when the Journal
+  renders, 1.2 s after a change, on `online` and on sign-in.
+
 ### Problem reports
 
 `js/bug-reports.js` (`RaumeStudy.bugReports`, loaded after `notes.js`; reads
@@ -411,7 +451,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 collapsible sections a reader has open, keyed per item, browser-local only
 (not part of the account sync any of the others above get), `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (browser-local; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (browser-local; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
+source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (browser-local; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (browser-local; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
 the Dashboard's rings last drew up from nothing (once a day; browser-local)), `raume-puzzle-runs` — every finished
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
@@ -592,6 +632,8 @@ js/
     how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
     crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening
     bootstrap.js         app shell + init
+  journal.js            Notes › Journal: my day in Japanese (today's questions, Hint,
+                        my sentences saved as written; localStorage + journal_entries)
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
                         lesson notes drawn natively, any other HTML in the sealed frame
   bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),

@@ -2956,6 +2956,187 @@ async function main() {
     })());
   })();
 
+  console.log("Notes › Journal (my day in Japanese)");
+  await (async () => {
+    const J = window.RaumeStudy.journal.__testHooks, plain = J.plainOf;
+    const speech = window.RaumeStudy.shared.speech, origSpeak = speech.speak;
+    speech.speak = () => {};
+    window.location.hash = "#notes";
+    await new Promise(r => setTimeout(r, 0));
+    const seg = document.querySelector('#notesPage [data-notes-seg="journal"]');
+    check("Notes opens on Lessons | Journal, signed out too", !!seg && !!document.querySelector('#notesPage [data-notes-seg="lessons"].active'));
+    seg.click();
+    await new Promise(r => setTimeout(r, 0));
+    const page = document.getElementById("notesPage");
+    check("Journal is #notes/journal: today's date, then Morning, Meals, Day and Evening, each asking today's question over a field to write in and a Hint -- no ready-made sentences", window.location.hash === "#notes/journal"
+      && page.classList.contains("journal-on") && !!page.querySelector(".jr-date-jp")
+      && [...page.querySelectorAll(".jr-sec-head")].map(h => h.textContent).join() === "Morning,Meals,Day,Evening"
+      && page.querySelectorAll(".jr-sec").length === 4 && [...page.querySelectorAll(".jr-sec")].every(s => s.querySelector(".jr-q ruby") && s.querySelector("[data-write]") && s.querySelector("[data-hint]") && s.querySelector("[data-add]").disabled)
+      && !page.querySelector(".jr-sent") && !page.querySelector(".jr-words") && page.querySelectorAll("[style]").length === 0);
+
+    // The questions and patterns: N5 kanji only, every one with its reading.
+    const n5 = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N5 Kanji").flatMap(t => t.rows.flatMap(r => r.jp.filter(s => s.kanji).flatMap(s => [...s.kanji]))));
+    const texts = Object.values(J.QUESTIONS).flat().flatMap(q => [q.jp].concat(q.a ? q.a.split(" / ") : [])).concat(J.PATTERNS.map(p => p.jp));
+    check("every question, answer frame and pattern uses raume's N5 kanji only, each with its reading", texts.every(t => J.J(t).every(s => !s.kanji || (s.reading && [...s.kanji].every(k => n5.has(k))))
+      && !/[㐀-鿿]/.test(J.J(t).filter(s => !s.kanji).map(s => s.text).join(""))));
+    check("each section has questions at every step: one fact, two joined or a reason, then open", Object.values(J.QUESTIONS).every(qs => [1, 2, 3].every(lv => qs.some(q => q.lv === lv))));
+    check("a section's question stays the same all day and changes the next", ["morning", "meals", "day", "evening"].every(k =>
+      J.questionFor({ day: "2026-12-03", s: [] }, k) === J.questionFor({ day: "2026-12-03", s: [] }, k)
+      && J.questionFor({ day: "2026-12-03", s: [] }, k) !== J.questionFor({ day: "2026-12-04", s: [] }, k)));
+    check("the verb forms hold for u-, ru- and irregular verbs: ました, ませんでした, て, ない, た", (() => {
+      const vi = window.RaumeStudy.flashcards.vocabIndex, V = window.RaumeStudy.vocab;
+      const forms = id => vi.verbFormsOf(vi.getRawVocabRow(id), plain, V.jpReadingOf).map(f => plain(f.jp)).join(" ");
+      return forms("v0138") === "飲みません 飲みました 飲みませんでした 飲まない 飲んだ 飲まなかった 飲んで"
+        && forms("v0141") === "行きません 行きました 行きませんでした 行かない 行った 行かなかった 行って"
+        && forms("v0159") === "起きません 起きました 起きませんでした 起きない 起きた 起きなかった 起きて"
+        && forms("v0772") === "洗濯しません 洗濯しました 洗濯しませんでした 洗濯しない 洗濯した 洗濯しなかった 洗濯して"
+        && forms("v1690") === "みがきません みがきました みがきませんでした みがかない みがいた みがかなかった みがいて";
+    })());
+
+    // My own Japanese: readings, notes, the grammar it uses and the slips.
+    const own = J.resegment([], "今日は友だちと公園に行きました。");
+    check("my sentence: known words get their readings, を and a particle after a known noun are marked, the rest stays text", own.segs.some(s => s.kanji === "公園" && s.reading === "こうえん")
+      && own.segs.filter(s => s.p).map(s => s.p).join("") === "はとに" && own.parts.some(p => p.t === "verb" && /polite past/.test(p.note)));
+    const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();
+    const slips = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "slip").map(p => plain(p.jp) + ">" + p.fix).join();
+    check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行きました (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"
+      && gram("食べてから、出かけました") === "～てから" && gram("雨でしたから、うちにいました") === "～から、" && gram("九時から五時まで、しごとをしました") === "～から～まで"
+      && gram("スーパーへパンを買いに行きました") === "～に行きました" && gram("スーパーに行きました") === "" && gram("ねたかったです") === "～たかったです");
+    check("the two slips are caught: さむいでした (→ さむかったです, いい → よかったです) and 今日に; 七時に is fine", slips("今日はさむいでした") === "さむいでした>さむかったです"
+      && slips("いいでした") === "いいでした>よかったです" && slips("今日に雨でした") === "今日に>今日" && slips("七時に起きました") === "" && slips("今日はさむかったです") === "");
+    const unknown = J.resegment([], "鶏を見ました。");
+    check("a kanji raume can't read gets no made-up reading, and is listed so I can add one", J.unread(unknown.segs).join() === "鶏" && unknown.segs[0].reading === "");
+    const wake = J.sentenceFrom("七時に起きました");
+    check("a 。 is added if I leave it off", plain(wake.jp) === "七時に起きました。");
+    const manual = J.resegment(wake.jp, "七時(ななじ)に起きました。");
+    check("漢字(よみ) sets a reading by hand -- and an untouched particle and reading stay as they were", manual.segs[0].reading === "ななじ" && manual.segs[0].m === 1
+      && manual.segs.some(s => s.p === "に") && manual.segs.some(s => s.kanji === "起" && s.reading === "お")
+      && J.editableText(manual.segs) === "七時(ななじ)に起きました。");
+    const neg = J.resegment(wake.jp, "七時に起きませんでした。");
+    check("changing one word keeps the rest of the sentence's pieces exactly", JSON.stringify(neg.segs.slice(0, 3)) === JSON.stringify(wake.jp.slice(0, 3))
+      && plain(neg.segs) === "七時に起きませんでした。");
+
+    // The flow on the page, signed out (this device only).
+    window.localStorage.removeItem(J.storeKey());
+    window.localStorage.removeItem("raume-journal-drafts");
+    J.reset();
+    window.RaumeStudy.journal.render(page, {});
+    let field = page.querySelector('[data-write="morning"]');
+    field.value = "七時に起きました";
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+    check("as I type, Add wakes up and what I wrote is kept as a draft on this device", !page.querySelector('[data-add="morning"]').disabled
+      && /七時に起きました/.test(window.localStorage.getItem("raume-journal-drafts")));
+    field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const sent = page.querySelector('.jr-sec[data-sec="morning"] .jr-sent');
+    check("Return adds it to its section with its readings; the morning's question steps out, the field empties", !!sent && !!sent.querySelector("ruby rt")
+      && !page.querySelector('.jr-sec[data-sec="morning"] .jr-q') && !!page.querySelector('.jr-sec[data-sec="meals"] .jr-q')
+      && page.querySelector('[data-write="morning"]').value === "" && !/七時/.test(window.localStorage.getItem("raume-journal-drafts")));
+    const saved = JSON.parse(window.localStorage.getItem(J.storeKey()));
+    const day = saved && saved.days[Object.keys(saved.days)[0]];
+    check("...saved on this device straight away, as written (segments, word notes)", !!day && day.s.length === 1 && plain(day.s[0].jp) === "七時に起きました。" && day.dirty === true
+      && day.s[0].parts.some(p => p.id === "v0159"));
+    field = page.querySelector('[data-write="evening"]');
+    field.value = "九時にうちへかえりました。本を読みました。";
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+    page.querySelector('[data-add="evening"]').click();
+    check("two sentences written at once become two rows", page.querySelectorAll('.jr-sec[data-sec="evening"] .jr-sent').length === 2);
+
+    // Hint, only when asked.
+    page.querySelector('[data-write="day"]').value = "スーパーへ";
+    page.querySelector('[data-hint="day"]').click();
+    let hs = document.querySelector(".jr-hint-sheet");
+    check("Hint opens today's question with how to answer it, and the diary's patterns", !!hs && /Today’s question/.test(hs.textContent)
+      && !!hs.querySelector(".jr-frame") && hs.querySelectorAll(".jr-hint-list .jr-part").length === J.PATTERNS.length);
+    const q = hs.querySelector("[data-hint-q]");
+    q.value = "shop";
+    q.dispatchEvent(new window.Event("input", { bubbles: true }));
+    check("searching 'shop' finds the went-to-buy pattern (買いに行きました) and the word for a shop", /to buy milk/.test(hs.querySelector(".jr-hint-list").textContent)
+      && [...hs.querySelectorAll(".jr-insert-word")].some(b => /店|みせ/.test(b.dataset.insert)));
+    q.value = "buy";
+    q.dispatchEvent(new window.Event("input", { bubbles: true }));
+    const buy = [...hs.querySelectorAll(".jr-form")].find(b => b.dataset.insert === "買いました");
+    check("a verb offers the forms a diary uses (ました, ませんでした, て)", !!buy && [...hs.querySelectorAll(".jr-form")].some(b => b.dataset.insert === "買って"));
+    buy.click();
+    check("tapping one writes it in where I was typing and puts me back in the field", !document.querySelector(".jr-hint-sheet")
+      && page.querySelector('[data-write="day"]').value === "スーパーへ買いました");
+
+    // Tapping a sentence explains it.
+    page.querySelector('.jr-sec[data-sec="morning"] .jr-sent').click();
+    const ss = document.querySelector(".jr-sent-sheet");
+    check("tapping a sentence explains it: its words (起きました ← 起きる, polite past, ru-verb), particles, romaji, and Edit", !!ss
+      && /起きる → polite past/.test(ss.textContent) && /ru-verb/.test(ss.textContent) && /Particles/.test(ss.textContent)
+      && /Shichiji ni okimashita/.test(ss.querySelector(".jr-ro").textContent) && !!ss.querySelector("[data-edit]"));
+    ss.querySelector("[data-edit]").click();
+    const ed = document.querySelector(".jr-edit-sheet"), edField = ed.querySelector("[data-jp]");
+    check("Edit shows the sentence as plain text, without readings it already has", edField.value === "七時に起きました。");
+    edField.value = "七時半に起きました。";
+    edField.dispatchEvent(new window.Event("input", { bubbles: true }));
+    ed.querySelector("[data-en]").value = "I got up at 7:30.";
+    ed.querySelector("[data-edit-save]").click();
+    const after = JSON.parse(window.localStorage.getItem(J.storeKey()));
+    const s2 = after.days[Object.keys(after.days)[0]].s[0];
+    check("saving an edit keeps the sentence's readings and the notes for words still in it, with my English", plain(s2.jp) === "七時半に起きました。" && s2.en === "I got up at 7:30."
+      && s2.jp.some(x => x.kanji === "半" && x.reading === "はん") && s2.jp.some(x => x.kanji === "起" && x.reading === "お") && s2.parts.some(p => p.id === "v0159"));
+    page.querySelector('[data-write="meals"]').value = "今日はさむいでした";
+    page.querySelector('[data-add="meals"]').disabled = false;
+    page.querySelector('[data-add="meals"]').click();
+    const slipRow = page.querySelector('.jr-sec[data-sec="meals"] .jr-sent');
+    slipRow.click();
+    const ck = document.querySelector(".jr-sent-sheet");
+    check("a slip shows under the sentence as Check, and its sheet gives the fix with ✕ / ✓", /Check: さむいでした/.test(slipRow.textContent)
+      && /✕ さむいでした/.test(ck.textContent) && /✓ さむかったです/.test(ck.textContent));
+    ck.querySelector("[data-close]").click();
+    const okiru = window.RaumeStudy.flashcards.vocabIndex.getRawVocabRow("v0159"), was = okiru.english;
+    okiru.english = "CHANGED";
+    window.RaumeStudy.journal.render(page, {});
+    page.querySelector(".jr-sent").click();
+    const kept = document.querySelector(".jr-sent-sheet").textContent;
+    document.querySelector(".jr-sent-sheet [data-close]").click();
+    okiru.english = was;
+    check("an old entry never changes with the tables: a row's new English doesn't reach a saved sentence or its notes", !/CHANGED/.test(kept) && /to wake up/.test(kept));
+    check("Words in this entry sits folded at the foot, with its count", (() => {
+      const head = page.querySelector(".jr-words-head");
+      return !!head && head.getAttribute("aria-expanded") === "false" && page.querySelector("#jrWordsList").hidden
+        && page.querySelector(".jr-entry").lastElementChild.classList.contains("jr-words") && /\d/.test(head.querySelector(".jr-words-count").textContent);
+    })());
+    window.localStorage.removeItem("raume-journal-drafts");
+
+    // Sync: newer wins, offline edits are never lost, the server stamps the time.
+    const fake = rows => {
+      const db = { rows: rows.slice(), up: [] };
+      const q = { eq() { return q; }, gt(_, v) { q._gt = v; return q; }, order() { return q; },
+        range() { const out = db.rows.filter(r => !q._gt || r.updated_at > q._gt); q._gt = null; return Promise.resolve({ data: out, error: null }); } };
+      return { db, from() { return {
+        select() { return q; },
+        upsert(rec) { db.up.push(rec); const at = "2026-12-03T12:00:00.000Z"; return { select() { return { single() { return Promise.resolve({ data: { updated_at: at }, error: null }); } }; } }; }
+      }; } };
+    };
+    const u = { id: "u1" };
+    const book = { days: {
+      "2026-12-01": { day: "2026-12-01", s: [{ id: "a", jp: [{ text: "local" }] }], at: "2026-12-02T09:00:00Z", server: "2026-12-01T09:00:00Z", dirty: true, rev: 1 },
+      "2026-12-02": { day: "2026-12-02", s: [{ id: "b", jp: [{ text: "old" }] }], at: "2026-12-02T08:00:00Z", server: "2026-12-02T08:00:00Z", dirty: false, rev: 1 },
+      "2026-11-30": { day: "2026-11-30", s: [{ id: "c", jp: [{ text: "offline" }] }], at: "2026-11-30T10:00:00Z", server: "2026-11-30T08:00:00Z", dirty: true, rev: 1 }
+    }, pulled: null };
+    const c = fake([
+      { day: "2026-12-01", body: { s: [{ id: "a", jp: [{ text: "server, older" }] }] }, updated_at: "2026-12-01T09:00:00Z" },
+      { day: "2026-12-02", body: { s: [{ id: "b", jp: [{ text: "from my phone" }] }] }, updated_at: "2026-12-02T20:00:00Z" },
+      { day: "2026-11-30", body: { s: [{ id: "c", jp: [{ text: "server, newer" }] }] }, updated_at: "2026-11-30T11:00:00Z" }
+    ]);
+    await J.pull(c, u, book);
+    check("down: a day newer on the server replaces an unchanged one; a day changed here (and not up yet) keeps my version", book.days["2026-12-02"].s[0].jp[0].text === "from my phone"
+      && book.days["2026-12-01"].s[0].jp[0].text === "local" && book.pulled === "2026-12-02T20:00:00Z");
+    check("...and when both changed, the later edit wins", book.days["2026-11-30"].s[0].jp[0].text === "server, newer" && book.days["2026-11-30"].dirty === false);
+    await J.push(c, u, book);
+    check("up: only days changed here are sent, and the server's clock becomes their time", c.db.up.length === 1 && c.db.up[0].day === "2026-12-01"
+      && book.days["2026-12-01"].dirty === false && book.days["2026-12-01"].at === "2026-12-03T12:00:00.000Z" && book.days["2026-12-01"].server === "2026-12-03T12:00:00.000Z");
+
+    window.localStorage.removeItem(J.storeKey());
+    J.reset();
+    speech.speak = origSpeak;
+    document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
+    window.location.hash = "";
+  })();
+
   }
   if (want("flashcards")) {
   // Tables build their rows on first open; the checks below read them.
