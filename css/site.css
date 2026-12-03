@@ -1328,10 +1328,11 @@ main.app:focus { outline: none; }
     radial-gradient(circle at 100% 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top left / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat,
     radial-gradient(circle at 0 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top right / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat;
 }
-/* Open, the title's hairline runs edge to edge like the header and row
-   lines under it, so every line of the table starts and stops together. */
+/* Open, the title's hairline starts where the header and row lines under
+   it do -- inset to the text's leading edge -- and runs to the card's
+   trailing edge, so every line of the table starts and stops together. */
 #vocabulary .table-section:not(.collapsed) > .section-head::after,
-#vocabulary .table-section:not(.collapsed) > .section-head:has(> .section-icon:not(.section-icon-empty))::after { left: 0; right: 0; }
+#vocabulary .table-section:not(.collapsed) > .section-head:has(> .section-icon:not(.section-icon-empty))::after { left: 16px; right: 0; }
 #vocabulary .table-section.menu-open:not(.collapsed) > .section-head { z-index: 44; }
 /* Open or closed, the row's title is the same 14px -- growing it on open
    would move the row I just tapped. */
@@ -1347,6 +1348,7 @@ main.app:focus { outline: none; }
 #vocabulary .table-section:not(.collapsed) .vocab.vocab-sentences td { padding-left: 16px; padding-right: 16px; }
 /* Row hairlines inset to the text's leading edge, as the list rows above
    them are -- an iOS list never mixes inset and edge-to-edge separators. */
+#vocabulary .table-section:not(.collapsed) .vocab th:first-child,
 #vocabulary .table-section:not(.collapsed) .vocab td:first-child,
 #vocabulary .table-section:not(.collapsed) .vocab.vocab-sentences tr {
   border-image: linear-gradient(to right, transparent 16px, var(--row-line) 16px) 1;
