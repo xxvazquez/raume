@@ -589,9 +589,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 220px;
+  justify-content: center;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 14px;
   background: none;
   border: 0;
   color: var(--tint);
@@ -600,13 +600,8 @@ body {
   font: 400 var(--fs-nav)/1.4 var(--font-ui);
   cursor: pointer;
 }
-.tindex-trigger-icon { flex: 0 0 auto; }
-.tindex-trigger-short { display: none; }
 @media (hover: hover) { .tindex-trigger:not(:disabled):hover { opacity: .7; } }
 .tindex-trigger:not(:disabled):active { opacity: .5; }
-.tindex-trigger-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tindex-trigger svg:last-child { flex: 0 0 auto; color: var(--section); transition: transform .15s ease; }
-.tindex-trigger[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
 
 .tindex-menu {
   position: absolute;
@@ -936,7 +931,7 @@ body { --switch-on: var(--tint); }
   position: relative;
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 6px;
-  height: 36px; padding: 0 8px;
+  height: 36px; padding: 0 14px;
   border: 0; background: transparent;
   color: var(--tint);
   font: 400 var(--fs-nav)/1 var(--font-ui);
@@ -944,11 +939,10 @@ body { --switch-on: var(--tint); }
 }
 @media (hover: hover) { .options-btn:hover { opacity: .7; } }
 .options-btn:active { opacity: .5; }
-.options-btn svg { flex: 0 0 auto; }
 /* Something is off its default (a column hidden, answers covered, polite on):
-   a small dot on the glyph, so a covered table never looks broken. */
+   a small dot at the word's corner, so a covered table never looks broken. */
 .options-dot {
-  position: absolute; top: 4px; left: 20px;
+  position: absolute; top: 8px; right: 5px;
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--section);
   box-shadow: 0 0 0 2px var(--group-ground);
@@ -1036,14 +1030,6 @@ body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out 
 .opt-foot > :not([hidden]) { display: flex; margin-top: 12px; }
 @media (max-width: 640px) {
   .vocab-bar { gap: 8px; }
-  .options-btn { padding: 0 14px; min-width: 0; }
-  .options-dot { left: auto; right: 5px; top: 8px; }
-  .options-btn svg { display: none; }
-  /* A phone has no hover to explain a glyph, so both bar buttons are words
-     -- iOS text bar buttons, "Tables" and "Options". */
-  .tindex-trigger { min-width: 0; justify-content: center; padding: 0 14px; }
-  .tindex-trigger svg, .tindex-trigger-label { display: none; }
-  .tindex-trigger-short { display: inline; }
   .options-scrim:not([hidden]) {
     display: block; position: fixed; inset: 0; z-index: 59;
     background: color-mix(in srgb, var(--ink) 38%, transparent);
