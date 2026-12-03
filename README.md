@@ -68,8 +68,8 @@ Vocabulary holds:
 - **Small Words** — Particles, Question Words, This / That / Over There
   (こそあど).
 - **Everyday Sentences** — 211 N5 sentences at the end of People & Daily Life,
-  polite and casual (casual ones in grey). Each row's ⓘ names the grammar it
-  shows.
+  polite and casual (casual ones in grey). Each row's details name the
+  grammar it shows.
 
 A sentence breaks onto a new line only where a teacher would break it on the
 board: between phrases (このかばんは | いくらですか), never inside a word or
@@ -136,7 +136,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Verb groups**     | **Verbs** lists u-verbs, ru-verbs and irregular verbs under their own headers, each A–Z. Sorting by English sets the headers aside; a third tap brings them back |
 | **Sentence tables** | A table of my own that's mostly sentences shows the Japanese on its own line, English under it |
 | **Lists only**      | Every table opens as its plain list; the shape views (calendar, clock, grids) are off   |
-| **ⓘ on a row**      | The row's grammar and JLPT level in one popover — hidden while the English is covered, so it can't give the answer away |
+| **Word details**    | A row with grammar to explain has a quiet chevron; it or the English opens the word's panel — a sheet on a phone, beside the row on an iPad. Off while the English is covered, so it can't give the answer away |
 | **JLPT levels**     | N5 to N1, from the Tanos / Waller lists. What an N5 class teaches first (greetings, counters, numbers, dates, times, countries with their 〜人 and 〜語) counts as N5 |
 
 <details>
@@ -151,18 +151,18 @@ One search field for every section — Japanese, kana, romaji or English;
 
 </details>
 
-The ⓘ lists:
+The word's panel shows, under the word and its meaning:
 
-| Badge                          | Meaning                         | Outlined when…                                                 |
-| ------------------------------ | ------------------------------- | -------------------------------------------------------------- |
-| **い** / **な**                | Adjective type                  | It breaks the pattern: a な-adjective ending in い (きれい), or irregular いい |
-| **五段** / **一段** / **変格** | u-verb, ru-verb, irregular verb | The group is easy to mistake (切る, 帰る), or the verb is 来る |
-| **を** **に** **が** …         | The particles a word takes, e.g. 聞く: を *what you listen to*, に *who you ask* | — |
-| **Forms**                      | A verb's polite 〜ません, 〜ました, 〜ませんでした, its plain 〜ない, 〜た, 〜なかった (書かない, 行った, 来(こ)ない, ある → ない) and its て-form (行って, 来(き)て) | — |
+| Part          | What it shows                                                                 |
+| ------------- | ----------------------------------------------------------------------------- |
+| **Type**      | い- or な-adjective, u-verb, ru-verb or irregular verb, beside the romaji (tap the word) |
+| **Notes**     | Where a word breaks its pattern (きれい, いい, 切る, 帰る, 来る), usage traps (多い doesn't go right before a noun; 遊ぶ isn't for sports), a phrase it lives in |
+| **Pattern**   | A sentence's grammar (〜ことがすき)                                           |
+| **Particles** | The particles a word takes, e.g. 聞く: を *what you listen to*, に *who you ask* |
+| **Forms**     | A verb's polite and plain forms side by side — now, negative, past, past negative (書かない, 行った, 来(こ)ない, ある → ない) — then its て-form (行って, 来(き)て) |
 
-Usage traps get a plain line of their own (多い doesn't go right before a
-noun; 遊ぶ isn't for sports). Mimetic words (*mochimochi*) are 擬態語, not
-adjectives, and get no badge.
+The JLPT level stays out of it: levels are for filtering. Mimetic words
+(*mochimochi*) are 擬態語, not adjectives, and get no type.
 
 ### Kanji
 

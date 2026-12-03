@@ -570,7 +570,7 @@ and Help.
   wide-window section links an iPad's finger hits) get an invisible `::after`
   grown to 44pt on the short sides only (on touch, a table row's ⋯ and print
   glyphs sit 12px apart so their pads don't overlap; a row's search-time + and
-  its ⓘ sit 26px apart so each gets a full 44pt and their pads meet halfway;
+  its chevron sit 26px apart so each gets a full 44pt and their pads meet halfway;
   Hide row lives only in the row's hold menu, not as an eye on every row), and a
   collapsed table's whole row is its toggle; ⋯ menus use the horizontal ⋯ glyph
   (never Android's vertical ⋮); the
@@ -629,9 +629,9 @@ and Help.
   the Japanese full width at 17px / line-height 1.9 (at 16 a reading like わたし
   outran 私は and the readings rule pushed gaps into the sentence), the English under it at 14px
   in the meaning colour (`--ink-2`; secondary grey read too faint), alone on its
-  line — a pattern example's grammar (`row.pattern`) waits behind the row's ⓘ,
+  line — a pattern example's grammar (`row.pattern`) waits in the word's panel,
   never as grey text beside the English — romaji on tap between them, speaker
-  and ⓘ at the trailing edge of each line; no column headers (authored order, nothing to sort).
+  and chevron at the trailing edge of each line; no column headers (authored order, nothing to sort).
   Kinsoku via `line-break: strict` plus `text-wrap: pretty` against a lone か。.
   A line breaks only where a Japanese teacher would break it on the board:
   between 文節 (phrases), never inside a word or a phrase (おねがいし / ます,
@@ -700,17 +700,25 @@ and Help.
   direction can't be switched off.
 - **Grammar notes** — a row's badges (い / な, 五段 / 一段 / 変格, particle
   chips) are not painted on the row: they stay in the DOM (`.row-badges`,
-  hidden) as data and for screen readers, and one **ⓘ** (`.row-info-btn`)
-  at the row's trailing edge opens a popover (`.role-pop-list`) with a line per note,
-  each led by its own tinted glyph. The English keeps the row's full width.
-  The word's JLPT level closes the list as a grey "JLPT N4" line, so every
-  levelled row has an ⓘ — iOS's "details of this item" on every list row,
-  not a level badge painted on each one. The level is a filter (Options ›
-  JLPT level, the search's `n4`), never a colour. Several levels can be
-  picked at once, so Options › JLPT level is a list of checkmark rows (All
-  levels, N5 … N1, Not on the lists, `.opt-check`), iOS's multi-select,
-  not a pop-up row. A word the lists leave out says so ("Not on the JLPT
-  lists") instead of showing nothing, so every word row has its ⓘ.
+  hidden) as data and for screen readers. A row with something to explain
+  (a type, a note, particles, forms, a pattern) gets one quiet chevron
+  (`.row-info-btn`, `--faint`, the section tint while open) at its trailing
+  edge; it and a tap on the English open the word's panel (`.word-panel`):
+  one white surface sized to its content — the word (romaji and type
+  under it, romaji on a tap of the word) with **Done** trailing, the
+  English under them, then Notes / Pattern / Particles / Forms, each a
+  `--faint` micro heading over a hairline. Forms is a grid: polite beside
+  plain, a tense a row (now, negative, past, past neg.), the て-form last
+  across both; a form never wraps (a step smaller, then polite stacked
+  over plain, if a long one doesn't fit). A bottom sheet on a phone
+  (scrim, grabber); on a wider window a 420px panel beside the table card,
+  top level with its row (over the card's trailing edge when there's no
+  room), the row lit with `--row-hover`. The Japanese tap stays the romaji
+  reveal. A row with nothing more to say has no control at all. The JLPT
+  level is never shown: it's a filter (Options › JLPT level, the search's
+  `n4`), never a colour. Several levels can be picked at once, so Options
+  › JLPT level is a list of checkmark rows (All levels, N5 … N1, Not on
+  the lists, `.opt-check`), iOS's multi-select, not a pop-up row.
 - **Controls library** — one set of components everywhere, tokens `--seg-track`,
   `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-on`, `--radius-button`:
   - **Chevron**: one glyph, `shared.js` `chevron("right" | "down" | "updown")`
@@ -940,7 +948,7 @@ and Help.
   as…" line at any width. The button scrolls away with the title, as on iOS. **The rule app-wide: no
   unexplained icon-only control on touch.** The sticky bar's Tables / Options
   become text bar buttons on a phone; Library's buttons keep a one-word label
-  (Add / Pause / Resume / Restore); the per-row glyphs (speaker, hide, ⓘ, +, ⋯ —
+  (Add / Pause / Resume / Restore); the per-row glyphs (speaker, hide, chevron, +, ⋯ —
   CSS-masked `.ic` elements in the button's colour, see `docs/architecture.md`)
   are spelled out in the Options sheet's **Row icons** group — iOS subtitle
   cells: the glyph in its own column, a 15px name, one 13px grey line under it,
@@ -1032,9 +1040,9 @@ and Help.
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
   padded out with negative margins so it stays generous without growing the row.
-- **Grammar badges** are one capsule vocabulary, shown only inside the ⓘ
-  popover (see *Grammar notes* above) and in the Options sheet's footnote
-  legends — never painted on the row. **い / な** (`.adj-badge`) are purple /
+- **Grammar badges** are one capsule vocabulary, shown only in the Options
+  sheet's footnote legends — never painted on the row; the word's panel
+  names them in words (see *Grammar notes* above). **い / な** (`.adj-badge`) are purple /
   green (`--adj-i-ink` / `--adj-na-ink`, as saturated as `--particle` so a small
   capsule reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
   **一段** terracotta or **変格** (`--irregular-ink`), its reading in parentheses

@@ -391,13 +391,22 @@ async function main() {
   check("renders 58 table sections", sections.length === 58);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
   check("renders 1536 vocabulary rows", totalRows === 1536);
-  check("a verb's ⓘ data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
+  check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
     const aru = forms(window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).find(r => r.type === "verb-pair" && r.forms[0].romaji === "aru").id);
     return iku.join() === "行きません,行きました,行きませんでした,行かない,行った,行かなかった,行って" && oyogu[6] === "泳いで" && oyogu[4] === "泳いだ"
       && kuru[6] === "来(き)て" && kuru[0] === "来(き)ません" && kuru[3] === "来(こ)ない" && kuru[4] === "来(き)た"
       && taberu.slice(3).join() === "食べない,食べた,食べなかった,食べて" && aru.slice(3, 6).join() === "ない,あった,なかった";
+  })());
+  check("a verb's panel sets its forms polite beside plain, a tense a row, from あります / ある down to the て-form, each form on one line with its furigana", (() => {
+    const row = document.querySelector('tr[data-vocab-id="v0135"]');
+    row.querySelector(".row-info-btn").click();
+    const grid = document.querySelector(".word-panel .wp-forms");
+    const rows = grid ? [...grid.querySelectorAll("tbody tr")].map(r => [...r.querySelectorAll("td")].map(td => (td.querySelector("rb") || {}).textContent + "|" + (td.querySelector("rt") || {}).textContent)) : [];
+    const nowrap = allCssRules.some(r => r.selectorText === ".wp-form" && r.style.whiteSpace === "nowrap");
+    document.body.click();
+    return rows.length === 5 && rows[0].join() === "来|き,来|く" && rows[1].join() === "来|き,来|こ" && rows[4].length === 1 && nowrap;
   })());
   check("a sequence table keeps its teaching order, not A-Z by English (one, two ... ten; おととい before きのう)", (() => {
     const english = title => {
@@ -637,7 +646,7 @@ async function main() {
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     return hits.length === 1 && /adjective/.test(hits[0].querySelector(".meaning-text").textContent);
   })());
-  check("a sentence row reads Japanese + English only; its pattern waits behind the row's ⓘ -- and Sentence Patterns' sentences now live in Everyday Sentences", (() => {
+  check("a sentence row reads Japanese + English only; its pattern waits in the word's panel -- and Sentence Patterns' sentences now live in Everyday Sentences", (() => {
     const tr = document.querySelector('.table-section[data-table="62"] tbody tr[data-vocab-id="v1084"]');
     if ([...document.querySelectorAll(".section-title-text")].some(t => t.textContent === "Sentence Patterns")) return false;
     return !!tr && !tr.querySelector(".meaning-note") && !!tr.querySelector(".row-badges [data-pattern]") && !!tr.querySelector(".row-info-btn");
@@ -807,29 +816,32 @@ async function main() {
     document.body.click();
     return opened && !pop();
   })());
-  check("a row with grammar shows one ⓘ instead of badges; it opens every note on the row in one popover", (() => {
-    // Not a verb: its ⓘ also lists its forms, lines no badge stands for.
-    const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelectorAll(".row-badges [data-badge]").length >= 2 && !r.closest('.table-section[data-table="7"]'));
+  check("a row with grammar shows one quiet chevron instead of badges; it or the English opens the word's panel -- type, notes, particles -- and Done closes it", (() => {
+    const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelector(".row-badges .particle-chip") && r.querySelector(".row-badges .adj-badge"));
     if (!row) return false;
     const btn = row.querySelector(".row-info-btn");
     const hiddenRule = allCssRules.find(r => r.selectorText === ".meaning-cell .row-badges" && r.style.display === "none");
     btn.click();
-    const pop = document.querySelector(".role-pop-list");
-    const lines = pop ? pop.querySelectorAll(".role-pop-line").length : 0;
-    const expanded = btn.getAttribute("aria-expanded") === "true";
-    btn.click();
-    return !!btn && !!hiddenRule && lines === row.querySelectorAll(".row-badges [data-badge], .row-badges [data-level]").length && expanded
-      && !document.querySelector(".role-pop-list");
+    const panel = document.querySelector(".word-panel");
+    const particles = panel ? panel.querySelectorAll(".wp-particles dt").length : 0;
+    const expanded = btn.getAttribute("aria-expanded") === "true" && row.classList.contains("wp-selected");
+    const noLevel = !!panel && !/JLPT/.test(panel.textContent);
+    panel.querySelector(".wp-done").click();
+    const closed = !document.querySelector(".word-panel") && btn.getAttribute("aria-expanded") === "false";
+    row.querySelector(".meaning-text").click();
+    const byEnglish = !!document.querySelector(".word-panel");
+    document.body.click();
+    return !!btn && !!btn.querySelector(".ic-disclose") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
+      && expanded && noLevel && closed && byEnglish && !document.querySelector(".word-panel");
   })());
-  check("a regular adjective's usage note (多い) keeps the plain badge and shows as its line in the ⓘ popover", (() => {
+  check("a regular adjective's usage note (多い) keeps the plain badge and shows in its panel's Notes, the type under the word", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v0115"]');
     if (!row) return false;
     const badge = row.querySelector(".row-badges .adj-badge");
-    const btn = row.querySelector(".row-info-btn");
-    btn.click();
-    const pop = document.querySelector(".role-pop-list");
-    const shown = !!pop && /多くの人/.test(pop.textContent) && /い-adjective/.test(pop.textContent);
-    btn.click();
+    row.querySelector(".row-info-btn").click();
+    const panel = document.querySelector(".word-panel");
+    const shown = !!panel && /多くの人/.test(panel.querySelector(".wp-sec").textContent) && panel.querySelector(".wp-type").textContent === "い-adjective";
+    document.body.click();
     return shown && badge.tagName === "SPAN" && !badge.classList.contains("adj-badge-irr")
       && /多くの人/.test(row.cells[0].querySelector(".visually-hidden").textContent);
   })());
@@ -839,15 +851,11 @@ async function main() {
     return !!badge && badge.hasAttribute("data-usage") && !badge.classList.contains("verb-badge-irr")
       && /テニスをする/.test(badge.dataset.role) && /u-verb/.test(badge.dataset.role);
   })());
-  check("a levelled word with no grammar still gets an ⓘ, naming its JLPT level", (() => {
+  check("a word with nothing beyond its level gets no chevron, and its English opens nothing", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v1069"]');
-    const btn = row && row.querySelector(".row-info-btn");
-    if (!btn || row.dataset.jlpt !== "5") return false;
-    btn.click();
-    const pop = document.querySelector(".role-pop-list");
-    const shown = !!pop && pop.querySelector(".role-pop-level") && pop.textContent.trim() === "JLPT N5";
-    btn.click();
-    return shown && btn.getAttribute("aria-label") === "Details";
+    if (!row || row.dataset.jlpt !== "5" || row.querySelector(".row-info-btn")) return false;
+    row.querySelector(".meaning-text").click();
+    return !document.querySelector(".word-panel");
   })());
   check("Options › JLPT level ticks one level or several: only their rows show, empty tables go, the dot lights, and search keeps to them", (() => {
     const box = document.getElementById("levelChecks");
@@ -878,22 +886,20 @@ async function main() {
       && document.getElementById("optionsDot").hidden;
     return startAll && one && two && kept && off;
   })());
-  check("a sentence carries the level of its grammar: 〜ことがすき reads JLPT N4 in its ⓘ, under its pattern", (() => {
+  check("a sentence's panel shows its pattern (〜ことがすき), never its JLPT level", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v1229"]');
     const btn = row && row.querySelector(".row-info-btn");
     if (!btn || row.dataset.jlpt !== "4") return false;
     btn.click();
-    const lines = [...document.querySelectorAll(".role-pop-list .role-pop-line")].map(l => l.textContent);
-    btn.click();
-    return lines.length === 2 && /こと/.test(lines[0]) && lines[1] === "JLPT N4";
+    const panel = document.querySelector(".word-panel");
+    const heads = panel ? [...panel.querySelectorAll(".wp-sec-head")].map(h => h.textContent).join(",") : "";
+    const ok = heads === "Pattern" && /こと/.test(panel.querySelector(".wp-sec").textContent) && !/JLPT/.test(panel.textContent);
+    document.body.click();
+    return ok;
   })());
-  check("a word the JLPT lists leave out says so in its ⓘ, and n0 or Options › Not on the lists finds those words", (() => {
+  check("n0 or Options › Not on the lists finds the words the JLPT lists leave out", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v0034"]');
-    const btn = row && row.querySelector(".row-info-btn");
-    if (!btn || row.dataset.jlpt !== "0") return false;
-    btn.click();
-    const said = (document.querySelector(".role-pop-list") || {}).textContent === "Not on the JLPT lists";
-    btn.click();
+    if (!row || row.dataset.jlpt !== "0") return false;
     const search = document.getElementById("tableSearch");
     const shown = () => [...document.querySelectorAll("#vocabulary tbody tr:not(.search-hidden)")].filter(r => !r.closest(".table-section.search-hidden"));
     search.value = "n0";
@@ -907,7 +913,7 @@ async function main() {
     const filtered = document.body.dataset.jlptFilter === "0" && !row.classList.contains("level-out")
       && !!document.querySelector('#vocabulary tr[data-jlpt="5"].level-out');
     box.querySelector('.opt-check[data-level=""]').click();
-    return said && token && filtered && !document.body.dataset.jlptFilter;
+    return token && filtered && !document.body.dataset.jlptFilter;
   })());
   check("typing n3 in search lists that level's words, alone or with more text", (() => {
     const search = document.getElementById("tableSearch");
@@ -924,7 +930,7 @@ async function main() {
     search.dispatchEvent(new window.Event("input"));
     return allOk && someOk;
   })());
-  check("kanji tiles, with nothing to explain, get no ⓘ", (() => {
+  check("kanji tiles, with nothing to explain, get no chevron", (() => {
     const plain = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => !r.querySelector(".row-badges"));
     return !!plain && !plain.querySelector(".row-info-btn");
   })());

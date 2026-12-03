@@ -3518,51 +3518,51 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    drawing those at all, and every reference table lost its furigana.
    Practice's games set theirs the same way (crosswords.js rubyHtml); where
    a game's furigana is 10px, --rt-w says so (below). */
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rb {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb {
   --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .58em);
   display: inline-grid; line-height: 1;
   margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rb rb { grid-area: 1 / 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rb rt.furigana {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb rb { grid-area: 1 / 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb rt.furigana {
   display: block; grid-area: 1 / 1; align-self: start; width: 0;
   transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-1 { --rt: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-2 { --rt: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-3 { --rt: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-4 { --rt: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-5 { --rt: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-6 { --rt: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-7 { --rt: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-8 { --rt: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-9 { --rt: 9; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-10 { --rt: 10; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-11 { --rt: 11; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rt-12 { --rt: 12; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-1 { --kb: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-2 { --kb: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-3 { --kb: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-4 { --kb: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-5 { --kb: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-6 { --kb: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-7 { --kb: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.kb-8 { --kb: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-0 { --rm: 0; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-1 { --rm: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-2 { --rm: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-3 { --rm: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-4 { --rm: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-5 { --rm: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-6 { --rm: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-7 { --rm: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-8 { --rm: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel) .jpword ruby.rm-x { --rm: 99; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-1 { --rt: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-2 { --rt: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-3 { --rt: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-4 { --rt: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-5 { --rt: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-6 { --rt: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-7 { --rt: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-8 { --rt: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-9 { --rt: 9; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-10 { --rt: 10; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-11 { --rt: 11; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-12 { --rt: 12; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-1 { --kb: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-2 { --kb: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-3 { --kb: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-4 { --kb: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-5 { --kb: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-6 { --kb: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-7 { --kb: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-8 { --kb: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-0 { --rm: 0; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-1 { --rm: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-2 { --rm: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-3 { --rm: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-4 { --rm: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-5 { --rm: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-6 { --rm: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-7 { --rm: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-8 { --rm: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-x { --rm: 99; }
 /* A game line has no tables' tall line-height to float the reading in,
    so each kanji box keeps the reading's height above it, as native ruby
    did: the line grows, and nothing above (a count, the line before) is
    ever written over. */
-.fc-tabpanel .jpword ruby.rb { padding-top: calc(var(--rt-w) + 2px); }
+:is(.fc-tabpanel, .word-panel) .jpword ruby.rb { padding-top: calc(var(--rt-w) + 2px); }
 .fc-tabpanel :is(.fc-kt-written, .fc-sb-tile, .fc-sb-whole, .fc-sp-line, .fc-vf-choice) ruby.rb { --rt-w: 10px; }
 
 /* Romaji reveal: click (or tap) the Japanese word/sentence itself -- not
@@ -5398,18 +5398,8 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   padding: 9px 13px; border-radius: 12px; background: var(--paper); color: var(--ink);
   box-shadow: var(--shadow-menu); font-size: var(--fs-small); line-height: 1.45;
 }
-/* The ⓘ popover: one line per grammar note on the row. */
-.role-pop-list { max-width: min(300px, calc(100vw - 16px)); }
-.role-pop-line + .role-pop-line { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--row-line); }
-/* A verb's forms in its ⓘ (render.js verbForms): a quiet "Forms" header, then
-   one line per form -- the Japanese, then what it is in grey -- with no rules
-   between them, so the four read as one group under the grammar lines. */
-.role-pop-head { color: var(--muted); font-size: 12px; }
-.role-pop-level { color: var(--muted); }
-/* A row's note (render.js infoNote) and a kanji sheet's: furigana at the app's 11px floor. */
-.role-pop-line rt, .ks-note rt { font-size: 11px; color: var(--furigana); }
-.role-pop-line.role-pop-form { margin-top: 3px; padding-top: 0; border-top: 0; color: var(--muted); }
-.role-pop-form-jp { margin-right: 6px; color: var(--ink); font-size: 15px; }
+/* A kanji sheet's note: furigana at the app's 11px floor. */
+.ks-note rt { font-size: 11px; color: var(--furigana); }
 .role-pop::after {
   content: ""; position: absolute; left: var(--arrow-x, 50%); bottom: -5px; width: 10px; height: 10px;
   margin-left: -5px; background: var(--paper); transform: rotate(45deg); border-radius: 0 0 3px 0;
@@ -5431,6 +5421,68 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 /* 五段/一段/変格 verb-group badge, the same treatment as the adjective badge
    above: filled for the plain case, outlined (.verb-badge-irr) for the
    handful of verbs worth a second look -- 切る/帰る (godan despite looking
+
+/* A word's panel (js/vocab/interactions.js openWordPanel): one white
+   surface sized to its content -- the word and Done on top, the meaning
+   under them, then quiet headed sections split by hairlines. A panel
+   beside the row on a wide window, a bottom sheet on a phone. */
+.word-panel {
+  position: absolute; z-index: 70; width: 420px; max-width: calc(100vw - 24px);
+  padding: 14px 16px 12px; border-radius: var(--radius-menu);
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow-menu);
+}
+.wp-scrim {
+  position: fixed; inset: 0; z-index: 90;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.word-panel.wp-sheet {
+  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
+  max-height: 86vh; max-height: 86dvh; overflow: auto;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+.wp-sheet .ks-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 10px; }
+.wp-head { display: flex; align-items: flex-start; gap: 12px; }
+.wp-title { flex: 1; min-width: 0; }
+.wp-word {
+  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
+  font: 500 22px/1.25 var(--font-jp); color: var(--ink);
+}
+.wp-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
+.wp-romaji:not([hidden]) + .wp-type::before { content: " · "; }
+.wp-done {
+  flex: none; appearance: none; border: 0; background: none; cursor: pointer;
+  margin: -6px -6px 0 0; padding: 6px; min-height: 44px; min-width: 44px;
+  font: 600 var(--fs-body)/1 var(--font-ui); color: var(--tint);
+}
+.wp-en { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; }
+.wp-sec { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--line); }
+.wp-sec-head { margin: 0 0 4px; font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--faint); }
+.wp-line { margin: 0; font-size: var(--fs-small); line-height: 1.45; }
+.wp-line + .wp-line { margin-top: 3px; }
+.word-panel rt { font-size: 11px; color: var(--furigana); }
+.wp-particles { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: var(--fs-small); line-height: 1.45; }
+.wp-particles > div { display: contents; }
+.wp-particles dt { font-weight: 700; color: var(--particle); }
+.wp-particles dd { margin: 0; }
+/* A verb's forms: polite and plain side by side, one tense a row. A form
+   never wraps inside itself (the script steps the size down, then stacks
+   polite over plain, if a long one doesn't fit). */
+.wp-forms { border-collapse: collapse; table-layout: auto; width: 100%; font-size: 15px; line-height: 1.3; }
+.wp-forms th { font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--muted); text-align: left; padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: bottom; }
+.wp-forms thead th { color: var(--faint); padding-top: 0; }
+.wp-forms td { width: 50%; padding: 3px 10px 3px 0; vertical-align: bottom; }
+.wp-forms td:last-child { padding-right: 0; }
+.wp-form { white-space: nowrap; font-family: var(--font-jp); }
+.word-panel .jpword { white-space: nowrap; }
+.wp-forms-tight { font-size: 13px; }
+.wp-forms-stack thead { display: none; }
+.wp-forms-stack tr { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 2px 0; }
+.wp-forms-stack th { grid-row: span 2; }
+.wp-forms-stack td { padding: 0; }
+.wp-forms-stack .wp-te th { grid-row: auto; }
+/* The row the panel belongs to stays lit while it's open. */
+.vocab tr.wp-selected td { background: var(--row-hover); }
    ichidan) and 来る (its kanji reading itself changes, 来る/来ます). Explained
    once by the legend (index.html .verb-legend). */
 .verb-badge-godan { color: var(--verb-godan-ink); background: color-mix(in srgb, var(--verb-godan-ink) 14%, var(--paper)); }
@@ -5459,26 +5511,26 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .row-actions { flex: 0 0 auto; display: flex; align-items: center; white-space: nowrap; }
-/* Grammar badges no longer sit on the row -- the ⓘ opens them all in one
-   popover (js/vocab/interactions.js openInfoPop). They stay in the DOM as
-   its data and for screen readers (their aria-labels), just not painted. */
+/* Grammar badges no longer sit on the row -- the chevron opens them all in
+   the word's panel (js/vocab/interactions.js openWordPanel). They stay in
+   the DOM as its data and for screen readers, just not painted. */
 .meaning-cell .row-badges { display: none; }
 .row-info-btn {
   display: inline-flex; vertical-align: middle; margin-left: 5px; padding: 2px;
   appearance: none; border: 0; background: transparent; cursor: pointer;
-  color: var(--muted); opacity: .75; transition: opacity var(--dur-press) var(--ease-standard), color var(--dur-press) var(--ease-standard);
+  color: var(--faint); transition: color var(--dur-press) var(--ease-standard);
 }
-.row-info-btn[aria-expanded="true"] { opacity: 1; color: var(--section-strong); }
-@media (hover: hover) { .row-info-btn:hover { opacity: 1; color: var(--section-strong); } }
-@media (hover: none) { .row-info-btn:active { opacity: 1; color: var(--section-strong); } }
-/* A row's icons (the search-time +, then ⓘ) each get a full 44pt: 26px
+.row-info-btn[aria-expanded="true"] { color: var(--section-strong); }
+@media (hover: hover) { .row-info-btn:hover { color: var(--section-strong); } }
+@media (hover: none) { .row-info-btn:active { color: var(--section-strong); } }
+/* A row's icons (the search-time +, then the chevron) each get a full 44pt: 26px
    apart, so neighbours' touch areas meet halfway and never overlap. */
 body.is-searching .row-actions > .fc-toggle-btn + .row-info-btn { margin-left: 26px; }
 .row-actions > :is(.fc-toggle-btn, .row-info-btn)::after {
   left: min(-13px, calc(50% - 22px)); right: min(-13px, calc(50% - 22px));
 }
 /* Nothing to explain while the English is hidden or covered (a particle's
-   role would give the answer away), so the ⓘ fades with the row icons. */
+   role would give the answer away), so the chevron fades with the row icons. */
 body.hide-english .vocab .row-info-btn,
 body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-toggle-btn {
@@ -5525,6 +5577,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
 }
 
+.ic-disclose { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E"); }
 .fc-lede { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.5; max-width: 60ch; }
 
 /* The Flashcards sub-tabs are the shared segmented control (see .fc-manage-filters):

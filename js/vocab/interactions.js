@@ -2911,73 +2911,149 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       el.setAttribute('aria-expanded', 'true');
       popOwner = el;
     }
-    // The row's ⓘ: every grammar note on that row in one popover -- a line
-    // per badge (verb group, adjective type, each particle), each led by the
-    // badge's own tinted glyph. A plain い/な badge has no note of its own, so
-    // its line just names the type. The word's JLPT level closes the list.
-    function openInfoPop(btn) {
-      closePop();
-      if (popBlocked()) return;
-      const row = btn.closest('tr');
-      const badges = row ? [...row.querySelectorAll('.row-badges [data-badge], .row-badges [data-pattern], .row-badges [data-note], .row-badges [data-forms], .row-badges [data-level]')] : [];
-      if (!badges.length) return;
-      pop = document.createElement('div');
-      pop.className = 'role-pop role-pop-list';
-      pop.setAttribute('aria-hidden', 'true');
-      pop.lang = 'ja';
-      badges.forEach(function (b) {
-        const line = document.createElement('div');
-        line.className = 'role-pop-line';
-        if (b.dataset.pattern) { line.textContent = b.dataset.pattern; pop.appendChild(line); return; } // a sentence's pattern: words only
-        if (b.dataset.note != null) { line.innerHTML = b.firstElementChild.innerHTML; pop.appendChild(line); return; } // a row's note, with its furigana (render.js infoNote)
-        if (b.dataset.level) {
-          line.className = 'role-pop-line role-pop-level';
-          line.lang = 'en';
-          line.textContent = b.dataset.level === '0' ? 'Not on the JLPT lists' : 'JLPT N' + b.dataset.level;
-          pop.appendChild(line);
-          return;
-        }
-        if (b.dataset.forms) {
-          // A verb's forms (render.js verbForms): a quiet header, then one
-          // line each -- the form, then what it is.
-          line.className = 'role-pop-line role-pop-head';
-          line.textContent = 'Forms';
-          pop.appendChild(line);
-          JSON.parse(b.dataset.forms).forEach(function (f) {
-            const fl = document.createElement('div');
-            fl.className = 'role-pop-line role-pop-form';
-            const jp = document.createElement('span');
-            jp.className = 'role-pop-form-jp';
-            jp.textContent = f[0];
-            fl.appendChild(jp);
-            fl.appendChild(document.createTextNode(' ' + f[1]));
-            pop.appendChild(fl);
-          });
-          return;
-        }
-        line.appendChild(badgeGlyph(b));
-        const role = b.dataset.role || b.dataset.usage || (b.dataset.badge + '-adjective');
-        line.appendChild(document.createTextNode(' ' + role));
-        pop.appendChild(line);
+    // A word's panel: everything the row knows beyond its meaning -- what
+    // kind of word it is, its notes, the particles it takes, a verb's forms
+    // -- in one place, opened by the row's chevron or a tap on its English.
+    // One structure on every screen: a bottom sheet sized to its content on
+    // a phone, a panel beside the row on anything wider. The JLPT level
+    // stays out (it drives filters, not reading). Blocked while the English
+    // is hidden or covered, like the badges (it would give the answer away).
+    const escapeHtml = window.RaumeStudy.shared.escapeHtml;
+    let panel = null, panelScrim = null, panelRow = null, panelBtn = null;
+    function closeWordPanel() {
+      if (panel) { panel.remove(); panel = null; }
+      if (panelScrim) { panelScrim.remove(); panelScrim = null; }
+      if (panelRow) { panelRow.classList.remove('wp-selected'); panelRow = null; }
+      if (panelBtn) { panelBtn.setAttribute('aria-expanded', 'false'); panelBtn = null; }
+    }
+    // A form with its furigana: 漢字(よみ) where verbForms marked a reading,
+    // otherwise the reading the row itself gives that kanji -- set like the
+    // tables' (render.js jpGroupedSegments), the reading running on over the
+    // kana after it instead of spreading the kanji apart.
+    function formHtml(text, readings) {
+      const parts = [];
+      String(text).replace(/([\u3400-\u9fff々]+)(?:\(([^)]+)\))?|([^\u3400-\u9fff々]+)/g, function (m, kanji, reading, kana) {
+        parts.push(kanji ? { kanji: kanji, reading: reading || readings[kanji] || '' } : { kana: kana });
+        return m;
       });
-      document.body.appendChild(pop);
-      const r = btn.getBoundingClientRect();
-      const w = pop.offsetWidth, h = pop.offsetHeight;
-      const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
-      const above = r.top - h - 10 >= 8;
-      pop.style.left = left + 'px';
-      pop.style.top = (above ? r.top - h - 10 : r.bottom + 10) + 'px';
-      pop.style.setProperty('--arrow-x', (r.left + r.width / 2 - left) + 'px');
-      pop.classList.toggle('role-pop-below', !above);
-      btn.setAttribute('aria-expanded', 'true');
-      popOwner = btn;
-      popPinned = true;
+      return '<span class="jpword">' + parts.map(function (p, i) {
+        if (!p.kanji) return escapeHtml(p.kana);
+        if (!p.reading) return escapeHtml(p.kanji);
+        const next = parts[i + 1], room = next && next.kana ? (parts[i + 2] ? Math.min(8, next.kana.length) : 'x') : (next ? 0 : 'x');
+        return '<ruby class="rb rt-' + Math.min(12, p.reading.length) + ' kb-' + Math.min(8, p.kanji.length) + ' rm-' + room + '"><rb class="jpmain">' +
+          escapeHtml(p.kanji) + '</rb><rt class="furigana">' + escapeHtml(p.reading) + '</rt></ruby>';
+      }).join('') + '</span>';
+    }
+    function panelSection(title, body) {
+      return '<section class="wp-sec"><h3 class="wp-sec-head">' + title + '</h3>' + body + '</section>';
+    }
+    function wordPanelHtml(row) {
+      const hidden = row.querySelector('.row-badges');
+      const q = function (sel) { return hidden ? [...hidden.querySelectorAll(sel)] : []; };
+      const jw = row.querySelector('td.jp .jpword') || row.querySelector('.jpword');
+      const word = jw ? jw.cloneNode(true) : null;
+      if (word) word.querySelectorAll('mark').forEach(function (m) { m.replaceWith(...m.childNodes); });
+      let type = '';
+      const notes = [];
+      const verb = q('.verb-badge')[0], adj = q('.adj-badge')[0];
+      if (verb || adj) {
+        const parts = ((verb || adj).dataset.role || (adj && adj.dataset.usage) || (adj.dataset.badge + '-adjective')).split(' — ');
+        type = parts.shift();
+        parts.forEach(function (p) { notes.push(escapeHtml(p)); });
+      }
+      q('[data-note]').forEach(function (n) { notes.push(n.firstElementChild.innerHTML); });
+      const en = row.querySelector('.meaning-text');
+      const enCopy = en ? en.cloneNode(true) : null;
+      if (enCopy) enCopy.querySelectorAll('mark').forEach(function (m) { m.replaceWith(...m.childNodes); });
+      let html = '<div class="ks-grab" aria-hidden="true"></div>' +
+        '<div class="wp-head"><div class="wp-title">' +
+        '<button type="button" class="wp-word" lang="ja" aria-label="Show romaji"><span class="jpword">' + (word ? word.innerHTML : '') + '</span></button>' +
+        '<div class="wp-sub"><span class="wp-romaji" hidden>' + escapeHtml(jw ? jw.dataset.romaji || '' : '') + '</span>' +
+        (type ? '<span class="wp-type">' + escapeHtml(type) + '</span>' : '') + '</div></div>' +
+        '<button type="button" class="wp-done">Done</button></div>' +
+        (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
+      if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
+      q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });
+      const chips = q('.particle-chip');
+      if (chips.length) {
+        html += panelSection('Particles', '<dl class="wp-particles" lang="ja">' + chips.map(function (c) {
+          return '<div><dt>' + escapeHtml(c.dataset.badge) + '</dt><dd>' + escapeHtml(c.dataset.role) + '</dd></div>';
+        }).join('') + '</dl>');
+      }
+      const formsEl = q('[data-forms]')[0];
+      if (formsEl) {
+        const f = JSON.parse(formsEl.dataset.forms), now = JSON.parse(formsEl.dataset.now || 'null');
+        const readings = {};
+        if (jw) jw.querySelectorAll('ruby').forEach(function (r) {
+          const rb = r.querySelector('rb'), rt = r.querySelector('rt');
+          if (rb && rt) readings[rb.textContent] = rt.textContent;
+        });
+        const cell = function (t) { return '<td class="wp-form">' + formHtml(t, readings) + '</td>'; };
+        const line = function (label, a, b) { return '<tr><th scope="row">' + label + '</th>' + cell(a) + cell(b) + '</tr>'; };
+        html += panelSection('Forms', '<table class="wp-forms" lang="ja"><thead><tr><th></th><th scope="col">Polite</th><th scope="col">Plain</th></tr></thead><tbody>' +
+          (now ? line('Now', now[0], now[1]) : '') + line('Negative', f[0][0], f[3][0]) + line('Past', f[1][0], f[4][0]) +
+          line('Past neg.', f[2][0], f[5][0]) +
+          '<tr class="wp-te"><th scope="row">て-form</th><td class="wp-form" colspan="2">' + formHtml(f[6][0], readings) + '</td></tr></tbody></table>');
+      }
+      return html;
+    }
+    const phoneSheet = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+    function openWordPanel(row) {
+      closeWordPanel();
+      closePop();
+      if (popBlocked() || !row) return;
+      panel = document.createElement('div');
+      panel.className = 'word-panel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Word details');
+      panel.innerHTML = wordPanelHtml(row);
+      panelRow = row;
+      panelBtn = row.querySelector('.row-info-btn');
+      if (panelBtn) panelBtn.setAttribute('aria-expanded', 'true');
+      row.classList.add('wp-selected');
+      if (phoneSheet.matches) {
+        panelScrim = document.createElement('div');
+        panelScrim.className = 'wp-scrim';
+        document.body.appendChild(panelScrim);
+        panel.classList.add('wp-sheet');
+        document.body.appendChild(panel);
+      } else {
+        // Beside the table card, its top level with the row; over the card's
+        // trailing edge when the window has no room beside it.
+        document.body.appendChild(panel);
+        const card = (row.closest('section') || row.closest('table')).getBoundingClientRect();
+        const r = row.getBoundingClientRect();
+        const w = panel.offsetWidth, h = panel.offsetHeight;
+        const left = card.right + 12 + w <= window.innerWidth - 12 ? card.right + 12 : Math.max(12, Math.min(card.right, window.innerWidth - 12) - w - 12);
+        const top = Math.max(12, Math.min(r.top, window.innerHeight - h - 12));
+        panel.style.left = (left + window.scrollX) + 'px';
+        panel.style.top = (top + window.scrollY) + 'px';
+      }
+      // A long form never breaks mid-word: if the forms don't fit, set
+      // them a step smaller, and failing that stack polite over plain.
+      const forms = panel.querySelector('.wp-forms');
+      if (forms && forms.scrollWidth > forms.parentNode.clientWidth) {
+        forms.classList.add('wp-forms-tight');
+        if (forms.scrollWidth > forms.parentNode.clientWidth) forms.classList.add('wp-forms-stack');
+      }
+    }
+    function panelHasDetails(row) {
+      return !!(row && row.querySelector('.row-info-btn'));
     }
     document.addEventListener('click', function (event) {
-      const info = event.target.closest && event.target.closest('.row-info-btn');
-      if (info) {
+      const t = event.target;
+      if (panel && t.closest) {
+        if (t.closest('.wp-done') || t.closest('.wp-scrim')) { closeWordPanel(); return; }
+        const w = t.closest('.wp-word');
+        if (w) { const ro = panel.querySelector('.wp-romaji'); if (ro.textContent) ro.hidden = !ro.hidden; return; }
+        if (t.closest('.word-panel')) return;
+      }
+      const info = t.closest && t.closest('.row-info-btn');
+      const meaning = !info && t.closest && !t.closest('button') && t.closest('.vocab .meaning-cell');
+      const row = (info || meaning) && (info || meaning).closest('tr');
+      if (row && panelHasDetails(row)) {
         event.stopPropagation();
-        if (popOwner === info) closePop(); else openInfoPop(info);
+        if (panelRow === row) closeWordPanel(); else openWordPanel(row);
         return;
       }
       const el = event.target.closest && event.target.closest(BADGE_SEL);
@@ -2988,10 +3064,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       }
       if (pop && !(event.target.closest && event.target.closest('.role-pop'))) closePop();
     });
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closePop(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { closePop(); closeWordPanel(); } });
     window.addEventListener('scroll', closePop, { passive: true, capture: true });
-    window.addEventListener('resize', closePop);
-    window.addEventListener('hashchange', closePop);
+    window.addEventListener('resize', function () { closePop(); closeWordPanel(); });
+    window.addEventListener('hashchange', function () { closePop(); closeWordPanel(); });
     if (window.matchMedia) {
       const canHover = window.matchMedia('(hover: hover)');
       document.addEventListener('mouseover', function (event) {
@@ -3006,3 +3082,4 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   });
 })();
+      if (panel) closeWordPanel();
