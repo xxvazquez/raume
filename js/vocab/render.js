@@ -897,9 +897,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // row.infoNote -- a phrase the word lives in (のどがかわく: to get
   // thirsty), or a kanji's other word. It's Japanese, so it never sits in
   // the English column: one plain line behind the row's ⓘ (and under a
-  // kanji's meaning in its sheet).
+  // kanji's meaning in its sheet). Every kanji in it carries its reading as
+  // {足|た}りる, shown as furigana (withFurigana); the ⓘ copies the line's
+  // markup from the hidden span.
   function infoNote(row) {
-    return row.infoNote ? '<span class="info-note" data-note="' + esc(row.infoNote) + '"><span class="visually-hidden">' + esc(row.infoNote) + '</span></span>' : '';
+    return row.infoNote ? '<span class="info-note" data-note=""><span class="visually-hidden">' + withFurigana(row.infoNote) + '</span></span>' : '';
   }
   // forms[0] is the plain/dictionary form, forms[1] the polite (-masu) form --
   // tag each so CSS can tint the two consistently down the Japanese column
@@ -1113,7 +1115,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<div class="ks-grab" aria-hidden="true"></div>' +
       '<div class="ks-top"><span class="ks-char" lang="ja">' + esc(ch) + '</span>' +
       '<div class="ks-title"><h2 class="ks-meaning" id="kanjiSheetTitle">' + esc(row.english) + '</h2>' +
-      (row.enNote || row.infoNote ? '<p class="ks-note">' + esc(row.enNote || row.infoNote) + '</p>' : '') + knownButtonHtml(row.id) + '</div>' +
+      (row.enNote ? '<p class="ks-note">' + esc(row.enNote) + '</p>' : row.infoNote ? '<p class="ks-note" lang="ja">' + withFurigana(row.infoNote) + '</p>' : '') + knownButtonHtml(row.id) + '</div>' +
       speakButton(jpSpokenOf(row.jp)) +
       '<button type="button" class="ks-close" aria-label="Close">' + CLOSE_ICON + '</button></div>' +
       cardHead('readings') + '<div class="ks-card">' +

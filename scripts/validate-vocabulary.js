@@ -368,3 +368,20 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   }));
   console.log("Main verb validation passed: " + marked + " sentences mark their verb.");
 }
+
+// A row's infoNote is Japanese with English after it, so every kanji in it
+// needs its furigana ({足|た}りる); and an enNote stays English.
+{
+  let notes = 0;
+  tableList.forEach(t => t.rows.forEach(row => {
+    if (row.enNote && japanesePattern.test(row.enNote)) {
+      console.error("Note validation failed: enNote is English only, Japanese goes in infoNote (" + row.id + ")."); process.exit(1);
+    }
+    if (!row.infoNote) return;
+    if (/[一-鿿々]/.test(row.infoNote.replace(/\{[^|}]+\|[^}]+\}/g, ""))) {
+      console.error("Note validation failed: a kanji in infoNote has no {kanji|reading} (" + row.id + ")."); process.exit(1);
+    }
+    notes++;
+  }));
+  console.log("Note validation passed: " + notes + " info notes, every kanji with its reading.");
+}

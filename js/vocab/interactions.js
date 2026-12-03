@@ -2928,7 +2928,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       badges.forEach(function (b) {
         const line = document.createElement('div');
         line.className = 'role-pop-line';
-        if (b.dataset.pattern || b.dataset.note) { line.textContent = b.dataset.pattern || b.dataset.note; pop.appendChild(line); return; } // a sentence's pattern or a row's note: words only
+        if (b.dataset.pattern) { line.textContent = b.dataset.pattern; pop.appendChild(line); return; } // a sentence's pattern: words only
+        if (b.dataset.note != null) { line.innerHTML = b.firstElementChild.innerHTML; pop.appendChild(line); return; } // a row's note, with its furigana (render.js infoNote)
         if (b.dataset.level) {
           line.className = 'role-pop-line role-pop-level';
           line.lang = 'en';
