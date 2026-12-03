@@ -263,7 +263,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var na = row.adj === 'na';
     var glyph = na ? 'な' : 'い';
     // row.usageNote: a regular adjective with a usage trap (多い never goes
-    // right before a noun) -- still a static badge, but the ⓘ popover reads
+    // right before a noun) -- still a static badge, but the word's panel reads
     // the note off it.
     if (!row.adjNote) {
       return '<span class="adj-badge ' + (na ? 'adj-badge-na' : 'adj-badge-i') + '" data-badge="' + glyph + '"' +
@@ -319,7 +319,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // and い -> わ: 買い -> 買わ), する verbs give しない and 来る gives 来(こ)ない;
   // ある is the one u-verb exception (ない). The plain past is the て-form
   // with た / だ (行った, 泳いだ), and なかった is ない's past.
-  // Shown in the row's ⓘ, one per line.
+  // Shown in the word's panel, polite beside plain.
   var TE_GODAN = { 'い': 'って', 'ち': 'って', 'り': 'って', 'み': 'んで', 'び': 'んで', 'に': 'んで', 'き': 'いて', 'ぎ': 'いで', 'し': 'して' };
   var A_ROW = { 'い': 'わ', 'き': 'か', 'ぎ': 'が', 'し': 'さ', 'ち': 'た', 'に': 'な', 'び': 'ば', 'み': 'ま', 'り': 'ら' };
   function verbForms(row) {
@@ -352,7 +352,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.verbForms = verbForms;
   function verbFormsNote(row) {
     var forms = verbForms(row);
-    return forms ? '<span class="verb-forms-note" data-forms="' + esc(JSON.stringify(forms)) + '"><span class="visually-hidden">' +
+    // data-now: the polite and plain present (あります / ある), the forms
+    // table's first row -- verbForms itself starts at the negative.
+    var now = forms && [forms[0][0].replace(/ません$/, 'ます'), jpPlain(row.forms[0].jp)];
+    return forms ? '<span class="verb-forms-note" data-forms="' + esc(JSON.stringify(forms)) + '" data-now="' + esc(JSON.stringify(now)) + '"><span class="visually-hidden">' +
       esc(forms.map(function (f) { return f[1] + ': ' + f[0]; }).join(', ')) + '</span></span>' : '';
   }
   function verbNote(row) {
@@ -460,16 +463,20 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // pinned to the Meaning cell's right edge (see css/site.css), instead of
   // flowing inline after the text at a position that drifts with its length.
   // A row with grammar to explain (verb group, adjective type, the particles
-  // it takes) gets one ⓘ instead of a strip of capsules beside the meaning:
-  // tapping it opens the popover listing every one of them
-  // (js/vocab/interactions.js openInfoPop). The English keeps the width.
+  // it takes, its forms, a sentence's pattern, a phrase it lives in) gets one
+  // quiet chevron; it and the English beside it open the word's panel
+  // (js/vocab/interactions.js openWordPanel). A row with nothing more to say
+  // gets no control at all -- the JLPT level alone isn't worth one.
   var INFO_ICON = '<i class="ic ic-info" aria-hidden="true"></i>';
   function rowInfoButton() {
-    return '<button type="button" class="row-info-btn" aria-label="Details" aria-expanded="false">' + INFO_ICON + '</button>';
+    return '<button type="button" class="row-info-btn" aria-label="Details" aria-expanded="false"><i class="ic ic-disclose" aria-hidden="true"></i></button>';
+  }
+  function hasDetails(badges) {
+    return /data-(badge|pattern|note|forms)=/.test(badges || '');
   }
   // Hide row lives in the row's hold menu (js/vocab/interactions.js), as
   // iOS keeps an occasional action in a context menu: an eye on every row
-  // crowded the ⓘ under 44pt and took width from the English.
+  // crowded the chevron under 44pt and took width from the English.
   function rowActions(vocabId, hasInfo) {
     return '<span class="row-actions">' + flashcardToggle(vocabId) + (hasInfo ? rowInfoButton() : '') + '</span>';
   }
@@ -484,14 +491,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // stays out of sorting and search; anything a badge needs to explain opens
   // in a popover on click (js/vocab/interactions.js), not a permanent line
   // under the meaning.
-  // The badges stay in the row (hidden -- .row-badges) as the data the ⓘ
-  // popover reads, and still reach a screen reader through their labels.
+  // The badges stay in the row (hidden -- .row-badges) as the data the word
+  // panel reads, and still reach a screen reader through their labels.
   // row.enNote is context for the meaning ("before a noun"), set apart under
   // it in small grey -- read, never typed as part of a flashcard answer.
   function meaningCell(english, vocabId, badges, note, lead) {
     return '<td><div class="meaning-cell">' + (lead || '') + '<span class="meaning-text">' + esc(english) +
       (note ? ' <span class="meaning-note">' + esc(note) + '</span>' : '') + '</span>' +
-      (badges ? '<span class="row-badges">' + badges + '</span>' : '') + rowActions(vocabId, !!badges) + '</div></td>';
+      (badges ? '<span class="row-badges">' + badges + '</span>' : '') + rowActions(vocabId, hasDetails(badges)) + '</div></td>';
   }
   // The particles a verb (or a な-adjective like 好き) takes -- row.particles is
   // [{ p: 'を', role: 'what you eat' }]. Each is a small blue chip (the app's
@@ -873,9 +880,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // counters, numbers, dates) counted as N5. A word the lists leave out
   // (most foods, city names) is 0 -- "not on the JLPT lists", said as
   // plainly as a level, never left blank or guessed. On the row it's data
-  // for the Level filter and the search's "n4" / "n0"; to the eye it's the
-  // last line of the row's ⓘ -- so every row has one, like the ⓘ on every
-  // row of an iOS list ("details of this item").
+  // for the Level filter and the search's "n4" / "n0" -- never shown on
+  // the row or in its panel.
   function jlptLevel(row) {
     var n = Number(row && row.jlpt);
     return n >= 1 && n <= 5 ? n : 0;
@@ -889,16 +895,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<span class="level-note" data-level="' + n + '"><span class="visually-hidden">(' + (n ? 'JLPT N' + n : 'not on the JLPT lists') + ')</span></span>';
   }
   // row.pattern -- the grammar a sentence row shows ("な-adjective
-  // + な + noun"). An explanation, so it waits behind the row's ⓘ with the
+  // + な + noun"). An explanation, so it waits in the word's panel with the
   // other grammar notes instead of crowding the English under the sentence.
   function patternBadge(row) {
     return row.pattern ? '<span class="pattern-note" data-pattern="' + esc(row.pattern) + '"><span class="visually-hidden">' + esc(row.pattern) + '</span></span>' : '';
   }
   // row.infoNote -- a phrase the word lives in (のどがかわく: to get
   // thirsty), or a kanji's other word. It's Japanese, so it never sits in
-  // the English column: one plain line behind the row's ⓘ (and under a
+  // the English column: one plain line in the word's panel (and under a
   // kanji's meaning in its sheet). Every kanji in it carries its reading as
-  // {足|た}りる, shown as furigana (withFurigana); the ⓘ copies the line's
+  // {足|た}りる, shown as furigana (withFurigana); the panel copies the line's
   // markup from the hidden span.
   function infoNote(row) {
     return row.infoNote ? '<span class="info-note" data-note=""><span class="visually-hidden">' + withFurigana(row.infoNote) + '</span></span>' : '';

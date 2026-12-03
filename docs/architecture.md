@@ -15,7 +15,7 @@
   `style="…"` attributes are blocked, and the smoke test asserts there are zero
   of them. All positioning and styling goes through CSS classes. `img-src` also
   allows `data:` so uploaded table icons can be data URLs — and so the
-  repeated row icons (speaker, ⓘ, hide, add) can be CSS masks: each is one
+  repeated row icons (speaker, chevron, hide, add) can be CSS masks: each is one
   empty `<i class="ic ic-…">` drawn by a data-URL `mask` in `currentColor`
   (`css/site.css` `.ic`), not an inline `<svg>` per row, so a row's element
   count stays low; the smoke test fails on an `<svg>` back inside a table row.
@@ -844,7 +844,7 @@ row): an `adj: "i"` reading must end in い; a `な`-adjective whose reading end
 (`REGULAR_II_ADJECTIVES`). A mis-tagged adjective fails the check instead of
 shipping a wrong badge. An optional `usageNote` (多い, 古い, 遊ぶ) is a usage trap on a
 regular adjective or verb — on a word it needs an `adj`; it keeps the plain
-badge and shows in the ⓘ popover.
+badge and shows in the word's panel.
 
 An optional `jlpt` (5 = N5 … 1 = N1) is the word's JLPT level, assigned from
 the Tanos / Waller lists (via the open `yomitan-jlpt-vocab` data, matched by
