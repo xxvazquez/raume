@@ -565,7 +565,7 @@ PICT = {
 
 # ── pictures ───────────────────────────────────────────────
 # A list row leads with one of raume's own drawings, never an emoji: the
-# Pictures game's style (data/pictures.js) -- flat soft fills on a 100-unit
+# kit's own style -- flat soft fills on a 100-unit
 # square, a hairline only on white shapes, a faint ground shadow; raume
 # puts them on the same pale ground square. lst() draws any lead named
 # here; render() stops on an emoji.

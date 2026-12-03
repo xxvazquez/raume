@@ -19,9 +19,8 @@ window.RaumeStudy.flashcards.store = (function () {
   // 行って), jp-vn its plain set (ない, た, なかった). Two cards, not one, so
   // the newer plain forms keep their own schedule. Verbs only, off until
   // switched on.
-  // pi-ro: a word's drawing (data/pictures.js) -> the word in romaji, as
-  // English -> Romaji asks it -- only for a word with a picture of its own
-  // (not a synonym sharing its twin's), off until switched on.
+  // pi-ro: Picture -> Romaji, retired with the drawings. It stays a known
+  // direction so its saved cards and history load; no word offers it.
   var DIRECTIONS = ["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   // Off until switched on, and sent up apart from the rest: an account whose

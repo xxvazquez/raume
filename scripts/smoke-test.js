@@ -3840,16 +3840,6 @@ async function main() {
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
   check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
-  check("a word with a drawing shows it over the answer once checked (never on a Picture card, whose prompt it is)", (() => {
-    const progress = document.querySelector(".fc-review-progress");
-    const view = document.querySelector(".fc-stage-pic");
-    if (progress && progress.dataset.direction === "pi-ro") return !view;
-    const prompt = document.querySelector(".fc-review-card .fc-prompt");
-    const vi = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
-    const plain = prompt ? prompt.textContent.replace(/\s+/g, "") : "";
-    const entry = Object.values(vi).find(e => e.pictureKey && plain && (e.jpPlain === plain || e.englishDisplay === plain));
-    return entry ? !!(view && view.querySelector("svg *")) : true;
-  })());
   check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English the romaji (or a bare kanji's kana reading) sits right under the word, with no extra line in the answer; the meaning line under the answer for the other three directions", (() => {
     const direction = ((document.querySelector(".fc-review-progress") || {}).dataset || {}).direction || "";
     if (direction === "jp-en") {
@@ -4893,16 +4883,16 @@ async function main() {
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
     return opened && !document.querySelector(".htp-host");
   })());
-  check("How to play covers every puzzle and game, each Sentences exercise and Pictures' Type it: two or three steps, each a drawing with a title and one line", (() => {
+  check("How to play covers every puzzle and game, each Sentences exercise: two or three steps, each a drawing with a title and one line", (() => {
     const htp = window.RaumeStudy.flashcards.howToPlay, box = document.createElement("div");
-    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["pictures"], ["pictures", { answer: "type" }], ["kanatiles"], ["speedsort"], ["wordchain"],
+    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["kanatiles"], ["speedsort"], ["wordchain"],
       ["sentences", { exercise: "build" }], ["sentences", { exercise: "particles" }], ["sentences", { exercise: "verbform" }], ["sentences", { exercise: "meaning" }]];
     return cases.every(([m, o]) => {
       box.innerHTML = htp.sheetHtml(m, o);
       const st = [...box.querySelectorAll(".htp-step")];
       return st.length >= 2 && st.length <= 3 && st.every(s => s.querySelector(".htp-ill").children.length && s.querySelector(".htp-step-title").textContent && s.querySelector(".htp-step-desc").textContent)
         && !box.querySelector("[style]");
-    }) && !!htp.sheetHtml("pictures", {}).match(/<svg/);
+    });
   })());
   check("a Romaji puzzle's cells skip the Japanese IME hint",
     xw.state.script === "romaji"
@@ -5248,7 +5238,7 @@ async function main() {
     const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
-    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|pictures|kanatiles|speedsort|wordchain|sentences"
+    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|kanatiles|speedsort|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
       && /Pair words and meanings/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
       && puzzlesTiled && tiled("#fcPanelGames");
@@ -6109,125 +6099,6 @@ async function main() {
   xwSource("flashcards");
   xwPick("mode", "listening");
 
-  console.log("Flashcards: Pictures");
-  const picT = window.RaumeStudy.data.vocabularyTables;
-  const picIds = ["Fruits", "Vegetables"].map(n => picT.find(t => t.title === n).id);
-  xwPick("mode", "pictures");
-  xwSource(picIds);
-  check("Pictures plays only words with a picture, loanwords (バナナ) included, one word per picture (a synonym borrows its twin's), and has no Script row", (() => {
-    const pics = window.RaumeStudy.data.pictures;
-    xwSetup();
-    const noScript = !document.querySelector('#fcPanelGames .fc-gs-pick[data-pick="script"]');
-    const pool = xw.state.poolCount;
-    xwStart();
-    const words = xw.state.puzzle.placements;
-    const want = picIds.reduce((n, id) => n + picT.find(t => t.id === id).rows.filter(r => pics[r.id]).length, 0);
-    return noScript && pool === want && want >= 20 && xw.pictureKey("v0034") === "v0034" && xw.pictureKey("v1632") === "v0786"
-      && words.every(w => pics[w.pic]) && new Set(words.map(w => w.pic)).size === words.length;
-  })());
-  check("the Pictures setup says how many of Words from's words have pictures: all of Fruits + Vegetables, only some once Numbers joins", (() => {
-    xwSetup();
-    const line = () => (document.querySelector("#fcPanelGames .fc-gs-count") || {}).textContent;
-    const all = line();
-    xwSource(picIds.concat(picT.find(t => t.title === "Numbers").id));
-    xwSetup();
-    const some = line(), m = /^(\d+) of these (\d+) words have pictures\.$/.exec(some || "");
-    xwSource(picIds);
-    return /^All \d+ words have pictures\.$/.test(all || "") && !!m && Number(m[1]) < Number(m[2]);
-  })());
-  check("a verb plays in Pictures in its dictionary form only: 食べる with its furigana, never \"食べる / 食べます\"", (() => {
-    const html = xw.pictureWordHtml({ id: "v0139", answer: "たべる" });
-    const box = document.createElement("div");
-    box.innerHTML = html;
-    return xw.pictureKey("v0139") === "v0139" && !!box.querySelector("ruby, rt") && box.textContent.includes("食") && !/[/]|ます/.test(box.textContent);
-  })());
-  const picBoard = () => document.querySelector("#fcPanelGames .fc-pics");
-  const picCur = () => xw.state.puzzle.questions[Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]) - 1];
-  check("a Pictures question: What's this? is the picture and four Japanese words (as written, no romaji), Find it the word and four pictures; both kinds in a game, the English hidden until answered", (() => {
-    const q = picCur(), b = picBoard(), en = b.querySelector(".fc-pic-en");
-    const shape = q.kind === "name"
-      ? !!b.querySelector(".fc-pic-big svg path") && b.querySelectorAll(".fc-pic-name").length === 4 && !b.querySelector(".fc-pic-opt")
-      : b.querySelectorAll(".fc-pic-opt svg path").length >= 4 && b.querySelectorAll(".fc-pic-opt").length === 4 && !!b.querySelector(".fc-pic-word").textContent && !b.querySelector(".fc-pic-big");
-    const kinds = xw.state.puzzle.questions.map(x => x.kind);
-    const noRomaji = [...b.querySelectorAll(".fc-pic-name, .fc-pic-word")].every(el => !/[a-z]/i.test(el.textContent));
-    return shape && noRomaji && en.classList.contains("fc-pic-veiled") && en.getAttribute("aria-hidden") === "true" && kinds.includes("name") && kinds.includes("find")
-      && xw.state.puzzle.questions.every(x => x.choices.length === 4 && x.choices.includes(x.word) && new Set(x.choices.map(c => c.pic)).size === 4)
-      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
-  })());
-  check("a wrong pick marks it and the right one, then shows the English and waits for Next", (() => {
-    const q = picCur(), b = picBoard();
-    const wrong = q.choices.findIndex(c => c !== q.word), right = q.choices.indexOf(q.word);
-    b.querySelector('.fc-ls-choice[data-i="' + wrong + '"]').click();
-    return b.querySelector('.fc-ls-choice[data-i="' + wrong + '"]').classList.contains("fc-ls-chosen-wrong")
-      && b.querySelector('.fc-ls-choice[data-i="' + right + '"]').classList.contains("fc-mt-right")
-      && !b.querySelector(".fc-pic-en").classList.contains("fc-pic-veiled") && b.querySelector(".fc-pic-en").textContent === q.word.clue
-      && !b.querySelector(".fc-ls-next").hidden;
-  })());
-  check("a finished Pictures game is logged as a pictures run, each miss listed with its picture", (() => {
-    picBoard().querySelector(".fc-ls-next").click();
-    let g = 0;
-    while (picBoard().querySelector(".fc-ls-choice:not(:disabled)") && g++ < 60) {
-      const q = picCur();
-      picBoard().querySelector('.fc-ls-choice[data-i="' + q.choices.findIndex(c => c !== q.word) + '"]').click();
-      picBoard().querySelector(".fc-ls-next").click();
-    }
-    const n = xw.state.puzzle.questions.length;
-    const last = window.RaumeStudy.flashcards.puzzleRuns.live("pictures").pop();
-    return !!picBoard().querySelector(".fc-mt-done") && !!last && last.n === n && last.right === 0 && last.missed.length === n
-      && picBoard().querySelectorAll(".fc-pic-thumb svg path").length >= n;
-  })());
-  check("the setup screen's How to play row opens this style's sheet (Pictures: its two steps), Done closes it", (() => {
-    xwSetup();
-    xwPanel().querySelector("#fcGsHowto").click();
-    const sheet = document.querySelector(".htp-host");
-    const ok = !!sheet && sheet.querySelector(".htp-name").textContent === "Pictures" && sheet.querySelectorAll(".htp-step").length === 2
-      && sheet.querySelectorAll(".htp-pic svg").length >= 2;
-    document.getElementById("htpDone").click();
-    return ok && !document.querySelector(".htp-host");
-  })());
-  check("Pictures › Answer › Type it: an Answer row on the setup screen (Pictures only), then every question a picture over one field", (() => {
-    xwSetup();
-    const row = xwPanel().querySelector('.fc-gs-pick[data-pick="answer"]');
-    if (!row || !/Pick from four/.test(row.textContent)) return false;
-    xwPick("answer", "type");
-    xwStart();
-    const b = picBoard();
-    return xw.state.answer === "type" && xw.state.puzzle.typed === true && xw.state.puzzle.questions.every(x => x.kind === "type")
-      && !!b.querySelector(".fc-pic-big svg path") && !!b.querySelector(".fc-pic-form .fc-pic-field") && !b.querySelector(".fc-ls-choice")
-      && b.querySelector(".fc-pic-en").classList.contains("fc-pic-veiled") && b.querySelector(".fc-pic-en").getAttribute("aria-hidden") === "true"
-      && b.querySelector(".fc-pic-said").classList.contains("fc-pic-veiled")
-      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
-  })());
-  check("...the word's romaji, its kana or the word as written is right (Right, the word and its English show, and it moves on); anything else is Not quite with Next", (() => {
-    const b = picBoard(), field = () => b.querySelector(".fc-pic-field"), form = () => b.querySelector(".fc-pic-form");
-    const send = text => { field().value = text; form().dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })); };
-    const q = picCur(), e = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex()[q.word.id];
-    const ok = xw.picTypedRight(q.word, e.romajiDisplay.split(" / ")[0]) && xw.picTypedRight(q.word, e.jpReading)
-      && xw.picTypedRight(q.word, String(e.jpPlain).split(" / ")[0]) && !xw.picTypedRight(q.word, "zzz");
-    send(e.romajiDisplay.split(" / ")[0]);
-    const right = b.querySelector(".fc-pic-q .fc-ss-count").textContent === "Right" && form().classList.contains("fc-pic-form-right")
-      && !b.querySelector(".fc-pic-said.fc-pic-veiled") && !b.querySelector(".fc-pic-en").hasAttribute("aria-hidden")
-      && b.querySelector(".fc-pic-en").textContent === q.word.clue && b.querySelector(".fc-ls-next").hidden;
-    return ok && right;
-  })());
-  await new Promise(r => setTimeout(r, 1400));
-  check("...a miss says Not quite and waits; Enter (the form again) goes on, the same field staying", (() => {
-    const b = picBoard(), field = b.querySelector(".fc-pic-field"), form = b.querySelector(".fc-pic-form");
-    const before = Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]);
-    field.value = "zzz";
-    form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    const missed = b.querySelector(".fc-pic-q .fc-ss-count").textContent === "Not quite" && !b.querySelector(".fc-ls-next").hidden && field.readOnly;
-    form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    const after = Number(document.querySelector("#fcPanelGames #fcLsCount").textContent.split(" / ")[0]);
-    return before === 2 && missed && after === 3 && b.querySelector(".fc-pic-field") === field && field.value === "" && !field.readOnly;
-  })());
-  xwPick("answer", "choose");
-  // That game missed every word on purpose: clear it, so its misses don't
-  // crowd Tricky words for the checks below. Then back on Listening, where
-  // the stats checks expect to start.
-  window.RaumeStudy.flashcards.puzzleRuns.reset("pictures");
-  xwPick("mode", "listening");
-
   console.log("Flashcards: Puzzle and game stats");
   const pr = window.RaumeStudy.flashcards.puzzleRuns;
   check("stats count each style on its own: played, a day streak, and a best measured per pair / word or as accuracy", (() => {
@@ -6262,7 +6133,7 @@ async function main() {
     const sel = document.getElementById("fcStMode");
     const segs = [...sel.options].map(o => o.textContent);
     return !panel.hidden && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Game stats"
-      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Pictures|Kana tiles|Speed sort|Word chain|Sentences"
+      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Kana tiles|Speed sort|Word chain|Sentences"
       && sel.value === "listening" && panel.querySelector(".fc-st-modes .fc-xw-title-text").textContent === "Listening"
       && /accuracy/.test(panel.querySelector(".fc-st-hero").textContent) && /Reset Listening stats/.test(panel.textContent);
   })());
@@ -6345,7 +6216,7 @@ async function main() {
     const labels = [...g.querySelectorAll(".fc-stat-label")].map(l => l.textContent);
     const row = g.querySelector(".fc-pz-row");
     const name = row.querySelector(".fc-pz-what").firstChild.textContent;
-    return labels.join("|") === "Games played|This week" && /^(Match|Listening|Pictures|Kana tiles|Odd one out|Speed sort|Word chain)$/.test(name)
+    return labels.join("|") === "Games played|This week" && /^(Match|Listening|Kana tiles|Odd one out|Speed sort|Word chain)$/.test(name)
       && /^(\d+ \/ \d+|\d+:\d\d\.\d)$/.test(row.querySelector(".fc-pz-how").textContent)
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());
@@ -6488,22 +6359,22 @@ async function main() {
       && document.querySelectorAll("#fcPanelSettings .set-info").length >= 3 && shown && foot.hidden;
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
-  check("all 9 directions are offered as a setting", dirChecks.length === 9);
-  check("Study directions read as iOS Settings: five groups by what the card shows, each row one line -- its name and a switch, no arrows, no subtitle", (() => {
+  check("all 8 studyable directions are offered as a setting", dirChecks.length === 8);
+  check("Study directions read as iOS Settings: four groups by what the card shows, each row one line -- its name and a switch, no arrows, no subtitle", (() => {
     const heads = [...document.querySelectorAll("#fcPanelSettings .set-head")].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
-    return ["Japanese word", "Romaji", "English meaning", "Verbs", "Pictures"].every((h, i) => heads[i] === h)
-      && rows.length === 9 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))
+    return ["Japanese word", "Romaji", "English meaning", "Verbs"].every((h, i) => heads[i] === h) && heads[4] !== "Pictures"
+      && rows.length === 8 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))
       && !/→/.test(rows.map(r => r.textContent).join(""));
   })());
-  check("the four typed ones are on by default, the two written ones, verb forms and pictures off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^pi-ro$/.test(cb.dataset.direction)));
+  check("the four typed ones are on by default, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
   check("the last direction can't be turned off: its tick comes back with a note",
     document.getElementById("fcDirError").hidden === false
     && [...document.querySelectorAll(".fc-dir-checkbox")].filter(cb => cb.checked).length === 1);
-  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !/^en-w|^pi-ro$/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
+  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !/^en-w/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
   document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]').checked = false;
   fcChange(document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]'));
   await flush();
@@ -6720,18 +6591,6 @@ async function main() {
       && fc.directionsForEntry(beerEntry).indexOf("jp-vf") === -1 && fc.directionsForEntry(beerEntry).indexOf("jp-vn") === -1
       && labels["jp-vf"] === "Polite form" && labels["jp-vn"] === "Plain form";
   })());
-  check("Picture → Romaji (pi-ro): a word with its own drawing gets one, shown as its picture and checked as English → Romaji with the English in the reveal; a synonym sharing its twin's drawing (じどうしゃ -> 車) gets none", (() => {
-    const vi = window.RaumeStudy.flashcards.vocabIndex, labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
-    const car = vocabIndex.v0786, jidousha = vocabIndex.v1632;
-    const view = vi.cardView(car, { direction: "pi-ro", reps: 0 });
-    const prompt = fc.promptFor(view.entry, view.direction);
-    return car.pictureKey === "v0786" && fc.directionsForEntry(car).indexOf("pi-ro") !== -1
-      && !!jidousha && jidousha.pictureKey === "" && fc.directionsForEntry(jidousha).indexOf("pi-ro") === -1
-      && view.direction === "en-ro" && /fc-prompt-pic/.test(prompt.html) && /<svg class="fc-pic"/.test(prompt.html) && !/kuruma|くるま|車/.test(prompt.html)
-      && fc.checkAnswer(view.entry, "en-ro", "kuruma") && !fc.checkAnswer(view.entry, "en-ro", "car")
-      && labels["pi-ro"] === "Name the picture" && window.RaumeStudy.flashcards.store.isOptInDirection("pi-ro")
-      && vi.cardView(car, { direction: "en-ro", reps: 0 }).entry === car;
-  })());
   check("each Verb → form card asks a different form of its own set each review, checked as romaji (行く: polite past negative, then 行って; plain: 行かない, 行った)", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
     const iku = Object.values(vocabIndex).find(e => e.romajiDisplay === "iku / ikimasu");
@@ -6750,7 +6609,7 @@ async function main() {
       && kuru.entry.jpReading === "きて" && fc.checkAnswer(kuru.entry, "jp-ro", "kite")
       && vi.cardView(iku, { direction: "jp-en", reps: 2 }).entry === iku;
   })());
-  check("a kana word offers the typed four, kana writing (no kanji to write) and, drawn, its picture card", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "pi-ro"]));
+  check("a kana word offers the typed four, kana writing (no kanji to write), never a retired picture card", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr"]));
   check("the jp-en/jp-ro prompt for a word entry carries a speaker button keyed to its reading", (() => {
     const prompt = fc.promptFor(beerEntry, "jp-en");
     return prompt.lang === "ja" && /class="jp-speak-btn" data-jp-speak="[^"]+"/.test(prompt.html);

@@ -176,9 +176,9 @@ for (const table of tableList) {
 }
 console.log("こそあど validation passed.");
 
-// Directions & Position's pictures (js/vocab/render.js directionsCell) are
+// Directions & Position's view (js/vocab/render.js directionsCell) is
 // keyed by romaji: each of the 14 positions and 4 directions once, so no
-// picture goes missing and none shows twice.
+// tile goes missing and none shows twice.
 for (const table of tableList) {
   if (table.view !== "directions") continue;
   const keys = table.rows.map(row => (row.romaji || "").replace(/ō/g, "o"));

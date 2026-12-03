@@ -1847,8 +1847,8 @@ body.icon-picker-open { overflow: hidden; }
 .rn-lead { text-align: center; padding-top: 2px; }
 .rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
 .rn-lead.rn-em.rn-em-long { font-size: 13px; line-height: 26px; white-space: nowrap; }
-/* A row's picture (note_kit PICS): the Pictures game's drawings at list-icon
-   size, on the picture ground in dark. */
+/* A row's picture (note_kit PICS): the note kit's own drawings at
+   list-icon size, on the picture ground in dark. */
 .rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
 .rn-lead.rn-num {
@@ -3432,10 +3432,6 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 /* Months of the Year: the month's name where a day has its date, a step
    down so September fits a phone's third of the card. */
 .cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
-/* Each month's season sign over its name, the Pictures well (--pic-ground)
-   as in Transport's tiles. */
-.mon-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
-body.hide-english .mon-pic { visibility: hidden; }
 .cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
 /* An irregular reading in the calendar: its date, reading and kanji in the
@@ -3695,9 +3691,8 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
    its reading and kanji; then "Compass" and the four directions placed as
    on a compass (four columns each) round the needle in the middle, both
    the tbody's own ::before / ::after so no row is added. The compass
-   starts at row 5, under the 14 words' four rows. A picture is raume's own
-   drawing in the Pictures style, a CSS background (--dir-img, .dir-ue ...),
-   so a row never carries an inline <svg>. */
+   starts at row 5, under the 14 words' four rows. Its drawings are
+   retired: --dir-img is unset until the view comes back. */
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="directions"] .vocab tbody {
     grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 auto;
@@ -3740,9 +3735,7 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
 /* The words hang from the picture, a reading line kept even when a word
    has none (まんなか), so the words in a row line up whatever a tap opens
    under them. */
-/* The picture: raume's own drawing (the Pictures style -- a blue box and a
-   red ball, a table, a sign, houses, a river) in the picture well, as every
-   other picture in raume sits. */
+/* The picture's well; its drawings (--dir-img) are retired. */
 .dir-pic {
   flex: none; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 12px;
   background: var(--pic-ground) var(--dir-img) center / 100% 100% no-repeat;
@@ -3787,20 +3780,6 @@ body.hide-english .shape-en { visibility: hidden; }
 body.hide-furigana .dir-rd,
 body.hide-japanese .dir-rd, body.hide-japanese .dir-jp, body.hide-japanese .dir-ro,
 body.hide-english .dir-pic { visibility: hidden; }
-.dir-ue { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M32 50l9 -9h28l-9 9Z%22 fill=%22%238fb0c6%22/%3E%3Cpath d=%22M60 50l9 -9v28l-9 9Z%22 fill=%22%23557a94%22/%3E%3Crect x=%2232%22 y=%2250%22 width=%2228%22 height=%2228%22 fill=%22%236f93ad%22/%3E%3Ccircle cx=%2251%22 cy=%2233%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2248.2%22 cy=%2230.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-shita { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2218%22 y=%2238%22 width=%2264%22 height=%227%22 rx=%222%22 fill=%22%235f7d95%22/%3E%3Crect x=%2224%22 y=%2245%22 width=%225%22 height=%2240%22 fill=%22%235f7d95%22/%3E%3Crect x=%2271%22 y=%2245%22 width=%225%22 height=%2240%22 fill=%22%235f7d95%22/%3E%3Ccircle cx=%2250%22 cy=%2277%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2247.2%22 cy=%2274.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-naka { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M30 46l9 -9h28l-9 9Z%22 fill=%22%233f5d74%22/%3E%3Ccircle cx=%2246%22 cy=%2252%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2243.2%22 cy=%2249.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3Crect x=%2230%22 y=%2256%22 width=%2228%22 height=%2228%22 fill=%22%236f93ad%22/%3E%3Cpath d=%22M58 56l9 -9v28l-9 9Z%22 fill=%22%23557a94%22/%3E%3Cpath d=%22M30 46v10h28v-10%22 fill=%22none%22 stroke=%22%23557a94%22 stroke-width=%221.5%22/%3E%3C/svg%3E"); }
-.dir-soto { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2225%22 y=%2244%22 width=%2232%22 height=%2230%22 fill=%22%23f4f1ea%22 stroke=%22%23d5d9df%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M22 45L41.0 28.0L60 45Z%22 fill=%22%237d8fa6%22/%3E%3Crect x=%2237.0%22 y=%2264%22 width=%228%22 height=%2210%22 fill=%22%238a7a6a%22/%3E%3Ccircle cx=%2276%22 cy=%2279%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2273.2%22 cy=%2276.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-mae { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M38 44l9 -9h26l-9 9Z%22 fill=%22%238fb0c6%22/%3E%3Cpath d=%22M64 44l9 -9v26l-9 9Z%22 fill=%22%23557a94%22/%3E%3Crect x=%2238%22 y=%2244%22 width=%2226%22 height=%2226%22 fill=%22%236f93ad%22/%3E%3Ccircle cx=%2238%22 cy=%2274%22 r=%2210%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2234.5%22 cy=%2270.5%22 r=%222.8%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-ushiro { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Ccircle cx=%2266%22 cy=%2236%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2263.2%22 cy=%2233.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3Cpath d=%22M30 46l9 -9h30l-9 9Z%22 fill=%22%238fb0c6%22/%3E%3Cpath d=%22M60 46l9 -9v30l-9 9Z%22 fill=%22%23557a94%22/%3E%3Crect x=%2230%22 y=%2246%22 width=%2230%22 height=%2230%22 fill=%22%236f93ad%22/%3E%3C/svg%3E"); }
-.dir-hidari { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2247%22 y=%2240%22 width=%226%22 height=%2246%22 rx=%222%22 fill=%22%238a7a6a%22/%3E%3Cpath d=%22M24 26H74V46H24L14 36Z%22 fill=%22%235f8fb0%22/%3E%3Cpath d=%22M38 36H62%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38 36l7 -6M38 36l7 6%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
-.dir-migi { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2247%22 y=%2240%22 width=%226%22 height=%2246%22 rx=%222%22 fill=%22%238a7a6a%22/%3E%3Cpath d=%22M26 26H76L86 36L76 46H26Z%22 fill=%22%235f8fb0%22/%3E%3Cpath d=%22M38 36H62%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M62 36l-7 -6M62 36l-7 6%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
-.dir-yoko { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M24 54l9 -9h26l-9 9Z%22 fill=%22%238fb0c6%22/%3E%3Cpath d=%22M50 54l9 -9v26l-9 9Z%22 fill=%22%23557a94%22/%3E%3Crect x=%2224%22 y=%2254%22 width=%2226%22 height=%2226%22 fill=%22%236f93ad%22/%3E%3Ccircle cx=%2272%22 cy=%2273%22 r=%229%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2268.8%22 cy=%2269.8%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-tonari { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2215%22 y=%2250%22 width=%2228%22 height=%2226%22 fill=%22%23f4f1ea%22 stroke=%22%23d5d9df%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M12 51L29.0 35.7L46 51Z%22 fill=%22%237d8fa6%22/%3E%3Crect x=%2225.0%22 y=%2266%22 width=%228%22 height=%2210%22 fill=%22%238a7a6a%22/%3E%3Crect x=%2257%22 y=%2250%22 width=%2228%22 height=%2226%22 fill=%22%23f4f1ea%22 stroke=%22%23d5d9df%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M54 51L71.0 35.7L88 51Z%22 fill=%22%235f8fb0%22/%3E%3Crect x=%2267.0%22 y=%2266%22 width=%228%22 height=%2210%22 fill=%22%238a7a6a%22/%3E%3C/svg%3E"); }
-.dir-aida { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%2210%22 y=%2260%22 width=%2224%22 height=%2224%22 rx=%222%22 fill=%22%236f93ad%22/%3E%3Crect x=%2266%22 y=%2260%22 width=%2224%22 height=%2224%22 rx=%222%22 fill=%22%236f93ad%22/%3E%3Ccircle cx=%2250%22 cy=%2272%22 r=%229%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2246.9%22 cy=%2268.8%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-mannaka { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Ccircle cx=%2222%22 cy=%2270%22 r=%2210%22 fill=%22%238aa6bd%22/%3E%3Ccircle cx=%2218.5%22 cy=%2266.5%22 r=%222.8%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3Ccircle cx=%2250%22 cy=%2270%22 r=%2210%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2246.5%22 cy=%2266.5%22 r=%222.8%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3Ccircle cx=%2278%22 cy=%2270%22 r=%2210%22 fill=%22%238aa6bd%22/%3E%3Ccircle cx=%2274.5%22 cy=%2266.5%22 r=%222.8%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-chikaku { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Ccircle cx=%2246%22 cy=%2262%22 r=%2230%22 fill=%22%23c9dbe8%22/%3E%3Crect x=%2234%22 y=%2256%22 width=%2224%22 height=%2222%22 fill=%22%23f4f1ea%22 stroke=%22%23d5d9df%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M31 57L46.0 43.4L61 57Z%22 fill=%22%237d8fa6%22/%3E%3Crect x=%2242.0%22 y=%2268%22 width=%228%22 height=%2210%22 fill=%22%238a7a6a%22/%3E%3Ccircle cx=%2268%22 cy=%2274%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2265.2%22 cy=%2271.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3C/svg%3E"); }
-.dir-muko { --dir-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2287%22 rx=%2232%22 ry=%224%22 opacity=%22.08%22/%3E%3Crect x=%220%22 y=%2244%22 width=%22100%22 height=%2218%22 fill=%22%237fb0d4%22/%3E%3Cpath d=%22M6 53c6-3 12 3 18 0s12 3 18 0 12 3 18 0 12 3 18 0%22 stroke=%22%23fff%22 stroke-width=%221.5%22 fill=%22none%22 opacity=%22.6%22/%3E%3Ccircle cx=%2250%22 cy=%2232%22 r=%228%22 fill=%22%23d0584e%22/%3E%3Ccircle cx=%2247.2%22 cy=%2229.2%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.45%22/%3E%3Ccircle cx=%2250%22 cy=%2270%22 r=%224%22 fill=%22%234f5d6e%22/%3E%3Cpath d=%22M43 86c0-7 3-11 7-11s7 4 7 11Z%22 fill=%22%234f5d6e%22/%3E%3C/svg%3E"); }
 /* Adjectives as opposites (view: "opposites"; render.js oppositesCell). A
    6-column grid, each opposite group on a row of its own -- a pair two
    tiles of three columns, a group of three (安い 高い 低い) three of two --
@@ -3808,9 +3787,7 @@ body.hide-english .dir-pic { visibility: hidden; }
    tbody's ::before. A tile is the row's cell itself
    (the <tr> is display: contents), so the order is .opp-o* on the cell and
    the list keeps its A-Z. A group's first tile starts a row, so a word the
-   level filter hides never pulls the next pair's half up beside it. The
-   drawings are data/pictures.js RaumeStudy.data.opposites on the
-   --pic-ground square, 56px. */
+   level filter hides never pulls the next pair's half up beside it.  */
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody {
     grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 auto;
@@ -3841,7 +3818,6 @@ body.hide-english .dir-pic { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
   padding: 8px 4px 9px; border-radius: inherit;
 }
-.opp-pic { display: block; flex: none; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
 .opp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
 .opp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .opp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
@@ -3849,63 +3825,7 @@ body.hide-english .dir-pic { visibility: hidden; }
 .shape-btn.shape-on .opp-ro, body.show-romaji .opp-ro { display: block; }
 body.hide-furigana .opp-rd,
 body.hide-japanese .opp-rd, body.hide-japanese .opp-jp, body.hide-japanese .opp-ro,
-body.hide-english .opp-en, body.hide-english .opp-pic { visibility: hidden; }
-/* Transport as pictures (view: "transport"; render.js transportCell), and
-   every table drawn for the Pictures game the same way, in its own order
-   and without groups (view: "pictures"; render.js picturesCell). As many
-   a row as fit, under Trains, On the road and Air and sea. The row
-   and its cell are display: contents, so the button is the tile and a
-   group's first cell's ::before (its data-group) is a header line across
-   the grid -- no row added, the list keeps its order (.tp-o* is the
-   picture order). The drawings are the Pictures game's, 64px. */
-@media screen {
-  /* As many tiles a row as fit, none narrower than a phone's third (98px
-     at 375px): three on a phone, two on the narrowest, more as the window
-     widens. */
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-flow: row dense; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody tr:not(.row-hidden):not(.level-out):has(> td.tp-cell),
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:is([data-view="transport"], [data-view="pictures"]) .vocab tbody td.tp-cell { display: contents; }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="transport"] .vocab tbody td.tp-cell[data-group]::before {
-    content: attr(data-group); grid-column: 1 / -1; margin: 10px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
-  }
-  body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="transport"] .vocab tbody td.tp-o1::before { margin-top: 0; }
-  .tp-o1 > .tp-btn, .tp-o1::before { order: 1; } .tp-o2 > .tp-btn, .tp-o2::before { order: 2; } .tp-o3 > .tp-btn, .tp-o3::before { order: 3; }
-  .tp-o4 > .tp-btn, .tp-o4::before { order: 4; } .tp-o5 > .tp-btn, .tp-o5::before { order: 5; } .tp-o6 > .tp-btn, .tp-o6::before { order: 6; }
-  .tp-o7 > .tp-btn, .tp-o7::before { order: 7; } .tp-o8 > .tp-btn, .tp-o8::before { order: 8; } .tp-o9 > .tp-btn, .tp-o9::before { order: 9; }
-  .tp-o10 > .tp-btn, .tp-o10::before { order: 10; } .tp-o11 > .tp-btn, .tp-o11::before { order: 11; } .tp-o12 > .tp-btn, .tp-o12::before { order: 12; }
-  .tp-o13 > .tp-btn, .tp-o13::before { order: 13; } .tp-o14 > .tp-btn, .tp-o14::before { order: 14; } .tp-o15 > .tp-btn, .tp-o15::before { order: 15; }
-  .tp-o16 > .tp-btn, .tp-o16::before { order: 16; } .tp-o17 > .tp-btn, .tp-o17::before { order: 17; }
-}
-.tp-btn {
-  display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
-  padding: 10px 4px 9px; border-radius: 14px; background: var(--group-ground);
-}
-/* The hidden <svg> shared.js measures Pictures drawings in: laid out (so
-   getBBox works) but never seen or hit. */
-.pic-measure { position: absolute; left: -10000px; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none; }
-.tp-pic { display: block; flex: none; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 12px; background: var(--pic-ground); }
-/* A tile's reading sits over its kanji only (render.js tileWord): drawn
-   from data-rd just above the kanji run, centred on it, in the empty
-   reading line the tile keeps above the word. */
-.tile-rk { position: relative; }
-.tile-rk::before {
-  content: attr(data-rd); position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
-  font-size: 11px; line-height: 14px; font-weight: 400; color: var(--furigana); white-space: nowrap; pointer-events: none;
-}
-.fam-jp .tile-rk::before { line-height: 13px; }
-body.hide-furigana .tile-rk::before { visibility: hidden; }
-.tp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
-.tp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
-.tp-n7 .tp-jp { font-size: 13px; }
-.tp-n8 .tp-jp { font-size: 11.5px; }
-.tp-wide > .tp-btn { grid-column: span 2; }
-.tp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--ink-2); text-align: center; }
-.tp-note { font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
-.tp-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
-.shape-btn.shape-on .tp-ro, body.show-romaji .tp-ro { display: block; }
-body.hide-furigana .tp-rd,
-body.hide-japanese .tp-rd, body.hide-japanese .tp-jp, body.hide-japanese .tp-ro,
-body.hide-english .tp-en, body.hide-english .tp-note, body.hide-english .tp-pic { visibility: hidden; }
+body.hide-english .opp-en { visibility: hidden; }
 /* A table in groups (render.js groupBy -- Verbs): each group's header row
    is the list-header voice of the column headers, a little more room
    above it; sorting by a column hides them (.is-sorted). */
@@ -3975,8 +3895,8 @@ body.hide-english .tp-en, body.hide-english .tp-note, body.hide-english .tp-pic 
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 10px 2px 9px; border-radius: inherit;
 }
 /* Cropped as an iOS contact photo: head and shoulders filling a circle --
-   white on the grey card (the Pictures ground is too close to it to show),
-   the Pictures' light ground in dark, as the game has it. */
+   white on the grey card, the light picture ground in dark. Its drawings
+   (.fam-p-*) are retired. */
 :root { --fam-ground: var(--paper); }
 :root[data-theme="dark"] { --fam-ground: var(--pic-ground); }
 .fam-pic {
@@ -4001,21 +3921,6 @@ body.hide-english .tp-en, body.hide-english .tp-note, body.hide-english .tp-pic 
 body.hide-furigana .fam-rd, body.hide-furigana .fam-hrd,
 body.hide-japanese .fam-word, body.hide-japanese .fam-hw, body.hide-japanese .fam-hrd, body.hide-japanese .fam-ro,
 body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
-/* The people, drawn in the Pictures style (data/pictures.js): flat soft
-   fills, a faint ground shadow, the ground from --pic-ground. Each looks
-   like who they are -- grey hair and glasses for the grandparents, a
-   beard for the uncle, the younger ones smaller. */
-.fam-p-gf { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23a3825f%22/%3E%3Cpath d=%22M44 64l6 9 6-9%22 stroke=%22%238a6c4e%22 stroke-width=%222%22 fill=%22none%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cellipse cx=%2235.5%22 cy=%2242%22 rx=%223.2%22 ry=%226%22 fill=%22%23d8d6d2%22/%3E%3Cellipse cx=%2264.5%22 cy=%2242%22 rx=%223.2%22 ry=%226%22 fill=%22%23d8d6d2%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Cg stroke=%22%236b6560%22 stroke-width=%221.4%22 fill=%22none%22%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%224.6%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%224.6%22/%3E%3Cpath d=%22M48.6 44h2.8%22/%3E%3C/g%3E%3Cpath d=%22M44 49.5c2-1.6 4-1.6 6 0 2-1.6 4-1.6 6 0-2 1.6-4 1.8-6 .8-2 1-4 .8-6-.8Z%22 fill=%22%23d8d6d2%22/%3E%3C/svg%3E"); }
-.fam-p-gm { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%239c7fb6%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2224%22 r=%227%22 fill=%22%23d8d6d2%22/%3E%3Cpath d=%22M34 44c-1-12 6-19 16-19s17 7 16 19c-2-6-8-11-16-11s-14 5-16 11Z%22 fill=%22%23d8d6d2%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Cg stroke=%22%236b6560%22 stroke-width=%221.4%22 fill=%22none%22%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%224.6%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%224.6%22/%3E%3Cpath d=%22M48.6 44h2.8%22/%3E%3C/g%3E%3C/svg%3E"); }
-.fam-p-un { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23729d84%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c0-11 7-17 15-17s15 6 15 17c-3-5-9-8-15-8s-12 3-15 8Z%22 fill=%22%234a3a30%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Cpath d=%22M36 45c1 10 7 15 14 15s13-5 14-15c-3 4-7 6-14 6s-11-2-14-6Z%22 fill=%22%234a3a30%22/%3E%3Cpath d=%22M45 52.5c3 1.8 7 1.8 10 0%22 stroke=%22%23f2cba8%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
-.fam-p-fa { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%237093be%22/%3E%3Cpath d=%22M44 63l6 7 6-7%22 fill=%22%23fff%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c0-11 7-17 15-17s15 6 15 17c-3-5-9-8-15-8s-12 3-15 8Z%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/svg%3E"); }
-.fam-p-mo { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23d98a76%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cpath d=%22M33 42c0-13 7-20 17-20s17 7 17 20v20c-3 2-7 2-9 0V46H42v16c-2 2-6 2-9 0Z%22 fill=%22%235a3a2a%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c2-9 8-14 15-14s13 5 15 14c-6-4-11-6-15-6s-9 2-15 6Z%22 fill=%22%235a3a2a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/svg%3E"); }
-.fam-p-au { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23bc8755%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cpath d=%22M32 44c0-14 8-21 18-21s18 7 18 21c0 6-2 9-4 11H36c-2-2-4-5-4-11Z%22 fill=%22%23a8553a%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 39c3-8 8-12 15-12s12 4 15 12c-5-2-10-4-15-4s-10 2-15 4Z%22 fill=%22%23a8553a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/svg%3E"); }
-.fam-p-ob { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%235e9ea0%22/%3E%3Cpath d=%22M36 66c4 6 9 8 14 8s10-2 14-8%22 stroke=%22%234d8486%22 stroke-width=%222.4%22 fill=%22none%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 39l3-11 4 5 4-8 4 7 4-7 4 8 4-5 3 11c-5-4-10-6-15-6s-10 2-15 6Z%22 fill=%22%232f2a28%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/svg%3E"); }
-.fam-p-os { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%238487c0%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cellipse cx=%2268%22 cy=%2250%22 rx=%226%22 ry=%2213%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2264%22 cy=%2234%22 r=%223%22 fill=%22%23e2574c%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c1-10 7-16 15-16s14 6 15 16c-5-5-10-7-15-7s-10 2-15 7Z%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/svg%3E"); }
-.fam-p-yb { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.93) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23ee9a3a%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c0-11 7-17 15-17s15 6 15 17c-3-5-9-8-15-8s-12 3-15 8Z%22 fill=%22%234a3a30%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
-.fam-p-ys { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.93) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23df6b6b%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Ccircle cx=%2233%22 cy=%2240%22 r=%226%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2267%22 cy=%2240%22 r=%226%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M35 40c1-10 7-16 15-16s14 6 15 16c-5-5-10-7-15-7s-10 2-15 7Z%22 fill=%22%233b2f2a%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
-.fam-p-da { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2290%22 rx=%2226%22 ry=%224%22 opacity=%22.08%22/%3E%3Cg transform=%22translate(50 90) scale(0.88) translate(-50 -90)%22%3E%3Cpath d=%22M22 90c0-17 12-28 28-28s28 11 28 28Z%22 fill=%22%23f2c94a%22/%3E%3Crect x=%2245%22 y=%2254%22 width=%2210%22 height=%2211%22 rx=%224%22 fill=%22%23e6b48f%22/%3E%3Cpath d=%22M33 46c0-14 7-21 17-21s17 7 17 21v6H33Z%22 fill=%22%236b4a36%22/%3E%3Ccircle cx=%2250%22 cy=%2242%22 r=%2215%22 fill=%22%23f2cba8%22/%3E%3Cpath d=%22M36 40c2-8 7-12 14-12s12 4 14 12c-5-3-9-4-14-4s-9 1-14 4Z%22 fill=%22%236b4a36%22/%3E%3Cpath d=%22M58 27l7-4v8Zm0 0l-7-4v8Z%22 fill=%22%23e2574c%22/%3E%3Ccircle cx=%2244%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Ccircle cx=%2256%22 cy=%2244%22 r=%221.7%22 fill=%22%233b3532%22/%3E%3Cpath d=%22M45 51c3 2.5 7 2.5 10 0%22 stroke=%22%23b5735a%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2240%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3Ccircle cx=%2260%22 cy=%2249%22 r=%222.6%22 fill=%22%23ee9f8a%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E"); }
 /* Time of Day as the day (view: "day"; render.js dayCell): five columns,
    one per part of the day. Row 1 is the 今 pin over the part it is now;
    row 2 the sky, dawn to night, drawn as five pieces (the tbody's ::before,
@@ -4053,8 +3958,6 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody td.day-r1 { background: color-mix(in srgb, var(--ink) 4%, var(--group-ground)); }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody::before {
     content: ""; grid-row: 2; grid-column: 1 / -1; border-radius: 12px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23c9dced%22/%3E%3Ccircle cx=%2230%22 cy=%2244%22 r=%229%22 fill=%22%23e9c46a%22/%3E%3Crect x=%22-300%22 y=%2244%22 width=%22660%22 height=%2214%22 fill=%22%239dbfa9%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23a3c7e3%22/%3E%3Ccircle cx=%2230%22 cy=%2218%22 r=%229%22 fill=%22%23efcd6a%22/%3E%3Cellipse cx=%2214%22 cy=%2234%22 rx=%228%22 ry=%223%22 fill=%22%23fff%22 opacity=%22.75%22/%3E%3Crect x=%22-300%22 y=%2246%22 width=%22660%22 height=%2212%22 fill=%22%239dbfa9%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%23a7a6cc%22/%3E%3Ccircle cx=%2230%22 cy=%2245%22 r=%229%22 fill=%22%23dfa47c%22/%3E%3Crect x=%22-300%22 y=%2245%22 width=%22660%22 height=%2213%22 fill=%22%237f86ad%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%235a6592%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%227%22 fill=%22%23ece0b0%22/%3E%3Ccircle cx=%2237.5%22 cy=%2215.5%22 r=%226%22 fill=%22%235a6592%22/%3E%3Crect x=%22-300%22 y=%2246%22 width=%22660%22 height=%2212%22 fill=%22%23465079%22/%3E%3Crect x=%2212%22 y=%2238%22 width=%224%22 height=%224%22 fill=%22%23f1e5bd%22/%3E%3Crect x=%2244%22 y=%2240%22 width=%224%22 height=%224%22 fill=%22%23f1e5bd%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 58%22 preserveAspectRatio=%22xMidYMid meet%22%3E%3Crect x=%22-300%22 width=%22660%22 height=%2258%22 fill=%22%232e3756%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%227%22 fill=%22%23ece0b0%22/%3E%3Ccircle cx=%2237.5%22 cy=%2215.5%22 r=%226%22 fill=%22%232e3756%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221.2%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2220%22 cy=%2230%22 r=%221%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2250%22 cy=%2234%22 r=%221.1%22 fill=%22%23fff%22/%3E%3Crect x=%22-300%22 y=%2248%22 width=%22660%22 height=%2210%22 fill=%22%23242c48%22/%3E%3C/svg%3E");
-    background-size: calc((100% - 16px) / 5) 100%; background-position: 0 0, 25% 0, 50% 0, 75% 0, 100% 0; background-repeat: no-repeat;
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="day"] .vocab tbody::after {
     content: ""; grid-row: 2; justify-self: center; width: 2px; margin: -6px 0 -4px; border-radius: 1px; background: var(--tint);
@@ -4547,12 +4450,6 @@ button .particle[data-r], button .kr { cursor: inherit; }
 @media screen {
   body:not(.no-progress-hl) #vocabulary tbody tr.known-row > td { background: var(--known-bg) !important; }
   body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row > td { background: var(--tricky-bg) !important; }
-  /* A picture tile's cell is display: contents (nothing to paint), so the
-     tile itself takes the wash.
-     Known's green is mixed into the grey tile, not the white card, or it
-     barely shows beside the grey tiles round it. */
-  body:not(.no-progress-hl) #vocabulary tbody tr.known-row .tp-btn { background: color-mix(in srgb, var(--tile-green) 24%, var(--group-ground)); }
-  body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row .tp-btn { background: var(--tricky-bg); }
 }
 
 /* Mastery ring (render.js tableRingHtml): on each Vocabulary table's row,
@@ -5635,47 +5532,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 36px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
-/* Pictures (crosswords.js wirePictures): Listening's card and choices.
-   What's this?: the picture large in the card, four words under it. Find
-   it: the word in the card with a speaker, four pictures as the choices --
-   always 2 x 2, kept to a hand's width on a wide window. In dark every drawing
-   sits on its own light well (--pic-ground), like a photo -- never a dark
-   grey, where black ears and faces would vanish. In light there is no well: the drawing sits straight
-   on whatever holds it (a white card, a grey tile, a game's white tile) --
-   a grey square inside it only ever read as a box. */
+/* The light well a lesson note's drawing sits on in dark (.rn-pic) --
+   never a dark grey, where black lines would vanish. In light there is no
+   well. */
 :root { --pic-ground: transparent; }
 :root[data-theme="dark"] { --pic-ground: #c3c7cf; }
-.fc-pic { display: block; width: 100%; height: 100%; }
-.fc-pic-big { flex: none; width: min(46vw, 180px); aspect-ratio: 1; border-radius: 22px; background: var(--pic-ground); }
-/* Type it: the answer's lines wait in place, unseen, so the card never
-   changes size when they show. */
-.fc-pic-veiled { visibility: hidden; }
-/* Pictures › Type it: Word chain's field under the picture, ringed green or
-   coral once answered; the card's "What's this?" turns to Right / Not quite. */
-.fc-pic-form { margin-top: 16px; }
-/* :focus-within too -- the field keeps focus (and the keyboard), and the
-   focus ring further down would otherwise win. */
-.fc-wc-form.fc-pic-form-right, .fc-wc-form.fc-pic-form-right:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
-.fc-wc-form.fc-pic-form-wrong, .fc-wc-form.fc-pic-form-wrong:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--wrong); }
-.fc-ss-count.fc-pic-ok { color: var(--right-strong); }
-.fc-ss-count.fc-pic-bad { color: var(--wrong-strong); }
-/* A Picture → Romaji card's prompt: the Pictures game's own picture well. */
-.fc-prompt-pic { margin: 0 auto; }
-.fc-pic-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 0; }
-.fc-ls-say.fc-pic-say { width: 44px; height: 44px; }
-.fc-pic-en { font-size: var(--game-answer); color: var(--ink); }
-.fc-pic-name { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.fc-pic-name .fc-ls-written { font-size: 19px; }
-.fc-ls-choices.fc-pic-grid, .fc-ls-choices.fc-pic-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* 2 × 2 pictures at most 280px across, so Next clears the tab bar. */
-.fc-ls-choices.fc-pic-grid { max-width: 280px; margin-inline: auto; }
-.fc-ls-choice.fc-pic-opt { display: block; aspect-ratio: 1; padding: 6px; }
-/* A picture choice is a white tile like the word choices in light; dark
-   keeps the well (no weight, so right / wrong still win). */
-:where(:root[data-theme="dark"]) .fc-ls-choice.fc-pic-opt { background: var(--pic-ground); }
-.fc-ls-choice.fc-pic-opt.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); }
-.fc-ls-choice.fc-pic-opt.fc-ls-chosen-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); }
-.fc-pic-thumb { flex: none; width: 40px; height: 40px; padding: 2px; box-sizing: border-box; border-radius: 10px; background: var(--pic-ground); }
 /* How to play (js/flashcards/how-to-play.js): the iOS sheet the
    confirmations use, holding a list of steps -- a small drawing in a fixed
    140 x 84 well beside its title and one line. The drawings are built
@@ -5726,8 +5587,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-field-ph { color: var(--faint); }
 .htp-field-ok { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
 .htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: 12px; }
-.htp-pic { flex: none; display: block; width: 40px; height: 40px; border-radius: 8px; background: var(--pic-ground); }
-.htp-pic svg { display: block; width: 100%; height: 100%; }
 .htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section-strong); color: var(--paper); }
 .htp-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 1.5px dashed var(--faint); }
 .htp-circle {
@@ -5916,7 +5775,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-count + .fc-ss-word { margin-top: 8px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .fc-ss-word { margin: 0; color: var(--ink); font-size: var(--game-word); line-height: 1.25; text-align: center; }
-/* Answer, then note: the English in ink at Pictures' 17px, the exception
+/* Answer, then note: the English in ink at the game answer's 17px, the exception
    note under it smaller and grey, so the two never read as one. */
 .fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
 .fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise .3s ease-out both; }
@@ -5989,18 +5848,17 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
 .fc-wc-chip-en { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
-/* Words set side by side (Word chain's chips and finished chain,
-   Pictures' word choices) each keep room for
+/* Words set side by side (Word chain's chips and finished chain) each
+   keep room for
    furigana and sit on the bottom of it, so a kana word and a kanji word
    share one baseline and whatever is under them one line. */
-:is(.fc-wc-chip-w, .fc-wc-chain-jp, .fc-pic-name .fc-ls-written) {
+:is(.fc-wc-chip-w, .fc-wc-chain-jp) {
   display: flex; align-items: flex-end; justify-content: center; min-height: 1.9em;
 }
 .fc-wc-chain-jp { justify-content: flex-start; }
 /* A Match tile centres its word with its reading as one group: as much
    room above the reading as under the word. */
 .fc-mt-jp { display: flex; align-items: center; }
-.fc-pic-name { justify-content: flex-start; }
 /* The kana a word links on: the section tint, in the word or its furigana. */
 :is(.fc-wc-chip, .fc-wc-chain, .fc-wc-en) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
 .fc-wc-chip-new { animation: fc-wc-in .3s cubic-bezier(.2, .8, .2, 1); }
@@ -6046,7 +5904,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc.fc-wc-typing { min-height: 100vh; }
 /* A word with furigana inside a line of text, or beside a kana-only word,
    sits on the text's baseline. */
-:is(.fc-wc-en, .fc-wc-msg, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-pic-name, .fc-mt-col) .jpword { vertical-align: baseline; }
+:is(.fc-wc-en, .fc-wc-msg, .fc-wc-chip-w, .fc-wc-chain-jp, .fc-mt-col) .jpword { vertical-align: baseline; }
 .fc-tabpanel > .fc-xw-actions { scroll-margin-top: calc(var(--compact-h, 0px) + 6px); }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a

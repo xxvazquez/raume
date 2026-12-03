@@ -87,7 +87,7 @@ the grammar it shows.
 | **Sorting** | The English header sorts A–Z / Z–A. Tables taught as a sequence (counting, days, こそあど, particles, family…) open in that order. |
 | **Verb groups** | **Verbs** lists its words group by group — u-verbs, ru-verbs, irregular verbs — each A–Z under its own header. The English header sorts the whole table (the headers step aside); a third tap brings the groups back. |
 | **Sentence tables** | A table of my own that's mostly sentences shows the Japanese on its own line, English under it. |
-| **Lists only** | Every table opens as its plain list. The shape views (the calendar, counters grid, clock, こそあど grid, family, opposites and picture tiles) are switched off for now; the drawings live in the Pictures game. |
+| **Lists only** | Every table opens as its plain list. The shape views (the calendar, counters grid, clock, こそあど grid, family and opposites) are switched off for now. |
 | **ⓘ on a row** | The row's grammar and its JLPT level in one popover — hidden while the English is covered, so it can't give the answer away. |
 | **JLPT levels** | Each word carries its level, N5 to N1, from the widely used Tanos / Waller lists; what an N5 class teaches first (greetings, counters, numbers, dates, times, country names with their 〜人 and 〜語) counts as N5. A sentence takes the level of its grammar or of its hardest word, whichever is harder (〜てる, 〜にします, 〜ことがすき are N4). City and sight names, and foods the lists leave out, say plainly that they're **not on the JLPT lists** — topic words, as textbooks treat them, never given a guessed level. My own words — class tables included — take the level of the same word in raume's tables. |
 
@@ -225,17 +225,15 @@ to flashcards**, or single words from **Library** or a search result.
   two handwritten, **Write it in kana** and **Write it in kanji**. A verb
   can add two more, each asking a different form every time, typed in
   romaji: **Polite forms** (〜ません, 〜ました, 〜ませんでした, the て-form)
-  and **Plain forms** (〜ない, 〜た, 〜なかった). A word with a drawing (the
-  Pictures game's) can add **Name the picture**: its picture, and I type
-  the word; the English shows with the answer. Typed answers are romaji,
+  and **Plain forms** (〜ない, 〜た, 〜なかった). Typed answers are romaji,
   unless I turn on **Answer in kana**.
 - Settings lists them as iOS Settings would: grouped by what the card shows
-  (Japanese word, Romaji, English meaning, Verbs, Pictures), each row one
+  (Japanese word, Romaji, English meaning, Verbs), each row one
   line, its name and a switch; a group's ⓘ says what needs saying. The
-  handwritten two, verb forms and picture cards are off until I turn them
+  handwritten two and verb forms are off until I turn them
   on. The review card's header names the card the same way ("Meaning ·
   3 / 14").
-- **Answer in kana** (Settings, per device) has Say it in romaji and picture cards take the
+- **Answer in kana** (Settings, per device) has Say it in romaji cards take the
   reading in kana instead: romaji I type turns into kana as I go, as a
   Japanese keyboard does, or type with a Japanese keyboard. It counts when it
   spells the reading or sounds like it (こうひい for コーヒー); the reveal
@@ -306,9 +304,6 @@ card  →  type answer (or leave it blank), Return or ↑  →  verdict + answer
   bare kanji's kana reading — and the English under that (a miss shows the
   right meaning first, then what I typed).
 - Romaji and English prompts reveal the Japanese, always with its furigana.
-- A word with a drawing (the Pictures game's) shows it over the answer, so
-  the word, its picture and its meaning are seen together. Only after
-  Check, so it's never a clue; not on Picture cards, whose prompt it is.
 - Then the four ratings as tiles — Again, Hard, Good, Easy, each in its own
   colour, all at full strength; the usual pick (Good after a right answer,
   Again after a miss) sits on its colour's pale fill.
@@ -402,7 +397,7 @@ own soft pastel tile in the hue its Stats wear), then these rows, **Start**
 (off, with the reason, until there are enough words), **How to play** and
 [Stats](#stats). How to play (also in ⋯) is a sheet of two or three steps for
 that puzzle or game — each a small drawing of the move beside one line — with
-its own steps for each Sentences exercise and Pictures' *Type it*.
+its own steps for each Sentences exercise.
 Choices are remembered on this device.
 
 | Setting | Choices |
@@ -448,7 +443,7 @@ sit beside the grid.
 
 ### Games
 
-**Match**, **Listening**, **Pictures**, **Kana tiles**, **Speed sort**,
+**Match**, **Listening**, **Kana tiles**, **Speed sort**,
 **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. On a keyboard,
 arrows move, Enter or Space picks and 1–4 picks a choice. Switching tab
 pauses a game; coming back finds it where I left it, and nothing else (a
@@ -486,32 +481,6 @@ confetti; reduced motion is honoured.
   simple*), and of two words that sound alike (切る, 着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words
   to hear again.
-
-</details>
-
-<details>
-<summary><b>Pictures</b></summary>
-
-- Two kinds of question, mixed: *What's this?* shows a picture and four
-  Japanese words; *Find it* shows a word (the speaker plays it) and four pictures.
-  Words read as written — kanji with furigana, kana as they are, a verb in
-  its dictionary form, no romaji.
-  The English only shows once I've answered.
-- Only words with a picture play — raume's own illustrations (`data/pictures.js`, outlined and shaded),
-  food, kitchen, tastes and textures, animals, clothes, transport, weather,
-  nature, places, the body, the home, everyday things, shops, eating out,
-  free time, people, family, jobs, school, greetings (the moment each is
-  said), countries (their flags), capital cities (their landmarks), famous
-  places and verbs so far. Loanwords like バナナ count here: there's no English on screen to give
-  them away. Under Words from, the setup says how many of those words have
-  a picture ("14 of these 75 words have pictures"), so a pool that's
-  mostly undrawn is plain before Start.
-- The other choices are other pictured words, from the same table first.
-  End card and Stats as Listening's.
-- **Answer › Type it** (setup screen) is the harder way: every question is a
-  picture, and I type its word — romaji (any spelling the flashcards take),
-  kana, or the word as written. The word, its romaji and the English show
-  once I've answered; a typed game has its own line in Stats.
 
 </details>
 

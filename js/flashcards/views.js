@@ -111,11 +111,10 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Kanji cards</span><span class="help-desc">Its meaning, and any one reading — yama or san.</span></li>' +
       '<li><span class="help-term">New words</span><span class="help-desc">Each starts on its meaning; its other cards follow once I’ve seen it.</span></li>' +
       '<li><span class="help-term">Study directions</span><span class="help-desc">Settings switches each kind of card on or off, grouped by what the card shows — progress is kept.</span></li>' +
-      '<li><span class="help-term">Answer in kana</span><span class="help-desc">Say it in romaji and Name the picture take kana: romaji I type turns into kana.</span></li>' +
+      '<li><span class="help-term">Answer in kana</span><span class="help-desc">Say it in romaji takes kana: romaji I type turns into kana.</span></li>' +
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
         ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +
       '<li><span class="help-term">Writing</span><span class="help-desc">Off until you turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
-      '<li><span class="help-term">Picture cards</span><span class="help-desc">Off until you turn them on: a word’s drawing, and you type the word in romaji. Only words with a picture.</span></li>' +
       '<li><span class="help-term">Verb forms</span><span class="help-desc">Off until you turn them on: type a verb’s polite form (〜ません, 〜ました, て-form) or plain form (〜ない, 〜た) in romaji.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Dashboard</h3>' +
@@ -163,7 +162,6 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Match</span><span class="help-desc">Tap a word, then its meaning, against the clock. A wrong pair adds a second.</span></li>' +
       '<li><span class="help-term">Pace medal</span><span class="help-desc">Match’s end card: gold under 2s a pair, silver under 3s, bronze under 4s.</span></li>' +
       '<li><span class="help-term">Listening</span><span class="help-desc">Tap ▶ to hear a word, then pick its meaning.</span></li>' +
-      '<li><span class="help-term">Pictures</span><span class="help-desc">Name a picture in Japanese, or find the picture for a word. The English shows after. Answer › Type it: type each picture’s word instead.</span></li>' +
       '<li><span class="help-term">Kana tiles</span><span class="help-desc">Spell the word by tapping its kana in order; some tiles are look-alikes.</span></li>' +
       '<li><span class="help-term">Speed sort</span><span class="help-desc">Tap the bucket each word belongs in — a table, い / な, or u / ru, each in its own colour — against the clock.</span></li>' +
       '<li><span class="help-term">Sentences</span><span class="help-desc">Build: tap the pieces into order. Particles: fill each circle. Verb form: pick the verb’s form. Meaning: pick the English.</span></li>' +
@@ -643,8 +641,7 @@ window.RaumeStudy.flashcards.views = (function () {
     ["English meaning", [["en-ro", "Say it in romaji"], ["en-wr", "Write it in kana"], ["en-wk", "Write it in kanji"]],
       "Write it in kana and Write it in kanji are drawn by hand on a pad, stroke by stroke. Only words with stroke data for every character."],
     ["Verbs", [["jp-vf", "Polite forms"], ["jp-vn", "Plain forms"]],
-      "One card per verb, a different form each review, typed in romaji. Polite: たべません, たべました, たべて. Plain: たべない, たべた."],
-    ["Pictures", [["pi-ro", "Name the picture"]], "A word’s drawing; I type the word. Only words with a picture."]
+      "One card per verb, a different form each review, typed in romaji. Polite: たべません, たべました, たべて. Plain: たべない, たべた."]
   ];
   function directionRowHtml(r, s) {
     var d = r[0];
@@ -661,7 +658,7 @@ window.RaumeStudy.flashcards.views = (function () {
       }).join("") +
       '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
       setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana(), "kana"),
-        "Say it in romaji and Name the picture cards take the reading in kana: romaji I type turns into kana as I go, or a Japanese keyboard types it. Set on this device only.") +
+        "Say it in romaji cards take the reading in kana: romaji I type turns into kana as I go, or a Japanese keyboard types it. Set on this device only.") +
       setGroup("Word cards",
         setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
         setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +

@@ -1,8 +1,8 @@
 // How to play (RaumeStudy.flashcards.howToPlay) -- every puzzle and game's
 // rules as an iOS sheet: two or three steps, each a small drawing beside a
 // short line, as an Apple game's "How to play" shows them. The drawings are
-// built from the app's own pieces (chips, squares, the field, the Pictures
-// drawings), not screenshots, so they stay sharp, keep their shape at any
+// built from the app's own pieces (chips, squares, the field), not
+// screenshots, so they stay sharp, keep their shape at any
 // size and never go out of date with the screens they show.
 // Opened from a puzzle's ⋯ › How to play and the setup screen's How to play
 // row (js/flashcards/crosswords.js).
@@ -41,13 +41,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       (text ? '<span class="htp-field-tx">' + esc(text) + "</span>" : '<span class="htp-field-ph">Romaji or kana</span>') +
       '<span class="htp-go" aria-hidden="true">↑</span></span>';
   }
-  // One of raume's own Pictures drawings (data/pictures.js).
-  function pic(id, kind) {
-    var pics = window.RaumeStudy.data.pictures || {}, inner = pics[id];
-    if (!inner) return "";
-    var box = window.RaumeStudy.shared.pictureViewBox ? window.RaumeStudy.shared.pictureViewBox(id) : "0 0 100 100";
-    return '<span class="htp-pic' + (kind ? " htp-" + kind : "") + '"><svg viewBox="' + box + '" aria-hidden="true">' + inner + "</svg></span>";
-  }
   var PLAY = '<span class="htp-play" aria-hidden="true"><svg viewBox="0 0 18 18" width="14" height="14"><path d="M6 4.5v9l7.5-4.5z" fill="currentColor"/></svg></span>';
   function note(t, kind) { return '<span class="htp-note' + (kind ? " htp-note-" + kind : "") + '">' + esc(t) + "</span>"; }
 
@@ -83,18 +76,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       return [
         [PLAY, "Tap ▶ to hear a word", "Play it again as often as you like."],
         [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, you see how it’s written."]
-      ];
-    },
-    pictures: function (o) {
-      if (o.answer === "type") {
-        return [
-          [col([pic("v0042"), field("momo")]), "Type its word", "Romaji, kana or the word as written, then Enter."],
-          [col([pic("v0042"), chip("もも"), field("momo", "ok")]), "See the answer", "The word, its romaji and its meaning show. After a miss, Enter goes on."]
-        ];
-      }
-      return [
-        [row([pic("v0042"), col([chip("りんご"), chip("もも", "ok")])]), "What’s this?", "Pick the word for the picture."],
-        [col([chip("りんご"), row([pic("v0033", "ok"), pic("v0042")])]), "Find it", "Pick the picture for the word. ▶ plays it."]
       ];
     },
     kanatiles: function () {
@@ -145,7 +126,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     }
   };
   var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening",
-    pictures: "Pictures", kanatiles: "Kana tiles", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
+    kanatiles: "Kana tiles", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 
   function steps(mode, o) { return STEPS[mode] ? STEPS[mode](o || {}) : []; }
@@ -153,7 +134,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     o = o || {};
     var name = NAMES[mode] || "";
     if (mode === "sentences" && EXERCISE_NAMES[o.exercise]) name += " · " + EXERCISE_NAMES[o.exercise];
-    if (mode === "pictures" && o.answer === "type") name += " · Type it";
     return '<div class="htp-head"><p class="htp-title" id="htpTitle">How to play</p><p class="htp-name">' + esc(name) + "</p></div>" +
       '<ol class="htp-steps">' + steps(mode, o).map(function (s) {
         return '<li class="htp-step"><span class="htp-ill" aria-hidden="true">' + s[0] + "</span>" +

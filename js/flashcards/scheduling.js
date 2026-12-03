@@ -119,8 +119,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // reading changed) has nothing to ask either.
       if (entry && store.isWriteDirection(card.direction) && !vidx.writeCharsFor(entry, card.direction)) return false;
       if (entry && store.isVerbFormDirection(card.direction) && !vidx.formsFor(entry, card.direction)) return false;
-      // ...nor a Picture → Romaji card whose word has no drawing of its own.
-      if (entry && card.direction === "pi-ro" && !entry.pictureKey) return false;
+      // ...nor a Picture → Romaji card: the drawings are retired, its cards
+      // and history stay but are never dealt.
+      if (card.direction === "pi-ro") return false;
       return !!entry && !store.isTablePaused(entry.tableId);
     });
   }
