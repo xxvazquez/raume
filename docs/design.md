@@ -1173,6 +1173,22 @@ and Help.
     the import format) lives in an `.info-panel` (an unboxed footnote) toggled
     by an adjacent `.info-btn` — a bare "i" glyph that takes the accent tint
     while open — instead of sitting on the page unconditionally.
+- **A written note** (`.rw-*`, `js/note-editor.js`): the note is the page
+  -- text 15px on the grey ground, headings 21 / 18 / 15 at 600, callouts,
+  code and pictures on white with the tile radius, quotes a 3px grey rule,
+  to-dos a 20px ring filled with the section tint (✓ cut from paper),
+  highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
+  deepened toward ink (plain in dark). Writing is a focus mode: the tab
+  bar steps out and the title becomes the first field (22px, grey
+  placeholder). One glass capsule bar of 44pt glyphs (+, Aa, to-do,
+  picture, undo, redo, hide keyboard) rides the keyboard on a phone and
+  sits under the top bar on iPad; + and Aa open a white menu card from it
+  (blocks as 44pt rows with a 30px grey glyph tile; Aa a segmented row of
+  B / I / U / S / code / link with the iOS thumb, then highlight and text
+  swatches). "/" opens the same block list, filtered as I type (only
+  while typing it; moving the caret past a "/" never opens it). Markdown
+  shortcuts at a line's start (# ## ### - 1. [] > ```, ---) turn into
+  their block on the space. Paragraphs are 12px apart.
 - **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
   the app's segmented control, under the Notes title. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the

@@ -29,6 +29,7 @@ window.RaumeStudy.notes = (function () {
   var esc = shared.escapeHtml;
   var fc = window.RaumeStudy.flashcards || {};
   var dataOps = fc.dataOps;
+  var writer = window.RaumeStudy.noteEditor;
 
   var MAX_BYTES = 5 * 1024 * 1024; // matches the notes_html_size check
   var STUDY_KEY = "raume-notes-study";
@@ -54,6 +55,7 @@ window.RaumeStudy.notes = (function () {
   var cameFromList = false;   // Back pops history rather than pushing #notes
   var markFilter = "";
   var listQuery = "";         // the Notes list's search
+  var writing = null;         // the note open in the editor (note-editor.js), or null
   var noteQuery = "";         // the open note's search (carried in from the list's)        // the Notes list's filter: "" (all) or a mark
 
   var DOC_ICON = '<svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 1.8h6l3 3v11.4h-9z"/><path d="M10.5 1.8v3h3M6.8 9h4.4M6.8 12h4.4"/></svg>';
@@ -156,6 +158,8 @@ window.RaumeStudy.notes = (function () {
           var old = byId[row.id];
           var rec = Object.assign({}, row, { key: keyOf(uid, row.id), uid: uid });
           if (old && old.html != null && old.updated_at === row.updated_at) rec.html = old.html;
+          // A change written offline wins until it reaches the account.
+          if (old && old.pending) { rec.html = old.html; rec.title = old.title; rec.pending = true; }
           s.put(rec);
         });
         have.forEach(function (n) { if (!keep[n.id]) s.delete(n.key); });
@@ -200,7 +204,7 @@ window.RaumeStudy.notes = (function () {
           if (!have.length) flash = { text: "Couldn’t load your notes — " + problem(err), error: true };
         });
       })
-      .then(function () { loading = false; if (!openId || shownId !== openId) rerender(); }, function () { loading = false; });
+      .then(function () { loading = false; if (!offline) sendPending(); if (!openId || shownId !== openId) rerender(); }, function () { loading = false; });
   }
   // Every note's text, fetched once into the device copy, so the whole set
   // opens offline -- one at a time, in the background.
@@ -1284,8 +1288,10 @@ window.RaumeStudy.notes = (function () {
     host.className = "ios-confirm";
     host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesAddTitle">' +
+      (writer ? '<div class="ios-confirm-group"><button type="button" class="ios-confirm-go notes-add-mark" data-add-write>' +
+        '<span class="notes-mark-ic" data-tile="slate" aria-hidden="true">' + MENU_ICONS.rename + "</span>Write a note</button></div>" : "") +
       '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
-      '<p class="ios-confirm-title" id="notesAddTitle">Add notes</p><p>Where are they from? You can change it later in ⋯.</p></div>' +
+      '<p class="ios-confirm-title" id="notesAddTitle">Add HTML files</p><p>Where are they from? You can change it later in ⋯.</p></div>' +
       MARK_ORDER.map(function (k) {
         return '<button type="button" class="ios-confirm-go notes-add-mark" data-add-mark="' + k + '">' +
           '<span class="notes-mark-ic" data-tile="' + MARKS[k].tile + '" aria-hidden="true">' + MARKS[k].icon + "</span>" + esc(MARKS[k].label) + "</button>";
@@ -1302,6 +1308,8 @@ window.RaumeStudy.notes = (function () {
     document.addEventListener("keydown", onKey);
     host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
     host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
+    var w = host.querySelector("[data-add-write]");
+    if (w) w.addEventListener("click", function () { close(); newNote(); });
     host.querySelectorAll("[data-add-mark]").forEach(function (b) {
       b.addEventListener("click", function () {
         var mark = b.dataset.addMark || null;
@@ -1309,7 +1317,94 @@ window.RaumeStudy.notes = (function () {
         pickFiles(true, function (files) { upload(files, mark); });
       });
     });
-    host.querySelector("[data-add-mark]").focus({ preventScroll: true });
+    host.querySelector("[data-add-write], [data-add-mark]").focus({ preventScroll: true });
+  }
+  // A new note written here: made in the account straight away (so it has
+  // an id to save into), marked as mine, dated today, opened in the editor.
+  function newNote() {
+    var u = user(), c = client();
+    if (!u || !c) return;
+    var uid = u.id, html = writer.fileHtml("Untitled", "");
+    var row = { title: "Untitled", note_date: isoDate(new Date()), html: html, size: byteLength(html) };
+    if (!sourceMissing) row.source = "mine";
+    timed(c.from("notes").insert(row).select(META()).single(), "Adding a note").then(function (res) {
+      if (res.error) throw res.error;
+      if (!user() || user().id !== uid) return;
+      notes = (notes || []).concat([res.data]);
+      return devicePut(uid, Object.assign({}, res.data, { html: html })).then(function () {
+        writeNext = res.data.id;
+        openNote(res.data.id);
+      });
+    }).catch(function (err) {
+      flash = { text: "Couldn’t start a note — " + problem(err), error: true };
+      rerender();
+    });
+  }
+  var writeNext = null; // the note to open straight into the editor
+  function startWriting(note, rec) {
+    var status = hostEl.querySelector(".rw-read, #notesReaderStatus");
+    if (!status || !writer) return;
+    writing = note;
+    hostEl.classList.add("notes-writing");
+    hostEl.querySelectorAll("#notesEdit, #notesFindBtn, .notes-menu").forEach(function (el) { el.hidden = true; });
+    var done = hostEl.querySelector("#notesDone");
+    if (done) done.hidden = false;
+    var box = document.createElement("div");
+    box.className = "notes-writer";
+    status.replaceWith(box);
+    writer.open(box, {
+      title: note.title === "Untitled" ? "" : titleOf(note), html: rec.html,
+      onSave: function (title, html) { return saveWritten(note, title, html); },
+      ask: fieldSheet,
+      say: function (text) { say(text); }
+    });
+  }
+  function finishWriting() {
+    if (!writing) return Promise.resolve();
+    writing = null;
+    return writer.close(true).then(function () {
+      if (hostEl) hostEl.classList.remove("notes-writing");
+      rerender();
+    });
+  }
+  // Saves a written note: to the account, or -- offline -- to this device,
+  // marked pending, to go up once I'm back online.
+  function saveWritten(note, title, html) {
+    var u = user();
+    if (!u) return Promise.resolve();
+    var uid = u.id, size = byteLength(html);
+    if (size > MAX_BYTES) { say("This note is over 5 MB — take a picture out to save it.", true); return Promise.resolve(); }
+    note.title = title.slice(0, 200);
+    var c = client();
+    var up = c ? timed(c.from("notes").update({ title: note.title, html: html, size: size, updated_at: new Date().toISOString() }).eq("id", note.id).select(META()).single(), "Saving the note")
+      : Promise.reject(new Error("offline"));
+    return up.then(function (res) {
+      if (res.error) throw res.error;
+      Object.assign(note, res.data);
+      return devicePut(uid, Object.assign({}, res.data, { html: html }));
+    }).catch(function () {
+      say("Saved on this device — it goes to your account when you’re back online.");
+      return devicePut(uid, Object.assign({}, note, { html: html, pending: true }));
+    });
+  }
+  // Changes written offline, sent up now.
+  function sendPending() {
+    var u = user(), c = client();
+    if (!u || !c) return;
+    var uid = u.id;
+    deviceList(uid).then(function (have) {
+      have.filter(function (r) { return r.pending && r.html != null; }).reduce(function (chain, r) {
+        return chain.then(function () {
+          return timed(c.from("notes").update({ title: r.title, html: r.html, size: byteLength(r.html), updated_at: new Date().toISOString() }).eq("id", r.id).select(META()).single(), "Saving the note")
+            .then(function (res) {
+              if (res.error) throw res.error;
+              var n = findNote(r.id);
+              if (n) Object.assign(n, res.data);
+              return devicePut(uid, Object.assign({}, res.data, { html: r.html }));
+            });
+        }).catch(function () { /* still offline: next time */ });
+      }, Promise.resolve());
+    });
   }
   function upload(files, source) {
     var u = user(), c = client();
@@ -1640,6 +1735,12 @@ window.RaumeStudy.notes = (function () {
       var status = document.getElementById("notesReaderStatus");
       if (openId !== want || !status) return;
       var doc = parse(rec.html);
+      if (writer && writer.isWritten(doc)) {
+        hostEl.querySelector("#notesEdit").hidden = false;
+        if (writeNext === want) { writeNext = null; startWriting(note, rec); return; }
+        writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)); } });
+        return;
+      }
       if (isKitOriginal(doc)) fromKit(doc);
       if (isLessonNote(doc) || doc.querySelector("article.rn")) {
         hostEl.querySelectorAll("#notesEdit, #notesQuiz, #notesFindBtn, [data-study], [data-lesson-only]").forEach(function (el) { el.hidden = false; });
@@ -1655,6 +1756,7 @@ window.RaumeStudy.notes = (function () {
 
   function rerender() {
     if (!hostEl || hostEl.hidden) return;
+    if (writing) return; // never under my typing
     render(hostEl, { noteId: openId, keepScroll: true });
   }
   // host: #notesPage. opts.noteId: the note to show (else the list).
@@ -1663,6 +1765,7 @@ window.RaumeStudy.notes = (function () {
     hostEl = host = host || hostEl;
     if (!host) return;
     var wasNote = openId;
+    if (writing) { writing = null; host.classList.remove("notes-writing"); writer.close(true); }
     openId = opts.noteId || null;
     // #notes/journal and #notes/journal-<day>: the Journal draws the page.
     var jday = journalDay(openId), journal = window.RaumeStudy.journal;
@@ -1678,7 +1781,7 @@ window.RaumeStudy.notes = (function () {
     if (u && listFor !== u.id) { notes = null; listFor = null; }
     if (u && !notes && !loading) loadList();
     host.classList.toggle("notes-reading", !!openId);
-    host.classList.remove("notes-editing");
+    host.classList.remove("notes-editing", "notes-writing");
     if (openId) {
       var note = findNote(openId);
       host.innerHTML = '<div class="notes-wrap">' + readerHtml(note) + "</div>";
@@ -1728,9 +1831,14 @@ window.RaumeStudy.notes = (function () {
       if (t.closest("#notesAdd, [data-notes-add]")) { addSheet(); return; }
       if ((el = t.closest("[data-note-filter]"))) { markFilter = el.dataset.noteFilter; rerender(); return; }
       if (t.closest("#notesBack")) { back(); return; }
-      if (t.closest("#notesEdit")) { startEdit(); return; }
+      if (t.closest("#notesEdit")) {
+        var wn = findNote(openId);
+        if (writer && wn && hostEl.querySelector(".rw-read")) { noteHtml(wn.id).then(function (rec) { startWriting(wn, rec); }); return; }
+        startEdit();
+        return;
+      }
       if (t.closest("#notesCancel")) { finishEdit(false); return; }
-      if (t.closest("#notesDone")) { finishEdit(true); return; }
+      if (t.closest("#notesDone")) { if (writing) finishWriting(); else finishEdit(true); return; }
       // While editing, everything stays open.
       if (hostEl.classList.contains("notes-editing") && t.closest(".rn-sec-btn, .rn-fold-head")) return;
       if (t.closest("#notesQuiz")) { setStudy("quiz", !study.quiz); return; }
@@ -1787,7 +1895,10 @@ window.RaumeStudy.notes = (function () {
       rerender();
     });
   }
-  window.addEventListener("online", function () { if (offline) { notes = null; listFor = null; rerender(); } });
+  window.addEventListener("online", function () {
+    sendPending();
+    if (offline) { notes = null; listFor = null; rerender(); }
+  });
 
   return {
     render: render,

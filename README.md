@@ -166,13 +166,14 @@ flashcard direction — and sync when signed in.
 
 ### Class notes
 
-The **Notes** tab: my class notes as HTML files, **private to my
+The **Notes** tab: my class notes, written here or added as HTML files, **private to my
 account** (Supabase behind Row Level Security — never in Git or on the public
 site). Needs an account.
 
 | | |
 | --- | --- |
-| **Add** | Pick where they're from (WSJJ, Mine or none), then one or more `.html` files, up to 5 MB each. |
+| **Add** | **Write a note**, or pick where files are from (WSJJ, Mine or none), then one or more `.html` files, up to 5 MB each. |
+| **Write a note** | What I see while writing is the finished note: text, three headings, bulleted / numbered / to-do lists, toggles, quotes, callouts, code, dividers and pictures. A bar above the keyboard (under the top bar on iPad) holds **+** (blocks), **Aa** (bold, italic, underline, strikethrough, inline code, link, highlight and text colour in raume's hues), a to-do list, a picture, undo / redo; typing **/** opens the block list, narrowing as I type. At the start of a line `#`, `##`, `###`, `-`, `1.`, `[]`, `>` or ` ``` ` and a space turn it into that block; `---` makes a divider. Pictures (from Photos or Files, or pasted) are shrunk on the device. It saves as I write; **Done** closes it. Offline, changes stay on the device and go up when I'm back online. Reading it adds furigana on words raume knows and a speaker on each line with Japanese; to-dos tick and toggles open. **Edit** reopens it. Tables wait for later. |
 | **List** | Newest lesson first, by month. A note's date is its lesson date, else the file's; ⋯ › **Lesson date** changes it. **All · WSJJ · Mine** filters once any note is marked. |
 | **Lesson notes** | Notes built with `scripts/note_kit.py` are drawn as raume screens: one card per section — Grammar, Conversation, Vocabulary, Practice, Watch out, Reference — always in that order and colour. Word lists and practice pages fold; patterns, rules and tips always show. Tap the Japanese for romaji; the speaker reads a line. |
 | **Reading bar** | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** cover or hide those lines. |

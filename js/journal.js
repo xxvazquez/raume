@@ -1087,6 +1087,9 @@ window.RaumeStudy.journal = (function () {
   return {
     render: render,
     leave: leave,
+    // Typed Japanese read the Journal's way: raume's words with their
+    // readings (a note written in Notes takes its furigana from here).
+    segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
       J: J, QUESTIONS: QUESTIONS, PATTERNS: PATTERNS, questionFor: questionFor, sentenceFrom: sentenceFrom, splitSentences: splitSentences,
       resegment: resegment, editableText: editableText, statePast: statePast, verbForm: verbForm,

@@ -82,6 +82,7 @@ const VERSIONED = [
   'js/flashcards/puzzle-stats.js',
   'js/flashcards/bootstrap.js',
   'js/journal.js',
+  'js/note-editor.js',
   'js/notes.js',
   'js/bug-reports.js',
   'js/sw-register.js',
