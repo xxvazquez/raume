@@ -485,8 +485,8 @@ and Help.
   hairline is inset to start under the title, and cells only group with
   neighbours that are on screen); every table has a 28px **icon tile** — an 8px-radius
   square in a soft pastel of a muted hue **per content category**, its glyph in a
-  deep shade of the same hue (30% of the hue on the card, the glyph 62% of it toward
-  dark ink; in dark a dusky fill and a light glyph)
+  deep shade of the same hue (30% of the hue on the card, the glyph 52% of it toward
+  dark ink, 4.5:1 or better on the fill for every hue; in dark a dusky fill and a light glyph)
   (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#8f9a72` sage, World
   `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9a82bc`
   purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
