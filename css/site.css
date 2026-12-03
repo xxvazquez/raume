@@ -101,9 +101,9 @@
   --wrong: #e89080;
   --wrong-soft: #f8e0da;
   --wrong-strong: #9e4a3d;
-  --right: #a0aa84;
-  --right-soft: #e6e9dc;
-  --right-strong: #56603e;
+  --right: #7bae8e;
+  --right-soft: #dcede2;
+  --right-strong: #3d6a4f;
 
   /* Attention -- the clay-rose again, kept as one warm family: cards due,
      words missed, retention slipping, the sync chip. Warm enough to pull
@@ -125,7 +125,7 @@
      identity alone. */
   --fc-state-new: #a0a2b6;
   --fc-state-learning: #bd9757;
-  --fc-state-review: #a0aa84;
+  --fc-state-review: #7bae8e;
 
   /* Search-match highlight -- a soft coral tint so a hit reads against the
      cool greys without the glow of a highlighter. */
@@ -311,9 +311,9 @@
   --wrong: #e39c8c;
   --wrong-soft: #45302b;
   --wrong-strong: #f0c2b7;
-  --right: #aab48f;
-  --right-soft: #31362a;
-  --right-strong: #cdd5b5;
+  --right: #85a38f;
+  --right-soft: #28322b;
+  --right-strong: #b1cbb8;
 
   --warn: #e39c8c;
   --warn-soft: #45302b;
@@ -325,7 +325,7 @@
 
   --fc-state-new: #6e7085;
   --fc-state-learning: #cbab74;
-  --fc-state-review: #aab48f;
+  --fc-state-review: #85a38f;
 
   --hl: #4d3530;
   --hl-ink: #f2d3ca;
