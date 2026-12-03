@@ -3240,8 +3240,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (titles.length <= 2) return titles.join(", ");
     return titles.length + " tables";
   }
-  // Checkmark rows grouped by category (the Settings tab's study-direction
-  // rows), not a giant segmented control --
+  // Checkmark rows grouped by category -- a grey header over a white card
+  // each, as the Options sheet groups its rows -- not a giant segmented control --
   // more than one table can feed a single puzzle (mix "Numbers" + "Time"
   // for a bigger pool). The Words from sheet.
   function tableChecklistHtml() {
@@ -3254,17 +3254,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var selected = state.source === "table" ? state.tables.map(String) : [];
     // Where the words come from: my flashcards (or, after Stats' Practise
     // these, my tricky words) on top, then any number of tables.
-    var top = '<div class="fc-xw-table-cat">' +
+    var top = '<div class="fc-xw-table-cat"><div class="fc-xw-table-list">' +
       '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="flashcards"' + (state.source === "flashcards" ? " checked" : "") + ">Flashcards</label>" +
       (state.source === "tricky" ? '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="tricky" checked>Tricky words</label>' : "") +
-      "</div>";
+      "</div></div>";
     var groups = top + cats.map(function (cat) {
       var items = byCategory[cat].slice().sort(function (a, b) { return a.title.localeCompare(b.title); })
         .map(function (t) {
           var on = selected.indexOf(String(t.id)) !== -1;
           return '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-table-id="' + t.id + '"' + (on ? " checked" : "") + ">" + esc(tableInfo(t.id).name) + "</label>";
         }).join("");
-      return '<div class="fc-xw-table-cat"><div class="fc-xw-table-cat-name">' + esc(cat) + "</div>" + items + "</div>";
+      return '<div class="fc-xw-table-cat"><div class="fc-xw-table-cat-name">' + esc(cat) + '</div><div class="fc-xw-table-list">' + items + "</div></div>";
     }).join("");
     return '<div class="fc-xw-table-picker" id="fcXwTablePicker">' + groups +
       '<p class="fc-xw-table-none" hidden>No tables match.</p></div>';
