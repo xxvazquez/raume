@@ -1735,14 +1735,18 @@ Build still grows by the sentence it adds). Its Stats hue is
 blue (puzzles' blue never shares the Game stats screen). Its **Particles**
 exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana
-wide: an outline while empty (the next one a thicker tint ring), my choice
-inside in particle blue once filled; marked, every circle fills sage with
+wide: a 1.5px outline while empty (the next one the same ring in the
+tint -- every circle one thickness), my choice inside in particle blue once
+filled; marked, every circle fills sage with
 the right particle, a wrong pick in front of it at .7em, coral and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's capsules, particle blue, always in
-one order (は が を に で へ と も の から まで より か). Answered, under the
+one order (は が を に で へ と も の から まで より か). Here the particles are
+the content, not a cue inside a sentence, so every particle in the
+Sentences game (line, tiles, choices, why-line) sets at 500, not the tables'
+700: at 21-22px bold read heavy. Answered, under the
 romaji and ▶, one grey line at `--game-note` (Speed sort's why-line) names
-what each particle does there, the particle blue and bold (は the topic ·
+what each particle does there, the particle blue at 500 (は the topic ·
 を what the verb acts on). **Verb form** draws the
 verb's blank as that circle made long — a capsule a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
