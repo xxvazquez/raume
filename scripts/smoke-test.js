@@ -1354,6 +1354,12 @@ async function main() {
     return !!base && base.style.position === "sticky" && !!phone
       && /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content);
   })());
+  check("on a wide window the masthead is a sidebar anchored to the leading edge, the tabs as rows in it -- nothing floats", (() => {
+    const wide = allCssRules.filter(r => r.media && /min-width:\s*900px/.test(r.media.mediaText) && /min-height:\s*501px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
+    return wide.some(x => x.selectorText === ".site-nav" && x.style.flexDirection === "column" && x.style.boxShadow === "none")
+      && wide.some(x => x.selectorText === ".masthead" && x.style.flexDirection === "column" && x.style.gridColumn === "1")
+      && wide.some(x => x.selectorText === ".app-frame > .app" && x.style.gridColumn === "2");
+  })());
   check("each tab carries an icon (a CSS mask on ::before), so the JS-built nav markup is unchanged", (() => {
     const phone = allCssRules.find(r => r.media && /max-width:\s*640px/.test(r.media.mediaText)
       && [...r.cssRules].some(x => x.selectorText === ".site-nav-link::before"));

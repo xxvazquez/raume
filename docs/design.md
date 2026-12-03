@@ -49,7 +49,8 @@ and fixed glyphs keep their size, as iOS's do.
 
 - **The logo** (`brand/`): the raume mark -- Fuji, the sun, a cloud and a
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
-  lockup leads the desktop / iPad top bar (32px tall), the vertical one
+  lockup tops the desktop / iPad landscape sidebar and the iPad portrait
+  masthead (32px tall), the vertical one
   sits at the foot of Help over the version (96px); the phone has no
   wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
   #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
@@ -878,7 +879,7 @@ and Help.
 - **Scroll edges** (iOS 26): content passing under a floating bar dissolves
   into it rather than meeting a hard line. The lowest top bar's glass layer
   fades out over its last 10px with a mask (the search band on the
-  reference pages; the small phone title or the desktop top bar elsewhere —
+  reference pages; the small phone title or the iPad portrait masthead elsewhere —
   stacked bars meet flush, and the mask sits on the blur layer, never over
   the pinned table title below). On a phone a `body::after` veil behind the
   floating tab bar blurs (6px) and washes the rows passing under it toward
@@ -899,16 +900,21 @@ and Help.
   that one reaches Chrome and Android only.
 - **No sheet.** Past phone width there is no bordered white page any more:
   the `--group-ground` runs edge to edge like the phone, and the content keeps
-  a centred 1180px column (`.app-frame > .app`). **≥900px the masthead is one
-  sticky glass bar** (64px; blur on a `::before` layer): the wordmark leading,
-  the four tabs (Vocabulary, Kanji, Notes, Practice) as a white floating capsule (`--control-lift`) laid over
-  its centre (both share the frame's first grid row, so the markup is the
-  phone's), the utility glyphs trailing; the sticky search bar stops under it
-  (`--nav-h: 64px`). **641–899px** (iPad portrait) the tabs are the same white
+  a centred 1180px column (`.app-frame > .app`). **≥900px (and taller than 500px) the masthead is an iPadOS
+  sidebar** (`--sidebar-w: 232px`), anchored to the window's leading edge on
+  `--paper` with a hairline, nothing floating: the logo on top, the four tabs
+  (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
+  selected one on the neutral `--tab-select` highlight in its section tint),
+  and Help, Customize, Appearance and Account as the same rows at its foot;
+  the account menu opens beside the Account row. Masthead and `#siteNav`
+  share the frame's first grid column, so the markup is the phone's; nothing
+  sits above the pages, so the search bar pins at the very top
+  (`--nav-h: 1px`). A study session, a puzzle or the note editor hides the
+  sidebar and the page takes the window. **641–899px** (iPad portrait) the tabs are the same white
   floating capsule, centred on their own row under the masthead — iPadOS's
   top tab bar — pinned 6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
-  tab bar. On a window under 500px tall (an iPhone on its side) the top bar
-  and tabs scroll away instead of pinning — pinned, they and the search bar
+  tab bar. On a window under 500px tall (an iPhone on its side) the tabs
+  keep the iPad portrait row and they and the masthead scroll away instead of pinning — pinned, they and the search bar
   took a third of the height; the search bar still pins, at the very top. The four masthead controls — account, help,
   customize, theme — are **bare 20px glyphs** in secondary grey inside 40px tap
   targets: no box, no outline. On a tablet (`hover: none`) each glyph gets a 10px

@@ -5111,20 +5111,6 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     font-size: 10px; letter-spacing: -.01em; color: var(--muted); /* iOS 26 tab labels are 10pt */
     white-space: nowrap;
   }
-  .site-nav-link::before {
-    content: ""; width: 24px; height: 24px; background: currentColor;
-    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-    -webkit-mask-position: center; mask-position: center;
-    -webkit-mask-size: contain; mask-size: contain;
-  }
-  /* All four from the same Lucide-derived family as js/vocab/icons.js's own
-     picker (24x24 grid, 1.7 stroke, round caps/joins) -- a plain closed book
-     and a bullet list, not the mismatched open-book / drawn-letter "T" this
-     used to be, so the row reads as one icon set instead of a grab-bag. */
-  .site-nav-link[data-section="vocabulary"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); }
-  .site-nav-link[data-section="kanji"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); }
-  .site-nav-link[data-page="notes"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); }
-  .site-nav-link[data-page="flashcards"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
   .site-nav-link.active { font-weight: 400; }
   .table-section { scroll-margin-top: calc(var(--compact-h) + 92px); }
   /* The grey ground runs to the bottom edge, as on iOS: no lighter band and
@@ -7936,7 +7922,7 @@ mark.fc-diff-co {
    iPadOS's top tab bar -- not a left-aligned row of text links. The nav is
    the capsule; a spread shadow, clipped to the row, paints the ground
    either side so rows scrolling under it don't show beside it. */
-@media (min-width: 641px) and (max-width: 899px) {
+@media (min-width: 641px) and (max-width: 899px), (min-width: 900px) and (max-height: 500px) {
   :root { --nav-h: 54px; }
   .site-nav {
     width: max-content; max-width: calc(100% - 32px); margin: 6px auto 8px; top: 6px;
@@ -7947,34 +7933,86 @@ mark.fc-diff-co {
     clip-path: inset(-6px -100vmax -8px -100vmax);
   }
 }
-/* Desktop: one glass top bar, like an iPadOS 26 / macOS window -- the
-   wordmark leading, the four sections as a white floating capsule in the
-   middle, the utility glyphs trailing -- pinned while I scroll, so the
-   sections are always one click away. The masthead and #siteNav share the
-   first grid row (the nav laid over the masthead's centre), so the markup
-   and the phone's bottom tab bar are untouched. */
-@media (min-width: 900px) {
-  :root { --nav-h: 64px; }
-  .app-frame { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* The section glyphs: the phone tab bar's, and the desktop sidebar's.
+   CSS masks on ::before (data: SVGs, allowed by the CSP's img-src), so the
+   JS-built links are untouched. */
+@media (max-width: 640px), (min-width: 900px) and (min-height: 501px) {
+  .site-nav-link::before {
+    content: ""; width: 24px; height: 24px; background: currentColor;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+  }
+  /* All four from the same Lucide-derived family as js/vocab/icons.js's own
+     picker (24x24 grid, 1.7 stroke, round caps/joins) -- a plain closed book
+     and a bullet list, not the mismatched open-book / drawn-letter "T" this
+     used to be, so the row reads as one icon set instead of a grab-bag. */
+  .site-nav-link[data-section="vocabulary"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); }
+  .site-nav-link[data-section="kanji"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); }
+  .site-nav-link[data-page="notes"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); }
+  .site-nav-link[data-page="flashcards"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
+}
+/* Desktop and iPad landscape: an iPadOS sidebar, anchored to the window's
+   leading edge, nothing floating -- the logo on top, the four sections as
+   44pt rows (glyph + name, the selected one on the neutral --tab-select
+   highlight in its section tint), Customize, Help, Appearance and Account
+   as the same rows at its foot. The masthead is the sidebar and #siteNav is
+   laid into it (both in the first grid column), so the markup and the
+   phone's tab bar are untouched. Nothing sits above the pages any more, so
+   the sticky search bar pins at the very top. An iPhone on its side keeps
+   the tablet's tab row: a sidebar's rows don't fit that height. */
+@media (min-width: 900px) and (min-height: 501px) {
+  :root { --nav-h: 1px; --sidebar-w: 232px; }
+  .app-frame { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); align-items: start; }
   .masthead {
     grid-row: 1; grid-column: 1; position: sticky; top: 0; z-index: 49;
-    height: 64px; padding: 0 28px; box-sizing: border-box;
+    height: 100vh; height: 100dvh; box-sizing: border-box;
+    flex-direction: column; align-items: stretch; justify-content: space-between;
+    padding: 18px 12px 12px;
+    background: var(--paper); box-shadow: inset -.5px 0 0 var(--row-line);
   }
-  /* The blur on a ::before layer, per the glass rule -- the masthead's
-     own children stay free of a new containing block. */
-  .masthead::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: color-mix(in srgb, var(--group-ground) 72%, transparent);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  .masthead::before { content: none; }
+  .wordmark { align-self: flex-start; padding: 0 8px; }
+  /* The utility glyphs become captioned rows, like the sections above them. */
+  .masthead-right { flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
+  .masthead-right .theme-toggle, .masthead-right .masthead-gear {
+    flex-direction: row; justify-content: flex-start; gap: 10px;
+    width: auto; height: 44px; padding: 0 10px; border-radius: var(--radius-field);
   }
+  .masthead-right .masthead-cap { display: block; font: 400 var(--fs-nav)/1 var(--font-ui); letter-spacing: .01em; color: var(--ink); }
+  .masthead-right .theme-toggle .masthead-cap { display: none; }
+  :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .masthead-right .theme-toggle .theme-cap-system,
+  :root[data-theme-choice="light"] .masthead-right .theme-toggle .theme-cap-light,
+  :root[data-theme-choice="dark"] .masthead-right .theme-toggle .theme-cap-dark { display: block; }
+  .masthead-right .masthead-gear.active { background: var(--tab-select); }
+  .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
+  .masthead-account-dot { top: 10px; right: auto; left: 22px; }
+  /* The account row is the last one, so its menu opens upward beside it. */
+  .masthead > .account-menu { top: auto; bottom: 12px; right: auto; left: calc(100% + 8px); }
   .site-nav {
-    grid-row: 1; grid-column: 1; justify-self: center; align-self: start;
-    position: sticky; top: 12px; z-index: 50; margin-top: 12px;
-    padding: 4px; gap: 2px; border-radius: var(--radius-button);
-    background: var(--paper); box-shadow: var(--control-lift);
+    grid-row: 1; grid-column: 1; align-self: start;
+    position: sticky; top: 66px; z-index: 50; margin: 66px 0 0;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    padding: 0 12px; overflow: visible;
+    background: none; border: 0; box-shadow: none; border-radius: 0;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .app-frame > .app { grid-column: 1; }
+  .site-nav-link {
+    gap: 10px; min-height: 44px; padding: 0 10px; box-sizing: border-box;
+    border-radius: var(--radius-field); color: var(--ink);
+  }
+  .site-nav-link::before { width: 20px; height: 20px; flex: none; color: var(--muted); }
+  .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
+  .site-nav-link.active::before { color: var(--tint); }
+  .site-nav-link::after { content: none; }
+  .app-frame > .app { grid-row: 1; grid-column: 2; }
+  /* A study session, a puzzle or the note editor is a focus mode: the
+     sidebar steps out and the page takes the whole window. */
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame,
+  body:has(#notesPage:not([hidden]) .rw-editor) .app-frame { grid-template-columns: minmax(0, 1fr); }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame > .app,
+  body:has(#notesPage:not([hidden]) .rw-editor) .app-frame > .app { grid-column: 1; }
+  body:has(#notesPage:not([hidden]) .rw-editor) .masthead { display: none; }
 }
 /* An iPhone on its side (a window under 500px tall): the top bar and tabs
    scroll away with the page instead of pinning -- pinned, they and the
