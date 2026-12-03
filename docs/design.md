@@ -1174,10 +1174,11 @@ and Help.
   the app's segmented control, under the Notes title. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then each section's grey header
-  over one white card: today's question while it's empty (Japanese 17px
-  with furigana, English in grey), my sentences — Japanese 19px with 11px
+  over one white card: today's question at the top ("Today's question" in
+  grey, the Japanese 15px with furigana, English in grey), my sentences — Japanese 19px with 11px
   furigana, the English under it in `--fs-english` grey, the whole row a
-  button, a slip named in `--wrong-strong` words ("Check: さむいでした") —
+  button (a grey press, no hover wash: it's writing to read, not a
+  list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
   and last the field, like a message field: a `--group-ground` capsule
   (18px radius, 17px Japanese, growing a row at a time), a tinted **Hint**
   text button and a round tinted Add (↑, grey while empty). Words in

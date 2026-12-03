@@ -1697,7 +1697,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   display: flex; flex-direction: column; gap: 1px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   transition: background-color var(--dur-press) var(--ease-standard);
 }
-@media (hover: hover) { .jr-sent:hover { background-color: var(--row-hover); } }
 .jr-sent:active { background-color: var(--row-press); }
 .jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
 .jr-jp { margin: 0; font: 400 19px/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
