@@ -2202,7 +2202,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         var why = p === seg.p ? seg.why : seg.altWhy, what = PARTICLE_WHY[why], key = p + why;
         if (!what || seen[key]) return;
         seen[key] = true;
-        parts.push('<span class="particle" lang="ja">' + esc(seg.p) + "</span> " + esc(what));
+        parts.push('<span class="particle" lang="ja">' + esc(p) + "</span> " + esc(what));
       });
       return parts.length ? '<span class="fc-ss-why fc-ss-en-shown">' + parts.join(" · ") + "</span>" : "";
     }
