@@ -1211,7 +1211,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       clockEl.textContent = formatClock(elapsed());
     }
     // The word is the tile's lead (kana and kanji, or romaji in its place),
-    // the English beside it a size down in a softer ink.
+    // the English beside it at the game answer size in a softer ink.
     function tileHtml(side, i, text, id) {
       var jp = side === "l" && !romajiMode;
       return '<button type="button" class="fc-mt-tile' + (jp ? " fc-mt-jp" : side === "l" ? " fc-mt-ro" : " fc-mt-en") + '" data-side="' + side + '" data-i="' + i + '" aria-pressed="false"' +
