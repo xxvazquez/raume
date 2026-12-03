@@ -898,12 +898,12 @@ body { --switch-on: var(--tint); }
   gap: 2px;
   padding: 2px;
   background: var(--seg-track);
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
 .fc-manage-filters button {
   appearance: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   background: transparent;
   color: var(--muted);
   font: 400 var(--fs-small)/1 var(--font-ui);
@@ -980,7 +980,7 @@ body { --switch-on: var(--tint); }
   width: 100%; min-height: 44px; padding: 0 64px 0 16px;
   border: 0; background-color: transparent;
   color: var(--ink); text-align: left;
-  font: 400 15px/1.2 var(--font-ui);
+  font: 400 var(--fs-subhead)/1.2 var(--font-ui);
   cursor: pointer;
 }
 /* Inset hairline between rows (a gradient, so ::before / ::after stay free). */
@@ -1010,7 +1010,7 @@ body { --switch-on: var(--tint); }
 .opt-swatch-tricky { background: var(--tricky-bg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc-hard) 60%, transparent); }
 .opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.opt-legend-name { font-size: 15px; line-height: 1.3; color: var(--ink); }
+.opt-legend-name { font-size: var(--fs-subhead); line-height: 1.3; color: var(--ink); }
 .opt-legend-sub { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
 /* A switch row: the label, then the app's one switch (.set-switch, the
    same <input type="checkbox" switch> as Settings) at the trailing edge;
@@ -1199,10 +1199,10 @@ body.selftest-mode .selftest-hint { display: block; }
    a bracket, and iOS 26's grouped bar buttons have none. */
 .bar-capsule {
   position: relative; flex: 0 0 auto; display: flex; align-items: center;
-  height: 36px; border-radius: 999px;
+  height: 36px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift);
 }
-.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: 999px; }
+.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); }
 /* Category name is just a quiet label above its card -- no underline. */
 .page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 16px; margin-bottom: 8px; }
 /* iOS / macOS list-header voice: a step smaller than the rows beneath it, in
@@ -1401,7 +1401,7 @@ main.app:focus { outline: none; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 19px;
+  font-size: var(--fs-section-title);
   font-weight: 500;
   color: var(--ink);
   transition: color .12s ease;
@@ -1581,7 +1581,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-nav { display: flex; align-items: center; min-height: 44px; }
 .notes-nav .fc-back { margin-bottom: 0; }
 .notes-tools { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin: 0 -10px 0 auto; }
-.notes-quiz { min-height: 44px; padding: 0 10px; border-radius: 999px; }
+.notes-quiz { min-height: 44px; padding: 0 10px; border-radius: var(--radius-button); }
 .notes-quiz[aria-pressed="true"] { min-height: 30px; margin: 7px 2px; background: var(--tab-select); color: var(--section-strong); font-weight: 600; }
 .notes-tool {
   appearance: none; border: 0; background: none; cursor: pointer; width: 44px; height: 44px;
@@ -1616,7 +1616,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
 .notes-row .set-tile svg { display: block; }
 .notes-row-tx { display: flex; flex-direction: column; min-width: 0; }
-.notes-row-title { font: 400 15px/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.notes-row-title { font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
 .notes-row-sub { margin-top: 1px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 /* iOS's empty-state view (ContentUnavailableView): straight on the ground,
    no card -- a large grey glyph, a title, one grey line, the action. Notes,
@@ -1735,7 +1735,7 @@ body.icon-picker-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .rn-chev { transition: none; } }
 .rn-sec-body { padding: 4px 16px 12px; }
 .rn-sec-body[hidden] { display: none; }
-.rn-h3 { margin: 22px 0 4px; font: 600 15px/1.3 var(--font-ui); color: var(--ink); }
+.rn-h3 { margin: 22px 0 4px; font: 600 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); }
 /* Japanese / romaji / English */
 .rn-tag { font: 500 var(--fs-micro)/1.3 var(--font-ui); color: var(--muted); margin-bottom: 2px; }
 /* What a line is for ("leaving home") rides on its English line in grey, as
@@ -1905,7 +1905,7 @@ body.icon-picker-open { overflow: hidden; }
 .rn-fold-head {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 0;
   border: 0; border-bottom: 1px solid var(--row-line); background: none; cursor: pointer; text-align: left;
-  font: 600 15px/1.3 var(--font-ui); color: var(--ink);
+  font: 600 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink);
 }
 .rn-fold-title { flex: 1 1 auto; min-width: 0; }
 .rn-fold-n { flex: none; color: var(--muted); font-weight: 400; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
@@ -1977,7 +1977,7 @@ body.icon-picker-open { overflow: hidden; }
 .ios-confirm-field {
   display: block; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 9px 12px;
   border: 0; border-radius: 10px; background: var(--paper); box-shadow: var(--control-lift);
-  color: var(--ink); font: 400 15px/1.3 var(--font-ui); text-align: left;
+  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui); text-align: left;
 }
 .ios-confirm-field:focus { outline: 2px solid var(--section); outline-offset: 0; }
 .ios-confirm-go {
@@ -2273,7 +2273,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
 .tpick-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 8px 4px; }
 .tpick-cancel {
   justify-self: start; appearance: none; border: 0; background: transparent; cursor: pointer;
-  min-height: 44px; padding: 0 10px; border-radius: 999px;
+  min-height: 44px; padding: 0 10px; border-radius: var(--radius-button);
   color: var(--tint); font: 400 var(--fs-body)/1 var(--font-ui);
 }
 .tpick-cancel:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
@@ -2362,10 +2362,10 @@ body.tpick-open { overflow: hidden; }
 .br-msg { text-align: center; }
 /* My Reports: Open | Fixed, then rows led by Reminders' circle -- tapped,
    it fills with a tick (a shape, not only a colour) and the row greys. */
-.br-seg { display: flex; gap: 2px; margin: 6px 0 14px; padding: 2px; border-radius: 999px; background: var(--seg-track); }
+.br-seg { display: flex; gap: 2px; margin: 6px 0 14px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .br-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: 999px; cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 13px/1 var(--font-ui);
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .br-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .br-items li { display: flex; align-items: center; min-height: 56px; }
@@ -2571,7 +2571,7 @@ body.tpick-open { overflow: hidden; }
 .help-legal { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
 .help-legal-row {
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 40px 0 16px;
-  color: var(--ink); font-size: 15px; text-decoration: none;
+  color: var(--ink); font-size: var(--fs-subhead); text-decoration: none;
 }
 .help-legal-row + .help-legal-row {
   background: linear-gradient(var(--row-line), var(--row-line)) no-repeat 16px 0 / calc(100% - 16px) 1px;
@@ -2607,7 +2607,7 @@ body.tpick-open { overflow: hidden; }
 }
 .help-group[open] summary::after { transform: rotate(45deg); }
 @media (hover: hover) { .help-group summary:hover { background: var(--row-hover); } }
-.page-help h3 { margin: 0; padding: 0; font-size: 15px; font-weight: 400; color: var(--ink); }
+.page-help h3 { margin: 0; padding: 0; font-size: var(--fs-subhead); font-weight: 400; color: var(--ink); }
 .help-sub { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-small); }
 /* Inside a topic, and on the Flashcards Help screen: scannable two-line
    rows -- the term on its own line (15px), one short plain line under it in
@@ -2618,7 +2618,7 @@ body.tpick-open { overflow: hidden; }
 .help-rows > li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
 .help-group .help-rows { border-top: 1px solid var(--row-line); padding-left: 42px; }
 .help-group .help-rows > li + li::before { left: 16px; }
-.help-term { display: block; font: 400 15px/1.3 var(--font-ui); color: var(--ink); }
+.help-term { display: block; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); }
 .help-desc { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.4 var(--font-ui); color: var(--muted); }
 .help-rows kbd {
   display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: 5px;
@@ -2638,7 +2638,7 @@ body.tpick-open { overflow: hidden; }
 .set-row {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 44px; padding: 0 16px; box-sizing: border-box; width: 100%;
-  color: var(--ink); font: 400 15px/1.3 var(--font-ui); cursor: pointer;
+  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui); cursor: pointer;
 }
 .set-card > .set-row + .set-row::before,
 .set-card-actions > .set-row + .set-row::before {
@@ -2689,7 +2689,7 @@ body.tpick-open { overflow: hidden; }
 /* The save is silent, as on iOS -- this only speaks to a screen reader. */
 .set-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 #fcPanelSettings .fc-auth-error { margin: 8px 16px 0; }
-.help-card.fc-help-status > li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink); }
+.help-card.fc-help-status > li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-subhead); color: var(--ink); }
 .page-help strong { font-weight: 600; }
 .page-help kbd {
   font: 600 var(--fs-micro)/1 var(--font-ui);
@@ -3353,13 +3353,13 @@ body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: 
 /* Screen only: a print is the list, so the switch has nothing to say there. */
 @media screen {
   .table-section:not(.collapsed) > .view-seg {
-    display: flex; gap: 2px; margin: 10px 0 12px; padding: 2px; border-radius: 999px; background: var(--seg-track);
+    display: flex; gap: 2px; margin: 10px 0 12px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track);
   }
 }
 body.is-searching .table-section > .view-seg, body.selftest-mode .table-section > .view-seg { display: none; }
 .view-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: 999px; cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 13px/1 var(--font-ui);
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .vocab td.shape-cell { display: none; }
@@ -3825,7 +3825,7 @@ body.hide-english .opp-en { visibility: hidden; }
 .fam-seg { display: none; }
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:not(.collapsed) > .fam-seg {
-    display: flex; gap: 2px; margin: -4px 0 12px; padding: 2px; border-radius: 999px; background: var(--seg-track);
+    display: flex; gap: 2px; margin: -4px 0 12px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track);
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; max-width: 520px; margin: 0 auto; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody tr:has(> .fam-at-gf) { grid-row: 3; grid-column: 1 / 7; }
@@ -3856,8 +3856,8 @@ body.hide-english .opp-en { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="theirs"] .vocab tbody tr:has(> .fam-mine:not(.fam-solo)) { display: none; }
 }
 .fam-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: 999px; cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 13px/1 var(--font-ui);
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .fam-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 /* A header line: the generation, then its word and reading, all on one
@@ -3961,7 +3961,7 @@ td.day-r1 .day-jp { font-size: 18px; }
    a rule, 午後's a shade deeper. */
 td.day-now .day-btn {
   flex-direction: row; flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: baseline; column-gap: 5px; min-height: 44px; width: auto;
-  padding: 6px 12px; border-radius: 999px; background: var(--paper); box-shadow: var(--control-lift);
+  padding: 6px 12px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift);
 }
 td.day-am .day-btn, td.day-pm .day-btn {
   flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 5px; min-height: 36px; padding: 5px 2px 0;
@@ -4089,7 +4089,7 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 .ks-card + .ks-card { margin-top: 20px; }
 .ks-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 44px; padding: 8px 16px; font-size: 15px; color: var(--ink);
+  min-height: 44px; padding: 8px 16px; font-size: var(--fs-subhead); color: var(--ink);
 }
 .ks-row + .ks-row {
   background: linear-gradient(var(--row-line), var(--row-line)) no-repeat 16px 0 / calc(100% - 16px) 1px;
@@ -4211,7 +4211,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 }
 .ks-so-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .ks-replay, .ks-write {
-  appearance: none; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px;
+  appearance: none; min-height: 44px; padding: 6px 14px; border: 0; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift);
   color: var(--tint); font: 500 14px/1.2 var(--font-ui); cursor: pointer;
 }
@@ -4224,9 +4224,9 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-back {
   justify-self: start; appearance: none; border: 0; background: none; padding: 6px 0; cursor: pointer;
   display: inline-flex; align-items: center; gap: 2px;
-  color: var(--tint); font: 400 15px/1.2 var(--font-ui);
+  color: var(--tint); font: 400 var(--fs-subhead)/1.2 var(--font-ui);
 }
-.kw-title { margin: 0; font: 600 17px/1.25 var(--font-ui); color: var(--ink); }
+.kw-title { margin: 0; font: 600 var(--fs-card-heading)/1.25 var(--font-ui); color: var(--ink); }
 .kw-top .ks-close { justify-self: end; }
 .kw-card { padding: 16px 16px 12px; }
 .kw-pad-wrap { width: min(300px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 18px; background: var(--group-ground); }
@@ -4291,7 +4291,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   appearance: none; border: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 30px; margin: 8px 0 0; padding: 0 12px;
-  border-radius: 999px; background: var(--paper); box-shadow: var(--control-lift);
+  border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift);
   color: var(--ink); font: 500 var(--fs-small)/1 var(--font-ui);
 }
 .kanji-sheet .ks-known[aria-pressed="true"] { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
@@ -4303,9 +4303,9 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kanji-sheet .ks-add {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 44px; margin: 18px 0 0; padding: 0 16px;
-  border-radius: 999px; opacity: 1;
+  border-radius: var(--radius-button); opacity: 1;
   background: var(--section-strong) !important; color: var(--paper) !important;
-  font: 500 15px/1 var(--font-ui);
+  font: 500 var(--fs-subhead)/1 var(--font-ui);
 }
 .kanji-sheet .ks-add[aria-pressed="true"] {
   background: var(--paper) !important; color: var(--section-strong) !important; box-shadow: var(--control-lift);
@@ -4330,10 +4330,10 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   padding: 0 0 4px;
 }
-.we-title { margin: 0; font: 600 17px/1.3 var(--font-ui); color: var(--ink); text-align: center; }
+.we-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); text-align: center; }
 .we-cancel, .we-save {
   appearance: none; border: 0; border-radius: var(--radius-button);
-  min-height: 34px; padding: 7px 16px; font: 400 15px/1.2 var(--font-ui); cursor: pointer;
+  min-height: 34px; padding: 7px 16px; font: 400 var(--fs-subhead)/1.2 var(--font-ui); cursor: pointer;
 }
 .we-cancel { justify-self: start; background: var(--paper); color: var(--ink); box-shadow: var(--control-lift); }
 .we-save { justify-self: end; background: var(--tint); color: var(--paper); font-weight: 600; }
@@ -4343,7 +4343,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .we-row .ks-label { width: 92px; color: var(--muted); }
 .we-input {
   flex: 1 1 auto; min-width: 0; margin: -8px 0; padding: 8px 0; border: 0; border-radius: 0; outline: none;
-  -webkit-appearance: none; appearance: none; background: transparent; font: 400 15px/1.3 var(--font-ui); color: var(--ink);
+  -webkit-appearance: none; appearance: none; background: transparent; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink);
 }
 .we-input[lang="ja"] { font-family: var(--font-jp); }
 .we-input::placeholder { color: var(--muted); opacity: .55; }
@@ -5030,10 +5030,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The Flashcards sub-tabs are the shared segmented control (see .fc-manage-filters):
    a grey track, the selected tab raised on a thumb. Full width on a phone,
    sized to its content on a wide window. */
-.fc-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; margin-bottom: 16px; background: var(--seg-track); border-radius: 999px; }
+.fc-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; margin-bottom: 16px; background: var(--seg-track); border-radius: var(--radius-button); }
 .fc-tab {
   appearance: none; border: 0; background: transparent;
-  padding: 7px 8px; border-radius: 999px; text-align: center; white-space: nowrap;
+  padding: 7px 8px; border-radius: var(--radius-button); text-align: center; white-space: nowrap;
   color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
   cursor: pointer;
 }
@@ -5352,7 +5352,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The header already shows the stopped clock and the round, so Match's
    pause card is the word and its buttons only. */
 .fc-mt-game .fc-mt-pause :is(.fc-mt-done-time, .fc-mt-done-meta) { display: none; }
-.fc-mt-game .fc-mt-pause .fc-mt-pause-title { margin-bottom: 10px; color: var(--ink); font-size: 17px; font-weight: 600; }
+.fc-mt-game .fc-mt-pause .fc-mt-pause-title { margin-bottom: 10px; color: var(--ink); font-size: var(--fs-card-heading); font-weight: 600; }
 /* A round's (or game's) pairs under its card: the missed-words list with
    a mark in front -- a clay ✕ for a pair I missed, a sage ✓ otherwise. */
 .fc-mt-review { margin-bottom: 8px; }
@@ -5516,7 +5516,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    shape; a phone gives the text the rest of the width. */
 .ios-confirm-group.htp-group { text-align: left; max-height: min(78vh, 640px); overflow-y: auto; padding: 18px 16px 6px; }
 .htp-head { text-align: center; margin-bottom: 6px; }
-.htp-title { margin: 0; font: 600 17px/1.3 var(--font-ui); color: var(--ink); }
+.htp-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); }
 .htp-name { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
 .htp-steps { list-style: none; margin: 0; padding: 0; }
 .htp-step { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
@@ -5526,7 +5526,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--group-ground);
 }
 .htp-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.htp-step-title { font-size: 15px; line-height: 1.3; color: var(--ink); }
+.htp-step-title { font-size: var(--fs-subhead); line-height: 1.3; color: var(--ink); }
 .htp-step-desc { font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
 .htp-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .htp-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -5799,7 +5799,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-chain-word { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .fc-wc-chain-jp { font-size: 17px; line-height: 1.3; color: var(--ink); }
 .fc-wc-chain-ro { color: var(--muted); font-size: var(--fs-small); }
-.fc-wc-chain-en { margin-left: auto; color: var(--muted); font-size: 15px; text-align: right; }
+.fc-wc-chain-en { margin-left: auto; color: var(--muted); font-size: var(--fs-subhead); text-align: right; }
 /* Word chain: the chain so far as a row of white chips (written
    form, its reading small under kanji; the kana the chain runs on
    underlined in the section tint), scrolling sideways, the newest sliding
@@ -5969,7 +5969,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-missed li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
 .fc-ls-missed .fc-ls-written { font-size: 17px; }
 .fc-ls-missed-word { display: flex; flex-direction: column; min-width: 0; }
-.fc-ls-missed-en { margin-left: auto; color: var(--muted); text-align: right; font-size: 15px; }
+.fc-ls-missed-en { margin-left: auto; color: var(--muted); text-align: right; font-size: var(--fs-subhead); }
 .fc-ls-say {
   appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
@@ -6096,7 +6096,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    leading, "312 of 843 known" trailing -- over the same thin bar. */
 .fc-jlpt-level + .fc-jlpt-level { margin-top: 14px; }
 .fc-jlpt-level .fc-kj-row { margin-bottom: 6px; }
-.fc-jlpt-name { font-size: 15px; color: var(--ink); }
+.fc-jlpt-name { font-size: var(--fs-subhead); color: var(--ink); }
 
 
 .fc-breakdown-bar-wrap { border-radius: 8px; overflow: hidden; background: var(--surface); }
@@ -6238,7 +6238,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-manage-table + .fc-manage-cat-row::before { left: 16px; }
 .fc-manage-cat-add {
   appearance: none; border: 0; background: transparent; width: 100%; min-height: 44px;
-  padding: 0 16px; text-align: left; color: var(--tint); font: 400 15px/1.3 var(--font-ui); cursor: pointer;
+  padding: 0 16px; text-align: left; color: var(--tint); font: 400 var(--fs-subhead)/1.3 var(--font-ui); cursor: pointer;
 }
 @media (hover: hover) { .fc-manage-cat-add:hover { background: var(--row-hover); } }
 .fc-manage-cat-add:active { background: var(--row-press); }
@@ -6279,7 +6279,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-manage-table-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .fc-manage-table-title {
   min-width: 0; overflow-wrap: break-word;
-  color: var(--ink); font: 400 15px/1.3 var(--font-ui);
+  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui);
 }
 .fc-manage-table-progress { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Fully added registers in the section accent -- against a long ladder of
@@ -6302,7 +6302,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* On a white card they're plain tint text (iOS's plain button), not white
    capsules outlined on white. */
 .fc-manage-table-actions .fc-btn {
-  background: transparent; box-shadow: none; color: var(--tint); font-weight: 400; font-size: 15px;
+  background: transparent; box-shadow: none; color: var(--tint); font-weight: 400; font-size: var(--fs-subhead);
 }
 @media (hover: hover) { .fc-manage-table-actions .fc-btn:hover { background: var(--row-hover); } }
 @media (hover: none) { .fc-manage-table-actions .fc-btn:active { background: var(--row-hover); } }
@@ -6452,7 +6452,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-progress::-webkit-progress-bar { background: var(--bar-track); }
 .fc-progress::-webkit-progress-value { background: var(--bar-fill); border-radius: 999px; transition: width .25s ease; }
 .fc-progress::-moz-progress-bar { background: var(--bar-fill); border-radius: 999px; }
-.fc-prompt { font-size: 19px; line-height: 1.4; margin-bottom: 20px; color: var(--ink); }
+.fc-prompt { font-size: var(--game-prompt); line-height: 1.4; margin-bottom: 20px; color: var(--ink); }
 .fc-prompt .jpword ruby, .fc-stage-meaning .jpword ruby { ruby-position: over; ruby-align: start; }
 /* One reading over several kanji (render.js `kg`) spreads across them all,
    as print sets group ruby -- べんごし over the whole of 弁護士, not
@@ -6464,7 +6464,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    here would just repeat that answer. Hidden via the `hidden` attribute
    (set in dashboard.js), not display/visibility, so it takes no layout
    space at all when it doesn't apply. */
-.fc-prompt-reading { font-size: 15px; color: var(--muted); text-align: center; margin: -16px 0 20px; }
+.fc-prompt-reading { font-size: var(--fs-subhead); color: var(--muted); text-align: center; margin: -16px 0 20px; }
 .fc-answer-form { display: flex; gap: 8px; width: 78%; max-width: 380px; margin: 0 0 22px; }
 /* A bare underline, not a boxed/filled field -- the approved design's whole
    point is that answering shows nothing but the prompt and this one quiet
@@ -6544,8 +6544,8 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-stage-expected { font: 500 28px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
 /* A meaning's note ("before a noun") -- under the English prompt and under
    an English answer, quiet grey: context to read, not part of the answer. */
-.fc-prompt-note { display: block; margin-top: 4px; font: 400 15px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); }
-.fc-stage-note { margin: -2px 0 6px; font: 400 15px/1.3 var(--font-ui); color: var(--muted); }
+.fc-prompt-note { display: block; margin-top: 4px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); }
+.fc-stage-note { margin: -2px 0 6px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--muted); }
 /* Wrong answer: the ANSWER is the focus -- big, in ink, first thing the eye
    lands on. What I typed is one quiet secondary line below it (the wrong
    word struck through), never a competing red banner. */
@@ -6687,7 +6687,7 @@ mark.fc-diff-co {
 @media (max-width: 560px) {
   .fc-kana-fieldset { flex: 1 1 100%; }
 }
-.fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
 .fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
 .fc-kana-now + .fc-kana-groups { margin-top: 20px; }
 
@@ -6774,7 +6774,7 @@ mark.fc-diff-co {
 .fc-sync-now {
   appearance: none; border: 0; background: color-mix(in srgb, currentColor 14%, transparent);
   color: inherit; font: 600 var(--fs-micro)/1 var(--font-ui);
-  padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  padding: 5px 10px; border-radius: var(--radius-button); cursor: pointer; white-space: nowrap;
 }
 @media (hover: hover) { .fc-sync-now:hover { background: color-mix(in srgb, currentColor 24%, transparent); } }
 @media (hover: none) { .fc-sync-now:active { background: color-mix(in srgb, currentColor 24%, transparent); } }
@@ -6811,7 +6811,7 @@ mark.fc-diff-co {
   padding: 8px 6px; border-radius: 6px;
   transition: background .12s ease;
 }
-.fc-kana-group { font-size: 15px; } /* an iOS list row, not a caption */
+.fc-kana-group { font-size: var(--fs-subhead); } /* an iOS list row, not a caption */
 /* Hover / press: the Settings rows' neutral fill, never a tinted block. */
 @media (hover: hover) { .fc-kana-group:hover, .fc-direction-check:hover {
   background: var(--row-hover);
@@ -7027,7 +7027,7 @@ mark.fc-diff-co {
 .fc-medal-big .fc-medal-ring circle { stroke-width: 2; }
 .fc-awards-count { margin: 0 16px 4px; color: var(--muted); font-size: var(--fs-small); }
 .fc-medal-sheet { padding: 22px 22px 20px; }
-.fc-medal-name { margin: 0; color: var(--ink); font-size: 17px; font-weight: 600; }
+.fc-medal-name { margin: 0; color: var(--ink); font-size: var(--fs-card-heading); font-weight: 600; }
 .fc-medal-what { margin: 6px 0 0; color: var(--ink); font-size: var(--fs-small); line-height: 1.4; }
 .fc-medal-when { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
@@ -7547,7 +7547,7 @@ mark.fc-diff-co {
 .fc-gs-opt {
   appearance: none; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: 14px; cursor: pointer; text-align: left;
-  color: var(--ink); font: 400 15px/1.3 var(--font-ui);
+  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui);
 }
 .fc-gs-opt:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .fc-gs-opt:hover { background: var(--row-hover-overlay); outline: 0; } }
@@ -7772,10 +7772,10 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (hover: none) { .account-menu-item:active { background: var(--row-hover-overlay); outline: 0; } }
 .account-menu-sep { height: 1px; margin: 4px 8px; background: var(--row-line); }
 .account-menu-label { padding: 6px 12px 4px; color: var(--muted); font-size: var(--fs-small); }
-.account-menu-seg { display: flex; gap: 2px; margin: 0 6px 6px; padding: 2px; border-radius: 999px; background: var(--seg-track); }
+.account-menu-seg { display: flex; gap: 2px; margin: 0 6px 6px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .account-menu-seg button {
   flex: 1; appearance: none; border: 0; background: transparent; cursor: pointer;
-  padding: 7px 0; border-radius: 999px; color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
+  padding: 7px 0; border-radius: var(--radius-button); color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
 }
 .account-menu-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 
@@ -7826,7 +7826,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-st-history li { display: flex; justify-content: space-between; padding: 5px 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .fc-st-word { cursor: default; }
 .fc-st-word-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 8px 0; min-width: 0; }
-.fc-st-jp { font-size: 16px; color: var(--ink); }
+.fc-st-jp { font-size: var(--fs-jp); color: var(--ink); }
 .fc-st-ro { color: var(--muted); font-size: var(--fs-small); }
 .fc-st-en { flex: 1 1 100%; color: var(--muted); font-size: var(--fs-small); }
 .fc-st-word .set-value { font-variant-numeric: tabular-nums; }
@@ -7893,7 +7893,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 }
 .undo-toast-msg { min-width: 0; padding: 8px 0; }
 .undo-toast-btn {
-  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-button);
   background: transparent; cursor: pointer;
   font: 600 var(--fs-nav)/1 var(--font-ui); color: var(--section-strong);
 }
