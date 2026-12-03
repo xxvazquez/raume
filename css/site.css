@@ -2086,13 +2086,17 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
    edited. Text is the reading size; headings step down the ramp from the
    note title's 22px; callouts, code and pictures sit on the grey ground
    like a lesson note's cards. Colour only from the tile hues. */
-.rw { font: 400 calc(15px * var(--dt))/1.65 var(--font-ui); color: var(--ink); padding-bottom: 30px; overflow-wrap: anywhere; }
+.rw { font: 400 calc(15px * var(--dt))/1.65 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+/* The note is one white sheet on the grey ground (title and date stay on
+   the ground, as on every pushed screen); writing uses the same sheet. */
+.rw-read, .rw-edit { background: var(--paper); border-radius: var(--radius-card); padding: 18px 18px 6px; margin-bottom: 30px; }
 .rw > :first-child { margin-top: 0; }
 .rw p { margin: 0 0 12px; min-height: 1.65em; }
-.rw h1, .rw h2, .rw h3 { color: var(--ink); font-weight: 600; margin: 26px 0 8px; line-height: 1.3; }
-.rw h1 { font-size: calc(21px * var(--dt)); }
-.rw h2 { font-size: calc(18px * var(--dt)); }
-.rw h3 { font-size: var(--fs-subhead); }
+/* Three steps: a part (rule under it), a heading, a grey label. */
+.rw h1, .rw h2, .rw h3 { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.rw h1 { font-size: calc(19px * var(--dt)); margin: 28px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.rw h2 { font-size: calc(16px * var(--dt)); margin: 22px 0 6px; }
+.rw h3 { font-size: var(--fs-small); color: var(--muted); margin: 18px 0 4px; }
 .rw ul, .rw ol { margin: 0 0 12px; padding-left: 24px; }
 .rw li { margin: 4px 0; padding-left: 2px; }
 .rw li::marker { color: var(--faint); }
@@ -2112,12 +2116,12 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw .rw-todo > li.rw-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 .rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
 .rw pre, .rw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper); border-radius: var(--radius-field); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
-.rw code { font-size: .88em; padding: 1px 5px; background: var(--paper); border-radius: 5px; }
+.rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: 5px; }
 .rw pre code { padding: 0; background: none; font-size: inherit; }
 .rw hr { border: 0; height: 1px; background: var(--line); margin: 16px 0; }
 .rw a { color: var(--tint); text-decoration: underline; text-underline-offset: 2px; }
-.rw .rw-co { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper); border-radius: var(--radius-tile); }
+.rw .rw-co { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-tile); }
 .rw .rw-co > p:last-child, .rw .rw-tg-b > p:last-child, .rw blockquote > p:last-child, .rw li > p { margin-bottom: 0; }
 .rw .rw-tg { margin: 0 0 12px; }
 .rw .rw-tg-h { position: relative; margin: 0; padding-left: 24px; cursor: pointer; }
@@ -2131,7 +2135,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-read .rw-tg.rw-open > .rw-tg-h::before, .rw-edit .rw-tg-h::before { transform: rotate(45deg); }
 .rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
 .rw figure.rw-img { margin: 8px 0 12px; }
-.rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-tile); background: var(--paper); }
+.rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-tile); background: var(--group-ground); }
 .rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-tile); }
 .rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--tile) 26%, var(--paper)); }
 .rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
@@ -2168,8 +2172,11 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   outline: 0;
 }
 .rw-title:empty::before { content: attr(data-placeholder); color: var(--faint); }
+/* On a phone the title field is the reader's large title, so Edit doesn't
+   change its size. */
+@media (max-width: 640px) { .rw-title { font-size: var(--fs-large-title); letter-spacing: -.01em; line-height: 1.15; } }
 .rw-edit:focus-visible, .rw-title:focus-visible { outline: 0; }
-.rw-edit { outline: 0; min-height: 40vh; caret-color: var(--tint); }
+.rw-edit { outline: 0; min-height: 50vh; caret-color: var(--tint); }
 .rw-edit figure.rw-img img { cursor: default; }
 
 /* The bar: under the top bar on a wide screen, just above the keyboard on

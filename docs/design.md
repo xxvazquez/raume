@@ -1173,9 +1173,12 @@ and Help.
     the import format) lives in an `.info-panel` (an unboxed footnote) toggled
     by an adjacent `.info-btn` — a bare "i" glyph that takes the accent tint
     while open — instead of sitting on the page unconditionally.
-- **A written note** (`.rw-*`, `js/note-editor.js`): the note is the page
-  -- text 15px on the grey ground, headings 21 / 18 / 15 at 600, callouts,
-  code and pictures on white with the tile radius, quotes a 3px grey rule,
+- **A written note** (`.rw-*`, `js/note-editor.js`): the title and date
+  on the grey ground, the note on one white sheet (`--radius-card`, 18px
+  in), read and written alike; text 15px; headings in three steps -- 19px
+  with a hairline under it (a part), 16px, a 13px grey label -- all 600;
+  callouts, code and pictures on the grey ground colour inside the sheet
+  with the tile radius, quotes a 3px grey rule,
   to-dos a 20px ring filled with the section tint (✓ cut from paper),
   highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
   deepened toward ink (plain in dark). Writing is a focus mode: the tab
