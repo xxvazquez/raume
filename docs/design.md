@@ -26,7 +26,8 @@ Changes are incremental: the existing tokens used consistently, no broad
 redesigns. The materials today are the iOS 26 generation's -- a grey
 grouped ground, white borderless cards (20px, `--radius-card`) sitting
 directly on it, hairlines between rows (inset at the text, running to the
-card's trailing edge), capsule controls, and floating chrome (the sticky
+card's trailing edge; an open table's title, header and row lines all run
+edge to edge, so they start and stop together), capsule controls, and floating chrome (the sticky
 search band, sheets, ⋯ menus) in translucent glass. Calm, not washed out.
 This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
