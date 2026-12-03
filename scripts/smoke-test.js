@@ -6287,13 +6287,13 @@ async function main() {
   // (Not one with ん before a vowel -- toRomaji writes きんえん as "kinen".)
   const wcNext = wcDict.byHead[wcStart.tail].find(o => o.key !== wcStart.key && o.written !== o.answer && !/[んン][あいうえおやゆよアイウエオヤユヨ]/.test(o.answer)
     && wcCarries(o, { [wcStart.key]: true }));
-  check("a good word typed in romaji joins the trail as it's written (kanji with furigana), and the card says what it means, furigana and all", (() => {
+  check("a good word typed in romaji joins the trail as it's written (kanji with furigana) over its English, and the card says it once", (() => {
     wcType(window.RaumeStudy.kanaRomaji.toRomaji(wcNext.answer).replace(/[āīūēō]/g, v => ({ ā: "a-", ī: "i-", ū: "u-", ē: "e-", ō: "o-" })[v]));
     wcSubmit();
     const chips = document.querySelectorAll("#fcPanelGames .fc-wc-chip");
     return chips.length === 2 && wcWritten(chips[1].querySelector(".fc-wc-chip-w")) === wcNext.written
-      && !!chips[1].querySelector("ruby rt.furigana")
-      && wcWritten(wcEl(".fc-wc-en")) === wcNext.written + " means “" + wcNext.clue + "”" && !!wcEl(".fc-wc-en ruby rt.furigana") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
+      && !!chips[1].querySelector("ruby rt.furigana") && chips[1].querySelector(".fc-wc-chip-en").textContent === wcNext.clue
+      && !wcEl(".fc-wc-en") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
       && document.getElementById("fcLsCount").textContent === "2 / 3" && wcEl(".fc-wc-field").value === "";
   })());
   check("Hint shows the English of a word that would work, and tapped again the word itself", (() => {
