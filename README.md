@@ -73,7 +73,7 @@ the grammar it shows.
 | **Topic headers** | In Vocabulary, tap one to fold its tables away until I tap it again. Search still looks inside, and jumping to one of its tables opens it. |
 | **Opening a table** | The row I tapped stays put. While it's open, its title pins under the search bar; closing it from there keeps my place. |
 | **Back to top** | Tap the section I'm on to scroll to the top; tap again to go to its start. |
-| **URL** | Follows the view (`#kanji`, `#table-15`, `#notes`, `#practice`, a Practice segment as `#practice/games`), so any view can be bookmarked and a reload lands back on it. |
+| **URL** | Follows the view (`#kanji`, `#table-15`, `#notes`, `#practice`, a Practice segment as `#practice/games`, Settings, Help and Stats as `#practice/settings`, `#practice/help`, `#practice/stats`), so any view can be bookmarked and a reload lands back on it. |
 
 ### Reading the tables
 
