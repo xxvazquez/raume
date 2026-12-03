@@ -2592,7 +2592,11 @@ body.tpick-open { overflow: hidden; }
   margin: 28px 16px 0; text-align: center;
   color: var(--faint); font-size: var(--fs-micro); line-height: 1.4; font-variant-numeric: tabular-nums;
 }
-.page-help .help-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.page-help .help-foot a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+/* 44pt to a finger without spacing the sentence out. The pad hangs below
+   the link (only plain text and the logo there) and reaches just 6px up,
+   short of the licence card's last row when the link is on the first line. */
+.page-help .help-foot a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -6px; height: 44px; }
 .help-group summary {
   position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none;
   padding: 10px 40px 10px 16px;
