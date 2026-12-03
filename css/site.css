@@ -1006,6 +1006,8 @@ body { --switch-on: var(--tint); }
 .opt-head { margin: 0; padding: 12px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .opt-group:not(:has(.opt-head)) { padding-top: 12px; }
 .opt-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+/* Rows at the tables' own row size, so the sheet never reads bigger than
+   the list it sets. */
 .opt-row {
   appearance: none;
   position: relative;
@@ -1013,7 +1015,7 @@ body { --switch-on: var(--tint); }
   width: 100%; min-height: 44px; padding: 0 64px 0 16px;
   border: 0; background-color: transparent;
   color: var(--ink); text-align: left;
-  font: 400 var(--fs-subhead)/1.2 var(--font-ui);
+  font: 400 var(--fs-nav)/1.2 var(--font-ui);
   cursor: pointer;
 }
 /* Inset hairline between rows (a gradient, so ::before / ::after stay free). */
@@ -1043,7 +1045,7 @@ body { --switch-on: var(--tint); }
 .opt-swatch-tricky { background: var(--tricky-bg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc-hard) 60%, transparent); }
 .opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.opt-legend-name { font-size: var(--fs-subhead); line-height: 1.3; color: var(--ink); }
+.opt-legend-name { font-size: var(--fs-nav); line-height: 1.3; color: var(--ink); }
 .opt-legend-sub { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
 /* A switch row: the label, then the app's one switch (.set-switch, the
    same <input type="checkbox" switch> as Settings) at the trailing edge;
@@ -1081,10 +1083,10 @@ body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out 
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
     padding: 0 0 2px;
   }
-  .options-sheet-title { grid-column: 2; margin: 0; font: 600 calc(17px * var(--dt))/1.3 var(--font-ui); color: var(--ink); }
+  .options-sheet-title { grid-column: 2; margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); }
   .options-done {
     grid-column: 3; justify-self: end; appearance: none; border: 0; background: none; cursor: pointer;
-    min-height: 44px; padding: 0 2px; color: var(--tint); font: 600 calc(17px * var(--dt))/1 var(--font-ui);
+    min-height: 44px; padding: 0 2px; color: var(--tint); font: 600 var(--fs-card-heading)/1 var(--font-ui);
   }
 }
 .search-count { color: var(--faint); font-size: var(--fs-micro); }
