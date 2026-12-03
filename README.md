@@ -58,7 +58,11 @@ python3 -m http.server
 | **Practice**   | Flashcards, the Kana drill, Puzzles and Games — see [Practice](#practice) |
 
 In sentence tables (Everyday Sentences) each row's ⓘ names
-the grammar it shows.
+the grammar it shows. A sentence breaks onto a new line only where a
+teacher would break it on the board: between phrases (このかばんは |
+いくらですか), never inside a word or before an ending (べんきょうして
+います stays whole), and a second utterance starts its own line (高い！ /
+もう少し安いの、ある？) -- in the tables and in every Sentences exercise.
 
 ### Finding words
 
@@ -561,14 +565,15 @@ confetti; reduced motion is honoured.
     through in coral, and only the romaji and ▶ follow — the sentence
     isn't shown twice. Under them one grey line says what each particle
     does in that sentence (は the topic · から the starting point), set by
-    hand per sentence (`why` on the particle in `data/vocabulary.js`).
+    hand per sentence (`why` on the particle in `data/vocabulary.js`, `altWhy`
+    for a は / が blank answered with its alternative).
   - *Verb form*: the sentence's verb is a blank; pick its form from four of
     the same verb, always in the same places — present on top, past below,
     the negative on the right (ます / ません / ました / ませんでした, the
     plain る / ない / た / なかった, or たい / たくない / たかった /
     たくなかった). Only the English tells them apart. 71 sentences, each
     with its verb marked by hand.
-  - *Meaning*: read the Japanese (the speaker under it plays it) and pick its English from
+  - *Meaning*: read the Japanese (the speaker beside it plays it) and pick its English from
     three. The wrong two are the sentences that look most like it — the
     same words or pattern, a question among questions, from either
     register — never one that means the same. No romaji, before or after:

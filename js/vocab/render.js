@@ -107,6 +107,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // between phrases as it does in the tables.
   vocab.phraseSegments = phraseSegments;
   vocab.phraseWrap = phraseWrap;
+  vocab.phraseJoins = phraseJoins;
+  vocab.utteranceEnds = utteranceEnds;
   // A kana-only reading, for feeding the Web Speech API -- reconstructed from
   // each segment's reading where there is one (a kanji segment), or its own
   // text otherwise (already kana/katakana). Kept separate from jpPlainOf
@@ -166,7 +168,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       ? function (t) { return window.RaumeStudy.kanaRomaji.decorate(t); }
       : esc;
     return segments.map(function (seg) {
-      if (seg.wbr) return '<wbr>';
+      if (seg.wbr) return seg.utt ? '<wbr data-u>' : '<wbr>';
       if (seg.p) {
         var pr = seg.r || PARTICLE_ROMAJI[seg.p] || '';
         return '<span class="particle"' + (pr ? ' data-r="' + esc(pr) + '"' : '') + '>' + esc(seg.p) + '</span>';
@@ -212,7 +214,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return opts.endRoom == null ? 'x' : String(Math.min(RM_MAX, chars + opts.endRoom));
     }
     return groups.map(function (seg, i) {
-      if (seg.wbr) return '<wbr>';
+      if (seg.wbr) return seg.utt ? '<wbr data-u>' : '<wbr>';
       if (!seg.kanji) return jpSegments([seg], !opts.plain);
       var cls = 'rb rt-' + Math.min(RT_MAX, seg.reading.length) + ' kb-' + Math.min(KB_MAX, seg.kanji.length) + ' rm-' + roomAfter(i);
       return '<ruby class="' + cls + '"><rb class="jpmain">' + esc(seg.kanji) +
@@ -358,16 +360,37 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!meta) return '';
     return '<span class="visually-hidden">(' + meta.label + ')</span>';
   }
-  // A sentence wraps between phrases, never inside one (おねがいし / ます):
-  // the cell is keep-all (css/site.css), and a { wbr } marker goes where a
-  // line may break -- between the row's tiles, each particle kept with the
-  // word before it; a sentence without tiles breaks after a particle or 、.
+  // A sentence wraps where a Japanese teacher would break it on the board:
+  // between 文節 (phrases), never inside one (あ / る？, べんきょうして /
+  // います). A row's tiles are finer than that (Build deals them one by
+  // one), so a tile joins the phrase before it when it can't start one:
+  // a particle, an ending (です, だ, じゃ…, ください, ございます, ごろ, ない,
+  // なかった, でしょう), a verb's する after its noun (べんきょう + します),
+  // います / いる after a て-form, and anything after この / その / あの /
+  // どの / どんな / もう or a month / 午前 / 午後 (このかばんは, もう少し,
+  // 七月八日). After ！ ？ 。 mid-sentence a new utterance starts on its
+  // own line (高い！ / もう少し安いの、ある？). The reference smoke test
+  // holds every sentence to this and to a phone line's width.
+  var PHRASE_ENDING = /^(?:です|でした|でしょう|だ(?:った)?(?=$|[よね。、！？!?])|じゃ|ありません|ございます|ください|ごろ|ない|なかった|に$|前$|し(?:て|ます|ました|ない|た))/;
+  var PHRASE_AFTER_TE = /^(?:い(?:ます|ました|る|た)|ください)/;
+  var PHRASE_LEAD = /^(?:この|その|あの|どの|こんな|そんな|あんな|どんな|もう|午前|午後|[一二三四五六七八九十]+月)$/;
+  var UTTERANCE_END = /[！？。!?]$/;
+  function phraseJoins(prev, tile) {
+    return PHRASE_ENDING.test(tile) || PHRASE_LEAD.test(prev) || (/[てで]$/.test(prev) && PHRASE_AFTER_TE.test(tile));
+  }
+  function utteranceEnds(prev) { return UTTERANCE_END.test(prev); }
+  // A sentence without tiles breaks after a particle or 、.
   function phraseSegments(row) {
     var segs = row.jp, cuts = {}, at = 0, starts = {};
     segs.forEach(function (seg) { if (seg.p) starts[at] = true; at += String(seg.text || seg.p || seg.kanji || '').length; });
     if (row.tiles) {
       at = 0;
-      row.tiles.forEach(function (tile, i) { if (i && !starts[at]) cuts[at] = true; at += tile.length; });
+      row.tiles.forEach(function (tile, i) {
+        var prev = row.tiles[i - 1];
+        if (i && utteranceEnds(prev)) cuts[at] = 'u';
+        else if (i && !starts[at] && !phraseJoins(prev, tile)) cuts[at] = true;
+        at += tile.length;
+      });
     } else {
       at = 0;
       segs.forEach(function (seg, i) {
@@ -381,9 +404,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     at = 0;
     segs.forEach(function (seg) {
       var str = String(seg.text || seg.p || seg.kanji || ''), from = 0;
-      if (at && cuts[at]) out.push({ wbr: true });
+      if (at && cuts[at]) out.push(cuts[at] === 'u' ? { wbr: true, utt: true } : { wbr: true });
       if (seg.text) {
-        for (var k = 1; k < str.length; k++) if (cuts[at + k]) { out.push({ text: str.slice(from, k) }, { wbr: true }); from = k; }
+        for (var k = 1; k < str.length; k++) if (cuts[at + k]) { out.push({ text: str.slice(from, k) }, cuts[at + k] === 'u' ? { wbr: true, utt: true } : { wbr: true }); from = k; }
         out.push(from ? { text: str.slice(from) } : seg);
       } else out.push(seg);
       at += str.length;
@@ -393,9 +416,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Each phrase of a { wbr }-marked sentence held whole in a no-wrap span:
   // a <wbr> alone still lets a line break beside a kanji's furigana
   // (と言 / います), since a ruby is a break point of its own.
+  // A new utterance's marker (<wbr data-u>) becomes a line break.
   function phraseWrap(html) {
-    return html.indexOf('<wbr>') === -1 ? html
-      : '<span class="jp-phrase">' + html.split('<wbr>').join('</span><wbr><span class="jp-phrase">') + '</span>';
+    return html.indexOf('<wbr') === -1 ? html
+      : '<span class="jp-phrase">' + html.replace(/<wbr data-u>/g, '</span><br class="jp-utt"><span class="jp-phrase">')
+        .split('<wbr>').join('</span><wbr><span class="jp-phrase">') + '</span>';
   }
   function jpCell(row, romaji) {
     // Particles carry their own { p: … } segment now (jpSegments emits the

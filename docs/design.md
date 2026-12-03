@@ -620,11 +620,20 @@ and Help.
   never as grey text beside the English — romaji on tap between them, speaker
   and ⓘ at the trailing edge of each line; no column headers (authored order, nothing to sort).
   Kinsoku via `line-break: strict` plus `text-wrap: pretty` against a lone か。.
-  A line breaks only between phrases, never inside a word (おねがいし / ます):
-  `word-break: keep-all` plus a `<wbr>` between the row's tiles, each particle
-  kept with the word before it (rows without tiles: after a particle or 、),
-  and each phrase held whole in a no-wrap `.jp-phrase` — a ruby is a break
-  point of its own, so `<wbr>` alone still split と言 / います.
+  A line breaks only where a Japanese teacher would break it on the board:
+  between 文節 (phrases), never inside a word or a phrase (おねがいし / ます,
+  あ / る？, べんきょうして / います). `word-break: keep-all` plus a `<wbr>`
+  between phrases (render.js `phraseSegments`): the row's tiles, except a
+  tile joins the one before it when it can't start a phrase — a particle,
+  an ending (です, だ, じゃ…, ください, ございます, ごろ, ない, なかった),
+  します after its noun, います after a て-form, anything after この / その /
+  あの / どの / どんな / もう or a month / 午前 / 午後 (rows without tiles:
+  after a particle or 、). After ！ ？ 。 mid-sentence the next utterance
+  starts its own line (高い！ / もう少し安いの、ある？). Each phrase is held
+  whole in a no-wrap `.jp-phrase` — a ruby is a break point of its own, so
+  `<wbr>` alone still split と言 / います — and none is longer than 12
+  characters, what a 375px line holds at 22px (the reference smoke test
+  checks every sentence).
 - **A kanji always carries its furigana**, wherever a word is shown: the
   reference tables, every puzzle and game (Match tiles, Speed
   sort, Listening's answer, Word chain's trail, card and hints), Library,
@@ -1334,8 +1343,9 @@ in answer to a tap; colour only means right, wrong or the section. A tile
 scales to .97 while pressed. Once answered, the right tile's sage wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws
 itself in its top-right corner — with a springy .95 press if it was my pick,
-or a sage ring pulsing to 2px if I picked another; a wrong pick washes coral
-with a firmer decaying shake (8px) and a drawn ✕. The other two step back to
+or a sage ring pulsing to 2px if I picked another; a wrong pick keeps its white
+and takes a 2px coral ring (a coral wash over dark paper read as muddy
+brown), with a firmer decaying shake (8px) and a drawn ✕. The other two step back to
 45%. The English under a word and the explanation line rise 4px into place;
 the counter's number rolls up. In the pick-one games a white capsule of five
 6px dots sits before the counter: each right answer in a row fills one in the
@@ -1760,11 +1770,12 @@ word (食 / べに), into even centred lines (no lone い？ under the rest) —
 a particle's romaji never shows inside a tile: tapping it is the tile's. Answered, Listening's ✓ / ✕
 marks the choices and the blank fills sage with the right form, so the line
 reads as the finished sentence; under it only the romaji and ▶. **Meaning**
-sets the Japanese at 22px across the whole card, left-aligned, and under it,
-as a translation card's controls, Listening's tinted speaker at 40px. A
-sentence needs the width: beside a speaker column even a short one broke in
-two. No romaji, before or after answering -- the furigana give every
-reading -- so nothing appears and the card never changes height. The three
+has no card: the sentence is the content, set on the ground at 22px,
+left-aligned, as a teacher writes it on the board -- each utterance on its
+own line, a line breaking only between phrases. Its speaker (the row's
+tinted glyph, 44pt) keeps a column of its own beside the first line, as in
+a table row, never glued to the last word. No romaji, before or after
+answering -- the furigana give every reading -- so nothing appears. The three
 English choices stack full width as Listening's tiles: sentences are too
 long for its 2 × 2.
 

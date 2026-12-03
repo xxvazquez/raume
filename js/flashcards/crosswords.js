@@ -1871,7 +1871,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // decide is never marked wrong.
   // What a blank's particle does in its sentence: its `why`, set by hand
   // per sentence in data/vocabulary.js (a word's particles[].role is per
-  // word, not per sentence). A blank with none gets no note.
+  // word, not per sentence), or `altWhy` when the circle holds its `alt`.
+  // A blank with none gets no note.
   var PARTICLE_WHY = {
     topic: "the topic", contrast: "the topic, set against others", subj: "the subject",
     obj: "what the verb acts on", gaobj: "what's liked, wanted, known or done well", exist: "what there is",
@@ -2088,14 +2089,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // As in Particles: the words around the blank are each one run.
       function flush() { if (run.length) out.push(rubyHtml(run)); run = []; }
       cur.word.segs.forEach(function (segs, i) {
-        // A line may break between pieces, never before one opening on a
-        // particle (it stays with the word before it).
-        var wbr = i && !(segs[0] && segs[0].p);
-        if (i < mv.tile || i >= mv.tile + span) { if (wbr) run.push({ wbr: true }); run = run.concat(segs); return; }
+        // A line may break between phrases only, as in the tables
+        // (render.js phraseSegments): never before a particle or an ending.
+        var tiles = cur.word.tiles, utt = i && window.RaumeStudy.vocab.utteranceEnds(tiles[i - 1]);
+        var wbr = utt || (i && !(segs[0] && segs[0].p) && !window.RaumeStudy.vocab.phraseJoins(tiles[i - 1], tiles[i]));
+        if (i < mv.tile || i >= mv.tile + span) { if (wbr) run.push(utt ? { wbr: true, utt: true } : { wbr: true }); run = run.concat(segs); return; }
         if (i > mv.tile) return;
         flush();
         // The closing 。 holds on to the verb: a line never starts with it.
-        out.push((wbr ? "<wbr>" : "") + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right fc-ans-in" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
+        out.push((utt ? "<wbr data-u>" : wbr ? "<wbr>" : "") + '<span class="fc-sp-tail"><span class="fc-sp-blank fc-vf-blank' + (filledWith ? " fc-sp-right fc-ans-in" : " fc-sp-next") + '" aria-label="' + (filledWith ? "The verb" : "Blank: the verb") + '">' +
           (filledWith ? rubyHtml(filledWith) : "") + "</span>" + esc(cur.grid.punct) + "</span>");
       });
       flush();
@@ -2131,15 +2133,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       miss();
     }
-    // Meaning: the Japanese across the whole card and the tinted speaker
-    // under it, as a translation card sets its text over its controls;
-    // three English choices under the card. No romaji, before or after:
-    // the furigana already give every reading in kana.
+    // Meaning: the sentence on its own, no card around it, and its speaker
+    // in a column of its own beside the first line; three English choices
+    // under it. No romaji, before or after: the furigana already give
+    // every reading in kana.
     function renderMeaning(cur) {
       boardEl.innerHTML =
-        '<div class="fc-ls-card fc-sb-card fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
+        '<div class="fc-mn-q fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
         '<p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(cur.word))) + "</p>" +
-        (canSpeak() ? '<div class="fc-mn-foot"><button type="button" class="fc-ls-play fc-sb-say" aria-label="Hear it">' + LISTEN_ICON + "</button></div>" : "") +
+        (canSpeak() ? '<button type="button" class="fc-kt-say fc-sb-say fc-mn-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "") +
         "</div>" +
         '<div class="fc-ls-choices fc-mn-choices" role="group" aria-label="What it means">' + cur.meaning.choices.map(function (en, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice fc-mn-choice" data-i="' + i + '">' + esc(en) + "</button>";
@@ -2193,8 +2195,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Particles' one line on why: each blank's particle and what it does.
     function particleWhyHtml(cur) {
       var seen = {}, parts = [];
-      cur.word.blanks.forEach(function (i) {
-        var seg = cur.word.jp[i], what = PARTICLE_WHY[seg.why], key = seg.p + seg.why;
+      cur.word.blanks.forEach(function (i, b) {
+        // The particle the circle shows: mine where it was right (a は / が
+        // blank's `alt` included), else the sentence's own.
+        var seg = cur.word.jp[i], p = particleOk(seg, filled[b]) ? filled[b] : seg.p;
+        var why = p === seg.p ? seg.why : seg.altWhy, what = PARTICLE_WHY[why], key = p + why;
         if (!what || seen[key]) return;
         seen[key] = true;
         parts.push('<span class="particle" lang="ja">' + esc(seg.p) + "</span> " + esc(what));
