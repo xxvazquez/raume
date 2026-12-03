@@ -189,7 +189,7 @@ dot on it means something is off its default.
 | **Show polite**                   | Switches verbs to 〜ます. Only while the Verbs table is open                |
 | **Highlight progress**            | The Known green and Tricky amber washes, on or off together                 |
 | **Expand all · Print**            | Open every table; print the section or everything as A4                     |
-| **Legends**                       | **Row icons** (each glyph named) and **Row colours** (Known green, Tricky amber, Irregular red) |
+| **On the rows**                   | What the colours mean (Known green, Tricky amber, Irregular red), and the + and ⋯ |
 
 ### Making it mine
 
