@@ -549,9 +549,9 @@ and Help.
   glyphs, the Flashcards segments, Settings / Help, the Puzzles links, and the
   wide-window section links an iPad's finger hits) get an invisible `::after`
   grown to 44pt on the short sides only (on touch, a table row's ⋯ and print
-  glyphs sit 12px apart so their pads don't overlap; a row's + / ⓘ / eye sit
-  10px apart and their pads meet halfway — overlapping pads once made a tap on
-  the ⓘ hide the row), and a
+  glyphs sit 12px apart so their pads don't overlap; a row's search-time + and
+  its ⓘ sit 26px apart so each gets a full 44pt and their pads meet halfway;
+  Hide row lives only in the row's hold menu, not as an eye on every row), and a
   collapsed table's whole row is its toggle; ⋯ menus use the horizontal ⋯ glyph
   (never Android's vertical ⋮); the
   masthead icons are 44px; `--faint` is AA on both `--paper` and the grey ground
@@ -608,7 +608,7 @@ and Help.
   in the meaning colour (`--ink-2`; secondary grey read too faint), alone on its
   line — a pattern example's grammar (`row.pattern`) waits behind the row's ⓘ,
   never as grey text beside the English — romaji on tap between them, speaker
-  and hide glyphs at the trailing edge of each line; no column headers (authored order, nothing to sort).
+  and ⓘ at the trailing edge of each line; no column headers (authored order, nothing to sort).
   Kinsoku via `line-break: strict` plus `text-wrap: pretty` against a lone か。.
   A line breaks only between phrases, never inside a word (おねがいし / ます):
   `word-break: keep-all` plus a `<wbr>` between the row's tiles, each particle
@@ -669,7 +669,7 @@ and Help.
 - **Grammar notes** — a row's badges (い / な, 五段 / 一段 / 変格, particle
   chips) are not painted on the row: they stay in the DOM (`.row-badges`,
   hidden) as data and for screen readers, and one **ⓘ** (`.row-info-btn`)
-  beside the hide eye opens a popover (`.role-pop-list`) with a line per note,
+  at the row's trailing edge opens a popover (`.role-pop-list`) with a line per note,
   each led by its own tinted glyph. The English keeps the row's full width.
   The word's JLPT level closes the list as a grey "JLPT N4" line, so every
   levelled row has an ⓘ — iOS's "details of this item" on every list row,

@@ -219,7 +219,7 @@ window.RaumeStudy.flashcards.views = (function () {
     return '<span class="fc-status fc-status-' + s + '" aria-label="' + esc(m.label) + '">' + m.glyph + '</span>';
   }
 
-  // Rows currently hidden via the vocabulary page's own eye icon are read
+  // Rows currently hidden via the vocabulary page's Hide row are read
   // straight from that page's own DOM (hidden/shown by class -- see
   // js/vocab/interactions.js) so a bulk table-add here matches the same one
   // on the vocabulary page exactly, regardless of which page happens to be
@@ -920,7 +920,7 @@ window.RaumeStudy.flashcards.views = (function () {
 
   // "Add table to flashcards" -- the common case (add everything at once)
   // instead of requiring one click per word. Skips rows currently hidden in
-  // that table (the vocabulary page's own eye icon) -- if I've already
+  // that table (the vocabulary page's Hide row) -- if I've already
   // hidden a row because I know it, a bulk add shouldn't pull it back in.
   document.addEventListener("click", async function (event) {
     var btn = event.target.closest && event.target.closest(".fc-add-table-btn");

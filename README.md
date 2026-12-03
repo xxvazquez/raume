@@ -141,7 +141,7 @@ dot on it means something is off its default.
 | **Tricky words** | A soft amber wash for a word I keep forgetting in flashcards. Known wins over it. |
 | **Table rings** | Each Vocabulary table's row carries a small ring: known in green, tricky in amber, still learning (reviewed at least once) in pale green, the rest a grey track. Same tests as the washes; a hold or VoiceOver gives the numbers ("9 of 18 known, 2 tricky"). A table gets its ring once one of its words is studied or marked known; Highlight progress hides them too. |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red. |
-| **Hide a row** | The eye icon takes a row out of view; **Show all** brings them back. |
+| **Hide a row** | Hold the row, then **Hide row** takes it out of view; **Show all** brings them back. |
 | **Hide a table** | ⋯ › **Hide table** removes it from the pages, Tables list and search; **Show** on Customize brings it back. Flashcards aren't affected (that's Pause table). |
 | **Undo** | Hiding, pausing or deleting shows **Undo** at the bottom for a few seconds. |
 | **Icon names** | Point at an icon-only button, or touch and hold it, to see its name. |
