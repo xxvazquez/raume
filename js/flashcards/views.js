@@ -564,20 +564,8 @@ window.RaumeStudy.flashcards.views = (function () {
   // rows (label left, value or control right), and a short grey footnote
   // under the card -- instead of a paragraph under every field. Changes save
   // as I make them; there's no Save button, same as iOS.
-  // iOS Settings marks each row with a tile: a white glyph on its own hue
-  // (the table rows' --tile palette), the row's hairline inset to its text.
-  var SET_TILES = {
-    retention: ["indigo", '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="3.2"/><circle cx="9" cy="9" r=".6" fill="currentColor"/>'],
-    interval: ["blue", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
-    perDay: ["green", '<path d="M9 4.5v9M4.5 9h9"/>'],
-    kana: ["teal", '<path d="M4 6.5h7.5M7.5 3.5c-.3 4.6-1.6 8.3-4 11M7 9.5c1.6 2.6 3.9 4.3 6.5 5M11.5 9.5c1.6 0 3 1.2 3 3"/>'],
-    badge: ["clay", '<rect x="2.5" y="4.5" width="11" height="11" rx="3"/><circle cx="13.5" cy="4.5" r="2.6" fill="currentColor" stroke="none"/>'],
-    fuzz: ["slate", '<path d="M3 5.5h2.5c3.5 0 3.5 7 7 7H15M3 12.5h2.5c1.4 0 2.2-1.1 2.8-2.4M10.2 7.9c.6-1.3 1.4-2.4 2.8-2.4H15M13 3.5l2 2-2 2M13 10.5l2 2-2 2"/>']
-  };
-  function setTile(key) {
-    var t = SET_TILES[key];
-    return t ? '<span class="set-tile" data-tile="' + t[0] + '"><svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg></span>" : "";
-  }
+  // A pushed Settings screen, like iOS's own sub-screens, has no row tiles:
+  // the group header already names each card.
   // A number is a pop-up row, as iOS Settings has it: the value and ⌃⌄,
   // a native select laid invisibly over the row opening the system picker.
   // A typed field gave no sign it could be changed at all.
@@ -602,14 +590,14 @@ window.RaumeStudy.flashcards.views = (function () {
     // A value set before these steps existed (or synced from elsewhere)
     // stays choosable rather than snapping to its neighbour.
     if (steps.indexOf(Number(value)) < 0) steps = steps.concat(Number(value)).sort(function (a, b) { return a - b; });
-    return '<label class="set-row set-row-tiled set-pick"><span class="set-label">' + setTile(kind) + esc(label) + '</span>' +
+    return '<label class="set-row set-pick"><span class="set-label">' + esc(label) + '</span>' +
       '<span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(pickLabel(kind, value)) + "</span>" + UPDOWN + "</span>" +
       '<select class="fc-xw-pick-select set-pick-select" id="' + id + '" data-kind="' + kind + '" aria-label="' + esc(label) + '">' +
       steps.map(function (v) { return '<option value="' + v + '"' + (v === Number(value) ? " selected" : "") + ">" + esc(pickLabel(kind, v)) + "</option>"; }).join("") +
       "</select></label>";
   }
-  function setSwitch(id, label, on, tile) {
-    return '<label class="set-row' + (tile ? " set-row-tiled" : "") + '"><span class="set-label">' + setTile(tile) + esc(label) + '</span>' +
+  function setSwitch(id, label, on) {
+    return '<label class="set-row"><span class="set-label">' + esc(label) + '</span>' +
       '<input type="checkbox" switch class="set-switch" id="' + id + '"' + (on ? " checked" : "") + "></label>";
   }
   // A group's explainer waits behind an ⓘ on its header (the Dashboard's
@@ -628,7 +616,7 @@ window.RaumeStudy.flashcards.views = (function () {
   function appBadgeGroupHtml() {
     var badge = window.RaumeStudy.flashcards.appBadge;
     if (!badge || !badge.supported) return "";
-    return setGroup("App icon", setSwitch("fcAppBadge", "Badge", badge.isOn(), "badge"),
+    return setGroup("App icon", setSwitch("fcAppBadge", "Badge", badge.isOn()),
       "The number on raume’s icon: the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — you’re asked when you turn it on.");
   }
   // Study directions as iOS Settings would put them: grouped by what the
@@ -657,19 +645,19 @@ window.RaumeStudy.flashcards.views = (function () {
         return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
       }).join("") +
       '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
-      setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana(), "kana"),
+      setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()),
         "Say it in romaji cards take the reading in kana: romaji I type turns into kana as I go, or a Japanese keyboard types it. Set on this device only.") +
       setGroup("Word cards",
         setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
         setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
         setPick("fcNewPerDay", "New cards per day", s.queue_new_cards_per_day, "perDay") +
-        setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz, "fuzz"),
+        setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
         "FSRS-6 brings a card back when your recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.") +
       setGroup("Kana cards",
         setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
         setPick("fcKanaMaxInterval", "Maximum interval", k.fsrs_maximum_interval, "interval") +
         setPick("fcKanaNewPerDay", "New kana per day", k.new_per_day, "perDay") +
-        setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz, "fuzz"),
+        setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz),
         "Its own schedule, separate from word cards.") +
       appBadgeGroupHtml() +
       '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>' +

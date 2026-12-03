@@ -506,9 +506,10 @@ and Help.
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
   Missed today and Leeches clay, Words to review green); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
-  flame orange, as Health does); Settings' FSRS rows lead with a 28px tile
-  (`.set-tile`, iOS Settings — retention indigo, interval blue, per day
-  green, fuzz slate), their hairlines inset to the text; and each puzzle /
+  flame orange, as Health does); a tiled row (`.set-row-tiled`: a setup
+  screen's puzzle / game rows, the Dashboard's Stats row) leads with a 28px
+  `.set-tile`, its hairline inset to the text -- Settings' own rows carry
+  none; and each puzzle /
   game style owns a hue on its Stats screen (crossword blue —
   both layouts — word search teal, Match purple, Listening orange) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
@@ -1648,7 +1649,7 @@ search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
 One line under it (kept tall enough not to jump) says what went wrong in
 coral, with Speed sort's shake on the field, or shows a hint. Under the finish card, a "Your chain"
-list header and a white inset-grouped card in Settings' tiled-row style:
+list header and a white inset-grouped card in the tiled-row style (`.set-row-tiled`):
 one 56px row per word in order, a 28px tile saying how the link went
 (slate flag for the first word, green ✓ right, amber ! missed — glyph and
 hue, named for VoiceOver), the word at 17px with furigana over its romaji,
