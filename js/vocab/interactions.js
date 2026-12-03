@@ -157,9 +157,27 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const sheet = document.getElementById('optionsSheet');
     return !!sheet && !sheet.hidden;
   }
+  // A row with a chevron (JLPT level, Print) pushes its own page inside the
+  // sheet; "‹ Options" goes back. Closing the sheet always lands on the
+  // main page next time.
+  function showOptionsPage(name) {
+    const sheet = document.getElementById('optionsSheet');
+    if (!sheet) return;
+    let shown = null;
+    sheet.querySelectorAll('.opt-page').forEach(function (p) {
+      p.hidden = p.dataset.page !== name;
+      if (!p.hidden) shown = p;
+    });
+    const sub = name !== 'main';
+    sheet.classList.toggle('is-sub', sub);
+    document.getElementById('optionsBack').hidden = !sub;
+    document.getElementById('optionsTitle').textContent = sub && shown ? shown.dataset.title : 'Options';
+    sheet.scrollTop = 0;
+  }
   function setOptionsSheet(open) {
     const sheet = document.getElementById('optionsSheet');
     if (!sheet) return;
+    if (!open && sheet.classList.contains('is-sub')) showOptionsPage('main');
     sheet.hidden = !open;
     const scrim = document.getElementById('optionsScrim');
     if (scrim) scrim.hidden = !open;
@@ -2491,7 +2509,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const optionsSheet = document.getElementById('optionsSheet');
     // A switch row is a <label>; its switch is what takes focus.
     function optionRows() {
-      return [...optionsSheet.querySelectorAll('.opt-row:not([hidden])')].map(r => r.querySelector('input') || r);
+      return [...optionsSheet.querySelectorAll('.opt-page:not([hidden]) .opt-row:not([hidden])')].map(r => r.querySelector('input') || r);
     }
     if (optionsBtn && optionsSheet) {
       optionsBtn.addEventListener('click', function () {
@@ -2504,6 +2522,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       });
       document.getElementById('optionsScrim').addEventListener('click', closeOptionsSheet);
       document.getElementById('optionsDone').addEventListener('click', closeOptionsSheet);
+      optionsSheet.addEventListener('click', function (event) {
+        const push = event.target.closest('.opt-push');
+        if (push) {
+          showOptionsPage(push.dataset.push);
+          const rows = optionRows();
+          if (rows[0]) rows[0].focus({ preventScroll: true });
+        } else if (event.target.closest('#optionsBack')) {
+          const from = optionsSheet.querySelector('.opt-page:not([hidden])');
+          showOptionsPage('main');
+          const row = from && optionsSheet.querySelector('.opt-push[data-push="' + from.dataset.page + '"]');
+          if (row) row.focus({ preventScroll: true });
+        }
+      });
       optionsSheet.addEventListener('keydown', function (event) {
         const rows = optionRows();
         const i = rows.indexOf(document.activeElement);
@@ -2856,6 +2887,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const v = b.dataset.level;
         b.setAttribute('aria-pressed', String(v ? lv.indexOf(v) !== -1 : !lv.length));
       });
+      // The main page's JLPT level row names the choice: "N5", "N5, N4",
+      // "3 levels" past two.
+      const levelValue = document.getElementById('levelValue');
+      if (levelValue) levelValue.textContent = !lv.length ? 'All levels'
+        : lv.length > 2 ? lv.length + ' levels'
+        : lv.map(function (v) { return v === '0' ? 'Not on the lists' : 'N' + v; }).join(', ');
       try { if (lv.length) localStorage.setItem(LEVEL_KEY, lv.join(',')); else localStorage.removeItem(LEVEL_KEY); } catch (e) {}
       markLevelEmpty();
       updateOptionsDot();

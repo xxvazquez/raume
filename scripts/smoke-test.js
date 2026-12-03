@@ -907,6 +907,29 @@ async function main() {
       && document.getElementById("optionsDot").hidden;
     return startAll && one && two && kept && off;
   })());
+  check("Options › JLPT level and Print are one row each that push their page inside the sheet; ‹ Options goes back and the row names the choice", (() => {
+    const sheet = document.getElementById("optionsSheet");
+    const page = n => sheet.querySelector('.opt-page[data-page="' + n + '"]');
+    const title = () => document.getElementById("optionsTitle").textContent;
+    const value = () => document.getElementById("levelValue").textContent;
+    const startMain = !page("main").hidden && page("level").hidden && page("print").hidden && value() === "All levels";
+    sheet.querySelector('.opt-push[data-push="level"]').click();
+    const onLevel = page("main").hidden && !page("level").hidden && title() === "JLPT level"
+      && sheet.classList.contains("is-sub") && !document.getElementById("optionsBack").hidden;
+    const box = document.getElementById("levelChecks");
+    box.querySelector('.opt-check[data-level="5"]').click();
+    box.querySelector('.opt-check[data-level="4"]').click();
+    const two = value() === "N5, N4";
+    box.querySelector('.opt-check[data-level="3"]').click();
+    const three = value() === "3 levels";
+    box.querySelector('.opt-check[data-level=""]').click();
+    document.getElementById("optionsBack").click();
+    const back = !page("main").hidden && page("level").hidden && title() === "Options" && value() === "All levels";
+    sheet.querySelector('.opt-push[data-push="print"]').click();
+    const onPrint = title() === "Print" && [...page("print").querySelectorAll(".print-scope")].map(b => b.textContent).join() === "This section,Whole reference";
+    document.getElementById("optionsBack").click();
+    return startMain && onLevel && two && three && back && onPrint && !page("main").querySelector(".opt-check, .print-scope");
+  })());
   check("a sentence's panel shows its pattern (〜ことがすき), never its JLPT level", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v1229"]');
     const btn = row && row.querySelector(".row-info-btn");
