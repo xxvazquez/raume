@@ -154,15 +154,15 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       "</form>";
   }
   // sheet: the guest's Sign In sheet (openSignInSheet below) -- it redraws
-  // itself rather than the page, and guest mode is only let go for the
-  // moment the account is asked, coming straight back if it says no.
+  // itself rather than the page, and guest mode is let go only once the
+  // account has signed me in (a session already outranks it: isGuestMode).
+  // Closed mid-request, guest mode is simply still there.
   function bindAuthForm(sheet) {
     var redraw = sheet ? renderAuthSheet : render;
     document.getElementById("fcAuthForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       authError = ""; authNotice = "";
       var email = document.getElementById("fcEmail").value.trim();
-      var wasGuest = false;
       try {
         if (authMode === "reset") {
           var resetRes = await resetPassword(email);
@@ -173,12 +173,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
           return;
         }
         var password = document.getElementById("fcPassword").value;
-        // The session that lands must not be read as a guest's.
-        if (sheet && isGuestMode()) { wasGuest = true; setStoredMode(null); }
         var res = authMode === "signup" ? await signUp(email, password) : await signIn(email, password);
         if (res.error) throw res.error;
         if (authMode === "signup" && res.data && !res.data.session) {
-          if (wasGuest) setStoredMode("guest");
           authError = "Check your email to confirm your account, then sign in.";
           authMode = "signin";
           redraw();
@@ -186,9 +183,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         }
         // A successful sign-in re-renders via onAuthChange once the session
         // lands; the sheet only has to go.
-        if (sheet) { closeAuthSheet(); invalidateInsights(); refreshRowToggleButtons(); render(); }
+        if (sheet) { setStoredMode(null); closeAuthSheet(); invalidateInsights(); refreshRowToggleButtons(); render(); }
       } catch (e) {
-        if (wasGuest) setStoredMode("guest");
         authError = e.message || String(e);
         redraw();
       }
