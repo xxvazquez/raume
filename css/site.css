@@ -2135,8 +2135,18 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-read .rw-tg.rw-open > .rw-tg-h::before, .rw-edit .rw-tg-h::before { transform: rotate(45deg); }
 .rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
 .rw figure.rw-img { margin: 8px 0 12px; }
-.rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-tile); background: var(--group-ground); }
-.rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-tile); }
+.rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-field); background: var(--group-ground); }
+.rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-field); }
+.rw figure.rw-img.rw-sq img, .rw figure.rw-img.rw-sq .rw-img-open { border-radius: 0; }
+/* Writing: a tapped picture shows its choices over its top corner. */
+.rw-edit figure.rw-img { position: relative; }
+.rw-edit figure.rw-img.rw-img-on img { outline: 2px solid var(--tint); outline-offset: 2px; }
+.rw-pic-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-button);
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow); }
+.rw-pic-tools button { appearance: none; border: 0; background: none; cursor: pointer; min-height: 36px; padding: 0 12px; border-radius: var(--radius-button);
+  font: 500 var(--fs-small)/1 var(--font-ui); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.rw-pic-tools button[aria-pressed="true"] { background: var(--tab-select); color: var(--tint); }
+.rw-pic-tools .rw-pic-del { color: var(--wrong); padding: 0 10px; }
 .rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--tile) 26%, var(--paper)); }
 .rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
 .rw .rw-c { color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }

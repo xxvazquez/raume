@@ -1177,8 +1177,10 @@ and Help.
   on the grey ground, the note on one white sheet (`--radius-card`, 18px
   in), read and written alike; text 15px; headings in three steps -- 19px
   with a hairline under it (a part), 16px, a 13px grey label -- all 600;
-  callouts, code and pictures on the grey ground colour inside the sheet
-  with the tile radius, quotes a 3px grey rule,
+  callouts and code on the grey ground colour inside the sheet with the
+  tile radius, pictures with `--radius-field` (10px) or square (`.rw-sq`,
+  chosen from a glass Rounded | Square | delete capsule over a tapped
+  picture's corner while writing), quotes a 3px grey rule,
   to-dos a 20px ring filled with the section tint (✓ cut from paper),
   highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
   deepened toward ink (plain in dark). Writing is a focus mode: the tab
