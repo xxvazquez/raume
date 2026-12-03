@@ -597,7 +597,10 @@ and Help.
   The category name is a quiet label above its card, and a button: tapping
   it folds the card away (its 13px chevron at the trailing edge, in line
   with the rows' own — down open, right folded; a 44px hit area that
-  doesn't move the header). The fold is remembered; search and print
+  doesn't move the header). Folded, the label becomes one closed 44px row
+  on a white card — name in ink, "5 tables", the chevron — so a folded
+  group reads as something to open, not a caption with nothing under it.
+  The fold is remembered; search and print
   ignore it. Scoped to `#vocabulary` /
   `.page-vocab` (Flashcards' *Words to review* already sits in a card) and
   flattened for print. In dark the ground is *darker* than the card

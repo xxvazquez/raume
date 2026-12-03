@@ -1264,6 +1264,19 @@ main.app:focus { outline: none; }
 .cat-heading.cat-folded .cat-fold-icon svg { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .cat-fold-icon svg { transition: none; } }
 @media screen { body:not(.is-searching) #vocabulary .table-section.cat-folded { display: none; } }
+/* Folded, a group is one closed row of the list -- a white card with its
+   name, "5 tables" and the chevron -- not a grey caption with nothing
+   under it, so it reads as a group I can open. */
+@media screen {
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded {
+    padding: 0 0 0 16px; border-radius: var(--radius-card); background: var(--paper);
+    font-size: var(--fs-nav); font-weight: 400; color: var(--ink);
+  }
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-fold { margin: 0; min-height: 44px; padding: 0 16px 0 0; }
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count { font-size: var(--fs-small); }
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count::after { content: " tables"; }
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count.is-one::after { content: " table"; }
+}
 .page-vocab .vocab-toolbar { border-bottom: 0; background: var(--group-ground); }
 
 /* Decorative empty-icon "+" placeholder reads as an add button; drop it. */
