@@ -665,14 +665,14 @@ and Help.
   `jpGroupedSegments` tags each ruby with class-set custom properties (`rt-N`
   reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
   arithmetic in em, so it holds at every table's size. Readings never touch.
-- **Opening a table is an inline disclosure** (iOS): every table, open or
-  closed, is a row of its category's one white card. The tapped row keeps its
-  exact size and position (14px title, same padding), its chevron turns, and
-  the table unfolds flat inside the same card beneath it — nothing above moves,
-  only what's below is pushed down. The row after an open table gets a
-  full-width hairline; the table's own row hairlines are inset 16px, like
-  every other list separator. (Previously an open table broke out into its own card
-  with a 20px title and a 16–24px gap above, so every tap made the page jump.)
+- **Opening a table is an inline disclosure** (iOS): closed tables are rows
+  of one white card; an open table becomes a white card of its own, 10px
+  from the closed rows above and below (their cards end and start there),
+  so open reads apart from closed by structure, never by a tint that says
+  "selected". The tapped row keeps its size (14px regular title, same
+  padding), its chevron turns, the table unfolds beneath it, and the scroll
+  absorbs the gap so the row stays under my finger. The table's row
+  hairlines are inset 16px, like every other list separator.
   While a table is open its title row pins under the search bar as I scroll
   through it (sticky within its own table), so I always know where I am
   and can close it from anywhere — closing keeps that row where it was, and
@@ -1037,12 +1037,11 @@ and Help.
 - **Table column headers** (`.vocab th`) are the list's header row in the iOS
   voice: 13px sentence-case regular-weight tertiary text (`--faint`;
   "Japanese", "English" — never a tracked ALL-CAPS micro-label) in a compact
-  ~32px strip, so it reads as the label over the rows, not a row. An open
-  table's title row and these labels share one header band, `--table-head`
-  (a paler wash of the section tone), with no hairline inside it; the band's
-  edge divides it from the white rows, so each table's head stands out and
-  two tables in one card (search results) part at a glance (everywhere,
-  Flashcards' Words to review included). The sort control is one up/down chevron pair (`SORT_ICON` in
+  ~32px strip, so it reads as the label over the rows, not a row: white,
+  straight under the title with no hairline between them, closed by the
+  rows' own inset hairline. Japanese starts at the card's 16px padding and
+  English at 42% of the table (53% on a phone, where a long loanword needs
+  the room), on every row. The sort control is one up/down chevron pair (`SORT_ICON` in
   `js/vocab/render.js`) rather than a text arrow glyph: the chevron matching the
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
