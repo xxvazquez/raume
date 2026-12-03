@@ -612,7 +612,7 @@ window.RaumeStudy.journal = (function () {
   }
   function writeHtml(sec, placeholder) {
     var text = drafts()[draftKey(sec.key)] || "";
-    return '<li class="jr-write"><textarea class="jr-field" lang="ja" rows="1" data-write="' + sec.key + '" enterkeyhint="done"' +
+    return '<li class="jr-write"><textarea class="jr-field" lang="ja" rows="1" data-write="' + sec.key + '"' +
       ' placeholder="' + esc(placeholder) + '" aria-label="' + esc("Write about " + sec.label.toLowerCase()) + '"' +
       ' autocapitalize="off" autocorrect="off" spellcheck="false">' + esc(text) + "</textarea>" +
       '<button type="button" class="jr-hint-btn" data-hint="' + sec.key + '">Hint</button>' +
@@ -712,21 +712,30 @@ window.RaumeStudy.journal = (function () {
     sync().then(function (fresh) { if (fresh && isShown()) refresh(); });
   }
   function isShown() { return hostEl && hostEl.classList.contains("journal-on") && !hostEl.hidden; }
-  // Redraws in place, keeping the scroll and the field I was typing in.
+  // Redraws in place, keeping the scroll, the field I was typing in and
+  // where the caret was. Never while the keyboard is still converting: a
+  // redraw then throws the half-typed kana away (a sync landing mid-word
+  // split it), so it waits for the conversion to finish.
+  var composing = false, refreshLater = false;
   function refresh(focusKey) {
     if (!isShown()) return;
+    if (composing) { refreshLater = true; return; }
     var y = window.scrollY, active = document.activeElement;
     var keep = focusKey || (active && active.dataset && active.dataset.write);
+    var caret = !focusKey && keep ? [active.selectionStart, active.selectionEnd] : null;
     hostEl.innerHTML = '<div class="notes-wrap jr-wrap">' + pageHtml() + "</div>";
     fitFields();
     window.scrollTo(0, y);
     var f = keep && hostEl.querySelector('[data-write="' + keep + '"]');
-    if (f) { f.focus({ preventScroll: true }); f.setSelectionRange(f.value.length, f.value.length); }
+    if (!f) return;
+    f.focus({ preventScroll: true });
+    if (caret && caret[1] <= f.value.length) f.setSelectionRange(caret[0], caret[1]);
+    else f.setSelectionRange(f.value.length, f.value.length);
   }
   // A field grows with what I write instead of scrolling inside itself.
   function fit(f) {
     f.rows = 1;
-    while (f.scrollHeight > f.clientHeight + 1 && f.rows < 8) f.rows++;
+    while (f.scrollHeight > f.clientHeight + 1 && f.rows < 12) f.rows++;
   }
   function fitFields() { if (hostEl) Array.prototype.forEach.call(hostEl.querySelectorAll(".jr-field"), fit); }
   function leave(host) { if (host) host.classList.remove("journal-on"); }
@@ -747,9 +756,10 @@ window.RaumeStudy.journal = (function () {
     if (!/[。！？!?]$/.test(plainOf(segs))) segs = tidy(segs.concat([T("。")]));
     return { jp: segs, parts: mergedParts(old && old.parts, r.parts, segs) };
   }
-  // Several sentences typed at once become several rows.
+  // Several sentences typed at once become several rows; a new line ends
+  // one too.
   function splitSentences(text) {
-    return (String(text).match(/[^。！？!?]+[。！？!?]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean);
+    return (String(text).match(/[^。！？!?\n]+[。！？!?]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean);
   }
   function addWritten(key) {
     var f = hostEl && hostEl.querySelector('[data-write="' + key + '"]');
@@ -1034,10 +1044,16 @@ window.RaumeStudy.journal = (function () {
   }
   function wire(host) {
     host.addEventListener("input", function (e) { if (isShown() && e.target.matches && e.target.matches("[data-write]")) onWrite(e.target); });
-    // Return adds the sentence -- but not while the keyboard is still
-    // choosing kanji (Return there confirms the conversion).
+    host.addEventListener("compositionstart", function () { composing = true; });
+    host.addEventListener("compositionend", function () {
+      composing = false;
+      if (refreshLater) { refreshLater = false; setTimeout(refresh, 0); }
+    });
+    // Return is a new line, as in Messages, so a long answer can run over
+    // several; the send button adds it, or ⌘Return on a keyboard -- never
+    // while the keyboard is still choosing kanji (Return confirms that).
     host.addEventListener("keydown", function (e) {
-      if (!isShown() || e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      if (!isShown() || e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || composing || e.isComposing || e.keyCode === 229) return;
       if (!e.target.matches || !e.target.matches("[data-write]")) return;
       e.preventDefault();
       addWritten(e.target.dataset.write);
@@ -1091,7 +1107,7 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
-      J: J, QUESTIONS: QUESTIONS, PATTERNS: PATTERNS, questionFor: questionFor, sentenceFrom: sentenceFrom, splitSentences: splitSentences,
+      J: J, QUESTIONS: QUESTIONS, PATTERNS: PATTERNS, questionFor: questionFor, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
       resegment: resegment, editableText: editableText, statePast: statePast, verbForm: verbForm,
       romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
