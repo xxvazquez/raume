@@ -1181,8 +1181,9 @@ and Help.
   ≤96px). A hairline under each row draws where one idea ends. What a
   line is for ("leaving home") rides on its English line in grey after a
   "·", never as a header over the Japanese, which would sit it lower than
-  its partner in the next column. No pictures and no emoji: a row leads
-  with a glyph, a label or nothing; the one drawn lead is the always-to-never
+  its partner in the next column. No drawings: an emoji leads a row where
+  it helps the eye (greetings, Q&A drills, objects, places), otherwise a
+  glyph, a label or nothing; the one drawn lead is the always-to-never
   frequency meter (`BARS`). A right / wrong example
   (✓ / ✗) is its own 16px Japanese line under the explanation. Two-column lists of short
   pairs (Polite | Casual, Word | Not, Wrong | Right) stay side by side

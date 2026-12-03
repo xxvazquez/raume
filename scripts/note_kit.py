@@ -52,10 +52,11 @@ easy to review. render() stops on the ones marked (checked):
    pairs are two columns, laid out as iOS would: lst(..., head=["Polite",
    "Casual"]), each row one pair. Short pairs stay two columns on a phone
    too (PAIR_CHARS): space a long phrase as a textbook does so it fits.
-6. No pictures, no emoji (checked): the Japanese carries the row. A
-   row leads with a short glyph (a particle, a kana), a short label
-   where a time or kind matters, the frequency bars (BARS) or nothing;
-   coloured highlights (hl) mark the part that changes.
+6. Visual first: an emoji leads a row where one helps the eye
+   (greetings, Q&A drills, objects, places) -- one plain emoji, no ZWJ
+   sequences; otherwise a short glyph (a particle, a kana), a short
+   label where a time or kind matters, or the frequency bars (BARS).
+   Coloured highlights (hl) mark the part that changes. No drawings.
 7. A tip is a short rule plus examples, one per line, never Japanese run
    into the sentence. No empty tips: a tip with nothing to add is cut.
 8. Japanese: furigana on every kanji (checked), raume's N5 kanji only,
@@ -328,8 +329,8 @@ def _short_pairs(rows):
 
 def lst(rows, cols="qa", head=None, lead="em"):
     """rows: [(lead, [cell, ...])]. cols 'qa' = question + answer, 'one' = one column.
-    lead: 'em' (a short glyph -- a particle, a kana -- a BARS name, or ""
-    for none), 'num' (a numbered dot) or 'lbl' (a short label). Prefer
+    lead: 'em' (an emoji, a short glyph -- a particle, a kana -- a BARS
+    name, or "" for none), 'num' (a numbered dot) or 'lbl' (a short label). Prefer
     'em': its 30px column is the one raume leads tips in too, so a
     section's text starts on one edge; 'lbl' sets a wider one, only for
     a word that is the point."""
@@ -348,7 +349,7 @@ def lst(rows, cols="qa", head=None, lead="em"):
         elif cols == "one":
             cells = [c.replace('class="rn-st"', 'class="rn-st rn-ans"', 1) for c in cells]
         kind = "pic" if lead == "em" and l in BARS else lead
-        if kind == "em" and len(re.sub(r"<[^>]+>|\s", "", l)) > 1:
+        if kind == "em" and len(re.sub(r"<[^>]+>|\s|" + _EMOJI_RE.pattern, "", l)) > 1:
             kind = "em rn-em-long"
         out.append(f'<div class="rn-r"><div class="rn-lead rn-{kind}">{pic(l) if kind == "pic" else l}</div>' + "".join(cells) + "</div>")
     extra = " rn-labelled" if lead == "lbl" else ""
@@ -438,7 +439,7 @@ def _write_words(out_html, date, source):
 
 def tip(mark, text, ex=None, check=True):
     """A tip: `mark` leads it -- "+" (a tip), "!" (watch out), a number,
-    the kana or letter it's about, or a BARS name; `text` is the rule, short; `ex` its examples, one per line --
+    the kana or letter it's about, an emoji, or a BARS name; `text` is the rule, short; `ex` its examples, one per line --
     (jp, romaji, english) tuples (checked like any Japanese line; romaji or
     english may be "") or ready markup such as ok() / wrong(). Keep the
     Japanese out of `text` and in `ex`, so a tip reads rule first, then a
@@ -563,9 +564,9 @@ PICT = {
 
 
 # ── frequency bars ─────────────────────────────────────────
-# No pictures in a note: a row leads with a short glyph (a particle, a
-# kana), a number, a label or nothing. The one drawn lead is this small
-# diagram -- how often (always .. never) as five bars, the first n
+# No drawings in a note: a row leads with an emoji, a short glyph (a
+# particle, a kana), a number, a label or nothing. The one drawn lead is
+# this small diagram -- how often (always .. never) as five bars, the first n
 # filled, like a signal meter; lst() and tip() draw any lead named here.
 BARS = {}
 for _n in range(6):
@@ -616,10 +617,6 @@ def render(out_html, date, title, desc, sections, eyebrow=None, source=None):
     if arrows:
         raise SystemExit("Fix these before the note is written:\n" + "\n".join(
             f"  - no arrows in a note -- lay a pair out as two columns: …{a.strip()}…" for a in arrows))
-    emoji = re.findall(r"[^<>]{0,20}" + _EMOJI_RE.pattern + r"+[^<>]{0,20}", re.sub(r"<[^>]+>", " ", body + desc + title))
-    if emoji:
-        raise SystemExit("Fix these before the note is written:\n" + "\n".join(
-            f"  - no emoji in a note -- lead with a glyph, a label or nothing: …{e.strip()}…" for e in emoji))
     eyebrow = eyebrow or lesson_name(date)
     name = eyebrow
     page = f"""<!doctype html>
