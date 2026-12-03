@@ -316,7 +316,9 @@
 
   1. data/vocabulary.js   -> RaumeStudy.data       (vocabulary dataset, data only)
      data/kanji-strokes.js -> RaumeStudy.data.kanjiStrokes (kanji stroke order -- the N5 set, then every kanji the vocabulary uses -- from
-                       KanjiVG, CC BY-SA 3.0; must follow vocabulary.js, which sets .data)
+                       KanjiVG, CC BY-SA 3.0). Not a script here: only preloaded, and run
+                       right after the first paint (bootstrap.js loadKanjiStrokes), so its
+                       394 KB never sits on the launch path
      data/kana-strokes.js -> RaumeStudy.data.kanaStrokes (every kana's stroke order, same source
                        and licence, for the written cards)
   2. js/config.js         -> RaumeStudy.config     (Supabase connection config)
@@ -365,7 +367,7 @@
   13. js/sw-register.js                            (service-worker registration)
 -->
 <script defer src="data/vocabulary.js?v=__CACHEBUST__"></script>
-<script defer src="data/kanji-strokes.js?v=__CACHEBUST__"></script>
+<link rel="preload" as="script" id="kanjiStrokesSrc" href="data/kanji-strokes.js?v=__CACHEBUST__">
 <script defer src="data/kana-strokes.js?v=__CACHEBUST__"></script>
 <script defer src="js/config.js?v=__CACHEBUST__"></script>
 <script defer src="js/shared.js?v=__CACHEBUST__"></script>

@@ -788,6 +788,27 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     setInterval(function () { if (!document.hidden) updateAppBadge(); }, 5 * 60 * 1000);
   }
 
+  // Kanji stroke order (data/kanji-strokes.js, 394 KB) is only for the
+  // writing pad and a kanji's sheet, so it isn't parsed on the launch path:
+  // index.html preloads it and it runs right after the first paint (or after
+  // a second, if the app opened hidden and never paints). Until then en-wk
+  // cards have nothing to write, so once it lands the index rebuilds, and
+  // Practice and the badge recount -- unless a review is already under way.
+  var strokesAsked = false;
+  function loadKanjiStrokes() {
+    var link = document.getElementById("kanjiStrokesSrc");
+    if (strokesAsked || !link) return;
+    strokesAsked = true;
+    var script = document.createElement("script");
+    script.src = link.getAttribute("href");
+    script.onload = function () {
+      vidx.resetIndex();
+      if (!dashboard.getSession()) render();
+      updateAppBadge();
+    };
+    document.body.appendChild(script);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     loadCache();
     loadKanaCache();
@@ -795,6 +816,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     render();
     refreshRowToggleButtons();
     updateAppBadge();
+    requestAnimationFrame(function () { setTimeout(loadKanjiStrokes, 0); });
+    setTimeout(loadKanjiStrokes, 1000);
   });
 
   // Pure-logic hooks for scripts/smoke-test.js -- exposes nothing sensitive
