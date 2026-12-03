@@ -961,6 +961,9 @@ body { --switch-on: var(--tint); }
   box-shadow: var(--shadow-menu);
 }
 .options-grab { display: none; }
+/* tabindex=-1: a tap on a row's label (not focusable) lands focus on the
+   sheet, not on <main> outside it -- which read as leaving and closed it. */
+.options-sheet:focus { outline: none; }
 /* A popover has no title; the phone's bottom sheet does -- iOS's sheet nav
    bar, the title centred and Done trailing in the tint, on the sheet's own
    glass (an opaque pinned band read as a second, lighter surface). */
