@@ -541,6 +541,7 @@ window.RaumeStudy.shared = (function () {
   // comes from where it sits (--faint on a row, the tint on a control).
   var CHEVRON_PATHS = {
     right: "M6.5 3.5 12 9l-5.5 5.5",
+    left: "M11.5 3.5 6 9l5.5 5.5",
     down: "M3.5 6.5 9 12l5.5-5.5",
     updown: "M5.5 7 9 3.5 12.5 7M5.5 11 9 14.5 12.5 11"
   };
