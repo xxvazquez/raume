@@ -1370,6 +1370,7 @@ async function main() {
   })());
   check("the Options button is labelled, announces a dialog, and starts collapsed", !!optionsBtn && optionsBtn.getAttribute("aria-label") === "Options" && optionsBtn.getAttribute("aria-haspopup") === "dialog" && optionsBtn.getAttribute("aria-expanded") === "false" && optionsSheet.hidden === true);
   check("no dot while everything is at its default", optionsDot.hidden === true);
+  check("the sheet takes focus itself (tabindex -1), so a tap on a switch row's label keeps focus inside it and doesn't close it", optionsSheet.getAttribute("tabindex") === "-1");
   check("the column switches, Cover answers, Show polite, Expand all and Print live in the sheet", (() => {
     const inSheet = sel => !!optionsSheet.querySelector(sel);
     return ["japanese", "furigana", "english"].every(k => inSheet('.opt-switch input[data-col="' + k + '"]'))
