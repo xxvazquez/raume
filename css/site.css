@@ -2097,6 +2097,9 @@ details[open] > .disclosure-caret::after { transform: rotate(45deg); }
    separator from the text to the card's right side -- the card's 14px
    becomes each row's own trailing padding, so content stays put. */
 .cz-groups .cz-section-label, .cz-groups .cz-group-title, .cz-groups .cz-row { margin-right: -14px; padding-right: 14px; }
+/* The 10px only separates an open section's row from its tables; closed,
+   it pushed the last row up off the card's centre. */
+.cz-section-block:not([open]) > .cz-section-label { margin-bottom: 0; }
 .cz-group { margin-top: 10px; }
 .cz-section-block > .cz-group:first-of-type,
 .cz-section-body > .cz-group:first-of-type { margin-top: 0; }
