@@ -753,7 +753,7 @@ Installable and offline-capable once visited.
   `logo.png`; it needs Pillow (dev-time only).
 - The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
   bar) and `icons/logo-vertical.png` (the foot of Help), each with a
-  `-dark` copy whose letters carry dark mode's `--ink`; CSS shows the one
+  `-dark` copy whose letters are near white (#fbfcfe; light: #282b35); CSS shows the one
   for the resolved theme. They are precached bare, like the app icons.
   `brand/` holds the full logo kit (vertical, horizontal, app icon, mark,
   every size, light and dark) as the source for any new use.
