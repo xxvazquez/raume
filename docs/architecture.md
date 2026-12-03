@@ -179,12 +179,10 @@ flowchart LR
   schedule. Off by default like the writing ones (`store.isOptInDirection`);
   their columns are `enabled_jp_vf` / `enabled_jp_vn` and their cards need the
   widened direction check in
-  `supabase/schema.sql`. **pi-ro** (Name the picture) is the same kind of
-  derived card: `cardView` shows the word's drawing (`entry.pictureKey`,
-  data/pictures.js: its own, else the same word's in another table; a
-  synonym drawn as its twin, `"=v0786"`, gets none) and reviews it as an
-  en-ro card, the English added to the reveal. Opt-in too, column
-  `enabled_pi_ro`. Rows whose romaji is still kana
+  `supabase/schema.sql`. **pi-ro** (Name the picture) is retired with
+  the drawings: still a known direction (`store.DIRECTIONS`, column
+  `enabled_pi_ro`) so saved cards and their history load, but no word
+  offers it and `scheduling.js` never deals one. Rows whose romaji is still kana
   get jp-en only. **en-wr** / **en-wk** (English → Japanese (kana) / (kanji))
   ask for the word handwritten on a pad (`js/flashcards/write-card.js`), judged
   stroke by stroke with `kanjiWrite.judge` against `data/kana-strokes.js` and
@@ -283,7 +281,7 @@ and deleting need a connection and say so when they fail.
   on a word listed in two word lists (`tiles`): a class note lists each
   word once, so it reviews at a glance. The kit's docstring holds the
   house rules every note follows (one shape, no word lists, each thing said
-  once, no arrows — pairs are two columns, a row led by one of raume's own drawings (`PICS`, the Pictures game's style; never an emoji) where it helps, no empty
+  once, no arrows — pairs are two columns, a row led by one of raume's own drawings (`PICS`, the note kit's own; never an emoji) where it helps, no empty
   tips, consistent spelling, sentence romaji capitalised with a full stop,
   meanings split by commas); `render()` stops on the ones it can check. A lesson note is
   named by its date — "Sat 21 Nov 2026" (`lesson_name`; notes saved earlier as "Sat, Nov 21st 2026" count too, and the app shows either as the device writes dates) — in its
@@ -608,8 +606,7 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         a table with view:"calendar" -- Days of the Month -- gets a
                         Calendar | List switch and one extra .cal-day cell per dated row;
                         view:"months" -- Months of the Year -- Year | List and the same
-                        .cal-day cell per month (each English month name once, checked),
-                        its drawing from RaumeStudy.data.months;
+                        .cal-day cell per month (each English month name once, checked);
                         view:"counters" -- Counters -- a Grid | List switch and a
                         .ctr-card cell per row with counts: its 1-10 and 何 readings,
                         eleven hiragana forms, checked by validate-vocabulary.js;
@@ -622,20 +619,14 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         switch and a .ksd-cell per word, placed by its first sound
                         and the rest; the twelve こそあ words once each;
                         view:"directions" -- Directions & Position -- a Pictures |
-                        List switch and a .dir-cell per word, its picture a CSS mask
-                        keyed by romaji (.dir-ue ...); the 14 positions and 4
+                        List switch and a .dir-cell per word (its drawing retired); the 14 positions and 4
                         directions once each; view:"family" -- Family -- a Family |
                         List switch, My family | Someone's family (data-fam on the
                         section, not stored) and a .fam-person / .fam-head cell per
                         word, keyed by the word; each of its 22 words once;
                         view:"opposites" -- Adjectives -- an Opposites | List switch
                         and an .opp-cell per row, its group, order and size from
-                        render.js OPP_DRAWN / OPP_PAIRS / OPP_COLOURS by vocab id,
-                        its drawing from RaumeStudy.data.opposites;
-                        view:"transport" -- Transport -- a Pictures | List switch
-                        and a .tp-cell per word, its group and order from render.js
-                        TP_GROUPS by vocab id, its drawing the Pictures game's
-                        (RaumeStudy.data.pictures);
+                        render.js OPP_DRAWN / OPP_PAIRS / OPP_COLOURS by vocab id;
                         view:"day" -- Time of Day -- a Day | List switch and a
                         .day-cell per word, keyed by the word, data-now on the
                         tbody; each of its 13 words once; view:"weeks" -- Weeks,
@@ -650,19 +641,6 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
                         then (paths only) every other kanji the vocabulary uses
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
-data/pictures.js        the Pictures game's drawings (RaumeStudy.data.pictures): vocab id ->
-                        the inside of a 100x100 SVG, raume's own (CC BY-NC-SA); a word in
-                        another table borrows its twin's picture by its written form, and a
-                        synonym is "=<twin's id>" (crosswords.js pictureKey); each is
-                        built at load by the helpers at the file's top (fl / ol / sh,
-                        e / sd / hl / ln / dt / rr), so it stores a few numbers per
-                        shape rather than spelled-out SVG; then
-                        RaumeStudy.data.opposites, the Adjectives table's opposite
-                        drawings by vocab id -- kept out of the game, as a pair's
-                        half alone (a small ball) wouldn't say which word it is; and
-                        RaumeStudy.data.months, each month's season sign for the Year
-                        view (kadomatsu, koinobori...) -- a sign, not the word, so
-                        also kept out of the game
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter + Space Grotesk (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below
@@ -673,17 +651,6 @@ manifest.webmanifest    PWA manifest
 favicon.png             48px favicon (index.html links this, not logo.png)
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
 logo.png                master mark; source art for the favicon + icons, not served
-art/mascot/             the zebra and shiba artwork (PNG), not served: cheek-to-cheek
-                        (the icon's original, before its sky was matched to the tile
-                        blue) and its variations -- blushing, smiling, chatting, studying,
-                        beach, dancing, onigiri, hug, winter, writing, jumping, gaming,
-                        music, travel, ramen, surprised, rainy, sakura, tree-nap,
-                        sunglasses, sick, autumn-leaves, birthday, bullet-train, camping,
-                        celebrating, convenience-store, giving-a-gift, hanami,
-                        japanese-lesson, kotatsu, rainy-day, shrine-visit, sleeping,
-                        snowman, studying-puzzled, summer-festival; logo-tree-nap is a
-                        candidate icon (its own
-                        rounded tile, so it would need the tile trimmed off to replace logo.png)
 scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
                         note_kit.py (builds lesson notes for the Notes page)
 private-notes/          gitignored: my own lesson files and the notes they build

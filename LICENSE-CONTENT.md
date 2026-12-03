@@ -10,7 +10,6 @@ under the PolyForm Noncommercial License 1.0.0 in [`LICENSE.md`](LICENSE.md)):
 - **The curated vocabulary:** the selection and arrangement of entries, their
   notes and grammar tags in `data/vocabulary.js`, including the N5 kanji
   tables (readings, examples, radicals).
-- **The drawings:** the Pictures game's illustrations in `data/pictures.js`.
 - **The explanations:** the in-app Help (`index.html` `#helpPage`, and the
   Practice Help in `js/flashcards/views.js`), the kanji ⓘ explainers
   (`js/vocab/render.js` `KANJI_HELP`), `README.md` and `docs/`.

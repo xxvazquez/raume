@@ -1780,8 +1780,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if ((dir === "jp-en" || dir === "ro-en") && entry.englishNote) {
       stageHtml += '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>";
     }
-    // A Picture → Romaji card never showed the English: it joins the answer.
-    if (card.direction === "pi-ro") stageHtml += '<div class="fc-stage-note">' + esc(entry.englishFull) + "</div>";
     // A Romaji -> English prompt can't tell namesakes apart (any of their
     // meanings was accepted) -- so the reveal names the others, kanji first.
     var sameSound = dir === "ro-en" ? homophonesOf(entry) : [];
@@ -1791,14 +1789,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + esc(h.englishFull) + "</span>";
         }).join("") + "</div>"
       : "";
-    // The word's own drawing (data/pictures.js), once checked: the word, its
-    // picture and its meaning seen together are what make it stick. Not on
-    // a Picture -> Romaji card, whose prompt already is the drawing.
-    var picKey = card.direction === "pi-ro" ? "" : entry.pictureKey;
-    var picHtml = picKey && window.RaumeStudy.data.pictures && window.RaumeStudy.data.pictures[picKey]
-      ? '<div class="fc-pic-big fc-stage-pic" aria-hidden="true"><svg class="fc-pic" viewBox="' + window.RaumeStudy.shared.pictureViewBox(picKey) + '">' +
-        window.RaumeStudy.data.pictures[picKey] + "</svg></div>"
-      : "";
     var verdictKind = session.correct ? "ok" : (cmp.near ? "almost" : "bad");
     var verdictIcon = verdictKind === "ok" ? VERDICT_OK_ICON : (verdictKind === "almost" ? VERDICT_ALMOST_ICON : VERDICT_BAD_ICON);
     dyn.innerHTML =
@@ -1806,7 +1796,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // No repeated prompt here -- the original above (.fc-prompt) never
       // goes anywhere once checked, so echoing it again just below was
       // showing the same word twice on screen at once.
-      '<div class="fc-stage">' + picHtml +
+      '<div class="fc-stage">' +
         '<span class="fc-verdict-badge fc-verdict-badge-' + verdictKind + '">' + verdictIcon + "</span>" + stageHtml +
         (dir === "jp-en" || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + "</div>" +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
@@ -1820,8 +1810,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
-      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + "." +
-      (card.direction === "pi-ro" ? " English: " + entry.englishFull + "." : ""));
+      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + ".");
     wireRatings(dyn);
     return true;
   }

@@ -490,7 +490,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function wordRow(row, view) {
     var openTag = '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + (row.irregular ? ' class="irregular-row">' : '>');
     return openTag + jpCell(row, row.romaji) + meaningCell(row.english, row.id, adjBadge(row) + particleChips(row) + patternBadge(row) + levelNote(row), row.enNote) +
-      (view === 'calendar' ? calendarCell(row) : view === 'months' ? monthsCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'transport' ? transportCell(row) : view === 'pictures' ? picturesCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
+      (view === 'calendar' ? calendarCell(row) : view === 'months' ? monthsCell(row) : view === 'counters' ? countersCell(row) : view === 'clock' ? clockCell(row) : view === 'minutes' ? minutesCell(row) : view === 'kosoado' ? kosoadoCell(row) : view === 'directions' ? directionsCell(row) : view === 'family' ? familyCell(row) : view === 'opposites' ? oppositesCell(row) : view === 'day' ? dayCell(row) : view === 'weeks' ? weeksCell(row) : '') + '</tr>';
   }
   // A table with view: "calendar" (Days of the Month) can show its rows as
   // a calendar grid instead of the list. Each row carries one extra cell,
@@ -514,9 +514,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="shape-ans"><span class="cal-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "months" (Months of the Year) shows the year as
-  // calendar tiles: the month's season sign (data/pictures.js
-  // RaumeStudy.data.months), its English name where the calendar has its
-  // date, then the reading over the kanji and the tapped romaji, irregular
+  // calendar tiles: its English name where the calendar has its date, then the reading over the kanji and the tapped romaji, irregular
   // months (しがつ, しちがつ, くがつ) red. 何月 has no month and stays in
   // the list only.
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -525,7 +523,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell cal-day"><button type="button" class="shape-btn cal-day-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
-      pictureImg(window.RaumeStudy.data.months, row.id, 'mon-pic') +
       '<span class="cal-num cal-month">' + esc(row.english) + '</span>' +
       '<span class="cal-rd" lang="ja">' + esc(reading) + '</span>' +
       '<span class="cal-jp" lang="ja">' + esc(writing) + '</span>' +
@@ -647,9 +644,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // the pictures the lesson notes use (scripts/note_kit.py PICT) -- over
   // its reading and kanji, in pairs that belong together (上 下, 中 外 ...),
   // and the four directions as a compass round a needle pointing north.
-  // The pictures are CSS masks keyed by the word's romaji (.dir-ue ...):
-  // the box in grey, the dot in the tint. A word with no picture stays in
-  // the list.
+  // The pictures were CSS masks keyed by the word's romaji (.dir-ue ...),
+  // retired with the drawings: the view needs new ones before it comes back.
   var DIR_POS = ['ue', 'shita', 'naka', 'soto', 'mae', 'ushiro', 'hidari', 'migi', 'yoko', 'tonari', 'aida', 'mannaka', 'chikaku', 'muko'];
   var DIR_COMPASS = ['kita', 'nishi', 'higashi', 'minami'];
   function directionsCell(row) {
@@ -704,9 +700,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="fam-en">' + person[2] + '</span>' + ro + '</button></td>';
   }
   // A table with view: "opposites" (Adjectives) shows its words as
-  // opposites: each group on a row of its own, a drawing over the reading,
-  // the word and its English (data/pictures.js RaumeStudy.data.opposites --
-  // the same thing both ways, a big ball and a small one). A word with two
+  // opposites: each group on a row of its own, the reading over the word
+  // and its English. A word with two
   // opposites sits between them (安い 高い 低い). Then "On their own" (the
   // colours, drawn, then the rest, A-Z) -- a header that is the tbody's ::before,
   // so no row is added. The order is CSS (.opp-o*), the list keeps its own.
@@ -730,77 +725,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     return oppPlace[id] || { o: 0, kind: 'opp-solo', first: false };
   }
-  // One <img> of a data: URL per drawing, not an inline <svg> -- a
-  // drawing is a dozen shapes, and a row stays a handful of elements. A
-  // synonym's "=<id>" is its twin's drawing.
-  // centred: the Pictures game's drawings, framed on what they draw
-  // (shared.js pictureViewBox) -- not the opposites or months, whose pairs
-  // and seasons share one frame on purpose.
-  function pictureImg(pics, id, cls, centred) {
-    var pic = (pics || {})[id];
-    if (pic && pic.charAt(0) === '=') pic = pics[pic.slice(1)];
-    var box = centred && pic ? window.RaumeStudy.shared.pictureViewBox(id) : '0 0 100 100';
-    return pic ? '<img class="' + cls + '" alt="" src="data:image/svg+xml,' +
-      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '">' + pic + '</svg>') + '">' : '';
-  }
-  function oppositePicture(id) { return pictureImg(window.RaumeStudy.data.opposites, id, 'opp-pic'); }
   function oppositesCell(row) {
     var place = oppositesPlace(row.id);
     var reading = jpReadingOf(row.jp);
     return '<td class="shape-cell opp-cell ' + place.kind + (place.o ? ' opp-o' + place.o : '') + (place.first ? ' opp-first' : '') + '">' +
       '<button type="button" class="shape-btn opp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' +
-      oppositePicture(row.id) +
       '<span class="opp-rd" lang="ja"></span>' +
       '<span class="opp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
       '<span class="opp-en">' + esc(row.english) + '</span>' +
       '<span class="shape-ans"><span class="opp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
-  }
-  // A table with view: "transport" (Transport) shows its words as
-  // pictures -- the Pictures game's own drawings (data/pictures.js), じどうしゃ
-  // sharing 車's -- over the reading, the word and its English, three a row
-  // under Trains, On the road and Air and sea. A group's header is its
-  // first cell's ::before (data-group), so no row is added; the order is
-  // CSS (.tp-o*), the list keeps its own. A word not in a group, or with no
-  // drawing, stays in the list.
-  var TP_GROUPS = [['Trains', ['v0409', 'v0415', 'v0416', 'v1517', 'v0418']],
-    ['On the road', ['v0786', 'v1632', 'v0789', 'v0788', 'v1369', 'v1582', 'v0787', 'v0791', 'v1616']],
-    ['Air and sea', ['v0790', 'v1681', 'v1602']]];
-  var tpPlace = null;
-  function transportCell(row) {
-    if (!tpPlace) {
-      tpPlace = {};
-      var n = 0;
-      TP_GROUPS.forEach(function (g) { g[1].forEach(function (id, i) { tpPlace[id] = { o: ++n, group: i === 0 ? g[0] : '' }; }); });
-    }
-    var place = tpPlace[row.id], img = place && pictureImg(window.RaumeStudy.data.pictures, row.id, 'tp-pic', true);
-    if (!img) return '';
-    var reading = jpReadingOf(row.jp);
-    return '<td class="shape-cell tp-cell tp-o' + place.o + '"' + (place.group ? ' data-group="' + esc(place.group) + '"' : '') + '>' +
-      '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
-      '<span class="tp-rd" lang="ja"></span>' +
-      '<span class="tp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
-      '<span class="tp-en">' + esc(row.english) + '</span>' + (row.enNote ? '<span class="tp-note">' + esc(row.enNote) + '</span>' : '') +
-      '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
-  }
-  // A table with view: "pictures" (the tables whose words are drawn for the
-  // Pictures game: Home, Fruits, Shops & Shopping...) shows each word as
-  // Transport does -- the drawing over the reading, the word and its English
-  // -- three a row in the table's own order, with no groups. A word with no
-  // drawing stays in the list.
-  function picturesCell(row) {
-    var img = pictureImg(window.RaumeStudy.data.pictures, row.id, 'tp-pic', true);
-    if (!img) return '';
-    var writing = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
-    var reading = jpReadingOf(row.jp);
-    // A long word (オレンジジュース) steps its size down to fit a phone's
-    // tile; a very long one (バースデーパーティー) takes two tiles' width.
-    var n = writing.length, fit = n >= 9 ? ' tp-wide' : n === 8 ? ' tp-n8' : n === 7 ? ' tp-n7' : '';
-    return '<td class="shape-cell tp-cell' + fit + '">' +
-      '<button type="button" class="shape-btn tp-btn" data-jp-speak="' + esc(jpSpokenOf(row.jp)) + '" aria-label="' + esc(row.english + ', ' + reading) + '">' + img +
-      '<span class="tp-rd" lang="ja"></span>' +
-      '<span class="tp-jp" lang="ja">' + tileWord(row.jp) + '</span>' +
-      '<span class="tp-en">' + esc(row.english) + '</span>' + (row.enNote ? '<span class="tp-note">' + esc(row.enNote) + '</span>' : '') +
-      '<span class="shape-ans"><span class="tp-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // A table with view: "day" (Time of Day) shows the day as it goes by:
   // a strip of sky, dawn to night (css/site.css, the tbody's ::before), one
@@ -894,12 +827,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="shape-ans"><span class="min-ro">' + esc(row.romaji || '') + '</span></span></button></td>';
   }
   // Shape views are switched off for now: every table opens as its plain
-  // list and the drawings stay in the Pictures game. The views' code below
+  // list. Their drawings are retired, so the ones that leaned on them
+  // (Directions, Family, Minutes, Time of Day, Weeks) would need rework. The views' code below
   // is kept as it was, so turning this back on brings them all back.
   var SHAPE_VIEWS_ON = false;
   function viewOf(t) { return SHAPE_VIEWS_ON && t ? t.view : undefined; }
   // The segment that turns each shape view on, beside List.
-  var SHAPE_VIEWS = { calendar: 'Calendar', months: 'Year', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', transport: 'Pictures', pictures: 'Pictures', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
+  var SHAPE_VIEWS = { calendar: 'Calendar', months: 'Year', counters: 'Grid', clock: 'Clock', kosoado: 'Grid', directions: 'Pictures', family: 'Family', opposites: 'Opposites', day: 'Day', weeks: 'Timeline', minutes: 'Clock' };
   // Which view a shape-view table opens in, per device (raume-table-views:
   // { tableId: "list" }); its shape unless I last chose the list.
   var VIEWS_KEY = 'raume-table-views';
@@ -942,11 +876,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // tag each so CSS can tint the two consistently down the Japanese column
   // (each form carries its own speaker + romaji reveal).
   var VERB_FORM_CLASS = ['verb-form-plain', 'verb-form-polite'];
-  // In the Pictures view a verb's tile is its dictionary form.
   function verbPairRow(row, view) {
     var jp = row.forms.map(function (f, fi) { return '<div class="verb-form ' + (VERB_FORM_CLASS[fi] || '') + '"><div class="jp-line"><span class="jpword"' + romajiAttr(f.romaji) + '>' + jpGroupedSegments(f.jp) + '</span>' + speakButton(jpSpokenOf(f.jp)) + '</div></div>'; }).join('') + verbNote(row);
-    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + levelNote(row), row.enNote) +
-      (view === 'pictures' ? picturesCell({ id: row.id, jp: row.forms[0].jp, romaji: row.forms[0].romaji, english: row.english, enNote: row.enNote }) : '') + '</tr>';
+    return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + levelNote(row), row.enNote) + '</tr>';
   }
   // A kanji row (the Kanji section): drawn as a tile in a grid -- the
   // character large, its readings and first meaning small under it
@@ -1184,8 +1116,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   function rowsHtmlFor(rows, view, groupBy) {
     var group = null;
-    // A picture table's drawings are measured together, one layout.
-    if (view === 'pictures' || view === 'transport') window.RaumeStudy.shared.measurePictures(rows.map(function (r) { return r.id; }));
     return rows.map(function (row) {
       var head = '';
       if (groupBy && row[groupBy] !== group) { group = row[groupBy]; head = groupHeadHtml(groupBy, group); }
@@ -1265,7 +1195,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var title = tableTitle(o.id, o.title);
     // Calendar | List (Grid | List...), as a segmented control under the
     // title of an open shape-view table (see calendarCell, countersCell,
-    // clockCell, kosoadoCell, directionsCell, familyCell, transportCell, picturesCell, weeksCell).
+    // clockCell, kosoadoCell, directionsCell, familyCell, weeksCell).
     // Family adds My family | Someone's family under it.
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
     var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +

@@ -90,11 +90,8 @@ and fixed glyphs keep their size, as iOS's do.
   was hard to read (a one-letter romaji slip gets the same letter-level
   marks as the answer above it). Once checked, Japanese → English shows the
   word's romaji right under it (15px secondary; a bare kanji card its kana
-  reading instead), never further down the answer. A word with a drawing
-  shows it (136px max, on `--pic-ground`) at the head of the answer — the
-  word, its picture and its meaning seen together is what a visual learner
-  remembers; the card no longer names the word's table (noise while
-  studying). The ratings are four equal tiles (12px radius, 52px tall) on
+  reading instead), never further down the answer. The card no longer names the word's
+  table (noise while studying). The ratings are four equal tiles (12px radius, 52px tall) on
   `--group-ground`, the Kanji grid's tile — no hairline above — each label
   (15px 500, its interval 12px `--faint` under it) in its own tone, all at
   full strength; the usual choice (Good after a right answer, Again after a
@@ -190,9 +187,12 @@ on the card and the grouped ground.
 ### Shape views (off for now)
 
 Every Vocabulary table opens as its plain list: the shape views below are
-switched off (`SHAPE_VIEWS_ON` in `js/vocab/render.js`) and the drawings
-live only in the Pictures game. Their code and styles are kept as they were,
-so the sections below describe them for when they come back.
+switched off (`SHAPE_VIEWS_ON` in `js/vocab/render.js`). raume uses no
+illustrations, so their drawings are gone too (month signs, opposites,
+directions, family, the day's sky) and the Transport and picture-table
+views with them; the rest of their code and styles are kept, so the
+sections below describe them for when they come back -- a view that leaned
+on a drawing needs rethinking first.
 
 ### Calendar view
 
@@ -277,13 +277,13 @@ glyphs, each ringed in the card's white -- the distance axis, near to far,
 with no illustration. The grid stops at 520px, so an iPad keeps it a compact
 table. A tapped word takes a 16% wash of its column's hue and opens its answer.
 
-### Directions pictures
+### Directions
 
 Directions & Position (`view: "directions"`) opens on **Pictures | List**. A
 12-column grid (520px at most): each position word spans three -- four a row,
 in pairs that belong together (上 下, 中 外, 前 後ろ, 左 右, 横 隣, 間 まんなか,
 ちかく むこう) -- a `--group-ground` tile with its picture over the reading at 11px and the
-kanji at 15px. The pictures are raume's own drawings in the Pictures style,
+kanji at 15px. The pictures were raume's own drawings (retired with the rest),
 56px, like every picture on a tile:
 one muted blue box and one red ball, placed where the word puts it (上 on
 top, 中 inside an open box, 前 in front, 後ろ peeking from behind, 横 beside,
@@ -308,45 +308,13 @@ tiles three columns wide, a group of three (a word with two opposites in the
 middle -- 安い 高い 低い) three tiles two wide. A tile is a `--group-ground`
 cell: a 56px drawing, the reading (11px), the word
 (15px) and its English (11px `--faint`); the reading line is kept for a kana
-word too, so the words of a row line up. The drawings are the Pictures
-game's style (raume's own, `data/pictures.js` `RaumeStudy.data.opposites`), a
+word too, so the words of a row line up. The drawings (retired with the
+rest) were a
 pair showing one thing two ways -- the same ball big and small, one pencil
 long and short, a heart whole and broken -- so the difference is the only
 thing that changes. Then one header line in the Compass voice (12px
 `--faint`): **On their own** (the four colours, drawn, two a row, then the rest A-Z,
 three a row, no picture). A tapped word shows its romaji.
-
-### Transport pictures
-
-Transport (`view: "transport"`) opens on **Pictures | List**. As many tiles a
-row as fit, none under 96px -- three on a phone, two on the narrowest,
-more as the window widens -- under three header lines in the Compass voice (12px
-`--faint`): **Trains**, **On the road**, **Air and sea**. A tile is the
-Opposites tile a little roomier: a 64px drawing,
-the reading (11px, kept for a kana word so a row lines up), the word (15px)
-and its English (11px `--ink-2`), a note on a line of its own in `--faint`
-(じどうしゃ: formal, in compound words). The drawings are the Pictures game's own
-(`data/pictures.js`), so a word looks the same in the game and the table;
-じどうしゃ shows 車's, its synonym. The row and its cell are `display:
-contents`, so the button is the tile and a group's first cell carries the
-header as its `::before` -- no row is added. A tapped word shows its romaji.
-
-### Picture tables
-
-Every other table whose words are mostly drawn for the Pictures game (the
-Food & Kitchen tables, Home, Body & Health, Everyday Things, Shops & Shopping,
-Free Time, People, Jobs, Places, Countries, and more: `view: "pictures"`)
-opens the same way: Transport's tiles, in the table's own order, no groups.
-An undrawn word is only in the list. A seven-character word steps down to
-13px and an eight-character one to 11.5px so it fits a phone's tile; a longer
-one (バースデーパーティー) takes two tiles' width; the grid packs densely, so
-the gap a wide tile leaves at a row's end takes the next word that fits. Each drawing is framed on
-what it draws, not its 100 x 100 box -- measured once in the browser
-(`shared.js` pictureViewBox) -- so a shopfront drawn low sits centred like a
-flag drawn high; the Pictures game frames them the same way. Verbs and
-School do it too: a verb's tile is its dictionary form, in the table's group
-order (u-verbs, ru-verbs, irregular), the group headers and plain/polite
-rows being the List's.
 
 ### Groups in a list
 
@@ -365,7 +333,7 @@ and sisters (four, older first), children. A card is its people's
 `--group-ground` cells side by side with no gap, the end ones rounding its
 corners. A person is a drawing cropped as an iOS contact photo -- head and
 shoulders in a 56px white circle (`--pic-ground` in dark) -- over the reading (11px), the
-word (17px) and what they are in English (11px `--faint`). The drawings are
+word (17px) and what they are in English (11px `--faint`). The drawings were
 the Pictures style (flat soft fills, no outlines but on white): grey hair and
 glasses for the grandparents, a beard for the uncle, the younger ones a size
 smaller; CSS background images, so no row carries an inline `<svg>`. The group
@@ -540,7 +508,7 @@ and Help.
   (`.set-tile`, iOS Settings — retention indigo, interval blue, per day
   green, fuzz slate), their hairlines inset to the text; and each puzzle /
   game style owns a hue on its Stats screen (crossword blue —
-  both layouts — word search teal, Match purple, Listening orange, Pictures teal) for its headline
+  both layouts — word search teal, Match purple, Listening orange) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
@@ -659,8 +627,7 @@ and Help.
   My words and Stats' Tricky words. The only bare characters are a Kanji
   table's own rows: their readings sit beside them, and a kanji card asks
   for the reading. In a line of text the word sits on the text's baseline.
-  Words set side by side (Match's Japanese tiles, Pictures' word
-  choices, Word chain's trail and finished chain) each keep room for
+  Words set side by side (Match's Japanese tiles, Word chain's trail and finished chain) each keep room for
   furigana, so a kana word and a kanji word share one baseline and
   whatever sits under them one line.
 - **Furigana in every reference table** (word, verb and sentence rows) is
@@ -699,7 +666,7 @@ and Help.
   I tap to edit (no grey box), on/off is a 51×31 iOS switch (`.set-switch`),
   Back up & restore is two tint-text action rows. Study directions are
   grouped by what the card shows (Japanese word / Romaji / English meaning /
-  Verbs / Pictures), each row (`.set-dir`) one 44px line: a name for what I
+  Verbs), each row (`.set-dir`) one 44px line: a name for what I
   do ("Meaning", "Write it in kana") and a switch -- never arrow labels, no
   subtitle repeated row by row. What needs explaining (Study now's rule, the
   pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
@@ -1511,7 +1478,7 @@ play" over the style's name, then two or three steps, each a drawing in a
 fixed 140 × 84 `--group-ground` well beside a 15px title and one 13px
 muted line, Done under it (`js/flashcards/how-to-play.js`). The drawings
 are made of the app's own pieces at fixed sizes — white chips, letter
-squares, the answer field, the Pictures drawings, the section-tone ring for
+squares, the answer field, the section-tone ring for
 "tap this", sage for right, coral for wrong — never screenshots, so they
 stay sharp, keep their shape at every width and follow the screens they
 show. **Words from** is one multi-select checklist (Mail's mailbox picker,
@@ -1630,33 +1597,6 @@ card with "Ended after 1 of 3 rounds" and a faint line saying what counts
 ("The 5 pairs I finished count in my stats; a best time needs the whole
 game.").
 
-**Pictures** is Listening's card and choices with pictures in them. *What's
-this?* puts the drawing at up to 180px in the card, four words under it as
-2 x 2 tiles (the word with its furigana, kana and romaji under it, as
-Listening's reveal); *Find it* puts the word in the card with a 44px
-speaker, and four drawings as 2 x 2 square tiles, at most 330px across.
-In light a drawing has no well of its own (`--pic-ground` is transparent):
-it sits straight on whatever holds it -- the white card, a tile's grey, a
-choice's white tile -- since a grey square inside those only read as a box.
-In dark it keeps a light well (`#c3c7cf`, never a dark grey, where the
-panda's ears and the gorilla would vanish), like a photo; a picture choice
-is then that grey instead of the dark tile. The drawings (`data/pictures.js`) are
-illustrations in one sticker style: every shape has a soft dark-brown
-outline (`#3b2f2b`, round joins) about 2% of the drawing's size -- 1.7
-units at the 100-unit frame, the sticker apps' weight; heavier read as
-clip art -- a base
-colour, one shade on the side away from the light (lower right) and a small
-white highlight, over one faint ground shadow. Shapes are rounded and
-chunky, colours warm and natural (a red apple is red), things are the
-Japanese version (kabocha, negi, nashi), and animals are little characters
-with faces. The outline is what keeps a drawing whole on the dark well too,
-so pale shapes (a daikon, bean sprouts) need no special ground. No
-gradients or filters; shading is a second flat fill (`fl()`), the outline
-drawn last on top (`ol()`). The tables are being redrawn into it one at a
-time -- Fruits, Vegetables, Meals & Dishes, Proteins &
-Dairy, Cooking Ingredients, Drinks, Kitchen Tools & Appliances, Tableware, Taste & Texture, Eating Out, Animals, Nature, Weather & Seasons, Clothes, Shops & Shopping, Home, Everyday Things, Transport, Places, Famous Places, Capital Cities, Countries, Body & Health, People, School, Jobs and Family so far (2026-12-02); the rest still wear the
-earlier flat style. The English rises in under the card once answered.
-
 **Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
 "7 of 20" small over the word at 30px, then the buckets as a row of Match's
 white tiles, 64px tall, 2 or 3 across (sorting by tables, each carries its
@@ -1702,14 +1642,13 @@ height above the kanji, so nothing above it is ever written over.
 answer adds beyond filling the blank — Speed sort's exception note, Kana
 tiles' written form, Sentences' romaji and ▶ (Meaning's aside) — sits
 under the choices, over Next (`.fc-next-stack`). Nothing I'm tapping moves,
-and no card keeps empty room for an answer to come. Pictures' 2 × 2 is at
-most 280px across, so Next clears the tab bar.
+and no card keeps empty room for an answer to come.
 
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
 `--game-word` 30px for a Japanese word asked (Speed sort, Listening's
 revealed word), `--game-prompt` 19px for an English prompt (Kana tiles,
 Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
-and Pictures' English, Kana tiles' written form), `--game-note` 13px for a
+English, Kana tiles' written form), `--game-note` 13px for a
 note or the romaji. **The answer appears where the question was**: Kana
 tiles' slots fill with the right kana, Particles' circles and Verb form's
 capsule with the right form, all in the right answer's sage, popping in
@@ -1897,7 +1836,7 @@ skipped, so the change never waits on it. The active sub-tab
 section tone — clearly the live one against the muted rest.
 
 The review card itself is a plain white card (no border or shadow); the answer
-panel under it is unboxed — the word's drawing and the large answer text do
+panel under it is unboxed — the large answer text does
 the work — and the rating row is four equal grey tiles under it, each
 label coloured in its own tone rather than a separate chip.
 

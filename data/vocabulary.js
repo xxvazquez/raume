@@ -70,7 +70,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 1,
     title: "Drinks",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0007","jlpt":5,"type":"word","jp":[{"text":"ビール"}],"romaji":"bīru","english":"beer"},
     {"id":"v0008","jlpt":5,"type":"word","jp":[{"kanji":"紅茶","reading":"こうちゃ"}],"romaji":"kōcha","english":"black tea"},
@@ -94,7 +93,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 2,
     title: "Cooking Ingredients",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0017","jlpt":4,"type":"word","jp":[{"kanji":"油","reading":"あぶら"}],"romaji":"abura","english":"cooking oil"},
     {"id":"v0018","type":"word","jp":[{"text":"だし"}],"romaji":"dashi","english":"Japanese stock"},
@@ -120,7 +118,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 3,
     title: "Fruits",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0033","jlpt":5,"type":"word","jp":[{"text":"りんご"}],"romaji":"ringo","english":"apple"},
     {"id":"v0034","type":"word","jp":[{"text":"バナナ"}],"romaji":"banana","english":"banana"},
@@ -142,7 +139,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 4,
     title: "Kitchen Tools & Appliances",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0046","type":"word","jp":[{"text":"ざる"}],"romaji":"zaru","english":"colander, strainer"},
     {"id":"v0047","type":"word","jp":[{"text":"まな"},{"kanji":"板","reading":"いた"}],"romaji":"manaita","english":"cutting board"},
@@ -171,7 +167,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 5,
     title: "Meals & Dishes",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0066","jlpt":5,"type":"word","jp":[{"text":"パン"}],"romaji":"pan","english":"bread"},
     {"id":"v0067","jlpt":5,"type":"word","jp":[{"kanji":"朝","reading":"あさ"},{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"asagohan","english":"breakfast"},
@@ -339,7 +334,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Verbs",
     groupBy: "verbClass",
     category: "Word Types",
-    view: "pictures",
     rows: [
     {"id":"v0124","jlpt":2,"type":"verb-pair","forms":[{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でる"}],"romaji":"yuderu"},{"jp":[{"kanji":"茹","reading":"ゆ"},{"text":"でます"}],"romaji":"yudemasu"}],"english":"to boil in water","verbClass":"ichidan","particles":[{"p":"を","role":"what you boil"}]},
     {"id":"v0125","jlpt":5,"type":"verb-pair","forms":[{"jp":[{"kanji":"切","reading":"き"},{"text":"る"}],"romaji":"kiru"},{"jp":[{"kanji":"切","reading":"き"},{"text":"ります"}],"romaji":"kirimasu"}],"english":"to cut, to slice","verbClass":"godan","verbNote":"Looks like a ru-verb (-iru) but conjugates as a u-verb: 切ります","particles":[{"p":"を","role":"what you cut"}]},
@@ -540,7 +534,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 10,
     title: "Proteins & Dairy",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0238","jlpt":5,"type":"word","jp":[{"text":"バター"}],"romaji":"batā","english":"butter"},
     {"id":"v0239","jlpt":4,"type":"word","jp":[{"text":"チーズ"}],"romaji":"chīzu","english":"cheese"},
@@ -601,7 +594,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 11,
     title: "Tableware",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0291","jlpt":5,"type":"word","jp":[{"kanji":"箸","reading":"はし"}],"romaji":"hashi","english":"chopsticks"},
     {"id":"v0292","jlpt":5,"type":"word","jp":[{"text":"コップ"}],"romaji":"koppu","english":"cup, glass"},
@@ -621,7 +613,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 12,
     title: "Taste & Texture",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0302","jlpt":4,"type":"word","jp":[{"text":"まずい"}],"romaji":"mazui","english":"bad-tasting","adj":"i"},
     {"id":"v0303","jlpt":4,"type":"word","jp":[{"kanji":"苦","reading":"にが"},{"text":"い"}],"romaji":"nigai","english":"bitter","adj":"i"},
@@ -647,7 +638,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 13,
     title: "Vegetables",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0320","jlpt":5,"type":"word","jp":[{"kanji":"野菜","reading":"やさい"}],"romaji":"yasai","english":"vegetables"},
     {"id":"v0321","jlpt":4,"type":"word","jp":[{"kanji":"豆","reading":"まめ"}],"romaji":"mame","english":"bean"},
@@ -962,7 +952,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 53,
     title: "People",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1014","jlpt":5,"type":"word","jp":[{"text":"わたし"}],"romaji":"watashi","english":"I, me"},
     {"id":"v1015","jlpt":5,"type":"word","jp":[{"text":"わたしたち"}],"romaji":"watashitachi","english":"we, us"},
@@ -990,7 +979,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 35,
     title: "Body & Health",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v0860","jlpt":5,"type":"word","jp":[{"kanji":"体","reading":"からだ"}],"romaji":"karada","english":"body"},
     {"id":"v0861","jlpt":5,"type":"word","jp":[{"kanji":"頭","reading":"あたま"}],"romaji":"atama","english":"head"},
@@ -1016,7 +1004,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 36,
     title: "Weather & Seasons",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v0874","jlpt":5,"type":"word","jp":[{"kanji":"天気","reading":"てんき"}],"romaji":"tenki","english":"weather"},
     {"id":"v0875","jlpt":5,"type":"word","jp":[{"kanji":"晴","reading":"は"},{"text":"れ"}],"romaji":"hare","english":"sunny, clear weather"},
@@ -1036,7 +1023,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 37,
     title: "Places",
     category: "Around Town",
-    view: "pictures",
     rows: [
     {"id":"v0886","jlpt":5,"type":"word","jp":[{"kanji":"町","reading":"まち"}],"romaji":"machi","english":"town"},
     {"id":"v0887","jlpt":5,"type":"word","jp":[{"kanji":"国","reading":"くに"}],"romaji":"kuni","english":"country"},
@@ -1069,7 +1055,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 48,
     title: "Shops & Shopping",
     category: "Around Town",
-    view: "pictures",
     rows: [
     {"id":"v0366","jlpt":5,"type":"word","jp":[{"kanji":"店","reading":"みせ"}],"romaji":"mise","english":"shop, store"},
     {"id":"v0785","jlpt":5,"type":"word","jp":[{"text":"デパート"}],"romaji":"depāto","english":"department store"},
@@ -1091,7 +1076,6 @@ window.RaumeStudy.data = { vocabularyTables: [
   {
     id: 49,
     title: "Transport",
-    view: "transport",
     category: "Around Town",
     rows: [
     {"id":"v0409","jlpt":5,"type":"word","jp":[{"kanji":"駅","reading":"えき"}],"romaji":"eki","english":"station"},
@@ -1143,7 +1127,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 58,
     title: "Countries",
     category: "World",
-    view: "pictures",
     rows: [
     {"id":"v1026","jlpt":5,"type":"word","jp":[{"kanji":"日本","reading":"にほん"}],"romaji":"nihon","english":"Japan"},
     {"id":"v1028","jlpt":5,"type":"word","jp":[{"text":"アメリカ"}],"romaji":"amerika","english":"USA, America"},
@@ -1179,7 +1162,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 60,
     title: "Capital Cities",
     category: "World",
-    view: "pictures",
     rows: [
     {"id":"v1025","jlpt":3,"type":"word","jp":[{"text":"しゅと"}],"romaji":"shuto","english":"capital city"},
     {"id":"v1027","type":"word","jp":[{"text":"とうきょう"}],"romaji":"tōkyō","english":"Tokyo"},
@@ -1199,7 +1181,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 51,
     title: "Home",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v0885","jlpt":5,"type":"word","jp":[{"kanji":"家","reading":"いえ"}],"romaji":"ie","english":"house, home"},
     {"id":"v0465","jlpt":5,"type":"word","jp":[{"kanji":"部屋","reading":"へや"}],"romaji":"heya","english":"room"},
@@ -1245,7 +1226,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 54,
     title: "Everyday Things",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1059","jlpt":5,"type":"word","jp":[{"kanji":"本","reading":"ほん"}],"romaji":"hon","english":"book"},
     {"id":"v1060","jlpt":5,"type":"word","jp":[{"text":"かばん"}],"romaji":"kaban","english":"bag"},
@@ -1301,7 +1281,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 55,
     title: "Free Time",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1065","jlpt":5,"type":"word","jp":[{"text":"おんがく"}],"romaji":"ongaku","english":"music"},
     {"id":"v1066","jlpt":5,"type":"word","jp":[{"text":"えいが"}],"romaji":"eiga","english":"movie, film"},
@@ -1343,7 +1322,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 56,
     title: "Animals",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1069","jlpt":5,"type":"word","jp":[{"text":"いぬ"}],"romaji":"inu","english":"dog"},
     {"id":"v1070","jlpt":5,"type":"word","jp":[{"text":"ねこ"}],"romaji":"neko","english":"cat"},
@@ -1365,7 +1343,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Greetings & Expressions",
     ordered: true,
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1072","jlpt":5,"type":"word","jp":[{"text":"おはようございます"}],"romaji":"ohayō gozaimasu","english":"good morning"},
     {"id":"v1073","jlpt":5,"type":"word","jp":[{"text":"こんにちは"}],"romaji":"konnichiwa","english":"hello, good afternoon"},
@@ -1640,7 +1617,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 52,
     title: "Eating Out",
     category: "Food & Kitchen",
-    view: "pictures",
     rows: [
     {"id":"v0807","jlpt":5,"type":"word","jp":[{"text":"レストラン"}],"romaji":"resutoran","english":"restaurant"},
     {"id":"v0808","jlpt":5,"type":"word","jp":[{"kanji":"食堂","reading":"しょくどう"}],"romaji":"shokudō","english":"cafeteria, dining hall"},
@@ -1655,7 +1631,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 63,
     title: "School",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1306","jlpt":4,"type":"word","jp":[{"kanji":"小学校","reading":"しょうがっこう"}],"romaji":"shōgakkō","english":"elementary school, primary school"},
     {"id":"v1307","jlpt":4,"type":"word","jp":[{"kanji":"小学生","reading":"しょうがくせい"}],"romaji":"shōgakusei","english":"elementary school pupil"},
@@ -1708,7 +1683,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 64,
     title: "Jobs",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1315","jlpt":5,"type":"word","jp":[{"text":"しごと"}],"romaji":"shigoto","english":"job, work"},
     {"id":"v1316","jlpt":5,"type":"word","jp":[{"text":"かいしゃいん"}],"romaji":"kaishain","english":"company employee"},
@@ -1758,7 +1732,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 66,
     title: "Clothes",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1349","jlpt":5,"type":"word","jp":[{"text":"ぼうし"}],"romaji":"bōshi","english":"hat, cap"},
     {"id":"v1350","jlpt":5,"type":"word","jp":[{"text":"くつ"}],"romaji":"kutsu","english":"shoes"},
@@ -1812,7 +1785,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 68,
     title: "Famous Places",
     category: "World",
-    view: "pictures",
     rows: [
     {"id":"v1500","type":"word","jp":[{"text":"ハワイ"}],"romaji":"hawai","english":"Hawaii"},
     {"id":"v1506","type":"word","jp":[{"text":"おおさか"}],"romaji":"Ōsaka","english":"Osaka"},
@@ -1826,7 +1798,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     id: 69,
     title: "Nature",
     category: "People & Daily Life",
-    view: "pictures",
     rows: [
     {"id":"v1599","jlpt":5,"type":"word","jp":[{"text":"いけ"}],"romaji":"ike","english":"pond"},
     {"id":"v1603","jlpt":4,"type":"word","jp":[{"text":"ほし"}],"romaji":"hoshi","english":"star"},

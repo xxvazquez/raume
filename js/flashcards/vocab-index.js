@@ -225,15 +225,6 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // comes up (its review count picks it) -- checked as a romaji card. Any
   // other card is itself.
   function cardView(entry, card) {
-    // A Picture → Romaji card is an English → Romaji card whose prompt is
-    // the word's drawing: checked, hinted and answered in kana the same way.
-    if (card && card.direction === "pi-ro" && entry && entry.pictureKey) {
-      var pic = Object.create(entry), key = entry.pictureKey;
-      pic.picturePromptHtml = '<div class="fc-pic-big fc-prompt-pic" role="img" aria-label="' + esc(entry.englishDisplay) + '">' +
-        '<svg class="fc-pic" viewBox="' + window.RaumeStudy.shared.pictureViewBox(key) + '" aria-hidden="true">' + window.RaumeStudy.data.pictures[key] + "</svg></div>";
-      pic.askLabel = "Type the word in romaji";
-      return { entry: pic, direction: "en-ro" };
-    }
     var forms = card && formsFor(entry, card.direction);
     if (!forms) return { entry: entry, direction: card ? card.direction : "" };
     var f = forms[(card.reps || 0) % forms.length];
@@ -389,18 +380,6 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       var group = e.romajiUsable ? bySound[String(e.romajiDisplay).trim().toLowerCase()] : null;
       e.homophoneIds = group ? group.filter(function (other) { return other !== id; }) : [];
     });
-    // A word's own drawing for its Picture → Romaji card (data/pictures.js),
-    // else the one drawn for the same word in another table (a class table
-    // repeats it under its own id). A synonym drawn as its twin ("=v0786")
-    // gets none: one picture asks for one word.
-    var pics = window.RaumeStudy.data.pictures || {}, picByWord = {};
-    Object.keys(pics).forEach(function (k) {
-      if (index[k] && pics[k].charAt(0) !== "=" && !(index[k].jpPlain in picByWord)) picByWord[index[k].jpPlain] = k;
-    });
-    Object.keys(index).forEach(function (id) {
-      var e = index[id], own = pics[id];
-      e.pictureKey = own ? (own.charAt(0) === "=" ? "" : id) : (picByWord[e.jpPlain] || "");
-    });
     return index;
   }
   function getVocabIndex() {
@@ -438,13 +417,12 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (!entry.romajiUsable) return ["jp-en"];
     return DIRECTIONS.filter(function (d) {
       if (d === "jp-vf" || d === "jp-vn") return !!formsFor(entry, d);
-      if (d === "pi-ro") return !!entry.pictureKey;
+      if (d === "pi-ro") return false;
       return !isWriteDirection(d) || !!writeCharsFor(entry, d);
     });
   }
 
   function promptFor(entry, direction) {
-    if (entry.picturePromptHtml) return { html: entry.picturePromptHtml, text: entry.englishDisplay }; // pi-ro (cardView)
     if (direction === "jp-en" || direction === "jp-ro") return { html: entry.jpPromptHtml, lang: "ja" };
     if (direction === "ro-en") return { text: entry.romajiDisplay };
     return { text: entry.englishDisplay, note: entry.englishNote }; // en-ro, en-wr, en-wk
