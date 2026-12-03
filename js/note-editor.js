@@ -3,7 +3,7 @@
 //
 // What I see while writing is the finished note: one contenteditable
 // article of blocks (text, headings, lists, to-dos, toggles, quotes,
-// callouts, code, dividers, pictures), formatted from a bar -- above the
+// callouts, code, tables, dividers, pictures), formatted from a bar -- above the
 // keyboard on a phone, under the top bar on an iPad -- or a "/" menu that
 // narrows as I type. The browser's own editing commands do the work, so
 // typing Japanese (IME composition) and undo / redo stay native.
@@ -27,13 +27,14 @@ window.RaumeStudy.noteEditor = (function () {
   // The allowlist
   // ---------------------------------------------------------------------
   var TAGS = { p: 1, h1: 1, h2: 1, h3: 1, ul: 1, ol: 1, li: 1, blockquote: 1, pre: 1, code: 1, hr: 1, br: 1,
-    b: 1, strong: 1, i: 1, em: 1, u: 1, s: 1, mark: 1, span: 1, a: 1, div: 1, figure: 1, img: 1 };
+    b: 1, strong: 1, i: 1, em: 1, u: 1, s: 1, mark: 1, span: 1, a: 1, div: 1, figure: 1, img: 1,
+    table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1 };
   var RENAME = { strike: "s", del: "s", ins: "u", section: "div", article: "div", h4: "h3", h5: "h3", h6: "h3" };
   var DROP = /^(script|style|iframe|frame|frameset|object|embed|applet|meta|base|link|template|form|input|button|textarea|select|video|audio|source|picture|canvas|svg|math|title|head|rt|rp)$/;
   // Every class a written note may carry.
   var CLASSES = {
     "rw-todo": 1, "rw-done": 1, "rw-tg": 1, "rw-tg-h": 1, "rw-tg-b": 1, "rw-open": 1, "rw-co": 1, "rw-img": 1, "rw-sq": 1,
-    "rw-hl": 1, "rw-c": 1
+    "rw-hl": 1, "rw-c": 1, "rw-tbl": 1
   };
   // Colours come from raume's tile hues only.
   var HUES = ["amber", "green", "blue", "purple", "clay"];
@@ -97,16 +98,79 @@ window.RaumeStudy.noteEditor = (function () {
     var box = doc.createElement("div");
     while (art.firstChild) box.appendChild(art.firstChild);
     cleanTree(box);
+    fixTables(box);
     // Loose text and inline runs at the top level go into paragraphs.
     var p = null;
     Array.prototype.slice.call(box.childNodes).forEach(function (n) {
-      var block = n.nodeType === 1 && /^(p|h1|h2|h3|ul|ol|blockquote|pre|hr|div|figure)$/.test(n.localName);
+      var block = n.nodeType === 1 && /^(p|h1|h2|h3|ul|ol|blockquote|pre|hr|div|figure|table)$/.test(n.localName);
       if (block) { p = null; return; }
       if (n.nodeType === 3 && !n.textContent.trim() && !p) { n.remove(); return; }
       if (!p) { p = doc.createElement("p"); box.insertBefore(p, n); }
       p.appendChild(n);
     });
     return box;
+  }
+  // Tables: top-level blocks of plain cells, a header row first. A cell
+  // holds only text and its formatting (lines break with <br>); a table
+  // pasted inside a list or callout moves out after it; every row gets the
+  // same number of cells. The scrolling holder (.rw-tbl) is only drawn,
+  // never saved.
+  var CELL_BLOCKS = /^(p|div|h1|h2|h3|blockquote|pre|figure|ul|ol|li|table|thead|tbody|tr|th|td|hr|img)$/;
+  function flattenCell(cell) {
+    Array.prototype.slice.call(cell.querySelectorAll("*")).reverse().forEach(function (n) {
+      if (!CELL_BLOCKS.test(n.localName)) return;
+      if (/^(hr|img|figure)$/.test(n.localName)) { n.remove(); return; }
+      if (n.previousSibling && n.localName !== "tbody" && n.localName !== "thead" && n.localName !== "table") n.before(cell.ownerDocument.createElement("br"));
+      n.replaceWith.apply(n, Array.prototype.slice.call(n.childNodes));
+    });
+    while (cell.firstChild && (cell.firstChild.localName === "br" || (cell.firstChild.nodeType === 3 && !cell.firstChild.nodeValue.trim()))) cell.firstChild.remove();
+    while (cell.lastChild && (cell.lastChild.localName === "br" || (cell.lastChild.nodeType === 3 && !cell.lastChild.nodeValue.trim()))) cell.lastChild.remove();
+  }
+  function fixTables(root) {
+    var doc = root.ownerDocument;
+    root.querySelectorAll("div.rw-tbl").forEach(function (w) { w.replaceWith.apply(w, Array.prototype.slice.call(w.childNodes)); });
+    root.querySelectorAll("table").forEach(function (t) {
+      if (!root.contains(t)) return; // flattened into an outer table's cell
+      t.querySelectorAll("th, td").forEach(function (c) { if (c.closest("table") === t) flattenCell(c); });
+      var top = t;
+      while (top.parentNode && top.parentNode !== root) top = top.parentNode;
+      if (top !== t) top.after(t);
+      var rows = Array.prototype.filter.call(t.querySelectorAll("tr"), function (r) { return r.querySelector("th, td"); });
+      if (!rows.length) { t.remove(); return; }
+      var cols = Math.max.apply(null, rows.map(function (r) { return r.querySelectorAll("th, td").length; }));
+      var nt = doc.createElement("table"), head = doc.createElement("thead"), bodyEl = doc.createElement("tbody");
+      rows.forEach(function (r, i) {
+        var tr = doc.createElement("tr"), tag = i === 0 ? "th" : "td";
+        var cells = Array.prototype.slice.call(r.querySelectorAll("th, td"));
+        for (var k = 0; k < cols; k++) {
+          var c = doc.createElement(tag);
+          if (cells[k]) while (cells[k].firstChild) c.appendChild(cells[k].firstChild);
+          tr.appendChild(c);
+        }
+        (i === 0 ? head : bodyEl).appendChild(tr);
+      });
+      if (!bodyEl.firstChild) bodyEl.appendChild(emptyRow(doc, cols, "td"));
+      nt.appendChild(head); nt.appendChild(bodyEl);
+      t.replaceWith(nt);
+    });
+  }
+  function emptyRow(doc, cols, tag) {
+    var tr = doc.createElement("tr");
+    for (var k = 0; k < cols; k++) tr.appendChild(doc.createElement(tag || "td"));
+    return tr;
+  }
+  // Drawn tables sit in a holder that scrolls sideways when they're wider
+  // than the page; empty cells get a line to type on.
+  function wrapTables(root, editing) {
+    root.querySelectorAll("table").forEach(function (t) {
+      if (!t.parentElement.classList.contains("rw-tbl")) {
+        var w = t.ownerDocument.createElement("div");
+        w.className = "rw-tbl";
+        t.replaceWith(w);
+        w.appendChild(t);
+      }
+      if (editing) t.querySelectorAll("th, td").forEach(function (c) { if (!c.firstChild) c.innerHTML = "<br>"; });
+    });
   }
   // An element's children, moved into one fragment.
   function fragOf(el) {
@@ -164,10 +228,11 @@ window.RaumeStudy.noteEditor = (function () {
       empty.textContent = "Nothing written yet.";
       body.appendChild(empty);
     }
+    wrapTables(body);
     addFurigana(body);
     body.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
     // One speaker per block with Japanese in it, at its end.
-    body.querySelectorAll("p, h1, h2, h3, li, blockquote > p, .rw-tg-h").forEach(function (b) {
+    body.querySelectorAll("p, h1, h2, h3, li, blockquote > p, .rw-tg-h, th, td").forEach(function (b) {
       if (b.closest("pre") || b.querySelector("p, li") || !JAPANESE.test(b.textContent)) return;
       var btn = document.createElement("button");
       btn.type = "button";
@@ -209,6 +274,7 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll(".rw-open, .rw-img-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);
+    fixTables(c);
     c.normalize();
     return c.innerHTML;
   }
@@ -292,6 +358,8 @@ window.RaumeStudy.noteEditor = (function () {
     callout: G('<rect x="2" y="3" width="14" height="12" rx="3"/><path d="M5.5 7.3h.01M8 7.3h5M5.5 10.7h7"/>'),
     code: G('<path d="m6 5-4 4 4 4M12 5l4 4-4 4"/>'),
     hr: G('<path d="M2.5 9h13"/>'),
+    table: G('<rect x="2.5" y="3" width="13" height="12" rx="2.5"/><path d="M2.5 7.2h13M2.5 11.1h13M9 3v12"/>'),
+    more: G('<circle cx="4" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1.1" fill="currentColor" stroke="none"/>'),
     link: G('<path d="M7.6 10.4a3 3 0 0 0 4.3 0l2.2-2.2a3 3 0 0 0-4.3-4.3l-.9.9"/><path d="M10.4 7.6a3 3 0 0 0-4.3 0l-2.2 2.2a3 3 0 0 0 4.3 4.3l.9-.9"/>')
   };
   // The blocks, in the "/" menu's and + menu's order. `words` is what "/"
@@ -307,6 +375,7 @@ window.RaumeStudy.noteEditor = (function () {
     { key: "toggle", label: "Toggle", words: "toggle fold collapse" },
     { key: "quote", label: "Quote", words: "quote" },
     { key: "callout", label: "Callout", words: "callout tip note" },
+    { key: "table", label: "Table", words: "table grid columns rows" },
     { key: "code", label: "Code", words: "code" },
     { key: "hr", label: "Divider", words: "divider line rule separator" },
     { key: "photo", label: "Picture", words: "picture photo image screenshot" }
@@ -368,6 +437,9 @@ window.RaumeStudy.noteEditor = (function () {
     ed.title.textContent = o.title || "";
     if (h && h.firstChild) ed.body.appendChild(document.importNode(fragOf(h), true));
     else ed.body.innerHTML = "<p><br></p>";
+    wrapTables(ed.body, true);
+    // A table can't be the last thing: there's always a line after it.
+    if (ed.body.lastElementChild && ed.body.lastElementChild.classList.contains("rw-tbl")) ed.body.insertAdjacentHTML("beforeend", "<p><br></p>");
     cmd("styleWithCSS", false);
     cmd("defaultParagraphSeparator", "p");
     wireEditor();
@@ -413,8 +485,10 @@ window.RaumeStudy.noteEditor = (function () {
     var was = ed, p = save ? flush() : Promise.resolve();
     clearTimeout(was.timer);
     document.removeEventListener("selectionchange", onSelection);
+    window.removeEventListener("resize", tableTools);
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", placeBar); window.visualViewport.removeEventListener("scroll", placeBar); }
     if (barSheet) barSheet.replaceSync("");
+    if (tblSheet) tblSheet.replaceSync("");
     ed = null;
     return p;
   }
@@ -429,14 +503,18 @@ window.RaumeStudy.noteEditor = (function () {
 
   // The bar sits just above the keyboard on a phone: the visual viewport
   // says where that is (it shrinks under the keyboard; the page doesn't).
+  // Positions set from script live in their own constructed sheets: the
+  // CSP blocks style="".
+  function newSheet() {
+    if (!("adoptedStyleSheets" in document) || typeof CSSStyleSheet !== "function") return false;
+    try { var sh = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([sh]); return sh; } catch (e) { return false; }
+  }
   var barSheet = null;
   function placeBar() {
     if (!ed) return;
     var vv = window.visualViewport;
     if (!vv) return;
-    if (!barSheet && "adoptedStyleSheets" in document && typeof CSSStyleSheet === "function") {
-      try { barSheet = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([barSheet]); } catch (e) { barSheet = false; }
-    }
+    if (barSheet === null) barSheet = newSheet();
     if (!barSheet) return;
     var lift = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     barSheet.replaceSync("@media (max-width: 767px) { .rw-bar { transform: translateY(-" + lift + "px); } .rw-editor.rw-kbd-up .rw-bar { padding-bottom: 6px; } }");
@@ -449,6 +527,7 @@ window.RaumeStudy.noteEditor = (function () {
     // Moving the caret only ever closes the "/" list -- it opens on typing.
     if (slash) slashCheck();
     markBar();
+    tableTools();
   }
   // Which formats the caret is in, shown on the format panel's buttons.
   function markBar() {
@@ -483,6 +562,13 @@ window.RaumeStudy.noteEditor = (function () {
     ed.body.addEventListener("input", function (e) {
       if (!e.isComposing) { if (!shortcut(e)) slashCheck(); }
       changed();
+      tableTools();
+    });
+    // iOS's Return can arrive only as an input: in a cell it moves down.
+    ed.body.addEventListener("beforeinput", function (e) {
+      if (e.isComposing || e.inputType !== "insertParagraph") return;
+      var cell = closestIn("td, th");
+      if (cell) { e.preventDefault(); cellBelow(cell); }
     });
     ed.body.addEventListener("keydown", onKey);
     ed.body.addEventListener("paste", onPaste);
@@ -501,6 +587,7 @@ window.RaumeStudy.noteEditor = (function () {
     // Tapping the bar must leave the caret (and the keyboard) where it was.
     ed.bar.addEventListener("mousedown", function (e) { if (!e.target.closest("input")) e.preventDefault(); });
     ed.bar.addEventListener("click", onBar);
+    window.addEventListener("resize", tableTools);
   }
 
   function onKey(e) {
@@ -512,6 +599,17 @@ window.RaumeStudy.noteEditor = (function () {
     }
     if (slash && e.key === "Enter") { e.preventDefault(); pickSlash(); return; }
     if (slash && e.key === "Escape") { e.preventDefault(); hidePanel(); return; }
+    var cell = closestIn("td, th");
+    if (cell) {
+      // Tab and Return move between cells; Shift-Return is a new line in one.
+      if (e.key === "Tab") { e.preventDefault(); cellStep(cell, e.shiftKey ? -1 : 1); return; }
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); cellBelow(cell); return; }
+      if (e.key === "Enter") { e.preventDefault(); cmd("insertLineBreak"); changed(); return; }
+      if (e.key === "Backspace" || e.key === "Delete") {
+        var rc = liveRange();
+        if (rc && rc.collapsed && !cell.textContent) { e.preventDefault(); return; }
+      }
+    }
     var mod = e.metaKey || e.ctrlKey;
     if (mod && !e.altKey) {
       var k = e.key.toLowerCase();
@@ -573,8 +671,10 @@ window.RaumeStudy.noteEditor = (function () {
     remember();
   }
 
-  // A picture pasted goes in as a picture; anything else as plain text, so
-  // a page copied from Safari doesn't bring its fonts and colours along.
+  // A picture pasted goes in as a picture, a table as a table (from a note,
+  // a web page, Numbers or a spreadsheet's tab-separated text); anything
+  // else as plain text, so a page copied from Safari doesn't bring its
+  // fonts and colours along.
   function onPaste(e) {
     var dt = e.clipboardData;
     if (!dt) return;
@@ -582,7 +682,28 @@ window.RaumeStudy.noteEditor = (function () {
     e.preventDefault();
     if (files.length) { addPictures(files); return; }
     var text = dt.getData("text/plain") || "";
+    var blocks = fromClipboard(dt.getData("text/html") || "", text);
+    if (blocks) {
+      insertAfter(blockAt(liveRange() && liveRange().startContainer), blocks);
+      wrapTables(ed.body, true);
+      changed();
+      tableTools();
+      return;
+    }
+    if (closestIn("td, th")) text = text.replace(/\s*[\r\n]+\s*/g, " ");
     if (text) cmd("insertText", text);
+  }
+  // The blocks to paste when the clipboard holds a table, else null.
+  function fromClipboard(html, text) {
+    if (/<table[\s>]/i.test(html)) {
+      var box = clean(html);
+      if (box.querySelector("table")) return box.innerHTML;
+    }
+    var lines = String(text || "").replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
+    if (lines.length < 2 || !lines.every(function (l) { return l.indexOf("\t") !== -1; })) return null;
+    return clean("<table>" + lines.map(function (l) {
+      return "<tr>" + l.split("\t").map(function (c) { return "<td>" + esc(c.trim()) + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</table>").innerHTML;
   }
 
   // ---- the bar and its panels ----
@@ -676,6 +797,106 @@ window.RaumeStudy.noteEditor = (function () {
     changed();
   }
 
+  // ---- tables ----
+  // Tab / Return move between cells (a row is added past the last one); a
+  // ⋯ over the table's corner, while the caret is in it, adds and deletes
+  // rows and columns.
+  function cellStep(cell, d) {
+    var table = cell.closest("table"), cells = Array.prototype.slice.call(table.querySelectorAll("th, td"));
+    var next = cells[cells.indexOf(cell) + d];
+    if (!next && d > 0) next = addRow(table.rows[table.rows.length - 1]).cells[0];
+    if (next) caretIn(next);
+    tableTools();
+  }
+  function cellBelow(cell) {
+    var row = cell.parentElement, table = row.closest("table");
+    var below = table.rows[row.rowIndex + 1] || addRow(row);
+    caretIn(below.cells[Math.min(cell.cellIndex, below.cells.length - 1)]);
+    tableTools();
+  }
+  // The caret at the end of a cell's text (at its start when it's empty).
+  function caretIn(c) { putCaret(c, !!c.textContent); }
+  // A row after `row` (the header's goes first in the body).
+  function addRow(row) {
+    var table = row.closest("table"), tr = emptyRow(document, table.rows[0].cells.length, "td");
+    tr.querySelectorAll("td").forEach(function (c) { c.innerHTML = "<br>"; });
+    if (row.parentElement.localName === "thead") table.tBodies[0].insertBefore(tr, table.tBodies[0].firstChild);
+    else row.after(tr);
+    changed();
+    return tr;
+  }
+  var tblSheet = null;
+  function tableTools() {
+    if (!ed) return;
+    var cell = closestIn("td, th"), wrap = cell && cell.closest(".rw-tbl");
+    if (!ed.tblBtn) {
+      ed.root.insertAdjacentHTML("beforeend", '<button type="button" class="rw-tbl-more" aria-label="Table options" aria-haspopup="menu" hidden>' + ICON.more + "</button>" +
+        '<div class="rw-tbl-menu" role="menu" hidden></div>');
+      ed.tblBtn = ed.root.querySelector(".rw-tbl-more");
+      ed.tblMenu = ed.root.querySelector(".rw-tbl-menu");
+      [ed.tblBtn, ed.tblMenu].forEach(function (el) { el.addEventListener("mousedown", function (e) { e.preventDefault(); }); });
+      ed.tblBtn.addEventListener("click", function () { if (ed.tblMenu.hidden) tableMenu(); else ed.tblMenu.hidden = true; placeTableTools(); });
+      ed.tblMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-tbl]"); if (b && !b.disabled) tableAction(b.dataset.tbl); });
+    }
+    if (cell !== ed.tblCell) ed.tblMenu.hidden = true;
+    ed.tblCell = cell;
+    ed.tblBtn.hidden = !wrap;
+    if (!wrap) ed.tblMenu.hidden = true;
+    placeTableTools();
+  }
+  function placeTableTools() {
+    if (!ed || !ed.tblCell || !ed.tblCell.isConnected) return;
+    if (tblSheet === null) tblSheet = newSheet();
+    if (!tblSheet) return;
+    var root = ed.root.getBoundingClientRect(), w = ed.tblCell.closest(".rw-tbl").getBoundingClientRect();
+    var top = Math.round(w.top - root.top - 16), right = Math.round(root.right - w.right - 6);
+    // The menu opens under the ⋯, or over it when the keyboard and bar
+    // leave no room below.
+    var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
+    var menuH = ed.tblMenu.hidden ? 0 : ed.tblMenu.offsetHeight || 236;
+    var menuTop = w.top - 16 + 40 + menuH > bottom ? top - menuH - 6 : top + 40;
+    tblSheet.replaceSync(".rw-tbl-more { top: " + top + "px; right: " + right + "px; } .rw-tbl-menu { top: " + Math.round(menuTop) + "px; right: " + right + "px; }");
+  }
+  function tableMenu() {
+    var cell = ed.tblCell, row = cell.parentElement, table = row.closest("table");
+    var inHead = row.parentElement.localName === "thead", oneRow = table.tBodies[0].rows.length < 2, oneCol = row.cells.length < 2;
+    var item = function (k, label, off, cls) {
+      return '<button type="button" class="rw-block-item' + (cls ? " " + cls : "") + '" role="menuitem" data-tbl="' + k + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
+    };
+    ed.tblMenu.innerHTML = item("row", "Add row") + item("col", "Add column") +
+      item("delrow", "Delete row", inHead || oneRow) + item("delcol", "Delete column", oneCol) +
+      item("deltable", "Delete table", false, "rw-tbl-del");
+    ed.tblMenu.hidden = false;
+  }
+  function tableAction(k) {
+    var cell = ed.tblCell, row = cell.parentElement, table = row.closest("table"), i = cell.cellIndex, to = null;
+    ed.tblMenu.hidden = true;
+    if (k === "row") to = addRow(row).cells[i];
+    else if (k === "col") {
+      Array.prototype.forEach.call(table.rows, function (r) {
+        var c = document.createElement(r.parentElement.localName === "thead" ? "th" : "td");
+        c.innerHTML = "<br>";
+        r.cells[i].after(c);
+      });
+      to = row.cells[i + 1];
+    } else if (k === "delrow") {
+      var near = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      to = near.cells[i];
+    } else if (k === "delcol") {
+      Array.prototype.forEach.call(table.rows, function (r) { r.cells[i].remove(); });
+      to = row.cells[Math.min(i, row.cells.length - 1)];
+    } else if (k === "deltable") {
+      var wrap = table.closest(".rw-tbl"), next = wrap.nextElementSibling;
+      if (!next) { next = document.createElement("p"); next.innerHTML = "<br>"; wrap.after(next); }
+      wrap.remove();
+      to = next;
+    }
+    changed();
+    if (to) caretIn(to);
+    tableTools();
+  }
+
   // ---- shortcuts ----
   // Typed at the start of a line, then a space: the line becomes that
   // block and the marker goes, as in Notion ("---" needs no space).
@@ -714,7 +935,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (!inBody(r) || !r.collapsed || r.startContainer.nodeType !== 3) { if (slash) hidePanel(); return; }
     var text = r.startContainer.nodeValue.slice(0, r.startOffset);
     var m = /(^|\s)\/([a-z0-9-]*)$/i.exec(text);
-    if (!m || closestIn("pre, code")) { if (slash) hidePanel(); return; }
+    if (!m || closestIn("pre, code, table")) { if (slash) hidePanel(); return; }
     var q = m[2].toLowerCase();
     var items = BLOCKS.filter(function (b) { return !q || b.words.split(" ").some(function (w) { return w.indexOf(q) === 0; }) || b.label.toLowerCase().indexOf(q) === 0; });
     slash = { node: r.startContainer, start: r.startOffset - m[2].length - 1, end: r.startOffset, items: items, on: 0 };
@@ -755,6 +976,14 @@ window.RaumeStudy.noteEditor = (function () {
     var r = liveRange();
     if (!inBody(r)) { restore(); r = liveRange(); }
     if (!inBody(r)) return;
+    // From inside a table, a new block goes on the line after it.
+    var inTable = closestIn(".rw-tbl");
+    if (inTable) {
+      var after = inTable.nextElementSibling;
+      if (!after || after.localName !== "p" || after.textContent) { after = document.createElement("p"); after.innerHTML = "<br>"; inTable.after(after); }
+      putCaret(after);
+      r = liveRange();
+    }
     var bl = blockAt(r.startContainer);
     if (/^(p|h1|h2|h3)$/.test(key) || key === "quote" || key === "code") {
       // Out of a list first, so a heading doesn't land inside an <li>.
@@ -778,6 +1007,11 @@ window.RaumeStudy.noteEditor = (function () {
       }
     } else if (key === "hr") {
       insertAfter(bl, "<hr>");
+    } else if (key === "table") {
+      var made = insertAfter(bl, "<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td></td><td></td></tr><tr><td></td><td></td></tr></tbody></table>");
+      wrapTables(ed.body, true);
+      putCaret(made.querySelector("th"));
+      tableTools();
     } else if (key === "callout") {
       wrapBlock(bl, '<div class="rw-co"><p>💡&nbsp;' + (bl && bl.localName === "p" ? bl.innerHTML.replace(/^<br>$/, "") : "") + "</p></div>", true);
     } else if (key === "toggle") {
@@ -810,6 +1044,7 @@ window.RaumeStudy.noteEditor = (function () {
     var next = last.nextElementSibling;
     if (!next || next.localName !== "p" || next.textContent) { next = document.createElement("p"); next.innerHTML = "<br>"; last.after(next); }
     putCaret(next);
+    return last;
   }
 
   // ---- inline ----
@@ -904,6 +1139,7 @@ window.RaumeStudy.noteEditor = (function () {
     isWritten: isWritten,
     showWritten: showWritten,
     fileHtml: fileHtml,
-    __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS }
+    __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS, fromClipboard: fromClipboard,
+      setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret }
   };
 })();

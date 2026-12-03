@@ -2846,6 +2846,46 @@ async function main() {
     check("...Done saves the note whole, as a written-note file", saved.length === 1 && saved[0][0] === "At the shop" && ne.isWritten(new window.DOMParser().parseFromString(saved[0][1], "text/html"))
       && !ne.isOpen());
     box.remove();
+    // Tables in a written note.
+    const tfile = ne.fileHtml("Tables", '<ul><li>x<table style="color:red"><tr><td class="a"><p>今日</p><p>two</p></td><td>b</td></tr><tr><td>c</td></tr></table></li></ul>');
+    const tkept = ne.__testHooks.clean(tfile);
+    check("a table is cleaned to plain cells: moved out of its list, the first row a header, rows evened, lines as <br>, no attributes",
+      /^<ul><li>x<\/li><\/ul><table><thead><tr><th>今日<br>two<\/th><th>b<\/th><\/tr><\/thead><tbody><tr><td>c<\/td><td><\/td><\/tr><\/tbody><\/table>$/.test(tkept));
+    const tspot = document.createElement("p");
+    host.appendChild(tspot);
+    const trd = ne.showWritten(tfile, tspot);
+    check("...read in a sideways-scrolling holder, with furigana and a speaker in a cell with Japanese", !!trd.querySelector(".rw-tbl > table th ruby rt")
+      && trd.querySelectorAll("th .rw-say, td .rw-say").length === 1);
+    check("...and saved without its holder", !/rw-tbl|rw-say/.test(ne.__testHooks.serialize(trd)) && /<table><thead>/.test(ne.__testHooks.serialize(trd)));
+    trd.remove();
+    const fc = ne.__testHooks.fromClipboard;
+    check("pasting keeps a table: copied from a page or note, or a spreadsheet's tab-separated lines", /<table><thead><tr><th>a<\/th>/.test(fc('<meta charset="utf-8"><table><tr><td style="x">a</td></tr><tr><td>b</td></tr></table>', "a\nb") || "")
+      && /<th>Word<\/th><th>Meaning<\/th>.*<td>ねこ<\/td><td>cat<\/td>/.test(fc("", "Word\tMeaning\nねこ\tcat\n") || "")
+      && fc("<p>hi</p>", "just text") === null);
+    const tbox = document.createElement("div");
+    host.appendChild(tbox);
+    const th2 = ne.open(tbox, { title: "T", html: "", onSave: () => {} });
+    const ted = tbox.querySelector(".rw-edit");
+    ne.__testHooks.putCaret(ted.querySelector("p"));
+    ne.__testHooks.setBlock("table");
+    const tbl = ted.querySelector(".rw-tbl > table");
+    check("writing: + › Table puts a 2-column table with a header row in, caret in its first cell, the ⋯ over it", !!tbl && tbl.rows.length === 3 && tbl.rows[0].cells.length === 2
+      && tbl.rows[0].cells[0].contains(window.getSelection().getRangeAt(0).startContainer) && !tbox.querySelector(".rw-tbl-more").hidden && !!ted.lastElementChild.matches("p"));
+    ne.__testHooks.putCaret(tbl.rows[1].cells[0]);
+    ne.__testHooks.tableTools();
+    ["row", "col"].forEach(k => ne.__testHooks.tableAction(k));
+    check("...the ⋯ adds a row and a column", tbl.rows.length === 4 && Array.from(tbl.rows).every(r => r.cells.length === 3) && tbl.rows[0].cells[1].localName === "th");
+    ne.__testHooks.putCaret(tbl.rows[3].cells[2]);
+    ne.__testHooks.cellStep(tbl.rows[3].cells[2], 1);
+    check("...Tab past the last cell adds a row", tbl.rows.length === 5);
+    ne.__testHooks.putCaret(tbl.rows[4].cells[0]);
+    ne.__testHooks.tableTools();
+    ["delrow", "delcol"].forEach(k => ne.__testHooks.tableAction(k));
+    check("...and deletes a row and a column", tbl.rows.length === 4 && tbl.rows[0].cells.length === 2);
+    ne.__testHooks.tableAction("deltable");
+    check("...or the whole table", !ted.querySelector("table") && tbox.querySelector(".rw-tbl-more").hidden);
+    th2.close();
+    tbox.remove();
   })();
   (() => {
     const nh = window.RaumeStudy.notes.__testHooks;
