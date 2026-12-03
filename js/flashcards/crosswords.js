@@ -1043,7 +1043,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     document.getElementById("fcPauseResume").addEventListener("click", handlers.resume);
     document.getElementById("fcPauseRestart").addEventListener("click", handlers.restart);
     document.getElementById("fcPauseEnd").addEventListener("click", handlers.end);
-    document.getElementById("fcPauseResume").focus({ preventScroll: true });
   }
   function hidePauseCard(boardEl) {
     boardEl.classList.remove("fc-mt-paused");
