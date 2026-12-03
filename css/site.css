@@ -3663,7 +3663,9 @@ body.ja-voice-ready .jp-speak-btn {
      button is exactly that tall with its glyph centred;
    - the English is set on its own --en-lh and pushed down by half the
      difference, so its first line centres on the same line; the row icons
-     take the English line's height.
+     take the English line's height. Centred line boxes still leave Latin
+     lowercase reading low beside kana (its x-height sits under the kana's
+     middle), so the English text alone rises a tenth of an em.
    Everything that can add height -- the romaji caption under the word, a
    wrapped English line -- sits below that line and grows the row downward
    without moving it. */
@@ -3677,7 +3679,7 @@ body.ja-voice-ready .jp-speak-btn {
   padding-top: calc(var(--row-top) + (var(--l1) - var(--en-lh)) / 2);
   padding-bottom: calc(var(--row-bottom) + (var(--l1) - var(--en-lh)) / 2);
 }
-.vocab:not(.vocab-sentences) .meaning-text { line-height: var(--en-lh); }
+.vocab:not(.vocab-sentences) .meaning-text { line-height: var(--en-lh); position: relative; top: -.1em; }
 .vocab:not(.vocab-sentences) .row-actions { height: var(--en-lh); }
 .vocab:not(.vocab-sentences) .jp-line { align-items: flex-start; }
 .vocab:not(.vocab-sentences) .jpword { line-height: var(--l1); }
