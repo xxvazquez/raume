@@ -195,11 +195,14 @@ async function main() {
       search("");
       return ok;
     })());
-    check("a search that finds nothing says \"No matches\", not \"0 matching rows · 0 tables\"", (() => {
+    check("a search that finds nothing shows iOS's empty state (No Results for “zzqxv” and what to try), not \"0 matching rows · 0 tables\"; clearing it goes", (() => {
+      const empty = document.getElementById("searchEmpty");
+      const before = empty.hidden;
       search("zzqxv");
-      const ok = document.getElementById("searchCount").textContent === "No matches";
+      const ok = before && !empty.hidden && document.getElementById("searchEmptyTitle").textContent === "No Results for “zzqxv”"
+        && /romaji, kana or kanji/.test(empty.textContent) && document.getElementById("searchCount").textContent === "";
       search("");
-      return ok;
+      return ok && empty.hidden;
     })());
     check("Options › JLPT level marks a table with none of that level empty from its data, built or not", (() => {
       document.body.dataset.jlptFilter = "4";

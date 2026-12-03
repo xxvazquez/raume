@@ -1714,10 +1714,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         syncExpandAllBtn();
         preSearch = null;
       }
-      // Nothing found says so in words -- "0 matching rows · 0 tables" read
-      // like a result.
-      count.textContent = !q ? '' : !totalRows ? 'No matches'
+      // Nothing found gets iOS's empty state, centred where the tables were
+      // -- what I searched for and what else I could try -- not a small
+      // count line that reads like a result.
+      count.textContent = !q || !totalRows ? ''
         : totalRows + ' matching row' + (totalRows === 1 ? '' : 's') + ' · ' + totalTables + ' table' + (totalTables === 1 ? '' : 's');
+      const empty = document.getElementById('searchEmpty');
+      if (empty) {
+        empty.hidden = !q || !!totalRows;
+        if (!empty.hidden) document.getElementById('searchEmptyTitle').textContent = 'No Results for “' + input.value.trim() + '”';
+      }
       lastSearchRows = totalRows;
       syncRecents();
 

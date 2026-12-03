@@ -1616,8 +1616,9 @@ body.icon-picker-open { overflow: hidden; }
 .notes-row-title { font: 400 15px/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
 .notes-row-sub { margin-top: 1px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 /* iOS's empty-state view (ContentUnavailableView): straight on the ground,
-   no card -- a large grey glyph, a title, one grey line, the action. Notes
-   and a puzzle or game with too few words (.fc-empty) share it. */
+   no card -- a large grey glyph, a title, one grey line, the action. Notes,
+   a search with no results and a puzzle or game with too few words
+   (.fc-empty) share it. */
 .notes-empty, .fc-empty {
   margin-top: 56px; padding: 0 24px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -1627,6 +1628,8 @@ body.icon-picker-open { overflow: hidden; }
 .notes-empty-title, .fc-empty-title { margin: 10px 0 4px; font: 600 calc(20px * var(--dt))/1.3 var(--font-ui); color: var(--ink); }
 .notes-empty-sub, .fc-empty-sub { margin: 0 0 16px; max-width: 34em; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; text-wrap: pretty; }
 .notes-empty .fc-btn, .fc-empty .fc-btn { min-height: 44px; padding: 0 22px; }
+/* A search that finds nothing (#searchEmpty) uses it too, where the tables were. */
+.search-empty[hidden] { display: none; }
 .fc-empty .fc-btn + .fc-btn { margin-top: 8px; }
 /* Under the title, one grey line: where the note is from (its mark) and
    the lesson date when the title isn't it. */
