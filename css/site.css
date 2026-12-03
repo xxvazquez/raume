@@ -883,6 +883,9 @@ body {
 /* A switch that's on fills with the section's tint -- the muted tones it
    used read as a disabled grey track. */
 body { --switch-on: var(--tint); }
+/* Dark tints are pale, and the white thumb all but vanished on them
+   (1.75:1); a deeper shade of the same tint keeps it at 3.5:1 or more. */
+:root[data-theme="dark"] body { --switch-on: color-mix(in srgb, var(--tint) 60%, var(--paper)); }
 /* Segmented control (iOS 26): a grey capsule track holding the segments,
    the selected one raised on a white thumb -- single-select only (Manage's .fc-manage-filters;
    the Flashcards tabs and the Appearance picker share the look). Multi-select

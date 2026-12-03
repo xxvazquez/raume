@@ -703,7 +703,9 @@ and Help.
     `<input type="checkbox" switch>` (WebKit's native switch, with its haptic
     on iPhone), drawn 42×26 — a grey track whose thumb slides right when on,
     the track filling with the section's tint (`--switch-on` = `--tint`; the
-    muted section tones read as a disabled grey track). Its row is a
+    muted section tones read as a disabled grey track; in dark, 60% of the
+    tint over `--paper`, since the pale dark tints left the white thumb at
+    1.75:1). Its row is a
     `<label>`, so the whole row flips it; a column switch is on while the
     column shows.
   - **Buttons** (all capsules): *filled* (`.fc-btn-primary`, the tint, no
