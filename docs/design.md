@@ -178,6 +178,9 @@ Functional roles, each one job — all muted:
   button and the bar's **Tables** stay where they were (Tables dimmed and
   disabled -- results span every section), so the field never moves or
   widens on the first letter typed.
+  No results is iOS's empty state (`#searchEmpty`, the Notes `.notes-empty`
+  look): a large grey magnifier, **No Results for “…”**, one grey line on
+  what else to try; the count line stays empty.
 
 ### Per-section tone
 
