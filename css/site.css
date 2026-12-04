@@ -2138,11 +2138,15 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-read, .rw-edit { background: var(--paper); border-radius: var(--radius-card); padding: 18px 18px 6px; margin-bottom: 30px; }
 .rw > :first-child { margin-top: 0; }
 .rw p { margin: 0 0 12px; min-height: 1.65em; }
-/* Three steps: a part (rule under it), a heading, a grey label. */
+/* Three steps: a part (rule under it), a section, a sub-heading. */
 .rw h1, .rw h2, .rw h3 { color: var(--ink); font-weight: 600; line-height: 1.3; }
-.rw h1 { font-size: calc(19px * var(--dt)); margin: 28px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
-.rw h2 { font-size: calc(16px * var(--dt)); margin: 22px 0 6px; }
-.rw h3 { font-size: var(--fs-small); color: var(--muted); margin: 18px 0 4px; }
+.rw h1 { font-size: var(--fs-page-title); margin: 28px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.rw h2 { font-size: var(--fs-section-title); margin: 26px 0 8px; }
+.rw h3 { font-size: var(--fs-subhead); margin: 20px 0 6px; }
+/* A note in parts: one white card per part (note-editor.js sectionCards). */
+.rw-read.rw-secs { background: none; padding: 0; }
+.rw-secs > .rw-sec { background: var(--paper); border-radius: var(--radius-card); padding: 18px 18px 6px; margin-bottom: 14px; }
+.rw-secs > .rw-sec > :first-child { margin-top: 0; }
 .rw ul, .rw ol { margin: 0 0 12px; padding-left: 24px; }
 .rw li { margin: 4px 0; padding-left: 2px; }
 .rw li::marker { color: var(--faint); }
@@ -2262,6 +2266,34 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 @media (max-width: 640px) { .rw-title { font-size: var(--fs-large-title); letter-spacing: -.01em; line-height: 1.15; } }
 .rw-edit:focus-visible, .rw-title:focus-visible { outline: 0; }
 .rw-edit { outline: 0; min-height: 50vh; caret-color: var(--tint); }
+/* A Japanese -> English word list (markPairTables): the Japanese at the
+   tables' size, the English in grey; on a phone each row stacks, the
+   English under its Japanese, and the obvious header goes. */
+.rw table.rw-je td:first-child { font-size: var(--fs-jp); }
+.rw table.rw-je td + td { font-size: var(--fs-english); color: var(--muted); }
+.rw .rw-gl { font-size: var(--fs-english); color: var(--muted); }
+/* A word list's speaker keeps one trailing column, never wrapping onto
+   a line of its own after a long sentence. */
+.rw-read table.rw-je td:first-child { position: relative; padding-right: 34px; }
+.rw-read table.rw-je td:first-child > .rw-say { position: absolute; top: 9px; right: 0; margin: 0; }
+@media (max-width: 640px) {
+  .rw table.rw-je, .rw table.rw-je tbody, .rw table.rw-je tr, .rw table.rw-je td { display: block; }
+  .rw table.rw-je thead { display: none; }
+  .rw table.rw-je tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .rw table.rw-je tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-je tbody tr:last-child { border-bottom: 0; }
+  .rw table.rw-je td { min-width: 0; padding: 0; border: 0; }
+  .rw table.rw-je td + td { margin-top: 2px; }
+  .rw-read table.rw-je td:first-child > .rw-say { top: 0; }
+  .rw table.rw-stack, .rw table.rw-stack tbody, .rw table.rw-stack tr, .rw table.rw-stack td { display: block; }
+  .rw table.rw-stack thead { display: none; }
+  .rw table.rw-stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .rw table.rw-stack tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-stack tbody tr:last-child { border-bottom: 0; }
+  .rw table.rw-stack td { min-width: 0; padding: 0; border: 0; }
+  .rw table.rw-stack td + td { margin-top: 8px; }
+  .rw table.rw-stack td[data-h]::before { content: attr(data-h); display: block; font-size: var(--fs-micro); color: var(--muted); line-height: 1.4; }
+}
 .rw-edit figure.rw-img img { cursor: default; }
 
 /* The bar: under the top bar on a wide screen, just above the keyboard on

@@ -1214,8 +1214,16 @@ and Help.
     while open — instead of sitting on the page unconditionally.
 - **A written note** (`.rw-*`, `js/note-editor.js`): the title and date
   on the grey ground, the note on one white sheet (`--radius-card`, 18px
-  in), read and written alike; text 15px; headings in three steps -- 19px
-  with a hairline under it (a part), 16px, a 13px grey label -- all 600;
+  in), read and written alike -- read, a note in parts (`h2`) becomes one
+  white card per part, 14px apart, like the reference's inset groups;
+  text 15px; headings in three steps -- `--fs-page-title` with a hairline
+  under it, `--fs-section-title` (a part's name), `--fs-subhead` -- all
+  600 in ink. A Japanese -> English table reads as a word list: Japanese
+  at `--fs-jp`, English `--fs-english` grey, the speaker in a fixed
+  trailing column; on a phone its rows stack (English under the
+  Japanese, no header), and so does a table with sentences on both sides,
+  each half under its header's name on the first row. A cell's English
+  line under its Japanese is grey too (`.rw-gl`);
   callouts and code on the grey ground colour inside the sheet with the
   tile radius, pictures with `--radius-field` (10px) or square (`.rw-sq`,
   chosen from a glass Rounded | Square | delete capsule over a tapped
