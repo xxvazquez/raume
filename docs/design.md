@@ -1464,8 +1464,8 @@ or a teal ring pulsing to 2px if I picked another; a wrong pick takes the
 same `--wrong-soft` wash and `--wrong-strong` text every game uses for a
 wrong answer (dark mode has its own tuned pair, never a mix over the
 paper), with a decaying 8px shake and a drawn ✕. That shake is the one wrong
-answer motion in every game (Match, Kana tiles, Sentences, Word search, Word
-chain, Write it), and a right answer never changes the label's weight. Every game's
+answer motion in every game (Match, Sentences, Word search, Word chain,
+Write it), and a right answer never changes the label's weight. Every game's
 right and wrong states are that one pair: `--right-soft` / `--right-strong`
 and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕; How to play's diagrams
 show them as the same fills, no ring. The other two step back to
@@ -1848,34 +1848,20 @@ and no card keeps empty room for an answer to come.
 
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
 `--game-word` 30px for a Japanese word asked (Speed sort, Listening's
-revealed word), `--game-prompt` 19px for an English prompt (Kana tiles,
-Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
-English, Kana tiles' written form), `--game-note` 13px for a
-note or the romaji. **The answer appears where the question was**: Kana
-tiles' slots fill with the right kana, Particles' circles and Verb form's
-capsule with the right form, all in the right answer's teal, popping in
+revealed word), `--game-prompt` 19px for an English prompt
+(Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
+English), `--game-note` 13px for a
+note or the romaji. **The answer appears where the question was**:
+Particles' circles and Verb form's capsule fill with the right form, all in the right answer's teal, popping in
 left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
 wrong pick stays beside it in apricot, as a teacher's red pen leaves the
 mistake next to the fix.
 
-**Kana tiles** keeps Listening's toolbar and card: the English at 19px, a
-20px tint speaker under it, then one slot per kana — empty slots a soft
-`--group-ground` square (`--radius-tile`, up to 44px, shrinking together on a
-long word), filled ones the picked-tile section wash; right washes the row
-teal, wrong apricot with the answer shake, then the right kana fill the slots in
-sage, a misplaced tile coral in the bank, and the word as written and its
-romaji sit small under the slots on one line. The
-bank below the card is Match's white tiles made square (52px, 14px corners,
-the kana at 24px), a used tile dimmed in place so nothing shifts, laid out in
-**balanced rows** of at most five (6 → 3 + 3, 7 → 4 + 3; `data-cols` sets the
-row width) — never one tile left alone on a row (2026-09-28). Its
-Stats hue is green.
-
-**Sentences** keeps Kana tiles' toolbar and card: the English at 19px, then
+**Sentences** keeps Listening's toolbar and card: the English at 19px, then
 the line I build — a `--group-ground` well (14px corners, at least 60px
 tall) that wraps like text, "Tap the pieces in order" in grey while empty;
-right washes it teal, wrong apricot with the shake. The bank below is Kana
-tiles' white tiles sized to their words (44px tall, `--radius-tile`, the
+right washes it teal, wrong apricot with the shake. The bank below is
+Match's white tiles sized to their words (44px tall, `--radius-tile`, the
 Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer — "The sentence" in grey after a missed
@@ -1938,7 +1924,7 @@ wrong pick. The end card is Match's; the missed words sit under it as Word
 chain's chain does (`missedListHtml`) — a list header with no colon
 ("Words to listen to again"), then their own inset-grouped white card of
 hairline rows: a round grey speaker, the word and its reading, the English
-trailing. Kana tiles and Speed sort list theirs the same way,
+trailing. Speed sort lists its own the same way,
 never as rows inside the result card; a word missed twice is listed once.
 
 Saved as a PDF (`js/flashcards/puzzle-pdf.js`), a puzzle is a worksheet drawn

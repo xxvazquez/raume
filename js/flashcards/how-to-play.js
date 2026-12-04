@@ -78,13 +78,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
         [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, you see how it’s written."]
       ];
     },
-    kanatiles: function () {
-      return [
-        [col([en("cat"), row([chip("ね", "ok"), '<span class="htp-slot"></span>']), row([chip("ぬ"), chip("こ", "on"), chip("め")])]), "Tap the kana in order", "They fill the word left to right. Tap a placed one to take it back."],
-        [row([chip("ぬ", "on"), chip("め", "on")]), "Watch for look-alikes", "A few tiles are kana that look like the right one."],
-        [chip("Show answer", "", false), "Stuck?", "Show answer, and the word comes back at the end."]
-      ];
-    },
     speedsort: function () {
       return [
         [col([chip("もも", "on"), row(['<span class="htp-bucket htp-on">Fruits</span>', '<span class="htp-bucket">Animals</span>'])]), "Sort each word", "Tap the bucket it belongs in, as fast as you can."],
@@ -126,7 +119,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     }
   };
   var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening",
-    kanatiles: "Kana tiles", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
+    speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 
   function steps(mode, o) { return STEPS[mode] ? STEPS[mode](o || {}) : []; }
