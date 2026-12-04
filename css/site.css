@@ -240,7 +240,7 @@
   /* One type scale for the whole page. Restrained sizes, weight 400 the
      default everywhere, 500 only for a genuinely active/selected state. */
   --fs-body: calc(14.5px * var(--dt));
-  --fs-page-title: calc(22px * var(--dt)); /* the one page title in the app -- Flashcards; the reference side has none by design */
+  --fs-page-title: calc(22px * var(--dt)); /* every screen's title wider than a phone (600); a phone's is --fs-large-title */
   --fs-section-title: calc(19px * var(--dt));
   --fs-nav: calc(14px * var(--dt));
   --fs-nav-sub: calc(13px * var(--dt));
@@ -675,8 +675,8 @@ body {
   color: var(--muted);
 }
 .tindex-cat-name {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--fs-small);
+  font-weight: 400;
   letter-spacing: 0;
 }
 .tindex-menu a {
@@ -1260,10 +1260,11 @@ body.selftest-mode .selftest-hint { display: block; }
 .bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); }
 /* Category name is just a quiet label above its card -- no underline. */
 .page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 16px; margin-bottom: 8px; }
-/* iOS / macOS list-header voice: a step smaller than the rows beneath it, in
-   secondary grey, inset to line up with the row content -- the header labels
-   the group, the rows are what I read. */
-.page-vocab .cat-heading { font-size: calc(12px * var(--dt)); font-weight: 500; letter-spacing: 0; color: var(--muted); }
+/* iOS / macOS list-header voice, the one group header everywhere (Help,
+   Settings, setups, Kana, Library): 13px regular secondary grey, inset to
+   line up with the row content -- it labels the group, the rows are what I
+   read. */
+.page-vocab .cat-heading { font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; color: var(--muted); }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1718,7 +1719,7 @@ body.icon-picker-open { overflow: hidden; }
    own page), as tall as the note, so the screen scrolls as one. */
 /* One reading column, centred in the page like the other tabs' content. */
 .notes-wrap { max-width: var(--column-w); margin: 0 auto; }
-.page-notes h1 { font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink); overflow-wrap: anywhere; }
+.page-notes h1 { font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 6px; color: var(--ink); overflow-wrap: anywhere; }
 .notes-titlebar { align-items: center; }
 .notes-titlebar h1 { min-width: 0; }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto; }
@@ -2369,7 +2370,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 }
 .rw-editor { position: relative; }
 .rw-title {
-  margin: 4px 0 12px; font: 600 calc(22px * var(--dt))/1.25 var(--font-ui); color: var(--ink);
+  margin: 4px 0 12px; font: 600 var(--fs-page-title)/1.25 var(--font-ui); color: var(--ink);
   outline: 0;
 }
 .rw-title:empty::before { content: attr(data-placeholder); color: var(--faint); }
@@ -2603,7 +2604,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 /* --- Customize page (#customize) ---------------------------------- */
 /* The ground spans the whole sheet; the content keeps its reading width. */
 .page-customize > * { max-width: var(--column-w); }
-.cz-intro h1 { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; margin: 0 0 8px; color: var(--ink); }
+.cz-intro h1 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 8px; color: var(--ink); }
 /* The first card sits a clear step below the title, like every screen. */
 .cz-intro { margin-bottom: 8px; }
 .info-panel p:not(.cv-hint) { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
@@ -3166,7 +3167,7 @@ body.tpick-open { overflow: hidden; }
 .help-logo { display: flex; justify-content: center; margin: 28px auto 0; }
 .help-logo img { width: auto; height: 96px; }
 .page-help h1 {
-  font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink);
+  font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 6px; color: var(--ink);
 }
 /* Topics are iOS-style disclosure rows in one inset-grouped card: a title with a
    one-line gist under it and a chevron, closed until tapped, so the page is a
@@ -5480,7 +5481,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
 .page-flashcards h1 {
   margin: 0 0 4px;
   font-size: var(--fs-page-title);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -.01em;
   color: var(--ink);
 }
@@ -6944,7 +6945,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   margin: 0 0 8px; padding: 0 16px;
 }
 .fc-manage-group-title::-webkit-details-marker { display: none; }
-.fc-manage-group-title .cat-name { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.fc-manage-group-title .cat-name { font-size: var(--fs-small); font-weight: 400; color: var(--muted); letter-spacing: 0; }
 /* Name and count read as one cluster on the left; the fold chevron trails
    at the far edge, as on the Vocabulary list's category headers. */
 .fc-manage-group-title .cat-count { align-self: center; color: var(--faint); font-size: var(--fs-micro); font-weight: 400; }
@@ -7415,7 +7416,7 @@ mark.fc-diff-co {
 }
 .fc-kana-fieldset legend {
   float: left; width: 100%; padding: 0 0 6px 16px; margin: 0;
-  font: 500 12px/1 var(--font-ui); color: var(--muted);
+  font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted);
 }
 /* The Settings card model (.set-card / .set-row): no side padding, the
    card's corners clip each row, so a row's highlight runs edge to edge and
