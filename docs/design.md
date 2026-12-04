@@ -1748,7 +1748,7 @@ the row so a 40-word block fits a phone — past ten columns 38px squares and
 smaller letters — romaji set in capitals. Wide, the grid shares one row with
 the list, its card dropped by a list header's height so the two cards' tops
 line up. A found
-word is a soft `--accent` capsule under its letters (SVG lines in cell units,
+word is a soft `--accent` rounded rectangle (chip corners, never a pill) under its letters (SVG rects in cell units,
 so no inline style); the line being dragged is the section tone, a tapped
 first letter a round section-tone fill, and a line that spells nothing gives
 a small shake (none under reduced motion). The list is one inset-grouped
