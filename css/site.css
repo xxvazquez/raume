@@ -1437,6 +1437,8 @@ main.app:focus { outline: none; }
   }
   .tscreen-sub { margin: 0; color: var(--faint); font-size: var(--fs-subhead); }
   .tscreen-bar[hidden] { display: none; }
+  /* On the grey ground, not a card: the rings' --progress-track, since
+     --bar-track (made for white cards) would vanish here. */
   .tscreen-bar { height: var(--bar-h); border-radius: var(--bar-radius); overflow: hidden; background: var(--progress-track); }
   .tscreen-bar svg { display: block; width: 100%; height: 100%; }
   .tsb-known { fill: var(--right); }

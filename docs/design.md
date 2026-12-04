@@ -680,7 +680,8 @@ and Help.
   (`--fs-large-title`, 600), a grey line under it says what shows ("18
   words · all new", "New · 12 words"), then a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
-  teal on the `--row-line` track), and **Study**, the screen's one action,
+  teal on the `--progress-track` track, the rings' empty grey: this bar
+  sits on the grey ground, where the cards' `--bar-track` would vanish), and **Study**, the screen's one action,
   as the large button -- full width on a phone, 330px under the leading
   title wider, like Play on an album. A
   pushed screen has one bar on top: the search bar and the phone's account
