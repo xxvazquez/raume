@@ -136,6 +136,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var authMode = "signin"; // signin | signup | reset
   var authError = "";
   var authNotice = ""; // a non-error confirmation, e.g. "check your email" -- quiet, not red
+  // The fields are one inset-grouped card of 44pt rows, label left -- the
+  // same shape as a Settings group.
+  var EMAIL_ROW = '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required placeholder="name@example.com" autocomplete="email"></div>';
   function authFormHtml() {
     if (authMode === "reset") {
       // Email only -- resetPasswordForEmail doesn't need (and Supabase never
@@ -143,18 +146,18 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       return '<form class="fc-auth" id="fcAuthForm">' +
         (authError ? '<div class="fc-auth-error">' + esc(authError) + "</div>" : "") +
         (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
-        '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required autocomplete="email"></div>' +
-        '<button type="submit" class="fc-btn">Send reset link</button>' +
+        '<div class="fc-auth-group">' + EMAIL_ROW + "</div>" +
+        '<button type="submit" class="fc-btn fc-btn-primary">Send reset link</button>' +
         '<div class="fc-auth-switch"><button type="button" id="fcAuthBack">Back to sign in</button></div>' +
         "</form>";
     }
     return '<form class="fc-auth" id="fcAuthForm">' +
       (authError ? '<div class="fc-auth-error">' + esc(authError) + "</div>" : "") +
       (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
-      '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required autocomplete="email"></div>' +
-      '<div class="fc-auth-field"><label for="fcPassword">Password</label><input id="fcPassword" type="password" required autocomplete="' + (authMode === "signup" ? "new-password" : "current-password") + '" minlength="6"></div>' +
-      (authMode === "signin" ? '<button type="button" class="fc-auth-forgot" id="fcForgotPassword">Forgot password?</button>' : "") +
-      '<button type="submit" class="fc-btn">' + (authMode === "signup" ? "Sign up" : "Sign in") + "</button>" +
+      '<div class="fc-auth-group">' + EMAIL_ROW +
+      '<div class="fc-auth-field"><label for="fcPassword">Password</label><input id="fcPassword" type="password" required placeholder="Required" autocomplete="' + (authMode === "signup" ? "new-password" : "current-password") + '" minlength="6"></div></div>' +
+      '<button type="submit" class="fc-btn fc-btn-primary">' + (authMode === "signup" ? "Sign up" : "Sign in") + "</button>" +
+      (authMode === "signin" ? '<button type="button" class="fc-auth-link" id="fcForgotPassword">Forgot password?</button>' : "") +
       // Only offered while the project accepts new accounts (config.allowSignups).
       ((window.RaumeStudy.config && window.RaumeStudy.config.allowSignups) || authMode === "signup"
         ? '<div class="fc-auth-switch">' + (authMode === "signup" ? "Already have an account? " : "Need an account? ") +
@@ -242,8 +245,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="tpick-body"><p class="fc-auth-lede">My cards, reviews and settings sync to my account, on every device I sign in on.</p>' +
       authFormHtml() + "</div>";
     document.getElementById("fcAuthCancel").addEventListener("click", closeAuthSheet);
-    // The sheet's one action, so it's the filled button.
-    sheet.querySelector('#fcAuthForm button[type="submit"]').classList.add("fc-btn-primary");
     bindAuthForm(true);
     if (!("ontouchstart" in window)) document.getElementById("fcEmail").focus({ preventScroll: true });
   }
@@ -268,15 +269,14 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var recoveryError = "";
   function renderPasswordRecovery(el) {
     el.innerHTML = "<h1>Practice</h1>" +
-      '<div class="fc-entry-card fc-recovery-card">' +
-      "<h3>Set a new password</h3>" +
-      '<p class="fc-note">You followed a password-reset link. Choose a new password to finish signing in.</p>' +
+      '<div class="fc-entry">' +
+      '<p class="fc-lede">Choose a new password to finish signing in.</p>' +
       '<form class="fc-auth" id="fcRecoveryForm">' +
       (recoveryError ? '<div class="fc-auth-error">' + esc(recoveryError) + "</div>" : "") +
-      '<div class="fc-auth-field"><label for="fcNewPassword">New password</label><input id="fcNewPassword" type="password" required autocomplete="new-password" minlength="6"></div>' +
+      '<div class="fc-auth-group"><div class="fc-auth-field"><label for="fcNewPassword">New</label><input id="fcNewPassword" type="password" required placeholder="Password" autocomplete="new-password" minlength="6"></div></div>' +
       '<button type="submit" class="fc-btn fc-btn-primary">Set new password</button>' +
       "</form>" +
-      '<div class="fc-auth-switch"><button type="button" id="fcRecoveryCancel">Cancel</button></div>' +
+      '<button type="button" class="fc-auth-link" id="fcRecoveryCancel">Cancel</button>' +
       "</div>";
     document.getElementById("fcRecoveryForm").addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -298,21 +298,20 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     });
   }
 
-  // Two equally valid ways in -- no account needed at all, or sign in for
-  // cross-device sync. Guest mode works even without a Supabase project
-  // configured; syncing obviously doesn't.
+  // Signing in is the usual way in, so it leads: the form, then guest mode as
+  // a quiet link at the foot. Without an account service set up, guest mode
+  // is the only way in and takes the filled button.
   function renderEntryChoice(el) {
+    var ok = configured();
     el.innerHTML = "<h1>Practice</h1>" +
-      '<p class="fc-lede">Add vocabulary to your flashcards and track your reviews. Use it right here on this device, or sign in to keep it synced everywhere.</p>' +
-      '<div class="fc-entry-grid">' +
-      '<div class="fc-entry-card"><h3>This device only</h3>' +
-      '<p class="fc-note">Stored in this browser — nothing to set up, nothing sent anywhere. Clearing site data or switching browsers loses it.</p>' +
-      '<button type="button" class="fc-btn fc-btn-primary" id="fcUseGuest">Continue without an account</button></div>' +
-      '<div class="fc-entry-card"><h3>Sync across devices</h3>' +
-      (configured()
-        ? '<p class="fc-note">Your progress lives in your account, on every device you sign in on. Only you can see it.</p>' + authFormHtml()
-        : '<p class="fc-note">Needs a one-time setup — see <code>SUPABASE_SETUP.md</code> in the project, then fill in <code>js/config.js</code>.</p>') +
-      "</div></div>";
+      '<div class="fc-entry">' +
+      (ok
+        ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
+        : '<p class="fc-lede">Syncing needs a one-time setup — see <code>SUPABASE_SETUP.md</code>, then fill in <code>js/config.js</code>.</p>') +
+      '<div class="fc-entry-guest">' +
+      '<button type="button" class="' + (ok ? "fc-auth-link" : "fc-btn fc-btn-primary") + '" id="fcUseGuest">Use without an account</button>' +
+      '<p class="fc-note">Saved on this device only</p></div>' +
+      "</div>";
     document.getElementById("fcUseGuest").addEventListener("click", function () {
       setStoredMode("guest");
       dataOps.seedGuestStarter(); // a first-time guest starts with Fruits added, not an empty deck

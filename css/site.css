@@ -7306,63 +7306,48 @@ mark.fc-diff-co {
 .fc-dash-empty p { margin: 0 auto 20px; max-width: 46ch; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.55; }
 .fc-dash-empty .fc-cta-row { justify-content: center; }
 
-/* Entry choice: guest mode vs signed-in, side by side as two equally valid
-   options -- same card language as .fc-viz-card, not one path presented as
-   the "real" one and the other as a fallback. Neither button is a filled
-   primary: the lavender-tinted "This device only" surface is the only nudge,
-   so two dark buttons don't compete for the eye. The cards share a top edge
-   (align-items:start) and each button spans its card's width, so the shorter
-   guest card still reads as a finished block rather than a stub. */
-.fc-entry-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  align-items: start;
-  gap: 16px;
-  margin-top: 4px;
-  max-width: 760px;
-}
-.fc-entry-card { background: var(--paper); border-radius: var(--radius-card); padding: 20px 22px; }
-/* Both cards are plain white surfaces -- a tint on one would be decoration.
-   "This device only" is the gently preferred path, so its one button is the
-   filled primary; Sign in stays the white secondary. Full-width buttons in
-   these cards are 44px, the iOS large-button height. */
-.fc-entry-card h3 { margin: 0 0 6px; color: var(--ink); font-size: var(--fs-card-heading); font-weight: 500; }
-.fc-entry-card .fc-note { margin: 0 0 16px; font-size: var(--fs-nav-sub); color: var(--muted); }
-.fc-entry-card .fc-btn { width: 100%; min-height: 44px; padding: 7px 18px; font-size: var(--fs-small); }
-.fc-entry-card .fc-auth { max-width: none; margin: 0; }
-/* The password-recovery landing (a lone card, not part of the two-up grid) --
-   same width as the sign-in form it stands in for. */
-.fc-recovery-card { max-width: 420px; }
+/* The Practice entry screen (signed out) and the password-recovery landing:
+   one column under the large title -- a line, the fields as an inset-grouped
+   card, the filled action, then quiet links. */
+.fc-entry { max-width: 400px; }
+.fc-entry .fc-lede { margin-bottom: 16px; }
+.fc-entry-guest { margin-top: 40px; text-align: center; }
+.fc-entry-guest .fc-note { margin: 0; }
+.fc-entry-guest .fc-btn { width: 100%; min-height: 44px; margin-bottom: 8px; }
 
-/* Sign-in gate */
+/* Sign-in form (entry screen and the guest's Sign In sheet) */
 .fc-auth { max-width: 380px; margin: 40px auto 0; }
-.fc-auth-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.fc-auth-field label { font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
-/* iOS fields: a borderless fill, 44pt tall -- the same field as My
-   vocabulary's (.cv-field), no bordered rectangle. */
-.fc-auth-field input {
-  height: 44px; border: 0; border-radius: var(--radius-field); padding: 0 14px;
-  font-size: var(--fs-body); color: var(--ink); background: var(--field-fill);
+.fc-entry .fc-auth, .fc-auth-sheet .fc-auth { max-width: none; margin: 0; }
+/* The fields: one white card of 44pt rows, label left and the field filling
+   the rest, an inset hairline between -- a Settings group, not boxed fields. */
+.fc-auth-group { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; margin-bottom: 16px; }
+.fc-auth-field { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; }
+.fc-auth-field + .fc-auth-field {
+  background-image: linear-gradient(var(--row-line), var(--row-line));
+  background-repeat: no-repeat; background-position: 16px 0; background-size: calc(100% - 16px) 1px;
 }
-.fc-auth-field input:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
-/* A quiet text link, not a button -- it's a way out of the form, not a
-   second call to action next to Sign in. The padding is its 44pt tap
-   target, from the password field's edge down to Sign in. */
-.fc-auth-forgot {
+.fc-auth-field label { flex: 0 0 80px; font-size: var(--fs-body); color: var(--ink); }
+.fc-auth-field input {
+  flex: 1 1 auto; min-width: 0; height: 44px; border: 0; padding: 0; outline: 0;
+  font-size: var(--fs-body); color: var(--ink); background: transparent;
+}
+.fc-auth-field input::placeholder { color: var(--faint); }
+.fc-auth .fc-btn { width: 100%; min-height: 44px; }
+/* A quiet text link under the action -- a way out, not a second call to
+   action. Its padding is the 44pt tap target. */
+.fc-auth-link {
   display: block; appearance: none; border: 0; background: transparent;
-  margin: -14px 0 0; padding: 14px 0 17px;
+  margin: 0 auto; padding: 14px 16px; min-height: 44px;
   color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui); cursor: pointer;
 }
-@media (hover: hover) { .fc-auth-forgot:hover { text-decoration: underline; } }
-@media (hover: none) { .fc-auth-forgot:active { text-decoration: underline; } }
+@media (hover: hover) { .fc-auth-link:hover { text-decoration: underline; } }
+@media (hover: none) { .fc-auth-link:active { text-decoration: underline; } }
 .fc-auth-error { color: var(--danger); font-size: var(--fs-small); margin-bottom: 10px; }
-.fc-auth-switch { margin-top: 12px; font-size: var(--fs-small); color: var(--muted); }
-.fc-auth-switch button { appearance: none; border: 0; background: transparent; color: var(--accent-dark); font: inherit; font-weight: 500; padding: 0; cursor: pointer; }
+.fc-auth-switch { margin-top: 4px; text-align: center; font-size: var(--fs-small); color: var(--muted); }
+.fc-auth-switch button { appearance: none; border: 0; background: transparent; color: var(--tint); font: inherit; font-weight: 500; padding: 14px 0; cursor: pointer; }
 /* The guest's Sign In sheet (bootstrap.js openSignInSheet): one grey line,
-   then the form in a white card, as a Settings group. */
+   then the same form. */
 .fc-auth-lede { margin: 12px 16px 8px; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
-.fc-auth-sheet .fc-auth { max-width: none; margin: 0; padding: 16px; border-radius: var(--radius-card); background: var(--paper); }
-.fc-auth-sheet .fc-auth .fc-btn { width: 100%; min-height: 44px; }
 /* Offline / pending-sync status. The only signal that reviews aren't on the
    account yet, so it has to actually register -- a filled pill with an edge,
    not the hairline ghost it used to be. Still quiet by the site's standards:
