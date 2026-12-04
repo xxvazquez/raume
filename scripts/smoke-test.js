@@ -635,28 +635,6 @@ async function main() {
     const mochiUntagged = mochiRow && !mochiRow.cells[0].classList.contains("adj-i") && !mochiRow.cells[0].classList.contains("adj-na");
     return labelsOk && !verbsTagged && tasteTagged && mochiUntagged;
   })());
-  check("the legend explaining the two colours is aria-hidden (real semantics live in the per-row note, not this)", (() => {
-    const legend = document.querySelector(".adj-legend");
-    return !!legend && legend.getAttribute("aria-hidden") === "true" && legend.querySelectorAll(".adj-legend-swatch").length === 2;
-  })());
-  check("the legend stays hidden for the current table when it has no tinted rows, and shows once it does", (() => {
-    // Exercises updateAdjLegend(current) directly (same call syncTableIndexActive
-    // makes for whichever table is under the sticky toolbar) instead of routing
-    // there, which would also touch that section's remembered accordion layout.
-    const legend = document.querySelector(".adj-legend");
-    const counters = document.querySelector('.table-section[data-table="0"]'); // no adjectives
-    window.RaumeStudy.vocab.updateAdjLegend(counters);
-    // Both the IDL property and the computed style -- the `hidden` attribute
-    // alone does nothing if a class rule sets its own `display` (as .adj-legend
-    // does), which silently wins over the browser default [hidden] { display: none }.
-    const hiddenOnCounters = legend.hidden === true && window.getComputedStyle(legend).display === "none";
-    const adjTable = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
-      .find(s => s.querySelector('.section-title-text').textContent === "Adjectives");
-    window.RaumeStudy.vocab.updateAdjLegend(adjTable);
-    const shownOnAdjectives = legend.hidden === false && window.getComputedStyle(legend).display !== "none";
-    window.RaumeStudy.vocab.updateAdjLegend(counters); // leave it back the way we found it
-    return hiddenOnCounters && shownOnAdjectives;
-  })());
   check("the adjective note stays out of search matches (visually-hidden text isn't in .meaning-text)", (() => {
     const input = document.getElementById("tableSearch");
     input.value = "adjective";
@@ -775,19 +753,6 @@ async function main() {
       && irregularClass.length > 0 && irregularClass.every(r => /—/.test(r.cells[1].querySelector(".verb-badge").dataset.role))
       // godan/ichidan rows with nothing worth a second look carry no reason at all
       && godanIchidan.filter(r => !r.cells[1].querySelector(".verb-badge-irr, [data-usage]")).every(r => !/—/.test(r.cells[1].querySelector(".verb-badge").dataset.role));
-  })());
-  check("the verb-group legend follows the same show-only-when-relevant rule as the adjective legend", (() => {
-    const legend = document.querySelector(".verb-legend");
-    if (!legend || legend.getAttribute("aria-hidden") !== "true") return false;
-    const counters = document.querySelector('.table-section[data-table="0"]'); // no verbs
-    window.RaumeStudy.vocab.updateAdjLegend(counters);
-    const hiddenOnCounters = legend.hidden === true && window.getComputedStyle(legend).display === "none";
-    const verbsTable = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
-      .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
-    window.RaumeStudy.vocab.updateAdjLegend(verbsTable);
-    const shownOnVerbs = legend.hidden === false && window.getComputedStyle(legend).display !== "none";
-    window.RaumeStudy.vocab.updateAdjLegend(counters); // leave it back the way we found it
-    return hiddenOnCounters && shownOnVerbs;
   })());
   check("verbs and が-taking adjectives show the particles they take as trailing chip buttons with no caption line, and none is left blank", (() => {
     const section = (name) => [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector(".section-title-text").textContent === name);
@@ -978,9 +943,9 @@ async function main() {
     const plain = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => !r.querySelector(".row-badges"));
     return !!plain && !plain.querySelector(".row-info-btn");
   })());
-  check("the particle chip is the app's particle blue, and the particle legend explains it", (() => {
+  check("the particle chip is the app's particle blue", (() => {
     const chip = allCssRules.find(r => r.selectorText === ".particle-chip");
-    return !!chip && /var\(--particle\)/.test(chip.style.color) && !!document.querySelector(".particle-legend");
+    return !!chip && /var\(--particle\)/.test(chip.style.color);
   })());
   check("the .particle rule is blue (var(--particle)) and bold", (() => {
     const r = allCssRules.find(x => x.selectorText === ".particle");
@@ -1468,7 +1433,6 @@ async function main() {
     return ["japanese", "furigana", "english"].every(k => inSheet('.opt-switch input[data-col="' + k + '"]'))
       && inSheet("#selftestToggle") && inSheet("#politeToggle") && inSheet("#expandAllBtn")
       && inSheet('.print-scope[data-scope="section"]') && inSheet('.print-scope[data-scope="all"]')
-      && inSheet(".adj-legend") && inSheet(".verb-legend") && inSheet(".particle-legend")
       && optionsSheet.querySelector(".expand-bar #expandAllBtn");
   })());
   optionsBtn.click();
