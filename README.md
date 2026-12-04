@@ -187,9 +187,9 @@ dot on it means something is off its default.
 | **JLPT level**                    | One row; it opens **All levels**, or one level or several (N5 + N4, **Not on the lists**). Tables, topics and search keep to them |
 | **Cover answers**                 | Blanks the English (and the kanji readings); tap a row to reveal it         |
 | **Show polite**                   | Switches verbs to 〜ます. Only while the Verbs table is open                |
-| **Highlight progress**            | The rows' known, tricky and learning bars and the table rings, on or off together |
+| **Highlight progress**            | The rows' known, tricky and learning rings and the table rings, on or off together |
 | **Expand all · Print**            | Open every table; **Print** opens **This section** or **Whole reference**, as A4 |
-| **On the rows**                   | What the colours mean (Known green, Tricky amber, Learning pale green, Irregular red), and the + and ⋯ |
+| **On the rows**                   | Folded at the foot of the sheet: what the marks mean (Known, Tricky, Learning, Irregular), and the + and ⋯ |
 
 ### Making it mine
 
@@ -197,8 +197,8 @@ dot on it means something is off its default.
 | ------------------- | ------------------------------------------------------------------------------------ |
 | **Hold a word**     | Hold a row (or right-click it): **Play**, **Copy**, **Add to flashcards** / **Pause**, **Mark as known**, **Edit**, **Hide row** |
 | **Edit a word**     | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere, flashcard history kept. **Restore original** undoes it |
-| **Known words**     | A green bar before the word. Mark them myself, or a word turns green once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
-| **Tricky words**    | An amber bar for a word I keep forgetting in flashcards. Known wins over it. Words I'm still learning get a pale green bar, new ones grey |
+| **Known words**     | A small green ring with a dot before the word. Mark them myself, or a word turns green once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
+| **Tricky words**    | A broken honey ring for a word I keep forgetting in flashcards. Known wins over it. A word I'm still learning gets half a green ring, a new one an empty grey ring |
 | **Study**           | On a table's screen: the words its filter shows join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
 | **Table rings**     | A small ring on each Vocabulary table's row: known green, tricky amber, learning pale green, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |

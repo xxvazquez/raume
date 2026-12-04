@@ -606,13 +606,17 @@ and Help.
   `.page-vocab` (Flashcards' *Words to review* already sits in a card) and
   flattened for print. In dark the ground is *darker* than the card
   (`--page-bg` under `--paper`), as on iOS.
-- **Row state bars** (`--state-bar`): every word row leads with a 3px
-  rounded bar just inside the card (a `td:first-child::before`, 6px in, 9px
-  short of the row's top and bottom): `--right` known (`tr.known-row`),
-  `--fc-hard` tricky (`tr.tricky-row`), pale sage learning
-  (`tr.learning-row`, reviewed at least once), the `--row-line` grey new --
-  the ring's colours, one meaning per hue. The row itself never changes; no
-  glyph (it would take the `.jpword::after` the tapped romaji draws into).
+- **Word state rings** (`--ring-fill`): every word row leads with a 12px
+  ring, the table ring at word size (a conic fill masked to a 2.5px ring on
+  `td:first-child::before`, 14px in, centred on the first line; the word
+  starts at 36px): a full `--right` ring with a 4px dot known
+  (`tr.known-row`), half a sage ring learning (`tr.learning-row`, reviewed
+  at least once), a broken `--fc-hard` honey ring tricky
+  (`tr.tricky-row`), the empty `--progress-track` new. Shape tells them
+  apart as well as hue; never a ✓ or ✕. The row itself never changes.
+  `--progress-track` (ink at 15% on the ground, a lavender-grey) is the
+  empty part of every progress mark: these rings, the table rings and the
+  table screen's bar.
   Known and Tricky are announced (`aria-description`); Known wins. The
   Options sheet's **On the rows** group names them, **Highlight progress**
   turns them off (`body.no-progress-hl`), print leaves them out.

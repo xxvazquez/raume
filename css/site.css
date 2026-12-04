@@ -106,7 +106,7 @@
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
      (coral), Good (sage) and Easy (lavender): a muted ochre, its only use. */
-  --fc-hard: #a9884b;
+  --fc-hard: #d4a35b;
   --fc-hard-soft: #f0e9da;
   --fc-hard-strong: #6f5628;
 
@@ -199,6 +199,9 @@
   /* List-row separators: iOS's opaque separator weight -- the softer
      --line read as barely there between rows. */
   --row-line: #d0d5dc;
+  /* The empty part of every progress mark (rings, bars): a lavender-grey
+     from the wordmark's ink, not the cool hairline grey. */
+  --progress-track: color-mix(in srgb, var(--ink) 15%, var(--page-bg));
   --irregular: var(--irregular-ink);
   /* Grammatical particles (は, を, から, …) -- their own blue, deliberately
      more saturated than any section accent so a marked particle reads as a
@@ -1012,6 +1015,13 @@ body { --switch-on: var(--tint); }
 /* iOS list header: 13px sentence-case secondary text, not tracked caps. */
 .opt-head { margin: 0; padding: 12px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .opt-group:not(:has(.opt-head)) { padding-top: 12px; }
+/* On the rows is a reference, not a setting: folded until asked for, so
+   the sheet stays short. Its header is the disclosure, chevron after the
+   words, turning down when open. */
+.opt-fold-group > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding-top: 0; padding-bottom: 0; list-style: none; cursor: pointer; }
+.opt-fold-group > summary::-webkit-details-marker { display: none; }
+.opt-fold-chev { transition: transform var(--dur-quick) var(--ease-standard); }
+.opt-fold-group[open] .opt-fold-chev { transform: rotate(90deg); }
 .opt-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
 /* Rows at the tables' own row size, so the sheet never reads bigger than
    the list it sets. */
@@ -1044,12 +1054,18 @@ body { --switch-on: var(--tint); }
 @media (hover: hover) { .opt-legend:hover { background-color: transparent; } }
 @media (hover: none) { .opt-legend:active { background-color: transparent; } }
 .opt-legend svg { flex: none; color: var(--muted); }
-/* Row colours legend: each row's state bar, as the rows draw it, or Aa in
-   the irregular red, where the glyph sits. */
+/* Row colours legend: each word's state ring, as the rows draw it, or Aa
+   in the irregular red, where the glyph sits. */
 .opt-swatch { flex: none; width: 16px; height: 16px; border-radius: 5px; }
-.opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning { width: 3px; height: 18px; margin: 0 6.5px; border-radius: 1.5px; background: var(--right); }
-.opt-swatch-tricky { background: var(--fc-hard); }
-.opt-swatch-learning { background: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+.opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning {
+  position: relative; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.opt-swatch-known { background: radial-gradient(circle, var(--right) 2px, transparent 2.5px), var(--right); -webkit-mask: none; mask: none;
+  box-shadow: inset 0 0 0 2.5px var(--right), inset 0 0 0 4px var(--paper); }
+.opt-swatch-tricky { background: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
+.opt-swatch-learning { background: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
 .opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .opt-legend-name { font-size: var(--fs-nav); line-height: 1.3; color: var(--ink); }
@@ -1427,11 +1443,11 @@ main.app:focus { outline: none; }
   }
   .tscreen-bar { grid-column: 1 / -1; }
   .tscreen-bar[hidden] { display: none; }
-  .tscreen-bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--row-line); }
+  .tscreen-bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--progress-track); }
   .tscreen-bar svg { display: block; width: 100%; height: 100%; }
   .tsb-known { fill: var(--right); }
   .tsb-tricky { fill: var(--fc-hard); }
-  .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+  .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--progress-track)); }
   /* Filter and Study read as one line: the same height and the same small
      capitals; Study is the app's filled primary button, as everywhere.
      Each count sits after its word in grey, lining figures, so it stands
@@ -5060,18 +5076,33 @@ button .particle[data-r], button .kr { cursor: inherit; }
    -- a printed sheet is for studying. All of it is progress, so the
    Options sheet's Highlight progress switch turns it off at once
    (body.no-progress-hl); an irregular row's red text stays either way. */
-/* Each word row leads with a thin bar of its state, just inside the card:
-   sage known, amber tricky, pale sage still learning, the grey track new
-   -- the ring's colours, one meaning per hue. */
+/* Each word row leads with a small ring of its state, the table ring at
+   word size: a full sage ring with a dot known, half a sage ring
+   learning, a broken honey ring tricky, the empty track new. Drawn on the
+   first cell (a conic fill cut to a ring by a mask, the dot an ::after),
+   centred on the word's first line, in a fixed inset so every word starts
+   at the same place. */
 @media screen {
-  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) { --state-bar: var(--row-line); }
-  #vocabulary tbody tr[data-vocab-id].known-row { --state-bar: var(--right); }
-  #vocabulary tbody tr[data-vocab-id].tricky-row { --state-bar: var(--fc-hard); }
-  #vocabulary tbody tr[data-vocab-id].learning-row { --state-bar: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) { --ring-fill: conic-gradient(var(--progress-track) 0 0); }
+  #vocabulary tbody tr[data-vocab-id].known-row { --ring-fill: conic-gradient(var(--right) 0 0); }
+  #vocabulary tbody tr[data-vocab-id].learning-row { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
+  #vocabulary tbody tr[data-vocab-id].tricky-row { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
+  body:not(.no-progress-hl) #vocabulary .vocab tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child,
+  body:not(.no-progress-hl) #vocabulary .vocab.vocab-sentences tbody tr[data-vocab-id] > td,
+  body:not(.no-progress-hl) #vocabulary .vocab:not(.vocab-kanji) thead th:first-child { padding-left: 36px; }
   body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child { position: relative; }
+  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before,
+  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
+    content: ""; position: absolute; left: 14px; top: calc(var(--row-top) + (var(--l1) - 12px) / 2);
+    width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
+  }
   body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
-    content: ""; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 1.5px;
-    background: var(--state-bar); pointer-events: none;
+    background: var(--ring-fill);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
+    left: 18px; width: 4px; height: 4px; margin-top: 4px; background: var(--right);
   }
 }
 
@@ -5085,10 +5116,10 @@ button .particle[data-r], button .kr { cursor: inherit; }
 #vocabulary .table-ring { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; margin-right: 6px; }
 #vocabulary .table-ring[hidden] { display: none; }
 .table-ring circle { fill: none; stroke-width: 3.5; }
-.table-ring .ring-track { stroke: var(--row-line); }
+.table-ring .ring-track { stroke: var(--progress-track); }
 .table-ring .ring-known { stroke: var(--right); }
 .table-ring .ring-tricky { stroke: var(--fc-hard); }
-.table-ring .ring-learning { stroke: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+.table-ring .ring-learning { stroke: color-mix(in srgb, var(--right) 35%, var(--progress-track)); }
 body.no-progress-hl #vocabulary .table-ring { display: none; }
 
 /* Search match: a butter-yellow highlight (--hl), unmistakable against
