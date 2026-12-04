@@ -679,8 +679,8 @@ and Help.
   words · all new", "New · 12 words"), then a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
   sage on the `--row-line` track), and **Study**, the screen's one action,
-  as the standard filled button at 44px -- full width on a phone, 330px
-  wider, like Play on an album. A
+  as the large button -- full width on a phone, 330px under the leading
+  title wider, like Play on an album. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
@@ -811,7 +811,8 @@ and Help.
     a search field. No native `<select>` — its menu looked different on every
     platform and beside Words from's sheet; keyboard focus lights the row in
     the section tone, never an inset ring the card's corners would cut),
-    then a filled 50px **Start** capsule, centred, and a Stats row. On a
+    then **Start** as the large button, the full width of its column, and a
+    Stats row. On a
     phone, where the setup runs past the tab bar, Start floats just above the
     bar (sticky, the bar's glass shadow) until its own place scrolls into
     view, so it's never hidden under it. From
@@ -1630,9 +1631,13 @@ are white capsules with accent text on `--control-lift` — never a grey tint. *
 sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
 card's background from the legend's midline). The sync chip is a tinted capsule
-with no outline, and the sign-in / entry cards are borderless white cards; "This
-device only" is the gently preferred path, so its button is the screen's one filled
-primary (44px, full width) and Sign in stays the white secondary.
+with no outline, and the sign-in fields are one borderless white card. Signed
+out, Practice is one column: title, a grey line, the fields, **Sign in** as the
+large button, then **Use without an account** as a quiet link -- the large title
+leading on a phone, the whole column centred under the nav wider, as an iPad
+sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
+always the same large button: filled, 50px, body type, the full width of its
+column, never a narrower pill centred on its own axis.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the

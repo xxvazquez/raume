@@ -1455,13 +1455,12 @@ main.app:focus { outline: none; }
   .tsb-known { fill: var(--right); }
   .tsb-tricky { fill: var(--fc-hard); }
   .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--progress-track)); }
-  /* Study is the screen's one action, as Play is on an album: the app's
-     filled button, full width on a phone, its own size wider. */
-  .tscreen-study { width: 100%; min-height: 44px; }
   .tscreen-filter .tscreen-n { margin-left: auto; padding-left: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .tscreen-filter .filter-menu-item:disabled { color: var(--faint); cursor: default; }
+  /* Study is the screen's one action, as Play is on an album: the large
+     button, full width on a phone, its own size under the leading title wider. */
   @media (min-width: 641px) {
-    .tscreen-study { width: 330px; }
+    body .tscreen-study { width: 330px; }
   }
   body.table-screen #vocabulary .table-section.screen-open .vocab {
     margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-card);
@@ -6911,6 +6910,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--tint); color: var(--paper);
   font-weight: 500; box-shadow: none;
 }
+/* A screen's one action (Sign in, a table's Study, a setup's Start) is the
+   same large button everywhere: the full width of its column, 50pt, body
+   type -- never a narrower pill centred on its own axis. */
+.fc-auth .fc-btn, .tscreen-study, .fc-gs-start { width: 100%; min-height: 50px; font-size: var(--fs-body); }
 @media (hover: hover) { .fc-btn-primary:hover {
   background: color-mix(in srgb, var(--tint) 86%, var(--ink));
   color: var(--paper);
@@ -7470,7 +7473,6 @@ mark.fc-diff-co {
   font-size: var(--fs-body); color: var(--ink); background: transparent;
 }
 .fc-auth-field input::placeholder { color: var(--faint); }
-.fc-auth .fc-btn { width: 100%; min-height: 44px; }
 /* A quiet text link under the action -- a way out, not a second call to
    action. Its padding is the 44pt tap target. */
 .fc-auth-link {
@@ -8341,8 +8343,7 @@ mark.fc-diff-co {
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why, .fc-gs-count { margin-top: 8px; }
-.fc-gs-go { display: flex; justify-content: center; margin: 24px 0; }
-.fc-gs-start { min-width: 220px; min-height: 50px; font-size: var(--fs-body); }
+.fc-gs-go { display: flex; margin: 24px 0; }
 .fc-gs-start:disabled { opacity: .4; cursor: default; }
 /* On a phone the setup runs past the tab bar: Start floats just above it
    until its own place scrolls into view, so it's never hidden under the
