@@ -1418,12 +1418,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Practice one word now (from "Missed today") -- all of its active cards,
   // regardless of whether they're due yet.
   function startSessionForVocab(vocabId) {
-    session = newSession(shuffle(ids));
-    rerender();
-  }
     var ids = studyableCards().filter(function (c) { return c.vocabId === vocabId; }).map(function (c) { return c.id; });
     if (!ids.length) return;
     window.RaumeStudy.flashcards.setActiveTab("dashboard");
+    session = newSession(shuffle(ids));
+    rerender();
+  }
   // Study these N, from a table's screen: those words' cards that are due
   // or new -- or, when none is, all of them, as a practice round.
   function startSessionForWords(vocabIds) {
