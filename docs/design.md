@@ -174,9 +174,9 @@ Functional roles, each one job — all muted:
   warm attention family: cards due, words missed, retention slipping, the sync
   chip, **and** a wrong answer in review. Warm enough to pull the eye,
   desaturated enough it never reads as an alarm;
-- **ochre** (`--fc-hard` / `-soft` / `-strong`) — one job only: the rating row's
+- **honey** (`--fc-hard` / `-soft` / `-strong`) — one meaning, a struggle: the rating row's
   Hard button, which needs a fourth hue distinct from Again (apricot, leaning orange so the two never meet), Good (teal)
-  and Easy (lavender). Also the Learning segment of the Card-progress bar;
+  and Easy (lavender), and a Tricky word's broken ring;
 - red text (`--irregular-ink`, no wash) marks irregular rows — printed too —
   leaving the row's background for progress (known teal / tricky amber);
 - the search-match highlight is a pastel butter yellow (`--hl` `#fbeeb0`, dark
@@ -1605,8 +1605,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Settings target (`.fc-stat-attention`). What the figure means sits behind a
   small ⓘ after its label, shown only when tapped — explanations never stand
   on the screen taking space;
-- **Card progress** uses three distinct hues, not one hue at three lightnesses —
-  neutral slate `--fc-state-new`, ochre `--fc-state-learning`, teal
+- **Card progress** fills in one hue, as a word's ring does — neutral slate
+  `--fc-state-new`, half-strength teal `--fc-state-learning`, teal
   `--fc-state-review` (New → Learning → graduated-to-review). The legend labels
   each, so colour never carries identity alone;
 - **Reviews this week** bars are a mid lavender tint; today's bar is the full
@@ -1968,7 +1968,7 @@ with nothing else, Done is the filled one. No sound, no confetti.
 
 The review card's rating row needs a fourth hue: Again / Good / Easy reuse
 `--wrong` (apricot) / `--right` (teal) / `--accent` (lavender); Hard gets the
-ochre `--fc-hard`.
+honey `--fc-hard`, also a Tricky word's ring.
 
 A session is the one screen where the masthead, the main nav, and
 Flashcards' own title/sync-status/tab row step aside: `body:has(#flashcardsPage

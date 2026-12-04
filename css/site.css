@@ -107,18 +107,17 @@
   --warn-strong: #94512d;
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
-     (apricot), Good (teal) and Easy (lavender): a muted ochre, its only use. */
+     (apricot), Good (teal) and Easy (lavender): a muted honey, also Tricky's. */
   --fc-hard: #d4a35b;
   --fc-hard-soft: #f0e9da;
   --fc-hard-strong: #6f5628;
 
-  /* Card-state ramp (New -> Learning -> Review). Three muted hues, not one
-     hue at three lightnesses, so the Card-progress bar's segments separate
-     at a glance: neutral slate untouched, ochre in-progress, teal
-     graduated-to-review. The legend labels each, so colour never carries
-     identity alone. */
+  /* Card-state ramp (New -> Learning -> Review). A sequence fills in one
+     hue, as a word's ring does: neutral slate untouched, half-strength teal
+     in progress, teal graduated-to-review. Honey stays Hard / Tricky's
+     alone. The legend labels each, so colour never carries identity alone. */
   --fc-state-new: #a0a2b6;
-  --fc-state-learning: #bd9757;
+  --fc-state-learning: color-mix(in srgb, var(--fc-state-review) 50%, var(--paper));
   --fc-state-review: #5e9ea0;
 
   /* Search-match highlight -- a pastel butter yellow, the highlighter
@@ -350,7 +349,6 @@
   --fc-hard-strong: #ddc498;
 
   --fc-state-new: #6e7085;
-  --fc-state-learning: #cbab74;
   --fc-state-review: #6aa6a8;
 
   --hl: #514822;
@@ -6843,10 +6841,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 
 .fc-breakdown-bar-wrap { border-radius: 8px; overflow: hidden; background: var(--surface); }
 .fc-breakdown-bar { display: block; width: 100%; height: 16px; }
-/* Three distinct muted hues -- neutral slate / ochre / teal (see
+/* Neutral slate, then teal filling in -- half-strength, then full (see
    --fc-state-* in :root) -- for the ordinal New -> Learning -> Review
-   progression, so the segments separate at a glance; the legend labels each
-   step so the ramp never carries identity alone. */
+   progression; the legend labels each step so the ramp never carries
+   identity alone. */
 .fc-seg-new { fill: var(--fc-state-new); background: var(--fc-state-new); }
 .fc-seg-learning { fill: var(--fc-state-learning); background: var(--fc-state-learning); }
 .fc-seg-review { fill: var(--fc-state-review); background: var(--fc-state-review); }
