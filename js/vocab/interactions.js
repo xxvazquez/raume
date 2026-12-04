@@ -651,6 +651,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // often it sits near the top of FSRS's difficulty scale (8 of 10, after a
   // few reviews, so one bad first day doesn't count). Amber, unless Known.
   const TRICKY_LAPSES = 2, TRICKY_DIFFICULTY = 8, TRICKY_MIN_REPS = 3;
+  // One card's state by the same rules, for cards that aren't words (the
+  // Kana tab's bar): known once mature, tricky by lapses or difficulty,
+  // learning once reviewed, otherwise new.
+  vocab.cardState = function (c) {
+    if (!c || !((c.reps || 0) > 0 || c.state)) return 'new';
+    if (c.state === 2 && c.stability >= MATURE_DAYS) return 'known';
+    if ((c.lapses || 0) >= TRICKY_LAPSES || ((c.reps || 0) >= TRICKY_MIN_REPS && c.difficulty >= TRICKY_DIFFICULTY)) return 'tricky';
+    return 'learning';
+  };
   function activeFlashcards() {
     const fc = window.RaumeStudy.flashcards;
     try { return fc && fc.store && fc.store.hasActiveSession && fc.store.hasActiveSession() ? fc.store.getCache().cards : null; } catch (e) { return null; }

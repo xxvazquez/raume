@@ -4764,7 +4764,7 @@ async function main() {
     const journey = panel.querySelector(".fc-dash-stats.fc-journey");
     check("the journey card: Kana (of all 208 basic kana) / Kanji / Words and the three tiles -- no invented Level",
       !!journey && !journey.querySelector(".fc-journey-level") && !/Level/.test(journey.textContent)
-      && [...journey.querySelectorAll(".fc-journey-lbl")].map(l => l.textContent).join("|") === "Kana started|Kanji known|Words mastered"
+      && [...journey.querySelectorAll(".fc-journey-lbl")].map(l => l.textContent).join("|") === "Kana practised|Kanji known|Words mastered"
       && /^26\/30$/.test(journey.querySelectorAll(".fc-journey-val")[2].textContent)
       && /\/208$/.test(journey.querySelectorAll(".fc-journey-val")[0].textContent)
       && journey.querySelectorAll(".fc-stat-tile").length === 3);
@@ -5058,7 +5058,7 @@ async function main() {
   check("ending shows a wrap-up", /reviewed/.test((document.querySelector("#fcPanelKana .fc-session-done") || {}).textContent || ""));
   document.getElementById("fcKanaBack").click();
 
-  check("Back to groups returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /started/.test(document.getElementById("fcKanaSummary").textContent));
+  check("Back to groups returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
 
   // Guest mode keeps no sync outbox -- its local kana cache is the record,
   // exactly like the guest vocab cache. (The signed-in path -- kana_cards /

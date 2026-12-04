@@ -271,17 +271,29 @@ window.RaumeStudy.flashcards.kana = (function () {
       (on ? " checked" : "") + "> " + esc(g.label) +
       ' <span class="fc-kana-group-n">' + g.count + "</span></label>";
   }
+  // The table screen's thin bar (known teal, tricky honey, learning pale
+  // teal) over every basic kana; none until one is practised.
+  function kanaBarHtml(b) {
+    if (!b.started) return "";
+    var x = 0;
+    return '<div class="tscreen-bar fc-kana-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
+      ["known", "tricky", "learning"].map(function (k) {
+        var w = 100 * b[k] / b.total, r = '<rect class="tsb-' + k + '" y="0" height="6" x="' + x.toFixed(2) + '" width="' + w.toFixed(2) + '"/>';
+        x += w;
+        return r;
+      }).join("") + "</svg></div>";
+  }
   function renderOverview(panel) {
     var selected = selectedGroupIds();
     var groups = kanaData.groups();
     var byScript = { hiragana: [], katakana: [] };
     groups.forEach(function (g) { byScript[g.script].push(g); });
-    var p = progress(new Date());
+    var b = basicProgress();
     var queued = buildQueue(new Date()).length, canStudy = queued > 0;
 
     var summary = !selected.length
       ? "Choose at least one group to practise."
-      : p.started + " started · " + p.unseen + " not started";
+      : b.total + " kana · " + (b.started ? (b.total - b.started) + " new" : "all new");
 
     // What a session holds now, with Study now beside it -- the Dashboard's
     // own "now" card, so both trainers open the same way.
@@ -291,7 +303,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       '<span class="fc-next-review-title">' + "kana to study" + "</span>" +
       '<span class="fc-next-review-sub" id="fcKanaSummary">' + esc(summary) + "</span></div>" +
       '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
-      "</div></div>" +
+      "</div>" + kanaBarHtml(b) + "</div>" +
       '<div class="fc-kana-groups">' +
       ["hiragana", "katakana"].map(function (script) {
         return '<fieldset class="fc-kana-fieldset"><legend>' + (script === "hiragana" ? "Hiragana" : "Katakana") + "</legend>" +
@@ -509,21 +521,41 @@ window.RaumeStudy.flashcards.kana = (function () {
     return p;
   }
   // One script's basic kana (every group but the sokuon / chōon words and the
-  // foreign sounds), chosen or not:
-  // how many have been studied at least once -- in either direction, so a
-  // kana met in the old romaji -> kana drill still counts -- the Dashboard's
-  // Hiragana / Katakana awards.
+  // foreign sounds), chosen or not: how many I've practised at least once --
+  // in either direction, so a kana met in the old romaji -> kana drill still
+  // counts (the Dashboard's Hiragana / Katakana awards) -- and how each
+  // stands, by the reference tables' own known / tricky / learning rules
+  // (kana -> romaji decides known when it exists, as a word's meaning card
+  // does).
   function scriptProgress(script) {
-    var cards = load().cards, items = [], all = kanaData.allItems();
+    var cards = load().cards, all = kanaData.allItems(), state = window.RaumeStudy.vocab && window.RaumeStudy.vocab.cardState;
+    var p = { started: 0, total: 0, known: 0, tricky: 0, learning: 0 };
     Object.keys(all).forEach(function (g) {
-      all[g].forEach(function (it) { if (it.script === script && !it.word && !it.extra) items.push(it); });
+      all[g].forEach(function (it) {
+        if (it.script !== script || it.word || it.extra) return;
+        p.total++;
+        var read = cards[cardKey(it, "k2r")], write = cards[cardKey(it, "r2k")];
+        if (!read && !write) return;
+        p.started++;
+        if (!state) return;
+        var s = state(read || write);
+        if (s !== "known" && [read, write].some(function (c) { return c && state(c) === "tricky"; })) s = "tricky";
+        if (s === "new") s = "learning";
+        p[s]++;
+      });
     });
-    var started = items.filter(function (it) { return cards[cardKey(it, "k2r")] || cards[cardKey(it, "r2k")]; }).length;
-    return { started: started, total: items.length };
+    return p;
+  }
+  // Both scripts' basic kana together: the Kana tab's bar and line, and
+  // Stats' Kana practised.
+  function basicProgress() {
+    var h = scriptProgress("hiragana"), k = scriptProgress("katakana"), p = {};
+    Object.keys(h).forEach(function (key) { p[key] = h[key] + k[key]; });
+    return p;
   }
   return {
     renderKana: renderKana, clearSession: clearSession, summary: summary,
-    toStudyCount: function (now) { return buildQueue(now || new Date()).length; }, scriptProgress: scriptProgress,
+    toStudyCount: function (now) { return buildQueue(now || new Date()).length; }, scriptProgress: scriptProgress, basicProgress: basicProgress,
     // Local dates of each kana card's latest review: the Dashboard's week
     // dots count them as study days.
     studyDays: function () {
