@@ -236,11 +236,11 @@ or on the public site). Needs an account.
 | -------------------- | ------------------------------------------------------------------------------------- |
 | **Add**              | **Write a note** (below), or pick where files are from (WSJJ, Mine or none), then `.html` files up to 5 MB each |
 | **List**             | Newest lesson first, by month. A note's date is its lesson date, else the file's. **All · WSJJ · Mine** filters once any note is marked |
-| **Lesson notes**     | Built with `scripts/note_kit.py`, drawn as raume screens: Grammar, Conversation, Vocabulary, Practice, Watch out, Reference, always in that order and colour. Word lists and practice fold; tap the Japanese for romaji |
+| **Lesson notes**     | Older notes drawn as raume screens: sections in order and colour, folding lists, tap the Japanese for romaji. **⋯** › **Convert to Written Note** makes one an ordinary note I can edit (asks first, can't be undone) |
 | **Reading bar**      | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** hide those lines |
 | **Edit**             | Every line becomes editable, with ⊖ to delete a row. **Done** saves, **Cancel** puts it back |
 | **Search all notes** | The field over the list searches every note (offline too) and carries into the note I open |
-| **⋯ on a note**      | **Add words to Practice**, **Print**, **Mark as**, **Rename**, **Lesson date**, **Replace**, **Delete** (asks first) |
+| **⋯ on a note**      | **Add words to Practice**, **Print**, **Mark as**, **Rename**, **Lesson date**, **Replace**, **Convert to Written Note**, **Delete** (asks first) |
 | **Linked words**     | A word that's in raume's tables has a dotted underline; tap it for its reading, meaning and speaker, and **Open in Vocabulary** for its row, lit for a moment, with **‹ Notes** back to the same place. Numbers, times, dates, particles and words I already know stay plain |
 | **Print**            | The note alone on A4, or Save as PDF from the print sheet (on iPhone, Share › Print, then Save to Files). Every section and fold open, nothing covered, section colours kept, always light; rows and headings never split across pages |
 | **Other HTML**       | Older lesson-kit pages are drawn the same way; anything else shows as written, in a sealed frame where nothing runs |
@@ -268,19 +268,6 @@ or on the public site). Needs an account.
   changes wait on the device.
 - Reading it adds furigana on words raume knows and a speaker on each
   Japanese line; to-dos tick, toggles open and wide tables scroll sideways.
-
-</details>
-
-<details>
-<summary><b>Writing a lesson note</b></summary>
-
-- A lesson file builds its sections from the kit and calls `render()` with
-  the lesson's date, which names the note ("Tue 24 Nov 2026"):
-  `python3 private-notes/2026-11-24.py`.
-- The kit checks furigana and romaji and lists each word once.
-- A class note (WSJJ) has no word lists: the kit writes every word of the
-  lesson to a `.csv` beside it, for **Import a list** into that class's table.
-- Lesson files stay in gitignored `private-notes/`.
 
 </details>
 

@@ -2917,9 +2917,26 @@ async function main() {
     const tspot = document.createElement("p");
     host.appendChild(tspot);
     const trd = ne.showWritten(tfile, tspot);
-    check("...read in a sideways-scrolling holder, with furigana and a speaker in a cell with Japanese", !!trd.querySelector(".rw-tbl > table th ruby rt")
-      && trd.querySelectorAll("th .rw-say, td .rw-say").length === 1);
+    check("...read in a sideways-scrolling holder, with furigana, and no speaker on the header row", !!trd.querySelector(".rw-tbl > table th ruby rt")
+      && trd.querySelectorAll("th .rw-say, td .rw-say").length === 0);
     check("...and saved without its holder", !/rw-tbl|rw-say/.test(ne.__testHooks.serialize(trd)) && /<table><thead>/.test(ne.__testHooks.serialize(trd)));
+    // A lesson note converted to a written one (⋯ › Convert to Written Note).
+    const lesson = '<!doctype html><html><head><meta name="raume-note" content="lesson"></head><body><article class="rn">' +
+      '<header class="rn-top"><p class="rn-eyebrow">Thu 26 Nov 2026</p><h1>に or で</h1><p class="rn-desc">Where things happen.</p></header>' +
+      '<section class="rn-sec" data-tile="blue"><h2 class="rn-sec-head"><span class="rn-sec-num">1</span><span>Particles</span><span class="rn-sub">Grammar</span></h2>' +
+      '<div class="rn-list rn-one"><div class="rn-r"><div class="rn-lead rn-em">☕</div><div class="rn-st rn-ans"><div class="rn-jp">きっさてん<span class="particle">で</span> たべます</div>' +
+      '<div class="rn-ro">kissaten de tabemasu</div><div class="rn-en">I eat at a café <span class="rn-note">· where</span></div></div></div>' +
+      '<div class="rn-r"><div class="rn-lead rn-em">🏫</div><div class="rn-st rn-ans"><div class="rn-jp">がっこう<span class="particle">に</span> いきます</div><div class="rn-ro">gakkō ni ikimasu</div><div class="rn-en">I go to school</div></div></div></div>' +
+      '<div class="rn-tips"><div class="rn-tip"><span class="rn-dot">ー</span><div>Long vowel.<div class="rn-ex"><span class="rn-ex-jp">テーブル</span><span class="rn-ex-ro">tēburu</span><span class="rn-ex-en">table</span></div></div></div></div>' +
+      '</section></article></body></html>';
+    const conv = window.RaumeStudy.notes.__testHooks.writtenHtml(lesson, "Thu 26 Nov 2026");
+    const cdoc = new window.DOMParser().parseFromString(conv.html, "text/html");
+    check("a lesson note converts to a written one: named by its topic, sections as headings, rows as a table, particles blue, tips with their examples",
+      ne.isWritten(cdoc) && conv.title === "に or で" && !cdoc.querySelector("article h1") && cdoc.querySelector("article h2").textContent === "Particles"
+      && cdoc.querySelectorAll("tbody tr").length === 2 && cdoc.querySelector("th").textContent === "Japanese"
+      && !!cdoc.querySelector('td b span.rw-c[data-c="blue"]') && !/kissaten|Grammar|Thu 26/.test(cdoc.body.innerHTML)
+      && /tēburu/.test(cdoc.querySelector("li ul li").textContent) && !cdoc.querySelector("[class^=rn], [class*=' rn']"));
+    check("...and a written note isn't converted again", window.RaumeStudy.notes.__testHooks.writtenHtml(conv.html, "x") === null);
     trd.remove();
     const fc = ne.__testHooks.fromClipboard;
     check("pasting keeps a table: copied from a page or note, or a spreadsheet's tab-separated lines", /<table><thead><tr><th>a<\/th>/.test(fc('<meta charset="utf-8"><table><tr><td style="x">a</td></tr><tr><td>b</td></tr></table>', "a\nb") || "")
