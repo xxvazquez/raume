@@ -52,9 +52,10 @@ jobs:
           cp -R index.html notes-frame.html manifest.webmanifest favicon.png sw.js .nojekyll \
             LICENSE.md LICENSE-CONTENT.md NOTICE \
             audio css data fonts icons js vendor _site/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true # keep .nojekyll
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
