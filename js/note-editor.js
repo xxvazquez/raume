@@ -231,8 +231,9 @@ window.RaumeStudy.noteEditor = (function () {
     wrapTables(body);
     addFurigana(body);
     body.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
-    // One speaker per block with Japanese in it, at its end.
-    body.querySelectorAll("p, h1, h2, h3, li, blockquote > p, .rw-tg-h, th, td").forEach(function (b) {
+    // One speaker per line of Japanese, at its end -- not on headings or a
+    // table's header, which name what's under them.
+    body.querySelectorAll("p, li, blockquote > p, .rw-tg-h, td").forEach(function (b) {
       if (b.closest("pre") || b.querySelector("p, li") || !JAPANESE.test(b.textContent)) return;
       var btn = document.createElement("button");
       btn.type = "button";
@@ -1140,6 +1141,7 @@ window.RaumeStudy.noteEditor = (function () {
     isWritten: isWritten,
     showWritten: showWritten,
     fileHtml: fileHtml,
+    cleanHtml: function (html) { return clean(html).innerHTML; },
     __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS, fromClipboard: fromClipboard,
       setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret }
   };

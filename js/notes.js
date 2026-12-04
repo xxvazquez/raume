@@ -69,6 +69,7 @@ window.RaumeStudy.notes = (function () {
     rename: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.3 3.7 14.3 5.7 6 14H4v-2z"/></svg>',
     date: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="13" height="12" rx="2"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>',
     replace: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a6 6 0 0 1 10.3-4.2L15 6.5M15 2.8v3.7h-3.7M15 9a6 6 0 0 1-10.3 4.2L3 11.5M3 15.2v-3.7h3.7"/></svg>',
+    convert: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.2H4.5V1.8h6l3 3v3"/><path d="M10.5 1.8v3h3"/><path d="M14.4 10.4l1.6 1.6-4.3 4.3H10.1v-1.6z"/></svg>',
     print: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>',
     practice: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
     delete: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10M7.6 8v4.5M10.4 8v4.5"/></svg>'
@@ -413,6 +414,150 @@ window.RaumeStudy.notes = (function () {
       });
     })(root);
     return root;
+  }
+
+  // ---------------------------------------------------------------------
+  // A lesson note made a written note (⋯ › Convert to Written Note): the
+  // same lesson in the editor's own blocks, so every part of it can be
+  // changed. Sections become headings; every list and word list a table
+  // (Japanese | English, or the list's own columns); tips a bulleted list;
+  // explainer cards callouts; formulas a list. Particles keep their blue,
+  // ✓ / ✗ their colours, a frequency meter becomes ●●●○○. Romaji goes --
+  // furigana and kana carry the reading -- except beside a tip's examples,
+  // which are often about the sound (テーブル tēburu). A section's
+  // subtitle and the date line go too: the note's own date says it.
+  // Anything the converter doesn't know keeps its text.
+  // ---------------------------------------------------------------------
+  function meter(svg) {
+    var on = Array.prototype.filter.call(svg.querySelectorAll("rect"), function (r) { return /^#7aa860$/i.test(r.getAttribute("fill") || ""); }).length;
+    var all = svg.querySelectorAll("rect").length || 5;
+    return new Array(on + 1).join("●") + new Array(all - on + 1).join("○");
+  }
+  function inl(el) {
+    if (!el) return "";
+    return Array.prototype.map.call(el.childNodes, function (n) {
+      if (n.nodeType === 3) return esc(n.nodeValue);
+      if (n.nodeType !== 1) return "";
+      var tag = n.localName, c = n.classList;
+      if (tag === "rt" || tag === "rp") return "";
+      if (tag === "svg") return meter(n);
+      if (tag === "br") return "<br>";
+      if (c.contains("particle")) return '<b><span class="rw-c" data-c="blue">' + inl(n) + "</span></b>";
+      if (c.contains("rn-x")) return '<span class="rw-c" data-c="clay">' + inl(n) + "</span>";
+      if (c.contains("rn-ok")) return '<span class="rw-c" data-c="green">' + inl(n) + "</span>";
+      if (c.contains("rn-slot") || tag === "u") return "<u>" + inl(n) + "</u>";
+      if (c.contains("rn-hl") || tag === "b" || tag === "strong") return "<b>" + inl(n) + "</b>";
+      if (tag === "i" || tag === "em") return "<i>" + inl(n) + "</i>";
+      if (c.contains("rn-note")) return inl(n);
+      return inl(n);
+    }).join("");
+  }
+  function trimmed(html) { return String(html).replace(/^(\s|<br>)+|(\s|<br>)+$/g, ""); }
+  function leadOf(row) {
+    var lead = row.querySelector(":scope > .rn-lead");
+    if (!lead) return "";
+    var t = trimmed(lead.classList.contains("rn-num") ? inl(lead) + "." : inl(lead));
+    return t ? (/\p{Extended_Pictographic}|●|○/u.test(t) ? t : "<b>" + t + "</b>") + " " : "";
+  }
+  function table(head, rows) {
+    return "<table><thead><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "</tbody></table>";
+  }
+  function stJp(st) { return trimmed(inl(st.querySelector(".rn-jp"))); }
+  function stEn(st) { return trimmed(inl(st.querySelector(".rn-en"))); }
+  function stCell(st) { var jp = stJp(st), en = stEn(st); return jp && en ? jp + "<br>" + en : jp || en; }
+  // A list: one stack a row reads Japanese | English; two or more give a
+  // column each (under the list's own header), the English under its line.
+  function listTable(list) {
+    var hdr = list.querySelector(":scope > .rn-hdr");
+    var rows = Array.prototype.filter.call(list.querySelectorAll(":scope > .rn-r"), function (r) { return !r.classList.contains("rn-hdr"); });
+    var width = Math.max.apply(null, rows.map(function (r) { return r.querySelectorAll(":scope > .rn-st").length; }).concat([1]));
+    if (width === 1 && rows.length === 1) {
+      var only = rows[0].querySelector(":scope > .rn-st");
+      return "<p>" + leadOf(rows[0]) + (only ? stCell(only) : "") + "</p>";
+    }
+    if (width === 1) {
+      return table(["Japanese", "English"], rows.map(function (r) {
+        var st = r.querySelector(":scope > .rn-st");
+        return [leadOf(r) + (st ? stJp(st) : ""), st ? stEn(st) : ""];
+      }));
+    }
+    var head = hdr ? Array.prototype.slice.call(hdr.children, 1).map(function (h) { return trimmed(inl(h)); }) : [];
+    while (head.length < width) head.push("");
+    return table(head.slice(0, width), rows.map(function (r) {
+      var cells = Array.prototype.map.call(r.querySelectorAll(":scope > .rn-st"), stCell);
+      while (cells.length < width) cells.push("");
+      cells[0] = leadOf(r) + cells[0];
+      return cells;
+    }));
+  }
+  function tilesTable(list) {
+    return table(["Japanese", "English"], Array.prototype.map.call(list.querySelectorAll(".rn-tile"), function (t) {
+      var ic = t.querySelector(".rn-ic"), st = t.querySelector(".rn-st");
+      return [(ic ? trimmed(inl(ic)) + " " : "") + (st ? stJp(st) : ""), st ? stEn(st) : ""];
+    }));
+  }
+  function tipItem(tip) {
+    var dot = tip.querySelector(".rn-dot, .rn-lead"), body = tip.querySelector(":scope > div:last-child");
+    if (!body || body === dot) return "";
+    var text = body.cloneNode(true);
+    text.querySelectorAll(".rn-ex").forEach(function (x) { x.remove(); });
+    var ex = Array.prototype.map.call(body.querySelectorAll(".rn-ex"), function (x) {
+      var ro = x.querySelector(".rn-ex-ro"), en = trimmed(inl(x.querySelector(".rn-ex-en")));
+      return "<li>" + trimmed(inl(x.querySelector(".rn-ex-jp"))) + (ro && ro.textContent.trim() ? " " + esc(ro.textContent.trim()) : "") + (en ? " · " + en : "") + "</li>";
+    }).join("");
+    if (ex) ex = "<ul>" + ex + "</ul>";
+    var d = dot ? trimmed(inl(dot)) : "";
+    return "<li>" + (d ? "<b>" + d + "</b> " : "") + trimmed(inl(text)) + ex + "</li>";
+  }
+  function writtenBlocks(el, out) {
+    Array.prototype.forEach.call(el.children, function (n) {
+      var c = n.classList, tag = n.localName;
+      if (c.contains("rn-eyebrow") || tag === "h1") return;
+      if (c.contains("rn-sec-head")) { out.push("<h2>" + trimmed(inl(n.children[1] || n)) + "</h2>"); return; }
+      if (/^h[1-4]$/.test(tag)) { var h = trimmed(inl(n)); if (h) out.push("<" + (tag === "h4" ? "h3" : tag) + ">" + h + "</" + (tag === "h4" ? "h3" : tag) + ">"); return; }
+      if (c.contains("rn-list")) { out.push(listTable(n)); return; }
+      if (c.contains("rn-tiles")) { out.push(tilesTable(n)); return; }
+      if (c.contains("rn-tips")) { out.push("<ul>" + Array.prototype.map.call(n.querySelectorAll(".rn-tip"), tipItem).join("") + "</ul>"); return; }
+      if (c.contains("rn-tip")) { out.push("<ul>" + tipItem(n) + "</ul>"); return; }
+      if (c.contains("rn-formula")) {
+        out.push("<ul>" + Array.prototype.map.call(n.querySelectorAll(".rn-fl"), function (fl) {
+          var lab = trimmed(inl(fl.querySelector(".rn-lab"))), fe = trimmed(inl(fl.querySelector(".rn-fe")));
+          return "<li>" + (lab ? "<b>" + lab + "</b> " : "") + trimmed(inl(fl.querySelector(".rn-fj"))) + (fe ? " · " + fe : "") + "</li>";
+        }).join("") + "</ul>");
+        return;
+      }
+      if (c.contains("rn-card") && n.querySelector(".rn-kind")) {
+        var sub = trimmed(inl(n.querySelector(".rn-kind-sub")));
+        out.push('<div class="rw-co"><p><b>' + trimmed(inl(n.querySelector(".rn-kind"))) + "</b>" + (sub ? " · " + sub : "") + "</p>" +
+          Array.prototype.map.call(n.querySelectorAll(".rn-st"), function (st) { return "<p>" + stCell(st) + "</p>"; }).join("") + "</div>");
+        return;
+      }
+      if (c.contains("rn-st")) { var s = stCell(n); if (s) out.push("<p>" + s + "</p>"); return; }
+      if (tag === "p" || !n.children.length || !n.querySelector("div, p, section, header, h1, h2, h3, h4, ul, ol, table")) {
+        var t = trimmed(inl(n));
+        if (t) out.push("<p>" + t + "</p>");
+        return;
+      }
+      writtenBlocks(n, out);
+    });
+    return out;
+  }
+  // A whole note as a written one -- { title, html } -- or null when it's
+  // already written. A lesson's topic (its h1) becomes the note's name, so
+  // the page reads name, then where it's from and its date, then the
+  // lesson; a note without one keeps its name.
+  function writtenHtml(html, title) {
+    var doc = parse(html);
+    if (writer.isWritten(doc)) return null;
+    if (isKitOriginal(doc)) fromKit(doc);
+    var lesson = doc.querySelector("article.rn");
+    var h1 = lesson && lesson.querySelector(".rn-top h1");
+    var topic = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "";
+    if (topic) title = topic.slice(0, 200);
+    var body = lesson ? writtenBlocks(cleanLesson(doc), []).join("") : doc.body.innerHTML;
+    return { title: title, html: writer.fileHtml(title, writer.cleanHtml(body)) };
   }
   var study = (function () {
     var d = { english: true, furigana: true, quiz: false };
@@ -1726,6 +1871,28 @@ window.RaumeStudy.notes = (function () {
       });
     });
   }
+  // Replaces the note with its written version (writtenHtml), kept under
+  // the same date and mark; it opens as a written note right away.
+  function convert(note) {
+    shared.confirmSheet({
+      title: "Convert “" + titleOf(note) + "” to a written note?",
+      message: "Everything in it becomes editable. Its sections, tap-for-romaji and Quiz are replaced by plain headings and tables. This can’t be undone.",
+      confirm: "Convert",
+      onConfirm: function () {
+        noteHtml(note.id).then(function (rec) {
+          var to = writtenHtml(rec.html, note.title);
+          if (!to) return;
+          return saveWritten(note, to.title, to.html).then(function () {
+            flash = null;
+            if (openId === note.id) rerender();
+          });
+        }).catch(function (err) {
+          flash = { text: "Couldn’t convert it — " + problem(err), error: true };
+          rerender();
+        });
+      }
+    });
+  }
   function remove(note) {
     shared.confirmSheet({
       title: "Delete “" + titleOf(note) + "”?",
@@ -1937,7 +2104,7 @@ window.RaumeStudy.notes = (function () {
       menuItem("practice", "Add words to Practice", false, true) + menuItem("print", "Print") +
       '<p class="notes-menu-head" role="presentation">Mark as</p>' +
       MARK_ORDER.map(function (k) { return markItem(k, note); }).join("") +
-      menuItem("rename", "Rename") + menuItem("date", "Lesson date") + menuItem("replace", "Replace with a new file") + menuItem("delete", "Delete", true) +
+      menuItem("rename", "Rename") + menuItem("date", "Lesson date") + menuItem("replace", "Replace with a new file") + menuItem("convert", "Convert to Written Note", false, true) + menuItem("delete", "Delete", true) +
       "</div></div></div></div>" +
       // The title; where it's from (its mark) and its date sit in one grey
       // line under it. Renaming is ⋯ › Rename -- a pencil on the title read
@@ -1971,6 +2138,7 @@ window.RaumeStudy.notes = (function () {
         hostEl.querySelectorAll("#notesEdit, #notesQuiz, #notesFindBtn, [data-study], [data-lesson-only]").forEach(function (el) { el.hidden = false; });
         showLesson(doc, status);
       } else {
+        hostEl.querySelector('[data-note-action="convert"]').hidden = false;
         showInFrame(rec.html, status);
       }
     }, function (err) {
@@ -2115,7 +2283,7 @@ window.RaumeStudy.notes = (function () {
         closeMenu(el);
         var note = findNote(openId);
         if (!note) return;
-        ({ rename: rename, date: redate, replace: replace, delete: remove, practice: practiceSheet, print: printNote })[el.dataset.noteAction](note);
+        ({ rename: rename, date: redate, replace: replace, convert: convert, delete: remove, practice: practiceSheet, print: printNote })[el.dataset.noteAction](note);
       }
     });
   }
@@ -2140,6 +2308,7 @@ window.RaumeStudy.notes = (function () {
   return {
     render: render,
     __testHooks: {
+      writtenHtml: writtenHtml,
       cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.

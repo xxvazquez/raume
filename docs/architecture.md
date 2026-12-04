@@ -247,7 +247,8 @@ own saves are the exception, below).
   a `url(…)`) — scripts, styles, `style=""`, `on*`, links, images and
   embeds go. Its look is `.rn` in `css/site.css`; its study controls
   (`raume-notes-study` in `localStorage`), tap-to-reveal and tap-to-hear
-  (`shared.speech`) are `notes.js`.
+  (`shared.speech`) are `notes.js`. Lesson notes are no longer made (see
+  Converting below); the reader stays for the ones not converted yet.
 - **Written notes** — `js/note-editor.js` (`RaumeStudy.noteEditor`,
   loaded before `notes.js`). Notes › Add › Write a note inserts a row
   (`source` `mine`, today's date) and opens it in the editor; a written
@@ -280,32 +281,24 @@ own saves are the exception, below).
   and measure it; the frame is sized to the note through a constructed
   stylesheet (no `style=""`). From `file://` the frame can't be reached, and
   the reader says so.
-- **Writing lesson notes** — `scripts/note_kit.py` (components: `stack`,
-  `lst`, `tiles`, `tip(s)` — `tip(mark, rule, ex=[(jp, romaji, english), ok(…), …])`,
-  the rule kept short and each example on its own line — `two`, `formula`, `kinds`, `slot`, `cols2`,
-  `section`, the position pictograms in `PICT`; `render(out, date, title,
-  desc, sections)`). Every note has one shape: `section(kind, …)` takes a
-  kind from `OUTLINE` — grammar, conversation, vocabulary, practice, watch,
-  reference — which fixes its place, colour and the word in its header;
-  `render()` orders and numbers the sections. Japanese is written as raume's
-  own words are: `漢字(かんじ)` for furigana, `[は]` for a particle (`r()` /
-  `p()` in an f-string). Before writing, `render()` checks every Japanese
-  line — furigana on each kanji, and the romaji spells the kana (Hepburn,
-  particles は / へ / を as wa / e / o, ō = ou = oo) — and stops with a list
-  of problems; `stack(..., check=False)` exempts one line and
-  `tip(..., check=False)` a tip's examples (digits: 7じ is shichiji). It also stops on
-  any kanji outside raume's 102 N5 kanji (read from the N5 Kanji tables in
-  `data/vocabulary.js`) — those words are written in kana. It also stops
-  on a word listed in two word lists (`tiles`): a class note lists each
-  word once, so it reviews at a glance. The kit's docstring holds the
-  house rules every note follows (one shape, no word lists, each thing said
-  once, no arrows — pairs are two columns, no drawings -- an emoji leads a row where it helps, and the one drawn lead is `BARS`, the always-to-never frequency meter, no empty
-  tips, consistent spelling, sentence romaji capitalised with a full stop,
-  meanings split by commas); `render()` stops on the ones it can check. A lesson note is
-  named by its date — "Sat 21 Nov 2026" (`lesson_name`; notes saved earlier as "Sat, Nov 21st 2026" count too, and the app shows either as the device writes dates) — in its
-  `<title>` and eyebrow; `title` is the lesson's topic, shown over the
-  description. Lesson files are personal content: they live in
-  `private-notes/` (gitignored) or outside the repo, never in Git.
+- **Converting to a written note** — ⋯ › Convert to Written Note
+  (`convert` / `writtenHtml` in `notes.js`) replaces a lesson note, an
+  older lesson page or any other HTML note with a written note under the
+  same row (date and mark kept; a lesson's topic, its `h1`, becomes the
+  note's name), saved through `saveWritten`. A lesson
+  maps onto the editor's blocks (`writtenBlocks`): section heads → `h2`
+  (subtitle, date line and topic dropped from the body), `.rn-h3` → `h3`, each `.rn-list` /
+  `.rn-tiles` → a `table` (Japanese | English, or one column per stack
+  under the list's own header, the English under its line), tips → `ul`
+  (examples a nested list, keeping their romaji), `.rn-formula` → `ul`, kind cards →
+  `div.rw-co`, a one-row list a paragraph; a lead glyph or particle is
+  bold, an emoji plain; particles → bold `span.rw-c[data-c=blue]`, `.rn-x` / `.rn-ok`
+  → clay / green, a `BARS` lead → `●●●○○`. Romaji elsewhere goes. Other HTML
+  goes through the editor's allowlist as it is. The result passes
+  `noteEditor.cleanHtml` before it's saved.
+- **Lesson notes are no longer made.** New class notes are written in the
+  app; `scripts/note_kit.py` (which built `article.rn` notes from
+  `private-notes/*.py`) is kept only for the files already there.
 
 ### Journal
 
