@@ -1831,6 +1831,29 @@ async function main() {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "vocabulary";
   })());
+  check("...as its own screen: only that table shows, under its back, counts, Study and filter", (() => {
+    const s = document.querySelector('.table-section[data-table="' + advId + '"]');
+    const others = [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')].filter(x => x !== s);
+    const box = s.querySelector(":scope > .tscreen");
+    return document.body.classList.contains("table-screen") && s.classList.contains("screen-open")
+      && others.every(x => x.classList.contains("page-hidden")) && !!s.querySelector(".tscreen-back")
+      && !!box && /words?/.test(box.querySelector(".tscreen-counts").textContent)
+      && /^Study (these \d+|this word)$/.test(box.querySelector(".tscreen-study").textContent)
+      && box.querySelectorAll(".tscreen-seg [data-sfilter]").length === 3 && !box.querySelector("[style]");
+  })());
+  check("its New filter hides known rows, and All brings them back", (() => {
+    const s = document.querySelector('.table-section[data-table="' + advId + '"]');
+    const row = s.querySelector("tbody tr[data-vocab-id]");
+    row.classList.add("known-row");
+    window.RaumeStudy.vocab.refreshTableScreen();
+    s.querySelector('.tscreen-seg [data-sfilter="new"]').click();
+    const hidden = s.dataset.stateFilter === "new" && window.getComputedStyle(row).display === "none"
+      && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0;
+    s.querySelector('.tscreen-seg [data-sfilter="all"]').click();
+    row.classList.remove("known-row");
+    window.RaumeStudy.vocab.refreshTableScreen();
+    return hidden && window.getComputedStyle(row).display !== "none";
+  })());
   const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;
   window.dispatchEvent(new window.Event("popstate"));
@@ -1838,6 +1861,8 @@ async function main() {
   window.location.hash = "";
   window.dispatchEvent(new window.Event("popstate"));
   check("an empty hash routes back to Vocabulary", document.body.dataset.activeSection === "vocabulary");
+  check("...and leaves the table's screen: the list is whole again, every table closed", !document.body.classList.contains("table-screen")
+    && ![...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')].some(x => x.classList.contains("page-hidden") || x.classList.contains("screen-open") || !x.classList.contains("collapsed")));
   window.location.hash = "#travel";
   window.dispatchEvent(new window.Event("popstate"));
   check("an old #travel link lands on Vocabulary", document.body.dataset.activeSection === "vocabulary");
@@ -2103,12 +2128,12 @@ async function main() {
       && row.querySelector("td.jp").getAttribute("aria-description") === "Known");
     check("a Known / Tricky row draws no glyph over the word's ::after, so tapping it still shows the romaji",
       !allCssRules.some(r => r.selectorText && /tr\.(known|tricky)-row/.test(r.selectorText) && r.selectorText.includes("jpword::after")));
-    check("Options › On the rows names Known, Tricky and Irregular, each with its swatch, then the + and ⋯ (one group, no Row icons group)", (() => {
+    check("Options › On the rows names Known, Tricky, Learning and Irregular, each with its swatch, then the + and ⋯ (one group, no Row icons group)", (() => {
       const heads = [...document.querySelectorAll("#optionsSheet .opt-head")].map(h => h.textContent);
       const g = [...document.querySelectorAll("#optionsSheet .opt-group")].find(x => (x.querySelector(".opt-head") || {}).textContent === "On the rows");
       const names = g ? [...g.querySelectorAll(".opt-legend-name")].map(n => n.textContent) : [];
       return !heads.includes("Row icons") && !heads.includes("Row colours")
-        && names.join() === "Known,Tricky,Irregular,Add to flashcards,Table menu" && g.querySelectorAll(".opt-swatch").length === 3;
+        && names.join() === "Known,Tricky,Learning,Irregular,Add to flashcards,Table menu" && g.querySelectorAll(".opt-swatch").length === 4;
     })());
     const ring = sec.querySelector(":scope > .section-head > .table-ring");
     const total = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === sec.dataset.table).rows.length;
@@ -2127,9 +2152,10 @@ async function main() {
     const off = document.body.classList.contains("no-progress-hl") && !hl.checked
       && !document.getElementById("optionsDot").hidden;
     hl.click();
-    check("Options › Highlight progress turns the green / amber off and on (a dot while off)", off
+    check("Options › Highlight progress turns the rows' state bars off and on (a dot while off)", off
       && !document.body.classList.contains("no-progress-hl") && document.getElementById("optionsDot").hidden
-      && allCssRules.some(r => r.selectorText && r.selectorText.includes("body:not(.no-progress-hl)") && r.selectorText.includes("tr.tricky-row")));
+      && allCssRules.some(r => r.selectorText && r.selectorText.includes("body:not(.no-progress-hl)") && r.selectorText.includes("td:first-child::before"))
+      && allCssRules.some(r => r.selectorText && r.selectorText.includes("tr[data-vocab-id].tricky-row") && r.style.getPropertyValue("--state-bar")));
     const irr = document.querySelector("#vocabulary tr.irregular-row td");
     const irrRule = allCssRules.find(r => r.selectorText === ".irregular-row td");
     check("an irregular row is red text with no wash", !!irr && !!irrRule && /var\(--irregular-ink\)/.test(irrRule.style.color)

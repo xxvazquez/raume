@@ -939,6 +939,32 @@ window.RaumeStudy.flashcards.views = (function () {
     }
   });
 
+  // Study these N on a Vocabulary table's screen: the words its filter
+  // shows join my flashcards if they aren't in yet (a paused word stays
+  // paused), then Practice opens on a round of them.
+  document.addEventListener("click", async function (event) {
+    var btn = event.target.closest && event.target.closest(".tscreen-study");
+    if (!btn || btn.disabled) return;
+    var V = window.RaumeStudy.vocab;
+    if (!hasActiveSession()) { V.showFlashcardsPage(); return; }
+    var section = btn.closest(".table-section");
+    var ids = section && V.screenStudyIds ? V.screenStudyIds(section) : [];
+    if (!ids.length) return;
+    var fresh = ids.filter(function (id) { return vocabState(id) === "none"; });
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+    try {
+      if (fresh.length) await addWords(fresh);
+      V.showFlashcardsPage();
+      if (!dashboard.startSessionForWords(ids)) rerender();
+    } catch (e) {
+      window.RaumeStudy.shared.failNotice("Couldn’t start studying this table", e);
+    } finally {
+      btn.classList.remove("is-busy");
+      btn.disabled = false;
+    }
+  });
+
   // Kept on the namespace root too, so dashboard.js (which redraws the
   // "Words to Review" table) can refresh the row toggles without importing
   // this whole module.
