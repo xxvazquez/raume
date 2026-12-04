@@ -6031,9 +6031,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-tile:focus { outline: 0; }
 .fc-mt-tile:focus-visible, .fc-mt-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--section); }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
-.fc-mt-right { background: color-mix(in srgb, var(--right) 16%, var(--paper)); color: var(--right-strong); cursor: default; }
+.fc-mt-right { background: var(--right-soft); color: var(--right-strong); cursor: default; }
 .fc-mt-gone { visibility: hidden; }
-.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 @media (prefers-reduced-motion: reduce) { .fc-mt-wrong { animation: none; } .fc-mt-tile { transition: none; } }
 /* Match's own tiles: taller on a tall phone (the board fills the screen
    rather than leaving its lower half empty), every word centred, the word
@@ -6222,10 +6222,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
 /* Once answered: the right choice clearly green, a wrong pick clearly red,
    the other two stepped back. */
-.fc-ls-choice.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); font-weight: 500; }
+.fc-ls-choice.fc-mt-right { background: var(--right-soft); color: var(--right-strong); font-weight: 500; }
 /* A wrong pick keeps its white and takes a coral ring: a coral wash over
    dark paper read as muddy brown. */
-.fc-ls-choice.fc-ls-chosen-wrong { background: var(--paper); color: var(--wrong-strong); box-shadow: inset 0 0 0 2px var(--wrong); }
+.fc-ls-choice.fc-ls-chosen-wrong { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 /* A mark as well as the colour, so right and wrong never rest on hue
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 36px; }
@@ -6316,12 +6316,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--group-ground); color: var(--ink); font: 400 22px/1 var(--font-ui); cursor: default;
 }
 .fc-kt-slot.fc-kt-filled { background: color-mix(in srgb, var(--section) 12%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section) 30%, transparent); cursor: pointer; }
-.fc-kt-right .fc-kt-slot { background: color-mix(in srgb, var(--right) 18%, var(--paper)); box-shadow: none; color: var(--right-strong); }
-.fc-kt-wrong .fc-kt-slot { background: color-mix(in srgb, var(--wrong) 16%, var(--paper)); box-shadow: none; }
+.fc-kt-right .fc-kt-slot { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
+.fc-kt-wrong .fc-kt-slot { background: var(--wrong-soft); box-shadow: none; color: var(--wrong-strong); }
 /* Shown after a miss: the right kana fill the slots, in the right answer's
    green, and the tiles I misplaced keep a coral wash in the bank. */
-.fc-kt-slots.fc-ans-in .fc-kt-slot { background: color-mix(in srgb, var(--right) 18%, var(--paper)); box-shadow: none; color: var(--right-strong); }
-.fc-kt-tile.fc-kt-tile-wrong:disabled { opacity: 1; background: color-mix(in srgb, var(--wrong) 16%, var(--paper)); color: var(--wrong-strong); box-shadow: none; }
+.fc-kt-slots.fc-ans-in .fc-kt-slot { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
+.fc-kt-tile.fc-kt-tile-wrong:disabled { opacity: 1; background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 .fc-kt-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 .fc-kt-answer { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 0; }
 .fc-kt-written { font: 400 var(--game-answer)/1.5 var(--font-jp); color: var(--ink); }
@@ -6361,8 +6361,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   border-radius: var(--radius-tile); background: var(--group-ground);
 }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
-.fc-sb-right { background: color-mix(in srgb, var(--right) 16%, var(--paper)); }
-.fc-sb-wrong { background: color-mix(in srgb, var(--wrong) 14%, var(--paper)); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-sb-right { background: var(--right-soft); }
+.fc-sb-wrong { background: var(--wrong-soft); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
   appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
@@ -6412,7 +6412,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-blank.fc-sp-filled { border-color: color-mix(in srgb, var(--particle) 45%, transparent); }
 .fc-sp-blank::after { content: ""; position: absolute; inset: -6px; }
 .fc-sp-blank:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
-.fc-sp-blank.fc-sp-right { border-color: transparent; background: color-mix(in srgb, var(--right) 20%, var(--paper)); color: var(--right-strong); }
+.fc-sp-blank.fc-sp-right { border-color: transparent; background: var(--right-soft); color: var(--right-strong); }
 .fc-sp-blank:disabled { cursor: default; }
 /* A wrong pick inside its corrected blank, before the right particle:
    smaller, coral, struck through -- in the line, so it never meets the
@@ -6510,8 +6510,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-bucket-table { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .fc-ss-bucket-table .set-tile { width: 22px; height: 22px; border-radius: 6px; margin: 0; padding: 4px; box-sizing: border-box; }
 .fc-ss-bucket-table .set-tile svg { width: 100%; height: 100%; }
-.fc-ss-bucket.fc-mt-right { background: color-mix(in srgb, var(--right) 24%, var(--paper)); color: var(--right-strong); }
-.fc-ss-bucket.fc-mt-wrong { background: color-mix(in srgb, var(--wrong) 20%, var(--paper)); color: var(--wrong-strong); }
+.fc-ss-bucket.fc-mt-right { background: var(--right-soft); color: var(--right-strong); }
+.fc-ss-bucket.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); }
 .fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
 /* A coloured bin keeps its group's colour once answered -- a coral or sage
    fill would blur into terracotta and red -- and says right / wrong with
@@ -6636,9 +6636,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   border-radius: inherit; background: var(--fb-wash, transparent); clip-path: ellipse(0 0 at 50% 50%);
   animation: fc-fb-wash var(--dur-slow) var(--ease-decel) forwards;
 }
-.fc-fb.fc-mt-right { --fb-wash: color-mix(in srgb, var(--right) 24%, var(--paper)); }
-.fc-fb.fc-mt-wrong { --fb-wash: color-mix(in srgb, var(--wrong) 20%, var(--paper)); }
-.fc-fb.fc-ls-chosen-wrong { --fb-wash: transparent; }
+.fc-fb.fc-mt-right { --fb-wash: var(--right-soft); }
+.fc-fb.fc-mt-wrong { --fb-wash: var(--wrong-soft); }
+.fc-fb.fc-ls-chosen-wrong { --fb-wash: var(--wrong-soft); }
 .fc-fb.fc-mt-wrong, .fc-fb.fc-ls-chosen-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-fb-press { animation: fc-fb-press var(--dur-feedback) var(--ease-spring); }
 .fc-fb-ring { animation: fc-fb-ring var(--dur-slow) var(--ease-out) forwards; }
@@ -7306,7 +7306,7 @@ mark.fc-diff-you {
   text-decoration-color: var(--wrong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 500;
 }
 mark.fc-diff-co {
-  background: color-mix(in srgb, var(--right) 16%, var(--paper)); color: inherit;
+  background: var(--right-soft); color: inherit;
   border-radius: 4px; padding: 0 1px; font-weight: inherit; box-shadow: none;
 }
 /* "That's the reading -- type the English meaning": the answer was right in

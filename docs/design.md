@@ -1458,9 +1458,12 @@ in answer to a tap; colour only means right, wrong or the section. A tile
 scales to .97 while pressed. Once answered, the right tile's sage wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws
 itself in its top-right corner — with a springy .95 press if it was my pick,
-or a sage ring pulsing to 2px if I picked another; a wrong pick keeps its white
-and takes a 2px coral ring (a coral wash over dark paper read as muddy
-brown), with a firmer decaying shake (8px) and a drawn ✕. The other two step back to
+or a sage ring pulsing to 2px if I picked another; a wrong pick takes the
+same `--wrong-soft` wash and `--wrong-strong` text every game uses for a
+wrong answer (dark mode has its own tuned pair, never a mix over the
+paper), with a firmer decaying shake (8px) and a drawn ✕. Every game's
+right and wrong states are that one pair: `--right-soft` / `--right-strong`
+and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕. The other two step back to
 45%. The English under a word and the explanation line rise 4px into place;
 the counter's number rolls up. In the pick-one games a white capsule of five
 6px dots sits before the counter: each right answer in a row fills one in the
