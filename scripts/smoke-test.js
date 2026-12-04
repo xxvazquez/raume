@@ -4706,9 +4706,12 @@ async function main() {
       && /^26\/30$/.test(journey.querySelectorAll(".fc-journey-val")[2].textContent)
       && /\/208$/.test(journey.querySelectorAll(".fc-journey-val")[0].textContent)
       && journey.querySelectorAll(".fc-stat-tile").length === 3);
-    const kanaCard = panel.querySelector(".fc-dash-kana .fc-kj-count");
-    check("the Kana card counts the same 208 basic kana as the Kana started figure",
-      !!kanaCard && / of 208 started/.test(kanaCard.textContent));
+    const kanaScripts = [...panel.querySelectorAll(".fc-dash-kana .fc-kana-script")];
+    const kanaOf = s => Number((s.querySelector(".fc-kj-count").textContent.match(/of (\d+)/) || [])[1]);
+    check("the Kana card splits the same 208 basic kana into Hiragana and Katakana, each with its bar, under what's to study now (not the Journey's total again)",
+      kanaScripts.map(s => s.querySelector(".fc-jlpt-name").textContent).join() === "Hiragana,Katakana"
+      && kanaOf(kanaScripts[0]) + kanaOf(kanaScripts[1]) === 208 && kanaScripts.every(s => s.querySelector(".fc-progress, [role=progressbar], .fc-bar"))
+      && /to study now$/.test(panel.querySelector(".fc-dash-kana > .fc-kj-row .fc-kj-count").textContent));
     // JLPT levels: words only, each once. A class-table copy of a word (same
     // reading and meaning, its own id) and a sentence add nothing.
     const n5Total = () => {

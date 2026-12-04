@@ -1309,26 +1309,31 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       }).join("") + "</div>";
   }
   // --- Dashboard: Kana ---
-  // Every basic kana started (a sage bar, like Kanji) -- the same count as
-  // the Kana started figure and the Hiragana / Katakana awards, so the
-  // screen never shows two different kana totals -- and how many a session
-  // of the chosen groups would hold now.
+  // The Journey card already gives every basic kana started, so this card
+  // says what it can't: how many a session of the chosen groups would hold
+  // now, then Hiragana and Katakana each with its own sage bar (side by
+  // side on a wide window) -- the same basic kana as the Kana started
+  // figure and the Hiragana / Katakana awards.
   function kanaCardHtml(now) {
     var kana = window.RaumeStudy.flashcards.kana;
-    if (!kana || !kana.summary) return "";
-    var k = kana.summary(now);
-    if (kana.scriptProgress) {
-      var all = ["hiragana", "katakana"].map(kana.scriptProgress);
-      k = { started: all[0].started + all[1].started, total: all[0].total + all[1].total, toStudy: k.toStudy };
-    }
-    if (!k.total) return "";
+    if (!kana || !kana.summary || !kana.scriptProgress) return "";
+    var toStudy = kana.summary(now).toStudy;
+    var scripts = [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (s) {
+      var p = kana.scriptProgress(s[0]);
+      return { name: s[1], started: p.started, total: p.total };
+    });
+    if (!scripts[0].total && !scripts[1].total) return "";
     return '<div class="fc-viz-card fc-viz-wide fc-dash-kana">' + vizTitle("Kana") +
-      '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + k.started + "</b> of " + k.total + " started" +
-      (k.toStudy ? '<span class="fc-kj-sub">' + k.toStudy + " to study now</span>" : "") + "</span>" +
+      '<div class="fc-kj-row"><span class="fc-kj-count">' +
+      (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span>" +
       // Secondary even with kana to study: Study now is the screen's one
       // filled button.
-      '<button type="button" class="fc-btn" data-dash-go="kana">' + (k.toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
-      progressBarHtml(k.started, k.total, k.started + " of " + k.total + " kana started") + "</div>";
+      '<button type="button" class="fc-btn" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
+      '<div class="fc-kana-scripts">' + scripts.map(function (s) {
+        return '<div class="fc-kana-script"><div class="fc-kj-row"><span class="fc-jlpt-name">' + s.name + "</span>" +
+          '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " started</span></div>" +
+          progressBarHtml(s.started, s.total, s.name + ": " + s.started + " of " + s.total + " started") + "</div>";
+      }).join("") + "</div></div>";
   }
   // The Puzzles / Games / Kana / Kanji cards' buttons: to that tab, or the
   // Kanji section.

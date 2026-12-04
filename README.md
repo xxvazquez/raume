@@ -480,7 +480,7 @@ Under **Details**:
 - Card progress, reviews this week, due in the next 7 days.
 - **Trends** — the last 90 days against my year: reviews a day, recall, study
   days a week. Shows once there are 120 days of history.
-- **Kana** — every basic kana started, and how many to study now.
+- **Kana** — how many to study now, and Hiragana and Katakana started.
 - **Puzzles** and **Games** — results, this week, the last three,
   **See stats**.
 - **Kanji** and **JLPT levels** — each level's words and how many are Known
