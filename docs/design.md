@@ -1554,7 +1554,9 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   (13px semibold), the count under it at 20px in ink and tabular figures
   ("16/20", "Nothing due", "No new words", "Off"), a small ✓ in the ring's
   colour once closed — never a colour change for closed. Under them one row
-  (`.fc-now-row`): a grey line — "4 cards to study" / "Next review in 8
+  (`.fc-now-row`): a grey line — "4 cards to review" / "14 new cards" /
+  "4 to review · 14 new" (reviews and new cards named apart, so it never
+  contradicts Review's "Nothing due") / "Next review in 8
   minutes" / "All rings closed" / "Nothing due — learn new words or play" —
   and Study now trailing (disabled in place when there's nothing). On the
   day's first visit the arcs draw up from nothing (700ms ease-out, 80ms
