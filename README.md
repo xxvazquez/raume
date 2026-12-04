@@ -671,9 +671,10 @@ Nothing here touches my flashcard schedule.
 
 ## Accounts and storage
 
-Practice starts by asking me to pick one of two modes; the two never mix. As a
-guest, **Sign in** (account menu, or the Notes page) opens a sheet over the
-screen I'm on. Cancel leaves the guest cards as they were.
+Signed out, Practice opens on **Sign in**, with **Use without an account** as
+a link at the foot for guest mode; the two modes never mix. As a guest,
+**Sign in** (account menu, or the Notes page) opens a sheet over the screen
+I'm on. Cancel leaves the guest cards as they were.
 
 |                            | **Guest**                     | **Signed in**                                                    |
 | -------------------------- | ----------------------------- | ---------------------------------------------------------------- |

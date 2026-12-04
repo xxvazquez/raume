@@ -1093,7 +1093,7 @@ async function main() {
     // (--paper, itself per-theme) with the --control-lift edge.
     return !!darkBlock && usesToken(".search-box", "paper") && usesToken(".search-box", "control-lift")
       && usesToken(".fc-answer-form input", "field-line")
-      && usesToken(".fc-auth-field input", "field-fill");
+      && usesToken(".fc-auth-group", "paper");
   })());
   check("all four rating buttons are tone-distinct (regression: Good and Easy used to share one color, Hard had none)", (() => {
     const ratings = ["again", "hard", "good", "easy"];
@@ -3417,6 +3417,7 @@ async function main() {
   })());
 
   document.querySelector('#siteNav .site-nav-link[data-page="flashcards"]').click();
+  let entryLayout = false;
   check("with sign-ups off (config.allowSignups false) the form offers Sign in only -- no Sign up link that would just error", (() => {
     // The page is seeded unconfigured (no auth form at all), so point it at a
     // placeholder project just long enough to render the form -- rendering
@@ -3426,6 +3427,11 @@ async function main() {
     cfg.allowSignups = false;
     window.RaumeStudy.flashcards.render();
     const off = !document.getElementById("fcAuthSwitch") && !!document.getElementById("fcEmail");
+    // With an account service, signing in leads: the fields as one grouped
+    // card, Sign in the filled button, guest mode a quiet link at the foot.
+    entryLayout = !!document.querySelector(".fc-entry .fc-auth-group #fcEmail")
+      && document.querySelector('#fcAuthForm button[type="submit"]').classList.contains("fc-btn-primary")
+      && document.getElementById("fcUseGuest").classList.contains("fc-auth-link");
     cfg.allowSignups = true;
     window.RaumeStudy.flashcards.render();
     const on = !!document.getElementById("fcAuthSwitch");
@@ -3433,11 +3439,11 @@ async function main() {
     window.RaumeStudy.flashcards.render();
     return off && on;
   })());
+  check("signed out with an account service, the entry screen leads with Sign in and keeps guest mode as a link", entryLayout);
   const guestBtn = document.getElementById("fcUseGuest");
   check("a \"Continue without an account\" option is offered alongside signing in", !!guestBtn);
-  // The guest path is the gently preferred one: its button is the screen's one
-  // filled primary, on a plain white card (no tinted surface as the nudge).
-  // (The sign-in form's own button only renders with Supabase configured.)
+  // Unconfigured (as this page is), guest mode is the only way in, so its
+  // button is the screen's one filled primary.
   check("the guest button is the one filled primary", guestBtn.classList.contains("fc-btn-primary"));
   guestBtn.click();
   check("choosing it goes straight to the Dashboard tab, no session needed", !!document.querySelector("#fcPanelDashboard"));
