@@ -20,9 +20,9 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
   };
   // A game that's gone from Games (Odd one out, 2026-12; Pictures, with
-  // the drawings, 2026-12) keeps its stats: it stays in the menu while it
+  // the drawings, 2026-12; Kana tiles, 2026-12) keeps its stats: it stays in the menu while it
   // has games logged, with nothing to play.
-  var RETIRED = { oddone: true, pictures: true };
+  var RETIRED = { oddone: true, pictures: true, kanatiles: true };
   function modesOf(kind) {
     return MODES[kind].filter(function (m) { return !RETIRED[m[0]] || runs().live(m[0]).length; });
   }

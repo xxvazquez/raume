@@ -548,8 +548,8 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 ### Games
 
-**Match**, **Listening**, **Kana tiles**, **Speed sort**, **Word chain** and
-**Sentences** — same setup screen and toolbar as Puzzles. Nothing is
+**Match**, **Listening**, **Speed sort**, **Word chain** and **Sentences** —
+same setup screen and toolbar as Puzzles. Nothing is
 scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
 - A right answer washes green with a ✓, a wrong one red with a ✕. Five dots by
@@ -586,18 +586,6 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words to
   hear again.
-
-</details>
-
-<details>
-<summary><b>Kana tiles</b></summary>
-
-- Spell the word from a bank of its kana plus 3 look-alike decoys. Hiragana or
-  katakana only.
-- Tap a placed tile to take it back.
-- A miss (or **Show answer**) fills the slots with the right kana in green, a
-  misplaced tile stays apricot in the bank, and the word as written and its
-  romaji show under the slots. The word comes back at the end.
 
 </details>
 
@@ -672,6 +660,7 @@ join Tricky words. A sentence I edited sits out of Build and Verb form.
 - **Tricky words** — words missed in two or more games; **Practise these**
   plays just them.
 - **Reset** — clears that style's stats on every device, after asking.
+- A game I've retired keeps its stats here until I reset them.
 
 Nothing here touches my flashcard schedule.
 
