@@ -1435,6 +1435,9 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 2; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
+  /* A list row's whole-row hit area would cover the back button here:
+     the title is a title on this screen, not a control. */
+  body.table-screen #vocabulary .table-section.screen-open .section-toggle::after { content: none; }
   body.table-screen #vocabulary .table-section.screen-open .section-title-text {
     font-size: var(--fs-large-title, var(--fs-page-title)); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
   }
