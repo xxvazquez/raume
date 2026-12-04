@@ -4078,9 +4078,11 @@ async function main() {
       return !!strip && /^\d+$/.test(strip.querySelector(".fc-streak-num").textContent) && /day streak/.test(strip.textContent)
         && strip.querySelectorAll(".fc-streak-day").length === 7 && strip.querySelectorAll(".fc-streak-is-today").length === 1;
     })());
-    check("the dashboard is capped, not run to the full sheet -- a 2-up row shouldn't balloon", (() => {
-      const rule = allCssRules.find(r => r.selectorText === "#fcPanelDashboard");
-      return !!rule && parseInt(rule.style.maxWidth, 10) > 0;
+    check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {
+      const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));
+      const pad = allCssRules.find(r => r.selectorText && r.selectorText.split(",").map(x => x.trim()).includes("#flashcardsPage")
+        && /--column-w/.test(r.style.paddingLeft));
+      return !!root && parseInt(root.style.getPropertyValue("--column-w"), 10) > 0 && !!pad;
     })());
     check("the stat tiles and the viz cards share one 12-col grid past 620px, so their seams line up", (() => {
       const media = allCssRules.find(r => r.media && /min-width:\s*620px/.test(r.media.mediaText));
@@ -6764,10 +6766,10 @@ async function main() {
     await fcNs.appBadge.setOn(false);
     return on && set && window.__badgeCalls.slice(-1)[0] === 0;
   })());
-  check("Help and Settings hold a readable measure, not the full sheet", (() => {
-    const rule = allCssRules.find(r => r.selectorText
-      && /#fcPanelHelp/.test(r.selectorText) && /#fcPanelSettings/.test(r.selectorText));
-    return !!rule && parseInt(rule.style.maxWidth, 10) > 0 && parseInt(rule.style.maxWidth, 10) <= 720;
+  check("Help and Settings hold a readable measure, not the full sheet: the shared column is at most 800px", (() => {
+    const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));
+    const w = root && parseInt(root.style.getPropertyValue("--column-w"), 10);
+    return w > 0 && w <= 800;
   })());
   check("Settings is iOS rows: label left, value right, each card's explainer behind an ⓘ on its header -- hidden until tapped", (() => {
     const row = document.getElementById("fcRetention").closest(".set-row");
