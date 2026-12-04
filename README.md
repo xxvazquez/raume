@@ -462,7 +462,7 @@ The **Stats** screen:
 
 | Card           | Shows                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------- |
-| **Progress**   | Kana started, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; coral with ↓ under my target) |
+| **Progress**   | Kana started, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; apricot with ↓ under my target) |
 | **Awards**     | The newest six and the nearest to go; **Show all** for the rest                       |
 | **Highlights** | One line, only when there's news                                                      |
 
@@ -590,7 +590,7 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   katakana only.
 - Tap a placed tile to take it back.
 - A miss (or **Show answer**) fills the slots with the right kana in green, a
-  misplaced tile stays coral in the bank, and the word as written and its
+  misplaced tile stays apricot in the bank, and the word as written and its
   romaji show under the slots. The word comes back at the end.
 
 </details>
@@ -641,7 +641,7 @@ or both; **Exercise** picks how:
   right. Only grammar particles and a question's closing か are blanks, never
   よ / ね / な. Where both は and が are natural, either is right. Once checked,
   each circle holds the right particle in green, a wrong pick struck through
-  in coral beside it, and one grey line says what each particle does there.
+  in apricot beside it, and one grey line says what each particle does there.
 - *Verb form* — the verb is a blank; pick its form from four, always in the
   same places: present on top, past below, negative on the right. Only the
   English tells them apart.
