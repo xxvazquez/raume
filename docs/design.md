@@ -704,7 +704,12 @@ and Help.
   hidden) as data and for screen readers. A row with something to explain
   (a type, a note, particles, forms, a pattern) gets one quiet chevron
   (`.row-info-btn`, `--faint`, the section tint while open) at its trailing
-  edge; it and a tap on the English open the word's panel (`.word-panel`):
+  edge; it and a tap on the English open the word's panel (`.word-panel`).
+  The row's controls keep fixed columns in every table: the speaker between
+  Japanese and English (a sentence's on its Japanese line, over the
+  chevron), the chevron trailing, and the search-time + just before the
+  chevron's slot, which stays empty on a row with nothing to explain, so
+  the + never jumps to the edge. The panel:
   one white surface sized to its content — the word (romaji and type
   under it, romaji on a tap of the word) with **Done** trailing, the
   English under them, then Notes / Pattern / Particles / Forms, each a

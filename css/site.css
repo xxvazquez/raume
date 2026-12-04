@@ -1379,7 +1379,9 @@ main.app:focus { outline: none; }
 #vocabulary .table-section:not(.collapsed) .vocab td:first-child { padding-left: 16px; }
 #vocabulary .table-section:not(.collapsed) .vocab th:last-child,
 #vocabulary .table-section:not(.collapsed) .vocab td:last-child { padding-right: 12px; }
-#vocabulary .table-section:not(.collapsed) .vocab.vocab-sentences td { padding-left: 16px; padding-right: 16px; }
+/* Same trailing inset as every other table, so a sentence's speaker,
+   + and chevron sit in the columns a word row's + and chevron use. */
+#vocabulary .table-section:not(.collapsed) .vocab.vocab-sentences td { padding-left: 16px; padding-right: 12px; }
 /* Row hairlines inset to the text's leading edge, as the list rows above
    them are -- an iOS list never mixes inset and edge-to-edge separators. */
 #vocabulary .table-section:not(.collapsed) .vocab th:first-child,
@@ -5554,6 +5556,10 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 /* A row's icons (the search-time +, then the chevron) each get a full 44pt: 26px
    apart, so neighbours' touch areas meet halfway and never overlap. */
 body.is-searching .row-actions > .fc-toggle-btn + .row-info-btn { margin-left: 26px; }
+/* A row with nothing to explain keeps the chevron's slot empty, so the +
+   stands in one column down every table instead of jumping to the edge
+   (the gap above + the chevron's 13px glyph and padding). */
+body.is-searching .row-actions > .fc-toggle-btn:last-child { margin-right: calc(26px + 13px + 4px); }
 .row-actions > :is(.fc-toggle-btn, .row-info-btn)::after {
   left: min(-13px, calc(50% - 22px)); right: min(-13px, calc(50% - 22px));
 }
