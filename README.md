@@ -561,7 +561,7 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 <summary><b>Match</b></summary>
 
 - Tap a word, then its meaning. A right pair springs and fades; a wrong one
-  nudges and adds a second.
+  shakes and adds a second.
 - Over the board: the clock, the round, my best on these words and a progress
   line, a segment a pair. A chip by the clock says how far ahead or behind my
   best I am.

@@ -1341,9 +1341,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var a = selected, pair = [a, tile], thisGame = game;
       select(null);
       if (a.dataset.i === tile.dataset.i) {
-        // Teal, a small spring, then it fades where it stood (its place
-        // kept, so nothing under my finger moves).
-        pair.forEach(function (t) { t.classList.add("fc-mt-right"); t.disabled = true; });
+        // Teal and a ✓, a small spring, then it fades where it stood (its
+        // place kept, so nothing under my finger moves).
+        pair.forEach(function (t) { t.classList.add("fc-mt-right"); t.disabled = true; t.insertAdjacentHTML("beforeend", MARK_RIGHT); });
         setTimeout(function () { pair.forEach(function (t) { t.classList.add("fc-mt-gone"); }); }, 480);
         fillProgress();
         if (--left) return;
@@ -1366,8 +1366,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // didn't know, and the meaning I took it for.
         pair.forEach(function (t) { missedIds[p.rounds[round][+t.dataset.i].id] = true; });
         tick();
-        pair.forEach(function (t) { t.classList.remove("fc-mt-wrong"); void t.offsetWidth; t.classList.add("fc-mt-wrong"); });
-        setTimeout(function () { pair.forEach(function (t) { t.classList.remove("fc-mt-wrong"); }); }, 450);
+        // Apricot and a ✕ on both, the one answer shake, then they let go.
+        var unmark = function (t) { t.classList.remove("fc-mt-wrong"); t.querySelectorAll(".fc-fb-mark").forEach(function (m) { m.remove(); }); };
+        pair.forEach(function (t) { unmark(t); void t.offsetWidth; t.classList.add("fc-mt-wrong"); t.insertAdjacentHTML("beforeend", MARK_WRONG); });
+        setTimeout(function () { pair.forEach(unmark); }, 450);
       }
     });
     // Same words, reshuffled, clock back to zero.
