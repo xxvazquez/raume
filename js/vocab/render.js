@@ -463,19 +463,21 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // flowing inline after the text at a position that drifts with its length.
   // A row with grammar to explain (verb group, adjective type, the particles
   // it takes, its forms, a sentence's pattern, a phrase it lives in) gets one
-  // quiet chevron; it and the English beside it open the word's panel
-  // (js/vocab/interactions.js openWordPanel). A row with nothing more to say
-  // gets no control at all -- the JLPT level alone isn't worth one.
+  // quiet ⓘ, iOS's detail button: it opens the word's panel in place
+  // (js/vocab/interactions.js openWordPanel), where a › would promise a
+  // pushed screen. The English beside it opens the panel too. A row with
+  // nothing more to say gets no control at all -- the JLPT level alone
+  // isn't worth one.
   var INFO_ICON = '<i class="ic ic-info" aria-hidden="true"></i>';
   function rowInfoButton() {
-    return '<button type="button" class="row-info-btn" aria-label="Details" aria-expanded="false"><i class="ic ic-disclose" aria-hidden="true"></i></button>';
+    return '<button type="button" class="row-info-btn" aria-label="Details" aria-expanded="false">' + INFO_ICON + '</button>';
   }
   function hasDetails(badges) {
     return /data-(badge|pattern|note|forms)=/.test(badges || '');
   }
   // Hide row lives in the row's hold menu (js/vocab/interactions.js), as
   // iOS keeps an occasional action in a context menu: an eye on every row
-  // crowded the chevron under 44pt and took width from the English.
+  // crowded the ⓘ under 44pt and took width from the English.
   function rowActions(vocabId, hasInfo) {
     return '<span class="row-actions">' + flashcardToggle(vocabId) + (hasInfo ? rowInfoButton() : '') + '</span>';
   }

@@ -714,13 +714,14 @@ and Help.
 - **Grammar notes** — a row's badges (い / な, 五段 / 一段 / 変格, particle
   chips) are not painted on the row: they stay in the DOM (`.row-badges`,
   hidden) as data and for screen readers. A row with something to explain
-  (a type, a note, particles, forms, a pattern) gets one quiet chevron
-  (`.row-info-btn`, `--faint`, the section tint while open) at its trailing
+  (a type, a note, particles, forms, a pattern) gets one quiet ⓘ, iOS's
+  detail button -- a › would promise a pushed screen, and the panel opens
+  in place (`.row-info-btn`, `--faint`, the section tint while open) at its trailing
   edge; it and a tap on the English open the word's panel (`.word-panel`).
   The row's controls keep fixed columns in every table: the speaker between
   Japanese and English (a sentence's on its Japanese line, over the
-  chevron), the chevron trailing, and the search-time + just before the
-  chevron's slot, which stays empty on a row with nothing to explain, so
+  ⓘ), the ⓘ trailing, and the search-time + just before the
+  ⓘ's slot, which stays empty on a row with nothing to explain, so
   the + never jumps to the edge. The panel:
   one white surface sized to its content — the word (romaji and type
   under it, romaji on a tap of the word) with **Done** trailing, the
@@ -1647,7 +1648,12 @@ large button, then **Use without an account** as a quiet link -- the large title
 leading on a phone, the whole column centred under the nav wider, as an iPad
 sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
 always the same large button: filled, 50px, body type, the full width of its
-column, never a narrower pill centred on its own axis.
+column, never a narrower pill centred on its own axis. Games use it too: a
+finish, pause or round-break card's Play again / Resume / Next round, a
+game's Next, an empty state's action (held to 320px in its centred column).
+Anything beside it (Stats, Restart, End game, Try again, Show answer) is a
+plain word in the tint, 44px tall, as **Use without an account** is -- never
+a second row of small white capsules.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the
@@ -1784,11 +1790,11 @@ no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
 "Your 2nd fastest of 14" and a full-width sparkline of those runs in the
 section tint (higher is faster) that draws itself, this run's dot popping
-last; then a filled Play again and white
-Stats. Listening's end card has two quiet stat cells (this game's accuracy,
+last; then a large filled Play again and a plain
+Stats under it. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
 the board: *Paused* (a small grey title, the clock large, "Round 2 of 3",
-a filled Resume, then white Restart and End game; in Match just *Paused* at
+a large filled Resume, then plain Restart and End game; in Match just *Paused* at
 17px and the buttons, its header already showing the clock and round), the board's tiles hidden
 rather than dimmed so a stopped clock isn't study time; between rounds,
 "Round 1 of 3 done" with that round's time large, its misses and the split
@@ -1915,8 +1921,8 @@ in the tint, never a solid disc or a media ▶ (it says a word, it doesn't
 play a track); a press scales it to 94% -- and beside it,
 left-aligned, a grey "Tap to listen" — or, once answered, in the same place,
 the word as written at 20px (an eleven-kana greeting stays on one line) with
-its furigana and romaji. The card is always the button's height, so the choices
-never move. Under the card, the four choices are Match's white tiles in
+its furigana and romaji. The card is always one height -- room for a kanji
+word with its furigana -- so the choices never move. Under the card, the four choices are Match's white tiles in
 a 2x2 grid (one column under 380px), centred. After an answer the right one
 washes teal with a ✓, a wrong pick apricot with a ✕ (the mark, not only the
 hue), the other two drop to half opacity; Next (filled) appears only after a
@@ -2018,7 +2024,7 @@ hairline baseline, better always up, the newest game a dot ringed in paper,
 and two quiet captions under it (the best value, which way is better) — no
 gridlines, no axis numbers; tap a point (there's no hover on a phone) and
 its date and value replace the best, as Health shows a selected bar. A
-finished game's card puts a white Stats beside Play again.
+finished game's card puts a plain Stats under Play again.
 
 The sub-tabs are five segments (Dashboard / Kana / Puzzles / Games / Library —
 what I do first, my collection last; Library is the Music / Books tab's
