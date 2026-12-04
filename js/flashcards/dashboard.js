@@ -685,18 +685,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // to head it was points made up from words mastered, which the Words
   // column (and the word awards) already count.
   function journeyHtml(j, now, tilesHtml) {
-    var kana = fc.kana && fc.kana.summary ? fc.kana.summary(now) : null, kj = kanjiCounts();
+    var kj = kanjiCounts();
     var inDeck = {};
     studyableCards().forEach(function (c) { inDeck[c.vocabId] = true; });
     var cols = [];
     // Every basic kana, hiragana and katakana -- not just the groups ticked on
     // the Kana tab, so unticking one never shrinks what I've done (the same
     // count as the Hiragana / Katakana awards).
-    var kanaAll = fc.kana && fc.kana.scriptProgress
-      ? ["hiragana", "katakana"].map(fc.kana.scriptProgress).reduce(function (t, p) { return { started: t.started + p.started, total: t.total + p.total }; }, { started: 0, total: 0 })
-      : null;
-    if (kanaAll) cols.push(["kana", "Kana started", kanaAll.started, kanaAll.total]);
-    else if (kana) cols.push(["kana", "Kana started", kana.started, kana.total]);
+    var kanaAll = fc.kana && fc.kana.basicProgress ? fc.kana.basicProgress() : null;
+    if (kanaAll) cols.push(["kana", "Kana practised", kanaAll.started, kanaAll.total]);
     if (kj) cols.push(["kanji", "Kanji known", kj.known, kj.total]);
     cols.push(["manage", "Words mastered", Object.keys(masteredWords()).length, Object.keys(inDeck).length]);
     return '<div class="fc-dash-stats fc-journey">' +
@@ -1313,10 +1310,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       }).join("") + "</div>";
   }
   // --- Dashboard: Kana ---
-  // The Journey card already gives every basic kana started, so this card
+  // The Journey card already gives every basic kana practised, so this card
   // says what it can't: how many a session of the chosen groups would hold
   // now, then Hiragana and Katakana each with its own teal bar (side by
-  // side on a wide window) -- the same basic kana as the Kana started
+  // side on a wide window) -- the same basic kana as the Kana practised
   // figure and the Hiragana / Katakana awards.
   function kanaCardHtml(now) {
     var kana = window.RaumeStudy.flashcards.kana;
@@ -1335,8 +1332,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<button type="button" class="fc-btn" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
       '<div class="fc-kana-scripts">' + scripts.map(function (s) {
         return '<div class="fc-kana-script"><div class="fc-kj-row"><span class="fc-jlpt-name">' + s.name + "</span>" +
-          '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " started</span></div>" +
-          progressBarHtml(s.started, s.total, s.name + ": " + s.started + " of " + s.total + " started") + "</div>";
+          '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " practised</span></div>" +
+          progressBarHtml(s.started, s.total, s.name + ": " + s.started + " of " + s.total + " practised") + "</div>";
       }).join("") + "</div></div>";
   }
   // The Puzzles / Games / Kana / Kanji cards' buttons: to that tab, or the

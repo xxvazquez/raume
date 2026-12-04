@@ -7437,6 +7437,7 @@ mark.fc-diff-co {
 .fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
 .fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
 .fc-kana-now + .fc-kana-groups { margin-top: 20px; }
+.fc-kana-now .fc-kana-bar { margin-top: 12px; }
 
 /* Dashboard before anything is added -- a single next step, not a wall of
    zeroes. */

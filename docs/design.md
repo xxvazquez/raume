@@ -1522,7 +1522,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `.fc-dash-head`), one `.fc-viz-card` each for
   Card progress, Reviews this week and Due next 7 days (each only once it
   has something to chart — an empty chart is no news), Kana (the Kanji card's
-  layout: "25 of 208 started" (every basic kana) with "35 to study now" under it, a white Study kana
+  layout: "25 of 208 practised" (every basic kana) with "35 to study now" under it, a white Study kana
   — Open Kana when nothing is due; Study now stays the screen's one filled
   button — and the teal bar), Puzzles and Games (full
   width, always there, one card each: two stat cells that hold for every game —
@@ -1573,7 +1573,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   longest streak yet". A run that ended before yesterday shows 0, not the
   number it reached; the strip wraps under the number on a phone;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
-  Kana started, Kanji known, Words mastered — each a tabular figure with
+  Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
   (Kana tab / Kanji section / Library); a hairline, then the three stat
   tiles (Retention reads "No data" in grey until FSRS can forecast). No

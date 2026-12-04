@@ -464,7 +464,7 @@ The **Stats** screen:
 
 | Card           | Shows                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------- |
-| **Progress**   | Kana started, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; apricot with ↓ under my target) |
+| **Progress**   | Kana practised, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; apricot with ↓ under my target) |
 | **Awards**     | The newest six and the nearest to go; **Show all** for the rest                       |
 | **Highlights** | One line, only when there's news                                                      |
 
@@ -473,7 +473,7 @@ Under **Details**:
 - Card progress, reviews this week, due in the next 7 days.
 - **Trends** — the last 90 days against my year: reviews a day, recall, study
   days a week. Shows once there are 120 days of history.
-- **Kana** — how many to study now, and Hiragana and Katakana started.
+- **Kana** — how many to study now, and Hiragana and Katakana practised.
 - **Puzzles** and **Games** — results, this week, the last three,
   **See stats**.
 - **Kanji** and **JLPT levels** — each level's words and how many are Known
@@ -482,7 +482,9 @@ Under **Details**:
 
 ### Kana trainer
 
-The tab opens on its own **Study now** card, then the groups to drill —
+The tab opens on its own **Study now** card — "208 kana · 168 new" over
+every basic kana, with the same progress bar as a table — then the groups
+to drill —
 **gojūon, dakuten, handakuten, yōon, sokuon** — for each script, plus
 katakana's **chōon** (long-vowel ー words) and **foreign sounds** (ファ, ティ,
 ヴァ …). See a kana, type its reading in romaji (common alternates like `si`
