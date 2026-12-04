@@ -4862,7 +4862,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-top .ks-close { justify-self: end; }
 .kw-card { padding: 16px 16px 12px; }
 .kw-pad-wrap { width: min(300px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 18px; background: var(--group-ground); }
-.kw-pad-wrap.kw-miss { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.kw-pad-wrap.kw-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .kw-pad { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .kw-pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .kw-grid path { stroke: var(--row-line); stroke-width: .5; stroke-dasharray: 2 2; }
@@ -5933,8 +5933,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ws-cell:focus { outline: 0; }
 .fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
-.fc-ws-miss { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
-@keyframes fc-ws-miss { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.fc-ws-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
 .fc-ws-count { color: var(--muted); font-size: var(--fs-nav); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
 .fc-ws-count-done { color: var(--right-strong); }
@@ -6010,15 +6009,17 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
 .fc-mt-right { background: var(--right-soft); color: var(--right-strong); cursor: default; }
 .fc-mt-gone { visibility: hidden; }
-.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-mt-wrong { animation: none; } .fc-mt-tile { transition: none; } }
 /* Match's own tiles: taller on a tall phone (the board fills the screen
    rather than leaving its lower half empty), every word centred, the word
    the lead and its meaning a size down in the second ink. A press sinks
-   the tile a little; a pick is the tint ring. A right pair turns sage,
-   springs once and fades where it stood; a wrong one washes clay and
-   nudges once. A new round's tiles rise in row by row. */
+   the tile a little; a pick is the tint ring. A right pair turns teal
+   with a ✓, springs once and fades where it stood; a wrong one washes
+   apricot with a ✕ and the one answer shake. The marks draw at once,
+   with no wait: a wrong pair lets go in under half a second. A new round's tiles rise in row by row. */
 .fc-mt-cols .fc-mt-tile {
+  position: relative;
   min-height: clamp(56px, 9.5svh, 84px); padding: 8px 12px; border-radius: var(--radius-tile);
   text-align: center; justify-content: center;
   transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), color var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
@@ -6035,8 +6036,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-mt-cols .fc-mt-wrong {
   background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none;
-  animation: fc-mt-nudge var(--dur-feedback) var(--ease-standard);
+  animation: fc-fb-shake var(--dur-feedback) var(--ease-out);
 }
+.fc-mt-cols .fc-fb-mark path { animation-delay: 0s; }
 .fc-mt-enter .fc-mt-tile { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
 .fc-mt-enter .fc-mt-tile:nth-child(2) { animation-delay: 30ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(3) { animation-delay: 60ms; }
@@ -6044,7 +6046,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-enter .fc-mt-tile:nth-child(5) { animation-delay: 120ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(6) { animation-delay: 150ms; }
 @keyframes fc-mt-clear { 0% { transform: scale(1); } 30% { transform: scale(1.04); } 55% { transform: scale(1); opacity: 1; } 100% { transform: scale(.96); opacity: 0; } }
-@keyframes fc-mt-nudge { 30% { transform: translateX(-3px); } 70% { transform: translateX(2px); } }
 @keyframes fc-mt-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* The break and finish cards come in as a continuation of the board. */
 .fc-mt-game .fc-mt-done { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
@@ -6199,7 +6200,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
 /* Once answered: the right choice clearly green, a wrong pick clearly red,
    the other two stepped back. */
-.fc-ls-choice.fc-mt-right { background: var(--right-soft); color: var(--right-strong); font-weight: 500; }
+.fc-ls-choice.fc-mt-right { background: var(--right-soft); color: var(--right-strong); }
 /* A wrong pick washes apricot, its word in the deep apricot; the ✕
    in its corner says it too. */
 .fc-ls-choice.fc-ls-chosen-wrong { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
@@ -6240,8 +6241,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--paper); box-shadow: var(--control-lift); color: var(--ink); font-size: var(--fs-caption); line-height: 1.35; white-space: nowrap;
 }
 .htp-on { box-shadow: 0 0 0 2px var(--section); }
-.htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: 0 0 0 1.5px var(--right); }
-.htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: 0 0 0 1.5px var(--wrong); }
+.htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: none; }
+.htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 .htp-arrow { color: var(--faint); font-size: var(--fs-caption); }
 .htp-note { font-size: var(--fs-caption); color: var(--muted); }
 .htp-note-bad { color: var(--wrong-strong); }
@@ -6299,7 +6300,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    green, and the tiles I misplaced keep a coral wash in the bank. */
 .fc-kt-slots.fc-ans-in .fc-kt-slot { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
 .fc-kt-tile.fc-kt-tile-wrong:disabled { opacity: 1; background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
-.fc-kt-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-kt-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-kt-answer { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 0; }
 .fc-kt-written { font: 400 var(--game-answer)/1.5 var(--font-jp); color: var(--ink); }
 .fc-kt-written rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
@@ -6339,7 +6340,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
 .fc-sb-right { background: var(--right-soft); }
-.fc-sb-wrong { background: var(--wrong-soft); animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-sb-wrong { background: var(--wrong-soft); animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
   appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
@@ -6427,7 +6428,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mn-choice { text-align: left; font-size: var(--fs-subhead); line-height: 1.35; padding: 12px 40px 12px 16px; }
 /* Each circle says right or wrong itself: no wash on the whole line. */
 .fc-sp-line.fc-sb-right, .fc-sp-line.fc-sb-wrong { background: none; }
-.fc-sp-line.fc-sb-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
+.fc-sp-line.fc-sb-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 /* Room under the last line for a wrong circle's right particle. */
 .fc-sp-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; margin: 14px auto 0; }
 .fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 500; color: var(--particle); }

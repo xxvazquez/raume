@@ -1463,9 +1463,12 @@ itself in its top-right corner — with a springy .95 press if it was my pick,
 or a teal ring pulsing to 2px if I picked another; a wrong pick takes the
 same `--wrong-soft` wash and `--wrong-strong` text every game uses for a
 wrong answer (dark mode has its own tuned pair, never a mix over the
-paper), with a firmer decaying shake (8px) and a drawn ✕. Every game's
+paper), with a decaying 8px shake and a drawn ✕. That shake is the one wrong
+answer motion in every game (Match, Kana tiles, Sentences, Word search, Word
+chain, Write it), and a right answer never changes the label's weight. Every game's
 right and wrong states are that one pair: `--right-soft` / `--right-strong`
-and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕. The other two step back to
+and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕; How to play's diagrams
+show them as the same fills, no ring. The other two step back to
 45%. The English under a word and the explanation line rise 4px into place;
 the counter's number rolls up. In the pick-one games a white capsule of five
 6px dots sits before the counter: each right answer in a row fills one in the
@@ -1757,9 +1760,11 @@ The columns are one grid of rows, so a two- or three-line
 English tile makes its whole row taller and every tile stays level with its
 neighbour. A new round's tiles rise in row by row (30ms apart); a press
 sinks a tile to 97%; a picked tile takes an inset tint ring and faint fill; a
-right pair turns `--right-soft` / `--right-strong`, springs once (to 104%)
-and fades where it stood, its place kept so nothing under my finger moves; a
-wrong pair washes `--wrong-soft` / `--wrong-strong` with one 3px nudge.
+right pair turns `--right-soft` / `--right-strong` with a ✓, springs once (to
+104%) and fades where it stood, its place kept so nothing under my finger
+moves; a wrong pair washes `--wrong-soft` / `--wrong-strong` with a ✕ and the
+answer shake. Match's marks draw at once, with no wait, since a wrong pair
+lets go after .45s.
 Reduced motion keeps only the colours. The break and end cards rise in as a
 continuation of the board, and under each sits that round's (or game's)
 pairs as the missed-words card: the ones I missed first, a clay ✕ before
@@ -1818,7 +1823,7 @@ the rules as a glass note. Then the field: a 44px white capsule like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
 One line under it (kept tall enough not to jump) says what went wrong in
-apricot, with Speed sort's shake on the field, or shows a hint. Under the finish card, a "Your chain"
+apricot, with the answer shake on the field, or shows a hint. Under the finish card, a "Your chain"
 list header and a white inset-grouped card in the tiled-row style (`.set-row-tiled`):
 one 56px row per word in order, a 28px tile saying how the link went
 (slate flag for the first word, green ✓ right, amber ! missed — glyph and
@@ -1853,7 +1858,7 @@ mistake next to the fix.
 20px tint speaker under it, then one slot per kana — empty slots a soft
 `--group-ground` square (`--radius-tile`, up to 44px, shrinking together on a
 long word), filled ones the picked-tile section wash; right washes the row
-teal, wrong apricot with Match's shake, then the right kana fill the slots in
+teal, wrong apricot with the answer shake, then the right kana fill the slots in
 sage, a misplaced tile coral in the bank, and the word as written and its
 romaji sit small under the slots on one line. The
 bank below the card is Match's white tiles made square (52px, 14px corners,
