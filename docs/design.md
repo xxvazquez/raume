@@ -1543,7 +1543,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   card until there are 120 days to compare — a card saying "not yet" was a
   row of space for no news.
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
-  `--bar-track` / `--bar-fill`: 6px, rounded, teal on a faint ink track) — the
+  `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
+  capsule, teal on a faint ink track) — the
   now card's Today row, a session's bar, Kana and Kanji alike — and every card's
   one action is Study now's size (40px rounded rectangle)
   — and Words to review (only when there are any). The two small charts still pair

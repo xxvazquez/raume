@@ -163,8 +163,10 @@
   --seg-thumb-shadow: 0 0 0 .5px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06), 0 1px 4px rgba(0, 0, 0, .04);
   --tab-select: color-mix(in srgb, var(--ink) 11%, transparent);
   /* One progress bar everywhere (Today, a session, Kana, Kanji): 6px, a
-     faint ink track, the teal "done" fill. */
+     faint ink track, the teal "done" fill, small square-ish corners (a
+     rounded rectangle like every other bar, never a capsule). */
   --bar-h: 6px;
+  --bar-radius: 2px;
   --bar-track: color-mix(in srgb, var(--ink) 8%, var(--paper));
   --bar-fill: var(--right);
   --switch-off: color-mix(in srgb, var(--ink) 18%, var(--paper));
@@ -1435,7 +1437,7 @@ main.app:focus { outline: none; }
   }
   .tscreen-sub { margin: 0; color: var(--faint); font-size: var(--fs-subhead); }
   .tscreen-bar[hidden] { display: none; }
-  .tscreen-bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--progress-track); }
+  .tscreen-bar { height: var(--bar-h); border-radius: var(--bar-radius); overflow: hidden; background: var(--progress-track); }
   .tscreen-bar svg { display: block; width: 100%; height: 100%; }
   .tsb-known { fill: var(--right); }
   .tsb-tricky { fill: var(--fc-hard); }
@@ -7108,12 +7110,12 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* Thin session progress bar (a real <progress>, so it's announced too). */
 .fc-progress {
   appearance: none; -webkit-appearance: none; align-self: stretch; width: 100%; height: var(--bar-h);
-  margin: 8px 0 22px; border: 0; border-radius: 999px; overflow: hidden;
+  margin: 8px 0 22px; border: 0; border-radius: var(--bar-radius); overflow: hidden;
   background: var(--bar-track); color: var(--bar-fill);
 }
 .fc-progress::-webkit-progress-bar { background: var(--bar-track); }
-.fc-progress::-webkit-progress-value { background: var(--bar-fill); border-radius: 999px; transition: width var(--dur-sheet) var(--ease-standard); }
-.fc-progress::-moz-progress-bar { background: var(--bar-fill); border-radius: 999px; }
+.fc-progress::-webkit-progress-value { background: var(--bar-fill); border-radius: var(--bar-radius); transition: width var(--dur-sheet) var(--ease-standard); }
+.fc-progress::-moz-progress-bar { background: var(--bar-fill); border-radius: var(--bar-radius); }
 .fc-prompt { font-size: var(--game-prompt); line-height: 1.4; margin-bottom: 20px; color: var(--ink); }
 .fc-prompt .jpword ruby, .fc-stage-meaning .jpword ruby { ruby-position: over; ruby-align: start; }
 /* One reading over several kanji (render.js `kg`) spreads across them all,
@@ -7564,7 +7566,7 @@ mark.fc-diff-co {
 
 /* The one progress bar (dashboard.js progressBarHtml): teal -- progress
    made, the "done" tone -- on a faint track. */
-.fc-bar { display: block; width: 100%; height: var(--bar-h); }
+.fc-bar { display: block; width: 100%; height: var(--bar-h); border-radius: var(--bar-radius); overflow: hidden; }
 .fc-bar-track { fill: var(--bar-track); }
 .fc-bar-fill { fill: var(--bar-fill); }
 
