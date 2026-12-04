@@ -528,8 +528,8 @@ and Help.
   table buckets (tile over the name on a 14% wash). Never on a word being
   answered — in Match or Speed sort a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
-  desktop): a category header is 12px / 500 in secondary grey (`--muted`), inset
-  16px to line up with the row content; a collapsed row title is 14px / 400 in
+  desktop): a category header is the one group header used everywhere --
+  13px / 400 in secondary grey (`--muted`), inset 16px to line up with the row content; a collapsed row title is 14px / 400 in
   `--ink` — the same size once the table is open; the phone's large screen title 28px.
 - **On a wide desktop window the list is a centred `--column-w` (760px) column**
   (`.page-vocab`), not the full 1180px sheet — an inset list stays an inset
@@ -580,7 +580,7 @@ and Help.
   to the masthead.
   The table-index dropdown uses the same tile (22px, `.tindex-icon`, tinted from
   the link's `data-tile`), with the entry count trailing the row as a secondary
-  value and its category labels in the same 12px grey header voice.
+  value and its category labels in the same 13px grey header voice.
   The search field is a 36px solid white capsule with a 0.5px hairline and a
   very soft lift (`--control-lift`), styled exactly like the Tables | Options
   capsule beside it — never grey, never translucent glass (glass read grey
