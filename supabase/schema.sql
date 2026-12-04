@@ -1,7 +1,7 @@
 -- raume study: Flashcards schema
 --
 -- Run this once in my Supabase project's SQL editor (Dashboard -> SQL Editor
--- -> New query -> paste -> Run). See SUPABASE_SETUP.md for the full setup walkthrough.
+-- -> New query -> paste -> Run). See docs/supabase-setup.md for the full setup walkthrough.
 --
 -- Supabase is the sole authoritative store for user learning data. It never
 -- holds a copy of the vocabulary itself (that stays in data/vocabulary.js, in

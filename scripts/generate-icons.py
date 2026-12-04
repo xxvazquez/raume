@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate the PWA app icons and the favicon from logo.png.
+"""Regenerate the PWA app icons and the favicon from brand/logo.png.
 
     python3 scripts/generate-icons.py            # write into the repo
     python3 scripts/generate-icons.py /tmp/out   # write elsewhere to preview
 
-logo.png is the master icon: the raume mark (Fuji, the sun, a cloud and a
+brand/logo.png is the master icon: the raume mark (Fuji, the sun, a cloud and a
 wave; brand/light/raume-mark-1024.png) on a white full-bleed 1024px
 square. Each output is that square scaled to the target size and reduced
 to a 256-colour palette (no dither), which halves the files with no visible
@@ -15,7 +15,7 @@ Requires Pillow (dev-time only -- not part of the site).
 import sys
 from PIL import Image
 
-SRC = "logo.png"
+SRC = "brand/logo.png"
 
 TARGETS = [
     # (path, pixel size)

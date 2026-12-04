@@ -102,7 +102,7 @@ flowchart LR
   `flashcard_settings` also holds the FSRS knobs, the streak counters,
   `kana_prefs` (the Kana picker), `kana_fsrs` (the Kana trainer's separate FSRS
   knobs), `paused_tables` (the tables paused as a unit — see below), `leech_kept` (leeches marked Keep — see below), `known_kanji` (kanji marked Known), `word_edits` (my changes to built-in words — see below), `puzzle_runs` (every finished puzzle and game) and `journey` (the Dashboard's level and awards — see below). Setup
-  guide: [`SUPABASE_SETUP.md`](../SUPABASE_SETUP.md).
+  guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
   reviewed }`, the new cards met today (`count`, held to *New cards per day*,
   and their ids in `fresh`) and the cards already past new that were reviewed
@@ -708,10 +708,10 @@ audio/                  prerendered pronunciation clips — see "Pronunciation a
 supabase/schema.sql     Postgres tables + Row Level Security
 sw.js                   service worker (offline app shell)
 manifest.webmanifest    PWA manifest
-favicon.png             48px favicon (index.html links this, not logo.png)
+favicon.png             48px favicon (index.html links this, not the master icon)
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
-logo.png                master app icon (the mark on white); source of the favicon + icons, not served
-brand/                  the raume logo kit: every lockup and size, light/ and dark/, not served
+brand/                  the raume logo kit, not served: logo.png (the master app icon, the mark on
+                        white; source of the favicon + icons), every lockup and size in light/ and dark/
 scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
                         note_kit.py (builds lesson notes for the Notes page)
 private-notes/          gitignored: my own lesson files and the notes they build
@@ -805,12 +805,12 @@ Installable and offline-capable once visited.
   refreshes the cache for next time. `notes-frame.html` (the Notes page's
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
-- App icons and the favicon are generated from `logo.png` (the master icon:
+- App icons and the favicon are generated from `brand/logo.png` (the master icon:
   the raume mark -- Fuji, the sun, clouds and a wave -- on a white 1024px
   square) by `scripts/generate-icons.py`: 192/512 PWA icons, maskable
   copies, a 180px `apple-touch-icon.png` for iOS, and a 48px `favicon.png`.
-  `logo.png` itself is not served. Rerun the script after editing
-  `logo.png`; it needs Pillow (dev-time only).
+  `brand/logo.png` itself is not served. Rerun the script after editing
+  it; it needs Pillow (dev-time only).
 - The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
   bar) and `icons/logo-vertical.png` (the foot of Help), each with a
   `-dark` copy whose letters are near white (#fbfcfe; light: #282b35); CSS shows the one
@@ -825,7 +825,7 @@ npm run validate            # check every JS file parses + the vocab data is wel
 npm install && npm test     # render the page in jsdom and exercise it; runs the SW test too
 node scripts/smoke-test.js games   # just one area: reference | flashcards | games
 npm run generate:vocab-ids  # assign ids to any new vocab rows
-npm run generate:icons      # rebuild the favicon + PWA icons from logo.png (Pillow)
+npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
 ```

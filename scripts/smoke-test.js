@@ -105,7 +105,7 @@ async function main() {
     virtualConsole,
     pretendToBeVisual: true,
     // js/config.js holds whoever's real project credentials once they've
-    // completed SUPABASE_SETUP.md -- this test needs the "not configured yet"
+    // completed docs/supabase-setup.md -- this test needs the "not configured yet"
     // path to be reachable regardless of what's actually committed right now.
     // js/config.js only fills RaumeStudy.config in when it isn't already set
     // (its `|| ` guard), so seeding an empty one here before any script runs
@@ -3381,7 +3381,7 @@ async function main() {
   check("clicking it hides the vocabulary view", document.getElementById("vocabPage").hidden === true);
   check("clicking it marks the Flashcards link active", flashcardsLink.classList.contains("active"));
   check("no vocabulary-section nav link stays active on Flashcards", !document.querySelector('#siteNav .site-nav-link[data-section].active'));
-  check("without Supabase configured, it explains setup is needed", document.getElementById("flashcardsPage").textContent.includes("SUPABASE_SETUP.md"));
+  check("without Supabase configured, it explains setup is needed", document.getElementById("flashcardsPage").textContent.includes("docs/supabase-setup.md"));
   // Password recovery needs a live Supabase project + a real inbox to
   // exercise end to end (checked by hand); this just guards the exports the
   // UI calls into from silently disappearing. Not called here -- configured()
@@ -5056,7 +5056,7 @@ async function main() {
   // Guest mode keeps no sync outbox -- its local kana cache is the record,
   // exactly like the guest vocab cache. (The signed-in path -- kana_cards /
   // kana_review_logs, the offline outbox -- needs a live Supabase project and
-  // is covered by the manual checklist in SUPABASE_SETUP.md.)
+  // is covered by the manual checklist in docs/supabase-setup.md.)
   const kanaStore = window.RaumeStudy.flashcards.store;
   const kanaDataOps = window.RaumeStudy.flashcards.dataOps;
   check("the kana cache is exposed from the store, guest key, no queued reviews", (() => {

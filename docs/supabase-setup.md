@@ -10,7 +10,7 @@ The Flashcards section stores my learning data (which vocab entries I've added, 
 ## 2. Create the tables
 
 1. In my project, open **SQL Editor** → **New query**.
-2. Paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+2. Paste the contents of [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**.
 3. This creates `flashcards`, `review_logs`, `flashcard_settings`, the Kana trainer's `kana_cards` / `kana_review_logs`, `custom_tables` / `custom_rows` (words and tables I add myself), `notes` (my class notes) and `bug_reports` (Report a Problem), all with Row Level Security enabled so each signed-in user only ever sees their own rows.
 
 `schema.sql` is written so the **whole file is safe to paste and re-run any time it changes** (new tables use `create table if not exists`, new columns `add column if not exists`, nothing is dropped) — so if I set up Supabase before a feature that needs a schema change (e.g. the vocabulary-page table icons, which sync through `flashcard_settings.table_custom`, custom vocabulary in `custom_tables` / `custom_rows`, the leeches I mark Keep in `flashcard_settings.leech_kept`, the kanji I mark Known in `flashcard_settings.known_kanji`, my edits to built-in words in `flashcard_settings.word_edits`, my finished puzzles and games in `flashcard_settings.puzzle_runs`, the Dashboard's level and awards in `flashcard_settings.journey`, my class notes in `notes`, or my problem reports in `bug_reports`), just re-run the file.
@@ -50,7 +50,7 @@ project's default Site URL):
 
 1. In my project, go to **Settings** → **API**.
 2. Copy the **Project URL** and the **`anon` `public`** key (not the `service_role` key — that one must never be used in this repo or any client-side code).
-3. Open [`js/config.js`](js/config.js) and fill them in:
+3. Open [`js/config.js`](../js/config.js) and fill them in:
 
    ```js
    window.RaumeStudy = window.RaumeStudy || {};
