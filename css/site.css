@@ -3179,7 +3179,7 @@ body.tpick-open { overflow: hidden; }
 /* Support link: its own one-row card under the topics, an external link
    (↗) rather than a disclosure, with one footnote under it. */
 .help-support {
-  display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 40px 10px 16px;
+  display: flex; align-items: center; gap: 12px; margin-top: 18px; min-height: 44px; padding: 7px 40px 7px 16px;
   position: relative; background: var(--paper); border-radius: var(--radius-card); text-decoration: none;
 }
 .help-support::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
@@ -3223,7 +3223,7 @@ body.tpick-open { overflow: hidden; }
 .page-help .help-foot a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -6px; height: 44px; }
 .help-group summary {
   position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none;
-  padding: 10px 40px 10px 16px;
+  min-height: 44px; padding: 7px 40px 7px 16px;
 }
 /* An iOS Settings-style tile leads each topic: a white glyph on a soft
    muted hue (the same --tile palette as the table rows). */
@@ -3243,7 +3243,6 @@ body.tpick-open { overflow: hidden; }
 .help-group[open] summary::after { transform: rotate(90deg); }
 @media (hover: hover) { .help-group summary:hover { background: var(--row-hover); } }
 .page-help h3 { margin: 0; padding: 0; font-size: var(--fs-subhead); font-weight: 400; color: var(--ink); }
-.help-sub { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-small); }
 /* Inside a topic, and on the Flashcards Help screen: scannable two-line
    rows -- the term on its own line (15px), one short plain line under it in
    secondary grey -- hairline-separated like an iOS list, instead of

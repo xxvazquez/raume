@@ -1977,13 +1977,13 @@ window.RaumeStudy.notes = (function () {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
       if (!ready) return head;
       return head + emptyCard("Your class notes, in raume",
-        "Sign in to add notes as HTML files. They’re private to your account and open on every device you sign in on — even offline.",
+        "Sign in to keep class notes, private to your account, on every device.",
         '<button type="button" class="fc-btn fc-btn-primary" id="notesSignIn">Sign in</button>');
     }
     if (!notes) return head + '<p class="notes-loading" role="status">Loading your notes…</p>';
     if (!notes.length) {
       return head + emptyCard("No notes yet",
-        "Add an HTML file — notes from class, a handout, a summary. Only you can see them.",
+        "Write up a class, a handout or a summary. Only you can see them.",
         '<button type="button" class="fc-btn fc-btn-primary" data-notes-add>Add notes</button>');
     }
     // Once any note is marked, a segmented control filters the list by mark.

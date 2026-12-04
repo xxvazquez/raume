@@ -554,7 +554,8 @@ and Help.
   review (a synthetic table with no table id, so no tile) — stay 15px / 500 in
   `--ink`, since they title a card rather than label a list. The masthead Help
   page is a short menu: four topic rows (`details.help-group`) in one inset-grouped
-  card — a 15px title, a one-line grey gist under it, a chevron — each closed
+  card — tile, a 15px title and a chevron, 44px, no grey gist under it (iOS
+  Settings has none; the name is enough) — each closed
   until tapped and opening to a few 14px bullets. On a phone the grey ground
   (`--group-ground`) is also `html` / `body` / `.app-frame`, so a short page has no
   lighter band beneath it — at every width now, not just the phone.
@@ -1394,8 +1395,8 @@ and Help.
   rows in one white card (see the type-scale note above) — no rules between
   bullets, no ALL-CAPS headings, nothing open until tapped. Under it, a
   one-row card for the Ko-fi support link (amber tile, trailing ↗ since it
-  leaves the site), its grey subtitle the quiet thank-you ("Free to use · a
-  coffee on Ko-fi keeps it growing") — no standing footnote, never a banner
+  leaves the site), its name alone like the topics above — no standing
+  footnote, never a banner
   or a prompt elsewhere in the app. Footnotes are iOS section footers:
   ragged-right (never justified), and a link inside one never breaks across
   lines.

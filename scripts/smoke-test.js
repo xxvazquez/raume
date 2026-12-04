@@ -2788,7 +2788,7 @@ async function main() {
   check("clicking it reveals the Help page and hides the reference", document.getElementById("helpPage").hidden === false && document.getElementById("vocabPage").hidden === true);
   check("Help is a short menu of four topic rows, each closed until tapped", (() => {
     const g = [...document.querySelectorAll("#helpPage .help-group")];
-    return g.length === 4 && g.every(d => !d.open && !!d.querySelector("summary h3") && !!d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
+    return g.length === 4 && g.every(d => !d.open && !!d.querySelector("summary h3") && !d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
   })());
   check("it ends with the Ko-fi support link, opening in a new tab", (() => { const a = document.querySelector("#helpPage .help-support"); return !!a && a.href === "https://ko-fi.com/raume" && a.target === "_blank"; })());
   check("the version line sits once, at the foot of Help, not under every page",
