@@ -817,7 +817,7 @@ async function main() {
     row.querySelector(".meaning-text").click();
     const byEnglish = !!document.querySelector(".word-panel");
     document.body.click();
-    return !!btn && !!btn.querySelector(".ic-disclose") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
+    return !!btn && !!btn.querySelector(".ic-info") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
       && expanded && noLevel && closed && byEnglish && !document.querySelector(".word-panel");
   })());
   check("a regular adjective's usage note (多い) keeps the plain badge and shows in its panel's Notes, the type under the word", (() => {

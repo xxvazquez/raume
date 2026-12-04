@@ -136,7 +136,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Verb groups**     | **Verbs** lists u-verbs, ru-verbs and irregular verbs under their own headers, each A–Z. Sorting by English sets the headers aside; a third tap brings them back |
 | **Sentence tables** | A table of my own that's mostly sentences shows the Japanese on its own line, English under it |
 | **Lists only**      | Every table opens as its plain list; the shape views (calendar, clock, grids) are off   |
-| **Word details**    | A row with grammar to explain has a quiet chevron; it or the English opens the word's panel — a sheet on a phone, beside the row on an iPad. Off while the English is covered, so it can't give the answer away |
+| **Word details**    | A row with grammar to explain has a quiet ⓘ; it or the English opens the word's panel — a sheet on a phone, beside the row on an iPad. Off while the English is covered, so it can't give the answer away |
 | **JLPT levels**     | N5 to N1, from the Tanos / Waller lists. What an N5 class teaches first (greetings, counters, numbers, dates, times, countries with their 〜人 and 〜語) counts as N5 |
 
 <details>
