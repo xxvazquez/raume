@@ -5922,7 +5922,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    target each -- that shrink with the row, so even a 40-word block fits a
    phone; past ten columns (.fc-ws-dense) they step down to 38px. The whole grid takes the
    pointer (touch-action: none) so a drag marks a word instead of
-   scrolling. Found words are soft accent rounded rectangles in an SVG under the
+   scrolling. Found words are soft accent capsules in an SVG under the
    letters; the line being dragged is the section tone. Cells get their
    width outright -- a max-content grid ignores a flex basis. */
 .fc-ws-grid {
@@ -5931,8 +5931,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .fc-ws-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.fc-ws-found { fill: var(--accent); fill-opacity: .32; }
-.fc-ws-drag { fill: var(--section); fill-opacity: .38; }
+.fc-ws-found { stroke: var(--accent); stroke-opacity: .32; }
+.fc-ws-drag { stroke: var(--section); stroke-opacity: .38; }
 .fc-ws-row { display: flex; position: relative; }
 .fc-ws-cell {
   box-sizing: border-box; flex: 0 1 44px; width: 44px; min-width: 0; aspect-ratio: 1;
@@ -7885,7 +7885,7 @@ mark.fc-diff-co {
   body.print-only .fc-xw-print-title { margin: 0; font: 700 20pt/1.15 var(--font-ui); letter-spacing: -.01em; color: #111 !important; }
   body.print-only .fc-xw-print-meta { margin: 1.5mm 0 0; font: 400 9.5pt/1.3 var(--font-ui); color: #777 !important; }
   /* A word search prints as a plain letter block (8mm squares) with the
-     clue list in two columns under it; found words keep their mark. */
+     clue list in two columns under it; found words keep their capsule. */
   body.print-only .fc-ws-grid { padding: 0; background: none !important; break-inside: avoid; page-break-inside: avoid; }
   body.print-only .fc-ws-marks { inset: 0; width: 100%; height: 100%; }
   body.print-only .fc-ws-cell { flex-basis: 8mm; width: 8mm; font-size: 13pt; color: #111 !important; }
