@@ -826,8 +826,8 @@ and Help.
   - **Options sheet** (`.options-sheet`, opened by the sticky bar's `.options-btn`):
     an inset-grouped list on `--group-ground` — 13px sentence-case group headers
     (Show / Study), white `--radius-card` cards of 44px rows with inset hairlines, switches
-    at the trailing edge, plain tint-text action rows, and the badge legends as
-    footnote text. A 320px popover under the button on a wide screen (no title,
+    at the trailing edge, plain tint-text action rows, and the folded On the rows
+    legend. A 320px popover under the button on a wide screen (no title,
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
     nav bar (**Options** centred, **Done** trailing in the tint) and scrim (same shape as the table index) that
     lifts the toolbar above the tab bar while open (`.options-open`). The sticky
@@ -1066,9 +1066,8 @@ and Help.
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
   padded out with negative margins so it stays generous without growing the row.
-- **Grammar badges** are one capsule vocabulary, shown only in the Options
-  sheet's footnote legends — never painted on the row; the word's panel
-  names them in words (see *Grammar notes* above). **い / な** (`.adj-badge`) are purple /
+- **Grammar badges** are one capsule vocabulary, never painted on the row
+  and never legended; the word's panel shows and names them in words (see *Grammar notes* above). **い / な** (`.adj-badge`) are purple /
   green (`--adj-i-ink` / `--adj-na-ink`, as saturated as `--particle` so a small
   capsule reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
   **一段** terracotta or **変格** (`--irregular-ink`), its reading in parentheses
@@ -1090,8 +1089,7 @@ and Help.
   small white rounded surface with the menu shadow and an arrow at its
   trigger; it closes on an outside tap, Escape, scroll, resize or hash change
   and is suppressed while the English is hidden or covered (a role like "what
-  you eat" would give the answer away). The legends show only while the table
-  under the sticky bar has that kind of badge (`updateAdjLegend()`); a screen
+  you eat" would give the answer away). A screen
   reader gets each row's type from its visually-hidden note instead.
 - **Every vocab table is two columns, Japanese and English** — romaji isn't a
   column anywhere. Instead, the word/sentence itself

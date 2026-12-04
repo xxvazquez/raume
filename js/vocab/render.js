@@ -249,8 +249,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // beside the row icons -- like a dictionary's part-of-speech tag, and out of
   // the narrow Japanese column -- a tinted い or な (the glyph is drawn by CSS
   // from data-badge, so it never lands in the cell's text, search or speech).
-  // The glyph alone already says "い-adjective" / "な-adjective" (plus the
-  // legend near the toolbar, index.html .adj-legend), so a plain row's badge
+  // The glyph alone already says "い-adjective" / "な-adjective", so a plain row's badge
   // is a static span -- a popover repeating that would say nothing new. Only
   // an irregular one (a な-adjective that ends in い, or いい's odd
   // conjugation) becomes a real button, opening the same small popover a

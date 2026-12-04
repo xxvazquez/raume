@@ -158,7 +158,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (bar) bar.classList.remove('tindex-open');
   }
   // The toolbar's Options sheet (column switches, Cover answers, Show polite,
-  // Expand all, Print, the badge legend).
+  // Expand all, Print, the row legend).
   function optionsSheetOpen() {
     const sheet = document.getElementById('optionsSheet');
     return !!sheet && !sheet.hidden;
@@ -1418,31 +1418,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   vocab.updatePoliteVisibility = updatePoliteVisibility;
 
-  // The い-adj/な-adj legend only means something on a table that actually has
-  // tinted rows (Adjectives, Taste & Texture, a stray row elsewhere) -- most
-  // tables have none, so it stays hidden there instead of explaining a colour
-  // code that's nowhere on screen. `current` is the one table under the
-  // sticky toolbar right now (syncTableIndexActive's scroll-spy); with no
-  // argument (search spans tables with no single "current") it shows if any
-  // still-matching row anywhere on screen is tinted.
-  // The particle legend follows the same rule for the blue particle chips
-  // (Verbs, and 好き / 嫌い / 上手 / 下手 in Adjectives). The verb legend
-  // follows it too, for the 五段/一段/変格 badges (Verbs only).
-  function updateAdjLegend(current) {
-    const legend = document.querySelector('.adj-legend');
-    if (!legend) return;
-    const has = (sel) => current
-      ? !!current.querySelector(sel)
-      : [...document.querySelectorAll('#vocabulary .table-section:not(.page-hidden):not(.search-hidden)')]
-        .some(s => s.querySelector('tbody tr:not(.search-hidden) ' + sel));
-    legend.hidden = !has('.jp.adj-i, .jp.adj-na');
-    const particleLegend = document.querySelector('.particle-legend');
-    if (particleLegend) particleLegend.hidden = !has('.particle-chip');
-    const verbLegend = document.querySelector('.verb-legend');
-    if (verbLegend) verbLegend.hidden = !has('.verb-badge');
-  }
-  vocab.updateAdjLegend = updateAdjLegend;
-
   // Route the current URL hash to a view. `fromRoute` everywhere so nothing
   // pushes a new history entry in response to one.
   function routeFromHash() {
@@ -2205,8 +2180,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // What hangs off the rows on screen, once they've changed.
     function searchShown() {
       if (vocab.updatePoliteVisibility) vocab.updatePoliteVisibility();
-      if (document.body.classList.contains('is-searching')) { if (vocab.updateAdjLegend) vocab.updateAdjLegend(); }
-      else if (vocab.syncTableIndexActive) vocab.syncTableIndexActive();
+      if (!document.body.classList.contains('is-searching') && vocab.syncTableIndexActive) vocab.syncTableIndexActive();
     }
     vocab.refreshSearch = function () { if (input.value.trim()) runSearch(); };
     vocab.clearSearchQuery = function () {
@@ -2654,7 +2628,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       panel.querySelectorAll('a[data-target]').forEach(function (a) {
         a.classList.toggle('current', !!current && a.dataset.target === current.dataset.table);
       });
-      if (vocab.updateAdjLegend) vocab.updateAdjLegend(current);
     };
     window.addEventListener('scroll', function () {
       if (document.getElementById('vocabPage').hidden) return;

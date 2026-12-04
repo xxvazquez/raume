@@ -957,7 +957,7 @@ body { --switch-on: var(--tint); }
 /* --- Options sheet (search bar's trailing button) ----------------------
    The sticky bar is just the search field and one Options button; everything
    else -- the column switches, Cover answers, Show polite, Expand all, Print
-   and the badge legend -- lives in an iOS inset-grouped list behind it. A
+   and the On the rows legend -- lives in an iOS inset-grouped list behind it. A
    popover under the button on a wide screen, a bottom sheet with a scrim on a
    phone (same shape as the table index). It sits inside the sticky toolbar, so
    while open the toolbar is lifted above the tab bar (.options-open). */
@@ -1093,9 +1093,6 @@ body { --switch-on: var(--tint); }
 .level-empty { display: none !important; }
 body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out { display: none; }
 .expand-bar.search-hidden { display: none; }
-/* Footnote under the list: what the badges mean, only for a table that has them. */
-.opt-foot { padding: 0 16px; }
-.opt-foot > :not([hidden]) { display: flex; margin-top: 12px; }
 @media (max-width: 640px) {
   .vocab-bar { gap: 8px; }
   .options-scrim:not([hidden]) {
@@ -1117,28 +1114,6 @@ body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out 
 }
 .search-count { color: var(--faint); font-size: var(--fs-micro); }
 .search-count:empty { display: none; }
-/* Explains the い/な badges (and the outlined "irregular" one) once, here,
-   instead of repeating a label on every adjective row. Purely a sighted
-   quick-reference -- aria-hidden, since the real per-row semantics are carried
-   by a visually-hidden note in the cell itself, not by this.
-   JS (interactions.js updateAdjLegend) toggles the `hidden` attribute so it
-   only shows on a table that actually has tinted rows -- the explicit
-   `display` below would otherwise win over the browser's default
-   `[hidden] { display: none }`, so it needs its own [hidden] override. */
-.adj-legend { display: inline-flex; align-items: center; color: var(--muted); font-size: var(--fs-micro); white-space: nowrap; }
-.adj-legend[hidden] { display: none; }
-.adj-legend .adj-badge, .particle-legend .particle-chip { margin: 0 4px 0 10px; align-self: center; }
-.adj-legend .adj-badge:first-child, .particle-legend .particle-chip:first-child { margin-left: 0; }
-.particle-legend { display: inline-flex; align-items: center; color: var(--muted); font-size: var(--fs-micro); white-space: nowrap; }
-.particle-legend[hidden] { display: none; }
-/* Same job as .adj-legend above, for the 五段/一段/変格 verb badges -- allowed
-   to wrap (unlike the adjective legend) since it carries a fourth swatch
-   (the outlined "exception" one) and can run wider than the sheet on a
-   phone. */
-.verb-legend { display: inline-flex; align-items: center; flex-wrap: wrap; row-gap: 4px; color: var(--muted); font-size: var(--fs-micro); }
-.verb-legend[hidden] { display: none; }
-.verb-legend .verb-badge { margin: 0 4px 0 10px; align-self: center; }
-.verb-legend .verb-badge:first-child { margin-left: 0; }
 /* One-line "how to use it" note for Cover answers -- only while the mode is on. */
 .selftest-hint { display: none; margin: 0; color: var(--muted); font-size: var(--fs-small); }
 body.selftest-mode .selftest-hint { display: block; }
@@ -5533,8 +5508,7 @@ body:not(.is-searching) .search-also { display: none; }
    particle chip): tap / click / hover opens the same one-line popover
    (.role-pop, js/vocab/interactions.js openPop) naming just that badge --
    an irregular adjective's reason (きれい's "ends in い but takes な", いい's
-   よくない) lives there, not in a permanent line under the meaning. Explained
-   once by the legend near the toolbar (index.html .adj-legend). */
+   よくない) lives there, not in a permanent line under the meaning. */
 .adj-badge, .verb-badge, .particle-chip {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: 20px; height: 20px; padding: 0 5px; margin: 0 0 0 6px; align-self: flex-start;
@@ -5648,8 +5622,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 /* 五段/一段/変格 verb-group badge, the same treatment as the adjective badge
    above: filled for the plain case, outlined (.verb-badge-irr) for the
    handful of verbs worth a second look -- 切る/帰る (godan despite looking
-   ichidan) and 来る (its kanji reading itself changes, 来る/来ます). Explained
-   once by the legend (index.html .verb-legend). */
+   ichidan) and 来る (its kanji reading itself changes, 来る/来ます). */
 .verb-badge-godan { color: var(--verb-godan-ink); background: color-mix(in srgb, var(--verb-godan-ink) 14%, var(--paper)); }
 .verb-badge-ichidan { color: var(--verb-ichidan-ink); background: color-mix(in srgb, var(--verb-ichidan-ink) 14%, var(--paper)); }
 .verb-badge-irregular { color: var(--irregular-ink); background: color-mix(in srgb, var(--irregular-ink) 14%, var(--paper)); }
