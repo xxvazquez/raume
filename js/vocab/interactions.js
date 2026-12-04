@@ -435,8 +435,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
 
   // A Vocabulary table is its own pushed screen (#table-N): only that table
-  // shows, under "‹ Vocabulary" and its ⋯, with its counts, a progress bar,
-  // Study these N and an All / New / Tricky filter over its rows. The list
+  // shows, under "‹ Vocabulary" and its ⋯, with a progress bar once anything
+  // is studied, then the All / New / Tricky filter (each with its count) and
+  // Study over its rows. The search bar and account button step out. The list
   // of tables stays a list -- nothing unfolds inside it. Kanji tables are
   // tile grids and still open in place. A jump from one table's screen to
   // another (Tables) replaces it, so Back always leads to the list.
@@ -500,7 +501,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function screenRows(section) {
     return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
   }
-  // The words Study these N practises: the rows the filter shows.
+  // The words Study practises: the rows the filter shows.
   vocab.screenStudyIds = function (section) {
     const f = section.dataset.stateFilter || 'all';
     return screenRows(section).filter(function (tr) { return f === 'all' || rowState(tr) === f; })
@@ -514,22 +515,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!box) {
       box = document.createElement('div');
       box.className = 'tscreen';
-      box.innerHTML = '<p class="tscreen-counts"></p>' +
-        '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
+      box.innerHTML = '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
         SCREEN_BAR_PARTS.map(function (k) { return '<rect class="tsb-' + k + '" y="0" height="6" x="0" width="0"/>'; }).join('') + '</svg></div>' +
-        '<button type="button" class="fc-btn fc-btn-primary tscreen-study"></button>' +
         '<div class="tscreen-seg" role="group" aria-label="Show">' +
         [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
-          return '<button type="button" data-sfilter="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>';
-        }).join('') + '</div>';
+          return '<button type="button" data-sfilter="' + f[0] + '" aria-pressed="false">' + f[1] + '<span class="tscreen-n"></span></button>';
+        }).join('') + '</div>' +
+        '<button type="button" class="fc-btn tscreen-study"></button>';
       section.querySelector(':scope > .section-head').after(box);
     }
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
     screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
-    const parts = [n.total + (n.total === 1 ? ' word' : ' words')];
-    ['known', 'tricky', 'learning', 'new'].forEach(function (k) { if (n[k] && n[k] !== n.total) parts.push(n[k] + ' ' + k); });
-    if (n.total && n.new === n.total) parts.push('all new');
-    box.querySelector('.tscreen-counts').textContent = parts.join(' · ');
+    // An empty bar says nothing "New 14" doesn't: it waits for a first review.
+    box.querySelector('.tscreen-bar').hidden = n.new === n.total;
     let x = 0;
     SCREEN_BAR_PARTS.forEach(function (k) {
       const w = n.total ? 100 * n[k] / n.total : 0;
@@ -545,11 +543,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const k = b.dataset.sfilter;
       b.setAttribute('aria-pressed', String(k === f));
       b.disabled = k !== 'all' && !n[k];
+      b.lastChild.textContent = String(k === 'all' ? n.total : n[k]);
     });
-    const count = f === 'all' ? n.total : n[f];
+    // The selected segment already says how many, so the button is one word.
     const study = box.querySelector('.tscreen-study');
-    if (!study.classList.contains('is-busy')) study.textContent = count === 1 ? 'Study this word' : 'Study these ' + count;
-    study.disabled = !count;
+    study.textContent = 'Study';
+    study.disabled = !(f === 'all' ? n.total : n[f]);
   }
   vocab.refreshTableScreen = refreshTableScreen;
   document.addEventListener('click', function (e) {

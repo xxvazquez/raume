@@ -668,11 +668,16 @@ and Help.
 - **A Vocabulary table is its own screen** (`body.table-screen`,
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
   and only that table shows. "‹ Vocabulary" and the table's ⋯ share the top
-  row, the name is the large title (`--fs-large-title`, 600), then a 13px
-  `--faint` counts line, a 6px progress bar (known `--right`, tricky
+  row, the name is the large title (`--fs-large-title`, 600), then a 6px
+  progress bar once anything is studied (known `--right`, tricky
   `--fc-hard`, learning pale sage on the `--row-line` track), and one row
-  holding the All / New / Tricky segmented control and the filled
-  **Study these N** capsule -- never two rows of buttons. The rows are one
+  holding the All / New / Tricky segmented control and a **Study** capsule
+  -- never two rows of buttons. Both are 32px with `--fs-micro` small
+  capitals; each segment carries its count after the word in `--muted`
+  lining figures (ALL 14), so no separate counts line; Study is the tint's
+  16% wash, not a filled button, so it doesn't outweigh the filter. A
+  pushed screen has one bar on top: the search bar and the phone's account
+  button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the

@@ -1831,15 +1831,16 @@ async function main() {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "vocabulary";
   })());
-  check("...as its own screen: only that table shows, under its back, counts, Study and filter", (() => {
+  check("...as its own screen: only that table shows, under its back, the counted filter and Study, no search bar", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     const others = [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')].filter(x => x !== s);
     const box = s.querySelector(":scope > .tscreen");
     return document.body.classList.contains("table-screen") && s.classList.contains("screen-open")
       && others.every(x => x.classList.contains("page-hidden")) && !!s.querySelector(".tscreen-back")
-      && !!box && /words?/.test(box.querySelector(".tscreen-counts").textContent)
-      && /^Study (these \d+|this word)$/.test(box.querySelector(".tscreen-study").textContent)
-      && box.querySelectorAll(".tscreen-seg [data-sfilter]").length === 3 && !box.querySelector("[style]");
+      && !!box && box.querySelector(".tscreen-study").textContent === "Study"
+      && /^\d+$/.test(box.querySelector('[data-sfilter="all"] .tscreen-n').textContent)
+      && box.querySelectorAll(".tscreen-seg [data-sfilter]").length === 3 && !box.querySelector("[style]")
+      && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
   check("its New filter hides known rows, and All brings them back", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');

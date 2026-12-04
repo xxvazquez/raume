@@ -1391,12 +1391,15 @@ main.app:focus { outline: none; }
 }
 /* A Vocabulary table's own screen (interactions.js openTableScreen): the
    list steps out and only the table shows -- "‹ Vocabulary" and its ⋯ on
-   one row, the name as the screen's large title, its counts, a thin
-   progress bar, Study these N and the All / New / Tricky filter on the
-   ground, then its rows as one white card. Its title no longer pins: the
-   compact title bar names the screen once it scrolls away. */
+   one row, the name as the screen's large title, a thin progress bar once
+   anything is studied, then the All / New / Tricky filter (counts inside)
+   and Study on the ground, then its rows as one white card. A pushed
+   screen has one bar on top, so the search bar and the phone's account
+   button step out. Its title no longer pins: the compact title bar names
+   the screen once it scrolls away. */
 #vocabulary .tscreen-back, #vocabulary .tscreen { display: none; }
 @media screen {
+  body.table-screen .vocab-toolbar,
   body.table-screen #screenTitle,
   body.table-screen #vocabulary .cat-heading { display: none; }
   body.table-screen #vocabulary .table-section.screen-open.cat-folded { display: block; }
@@ -1422,16 +1425,27 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .tscreen {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 10px; align-items: center; margin: 6px 0 16px;
   }
-  .tscreen-counts, .tscreen-bar { grid-column: 1 / -1; }
-  .tscreen-counts { margin: 0; font-size: var(--fs-small); color: var(--faint); }
+  .tscreen-bar { grid-column: 1 / -1; }
+  .tscreen-bar[hidden] { display: none; }
   .tscreen-bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--row-line); }
   .tscreen-bar svg { display: block; width: 100%; height: 100%; }
   .tsb-known { fill: var(--right); }
   .tsb-tricky { fill: var(--fc-hard); }
   .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
-  .tscreen-study { grid-area: 3 / 2; min-height: 36px; font-size: var(--fs-nav); }
-  .tscreen-seg { grid-area: 3 / 1; display: flex; gap: 2px; margin: 0; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
-  .tscreen-seg button:disabled { color: var(--faint); cursor: default; }
+  /* Filter and Study read as one line: the same height and the same small
+     capitals; Study is the tint's pale wash, so it doesn't outweigh the
+     filter beside it. Each count sits after its word in grey, lining
+     figures, so it stands as tall as the capitals. */
+  .tscreen-seg { display: flex; gap: 2px; margin: 0; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
+  .tscreen-seg button, .tscreen-study {
+    min-height: 32px; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .02em;
+    font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+  }
+  .tscreen .tscreen-seg button { min-width: 0; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .tscreen-n { color: var(--muted); font-weight: 400; }
+  .tscreen-seg button:disabled, .tscreen-seg button:disabled .tscreen-n { color: var(--faint); cursor: default; }
+  .tscreen .tscreen-study { box-shadow: none; background: color-mix(in srgb, var(--tint) 16%, var(--paper)); }
+  @media (hover: hover) { .tscreen .tscreen-study:hover { background: color-mix(in srgb, var(--tint) 24%, var(--paper)); } }
   /* The filter and Study share one row; wider than a phone the filter
      keeps its own size rather than stretch across the column. */
   @media (min-width: 641px) {
@@ -8497,6 +8511,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
     position: absolute; top: 18px; right: 16px; z-index: 55;
     padding: 0; background: transparent;
   }
+  /* A table's pushed screen has no large title for the account button to
+     sit beside; Back to the list brings it back. */
+  body.table-screen .masthead { display: none; }
   .masthead .wordmark, #helpToggle, #customizeToggle, #themeToggle { display: none; }
   .masthead-right { margin: 0; }
   .masthead .masthead-account {

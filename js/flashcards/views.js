@@ -939,7 +939,7 @@ window.RaumeStudy.flashcards.views = (function () {
     }
   });
 
-  // Study these N on a Vocabulary table's screen: the words its filter
+  // Study on a Vocabulary table's screen: the words its filter
   // shows join my flashcards if they aren't in yet (a paused word stays
   // paused), then Practice opens on a round of them.
   document.addEventListener("click", async function (event) {
