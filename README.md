@@ -437,8 +437,9 @@ each character stroke by stroke, in order.
 ### Screens
 
 Five segments — **Dashboard**, **Kana**, **Puzzles**, **Games**, **Library** —
-with **Settings** and **Help** beside the title (on a phone, in the account
-menu). Settings, Help, Awards and Stats slide in as pushed screens; each **‹**
+with **Settings** and **Help** beside them on an iPad in portrait. With the
+sidebar, the sidebar's **Help** opens Practice's Help and **Practice
+settings** is in the account menu, as on a phone. Settings, Help, Awards and Stats slide in as pushed screens; each **‹**
 names where it returns. The masthead's Help and Customize open the same way
 from any page.
 

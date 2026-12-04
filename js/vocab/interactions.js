@@ -2378,6 +2378,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (helpToggle) {
       helpToggle.addEventListener('click', function () {
         if (document.body.dataset.activePage === 'help') vocab.leaveUtilityPage();
+        // On Practice, its own Help (the sidebar hides Practice's title-bar
+        // Help, so this is the one way there).
+        else if (document.body.dataset.activePage === 'flashcards' && openPracticeScreen('help')) return;
         else vocab.showHelpPage();
       });
     }

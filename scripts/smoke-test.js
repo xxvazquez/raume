@@ -6887,6 +6887,16 @@ async function main() {
     if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
     return ok;
   })());
+  check("with the sidebar, Practice's title bar drops Settings / Help: the masthead Help glyph opens the Flashcards Help there, and the menu keeps Practice settings", (() => {
+    const rules = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch (e) { return []; } })
+      .filter(r => r.media && /min-width: 900px\) and \(min-height: 501px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
+    const hides = rules.some(r => r.selectorText === ".fc-titlebar-actions" && r.style.display === "none");
+    const keeps = rules.some(r => r.selectorText === ".account-menu [data-phone-only][data-practice-only]" && r.style.display === "flex");
+    document.getElementById("helpToggle").click();
+    const ok = document.body.dataset.activePage === "flashcards" && !document.getElementById("fcPanelHelp").hidden;
+    if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
+    return hides && keeps && ok;
+  })());
   check("on Practice the account menu's Help opens the Flashcards Help, not the reference one", (() => {
     document.getElementById("accountToggle").click();
     document.querySelector('#accountMenu [data-menu-go="help"]').click();
