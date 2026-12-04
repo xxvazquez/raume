@@ -749,8 +749,12 @@ and Help.
     mask for a chevron drawn in a `::after`. `--faint` on a row's trailing
     edge; the tint only on a control that acts (Tables, a title menu). A fold
     turns it 90deg; nothing draws its own.
-  - **Segmented control** (`.fc-manage-filters`, the Flashcards tabs, the
-    Appearance picker, Word chain's あ | ア): UIKit's own — a grey rounded rectangle track
+  - **Segmented control** — one shared `.seg` class, so a change lands
+    everywhere at once (the Flashcards tabs, Library's filter, Notes /
+    Journal and the Notes filter, My Reports, the Appearance picker, Word
+    chain's あ | ア, the shape views); each use adds only its margins and
+    width. Segments are equal width, 32px tall, labels in ink at 400.
+    UIKit's own — a grey rounded rectangle track
     (`--seg-track`, rgba(118,118,128) at 12% light / 24% dark, no border or
     lift) with 2px padding, the selected segment raised on a thumb
     (`--seg-thumb`: white in light, a grey a step above the track in dark;

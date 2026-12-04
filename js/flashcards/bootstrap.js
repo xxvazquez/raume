@@ -371,7 +371,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     // full-width row under the large title; on a wider window the title is
     // visually hidden (the top bar already names the page, as on the
     // reference pages) and tabs + Settings / Help share one row.
-    var tabsHtml = '<div class="fc-tabs" role="tablist">' +
+    var tabsHtml = '<div class="seg fc-tabs" role="tablist">' +
       // What I do first, my collection last: Library (every table, what's
       // in my flashcards, what's archived) is the Music / Books tab's name
       // for it -- "Manage" read as a settings verb. Its key stays "manage".

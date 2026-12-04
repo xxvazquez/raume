@@ -1249,10 +1249,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // clockCell, kosoadoCell, directionsCell, familyCell, weeksCell).
     // Family adds My family | Someone's family under it.
     var shape = SHAPE_VIEWS[o.view] ? o.view : '', shapeOn = !!shape && vocab.tableViewIsShape(o.id);
-    var viewSeg = shape ? '<div class="view-seg" role="group" aria-label="View">' +
+    var viewSeg = shape ? '<div class="seg view-seg" role="group" aria-label="View">' +
       '<button type="button" data-view="' + shape + '" aria-pressed="' + shapeOn + '">' + SHAPE_VIEWS[shape] + '</button>' +
       '<button type="button" data-view="list" aria-pressed="' + !shapeOn + '">List</button></div>' : '';
-    if (shape === 'family') viewSeg += '<div class="fam-seg" role="group" aria-label="Whose family">' +
+    if (shape === 'family') viewSeg += '<div class="seg fam-seg" role="group" aria-label="Whose family">' +
       '<button type="button" data-fam="mine" aria-pressed="true">My family</button>' +
       '<button type="button" data-fam="theirs" aria-pressed="false">Someone\'s family</button></div>';
     return '<section class="table-section ' + (o.sectionClass || '') + (o.collapsed ? ' collapsed' : '') + (shapeOn ? ' view-shape' : '') +
