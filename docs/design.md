@@ -815,10 +815,8 @@ and Help.
     platform and beside Words from's sheet; keyboard focus lights the row in
     the section tone, never an inset ring the card's corners would cut),
     then **Start** as the large button, the full width of its column, and a
-    Stats row. On a
-    phone, where the setup runs past the tab bar, Start floats just above the
-    bar (sticky, the bar's glass shadow) until its own place scrolls into
-    view, so it's never hidden under it. From
+    Stats row. Start stays in its place on a phone too, anchored under the
+    settings it starts (no floating glass copy over the rows). From
     760px wide (iPad) the setup is two equal columns under the segment bar,
     like the Kana tab — the puzzle / game list on the left; Words, Start and
     Stats on the right — so the whole setup is in view and no half of the
