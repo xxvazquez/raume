@@ -682,8 +682,7 @@ and Help.
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
   teal on the `--progress-track` track, the rings' empty grey: this bar
   sits on the grey ground, where the cards' `--bar-track` would vanish), and **Study**, the screen's one action,
-  as the large button -- full width on a phone, 330px under the leading
-  title wider, like Play on an album. A
+  as the primary button, as wide as its word. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
@@ -774,8 +773,9 @@ and Help.
     1.75:1). Its row is a
     `<label>`, so the whole row flips it; a column switch is on while the
     column shows.
-  - **Buttons** (all rounded rectangles, never pills): *filled* (`.fc-btn-primary`, the tint, no
-    shadow; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
+  - **Buttons** (all rounded rectangles, never pills): *primary* (`.fc-btn-primary`, the
+    tinted style: `--section-soft` wash, deep-tint word, no shadow, 40px and
+    as wide as its word; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
     no border — never a grey tint), *tinted* (per-word Pause / Restore,
     `.fc-btn-vocabaction`: section-tone text on the soft `--section-soft` wash,
     App Store "Get" style, so it reads as a button inside a white card; Add stays
@@ -815,7 +815,7 @@ and Help.
     a search field. No native `<select>` — its menu looked different on every
     platform and beside Words from's sheet; keyboard focus lights the row in
     the section tone, never an inset ring the card's corners would cut),
-    then **Start** as the large button, the full width of its column, and a
+    then **Start** as the primary button, as wide as its word, and a
     Stats row. Start stays in its place on a phone too, anchored under the
     settings it starts (no floating glass copy over the rows). From
     760px wide (iPad) the setup is two equal columns under the segment bar,
@@ -883,7 +883,7 @@ and Help.
   kind of thing: cards 20px (`--radius-card`), menus 22px (`--radius-menu`),
   sheet tops 30px (`--radius-sheet`). **No pills, ever**: every button, chip,
   badge, segmented control, switch, tab bar and search field is a rounded
-  rectangle whose corner follows its height -- a 50pt action 12px
+  rectangle whose corner follows its height -- a 50pt control 12px
   (`--radius-button-lg`), a 36-44pt control or segmented track 10px
   (`--radius-button`), a 32-34pt button or segment thumb 8px
   (`--radius-button-sm`), a 20-30pt chip or badge 6px (`--radius-chip`); only
@@ -1650,13 +1650,15 @@ hairlines (the `legend` is floated into flow so a browser doesn't paint the
 card's background from the legend's midline). The sync chip is a tinted rounded rectangle
 with no outline, and the sign-in fields are one borderless white card. Signed
 out, Practice is one column: title, a grey line, the fields, **Sign in** as the
-large button, then **Use without an account** as a quiet link -- the large title
+primary button across the form, then **Use without an account** as a quiet link -- the large title
 leading on a phone, the whole column centred under the nav wider, as an iPad
 sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
-always the same large button: filled, 50px, body type, the full width of its
-column, never a narrower pill centred on its own axis. Games use it too: a
-finish, pause or round-break card's Play again / Resume / Next round, a
-game's Next, an empty state's action (held to 320px in its centred column).
+always the same primary button: iOS's tinted style -- the section's pastel
+wash (`--section-soft`) with its word in the deep tint, 40px, body type, as
+wide as its word. Never a bar across the screen: a big button only takes
+room from the content. Sign in alone spans its form, under the fields.
+Games use it too: a finish, pause or round-break card's Play again / Resume /
+Next round, a game's Next, an empty state's action.
 Anything beside it (Stats, Restart, End game, Try again, Show answer) is a
 plain word in the tint, 44px tall, as **Use without an account** is -- never
 a second row of small white rounded buttons.
@@ -1796,11 +1798,11 @@ no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
 "Your 2nd fastest of 14" and a full-width sparkline of those runs in the
 section tint (higher is faster) that draws itself, this run's dot popping
-last; then a large filled Play again and a plain
+last; then the primary Play again and a plain
 Stats under it. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
 the board: *Paused* (a small grey title, the clock large, "Round 2 of 3",
-a large filled Resume, then plain Restart and End game; in Match just *Paused* at
+the primary Resume, then plain Restart and End game; in Match just *Paused* at
 17px and the buttons, its header already showing the clock and round), the board's tiles hidden
 rather than dimmed so a stopped clock isn't study time; between rounds,
 "Round 1 of 3 done" with that round's time large, its misses and the split

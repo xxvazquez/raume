@@ -1446,11 +1446,6 @@ main.app:focus { outline: none; }
   .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--progress-track)); }
   .tscreen-filter .tscreen-n { margin-left: auto; padding-left: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .tscreen-filter .filter-menu-item:disabled { color: var(--faint); cursor: default; }
-  /* Study is the screen's one action, as Play is on an album: the large
-     button, full width on a phone, its own size under the leading title wider. */
-  @media (min-width: 641px) {
-    body .tscreen-study { width: 330px; }
-  }
   body.table-screen #vocabulary .table-section.screen-open .vocab {
     margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-card);
   }
@@ -4987,7 +4982,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   min-height: 34px; padding: 7px 16px; font: 400 var(--fs-subhead)/1.2 var(--font-ui); cursor: pointer;
 }
 .we-cancel { justify-self: start; background: var(--paper); color: var(--ink); box-shadow: var(--control-lift); }
-.we-save { justify-self: end; background: var(--tint); color: var(--paper); font-weight: 600; }
+.we-save { justify-self: end; background: var(--section-soft); color: var(--tint); font-weight: 600; }
 .we-cancel:active, .we-save:active { opacity: .6; }
 .we-cancel:focus-visible, .we-save:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .we-row { justify-content: flex-start; cursor: text; }
@@ -6228,7 +6223,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choice.fc-ls-chosen-wrong { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 /* A mark as well as the colour, so right and wrong never rest on hue
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
-.fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 50px; }
+.fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 40px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
 /* The light well a lesson note's frequency bars sit on in dark (.rn-pic) --
    never a dark grey, where black lines would vanish. In light there is no
@@ -6819,20 +6814,21 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @media (hover: hover) { .fc-btn:hover { background: var(--row-hover); } }
 .fc-btn:active { opacity: .7; }
 .fc-btn[disabled] { opacity: .5; cursor: not-allowed; }
-/* The primary action -- a filled button in the tint (each clears AA under
-   white text in light, under the dark ground's ink in dark). No shadow: it
-   outranks the tinted buttons around it by fill alone. */
+/* The primary action -- iOS's tinted button: the section's pastel wash,
+   its word in the section's deep tint. No shadow: the fill alone sets it
+   apart from the white buttons around it. */
 .fc-btn-primary {
-  background: var(--tint); color: var(--paper);
+  background: var(--section-soft); color: var(--tint);
   font-weight: 500; box-shadow: none;
 }
 /* A screen's one action (Sign in, a table's Study, a setup's Start) is the
-   same large button everywhere: the full width of its column, 50pt, body
-   type -- never a narrower pill centred on its own axis. */
+   same button everywhere: 40pt, body type, as wide as its word -- never a
+   bar across the screen. Sign in alone spans its form, under the fields. */
 .fc-auth .fc-btn, .tscreen-study, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next {
-  width: 100%; min-height: 50px; font-size: var(--fs-body); border-radius: var(--radius-button-lg);
+  width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
+.fc-auth .fc-btn { width: 100%; }
 /* Anything beside that one action (Stats, Restart, Try again, a game's
    Show answer) is a plain word in the tint, as Forgot password? is under
    Sign in -- never a second row of small capsules. 44pt to a finger. */
@@ -6841,12 +6837,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 @media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal):hover { background: transparent; text-decoration: underline; } }
 @media (hover: hover) { .fc-btn-primary:hover {
-  background: color-mix(in srgb, var(--tint) 86%, var(--ink));
-  color: var(--paper);
+  background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
+  color: var(--tint);
 } }
 @media (hover: none) { .fc-btn-primary:active {
-  background: color-mix(in srgb, var(--tint) 86%, var(--ink));
-  color: var(--paper);
+  background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
+  color: var(--tint);
 } }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
