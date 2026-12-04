@@ -119,7 +119,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
-| **Opening a table** | A Vocabulary table opens as its own screen: a progress bar once I've studied some of it, **All** / **New** / **Tricky** with their counts to filter its words, and **Study**. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
+| **Opening a table** | A Vocabulary table opens as its own screen: a progress bar once I've studied some of it and a wide **Study**. The filter beside **⋯** picks **All**, **New** or **Tricky**, with their counts. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
 | **Back to top**     | Tap the section I'm on to scroll to the top; tap again to go to its start                         |
 | **URL**             | Follows the view (`#kanji`, `#table-15`, `#notes/journal`, `#practice/games`, `#practice/stats`…), so any view can be bookmarked and a reload lands back on it |
 
