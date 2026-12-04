@@ -7439,11 +7439,17 @@ mark.fc-diff-co {
 .fc-dash-empty .fc-cta-row { justify-content: center; }
 
 /* The Practice entry screen (signed out) and the password-recovery landing:
-   one column under the large title -- a line, the fields as an inset-grouped
-   card, the filled action, then quiet links. */
+   one column -- the title, a line, the fields as an inset-grouped card, the
+   filled action, then quiet links. On a phone it's the screen, its large
+   title leading; wider, it's a sign-in screen centred on one axis with the
+   nav and its links, as an iPad sign-in is. */
 .fc-entry { max-width: 400px; }
 .fc-entry .fc-lede { margin-bottom: 16px; }
-.fc-entry-guest { margin-top: 40px; text-align: center; }
+.fc-entry-guest { margin-top: 24px; text-align: center; }
+@media (min-width: 641px) {
+  .fc-entry { margin: 24px auto 0; }
+  .fc-entry h1, .fc-entry .fc-lede { text-align: center; }
+}
 .fc-entry-guest .fc-note { margin: 0; }
 .fc-entry-guest .fc-btn { width: 100%; min-height: 44px; margin-bottom: 8px; }
 

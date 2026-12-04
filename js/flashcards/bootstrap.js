@@ -268,8 +268,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // the recovery session back out rather than leaving it live unintended.
   var recoveryError = "";
   function renderPasswordRecovery(el) {
-    el.innerHTML = "<h1>Practice</h1>" +
-      '<div class="fc-entry">' +
+    el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' +
       '<p class="fc-lede">Choose a new password to finish signing in.</p>' +
       '<form class="fc-auth" id="fcRecoveryForm">' +
       (recoveryError ? '<div class="fc-auth-error">' + esc(recoveryError) + "</div>" : "") +
@@ -303,8 +302,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // is the only way in and takes the filled button.
   function renderEntryChoice(el) {
     var ok = configured();
-    el.innerHTML = "<h1>Practice</h1>" +
-      '<div class="fc-entry">' +
+    el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' +
       (ok
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>SUPABASE_SETUP.md</code>, then fill in <code>js/config.js</code>.</p>') +
