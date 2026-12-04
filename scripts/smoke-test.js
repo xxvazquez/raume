@@ -1842,6 +1842,8 @@ async function main() {
       && box.querySelectorAll(".tscreen-seg [data-sfilter]").length === 3 && !box.querySelector("[style]")
       && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
+  check("its title isn't a tap target there, so nothing covers ‹ Vocabulary", allCssRules.some(r =>
+    r.selectorText === "body.table-screen #vocabulary .table-section.screen-open .section-toggle::after" && r.style.content === "none"));
   check("its New filter hides known rows, and All brings them back", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     const row = s.querySelector("tbody tr[data-vocab-id]");
