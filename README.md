@@ -539,6 +539,8 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 - Only the English is given; words run in all eight directions, and spare
   squares use the answers' own letters.
+- Beside each English word is a field for the reading I'm hunting for (kana
+  or romaji); it gives way to the answer once found. No **Notes** pad here.
 - Drag across a word, or tap its first and last letter. **Hint** reveals one.
 - Finding them all counts — unless every word was revealed.
 

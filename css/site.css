@@ -5946,6 +5946,17 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @media (hover: hover) { .fc-ws-list .fc-xw-cluerows li:hover { background: none; } }
 @media (hover: none) { .fc-ws-list .fc-xw-cluerows li:active { background: none; } }
 .fc-ws-clue { flex: 1 1 auto; min-width: 0; }
+/* The reading I'm hunting for, typed beside the English: a bare trailing
+   field, the row's full height to hit, gone once the word is found (the
+   answer takes its place). */
+.fc-ws-note {
+  flex: 0 1 40%; min-width: 0; box-sizing: border-box; height: 44px; margin: -10px 0; padding: 0;
+  border: 0; border-radius: 0; background: none; color: var(--ink); caret-color: var(--section);
+  font: 400 var(--fs-nav)/1.35 var(--font-ui); text-align: right; -webkit-appearance: none; appearance: none;
+}
+.fc-ws-note::placeholder { color: var(--faint); }
+.fc-ws-note:focus { outline: 0; }
+.fc-ws-done .fc-ws-note { display: none; }
 .fc-ws-answer { flex: none; max-width: 55%; text-align: right; color: var(--muted); }
 .fc-ws-tick { flex: none; width: 16px; display: flex; align-items: center; justify-content: flex-end; color: transparent; }
 .fc-ws-tick svg { width: 16px; height: 16px; }
@@ -7945,6 +7956,7 @@ mark.fc-diff-co {
   body.print-only .fc-ws-list .fc-xw-cluerows { columns: 2; column-gap: 10mm; }
   body.print-only .fc-ws-list { display: block; }
   body.print-only .fc-ws-tick { width: 5mm; }
+  body.print-only .fc-ws-note { display: none; }
 }
 
 /* --- Touch targets and iOS text-size hygiene ---------------------------------

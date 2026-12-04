@@ -5636,16 +5636,17 @@ async function main() {
       && document.querySelector("#fcPanelCrosswords .fc-xw-print-title").textContent === "Word search"
       && document.querySelectorAll("#fcPanelCrosswords [style]").length === 0;
   })());
-  check("a notes pad sits under the word search grid, keeps its text across a re-render of the same puzzle, and starts blank with a new one", (() => {
-    const pad = document.querySelector("#fcPanelCrosswords .fc-xw-main > .fc-xw-notes #fcXwNotes");
-    if (!pad || pad.tagName !== "TEXTAREA") return false;
-    pad.value = "みず = water";
-    pad.dispatchEvent(new window.Event("input"));
+  check("each word search word has a reading field (no notes pad), kept across a re-render of the same puzzle and blank with a new one", (() => {
+    const field = () => document.querySelector('#fcPanelCrosswords .fc-ws-list li[data-i="0"] .fc-ws-note');
+    if (document.getElementById("fcXwNotes") || !field()
+      || document.querySelectorAll("#fcPanelCrosswords .fc-ws-note").length !== xw.state.puzzle.placements.length) return false;
+    field().value = "みず";
+    field().dispatchEvent(new window.Event("input"));
     window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
-    const kept = document.getElementById("fcXwNotes").value === "みず = water";
+    const kept = field().value === "みず";
     const puzzle = xw.state.puzzle;
     document.getElementById("fcXwNew").click();
-    const blank = document.getElementById("fcXwNotes").value === "";
+    const blank = field().value === "";
     xw.state.puzzle = puzzle;
     window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
     return kept && blank;

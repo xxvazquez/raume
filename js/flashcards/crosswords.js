@@ -581,17 +581,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       rows + "</div>";
   }
   var TICK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>';
-  function wordSearchListHtml(p) {
+  function wordSearchListHtml(p, notes) {
     return '<div class="fc-xw-clues fc-ws-list"><div class="fc-xw-cluegroup"><h4 class="fc-xw-cluehead">Find the Japanese for</h4><ol class="fc-xw-cluerows">' +
       p.placements.map(function (pl, i) {
         // A word found in kanji also shows how it's read: 水（みず）.
         var entry = vocabIndex()[pl.id];
         var reading = entry ? String(entry.jpReading || "").replace(/^〜/, "").trim() : "";
         var shown = /[一-龯々]/.test(pl.answer) && reading ? pl.answer + "（" + reading + "）" : pl.answer;
-        // iOS list row: the English leading; once found, the Japanese as the
-        // trailing value and a checkmark after it.
+        // iOS list row: the English leading, then a field for the reading
+        // I'm hunting for (kana or romaji, typed before I look); once found,
+        // the Japanese takes the field's place, a checkmark after it.
         return '<li data-i="' + i + '"><span class="fc-ws-clue">' + esc(pl.clue) +
-          '</span><span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + esc(shown) + "</span>" +
+          '</span><input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '" placeholder="Reading"' +
+          ' aria-label="Reading for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' +
+          '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + esc(shown) + "</span>" +
           '<span class="fc-ws-tick">' + TICK_ICON + "</span></li>";
       }).join("") + "</ol></div></div>";
   }
@@ -3031,7 +3034,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function freshState(kind) {
     var st = { kind: kind, source: "flashcards", tables: [], levels: [], tablesOpen: false, mode: kind === "games" ? "match" : "crossword",
-      script: kind === "games" ? "native" : "hiragana", size: 15, sortBy: "tables", register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", started: false };
+      script: kind === "games" ? "native" : "hiragana", size: 15, sortBy: "tables", register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", wsNotes: {}, started: false };
     var saved = loadSetup(kind);
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
@@ -3102,8 +3105,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
 
   function generate() {
-    // The notes pad belongs to one puzzle: a new one starts it blank.
+    // The notes pad and a word search's readings belong to one puzzle: a
+    // new one starts them blank.
     state.notes = "";
+    state.wsNotes = {};
     // Sentences plays the sentence tables, not the word pool.
     if (state.mode === "sentences") {
       var sentences = sentencePool();
@@ -4420,15 +4425,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' +
       (wordsearch ? wordSearchGridHtml(p, romajiMode)
         : '<div class="fc-xw-grid">' + gridHtml(p, arroword, romajiMode) + "</div>") +
-      "</div>" + notesHtml() + "</div>" +
-      '<div class="fc-xw-side">' + (wordsearch ? wordSearchListHtml(p) : clueListHtml(p, arroword)) + "</div>" +
+      // A word search writes its readings in the list instead.
+      "</div>" + (wordsearch ? "" : notesHtml()) + "</div>" +
+      '<div class="fc-xw-side">' + (wordsearch ? wordSearchListHtml(p, state.wsNotes) : clueListHtml(p, arroword)) + "</div>" +
       "</div>";
 
     fitPuzzle();
     bindControls(panel);
     var notes = document.getElementById("fcXwNotes");
-    notes.value = state.notes;
-    notes.addEventListener("input", function () { state.notes = notes.value; });
+    if (notes) {
+      notes.value = state.notes;
+      notes.addEventListener("input", function () { state.notes = notes.value; });
+    }
+    panel.querySelectorAll(".fc-ws-note").forEach(function (field) {
+      field.addEventListener("input", function () { state.wsNotes[field.dataset.i] = field.value; });
+      field.addEventListener("keydown", function (e) { if (e.key === "Enter") field.blur(); });
+    });
     document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
     // A solved grid or word search goes to the Dashboard's log, once per
     // puzzle: the time from when it appeared and how many letters / words
