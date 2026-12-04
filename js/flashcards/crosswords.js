@@ -933,10 +933,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     window.requestAnimationFrame(step);
   }
   // Answer feel, shared by the pick-one games (Listening,
-  // Speed sort): the right tile washes sage from the middle out and
+  // Speed sort): the right tile washes teal from the middle out and
   // a ✓ draws itself in its corner -- with a small springy press if it was
-  // my pick, or a sage ring if I picked another; a wrong pick washes
-  // coral with a shake and a ✕. Colours and marks come from the existing
+  // my pick, or a teal ring if I picked another; a wrong pick washes
+  // apricot with a shake and a ✕. Colours and marks come from the existing
   // fc-mt-right / fc-mt-wrong classes; this adds only the motion.
   var MARK_RIGHT = '<svg class="fc-fb-mark" viewBox="0 0 18 18" aria-hidden="true"><path pathLength="100" d="M4 9.5l3.2 3L14 5.5"/></svg>';
   var MARK_WRONG = '<svg class="fc-fb-mark" viewBox="0 0 18 18" aria-hidden="true"><path pathLength="100" d="M5.5 5.5l7 7M12.5 5.5l-7 7"/></svg>';
@@ -1148,7 +1148,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var REVIEW_MISS = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 5.5l7 7M12.5 5.5l-7 7"/></svg>';
   // Under a round break or the finish card: that round's (or game's)
   // pairs as the missed-words card the other games use, every pair this
-  // time -- the ones I missed first, a clay ✕ on them, a sage ✓ on the
+  // time -- the ones I missed first, an apricot ✕ on them, a teal ✓ on the
   // rest, the word and its meaning on one line each side.
   function matchReviewHtml(title, words, missedIds) {
     var miss = words.filter(function (w) { return missedIds[w.id]; });
@@ -1341,7 +1341,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var a = selected, pair = [a, tile], thisGame = game;
       select(null);
       if (a.dataset.i === tile.dataset.i) {
-        // Sage, a small spring, then it fades where it stood (its place
+        // Teal, a small spring, then it fades where it stood (its place
         // kept, so nothing under my finger moves).
         pair.forEach(function (t) { t.classList.add("fc-mt-right"); t.disabled = true; });
         setTimeout(function () { pair.forEach(function (t) { t.classList.add("fc-mt-gone"); }); }, 480);
@@ -1646,7 +1646,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // A miss, typed or asked for: the word comes back once at the end and
     // Next waits. The spelling fills the slots themselves, in green, as a
     // teacher writes the right kana into the boxes; a tile I put in the
-    // wrong place stays in the bank in coral, my mistake beside the fix.
+    // wrong place stays in the bank in apricot, my mistake beside the fix.
     // Under the slots, smaller: the word as written (furigana over any
     // kanji) and its romaji.
     function reveal() {
@@ -2018,7 +2018,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // marks a particle to fill in, holding my choice; the one to fill next
     // is outlined in the tint. Once marked, every blank holds the right
     // particle in green -- the answer where the question was -- and a wrong
-    // pick stays in front of it, small and struck through in coral, as a
+    // pick stays in front of it, small and struck through in apricot, as a
     // teacher's red pen leaves the mistake beside the fix.
     function blankLineHtml(cur, marked) {
       var next = filled.indexOf(null), held = "";

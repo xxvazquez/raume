@@ -19,8 +19,8 @@
   /* -------------------------------------------------------------------
      raume -- a calm, editorial Japanese reference. The palette is a small
      set of muted, desaturated tones on a near-white ground: a dusty
-     lavender as the primary accent, a soft sage for progress / "done", a
-     muted coral for attention, plus one muted slate-blue and mauve to round
+     lavender as the primary accent, a soft teal for progress / "done", a
+     muted apricot for attention, plus one muted slate-blue and mauve to round
      out the four section identities. Nothing bright, nothing neon. What
      changed from the old near-monochrome version is contrast and role --
      deeper ink, visible card edges, and colour that now signals hierarchy
@@ -81,47 +81,49 @@
 
 
   /* Irregular rows: their text in red, no wash -- the row's background is
-     left free for my progress (known green / tricky amber), so both read
+     left free for my progress (known teal / tricky amber), so both read
      at once. */
   --irregular-ink: #b8392f;
 
-  /* Study feedback + progress. Sage-mist = right / done / progressing; the
-     clay-rose = a wrong answer, and (as the attention tokens below)
-     anything that wants a glance -- missed words, due cards. Soft pastel
-     fills with a deep shade of the same hue for text; never a true red or
-     a bright validation green, and always with a ✓ / ✗ or a word. */
-  --wrong: #e89080;
-  --wrong-soft: #f8e0da;
-  --wrong-strong: #9e4a3d;
-  --right: #7bae8e;
-  --right-soft: #dcede2;
-  --right-strong: #3d6a4f;
+  /* Study feedback + progress. The logo's wave teal = right / done /
+     progressing; the sun's apricot = a wrong answer, and (as the attention
+     tokens below) anything that wants a glance -- missed words, due cards.
+     Off the green-red axis on purpose: a traffic light, however pastel,
+     read as a form error. Soft fills with a deep shade of the same hue
+     for text, always with a ✓ / ✗ or a word. The apricot leans orange so
+     it never meets Hard's honey. */
+  --wrong: #e0956a;
+  --wrong-soft: #f8e4d6;
+  --wrong-strong: #94512d;
+  --right: #5e9ea0;
+  --right-soft: #dceced;
+  --right-strong: #2f6a6c;
 
-  /* Attention -- the clay-rose again, kept as one warm family: cards due,
+  /* Attention -- the apricot again, kept as one warm family: cards due,
      words missed, retention slipping, the sync chip. Warm enough to pull
      the eye, soft enough it never reads as an alarm. */
-  --warn: #e89080;
-  --warn-soft: #f8e0da;
-  --warn-strong: #9e4a3d;
+  --warn: #e0956a;
+  --warn-soft: #f8e4d6;
+  --warn-strong: #94512d;
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
-     (coral), Good (sage) and Easy (lavender): a muted ochre, its only use. */
+     (apricot), Good (teal) and Easy (lavender): a muted ochre, its only use. */
   --fc-hard: #d4a35b;
   --fc-hard-soft: #f0e9da;
   --fc-hard-strong: #6f5628;
 
   /* Card-state ramp (New -> Learning -> Review). Three muted hues, not one
      hue at three lightnesses, so the Card-progress bar's segments separate
-     at a glance: neutral slate untouched, ochre in-progress, sage
+     at a glance: neutral slate untouched, ochre in-progress, teal
      graduated-to-review. The legend labels each, so colour never carries
      identity alone. */
   --fc-state-new: #a0a2b6;
   --fc-state-learning: #bd9757;
-  --fc-state-review: #7bae8e;
+  --fc-state-review: #5e9ea0;
 
   /* Search-match highlight -- a pastel butter yellow, the highlighter
      colour iOS finds with (Safari, Books, Notes). The one hue not from the
-     logo: coral is wrong's, and a coral hit read as a mistake. Clear of
+     logo: apricot is wrong's, and an apricot hit read as a mistake. Clear of
      Tricky's beige amber. */
   --hl: #fbeeb0;
   --hl-ink: #6b5714;
@@ -162,7 +164,7 @@
   --seg-thumb-shadow: 0 0 0 .5px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06), 0 1px 4px rgba(0, 0, 0, .04);
   --tab-select: color-mix(in srgb, var(--ink) 11%, transparent);
   /* One progress bar everywhere (Today, a session, Kana, Kanji): 6px, a
-     faint ink track, the sage "done" fill. */
+     faint ink track, the teal "done" fill. */
   --bar-h: 6px;
   --bar-track: color-mix(in srgb, var(--ink) 8%, var(--paper));
   --bar-fill: var(--right);
@@ -332,16 +334,16 @@
 
   --irregular-ink: #ec8379;
 
-  --wrong: #e39c8c;
-  --wrong-soft: #45302b;
-  --wrong-strong: #f0c2b7;
-  --right: #85a38f;
-  --right-soft: #28322b;
-  --right-strong: #b1cbb8;
+  --wrong: #dc9a72;
+  --wrong-soft: #3d2c22;
+  --wrong-strong: #f0c4a6;
+  --right: #6aa6a8;
+  --right-soft: #203233;
+  --right-strong: #a6d0d1;
 
-  --warn: #e39c8c;
-  --warn-soft: #45302b;
-  --warn-strong: #f0c2b7;
+  --warn: #dc9a72;
+  --warn-soft: #3d2c22;
+  --warn-strong: #f0c4a6;
 
   --fc-hard: #cbab74;
   --fc-hard-soft: #332c1e;
@@ -349,7 +351,7 @@
 
   --fc-state-new: #6e7085;
   --fc-state-learning: #cbab74;
-  --fc-state-review: #85a38f;
+  --fc-state-review: #6aa6a8;
 
   --hl: #514822;
   --hl-ink: #f3e4ad;
@@ -5079,7 +5081,7 @@ button .particle[data-r], button .kr { cursor: inherit; }
    Options sheet's Highlight progress switch turns it off at once
    (body.no-progress-hl); an irregular row's red text stays either way. */
 /* Each word row leads with a small ring of its state, the table ring at
-   word size: a full sage ring with a dot known, half a sage ring
+   word size: a full teal ring with a dot known, half a teal ring
    learning, a broken honey ring tricky, the empty track new. Drawn on the
    first cell (a conic fill cut to a ring by a mask, the dot an ::after),
    centred on the word's first line, in a fixed inset so every word starts
@@ -5125,7 +5127,7 @@ button .particle[data-r], button .kr { cursor: inherit; }
 body.no-progress-hl #vocabulary .table-ring { display: none; }
 
 /* Search match: a butter-yellow highlight (--hl), unmistakable against
-   the cool greys and never mistaken for wrong's coral. No bold. */
+   the cool greys and never mistaken for wrong's apricot. No bold. */
 mark.search-hit {
   background: var(--hl);
   color: var(--hl-ink);
@@ -5981,7 +5983,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    grey ground are white, not glass) -- readings leading, English trailing.
    A picked tile takes the section ring; a right pair washes sage and then
    goes invisible in place (visibility, so no tile moves under a finger); a
-   wrong pair washes coral with a small shake. */
+   wrong pair washes apricot with a small shake. */
 /* Centred in Practice's 900px column on a wide window (iPad), under the
    full-width toolbar, rather than hugging its left edge. */
 .fc-mt, .fc-mt-game { max-width: 640px; margin-inline: auto; }
@@ -6079,7 +6081,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-game .fc-mt-pause :is(.fc-mt-done-time, .fc-mt-done-meta) { display: none; }
 .fc-mt-game .fc-mt-pause .fc-mt-pause-title { margin-bottom: 10px; color: var(--ink); font-size: var(--fs-card-heading); font-weight: 600; }
 /* A round's (or game's) pairs under its card: the missed-words list with
-   a mark in front -- a clay ✕ for a pair I missed, a sage ✓ otherwise. */
+   a mark in front -- an apricot ✕ for a pair I missed, a teal ✓ otherwise. */
 .fc-mt-review { margin-bottom: 8px; }
 .fc-mt-rv-mark { flex: none; display: flex; width: 18px; height: 18px; color: var(--right-strong); }
 .fc-mt-rv-mark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -6093,8 +6095,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-mt-clock { min-width: 4.5ch; text-align: right; }
 .fc-mt-hud .fc-mt-clock { min-width: 0; text-align: left; }
-/* The live split beside the clock: a small tabular capsule, sage when
-   ahead of my best at this round, coral when behind. */
+/* The live split beside the clock: a small tabular capsule, teal when
+   ahead of my best at this round, apricot when behind. */
 .fc-mt-split {
   display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-button);
   font: 500 var(--fs-micro)/1.2 var(--font-ui); font-variant-numeric: tabular-nums;
@@ -6226,8 +6228,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Once answered: the right choice clearly green, a wrong pick clearly red,
    the other two stepped back. */
 .fc-ls-choice.fc-mt-right { background: var(--right-soft); color: var(--right-strong); font-weight: 500; }
-/* A wrong pick keeps its white and takes a coral ring: a coral wash over
-   dark paper read as muddy brown. */
+/* A wrong pick washes apricot, its word in the deep apricot; the ✕
+   in its corner says it too. */
 .fc-ls-choice.fc-ls-chosen-wrong { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 /* A mark as well as the colour, so right and wrong never rest on hue
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
@@ -6354,7 +6356,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    line I build under it -- a ground-grey well that holds the placed
    pieces and wraps like text -- and the bank of pieces below, Kana tiles'
    white capsules sized to their words, furigana over the kanji, particles
-   in their blue. Right washes the line sage, wrong coral with the shake;
+   in their blue. Right washes the line teal, wrong apricot with the shake;
    then the whole sentence, its romaji and ▶. */
 .fc-sb-card { gap: 14px; }
 .fc-sb-clue { margin: 0; color: var(--ink); font-size: var(--game-prompt); line-height: 1.35; text-align: center; }
@@ -6401,7 +6403,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Particles: the sentence at 22px with each particle a circle -- how a
    Japanese worksheet marks one to fill in -- a kana wide, an outline while
    empty (the next one in the tint, the same 1.5px ring), my choice inside once
-   filled; marked, it fills sage or coral, a wrong one with the right
+   filled; marked, it fills teal or apricot, a wrong one with the right
    particle small under it. The six choices are the bank's capsules. */
 .fc-sp-line { margin: 0; text-align: center; font: 400 22px/2.1 var(--font-jp); color: var(--ink); }
 .fc-sp-line rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
@@ -6418,7 +6420,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-blank.fc-sp-right { border-color: transparent; background: var(--right-soft); color: var(--right-strong); }
 .fc-sp-blank:disabled { cursor: default; }
 /* A wrong pick inside its corrected blank, before the right particle:
-   smaller, coral, struck through -- in the line, so it never meets the
+   smaller, apricot, struck through -- in the line, so it never meets the
    furigana of the line below. */
 .fc-sp-was { margin-right: .2em; font-size: .7em; font-weight: 500; color: var(--wrong-strong); text-decoration: line-through 2px; }
 /* Verb form: the verb's blank is the particle circle drawn long -- a
@@ -6476,8 +6478,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 /* Speed sort: Listening's white card with "7 of 20" and the word large,
    then the buckets as a row of Match's white tiles (2 or 3 across). The
-   bucket I tapped washes sage (right) or coral with a shake (wrong); on a
-   miss the right one takes a sage ring for a moment before the next word. */
+   bucket I tapped washes teal (right) or apricot with a shake (wrong); on a
+   miss the right one takes a teal ring for a moment before the next word. */
 .fc-ss-card { gap: 6px; padding: 14px 16px 16px; }
 /* The reading over the word needs its own air under the count. */
 .fc-ss-count + .fc-ss-word { margin-top: 8px; }
@@ -6497,7 +6499,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
 .fc-ss-why.fc-ss-en-shown { display: block; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
 /* Word-class bins in their group's colour: a light wash, the label in the
-   group's ink. A pick's sage / coral (below) still wins. */
+   group's ink. A pick's teal / apricot (below) still wins. */
 .fc-ss-bucket[data-group="godan"] { --grp: var(--verb-godan-ink); }
 .fc-ss-bucket[data-group="ichidan"] { --grp: var(--verb-ichidan-ink); }
 .fc-ss-bucket[data-group="irregular"] { --grp: var(--irregular-ink); }
@@ -6516,7 +6518,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ss-bucket.fc-mt-right { background: var(--right-soft); color: var(--right-strong); }
 .fc-ss-bucket.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); }
 .fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
-/* A coloured bin keeps its group's colour once answered -- a coral or sage
+/* A coloured bin keeps its group's colour once answered -- an apricot or teal
    fill would blur into terracotta and red -- and says right / wrong with
    the ring and the ✓ / ✕ mark instead. */
 .fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-mt-wrong, .fc-ss-was), .fc-ss-bucket[data-group]:disabled {
@@ -6542,7 +6544,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    section tint, the last word and its English quiet under it, an ⓘ in its
    corner for the rules (a glass note, never standing text). Then the
    field -- a white capsule like the search field, its ↑ a filled circle --
-   and one line under it: what went wrong (coral, the field shakes), a
+   and one line under it: what went wrong (apricot, the field shakes), a
    hint, or "Skipped" -- a good word just joins the trail and the card. */
 .fc-wc-trail {
   display: flex; gap: 6px; overflow-x: auto; margin: 0 -2px 10px; padding: 2px 2px 4px;
@@ -6620,10 +6622,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) { .fc-ls-play { transition: none; } }
 /* Answer feel (crosswords.js answerFeel), shared by the pick-one games: a
    tile squeezes a little under a finger; once answered, the right tile's
-   sage wash grows from its middle (the colour on a layer under the label,
+   teal wash grows from its middle (the colour on a layer under the label,
    so the label never moves) and a ✓ draws itself in its corner -- a short
-   springy press if it was my pick, a sage ring if I picked another --
-   and a wrong pick washes coral with a firmer shake and a ✕. The English
+   springy press if it was my pick, a teal ring if I picked another --
+   and a wrong pick washes apricot with a firmer shake and a ✕. The English
    and the line under the grid rise into place. All under half a second,
    only in answer to a tap; reduced motion leaves the end state. */
 .fc-ls-choice, .fc-ss-bucket { position: relative; transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-sheet) var(--ease-standard), transform var(--dur-press) var(--ease-standard); }
@@ -6757,7 +6759,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    below. */
 .fc-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin-bottom: 18px; }
 /* No coloured edge bars (iOS): the four numbers are plain figure + caption.
-   The one signal left is Retention's figure turning coral once it
+   The one signal left is Retention's figure turning apricot once it
    has slipped under the Settings target. */
 .fc-stat-tile { position: relative; padding: 0; }
 .fc-stat-attention .fc-stat-value { color: var(--warn-strong); }
@@ -6841,7 +6843,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 
 .fc-breakdown-bar-wrap { border-radius: 8px; overflow: hidden; background: var(--surface); }
 .fc-breakdown-bar { display: block; width: 100%; height: 16px; }
-/* Three distinct muted hues -- neutral slate / ochre / sage (see
+/* Three distinct muted hues -- neutral slate / ochre / teal (see
    --fc-state-* in :root) -- for the ordinal New -> Learning -> Review
    progression, so the segments separate at a glance; the legend labels each
    step so the ramp never carries identity alone. */
@@ -7606,8 +7608,8 @@ mark.fc-diff-co {
   line-height: 1;
 }
 /* Status colours carry meaning, not decoration: neutral for absent/paused,
-   sage for "in my deck and on schedule", coral for "due now" -- a due
-   review wants a glance, and coral is the attention tone everywhere on the
+   teal for "in my deck and on schedule", apricot for "due now" -- a due
+   review wants a glance, and apricot is the attention tone everywhere on the
    dashboard too. */
 .fc-status-none { color: var(--faint); }
 .fc-status-active { color: var(--right-strong); }
@@ -7642,7 +7644,7 @@ mark.fc-diff-co {
   .fc-kana-scripts { grid-template-columns: 1fr 1fr; }
 }
 
-/* The one progress bar (dashboard.js progressBarHtml): sage -- progress
+/* The one progress bar (dashboard.js progressBarHtml): teal -- progress
    made, the "done" tone -- on a faint track. */
 .fc-bar { display: block; width: 100%; height: var(--bar-h); }
 .fc-bar-track { fill: var(--bar-track); }
@@ -7775,7 +7777,7 @@ mark.fc-diff-co {
 
 /* "Missed today" -- a shortlist of words to revisit. Each row is one unit:
    the Japanese pair (strongest), one "romaji · english" supporting line, and
-   a small "N× today" badge. The whole row is the tap target; the coral
+   a small "N× today" badge. The whole row is the tap target; the apricot
    badge alone marks it as "worth a look". */
 .fc-missed-list { margin: 0; padding: 0; list-style: none; }
 /* The three parts sit next to each other and hug their content (no flexible
@@ -7819,7 +7821,7 @@ mark.fc-diff-co {
 .fc-missed-ro { color: var(--muted); font-style: italic; }
 .fc-missed-sep { color: var(--faint); }
 .fc-missed-en { color: var(--ink); }
-/* The miss count -- the coral attention tone. */
+/* The miss count -- the apricot attention tone. */
 .fc-missed-badge {
   flex: 0 0 auto;
   white-space: nowrap;

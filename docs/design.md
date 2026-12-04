@@ -110,7 +110,7 @@ and fixed glyphs keep their size, as iOS's do.
   anchor the card, not so big it shouts on a short word or crowds a long one
   ("topic / contrast").
   A miss is never red-washed: the card flash is a 5% tint and the icon alone
-  carries the coral/ochre. The answer field collapses out of the way once
+  carries the apricot/ochre. The answer field collapses out of the way once
   checked (opacity + height, never display/visibility, so it stays focused
   and a phone's on-screen keyboard doesn't close) and what I typed becomes
   one quiet secondary line below the answer — never struck through, which
@@ -140,9 +140,9 @@ The **Mist** palette: soft, muted tones that sit together as one family —
 nothing bright, nothing neon, never a childish rainbow. Every hue comes from the
 logo's own family -- Fuji lavender, the coral sun, the sage cloud, the
 wordmark's violet-slate ink -- so the app and the mark read as one. A pale lavender-grey ground
-(`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale mint-sage for
-right (`#DCEDE2`, text `#3D6A4F`; greener than the Notes sage so the two never blur) and a pale sun-coral for wrong (`#F8E0DA`,
-text `#9E4A3D`): pastel fills, text in a deep shade of the same hue. Colour
+(`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale teal for
+right (`#DCECED`, text `#2F6A6C`; the logo's wave) and a pale sun-apricot for wrong (`#F8E4D6`,
+text `#94512D`) -- off the green-red axis on purpose, since even a pastel traffic light read as a form error: pastel fills, text in a deep shade of the same hue. Colour
 signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
 glass menus and sheets (`--glass-shadow`), the very soft lift under white
@@ -167,21 +167,21 @@ the ground is *darker* than the card). All CSS custom properties in
 
 Functional roles, each one job — all muted:
 
-- **sage-mist** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
+- **wave teal** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
   "done / on schedule / progressing": the Library "in my deck" glyph, the
   in-flashcards row toggle, the Reviews-completed stat rule, a cleared queue;
-- **clay-rose** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
+- **sun apricot** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
   warm attention family: cards due, words missed, retention slipping, the sync
   chip, **and** a wrong answer in review. Warm enough to pull the eye,
   desaturated enough it never reads as an alarm;
 - **ochre** (`--fc-hard` / `-soft` / `-strong`) — one job only: the rating row's
-  Hard button, which needs a fourth hue distinct from Again (coral), Good (sage)
+  Hard button, which needs a fourth hue distinct from Again (apricot, leaning orange so the two never meet), Good (teal)
   and Easy (lavender). Also the Learning segment of the Card-progress bar;
 - red text (`--irregular-ink`, no wash) marks irregular rows — printed too —
-  leaving the row's background for progress (known green / tricky amber);
+  leaving the row's background for progress (known teal / tricky amber);
 - the search-match highlight is a pastel butter yellow (`--hl` `#fbeeb0`, dark
   `#514822`; `--hl-ink`) -- the highlighter colour iOS finds with, the one hue
-  not from the logo, since coral means wrong -- behind
+  not from the logo, since apricot means wrong -- behind
   only the matched run — romaji included — never an underline or a whole-cell bar.
   A match through a kanji's reading tints the word as written, never the
   furigana: "sukoshi" tints 少し (the whole kanji, then the kana after it),
@@ -447,7 +447,7 @@ turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
 cross, the kanji's faint outline when Outline is on), the stroke count under it
-in the list's grey ("Stroke 2 of 6 · 1 miss", the misses coral), then an Outline
+in the list's grey ("Stroke 2 of 6 · 1 miss", the misses apricot), then an Outline
 switch row in its own card (20px gap, as any two back-to-back cards in the sheet)
 and Undo / Clear as white capsules. Drawn ink is `--ink`; a right stroke becomes
 its clean KanjiVG line in its stroke-order colour (the animation's `--so-*`); a
@@ -457,9 +457,9 @@ faintly as a hint. The finish replaces the count: "3 / 3 strokes" 20px semibold,
 Every secondary `.fc-btn` takes the screen's section tint, like the filled primary
 beside it.
 
-**Mark as known**; pressed, it reads "✓ Known" in the state sage
+**Mark as known**; pressed, it reads "✓ Known" in the state teal
 (`--right-soft` wash, `--right-strong` ink), and the kanji's tile takes the
-same wash, sage character and meaning, and a small check badge in its corner. Example words use the reference tables'
+same wash, teal character and meaning, and a small check badge in its corner. Example words use the reference tables'
 print-style furigana.
 
 Writing opens with the **stroke-order drawing**: a 156px `--group-ground`
@@ -612,7 +612,7 @@ and Help.
   ring, the table ring at word size (a conic fill masked to a 2.5px ring on
   `td:first-child::before`, 14px in, centred on the first line; the word
   starts at 36px): a full `--right` ring with a 4px dot known
-  (`tr.known-row`), half a sage ring learning (`tr.learning-row`, reviewed
+  (`tr.known-row`), half a teal ring learning (`tr.learning-row`, reviewed
   at least once), a broken `--fc-hard` honey ring tricky
   (`tr.tricky-row`), the empty `--progress-track` new. Shape tells them
   apart as well as hue; never a ✓ or ✕. The row itself never changes.
@@ -680,7 +680,7 @@ and Help.
   (`--fs-large-title`, 600), a grey line under it says what shows ("18
   words · all new", "New · 12 words"), then a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
-  sage on the `--row-line` track), and **Study**, the screen's one action,
+  teal on the `--row-line` track), and **Study**, the screen's one action,
   as the large button -- full width on a phone, 330px under the leading
   title wider, like Play on an album. A
   pushed screen has one bar on top: the search bar and the phone's account
@@ -963,7 +963,7 @@ and Help.
   Help (Practice's own Help while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
-  once, then — signed in — a separated **Sign out** row in the coral
+  once, then — signed in — a separated **Sign out** row in the apricot
   `--wrong-strong`, iOS's destructive position at the bottom. Wider windows
   open the same menu under the account glyph, minus the rows their own glyphs
   already are (`data-phone-only`: Customize tables, Help, Appearance). Because
@@ -1460,7 +1460,7 @@ in answer to a tap; colour only means right, wrong or the section. A tile
 scales to .97 while pressed. Once answered, the right tile's sage wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws
 itself in its top-right corner — with a springy .95 press if it was my pick,
-or a sage ring pulsing to 2px if I picked another; a wrong pick takes the
+or a teal ring pulsing to 2px if I picked another; a wrong pick takes the
 same `--wrong-soft` wash and `--wrong-strong` text every game uses for a
 wrong answer (dark mode has its own tuned pair, never a mix over the
 paper), with a firmer decaying shake (8px) and a drawn ✕. Every game's
@@ -1521,7 +1521,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   has something to chart — an empty chart is no news), Kana (the Kanji card's
   layout: "25 of 208 started" (every basic kana) with "35 to study now" under it, a white Study kana
   — Open Kana when nothing is due; Study now stays the screen's one filled
-  button — and the sage bar), Puzzles and Games (full
+  button — and the teal bar), Puzzles and Games (full
   width, always there, one card each: two stat cells that hold for every game —
   solved / played and how many this week (no streak of their own — a
   finished one counts toward the one streak; each game's own measure is in its
@@ -1535,7 +1535,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   card until there are 120 days to compare — a card saying "not yet" was a
   row of space for no news.
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
-  `--bar-track` / `--bar-fill`: 6px, rounded, sage on a faint ink track) — the
+  `--bar-track` / `--bar-fill`: 6px, rounded, teal on a faint ink track) — the
   now card's Today row, a session's bar, Kana and Kanji alike — and every card's
   one action is Study now's size (40px capsule)
   — and Words to review (only when there are any). The two small charts still pair
@@ -1601,12 +1601,12 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   "N / N" count is `--right-strong`, not the section tone); titles are ink.
   Settings value rows carry no icon tiles — iOS puts tiles only on rows
   that open another screen. The one signal
-  is **Retention**'s figure turning coral once it drops under the
+  is **Retention**'s figure turning apricot once it drops under the
   Settings target (`.fc-stat-attention`). What the figure means sits behind a
   small ⓘ after its label, shown only when tapped — explanations never stand
   on the screen taking space;
 - **Card progress** uses three distinct hues, not one hue at three lightnesses —
-  neutral slate `--fc-state-new`, ochre `--fc-state-learning`, sage
+  neutral slate `--fc-state-new`, ochre `--fc-state-learning`, teal
   `--fc-state-review` (New → Learning → graduated-to-review). The legend labels
   each, so colour never carries identity alone;
 - **Reviews this week** bars are a mid lavender tint; today's bar is the full
@@ -1615,7 +1615,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   lavender tint, deep `--accent-strong` for the first column) with its own
   `.fc-due-*` classes, and pairs beside it; Card progress spans the full width
   above the pair. Nothing due → a single line instead of seven flat baselines;
-- **Missed today** rows are hairline-separated with a coral "N× today" badge —
+- **Missed today** rows are hairline-separated with an apricot "N× today" badge —
   the badge alone carries the attention tone.
 - **Leeches** (`.fc-leech-card`, only when there is one) is a full-width card of
   hairline-separated rows — word, gloss and a muted "Forgotten N× · direction"
@@ -1721,7 +1721,7 @@ tinted.
 
 A **word search** swaps Check for a quiet "3 / 15" count — Listening's
 format, short enough for a phone's action row; "3 of 15 words found" for a
-screen reader — (sage once all are found) and draws no cell lines — a lined grid reads as a crossword.
+screen reader — (teal once all are found) and draws no cell lines — a lined grid reads as a crossword.
 The letters sit on the same grid card as a crossword's, 44px
 squares (a full touch target; 20px letters, 18px on a phone) shrinking with
 the row so a 40-word block fits a phone — past ten columns 38px squares and
@@ -1734,7 +1734,7 @@ first letter a round section-tone fill, and a line that spells nothing gives
 a small shake (none under reduced motion). The list is one inset-grouped
 card headed "Find the Japanese for", 44px rows with the hairline inset to
 the text: the English leading, and once found the reading in grey as the
-trailing value and a sage checkmark after it (its slot always held, so
+trailing value and a teal checkmark after it (its slot always held, so
 nothing shifts).
 
 **Match** keeps only ⏸ (a bare 32px glyph, like ⋯; dimmed on a break or
@@ -1761,7 +1761,7 @@ wrong pair washes `--wrong-soft` / `--wrong-strong` with one 3px nudge.
 Reduced motion keeps only the colours. The break and end cards rise in as a
 continuation of the board, and under each sits that round's (or game's)
 pairs as the missed-words card: the ones I missed first, a clay ✕ before
-them, a sage ✓ before the rest, the word (furigana, romaji under it) left
+them, a teal ✓ before the rest, the word (furigana, romaji under it) left
 and its meaning right. The end card (the header gone; the card has the
 time) plays once, in order: the time large (46px, semibold, tabular)
 counting up over ~700ms; a "★ New best" capsule in the section wash popping
@@ -1781,7 +1781,7 @@ a filled Resume, then white Restart and End game; in Match just *Paused* at
 17px and the buttons, its header already showing the clock and round), the board's tiles hidden
 rather than dimmed so a stopped clock isn't study time; between rounds,
 "Round 1 of 3 done" with that round's time large, its misses and the split
-against my best on one grey line, "Your fastest round yet" in sage when it
+against my best on one grey line, "Your fastest round yet" in teal when it
 is, and a filled Next round — the clock stopped. A game ended early shows its
 card with "Ended after 1 of 3 rounds" and a faint line saying what counts
 ("The 5 pairs I finished count in my stats; a best time needs the whole
@@ -1792,12 +1792,12 @@ game.").
 white tiles, 64px tall, 2 or 3 across (sorting by tables, each carries its
 table's 22px tile over the name on a 14% wash of its category hue). Sorting
 by verbs or adjectives, each bucket wears its group's colour — the one the
-tables' grammar notes use (u-verb teal, ru-verb terracotta, irregular red,
+tables' grammar notes use (u-verb sage, ru-verb terracotta, irregular red,
 い purple, な green) — as a 13% wash with the label in the group's ink, so a
 colour means one group everywhere (2026-12-02). A plain bucket I tap washes
-sage (right) or coral with the shake (wrong); a coloured one keeps its colour
-and says it with a 2px sage or coral ring and the ✓ / ✕ mark (a coral fill
-would blur into terracotta and red). On a miss the right one takes the sage
+teal (right) or apricot with the shake (wrong); a coloured one keeps its colour
+and says it with a 2px teal or apricot ring and the ✓ / ✕ mark (an apricot fill
+would blur into terracotta and red). On a miss the right one takes the teal
 ring. The card keeps one line for the English and no more; an exception's
 note sits under the buckets, over Next, so nothing above it moves. *Sort by* is a ⋯ value row
 offered only for this game, listing only the sorts the words can fill. Its
@@ -1816,7 +1816,7 @@ the rules as a glass note. Then the field: a 44px white capsule like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
 One line under it (kept tall enough not to jump) says what went wrong in
-coral, with Speed sort's shake on the field, or shows a hint. Under the finish card, a "Your chain"
+apricot, with Speed sort's shake on the field, or shows a hint. Under the finish card, a "Your chain"
 list header and a white inset-grouped card in the tiled-row style (`.set-row-tiled`):
 one 56px row per word in order, a 28px tile saying how the link went
 (slate flag for the first word, green ✓ right, amber ! missed — glyph and
@@ -1842,16 +1842,16 @@ Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
 English, Kana tiles' written form), `--game-note` 13px for a
 note or the romaji. **The answer appears where the question was**: Kana
 tiles' slots fill with the right kana, Particles' circles and Verb form's
-capsule with the right form, all in the right answer's sage, popping in
+capsule with the right form, all in the right answer's teal, popping in
 left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
-wrong pick stays beside it in coral, as a teacher's red pen leaves the
+wrong pick stays beside it in apricot, as a teacher's red pen leaves the
 mistake next to the fix.
 
 **Kana tiles** keeps Listening's toolbar and card: the English at 19px, a
 20px tint speaker under it, then one slot per kana — empty slots a soft
 `--group-ground` square (`--radius-tile`, up to 44px, shrinking together on a
 long word), filled ones the picked-tile section wash; right washes the row
-sage, wrong coral with Match's shake, then the right kana fill the slots in
+teal, wrong apricot with Match's shake, then the right kana fill the slots in
 sage, a misplaced tile coral in the bank, and the word as written and its
 romaji sit small under the slots on one line. The
 bank below the card is Match's white tiles made square (52px, 14px corners,
@@ -1863,7 +1863,7 @@ Stats hue is green.
 **Sentences** keeps Kana tiles' toolbar and card: the English at 19px, then
 the line I build — a `--group-ground` well (14px corners, at least 60px
 tall) that wraps like text, "Tap the pieces in order" in grey while empty;
-right washes it sage, wrong coral with the shake. The bank below is Kana
+right washes it teal, wrong apricot with the shake. The bank below is Kana
 tiles' white tiles sized to their words (44px tall, `--radius-tile`, the
 Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
@@ -1879,8 +1879,8 @@ exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana
 wide: a 1.5px outline while empty (the next one the same ring in the
 tint -- every circle one thickness), my choice inside in particle blue once
-filled; marked, every circle fills sage with
-the right particle, a wrong pick in front of it at .7em, coral and struck
+filled; marked, every circle fills teal with
+the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's capsules, particle blue, always in
 one order (は が を に で へ と も の から まで より か). Here the particles are
@@ -1900,7 +1900,7 @@ it, the verb's capsule or a particle's circle. Every sentence in the game
 wraps as the sentence tables do — only between its pieces, never inside a
 word (食 / べに), into even centred lines (no lone い？ under the rest) — and
 a particle's romaji never shows inside a tile: tapping it is the tile's. Answered, Listening's ✓ / ✕
-marks the choices and the blank fills sage with the right form, so the line
+marks the choices and the blank fills teal with the right form, so the line
 reads as the finished sentence; under it only the romaji and ▶. **Meaning**
 has no card: the sentence is the content, set on the ground at 22px,
 left-aligned, as a teacher writes it on the board -- each utterance on its
@@ -1921,7 +1921,7 @@ the word as written at 20px (an eleven-kana greeting stays on one line) with
 its furigana and romaji. The card is always the button's height, so the choices
 never move. Under the card, the four choices are Match's white tiles in
 a 2x2 grid (one column under 380px), centred. After an answer the right one
-washes sage with a ✓, a wrong pick coral with a ✕ (the mark, not only the
+washes teal with a ✓, a wrong pick apricot with a ✕ (the mark, not only the
 hue), the other two drop to half opacity; Next (filled) appears only after a
 wrong pick. The end card is Match's; the missed words sit under it as Word
 chain's chain does (`missedListHtml`) — a list header with no colon
@@ -1940,7 +1940,7 @@ breaking a word — 12mm for a word search's letters), then Across and Down as
 two plain columns — a rule under each heading, no cards, no row rules, a grey
 tabular number column — flowing onto more pages as needed. Portrait unless
 landscape buys clearly bigger squares. The last page is **Answers**: the
-filled grid, or the letter block with each word ringed in sage and the words
+filled grid, or the letter block with each word ringed in teal and the words
 with their answers. The browser-print rules (`body.print-only`) still cover
 the reference tables. A printed reference table is an iOS inset-grouped card drawn
 in line on white paper: the table's name at 15px with its glyph in grey,
@@ -1967,7 +1967,7 @@ Play a game while the Play ring is open (to Games) — then Done in white;
 with nothing else, Done is the filled one. No sound, no confetti.
 
 The review card's rating row needs a fourth hue: Again / Good / Easy reuse
-`--wrong` (coral) / `--right` (sage) / `--accent` (lavender); Hard gets the
+`--wrong` (apricot) / `--right` (teal) / `--accent` (lavender); Hard gets the
 ochre `--fc-hard`.
 
 A session is the one screen where the masthead, the main nav, and
@@ -1990,7 +1990,7 @@ chevron that turns, a quiet "N games" under the setup, its history opening
 inline; Tricky words in the Library rows' voice — Japanese with small romaji
 beside it, English under, "3×" right — with Practise these as the card's
 last row in tint text, iOS Settings' action row), and Reset as a lone
-coral-text row in its own card at the foot. Reset asks first with an iOS
+apricot-text row in its own card at the foot. Reset asks first with an iOS
 **action sheet** (`.ios-confirm`, `confirmSheet`): up from the bottom on a
 phone over a dimmed page — a glass group holding the grey message ("Every
 Match game so far is cleared…") and a red **Reset Stats**, then **Cancel**
@@ -2061,8 +2061,8 @@ light logic doesn't carry over:
   cards read as raised without borders or shadows, while table row rules gain a
   little (`--row-line`) so they don't vanish;
 - every accent hue is lightened but kept muted so it carries against the dark
-  without turning neon — the five section tones, the lavender/sage accents,
-  the particle blue, coral and ochre all re-pitched in the
+  without turning neon — the five section tones, the lavender/teal accents,
+  the particle blue, apricot and ochre all re-pitched in the
   `:root[data-theme="dark"]` block;
 - `--furigana` drops a clear step below `--romaji` again (it collapses to one
   tone otherwise), still clearing AA over `--paper`.

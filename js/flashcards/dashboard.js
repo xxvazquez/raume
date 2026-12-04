@@ -294,7 +294,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   };
   // `below`: why a figure is flagged ("below my 90% target") -- a down
   // arrow beside it and the words for VoiceOver, so the state never rests
-  // on the coral alone.
+  // on the apricot alone.
   var BELOW_ARROW = '<svg class="fc-stat-below" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5v11M4.5 10l4.5 4.5 4.5-4.5"/></svg>';
   function statTile(value, label, variant, pending, info, below) {
     var cls = (variant ? " fc-stat-" + variant : "") + (pending ? " fc-stat-tile-pending" : "");
@@ -315,7 +315,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // --- Dashboard: Today's progress, Next review, Missed today, Words to Review ---
 
-  // The one progress bar (Today, Kana, Kanji): a 6px sage fill on a faint
+  // The one progress bar (Today, Kana, Kanji): a 6px teal fill on a faint
   // track, rounded ends -- tokens --bar-h / --bar-track / --bar-fill.
   function progressBarHtml(done, total, label) {
     var pct = total > 0 ? Math.min(100, Math.round(done / total * 1000) / 10) : (done > 0 ? 100 : 0);
@@ -1242,7 +1242,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // --- Dashboard: Kanji ---
   // How many of the N5 kanji I've marked Known (js/vocab/kanji-known.js),
-  // as a count and a sage bar -- the tiles' own colour.
+  // as a count and a teal bar -- the tiles' own colour.
   function kanjiCardHtml() {
     var kj = kanjiCounts();
     if (!kj) return "";
@@ -1311,7 +1311,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // --- Dashboard: Kana ---
   // The Journey card already gives every basic kana started, so this card
   // says what it can't: how many a session of the chosen groups would hold
-  // now, then Hiragana and Katakana each with its own sage bar (side by
+  // now, then Hiragana and Katakana each with its own teal bar (side by
   // side on a wide window) -- the same basic kana as the Kana started
   // figure and the Hiragana / Katakana awards.
   function kanaCardHtml(now) {
