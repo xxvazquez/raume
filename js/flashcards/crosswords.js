@@ -614,18 +614,26 @@ window.RaumeStudy.flashcards.crosswords = (function () {
 
     function cellEl(r, c) { return gridEl.querySelector('.fc-ws-cell[data-r="' + r + '"][data-c="' + c + '"]'); }
     function pos(el) { return [+el.dataset.r, +el.dataset.c]; }
+    // A mark is a rounded rectangle (never a pill) in cell units, as tall as
+    // 0.74 of a cell, running from the first letter's centre to the last's
+    // and 0.37 past each end, turned to the word's direction.
     function makeLine(cls, a, b) {
-      var line = document.createElementNS(SVGNS, "line");
-      line.setAttribute("class", cls);
-      line.setAttribute("stroke-width", "0.74");
-      line.setAttribute("stroke-linecap", "round");
-      setLine(line, a, b);
-      svg.appendChild(line);
-      return line;
+      var mark = document.createElementNS(SVGNS, "rect");
+      mark.setAttribute("class", cls);
+      mark.setAttribute("height", "0.74");
+      mark.setAttribute("rx", "0.15");
+      setLine(mark, a, b);
+      svg.appendChild(mark);
+      return mark;
     }
-    function setLine(line, a, b) {
-      line.setAttribute("x1", a[1] + 0.5); line.setAttribute("y1", a[0] + 0.5);
-      line.setAttribute("x2", b[1] + 0.5); line.setAttribute("y2", b[0] + 0.5);
+    function setLine(mark, a, b) {
+      var x1 = a[1] + 0.5, y1 = a[0] + 0.5, x2 = b[1] + 0.5, y2 = b[0] + 0.5;
+      var len = Math.hypot(x2 - x1, y2 - y1) + 0.74;
+      var deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      mark.setAttribute("x", (x1 + x2) / 2 - len / 2);
+      mark.setAttribute("y", (y1 + y2) / 2 - 0.37);
+      mark.setAttribute("width", len);
+      mark.setAttribute("transform", "rotate(" + deg + " " + (x1 + x2) / 2 + " " + (y1 + y2) / 2 + ")");
     }
     // The end of a straight line from `a` toward `b`: the nearest of the
     // eight directions, as far as the pointer reaches, clipped to the grid.
