@@ -169,7 +169,14 @@
   --bar-fill: var(--right);
   --switch-off: color-mix(in srgb, var(--ink) 18%, var(--paper));
   --switch-thumb: #fff;
-  --radius-button: 999px; /* iOS 26: every button is a capsule */
+  /* No pills: every button and control is a rounded rectangle, its corner
+     set by its height -- a 50pt action, a 36-44pt control or segmented
+     track, a 32-34pt button or segment thumb, a 26-30pt chip. Only a round
+     icon button is a circle. */
+  --radius-button-lg: 12px;
+  --radius-button: 10px;
+  --radius-button-sm: 8px;
+  --radius-chip: 6px;
   /* iOS 26 corner radii -- larger and concentric: a list card, a floating
      menu / popover, a bottom sheet's top edge. */
   --radius-card: 20px;
@@ -585,7 +592,7 @@ body {
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-button-sm);
 }
 /* Each item carries its own section tone on hover / when active -- the
    selected one on a soft pill of its section's colour, its icon and label
@@ -938,7 +945,7 @@ body { --switch-on: var(--tint); }
 .fc-manage-filters button {
   appearance: none;
   border: 0;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-button-sm);
   background: transparent;
   color: var(--muted);
   font: 400 var(--fs-small)/1 var(--font-ui);
@@ -1625,7 +1632,7 @@ svg.si { stroke-width: 1.6; }
 .icon-picker-colors-label { margin-right: 4px; color: var(--muted); font: 400 var(--fs-small)/1 var(--font-ui); }
 .swatch {
   appearance: none; border: 0; background: transparent; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: var(--radius-chip);
   color: var(--muted); font: 400 var(--fs-small)/1 var(--font-ui);
   outline: 2px solid transparent; outline-offset: 0;
 }
@@ -1828,7 +1835,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-write { display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px 8px 12px; }
 .jr-field {
   flex: 1 1 0; width: 0; min-width: 0; min-height: 36px; margin: 0; padding: 6px 14px; box-sizing: border-box;
-  border: 0; border-radius: 18px; background: var(--group-ground); resize: none; appearance: none;
+  border: 0; border-radius: var(--radius-button); background: var(--group-ground); resize: none; appearance: none;
   font: 400 var(--fs-subhead)/1.5 var(--font-jp); color: var(--ink); outline: none; box-shadow: none;
 }
 .jr-field:focus, .jr-field:focus-visible { outline: none; box-shadow: none; }
@@ -2766,7 +2773,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cz-row-name:focus::placeholder { color: var(--faint); }
 .cz-row-reset, .cz-row-vis {
   flex: 0 0 auto; appearance: none; border: 0;
-  border-radius: var(--radius-button); background: transparent;
+  border-radius: var(--radius-button-sm); background: transparent;
   font: 400 var(--fs-small)/1 var(--font-ui); color: var(--tint);
   padding: 8px 10px; cursor: pointer;
 }
@@ -2972,7 +2979,7 @@ body.tpick-open { overflow: hidden; }
    it fills with a tick (a shape, not only a colour) and the row greys. */
 .br-seg { display: flex; gap: 2px; margin: 6px 0 14px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .br-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
   background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .br-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
@@ -3020,7 +3027,7 @@ body.tpick-open { overflow: hidden; }
 .cv-add-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cv-btn {
   flex: 0 0 auto; appearance: none; border: 0;
-  border-radius: var(--radius-button); background: var(--accent-soft);
+  border-radius: var(--radius-button-sm); background: var(--accent-soft);
   font: 400 var(--fs-small)/1 var(--font-ui); color: var(--tint);
   min-height: 32px; padding: 8px 14px; cursor: pointer;
 }
@@ -3279,11 +3286,11 @@ body.tpick-open { overflow: hidden; }
    as oversized). An <input type="checkbox" switch>, so WebKit treats it as
    a native switch (with its haptic tick on iPhone); drawn here. */
 .set-switch {
-  appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: var(--radius-button);
+  appearance: none; flex: 0 0 auto; width: 42px; height: 26px; margin: 0; border: 0; border-radius: var(--radius-chip);
   background: var(--switch-off); cursor: pointer; position: relative; transition: background var(--dur-quick) var(--ease-standard);
 }
 .set-switch::after {
-  content: ""; position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%;
+  content: ""; position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 4px;
   background: var(--switch-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform var(--dur-quick) var(--ease-standard);
 }
 .set-switch:checked { background: var(--switch-on); }
@@ -3980,7 +3987,7 @@ body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: 
 }
 body.is-searching .table-section > .view-seg, body.selftest-mode .table-section > .view-seg { display: none; }
 .view-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
   background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
@@ -4478,7 +4485,7 @@ body.hide-english .opp-en { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="theirs"] .vocab tbody tr:has(> .fam-mine:not(.fam-solo)) { display: none; }
 }
 .fam-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
+  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
   background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
 .fam-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
@@ -4931,7 +4938,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   appearance: none; border: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 30px; margin: 8px 0 0; padding: 0 12px;
-  border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift);
+  border-radius: var(--radius-chip); background: var(--paper); box-shadow: var(--control-lift);
   color: var(--ink); font: 500 var(--fs-small)/1 var(--font-ui);
 }
 .kanji-sheet .ks-known[aria-pressed="true"] { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
@@ -4972,7 +4979,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 }
 .we-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); text-align: center; }
 .we-cancel, .we-save {
-  appearance: none; border: 0; border-radius: var(--radius-button);
+  appearance: none; border: 0; border-radius: var(--radius-button-sm);
   min-height: 34px; padding: 7px 16px; font: 400 var(--fs-subhead)/1.2 var(--font-ui); cursor: pointer;
 }
 .we-cancel { justify-self: start; background: var(--paper); color: var(--ink); box-shadow: var(--control-lift); }
@@ -5253,12 +5260,12 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: var(--tabbar-gap);
     height: var(--tabbar-h); gap: 0; padding: 4px;
     align-items: stretch; overflow: visible;
-    border: 0; border-radius: var(--radius-button);
+    border: 0; border-radius: var(--radius-button-lg);
   }
   .site-nav-link {
     flex: 1 1 0; min-width: 0;
     flex-direction: column; justify-content: center; gap: 2px;
-    padding: 4px 2px 3px; border-radius: var(--radius-button); background: none;
+    padding: 4px 2px 3px; border-radius: var(--radius-button-sm); background: none;
     font-size: 10px; letter-spacing: -.01em; color: var(--muted); /* iOS 26 tab labels are 10pt */
     white-space: nowrap;
   }
@@ -5518,7 +5525,7 @@ body:not(.is-searching) .search-also { display: none; }
 .adj-badge, .verb-badge, .particle-chip {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: 20px; height: 20px; padding: 0 5px; margin: 0 0 0 6px; align-self: flex-start;
-  border-radius: 10px; appearance: none; border: 0; position: relative; cursor: pointer;
+  border-radius: var(--radius-chip); appearance: none; border: 0; position: relative; cursor: pointer;
   font: 400 var(--fs-micro)/1 var(--font-ui);
 }
 /* A plain い/な-adjective badge (no irregular note) is a static span, not a
@@ -5734,7 +5741,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; margin-bottom: 16px; background: var(--seg-track); border-radius: var(--radius-button); }
 .fc-tab {
   appearance: none; border: 0; background: transparent;
-  padding: 7px 8px; border-radius: var(--radius-button); text-align: center; white-space: nowrap;
+  padding: 7px 8px; border-radius: var(--radius-button-sm); text-align: center; white-space: nowrap;
   color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
   cursor: pointer;
 }
@@ -6082,7 +6089,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The live split beside the clock: a small tabular capsule, teal when
    ahead of my best at this round, apricot when behind. */
 .fc-mt-split {
-  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-chip);
   font: 500 var(--fs-micro)/1.2 var(--font-ui); font-variant-numeric: tabular-nums;
 }
 .fc-mt-split[hidden] { display: none; }
@@ -6130,7 +6137,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-finish .fc-mt-done-time { font-size: 46px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 .fc-mt-finish .fc-mt-done-meta { margin: 0; }
 .fc-mt-badge {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--section) 14%, var(--paper)); color: var(--section-strong);
   font: 600 var(--fs-small)/1 var(--font-ui);
   animation: fc-mt-badge var(--dur-slow) .75s var(--ease-spring) both;
@@ -6268,7 +6275,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-sq-ok { background: var(--right-soft); color: var(--right-strong); }
 .htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: var(--fs-furigana); }
 .htp-field {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-chip);
   background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink);
 }
 .htp-field-ph { color: var(--faint); }
@@ -6350,7 +6357,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-blank {
   appearance: none; position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-width: 1.45em; height: 1.45em; margin: 0 .12em; padding: 0 .1em; box-sizing: border-box; vertical-align: middle;
-  border: 1.5px solid var(--line-strong); border-radius: .725em; background: var(--paper);
+  border: 1.5px solid var(--line-strong); border-radius: .3em; background: var(--paper);
   font: inherit; line-height: 1; color: var(--particle); font-weight: 500; cursor: pointer;
 }
 .fc-sp-blank.fc-sp-next { border-color: var(--tint); }
@@ -6369,7 +6376,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    Japanese at 19px: present on top, past below, negative on the right,
    the same places every time. */
 .fc-vf-blank { min-width: 4.5em; cursor: default; }
-.fc-vf-blank.fc-sp-right { height: auto; min-height: 1.45em; padding: .15em .45em; border-radius: .725em; font-weight: 400; color: var(--right-strong); }
+.fc-vf-blank.fc-sp-right { height: auto; min-height: 1.45em; padding: .15em .45em; border-radius: .3em; font-weight: 400; color: var(--right-strong); }
 .fc-vf-blank rt { color: var(--furigana); }
 .fc-sp-tail { white-space: nowrap; }
 /* Always the 2 × 2, a phone too: the places are the point (Listening's
@@ -6414,56 +6421,19 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-sb-wrong, .fc-sp-line.fc-sb-wrong, .fc-sb-answer:not([hidden]) { animation: none; }
   .fc-sb-tile { transition: none; }
 }
-/* Speed sort: Listening's white card with "7 of 20" and the word large,
-   then the buckets as a row of Match's white tiles (2 or 3 across). The
-   bucket I tapped washes teal (right) or apricot with a shake (wrong); on a
-   miss the right one takes a teal ring for a moment before the next word. */
+/* Word chain's white card: a small grey line ("Starts with") over the
+   content. */
 .fc-ss-card { gap: 6px; padding: 14px 16px 16px; }
-/* The reading over the word needs its own air under the count. */
-.fc-ss-count + .fc-ss-word { margin-top: 8px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.fc-ss-word { margin: 0; color: var(--ink); font-size: var(--game-word); line-height: 1.25; text-align: center; }
-/* Answer, then note: the English in ink at the game answer's 17px, the exception
-   note under it smaller and grey, so the two never read as one. */
-.fc-ss-en { margin: 0; min-height: 1.4em; color: var(--ink); font-size: var(--game-answer); line-height: 1.4; text-align: center; visibility: hidden; }
-.fc-ss-en.fc-ss-en-shown { visibility: visible; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
 /* What an answer adds beyond the card -- an exception's note, the written
    form, the romaji and ▶ -- sits under the choices, over Next (2026-12-02):
    nothing I'm tapping moves, and no card holds empty room for it. */
 .fc-next-stack { flex-direction: column; align-items: center; gap: 10px; }
 .fc-next-stack .fc-sb-answer[hidden] { display: none; }
+/* A note under an answer (Sentences' Particles: what each particle does):
+   small and grey, rising in. */
 .fc-ss-why { display: none; margin: 0; color: var(--muted); font-size: var(--game-note); line-height: 1.4; text-align: center; }
-/* The same note under a missed exception in the end list. */
-.fc-ss-missed-why { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-small); }
 .fc-ss-why.fc-ss-en-shown { display: block; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
-/* Word-class bins in their group's colour: a light wash, the label in the
-   group's ink. A pick's teal / apricot (below) still wins. */
-.fc-ss-bucket[data-group="godan"] { --grp: var(--verb-godan-ink); }
-.fc-ss-bucket[data-group="ichidan"] { --grp: var(--verb-ichidan-ink); }
-.fc-ss-bucket[data-group="irregular"] { --grp: var(--irregular-ink); }
-.fc-ss-bucket[data-group="i"] { --grp: var(--adj-i-ink); }
-.fc-ss-bucket[data-group="na"] { --grp: var(--adj-na-ink); }
-.fc-ss-bucket[data-group] { background: color-mix(in srgb, var(--grp) 13%, var(--paper)); color: var(--grp); box-shadow: none; font-weight: 500; }
-.fc-ss-buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.fc-ss-buckets[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fc-ss-bucket { min-height: 64px; justify-content: center; text-align: center; font-size: var(--fs-nav); }
-/* Sorting by tables: each bin is its table -- tile over the name, a light
-   wash of the category hue (the right/wrong states below still win). */
-.fc-ss-bucket[data-tile] { background: color-mix(in srgb, var(--tile) 14%, var(--paper)); }
-.fc-ss-bucket-table { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.fc-ss-bucket-table .set-tile { width: 22px; height: 22px; border-radius: 6px; margin: 0; padding: 4px; box-sizing: border-box; }
-.fc-ss-bucket-table .set-tile svg { width: 100%; height: 100%; }
-.fc-ss-bucket.fc-mt-right { background: var(--right-soft); color: var(--right-strong); }
-.fc-ss-bucket.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); }
-.fc-ss-bucket.fc-ss-was { box-shadow: 0 0 0 2px var(--right); color: var(--right-strong); }
-/* A coloured bin keeps its group's colour once answered -- an apricot or teal
-   fill would blur into terracotta and red -- and says right / wrong with
-   the ring and the ✓ / ✕ mark instead. */
-.fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-mt-wrong, .fc-ss-was), .fc-ss-bucket[data-group]:disabled {
-  background: color-mix(in srgb, var(--grp) 13%, var(--paper)); color: var(--grp);
-}
-.fc-ss-bucket[data-group]:is(.fc-mt-right, .fc-ss-was) { box-shadow: 0 0 0 2px var(--right); }
-.fc-ss-bucket[data-group].fc-mt-wrong { box-shadow: 0 0 0 2px var(--wrong); }
 /* Word chain's finish card sets the whole chain as one wrapping line. */
 /* The finished chain: a white inset-grouped card under the result card,
    Settings' tiled rows -- hairlines inset to the text, not the tile. */
@@ -6531,7 +6501,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    field, the selected segment raised on the thumb. */
 .fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .fc-wc-kana-btn {
-  appearance: none; border: 0; padding: 0; position: relative; width: 44px; height: 32px; border-radius: var(--radius-button);
+  appearance: none; border: 0; padding: 0; position: relative; width: 44px; height: 32px; border-radius: var(--radius-button-sm);
   background: transparent; color: var(--muted); font: 400 var(--fs-subhead)/1 var(--font-ui); cursor: pointer;
 }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
@@ -6566,8 +6536,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    and a wrong pick washes apricot with a firmer shake and a ✕. The English
    and the line under the grid rise into place. All under half a second,
    only in answer to a tap; reduced motion leaves the end state. */
-.fc-ls-choice, .fc-ss-bucket { position: relative; transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-sheet) var(--ease-standard), transform var(--dur-press) var(--ease-standard); }
-.fc-ls-choice:active:not(:disabled), .fc-ss-bucket:active:not(:disabled) { transform: scale(.97); }
+.fc-ls-choice { position: relative; transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-sheet) var(--ease-standard), transform var(--dur-press) var(--ease-standard); }
+.fc-ls-choice:active:not(:disabled) { transform: scale(.97); }
 .fc-ls-choice { padding-inline: 26px; }
 .fc-mt-tile.fc-fb { isolation: isolate; overflow: hidden; background-color: var(--paper); }
 /* The wash is the tile's own shape, revealed from the middle by a growing
@@ -6591,7 +6561,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 .fc-fb-mark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw var(--dur-sheet) .15s var(--ease-out) forwards; }
 .fc-ls-choice:disabled:not(.fc-mt-right):not(.fc-ls-chosen-wrong),
-.fc-ss-bucket:disabled:not(.fc-mt-right):not(.fc-mt-wrong):not(.fc-ss-was) { opacity: .45; }
 .fc-ls-word:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
@@ -6600,7 +6569,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    filling in the section tint; the fifth pops, the capsule takes the
    section wash, glows once and says "5 in a row". */
 .fc-fb-streak {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-button);
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-chip);
   background: var(--paper); box-shadow: var(--control-lift); transition: background-color var(--dur-feedback) var(--ease-standard);
 }
 .fc-fb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color var(--dur-fade) var(--ease-standard); }
@@ -6841,7 +6810,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   appearance: none; border: 0; background: var(--paper); color: var(--tint); box-shadow: var(--control-lift);
   font: 500 var(--fs-small)/1 var(--font-ui);
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 32px; padding: 7px 14px; border-radius: var(--radius-button); cursor: pointer; white-space: nowrap;
+  min-height: 32px; padding: 7px 14px; border-radius: var(--radius-button-sm); cursor: pointer; white-space: nowrap;
 }
 @media (hover: hover) { .fc-btn:hover { background: var(--row-hover); } }
 .fc-btn:active { opacity: .7; }
@@ -6858,7 +6827,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    type -- never a narrower pill centred on its own axis. */
 .fc-auth .fc-btn, .tscreen-study, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next {
-  width: 100%; min-height: 50px; font-size: var(--fs-body);
+  width: 100%; min-height: 50px; font-size: var(--fs-body); border-radius: var(--radius-button-lg);
 }
 /* Anything beside that one action (Stats, Restart, Try again, a game's
    Show answer) is a plain word in the tint, as Forgot password? is under
@@ -7450,7 +7419,7 @@ mark.fc-diff-co {
 .fc-sync-chip {
   display: inline-flex; align-items: center; gap: 9px;
   margin: -4px 0 18px; padding: 5px 6px 5px 12px;
-  border: 0; border-radius: var(--radius-button);
+  border: 0; border-radius: var(--radius-chip);
   font: 500 var(--fs-small)/1 var(--font-ui);
 }
 .fc-sync-chip[hidden] { display: none; }
@@ -7460,7 +7429,7 @@ mark.fc-diff-co {
 .fc-sync-now {
   appearance: none; border: 0; background: color-mix(in srgb, currentColor 14%, transparent);
   color: inherit; font: 600 var(--fs-micro)/1 var(--font-ui);
-  padding: 5px 10px; border-radius: var(--radius-button); cursor: pointer; white-space: nowrap;
+  padding: 5px 10px; border-radius: var(--radius-button-sm); cursor: pointer; white-space: nowrap;
 }
 @media (hover: hover) { .fc-sync-now:hover { background: color-mix(in srgb, currentColor 24%, transparent); } }
 @media (hover: none) { .fc-sync-now:active { background: color-mix(in srgb, currentColor 24%, transparent); } }
@@ -7778,7 +7747,7 @@ mark.fc-diff-co {
   color: var(--warn-strong);
   background: var(--warn-soft);
   padding: 2px 8px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-chip);
 }
 @media (max-width: 560px) {
   /* Japanese pair + badge on the top line (badge pushed to the right edge),
@@ -8106,7 +8075,7 @@ mark.fc-diff-co {
   :root { --nav-h: 54px; }
   .site-nav {
     width: max-content; max-width: calc(100% - 32px); margin: 6px auto 8px; top: 6px;
-    padding: 4px; gap: 2px; border-radius: var(--radius-button);
+    padding: 4px; gap: 2px; border-radius: var(--radius-button-lg);
     background: var(--paper);
     -webkit-backdrop-filter: none; backdrop-filter: none;
     box-shadow: var(--control-lift), 0 0 0 100vmax var(--group-ground);
@@ -8555,7 +8524,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .account-menu-seg { display: flex; gap: 2px; margin: 0 6px 6px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .account-menu-seg button {
   flex: 1; appearance: none; border: 0; background: transparent; cursor: pointer;
-  padding: 7px 0; border-radius: var(--radius-button); color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
+  padding: 7px 0; border-radius: var(--radius-button-sm); color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
 }
 .account-menu-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 

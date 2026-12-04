@@ -1,5 +1,5 @@
-// Every finished game (Match, Listening, Speed sort, Word chain, Sentences, and
-// the retired Pictures, Kana tiles and Odd one out) and every
+// Every finished game (Match, Listening, Word chain, Sentences, and the
+// retired Pictures, Kana tiles, Odd one out and Speed sort) and every
 // crossword, arroword and word search solved -- for the Dashboard's Puzzles
 // and Games cards (counts, day streaks, games per day) and the Stats
 // screen. Practice only -- nothing here touches FSRS. One record per game:

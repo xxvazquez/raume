@@ -27,7 +27,7 @@ redesigns. The materials today are the iOS 26 generation's -- a grey
 grouped ground, white borderless cards (20px, `--radius-card`) sitting
 directly on it, hairlines between rows (inset at the text, running to the
 card's trailing edge; an open table's title, header and row lines share one
-inset, so they start and stop together), capsule controls, and floating chrome (the sticky
+inset, so they start and stop together), rounded rectangle controls, and floating chrome (the sticky
 search band, sheets, ⋯ menus) in translucent glass. Calm, not washed out.
 This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
@@ -38,7 +38,7 @@ source for the system, and the sections below cover each part of it.
 as an iOS app's does: `js/theme-init.js` reads WebKit's `-apple-system-body`
 (17px at the default size) and sets `--dt` = its size ÷ 17, held between .88
 and 1.35 — the accessibility sizes stop at 1.35, as an iOS app's bars do, so
-44px rows and capsule controls still hold their text. Every `--fs-*` token,
+44px rows and rounded rectangle controls still hold their text. Every `--fs-*` token,
 the phone's table sizes, category headers, the review prompt and the
 reference rows' shared first-line geometry (`--row-top` / `--l1` /
 `--en-lh`) are `× var(--dt)`, so word, speaker, English and row icons stay on
@@ -88,7 +88,7 @@ and fixed glyphs keep their size, as iOS's do.
   ringed in the section tone, finished ones filled in Japanese type), over
   Write it's square pad — no outline, a little larger (340px) since it's
   meant for a tablet and pen — then "2 of 3" and Undo / Show answer as
-  white capsules. Its reveal is the usual verdict: what was written as the
+  white rounded buttons. Its reveal is the usual verdict: what was written as the
   answer (in the Japanese face), one grey line for how it went, the other
   spelling (the word with its kanji, or the reading) under it.
 - On the review card the prompt is the anchor — 26px, the largest text on the
@@ -163,7 +163,7 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
 | `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **bold** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark; flattens to bold-black in print |
-| `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small capsule). `#B39DDB` / `#7FC79A` in dark |
+| `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small rounded rectangle). `#B39DDB` / `#7FC79A` in dark |
 
 Functional roles, each one job — all muted:
 
@@ -199,7 +199,7 @@ Functional roles, each one job — all muted:
 
 Four soft, muted hues that sit together as one family (Mist), spread wide
 enough to read as genuinely different places: denim, sand, sage, lilac. Used **only** on
-structural and interactive elements (the active nav capsule, category
+structural and interactive elements (the active nav rounded rectangle, category
 headings + rules, active tabs/filters, focus, sort accents) — never a row or a
 large surface. `-strong` variants are the ones used at body-text size and all
 clear AA on `--paper`. `--section` is switched by `body[data-active-*]`:
@@ -366,7 +366,7 @@ and doesn't respond to a tap.
 ### Time of Day
 
 Time of Day (`view: "day"`) opens on **Day | List**: five equal columns (520px
-at most), one per part of the day. 今 is a white capsule pinned over the
+at most), one per part of the day. 今 is a white rounded button pinned over the
 part of the day it is now; at either end it leans inward to stay on the
 card. Under it, 午前
 and 午後 sit on a rule each, 午前 under the morning, 午後 from the afternoon
@@ -440,16 +440,16 @@ trailing — the row plays on tap, the speaker is what says so), Writing (Stroke
 Radical, with a grey line under the radical row when it's the kanji itself or
 only there for sorting), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
-compact rows — and one full-width filled capsule, **Add to flashcards**, that
-turns white (secondary) once added. Under the title sits a small white capsule,
-**Write it** sits under Replay in the Writing card (same white capsule). It
+compact rows — and one full-width filled rounded rectangle, **Add to flashcards**, that
+turns white (secondary) once added. Under the title sits a small white rounded button,
+**Write it** sits under Replay in the Writing card (same white rounded button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
 cross, the kanji's faint outline when Outline is on), the stroke count under it
 in the list's grey ("Stroke 2 of 6 · 1 miss", the misses apricot), then an Outline
 switch row in its own card (20px gap, as any two back-to-back cards in the sheet)
-and Undo / Clear as white capsules. Drawn ink is `--ink`; a right stroke becomes
+and Undo / Clear as white rounded buttons. Drawn ink is `--ink`; a right stroke becomes
 its clean KanjiVG line in its stroke-order colour (the animation's `--so-*`); a
 miss shakes the pad (none under reduced motion); three misses on a stroke draw it
 faintly as a hint. The finish replaces the count: "3 / 3 strokes" 20px semibold,
@@ -467,7 +467,7 @@ rounded square, the kanji's outline in `--row-line`, each stroke drawn over it
 (0.55s, the next 0.7s later) with its number fading in — stroke and number in the
 same colour, cycling through the category-tile hues deepened 22% toward the ink
 (the stroke-order chart convention, so a number matches its stroke at a glance);
-a white secondary **Replay** capsule beside it; a faint *Stroke order from
+a white secondary **Replay** rounded rectangle beside it; a faint *Stroke order from
 KanjiVG* credit under the card. Reduced motion shows the finished, numbered
 drawing.
 
@@ -526,9 +526,8 @@ and Help.
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
-  reference list, Library's table rows and Speed sort's
-  table buckets (tile over the name on a 14% wash). Never on a word being
-  answered — in Match or Speed sort a shared hue would be the answer.
+  reference list and Library's table rows. Never on a word being
+  answered — in Match a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
   desktop): a category header is the one group header used everywhere --
   13px / 400 in secondary grey (`--muted`), inset 16px to line up with the row content; a collapsed row title is 14px / 400 in
@@ -567,7 +566,7 @@ and Help.
   iOS ignores it for the reader's own pinch-zoom, so zooming stays available,
   and other platforms (where it could block pinch-zoom) never auto-zoom
   anyway. Never `user-scalable=no`, and never force fields up to 16px; hit
-  areas are ≥44pt — small controls (the ⋯ button, the reorder arrows, 32–36px capsule buttons,
+  areas are ≥44pt — small controls (the ⋯ button, the reorder arrows, 32–36px rounded rectangle buttons,
   the account button, a table's sort chevrons and print glyph, each row's speaker / hide / add
   glyphs, the Flashcards segments, Settings / Help, the Puzzles links, and the
   wide-window section links an iPad's finger hits) get an invisible `::after`
@@ -584,9 +583,9 @@ and Help.
   The table-index dropdown uses the same tile (22px, `.tindex-icon`, tinted from
   the link's `data-tile`), with the entry count trailing the row as a secondary
   value and its category labels in the same 13px grey header voice.
-  The search field is a 36px solid white capsule with a 0.5px hairline and a
+  The search field is a 36px solid white rounded button with a 0.5px hairline and a
   very soft lift (`--control-lift`), styled exactly like the Tables | Options
-  capsule beside it — never grey, never translucent glass (glass read grey
+  rounded rectangle beside it — never grey, never translucent glass (glass read grey
   over the grey ground). Every search shares it: the reference bar's, Notes'
   and a note's own Search this note. Segmented controls: UIKit's grey track (`--seg-track`)
   with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13.5px everywhere, just under the 14px
@@ -751,7 +750,7 @@ and Help.
     edge; the tint only on a control that acts (Tables, a title menu). A fold
     turns it 90deg; nothing draws its own.
   - **Segmented control** (`.fc-manage-filters`, the Flashcards tabs, the
-    Appearance picker, Word chain's あ | ア): UIKit's own — a grey capsule track
+    Appearance picker, Word chain's あ | ア): UIKit's own — a grey rounded rectangle track
     (`--seg-track`, rgba(118,118,128) at 12% light / 24% dark, no border or
     lift) with 2px padding, the selected segment raised on a thumb
     (`--seg-thumb`: white in light, a grey a step above the track in dark;
@@ -774,7 +773,7 @@ and Help.
     1.75:1). Its row is a
     `<label>`, so the whole row flips it; a column switch is on while the
     column shows.
-  - **Buttons** (all capsules): *filled* (`.fc-btn-primary`, the tint, no
+  - **Buttons** (all rounded rectangles, never pills): *filled* (`.fc-btn-primary`, the tint, no
     shadow; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
     no border — never a grey tint), *tinted* (per-word Pause / Restore,
     `.fc-btn-vocabaction`: section-tone text on the soft `--section-soft` wash,
@@ -786,7 +785,7 @@ and Help.
     Import a list): a choice among up to a few hundred tables is never a native
     picker wheel (it can't be searched). It's a pop-up row in the field fill —
     the table's tile, its name, ⌃⌄ — opening a glass sheet (bottom sheet on a
-    phone, centred on a wide window): Cancel + title, a white search capsule
+    phone, centred on a wide window): Cancel + title, a white search field
     (table or category name; Return takes the first match), Recent, then each
     category as an inset-grouped card of 44px tile rows, a ✓ on the current one.
   - **Report a Problem** (`.br`, js/bug-reports.js): the same glass sheet,
@@ -832,7 +831,7 @@ and Help.
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
     nav bar (**Options** centred, **Done** trailing in the tint) and scrim (same shape as the table index) that
     lifts the toolbar above the tab bar while open (`.options-open`). The sticky
-    bar is one row — the search capsule, then one shared glass capsule
+    bar is one row — the search field, then one shared glass bar
     (`.bar-capsule`, iOS 26's grouped bar buttons) holding **Tables** and
     **Options**, no rule between them — the **Jump to a table** button (`.tindex-trigger`: the
     word "Tables", never renamed as I scroll — an open table's title
@@ -881,8 +880,13 @@ and Help.
   `::before` layer: backdrop-filter on the bar itself would become the
   containing block for its `position: fixed` bottom sheets. Radii, one token per
   kind of thing: cards 20px (`--radius-card`), menus 22px (`--radius-menu`),
-  sheet tops 30px (`--radius-sheet`); every button, chip, badge, segmented
-  control, switch and search field is a capsule (`--radius-button`); a tile
+  sheet tops 30px (`--radius-sheet`). **No pills, ever**: every button, chip,
+  badge, segmented control, switch, tab bar and search field is a rounded
+  rectangle whose corner follows its height -- a 50pt action 12px
+  (`--radius-button-lg`), a 36-44pt control or segmented track 10px
+  (`--radius-button`), a 32-34pt button or segment thumb 8px
+  (`--radius-button-sm`), a 20-30pt chip or badge 6px (`--radius-chip`); only
+  a round icon button is a circle. A tile
   picked or filled by touch in a set -- game tiles and their slots, the
   rating buttons, the Kanji grid -- is 14px (`--radius-tile`); a text field
   or field-styled pop-up row is 10px (`--radius-field`); a 28-30px glyph tile
@@ -942,7 +946,7 @@ and Help.
   sits above the pages, so the search bar pins at the very top
   (`--nav-h: 1px`). A study session, a puzzle or the note editor hides the
   sidebar and the page takes the window. **641–899px** (iPad portrait) the tabs are the same white
-  floating capsule, centred on their own row under the masthead — iPadOS's
+  floating rounded rectangle, centred on their own row under the masthead — iPadOS's
   top tab bar — pinned 6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
   tab bar. On a window under 500px tall (an iPhone on its side) the tabs
   keep the iPad portrait row and they and the masthead scroll away instead of pinning — pinned, they and the search bar
@@ -983,7 +987,7 @@ and Help.
   (⋯, ×, chevrons) may stay bare. Every icon-only control also names itself
   (`shared.js` iconTips, `.icon-tip`): the pointer resting on it half a second
   shows its title / `aria-label` in a small glass label under it (the iPadOS
-  pointer tooltip — the Undo capsule's material, 12px, radius 10, no caret;
+  pointer tooltip — the Undo rounded rectangle's material, 12px, radius 10, no caret;
   moving straight on to the next glyph shows that one at once), and a finger
   holding it shows the same label above it, like the Large Content Viewer on
   an iOS tab bar — letting go then doesn't act. So every new icon-only
@@ -991,7 +995,7 @@ and Help.
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
-  nav is still top tabs, but the selected one is a **capsule** — a soft pill of
+  nav is still top tabs, but the selected one sits on a soft rounded highlight of
   its section's colour (`--section-soft`, shared with the phone tab bar), `--tint` text (the section's saturated
   tint, as iOS tints a selected tab; the deep `--section-strong` read as one
   more grey), weight 500 — instead of a
@@ -999,7 +1003,7 @@ and Help.
   label is the one place a section tone is spent on the chrome. The table
   index marks the table I'm in the same way. That is the layout from 641px up.
 - **On a phone (≤640px) the same `#siteNav` becomes an iOS 26 tab bar**: a
-  floating Liquid Glass capsule (`position: fixed`), 12px in from the sides (five tabs need the width; labels 10px) and
+  floating Liquid Glass rounded rectangle (`position: fixed`), 12px in from the sides (five tabs need the width; labels 10px) and
   just above the home indicator (`--tabbar-gap`: the bottom safe-area inset less
   12px, at least 12px), 58px tall with 4px inside. Its glass is the system's —
   `--glass-blur`, the bright top rim, the hairline edge, the one soft shadow —
@@ -1008,8 +1012,8 @@ and Help.
   a row of table tiles, and content scrolling under it still shows through; the blur sits on
   the bar itself, which has no `position: fixed` children. Five equal tabs, an
   icon over a 10.5px label (iOS's ~10pt), unselected in `--muted`, the selected
-  one in its section's `--tint` on a rounded soft pill of its section colour
-  (`--section-soft`, concentric inside the capsule), same weight. (2026-10-08 — replacing
+  one in its section's `--tint` on a rounded soft highlight of its section colour
+  (`--section-soft`, 8px, concentric inside the bar's 12px), same weight. (2026-10-08 — replacing
   the traditional square, full-width bar.) Nothing is added or removed (same
   five links, same taps); the icons are CSS masks on `.site-nav-link::before`
   (inline `data:` SVGs, allowed by the CSP's `img-src`), so the JS-built markup
@@ -1067,18 +1071,18 @@ and Help.
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
   padded out with negative margins so it stays generous without growing the row.
-- **Grammar badges** are one capsule vocabulary, never painted on the row
+- **Grammar badges** are one rounded rectangle vocabulary, never painted on the row
   and never legended; the word's panel shows and names them in words (see *Grammar notes* above). **い / な** (`.adj-badge`) are purple /
   green (`--adj-i-ink` / `--adj-na-ink`, as saturated as `--particle` so a small
-  capsule reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
+  rounded rectangle reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
   **一段** terracotta or **変格** (`--irregular-ink`), its reading in parentheses
   and its English name (u-verb / ru-verb / irregular verb) beside it; a particle
   the word takes (`.particle-chip`) is the particle blue, bold. An exception — a
   な-adjective ending in い, いい / かっこいい, 切る / 帰る, 来る — gets the
-  **outlined** capsule (`-irr`, a 1.5px ring, no fill) and its reason on the
+  **outlined** rounded rectangle (`-irr`, a 1.5px ring, no fill) and its reason on the
   line (`adjNote` / `verbNote`, else `VERB_CLASS_META.irregular.genericNote`).
   A regular adjective's or verb's `usageNote` (多い, 遊ぶ) keeps the plain
-  capsule and just adds to its line.
+  rounded rectangle and just adds to its line.
 - **A meaning's note** (`enNote`: "before a noun", "polite") is part of the
   meaning, so it stays visible: secondary grey (`.meaning-note`, 13px
   `--muted`) right after the English on its line, an inline-block that drops
@@ -1239,13 +1243,13 @@ and Help.
   line under its Japanese is grey too (`.rw-gl`);
   callouts and code on the grey ground colour inside the sheet with the
   tile radius, pictures with `--radius-field` (10px) or square (`.rw-sq`,
-  chosen from a glass Rounded | Square | delete capsule over a tapped
+  chosen from a glass Rounded | Square | delete rounded rectangle over a tapped
   picture's corner while writing), quotes a 3px grey rule,
   to-dos a 20px ring filled with the section tint (✓ cut from paper),
   highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
   deepened toward ink (plain in dark). Writing is a focus mode: the tab
   bar steps out and the title becomes the first field (22px, grey
-  placeholder). One glass capsule bar of 44pt glyphs (+, Aa, to-do,
+  placeholder). One glass bar bar of 44pt glyphs (+, Aa, to-do,
   picture, undo, redo, hide keyboard) rides the keyboard on a phone and
   sits under the top bar on iPad; + and Aa open a white menu card from it
   (blocks as 44pt rows with a 30px grey glyph tile; Aa a segmented row of
@@ -1269,14 +1273,14 @@ and Help.
   furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
-  and last the field, like a message field: a `--group-ground` capsule
+  and last the field, like a message field: a `--group-ground` rounded rectangle
   (18px radius, 17px Japanese, growing a row at a time), a tinted **Hint**
   text button and a round tinted Add (↑, grey while empty). Words in
   this entry is one quiet grey disclosure row at the foot (count, chevron
   turning); past days are the notes list's card of rows. Every sheet is the
   kanji sheet (bottom sheet on a phone; the edit form from the top, like
   Edit a word). Hint: the question card (frame, note, Another question),
-  the search capsule, then Words (a tap writes it in; a verb's forms as
+  the search field, then Words (a tap writes it in; a verb's forms as
   small `--group-ground` tiles) and Patterns. A slip in the sentence sheet
   reads ✕ wrong / ✓ fix in `--wrong-strong` / `--right-strong`. A kanji
   without a reading has a dotted underline, never a colour.
@@ -1298,7 +1302,7 @@ and Help.
   and is visually hidden on a wider window (the top bar names it). A note opens as a pushed screen: "‹ Notes", the note's name as
   the large title (plain text — Rename lives in ⋯; a pencil on the title read
   as a second Edit beside the bar's) — then one row — the lesson date left, **Quiz** (a white
-  capsule that fills in the tile tone while on) and ⋯ right, clear of the
+  rounded rectangle that fills in the tile tone while on) and ⋯ right, clear of the
   phone's account button (the mark's glyph and name lead that line). ⋯ holds Romaji / English / Furigana as checkmark
   items, a ground-coloured band, **Add words to Practice** (Practice's cards
   glyph; opens an iOS action sheet naming the new words and their count, with
@@ -1370,7 +1374,7 @@ and Help.
   edge that removes it; speakers, Quiz covers and folding step aside. Done
   writes the changes back into the note's own HTML (each editable element
   numbered before drawing) and saves it. A note's search
-  capsule (the reference search's) drops in under the bar from the glyph,
+  rounded rectangle (the reference search's) drops in under the bar from the glyph,
   with Done beside it; the list's sits above the list; searching leaves only matching rows, opening
   what they're in. Every
   Japanese item is Japanese with furigana (particles bold blue,
@@ -1471,9 +1475,9 @@ right and wrong states are that one pair: `--right-soft` / `--right-strong`
 and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕; How to play's diagrams
 show them as the same fills, no ring. The other two step back to
 45%. The English under a word and the explanation line rise 4px into place;
-the counter's number rolls up. In the pick-one games a white capsule of five
+the counter's number rolls up. In the pick-one games a white rounded button of five
 6px dots sits before the counter: each right answer in a row fills one in the
-section tint (it pops), the fifth turns the capsule the section wash with one
+section tint (it pops), the fifth turns the rounded rectangle the section wash with one
 soft glow and "5 in a row" (the words dropped at phone width, where the glow
 says it), then they empty; a miss empties them. Word chain, whose toolbar
 also carries Hint, drops the dots at phone width -- five items, not six.
@@ -1486,7 +1490,7 @@ text takes the section's hue as a clear pastel (a lighter, more saturated
 step of `--section`; a deep one in dark), never a grey that reads as the
 ground. The page
 opens with a **Skip to content** link, out of sight until a keyboard focuses
-it, then a white capsule over the masthead; it moves focus to `<main>`
+it, then a white rounded button over the masthead; it moves focus to `<main>`
 without touching the hash route. Headings run h1 (the section's name) → h2
 (a Vocabulary category, named in full on its fold button: "Around Town, 4
 tables") → h3 (its tables); Kanji, with no categories, titles
@@ -1541,7 +1545,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill`: 6px, rounded, teal on a faint ink track) — the
   now card's Today row, a session's bar, Kana and Kanji alike — and every card's
-  one action is Study now's size (40px capsule)
+  one action is Study now's size (40px rounded rectangle)
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
 - **"Right now" is Today's rings**, Apple Fitness-style, never a points
@@ -1638,10 +1642,10 @@ white card — a header row (chevron, icon tile, the name over a quiet "N / M"
 subtitle, table actions; the name wraps rather than truncating) over its words
 as hairline rows of two lines: the kanji with its romaji small and faint
 beside it, the English under them. Secondary buttons everywhere (`.fc-btn`)
-are white capsules with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s
+are white rounded buttons with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s
 sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
-card's background from the legend's midline). The sync chip is a tinted capsule
+card's background from the legend's midline). The sync chip is a tinted rounded rectangle
 with no outline, and the sign-in fields are one borderless white card. Signed
 out, Practice is one column: title, a grey line, the fields, **Sign in** as the
 large button, then **Use without an account** as a quiet link -- the large title
@@ -1653,7 +1657,7 @@ finish, pause or round-break card's Play again / Resume / Next round, a
 game's Next, an empty state's action (held to 320px in its centred column).
 Anything beside it (Stats, Restart, End game, Try again, Show answer) is a
 plain word in the tint, 44px tall, as **Use without an account** is -- never
-a second row of small white capsules.
+a second row of small white rounded buttons.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the
@@ -1757,7 +1761,7 @@ at the end) and ⋯ (New game / How to play / Restart / Stats) in the toolbar.
 Its own header sits over the board and stays put through breaks and the
 pause card: the clock as the screen's one big number (30px semibold,
 tabular, grey once done), after each round, once a best on the same words
-exists, a small split capsule beside it ("−1.4s" on `--right-soft`, "+0.9s"
+exists, a small split rounded rectangle beside it ("−1.4s" on `--right-soft`, "+0.9s"
 on `--wrong-soft`); "Round 1 of 3" and "Best 0:24.3" quiet and right-aligned;
 under them a 4px progress line, a segment a pair, rounds set apart by a
 wider gap, filling in the section tint. The board is two columns of solid
@@ -1781,7 +1785,7 @@ pairs as the missed-words card: the ones I missed first, a clay ✕ before
 them, a teal ✓ before the rest, the word (furigana, romaji under it) left
 and its meaning right. The end card (the header gone; the card has the
 time) plays once, in order: the time large (46px, semibold, tabular)
-counting up over ~700ms; a "★ New best" capsule in the section wash popping
+counting up over ~700ms; a "★ New best" rounded rectangle in the section wash popping
 in; one grey line ("2.1s faster than before · 10 pairs · 1 miss" / "0.8s off
 your best · …"); a 120px ring drawing closed around the pace per pair ("1.6s
 / a pair") in the medal's hue — gold `--tile-amber` under 2s, silver
@@ -1804,32 +1808,16 @@ card with "Ended after 1 of 3 rounds" and a faint line saying what counts
 ("The 5 pairs I finished count in my stats; a best time needs the whole
 game.").
 
-**Speed sort** keeps Match's toolbar (the clock, ⏸) and Listening's card:
-"7 of 20" small over the word at 30px, then the buckets as a row of Match's
-white tiles, 64px tall, 2 or 3 across (sorting by tables, each carries its
-table's 22px tile over the name on a 14% wash of its category hue). Sorting
-by verbs or adjectives, each bucket wears its group's colour — the one the
-tables' grammar notes use (u-verb sage, ru-verb terracotta, irregular red,
-い purple, な green) — as a 13% wash with the label in the group's ink, so a
-colour means one group everywhere (2026-12-02). A plain bucket I tap washes
-teal (right) or apricot with the shake (wrong); a coloured one keeps its colour
-and says it with a 2px teal or apricot ring and the ✓ / ✕ mark (an apricot fill
-would blur into terracotta and red). On a miss the right one takes the teal
-ring. The card keeps one line for the English and no more; an exception's
-note sits under the buckets, over Next, so nothing above it moves. *Sort by* is a ⋯ value row
-offered only for this game, listing only the sorts the words can fill. Its
-Stats hue is clay.
-
 **Word chain** keeps Listening's toolbar ("3 / 10", ⏸) plus a white Hint
-capsule before ⏸, and *Skip this link* first in ⋯. Typed, never tapped:
+rounded rectangle before ⏸, and *Skip this link* first in ⋯. Typed, never tapped:
 the chain so far is a sideways-scrolling row of white chips
 (`--control-lift`, 14px corners) — the written form at 17px, kanji with
 their furigana, the kana it links on in the section tint, semibold
-(in the furigana when that's where it is) — the newest sliding in from the right. Under it Speed sort's card:
+(in the furigana when that's where it is) — the newest sliding in from the right. Under it a white card:
 a quiet "Starts with", the kana at 44px in `--section-strong` (the word
 it comes from is the trail's last chip, so the card doesn't repeat it),
 and a bare ⓘ in its corner opening
-the rules as a glass note. Then the field: a 44px white capsule like the
+the rules as a glass note. Then the field: a 44px white rounded button like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
 One line under it (kept tall enough not to jump) says what went wrong in
@@ -1847,18 +1835,16 @@ the kana after it instead of pushing a gap into the word (温める, never
 height above the kanji, so nothing above it is ever written over.
 
 **A game card holds only what's on screen** (2026-12-02): whatever an
-answer adds beyond filling the blank — Speed sort's exception note, Kana
-tiles' written form, Sentences' romaji and ▶ (none in Meaning) — sits
+answer adds beyond filling the blank — Sentences' romaji and ▶ (none in Meaning) — sits
 under the choices, over Next (`.fc-next-stack`). Nothing I'm tapping moves,
 and no card keeps empty room for an answer to come.
 
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
-`--game-word` 30px for a Japanese word asked (Speed sort, Listening's
+`--game-word` 30px for a Japanese word asked (Listening's
 revealed word), `--game-prompt` 19px for an English prompt
-(Sentences), `--game-answer` 17px for the answer once shown (Speed sort's
-English), `--game-note` 13px for a
+(Sentences), `--game-answer` 17px for the answer once shown, `--game-note` 13px for a
 note or the romaji. **The answer appears where the question was**:
-Particles' circles and Verb form's capsule fill with the right form, all in the right answer's teal, popping in
+Particles' circles and Verb form's rounded rectangle fill with the right form, all in the right answer's teal, popping in
 left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
 wrong pick stays beside it in apricot, as a teacher's red pen leaves the
 mistake next to the fix.
@@ -1885,21 +1871,21 @@ tint -- every circle one thickness), my choice inside in particle blue once
 filled; marked, every circle fills teal with
 the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
-choices under the card are the bank's capsules, particle blue, always in
+choices under the card are the bank's rounded chips, particle blue, always in
 one order (は が を に で へ と も の から まで より か). Here the particles are
 the content, not a cue inside a sentence, so every particle in the
 Sentences game (line, tiles, choices, why-line) sets at 500, not the tables'
 700: at 21-22px bold read heavy. Answered, under the
-romaji and ▶, one grey line at `--game-note` (Speed sort's why-line) names
+romaji and ▶, one grey line at `--game-note` names
 what each particle does there, the particle blue at 500 (は the topic ·
 を what the verb acts on). **Verb form** draws the
-verb's blank as that circle made long — a capsule a few kana wide — and
+verb's blank as that circle made long — a rounded rectangle a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
 **always in the same places**: present on top, past below, the negative on
 the right — the grid itself teaches the pattern, so it stays 2 × 2 on the
 narrowest iPhone too (the forms drop to 15px there; Listening's own grid
 stacks). A closing 。 never starts a line: it holds on to the blank before
-it, the verb's capsule or a particle's circle. Every sentence in the game
+it, the verb's rounded rectangle or a particle's circle. Every sentence in the game
 wraps as the sentence tables do — only between its pieces, never inside a
 word (食 / べに), into even centred lines (no lone い？ under the rest) — and
 a particle's romaji never shows inside a tile: tapping it is the tile's. Answered, Listening's ✓ / ✕
@@ -1930,8 +1916,7 @@ wrong pick. The end card is Match's; the missed words sit under it as Word
 chain's chain does (`missedListHtml`) — a list header with no colon
 ("Words to listen to again"), then their own inset-grouped white card of
 hairline rows: a round grey speaker, the word and its reading, the English
-trailing. Speed sort lists its own the same way,
-never as rows inside the result card; a word missed twice is listed once.
+trailing, never as rows inside the result card; a word missed twice is listed once.
 
 Saved as a PDF (`js/flashcards/puzzle-pdf.js`), a puzzle is a worksheet drawn
 on A4 canvases at ~200 dpi — never the browser's print engine, which laid the
@@ -1984,7 +1969,7 @@ same markup — no session-state flag to keep in sync in JS.
 
 **Stats** (`puzzle-stats.js`, `#fcPanelStats`) is a pushed screen like
 Settings — "‹ Practice", a large "Puzzle stats" / "Game stats" title — in the
-Settings model: the style as a title menu ("Speed sort ⌄", the game screens' control — five game names were past a phone's segmented control),
+Settings model: the style as a title menu ("Word chain ⌄", the game screens' control — five game names were past a phone's segmented control),
 then the headline as Fitness / Game Center lead with it: one white card of
 three big figures (the style's measure — best per pair / word, or accuracy —
 played, day streak) split by hairlines; then grey-headed white cards of
@@ -2010,7 +1995,7 @@ image too large) is the same sheet as a notice (`shared.notice` /
 `failNotice`): what happened as the title, why in grey, and **OK** in
 Cancel's place; never the browser's `window.alert`.
 What can be taken back doesn't ask: it happens at once and offers **Undo**,
-as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass capsule
+as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
 centred near the bottom (just above the tab bar on a phone), what happened
 on the left ("Row hidden", "Table hidden", "Word paused", "Table paused",
 "Word deleted"), a semibold tinted **Undo** on the right with a 44pt target.
@@ -2044,7 +2029,7 @@ turns into the wrap-up. A View Transition (`bootstrap.js` `render`,
 stop the top bar's glass blurring). No View Transitions or Reduce Motion:
 the screen just changes; a transition that hasn't started within 300ms is
 skipped, so the change never waits on it. The active sub-tab
-(`.fc-tab.active`) is the raised segment of a segmented control; the active nav link (`.site-nav-link.active`) is a soft capsule in the
+(`.fc-tab.active`) is the raised segment of a segmented control; the active nav link (`.site-nav-link.active`) is a soft rounded rectangle in the
 section tone — clearly the live one against the muted rest.
 
 The review card itself is a plain white card (no border or shadow); the answer

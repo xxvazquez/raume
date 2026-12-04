@@ -1359,13 +1359,13 @@ async function main() {
     return !!flashTitle && flashTitle.textContent === "Practice"
       && document.querySelector(".page-help h1").textContent === "Help";
   })());
-  check("on a phone the main nav floats at the bottom as an iOS 26 tab bar -- a glass capsule, the selected tab on a soft pill of its section colour; desktop keeps the sticky top nav", (() => {
+  check("on a phone the main nav floats at the bottom as an iOS 26 tab bar -- a glass bar with medium corners, the selected tab on a soft highlight of its section colour; desktop keeps the sticky top nav", (() => {
     const base = allCssRules.find(r => r.selectorText === ".site-nav");
     const phoneRules = allCssRules.filter(r => r.media && /max-width:\s*640px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
-    const phone = phoneRules.some(x => x.selectorText === ".site-nav" && x.style.position === "fixed" && x.style.borderRadius === "var(--radius-button)")
+    const phone = phoneRules.some(x => x.selectorText === ".site-nav" && x.style.position === "fixed" && x.style.borderRadius === "var(--radius-button-lg)")
       && phoneRules.some(x => x.selectorText === ".site-nav" && /blur/.test(x.style.backdropFilter || x.style.getPropertyValue("-webkit-backdrop-filter")))
       && phoneRules.some(x => x.selectorText === ".site-nav-link.active" && /--section-soft/.test(x.style.background))
-      && phoneRules.some(x => x.selectorText === ".site-nav-link" && x.style.borderRadius === "var(--radius-button)");
+      && phoneRules.some(x => x.selectorText === ".site-nav-link" && x.style.borderRadius === "var(--radius-button-sm)");
     return !!base && base.style.position === "sticky" && !!phone
       && /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content);
   })());
@@ -5332,7 +5332,7 @@ async function main() {
   })());
   check("How to play covers every puzzle and game, each Sentences exercise: two or three steps, each a drawing with a title and one line", (() => {
     const htp = window.RaumeStudy.flashcards.howToPlay, box = document.createElement("div");
-    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["speedsort"], ["wordchain"],
+    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["wordchain"],
       ["sentences", { exercise: "build" }], ["sentences", { exercise: "particles" }], ["sentences", { exercise: "verbform" }], ["sentences", { exercise: "meaning" }]];
     return cases.every(([m, o]) => {
       box.innerHTML = htp.sheetHtml(m, o);
@@ -5686,7 +5686,7 @@ async function main() {
     const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
-    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|speedsort|wordchain|sentences"
+    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
       && /Pair words and meanings/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
       && puzzlesTiled && tiled("#fcPanelGames");
@@ -6243,92 +6243,6 @@ async function main() {
   xwPick("exercise", "build");
   xwPick("mode", "listening");
 
-  console.log("Flashcards: Speed sort");
-  check("Speed sort offers only the sorts the words can fill -- tables from two or three tables, い / な, u / ru (+ irregular) -- in English names", (() => {
-    const w = (id, tableId) => ({ id, clue: id, answer: id, tableId });
-    const tables = xw.sortBuckets([w("a1", "A"), w("a2", "A"), w("a3", "A"), w("b1", "B"), w("b2", "B"), w("b3", "B")], "tables");
-    const oneTable = xw.sortBuckets([w("a1", "A"), w("a2", "A"), w("a3", "A")], "tables");
-    const T = window.RaumeStudy.data.vocabularyTables;
-    const adjPool = xw.tableWordPool([T.find(t => t.title === "Adjectives").id]);
-    const verbPool = xw.tableWordPool([T.find(t => t.title === "Verbs").id]);
-    const adj = xw.sortBuckets(adjPool, "adj"), verb = xw.sortBuckets(verbPool, "verb");
-    const T2 = window.RaumeStudy.data.vocabularyTables;
-    const famFruit = xw.tableWordPool([T2.find(t => t.title === "Family").id, T2.find(t => t.title === "Fruits").id]);
-    const built = xw.buildSpeedSort(famFruit, 200, "tables");
-    const noGiveaway = built.items.every(it => !/^(family|fruits?)$/i.test(it.word.clue));
-    return noGiveaway && !!tables && tables.length === 2 && oneTable === null
-      && !!adj && adj.map(b => b.label).join("|") === "い-adjective|な-adjective"
-      && !!verb && verb.map(b => b.label).slice(0, 2).join("|") === "u-verb|ru-verb" && xw.sortBuckets(adjPool, "verb") === null;
-  })());
-  xwPick("mode", "speedsort");
-  const ssT = window.RaumeStudy.data.vocabularyTables;
-  xwSource([ssT.find(t => t.title === "Fruits").id, ssT.find(t => t.title === "Family").id]);
-  check("a Speed sort round: the word, \"1 of N\", a bucket per kind (each table's in its tile and hue, the word plain), the clock running -- and a Sort by row on its setup screen", (() => {
-    xwSetup();
-    const sortRow = !!document.querySelector('#fcPanelGames [data-pick="sortBy"]');
-    xwStart();
-    const buckets = [...document.querySelectorAll("#fcPanelGames .fc-ss-bucket")];
-    return buckets.length === xw.state.puzzle.buckets.length && buckets.length >= 2
-      && /^1 of \d+$/.test(document.querySelector("#fcPanelGames .fc-ss-count").textContent)
-      && sortRow && xw.state.sortBy === "tables"
-      && buckets.every(b => b.dataset.tile && b.querySelector(".set-tile svg"))
-      && !document.querySelector("#fcPanelGames .fc-ss-card [data-tile], #fcPanelGames .fc-ss-card[data-tile]")
-      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
-  })());
-  check("a verb shows only its dictionary form in a game, kanji with furigana: 帰る, never 帰る / 帰ります", (() => {
-    const shown = xw.jpShownHtml("v0150", "帰る"), said = xw.spokenWordHtml({ id: "v0150", answer: "かえる" });
-    return /<rt[^>]*>かえ<\/rt>/.test(shown) && !/帰ります|fc-jp-slash/.test(shown) && !/帰ります/.test(said) && /<rt/.test(said);
-  })());
-  check("Japanese script keeps verbs: a Verbs table plays its words as written (茹でる), not none of them", (() => {
-    const verbs = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs");
-    const keep = { source: xw.state.source, tables: xw.state.tables, script: xw.state.script, sortBy: xw.state.sortBy, mode: xw.state.mode, puzzle: xw.state.puzzle, poolCount: xw.state.poolCount };
-    Object.assign(xw.state, { source: "table", tables: [String(verbs.id)], script: "native", sortBy: "verb", mode: "speedsort" });
-    xw.generate();
-    const ok = xw.state.puzzle.items.length > 0 && xw.state.puzzle.items.every(it => /^[ぁ-ゖァ-ヶー一-龯々]+$/.test(it.word.answer));
-    Object.assign(xw.state, keep);
-    return ok;
-  })());
-  check("a missed exception says why: かえる / はいる are u-verbs though they end in -eru / -iru, きれい a な-adjective though it ends in い; a regular word says nothing",
-    xw.sortWhy({ id: "v0150", answer: "かえる" }) === "A u-verb, though it ends in -eru"
-    && xw.sortWhy({ id: "v0738", answer: "はいる" }) === "A u-verb, though it ends in -iru"
-    && xw.sortWhy({ id: "v0525", answer: "きれい" }) === "A な-adjective, though it ends in い"
-    && xw.sortWhy({ id: "v0150", answer: "帰る" }) === "A u-verb, though it ends in -eru"
-    && xw.sortWhy({ id: "v0124", answer: "ゆでる" }) === "" && xw.sortWhy({ id: "v0119", answer: "すき" }) === ""
-    && !document.querySelector("#fcPanelGames .fc-ss-why"));
-  const ssItem = () => xw.state.puzzle.items[Number(document.querySelector("#fcPanelGames .fc-ss-count").textContent.split(" of ")[0]) - 1];
-  const ssFirst = ssItem();
-  check("a wrong bucket: it washes coral, the right one takes a ring, a second goes on the clock -- and the English shows, the clock stopped, with Next", (() => {
-    const wrong = [...document.querySelectorAll("#fcPanelGames .fc-ss-bucket")].find(b => +b.dataset.b !== ssFirst.bucket);
-    wrong.click();
-    const en = document.querySelector("#fcPanelGames .fc-ss-en");
-    const next = document.querySelector("#fcPanelGames .fc-ls-next");
-    return wrong.classList.contains("fc-mt-wrong") && document.querySelector('#fcPanelGames .fc-ss-bucket[data-b="' + ssFirst.bucket + '"]').classList.contains("fc-ss-was")
-      && document.getElementById("fcMtClock").textContent >= "0:01.0"
-      && en.classList.contains("fc-ss-en-shown") && en.textContent === ssFirst.word.clue && !!next && !next.hidden
-      && [...document.querySelectorAll("#fcPanelGames .fc-ss-bucket")].every(b => b.disabled);
-  })());
-  await (async () => {
-    const clock = document.getElementById("fcMtClock").textContent;
-    await new Promise(r => setTimeout(r, 250));
-    check("while the English is up the clock stands still, and Enter goes on to the next word", (() => {
-      const still = document.getElementById("fcMtClock").textContent === clock;
-      document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-      return still && /^2 of \d+$/.test(document.querySelector("#fcPanelGames .fc-ss-count").textContent)
-        && !document.querySelector("#fcPanelGames .fc-ss-en").classList.contains("fc-ss-en-shown");
-    })());
-  })();
-  for (let k = 0; k < 120 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
-    document.querySelector('#fcPanelGames .fc-ss-bucket[data-b="' + ssItem().bucket + '"]').click();
-    if (!document.querySelector("#fcPanelGames .fc-mt-done")) document.querySelector("#fcPanelGames .fc-ls-next").click();
-  }
-  check("the end: the time, N-1 right with the one mistake listed as \"Right, not Wrong\", and a logged speedsort game", (() => {
-    const done = document.querySelector("#fcPanelGames .fc-mt-done");
-    const n = xw.state.puzzle.items.length;
-    const last = window.RaumeStudy.flashcards.puzzleRuns.live("speedsort").pop();
-    return !!done && new RegExp((n - 1) + " / " + n + " right · 1 mistake").test(done.textContent)
-      && /, not /.test((document.querySelector("#fcPanelGames .fc-mt-done + .help-head + .fc-ls-missed") || {}).textContent) && !!last && last.right === n - 1 && last.missed.join() === String(ssFirst.word.id)
-      && /\|tables$/.test(last.setup);
-  })());
   xwSource("flashcards");
   xwPick("mode", "listening");
 
@@ -6507,14 +6421,14 @@ async function main() {
     const sel = document.getElementById("fcStMode");
     const segs = [...sel.options].map(o => o.textContent);
     return !panel.hidden && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Game stats"
-      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Speed sort|Word chain|Sentences"
+      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Word chain|Sentences"
       && sel.value === "listening" && panel.querySelector(".fc-st-modes .fc-xw-title-text").textContent === "Listening"
       && /accuracy/.test(panel.querySelector(".fc-st-hero").textContent) && /Reset Listening stats/.test(panel.textContent);
   })());
-  check("Odd one out and Kana tiles are gone from Games, but their logged games keep their stats: in the menu while they exist, no Practise these, gone after Reset", (() => {
+  check("Odd one out, Kana tiles and Speed sort are gone from Games, but their logged games keep their stats: in the menu while they exist, no Practise these, gone after Reset", (() => {
     const runs = window.RaumeStudy.flashcards.puzzleRuns, stats = window.RaumeStudy.flashcards.puzzleStats;
     const panel = document.getElementById("fcPanelStats");
-    return [["oddone", "Odd one out"], ["kanatiles", "Kana tiles"]].every(([mode, name]) => {
+    return [["oddone", "Odd one out"], ["kanatiles", "Kana tiles"], ["speedsort", "Speed sort"]].every(([mode, name]) => {
       const gone = ![...document.querySelectorAll("#fcPanelGames [data-mode], #fcPanelGames option")].some(o => (o.value + o.textContent).includes(mode) || (o.value + o.textContent).includes(name));
       runs.record({ mode, n: 10, ms: 30000, right: 8, setup: "flashcards|hiragana|10", missed: [] });
       stats.open("games", mode);
@@ -6541,6 +6455,11 @@ async function main() {
       && panel.querySelectorAll(".fc-st-word").length >= 1
       && document.querySelectorAll("#fcPanelStats [style]").length === 0;
   })());
+  // Six missed words (not sentences), so Match's Tricky words offers Practise these.
+  if (!document.getElementById("fcStPractise")) {
+    pr.record({ mode: "match", n: 6, ms: 30000, miss: 6, setup: "flashcards|native|6", missed: ["v0150", "v0738", "v0525", "v0124", "v0119", "v0121"] });
+    (sel => { sel.value = "match"; sel.dispatchEvent(new window.Event("change")); })(document.getElementById("fcStMode"));
+  }
   const practiseBtn = document.getElementById("fcStPractise");
   if (practiseBtn) {
     practiseBtn.click();
@@ -6593,7 +6512,7 @@ async function main() {
     const labels = [...g.querySelectorAll(".fc-stat-label")].map(l => l.textContent);
     const row = g.querySelector(".fc-pz-row");
     const name = row.querySelector(".fc-pz-what").firstChild.textContent;
-    return labels.join("|") === "Games played|This week" && /^(Match|Listening|Speed sort|Word chain|Sentences)$/.test(name)
+    return labels.join("|") === "Games played|This week" && /^(Match|Listening|Word chain|Sentences)$/.test(name)
       && /^(\d+ \/ \d+|\d+:\d\d\.\d)$/.test(row.querySelector(".fc-pz-how").textContent)
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());
