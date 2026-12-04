@@ -1433,9 +1433,9 @@ main.app:focus { outline: none; }
   .tsb-tricky { fill: var(--fc-hard); }
   .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
   /* Filter and Study read as one line: the same height and the same small
-     capitals; Study is the tint's pale wash, so it doesn't outweigh the
-     filter beside it. Each count sits after its word in grey, lining
-     figures, so it stands as tall as the capitals. */
+     capitals; Study is the app's filled primary button, as everywhere.
+     Each count sits after its word in grey, lining figures, so it stands
+     as tall as the capitals. */
   .tscreen-seg { display: flex; gap: 2px; margin: 0; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
   .tscreen-seg button, .tscreen-study {
     min-height: 32px; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .02em;
@@ -1444,8 +1444,6 @@ main.app:focus { outline: none; }
   .tscreen .tscreen-seg button { min-width: 0; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; }
   .tscreen-n { color: var(--muted); font-weight: 400; }
   .tscreen-seg button:disabled, .tscreen-seg button:disabled .tscreen-n { color: var(--faint); cursor: default; }
-  .tscreen .tscreen-study { box-shadow: none; background: color-mix(in srgb, var(--tint) 16%, var(--paper)); }
-  @media (hover: hover) { .tscreen .tscreen-study:hover { background: color-mix(in srgb, var(--tint) 24%, var(--paper)); } }
   /* The filter and Study share one row; wider than a phone the filter
      keeps its own size rather than stretch across the column. */
   @media (min-width: 641px) {
