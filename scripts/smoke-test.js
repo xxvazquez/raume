@@ -4160,7 +4160,7 @@ async function main() {
       const row = card && card.querySelector(".fc-now-row");
       return !!svg && /^Review .+, Learn \d+ of \d+, Play \d+ of 1$/.test(svg.getAttribute("aria-label"))
         && svg.querySelectorAll(".fc-ring").length === 3 && legend.join("|") === "Review|Learn|Play"
-        && !!row.querySelector("#fcStudyNow") && /\d+ cards? to study/.test(row.querySelector(".fc-rings-line").textContent)
+        && !!row.querySelector("#fcStudyNow") && /^(\d+ to review · \d+ new|\d+ cards? to review|\d+ new cards?)$/.test(row.querySelector(".fc-rings-line").textContent.trim())
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
     document.getElementById("fcDashStats").click();

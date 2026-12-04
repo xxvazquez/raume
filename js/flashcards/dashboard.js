@@ -159,7 +159,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-dash-now fc-dash-rings">' +
       '<div class="fc-rings-row">' + ringsSvgHtml(rings, 120, ringsAnimateToday(now)) + ringsLegendHtml(rings) + "</div>" +
       studyFromHtml() +
-      '<div class="fc-now-row">' + ringsLineHtml(now, rings, ready.length + newInSession) +
+      '<div class="fc-now-row">' + ringsLineHtml(now, rings, ready.length, newInSession) +
       '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcStudyNow"' + (canStudy ? "" : " disabled") + ">Study now</button></div>" +
       "</div>" +
       streakStripHtml(now, rings) +
@@ -456,11 +456,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         }).join("") + "</optgroup>";
       }).join("")) + "</select></label>";
   }
-  // The line beside Study now: what a session holds now, else when the
-  // next review is, else that every ring is closed.
-  function ringsLineHtml(now, rings, readyNow) {
+  // The line beside Study now: what a session holds now -- reviews and new
+  // cards named apart, so "Nothing due" over it never reads as a
+  // contradiction -- else when the next review is, else that every ring
+  // is closed.
+  function ringsLineHtml(now, rings, dueNow, newNow) {
     var text;
-    if (readyNow > 0) text = readyNow + (readyNow === 1 ? " card" : " cards") + " to study";
+    if (dueNow > 0 && newNow > 0) text = dueNow + " to review · " + newNow + " new";
+    else if (dueNow > 0) text = dueNow + (dueNow === 1 ? " card" : " cards") + " to review";
+    else if (newNow > 0) text = newNow + (newNow === 1 ? " new card" : " new cards");
     else if (ringsClosed(rings)) text = "All rings closed";
     else {
       var next = sched.scopedCards().filter(function (c) { return c.state !== 0; })
