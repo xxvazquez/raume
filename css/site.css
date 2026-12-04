@@ -930,39 +930,32 @@ body { --switch-on: var(--tint); }
 /* Dark tints are pale, and the white thumb all but vanished on them
    (1.75:1); a deeper shade of the same tint keeps it at 3.5:1 or more. */
 :root[data-theme="dark"] body { --switch-on: color-mix(in srgb, var(--tint) 60%, var(--paper)); }
-/* Segmented control (iOS 26): a grey capsule track holding the segments,
-   the selected one raised on a white thumb -- single-select only (Manage's .fc-manage-filters;
-   the Flashcards tabs and the Appearance picker share the look). Multi-select
-   on/off sets are switches or checkmark menu items, never this. */
-.fc-manage-filters {
-  display: grid;
-  grid-auto-flow: column;
+/* Segmented control (iOS 26): one shared .seg -- a grey track, segments of
+   equal width, the selected one raised on a white thumb, labels in ink.
+   Single-select only: the Practice tabs, Library's filter, Notes / Journal
+   and the Notes filter, My Reports, Appearance, a word chain's あ | ア, the
+   shape views. Multi-select on/off sets are switches or checkmark menu
+   items, never this (the note editor's B / I / U row is a format bar).
+   Each use adds only its own margins and width; :where() keeps the
+   segment rule at one class, so a use's own rule wins by order. */
+.seg {
+  display: grid; grid-auto-flow: column;
   grid-auto-columns: 1fr; /* UIKit: every segment the same width */
-  align-items: stretch;
-  gap: 2px;
-  padding: 2px;
-  background: var(--seg-track);
-  border-radius: var(--radius-button);
+  gap: 2px; padding: 2px;
+  background: var(--seg-track); border-radius: var(--radius-button);
 }
-.fc-manage-filters button {
-  appearance: none;
-  border: 0;
-  border-radius: var(--radius-button-sm);
-  background: transparent;
-  color: var(--muted);
-  font: 400 var(--fs-small)/1 var(--font-ui);
-  padding: 6px 10px;
-  cursor: pointer;
-  white-space: nowrap;
+.seg > :where(button) {
+  appearance: none; border: 0; min-height: 32px; padding: 0 10px;
+  border-radius: var(--radius-button-sm); background: transparent;
+  color: var(--ink); font: 400 var(--fs-small)/1.2 var(--font-ui);
+  text-align: center; white-space: nowrap; cursor: pointer;
 }
-.fc-manage-filters button.active {
-  background: var(--seg-thumb);
-  box-shadow: var(--seg-thumb-shadow);
-  color: var(--seg-thumb-ink);
-  font-weight: 600;
+.seg > :where(button)[aria-pressed="true"], .seg > :where(button).active {
+  background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow);
+  color: var(--seg-thumb-ink); font-weight: 600;
 }
-@media (hover: hover) { .fc-manage-filters button:hover { color: var(--ink); } }
-@media (hover: none) { .fc-manage-filters button:active { color: var(--ink); } }
+@media (hover: hover) { .seg > :where(button):not([aria-pressed="true"], .active):hover { opacity: .7; } }
+@media (hover: none) { .seg > :where(button):not([aria-pressed="true"], .active):active { opacity: .7; } }
 /* --- Options sheet (search bar's trailing button) ----------------------
    The sticky bar is just the search field and one Options button; everything
    else -- the column switches, Cover answers, Show polite, Expand all, Print
@@ -2976,12 +2969,7 @@ body.tpick-open { overflow: hidden; }
 .br-msg { text-align: center; }
 /* My Reports: Open | Fixed, then rows led by Reminders' circle -- tapped,
    it fills with a tick (a shape, not only a colour) and the row greys. */
-.br-seg { display: flex; gap: 2px; margin: 6px 0 14px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
-.br-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
-}
-.br-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
+.br-seg { margin: 6px 0 14px; }
 .br-items li { display: flex; align-items: center; min-height: 56px; }
 .br-items li + li::before { left: 52px; }
 .br-tick {
@@ -3009,7 +2997,7 @@ body.tpick-open { overflow: hidden; }
 .br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 12px; box-shadow: var(--control-lift); }
 @media (hover: hover) {
   .br-item-open:hover { background: var(--row-hover); }
-  .br-link:hover, .br-seg button:hover { opacity: .8; }
+  .br-link:hover { opacity: .8; }
 }
 .cv-add-input[lang], .cv-add-input { font-variant-numeric: normal; }
 .cv-preview {
@@ -3981,15 +3969,10 @@ body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: 
 /* Screen only: a print is the list, so the switch has nothing to say there. */
 @media screen {
   .table-section:not(.collapsed) > .view-seg {
-    display: flex; gap: 2px; margin: 10px 0 12px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track);
+    display: grid; margin: 10px 0 12px;
   }
 }
 body.is-searching .table-section > .view-seg, body.selftest-mode .table-section > .view-seg { display: none; }
-.view-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
-}
-.view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .vocab td.shape-cell { display: none; }
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:not(.collapsed) .vocab,
@@ -4453,7 +4436,7 @@ body.hide-english .opp-en { visibility: hidden; }
 .fam-seg { display: none; }
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:not(.collapsed) > .fam-seg {
-    display: flex; gap: 2px; margin: -4px 0 12px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track);
+    display: grid; margin: -4px 0 12px;
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; max-width: 520px; margin: 0 auto; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody tr:has(> .fam-at-gf) { grid-row: 3; grid-column: 1 / 7; }
@@ -4483,11 +4466,6 @@ body.hide-english .opp-en { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="mine"] .vocab tbody tr:has(> .fam-theirs:not(.fam-solo)),
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="theirs"] .vocab tbody tr:has(> .fam-mine:not(.fam-solo)) { display: none; }
 }
-.fam-seg button {
-  flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button-sm); cursor: pointer;
-  background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
-}
-.fam-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 /* A header line: the generation, then its word and reading, all on one
    44px line; おや sits at the far end of the parents' line. */
 .fam-hbtn {
@@ -5734,22 +5712,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 
 .fc-lede { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.5; max-width: 60ch; }
 
-/* The Flashcards sub-tabs are the shared segmented control (see .fc-manage-filters):
-   a grey track, the selected tab raised on a thumb. Full width on a phone,
-   sized to its content on a wide window. */
-.fc-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; margin-bottom: 16px; background: var(--seg-track); border-radius: var(--radius-button); }
-.fc-tab {
-  appearance: none; border: 0; background: transparent;
-  padding: 7px 8px; border-radius: var(--radius-button-sm); text-align: center; white-space: nowrap;
-  color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
-  cursor: pointer;
-}
-@media (hover: hover) { .fc-tab:hover { color: var(--ink); } }
-@media (hover: none) { .fc-tab:active { color: var(--ink); } }
-.fc-tab.active { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
+/* The Flashcards sub-tabs are the shared segmented control (.seg). Full
+   width on a phone, sized to its content on a wide window. */
+.fc-tabs { margin-bottom: 16px; }
+.fc-tab { padding: 0 8px; }
 @media (min-width: 700px) {
   .fc-tabs { display: inline-grid; }
-  .fc-tab { padding: 7px 16px; }
+  .fc-tab { padding: 0 16px; }
 }
 .fc-tabpanel[hidden] { display: none; }
 
@@ -6498,13 +6467,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 }
 /* あ | ア: which kana romaji turns into -- a small segmented control in the
    field, the selected segment raised on the thumb. */
-.fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
-.fc-wc-kana-btn {
-  appearance: none; border: 0; padding: 0; position: relative; width: 44px; height: 32px; border-radius: var(--radius-button-sm);
-  background: transparent; color: var(--muted); font: 400 var(--fs-subhead)/1 var(--font-ui); cursor: pointer;
-}
+.fc-wc-script { flex: none; }
+.fc-wc-kana-btn { padding: 0; position: relative; width: 44px; height: 32px; font: 400 var(--fs-subhead)/1 var(--font-ui); }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
-.fc-wc-kana-btn[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .fc-wc-kana-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
 .fc-wc-go {
   appearance: none; border: 0; padding: 0; flex: none; display: flex; align-items: center; justify-content: center;
@@ -7902,7 +7867,6 @@ mark.fc-diff-co {
    pinch-zoom regardless, and other platforms never zoom on focus. */
 .section-menu-btn { position: relative; }
 .section-menu-btn::after { content: ""; position: absolute; inset: -6px; }
-.fc-manage-filters button { min-height: 32px; }
 .tindex-trigger { min-height: 32px; }
 .options-btn { min-width: 44px; justify-content: center; }
 #vocabulary .section-head { position: relative; }
@@ -7925,14 +7889,14 @@ mark.fc-diff-co {
    the small ⓘ and Library's table chevron joined after a tap-target audit --
    each drew a 16-36pt box.) */
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
-.print-one, .fc-tab, .fc-titlebar-btn, .fc-back, .fc-pz-link,
+.print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .account-menu-seg button, .cz-row-vis, .clear-search { position: relative; }
+.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .cz-row-vis, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
-.print-one::after, .fc-tab::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
+.print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
-.info-btn::after, .kw-back::after, .account-menu-seg button::after, .cz-row-vis::after, .clear-search::after {
+.info-btn::after, .kw-back::after, .cz-row-vis::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
   left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px));
@@ -8521,12 +8485,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (hover: none) { .account-menu-item:active { background: var(--row-hover-overlay); outline: 0; } }
 .account-menu-sep { height: 1px; margin: 4px 8px; background: var(--row-line); }
 .account-menu-label { padding: 6px 12px 4px; color: var(--muted); font-size: var(--fs-small); }
-.account-menu-seg { display: flex; gap: 2px; margin: 0 6px 6px; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
-.account-menu-seg button {
-  flex: 1; appearance: none; border: 0; background: transparent; cursor: pointer;
-  padding: 7px 0; border-radius: var(--radius-button-sm); color: var(--muted); font: 400 var(--fs-small)/1.2 var(--font-ui);
-}
-.account-menu-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
+.account-menu-seg { margin: 0 6px 6px; }
 
 /* --- Stats (Puzzles / Games) -------------------------------------------
    A pushed screen in the Settings model: a segmented control for the

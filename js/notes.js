@@ -1991,7 +1991,7 @@ window.RaumeStudy.notes = (function () {
     if (!marked) markFilter = "";
     var shown = markFilter ? notes.filter(function (n) { return n.source === markFilter; }) : notes;
     var filterHtml = marked
-      ? '<div class="fc-tabs notes-filter" role="tablist" aria-label="Show notes from">' +
+      ? '<div class="seg fc-tabs notes-filter" role="tablist" aria-label="Show notes from">' +
         [["", "All"]].concat(MARK_ORDER.map(function (k) { return [k, MARKS[k].label]; })).map(function (f) {
           return '<button type="button" class="fc-tab' + (markFilter === f[0] ? " active" : "") + '" role="tab" aria-selected="' + (markFilter === f[0]) + '" data-note-filter="' + f[0] + '">' + esc(f[1]) + "</button>";
         }).join("") + "</div>"
@@ -2029,7 +2029,7 @@ window.RaumeStudy.notes = (function () {
   // works signed out too.
   function segHtml() {
     if (!window.RaumeStudy.journal) return "";
-    return '<div class="fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
+    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
       '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="lessons">Lessons</button>' +
       '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="journal">Journal</button></div>';
   }

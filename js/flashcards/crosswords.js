@@ -2305,7 +2305,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<p class="fc-ss-count">Starts with</p><p class="fc-wc-kana" lang="ja"></p></div>' +
         '<form class="fc-wc-form" autocomplete="off"><input class="fc-wc-field" type="text" lang="ja" aria-label="The next word, in romaji or kana"' +
         ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
-        '<span class="fc-wc-script" role="group" aria-label="Type in">' +
+        '<span class="seg fc-wc-script" role="group" aria-label="Type in">' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="0" lang="ja" aria-label="Hiragana" aria-pressed="' + !kata + '">あ</button>' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="1" lang="ja" aria-label="Katakana" aria-pressed="' + kata + '">ア</button></span>' +
         '<button type="submit" class="fc-wc-go" aria-label="Answer">' + SEND_ICON + "</button></form>" +

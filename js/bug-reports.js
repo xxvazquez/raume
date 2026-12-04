@@ -398,7 +398,7 @@ window.RaumeStudy.bugReports = (function () {
     }).join("");
     return head("My Reports", backBtn("Report", "new")) +
       '<div class="tpick-body">' +
-      '<div class="br-seg" role="group" aria-label="Show">' +
+      '<div class="seg br-seg" role="group" aria-label="Show">' +
       '<button type="button" data-filter="open" aria-pressed="' + (filter === "open") + '">Open</button>' +
       '<button type="button" data-filter="fixed" aria-pressed="' + (filter === "fixed") + '">Fixed</button></div>' +
       (loadError ? '<p class="br-note">' + esc(loadError) + "</p>" : "") +

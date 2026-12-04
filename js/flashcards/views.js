@@ -261,7 +261,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var catNames = V.orderedCategoryNames(Object.keys(byCategory), "vocabulary").filter(function (c) { return c !== "N5 Kanji"; })
       .concat(Object.keys(byCategory).indexOf("N5 Kanji") !== -1 ? ["N5 Kanji"] : []);
 
-    var html = '<div class="fc-manage-filters">' +
+    var html = '<div class="seg fc-manage-filters">' +
       [["all", "All vocabulary"], ["mine", "My flashcards"], ["archived", "Archived"]].map(function (f) {
         return '<button type="button" data-filter="' + f[0] + '" class="' + (manageFilter === f[0] ? "active" : "") + '">' + f[1] + "</button>";
       }).join("") + "</div>";

@@ -681,7 +681,7 @@ window.RaumeStudy.journal = (function () {
     }).join("") + "</div>";
   }
   function segHtml() {
-    return '<div class="fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
+    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
       '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="lessons">Lessons</button>' +
       '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="journal">Journal</button></div>';
   }
