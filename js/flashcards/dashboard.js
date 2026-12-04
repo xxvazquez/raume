@@ -316,12 +316,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // --- Dashboard: Today's progress, Next review, Missed today, Words to Review ---
 
   // The one progress bar (Today, Kana, Kanji): a 6px teal fill on a faint
-  // track, rounded ends -- tokens --bar-h / --bar-track / --bar-fill.
+  // track, its corners clipped by the svg's --bar-radius (rx on a stretched
+  // viewBox would smear sideways) -- tokens --bar-h / --bar-track / --bar-fill.
   function progressBarHtml(done, total, label) {
     var pct = total > 0 ? Math.min(100, Math.round(done / total * 1000) / 10) : (done > 0 ? 100 : 0);
     return '<svg class="fc-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '">' +
-      '<rect class="fc-bar-track" x="0" y="0" width="100" height="6" rx="3"></rect>' +
-      (pct > 0 ? '<rect class="fc-bar-fill" x="0" y="0" width="' + Math.max(pct, 3) + '" height="6" rx="3"></rect>' : "") + "</svg>";
+      '<rect class="fc-bar-track" x="0" y="0" width="100" height="6"></rect>' +
+      (pct > 0 ? '<rect class="fc-bar-fill" x="0" y="0" width="' + Math.max(pct, 3) + '" height="6"></rect>' : "") + "</svg>";
   }
   // "in 8 minutes", "in 3 hours", "in 2 days" -- straight off a card's real
   // FSRS `due`.
