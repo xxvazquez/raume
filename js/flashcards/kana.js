@@ -469,8 +469,9 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
 
   // Review keyboard shortcuts, mirroring the vocabulary review flow: Enter /
-  // Space check (Space passes through while the field is focused), then 1-4
-  // rate. Only fires on the Kana tab with a live session.
+  // Space check (Space passes through while the field is focused), then Enter
+  // takes the highlighted rating (Good when right, Again when wrong) and 1-4
+  // pick any. Only fires on the Kana tab with a live session.
   document.addEventListener("keydown", function (event) {
     if (!session || document.body.dataset.activePage !== "flashcards") return;
     if (S.getActiveTab && S.getActiveTab() !== "kana") return;
@@ -493,7 +494,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       if (event.key === "Enter" || (event.key === " " && !typing)) { event.preventDefault(); submitCheck(); }
       return;
     }
-    var idx = ["1", "2", "3", "4"].indexOf(event.key);
+    var idx = event.key === "Enter" ? (session.correct === false ? 0 : 2) : ["1", "2", "3", "4"].indexOf(event.key);
     if (idx === -1) return;
     event.preventDefault();
     var btn = document.querySelector('#fcPanelKana .fc-rating-btn[data-rating="' + RATING_NAMES[idx].toLowerCase() + '"]');

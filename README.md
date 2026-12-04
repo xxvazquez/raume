@@ -347,9 +347,11 @@ flashcards**, or single words from **Library** or a search result.
 ### Reviewing
 
 ```
-card → type answer, Return or ↑ → verdict + answer (audio plays) → rate 1–4 → next
+card → type answer, Return or ↑ → verdict + answer (audio plays) → Return or 1–4 → next
 ```
 
+- **Return** after the check takes the highlighted rating: **Good** when I was
+  right, **Again** when I was wrong. Any other is one tap (or 1–4) away.
 - Every rating saves at once, so **End session** never loses progress.
 - The field stays focused from card to card, so a phone keyboard stays open.
 - After a wrong answer, **Again / Hard** come first; Good / Easy are dimmed

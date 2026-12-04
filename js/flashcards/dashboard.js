@@ -1945,8 +1945,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // Review keyboard shortcuts. Space / Enter check the answer (Space is left
   // alone while the answer field is focused so it can still be typed into
-  // answers like "hot water"); once checked, only 1-4 rate. Nothing here can
-  // pick a rating before the answer has been checked, or skip the check.
+  // answers like "hot water"); once checked, Enter takes the highlighted
+  // rating (Good when right, Again when wrong) -- a phone's return key is
+  // under my thumb, its letter keyboard has no 1-4 -- and 1-4 pick any.
+  // Nothing here can pick a rating before the answer has been checked, or
+  // skip the check.
   document.addEventListener("keydown", function (event) {
     if (!session || document.body.dataset.activePage !== "flashcards") return;
     // A review left open under another tab mustn't take that tab's keys
@@ -1977,7 +1980,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (event.key === "Enter" || (event.key === " " && !typing)) { event.preventDefault(); submitCheck(); }
       return;
     }
-    var idx = ["1", "2", "3", "4"].indexOf(event.key);
+    var idx = event.key === "Enter" ? (session.correct === false ? 0 : 2) : ["1", "2", "3", "4"].indexOf(event.key);
     if (idx === -1) return;
     event.preventDefault();
     var btn = document.querySelector('.fc-rating-btn[data-rating="' + RATING_NAMES[idx].toLowerCase() + '"]');
