@@ -98,7 +98,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Supabase appends its own recovery token to it as a URL fragment, which
   // supabase-js reads and clears on the other end (see initAuth above). Must
   // also be added to the project's Authentication -> URL Configuration ->
-  // Redirect URLs allowlist, or Supabase silently ignores it (SUPABASE_SETUP.md).
+  // Redirect URLs allowlist, or Supabase silently ignores it (docs/supabase-setup.md).
   function resetPassword(email) {
     return getClient().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   }

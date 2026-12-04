@@ -682,12 +682,12 @@ I'm on. Cancel leaves the guest cards as they were.
 
 |                            | **Guest**                     | **Signed in**                                                    |
 | -------------------------- | ----------------------------- | ---------------------------------------------------------------- |
-| Where data lives           | This browser's `localStorage` | My own [Supabase](SUPABASE_SETUP.md) project, per account via Row Level Security |
+| Where data lives           | This browser's `localStorage` | My own [Supabase](docs/supabase-setup.md) project, per account via Row Level Security |
 | Network                    | None                          | Syncs; works offline and catches up on reconnect                 |
 | First visit                | Starts with the Fruits table  | My own deck                                                      |
 | Backup                     | One JSON file; restoring replaces this browser's data | One JSON file with every note, card, review and setting; restoring merges, never deletes |
 | Custom tables, class notes | —                             | Yes                                                              |
-| New accounts               | —                             | Off by default: `allowSignups: false` hides "Sign up" ([setup](SUPABASE_SETUP.md)) |
+| New accounts               | —                             | Off by default: `allowSignups: false` hides "Sign up" ([setup](docs/supabase-setup.md)) |
 
 - **Local-first** — every change applies immediately; anything that couldn't
   sync is queued, survives a reload and retries on its own.
@@ -726,11 +726,11 @@ The smoke test can't reach Supabase, so check the signed-in path by hand.
 (`.github/workflows/pages.yml`). Each asset's URL carries a hash of its
 contents, so a returning visitor downloads only what changed.
 
-| Doc                                            | Covers                                                                                |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`docs/architecture.md`](docs/architecture.md) | Vanilla-JS constraints, add-a-file checklist, layout, storage, PWA/offline, deploying |
-| [`docs/design.md`](docs/design.md)             | Type, palette, per-section tone, controls, dark mode                                  |
-| [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md)       | Setting up the optional account backend                                               |
+| Doc                                                | Covers                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`docs/architecture.md`](docs/architecture.md)     | Vanilla-JS constraints, add-a-file checklist, layout, storage, PWA/offline, deploying |
+| [`docs/design.md`](docs/design.md)                 | Type, palette, per-section tone, controls, dark mode                                  |
+| [`docs/supabase-setup.md`](docs/supabase-setup.md) | Setting up the optional account backend                                               |
 
 ---
 

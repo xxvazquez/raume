@@ -305,7 +305,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' +
       (ok
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
-        : '<p class="fc-lede">Syncing needs a one-time setup — see <code>SUPABASE_SETUP.md</code>, then fill in <code>js/config.js</code>.</p>') +
+        : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +
       '<div class="fc-entry-guest">' +
       '<button type="button" class="' + (ok ? "fc-auth-link" : "fc-btn fc-btn-primary") + '" id="fcUseGuest">Use without an account</button>' +
       '<p class="fc-note">Saved on this device only</p></div>' +

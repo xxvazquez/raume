@@ -54,7 +54,7 @@ and fixed glyphs keep their size, as iOS's do.
   sits at the foot of Help over the version (96px); the phone has no
   wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
   #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
-  white is the home-screen icon and favicon (`logo.png` → `icons/`). It is
+  white is the home-screen icon and favicon (`brand/logo.png` → `icons/`). It is
   the brand mark, the one picture in raume; nothing else borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
