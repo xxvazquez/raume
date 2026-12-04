@@ -215,6 +215,63 @@ window.RaumeStudy.noteEditor = (function () {
     });
   }
   // The note's blocks, drawn into `into` for reading.
+  // A note in parts (h2) reads as one card per part on the grey ground,
+  // the way a lesson's sections did, so each part is a chunk I can find
+  // at a glance. The cards are only drawn, never saved.
+  function sectionCards(body) {
+    var kids = Array.prototype.slice.call(body.childNodes);
+    if (!kids.some(function (n) { return n.localName === "h2"; })) return;
+    var card = null;
+    kids.forEach(function (n) {
+      if (n.nodeType === 3 && !n.nodeValue.trim()) { if (card) card.appendChild(n); return; }
+      if (!card || n.localName === "h2") {
+        card = document.createElement("section");
+        card.className = "rw-sec";
+        body.insertBefore(card, n);
+      }
+      card.appendChild(n);
+    });
+    body.classList.add("rw-secs");
+  }
+  // A Japanese -> English table (two columns, Japanese in every first
+  // cell, none in the second) reads as a word list: the Japanese large,
+  // its English under it in grey on a phone, beside it wider up.
+  function markPairTables(body) {
+    body.querySelectorAll("table").forEach(function (t) {
+      var rows = t.tBodies[0] ? t.tBodies[0].rows : [];
+      if (!rows.length || !t.rows[0] || t.rows[0].cells.length !== 2) return;
+      var je = Array.prototype.every.call(rows, function (r) { return JAPANESE.test(r.cells[0].textContent) && !JAPANESE.test(r.cells[1].textContent); });
+      if (je) { t.classList.add("rw-je"); return; }
+      // Sentences on both sides (Question | Answer) are too long for two
+      // columns on a phone: they stack too, each under its header's name.
+      var long = Array.prototype.some.call(rows, function (r) {
+        return Array.prototype.some.call(r.cells, function (c) { return (c.textContent.split("\n")[0].match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length > 14; });
+      });
+      if (!long) return;
+      t.classList.add("rw-stack");
+      var heads = Array.prototype.map.call(t.rows[0].cells, function (h) { return h.textContent.trim(); });
+      // Named once, on the first row, as a header would be.
+      Array.prototype.forEach.call(rows[0].cells, function (c, i) { if (heads[i]) c.setAttribute("data-h", heads[i]); });
+    });
+    // A cell of Japanese with its English on the next line (a pair
+    // table's "いってきます / I'm off"): that English reads as the gloss
+    // -- any line with an English word, though it may quote a kana
+    // (takes に or へ, rarely · 〜ません).
+    body.querySelectorAll("td").forEach(function (td) {
+      var br = td.querySelector(":scope > br");
+      if (!br) return;
+      var before = "", n;
+      for (n = td.firstChild; n && n !== br; n = n.nextSibling) before += n.textContent;
+      var after = [];
+      for (n = br.nextSibling; n; n = n.nextSibling) after.push(n);
+      var rest = after.map(function (x) { return x.textContent; }).join("");
+      if (!JAPANESE.test(before) || !/[A-Za-z]{2}/.test(rest)) return;
+      var gl = document.createElement("span");
+      gl.className = "rw-gl";
+      after.forEach(function (x) { gl.appendChild(x); });
+      br.after(gl);
+    });
+  }
   function showWritten(html, into, opts) {
     opts = opts || {};
     var box = clean(html);
@@ -229,6 +286,8 @@ window.RaumeStudy.noteEditor = (function () {
       body.appendChild(empty);
     }
     wrapTables(body);
+    markPairTables(body);
+    sectionCards(body);
     addFurigana(body);
     body.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
     // One speaker per line of Japanese, at its end -- not on headings or a
@@ -240,7 +299,9 @@ window.RaumeStudy.noteEditor = (function () {
       btn.className = "jp-speak-btn rw-say";
       btn.setAttribute("aria-label", "Play audio");
       btn.innerHTML = SPEAKER_ICON;
-      b.appendChild(btn);
+      // After the Japanese, not after its English gloss.
+      var gl = b.querySelector(":scope > .rw-gl");
+      if (gl) gl.previousSibling.before(btn); else b.appendChild(btn);
     });
     body.querySelectorAll("figure.rw-img img").forEach(function (img) {
       var b = document.createElement("button");
@@ -272,7 +333,7 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
     // .nw: a word Notes links to Vocabulary while I read (notes.js linkWords).
-    c.querySelectorAll(".rw-img-open, .nw").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
+    c.querySelectorAll(".rw-img-open, .nw, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
     c.querySelectorAll(".rw-open, .rw-img-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);

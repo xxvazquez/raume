@@ -264,7 +264,12 @@ own saves are the exception, below).
   the text in the device copy with `pending: true` (the list sync keeps it),
   sent again on `online` and after the next list load. Pictures decode via
   `createImageBitmap` (the CSP's `img-src` has no `blob:`). Reading draws it
-  natively (`.rw` in `css/site.css`), furigana from `journal.segments`.
+  natively (`.rw` in `css/site.css`), furigana from `journal.segments`;
+  drawn only, never saved: a `section.rw-sec` card per `h2` part
+  (`sectionCards`), `table.rw-je` on a Japanese -> English table,
+  `table.rw-stack` + `data-h` on one with over 14 kana or kanji in a cell,
+  `span.rw-gl` round a cell's English line (`markPairTables`) --
+  `serialize` unwraps or `clean` drops each.
 - **Older lesson pages** — a page from the standalone lesson kit
   (`main.page` with `.st .jp` stacks and a `.tb-group` of `data-pref`
   buttons) is converted on open (`fromKit`): its classes mapped to `rn-*`,

@@ -268,6 +268,9 @@ or on the public site). Needs an account.
   changes wait on the device.
 - Reading it adds furigana on words raume knows and a speaker on each
   Japanese line; to-dos tick, toggles open and wide tables scroll sideways.
+- Each part (a large heading) reads as its own card. A Japanese | English
+  table reads as a word list, and on a phone its rows stack, the English
+  under the Japanese in grey; so do tables with sentences on both sides.
 
 </details>
 
