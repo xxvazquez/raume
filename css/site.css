@@ -250,6 +250,8 @@
   --fs-small: calc(13px * var(--dt));
   --fs-micro: calc(11.5px * var(--dt));
   --fs-subhead: calc(15px * var(--dt)); /* card / section sub-headings inside Flashcards */
+  --fs-caption: calc(12px * var(--dt)); /* captions, chips, a value's small print */
+  --fs-furigana: calc(11px * var(--dt)); /* furigana, readings under a word, the 11px floor */
   /* shared.js chevron("right") as a mask, for a chevron drawn in CSS:
      13px, background var(--faint), turned 90deg when open. */
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E");
@@ -1066,7 +1068,7 @@ body { --switch-on: var(--tint); }
   box-shadow: inset 0 0 0 2.5px var(--right), inset 0 0 0 4px var(--paper); }
 .opt-swatch-tricky { background: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
 .opt-swatch-learning { background: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
-.opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; }
+.opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: var(--fs-caption); font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .opt-legend-name { font-size: var(--fs-nav); line-height: 1.3; color: var(--ink); }
 .opt-legend-sub { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
@@ -1835,7 +1837,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-sent:active { background-color: var(--row-press); }
 .jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
 .jr-jp { margin: 0; font: 400 19px/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
-.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: 11px; color: var(--furigana); }
+.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
@@ -1843,7 +1845,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-q { padding: 10px 16px 12px; }
 .jr-q-label { margin: 0 0 10px; font-size: var(--fs-small); color: var(--muted); }
 .jr-q-jp { margin: 0; font: 400 var(--fs-subhead)/1.9 var(--font-jp); color: var(--ink); }
-.jr-q-jp rt, .jr-frame rt { font-size: 11px; color: var(--furigana); }
+.jr-q-jp rt, .jr-frame rt { font-size: var(--fs-furigana); color: var(--furigana); }
 /* The field: a soft grey capsule like a message field, growing with what
    I write (rows, set as I type); Hint and Add at its trailing edge. */
 .jr-write { display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px 8px 12px; }
@@ -1940,8 +1942,8 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 36px; padding: 4px 10px;
   border-radius: var(--radius-tile); background: var(--group-ground);
 }
-.jr-form [lang="ja"] { font: 400 15px/1.4 var(--font-jp); }
-.jr-form-label { font-size: 11px; color: var(--muted); }
+.jr-form [lang="ja"] { font: 400 var(--fs-subhead)/1.4 var(--font-jp); }
+.jr-form-label { font-size: var(--fs-furigana); color: var(--muted); }
 .jr-form::after { content: ""; position: absolute; inset: -4px 0; }
 .jr-slip { color: var(--wrong-strong); }
 .jr-fix { color: var(--right-strong); }
@@ -1974,7 +1976,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
    tile hue (--rn), so it follows light and dark like everything else. */
 .rn { --rn: var(--tile-blue); --rn-strong: color-mix(in srgb, var(--rn) 80%, var(--ink)); --rn-soft: color-mix(in srgb, var(--rn) 14%, var(--paper)); color: var(--ink); padding-bottom: 30px; }
 .rn [data-tile] { --rn: var(--tile); --rn-soft: color-mix(in srgb, var(--tile) 14%, var(--paper)); --rn-strong: color-mix(in srgb, var(--tile) 80%, var(--ink)); }
-.rn ruby rt { font-size: 11px; color: var(--muted); font-weight: 400; }
+.rn ruby rt { font-size: var(--fs-furigana); color: var(--muted); font-weight: 400; }
 .rn b, .rn strong { font-weight: 600; }
 .rn-hl { color: var(--rn-strong); }
 .rn-ok { color: var(--right-strong, #2f7d4f); white-space: nowrap; }
@@ -2087,7 +2089,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-lrow-lead svg { display: block; width: 100%; height: 100%; }
 .rn-lrow-lead .rn-lead-num {
   width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: var(--rn-soft); color: var(--rn-strong); font: 600 12px/1 var(--font-ui);
+  background: var(--rn-soft); color: var(--rn-strong); font: 600 var(--fs-caption)/1 var(--font-ui);
 }
 .rn-lrow-l.rn-lrow-lead[data-kind="kana"] { font: 600 calc(18px * var(--dt))/1 var(--font-jp); white-space: nowrap; }
 .rn-lrow-lead .rn-lead-long { font-size: calc(13px * var(--dt)); }
@@ -2110,14 +2112,14 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-hdr { padding: 6px 0 4px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .rn-lead { text-align: center; padding-top: 2px; }
 .rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
-.rn-lead.rn-em.rn-em-long { font-size: 13px; line-height: 26px; white-space: nowrap; }
+.rn-lead.rn-em.rn-em-long { font-size: var(--fs-small); line-height: 26px; white-space: nowrap; }
 /* A row's frequency bars (note_kit BARS): a small diagram at
    list-icon size, on the light well in dark. */
 .rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: var(--radius-icon-tile); background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
 .rn-lead.rn-num {
   width: 24px; height: 24px; margin: 3px auto 0; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: var(--rn-soft); color: var(--rn-strong); font: 600 12px/1 var(--font-ui);
+  background: var(--rn-soft); color: var(--rn-strong); font: 600 var(--fs-caption)/1 var(--font-ui);
 }
 .rn-lead.rn-lbl { text-align: left; padding-top: 5px; font: 600 var(--fs-small)/1.3 var(--font-ui); color: var(--rn-strong); }
 .rn-cols2 .rn-list { column-count: 2; column-gap: 28px; }
@@ -2162,7 +2164,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
    on a soft chip of the same hue. */
 .rn-fl { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; }
 .rn-fl + .rn-fl { margin-top: 10px; }
-.rn-lab { font: 600 13px/1 var(--font-ui); color: var(--rn-strong); }
+.rn-lab { font: 600 var(--fs-small)/1 var(--font-ui); color: var(--rn-strong); }
 .rn-fj { font-family: var(--font-jp); font-size: calc(var(--fs-jp) * 1.12); line-height: 1.6; }
 .rn-fr { font-size: var(--fs-romaji); font-style: italic; color: var(--romaji, var(--muted)); }
 .rn-fe { font-size: var(--fs-english); color: var(--ink-2); line-height: 1.35; }
@@ -2185,7 +2187,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-tip { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: var(--fs-body); line-height: 1.5; }
 .rn-dot {
   width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--rn-soft); color: var(--rn-strong); font: 600 11.5px/1 var(--font-ui);
+  background: var(--rn-soft); color: var(--rn-strong); font: 600 var(--fs-micro)/1 var(--font-ui);
 }
 .rn-dot.rn-dot-warn, .rn-dot.rn-dot-tip { background: none; border-radius: 0; }
 .rn-dot-warn { color: var(--tile-orange); }
@@ -2251,7 +2253,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw .rw-todo > li.rw-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 .rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
 .rw pre, .rw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; }
 .rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: 5px; }
 .rw pre code { padding: 0; background: none; font-size: inherit; }
 .rw hr { border: 0; height: 1px; background: var(--line); margin: 16px 0; }
@@ -2403,7 +2405,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .rw-bar-btn[aria-expanded="true"] { background: var(--tab-select); color: var(--tint); }
 @media (hover: hover) { .rw-bar-btn:hover { background: var(--accent-soft); } }
 @media (hover: none) { .rw-bar-btn:active { background: var(--accent-soft); } }
-.rw-aa { font: 600 15px/1 var(--font-ui); letter-spacing: -.01em; }
+.rw-aa { font: 600 var(--fs-subhead)/1 var(--font-ui); letter-spacing: -.01em; }
 @media (max-width: 767px) {
   .rw-bar { position: fixed; top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: var(--tabbar-gap, 12px); margin: 0; }
   .rw-editor.rw-kbd-up .rw-bar { bottom: 6px; }
@@ -2427,7 +2429,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--group-ground); color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.rw-ic-t { font: 600 12px/1 var(--font-ui); }
+.rw-ic-t { font: 600 var(--fs-caption)/1 var(--font-ui); }
 .rw-panel-none { margin: 0; padding: 12px 14px; color: var(--faint); font-size: var(--fs-small); }
 .rw-format { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .rw-seg { display: flex; padding: 2px; gap: 2px; border-radius: var(--radius-field); background: var(--group-ground); }
@@ -2496,7 +2498,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .nw-entry + .nw-entry { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--row-line); }
 .nw-word { display: flex; align-items: center; min-height: 32px; }
 .nw-jp { font-family: var(--font-jp); font-size: 20px; line-height: 1.35; }
-.nw-jp rt { font-size: 11px; color: var(--furigana, var(--muted)); }
+.nw-jp rt { font-size: var(--fs-furigana); color: var(--furigana, var(--muted)); }
 .nw-say {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px -14px -6px auto;
   padding: 0; border: 0; background: none; color: var(--tint); cursor: pointer;
@@ -2924,7 +2926,7 @@ details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-
   flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
 }
-.tpick-cat { margin: 18px 16px 6px; font: 400 12px/1.3 var(--font-ui); color: var(--muted); }
+.tpick-cat { margin: 18px 16px 6px; font: 400 var(--fs-caption)/1.3 var(--font-ui); color: var(--muted); }
 .tpick-list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-card); background: var(--paper); overflow: hidden; }
 .tpick-list li { position: relative; }
 .tpick-list li + li::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--row-line); }
@@ -3015,7 +3017,7 @@ body.tpick-open { overflow: hidden; }
 .br-item-open:active { background: var(--row-press-overlay); }
 .br-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .br-item-body { font: 400 14px/1.35 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.br-item-meta { color: var(--muted); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.br-item-meta { color: var(--muted); font-size: var(--fs-caption); line-height: 1.3; overflow-wrap: anywhere; }
 .br-item-fixed .br-item-body { color: var(--muted); }
 /* One report: the text in full, its facts, the screenshot, then actions. */
 .br-full { padding: 12px 16px; font: 400 14px/1.45 var(--font-ui); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -3256,9 +3258,9 @@ body.tpick-open { overflow: hidden; }
 .help-rows kbd {
   display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: 5px;
   background: color-mix(in srgb, var(--ink) 7%, var(--paper)); color: var(--ink);
-  font: 500 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center;
+  font: 500 var(--fs-caption)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center;
 }
-.help-rows code { font-size: 12px; }
+.help-rows code { font-size: var(--fs-caption); }
 /* Flashcards Help: iOS list headers over white cards of those rows. */
 .help-head { margin: 22px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .help-head:first-child { margin-top: 4px; }
@@ -3972,7 +3974,7 @@ body.selftest-mode:not(.is-searching) .vocab.vocab-kanji tr:not(.revealed) .kanj
    hiragana, like the furigana in the word tables (and hidden with them);
    the romaji is in the sheet a tap opens. */
 body:not(.is-searching) .vocab.vocab-kanji .kanji-readings {
-  display: block; margin-top: 3px; font-size: 11px; line-height: 1.4; letter-spacing: 0; text-wrap: balance;
+  display: block; margin-top: 3px; font-size: var(--fs-furigana); line-height: 1.4; letter-spacing: 0; text-wrap: balance;
 }
 body.hide-furigana:not(.is-searching) .vocab.vocab-kanji .kanji-readings { display: none; }
 .kanji-gloss { display: none; }
@@ -4047,12 +4049,12 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 }
 /* The date leads, one step above the kanji (the list's 15px Japanese). */
 .cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-.cal-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
-.cal-jp { font-size: 15px; line-height: 1.25; }
+.cal-rd { font-size: var(--fs-furigana); line-height: 1.2; color: var(--furigana); white-space: nowrap; }
+.cal-jp { font-size: var(--fs-subhead); line-height: 1.25; }
 /* Months of the Year: the month's name where a day has its date, a step
    down so September fits a phone's third of the card. */
-.cal-month { font-size: 13px; line-height: 16px; margin-bottom: 4px; }
-.cal-ro { display: none; margin-top: 4px; font-size: 11px; line-height: 1; font-style: italic; color: var(--romaji); }
+.cal-month { font-size: var(--fs-small); line-height: 16px; margin-bottom: 4px; }
+.cal-ro { display: none; margin-top: 4px; font-size: var(--fs-furigana); line-height: 1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .cal-ro, body.show-romaji .cal-ro { display: block; }
 /* An irregular reading in the calendar: its date, reading and kanji in the
    irregular red, as an irregular row's text is in the list. */
@@ -4074,9 +4076,9 @@ body.hide-english .cal-num { visibility: hidden; }
   padding: 12px 10px 10px 14px;
 }
 .ctr-k { grid-row: 1; grid-column: 1; font-size: 20px; line-height: 26px; white-space: nowrap; }
-.ctr-base { grid-row: 1; grid-column: 2; font-size: 12px; line-height: 26px; color: var(--furigana); white-space: nowrap; }
+.ctr-base { grid-row: 1; grid-column: 2; font-size: var(--fs-caption); line-height: 26px; color: var(--furigana); white-space: nowrap; }
 /* The meaning in ink, its note in grey after it, as in the list. */
-.ctr-en { grid-row: 2; grid-column: 1 / 3; min-width: 0; font-size: 13px; line-height: 18px; color: var(--ink); }
+.ctr-en { grid-row: 2; grid-column: 1 / 3; min-width: 0; font-size: var(--fs-small); line-height: 18px; color: var(--ink); }
 .ctr-note { color: var(--muted); }
 .ctr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; padding: 0 8px 8px; }
 .ctr-n {
@@ -4092,10 +4094,10 @@ body.hide-english .cal-num { visibility: hidden; }
 }
 .ctr-q .ctr-jp { order: -1; }
 .ctr-q .ctr-ro { grid-column: 1 / -1; text-align: right; }
-.ctr-num { font-size: 13px; line-height: 1; margin-bottom: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ctr-rd { font-size: 11px; line-height: 1.2; color: var(--furigana); white-space: nowrap; }
-.ctr-jp { font-size: 15px; line-height: 1.3; }
-.ctr-ro { display: none; margin-top: 3px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.ctr-num { font-size: var(--fs-small); line-height: 1; margin-bottom: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ctr-rd { font-size: var(--fs-furigana); line-height: 1.2; color: var(--furigana); white-space: nowrap; }
+.ctr-jp { font-size: var(--fs-subhead); line-height: 1.3; }
+.ctr-ro { display: none; margin-top: 3px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .ctr-ro, body.show-romaji .ctr-ro { display: block; }
 /* The sound change -- the っぽ of いっぽん -- in the irregular red, a step
    heavier so it doesn't rest on the colour alone. */
@@ -4157,9 +4159,9 @@ body.hide-english .ctr-en { visibility: hidden; }
 .clk-hub .clk-btn { background: var(--paper); box-shadow: var(--control-lift); }
 .clk-btn.shape-on { background: color-mix(in srgb, var(--section) 14%, var(--group-ground)); }
 .clk-hub .clk-btn.shape-on { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
-.clk-rd { font-size: 11px; line-height: 1.2; text-align: center; color: var(--furigana); white-space: nowrap; }
-.clk-jp { font-size: 15px; line-height: 1.25; white-space: nowrap; }
-.clk-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.clk-rd { font-size: var(--fs-furigana); line-height: 1.2; text-align: center; color: var(--furigana); white-space: nowrap; }
+.clk-jp { font-size: var(--fs-subhead); line-height: 1.25; white-space: nowrap; }
+.clk-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .clk-ro, body.show-romaji .clk-ro { display: block; }
 /* The sound that breaks the pattern, as a counter's sound change. */
 .clk-chg { font-weight: 600; color: var(--irregular-ink); }
@@ -4198,7 +4200,7 @@ body.hide-japanese .clk-rd, body.hide-japanese .clk-jp, body.hide-japanese .clk-
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody tr:has(> .min-s21) { grid-row: 10; grid-column: 1; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody td.shape-cell { height: 100%; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody::before, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody::after {
-    grid-column: 1 / -1; padding: 6px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
+    grid-column: 1 / -1; padding: 6px 4px 0; font-size: var(--fs-caption); line-height: 16px; color: var(--faint);
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody::before { content: "1 to 10 minutes"; grid-row: 1; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="minutes"] .vocab tbody::after { content: "every five minutes"; grid-row: 6; padding-top: 12px; }
@@ -4208,11 +4210,11 @@ body.hide-japanese .clk-rd, body.hide-japanese .clk-jp, body.hide-japanese .clk-
   border-radius: inherit; text-align: center;
 }
 .min-pic { flex: none; width: 44px; height: 44px; margin-bottom: 6px; background-size: 100% 100%; background-repeat: no-repeat; }
-.min-rd { font-size: 11px; line-height: 1.25; color: var(--furigana); white-space: nowrap; }
+.min-rd { font-size: var(--fs-furigana); line-height: 1.25; color: var(--furigana); white-space: nowrap; }
 .min-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
-.min-en { margin-top: 1px; font-size: 11px; line-height: 1.25; color: var(--faint); }
+.min-en { margin-top: 1px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); }
 .min-chg { font-weight: 600; color: var(--irregular-ink); }
-.min-ro { display: none; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); }
+.min-ro { display: none; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); }
 .shape-btn.shape-on .min-ro, body.show-romaji .min-ro { display: block; }
 body.hide-furigana .min-rd,
 body.hide-japanese .min-rd, body.hide-japanese .min-jp, body.hide-japanese .min-ro,
@@ -4275,7 +4277,7 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
 :root { --ksd-k: 70%; }
 :root[data-theme="dark"] { --ksd-k: 100%; }
 .ksd-k, .ksd-kana { color: color-mix(in srgb, var(--tile) var(--ksd-k), var(--ink)); }
-.ksd-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.ksd-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .ksd-ro, body.show-romaji .ksd-ro { display: block; }
 .ksd-btn.shape-on { background: color-mix(in srgb, var(--tile) 16%, var(--group-ground)); }
 /* The column head: the glyph as a table tile (white on the muted hue,
@@ -4297,11 +4299,11 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
 .ksd-c1, .ksd-c2 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"); }
 .ksd-c3 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 3 4 8 5-5 5 15H2L8 3z'/%3E%3C/svg%3E"); }
 .ksd-kana { font-size: 17px; line-height: 20px; }
-.ksd-sub { font-size: 11px; line-height: 14px; color: var(--faint); white-space: nowrap; }
+.ksd-sub { font-size: var(--fs-furigana); line-height: 14px; color: var(--faint); white-space: nowrap; }
 /* The row label, in the first column beside the こ cell. */
 .ksd-lab {
   position: absolute; top: 0; bottom: 0; right: calc(100% + 6px); width: 58px; display: flex; align-items: center;
-  font-size: 12px; line-height: 1.25; color: var(--faint); pointer-events: none;
+  font-size: var(--fs-caption); line-height: 1.25; color: var(--faint); pointer-events: none;
 }
 body.hide-japanese .ksd-jp, body.hide-japanese .ksd-ro, body.hide-japanese .ksd-kana,
 body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
@@ -4339,7 +4341,7 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="directions"] .vocab tbody td.shape-cell { height: 100%; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="directions"] .vocab tbody::before {
     content: "Compass"; grid-column: 1 / -1; grid-row: 5; margin: 10px 4px 0;
-    font-size: 12px; line-height: 16px; color: var(--faint);
+    font-size: var(--fs-caption); line-height: 16px; color: var(--faint);
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="directions"] .vocab tbody::after {
     content: ""; grid-column: 5 / span 4; grid-row: 7; align-self: center; justify-self: center;
@@ -4361,9 +4363,9 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
   background: var(--pic-ground) var(--dir-img) center / 100% 100% no-repeat;
 }
 .dir-rd { min-height: 14px; }
-.dir-rd { font-size: 11px; line-height: 1.25; color: var(--furigana); white-space: nowrap; }
-.dir-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
-.dir-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.dir-rd { font-size: var(--fs-furigana); line-height: 1.25; color: var(--furigana); white-space: nowrap; }
+.dir-jp { font-size: var(--fs-subhead); line-height: 1.3; white-space: nowrap; }
+.dir-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .dir-ro, body.show-romaji .dir-ro { display: block; }
 /* A grid tile that doesn't show its meaning (Directions, こそあど) shows it
    on a tap: the answer -- romaji, then the English, its note on a line of
@@ -4393,7 +4395,7 @@ body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view=
 /* Show romaji would open every callout at once over the dial; a tap still does. */
 body.show-romaji .clk-btn:not(.shape-on) .shape-ans { display: none; }
 td.day-am .shape-ans, td.day-pm .shape-ans { flex-basis: 100%; max-width: max-content; width: auto; margin-top: 3px; padding: 2px 6px; }
-.shape-en { display: none; font-size: 11px; line-height: 1.3; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
+.shape-en { display: none; font-size: var(--fs-furigana); line-height: 1.3; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
 .shape-en-note { display: block; color: var(--faint); }
 .shape-btn.shape-on .shape-en { display: block; }
 body.hide-english .shape-en { visibility: hidden; }
@@ -4419,7 +4421,7 @@ body.hide-english .dir-pic { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-3.opp-first { grid-column: 1 / span 2; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody td.opp-solo { order: 200; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="opposites"] .vocab tbody::before {
-    content: "On their own"; order: 65; grid-column: 1 / -1; margin: 10px 4px 0; font-size: 12px; line-height: 16px; color: var(--faint);
+    content: "On their own"; order: 65; grid-column: 1 / -1; margin: 10px 4px 0; font-size: var(--fs-caption); line-height: 16px; color: var(--faint);
   }
   .opp-o1 { order: 1; } .opp-o2 { order: 2; } .opp-o3 { order: 3; } .opp-o4 { order: 4; } .opp-o5 { order: 5; } .opp-o6 { order: 6; }
   .opp-o7 { order: 7; } .opp-o8 { order: 8; } .opp-o9 { order: 9; } .opp-o10 { order: 10; } .opp-o11 { order: 11; } .opp-o12 { order: 12; }
@@ -4438,10 +4440,10 @@ body.hide-english .dir-pic { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 56px;
   padding: 8px 4px 9px; border-radius: inherit;
 }
-.opp-rd { min-height: 14px; font-size: 11px; line-height: 14px; color: var(--furigana); white-space: nowrap; }
-.opp-jp { font-size: 15px; line-height: 1.3; white-space: nowrap; }
-.opp-en { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--faint); text-align: center; }
-.opp-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.opp-rd { min-height: 14px; font-size: var(--fs-furigana); line-height: 14px; color: var(--furigana); white-space: nowrap; }
+.opp-jp { font-size: var(--fs-subhead); line-height: 1.3; white-space: nowrap; }
+.opp-en { margin-top: 1px; font-size: var(--fs-furigana); line-height: 1.3; color: var(--faint); text-align: center; }
+.opp-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .opp-ro, body.show-romaji .opp-ro { display: block; }
 body.hide-furigana .opp-rd,
 body.hide-japanese .opp-rd, body.hide-japanese .opp-jp, body.hide-japanese .opp-ro,
@@ -4490,7 +4492,7 @@ body.hide-english .opp-en { visibility: hidden; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody td.fam-at-gm, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody td.fam-at-au, body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody td.fam-at-ys { border-radius: 0 14px 14px 0; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody td.fam-at-da { border-radius: 14px; }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"] .vocab tbody::before {
-    content: "Grandparents"; grid-row: 2; grid-column: 1 / -1; padding: 14px 4px 6px; font-size: 12px; line-height: 16px; color: var(--faint);
+    content: "Grandparents"; grid-row: 2; grid-column: 1 / -1; padding: 14px 4px 6px; font-size: var(--fs-caption); line-height: 16px; color: var(--faint);
   }
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="mine"] .vocab tbody tr:has(> .fam-theirs:not(.fam-solo)),
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="family"][data-fam="theirs"] .vocab tbody tr:has(> .fam-mine:not(.fam-solo)) { display: none; }
@@ -4506,9 +4508,9 @@ body.hide-english .opp-en { visibility: hidden; }
   display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; min-height: 44px; padding: 14px 4px 6px;
   border-radius: 10px; text-align: left;
 }
-.fam-gen { font-size: 12px; color: var(--faint); }
-.fam-hw { font-size: 15px; color: var(--ink); }
-.fam-hrd { font-size: 11px; color: var(--furigana); }
+.fam-gen { font-size: var(--fs-caption); color: var(--faint); }
+.fam-hw { font-size: var(--fs-subhead); color: var(--ink); }
+.fam-hrd { font-size: var(--fs-furigana); color: var(--furigana); }
 /* A person: the drawing on raume's picture ground, the reading, the word
    at 17px and what they are in English. */
 .fam-btn {
@@ -4524,12 +4526,12 @@ body.hide-english .opp-en { visibility: hidden; }
   background-size: 145% 145%; background-position: 50% 32%; background-repeat: no-repeat;
 }
 .fam-word { display: flex; flex-direction: column; align-items: center; }
-.fam-rd { min-height: 13px; font-size: 11px; line-height: 13px; color: var(--furigana); white-space: nowrap; }
+.fam-rd { min-height: 13px; font-size: var(--fs-furigana); line-height: 13px; color: var(--furigana); white-space: nowrap; }
 .fam-jp { font-size: 17px; line-height: 1.25; white-space: nowrap; }
 .fam-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
 .fam-none { display: none; font-size: 17px; line-height: 1.25; margin-top: 13px; color: var(--faint); }
-.fam-en { margin-top: 2px; font-size: 11px; line-height: 1.25; color: var(--faint); text-align: center; }
-.fam-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.fam-en { margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); text-align: center; }
+.fam-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .fam-ro, body.show-romaji .fam-ro { display: block; }
 .fam-hbtn .fam-ro { margin-top: 0; }
 .shape-btn.shape-on.fam-hbtn .shape-ans, body.show-romaji .fam-hbtn .shape-ans { display: inline-flex; }
@@ -4587,14 +4589,14 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 64px;
   padding: 8px 2px 7px; border-radius: inherit; text-align: center;
 }
-.day-rd { min-height: 13px; font-size: 11px; line-height: 13px; color: var(--furigana); white-space: nowrap; }
+.day-rd { min-height: 13px; font-size: var(--fs-furigana); line-height: 13px; color: var(--furigana); white-space: nowrap; }
 .day-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
 td.day-r1 .day-jp { font-size: 18px; }
 .day-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
 /* The meaning wraps rather than clips: "every / night" on two lines. */
-.day-en { margin-top: 3px; font-size: 11px; line-height: 1.25; color: var(--faint); overflow-wrap: anywhere; }
+.day-en { margin-top: 3px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); overflow-wrap: anywhere; }
 .day-note { display: block; }
-.day-ro { display: none; margin-top: 2px; font-size: 11px; line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
+.day-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .day-ro, body.show-romaji .day-ro { display: block; }
 /* 今, the pin: a white capsule on the card with the line under it. The
    axis words: the word, its reading and meaning on one line over
@@ -4608,9 +4610,9 @@ td.day-am .day-btn, td.day-pm .day-btn {
   border-top: 1.5px solid var(--line); border-radius: 0;
 }
 td.day-pm .day-btn { border-top-color: color-mix(in srgb, var(--ink) 30%, var(--paper)); }
-.day-aw { font-size: 15px; line-height: 1.2; }
-.day-ard { font-size: 11px; color: var(--furigana); }
-.day-aen { font-size: 11px; color: var(--faint); }
+.day-aw { font-size: var(--fs-subhead); line-height: 1.2; }
+.day-ard { font-size: var(--fs-furigana); color: var(--furigana); }
+.day-aen { font-size: var(--fs-furigana); color: var(--faint); }
 body.hide-furigana .day-rd, body.hide-furigana .day-ard,
 body.hide-japanese .day-rd, body.hide-japanese .day-jp, body.hide-japanese .day-aw, body.hide-japanese .day-ard, body.hide-japanese .day-ro,
 body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
@@ -4646,7 +4648,7 @@ body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
 .tl-btn .day-rd { white-space: normal; }
 .tl-lab {
   position: absolute; left: 16px; width: 52px; height: 92px; display: flex; align-items: center; padding-left: 16px; box-sizing: border-box;
-  font-size: 11px; line-height: 1.2; color: var(--faint); pointer-events: none;
+  font-size: var(--fs-furigana); line-height: 1.2; color: var(--faint); pointer-events: none;
 }
 .tl-lab::before { content: ""; position: absolute; left: 5px; top: -6px; bottom: -6px; width: 2px; background: var(--line); }
 .tl-lab::after {
@@ -4661,7 +4663,7 @@ body.hide-english .day-en, body.hide-english .day-aen { visibility: hidden; }
 .tl-lab3::after { background: var(--tint); }
 .tl-head {
   position: absolute; top: 4px; width: calc((100% - 102px) / 3); display: flex; flex-direction: column; align-items: center; gap: 4px;
-  font-size: 12px; color: var(--ink); pointer-events: none;
+  font-size: var(--fs-caption); color: var(--ink); pointer-events: none;
 }
 .tl-pic { width: 56px; height: 40px; background-size: 100% 100%; background-repeat: no-repeat; }
 .tl-head1 .tl-pic { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 40%22%3E%3Crect x=%223%22 y=%2212%22 width=%2250%22 height=%2218%22 rx=%224%22 fill=%22%23f4f5f8%22 stroke=%22%23c3c9d2%22 stroke-width=%221.5%22/%3E%3Crect x=%227.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2213.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2220.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2226.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2233.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%238487c0%22/%3E%3Crect x=%2239.5%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%23c9a8a3%22/%3E%3Crect x=%2246.0%22 y=%2217%22 width=%225%22 height=%228%22 rx=%221.5%22 fill=%22%23c9a8a3%22/%3E%3C/svg%3E"); }
@@ -4760,7 +4762,7 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
   font-family: var(--font-jp);
   font-size: 20px; line-height: 1.3; color: var(--ink);
 }
-.ks-example-jp rt { font-size: 11px; color: var(--furigana); }
+.ks-example-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .ks-example-en { color: var(--muted); }
 /* Each card's ⓘ sits on its header, like the Settings cards': quiet until
    opened, then in the tint. It opens a small popover with the card's
@@ -5375,7 +5377,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
   /* The table's name is the sheet's heading: a size step up in ink, its
      glyph beside it in grey. */
   .section-title-text,
-  #vocabulary .table-section .section-title-text { font-size: 15px; font-weight: 500; color: var(--ink); white-space: normal; }
+  #vocabulary .table-section .section-title-text { font-size: var(--fs-subhead); font-weight: 500; color: var(--ink); white-space: normal; }
 
   /* On paper the table is an iOS inset-grouped card drawn in line: one
      rounded hairline frame, light hairlines between rows and one between
@@ -5417,7 +5419,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     display: block !important; margin: 1px 0 3px; font-size: 10px; line-height: 1.35; letter-spacing: 0;
     color: var(--muted); text-wrap: balance;
   }
-  .vocab th { font-size: 11px; color: var(--faint); padding: 7px 14px 6px !important; background: none !important; }
+  .vocab th { font-size: var(--fs-furigana); color: var(--faint); padding: 7px 14px 6px !important; background: none !important; }
   .vocab thead { display: table-header-group; }
   .vocab tr { break-inside: avoid; page-break-inside: avoid; }
   /* Word and verb rows keep the screen's shared first-line geometry
@@ -5561,7 +5563,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   box-shadow: var(--shadow-menu); font-size: var(--fs-small); line-height: 1.45;
 }
 /* A kanji sheet's note: furigana at the app's 11px floor. */
-.ks-note rt { font-size: 11px; color: var(--furigana); }
+.ks-note rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .role-pop::after {
   content: ""; position: absolute; left: var(--arrow-x, 50%); bottom: -5px; width: 10px; height: 10px;
   margin-left: -5px; background: var(--paper); transform: rotate(45deg); border-radius: 0 0 3px 0;
@@ -5606,7 +5608,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .wp-sec-head { margin: 0 0 4px; font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--faint); }
 .wp-line { margin: 0; font-size: var(--fs-small); line-height: 1.45; }
 .wp-line + .wp-line { margin-top: 3px; }
-.word-panel rt { font-size: 11px; color: var(--furigana); }
+.word-panel rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .wp-particles { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: var(--fs-small); line-height: 1.45; }
 .wp-particles > div { display: contents; }
 .wp-particles dt { font-weight: 700; color: var(--particle); }
@@ -5614,14 +5616,14 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 /* A verb's forms: polite and plain side by side, one tense a row. A form
    never wraps inside itself (the script steps the size down, then stacks
    polite over plain, if a long one doesn't fit). */
-.wp-forms { border-collapse: collapse; table-layout: auto; width: 100%; font-size: 15px; line-height: 1.3; }
+.wp-forms { border-collapse: collapse; table-layout: auto; width: 100%; font-size: var(--fs-subhead); line-height: 1.3; }
 .wp-forms th { font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--muted); text-align: left; padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: bottom; }
 .wp-forms thead th { color: var(--faint); padding-top: 0; }
 .wp-forms td { width: 50%; padding: 3px 10px 3px 0; vertical-align: bottom; }
 .wp-forms td:last-child { padding-right: 0; }
 .wp-form { white-space: nowrap; font-family: var(--font-jp); }
 .word-panel .jpword { white-space: nowrap; }
-.wp-forms-tight { font-size: 13px; }
+.wp-forms-tight { font-size: var(--fs-small); }
 .wp-forms-stack thead { display: none; }
 .wp-forms-stack tr { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 2px 0; }
 .wp-forms-stack th { grid-row: span 2; }
@@ -5894,7 +5896,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-xw-puzzle.fc-xw-puzzle-arroword .fc-xw-cell { flex-basis: 56px; width: 56px; }
   .fc-xw-puzzle-arroword .fc-xw-cell-clue { padding: 2px 0; gap: 2px; }
   .fc-xw-puzzle-arroword .fc-xw-cluetext {
-    padding: 0 1px; font-size: 11px; line-height: 1.1; -webkit-line-clamp: 3;
+    padding: 0 1px; font-size: var(--fs-furigana); line-height: 1.1; -webkit-line-clamp: 3;
     -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word;
   }
   .fc-xw-puzzle-arroword .fc-xw-cell-input { font-size: 20px; }
@@ -5952,7 +5954,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @media (max-width: 640px) {
   .fc-ws-cell { font-size: 18px; }
   .fc-ws-romaji .fc-ws-cell { font-size: 16px; }
-  .fc-ws-dense .fc-ws-cell { font-size: 15px; }
+  .fc-ws-dense .fc-ws-cell { font-size: var(--fs-subhead); }
 }
 .fc-ws-cell:focus { outline: 0; }
 .fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
@@ -6258,42 +6260,42 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .htp-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .htp-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .htp-four { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; }
-.htp-four-sm .htp-chip { padding: 3px 4px; font-size: 11px; }
+.htp-four-sm .htp-chip { padding: 3px 4px; font-size: var(--fs-furigana); }
 .htp-chip {
   display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; border-radius: 8px;
-  background: var(--paper); box-shadow: var(--control-lift); color: var(--ink); font-size: 12px; line-height: 1.35; white-space: nowrap;
+  background: var(--paper); box-shadow: var(--control-lift); color: var(--ink); font-size: var(--fs-caption); line-height: 1.35; white-space: nowrap;
 }
 .htp-on { box-shadow: 0 0 0 2px var(--section); }
 .htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: 0 0 0 1.5px var(--right); }
 .htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: 0 0 0 1.5px var(--wrong); }
-.htp-arrow { color: var(--faint); font-size: 12px; }
-.htp-note { font-size: 12px; color: var(--muted); }
+.htp-arrow { color: var(--faint); font-size: var(--fs-caption); }
+.htp-note { font-size: var(--fs-caption); color: var(--muted); }
 .htp-note-bad { color: var(--wrong-strong); }
 .htp-grid { display: inline-flex; flex-direction: column; gap: 2px; }
 .htp-grid-row { display: flex; gap: 2px; }
 .htp-sq {
   width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
-  border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 11px;
+  border-radius: 4px; background: var(--paper); color: var(--ink); font-size: var(--fs-furigana);
 }
 .htp-sq-black { background: color-mix(in srgb, var(--ink) 72%, transparent); }
 .htp-sq-on { background: var(--section-soft); }
 .htp-sq-ok { background: var(--right-soft); color: var(--right-strong); }
-.htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: 11px; }
+.htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: var(--fs-furigana); }
 .htp-field {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-button);
-  background: var(--paper); box-shadow: var(--control-lift); font-size: 12px; color: var(--ink);
+  background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink);
 }
 .htp-field-ph { color: var(--faint); }
 .htp-field-ok { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
-.htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: 12px; }
+.htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: var(--fs-caption); }
 .htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--tint) 16%, var(--paper)); color: var(--tint); }
 .htp-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 1.5px dashed var(--faint); }
 .htp-circle {
   flex: none; width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; border: 1.5px solid var(--faint); background: var(--paper); font-size: 12px;
+  border-radius: 50%; border: 1.5px solid var(--faint); background: var(--paper); font-size: var(--fs-caption);
 }
 .htp-circle.htp-on { border-color: var(--section); box-shadow: none; }
-.htp-bucket { padding: 4px 8px; border-radius: 10px; background: var(--paper); box-shadow: var(--control-lift); font-size: 12px; color: var(--ink); }
+.htp-bucket { padding: 4px 8px; border-radius: 10px; background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink); }
 .htp-bucket.htp-on { box-shadow: 0 0 0 2px var(--section); }
 @media (min-width: 641px) { .htp-host .ios-confirm-sheet { width: 400px; } }
 /* Kana tiles: Listening's white card holding the English, a small speaker
@@ -6432,7 +6434,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    own grid stacks under 380px). */
 .fc-vf-grid, .fc-ls-choices.fc-vf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 330px; margin-inline: auto; }
 .fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
-@media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: 15px; padding-inline: 12px; } }
+@media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: var(--fs-subhead); padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 /* Meaning: no card -- the sentence is the content, set on the ground as a
    teacher writes it on the board: 22px, left-aligned, each utterance on
@@ -6448,7 +6450,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mn-q .fc-mn-say::after { inset: 0; }
 .fc-mn-q .fc-mn-say svg { width: 22px; height: 22px; }
 .fc-mn-choices { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
-.fc-mn-choice { text-align: left; font-size: 15px; line-height: 1.35; padding: 12px 40px 12px 16px; }
+.fc-mn-choice { text-align: left; font-size: var(--fs-subhead); line-height: 1.35; padding: 12px 40px 12px 16px; }
 /* Each circle says right or wrong itself: no wash on the whole line. */
 .fc-sp-line.fc-sb-right, .fc-sp-line.fc-sb-wrong { background: none; }
 .fc-sp-line.fc-sb-wrong { animation: fc-ws-miss var(--dur-feedback) var(--ease-standard); }
@@ -6552,7 +6554,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   padding: 6px 12px; border-radius: var(--radius-tile); background: var(--paper); box-shadow: var(--control-lift);
 }
 .fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
-.fc-wc-chip-en { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.fc-wc-chip-en { font-size: var(--fs-furigana); line-height: 1.3; color: var(--muted); white-space: nowrap; }
 /* Words set side by side (Word chain's chips and finished chain) each
    keep room for
    furigana and sit on the bottom of it, so a kana word and a kanji word
@@ -6583,14 +6585,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
 .fc-wc-field {
   flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent;
-  font: 400 15px/1 var(--font-ui); color: var(--ink); outline: none;
+  font: 400 var(--fs-subhead)/1 var(--font-ui); color: var(--ink); outline: none;
 }
 /* あ | ア: which kana romaji turns into -- a small segmented control in the
    field, the selected segment raised on the thumb. */
 .fc-wc-script { flex: none; display: flex; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
 .fc-wc-kana-btn {
   appearance: none; border: 0; padding: 0; position: relative; width: 44px; height: 32px; border-radius: var(--radius-button);
-  background: transparent; color: var(--muted); font: 400 15px/1 var(--font-ui); cursor: pointer;
+  background: transparent; color: var(--muted); font: 400 var(--fs-subhead)/1 var(--font-ui); cursor: pointer;
 }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
 .fc-wc-kana-btn[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
@@ -6793,7 +6795,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   flex: none; width: 24px; height: 24px; border-radius: 7px;
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
-  font: 500 13px/1 var(--font-ui);
+  font: 500 var(--fs-small)/1 var(--font-ui);
 }
 .fc-title-tile svg { display: block; }
 /* Puzzles and Games (dashboard.js puzzlesCardHtml / gamesCardHtml): stat
@@ -7084,9 +7086,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   flex: 1 1 auto; min-width: 0;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px;
 }
-.fc-manage-word .fc-jp { order: 1; font-size: 15px; line-height: 34px; color: var(--ink); }
+.fc-manage-word .fc-jp { order: 1; font-size: var(--fs-subhead); line-height: 34px; color: var(--ink); }
 .fc-manage-word .fc-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
-.fc-manage-word .fc-ro { order: 2; color: var(--faint); font-size: 12px; }
+.fc-manage-word .fc-ro { order: 2; color: var(--faint); font-size: var(--fs-caption); }
 .fc-manage-word .fc-tag { order: 3; }
 .fc-manage-word .fc-en { order: 4; flex-basis: 100%; color: var(--muted); font-size: var(--fs-small); }
 .fc-manage-word .fc-tag { color: var(--faint); font-size: var(--fs-micro); }
@@ -7294,7 +7296,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    word struck through), never a competing red banner. */
 .fc-stage-compare { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px; }
 .fc-answer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.fc-answer-label { font: 400 12px/1.2 var(--font-ui); color: var(--faint); }
+.fc-answer-label { font: 400 var(--fs-caption)/1.2 var(--font-ui); color: var(--faint); }
 .fc-answer-text { font: 400 16px/1.3 var(--font-ui); }
 .fc-answer-right .fc-answer-text { font-size: 28px; line-height: 1.25; overflow-wrap: anywhere; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
 /* Quiet but readable in both themes -- secondary grey at full strength, not
@@ -7313,7 +7315,7 @@ mark.fc-diff-co {
 /* "That's the reading -- type the English meaning": the answer was right in
    the other language, so the field stays open for another go. */
 .fc-answer-hint { margin: 10px 0 0; text-align: center; font-size: var(--fs-small); color: var(--muted); }
-.fc-diff-note { font-size: 11px; color: var(--muted); opacity: .75; margin: 4px 0 0; }
+.fc-diff-note { font-size: var(--fs-furigana); color: var(--muted); opacity: .75; margin: 4px 0 0; }
 .fc-diff-note b { color: var(--ink); font-weight: 600; opacity: 1; }
 
 /* Rating row: four tiles on the card's grey (--group-ground, the Kanji
@@ -7333,8 +7335,8 @@ mark.fc-diff-co {
 }
 @media (hover: hover) { .fc-rating-btn:hover:not([disabled]) { filter: brightness(.97); } }
 .fc-rating-btn:active:not([disabled]) { opacity: .7; }
-.fc-rating-btn .fc-rating-name { display: block; font: 500 15px/1.2 var(--font-ui); color: inherit; }
-.fc-rating-btn .fc-rating-interval { display: block; font-size: 12px; color: var(--faint); font-weight: 400; }
+.fc-rating-btn .fc-rating-name { display: block; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: inherit; }
+.fc-rating-btn .fc-rating-interval { display: block; font-size: var(--fs-caption); color: var(--faint); font-weight: 400; }
 .fc-rating-btn[data-rating="again"] .fc-rating-name { color: var(--wrong-strong); }
 .fc-rating-btn[data-rating="hard"] .fc-rating-name { color: var(--fc-hard-strong); }
 .fc-rating-btn[data-rating="good"] .fc-rating-name { color: var(--right-strong); }
@@ -7692,7 +7694,7 @@ mark.fc-diff-co {
 .fc-streak-lbl { color: var(--muted); font-size: var(--fs-small); align-self: flex-end; padding-bottom: 2px; }
 .fc-streak-week { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
 .fc-streak-day { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 22px; }
-.fc-streak-letter { font-size: 11px; line-height: 1; color: var(--muted); }
+.fc-streak-letter { font-size: var(--fs-furigana); line-height: 1; color: var(--muted); }
 .fc-streak-is-today .fc-streak-letter { color: var(--ink); font-weight: 600; }
 .fc-streak-dot { box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; }
 .fc-streak-done .fc-streak-dot { background: var(--tile-orange); }
@@ -7739,10 +7741,10 @@ mark.fc-diff-co {
 }
 .fc-award:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .fc-award-name {
-  max-width: 100%; text-align: center; color: var(--ink); font-size: 11px; line-height: 1.25;
+  max-width: 100%; text-align: center; color: var(--ink); font-size: var(--fs-furigana); line-height: 1.25;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
-.fc-award-cap { margin-top: -4px; color: var(--muted); font-size: 11px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fc-award-cap { margin-top: -4px; color: var(--muted); font-size: var(--fs-furigana); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .fc-medal { position: relative; flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
 .fc-medal-face {
   width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -8732,7 +8734,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
-  font: 400 12px/1.35 var(--font-ui); color: var(--ink);
+  font: 400 var(--fs-caption)/1.35 var(--font-ui); color: var(--ink);
   pointer-events: none;
   animation: icon-tip-in var(--dur-press) var(--ease-out);
 }

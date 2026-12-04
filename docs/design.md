@@ -64,12 +64,14 @@ and fixed glyphs keep their size, as iOS's do.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
   genuinely active or labelled state, 600 for titles and the selected
-  segment, 700 only for grammatical particles. One type scale (`--fs-*` tokens: `--fs-micro` 11.5 · `--fs-small`
+  segment, 700 only for grammatical particles. One type scale (`--fs-*` tokens: `--fs-furigana` 11 (furigana and
+  readings, the floor) · `--fs-micro` 11.5 · `--fs-caption` 12 · `--fs-small`
   13 · `--fs-english` 13.5 · `--fs-nav` 14 · `--fs-subhead` 15 · `--fs-card-heading`
   17 (a card/section heading sitting directly above a text input, kept a
   step above the field; `--fs-subhead` alone also sizes non-heading content like
   the flashcard review card's answer text, so it can't just move) ·
-  `--fs-section-title` 19 · `--fs-page-title` 22, plus `--fs-jp` / `--fs-romaji`
+  `--fs-section-title` 19 · `--fs-page-title` 22 (every screen's title wider
+  than a phone, 600), plus `--fs-jp` / `--fs-romaji`
   for the Japanese text itself — each `calc(N px * var(--dt))`, see Dynamic
   Type below) is shared by the reference and Flashcards
   sides — a size that
