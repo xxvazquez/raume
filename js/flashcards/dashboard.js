@@ -1418,6 +1418,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Practice one word now (from "Missed today") -- all of its active cards,
   // regardless of whether they're due yet.
   function startSessionForVocab(vocabId) {
+    session = newSession(shuffle(ids));
+    rerender();
+  }
     var ids = studyableCards().filter(function (c) { return c.vocabId === vocabId; }).map(function (c) { return c.id; });
     if (!ids.length) return;
     window.RaumeStudy.flashcards.setActiveTab("dashboard");
@@ -1435,9 +1438,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session = newSession(shuffle(ids));
     rerender();
     return true;
-  }
-    session = newSession(shuffle(ids));
-    rerender();
   }
   // Leaving a session mid-way: if any cards were reviewed, show the same
   // wrap-up screen a finished session gets (progress is already saved per
