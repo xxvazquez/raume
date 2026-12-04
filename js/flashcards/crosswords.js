@@ -935,8 +935,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     window.requestAnimationFrame(step);
   }
-  // Answer feel, shared by the pick-one games (Listening,
-  // Speed sort): the right tile washes teal from the middle out and
+  // Answer feel, shared by the pick-one games (Listening and
+  // Sentences' choices): the right tile washes teal from the middle out and
   // a ✓ draws itself in its corner -- with a small springy press if it was
   // my pick, or a teal ring if I picked another; a wrong pick washes
   // apricot with a shake and a ✕. Colours and marks come from the existing
@@ -2159,246 +2159,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return { name: custom || (t && t.title) || "another table", category: (t && t.category) || "" };
   }
 
-  // -----------------------------------------------------------------------
-  // Speed sort -- words one at a time, each tapped into its bucket against
-  // the clock: by table (Fruits / Clothes / Time), い- or な-adjective, or
-  // u-verb / ru-verb / irregular verb (English names -- the kanji terms are
-  // the reference tables' badges, not a game's labels). A wrong bucket adds
-  // a second, as in Match, shakes, and rings the right one. Either way the
-  // word's English shows under it, with the clock stopped, long enough to
-  // read before the next word -- or Next (Enter) goes on at once.
-  // A sort is only offered when the words hold enough of each kind.
-  // Practice only.
-  // -----------------------------------------------------------------------
-  var SORT_OPTS = [["tables", "Tables"], ["adj", "Adjectives"], ["verb", "Verbs"]];
-  var SORT_MIN = 3;
+  // A word's raw row in data/vocabulary.js (its adj, verbClass, forms).
   function rawRow(id) { return S.vocabIndex.getRawVocabRow ? S.vocabIndex.getRawVocabRow(id) : null; }
-  // The buckets a sort would use for these words, or null when it can't
-  // be played from them.
-  function sortBuckets(words, by) {
-    var groups = {};
-    words.forEach(function (w) {
-      var key = null;
-      if (by === "tables") key = String(w.tableId);
-      else {
-        var row = rawRow(w.id) || {};
-        key = by === "adj" ? (row.adj === "i" || row.adj === "na" ? row.adj : null)
-          : (row.verbClass === "godan" || row.verbClass === "ichidan" || row.verbClass === "irregular" ? row.verbClass : null);
-      }
-      if (key !== null) (groups[key] = groups[key] || []).push(w);
-    });
-    var keys;
-    if (by === "tables") {
-      // Two or three tables with enough words, from different categories
-      // where they can be (Clothes and Time, not Fruits and Vegetables).
-      var roomy = shuffle(Object.keys(groups).filter(function (k) { return groups[k].length >= SORT_MIN; }));
-      keys = [];
-      roomy.forEach(function (k) {
-        if (keys.length >= 3) return;
-        var cat = tableInfo(k).category;
-        if (keys.every(function (o) { return tableInfo(o).category !== cat; })) keys.push(k);
-      });
-      roomy.forEach(function (k) { if (keys.length < 2 && keys.indexOf(k) === -1) keys.push(k); });
-      if (keys.length < 2) return null;
-    } else if (by === "adj") {
-      keys = ["i", "na"];
-      if (keys.some(function (k) { return !groups[k] || groups[k].length < SORT_MIN; })) return null;
-    } else {
-      if (!groups.godan || !groups.ichidan || groups.godan.length < SORT_MIN || groups.ichidan.length < SORT_MIN) return null;
-      // Only a couple of verbs are irregular; a third bucket once there are two.
-      keys = ["godan", "ichidan"].concat(groups.irregular && groups.irregular.length >= 2 ? ["irregular"] : []);
-    }
-    // "irr-verb", short enough to stay on one line in a phone's third of a
-    // row; VoiceOver still hears "irregular verb" (the bucket's aria-label).
-    var LABELS = { i: "い-adjective", na: "な-adjective", godan: "u-verb", ichidan: "ru-verb", irregular: "irr-verb" };
-    return keys.map(function (k) { return { key: k, label: by === "tables" ? tableInfo(k).name : LABELS[k], table: by === "tables", words: groups[k] }; });
-  }
-  function sortOpts(words) { return SORT_OPTS.filter(function (o) { return !!sortBuckets(words, o[0]); }); }
-  function buildSpeedSort(words, limit, by) {
-    var buckets = sortBuckets(words, by);
-    if (!buckets) return { placements: [], items: [], buckets: [] };
-    // A word whose English is its table's own name (かぞく "family" into
-    // Family, くだもの "fruit" into Fruits) sorts itself -- it sits out.
-    function stem(t) { return String(t).toLowerCase().replace(/\s*\(.*\)$/, "").replace(/s$/, "").trim(); }
-    var pool = [];
-    buckets.forEach(function (b, bi) {
-      b.words.forEach(function (w) { if (by !== "tables" || stem(w.clue) !== stem(b.label)) pool.push({ word: w, bucket: bi }); });
-    });
-    var items = weightedOrder(pool, function (it) { return it.word.weight || 1; }).slice(0, limit);
-    return { placements: items.map(function (it) { return it.word; }), items: items, buckets: buckets.map(function (b) { return { key: b.key, label: b.label, table: b.table }; }) };
-  }
-  // The exceptions a teacher points out whenever one comes up:
-  // a u-verb that looks like a ru-verb (かえる, はいる, しる, きる "cut" end
-  // in -eru / -iru), a な-adjective that looks like an い-adjective (きれい,
-  // ゆうめい, きらい end in い). Read from the word itself, so every such
-  // word gets its line, not a hand-kept list. "" when there's nothing to say.
-  var E_ROW = "えけげせぜてでねへべぺめれ", I_ROW = "いきぎしじちぢにひびぴみり";
-  function sortWhy(w) {
-    // The reading, never the shown answer: in Japanese script that's 帰る.
-    var row = rawRow(w.id) || {}, kana = toHiragana(firstForm((vocabIndex()[w.id] || {}).jpReading || w.answer));
-    if (row.adj === "na" && /い$/.test(kana)) return "A な-adjective, though it ends in い";
-    if (row.verbClass === "godan" && /る$/.test(kana) && kana.length > 1) {
-      var before = kana.charAt(kana.length - 2);
-      if (E_ROW.indexOf(before) !== -1) return "A u-verb, though it ends in -eru";
-      if (I_ROW.indexOf(before) !== -1) return "A u-verb, though it ends in -iru";
-    }
-    return "";
-  }
-  // How long a sorted word's English stays up before the next word.
-  var SORT_READ_MS = 3000, SORT_READ_WRONG_MS = 4500;
-  function wireSpeedSort(boardEl, clockEl, p, romajiMode) {
-    var at, acc, runAt, penalty, score, mistakes, game = 0, phase, pendingNext;
-    var total = p.items.length;
-    function elapsed() { return acc + (runAt === null ? 0 : Date.now() - runAt) + penalty; }
-    function tick() { if (!clockEl.isConnected) { stopMatchTimer(); return; } clockEl.textContent = formatClock(elapsed()); }
-    function run() { if (runAt !== null) return; runAt = Date.now(); if (!matchTimer) matchTimer = setInterval(tick, 100); }
-    function halt() { if (runAt !== null) { acc += Date.now() - runAt; runAt = null; } stopMatchTimer(); tick(); }
-    function setPhase(ph) {
-      phase = ph;
-      var btn = document.getElementById("fcMtPause");
-      if (btn) btn.disabled = ph === "done";
-    }
-    // The English line and the Next row keep their space while hidden, so
-    // the buckets never move when a word is answered.
-    function render() {
-      var it = p.items[at];
-      setPhase("play");
-      boardEl.innerHTML =
-        '<div class="fc-ls-card fc-ss-card"><p class="fc-ss-count">' + (at + 1) + " of " + total + "</p>" +
-        '<p class="fc-ss-word"' + (romajiMode ? "" : ' lang="ja"') + ">" + (romajiMode ? esc(it.word.answer) : jpShownHtml(it.word.id, it.word.answer)) + "</p>" +
-        '<p class="fc-ss-en" aria-live="polite"></p></div>' +
-        '<div class="fc-ss-buckets" data-n="' + p.buckets.length + '">' + p.buckets.map(function (b, i) {
-          // A table's bin carries its tile and category hue, as in the
-          // tables; the word being sorted stays plain, or its colour would
-          // give the bin away.
-          var v = window.RaumeStudy.vocab, tile = b.table && v.tableTile ? v.tableTile(b.key, tableInfo(b.key).category) : "";
-          var glyph = b.table && v.tableIconValue && v.tableIconValue(b.key) ? '<span class="set-tile" aria-hidden="true">' + v.tableIconGlyph(b.key) + "</span>" : "";
-          // A word-class bin wears its group's colour, the one the tables'
-          // grammar notes use (u-verb teal, ru-verb terracotta, irregular
-          // red, い purple, な green), so the colour means the same thing
-          // everywhere.
-          return '<button type="button" class="fc-mt-tile fc-ss-bucket' + (glyph ? " fc-ss-bucket-table" : "") + '" data-b="' + i + '"' +
-            (tile ? ' data-tile="' + tile + '"' : "") + (b.table ? "" : ' data-group="' + b.key + '"') +
-            (b.key === "irregular" ? ' aria-label="irregular verb"' : "") + ">" + glyph + esc(b.label) + "</button>";
-        }).join("") + "</div>" +
-        // An exception's note sits under the bins it explains, over Next:
-        // nothing above it moves when it shows, and the card keeps no empty
-        // line for it.
-        '<div class="fc-ls-next-row fc-next-stack">' + (p.buckets[0] && !p.buckets[0].table ? '<p class="fc-ss-why" aria-live="polite"></p>' : "") +
-        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
-    }
-    function next() {
-      at++;
-      if (at >= total) { finish(); return; }
-      render();
-      run();
-    }
-    function answer(btn) {
-      var it = p.items[at], chosen = +btn.dataset.b, thisGame = game, thisAt = at, right = chosen === it.bucket;
-      setPhase("between");
-      halt();
-      boardEl.querySelectorAll(".fc-ss-bucket").forEach(function (b) { b.disabled = true; });
-      if (right) {
-        score++;
-        btn.classList.add("fc-mt-right");
-        answerFeel(btn, btn);
-      } else {
-        penalty += MATCH_PENALTY_MS;
-        tick();
-        mistakes.push({ word: it.word, chosen: chosen, right: it.bucket });
-        btn.classList.add("fc-mt-wrong");
-        var was = boardEl.querySelector('.fc-ss-bucket[data-b="' + it.bucket + '"]');
-        was.classList.add("fc-ss-was");
-        answerFeel(was, btn);
-      }
-      // The exception's note shows right or wrong: a lucky tap still
-      // learns the rule.
-      var whyEl = boardEl.querySelector(".fc-ss-why"), why = whyEl ? sortWhy(it.word) : "";
-      if (why) { whyEl.textContent = why; whyEl.classList.add("fc-ss-en-shown"); }
-      var en = boardEl.querySelector(".fc-ss-en");
-      en.textContent = it.word.clue;
-      en.classList.add("fc-ss-en-shown");
-      var nextBtn = boardEl.querySelector(".fc-ls-next");
-      nextBtn.hidden = false;
-      nextBtn.focus({ preventScroll: true });
-      setTimeout(function () {
-        if (thisGame !== game || thisAt !== at || !boardEl.isConnected || phase === "done") return;
-        if (phase === "paused") pendingNext = true; else next();
-      }, right ? SORT_READ_MS : SORT_READ_WRONG_MS);
-    }
-    boardEl.addEventListener("click", function (e) {
-      if (e.target.closest(".fc-ls-next")) { if (phase === "between") next(); return; }
-      var btn = e.target.closest(".fc-ss-bucket");
-      if (btn && !btn.disabled && phase === "play") answer(btn);
-    });
-    function mistakesHtml() {
-      return missedListHtml("Sorted the wrong way", mistakes.map(function (m) {
-        var why = p.buckets[m.right].table ? "" : sortWhy(m.word);
-        return '<li><span class="fc-ls-missed-word">' + spokenWordHtml(m.word) + '</span><span class="fc-ls-missed-en">' +
-          esc(p.buckets[m.right].label) + ", not " + esc(p.buckets[m.chosen].label) +
-          (why ? '<span class="fc-ss-missed-why">' + esc(why) + "</span>" : "") + "</span></li>";
-      }));
-    }
-    function finish() {
-      setPhase("done");
-      halt();
-      var total_ms = elapsed();
-      clockEl.classList.add("fc-ws-count-done");
-      var run = recordRun({ mode: "speedsort", n: total, ms: total_ms, right: score, setup: setupKey(total) + "|" + state.sortBy,
-        missed: mistakes.map(function (m) { return m.word.id; }) });
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + formatClock(total_ms) + "</p>" +
-        '<p class="fc-mt-done-meta">' + score + " / " + total + " right · " + (mistakes.length === 1 ? "1 mistake" : mistakes.length + " mistakes") + "</p>" +
-        accuracyStatsHtml("speedsort", score, total, run) +
-        doneActionsHtml("fcSsAgain") + "</div>" + mistakesHtml();
-      bindDoneActions("fcSsAgain");
-    }
-    function pause() {
-      if (phase === "done" || phase === "paused" || !boardEl.isConnected) return;
-      var was = phase;
-      setPhase("paused");
-      halt();
-      showPauseCard(boardEl, formatClock(elapsed()), (at + 1) + " of " + total, {
-        resume: function () {
-          // A word whose English is up keeps the clock stopped until Next.
-          hidePauseCard(boardEl); setPhase(was);
-          if (pendingNext) { pendingNext = false; next(); } else if (was === "play") run();
-        },
-        restart: restart,
-        end: endEarly
-      });
-    }
-    // Stopped part-way: the words I sorted count (see Listening's).
-    function endEarly() {
-      setPhase("done");
-      halt();
-      var sorted = score + mistakes.length;
-      if (sorted) recordRun({ mode: "speedsort", n: sorted, ms: elapsed(), right: score, setup: setupKey(total) + "|" + state.sortBy,
-        missed: mistakes.map(function (m) { return m.word.id; }), ended: true });
-      clockEl.classList.add("fc-ws-count-done");
-      boardEl.classList.remove("fc-mt-paused");
-      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
-        '<p class="fc-mt-done-time">' + formatClock(elapsed()) + "</p>" +
-        '<p class="fc-mt-done-meta">Ended after ' + sorted + " of " + total + " words · " + score + " right</p>" +
-        '<p class="fc-mt-done-note">' + (sorted ? "The " + sorted + (sorted === 1 ? " word" : " words") + " you sorted count in your stats."
-          : "No word sorted, so nothing is counted.") + "</p>" +
-        doneActionsHtml("fcSsAgain") + "</div>";
-      bindDoneActions("fcSsAgain");
-    }
-    function restart() {
-      stopMatchTimer();
-      game++;
-      hidePauseCard(boardEl);
-      at = 0; acc = 0; runAt = null; penalty = 0; score = 0; mistakes = []; pendingNext = false;
-      clockEl.classList.remove("fc-ws-count-done");
-      render();
-      run();
-    }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
-  }
 
   // -----------------------------------------------------------------------
   // Word chain (しりとり) -- each word starts with the kana the one before
@@ -2814,7 +2576,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "sortBy", "register", "exercise", "layout"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -2840,7 +2602,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function freshState(kind) {
     var st = { kind: kind, source: "flashcards", tables: [], levels: [], tablesOpen: false, mode: kind === "games" ? "match" : "crossword",
-      script: kind === "games" ? "native" : "hiragana", size: 15, sortBy: "tables", register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", wsNotes: {}, started: false };
+      script: kind === "games" ? "native" : "hiragana", size: 15, register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", wsNotes: {}, started: false };
     var saved = loadSetup(kind);
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
@@ -2848,7 +2610,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     st.levels = cleanLevels(Array.isArray(saved.levels) ? saved.levels : saved.level ? [saved.level] : []);
     if (SCRIPT_OPTS.some(function (o) { return o[0] === saved.script; })) st.script = saved.script;
     if (typeof saved.size === "number" && saved.size > 0) st.size = saved.size;
-    if (typeof saved.sortBy === "string") st.sortBy = saved.sortBy;
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
     st.layout = st.mode === "arroword" || (st.mode !== "crossword" && saved.layout === "arrows") ? "arrows" : "numbered";
@@ -2972,26 +2733,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var shown = eligible.map(function (w) {
       // Tapped games show the romaji as written (ōi); a grid or a typed
       // answer needs the plain-letter spelling (ooi).
-      var tapped = state.mode === "match" || state.mode === "speedsort";
+      var tapped = state.mode === "match";
       var answer = script === "romaji" ? (tapped && w.romajiShown ? w.romajiShown : w.romaji)
         : script === "native" ? writtenForm(w)
         : scriptedAnswer(w.answer, script);
       return { id: w.id, clue: w.clue, answer: answer, tableId: w.tableId, weight: w.weight };
     });
-    // Speed sort asks where a word belongs. When the same
-    // spelling belongs in two places -- きる is 切る (u-verb) and 着る
-    // (ru-verb), a word in two tables -- the question has no one answer,
-    // so the spelling sits out.
-    if (state.mode === "speedsort") {
-      var placeOf = function (w) {
-        if (state.sortBy === "tables") return String(w.tableId);
-        var row = rawRow(w.id) || {};
-        return String(state.sortBy === "adj" ? row.adj : row.verbClass);
-      };
-      var places = {};
-      shown.forEach(function (w) { (places[w.answer] = places[w.answer] || {})[placeOf(w)] = true; });
-      shown = shown.filter(function (w) { return Object.keys(places[w.answer]).length === 1; });
-    }
     var candidates = shown.filter(function (w) { if (seen[w.answer]) return false; seen[w.answer] = true; return true; });
     // A two-letter romaji word turns up by chance all over a word search's
     // filler -- finding "ki" there is luck, not recall.
@@ -3010,15 +2757,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       });
     }
     state.poolCount = candidates.length;
-    // Speed sort: only the sorts these words can fill; keep the pick if it
-    // still works, else the first that does.
-    if (state.mode === "speedsort") {
-      state.sortAvail = sortOpts(candidates);
-      if (!state.sortAvail.some(function (o) { return o[0] === state.sortBy; }) && state.sortAvail.length) state.sortBy = state.sortAvail[0][0];
-    }
     state.puzzle = state.mode === "wordsearch" ? buildWordSearch(candidates, state.size)
       : state.mode === "match" ? buildMatch(candidates, state.size)
-      : state.mode === "speedsort" ? buildSpeedSort(candidates, state.size, state.sortBy)
       : buildGrid(candidates, state.mode === "arroword", state.size);
   }
 
@@ -3026,7 +2766,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // ("crossword") or each clue in a square before its answer, with an arrow
   // ("arroword", still the mode inside -- the builder, the PDF and every
   // logged run go by it). Setup shows one Crossword row and a Layout row.
-  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Crossword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
+  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Crossword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
   var PUZZLE_MODES = ["crossword", "arroword", "wordsearch"];
   var LAYOUT_OPTS = [["numbered", "Numbered"], ["arrows", "Arrows"]];
   function gridModeFor(layout) { return layout === "arrows" ? "arroword" : "crossword"; }
@@ -3041,7 +2781,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var ALL_WORDS = 9999;
   var GRID_SIZE_OPTS = [10, 15, 20, 30, 40];
   var GAME_SIZE_OPTS = [10, 15, 20, 30, 40, 60, 80, 100, ALL_WORDS];
-  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "speedsort" || mode === "wordchain" || mode === "sentences"; }
+  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "wordchain" || mode === "sentences"; }
   // Each written out as the row reads it ("15 words", "All words").
   // Sentences counts sentences, not words.
   function unitWord(n) { return state.mode === "sentences" ? (n === 1 ? "sentence" : "sentences") : (n === 1 ? "word" : "words"); }
@@ -3135,7 +2875,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     wordsearch: "Find words hidden in the letters",
     match: "Pair words and meanings, fast",
     listening: "Hear a word, pick its meaning",
-    speedsort: "Sort each word into its group",
     wordchain: "Start on the last word’s kana",
     sentences: "Build and complete sentences"
   };
@@ -3149,7 +2888,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     listening: ["orange", '<path d="M2.5 7v4h3l4 3V4l-4 3z"/><path d="M12 6.5a3.5 3.5 0 0 1 0 5M14.2 4.5a6.4 6.4 0 0 1 0 9"/>'],
     // retired with the drawings; its logged games keep their Stats hue
     pictures: ["teal", '<rect x="2.5" y="3.5" width="13" height="11" rx="2"/><circle cx="6.5" cy="7.3" r="1.3"/><path d="m2.5 13 4-3.8 3 2.8 2.2-2 3.8 3.5"/>'],
-    speedsort: ["clay", '<path d="M9 2.5v6.5M6.5 6.5 9 9l2.5-2.5"/><path d="M2.5 10.5v2.8a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-2.8"/>'],
     wordchain: ["slate", '<path d="M7.3 10.7l3.4-3.4"/><path d="M8.6 5.4l1.3-1.3a2.9 2.9 0 0 1 4.1 4.1l-1.3 1.3M9.4 12.6l-1.3 1.3a2.9 2.9 0 0 1-4.1-4.1l1.3-1.3"/>'],
     sentences: ["blue", '<path d="M4 3.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5l-3.5 2.5v-2.5H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/><path d="M5.5 7h7M5.5 9.5h4.5"/>']
   };
@@ -3205,7 +2943,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
     if (isGridMode()) picks.push(["layout", "Layout", optionLabel(LAYOUT_OPTS, state.layout), LAYOUT_OPTS]);
-    if (state.mode === "speedsort" && state.sortAvail && state.sortAvail.length) picks.push(["sortBy", "Sort by", optionLabel(SORT_OPTS, state.sortBy), state.sortAvail]);
     // Two columns on a wide window (the style; then Words, Start and
     // Stats), one stacked column on a phone.
     return '<div class="fc-gs"><div class="fc-gs-col">' +
@@ -3919,7 +3656,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // Games from a keyboard: the arrows move between the board's tiles and
   // choices by where they sit on screen (Match's two columns, Sentences'
-  // rows, Speed sort's buckets), Enter or Space picks, 1-9 picks a choice
+  // rows), Enter or Space picks, 1-9 picks a choice
   // by number, and Enter goes on when there's a Next / Play again to press.
   // A puzzle grid and a word search have their own arrow keys; a typed
   // field keeps its keys.
@@ -3944,7 +3681,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // done with: Enter presses it wherever focus is.
       if ((e.key === "Enter" || e.key === " ") && go) { e.preventDefault(); go.click(); return; }
       if (/^[1-9]$/.test(e.key)) {
-        var choices = [].filter.call(board.querySelectorAll(".fc-ls-choice, .fc-ss-bucket"), seen);
+        var choices = [].filter.call(board.querySelectorAll(".fc-ls-choice"), seen);
         var pick = choices[+e.key - 1];
         if (pick) { e.preventDefault(); pick.click(); }
         return;
@@ -4117,15 +3854,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     var p = state.puzzle;
     panelPuzzle = p;
-    if (state.mode === "speedsort" && !p.items.length) {
-      notEnough("Not enough to sort", "Speed sort needs at least 3 words of each kind: from two tables, い- and な-adjectives, or u- and ru-verbs.", false);
-      return;
-    }
     if (state.mode === "wordchain" && !p.start) {
       notEnough("No chain to start", "None of these words can start a chain — each ends on a kana no other word starts with.", false);
       return;
     }
-    if (p.placements.length < MIN_WORDS && state.mode !== "speedsort" && state.mode !== "wordchain") {
+    if (p.placements.length < MIN_WORDS && state.mode !== "wordchain") {
       notEnough("Not enough crossings", "These words don’t cross each other enough for a " + MIN_WORDS + "-word puzzle." + orFlashcards, true);
       return;
     }
@@ -4160,15 +3893,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var listen = wireListening(board, document.getElementById("fcLsCount"), p);
       document.getElementById("fcMtPause").addEventListener("click", listen.pause);
       bindMenu(panel, { reset: listen.restart });
-      return;
-    }
-    if (state.mode === "speedsort") {
-      panel.innerHTML = toolbarHtml() + '<div class="fc-ls fc-ss"></div>';
-      bindControls(panel);
-      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
-      var sorter = wireSpeedSort(panel.querySelector(".fc-ss"), document.getElementById("fcMtClock"), p, romajiMode);
-      document.getElementById("fcMtPause").addEventListener("click", sorter.pause);
-      bindMenu(panel, { reset: sorter.restart });
       return;
     }
     if (state.mode === "wordchain") {
@@ -4337,7 +4061,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, buildSpeedSort: buildSpeedSort, sortBuckets: sortBuckets, sortWhy: sortWhy, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

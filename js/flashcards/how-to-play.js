@@ -78,12 +78,6 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
         [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, you see how it’s written."]
       ];
     },
-    speedsort: function () {
-      return [
-        [col([chip("もも", "on"), row(['<span class="htp-bucket htp-on">Fruits</span>', '<span class="htp-bucket">Animals</span>'])]), "Sort each word", "Tap the bucket it belongs in, as fast as you can."],
-        [row(['<span class="htp-bucket htp-bad">Animals</span>', note("+1s", "bad")]), "Mind the clock", "A wrong bucket adds a second."]
-      ];
-    },
     wordchain: function () {
       return [
         [row([chip("さくら"), ARROW, chip("ら…", "on")]), "Start where it ended", "The next word begins with the last word’s final kana."],
@@ -119,7 +113,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     }
   };
   var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening",
-    speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences" };
+    wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 
   function steps(mode, o) { return STEPS[mode] ? STEPS[mode](o || {}) : []; }

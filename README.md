@@ -548,8 +548,7 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 ### Games
 
-**Match**, **Listening**, **Speed sort**, **Word chain** and **Sentences** —
-same setup screen and toolbar as Puzzles. Nothing is
+**Match**, **Listening**, **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. Nothing is
 scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
 - A right answer washes green with a ✓, a wrong one red with a ✕. Five dots by
@@ -586,22 +585,6 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words to
   hear again.
-
-</details>
-
-<details>
-<summary><b>Speed sort</b></summary>
-
-- Tap the bucket each word belongs in, against the clock. **Sort by** picks the
-  buckets: *Tables*, *Adjectives* (い / な) or *Verbs* (u-verb / ru-verb /
-  irr-verb). A spelling that fits two buckets (*kiru*: 切る, 着る) sits out.
-- Each bucket wears its table's or group's colour; the word itself stays
-  plain, so the colour never gives it away.
-- A wrong tap adds a second. Each answer shows the English with the clock
-  stopped; **Next** or Enter goes on.
-- An exception says why in one grey line: かえる, はいる, しる are u-verbs
-  though they end in -eru / -iru; きれい, ゆうめい, きらい, とくい are
-  な-adjectives though they end in い.
 
 </details>
 
