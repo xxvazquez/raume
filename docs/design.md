@@ -665,14 +665,15 @@ and Help.
   `jpGroupedSegments` tags each ruby with class-set custom properties (`rt-N`
   reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
   arithmetic in em, so it holds at every table's size. Readings never touch.
-- **Opening a table is an inline disclosure** (iOS): closed tables are rows
-  of one white card; an open table becomes a white card of its own, 10px
-  from the closed rows above and below (their cards end and start there),
-  so open reads apart from closed by structure, never by a tint that says
-  "selected". The tapped row keeps its size (14px regular title, same
-  padding), its chevron turns, the table unfolds beneath it, and the scroll
-  absorbs the gap so the row stays under my finger. The table's row
-  hairlines are inset 16px, like every other list separator.
+- **Opening a table is an inline disclosure** (iOS): every table, open or
+  closed, is a row of its category's one white card. The tapped row keeps its
+  exact size and position (14px regular title, same padding), its chevron
+  turns, and the table unfolds flat inside the same card beneath it — nothing
+  above moves. Full-width lines frame the open table (above its title, after
+  its last row) where every other line is inset 16px: a boundary, as iOS
+  draws one, so open reads apart from closed without a gap or a tint that
+  says "selected". (A card of its own, with a gap, was tried twice and made
+  the page jump.)
   While a table is open its title row pins under the search bar as I scroll
   through it (sticky within its own table), so I always know where I am
   and can close it from anywhere — closing keeps that row where it was, and

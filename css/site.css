@@ -1307,23 +1307,22 @@ main.app:focus { outline: none; }
 }
 #vocabulary .section-head::before { display: none; }
 
-/* Closed tables are rows of one grouped white card -- iOS's inline
-   disclosure. An open table becomes a card of its own (below), its row
-   keeping its size, the chevron turning, the table unfolding beneath it;
-   the scroll keeps the tapped row where it was. The per-table menu /
-   print stay reachable on the row as bare glyphs. A row is grouped
+/* Every table is a row of one grouped white card, open or closed -- iOS's
+   inline disclosure. Opening a table never moves anything above it: the
+   row keeps its exact size and place, its chevron turns, and the table
+   unfolds inside the same card directly beneath it; only what's below moves
+   down. (An open table once broke out into its own card with a gap above
+   it, which made the page jump -- tried again 2026-12-03, same result.)
+   The per-table menu / print stay reachable on the row as bare glyphs. A row is grouped
    with its neighbours only while both are on screen -- the other sections'
    tables sit in the DOM too (page-hidden). */
 #vocabulary .table-section.collapsed,
 #vocabulary .table-section:not(.collapsed) { background: var(--paper); padding: 0 16px; margin-top: 0; margin-bottom: 0; }
 #vocabulary .table-section .section-menu-btn,
 #vocabulary .table-section .print-one { border-color: transparent; background: none; }
-/* A card starts at a table that doesn't follow a closed row, and ends at
-   one that isn't a closed row followed by another: an open table always
-   has its own card. */
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section.collapsed) { border-radius: var(--radius-card) var(--radius-card) 0 0; --card-top-r: var(--radius-card); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.collapsed:has(+ .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-card) var(--radius-card); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section.collapsed):not(.collapsed:has(+ .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-card); --card-top-r: var(--radius-card); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-radius: var(--radius-card) var(--radius-card) 0 0; --card-top-r: var(--radius-card); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-card); --card-top-r: var(--radius-card); }
 /* Row: icon tile, title, chevron, actions -- the hairline is inset to start
    under the title, as in an iOS list; the last closed row in a card has
    none. */
@@ -1367,13 +1366,13 @@ main.app:focus { outline: none; }
    would move the row I just tapped. */
 #vocabulary .table-section .section-title-text { font-size: var(--fs-nav); font-weight: 400; }
 #vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) .section-head::after { display: none; }
-/* An open table is a card of its own: the closed rows before it end their
-   card there, the ones after it start a new one, 10px apart -- so open
-   reads apart from closed at a glance, with no tint saying "selected".
-   toggleSection keeps the row I tapped in place while the gap opens. */
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty),
-#vocabulary .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) { margin-top: 10px; }
+/* An open table is framed by full-width lines inside the one card -- above
+   its title, after its last row -- where every other line is inset: a
+   boundary, as iOS draws one, so open reads apart from closed without a
+   gap that moves the page or a tint that says "selected". */
 #vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):has(+ .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty)) .section-head::after { display: none; }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) > .section-head { box-shadow: inset 0 1px 0 var(--row-line); }
+#vocabulary .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) { box-shadow: inset 0 1px 0 var(--row-line); }
 /* The table itself runs to the card's edges, flat -- the card is its frame. */
 #vocabulary .table-section:not(.collapsed) .vocab { margin: 0 -16px; width: calc(100% + 32px); background: transparent; border-radius: 0; }
 #vocabulary .table-section:not(.collapsed) .vocab th:first-child,
