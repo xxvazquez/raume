@@ -2153,10 +2153,10 @@ async function main() {
     const off = document.body.classList.contains("no-progress-hl") && !hl.checked
       && !document.getElementById("optionsDot").hidden;
     hl.click();
-    check("Options › Highlight progress turns the rows' state bars off and on (a dot while off)", off
+    check("Options › Highlight progress turns the rows' state rings off and on (a dot while off)", off
       && !document.body.classList.contains("no-progress-hl") && document.getElementById("optionsDot").hidden
       && allCssRules.some(r => r.selectorText && r.selectorText.includes("body:not(.no-progress-hl)") && r.selectorText.includes("td:first-child::before"))
-      && allCssRules.some(r => r.selectorText && r.selectorText.includes("tr[data-vocab-id].tricky-row") && r.style.getPropertyValue("--state-bar")));
+      && allCssRules.some(r => r.selectorText && r.selectorText.includes("tr[data-vocab-id].tricky-row") && r.style.getPropertyValue("--ring-fill")));
     const irr = document.querySelector("#vocabulary tr.irregular-row td");
     const irrRule = allCssRules.find(r => r.selectorText === ".irregular-row td");
     check("an irregular row is red text with no wash", !!irr && !!irrRule && /var\(--irregular-ink\)/.test(irrRule.style.color)
