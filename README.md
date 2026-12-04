@@ -119,7 +119,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
-| **Opening a table** | A Vocabulary table opens as its own screen: its counts and progress bar, **Study these N**, and **All** / **New** / **Tricky** to filter its words. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
+| **Opening a table** | A Vocabulary table opens as its own screen: a progress bar once I've studied some of it, **All** / **New** / **Tricky** with their counts to filter its words, and **Study**. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
 | **Back to top**     | Tap the section I'm on to scroll to the top; tap again to go to its start                         |
 | **URL**             | Follows the view (`#kanji`, `#table-15`, `#notes/journal`, `#practice/games`, `#practice/stats`…), so any view can be bookmarked and a reload lands back on it |
 
@@ -199,7 +199,7 @@ dot on it means something is off its default.
 | **Edit a word**     | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere, flashcard history kept. **Restore original** undoes it |
 | **Known words**     | A green bar before the word. Mark them myself, or a word turns green once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
 | **Tricky words**    | An amber bar for a word I keep forgetting in flashcards. Known wins over it. Words I'm still learning get a pale green bar, new ones grey |
-| **Study these N**   | On a table's screen: the words its filter shows join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
+| **Study**           | On a table's screen: the words its filter shows join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
 | **Table rings**     | A small ring on each Vocabulary table's row: known green, tricky amber, learning pale green, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
 | **Hide a row**      | Hold the row, then **Hide row**; **Show all** brings them back                       |
