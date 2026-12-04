@@ -689,7 +689,7 @@ and Help.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
   list. The compact title bar names the screen once its title scrolls
-  away. Search, Expand all and Kanji tables still open tables in place, in
+  away; on a phone "‹ Vocabulary", the filter and ⋯ stay in that bar. Search, Expand all and Kanji tables still open tables in place, in
   their category's card.
 - **Help screens** (masthead Help, Flashcards › Help) are iOS lists, not
   prose: each topic / group is a white card of two-line rows — the term on its
@@ -1046,8 +1046,11 @@ and Help.
   Customize, Help). The bar's height is reserved for good on a phone
   (`--compact-h`, which `--nav-h` follows), so the sticky search bar and a
   pinned table title stop under it and nothing moves when it appears; at
-  the top it is clear and empty. It takes no taps, is `aria-hidden` (the
-  `<h1>` stays the heading), fades in (just appears with reduced motion),
+  the top it is clear and empty, and lets taps through; once shown it takes
+  them, so a tap on it never lands on the row underneath. A pushed screen's
+  back row (‹ back plus any trailing buttons) sits in the bar's strip and
+  stays there as the title scrolls up, as iOS's navigation bar does. The
+  bar is `aria-hidden` (the `<h1>` stays the heading), fades in (just appears with reduced motion),
   and works the same while searching.
 - **Search results are one list**: the column headers show once, over the
   first result table (every table's columns are the same widths), as plain
