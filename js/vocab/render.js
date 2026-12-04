@@ -1141,6 +1141,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   var SORT_ICON = '<svg viewBox="0 0 10 14" width="9" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sc-up" d="M2 5.2 5 2.2l3 3"/><path class="sc-down" d="M2 8.8l3 3 3-3"/></svg>';
   var PRINT_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>';
+  var FILTER_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12M5.5 9h7M8 13h2"/></svg>';
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
   var CHOOSE_ICON_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="11" rx="1.5"/><circle cx="6.5" cy="7" r="1.2"/><path d="M15 11.5 11.5 8 5 14"/></svg>';
   var HIDE_TABLE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/></svg>';
@@ -1222,6 +1223,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Only fold print into the menu when the menu already exists for other
     // reasons -- a table whose only control is print keeps just the icon.
     if (controls.print && menuItems.length) menuItems.push('<button type="button" class="print-one print-menu-item" role="menuitem" aria-label="Print this table">' + menuItemHtml(PRINT_ICON, 'Print') + '</button>');
+    // A Vocabulary table's own screen filters its rows from the toolbar, as
+    // Mail and Photos do: All / New / Tricky with their counts, one tick
+    // (interactions.js refreshTableScreen). Hidden in the list.
+    if (controls.addTable && o.section === 'vocabulary') {
+      ctrlParts.push('<div class="section-menu tscreen-filter">' +
+        '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Filter">' + FILTER_ICON + '</button>' +
+        '<div class="section-menu-list" role="menu" hidden>' +
+        [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
+          return '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="false" data-sfilter="' + f[0] + '">' +
+            '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + f[1] + '</span><span class="tscreen-n"></span></button>';
+        }).join('') + '</div></div>');
+    }
     if (menuItems.length) {
       ctrlParts.push('<div class="section-menu">' +
         '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Table options">' + MENU_ICON + '</button>' +

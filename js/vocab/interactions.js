@@ -515,18 +515,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!box) {
       box = document.createElement('div');
       box.className = 'tscreen';
-      box.innerHTML = '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
+      box.innerHTML = '<p class="tscreen-sub"></p>' +
+        '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
         SCREEN_BAR_PARTS.map(function (k) { return '<rect class="tsb-' + k + '" y="0" height="6" x="0" width="0"/>'; }).join('') + '</svg></div>' +
-        '<div class="tscreen-seg" role="group" aria-label="Show">' +
-        [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
-          return '<button type="button" data-sfilter="' + f[0] + '" aria-pressed="false">' + f[1] + '<span class="tscreen-n"></span></button>';
-        }).join('') + '</div>' +
         '<button type="button" class="fc-btn fc-btn-primary tscreen-study"></button>';
       section.querySelector(':scope > .section-head').after(box);
     }
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
     screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
-    // An empty bar says nothing "New 14" doesn't: it waits for a first review.
+    // An empty bar says nothing "all new" doesn't: it waits for a first review.
     box.querySelector('.tscreen-bar').hidden = n.new === n.total;
     let x = 0;
     SCREEN_BAR_PARTS.forEach(function (k) {
@@ -539,23 +536,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // (the last tricky word learned), it falls back to All.
     let f = section.dataset.stateFilter || 'all';
     if (f !== 'all' && !n[f]) f = section.dataset.stateFilter = 'all';
-    box.querySelectorAll('[data-sfilter]').forEach(function (b) {
+    const names = { all: 'All', new: 'New', tricky: 'Tricky' };
+    section.querySelectorAll('.tscreen-filter [data-sfilter]').forEach(function (b) {
       const k = b.dataset.sfilter;
-      b.setAttribute('aria-pressed', String(k === f));
+      b.setAttribute('aria-checked', String(k === f));
       b.disabled = k !== 'all' && !n[k];
       b.lastChild.textContent = String(k === 'all' ? n.total : n[k]);
     });
-    // The selected segment already says how many, so the button is one word.
+    // The filter's glyph fills while it narrows the list, and the line under
+    // the title says what I'm looking at.
+    const fb = section.querySelector('.tscreen-filter .section-menu-btn');
+    if (fb) fb.classList.toggle('filter-on', f !== 'all');
+    const shown = f === 'all' ? n.total : n[f];
+    const words = shown + (shown === 1 ? ' word' : ' words');
+    box.querySelector('.tscreen-sub').textContent = f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
     const study = box.querySelector('.tscreen-study');
     study.textContent = 'Study';
-    study.disabled = !(f === 'all' ? n.total : n[f]);
+    study.disabled = !shown;
   }
   vocab.refreshTableScreen = refreshTableScreen;
   document.addEventListener('click', function (e) {
-    const t = e.target.closest && e.target.closest('.tscreen-back, .tscreen-seg [data-sfilter]');
+    const t = e.target.closest && e.target.closest('.tscreen-back, .tscreen-filter [data-sfilter]');
     if (!t || !screenSection) return;
     if (t.classList.contains('tscreen-back')) { screenBack(); return; }
     if (t.disabled) return;
+    closeSectionMenus();
     screenSection.dataset.stateFilter = t.dataset.sfilter;
     refreshTableScreen();
   });

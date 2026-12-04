@@ -1831,15 +1831,17 @@ async function main() {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "vocabulary";
   })());
-  check("...as its own screen: only that table shows, under its back, the counted filter and Study, no search bar", (() => {
+  check("...as its own screen: only that table shows, under its back, a full-width Study and the counted filter menu, no search bar", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     const others = [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')].filter(x => x !== s);
     const box = s.querySelector(":scope > .tscreen");
     return document.body.classList.contains("table-screen") && s.classList.contains("screen-open")
       && others.every(x => x.classList.contains("page-hidden")) && !!s.querySelector(".tscreen-back")
       && !!box && box.querySelector(".tscreen-study").textContent === "Study"
-      && /^\d+$/.test(box.querySelector('[data-sfilter="all"] .tscreen-n').textContent)
-      && box.querySelectorAll(".tscreen-seg [data-sfilter]").length === 3 && !box.querySelector("[style]")
+      && /^\d+$/.test(s.querySelector('.tscreen-filter [data-sfilter="all"] .tscreen-n').textContent)
+      && s.querySelectorAll(".tscreen-filter [data-sfilter]").length === 3 && !box.querySelector("[style]")
+      && /^\d+ words?/.test(box.querySelector(".tscreen-sub").textContent)
+      && window.getComputedStyle(s.querySelector(".tscreen-filter")).display !== "none"
       && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
   check("its title isn't a tap target there, so nothing covers ‹ Vocabulary", allCssRules.some(r =>
@@ -1849,10 +1851,12 @@ async function main() {
     const row = s.querySelector("tbody tr[data-vocab-id]");
     row.classList.add("known-row");
     window.RaumeStudy.vocab.refreshTableScreen();
-    s.querySelector('.tscreen-seg [data-sfilter="new"]').click();
+    s.querySelector('.tscreen-filter [data-sfilter="new"]').click();
     const hidden = s.dataset.stateFilter === "new" && window.getComputedStyle(row).display === "none"
-      && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0;
-    s.querySelector('.tscreen-seg [data-sfilter="all"]').click();
+      && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0
+      && s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on")
+      && /^New · /.test(s.querySelector(".tscreen-sub").textContent);
+    s.querySelector('.tscreen-filter [data-sfilter="all"]').click();
     row.classList.remove("known-row");
     window.RaumeStudy.vocab.refreshTableScreen();
     return hidden && window.getComputedStyle(row).display !== "none";

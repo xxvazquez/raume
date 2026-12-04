@@ -672,14 +672,15 @@ and Help.
 - **A Vocabulary table is its own screen** (`body.table-screen`,
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
   and only that table shows. "‹ Vocabulary" and the table's ⋯ share the top
-  row, the name is the large title (`--fs-large-title`, 600), then a 6px
-  progress bar once anything is studied (known `--right`, tricky
-  `--fc-hard`, learning pale sage on the `--row-line` track), and one row
-  holding the All / New / Tricky segmented control and a **Study** capsule
-  -- never two rows of buttons. Both are 32px with `--fs-micro` small
-  capitals; each segment carries its count after the word in `--muted`
-  lining figures (ALL 14), so no separate counts line; Study is the
-  standard filled primary button. A
+  row, with a filter glyph beside the ⋯ (as in Mail and Photos) opening
+  All / New / Tricky with their counts and one tick; the glyph fills in the
+  tint while a filter is on. The name is the large title
+  (`--fs-large-title`, 600), a grey line under it says what shows ("18
+  words · all new", "New · 12 words"), then a 6px progress bar once
+  anything is studied (known `--right`, tricky `--fc-hard`, learning pale
+  sage on the `--row-line` track), and **Study**, the screen's one action,
+  as the standard filled button at 44px -- full width on a phone, 330px
+  wider, like Play on an album. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
