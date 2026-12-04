@@ -1675,14 +1675,16 @@ async function main() {
     count("");
     return plain > 0 && wide === plain;
   })());
-  check("a phone's small title bar: aria-hidden, fixed, never takes a tap, and its height reserved under the sticky search bar, searching or not", (() => {
+  check("a phone's small title bar: aria-hidden, fixed, lets taps through while clear and takes them once shown, a pushed screen's back row kept in it, and its height reserved under the sticky search bar, searching or not", (() => {
     const bar = document.getElementById("compactTitle");
     const phone = allCssRules.filter(r => r.media && /max-width: 640px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
     const rule = sel => phone.find(r => r.selectorText === sel);
     const base = rule(".compact-title"), root = rule(":root"), search = rule("body.is-searching");
     return !!bar && bar.getAttribute("aria-hidden") === "true"
       && !!base && base.style.position === "fixed" && base.style.pointerEvents === "none"
-      && !!rule("body.title-collapsed .compact-title")
+      && !!rule("body.title-collapsed .compact-title") && rule("body.title-collapsed .compact-title").style.pointerEvents === "auto"
+      && (rule(".page > .fc-back, .page-notes .notes-nav") || {}).style?.position === "sticky"
+      && phone.some(r => /\.section-head > :is\(\.tscreen-back, \.controls\)/.test(r.selectorText || "") && r.style.position === "fixed")
       && !!root && /--compact-h/.test(root.style.getPropertyValue("--nav-h"))
       && !search
       && allCssRules.some(r => r.selectorText === ".compact-title" && !r.media && r.style.display === "none");

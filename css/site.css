@@ -5300,7 +5300,8 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
   /* iOS navigation: the large title's small copy, centred in a glass bar at
      the top once the large one has scrolled under it (interactions.js sets
      title-collapsed). Clear and empty until then -- at the top of a screen
-     the large title is the title. It holds no controls, so taps go through.
+     the large title is the title. Clear, it lets taps through; shown, it
+     takes them (a pushed screen's back row sits on top of it).
      A search keeps the title, the account button and the bar's Tables as
      they were: dropping them on the first letter typed moved the field
      under the thumb. */
@@ -5315,6 +5316,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
     transition: background-color var(--dur-fade) var(--ease-standard), color var(--dur-fade) var(--ease-standard);
   }
   body.title-collapsed .compact-title {
+    pointer-events: auto; /* the glass bar takes its taps, never the row under it */
     background: color-mix(in srgb, var(--group-ground) 72%, transparent);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     color: var(--ink);
@@ -8553,6 +8555,26 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   /* A table's pushed screen has no large title for the account button to
      sit beside; Back to the list brings it back. */
   body.table-screen .masthead { display: none; }
+  /* A pushed screen's back row lives in the top bar, as iOS's navigation
+     bar keeps back and its trailing items: it starts in the bar's strip
+     (over the page's top padding) and stays there when the large title
+     scrolls up into it. A table's screen pins its back and its filter / ⋯
+     (their header is too short to stick in); every other screen's back
+     row sticks. */
+  .page > .fc-back, .page-notes .notes-nav {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
+    min-height: 44px; margin-top: -16px;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head {
+    grid-template-rows: 44px auto; margin-top: -16px;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > :is(.tscreen-back, .controls) {
+    position: fixed; top: env(safe-area-inset-top, 0px); z-index: 47; height: 44px; margin: 0;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back { left: calc(max(16px, env(safe-area-inset-left)) - 5px); }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { right: max(16px, env(safe-area-inset-right)); align-items: center; }
+  /* The small title clears the back label and the trailing buttons. */
+  body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }
   .masthead .wordmark, #helpToggle, #customizeToggle, #themeToggle { display: none; }
   .masthead-right { margin: 0; }
   .masthead .masthead-account {
