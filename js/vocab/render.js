@@ -1247,6 +1247,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       (o.section ? ' data-section="' + esc(o.section) + '"' : '') +
       ' id="table-' + o.id + '">' +
       '<div class="section-head">' +
+      // A Vocabulary table's own screen leads with its way back
+      // (interactions.js openTableScreen); hidden in the list.
+      (controls.addTable && o.section === 'vocabulary' ? '<button type="button" class="fc-back tscreen-back">' + BACK_ICON + '<span class="tscreen-back-label">Vocabulary</span></button>' : '') +
       // Decorative only -- not a control. Changing it lives in the table's
       // "Table options" menu (the Choose icon… item above) instead of an
       // always-visible button here, so it doesn't leak an editing action
@@ -1276,6 +1279,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // as the row washes) into vocab.tableProgress; a re-render reuses them, so
   // building a section never recounts cards. Hidden until there's anything
   // to show (no flashcards and nothing marked known).
+  var BACK_ICON = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
   var RING_R = 7.5, RING_C = 2 * Math.PI * RING_R;
   vocab.tableProgress = {};
   function ringArc(cls, from, len) {

@@ -1421,6 +1421,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var ids = studyableCards().filter(function (c) { return c.vocabId === vocabId; }).map(function (c) { return c.id; });
     if (!ids.length) return;
     window.RaumeStudy.flashcards.setActiveTab("dashboard");
+  // Study these N, from a table's screen: those words' cards that are due
+  // or new -- or, when none is, all of them, as a practice round.
+  function startSessionForWords(vocabIds) {
+    var want = {};
+    vocabIds.forEach(function (id) { want[id] = true; });
+    var now = new Date();
+    var cards = studyableCards().filter(function (c) { return want[c.vocabId]; });
+    var due = cards.filter(function (c) { return c.state === 0 || sched.isReady(c, now); });
+    var ids = (due.length ? due : cards).map(function (c) { return c.id; });
+    if (!ids.length) return false;
+    window.RaumeStudy.flashcards.setActiveTab("dashboard");
+    session = newSession(shuffle(ids));
+    rerender();
+    return true;
+  }
     session = newSession(shuffle(ids));
     rerender();
   }
@@ -2010,6 +2025,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   return {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
-    getSession: getSession, setSession: setSession
+    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords
   };
 })();

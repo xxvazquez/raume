@@ -1044,12 +1044,12 @@ body { --switch-on: var(--tint); }
 @media (hover: hover) { .opt-legend:hover { background-color: transparent; } }
 @media (hover: none) { .opt-legend:active { background-color: transparent; } }
 .opt-legend svg { flex: none; color: var(--muted); }
-/* Row colours legend: a small rounded swatch of each row wash (the same
-   tokens the rows use) with a rim in its own hue -- the wash alone is too
-   faint at 16px -- or Aa in the irregular red, where the glyph sits. */
-.opt-swatch { flex: none; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 0.5px var(--row-line); }
-.opt-swatch-known { background: var(--known-bg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--right) 55%, transparent); }
-.opt-swatch-tricky { background: var(--tricky-bg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc-hard) 60%, transparent); }
+/* Row colours legend: each row's state bar, as the rows draw it, or Aa in
+   the irregular red, where the glyph sits. */
+.opt-swatch { flex: none; width: 16px; height: 16px; border-radius: 5px; }
+.opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning { width: 3px; height: 18px; margin: 0 6.5px; border-radius: 1.5px; background: var(--right); }
+.opt-swatch-tricky { background: var(--fc-hard); }
+.opt-swatch-learning { background: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
 .opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .opt-legend-name { font-size: var(--fs-nav); line-height: 1.3; color: var(--ink); }
@@ -1388,6 +1388,65 @@ main.app:focus { outline: none; }
 #vocabulary .table-section:not(.collapsed) .vocab td:first-child,
 #vocabulary .table-section:not(.collapsed) .vocab.vocab-sentences tr {
   border-image: linear-gradient(to right, transparent 16px, var(--row-line) 16px) 1;
+}
+/* A Vocabulary table's own screen (interactions.js openTableScreen): the
+   list steps out and only the table shows -- "‹ Vocabulary" and its ⋯ on
+   one row, the name as the screen's large title, its counts, a thin
+   progress bar, Study these N and the All / New / Tricky filter on the
+   ground, then its rows as one white card. Its title no longer pins: the
+   compact title bar names the screen once it scrolls away. */
+#vocabulary .tscreen-back, #vocabulary .tscreen { display: none; }
+@media screen {
+  body.table-screen #screenTitle,
+  body.table-screen #vocabulary .cat-heading { display: none; }
+  body.table-screen #vocabulary .table-section.screen-open.cat-folded { display: block; }
+  body.table-screen #vocabulary .table-section.screen-open { background: none; padding: 0; box-shadow: none; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head {
+    position: static; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px;
+    margin: 0; padding: 0; background: none; box-shadow: none;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head::before,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head::after,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-icon,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .table-ring,
+  body.table-screen #vocabulary .table-section.screen-open .section-toggle-icon { display: none; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back {
+    display: inline-flex; grid-area: 1 / 1; justify-self: start; min-height: 44px; margin: 8px 0 0 -5px;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 2; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 2 / 1 / 3 / 3; margin: 0; }
+  body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
+  body.table-screen #vocabulary .table-section.screen-open .section-title-text {
+    font-size: var(--fs-large-title, var(--fs-page-title)); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
+  }
+  body.table-screen #vocabulary .table-section.screen-open > .tscreen {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 10px; align-items: center; margin: 6px 0 16px;
+  }
+  .tscreen-counts, .tscreen-bar { grid-column: 1 / -1; }
+  .tscreen-counts { margin: 0; font-size: var(--fs-small); color: var(--faint); }
+  .tscreen-bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--row-line); }
+  .tscreen-bar svg { display: block; width: 100%; height: 100%; }
+  .tsb-known { fill: var(--right); }
+  .tsb-tricky { fill: var(--fc-hard); }
+  .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+  .tscreen-study { grid-area: 3 / 2; min-height: 36px; font-size: var(--fs-nav); }
+  .tscreen-seg { grid-area: 3 / 1; display: flex; gap: 2px; margin: 0; padding: 2px; border-radius: var(--radius-button); background: var(--seg-track); }
+  .tscreen-seg button:disabled { color: var(--faint); cursor: default; }
+  /* The filter and Study share one row; wider than a phone the filter
+     keeps its own size rather than stretch across the column. */
+  @media (min-width: 641px) {
+    body.table-screen #vocabulary .table-section.screen-open > .tscreen { grid-template-columns: 330px auto; justify-content: start; }
+  }
+  body.table-screen #vocabulary .table-section.screen-open .vocab {
+    margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-card);
+  }
+  /* The rows lead with the word: a step up from the list's type. */
+  body.table-screen #vocabulary .table-section.screen-open .vocab:not(.vocab-sentences) td.jp { font-size: calc(17px * var(--dt)); }
+  body.table-screen #vocabulary .table-section.screen-open .vocab:not(.vocab-sentences) td:nth-child(2) { font-size: var(--fs-nav); }
+  /* The filter: New leaves out anything known, tricky or being learned;
+     Tricky shows only those. */
+  body.table-screen #vocabulary .table-section.screen-open[data-state-filter="new"] tbody tr:is(.known-row, .tricky-row, .learning-row),
+  body.table-screen #vocabulary .table-section.screen-open[data-state-filter="tricky"] tbody tr:not(.tricky-row) { display: none; }
 }
 /* A closed row is one tap target: the tile, its name and the chevron. The
    table's ⋯ (with Print in it) appears on its title row once it's open --
@@ -3910,11 +3969,11 @@ body.hide-english:not(.is-searching) .vocab.vocab-kanji .kanji-gloss { display: 
   }
 }
 body.is-searching .table-section > .view-seg, body.selftest-mode .table-section > .view-seg { display: none; }
-.view-seg button {
+.view-seg button, .tscreen-seg button {
   flex: 1 1 0; appearance: none; border: 0; min-height: 32px; border-radius: var(--radius-button); cursor: pointer;
   background: transparent; color: var(--ink); font: 400 var(--fs-small)/1 var(--font-ui);
 }
-.view-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
+.view-seg button[aria-pressed="true"], .tscreen-seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-thumb-shadow); color: var(--seg-thumb-ink); font-weight: 600; }
 .vocab td.shape-cell { display: none; }
 @media screen {
   body:not(.is-searching):not(.selftest-mode) .table-section.view-shape:not(.collapsed) .vocab,
@@ -4982,28 +5041,26 @@ button .particle[data-r], button .kr { cursor: inherit; }
 .irregular-row td { color: var(--irregular-ink) !important; }
 .irregular-row .furigana { color: var(--irregular-ink) !important; }
 
-/* Known words (interactions.js refreshKnownRows): the row stays exactly as
-   it is, on a soft pastel green -- the table-tile green, barely there. No
-   glyph: the wash says it, the Options sheet's Row colours group names it,
-   and the cell is announced as "Known" (aria-description). A glyph would
-   also take the .jpword::after the tapped romaji draws into. Screen only --
-   a printed sheet is for studying. Tricky words (forgotten again and again
-   in flashcards) are the same, in the amber of the Hard rating. Both are
-   progress, so the
-   Options sheet's Highlight progress switch turns them off together
+/* Known, tricky and learning words (interactions.js refreshKnownRows): the
+   row stays exactly as it is; only its state bar changes. No glyph: the
+   bar says it, the Options sheet's Row colours group names it, and the
+   cell is announced as "Known" or "Tricky" (aria-description). Screen only
+   -- a printed sheet is for studying. All of it is progress, so the
+   Options sheet's Highlight progress switch turns it off at once
    (body.no-progress-hl); an irregular row's red text stays either way. */
-/* Known in the same sage as right answers and the table rings' known arc,
-   Tricky in the rings' amber -- one meaning per hue everywhere -- and both
-   a whisper: enough to spot a row's state, never louder than the word. */
-:root { --known-bg: color-mix(in srgb, var(--right) 9%, var(--paper)); }
-:root[data-theme="dark"] { --known-bg: color-mix(in srgb, var(--right) 13%, var(--paper)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --known-bg: color-mix(in srgb, var(--right) 13%, var(--paper)); } }
-:root { --tricky-bg: color-mix(in srgb, var(--fc-hard) 12%, var(--paper)); }
-:root[data-theme="dark"] { --tricky-bg: color-mix(in srgb, var(--fc-hard) 15%, var(--paper)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tricky-bg: color-mix(in srgb, var(--fc-hard) 15%, var(--paper)); } }
+/* Each word row leads with a thin bar of its state, just inside the card:
+   sage known, amber tricky, pale sage still learning, the grey track new
+   -- the ring's colours, one meaning per hue. */
 @media screen {
-  body:not(.no-progress-hl) #vocabulary tbody tr.known-row > td { background: var(--known-bg) !important; }
-  body:not(.no-progress-hl) #vocabulary tbody tr.tricky-row > td { background: var(--tricky-bg) !important; }
+  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) { --state-bar: var(--row-line); }
+  #vocabulary tbody tr[data-vocab-id].known-row { --state-bar: var(--right); }
+  #vocabulary tbody tr[data-vocab-id].tricky-row { --state-bar: var(--fc-hard); }
+  #vocabulary tbody tr[data-vocab-id].learning-row { --state-bar: color-mix(in srgb, var(--right) 35%, var(--row-line)); }
+  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child { position: relative; }
+  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
+    content: ""; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 1.5px;
+    background: var(--state-bar); pointer-events: none;
+  }
 }
 
 /* Mastery ring (render.js tableRingHtml): on each Vocabulary table's row,

@@ -606,16 +606,16 @@ and Help.
   `.page-vocab` (Flashcards' *Words to review* already sits in a card) and
   flattened for print. In dark the ground is *darker* than the card
   (`--page-bg` under `--paper`), as on iOS.
-- **Known words** (`tr.known-row`): the row stays exactly as it is on a
-  whisper of sage (`--known-bg`: `--right` at 9% on paper, 13% in dark --
-  the same hue as right answers and the rings' known arc), nothing hidden; the cell is announced as "Known"
-  (`aria-description`). No glyph beside the word — the wash is enough, and
-  the Options sheet's **On the rows** group names it (a ✓ / ! there also
-  took the `.jpword::after` the tapped romaji draws into). Print leaves it out.
-- **Tricky words** (`tr.tricky-row`): the same, in the Hard rating's amber
-  (`--tricky-bg`: `--fc-hard` at 12% on paper, 15% in dark), announced as
-  "Tricky". Known wins. Options › Study ›
-  **Highlight progress** turns both washes off together (`body.no-progress-hl`).
+- **Row state bars** (`--state-bar`): every word row leads with a 3px
+  rounded bar just inside the card (a `td:first-child::before`, 6px in, 9px
+  short of the row's top and bottom): `--right` known (`tr.known-row`),
+  `--fc-hard` tricky (`tr.tricky-row`), pale sage learning
+  (`tr.learning-row`, reviewed at least once), the `--row-line` grey new --
+  the ring's colours, one meaning per hue. The row itself never changes; no
+  glyph (it would take the `.jpword::after` the tapped romaji draws into).
+  Known and Tricky are announced (`aria-description`); Known wins. The
+  Options sheet's **On the rows** group names them, **Highlight progress**
+  turns them off (`body.no-progress-hl`), print leaves them out.
 - **Table rings** (`.table-ring`, render.js `tableRingHtml`): a 20px
   Activity-style ring on each Vocabulary table's row, before the chevron —
   known in `--right`, tricky in `--fc-hard`, learning in `--right` at 35% on
@@ -665,21 +665,20 @@ and Help.
   `jpGroupedSegments` tags each ruby with class-set custom properties (`rt-N`
   reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
   arithmetic in em, so it holds at every table's size. Readings never touch.
-- **Opening a table is an inline disclosure** (iOS): every table, open or
-  closed, is a row of its category's one white card. The tapped row keeps its
-  exact size and position (14px regular title, same padding), its chevron
-  turns, and the table unfolds flat inside the same card beneath it — nothing
-  above moves. Full-width lines frame the open table (above its title, after
-  its last row) where every other line is inset 16px: a boundary, as iOS
-  draws one, so open reads apart from closed without a gap or a tint that
-  says "selected". (A card of its own, with a gap, was tried twice and made
-  the page jump.)
-  While a table is open its title row pins under the search bar as I scroll
-  through it (sticky within its own table), so I always know where I am
-  and can close it from anywhere — closing keeps that row where it was, and
-  the next tables follow straight under it. A pinned title that opens its
-  card keeps the card's round top corners (the ground is painted back into
-  them over the rows scrolling beneath).
+- **A Vocabulary table is its own screen** (`body.table-screen`,
+  interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
+  and only that table shows. "‹ Vocabulary" and the table's ⋯ share the top
+  row, the name is the large title (`--fs-large-title`, 600), then a 13px
+  `--faint` counts line, a 6px progress bar (known `--right`, tricky
+  `--fc-hard`, learning pale sage on the `--row-line` track), and one row
+  holding the All / New / Tricky segmented control and the filled
+  **Study these N** capsule -- never two rows of buttons. The rows are one
+  white card on the ground; Japanese steps up to 17px, English to 14px.
+  Back returns to the list at the same scroll position, the table closed
+  again; a Tables jump replaces the screen, so Back always leads to the
+  list. The compact title bar names the screen once its title scrolls
+  away. Search, Expand all and Kanji tables still open tables in place, in
+  their category's card.
 - **Help screens** (masthead Help, Flashcards › Help) are iOS lists, not
   prose: each topic / group is a white card of two-line rows — the term on its
   own line (15px ink), one short plain line under it (13px muted) — hairlines

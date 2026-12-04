@@ -51,6 +51,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
 
   function toggleSection(section) {
+    // A Vocabulary table opens as its own screen (below); only a search
+    // still opens its tables in place.
+    if (isScreenTable(section) && !document.body.classList.contains('is-searching')) {
+      if (!section.classList.contains('screen-open')) goToTable(section.dataset.table);
+      return;
+    }
     // Keep the row I tapped under my finger: opening restyles its header
     // and the accordion may close a table above it, both of which would
     // otherwise slide it away -- scroll by however far it moved. Measured on
@@ -299,6 +305,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   function showSection(name, opts) {
     opts = opts || {};
+    const fromScreen = leaveTableScreen();
     closeKanjiSheet();
     setNoteBack(null);
     if (vocab.clearSearchQuery) vocab.clearSearchQuery();
@@ -346,7 +353,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     updatePoliteVisibility();
     if (vocab.syncTableIndexActive) vocab.syncTableIndexActive();
     setHash(name, opts.fromRoute);
-    if (!opts.fromRoute || !/^#table-/.test(location.hash)) window.scrollTo({ top: 0 });
+    // Back from a table's screen lands on the list where I left it.
+    // (Again a frame later: a Back from history scrolls to #vocabulary's
+    // anchor after this runs.)
+    if (fromScreen && name === 'vocabulary') {
+      const y = overviewY;
+      window.scrollTo(0, y);
+      requestAnimationFrame(function () { window.scrollTo(0, y); });
+    }
+    else if (!opts.fromRoute || !/^#table-/.test(location.hash)) window.scrollTo({ top: 0 });
   }
   vocab.showSection = showSection;
 
@@ -404,6 +419,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     opts = opts || {};
     const section = document.querySelector('#vocabulary .table-section[data-table="' + id + '"]');
     if (!section) return;
+    if (isScreenTable(section)) { openTableScreen(section, opts); return; }
     if (section.classList.contains('cat-folded')) setCategoryFolded(section.dataset.category, false);
     if (document.body.dataset.activeSection !== section.dataset.section) showSection(section.dataset.section, { fromRoute: true });
     expandSection(section);
@@ -416,6 +432,134 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (vocab.syncTableIndexActive) vocab.syncTableIndexActive(id);
     setHash('table-' + id, opts.fromRoute);
   }
+
+
+  // A Vocabulary table is its own pushed screen (#table-N): only that table
+  // shows, under "‹ Vocabulary" and its ⋯, with its counts, a progress bar,
+  // Study these N and an All / New / Tricky filter over its rows. The list
+  // of tables stays a list -- nothing unfolds inside it. Kanji tables are
+  // tile grids and still open in place. A jump from one table's screen to
+  // another (Tables) replaces it, so Back always leads to the list.
+  var screenSection = null, overviewY = 0, screenPushed = false; // var: showSection runs before these lines
+  function isScreenTable(section) { return section.dataset.section === 'vocabulary'; }
+  function openTableScreen(section, opts) {
+    const already = !!screenSection;
+    if (!already) overviewY = document.body.dataset.activePage === 'vocabulary' && document.body.dataset.activeSection === 'vocabulary' ? window.scrollY : 0;
+    if (document.body.dataset.activeSection !== 'vocabulary' || document.body.dataset.activePage !== 'vocabulary') showSection('vocabulary', { fromRoute: true });
+    if (screenSection && screenSection !== section) leaveTableScreen();
+    screenSection = section;
+    document.body.classList.add('table-screen');
+    document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]').forEach(function (s) {
+      s.classList.toggle('page-hidden', s !== section);
+    });
+    section.classList.add('screen-open');
+    section.dataset.stateFilter = 'all';
+    expandSection(section);
+    refreshTableScreen();
+    updatePoliteVisibility();
+    window.scrollTo(0, 0);
+    // A typed or restored #table-N also scrolls to its anchor after this.
+    if (opts.fromRoute) requestAnimationFrame(function () { if (screenSection === section) window.scrollTo(0, 0); });
+    if (vocab.syncTableIndexActive) vocab.syncTableIndexActive(section.dataset.table);
+    const h = 'table-' + section.dataset.table;
+    if (opts.fromRoute) screenPushed = false;
+    else if (already) { try { history.replaceState(null, '', '#' + h); } catch (e) {} }
+    else screenPushed = setHash(h) || screenPushed;
+  }
+  // Back to the list: the table closes behind me (unless Expand all keeps
+  // every table open) and the list comes back as it was.
+  function leaveTableScreen() {
+    const s = screenSection;
+    if (!s) return false;
+    screenSection = null;
+    document.body.classList.remove('table-screen');
+    s.classList.remove('screen-open');
+    delete s.dataset.stateFilter;
+    if (!document.body.classList.contains('expand-all-mode')) collapseSection(s);
+    document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]').forEach(function (x) {
+      x.classList.remove('page-hidden');
+    });
+    return true;
+  }
+  vocab.leaveTableScreen = function () {
+    if (!leaveTableScreen()) return;
+    screenPushed = false;
+    try { history.replaceState(null, '', '#vocabulary'); } catch (e) {}
+  };
+  function screenBack() {
+    if (noteOrigin) { leaveForNote(); return; }
+    if (screenPushed) { screenPushed = false; history.back(); return; }
+    showSection('vocabulary');
+  }
+  // A row's state, as its bar shows it: known, tricky, learning (reviewed
+  // at least once) or new.
+  function rowState(tr) {
+    return tr.classList.contains('known-row') ? 'known' : tr.classList.contains('tricky-row') ? 'tricky'
+      : tr.classList.contains('learning-row') ? 'learning' : 'new';
+  }
+  function screenRows(section) {
+    return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
+  }
+  // The words Study these N practises: the rows the filter shows.
+  vocab.screenStudyIds = function (section) {
+    const f = section.dataset.stateFilter || 'all';
+    return screenRows(section).filter(function (tr) { return f === 'all' || rowState(tr) === f; })
+      .map(function (tr) { return tr.dataset.vocabId; });
+  };
+  const SCREEN_BAR_PARTS = ['known', 'tricky', 'learning'];
+  function refreshTableScreen() {
+    const section = screenSection;
+    if (!section) return;
+    let box = section.querySelector(':scope > .tscreen');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'tscreen';
+      box.innerHTML = '<p class="tscreen-counts"></p>' +
+        '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
+        SCREEN_BAR_PARTS.map(function (k) { return '<rect class="tsb-' + k + '" y="0" height="6" x="0" width="0"/>'; }).join('') + '</svg></div>' +
+        '<button type="button" class="fc-btn fc-btn-primary tscreen-study"></button>' +
+        '<div class="tscreen-seg" role="group" aria-label="Show">' +
+        [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
+          return '<button type="button" data-sfilter="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>';
+        }).join('') + '</div>';
+      section.querySelector(':scope > .section-head').after(box);
+    }
+    const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
+    screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
+    const parts = [n.total + (n.total === 1 ? ' word' : ' words')];
+    ['known', 'tricky', 'learning', 'new'].forEach(function (k) { if (n[k] && n[k] !== n.total) parts.push(n[k] + ' ' + k); });
+    if (n.total && n.new === n.total) parts.push('all new');
+    box.querySelector('.tscreen-counts').textContent = parts.join(' · ');
+    let x = 0;
+    SCREEN_BAR_PARTS.forEach(function (k) {
+      const w = n.total ? 100 * n[k] / n.total : 0;
+      const r = box.querySelector('.tsb-' + k);
+      r.setAttribute('x', x.toFixed(2)); r.setAttribute('width', w.toFixed(2));
+      x += w;
+    });
+    // A filter with nothing in it can't be picked; if mine just emptied
+    // (the last tricky word learned), it falls back to All.
+    let f = section.dataset.stateFilter || 'all';
+    if (f !== 'all' && !n[f]) f = section.dataset.stateFilter = 'all';
+    box.querySelectorAll('[data-sfilter]').forEach(function (b) {
+      const k = b.dataset.sfilter;
+      b.setAttribute('aria-pressed', String(k === f));
+      b.disabled = k !== 'all' && !n[k];
+    });
+    const count = f === 'all' ? n.total : n[f];
+    const study = box.querySelector('.tscreen-study');
+    if (!study.classList.contains('is-busy')) study.textContent = count === 1 ? 'Study this word' : 'Study these ' + count;
+    study.disabled = !count;
+  }
+  vocab.refreshTableScreen = refreshTableScreen;
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest && e.target.closest('.tscreen-back, .tscreen-seg [data-sfilter]');
+    if (!t || !screenSection) return;
+    if (t.classList.contains('tscreen-back')) { screenBack(); return; }
+    if (t.disabled) return;
+    screenSection.dataset.stateFilter = t.dataset.sfilter;
+    refreshTableScreen();
+  });
 
   // The reference (#vocabPage) plus four standalone pages that sit alongside
   // the nav sections -- Notes and Flashcards (nav tabs), and the masthead's
@@ -547,9 +691,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // as it's built (the onRowsBuilt hook below).
   function refreshKnownRows(root) {
     const cards = activeFlashcards();
-    const mastered = masteredVocab(cards), tricky = trickyVocab(cards);
+    const mastered = masteredVocab(cards), tricky = trickyVocab(cards), studied = studiedVocab(cards);
     const whole = !(root && root.querySelectorAll);
-    if (whole) refreshTableRings(cards, mastered, tricky);
+    if (whole) refreshTableRings(cards, mastered, tricky, studied);
     const scope = whole ? document.getElementById('vocabulary') : root;
     if (!scope) return;
     scope.querySelectorAll('tbody tr[data-vocab-id]:not(.kanji-tile)').forEach(function (tr) {
@@ -557,13 +701,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const isTricky = !known && !!tricky[tr.dataset.vocabId];
       tr.classList.toggle('known-row', known);
       tr.classList.toggle('tricky-row', isTricky);
-      // The wash is the only mark on screen, so say it to VoiceOver.
+      tr.classList.toggle('learning-row', !known && !isTricky && !!studied[tr.dataset.vocabId]);
+      // The bar is the only mark on screen, so say it to VoiceOver.
       const jp = tr.querySelector('td.jp');
       if (jp) {
         if (known || isTricky) jp.setAttribute('aria-description', known ? 'Known' : 'Tricky');
         else jp.removeAttribute('aria-description');
       }
     });
+    if (screenSection && (whole || root === screenSection)) refreshTableScreen();
   }
   // The Vocabulary rows' mastery rings: per table, its words known, tricky,
   // learning (a card reviewed at least once) and not studied yet -- the
@@ -580,10 +726,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     return out;
   }
-  function refreshTableRings(cards, mastered, tricky) {
+  function refreshTableRings(cards, mastered, tricky, studied) {
     const root = document.getElementById('vocabulary');
     if (!root || !vocab.setTableRing) return;
-    const studied = studiedVocab(cards);
     const progress = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       if (vocab.sectionOf && vocab.sectionOf(t.category) !== 'vocabulary') return;
@@ -1109,7 +1254,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   function showStandalonePage(which) {
     closeKanjiSheet();
-    if (which !== 'vocab') setNoteBack(null);
+    if (which !== 'vocab') { setNoteBack(null); leaveTableScreen(); }
     var ids = { vocab: 'vocabPage', flashcards: 'flashcardsPage', notes: 'notesPage', customize: 'customizePage', help: 'helpPage' };
     Object.keys(ids).forEach(function (k) {
       var el = document.getElementById(ids[k]);
@@ -1189,6 +1334,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function setNoteBack(origin) {
     noteOrigin = origin;
     let back = document.getElementById('noteBack');
+    if (screenSection) {
+      // A table's screen has its own back; it reads "Notes" while it leads there.
+      const sb = screenSection.querySelector('.tscreen-back-label');
+      if (sb) sb.textContent = origin ? 'Notes' : 'Vocabulary';
+      if (back) back.hidden = true;
+      return;
+    }
     if (!origin) { if (back) back.hidden = true; return; }
     if (!back) {
       back = document.createElement('button');
@@ -1322,7 +1474,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function sync() {
       if (!queued) return;
       queued = false;
-      const h1 = phone.matches ? [...document.querySelectorAll('main .page:not([hidden]) h1')].find(h => h.getClientRects().length) : null;
+      // A table's screen is named by its own large title.
+      const h1 = !phone.matches ? null : [...document.querySelectorAll('main .page:not([hidden]) h1')].find(h => h.getClientRects().length)
+        || document.querySelector('body.table-screen #vocabulary .screen-open .section-title-text');
       const collapsed = !!h1 && h1.getBoundingClientRect().bottom <= bar.offsetHeight;
       if (collapsed) {
         const text = h1.textContent.trim();
@@ -1818,6 +1972,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const wasSearching = document.body.classList.contains('is-searching');
       document.body.classList.toggle('is-searching', Boolean(q));
       if (q && !wasSearching) {
+        // Searching from a table's screen searches every table, from the list.
+        if (vocab.leaveTableScreen) vocab.leaveTableScreen();
         const fcNs = window.RaumeStudy.flashcards;
         if (fcNs && fcNs.refreshRowToggleButtons) fcNs.refreshRowToggleButtons();
         // Search opens every table it matches in; clearing it puts back the
@@ -2333,6 +2489,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         closeSectionMenus();
         const tc = window.RaumeStudy.tableCustom, hideId = el.dataset.hideTable;
         if (tc) {
+          if (screenSection && screenSection.dataset.table === hideId) screenBack();
           tc.setHidden(hideId, true); // onChange -> reflow
           window.RaumeStudy.shared.undoToast({
             message: 'Table hidden',
