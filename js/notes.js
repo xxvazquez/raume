@@ -1413,6 +1413,14 @@ window.RaumeStudy.notes = (function () {
         });
       });
     });
+    // A word in raume's own tables and also in one of mine (a class table
+    // such as WSJJ) is shown once, from raume's table: the class copy
+    // repeats it.
+    Object.keys(map).forEach(function (form) {
+      var ids = map[form];
+      if (ids.length < 2 || !ids.some(function (id) { return !tables[id].__custom; })) return;
+      map[form] = ids.filter(function (id) { return !tables[id].__custom; });
+    });
     return { map: map, longest: longest, tables: tables };
   }
   // Underlines the words of `root` (a drawn lesson or written note). Each
