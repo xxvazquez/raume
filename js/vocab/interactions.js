@@ -52,8 +52,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   function toggleSection(section) {
     // Keep the row I tapped under my finger: opening restyles its header
-    // and opens a gap above its card, and the accordion may close a table
-    // above it, all of which would
+    // and the accordion may close a table above it, both of which would
     // otherwise slide it away -- scroll by however far it moved. Measured on
     // the section, not its title: an open title is sticky, so it reports
     // where it's pinned rather than where it sits, and the correction
