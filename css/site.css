@@ -8054,6 +8054,11 @@ mark.fc-diff-co {
    the tablet's tab row: a sidebar's rows don't fit that height. */
 @media (min-width: 900px) and (min-height: 501px) {
   :root { --nav-h: 1px; --sidebar-w: 232px; }
+  /* Practice's Settings / Help would repeat the sidebar's foot: its Help
+     opens Practice's Help while I'm there, and the Account menu holds
+     Practice settings, as on a phone. */
+  .fc-titlebar-actions { display: none; }
+  .account-menu [data-phone-only][data-practice-only] { display: flex; }
   .app-frame { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); align-items: start; }
   .masthead {
     grid-row: 1; grid-column: 1; position: sticky; top: 0; z-index: 49;

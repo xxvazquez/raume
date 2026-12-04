@@ -941,7 +941,7 @@ and Help.
   and opens the Sign In sheet over the current screen: the table sheet's
   Cancel · title head, one grey line, the form in a white card with a filled
   Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
-  title bar keeps no Settings / Help buttons on a phone) / Customize tables /
+  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customize tables /
   Help (Practice's own Help while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
@@ -1381,7 +1381,9 @@ and Help.
   the segments full width under it, every segment the same width (UIKit's
   rule, here and in Library's filter). Wider: the title is visually hidden (the
   top bar names the page, as on the reference pages), segments leading and
-  Settings / Help trailing on one row.
+  Settings / Help trailing on one row. With the sidebar they'd repeat its
+  foot, so they step out: the sidebar's Help opens Practice's Help while
+  I'm on Practice, and the account menu adds Practice settings.
 - **Flashcards is the one centred `--column-w` column** past phone width — title bar,
   tabs and every panel on the same edges (padding on
   `#flashcardsPage`, so the inline-flex tabs line up too). Customize
