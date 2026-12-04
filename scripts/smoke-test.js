@@ -4512,9 +4512,13 @@ async function main() {
   })());
   const queueTotalOf = () => Number((/\/ (\d+)/.exec(document.querySelector(".fc-review-progress").textContent) || [])[1]);
   const queueTotalBeforeAgain = queueTotalOf();
-  document.querySelector('.fc-rating-btn[data-rating="again"]').click();
+  check("a wrong answer highlights Again as Return's rating", !!document.querySelector(".fc-rating-row-missed"));
+  answerInput.focus();
+  // Return after the check takes the highlighted rating (Again here, the
+  // answer was wrong) -- a phone's letter keyboard has no 1-4.
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await flush();
-  check("Again puts the card back later in the same session -- the queue grows by one", queueTotalOf() === queueTotalBeforeAgain + 1);
+  check("Return after a wrong answer rates Again, which puts the card back later in the same session -- the queue grows by one", queueTotalOf() === queueTotalBeforeAgain + 1);
   check("a review card is ready all of its due day; a learning step only 20 minutes ahead", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
     const morning = new Date(2026, 10, 27, 8, 0), evening = new Date(2026, 10, 27, 21, 0), tomorrow = new Date(2026, 10, 28, 8, 0);
@@ -5040,8 +5044,9 @@ async function main() {
     document.getElementById("fcKanaInput") === kanaInput
     && document.activeElement === kanaInput
     && document.querySelector("#fcPanelKana .fc-review-dynamic")?.getAttribute("aria-live") === "polite");
-  document.querySelector('#fcPanelKana .fc-rating-btn[data-rating="good"]').click();
-  check("rating advances to the next card", /2 \/ /.test(document.querySelector("#fcPanelKana .fc-review-meta span").textContent));
+  // Return after a right answer takes Good, the highlighted rating.
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  check("Return after a right answer rates it and advances to the next card", /2 \/ /.test(document.querySelector("#fcPanelKana .fc-review-meta span").textContent));
   check("rating advances the kana card in place too -- the answer field survives", () =>
     document.getElementById("fcKanaInput") === kanaInput
     && document.querySelectorAll("#fcPanelKana .fc-rating-btn").length === 0
