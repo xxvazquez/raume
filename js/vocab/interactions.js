@@ -521,7 +521,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
           return '<button type="button" data-sfilter="' + f[0] + '" aria-pressed="false">' + f[1] + '<span class="tscreen-n"></span></button>';
         }).join('') + '</div>' +
-        '<button type="button" class="fc-btn tscreen-study"></button>';
+        '<button type="button" class="fc-btn fc-btn-primary tscreen-study"></button>';
       section.querySelector(':scope > .section-head').after(box);
     }
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };

@@ -674,8 +674,8 @@ and Help.
   holding the All / New / Tricky segmented control and a **Study** capsule
   -- never two rows of buttons. Both are 32px with `--fs-micro` small
   capitals; each segment carries its count after the word in `--muted`
-  lining figures (ALL 14), so no separate counts line; Study is the tint's
-  16% wash, not a filled button, so it doesn't outweigh the filter. A
+  lining figures (ALL 14), so no separate counts line; Study is the
+  standard filled primary button. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
