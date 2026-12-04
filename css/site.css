@@ -2280,6 +2280,34 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw th:last-child, .rw td:last-child { padding-right: 0; }
 .rw th { padding-top: 0; padding-bottom: 7px; font: 400 var(--fs-small)/1.35 var(--font-ui); color: var(--muted); }
 .rw tbody tr:last-child > td { border-bottom: 0; }
+/* A Japanese -> English word list (markPairTables): the Japanese at the
+   tables' size, the English in grey; on a phone each row stacks, the
+   English under its Japanese, and the obvious header goes. */
+.rw table.rw-je td:first-child { font-size: var(--fs-jp); }
+.rw table.rw-je td + td { font-size: var(--fs-english); color: var(--muted); }
+.rw .rw-gl { font-size: var(--fs-english); color: var(--muted); }
+/* A word list's speaker keeps one trailing column, never wrapping onto
+   a line of its own after a long sentence. */
+.rw-read table.rw-je td:first-child { position: relative; padding-right: 34px; }
+.rw-read table.rw-je td:first-child > .rw-say { position: absolute; top: 9px; right: 0; margin: 0; }
+@media (max-width: 640px) {
+  .rw table.rw-je, .rw table.rw-je tbody, .rw table.rw-je tr, .rw table.rw-je td { display: block; }
+  .rw table.rw-je thead { display: none; }
+  .rw table.rw-je tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .rw table.rw-je tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-je tbody tr:last-child { border-bottom: 0; }
+  .rw table.rw-je td { min-width: 0; padding: 0; border: 0; }
+  .rw table.rw-je td + td { margin-top: 2px; }
+  .rw-read table.rw-je td:first-child > .rw-say { top: 0; }
+  .rw table.rw-stack, .rw table.rw-stack tbody, .rw table.rw-stack tr, .rw table.rw-stack td { display: block; }
+  .rw table.rw-stack thead { display: none; }
+  .rw table.rw-stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .rw table.rw-stack tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-stack tbody tr:last-child { border-bottom: 0; }
+  .rw table.rw-stack td { min-width: 0; padding: 0; border: 0; }
+  .rw table.rw-stack td + td { margin-top: 8px; }
+  .rw table.rw-stack td[data-h]::before { content: attr(data-h); display: block; font-size: var(--fs-micro); color: var(--muted); line-height: 1.4; }
+}
 .rw-read td .rw-say, .rw-read th .rw-say { margin-left: 4px; }
 /* Writing: the ⋯ sits over the table's top corner while the caret is in
    it, its menu a ⋯ menu's list of 44px rows. */
@@ -2337,34 +2365,6 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 @media (max-width: 640px) { .rw-title { font-size: var(--fs-large-title); letter-spacing: -.01em; line-height: 1.15; } }
 .rw-edit:focus-visible, .rw-title:focus-visible { outline: 0; }
 .rw-edit { outline: 0; min-height: 50vh; caret-color: var(--tint); }
-/* A Japanese -> English word list (markPairTables): the Japanese at the
-   tables' size, the English in grey; on a phone each row stacks, the
-   English under its Japanese, and the obvious header goes. */
-.rw table.rw-je td:first-child { font-size: var(--fs-jp); }
-.rw table.rw-je td + td { font-size: var(--fs-english); color: var(--muted); }
-.rw .rw-gl { font-size: var(--fs-english); color: var(--muted); }
-/* A word list's speaker keeps one trailing column, never wrapping onto
-   a line of its own after a long sentence. */
-.rw-read table.rw-je td:first-child { position: relative; padding-right: 34px; }
-.rw-read table.rw-je td:first-child > .rw-say { position: absolute; top: 9px; right: 0; margin: 0; }
-@media (max-width: 640px) {
-  .rw table.rw-je, .rw table.rw-je tbody, .rw table.rw-je tr, .rw table.rw-je td { display: block; }
-  .rw table.rw-je thead { display: none; }
-  .rw table.rw-je tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .rw table.rw-je tbody tr:first-child { padding-top: 2px; }
-  .rw table.rw-je tbody tr:last-child { border-bottom: 0; }
-  .rw table.rw-je td { min-width: 0; padding: 0; border: 0; }
-  .rw table.rw-je td + td { margin-top: 2px; }
-  .rw-read table.rw-je td:first-child > .rw-say { top: 0; }
-  .rw table.rw-stack, .rw table.rw-stack tbody, .rw table.rw-stack tr, .rw table.rw-stack td { display: block; }
-  .rw table.rw-stack thead { display: none; }
-  .rw table.rw-stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .rw table.rw-stack tbody tr:first-child { padding-top: 2px; }
-  .rw table.rw-stack tbody tr:last-child { border-bottom: 0; }
-  .rw table.rw-stack td { min-width: 0; padding: 0; border: 0; }
-  .rw table.rw-stack td + td { margin-top: 8px; }
-  .rw table.rw-stack td[data-h]::before { content: attr(data-h); display: block; font-size: var(--fs-micro); color: var(--muted); line-height: 1.4; }
-}
 .rw-edit figure.rw-img img { cursor: default; }
 
 /* The bar: under the top bar on a wide screen, just above the keyboard on
@@ -5536,22 +5536,6 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   margin-left: -5px; background: var(--paper); transform: rotate(45deg); border-radius: 0 0 3px 0;
 }
 .role-pop-below::after { bottom: auto; top: -5px; border-radius: 3px 0 0 0; }
-/* The popover's own glyph reuses the row badge's sizing rule above but never
-   needs the button reset or hover wash -- it's a static echo, not a second
-   control -- so it's excluded from the shared selector there. */
-.role-pop .adj-badge, .role-pop .verb-badge, .role-pop .particle-chip { cursor: default; margin: 0 6px 0 0; }
-.role-pop .adj-badge::before, .role-pop .verb-badge::before, .role-pop .particle-chip::before { content: none; }
-.adj-badge-i { color: var(--adj-i-ink); background: color-mix(in srgb, var(--adj-i-ink) 14%, var(--paper)); }
-.adj-badge-na { color: var(--adj-na-ink); background: color-mix(in srgb, var(--adj-na-ink) 14%, var(--paper)); }
-.adj-badge-i[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); }
-@media (hover: hover) { .adj-badge-i:hover { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
-@media (hover: none) { .adj-badge-i:active { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
-.adj-badge-na[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); }
-@media (hover: hover) { .adj-badge-na:hover { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
-@media (hover: none) { .adj-badge-na:active { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
-/* 五段/一段/変格 verb-group badge, the same treatment as the adjective badge
-   above: filled for the plain case, outlined (.verb-badge-irr) for the
-   handful of verbs worth a second look -- 切る/帰る (godan despite looking
 
 /* A word's panel (js/vocab/interactions.js openWordPanel): one white
    surface sized to its content -- the word and Done on top, the meaning
@@ -5614,6 +5598,22 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .wp-forms-stack .wp-te th { grid-row: auto; }
 /* The row the panel belongs to stays lit while it's open. */
 .vocab tr.wp-selected td { background: var(--row-hover); }
+/* The popover's own glyph reuses the row badge's sizing rule above but never
+   needs the button reset or hover wash -- it's a static echo, not a second
+   control -- so it's excluded from the shared selector there. */
+.role-pop .adj-badge, .role-pop .verb-badge, .role-pop .particle-chip { cursor: default; margin: 0 6px 0 0; }
+.role-pop .adj-badge::before, .role-pop .verb-badge::before, .role-pop .particle-chip::before { content: none; }
+.adj-badge-i { color: var(--adj-i-ink); background: color-mix(in srgb, var(--adj-i-ink) 14%, var(--paper)); }
+.adj-badge-na { color: var(--adj-na-ink); background: color-mix(in srgb, var(--adj-na-ink) 14%, var(--paper)); }
+.adj-badge-i[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); }
+@media (hover: hover) { .adj-badge-i:hover { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
+@media (hover: none) { .adj-badge-i:active { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
+.adj-badge-na[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); }
+@media (hover: hover) { .adj-badge-na:hover { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
+@media (hover: none) { .adj-badge-na:active { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
+/* 五段/一段/変格 verb-group badge, the same treatment as the adjective badge
+   above: filled for the plain case, outlined (.verb-badge-irr) for the
+   handful of verbs worth a second look -- 切る/帰る (godan despite looking
    ichidan) and 来る (its kanji reading itself changes, 来る/来ます). Explained
    once by the legend (index.html .verb-legend). */
 .verb-badge-godan { color: var(--verb-godan-ink); background: color-mix(in srgb, var(--verb-godan-ink) 14%, var(--paper)); }
@@ -5696,6 +5696,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   mask: var(--ic-img) center / contain no-repeat;
 }
 .ic-speak { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7v4h3l4 3V4L5 7H2Z'/%3E%3Cpath d='M12 6.3a3 3 0 0 1 0 5.4'/%3E%3Cpath d='M14.2 4.3a6 6 0 0 1 0 9.4'/%3E%3C/svg%3E"); }
+.ic-disclose { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E"); }
 .ic-info { --ic-size: 15px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 8.2v4.4' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='5.7' r='.9' fill='black' stroke='none'/%3E%3C/svg%3E"); }
 .ic-add { --ic-size: 14px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v10M4 9h10'/%3E%3C/svg%3E"); }
 .fc-toggle-btn[aria-pressed="true"] .ic-add { --ic-size: 16px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' fill='black'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
@@ -5712,7 +5713,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
 }
 
-.ic-disclose { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E"); }
 .fc-lede { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.5; max-width: 60ch; }
 
 /* The Flashcards sub-tabs are the shared segmented control (see .fc-manage-filters):

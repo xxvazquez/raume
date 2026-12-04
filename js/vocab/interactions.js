@@ -3313,6 +3313,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (panelRow === row) closeWordPanel(); else openWordPanel(row);
         return;
       }
+      if (panel) closeWordPanel();
       const el = event.target.closest && event.target.closest(BADGE_SEL);
       if (el) {
         if (popOwner === el && popPinned) closePop();
@@ -3339,4 +3340,3 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   });
 })();
-      if (panel) closeWordPanel();

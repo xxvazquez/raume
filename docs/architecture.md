@@ -874,12 +874,6 @@ device (`raume-jlpt-filter`, "5,4"). A custom row has no level of its own: at me
 written the same, else of the one read the same when that reading has a
 single level. Puzzles / Games setup carries a `levels` list — none (All)
 or any of "5"…"1" (`wordPool()` filters by the vocab index's `jlpt`; Tricky
-`enNote` is English only. Japanese that helps with a word (a phrase it lives in,
-`infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
-optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a
-kanji's sheet, and never in a flashcard answer. Every kanji in it carries its
-furigana as `{足|た}りる` (consecutive kanji share one: `{三時半|さんじはん}`);
-`validate-vocabulary.js` fails on a bare kanji, or on Japanese in an `enNote`.
 words ignores it; a setup saved with the older single `level` is read as a
 one-item list).
 
@@ -889,6 +883,12 @@ the English in grey on the same line in the tables, under an English prompt or a
 Flashcards, and in parentheses in lists and puzzle clues — it's never part of a
 right answer. Parentheses left in `english` are optional words inside the answer
 itself ("one pair (of shoes)"); answer-checking accepts it with or without them.
+`enNote` is English only. Japanese that helps with a word (a phrase it lives in,
+`infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
+optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a
+kanji's sheet, and never in a flashcard answer. Every kanji in it carries its
+furigana as `{足|た}りる` (consecutive kanji share one: `{三時半|さんじはん}`);
+`validate-vocabulary.js` fails on a bare kanji, or on Japanese in an `enNote`.
 
 A sentence row (Everyday Sentences) adds what the Sentences game plays
 (Grammar's Sentence Patterns table was folded into it on 2026-11-26, ids
