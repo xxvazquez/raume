@@ -5139,8 +5139,12 @@ async function main() {
     const k0 = kgrid();
     check("the Kana tab shows the hiragana gojūon chart, every kana new",
       k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
-    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ い う え お"
-    && document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="kata-yoon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ キュ キョ");
+    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ か さ た な"
+    && document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="kata-yoon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ シュ チョ");
+  check("every group's sample is made of that group's own kana", (() => {
+    const kd = window.RaumeStudy.flashcards.kanaData, all = kd.allItems();
+    return kd.groups().every(g => g.sample && g.sample.split(" ").every(k => all[g.id].some(it => it.kana === k)));
+  })());
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="katakana"]').click();
     check("no Progress list before any kana is practised", !document.querySelector("#fcPanelKana .fc-kana-progress"));
     check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);

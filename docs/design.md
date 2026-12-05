@@ -881,12 +881,13 @@ and Help.
     finger is down (`:active`), as an iOS cell does — except table rows,
     which scroll under the finger. No grey tap-flash box anywhere
     (`-webkit-tap-highlight-color: transparent` on `html`).
-  - The Kana tab's Hiragana and Katakana lists share the row's full width
-    as two equal halves, never two narrow cards beside a blank half. Each
-    group row shows its first kana in grey after its name, cut with an
-    ellipsis.
+  - The Kana tab is one full-width column at every width: the Study now
+    card, the chart, the Hiragana list, the Katakana list, Progress. Each
+    group row is a subtitle row: its name, and under it in grey a sample a
+    teacher would write (あ か さ た な, が ざ だ ば, きゃ しゅ ちょ, a word for
+    sokuon and chōon) -- never wrapped or cut.
   - Above them, the gojūon chart: a `.seg` (Hiragana | Katakana) over one
-    white card, at most 520px wide and lead-aligned. Vowels across and
+    white card, the column's full width. Vowels across and
     consonants down in 12px grey labels; each kana (18px) sits inside a 38px
     state ring, the word rows' ring at chart size (full teal known, half
     teal learning, broken honey tricky, the bare track new). No dot on

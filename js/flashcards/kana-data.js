@@ -73,18 +73,18 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   var ALT_BY_KANA = { "を": ["wo"], "ヲ": ["wo"], "ん": ["nn"], "ン": ["nn"] };
 
   var GROUP_DEFS = [
-    { id: "hira-gojuon", script: "hiragana", label: "Gojūon", src: GOJUON },
-    { id: "hira-dakuten", script: "hiragana", label: "Dakuten", src: DAKUTEN },
-    { id: "hira-handakuten", script: "hiragana", label: "Handakuten", src: HANDAKUTEN },
-    { id: "hira-yoon", script: "hiragana", label: "Yōon", src: YOON },
-    { id: "hira-sokuon", script: "hiragana", label: "Sokuon", src: SOKUON_HIRA, words: true },
-    { id: "kata-gojuon", script: "katakana", label: "Gojūon", src: GOJUON, kata: true },
-    { id: "kata-dakuten", script: "katakana", label: "Dakuten", src: DAKUTEN, kata: true },
-    { id: "kata-handakuten", script: "katakana", label: "Handakuten", src: HANDAKUTEN, kata: true },
-    { id: "kata-yoon", script: "katakana", label: "Yōon", src: YOON, kata: true },
-    { id: "kata-sokuon", script: "katakana", label: "Sokuon", src: SOKUON_KATA, words: true },
-    { id: "kata-choon", script: "katakana", label: "Chōon", src: CHOON_KATA, words: true },
-    { id: "kata-foreign", script: "katakana", label: "Foreign sounds", src: FOREIGN_KATA, extra: true }
+    { id: "hira-gojuon", script: "hiragana", label: "Gojūon", src: GOJUON, sample: "あ か さ た な" },
+    { id: "hira-dakuten", script: "hiragana", label: "Dakuten", src: DAKUTEN, sample: "が ざ だ ば" },
+    { id: "hira-handakuten", script: "hiragana", label: "Handakuten", src: HANDAKUTEN, sample: "ぱ ぴ ぷ ぺ ぽ" },
+    { id: "hira-yoon", script: "hiragana", label: "Yōon", src: YOON, sample: "きゃ しゅ ちょ" },
+    { id: "hira-sokuon", script: "hiragana", label: "Sokuon", src: SOKUON_HIRA, words: true, sample: "きって がっこう" },
+    { id: "kata-gojuon", script: "katakana", label: "Gojūon", src: GOJUON, kata: true, sample: "ア カ サ タ ナ" },
+    { id: "kata-dakuten", script: "katakana", label: "Dakuten", src: DAKUTEN, kata: true, sample: "ガ ザ ダ バ" },
+    { id: "kata-handakuten", script: "katakana", label: "Handakuten", src: HANDAKUTEN, kata: true, sample: "パ ピ プ ペ ポ" },
+    { id: "kata-yoon", script: "katakana", label: "Yōon", src: YOON, kata: true, sample: "キャ シュ チョ" },
+    { id: "kata-sokuon", script: "katakana", label: "Sokuon", src: SOKUON_KATA, words: true, sample: "コップ ベッド" },
+    { id: "kata-choon", script: "katakana", label: "Chōon", src: CHOON_KATA, words: true, sample: "コーヒー ケーキ" },
+    { id: "kata-foreign", script: "katakana", label: "Foreign sounds", src: FOREIGN_KATA, extra: true, sample: "ファ ティ ヴァ" }
   ];
   var DEFAULT_GROUPS = ["hira-gojuon"];
 
@@ -120,11 +120,14 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     return itemCache;
   }
 
-  // Group metadata for the picker (id, label, script, how many items).
+  // Group metadata for the picker (id, label, script, how many items, and
+  // a sample a teacher would write to show what the group is: one kana from
+  // each gojūon row, each dakuten row, three different yōon rows, words
+  // where the group is a sound inside a word).
   function groups() {
     var byId = allItems();
     return GROUP_DEFS.map(function (def) {
-      return { id: def.id, label: def.label, script: def.script, count: byId[def.id].length };
+      return { id: def.id, label: def.label, script: def.script, count: byId[def.id].length, sample: def.sample };
     });
   }
   // The items across a set of group ids, in group order, de-duped by id.
