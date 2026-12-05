@@ -218,7 +218,7 @@ window.RaumeStudy.customVocab = (function () {
         out.skipped.push({ line: idx + 1, raw: line, reason: "the romaji column has Japanese characters in it" });
         return;
       }
-      var parsed = { segments: fp.segments, romaji: pair ? pair.romaji : ro, english: en };
+      var parsed = { segments: fp.segments, romaji: pair ? pair.romaji : ro, english: en, line: idx + 1, raw: line };
       if (pair) parsed.verb = pair.verb;
       out.rows.push(parsed);
     });
@@ -359,10 +359,40 @@ window.RaumeStudy.customVocab = (function () {
     return row;
   }
 
+  // A word is the same word when it's written the same and read the same
+  // (先生 and せんせい stay two words). Built-in rows count too: the dataset
+  // table already holds them beside my own.
+  function wordKey(jp, romaji) {
+    var plain = (jp || []).map(function (seg) { return seg.kanji || seg.text || seg.p || ""; }).join("");
+    return plain + "|" + String(romaji || "").toLowerCase().replace(/\s+/g, "");
+  }
+  function rowKey(r) {
+    var f = r.jp ? r : (r.forms && r.forms[0]) || {};
+    return wordKey(f.jp, f.romaji);
+  }
+  // One flag per parsed row: already in the table, or earlier in the list.
+  function duplicatesIn(tableId, parsedList) {
+    var seen = {};
+    var data = window.RaumeStudy.data;
+    ((data && data.vocabularyTables) || []).forEach(function (t) {
+      if (String(t.id) !== String(tableId)) return;
+      (t.rows || []).forEach(function (r) { seen[rowKey(r)] = true; });
+    });
+    return (parsedList || []).map(function (p) {
+      var k = p && wordKey(p.segments, p.romaji);
+      if (!k || seen[k]) return true;
+      seen[k] = true;
+      return false;
+    });
+  }
+
   // parsedList: [{segments, romaji, english}] from parseFurigana / parseImport.
+  // A word the table already has is left out.
   function addRows(tableId, parsedList) {
     if (!tableExists(tableId)) throw new Error("That table no longer exists.");
     var list = (parsedList || []).filter(function (p) { return p && p.segments && p.romaji && p.english; });
+    var dupe = duplicatesIn(tableId, list);
+    list = list.filter(function (p, i) { return !dupe[i]; });
     if (!list.length) return [];
     var made = list.map(function (p) { return toRow(p, tableId); });
     load().rows = load().rows.concat(made);
@@ -516,7 +546,7 @@ window.RaumeStudy.customVocab = (function () {
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,
     applyToDataset: applyToDataset,
-    addRow: addRow, addRows: addRows, updateRow: updateRow,
+    addRow: addRow, addRows: addRows, duplicatesIn: duplicatesIn, updateRow: updateRow,
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,

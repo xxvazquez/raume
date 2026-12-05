@@ -2561,17 +2561,17 @@ async function main() {
     check("...an English value with a comma survives intact", res.rows.some(r => r.english === "sushi, the rice dish"));
   }
   {
-    const pairs = cvNs.parseImport("帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
-    check("a verb imports with its polite form, its group read from the pair (帰ります: u-verb)", pairs.length === 2
-      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "kaerimasu" && pairs[1].verb.verbClass === "ichidan");
+    const pairs = cvNs.parseImport("踊(おど)る / 踊(おど)ります,odoru / odorimasu,to dance\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
+    check("a verb imports with its polite form, its group read from the pair (踊ります: u-verb)", pairs.length === 2
+      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "odorimasu" && pairs[1].verb.verbClass === "ichidan");
     const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types");
     const made = cvNs.addRow(String(verbsTable.id), pairs[0]);
     const row = verbsTable.rows.find(r => r.id === made.id);
     const vi = window.RaumeStudy.flashcards.vocabIndex, entry = vi.getVocabIndex()[made.id];
     check("...it joins the table as a verb pair with both Verb → form cards, and takes the meaning with or without its to",
-      !!row && row.type === "verb-pair" && row.forms[1].romaji === "kaerimasu" && !!entry
+      !!row && row.type === "verb-pair" && row.forms[1].romaji === "odorimasu" && !!entry
       && vi.directionsForEntry(entry).indexOf("jp-vf") !== -1 && vi.directionsForEntry(entry).indexOf("jp-vn") !== -1
-      && vi.checkAnswer(entry, "jp-en", "go home") && vi.checkAnswer(entry, "jp-en", "to go home"));
+      && vi.checkAnswer(entry, "jp-en", "dance") && vi.checkAnswer(entry, "jp-en", "to dance"));
     cvNs.deleteRow(made.id);
   }
   {
@@ -2629,6 +2629,17 @@ async function main() {
       const tr = document.querySelector('#vocabulary tr[data-vocab-id="' + sensei.id + '"]');
       return row(sensei.id).jlpt === 5 && row(kana.id).jlpt === 5 && !!tr && tr.dataset.jlpt === "5"
         && window.RaumeStudy.flashcards.vocabIndex.getVocabIndex()[sensei.id].jlpt === 5 && !row(made.id);
+    })());
+    check("a word the table already has isn't added twice -- mine, raume's own, or a line repeated in one paste", (() => {
+      const builtIn = vegTable.rows.find(r => !r.__custom && r.type === "word" && r.jp.every(s => !s.kanji || s.kanji.length === 1));
+      const jp = builtIn.jp.map(s => s.kanji ? s.kanji + "(" + s.reading + ")" : s.text).join("");
+      const res = cvNs.parseImport([jp + "," + builtIn.romaji + ",x", "せんせい,Sensei,teacher", "茄(な)子(す),nasu,eggplant", "茄(な)子(す),nasu,eggplant"].join("\n"));
+      const flags = cvNs.duplicatesIn(String(vegTable.id), res.rows);
+      const n = vegTable.rows.length;
+      const added = cvNs.addRows(String(vegTable.id), res.rows);
+      const ok = flags.join() === "true,true,false,true" && added.length === 1 && vegTable.rows.length === n + 1;
+      added.forEach(r => cvNs.deleteRow(r.id));
+      return ok;
     })());
     cvNs.deleteRow(sensei.id);
     cvNs.deleteRow(kana.id);

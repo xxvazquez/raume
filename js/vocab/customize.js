@@ -671,6 +671,11 @@ window.RaumeStudy.customize = (function () {
     if (p.error) { cvFlash = { scope: "add", ok: false, text: p.error }; render(host); return; }
     var tableId = targetId("add");
     cvTarget.add = tableId;
+    if (cv().duplicatesIn(tableId, [p.row])[0]) {
+      cvFlash = { scope: "add", ok: false, text: "Already in this table." };
+      render(host);
+      return;
+    }
     quietly(function () {
       try {
         cv().addRow(tableId, p.row);
@@ -735,6 +740,12 @@ window.RaumeStudy.customize = (function () {
     var res = cv().parseImport(ta.value);
     var tableId = targetId("import");
     cvTarget.import = tableId;
+    var dupe = cv().duplicatesIn(tableId, res.rows);
+    res.rows.forEach(function (r, i) {
+      if (dupe[i]) res.skipped.push({ line: r.line, raw: r.raw, reason: "already in this table", dupe: true });
+    });
+    res.rows = res.rows.filter(function (r, i) { return !dupe[i]; });
+    res.skipped.sort(function (a, b) { return a.line - b.line; });
     quietly(function () {
       var added = 0;
       if (res.rows.length) {
@@ -742,8 +753,11 @@ window.RaumeStudy.customize = (function () {
         catch (err) { cvFlash = { scope: "import", error: err.message }; return; }
       }
       cvFlash = { scope: "import", added: added, skipped: res.skipped };
-      // Leave only the rows that didn't import in the box, ready to fix.
-      if (added) cvImportLeftover = res.skipped.map(function (s) { return s.raw; }).join("\n");
+      // Leave only the rows that need fixing in the box (not the ones the
+      // table already has).
+      if (added || res.skipped.some(function (s) { return s.dupe; })) {
+        cvImportLeftover = res.skipped.filter(function (s) { return !s.dupe; }).map(function (s) { return s.raw; }).join("\n");
+      }
       pendingFocus = ".cv-import-text";
     });
     render(host);

@@ -216,7 +216,7 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 | **A table**          | Tap it for its **Name**, **Icon and colour** (about 165 icons or my own upload, nine muted colours), **Show in Vocabulary** and **Restore original** |
 | **Order**            | **Edit**, then drag a grip (or ↑ / ↓) to move a table or a category; **Done** ends it. Tables run A–Z until I move one; Practice › Library follows |
 | **Add a word**       | To any table. The **Table** picker searches by name or category, recent picks on top |
-| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). Rows that don't parse are listed with the reason |
+| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). A word the table already has is skipped; skipped rows are listed with the reason |
 | **New table**        | Needs an account. Its **Category** is a Vocabulary category or a new one I name      |
 | **Words I've added** | Each table holding my words; tap one to search them, a word to edit or delete it (or swipe it left). Deleting a word has **Undo**; deleting a table asks first |
 
