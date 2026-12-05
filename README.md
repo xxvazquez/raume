@@ -172,7 +172,7 @@ The JLPT level stays out of it: levels are for filtering. Mimetic words
 | **Kanji sheet**  | Tap a tile: each reading with romaji and a speaker, stroke count, radical, an example word, **Words with** it and **Add to flashcards**. **‹ / ›**, a sideways swipe or `←` / `→` step through the table, stopping at either end. The ⓘ beside **Readings** and **Writing** explains each for a beginner |
 | **Stroke order** | The sheet draws the kanji stroke by stroke, each stroke numbered; **Replay** draws it again |
 | **Write it**     | A pad under the drawing: draw each stroke in order. A right stroke snaps clean, a wrong one shakes and counts a miss, three misses show a hint. **Outline** shows the kanji to trace. Then **Again** or **Next kanji**. Practice only |
-| **Known**        | **Mark as known** turns the tile green with a check; the Dashboard counts them. Synced when signed in |
+| **Known**        | **Mark as known** turns the tile teal with a check; the Dashboard counts them. Synced when signed in |
 | **Flashcards**   | Two cards per kanji: meaning (山 → mountain) and one reading in romaji (*yama* or *san*). Kanji stay out of Puzzles |
 
 ### Options
@@ -197,10 +197,10 @@ dot on it means something is off its default.
 | ------------------- | ------------------------------------------------------------------------------------ |
 | **Hold a word**     | Hold a row (or right-click it): **Play**, **Copy**, **Add to flashcards** / **Pause**, **Mark as known**, **Edit**, **Hide row** |
 | **Edit a word**     | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere, flashcard history kept. **Restore original** undoes it |
-| **Known words**     | A small green ring with a dot before the word. Mark them myself, or a word turns green once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
-| **Tricky words**    | A broken honey ring for a word I keep forgetting in flashcards. Known wins over it. A word I'm still learning gets half a green ring, a new one an empty grey ring |
+| **Known words**     | A small teal ring with a dot before the word. Mark them myself, or a word turns teal once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
+| **Tricky words**    | A broken honey ring for a word I keep forgetting in flashcards. Known wins over it. A word I'm still learning gets half a teal ring, a new one an empty grey ring |
 | **Study**           | On a table's screen: the words its filter shows join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
-| **Table rings**     | A small ring on each Vocabulary table's row: known green, tricky amber, learning pale green, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
+| **Table rings**     | A small ring on each Vocabulary table's row: known teal, tricky honey, learning pale teal, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
 | **Hide a row**      | Hold the row, then **Hide row**; **Show all** brings them back                       |
 | **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Flashcards aren't affected (that's Pause table) |
@@ -313,7 +313,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | **Version**          | The deployed commit and its date, at the foot of every page                         |
 | **Report a Problem** | Account menu and foot of Help: where (filled in), what went wrong, an optional screenshot. **My Reports** lists them Open or Fixed; **Copy All Open Reports** copies them as text. Kept in my account when signed in, on this device as a guest |
 
-The **account button** (the person icon; its dot is **green** when synced,
+The **account button** (the person icon; its dot is **teal** when synced,
 **amber** when something is waiting; on a phone only at a section's top, not
 on a screen with a back button) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
@@ -396,13 +396,13 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
   out: `obasan` (aunt) isn't `obāsan` (grandmother).
 - Apostrophes, hyphens, spaces and curly quotes don't matter (`kin'en` /
   `kinen`, `deep fry` / `deep-fry`), nor an English accent (`cafe` / `café`).
+- A number can be typed in words or digits (`eleven` / `11`, `a thousand` /
+  `1,000`).
 - A Japanese keyboard's spellings count — `tu`, `si`, `sya`, `cch`, `nn`,
   `m` before b / p — and the particles は / へ / を take `ha` / `he` / `wo`.
 - Its full-width letters and digits (`ｔａｂｅ`, `３`) count as plain ones,
   in answers and in search alike.
 - Type only the meaning, never its grey note; brackets are optional, and so
-- A number can be typed in words or digits (`eleven` / `11`, `a thousand` /
-  `1,000`).
   is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or
   several together.
@@ -609,8 +609,8 @@ Clues that give the answer away are left out. Nothing is scheduled.
 **Match**, **Listening**, **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. Nothing is
 scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
-- A right answer washes green with a ✓, a wrong one red with a ✕. No sounds,
-  points or confetti.
+- A right answer washes teal with a ✓, a wrong one apricot with a ✕. No
+  sounds, points or confetti.
 - The toolbar shows the count (Match: the clock); under it one progress line,
   a segment a question, fills teal when right first time, apricot when missed.
 - Kanji always carry their furigana.
@@ -674,10 +674,10 @@ or both; **Exercise** picks how:
   takes a ✓ or ✕ where it stands, and a wrong line slides into the right
   order in place. Another natural order counts too, with the table's order
   shown under it.
-- *Particles* — each particle is a circle to fill from six buttons, left to
-  right. Only grammar particles and a question's closing か are blanks, never
+- *Particles* — each particle is a rounded square to fill from six buttons,
+  left to right. Only grammar particles and a question's closing か are blanks, never
   よ / ね / な. Where both は and が are natural, either is right. Once checked,
-  each circle holds the right particle in green, a wrong pick struck through
+  each square holds the right particle in teal, a wrong pick struck through
   in apricot beside it, and one grey line says what each particle does there.
 - *Verb form* — the verb is a blank; pick its form from four, always in the
   same places: present on top, past below, negative on the right. Only the
@@ -732,7 +732,7 @@ I'm on. Cancel leaves the guest cards as they were.
 - **Nothing unsynced is lost** — signing out (or the session ending offline)
   keeps queued changes on this device, hidden from anyone else, until I sign
   in here again.
-- **Sync status** — the account dot is green when synced. Otherwise a chip on
+- **Sync status** — the account dot is teal when synced. Otherwise a chip on
   Practice shows *Syncing N…*, *Offline* or *couldn't sync* with **Sync now**;
   **What's pending?** lists what hasn't reached my account.
 - **Everything follows the account** — every review with its answer time,
