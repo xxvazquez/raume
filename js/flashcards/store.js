@@ -402,21 +402,33 @@ window.RaumeStudy.flashcards.store = (function () {
     saveCache();
     return list;
   }
-  // Study from: the one table Study now draws on, or null for every
-  // flashcard. Kept beside, not in, the card cache, so it never touches a
-  // card; it follows the account with the other preferences (data-ops.js
-  // syncPrefs).
-  // Held in memory too, so the pick still works for the visit where
-  // storage is blocked.
-  var STUDY_FROM_KEY = "raume-flashcards-study-from", studyFromMem = null;
-  function studyFrom() {
-    try { return localStorage.getItem(STUDY_FROM_KEY) || null; } catch (e) { return studyFromMem; }
-  }
-  function setStudyFrom(tableId) {
-    studyFromMem = tableId == null || tableId === "" ? null : String(tableId);
+  // The Dashboard's tables: what its numbers count and Continue studies --
+  // table ids and JLPT levels ("jlpt:5"), together; an empty list is every
+  // table. Kept beside, not in, the card cache, so it never touches a card;
+  // it follows the account with the other preferences (data-ops.js
+  // syncPrefs). The older single Study from pick ("12", "jlpt:5,4") moves
+  // across once. Held in memory too, for a visit where storage is blocked.
+  var DASH_TABLES_KEY = "raume-dashboard-tables", OLD_STUDY_FROM_KEY = "raume-flashcards-study-from", dashTablesMem = [];
+  function dashTables() {
     try {
-      if (studyFromMem == null) localStorage.removeItem(STUDY_FROM_KEY);
-      else localStorage.setItem(STUDY_FROM_KEY, studyFromMem);
+      var raw = localStorage.getItem(DASH_TABLES_KEY);
+      if (raw == null) {
+        var old = localStorage.getItem(OLD_STUDY_FROM_KEY);
+        if (old == null) return dashTablesMem.slice();
+        var m = /^jlpt:(.+)$/.exec(old);
+        setDashTables(m ? m[1].split(",").map(function (n) { return "jlpt:" + n; }) : [old]);
+        localStorage.removeItem(OLD_STUDY_FROM_KEY);
+        return dashTablesMem.slice();
+      }
+      var list = JSON.parse(raw);
+      return Array.isArray(list) ? list.map(String) : [];
+    } catch (e) { return dashTablesMem.slice(); }
+  }
+  function setDashTables(list) {
+    dashTablesMem = (list || []).map(String).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+    try {
+      if (!dashTablesMem.length) localStorage.removeItem(DASH_TABLES_KEY);
+      else localStorage.setItem(DASH_TABLES_KEY, JSON.stringify(dashTablesMem));
     } catch (e) {}
   }
   // Only a *different* user (or none) starts from empty. The same account
@@ -588,7 +600,7 @@ window.RaumeStudy.flashcards.store = (function () {
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
     loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     isTablePaused: isTablePaused, pausedTables: pausedTables, setTablePausedLocal: setTablePausedLocal,
-    studyFrom: studyFrom, setStudyFrom: setStudyFrom,
+    dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,
     defaultKanaFsrs: defaultKanaFsrs, sanitizeKanaFsrs: sanitizeKanaFsrs,

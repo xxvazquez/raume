@@ -1459,7 +1459,7 @@ pushed screen, both ways). Easings: `--ease-standard` for state changes,
 `--ease-out` for things arriving, `--ease-decel` (.2, .8, .2, 1) for things
 that travel, `--ease-spring` (.3, 1.5, .5, 1) for the one small overshoot of
 a right answer or a pop, `--ease-in-out` for a stroke being drawn. Drawn
-sequences (stroke order, the Dashboard rings, the end card's choreography),
+sequences (stroke order, the end card's choreography),
 the spinner and every stagger delay keep their own timing.
 
 **Answer feel** (the games; `answerFeel` in `crosswords.js`, `.fc-fb-*` in
@@ -1518,10 +1518,9 @@ on the grey ground (`.page-flashcards` → `--group-ground`, the same as
 ground — no border, no shadow, no coloured edge bar**, and rows inside a card are
 separated by inset hairlines (`--row-line`). The five sub-tabs are the shared segmented
 control (see "Controls library"), full width on a phone. The dashboard has to
-be scannable at a glance, so it holds only today's work (Laura,
-2026-11-28; it had grown to ~15 cards): `.fc-dash-now` (Today's rings +
-Study now), `.fc-dash-streak`, then — only when they have something —
-Missed today and Leeches (`.fc-dash-today`), and one iOS Settings row,
+be scannable at a glance, so it holds only My learning (`.fc-home`, below),
+then — only when they have something — Missed today and Leeches
+(`.fc-dash-today`), and one iOS Settings row,
 **Stats ›** (`.fc-dash-links`: blue tile, the words-mastered count as its
 quiet value, a chevron). Everything else lives on the pushed **Stats**
 screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
@@ -1553,39 +1552,44 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
-  now card's Today row, a session's bar, Kana and Kanji alike — and every card's
-  one action is Study now's size (40px rounded rectangle)
+  word counts, a session's bar, Kana and Kanji alike — and every card's
+  one action is Continue's size (40px rounded rectangle)
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
-- **"Right now" is Today's rings**, Apple Fitness-style, never a points
-  game: one 120px `<svg role="img">` of three concentric 12px rings, 2px
-  apart — **Review** (blue), **Learn** (green), **Play** (purple) outer to
-  inner, from the `--tile` family — each on a track of its own hue at 18%
-  (22% dark), round caps from 12 o'clock, clockwise; each arc's length is an
-  SVG attribute (`pathLength` 100), never a style. Past 100% a ring laps:
-  the second lap a shade darker (82% with black) with a 1.5px shadow at its
-  cap. Beside it the legend, one entry per ring: the name in its colour
-  (13px semibold), the count under it at 20px in ink and tabular figures
-  ("16/20", "Nothing due", "No new words", "Off"), a small ✓ in the ring's
-  colour once closed — never a colour change for closed. Under them one row
-  (`.fc-now-row`): a grey line — "4 cards to review" / "14 new cards" /
-  "4 to review · 14 new" (reviews and new cards named apart, so it never
-  contradicts Review's "Nothing due") / "Next review in 8
-  minutes" / "All rings closed" / "Nothing due — learn new words or play" —
-  and Study now trailing (disabled in place when there's nothing). On the
-  day's first visit the arcs draw up from nothing (700ms ease-out, 80ms
-  apart outer to inner, a lap after the first); later renders and reduced
-  motion draw them at rest (`raume-rings-shown` holds the date);
-- **The streak strip** (`.fc-dash-streak`, its own white card): an orange
-  flame (`--tile-orange`), the number at 28px semibold and "day streak" in
-  grey — one streak for all study (reviews, kana, a finished puzzle or game);
-  then, under it at every width, this week's seven days, the locale's first day first (Monday
-  when it can't say) — an 11px muted letter over a 14px dot: filled orange
-  studied, a pale orange ring missed, today half-filled until its Review ring
-  closes (its letter in ink), the days ahead the bar track. One grey line
-  under it only when there's news: "Best 21 days · 9 to beat it", or "Your
-  longest streak yet". A run that ended before yesterday shows 0, not the
-  number it reached; the strip wraps under the number on a phone;
+- **My learning** (`.fc-home`): white cards on the ground, colour only in
+  the tiles, numbers, ring and charts (a tinted card faded into the grey).
+  A header row: "My learning" (`--fs-page-title`) over a grey line naming
+  the tables ("All my tables · each word counted once", "Class only", two
+  names, or "4 tables · …"); trailing, the table pop-up — Customize's
+  `.cv-table-btn` (field fill, the table's tile or a list glyph, its name
+  or "3 tables", ⌃⌄) opening the table sheet, multi-select (All tables,
+  JLPT level, Recent, each category; a ✓ per row, Done). It steps out when
+  there's nothing to choose between;
+- **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
+  tables' known colour), Still to learn (slate, the tables' new colour):
+  a 28px tile + name (15px semibold), the number at 28px in a deep shade of
+  its hue, grey "of 480 words", a thin bar of its share in its hue. On a
+  phone one white card of three rows (tile + name left, number and "of …"
+  right, bar under);
+- **Row 2, Today's practice** — a 132px ring (112 on a phone) in the
+  section lilac on a 20% track, "15/38" + "practised" inside; beside it a
+  small grey "Today's practice", "23 still due" at `--fs-page-title`, and
+  "About 8 minutes · from Class and Food"; **Continue** trailing (the tinted
+  primary, as wide as its word; under the text on a phone). Nothing due:
+  "All done for today · More come back tomorrow", no button;
+- **Row 3, one card split down the middle** (a hairline; stacked on a
+  phone) — left, Streak: orange tile, "12 days in a row" (the number at
+  28px), "Longest run: 15 days", this week as seven rounded squares
+  (practised filled orange, today outlined until practised, the rest the
+  bar track), "24 of the last 30 days practised"; "Counts every table"
+  trailing its title while tables are chosen. Right, "Words practised each
+  day": last week's bar (pale lilac) beside this week's (lilac) per day,
+  day letters under, the legend carrying each week's total ("Last week
+  268 · This week 373"). The bars stretch to the height the streak takes,
+  never taller (`preserveAspectRatio="none"`, 88px on a phone);
+- **Row 4** — "Words practised, last 30 days · N in all": thirty squares
+  (15 a row on a phone, 30 wider), the track when nothing, then four steps
+  of lilac up to the busiest day, a Fewer / More key;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
@@ -1610,8 +1614,6 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   only for real news (this week's reviews up 15%+ on last week's, ten or
   more in each; else a new best Match pace this week); never "fewer", never
   an empty card;
-- **Study now** (`.fc-btn-primary`) fills with the deep `--section-strong`
-  lavender — no shadow, it outranks the tinted buttons by fill alone;
 - **stat tiles** — a plain figure over a caption, no edge rule; each caption
   leads with a 12px `--faint` glyph (flame, cards, check, target), as iOS
   Health marks its summary cards — never coloured. The empty dashboard ("No

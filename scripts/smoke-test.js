@@ -4253,19 +4253,33 @@ async function main() {
   console.log("Flashcards: Dashboard with cards but no review history");
   {
     const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
-    check("the Dashboard holds only today's work: the rings and Study now, the streak, then one Stats row -- no journey, awards, charts or Details", (() => {
-      const row = document.getElementById("fcDashStats");
-      return !!dashPanel.querySelector(".fc-dash-now") && !!dashPanel.querySelector(".fc-dash-streak") && !!row
+    check("the Dashboard is My learning: the word counts, Today's practice, the streak beside the week, the last 30 days, then one Stats row -- no journey, awards or Details", (() => {
+      const row = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
+      return !!home && home.querySelector(".fc-home-title").textContent === "My learning"
+        && !!home.querySelector(".fc-home-today") && !!home.querySelector(".fc-home-split .fc-home-streak") && !!home.querySelector(".fc-home-split .fc-home-chart")
+        && !!home.querySelector(".fc-home-month") && !!row
         && row.querySelector(".set-label").textContent.trim() === "Stats" && !!row.querySelector(".set-tile") && !!row.querySelector(".fc-xw-row-chev")
         && /^\d+ (mastered|cards?)$/.test(row.querySelector(".set-value").textContent.trim())
-        && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-viz-card, .fc-trends-card, #fcWordsToReview") && !/Details/.test(dash);
+        && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview, .fc-rings") && !/Details/.test(dash);
     })());
     check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
-    check("Study now is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
-      && !!document.querySelector("#fcPanelDashboard #fcStudyNow.fc-btn-primary"));
-    check("the rings card always carries its line beside Study now", (() => {
-      const line = document.querySelector("#fcPanelDashboard .fc-now-row .fc-rings-line");
-      return !!line && line.textContent.trim().length > 0;
+    check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
+      && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary") && document.getElementById("fcStudyNow").textContent === "Continue");
+    check("three word counts -- Learned, Mastered, Still to learn -- of one total, Learned + Still to learn making it", (() => {
+      const cards = [...dashPanel.querySelectorAll(".fc-home-words .fc-word-stat")];
+      const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
+      const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
+      return cards.map(c => c.querySelector(".fc-home-name").textContent).join("|") === "Learned|Mastered|Still to learn"
+        && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
+        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
+    })());
+    check("Today's practice: a ring read out as practised of the day's words, the words still due and about how long", (() => {
+      const card = dashPanel.querySelector(".fc-home-today"), svg = card && card.querySelector(".fc-home-ring svg[role=img]");
+      return !!svg && /^\d+ of \d+ practised today$/.test(svg.getAttribute("aria-label"))
+        && /practised$/.test(card.querySelector(".fc-home-ring-text").textContent)
+        && /^(\d+ still due|\d+ new words? to start)$/.test(card.querySelector(".fc-home-due").textContent)
+        && /^About \d+ minutes? · from .+$/.test(card.querySelector(".fc-home-today-text .fc-home-sub").textContent)
+        && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
@@ -4273,10 +4287,21 @@ async function main() {
         && st.localDateStr(st.dayBefore(new Date(2026, 2, 30, 0, 30))) === "2026-03-29"
         && st.localDateStr(st.dayBefore(new Date(2026, 0, 1, 12))) === "2025-12-31";
     })());
-    check("the streak is its own strip -- the number, this week as seven days with today marked", (() => {
-      const strip = document.querySelector("#fcPanelDashboard .fc-dash-streak");
-      return !!strip && /^\d+$/.test(strip.querySelector(".fc-streak-num").textContent) && /day streak/.test(strip.textContent)
-        && strip.querySelectorAll(".fc-streak-day").length === 7 && strip.querySelectorAll(".fc-streak-is-today").length === 1;
+    check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
+      const s = dashPanel.querySelector(".fc-home-streak");
+      return !!s && /^\d+$/.test(s.querySelector(".fc-home-num").textContent) && /days? in a row/.test(s.textContent)
+        && /Longest run: \d+ days?/.test(s.textContent) && s.querySelectorAll(".fc-home-day").length === 7
+        && /\d+ of the last 30 days practised/.test(s.textContent) && !s.querySelector(".fc-home-note");
+    })());
+    check("words practised each day: this week beside last, one image, a legend carrying both weeks' totals", (() => {
+      const c = dashPanel.querySelector(".fc-home-chart");
+      return !!c && !!c.querySelector("svg.fc-home-bars[role=img]") && c.querySelectorAll(".fc-home-letters li").length === 7
+        && /^Last week \d+\|This week \d+$/.test([...c.querySelectorAll(".fc-home-legend li")].map(l => l.textContent).join("|"));
+    })());
+    check("the last 30 days: thirty squares in steps, a Fewer / More key", (() => {
+      const m = dashPanel.querySelector(".fc-home-month");
+      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Words practised, last 30 days · \d+ in all$/.test(m.querySelector(".fc-home-label").textContent)
+        && /Fewer.*More/.test(m.querySelector(".fc-home-scale").textContent);
     })());
     check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {
       const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));
@@ -4294,16 +4319,6 @@ async function main() {
       };
       const grid12 = /repeat\(\s*12\s*,/;
       return grid12.test(cols(".fc-stats-grid") || "") && grid12.test(cols(".fc-viz-grid") || "");
-    })());
-    check("the right-now card is Today's rings -- Review, Learn, Play read out as one image, a legend beside them -- with Study now and what it holds on one row", (() => {
-      const card = document.querySelector("#fcPanelDashboard .fc-dash-now");
-      const svg = card && card.querySelector("svg.fc-rings[role=img]");
-      const legend = card ? [...card.querySelectorAll(".fc-rings-legend li")].map(li => li.querySelector(".fc-rings-name").textContent) : [];
-      const row = card && card.querySelector(".fc-now-row");
-      return !!svg && /^Review .+, Learn \d+ of \d+, Play \d+ of 1$/.test(svg.getAttribute("aria-label"))
-        && svg.querySelectorAll(".fc-ring").length === 3 && legend.join("|") === "Review|Learn|Play"
-        && !!row.querySelector("#fcStudyNow") && /^(\d+ to review · \d+ new|\d+ cards? to review|\d+ new cards?)$/.test(row.querySelector(".fc-rings-line").textContent.trim())
-        && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
     document.getElementById("fcDashStats").click();
     const statsText = document.getElementById("fcPanelOverview").textContent;
@@ -4327,59 +4342,94 @@ async function main() {
     check("Back returns to the Dashboard", window.RaumeStudy.flashcards.getActiveTab() === "dashboard" && !!document.getElementById("fcDashStats"));
   }
 
-  console.log("Flashcards: Study from");
+  console.log("Flashcards: the Dashboard's tables");
   {
-    const fcNs = window.RaumeStudy.flashcards;
-    await fcNs.dataOps.addVocabs(["v0001", "v0708"]); // Counters + Counting Things: two tables at least
+    const fcNs = window.RaumeStudy.flashcards, sched = fcNs.scheduling, st = fcNs.store;
+    // Two tables sharing a word: the same word (reading and writing) in both.
+    const idx = fcNs.vocabIndex.getVocabIndex(), byKey = {};
+    const plainWord = e => !e.kanji && !/[?!。？！]/.test(e.jpPlain || "") && !/\s/.test(e.jpPlain || "");
+    Object.keys(idx).forEach(id => { const e = idx[id]; if (plainWord(e)) (byKey[e.wordKey] = byKey[e.wordKey] || []).push(id); });
+    // The shipped tables repeat no word (my class tables do): make one, a
+    // second table's word read as the first's -- a class table's copy.
+    const firstIn = t => Object.keys(idx).find(id => String(idx[id].tableId) === t && plainWord(idx[id]));
+    const tids = [...new Set(Object.keys(idx).map(id => String(idx[id].tableId)))];
+    const pair = [firstIn(tids[1]), firstIn(tids[2])];
+    const twinKey = idx[pair[1]].wordKey;
+    delete byKey[twinKey];
+    idx[pair[1]].wordKey = idx[pair[0]].wordKey;
+    byKey[idx[pair[0]].wordKey] = pair.slice();
+    const tA = String(idx[pair[0]].tableId), tB = String(idx[pair[1]].tableId);
+    const othersOf = (t, n) => Object.keys(idx).filter(id => String(idx[id].tableId) === t && plainWord(idx[id]) && byKey[idx[id].wordKey].length === 1).slice(0, n);
+    await fcNs.dataOps.addVocabs(pair.concat(othersOf(tA, 2), othersOf(tB, 2), ["v0001", "v0708"]));
     fcNs.render();
     await flush();
-    const tables = fcNs.scheduling.studyTables();
-    const pick = () => document.getElementById("fcStudyFrom");
-    check("Study from is a pop-up row over Study now, reading All flashcards, one option per table with cards", tables.length >= 2
-      && !!pick() && pick().closest(".fc-dash-now .fc-study-from") && pick().value === ""
-      && /All flashcards/.test(pick().closest(".fc-study-from").textContent)
-      && pick().querySelectorAll("option").length === tables.length + 1);
-    const one = tables.find(t => t.id === "0");
-    pick().value = one.id;
-    pick().dispatchEvent(new window.Event("change", { bubbles: true }));
-    await flush();
-    const index = fcNs.vocabIndex.getVocabIndex(), cards = fcNs.store.getCache().cards;
-    const queue = fcNs.scheduling.buildQueue(new Date());
-    check("picking a table keeps the choice and builds Study now from that table alone", fcNs.store.studyFrom() === "0"
-      && pick().value === "0" && /Counters/.test(pick().closest(".fc-study-from").textContent)
-      && queue.length > 0 && queue.every(id => String(index[cards[id].vocabId].tableId) === "0"));
-    check("...while the Learn ring still counts every table", fcNs.scheduling.introducibleCount(true) > fcNs.scheduling.introducibleCount());
-    fcNs.store.setStudyFrom("no-such-table");
-    check("a pick whose table has nothing in study reads as every flashcard", fcNs.scheduling.studyScope() === null);
-    pick().value = "";
-    pick().dispatchEvent(new window.Event("change", { bubbles: true }));
-    await flush();
-    check("All flashcards clears it", fcNs.store.studyFrom() === null && pick().value === "");
+    const total = () => parseInt(document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent.slice(3), 10);
+    const sentences = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").map(t => String(t.id)));
+    const counted = e => !e.kanji && !sentences.has(String(e.tableId));
+    const keysIn = scope => {
+      const test = sched.scopeTest(scope), keys = {};
+      sched.studyableCards().forEach(c => { const e = idx[c.vocabId]; if (test(e) && counted(e)) keys[e.wordKey] = true; });
+      return keys;
+    };
+    const openSheet = () => { document.getElementById("fcDashTables").click(); return document.querySelector(".tpick"); };
+    const tick = id => document.querySelector('.tpick .tpick-row[data-id="' + id + '"]').click();
+    const done = async () => { document.querySelector(".tpick .tpick-done").click(); await flush(); };
+    check("the pop-up reads All tables, the line under the title All my tables, each word counted once", st.dashTables().length === 0
+      && /All tables/.test(document.getElementById("fcDashTables").textContent)
+      && document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent === "All my tables · each word counted once");
+    let sheet = openSheet();
+    check("it opens the table sheet: All tables ticked on top, a row per table with cards, Done", !!sheet && !!sheet.querySelector(".tpick-done")
+      && sheet.querySelector('.tpick-row[data-id=""]').getAttribute("aria-pressed") === "true"
+      && sched.studyTables().every(t => !!sheet.querySelector('.tpick-row[data-id="' + t.id + '"]')));
+    tick(tA);
+    await done();
+    const nameA = window.RaumeStudy.tableCustom.nameOf(tA) || idx[pair[0]].tableTitle;
+    const queue = sched.buildQueue(new Date()), cards = st.getCache().cards;
+    check("one table: kept, named on the pop-up and as \"… only\", Continue studies it alone", st.dashTables().join() === tA
+      && document.getElementById("fcDashTables").textContent.indexOf(nameA) !== -1
+      && document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent === nameA + " only"
+      && queue.length > 0 && queue.every(id => String(idx[cards[id].vocabId].tableId) === tA));
+    const nA = total();
+    check("...and the word counts are that table's words", nA === Object.keys(keysIn([tA])).length);
+    sheet = openSheet(); tick(tB); await done();
+    const nB = Object.keys(keysIn([tB])).length;
+    check("two tables sharing a word count it once", st.dashTables().length === 2 && total() === nA + nB - 1
+      && / · each word counted once$/.test(document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent)
+      && /2 tables/.test(document.getElementById("fcDashTables").textContent));
+    check("a table I share a word with marks it mastered in both, studied or not", (() => {
+      const m = sched.masteredVocab([{ vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 }]);
+      return m[pair[0]] === true && m[pair[1]] === true;
+    })());
+    sheet = openSheet(); tick(tA); tick(tB); await done();
+    check("unticking the last is All again, and All counts the shared word once too", st.dashTables().length === 0
+      && total() === Object.keys(keysIn([])).length
+      && total() < new Set(sched.studyableCards().filter(c => counted(idx[c.vocabId])).map(c => c.vocabId)).size);
+    sheet = openSheet();
+    sched.studyTables().forEach(t => tick(t.id));
+    await done();
+    check("ticking every table is All", st.dashTables().length === 0);
+    st.setDashTables(["no-such-table"]);
+    check("a table with nothing in study drops out, and with none left it's every table", sched.studyScope().length === 0);
+    st.setDashTables([]);
     await fcNs.dataOps.addVocabs(["v1406"]); // すごい, an N4 word beside the N5 counters
     fcNs.render();
     await flush();
-    const n4 = pick() && pick().querySelector('option[value="jlpt:4"]');
-    check("Study from offers each JLPT level your cards span", !!n4 && !!pick().querySelector('option[value="jlpt:5"]')
-      && n4.parentElement.getAttribute("label") === "JLPT level");
-    pick().value = "jlpt:4";
-    pick().dispatchEvent(new window.Event("change", { bubbles: true }));
-    await flush();
-    const lvQueue = fcNs.scheduling.buildQueue(new Date());
-    const lvIndex = fcNs.vocabIndex.getVocabIndex(), lvCards = fcNs.store.getCache().cards;
-    check("...and picking N4 builds Study now from N4 words alone", fcNs.scheduling.studyScope() === "jlpt:4"
-      && /N4 words/.test(pick().closest(".fc-study-from").textContent)
-      && lvQueue.length > 0 && lvQueue.every(id => lvIndex[lvCards[id].vocabId].jlpt === 4));
-    const both = pick().querySelector('option[value="jlpt:5,4"]');
-    pick().value = "jlpt:5,4";
-    pick().dispatchEvent(new window.Event("change", { bubbles: true }));
-    await flush();
-    const bothQueue = fcNs.scheduling.buildQueue(new Date());
-    check("...and N5 + N4 together builds it from both levels", !!both && fcNs.scheduling.studyScope() === "jlpt:5,4"
-      && /N5 \+ N4 words/.test(pick().closest(".fc-study-from").textContent)
-      && bothQueue.some(id => lvIndex[lvCards[id].vocabId].jlpt === 4) && bothQueue.some(id => lvIndex[lvCards[id].vocabId].jlpt === 5)
-      && bothQueue.every(id => [5, 4].indexOf(lvIndex[lvCards[id].vocabId].jlpt) !== -1));
-    pick().value = "";
-    pick().dispatchEvent(new window.Event("change", { bubbles: true }));
+    sheet = openSheet();
+    check("the sheet offers each JLPT level my cards span, under JLPT level", !!sheet.querySelector('.tpick-row[data-id="jlpt:4"]')
+      && !!sheet.querySelector('.tpick-row[data-id="jlpt:5"]') && [...sheet.querySelectorAll(".tpick-cat")].some(h => h.textContent === "JLPT level"));
+    tick("jlpt:4"); await done();
+    const lvQueue = sched.buildQueue(new Date()), lvCards = st.getCache().cards;
+    check("...and N4 words builds Continue from N4 words alone", sched.studyScope().join() === "jlpt:4"
+      && /N4 words/.test(document.getElementById("fcDashTables").textContent)
+      && lvQueue.length > 0 && lvQueue.every(id => idx[lvCards[id].vocabId].jlpt === 4));
+    check("the streak counts every table, and says so while tables are chosen", /Counts every table/.test(document.querySelector("#fcPanelDashboard .fc-home-streak").textContent));
+    st.setDashTables([]);
+    window.localStorage.setItem("raume-flashcards-study-from", "jlpt:5,4");
+    window.localStorage.removeItem("raume-dashboard-tables");
+    check("an older Study from pick moves across once", st.dashTables().join() === "jlpt:5,jlpt:4" && window.localStorage.getItem("raume-flashcards-study-from") === null);
+    st.setDashTables([]);
+    idx[pair[1]].wordKey = twinKey;
+    fcNs.render();
     await flush();
   }
 
@@ -4823,29 +4873,28 @@ async function main() {
     tile.click();
     return open && tile.getAttribute("aria-expanded") === "false";
   })());
-  check("the wrap-up has Done at its top right and Keep going (cards left) as its one button, no rings, no inline styles", (() => {
+  check("the wrap-up has Done at its top right and Keep going (cards left) as its one button, no ring, no inline styles", (() => {
     const done = document.querySelector(".fc-session-done");
     const btns = [...done.querySelectorAll(".fc-cta-row .fc-btn")];
-    return !!done.querySelector(".fc-done-top #fcBackToDashboard") && !done.querySelector("svg.fc-rings")
+    return !!done.querySelector(".fc-done-top #fcBackToDashboard") && !done.querySelector(".fc-home-ring")
       && btns.map(b => b.textContent).join("|") === "Keep going" && btns[0].classList.contains("fc-btn-primary")
       && document.querySelectorAll(".fc-session-done [style]").length === 0;
   })());
   document.getElementById("fcBackToDashboard").click();
-  check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector("#fcPanelDashboard .fc-dash-now"));
+  check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector("#fcPanelDashboard .fc-home"));
   await flush(); // the dashboard's async insight + weekly-activity loads
-  check("a review just done shows on the dashboard's rings and today's weekly bar", (() => {
+  check("a review just done shows on the dashboard's week and the Stats screen's weekly bar", (() => {
     // Regression guard for the offline-history merge refactor: the review
     // computation (loadReviewInsights / loadWeeklyActivity) must still count a
     // review the moment it lands. Guest here; the signed-in outbox path adds to
-    // the same computation and needs live verification. The card was new, so
-    // it's the Learn ring that moves.
-    const learn = [...document.querySelectorAll("#fcPanelDashboard .fc-rings-legend li")].find(li => /Learn/.test(li.textContent));
-    const reviewed = parseInt(((learn && learn.querySelector(".fc-rings-val").textContent) || "").split("/")[0], 10) || 0;
+    // the same computation and needs live verification.
+    const line = document.querySelector("#fcPanelDashboard .fc-home-key-this").textContent;
+    const thisWeek = parseInt((/This week (\d+)/.exec(line) || [])[1], 10) || 0;
     fcStats();
     const cols = document.querySelectorAll("#fcPanelOverview .fc-week-col");
     const todayCount = parseInt((cols[cols.length - 1].querySelector(".fc-week-count") || {}).textContent, 10) || 0;
     fcDashboard();
-    return reviewed >= 1 && todayCount >= 1;
+    return thisWeek >= 1 && todayCount >= 1;
   })());
 
   console.log("Flashcards: English -> Writing cards");
@@ -4984,37 +5033,53 @@ async function main() {
     fcStore.saveCache();
   }
 
-  console.log("Flashcards: Today's rings count from a seeded deck");
+  console.log("Flashcards: Today's practice counts words from a seeded deck");
   {
-    const fcStore = window.RaumeStudy.flashcards.store;
-    const fcSched = window.RaumeStudy.flashcards.scheduling;
+    const F = window.RaumeStudy.flashcards, fcStore = F.store, fcSched = F.scheduling;
     const c = fcStore.getCache();
     const saved = { settings: c.settings, day: c.day, cards: c.cards };
     const now = new Date();
     const far = new Date(now.getTime() + 30 * 86400000).toISOString();
-    const card = (id, state, due) => ({ id, vocabId: "v0001", direction: "jp-en", active: true, state, due, stability: state ? 3 : 0, difficulty: 5,
+    const idx = F.vocabIndex.getVocabIndex(), byKey = {};
+    const sentences = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").map(t => String(t.id)));
+    const ok = id => !idx[id].kanji && !sentences.has(String(idx[id].tableId)) && !/\s/.test(idx[id].jpPlain || "");
+    Object.keys(idx).forEach(id => { if (ok(id)) (byKey[idx[id].wordKey] = byKey[idx[id].wordKey] || []).push(id); });
+    const words = Object.values(byKey).filter(ids => ids.length === 1).map(ids => ids[0]);
+    const singles = words.slice(0, 6);
+    const twin = [words[6], words.find(id => String(idx[id].tableId) !== String(idx[words[6]].tableId))];
+    const twinKey = idx[twin[1]].wordKey;
+    idx[twin[1]].wordKey = idx[twin[0]].wordKey; // a class table's copy of the word
+    const card = (id, vocabId, state, due, stability) => ({ id, vocabId, direction: "jp-en", active: true, state, due, stability: stability || (state ? 3 : 0), difficulty: 5,
       scheduled_days: 0, reps: state ? 2 : 0, lapses: 0, learning_steps: 0, last_review: state ? now.toISOString() : null });
     c.settings = Object.assign({}, c.settings, { queue_new_cards_per_day: 4 });
     c.cards = {};
-    // Introduced today (f0), reviewed today (r0, r1), still due today (d0-d2), new (n0-n2).
-    [card("f0", 1, now.toISOString()), card("r0", 2, far), card("r1", 2, far), card("d0", 2, now.toISOString()), card("d1", 2, now.toISOString()),
-      card("d2", 2, now.toISOString()), card("n0", 0, now.toISOString()), card("n1", 0, now.toISOString()), card("n2", 0, now.toISOString())]
+    // W1 practised today and mastered; W2 practised today in one table but
+    // still due in the other (one word: due); W3, W4 due; W5-W7 new.
+    [card("r0", singles[0], 2, far, 30), card("r1", twin[0], 2, far), card("r1b", twin[1], 2, now.toISOString()),
+      card("d0", singles[1], 2, now.toISOString()), card("d1", singles[2], 2, now.toISOString()),
+      card("n0", singles[3], 0, now.toISOString()), card("n1", singles[4], 0, now.toISOString()), card("n2", singles[5], 0, now.toISOString())]
       .forEach(k => { c.cards[k.id] = k; });
     c.day = null;
-    fcSched.bumpNewToday(now, "f0");
-    fcSched.markReviewedToday(now, "r0"); fcSched.markReviewedToday(now, "r1"); fcSched.markReviewedToday(now, "r1");
-    fcSched.markReviewedToday(now, "f0"); // a card met today and seen again is Learn's, not Review's
+    fcSched.markReviewedToday(now, "r0"); fcSched.markReviewedToday(now, "r1");
     fcStore.saveCache();
-    window.RaumeStudy.flashcards.setActiveTab("dashboard");
-    window.RaumeStudy.flashcards.render();
-    const label = (document.querySelector("#fcPanelDashboard svg.fc-rings") || { getAttribute: () => "" }).getAttribute("aria-label");
-    check("Review counts today's due cards cleared of all due today, Learn the new cards met of the day's allowance, Play today's finished games",
-      /^Review 2 of 5, Learn 1 of 4, Play \d+ of 1$/.test(label));
-    check("today's streak dot is half until the Review ring closes",
-      !!document.querySelector("#fcPanelDashboard .fc-streak-is-today.fc-streak-today"));
+    fcStore.setDashTables([]);
+    F.setActiveTab("dashboard");
+    F.render();
+    const label = (document.querySelector("#fcPanelDashboard .fc-home-ring svg") || { getAttribute: () => "" }).getAttribute("aria-label");
+    const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
+    check("Today's practice counts words: one practised, six still due -- a word due in one table is due, not practised", label === "1 of 7 practised today"
+      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "6 still due");
+    check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
+      && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
+    Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
+    F.render();
+    check("nothing due: All done for today, More come back tomorrow, and no Continue",
+      document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "All done for today"
+      && /More come back tomorrow/.test(document.querySelector("#fcPanelDashboard .fc-home-today").textContent) && !document.getElementById("fcStudyNow"));
+    idx[twin[1]].wordKey = twinKey;
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
-    window.RaumeStudy.flashcards.render();
+    F.render();
   }
 
   console.log("Flashcards: the N5 journey -- level, awards, the Awards screen");
@@ -7279,6 +7344,7 @@ async function main() {
     if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
     return ok;
   })());
+  const guestDeck = String(window.RaumeStudy.flashcards.scheduling.studyableCards().length);
   document.getElementById("accountToggle").click();
   const goAccountBtn = document.querySelector('#accountMenu [data-menu-go="account"]');
   check("the account button opens its menu at any width, and a guest's Account row reads Sign in", !document.getElementById("accountMenu").hidden
@@ -7302,12 +7368,12 @@ async function main() {
   check("without an account service set up, Sign in returns to the entry choice instead (it says what's missing)", !document.querySelector(".fc-stats-grid") && !!document.getElementById("fcUseGuest"));
   check("...forgets the guest *preference*...", readLocalStorage("raume-flashcards-mode") !== "guest");
   check("...but never touches the guest data itself", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
-  // Picking guest again finds the same deck: 12 + the three Study from words (4 cards each).
+  // Picking guest again finds the same deck it left.
   document.getElementById("fcUseGuest").click();
   fcStats(); // the last screen left open was Help
   const totalTileAgain = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
   fcDashboard();
-  check("...so choosing guest again picks the same deck back up", totalTileAgain === "24");
+  check("...so choosing guest again picks the same deck back up", totalTileAgain === guestDeck && +guestDeck > 0);
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
 
   console.log("Flashcards: answer checking and vocab index (pure-logic hooks)");

@@ -211,18 +211,31 @@ flowchart LR
   revert — a word paused individually before the table pause is still paused
   individually after. Sign-in unions the two lists (a device's pauses aren't
   dropped).
-- **Study from** (Dashboard) narrows Study now to one table without touching
-  any card: a table id in `raume-flashcards-study-from` (a synced preference, see
-  Preferences below; `store.studyFrom` / `setStudyFrom`, with an in-memory
-  fallback).
-  `scopedCards()` (scheduling.js) filters `studyableCards()` to that table and
-  feeds `readyToStudy`, `buildQueue` and `introducibleCount`; the rings,
-  stats and Library still read everything. `studyScope()` treats a table with
-  nothing left in study as no pick, so a stale id reads as All flashcards.
-  It can also hold JLPT levels — `jlpt:4`, or several as `jlpt:5,4` — their
-  words across every table (`scopeLevels()` parses it, `studyLevels()` lists
-  the levels my cards span; the Dashboard offers each level and the
-  easiest ones together; the vocab index carries each entry's `jlpt`).
+- **The Dashboard's tables** narrow its numbers and Continue without
+  touching any card: a JSON list of table ids and JLPT levels (`jlpt:4`) in
+  `raume-dashboard-tables` (a synced preference, see Preferences below;
+  `store.dashTables` / `setDashTables`, with an in-memory fallback; empty =
+  every table). The older single Study from pick
+  (`raume-flashcards-study-from`, "12" or "jlpt:5,4") moves across once.
+  `scopedCards()` (scheduling.js) filters `studyableCards()` to the union
+  of the chosen tables and levels (`scopeTest()`), and feeds
+  `readyToStudy`, `buildQueue` and `introducibleCount`; stats and Library
+  still read everything. `studyScope()` drops a choice with nothing left in
+  study, so a stale id reads as every table. The pick comes from
+  Customize's table sheet, multi-select (`customize.openTablesSheet`).
+- **One word, once.** Each vocab-index entry carries a `wordKey` (reading
+  `|` written form, the puzzles' key; a kanji row is only itself), so a word
+  in two tables (a class table's copy) is one word in the Dashboard's counts
+  and charts. Mastered is one rule for the tables' rows and rings, the
+  Dashboard and the journey: `scheduling.masteredVocab(cards)` (the meaning
+  card, else every card, in review with stability >= 21 days), extended to
+  the word's copies in other tables.
+- **Dashboard numbers** come from data already kept: word counts from the
+  cards; Today's practice from `readyToStudy`, the day's new-word allowance
+  and today's tracker (`fresh` / `reviewed`), by word; the charts from the
+  review events (`review_logs`, 120 days, plus the outbox; guest
+  `reviewLogs`), each word once a day; the minutes from my average
+  `answer_ms` over the last 200 timed reviews (20 s until there are 20).
 
 ### Class notes
 
@@ -591,7 +604,7 @@ skipped, nothing else stops):
 - **Preferences sync per key** (`dataOps.syncPrefs`), like iCloud's
   key-value store. `SYNCED_PREFS` lists the keys (`raume-answer-kana`,
   `raume-card-seconds`, `raume-kana-seconds`,
-  `raume-flashcards-study-from`, `raume-games-setup`, `raume-jlpt-filter`,
+  `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
   `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`). Each screen still reads and writes its own key;
@@ -928,7 +941,7 @@ country names and their X人 / X語 — set to 5 by hand; every N5 kanji row is
 5. City and sight names, and foods outside the lists, carry no `jlpt`: they
 render as level 0 (`data-jlpt="0"`, "Not on the JLPT lists" in the ⓘ), a
 value every level filter takes like any other — Options, the `n0` token,
-Study from's `jlpt:0`, the games' `levels`, the Dashboard card. Never a
+the Dashboard's `jlpt:0`, the games' `levels`, the Stats JLPT card. Never a
 guessed level. Each
 Everyday Sentences row has a level too: the harder of its grammar point's
 (N4 for casual contractions 〜てる, 〜にします, 〜ことがすき, noun + で as a

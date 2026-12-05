@@ -431,6 +431,14 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       }, []);
       copies.forEach(function (e) { e.englishAnswers = all.slice(); });
     });
+    // The word a row is, wherever it's listed: its reading and its written
+    // form (the puzzles' key), so 雨 in Weather and in a class table are one
+    // word, while 箸 / 橋 (same reading) stay two. A kanji row is only itself.
+    Object.keys(index).forEach(function (id) {
+      var e = index[id];
+      e.wordKey = e.kanji || !e.jpPlain ? "#" + id
+        : String(e.jpReading || "").replace(/^〜/, "").trim() + "|" + e.jpPlain;
+    });
     var bySound = {};
     Object.keys(index).forEach(function (id) {
       var e = index[id];

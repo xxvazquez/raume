@@ -487,14 +487,20 @@ table drops out of reviews until I resume it, and FSRS history is always kept.
 
 ### Dashboard
 
-| Card              | Shows                                                                             |
-| ----------------- | --------------------------------------------------------------------------------- |
-| **Today's rings** | **Review** (due cards done), **Learn** (new cards, of my daily number) and **Play** (a finished puzzle or game), beside how many cards **Study now** holds |
-| **Study from**    | Once my cards span two tables or levels: **All flashcards**, one JLPT level, the easiest levels together (**N5 + N4 words**…), **Words not on the JLPT lists**, or one table. Only Study now follows it |
-| **Streak**        | One streak for all study — a flashcard or kana review, or a finished puzzle or game. Days in a row, this week as seven dots, and my best |
-| **Missed today**  | Only when I've missed a word today; tap one to practise it                        |
-| **Leeches**       | Only when there are any: words forgotten 8+ times, each with *Pause* or *Keep*    |
-| **Stats ›**       | One row to everything else, with how many words I've mastered                     |
+My learning, in words rather than cards. A word in two tables counts once.
+
+| Card                 | Shows                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| **Tables**           | The pop-up by the title: every table, or the tables and JLPT levels I tick. Every number below and **Continue** follow it |
+| **Learned**          | Words studied at least once, of all the words in those tables                  |
+| **Mastered**         | Words whose meaning I'll likely still recall in three weeks                    |
+| **Still to learn**   | Words not studied yet                                                          |
+| **Today's practice** | A ring of words practised today, the words still due, about how long, and **Continue** |
+| **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |
+| **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
+| **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
+| **Leeches**          | Only when there are any: words forgotten 8+ times, each with *Pause* or *Keep* |
+| **Stats ›**          | One row to everything else, with how many words I've mastered                  |
 
 The **Stats** screen:
 
@@ -741,9 +747,9 @@ I'm on. Cancel leaves the guest cards as they were.
   **What's pending?** lists what hasn't reached my account.
 - **Everything follows the account** — every review with its answer time,
   stats, streak, awards and settings, plus preferences (Answer in kana, Time
-  per card, Study from, Options, a game's setup), the newer change winning
-  each one. Only the theme, the icon badge, recent searches and drafts stay
-  on the device.
+  per card, the Dashboard's tables, Options, a game's setup), the newer
+  change winning each one. Only the theme, the icon badge, recent searches
+  and drafts stay on the device.
 - **Nothing is hard-deleted**, except my own words and tables.
 - **Updates itself** — coming back to the app picks up a new deploy and
   reloads at rest, never mid-review, mid-game, mid-note or mid-search.

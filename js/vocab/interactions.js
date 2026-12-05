@@ -748,18 +748,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     return out;
   }
+  // The flashcards' one mastered rule (scheduling.js masteredVocab), so a
+  // row, a table's ring and the Dashboard never disagree.
   function masteredVocab(cards) {
-    const out = {}, all = {}, meaning = {};
-    if (!cards) return out;
-    Object.keys(cards).forEach(function (k) {
-      const c = cards[k];
-      if (!c || !c.active) return;
-      const mature = c.state === 2 && c.stability >= MATURE_DAYS;
-      all[c.vocabId] = (all[c.vocabId] === undefined ? true : all[c.vocabId]) && mature;
-      if (c.direction === 'jp-en') meaning[c.vocabId] = mature;
-    });
-    Object.keys(all).forEach(function (id) { out[id] = id in meaning ? meaning[id] : all[id]; });
-    return out;
+    const sched = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.scheduling;
+    return cards && sched ? sched.masteredVocab(cards) : {};
   }
   function wordKnown(id, mastered) {
     const kk = window.RaumeStudy.knownKanji;

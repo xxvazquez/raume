@@ -492,6 +492,110 @@ window.RaumeStudy.customize = (function () {
     else root.querySelector(".tpick-sheet").focus({ preventScroll: true });
   }
 
+  // The same sheet, several at once (the Dashboard's tables): All tables on
+  // top, then JLPT levels, Recent and each category -- only the tables in
+  // `opts.ids` -- a ✓ per chosen row, and Done to apply. Unticking the last
+  // choice, or ticking every table, is All. `opts.selected`: table ids and
+  // "jlpt:N"; `opts.onDone(list)` gets the new list ([] = All).
+  function levelName(n) { return n ? "N" + n + " words" : "Words not on the JLPT lists"; }
+  function multiRowHtml(id, inner, on) {
+    return '<li><button type="button" class="tpick-row" data-id="' + esc(id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + inner +
+      (on ? '<span class="tpick-check">' + CHECK_GLYPH + "</span>" : "") + "</button></li>";
+  }
+  function openTablesSheet(opts) {
+    var old = document.querySelector(".tpick");
+    if (old) old.remove();
+    var opener = document.activeElement;
+    var allowed = {};
+    (opts.ids || []).forEach(function (id) { allowed[String(id)] = true; });
+    var chosen = {};
+    (opts.selected || []).forEach(function (id) { chosen[String(id)] = true; });
+    var levels = opts.levels || [];
+    function bodyHtml(query) {
+      var q = query.trim().toLowerCase(), out = "", any = false;
+      var none = !Object.keys(chosen).length;
+      if (!q) out += '<ul class="tpick-list tpick-all">' + multiRowHtml("", '<span class="tpick-tile" aria-hidden="true">' + LIST_GLYPH + '</span><span class="tpick-name">All tables</span>', none) + "</ul>";
+      var lv = levels.filter(function (n) { return !q || levelName(n).toLowerCase().indexOf(q) !== -1; });
+      if (lv.length) {
+        any = true;
+        out += '<h3 class="tpick-cat">JLPT level</h3><ul class="tpick-list">' + lv.map(function (n) {
+          return multiRowHtml("jlpt:" + n, '<span class="tpick-tile tpick-level" aria-hidden="true">' + (n ? "N" + n : "–") + '</span><span class="tpick-name">' + esc(levelName(n)) + "</span>", chosen["jlpt:" + n]);
+        }).join("") + "</ul>";
+      }
+      function rows(list) {
+        return '<ul class="tpick-list">' + list.map(function (t) {
+          var id = String(t.id);
+          return multiRowHtml(id, tableTileHtml(t) + '<span class="tpick-name">' + esc(titleOfTable(t)) + "</span>", chosen[id]);
+        }).join("") + "</ul>";
+      }
+      if (!q) {
+        var rec = loadRecent().map(findTable).filter(function (t) { return t && allowed[String(t.id)]; });
+        if (rec.length) out += '<h3 class="tpick-cat">Recent</h3>' + rows(rec);
+      }
+      grouped().forEach(function (g) {
+        var catHit = !!q && g.name.toLowerCase().indexOf(q) !== -1;
+        var list = g.tables.filter(function (t) {
+          return allowed[String(t.id)] && (!q || catHit || titleOfTable(t).toLowerCase().indexOf(q) !== -1);
+        });
+        if (!list.length) return;
+        any = true;
+        out += '<h3 class="tpick-cat">' + esc(g.name) + "</h3>" + rows(list);
+      });
+      if (!any && q) out = '<p class="tpick-empty">No tables match “' + esc(query.trim()) + "”.</p>";
+      return out;
+    }
+    var root = document.createElement("div");
+    root.className = "tpick";
+    root.innerHTML = '<div class="tpick-scrim"></div>' +
+      '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="tpickTitle" tabindex="-1">' +
+      '<div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
+      '<h2 class="tpick-title" id="tpickTitle">' + esc(opts.title || "Tables") + "</h2>" +
+      '<button type="button" class="tpick-cancel tpick-done">Done</button></div>' +
+      '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
+      '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>' +
+      '<div class="tpick-body">' + bodyHtml("") + "</div></div>";
+    document.body.appendChild(root);
+    document.body.classList.add("tpick-open");
+    var body = root.querySelector(".tpick-body");
+    var search = root.querySelector(".tpick-search");
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      root.remove();
+      document.body.classList.remove("tpick-open");
+      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
+    }
+    function done() {
+      var list = Object.keys(chosen);
+      var tablesOn = list.filter(function (id) { return id.indexOf("jlpt:") !== 0; });
+      // Every table ticked (and no level narrowing it) is All.
+      if (tablesOn.length === Object.keys(allowed).length && tablesOn.length === list.length) list = [];
+      tablesOn.forEach(rememberRecent);
+      close();
+      opts.onDone(list);
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    root.querySelector(".tpick-scrim").addEventListener("click", close);
+    root.querySelector(".tpick-cancel").addEventListener("click", close);
+    root.querySelector(".tpick-done").addEventListener("click", done);
+    body.addEventListener("click", function (e) {
+      var row = e.target.closest && e.target.closest(".tpick-row");
+      if (!row) return;
+      var id = row.dataset.id;
+      if (!id) chosen = {};
+      else if (chosen[id]) delete chosen[id];
+      else chosen[id] = true;
+      // Redraw in place: the list keeps its scroll and the tapped row stays put.
+      var y = body.scrollTop;
+      body.innerHTML = bodyHtml(search.value);
+      body.scrollTop = y;
+    });
+    search.addEventListener("input", function () { body.innerHTML = bodyHtml(search.value); body.scrollTop = 0; });
+    search.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); search.blur(); } });
+    if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) search.focus();
+    else root.querySelector(".tpick-sheet").focus({ preventScroll: true });
+  }
+
   // ---- navigation ---------------------------------------------------------
   function push(v, id) {
     stack.push({ v: v, id: id, y: window.scrollY || 0 });
@@ -945,5 +1049,5 @@ window.RaumeStudy.customize = (function () {
     render(host);
   }
 
-  return { render: render, open: open };
+  return { render: render, open: open, openTablesSheet: openTablesSheet, tableTileHtml: function (t) { return tableTileHtml(t); }, levelName: levelName };
 })();

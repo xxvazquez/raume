@@ -119,10 +119,13 @@ window.RaumeStudy.flashcards.views = (function () {
       '</ul>' +
       '<h3 class="help-head">Dashboard</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Rings</span><span class="help-desc">Review: today’s due cards done. Learn: new cards, of my daily number. Play: one game or puzzle.</span></li>' +
-      '<li><span class="help-term">Study now</span><span class="help-desc">Starts today’s due reviews and new cards; the number is how many.</span></li>' +
-      '<li><span class="help-term">Study from</span><span class="help-desc">All flashcards, one JLPT level’s words or several together (N5 + N4), the words not on the JLPT lists, or one table. Study now follows it; the rings still count everything.</span></li>' +
-      '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied: a review, kana, or a finished puzzle or game. The dots are this week.</span></li>' +
+      '<li><span class="help-term">Tables</span><span class="help-desc">The pop-up beside My learning: every table, or the ones I tick (tables, JLPT levels). Every number and Continue follow it.</span></li>' +
+      '<li><span class="help-term">Learned</span><span class="help-desc">Words I’ve studied at least once. A word in two tables is one word.</span></li>' +
+      '<li><span class="help-term">Mastered</span><span class="help-desc">Words whose meaning I’ll likely still recall in three weeks; a miss takes one back.</span></li>' +
+      '<li><span class="help-term">Still to learn</span><span class="help-desc">Words I haven’t studied yet.</span></li>' +
+      '<li><span class="help-term">Today’s practice</span><span class="help-desc">Words practised today, of those due today and the day’s new words. Continue studies the rest.</span></li>' +
+      '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied anything — a review, kana, a puzzle or game — whatever tables are chosen.</span></li>' +
+      '<li><span class="help-term">Words each day</span><span class="help-desc">This week’s bars beside last week’s, and the last 30 days as squares: each word once a day.</span></li>' +
       '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
       '<li><span class="help-term">Leeches</span><span class="help-desc">Words forgotten 8+ times after learning. Pause, or Keep studying.</span></li>' +
       '<li><span class="help-term">Stats</span><span class="help-desc">Everything else: my progress, awards and every chart.</span></li>' +

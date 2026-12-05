@@ -125,43 +125,78 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       return !!entry && !store.isTablePaused(entry.tableId);
     });
   }
-  // Study from (Dashboard): the tables with cards in study, and the cards
-  // Study now draws on -- one table's, or every one's. A choice whose table
-  // has nothing left in study (deleted, paused, every word archived) reads
-  // as every flashcard, so Study now never goes quiet over a stale pick.
-  // Only what a session holds follows it; the rings, stats and Library
-  // still count everything I've studied.
+  // The Dashboard's tables (store.dashTables): the tables with cards in
+  // study, and the cards its numbers and Continue draw on -- the chosen
+  // tables' and levels' together, or every one's. A choice whose table has
+  // nothing left in study (deleted, paused, every word archived) drops out,
+  // and with none left it reads as every table, so Continue never goes
+  // quiet over a stale pick.
   function studyTables() {
     var index = vidx.getVocabIndex(), has = {};
     studyableCards().forEach(function (card) { has[String(index[card.vocabId].tableId)] = true; });
     return (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return has[String(t.id)]; })
       .map(function (t) { return { id: String(t.id), title: t.title, category: t.category || "" }; });
   }
-  // Or JLPT levels' words, across every table -- one ("jlpt:4") or several
-  // ("jlpt:5,4"): the levels my cards in study have, easiest first.
+  // Or JLPT levels' words, across every table: the levels my cards in
+  // study have, easiest first.
   function studyLevels() {
     var index = vidx.getVocabIndex(), has = {};
     studyableCards().forEach(function (card) { has[index[card.vocabId].jlpt || 0] = true; });
     return [5, 4, 3, 2, 1, 0].filter(function (n) { return has[n]; });   // 0: not on the JLPT lists
   }
-  // "jlpt:5,4" -> [5, 4]; null for a table id.
-  function scopeLevels(id) {
-    var m = /^jlpt:([0-5](?:,[0-5])*)$/.exec(id || "");
-    return m ? m[1].split(",").map(Number) : null;
+  // "jlpt:4" -> 4; null for a table id.
+  function scopeLevel(id) {
+    var m = /^jlpt:([0-5])$/.exec(id || "");
+    return m ? Number(m[1]) : null;
   }
   function studyScope() {
-    var id = store.studyFrom();
-    if (!id) return null;
-    var lv = scopeLevels(id);
-    if (lv) return lv.some(function (n) { return studyLevels().indexOf(n) !== -1; }) ? id : null;
-    return studyTables().some(function (t) { return t.id === id; }) ? id : null;
+    var tables = studyTables().map(function (t) { return t.id; }), levels = studyLevels();
+    return store.dashTables().filter(function (id) {
+      var lv = scopeLevel(id);
+      return lv != null ? levels.indexOf(lv) !== -1 : tables.indexOf(id) !== -1;
+    });
+  }
+  // A test for one vocab entry: is it in the Dashboard's tables?
+  function scopeTest(scope) {
+    var ids = scope || studyScope();
+    if (!ids.length) return function () { return true; };
+    var tables = {}, levels = {};
+    ids.forEach(function (id) { var lv = scopeLevel(id); if (lv != null) levels[lv] = true; else tables[id] = true; });
+    return function (entry) { return !!entry && (tables[String(entry.tableId)] || levels[entry.jlpt || 0]) === true; };
   }
   function scopedCards() {
-    var cards = studyableCards(), id = studyScope();
-    if (!id) return cards;
-    var index = vidx.getVocabIndex(), lv = scopeLevels(id);
-    if (lv) return cards.filter(function (card) { return lv.indexOf(index[card.vocabId].jlpt) !== -1; });
-    return cards.filter(function (card) { return String(index[card.vocabId].tableId) === id; });
+    var cards = studyableCards(), ids = studyScope();
+    if (!ids.length) return cards;
+    var index = vidx.getVocabIndex(), inScope = scopeTest(ids);
+    return cards.filter(function (card) { return inScope(index[card.vocabId]); });
+  }
+  // Mastered, one rule everywhere (the tables' rows and rings, the
+  // Dashboard, the journey): a word's meaning card (Japanese -> English;
+  // without one, every card it has) in review with a stability of three
+  // weeks or more -- FSRS: likely still recalled after 21 days. A miss
+  // sends a card back to relearning, so a word failed today never counts.
+  // One word in two tables is mastered when either copy is. `cards`: an
+  // id-keyed map or a list; only active cards count. The ids, as a set.
+  var MASTERED_DAYS = 21;
+  function masteredVocab(cards) {
+    var out = {}, all = {}, meaning = {};
+    if (!cards) return out;
+    var list = Array.isArray(cards) ? cards : Object.keys(cards).map(function (k) { return cards[k]; });
+    list.forEach(function (c) {
+      if (!c || !c.active) return;
+      var mature = c.state === 2 && (c.stability || 0) >= MASTERED_DAYS;
+      all[c.vocabId] = (all[c.vocabId] === undefined ? true : all[c.vocabId]) && mature;
+      if (c.direction === "jp-en") meaning[c.vocabId] = mature;
+    });
+    var index = vidx.getVocabIndex(), byKey = {};
+    Object.keys(all).forEach(function (id) {
+      if (!(id in meaning ? meaning[id] : all[id])) return;
+      out[id] = true;
+      if (index[id]) byKey[index[id].wordKey] = true;
+    });
+    // ...and its twins in other tables, studied or not.
+    Object.keys(index).forEach(function (id) { if (!out[id] && byKey[index[id].wordKey]) out[id] = true; });
+    return out;
   }
   // Leeches: words I keep forgetting. A card "lapses" each time a card I'd
   // already learned is rated Again, so a high count means the word isn't
@@ -222,7 +257,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // (Anki calls this the learn-ahead limit). A review card's interval is in
   // days, so it is ready all of the day it falls due, not only from the
   // hour of yesterday's review -- otherwise a card reviewed at 9pm isn't
-  // back until 9pm, and a morning session can't clear what the Review ring
+  // back until 9pm, and a morning session can't clear what the Dashboard
   // counts as due today.
   var LEARN_AHEAD_MS = 20 * 60 * 1000;
   function endOfDay(now) {
@@ -254,7 +289,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // todayNew/bumpNew), reset the first time a new day sees a bump.
   // It also keeps which cards were introduced (`fresh`) and which were
   // reviewed (`reviewed`, cards already past new) today, by id -- the
-  // Dashboard's Review and Learn rings count off them.
+  // Dashboard's Today's practice counts off them.
   function todayNewCount(now) {
     var day = getCache().day;
     return day && day.date === localDateStr(now) ? day.count : 0;
@@ -275,7 +310,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // Today's tracker is kept per device; signed in, the account's own review
   // log says what every device studied today. Folded in (union) so two
-  // devices share one daily new-card allowance and one set of rings.
+  // devices share one daily new-card allowance and one Today's practice.
   function mergeToday(now, freshIds, reviewedIds) {
     var day = today(now);
     freshIds.forEach(function (id) { if (day.fresh.indexOf(id) === -1) day.fresh.push(id); });
@@ -319,8 +354,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // How many new cards could be introduced right now (see introducible) --
   // what the Dashboard counts, so its numbers match what Study now holds.
-  // `all` counts past Study from (the Learn ring is the whole day's).
-  function introducibleCount(all) { return introducible(all ? studyableCards() : scopedCards()).length; }
+  function introducibleCount() { return introducible(scopedCards()).length; }
   function buildQueue(now) {
     var c = getCache();
     var allowance = Math.max(0, c.settings.queue_new_cards_per_day - todayNewCount(now));
@@ -361,7 +395,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     getScheduler: getScheduler, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards, leechWords: leechWords,
-    studyTables: studyTables, studyLevels: studyLevels, scopeLevels: scopeLevels, studyScope: studyScope, scopedCards: scopedCards,
+    studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
+    masteredVocab: masteredVocab, introducible: introducible,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
     endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed,
     readyToStudy: readyToStudy, buildQueue: buildQueue, introducibleCount: introducibleCount, computeStats: computeStats,
