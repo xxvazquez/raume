@@ -809,9 +809,12 @@ Installable and offline-capable once visited.
   screen it calls `registration.update()`; a new worker takes over at once
   (`skipWaiting` + `clients.claim`), and on `controllerchange` the page
   reloads -- only within 15 s of coming back and only at rest (no study
-  focus mode, note editor, open `role="dialog"` or focused field), else it
-  waits for the next return. The first install's `controllerchange` is
-  ignored. `js/pull-refresh.js` (touch) stays as the manual reload.
+  focus mode, note editor, open `role="dialog"`, focused field or a search
+  with text on any page), else it waits for the next return. The first
+  install's `controllerchange` is ignored. The check and the reload live on
+  `RaumeStudy.appUpdate` so the flashcards smoke test drives them with a
+  stand-in service worker. `js/pull-refresh.js` (touch) stays as the manual
+  reload.
 - App icons and the favicon are generated from `brand/logo.png` (the master icon:
   the raume mark -- Fuji, the sun, clouds and a wave -- on a white 1024px
   square) by `scripts/generate-icons.py`: 192/512 PWA icons, maskable
