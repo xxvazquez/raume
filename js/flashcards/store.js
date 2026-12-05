@@ -472,7 +472,10 @@ window.RaumeStudy.flashcards.store = (function () {
   // the original single key; signed in this is a read-through copy of the
   // kana_cards table plus its own offline review outbox. The card values are
   // keyed "<kanaId>|<direction>" and carry the FSRS fields plus, when signed
-  // in, the server row's `id` (for the review-log foreign key).
+  // in, the server row's `id` (for the review-log foreign key). `times` holds
+  // each kana's last three right-answer times in ms, by kana id: reading
+  // speed, kept on this device only (the kana_cards rows have no place for
+  // it, and a refresh from the account leaves it alone).
   // -----------------------------------------------------------------------
   var KANA_GUEST_KEY = "raume-kana-v1";
   var KANA_CACHE_KEY = "raume-kana-cache-v1";
@@ -497,7 +500,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyKanaCache(userId) {
-    return { v: 1, userId: userId || null, groups: KANA_DEFAULT_GROUPS.slice(), dirs: { k2r: true, r2k: true }, fsrs: defaultKanaFsrs(), cards: {}, day: null, logsOutbox: [] };
+    return { v: 1, userId: userId || null, groups: KANA_DEFAULT_GROUPS.slice(), dirs: { k2r: true, r2k: true }, fsrs: defaultKanaFsrs(), cards: {}, day: null, logsOutbox: [], times: {} };
   }
   function validateKanaCache(raw) {
     if (!raw || typeof raw !== "object" || !raw.cards || typeof raw.cards !== "object") return null;
@@ -508,7 +511,8 @@ window.RaumeStudy.flashcards.store = (function () {
       groups: Array.isArray(raw.groups) ? raw.groups.filter(function (g) { return typeof g === "string"; }) : KANA_DEFAULT_GROUPS.slice(),
       dirs: d, fsrs: sanitizeKanaFsrs(raw.fsrs), cards: raw.cards,
       day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0 } : null,
-      logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : []
+      logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : [],
+      times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {}
     };
   }
   function kanaCacheKey() { return isGuestMode() ? KANA_GUEST_KEY : KANA_CACHE_KEY; }

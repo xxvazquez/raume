@@ -112,7 +112,10 @@ flowchart LR
   signed in, every server fetch also reads today's `review_logs` (`state` 0 =
   a new card introduced) and folds them in (`mergeToday`, a union), so two
   devices share one allowance and one set of rings. Kana's own tracker is
-  still device-local.
+  still device-local, and so is its `times` (each kana's last three
+  right-answer times in ms, by kana id: the review card's suggested rating
+  and the Dashboard's reading speed; a refresh from the account leaves it
+  alone).
 - On first sign-in, guest progress is seeded up **once** — unless the account
   already has cards, in which case the account wins and guest data is ignored.
 - **Table customisations** (names / icons / order) follow the same pattern (an

@@ -44,6 +44,26 @@ window.RaumeStudy.flashcards.kana = (function () {
   // isn't recall. Its old |r2k cards stay in storage, just never dealt.)
   var DIR = "k2r";
 
+  // Reading speed. A kana I recognise on sight is learned; one I have to
+  // work out is still being learned, even when the answer comes out right.
+  // So the time from the kana appearing to Check picks which rating Return
+  // takes: fast is Easy, steady is Good, slow is Hard (wrong is always
+  // Again), and every button stays one tap away. The marks are a teacher's:
+  // about a second to see the kana plus typing time per romaji letter (a
+  // phone keyboard included), so きゃ and きって get longer than あ. A card left
+  // in the background, or open past MAX_MS, has no time and stays on Good.
+  var FAST_S = 1.2, FAST_PER_LETTER = 0.3, SLOW_S = 3, SLOW_PER_LETTER = 0.6, MAX_MS = 30000;
+  function speedRating(item, ms) {
+    var n = item.romaji.length, s = ms / 1000;
+    if (s <= FAST_S + FAST_PER_LETTER * n) return "Easy";
+    return s <= SLOW_S + SLOW_PER_LETTER * n ? "Good" : "Hard";
+  }
+  function median(list) {
+    var a = list.slice().sort(function (x, y) { return x - y; }), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function secondsLabel(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
   // -----------------------------------------------------------------------
   // Store access -- the cache lives in store.js (guest vs signed-in keys,
   // validation, the same-pageview in-memory fallback). load() hands back the
@@ -154,7 +174,7 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   function startSession() {
     var queue = buildQueue(new Date());
-    session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: Date.now() };
+    session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: Date.now(), times: [] };
     rerender();
   }
   function endSession() {
@@ -209,6 +229,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     session.userAnswer = input.value;
     session.correct = checkKana(unit.item, input.value);
     session.checked = true;
+    var ms = session.shownAt != null && !session.timeVoid ? Date.now() - session.shownAt : null;
+    session.answerMs = ms != null && ms <= MAX_MS ? ms : null;
+    session.pick = !session.correct ? "Again" : session.answerMs != null ? speedRating(unit.item, session.answerMs) : "Good";
     var base = load().cards[cardKey(unit.item, unit.dir)] || newCard(new Date());
     session.preview = previewRatings(getScheduler(fsrs()), base, new Date());
     // Update in place so the answer field keeps focus (a phone keyboard stays
@@ -235,6 +258,13 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (prev && prev.id) card.id = prev.id; // keep the server row id across reviews
     s.cards[key] = card;
     if (!prev) bumpNew(s, now);
+    // A right answer's time joins the kana's last three (the Dashboard's
+    // reading speed), whichever rating I took.
+    if (session.correct === true && session.answerMs != null) {
+      s.times = s.times || {};
+      s.times[unit.item.id] = (s.times[unit.item.id] || []).concat(Math.round(session.answerMs)).slice(-3);
+      session.times.push(session.answerMs);
+    }
     // Signed in: queue the review for Supabase (guest mode keeps no outbox --
     // its local cache is the record). Same offline-safe pattern as the vocab
     // cards: apply locally now, sync when we can.
@@ -261,6 +291,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     session.correct = null;
     session.userAnswer = "";
     session.preview = null;
+    session.answerMs = null;
+    session.pick = null;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.
     if (session.done || session.index >= session.queue.length || !advanceReviewCard()) rerender();
@@ -379,7 +411,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     return '<div class="fc-rating-row' + (missed ? " fc-rating-row-missed" : "") + '">' +
       RATING_NAMES.map(function (name) {
         var pr = session.preview[name];
-        return '<button type="button" class="fc-rating-btn" data-rating="' + name.toLowerCase() + '">' +
+        return '<button type="button" class="fc-rating-btn' + (name === session.pick ? " fc-rating-pick" : "") + '" data-rating="' + name.toLowerCase() + '">' +
           '<span class="fc-rating-name">' + name +
           '</span><span class="fc-rating-interval">' + pr.intervalLabel + "</span></button>";
       }).join("") + "</div>";
@@ -465,6 +497,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     var dyn = shell.querySelector(".fc-review-dynamic");
 
     if (!session.checked) {
+      // The clock starts once per card, when its kana first shows.
+      if (session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; }
       input.classList.remove("fc-answer-locked");
       if (form) form.classList.remove("fc-answer-form-checked");
       dyn.innerHTML = "";
@@ -484,13 +518,14 @@ window.RaumeStudy.flashcards.kana = (function () {
       (item.english ? '<div class="fc-stage-meaning">' + esc(item.english) + "</div>" : "");
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
-      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml, window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim()))) +
+      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml, window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim())) +
+        (session.correct && session.answerMs != null ? ' <span class="fc-stage-time">· ' + secondsLabel(session.answerMs) + "</span>" : "")) +
       ratingRowHtml(session.correct === false) +
       "</div>";
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
     if (resultEl) resultEl.setAttribute("aria-label",
-      (session.correct ? "Correct." : "Not quite.") +
+      (session.correct ? "Correct" + (session.answerMs != null ? " in " + secondsLabel(session.answerMs) : "") + "." : "Not quite.") +
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " Answer: " + expected + "." + (item.english ? " English: " + item.english + "." : ""));
     dyn.querySelectorAll(".fc-rating-btn").forEach(function (btn) {
@@ -519,7 +554,8 @@ window.RaumeStudy.flashcards.kana = (function () {
       doneId: "fcKanaBack",
       noun: "kana",
       sub: session.done && reviewed ? "Ended early" : "",
-      stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }] : [],
+      stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }]
+        .concat(session.times.length ? [{ tile: "teal", glyph: "speed", value: secondsLabel(median(session.times)), label: "a kana" }] : []) : [],
       items: items.map(function (it) { return { html: esc(it.kana), romaji: it.romaji, missed: session.missed[it.id] }; }),
       primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcKanaMore">Keep going</button>' : ""
     });
@@ -535,7 +571,8 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   // Review keyboard shortcuts, mirroring the vocabulary review flow: Enter /
   // Space check (Space passes through while the field is focused), then Enter
-  // takes the highlighted rating (Good when right, Again when wrong) and 1-4
+  // takes the highlighted rating (by reading speed when right, Again when
+  // wrong) and 1-4
   // pick any. Only fires on the Kana tab with a live session.
   document.addEventListener("keydown", function (event) {
     if (!session || document.body.dataset.activePage !== "flashcards") return;
@@ -559,11 +596,17 @@ window.RaumeStudy.flashcards.kana = (function () {
       if (event.key === "Enter" || (event.key === " " && !typing)) { event.preventDefault(); submitCheck(); }
       return;
     }
-    var idx = event.key === "Enter" ? (session.correct === false ? 0 : 2) : ["1", "2", "3", "4"].indexOf(event.key);
+    var idx = event.key === "Enter" ? Math.max(0, RATING_NAMES.indexOf(session.pick)) : ["1", "2", "3", "4"].indexOf(event.key);
     if (idx === -1) return;
     event.preventDefault();
     var btn = document.querySelector('#fcPanelKana .fc-rating-btn[data-rating="' + RATING_NAMES[idx].toLowerCase() + '"]');
     if (btn) btn.click();
+  });
+
+  // Leaving the app mid-card stops that card's clock for good: the time it
+  // shows would be the time away, not the reading.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && session && !session.checked) session.timeVoid = true;
   });
 
   // The Dashboard's Kana card: the chosen groups' progress and what a
@@ -604,6 +647,27 @@ window.RaumeStudy.flashcards.kana = (function () {
     });
     return p;
   }
+  // Reading speed, for the Dashboard's Kana card: each timed kana's usual
+  // time (the median of its last three right answers), the typical one
+  // across them, and the kana still slow by the same marks the ratings use,
+  // slowest first.
+  function speed() {
+    var times = load().times || {}, all = kanaData.allItems(), per = [], seen = {};
+    Object.keys(all).forEach(function (g) {
+      all[g].forEach(function (it) {
+        var t = times[it.id];
+        if (seen[it.id] || !Array.isArray(t) || !t.length) return;
+        seen[it.id] = true;
+        per.push({ item: it, ms: median(t) });
+      });
+    });
+    if (!per.length) return null;
+    return {
+      ms: median(per.map(function (p) { return p.ms; })), timed: per.length,
+      slow: per.filter(function (p) { return speedRating(p.item, p.ms) === "Hard"; })
+        .sort(function (a, b) { return b.ms - a.ms; }).map(function (p) { return p.item; })
+    };
+  }
   // Both scripts' basic kana together: the Kana tab's bar and line, and
   // Stats' Kana practised.
   function basicProgress() {
@@ -613,7 +677,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
   return {
     renderKana: renderKana, clearSession: clearSession, summary: summary,
-    toStudyCount: function (now) { return buildQueue(now || new Date()).length; }, scriptProgress: scriptProgress, basicProgress: basicProgress,
+    toStudyCount: function (now) { return buildQueue(now || new Date()).length; }, scriptProgress: scriptProgress, basicProgress: basicProgress, speed: speed,
     // Local dates of each kana card's latest review: the Dashboard's week
     // dots count them as study days.
     studyDays: function () {
@@ -623,7 +687,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
-      checkKana: checkKana, buildQueue: buildQueue,
+      checkKana: checkKana, buildQueue: buildQueue, speedRating: speedRating,
       setGroup: setGroup
     }
   };

@@ -97,7 +97,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<h3 class="help-head">Reviewing</h3>' +
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. It shows in a grey box, ✓ or ✕ and what I typed under it.</span></li>' +
-      '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong. Again comes back later in the session.</span></li>' +
+      '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong (kana go by reading speed). Again comes back later in the session.</span></li>' +
       '<li><span class="help-term">End session</span><span class="help-desc">Every rating is already saved; this just stops early.</span></li>' +
       '<li><span class="help-term">Several meanings</span><span class="help-desc">Any one counts, or several together: grandfather, old man.</span></li>' +
       '<li><span class="help-term">Plurals</span><span class="help-desc">Don’t matter, and nor does a or the: grape for grapes, bananas for banana.</span></li>' +
@@ -142,6 +142,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Chart</span><span class="help-desc">The gojūon, vowels across, consonants down. Each kana\'s ring is how it stands: full known, half learning, broken tricky, empty new.</span></li>' +
       '<li><span class="help-term">Groups</span><span class="help-desc">Gojūon, dakuten, handakuten, yōon and sokuon, for each script. Katakana adds chōon (ー) and foreign sounds (ファ, ティ).</span></li>' +
       '<li><span class="help-term">Answering</span><span class="help-desc">See a kana, type its reading in romaji. A miss shows the kana I read beside it.</span></li>' +
+      '<li><span class="help-term">Speed</span><span class="help-desc">The time to answer shows after a right one. Read on sight, Return takes Easy; steady, Good; slow, Hard.</span></li>' +
       '<li><span class="help-term">Progress</span><span class="help-desc">Its own FSRS schedule and settings, separate from word cards. A new kana comes back once more the same day, then days apart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Puzzles</h3>' +
