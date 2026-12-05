@@ -952,7 +952,7 @@ and Help.
   (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
   selected one on the neutral `--tab-select` highlight in its section tint),
   and Help, Customize, Appearance and Account as the same rows at its foot;
-  the account menu opens beside the Account row. Masthead and `#siteNav`
+  the account menu opens just above the Account row. Masthead and `#siteNav`
   share the frame's first grid column, so the markup is the phone's; nothing
   sits above the pages, so the search bar pins at the very top
   (`--nav-h: 1px`). A study session, a puzzle or the note editor hides the

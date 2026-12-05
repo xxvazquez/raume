@@ -8200,8 +8200,9 @@ button.fc-done-tile:active { opacity: .7; }
   .masthead-right .masthead-gear.active { background: var(--tab-select); }
   .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
   .masthead-account-dot { top: 10px; right: auto; left: 22px; }
-  /* The account row is the last one, so its menu opens upward beside it. */
-  .masthead > .account-menu { top: auto; bottom: 12px; right: auto; left: calc(100% + 8px); }
+  /* The account row is the last one, so its menu opens straight above it,
+     lined up with the row's leading edge (12px padding + 44px row + 6px). */
+  .masthead > .account-menu { top: auto; bottom: 62px; right: auto; left: 12px; }
   .site-nav {
     grid-row: 1; grid-column: 1; align-self: start;
     position: sticky; top: 66px; z-index: 50; margin: 66px 0 0;
