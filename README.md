@@ -120,7 +120,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
-| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, the filter, **⋯** and **Study** on one row and a progress bar under it once I've studied some of it. The filter picks **All**, **New** or **Tricky**, with their counts. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
+| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, a search field, the filter, **⋯** and **Study** on one row (the search under it on a phone) and a progress bar under it once I've studied some of it. The search narrows just that table, matching like the main search; the filter picks **All**, **New** or **Tricky**, with their counts. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
 | **Back to top**     | Tap the section I'm on to scroll to the top; tap again to go to its start                         |
 | **URL**             | Follows the view (`#kanji`, `#table-15`, `#notes/journal`, `#practice/games`, `#practice/stats`…), so any view can be bookmarked and a reload lands back on it |
 
@@ -200,7 +200,7 @@ dot on it means something is off its default.
 | **Edit a word**     | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere, flashcard history kept. **Restore original** undoes it |
 | **Known words**     | A small teal ring with a dot before the word. Mark them myself, or a word turns teal once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
 | **Tricky words**    | A broken honey ring for a word I keep forgetting in flashcards. Known wins over it. A word I'm still learning gets half a teal ring, a new one an empty grey ring |
-| **Study**           | On a table's screen: the words its filter shows join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
+| **Study**           | On a table's screen: the words its filter and search show join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
 | **Table rings**     | A small ring on each Vocabulary table's row: known teal, tricky honey, learning pale teal, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
 | **Hide a row**      | Hold the row, then **Hide row**; **Show all** brings them back                       |

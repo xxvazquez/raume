@@ -1842,6 +1842,24 @@ async function main() {
     window.RaumeStudy.vocab.refreshTableScreen();
     return hidden && window.getComputedStyle(row).display !== "none";
   })());
+  check("its search narrows only that table's rows, marks the hit, feeds Study, and a miss shows the empty state", (() => {
+    const s = document.querySelector('.table-section[data-table="' + advId + '"]');
+    const field = s.querySelector(":scope > .section-head > .tscreen-search input");
+    if (!field) return false;
+    const rows = [...s.querySelectorAll("tbody tr[data-vocab-id]")];
+    const shown = () => rows.filter(tr => window.getComputedStyle(tr).display !== "none");
+    const word = window.RaumeStudy.vocab.tableRows(advId)[0].english.split(",")[0].trim();
+    field.value = word;
+    window.RaumeStudy.vocab.refreshTableScreen();
+    const narrowed = shown().length >= 1 && shown().length < rows.length && !!s.querySelector("tbody mark.search-hit")
+      && window.RaumeStudy.vocab.screenStudyIds(s).length === shown().length && / found$/.test(s.querySelector(".tscreen-sub").textContent);
+    field.value = "zzzq";
+    window.RaumeStudy.vocab.refreshTableScreen();
+    const none = shown().length === 0 && !document.getElementById("searchEmpty").hidden && s.querySelector(".tscreen-study").disabled;
+    field.value = "";
+    window.RaumeStudy.vocab.refreshTableScreen();
+    return narrowed && none && shown().length === rows.length && document.getElementById("searchEmpty").hidden && !s.querySelector("tbody mark.search-hit");
+  })());
   const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;
   window.dispatchEvent(new window.Event("popstate"));

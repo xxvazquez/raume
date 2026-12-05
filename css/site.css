@@ -1401,7 +1401,7 @@ main.app:focus { outline: none; }
    card. A pushed screen has one bar on top, so the search bar and the
    phone's account button step out. */
 #vocabulary .tscreen-back, #vocabulary .tscreen, #vocabulary .tscreen-filter,
-#vocabulary .tscreen-sub, #vocabulary .tscreen-study { display: none; }
+#vocabulary .tscreen-sub, #vocabulary .tscreen-study, #vocabulary .tscreen-search { display: none; }
 @media screen {
   body.table-screen .vocab-toolbar,
   body.table-screen #screenTitle,
@@ -1409,7 +1409,7 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open.cat-folded { display: block; }
   body.table-screen #vocabulary .table-section.screen-open { background: none; padding: 0; box-shadow: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head {
-    position: static; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+    position: static; display: grid; grid-template-columns: auto max-content minmax(0, max-content) minmax(140px, 1fr) auto;
     align-items: center; column-gap: 12px; min-height: 44px;
     margin: 0 0 10px; padding: 0; background: none; box-shadow: none;
   }
@@ -1421,9 +1421,19 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back {
     display: inline-flex; grid-area: 1 / 1; min-height: 44px; margin: 0 0 0 -5px;
   }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; margin: 0; min-width: 0; }
+  /* The name keeps its width before the count and the search give way;
+     only a very long name of my own ends in "…". */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; margin: 0; min-width: 0; max-width: 40vw; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 1 / 3; min-width: 0; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 4; align-items: center; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 5; align-items: center; }
+  /* Search this table: the reference search's field in the row's free
+     width, held to a field's length, as Notes' search sits in its row. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-search {
+    display: flex; grid-area: 1 / 4; justify-self: end; max-width: 320px;
+  }
+  /* Nothing found: the empty state stands where the rows were. */
+  body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
+  #vocabulary tbody tr.tsearch-out { display: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-filter,
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
@@ -8387,9 +8397,13 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   }
   body.table-screen #vocabulary .tscreen-back-label { display: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back { grid-area: 1 / 1 / 3 / 2; padding-right: 6px; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; max-width: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { grid-area: 2 / 2; align-self: start; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 3 / 3 / 4; gap: 4px; }
+  /* The search takes its own row under the title, inside the glass bar. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-search {
+    grid-area: 3 / 1 / 4 / 4; justify-self: stretch; max-width: none; margin: 6px 0 4px;
+  }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }
   /* The small title clears the back label and the trailing buttons. */
   body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }

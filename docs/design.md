@@ -694,7 +694,11 @@ and Help.
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
   and only that table shows, under one toolbar row: "‹ Vocabulary", the
   name (`--fs-card-heading`, 600) with a grey line beside it saying what
-  shows ("18 words · all new", "New · 12 words"), then trailing a filter
+  shows ("18 words · all new", "New · 12 words", "3 found"), then
+  **Search this table** -- the reference search's white field in the
+  row's free width (140-320px; the name keeps its width first, the grey
+  line gives way), its own full-width row under the title on a phone --
+  then trailing a filter
   glyph (as in Mail and Photos) opening All / New / Tricky with their
   counts and one tick (the glyph fills in the tint while a filter is on),
   the table's ⋯, and **Study** -- the toolbar's glyphs in the tint. Under
@@ -706,7 +710,10 @@ and Help.
   toolbar's size (34px, a game's Check). No large title, no rows of
   their own for the count or Study: the rows start right under it. A
   pushed screen has one bar on top: the search bar and the phone's account
-  button step out until Back. The rows are one
+  button step out until Back. The table's search matches as the reference
+  search does but only hides rows, in the table's own order, marking the
+  hits; nothing found shows the same "No Results" empty state where the
+  rows were, and Study practises what's found. Back clears it. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the

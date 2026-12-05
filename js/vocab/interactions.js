@@ -474,8 +474,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!s) return false;
     screenSection = null;
     document.body.classList.remove('table-screen');
-    s.classList.remove('screen-open');
+    s.classList.remove('screen-open', 'tsearch-none');
     delete s.dataset.stateFilter;
+    // The search is this visit's: the table comes back whole.
+    const find = s.querySelector(':scope > .section-head .tscreen-search');
+    if (find && find.querySelector('input').value) {
+      find.querySelector('input').value = '';
+      find.classList.remove('has-value');
+      if (vocab.tableSearch) vocab.tableSearch(s, '');
+    }
+    const empty = document.getElementById('searchEmpty');
+    if (empty && !document.body.classList.contains('is-searching')) empty.hidden = true;
     if (!document.body.classList.contains('expand-all-mode')) collapseSection(s);
     document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]').forEach(function (x) {
       x.classList.remove('page-hidden');
@@ -501,13 +510,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function screenRows(section) {
     return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
   }
-  // The words Study practises: the rows the filter shows.
+  // The words Study practises: the rows the filter and the search show.
   vocab.screenStudyIds = function (section) {
     const f = section.dataset.stateFilter || 'all';
-    return screenRows(section).filter(function (tr) { return f === 'all' || rowState(tr) === f; })
+    return screenRows(section).filter(function (tr) { return (f === 'all' || rowState(tr) === f) && !tr.classList.contains('tsearch-out'); })
       .map(function (tr) { return tr.dataset.vocabId; });
   };
   const SCREEN_BAR_PARTS = ['known', 'tricky', 'learning'];
+  const SEARCH_GLYPH = '<svg class="search-icon" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   function refreshTableScreen() {
     const section = screenSection;
     if (!section) return;
@@ -528,7 +538,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       btn.type = 'button';
       btn.className = 'fc-btn fc-btn-primary tscreen-study';
       head.querySelector(':scope > .controls').appendChild(btn);
+      // Search this table: the reference search's field, in the toolbar
+      // row's free width (its own row under it on a phone).
+      const find = document.createElement('label');
+      find.className = 'search-box tscreen-search';
+      find.innerHTML = SEARCH_GLYPH + '<input type="search" placeholder="Search this table" aria-label="Search this table" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
+        '<button type="button" class="clear-search tscreen-search-clear" aria-label="Clear search">×</button>';
+      head.querySelector(':scope > .controls').before(find);
     }
+    // The search narrows the rows first; the filter, its counts and the
+    // bar still describe the whole table.
+    const findInput = head.querySelector('.tscreen-search input');
+    const found = vocab.tableSearch ? vocab.tableSearch(section, findInput.value) : -1;
+    findInput.parentNode.classList.toggle('has-value', found !== -1);
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
     screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
     // An empty bar says nothing "all new" doesn't: it waits for a first review.
@@ -555,14 +577,48 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // the title says what I'm looking at.
     const fb = section.querySelector('.tscreen-filter .section-menu-btn');
     if (fb) fb.classList.toggle('filter-on', f !== 'all');
-    const shown = f === 'all' ? n.total : n[f];
+    let shown = f === 'all' ? n.total : n[f];
+    if (found !== -1) shown = vocab.screenStudyIds(section).length;
     const words = shown + (shown === 1 ? ' word' : ' words');
-    head.querySelector('.tscreen-sub').textContent = f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
+    head.querySelector('.tscreen-sub').textContent = found !== -1 ? (f === 'all' ? '' : names[f] + ' · ') + shown + ' found'
+      : f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
+    // Nothing found: the reference search's empty state, where the rows were.
+    const empty = document.getElementById('searchEmpty');
+    section.classList.toggle('tsearch-none', found !== -1 && !shown);
+    if (empty) {
+      empty.hidden = !(found !== -1 && !shown);
+      if (!empty.hidden) document.getElementById('searchEmptyTitle').textContent = 'No Results for “' + findInput.value.trim() + '”';
+    }
     const study = head.querySelector('.tscreen-study');
     study.textContent = 'Study';
     study.disabled = !shown;
   }
   vocab.refreshTableScreen = refreshTableScreen;
+  // Typing narrows as I go (at most once a frame); Escape or × clears.
+  let findQueued = false;
+  document.addEventListener('input', function (e) {
+    if (!screenSection || !e.target.closest || !e.target.closest('.tscreen-search')) return;
+    if (findQueued) return;
+    findQueued = true;
+    const run = function () { if (!findQueued) return; findQueued = false; refreshTableScreen(); };
+    requestAnimationFrame(run);
+    setTimeout(run, 100); // a hidden tab pauses frames
+  });
+  function clearTableFind(focus) {
+    const field = screenSection && screenSection.querySelector('.tscreen-search input');
+    if (!field) return;
+    field.value = '';
+    refreshTableScreen();
+    if (focus) field.focus(); else field.blur();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('.tscreen-search') && (e.key === 'Escape' || e.key === 'Enter')) {
+      if (e.key === 'Escape') clearTableFind(false); else e.target.blur();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.tscreen-search-clear')) { e.preventDefault(); clearTableFind(true); }
+  });
   document.addEventListener('click', function (e) {
     const t = e.target.closest && e.target.closest('.tscreen-back, .tscreen-filter [data-sfilter]');
     if (!t || !screenSection) return;
@@ -1949,11 +2005,43 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (table && table.classList.contains('is-sorted')) vocab.unsortTable(table);
     }
 
+    // What a query is matched as: as typed, folded romaji, kana, the
+    // singular of an English plural -- shared by the reference search and
+    // a table's own search (tableSearch).
+    function normQuery(raw) {
+      // An iPhone keyboard types a curly apostrophe (o’clock); the tables use '.
+      return window.RaumeStudy.kanaRomaji.foldWidth(raw).trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
+    }
+    function queryParts(mq) {
+      const kr = window.RaumeStudy.kanaRomaji;
+      const latin = /^[a-z0-9 '\-āīūēōâîûêô~]+$/.test(mq);
+      const qx = {
+        expanded: expandMacronsForSearch(mq),
+        // Folded romaji, from three letters on (one or two letters folded
+        // would match far too much).
+        folded: latin && mq.replace(/[\s'-]/g, '').length >= 3 ? kr.foldRomaji(mq) : '',
+        // Folding changed more than case, breaks and macrons (see rankRow).
+        foldedWhole: latin && kr.foldRomaji(mq) !== mq.replace(/[\s'-]/g, '')
+          .replace(/[āâ]/g, 'a').replace(/[īî]/g, 'i').replace(/[ūû]/g, 'u').replace(/[ēê]/g, 'e').replace(/[ōô]/g, 'o'),
+        kana: /[\u3040-\u30ff]/.test(mq) ? toHiragana(mq) : '',
+        // "bananas" / "a banana" -> "banana", tried on the English only
+        // when the query as typed finds nothing there.
+        singular: latin ? window.RaumeStudy.shared.singularEnglish(mq) : ''
+      };
+      if (qx.singular === mq) qx.singular = '';
+      else if (qx.singular) { warmIndex(); if (englishMeanings.has(mq)) qx.singular = ''; }
+      // A single Latin letter only matches words that start with it: "t"
+      // appearing anywhere matches most of the page, which is noise to read
+      // and hundreds of rows to lay out on a phone. One kana or kanji (水)
+      // still matches anywhere -- it's a real search on its own.
+      const prefixOnly = mq.length === 1 && /[a-z0-9]/.test(mq);
+      return { qx, prefixOnly };
+    }
+
     let preSearch = null;
     let lastSearchRows = 0;
     function runSearch(typed) {
-      // An iPhone keyboard types a curly apostrophe (o’clock); the tables use '.
-      const q = window.RaumeStudy.kanaRomaji.foldWidth(input.value).trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
+      const q = normQuery(input.value);
       // "n4" in the query, as a word of its own, is a level token ("n0":
       // words not on the JLPT lists): results
       // are that JLPT level's rows -- every one of them on its own ("n5"),
@@ -1986,28 +2074,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const activeSection = document.body.dataset.activeSection || 'vocabulary';
       let totalRows = 0, totalTables = 0;
       const sectionOrder = [];
-      const kr = window.RaumeStudy.kanaRomaji;
-      const latin = /^[a-z0-9 '\-āīūēōâîûêô~]+$/.test(mq);
-      const qx = {
-        expanded: expandMacronsForSearch(mq),
-        // Folded romaji, from three letters on (one or two letters folded
-        // would match far too much).
-        folded: latin && mq.replace(/[\s'-]/g, '').length >= 3 ? kr.foldRomaji(mq) : '',
-        // Folding changed more than case, breaks and macrons (see rankRow).
-        foldedWhole: latin && kr.foldRomaji(mq) !== mq.replace(/[\s'-]/g, '')
-          .replace(/[āâ]/g, 'a').replace(/[īî]/g, 'i').replace(/[ūû]/g, 'u').replace(/[ēê]/g, 'e').replace(/[ōô]/g, 'o'),
-        kana: /[\u3040-\u30ff]/.test(mq) ? toHiragana(mq) : '',
-        // "bananas" / "a banana" -> "banana", tried on the English only
-        // when the query as typed finds nothing there.
-        singular: latin ? window.RaumeStudy.shared.singularEnglish(mq) : ''
-      };
-      if (qx.singular === mq) qx.singular = '';
-      else if (qx.singular) { warmIndex(); if (englishMeanings.has(mq)) qx.singular = ''; }
-      // A single Latin letter only matches words that start with it: "t"
-      // appearing anywhere matches most of the page, which is noise to read
-      // and hundreds of rows to lay out on a phone. One kana or kanji (水)
-      // still matches anywhere -- it's a real search on its own.
-      const prefixOnly = mq.length === 1 && /[a-z0-9]/.test(mq);
+      const { qx, prefixOnly } = queryParts(mq);
       const hide = { japanese: isHidden('japanese'), furigana: isHidden('furigana'), english: isHidden('english') };
 
       highlighted.forEach(clearHighlights);
@@ -2201,12 +2268,49 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (!document.body.classList.contains('is-searching') && vocab.syncTableIndexActive) vocab.syncTableIndexActive();
     }
     vocab.refreshSearch = function () { if (input.value.trim()) runSearch(); };
+    // A table's own search (its screen's field): the same matching as the
+    // reference search, but it only narrows this table's rows, in their
+    // own order, and marks the hits. Returns how many rows match, or -1
+    // with nothing typed. Rows are matched to the data by id, as
+    // showResults does.
+    vocab.tableSearch = function (section, raw) {
+      const tbody = section.querySelector('tbody');
+      highlighted.forEach(tr => { if (section.contains(tr) || !tr.isConnected) { clearHighlights(tr); highlighted.delete(tr); } });
+      const mq = normQuery(raw || '');
+      if (!mq) {
+        tbody.querySelectorAll('tr.tsearch-out').forEach(tr => tr.classList.remove('tsearch-out'));
+        return -1;
+      }
+      const { qx, prefixOnly } = queryParts(mq);
+      const hide = { japanese: isHidden('japanese'), furigana: isHidden('furigana'), english: isHidden('english') };
+      const hits = new Map();
+      vocab.tableRows(section.dataset.table).forEach(data => {
+        const hit = rankRow(infoFor(data), mq, qx, prefixOnly, hide);
+        if (hit.rank === null) return;
+        const k = data.id || '';
+        if (!hits.has(k)) hits.set(k, []);
+        hits.get(k).push(hit);
+      });
+      let n = 0;
+      [...tbody.rows].sort(byOriginalIndex).forEach(tr => {
+        const list = hits.get(tr.dataset.vocabId || '');
+        const hit = list && list.length ? list.shift() : null;
+        tr.classList.toggle('tsearch-out', !hit);
+        if (!hit) return;
+        highlightRow(tr, hit, mq);
+        if (!tr.matches('.row-hidden, .level-out')) n++;
+      });
+      return n;
+    };
     vocab.clearSearchQuery = function () {
       if (input.value) { input.value = ''; runSearch(); }
     };
     // The `/` shortcut needs a vocabulary section on screen -- search only
     // lives there.
     vocab.focusSearch = function () {
+      // On a table's screen, / searches that table.
+      const own = screenSection && screenSection.querySelector('.tscreen-search input');
+      if (own && document.body.classList.contains('table-screen')) { own.focus(); return; }
       if (document.body.dataset.activePage === 'flashcards') showSection('vocabulary');
       input.scrollIntoView({ block: 'nearest' });
       input.focus();

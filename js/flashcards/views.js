@@ -956,8 +956,8 @@ window.RaumeStudy.flashcards.views = (function () {
     }
   });
 
-  // Study on a Vocabulary table's screen: the words its filter
-  // shows join my flashcards if they aren't in yet (a paused word stays
+  // Study on a Vocabulary table's screen: the words its filter and
+  // search show join my flashcards if they aren't in yet (a paused word stays
   // paused), then Practice opens on a round of them.
   document.addEventListener("click", async function (event) {
     var btn = event.target.closest && event.target.closest(".tscreen-study");
