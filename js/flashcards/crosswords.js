@@ -868,11 +868,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function matchBestKey(p) { return setupKey(p.placements.length); }
   // The fastest whole game logged on these words (a game ended early never
-  // counts), or null.
-  function bestTime(key) {
+  // counts), or null. A puzzle's best is one solved without a hint.
+  function bestTime(key, mode) {
     var runs = window.RaumeStudy.flashcards.puzzleRuns, best = null;
-    (runs ? runs.live("match") : []).forEach(function (r) {
-      if (r.setup === key && !r.ended && (best === null || r.ms < best)) best = r.ms;
+    (runs ? runs.live(mode || "match") : []).forEach(function (r) {
+      if (r.setup === key && !r.ended && !r.help && (!mode || r.mode === mode) && (best === null || r.ms < best)) best = r.ms;
     });
     return best;
   }
@@ -1019,9 +1019,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function missedListHtml(title, rows) {
     return rows.length ? '<h3 class="help-head fc-wc-chain-head">' + esc(title) + '</h3><ul class="fc-ls-missed">' + rows.join("") + "</ul>" : "";
   }
-  // A finished game's buttons: Play again (new words), and Stats.
-  function doneActionsHtml(againId) {
-    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary" id="' + againId + '">Play again</button>' +
+  // A finished game's buttons: Play again (New puzzle for a puzzle) with
+  // new words, and Stats.
+  function doneActionsHtml(againId, label) {
+    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary" id="' + againId + '">' + (label || "Play again") + "</button>" +
       '<button type="button" class="fc-btn" id="fcDoneStats">Stats</button></div>';
   }
   function bindDoneActions(againId) {
@@ -4024,9 +4025,34 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function solved(n, pieces) {
       if (solve.done) return;
       solve.done = true;
-      if (solve.help >= pieces) return;
-      recordRun({ mode: state.mode, n: n, ms: Date.now() - solve.start, help: solve.help,
-        setup: setupKey(p.placements.length), missed: Object.keys(solve.missed) });
+      var ms = Date.now() - solve.start, key = setupKey(p.placements.length);
+      var counted = solve.help < pieces, best = bestTime(key, state.mode);
+      if (counted) recordRun({ mode: state.mode, n: n, ms: ms, help: solve.help, setup: key, missed: Object.keys(solve.missed) });
+      showSolved(ms, counted, !solve.help && best !== null && ms < best);
+    }
+    // Solved: the game's finish card -- the time, the words and the help
+    // I needed, New puzzle and Stats -- where the clue bar was, the solved
+    // grid left under it to look over. Hint and Check have nothing left
+    // to do.
+    function showSolved(ms, counted, isBest) {
+      var n = p.placements.length, h = solve.help;
+      var helpText = !h ? "no hints" : h + (wordsearch ? (h === 1 ? " word" : " words") : (h === 1 ? " letter" : " letters")) + " revealed";
+      var current = panel.querySelector(".fc-xw-current");
+      if (current) current.hidden = true;
+      ["fcXwHint", "fcXwCheck"].forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = true; });
+      if (document.activeElement && panel.contains(document.activeElement)) document.activeElement.blur();
+      var card = document.createElement("div");
+      card.className = "fc-mt-done fc-mt-finish fc-xw-done";
+      card.setAttribute("role", "status");
+      card.innerHTML = '<p class="fc-mt-done-time">' + formatClock(ms) + "</p>" +
+        (isBest ? '<p class="fc-mt-badge">' + STAR_ICON + "New best</p>" : "") +
+        '<p class="fc-mt-done-meta">Solved · ' + n + (n === 1 ? " word" : " words") + " · " + helpText + "</p>" +
+        (counted ? "" : '<p class="fc-mt-done-note">Every ' + (wordsearch ? "word" : "square") + " was revealed, so it isn’t counted.</p>") +
+        doneActionsHtml("fcXwAgain", "New puzzle");
+      panel.querySelector(".fc-xw-puzzle").before(card);
+      countUpClock(card.querySelector(".fc-mt-done-time"), ms);
+      bindDoneActions("fcXwAgain");
+      card.scrollIntoView({ block: "nearest" });
     }
     // Save as PDF: the sheet drawn by puzzle-pdf.js, answer key last.
     function savePdf() {

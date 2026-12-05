@@ -5424,7 +5424,7 @@ async function main() {
     const blob = pdf.pdfFromJpegs([{ bytes: new Uint8Array([255, 216, 255, 217]), width: 1680, height: 2376 }, { bytes: new Uint8Array([255, 216, 255, 217]), width: 2376, height: 1680 }]);
     return blob.type === "application/pdf" && blob.size > 400;
   })());
-  check("a crossword solved by hand goes to the Dashboard's log once; a revealed one never does", (() => {
+  check("a crossword solved by hand goes to the Dashboard's log once and ends on the finish card (time, Solved, New puzzle + Stats, the clue bar and Check stood down); a revealed one does neither", (() => {
     const runs = window.RaumeStudy.flashcards.puzzleRuns;
     const before = runs.all().filter(r => r.mode === "crossword").length;
     // Same grid, a fresh attempt: a redraw keeps a puzzle in play, so the
@@ -5436,11 +5436,19 @@ async function main() {
     document.getElementById("fcXwCheck").click();
     document.getElementById("fcXwCheck").click();
     const after = runs.all().filter(r => r.mode === "crossword");
+    const card = document.querySelector("#fcPanelCrosswords .fc-xw-done");
+    const cardOk = !!card && card.nextElementSibling.classList.contains("fc-xw-puzzle")
+      && /^\d+:\d\d\.\d$/.test(card.querySelector(".fc-mt-done-time").textContent)
+      && /^Solved · \d+ words · no hints$/.test(card.querySelector(".fc-mt-done-meta").textContent)
+      && card.querySelector(".fc-btn-primary").textContent === "New puzzle" && !!card.querySelector("#fcDoneStats")
+      && document.querySelector("#fcPanelCrosswords .fc-xw-current").hidden && document.getElementById("fcXwCheck").disabled
+      && document.querySelectorAll("#fcPanelCrosswords .fc-xw-done").length === 1;
     fresh();
     document.getElementById("fcXwReveal").click();
     document.getElementById("fcXwCheck").click();
     const last = after[after.length - 1];
-    return after.length === before + 1 && last.help === 0 && last.n > 0
+    return after.length === before + 1 && last.help === 0 && last.n > 0 && cardOk
+      && !document.querySelector("#fcPanelCrosswords .fc-xw-done")
       && runs.all().filter(r => r.mode === "crossword").length === before + 1;
   })());
 
@@ -5717,6 +5725,19 @@ async function main() {
   document.getElementById("fcXwReveal").click();
   check("Reveal puzzle marks every word", wsCount() === xw.state.puzzle.placements.length + " / " + xw.state.puzzle.placements.length
     && document.getElementById("fcWsCount").classList.contains("fc-ws-count-done") && document.querySelectorAll("#fcPanelCrosswords .fc-ws-found").length === xw.state.puzzle.placements.length);
+  check("a revealed word search ends on no card; finding every word by hand ends on the finish card, Hint stood down", (() => {
+    const revealed = !document.querySelector("#fcPanelCrosswords .fc-xw-done");
+    xw.state.puzzle = Object.assign({}, xw.state.puzzle);
+    window.RaumeStudy.flashcards.render();
+    xw.state.puzzle.placements.forEach(pl => {
+      const first = wsCell(pl.row, pl.col);
+      first.focus(); wsKey(first, "Enter");
+      wsKey(wsCell(pl.row + pl.dr * (pl.length - 1), pl.col + pl.dc * (pl.length - 1)), "Enter");
+    });
+    const card = document.querySelector("#fcPanelCrosswords .fc-xw-done");
+    return revealed && !!card && /^Solved · \d+ words? · no hints$/.test(card.querySelector(".fc-mt-done-meta").textContent)
+      && document.getElementById("fcXwHint").disabled;
+  })());
 
   check("Match splits its words into even rounds of at most 6 pairs", (() => {
     const same = (a, b) => a.join() === b.join();
