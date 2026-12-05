@@ -85,7 +85,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Undo</span><span class="help-desc">Right after a pause, Undo at the bottom takes it back.</span></li>' +
       '<li><span class="help-term">Swipe a word</span><span class="help-desc">On a phone, swipe a Library word left to Pause, Add or Restore it.</span></li>' +
       '<li><span class="help-term">Nothing is deleted</span><span class="help-desc">Scheduling and review history are kept for good.</span></li>' +
-      '<li><span class="help-term">Your own words</span><span class="help-desc">Add them on Customize, then study them like any other.</span></li>' +
+      '<li><span class="help-term">Your own words</span><span class="help-desc">Add them in Customize › My words, then study them like any other.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Library icons</h3>' +
       '<ul class="help-rows help-card fc-help-status">' +

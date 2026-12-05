@@ -470,9 +470,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
-`raume-kana-*`, `raume-customize-open-v1` — which of the Customize page's
-collapsible sections a reader has open, keyed per item, browser-local only
-(not part of the account sync any of the others above get), `raume-games-setup` — the
+`raume-kana-*`, `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
 source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (browser-local; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (browser-local; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
 the Dashboard's rings last drew up from nothing (once a day; browser-local)), `raume-puzzle-runs` — every finished

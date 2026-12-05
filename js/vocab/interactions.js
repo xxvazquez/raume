@@ -1301,7 +1301,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.body.dataset.activePage = 'customize';
     showStandalonePage('customize');
     var customizePage = document.getElementById('customizePage');
-    if (window.RaumeStudy.customize && customizePage) window.RaumeStudy.customize.render(customizePage);
+    if (window.RaumeStudy.customize && customizePage) window.RaumeStudy.customize.open(customizePage);
     markActiveNav(null);
     if (setHash('customize', opts.fromRoute)) utilityDepth++;
     window.scrollTo({ top: 0 });
@@ -2744,7 +2744,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     // The account menu (index.html #accountMenu): who I am and the sync
     // state (filled in by js/flashcards/bootstrap.js), Account, Support and
-    // Sign out -- plus, on a phone, Customize tables / Help (the pages the
+    // Sign out -- plus, on a phone, Customize / Help (the pages the
     // wider masthead's glyphs open), Practice settings while on Practice
     // (its title bar keeps no buttons there), and Appearance as a System / Light /
     // Dark switch that applies at once and leaves the menu open. Closes on
@@ -2900,25 +2900,29 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     document.addEventListener('click', function (event) {
       const btn = event.target.closest && event.target.closest('.section-icon-btn');
-      if (!btn || !window.RaumeStudy.iconPicker) return;
-      const id = btn.dataset.iconFor;
+      if (!btn) return;
       // From the table header's "Table options" menu, btn itself is about to
       // be hidden (the menu closes on this same click -- see the delegated
       // handler above), so it can't take focus back when the picker closes.
       // Hand that back to the menu trigger instead, which stays visible.
       const menuBtn = btn.closest('.section-menu');
-      const focusTarget = menuBtn ? menuBtn.querySelector('.section-menu-btn') : btn;
+      vocab.openTableIconPicker(btn.dataset.iconFor, (menuBtn ? menuBtn.querySelector('.section-menu-btn') : btn) || btn);
+    });
+    // A table's icon and colour picker -- from its ⋯ menu here, and from
+    // Customize's Icon and colour row.
+    vocab.openTableIconPicker = function (id, focusTarget) {
+      if (!window.RaumeStudy.iconPicker) return;
       const tcu = window.RaumeStudy.tableCustom, vocabNs = window.RaumeStudy.vocab;
       const category = (document.querySelector('#vocabulary .table-section[data-table="' + id + '"]') || {}).dataset;
       window.RaumeStudy.iconPicker.open(vocabNs.tableIconValue(id), function (value) {
         tcu.setIcon(id, value); // fires onChange -> redraw
-      }, focusTarget || btn, {
+      }, focusTarget, {
         resettable: !!tcu.iconOf(id),
         color: tcu.colorOf(id),
         autoColor: function () { return vocabNs.tableTile(id, category && category.category) || ''; },
         onColor: function (key) { tcu.setColor(id, key); }
       });
-    });
+    };
     // Redraw on any change -- a local pick, or icons arriving from another
     // device on sign-in (Supabase sync).
     if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.onChange(refreshAllTables);

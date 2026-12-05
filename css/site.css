@@ -2603,18 +2603,15 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .notes-add-mark + .notes-add-mark { border-top: 1px solid var(--row-line); }
 
 /* --- Customize page (#customize) ---------------------------------- */
-/* The ground spans the whole sheet; the content keeps its reading width. */
+/* iOS Settings: a card of › rows, each a pushed screen ("‹ back", a large
+   title) built from the shared list, Settings-row and field rules --
+   nothing here draws a Customize-only look. */
 .page-customize > * { max-width: var(--column-w); }
 .cz-intro h1 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 8px; color: var(--ink); }
-/* The first card sits a clear step below the title, like every screen. */
 .cz-intro { margin-bottom: 8px; }
 .info-panel p:not(.cv-hint) { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
-.cz-tips { margin: 0 0 8px; padding-left: 18px; color: var(--muted); font-size: var(--fs-small); line-height: 1.6; }
-.cz-tips li { margin: 2px 0; }
-.cz-tips strong { color: var(--ink); font-weight: 600; }
-/* A short explanation that would otherwise sit on the page permanently --
-   toggled by an adjacent .info-btn, collapsed by default. Reused wherever a
-   heading has one: the page intro, Your vocabulary, Import a list. */
+/* An ⓘ beside a title: its explanation shows under it, collapsed by
+   default (My words, Import a list, the reference's own). */
 .info-btn {
   appearance: none; flex: 0 0 auto; width: 20px; height: 20px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2627,180 +2624,42 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .info-panel { margin: 0 0 16px; padding: 0 2px; }
 .info-panel[hidden] { display: none; }
 .info-panel > :last-child { margin-bottom: 0; }
-/* Shared by every collapsible <summary> on this page (category groups, the
-   Your vocabulary action cards, one per custom table in Words you've added):
-   hides the native marker and draws an iOS chevron instead -- pointing
-   right while closed, turning down when its <details> opens. Each context
-   keeps its own type/colour rules -- this is only the disclosure mechanics.
-   The glyph is --chevron. */
-.disclosure-caret { cursor: pointer; list-style: none; }
-.disclosure-caret::-webkit-details-marker { display: none; }
-.disclosure-caret::marker { content: ""; }
-.disclosure-caret::after {
-  content: ""; display: inline-block; width: 13px; height: 13px; flex: 0 0 auto; margin: 0 0 0 auto;
-  background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform var(--dur-quick) var(--ease-standard);
-}
-details[open] > .disclosure-caret::after { transform: rotate(90deg); }
-
-/* Section > category > table, as list rows in one white card: the section
-   name in plain ink with its count trailing as a secondary value, each row
-   closed by an inset hairline -- no marker bars, as in iOS Settings.
-
-   A section eyebrow sits above a run of categories that belong to it
-   (Vocabulary's six today). A section with a single category sharing its
-   own name (Grammar) skips the eyebrow and renders as one
-   merged heading instead (customize.js sectionRuns()) -- showing "Grammar"
-   then a "Grammar" row right under it said the same thing twice. */
-/* The top-level rows (Vocabulary/Grammar/Kanji) used to each
-   carry a 30px top margin plus their own full-width divider -- enough
-   chrome that every row read as its own floating panel instead of one
-   list. .cz-groups is the single card that now holds all 4 (iOS Settings
-   grouped-list style); each row's own bottom hairline (on .cz-section-label
-   or .cz-group-title-solo below) is the only separator between rows, so
-   the margin here is gone and the last row's hairline is stripped since
-   nothing follows it inside the card. */
-.cz-groups {
-  background: var(--paper); border-radius: var(--radius-card); padding: 6px 14px; margin: 0 0 16px;
-}
-/* The card's last visible row drops its hairline -- the closed last
-   section's own row, or the last row inside it once it's open. */
-.cz-section-block:last-child:not([open]) > .cz-section-label,
-.cz-section-block:last-child > .cz-group:last-child:not([open]) > .cz-group-title,
-.cz-section-block:last-child .cz-group:last-child[open] > .cz-list > .cz-row:last-child,
-.cz-section-block[open]:last-child > .cz-section-body > .cz-group:last-child:not([open]) > .cz-group-title {
-  border-bottom: 0;
-}
-/* The section row -- the same 44pt row as everything below it (a merged
-   solo section is a .cz-group-title at this level), collapsible via
-   .disclosure-caret. */
-.cz-section-label {
-  display: flex; align-items: center; gap: 8px;
-  margin: 0; padding: 0; min-height: 44px; box-sizing: border-box;
-  font-size: var(--fs-subhead); font-weight: 400; letter-spacing: 0;
-  border-bottom: 1px solid var(--row-line);
-}
-/* Inside the card the rows reach its trailing edge, as iOS runs a
-   separator from the text to the card's right side -- the card's 14px
-   becomes each row's own trailing padding, so content stays put. */
-.cz-groups .cz-section-label, .cz-groups .cz-group-title, .cz-groups .cz-row { margin-right: -14px; padding-right: 14px; }
-/* One outline, as an iOS sidebar draws it: every row is a 44pt row in
-   ink, back to back with no gaps (a gap under a hairline left each title
-   off-centre between its two lines), and depth is the indent -- a
-   category sits 16px in under its section, a table 16px further, each
-   hairline starting where its row's content does. Sections and
-   categories read 15px; a table's name field keeps the list's 14px. */
-.cz-group-title {
-  display: flex; align-items: center; gap: 8px;
-  margin: 0; padding: 0; min-height: 44px; box-sizing: border-box;
-  border-bottom: 1px solid var(--row-line);
-  font-size: var(--fs-subhead); font-weight: 400; letter-spacing: 0;
-  color: var(--ink);
-}
-.cz-section-body .cz-group-title { margin-left: 16px; }
-.cz-groups .cz-list { margin-left: 16px; }
-.cz-section-body .cz-list { margin-left: 32px; }
-/* A row with no grip keeps the grip's column empty, so every count and
-   chevron in the card stands in one column. */
-.cz-groups { --cz-grip: 28px; }
-.cz-groups .cz-section-label,
-.cz-groups .cz-group-title:not(:has(.cz-drag-handle)) { padding-right: calc(14px + 8px + 6px + var(--cz-grip)); }   /* trailing pad + gap + grip's margin + grip */
-/* The count is the row's trailing value, just before the chevron. */
-.cz-group-count { margin-left: auto; font-weight: 400; color: var(--faint); }
-.cz-section-label::after, .cz-group-title::after { margin-left: 10px; }
-.cz-reset-card { margin-top: 12px; }
-.cz-list { list-style: none; margin: 0; padding: 0; }
-.cz-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 0; border-bottom: 1px solid var(--row-line);
-}
-/* The drag handle -- margin-left: auto pushes it flush to the row's trailing
-   edge, same technique .disclosure-caret::after already uses for the
-   category chevron, so on a category row the two end up glued together at
-   the end. touch-action: none is what keeps a touch-drag from also
-   scrolling the page underneath it. */
+/* The back row with Edit / Done at its trailing edge, as iOS's navigation
+   bar holds them; Done is the bolder word. */
+.cz-nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.cz-nav .fc-back { margin-bottom: 0; }
+.cz-edit[aria-pressed="true"] { font-weight: 600; }
+/* Cards on one screen stand apart as Settings' groups do. */
+.cz-card { margin-top: 22px; }
+/* A section's tables: the reference's categories as grey group headers
+   over cards of tile rows; in Edit a header with neighbours carries a grip
+   in the rows' grip column. */
+.cz-group-head { display: flex; align-items: center; justify-content: space-between; }
+.cz-group + .cz-group .cz-group-head { margin-top: 22px; }
+.cz-group-head .cz-drag-handle { margin: -8px 0; }
+.cz-list .set-value { flex: none; }
+.cz-row-hidden .tpick-tile, .cz-row-hidden .tpick-name { opacity: .45; }
+/* A table's screen: Name is a filled field filling the row. */
+.cz-name-row { cursor: text; }
+.cz-name { flex: 0 1 60%; min-width: 0; }
+.cz-icon-row .tpick-tile { flex: none; }
+.set-action.cz-danger { color: var(--wrong-strong); }
+.tpick-search-field.cz-search { margin: 0 0 16px; }
+/* The grip -- the one reorder control, as in iOS's edit mode. touch-action:
+   none keeps a touch-drag from also scrolling the page under it. */
 .cz-drag-handle {
   flex: 0 0 auto; appearance: none; border: 0; background: transparent; padding: 0;
-  width: 28px; height: 28px; margin-left: auto; display: flex; align-items: center; justify-content: center;
-  color: var(--faint); cursor: grab; touch-action: none;
+  position: relative; width: 28px; height: 28px; margin-left: auto; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; color: var(--faint); cursor: grab; touch-action: none;
 }
 @media (hover: hover) { .cz-drag-handle:hover { color: var(--ink); } }
 @media (hover: none) { .cz-drag-handle:active { color: var(--ink); } }
-/* A real control now (arrow keys move it): a visible focus ring, and a 44pt
-   hit area around the small glyph. */
-.cz-drag-handle { position: relative; border-radius: 8px; }
 .cz-drag-handle:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; color: var(--ink); }
-.cz-drag-handle::after {
-  content: ""; position: absolute; top: min(-8px, calc(50% - 22px)); bottom: min(-8px, calc(50% - 22px));
-  left: -3px; width: 44px;   /* starts halfway to Hide (6px before it), reaches past the trailing edge */
-}
-.cz-row .cz-row-vis::after { left: -1px; right: -3px; }   /* 44pt, ending halfway to the handle */
-/* A category row has both the handle and the caret, each with an auto
-   margin -- they split the free space, which left each handle stranded
-   mid-row at a different spot. The caret takes the slack and the handle
-   sits after it at the trailing edge, in the same column as the table rows'. */
-.cz-group-title .cz-drag-handle { order: 2; margin-left: 6px; }
-.cz-group-title:has(.cz-drag-handle)::after { order: 1; }
-/* The picked-up item -- a background tint stands in for the shadow the
-   design system reserves for the overflow menu alone. */
+.cz-drag-handle::after { content: ""; position: absolute; top: -8px; bottom: -8px; left: -8px; right: -8px; }   /* a 44pt hit area */
+/* The picked-up item -- a background tint stands in for a shadow. */
 .cz-dragging { position: relative; z-index: 5; cursor: grabbing; background: var(--group-ground); border-radius: 8px; }
 .cz-dragging .cz-drag-handle { cursor: grabbing; }
-@media (max-width: 640px) {
-  /* The new handle crowded the row's name field on a phone -- claw back
-     what it took from the gaps and its own size rather than the field. */
-  .cz-row { gap: 6px; }
-  .cz-drag-handle { width: 24px; height: 24px; }
-  .cz-groups { --cz-grip: 24px; }
-  /* A phone keeps a table at its category's indent -- 16px more cut the
-     longest names (Today, Yesterday & Tomorrow); the icon tile already
-     marks it as a table. */
-  .cz-section-body .cz-list { margin-left: 16px; }
-}
 body.cz-drag-active { user-select: none; -webkit-user-select: none; }
-.cz-row-icon { width: 28px; height: 28px; }
-.cz-row-icon .section-icon:not(.section-icon-empty) {
-  padding: 5.5px; box-sizing: border-box; border-radius: var(--radius-icon-tile);
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
-}
-/* A fixed-ish basis, not flex:1 -- one of ~25 rows, so a name field stretched
-   to fill the whole 720px page read as an oversized box for a short word. A
-   bounded width close to what a name (40 chars, max) actually needs keeps
-   icon / name / reset one tight cluster instead. */
-.cz-row-field { flex: 0 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.cz-row-original { font-size: var(--fs-micro); color: var(--faint); }
-.cz-row-original[hidden] { display: none; }
-/* The name reads as the row's plain title (ink, no box) -- the shipped name
-   is the placeholder, so it shows in ink too -- and turns into a field only
-   while I'm editing it, like renaming a list in iOS. A grey box per row
-   read as a disabled form. */
-.cz-row-name {
-  appearance: none; width: calc(100% + 6px); margin-left: -6px;
-  border: 0; border-radius: var(--radius-field);
-  background: transparent; color: var(--ink);
-  font: 400 var(--fs-nav)/1.2 var(--font-ui); padding: 6px;
-  text-overflow: ellipsis;   /* a long name (a custom one runs to 40) ends in an ellipsis, as an iOS row's title does */
-}
-@media (hover: hover) { .cz-row-name:hover { background: color-mix(in srgb, var(--field-fill) 60%, transparent); } }
-@media (hover: none) { .cz-row-name:active { background: color-mix(in srgb, var(--field-fill) 60%, transparent); } }
-/* The ring sits inside the field -- outside, it ran into the icon tile. */
-.cz-row-name:focus { background: var(--field-fill); outline: 2px solid var(--section); outline-offset: -2px; }
-.cz-row-name::placeholder { color: var(--ink); opacity: 1; }
-.cz-row-name:focus::placeholder { color: var(--faint); }
-.cz-row-reset, .cz-row-vis {
-  flex: 0 0 auto; appearance: none; border: 0;
-  border-radius: var(--radius-button-sm); background: transparent;
-  font: 400 var(--fs-small)/1 var(--font-ui); color: var(--tint);
-  padding: 8px 10px; cursor: pointer;
-}
-@media (hover: hover) { .cz-row-reset:hover:not([disabled]), .cz-row-vis:hover { background: var(--accent-soft); } }
-@media (hover: none) { .cz-row-reset:active:not([disabled]), .cz-row-vis:active { background: var(--accent-soft); } }
-/* Nothing to reset: no button at all, rather than a greyed-out one taking
-   width from the name field on a phone. */
-.cz-row-reset[disabled] { display: none; }
-/* A table hidden from the reference: its tile and name dim, a note says so,
-   and its Hide button reads Show. */
-.cz-row-hidden .cz-row-icon, .cz-row-hidden .cz-row-name { opacity: .45; }
-.cz-row-vis { padding-left: 6px; padding-right: 6px; }
 /* The same icon tile as the reference rows (see "Icon tile" above). */
 .fc-manage-table-icon {
   flex: 0 0 auto; align-self: center; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
@@ -2809,13 +2668,10 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 }
 .fc-manage-table-icon .si { display: block; width: 100%; height: 100%; }
 
-/* --- Customize: my own vocabulary ----------------------------- */
-/* One large title per screen: "Your vocabulary" is a group header like
-   every other section in the app (13px grey over its card), not a second
-   bold title mid-page. */
-.cv-section { margin-top: 8px; }
-.cv-section h2, .cv-section .cv-group-head { display: flex; align-items: center; gap: 4px; margin: 22px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.cv-section code {
+/* --- Customize: my words ------------------------------------- */
+/* A form screen (Add a word, Import a list, New table, a word's edit) is
+   one white card of labelled fields. */
+.page-customize code {
   font: 500 var(--fs-micro)/1.4 var(--font-ui);
   background: var(--surface); border-radius: 4px; padding: 1px 5px; color: var(--ink);
 }
@@ -2823,27 +2679,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   border-radius: var(--radius-card);
   background: var(--paper); padding: 16px 16px 18px; margin-bottom: 12px;
 }
-/* The same 15px regular row voice as the section rows above
-   (.cz-group-title-solo) -- a list row's title, never bold. */
-.cv-card h3, .cv-card-summary {
-  display: flex; align-items: center; gap: 8px;
-  margin: 0 0 12px; font-size: var(--fs-subhead); font-weight: 400; color: var(--ink);
-}
-/* A closed action row is a 44px list row. */
-details.cv-card:not([open]) { padding-top: 12px; padding-bottom: 12px; }
-/* The three action cards (Add a word / New table / Import a list) are
-   <details>, collapsed by default except Add a word -- occasional actions
-   stay out of the way, the common one doesn't need an extra click. */
-@media (hover: hover) { .cv-card-summary:hover { color: var(--accent-strong); } }
-@media (hover: none) { .cv-card-summary:active { color: var(--accent-strong); } }
-/* The whole row is the target: the summary reaches over the card's
-   padding (same place on screen, a 44pt+ row to a finger). */
-.cv-card-summary { padding: 12px 16px; margin: -12px -16px 0; border-radius: var(--radius-card); }
-details.cv-card:not([open]) .cv-card-summary { margin-bottom: -12px; }
-/* Add a word / New table / Import a list are one inset-grouped card of
-   disclosure rows: back to back, a hairline between, corners on the ends. */
-details.cv-card:has(+ details.cv-card) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-details.cv-card + details.cv-card { border-top-left-radius: 0; border-top-right-radius: 0; background: linear-gradient(var(--row-line), var(--row-line)) 16px 0 / calc(100% - 16px) 1px no-repeat var(--paper); }
 .cv-hint { margin: 0; color: var(--faint); font-size: var(--fs-micro); line-height: 1.6; }
 .cv-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .cv-field > span { font-size: var(--fs-micro); color: var(--muted); }
@@ -3063,69 +2898,29 @@ body.tpick-open { overflow: hidden; }
 .cv-skip-list li { padding: 3px 0; border-top: 1px solid var(--line); font-size: var(--fs-micro); }
 .cv-skip-reason { color: var(--wrong-strong); }
 .cv-skip-raw { color: var(--faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.cv-empty { margin: 0; color: var(--faint); font-size: var(--fs-small); }
-/* Search + sort for a list that can otherwise get long -- filters/reorders
-   Words you've added without touching anything else on the page (a plain
-   client-side swap, see updateOwnedList() in customize.js). */
-.cv-owned-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.cv-owned-search-field { flex: 1 1 200px; }
-.cv-owned-sort-field { flex: 0 0 auto; }
-/* A fixed 36px height, like .search-box's field -- the same touch-screen
-   floor that bumps this text to 16px (see the shared input rule further
-   down) used to inflate the field's own height along with it (line-height
-   1.3 on top of 7px padding), so it grew taller and read as more prominent
-   than intended every time that rule kicked in. Height fixed and padding
-   trimmed to compensate keeps the control the same size everywhere,
-   16px text included. */
-.cv-owned-search, .cv-owned-sort-select {
-  width: 100%; height: 36px; border: 0; border-radius: var(--radius-button);
-  background: var(--field-fill); color: var(--ink);
-  font: 400 var(--fs-small)/1 var(--font-ui); padding: 0 9px;
-}
-.cv-owned-sort-select { width: auto; background: transparent; color: var(--accent-strong); cursor: pointer; }
-.cv-owned-search:focus, .cv-owned-sort-select:focus { outline: 2px solid var(--section); outline-offset: 1px; }
-.cv-owned-search::placeholder { color: var(--faint); }
-/* One collapsed-by-default <details> per table -- see customListHtml() in
-   customize.js for why (hundreds of words across many tables would
-   otherwise be one long unbroken scroll). Each keeps its hairline even
-   closed, so consecutive tables still read as separate entries, not one
-   run-on list. Searching swaps to .cv-owned-group-flat (a plain div, always
-   open) instead -- there's no point collapsing what I just searched for. */
-.cv-owned-group + .cv-owned-group, .cv-owned-group-flat + .cv-owned-group-flat { margin-top: 10px; }
-.cv-owned-head {
-  display: flex; align-items: center; gap: 10px;
-  padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--row-line);
-}
-@media (hover: hover) { .cv-owned-head:hover .cv-owned-title { color: var(--ink); } }
-@media (hover: none) { .cv-owned-head:active .cv-owned-title { color: var(--ink); } }
-.cv-owned-title { flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); font-weight: 600; color: var(--ink); }
-.cv-owned-count { flex: 0 0 auto; font-size: var(--fs-micro); color: var(--faint); }
-.cv-del-table {
-  flex: 0 0 auto; appearance: none; border: 0; background: none; cursor: pointer;
-  font: 400 var(--fs-micro)/1 var(--font-ui); color: var(--muted); padding: 2px 4px;
-}
-@media (hover: hover) { .cv-del-table:hover { color: var(--wrong-strong); } }
-@media (hover: none) { .cv-del-table:active { color: var(--wrong-strong); } }
+.cv-empty { margin: 0 16px; color: var(--faint); font-size: var(--fs-small); }
+/* A table's words: one card of rows, as in Practice › Library -- the
+   Japanese in ink with its romaji small beside it (wrapping under it only
+   when there's no room), the English below, a › to its edit screen. */
 .cv-owned-list { list-style: none; margin: 0; padding: 0; }
-/* My own table's Category, first thing inside it when opened. */
-.cv-table-cat { margin: 8px 0 6px; }
-/* A list row, as in Flashcards › Manage: the Japanese in ink with its romaji
-   small and grey beside it (wrapping under it only when there's no room),
-   the English on the line below, edit / delete centred on the whole row. */
-.cv-owned-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "main actions" "en actions";
-  align-items: center; column-gap: 12px; row-gap: 2px; padding: 9px 0;
-  border-top: 1px solid var(--row-line); font-size: var(--fs-small);
+.cv-owned-row { position: relative; }
+.cv-owned-row + .cv-owned-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.cv-owned-open {
+  appearance: none; border: 0; background: transparent; width: 100%; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main chev" "en chev";
+  align-items: center; column-gap: 12px; row-gap: 2px; padding: 9px 16px;
+  color: var(--ink); font: 400 var(--fs-small)/1.3 var(--font-ui);
 }
-.cv-owned-row-empty { display: block; color: var(--faint); }
+@media (hover: hover) { .cv-owned-open:hover { background: var(--row-hover); } }
+@media (hover: none) { .cv-owned-open:active { background: var(--row-hover); } }
+.cv-owned-open:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+.cv-owned-open .set-chev { grid-area: chev; }
 .cv-owned-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; }
 /* Wrap between phrases, not inside one: my own sentences are often typed
    with spaces between phrases (どこで ハンバーガーを 食べますか。), so break
    only at those (keep-all) -- never leaving か。 alone -- and anywhere only
-   when a line has no space to break at. */
-/* Lines set tall enough for furigana, kana or not, so every row is one
-   height (as in Practice › Library). */
+   when a line has no space to break at. Lines set tall enough for
+   furigana, kana or not, so every row is one height. */
 .cv-owned-jp {
   color: var(--ink); font-size: var(--fs-subhead); line-height: 2.25;
   word-break: keep-all; overflow-wrap: anywhere; line-break: strict;
@@ -3133,19 +2928,8 @@ body.tpick-open { overflow: hidden; }
 .cv-owned-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .cv-owned-ro { color: var(--faint); font-size: var(--fs-micro); }
 .cv-owned-en { grid-area: en; color: var(--muted); line-height: 1.35; }
-.cv-owned-actions { grid-area: actions; display: flex; gap: 4px; }
-.cv-edit-row, .cv-del-row {
-  flex: 0 0 auto; appearance: none; border: 0; background: none; cursor: pointer;
-  color: var(--faint); padding: 7px; line-height: 0; border-radius: 8px;
-}
-@media (hover: hover) { .cv-edit-row:hover { color: var(--ink); } }
-@media (hover: none) { .cv-edit-row:active { color: var(--ink); } }
-@media (hover: hover) { .cv-del-row:hover { color: var(--wrong-strong); } }
-@media (hover: none) { .cv-del-row:active { color: var(--wrong-strong); } }
-.cv-owned-row-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-/* The text field inside a list row: my own words' edit field, a word
-   search's reading. */
-.cv-edit-input { flex: 1 1 260px; }
+/* The text field inside a row: a table's Name, a word search's reading,
+   a word's edit field. */
 .cv-edit-input, .fc-ws-note {
   -webkit-appearance: none; appearance: none; border: 0; border-radius: var(--radius-field);
   background: var(--field-fill); font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--ink);
@@ -3153,13 +2937,6 @@ body.tpick-open { overflow: hidden; }
 }
 .cv-edit-input::placeholder, .fc-ws-note::placeholder { color: var(--faint); }
 .cv-edit-input:focus, .fc-ws-note:focus { outline: 2px solid var(--section); outline-offset: 1px; }
-.cv-edit-cancel {
-  appearance: none; border: 0; background: none; cursor: pointer;
-  font: 400 var(--fs-small)/1 var(--font-ui); color: var(--muted); padding: 5px 4px;
-}
-@media (hover: hover) { .cv-edit-cancel:hover { color: var(--ink); } }
-@media (hover: none) { .cv-edit-cancel:active { color: var(--ink); } }
-.cv-edit-error { flex: 1 1 100%; margin-top: 4px; }
 
 /* --- Help page (#help) ------------------------------------------- */
 .page-help > * { max-width: var(--column-w); }
@@ -3315,6 +3092,13 @@ body.tpick-open { overflow: hidden; }
 .set-action:disabled { cursor: default; }
 .set-action:disabled > span:first-child { opacity: .45; }
 @media (hover: hover) { .set-action:hover { background: var(--row-hover); } }
+/* A row that pushes a screen: its label, a quiet value, the chevron. */
+.set-push { appearance: none; border: 0; background: transparent; text-align: left; }
+.set-push > :first-child { flex: 1 1 auto; min-width: 0; }
+@media (hover: hover) { .set-push:hover { background: var(--row-hover); } }
+@media (hover: none) { .set-push:active { background: var(--row-hover); } }
+.set-push:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+.set-chev { flex: none; color: var(--faint); }
 .set-foot { margin: 6px 16px 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .set-foot[hidden] { display: none; }
 .set-head { display: flex; align-items: center; gap: 2px; }
@@ -8056,12 +7840,12 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
 .print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .cz-row-vis, .clear-search { position: relative; }
+.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
 .print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
-.info-btn::after, .kw-back::after, .cz-row-vis::after, .clear-search::after {
+.info-btn::after, .kw-back::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
   left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px));
@@ -8602,7 +8386,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
      scrolls up into it. A table's screen pins its back and its filter / ⋯
      (their header is too short to stick in); every other screen's back
      row sticks. */
-  .page > .fc-back, .page-notes .notes-nav {
+  .page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
     min-height: 44px; margin-top: -16px;
   }
@@ -8634,6 +8418,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   .notes-nav .notes-tools { margin-right: 36px; }
   .notes-titlebar h1 { padding-right: 0; }
   .account-menu { top: calc(100% + 8px); right: 0; }
+  .cz-nav .cz-edit { margin-right: 46px; }
 }
 .account-menu-who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--row-line); color: var(--muted); font-size: var(--fs-small); }
 .account-menu-who b { font-weight: 500; font-size: var(--fs-nav); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
