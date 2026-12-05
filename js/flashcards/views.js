@@ -143,7 +143,8 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Groups</span><span class="help-desc">Gojūon, dakuten, handakuten, yōon and sokuon, for each script. Katakana adds chōon (ー) and foreign sounds (ファ, ティ).</span></li>' +
       '<li><span class="help-term">Answering</span><span class="help-desc">See a kana, type its reading in romaji. A miss shows the kana I read beside it.</span></li>' +
       '<li><span class="help-term">Speed</span><span class="help-desc">The time to answer shows after a right one. Read on sight, Return takes Easy; steady, Good; slow, Hard.</span></li>' +
-      '<li><span class="help-term">Progress</span><span class="help-desc">Its own FSRS schedule and settings, separate from word cards. A new kana comes back once more the same day, then days apart.</span></li>' +
+      '<li><span class="help-term">Progress</span><span class="help-desc">At the foot of the tab: each script practised, my reading speed and the kana still slow, as on the Dashboard.</span></li>' +
+      '<li><span class="help-term">Schedule</span><span class="help-desc">Its own FSRS schedule and settings, separate from word cards. A new kana comes back once more the same day, then days apart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Puzzles</h3>' +
       '<ul class="help-rows help-card">' +

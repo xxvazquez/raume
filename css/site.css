@@ -7217,7 +7217,7 @@ button.fc-done-tile:active { opacity: .7; }
      window and left the right half blank under the full-width card. */
   flex: 1 1 260px;
 }
-.fc-kana-fieldset legend {
+.fc-kana-fieldset legend, .fc-kana-head {
   float: left; width: 100%; padding: 0 0 6px 16px; margin: 0;
   font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted);
 }
@@ -7225,7 +7225,9 @@ button.fc-done-tile:active { opacity: .7; }
    card's corners clip each row, so a row's highlight runs edge to edge and
    rounds with the card; hairlines inset from the leading edge. */
 .fc-kana-card { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
-.fc-kana-fieldset legend + * { clear: both; }
+.fc-kana-fieldset legend + *, .fc-kana-head + * { clear: both; }
+/* Progress under the groups: the Dashboard's Kana stats in their own card. */
+.fc-kana-progress { margin-top: 20px; }
 .fc-kana-fieldset .fc-kana-group { position: relative; border-radius: 0; min-height: 44px; padding: 0 16px; box-sizing: border-box; }
 .fc-kana-fieldset .fc-kana-group + .fc-kana-group::before {
   content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line);

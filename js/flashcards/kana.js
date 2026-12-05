@@ -356,6 +356,15 @@ window.RaumeStudy.flashcards.kana = (function () {
         return r;
       }).join("") + "</svg></div>";
   }
+  // Progress at the tab's foot: the Dashboard's Kana stats (each script
+  // practised, reading speed and the kana still slow), so they're here
+  // where I study kana. Nothing until a kana is practised.
+  function progressHtml(b) {
+    var dash = window.RaumeStudy.flashcards.dashboard;
+    if (!b.started || !dash || !dash.kanaStatsHtml) return "";
+    return '<section class="fc-kana-progress"><h3 class="fc-kana-head">Progress</h3>' +
+      '<div class="fc-viz-card">' + dash.kanaStatsHtml() + "</div></section>";
+  }
   function renderOverview(panel) {
     var selected = selectedGroupIds();
     var groups = kanaData.groups();
@@ -390,7 +399,7 @@ window.RaumeStudy.flashcards.kana = (function () {
           byScript[script].map(function (g) { return groupCheckbox(g, selected.indexOf(g.id) !== -1); }).join("") +
           "</div></fieldset>";
       }).join("") +
-      "</div>";
+      "</div>" + progressHtml(b);
 
     panel.querySelectorAll(".fc-kana-group-cb").forEach(function (cb) {
       cb.addEventListener("change", function () { setGroup(cb.dataset.group, cb.checked); rerender(); });
