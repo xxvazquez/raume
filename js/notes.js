@@ -64,6 +64,7 @@ window.RaumeStudy.notes = (function () {
   var SEARCH_ICON = '<svg class="search-icon" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   var SEARCH_GLYPH = '<svg viewBox="0 0 18 18" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
+  var FILTER_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12M5.5 9h7M8 13h2"/></svg>';
   var CHECK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
   var MENU_ICONS = {
     rename: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.3 3.7 14.3 5.7 6 14H4v-2z"/></svg>',
@@ -1123,7 +1124,7 @@ window.RaumeStudy.notes = (function () {
       if (listQuery !== q) return;
       var byId = {};
       have.forEach(function (rec) { byId[rec.id] = rec; });
-      var rows = (notes || []).slice().sort(byDate).map(function (n) {
+      var rows = (notes || []).filter(function (n) { return !markFilter || n.source === markFilter; }).sort(byDate).map(function (n) {
         var rec = byId[n.id], idx = rec && rec.html != null ? noteIndex(rec) : { units: [], topic: "" };
         var found = idx.units.filter(test);
         var named = test({ textContent: titleOf(n) + " " + n.title + " " + idx.topic, querySelectorAll: function () { return []; } });
@@ -1969,40 +1970,53 @@ window.RaumeStudy.notes = (function () {
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
   }
+  // The list's one toolbar row: Lessons | Journal · Search all notes ·
+  // the filter by mark (a menu, as a Vocabulary table's screen filters
+  // its rows) · + Add. On a phone the search drops to a row of its own.
+  function toolbarHtml(parts) {
+    return '<div class="notes-toolbar">' + segHtml() + parts.join("") + "</div>";
+  }
+  function addBtnHtml() {
+    return '<button type="button" class="fc-titlebar-btn notes-add" id="notesAdd" aria-label="Add notes">' + PLUS_ICON + "Add</button>";
+  }
   function listHtml() {
     var u = user();
-    var addBtn = u ? '<button type="button" class="fc-titlebar-btn notes-add" id="notesAdd" aria-label="Add notes">' + PLUS_ICON + "Add</button>" : "";
-    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1>' + addBtn + "</div>" + segHtml() + flashHtml();
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div>';
     if (!u) {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
-      if (!ready) return head;
-      return head + emptyCard("Class notes",
+      if (!ready) return head + toolbarHtml([]) + flashHtml();
+      return head + toolbarHtml([]) + flashHtml() + emptyCard("Class notes",
         "Sign in to keep class notes, private to your account, on every device.",
         '<button type="button" class="fc-btn fc-btn-primary" id="notesSignIn">Sign in</button>');
     }
-    if (!notes) return head + '<p class="notes-loading" role="status">Loading your notes…</p>';
+    if (!notes) return head + toolbarHtml([addBtnHtml()]) + flashHtml() + '<p class="notes-loading" role="status">Loading your notes…</p>';
     if (!notes.length) {
-      return head + emptyCard("No notes yet",
+      return head + toolbarHtml([addBtnHtml()]) + flashHtml() + emptyCard("No notes yet",
         "Write up a class, a handout or a summary. Only you can see them.",
         '<button type="button" class="fc-btn fc-btn-primary" data-notes-add>Add notes</button>');
     }
-    // Once any note is marked, a segmented control filters the list by mark.
+    // Once any note is marked, the filter menu narrows the list by mark.
     var marked = notes.some(function (n) { return markOf(n); });
     if (!marked) markFilter = "";
     var shown = markFilter ? notes.filter(function (n) { return n.source === markFilter; }) : notes;
     var filterHtml = marked
-      ? '<div class="seg fc-tabs notes-filter" role="tablist" aria-label="Show notes from">' +
+      ? '<div class="section-menu notes-filter">' +
+        '<button type="button" class="section-menu-btn' + (markFilter ? " filter-on" : "") + '" aria-haspopup="true" aria-expanded="false" aria-label="Filter">' + FILTER_ICON + "</button>" +
+        '<div class="section-menu-list" role="menu" hidden>' +
         [["", "All"]].concat(MARK_ORDER.map(function (k) { return [k, MARKS[k].label]; })).map(function (f) {
-          return '<button type="button" class="fc-tab' + (markFilter === f[0] ? " active" : "") + '" role="tab" aria-selected="' + (markFilter === f[0]) + '" data-note-filter="' + f[0] + '">' + esc(f[1]) + "</button>";
-        }).join("") + "</div>"
+          var n = f[0] ? notes.filter(function (x) { return x.source === f[0]; }).length : notes.length;
+          return '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="' + (markFilter === f[0]) + '" data-note-filter="' + f[0] + '"' + (n || !f[0] ? "" : " disabled") + ">" +
+            '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + esc(f[1]) + '</span><span class="filter-menu-n">' + n + "</span></button>";
+        }).join("") + "</div></div>"
       : "";
     var searchHtml = '<label class="search-box notes-search' + (listQuery ? " has-value" : "") + '">' + SEARCH_ICON +
       '<input type="search" id="notesSearch" placeholder="Search all notes" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
       '<button type="button" class="clear-search" data-clear="notesSearch" aria-label="Clear search">×</button></label>';
-    // A filter with nothing in it keeps the search field and the filter in
-    // place; only the list below them is empty, so nothing jumps.
+    head += toolbarHtml([searchHtml, filterHtml, addBtnHtml()]) + flashHtml();
+    // A filter with nothing in it keeps the toolbar in place; only the
+    // list below it is empty, so nothing jumps.
     if (!shown.length) {
-      return head + searchHtml + '<div id="notesResults" hidden></div><div id="notesGroups">' + filterHtml +
+      return head + '<div id="notesResults" hidden></div><div id="notesGroups">' +
         '<p class="notes-filter-empty">' + (markFilter === "mine" ? "No notes of my own yet." : "No " + esc(MARKS[markFilter] ? MARKS[markFilter].label : "") + " notes yet.") + "</p></div>";
     }
     var months = [], byMonth = {};
@@ -2011,7 +2025,7 @@ window.RaumeStudy.notes = (function () {
       if (!byMonth[k]) { byMonth[k] = []; months.push(k); }
       byMonth[k].push(n);
     });
-    return head + searchHtml + '<div id="notesResults" hidden></div><div id="notesGroups">' + filterHtml + months.map(function (k) {
+    return head + '<div id="notesResults" hidden></div><div id="notesGroups">' + months.map(function (k) {
       var label = monthLabel(byMonth[k][0].note_date);
       return '<h2 class="help-head notes-group-head">' + esc(label) + "</h2>" +
         '<ul class="notes-card" aria-label="' + esc(label) + '">' + byMonth[k].map(function (n) {
@@ -2242,7 +2256,7 @@ window.RaumeStudy.notes = (function () {
       }
       if (host.classList.contains("journal-on")) return;
       if (t.closest("#notesAdd, [data-notes-add]")) { addSheet(); return; }
-      if ((el = t.closest("[data-note-filter]"))) { markFilter = el.dataset.noteFilter; rerender(); return; }
+      if ((el = t.closest("[data-note-filter]"))) { if (!el.disabled) { markFilter = el.dataset.noteFilter; rerender(); } return; }
       if (t.closest("#notesBack")) { back(); return; }
       if (t.closest("#notesEdit")) {
         var wn = findNote(openId);

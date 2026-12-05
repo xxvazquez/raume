@@ -511,15 +511,23 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function refreshTableScreen() {
     const section = screenSection;
     if (!section) return;
+    // One toolbar row: ‹ · the name with its word count · filter · ⋯ ·
+    // Study. The progress bar sits under it once anything is studied.
     let box = section.querySelector(':scope > .tscreen');
+    const head = section.querySelector(':scope > .section-head');
     if (!box) {
       box = document.createElement('div');
       box.className = 'tscreen';
-      box.innerHTML = '<p class="tscreen-sub"></p>' +
-        '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
-        SCREEN_BAR_PARTS.map(function (k) { return '<rect class="tsb-' + k + '" y="0" height="6" x="0" width="0"/>'; }).join('') + '</svg></div>' +
-        '<button type="button" class="fc-btn fc-btn-primary tscreen-study"></button>';
-      section.querySelector(':scope > .section-head').after(box);
+      box.innerHTML = '<div class="tscreen-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
+        SCREEN_BAR_PARTS.map(function (k) { return '<rect class="tsb-' + k + '" y="0" height="6" x="0" width="0"/>'; }).join('') + '</svg></div>';
+      head.after(box);
+      const sub = document.createElement('p');
+      sub.className = 'tscreen-sub';
+      head.querySelector(':scope > .section-title').after(sub);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fc-btn fc-btn-primary tscreen-study';
+      head.querySelector(':scope > .controls').appendChild(btn);
     }
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
     screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
@@ -549,8 +557,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (fb) fb.classList.toggle('filter-on', f !== 'all');
     const shown = f === 'all' ? n.total : n[f];
     const words = shown + (shown === 1 ? ' word' : ' words');
-    box.querySelector('.tscreen-sub').textContent = f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
-    const study = box.querySelector('.tscreen-study');
+    head.querySelector('.tscreen-sub').textContent = f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
+    const study = head.querySelector('.tscreen-study');
     study.textContent = 'Study';
     study.disabled = !shown;
   }
@@ -1464,9 +1472,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function sync() {
       if (!queued) return;
       queued = false;
-      // A table's screen is named by its own large title.
-      const h1 = !phone.matches ? null : [...document.querySelectorAll('main .page:not([hidden]) h1')].find(h => h.getClientRects().length)
-        || document.querySelector('body.table-screen #vocabulary .screen-open .section-title-text');
+      // A table's screen keeps its name in its own pinned toolbar row.
+      const h1 = !phone.matches ? null : [...document.querySelectorAll('main .page:not([hidden]) h1')].find(h => h.getClientRects().length);
       const collapsed = !!h1 && h1.getBoundingClientRect().bottom <= bar.offsetHeight;
       if (collapsed) {
         const text = h1.textContent.trim();

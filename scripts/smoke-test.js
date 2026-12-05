@@ -1659,7 +1659,7 @@ async function main() {
       && !!base && base.style.position === "fixed" && base.style.pointerEvents === "none"
       && !!rule("body.title-collapsed .compact-title") && rule("body.title-collapsed .compact-title").style.pointerEvents === "auto"
       && (rule(".page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav") || {}).style?.position === "sticky"
-      && phone.some(r => /\.section-head > :is\(\.tscreen-back, \.controls\)/.test(r.selectorText || "") && r.style.position === "fixed")
+      && phone.some(r => r.selectorText === "body.table-screen #vocabulary .table-section.screen-open > .section-head" && r.style.position === "sticky")
       && !!root && /--compact-h/.test(root.style.getPropertyValue("--nav-h"))
       && !search
       && allCssRules.some(r => r.selectorText === ".compact-title" && !r.media && r.style.display === "none");
@@ -1808,16 +1808,16 @@ async function main() {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     return !s.classList.contains("page-hidden") && !s.classList.contains("collapsed") && document.body.dataset.activeSection === "vocabulary";
   })());
-  check("...as its own screen: only that table shows, under its back, a full-width Study and the counted filter menu, no search bar", (() => {
+  check("...as its own screen: only that table shows, under one toolbar row of back, name, count, the counted filter menu and Study, no search bar", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     const others = [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')].filter(x => x !== s);
-    const box = s.querySelector(":scope > .tscreen");
+    const box = s.querySelector(":scope > .tscreen"), head = s.querySelector(":scope > .section-head");
     return document.body.classList.contains("table-screen") && s.classList.contains("screen-open")
       && others.every(x => x.classList.contains("page-hidden")) && !!s.querySelector(".tscreen-back")
-      && !!box && box.querySelector(".tscreen-study").textContent === "Study"
-      && /^\d+$/.test(s.querySelector('.tscreen-filter [data-sfilter="all"] .tscreen-n').textContent)
-      && s.querySelectorAll(".tscreen-filter [data-sfilter]").length === 3 && !box.querySelector("[style]")
-      && /^\d+ words?/.test(box.querySelector(".tscreen-sub").textContent)
+      && !!box && !!box.querySelector(".tscreen-bar") && head.querySelector(":scope > .controls > .tscreen-study").textContent === "Study"
+      && /^\d+$/.test(s.querySelector('.tscreen-filter [data-sfilter="all"] .filter-menu-n').textContent)
+      && s.querySelectorAll(".tscreen-filter [data-sfilter]").length === 3 && !head.querySelector("[style]")
+      && /^\d+ words?/.test(head.querySelector(":scope > .tscreen-sub").textContent)
       && window.getComputedStyle(s.querySelector(".tscreen-filter")).display !== "none"
       && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
@@ -2906,6 +2906,11 @@ async function main() {
   check("signed out, it explains notes are private to an account and offers Sign in -- no Add", (() => {
     const p = document.getElementById("notesPage");
     return /private to your account/.test(p.textContent) && !!document.getElementById("notesSignIn") && !document.getElementById("notesAdd");
+  })());
+  check("its Lessons | Journal sits in the list's one toolbar row, no filter or search without notes", (() => {
+    const bar = document.querySelector("#notesPage .notes-toolbar");
+    return !!bar && !!bar.querySelector(":scope > .jr-seg") && !bar.querySelector(".notes-filter, .notes-search")
+      && !document.querySelector("#notesPage .notes-titlebar .notes-add");
   })());
   check("no inline style attribute on the Notes page", document.querySelectorAll("#notesPage [style]").length === 0);
   window.location.hash = "#notes/abc";

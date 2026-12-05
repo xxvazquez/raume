@@ -1233,7 +1233,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         '<div class="section-menu-list" role="menu" hidden>' +
         [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
           return '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="false" data-sfilter="' + f[0] + '">' +
-            '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + f[1] + '</span><span class="tscreen-n"></span></button>';
+            '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + f[1] + '</span><span class="filter-menu-n"></span></button>';
         }).join('') + '</div></div>');
     }
     if (menuItems.length) {

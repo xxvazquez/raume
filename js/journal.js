@@ -691,7 +691,7 @@ window.RaumeStudy.journal = (function () {
       return '<div class="notes-nav"><button type="button" class="fc-back" id="jrBack">' + BACK + "Journal</button></div>" +
         '<div class="jr-entry">' + entryHtml(d) + "</div>";
     }
-    return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div>' + segHtml() +
+    return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + "</div>" +
       '<div class="jr-entry">' + entryHtml(d) + "</div>" + historyHtml();
   }
   // host: #notesPage. day: an ISO date for a past day (a pushed screen), or

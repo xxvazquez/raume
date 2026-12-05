@@ -692,23 +692,27 @@ and Help.
   arithmetic in em, so it holds at every table's size. Readings never touch.
 - **A Vocabulary table is its own screen** (`body.table-screen`,
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
-  and only that table shows. "‹ Vocabulary" and the table's ⋯ share the top
-  row, with a filter glyph beside the ⋯ (as in Mail and Photos) opening
-  All / New / Tricky with their counts and one tick; the glyph fills in the
-  tint while a filter is on. The name is the large title
-  (`--fs-large-title`, 600), a grey line under it says what shows ("18
-  words · all new", "New · 12 words"), then a 6px progress bar once
+  and only that table shows, under one toolbar row: "‹ Vocabulary", the
+  name (`--fs-card-heading`, 600) with a grey line beside it saying what
+  shows ("18 words · all new", "New · 12 words"), then trailing a filter
+  glyph (as in Mail and Photos) opening All / New / Tricky with their
+  counts and one tick (the glyph fills in the tint while a filter is on),
+  the table's ⋯, and **Study** -- the toolbar's glyphs in the tint. Under
+  the row, a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
   teal on the `--progress-track` track, the rings' empty grey: this bar
-  sits on the grey ground, where the cards' `--bar-track` would vanish), and **Study**, the screen's one action,
-  as the primary button, as wide as its word. A
+  sits on the grey ground, where the cards' `--bar-track` would vanish).
+  **Study**, the screen's one action, is the primary tinted button at a
+  toolbar's size (34px, a game's Check). No large title, no rows of
+  their own for the count or Study: the rows start right under it. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The rows are one
   white card on the ground; Japanese steps up to 17px, English to 14px.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
-  list. The compact title bar names the screen once its title scrolls
-  away; on a phone "‹ Vocabulary", the filter and ⋯ stay in that bar. Search, Expand all and Kanji tables still open tables in place, in
+  list. On a phone the row pins in the top bar on glass, "‹" alone (the
+  name needs the room, as iOS drops a long back title) and the count
+  under the name, as iOS's navigation subtitle. Search, Expand all and Kanji tables still open tables in place, in
   their category's card.
 - **Help screens** (masthead Help, Flashcards › Help) are iOS lists, not
   prose: each topic / group is a white card of two-line rows — the term on its
@@ -1249,7 +1253,7 @@ and Help.
   menu card of 44pt rows (Add row / column, Delete row / column greyed
   when they can't, Delete table in `--wrong`).
 - **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
-  the app's segmented control, under the Notes title. The entry is the
+  the app's segmented control, in the same toolbar row as on Lessons. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then each section's grey header
   over one white card: today's question at the top ("Today's question" in
@@ -1273,12 +1277,15 @@ and Help.
   like Help: a month list header over a white card of 44px rows (indigo
   document tile — or the note's mark: a wave on blue for Class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
-  first; **Add** is a tinted text bar button with a plus at the title's
-  trailing edge, opening an iOS action sheet — "Where are they from?":
+  first, under one toolbar row: **Lessons | Journal** · Search all notes
+  (flexing) · the filter glyph · **Add** -- on a phone the search drops
+  to its own row under the rest. **Add** is the standard toolbar word
+  (`.fc-titlebar-btn`) with a plus, opening an iOS action sheet — "Where are they from?":
   Class / Mine (each with its glyph in its hue) / No mark, then
-  Cancel — before the file picker. Once any note is marked, the app's
-  segmented control (All · Class · Mine) sits over the list and
-  filters it. Signed out (or with no notes yet) it's iOS's empty-state view
+  Cancel — before the file picker. Once any note is marked, the filter
+  glyph opens All / Class / Mine with their counts -- the same filter menu
+  as a Vocabulary table's screen (`.section-menu` + `.filter-menu-item`,
+  the glyph filled while on) -- and a search keeps to it. Signed out (or with no notes yet) it's iOS's empty-state view
   straight on the ground: a large thin grey document glyph, a 20px title,
   one grey line and the filled tint button — no card. A puzzle or game
   whose words can't make one uses the same view (`.fc-empty`): title, grey
