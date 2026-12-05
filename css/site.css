@@ -6811,7 +6811,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    same button everywhere: 40pt, body type, as wide as its word -- never a
    bar across the screen. Sign in alone spans its form, under the fields. */
 .fc-auth .fc-btn, .tscreen-study, .fc-gs-start,
-.notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next {
+.notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
+.fc-session-done .fc-btn-primary {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
 .fc-auth .fc-btn { width: 100%; }
@@ -7271,7 +7272,9 @@ mark.fc-diff-co {
    right on the rating tiles' grey. */
 .fc-session-done { align-items: stretch; text-align: left; color: var(--muted); }
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
-.fc-done-top .fc-session-exit { padding: 13px 0 13px 14px; font-weight: 500; }
+/* Done as every sheet's Done (the word panel's, Words from's): a plain word
+   in the tint at 600, 44pt to a finger. */
+.fc-done-top .fc-session-exit { min-height: 44px; padding: 0 0 0 14px; margin: -4px 0; font: 600 var(--fs-body)/1 var(--font-ui); }
 .fc-session-done-title { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-session-done-title-empty { font-size: var(--fs-section-title); }
 .fc-done-of { color: var(--faint); font-weight: 500; }
