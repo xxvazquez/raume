@@ -368,6 +368,8 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - Every rating saves at once, so **‹** or **End session** never loses
   progress. Help's **‹** comes back to the same card.
 - The field stays focused from card to card, so a phone keyboard stays open.
+- The answer leaves out the romaji unless it's what I typed: a tap of the
+  Japanese word opens it.
 - After a wrong answer, **Again / Hard** come first; Good / Easy are dimmed
   but still one tap away for a typo.
 - **Again** brings the card back a few cards later in the same session (Kana

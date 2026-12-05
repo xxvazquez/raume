@@ -7010,7 +7010,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* The Japanese as the answer: the game word size, furigana over it as on
    the prompt; a tap opens its romaji under it (en-ro). */
 .fc-answer-jp { font: 400 var(--game-word)/1.3 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
-.fc-answer-jp[role="button"] { cursor: pointer; }
+.fc-answer-jp[role="button"], .fc-prompt[role="button"] { cursor: pointer; }
 .fc-answer-romaji { font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage > :last-child { margin-bottom: 0; }
 /* The word's drawing heads the answer, on its usual picture ground. */

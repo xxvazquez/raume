@@ -108,7 +108,7 @@ and fixed glyphs keep their size, as iOS's do.
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
   furigana, and so does the Japanese a Romaji / English card reveals; Japanese → English cards also reveal the reading in small type
-  right under the word once checked (the other three directions already show
+  right under the word once checked, the romaji on a tap of the word (the other three directions already show
   the reading elsewhere, so repeating it there would just echo the answer).
   The prompt itself never moves once checked — nothing echoes it again below
   — so it reads as the anchor from contrast, not sheer size. The answer is
@@ -128,9 +128,9 @@ and fixed glyphs keep their size, as iOS's do.
   checked (opacity + height, never display/visibility, so it stays focused
   and a phone's on-screen keyboard doesn't close); what I typed is that
   verdict line, never struck through, which was hard to read (a one-letter
-  romaji slip gets the same letter-level marks as the answer above it). Once checked, Japanese → English shows the
-  word's romaji right under it (15px secondary; a bare kanji card its kana
-  reading instead), never further down the answer. The card no longer names the word's
+  romaji slip gets the same letter-level marks as the answer above it). Once checked, a tap of a Japanese → English
+  word opens its romaji right under it (15px secondary; a bare kanji card
+  shows its kana reading there unasked), never further down the answer. The card no longer names the word's
   table (noise while studying). The ratings are four equal tiles (`--radius-tile`, 52px tall) on
   `--group-ground`, the Kanji grid's tile — no hairline above — each label
   (15px 500, its interval 12px `--faint` under it) in its own tone, all at

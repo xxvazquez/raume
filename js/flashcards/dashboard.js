@@ -1724,12 +1724,32 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // right under it: the romaji, or for a kanji table's bare character
     // (no furigana of its own) the kana reading. Never before Check -- it
     // would be a clue -- and never on Japanese -> Romaji, which asks for it.
+    // The romaji waits for a tap of the word, as it does everywhere in
+    // raume; a bare kanji's kana stays out, as furigana would.
     var readingEl = shell.querySelector(".fc-prompt-reading");
     var bareKanji = !!entry.kanji && !!entry.jpReading && entry.jpReading !== entry.jpPlain;
     var readingText = !(session.checked && prompt.lang === "ja" && dir === "jp-en") ? ""
       : entry.kanji ? (bareKanji ? entry.jpReading : "") : (entry.romajiDisplay || "");
-    readingEl.hidden = !readingText;
+    var romajiTap = !!readingText && !entry.kanji;
+    readingEl.hidden = !readingText || romajiTap;
     readingEl.textContent = readingText;
+    if (romajiTap) {
+      promptEl.setAttribute("role", "button");
+      promptEl.setAttribute("tabindex", "0");
+      promptEl.setAttribute("aria-expanded", "false");
+      var toggleReading = function () {
+        readingEl.hidden = !readingEl.hidden;
+        promptEl.setAttribute("aria-expanded", String(!readingEl.hidden));
+      };
+      // A speaker inside the prompt (a verb pair has one per form) only speaks.
+      promptEl.onclick = function (e) { if (!e.target.closest(".jp-speak-btn")) toggleReading(); };
+      promptEl.onkeydown = function (e) { if (e.target === promptEl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); toggleReading(); } };
+    } else {
+      promptEl.removeAttribute("role");
+      promptEl.removeAttribute("tabindex");
+      promptEl.removeAttribute("aria-expanded");
+      promptEl.onclick = promptEl.onkeydown = null;
+    }
 
     var input = shell.querySelector("#fcAnswerInput");
     // Name the field with the prompt it belongs to, so a screen-reader user

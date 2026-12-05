@@ -4418,14 +4418,21 @@ async function main() {
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
   check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
-  check("the reveal puts the word in one grey well, never repeating the prompt -- Japanese -> English: the English answer, the romaji under the prompt; Japanese -> Romaji: the romaji and its meaning; a romaji or English prompt: the Japanese with furigana, the English only under a romaji prompt, the romaji on a tap under an English one", (() => {
+  check("the reveal puts the word in one grey well, never repeating the prompt -- Japanese -> English: the English answer, the romaji under the prompt on a tap; Japanese -> Romaji: the romaji and its meaning; a romaji or English prompt: the Japanese with furigana, the English only under a romaji prompt, the romaji on a tap under an English one", (() => {
     const direction = ((document.querySelector(".fc-review-card") || {}).dataset || {}).direction || "";
     const well = document.querySelector(".fc-stage .fc-answer-well");
     if (!well || !well.textContent.trim()) return false;
     const prompt = document.querySelector(".fc-prompt").textContent.trim();
     if (direction === "jp-en") {
       const readingEl = document.querySelector(".fc-prompt-reading");
-      return !!well.querySelector(".fc-stage-expected") && !readingEl.hidden && !!readingEl.textContent.trim() && !well.querySelector(".fc-stage-meaning");
+      const promptEl = document.querySelector(".fc-prompt");
+      if (!well.querySelector(".fc-stage-expected") || well.querySelector(".fc-stage-meaning")) return false;
+      if (promptEl.getAttribute("role") !== "button") return readingEl.hidden || !!readingEl.textContent.trim();
+      if (!readingEl.hidden || !readingEl.textContent.trim()) return false;
+      promptEl.click();
+      const shown = !readingEl.hidden && promptEl.getAttribute("aria-expanded") === "true";
+      promptEl.click();
+      return shown && readingEl.hidden;
     }
     if (direction === "jp-ro" || direction === "jp-vf" || direction === "jp-vn") {
       return !!well.querySelector(".fc-stage-expected") && !!well.querySelector(".fc-stage-meaning");
