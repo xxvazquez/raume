@@ -4274,13 +4274,21 @@ async function main() {
         && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
     })());
-    check("Today's practice: a ring read out as practised of the day's words, the words still due and about how long", (() => {
-      const card = dashPanel.querySelector(".fc-home-today"), svg = card && card.querySelector(".fc-home-ring svg[role=img]");
-      return !!svg && /^\d+ of \d+ practised today$/.test(svg.getAttribute("aria-label"))
-        && /practised$/.test(card.querySelector(".fc-home-ring-text").textContent)
-        && /^(\d+still due|\d+new words? to start)$/.test(card.querySelector(".fc-home-due").textContent)
-        && /^About \d+ minutes? · from .+$/.test(card.querySelector(".fc-home-today-text .fc-home-sub").textContent)
+    check("Today's practice is a fourth word count: practised of the day's words, a bar of the same share, what's left and about how long", (() => {
+      const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("svg.fc-bar[role=img]");
+      return !!bar && /^\d+ of \d+ practised today$/.test(bar.getAttribute("aria-label")) && !card.querySelector(".fc-home-ring")
+        && /^\d+of \d+ practised$/.test(card.querySelector(".fc-today-figures").textContent)
+        && /^\d+ to go · about \d+ min$/.test(card.querySelector(".fc-today-note").textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
+    })());
+    check("...and a tap anywhere on it is Continue", (() => {
+      const card = dashPanel.querySelector(".fc-home-today"), btn = document.getElementById("fcStudyNow");
+      // Caught on the way down, so no session starts here.
+      let hit = false; const h = e => { if (e.target === btn) { hit = true; e.stopPropagation(); } };
+      dashPanel.addEventListener("click", h, true);
+      card.querySelector(".fc-today-note").click();
+      dashPanel.removeEventListener("click", h, true);
+      return hit && card.classList.contains("fc-home-today-go");
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
@@ -5093,17 +5101,18 @@ async function main() {
     fcStore.setDashTables([]);
     F.setActiveTab("dashboard");
     F.render();
-    const label = (document.querySelector("#fcPanelDashboard .fc-home-ring svg") || { getAttribute: () => "" }).getAttribute("aria-label");
+    const label = (document.querySelector("#fcPanelDashboard .fc-home-today svg.fc-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
     const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
     check("Today's practice counts words: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
-      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "5still due" && c.cards.r1b.due === far);
+      && /^5 to go/.test(document.querySelector("#fcPanelDashboard .fc-today-note").textContent) && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
     F.render();
-    check("nothing due: All done for today, More come back tomorrow, and no Continue",
-      document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "All done for today"
-      && /More come back tomorrow/.test(document.querySelector("#fcPanelDashboard .fc-home-today").textContent) && !document.getElementById("fcStudyNow"));
+    check("nothing due: All done, more tomorrow, the same figures and bar, and no Continue",
+      document.querySelector("#fcPanelDashboard .fc-today-note").textContent === "All done · more tomorrow"
+      && !!document.querySelector("#fcPanelDashboard .fc-today-figures") && !document.getElementById("fcStudyNow")
+      && !document.querySelector("#fcPanelDashboard .fc-home-today-go"));
     idx[twin[1]].wordKey = twinKey;
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
