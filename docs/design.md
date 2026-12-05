@@ -1484,8 +1484,9 @@ answer motion in every game (Match, Sentences, Word search, Word chain,
 Write it), and a right answer never changes the label's weight. Every game's
 right and wrong states are that one pair: `--right-soft` / `--right-strong`
 and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕; How to play's diagrams
-show them as the same fills, no ring. The other two step back to
-45%. The English under a word and the explanation line rise 4px into place;
+show them as the same fills, no ring. The other choices stay put,
+unchanged -- only states change, nothing hides or re-enters. The English
+under a word and the explanation line rise 4px into place;
 the counter's number rolls up. In the pick-one games a white rounded button of five
 6px dots sits before the counter: each right answer in a row fills one in the
 section tint (it pops), the fifth turns the rounded rectangle the section wash with one

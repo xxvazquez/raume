@@ -6199,8 +6199,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
 .fc-ls-choice { text-align: center; font-size: var(--game-answer); }
 .fc-ls-choice:disabled { cursor: default; color: var(--ink); }
-/* Once answered: the right choice clearly green, a wrong pick clearly red,
-   the other two stepped back. */
+/* Once answered: the right choice teal, a wrong pick apricot; the other
+   two stay exactly where they were, only their state changes. */
 .fc-ls-choice.fc-mt-right { background: var(--right-soft); color: var(--right-strong); }
 /* A wrong pick washes apricot, its word in the deep apricot; the ✕
    in its corner says it too. */
@@ -6539,7 +6539,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
 .fc-fb-mark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw var(--dur-sheet) .15s var(--ease-out) forwards; }
-.fc-ls-choice:disabled:not(.fc-mt-right):not(.fc-ls-chosen-wrong),
 .fc-ls-word:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
