@@ -373,7 +373,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Held in memory and saved best-effort, so folding still works where
   // storage is refused.
   const FOLD_KEY = 'raume-folded-categories';
-  let foldedList = (function () {
+  function readFolded() {
     const tc = window.RaumeStudy.tableCustom;
     try {
       const v = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]');
@@ -381,7 +381,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const names = tc && tc.categoryName ? v.map(tc.categoryName) : v;
       return names.filter(function (c, i) { return names.indexOf(c) === i; });
     } catch (e) { return []; }
-  })();
+  }
+  let foldedList = readFolded();
+  // Folded on another device (data-ops.js syncPrefs): fold to match.
+  document.addEventListener('raume:prefs-applied', function () {
+    const next = readFolded();
+    if (next.join('\n') === foldedList.join('\n')) return;
+    foldedList = next;
+    applyCategoryFolds();
+  });
   function applyCategoryFolds() {
     const folded = new Set(foldedList);
     document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]').forEach(function (h) {
@@ -3199,6 +3207,20 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       applyProgressHl(startHl);
       progressToggle.addEventListener('change', function () { applyProgressHl(progressToggle.checked); });
     }
+
+    // Options changed on another device (data-ops.js syncPrefs): apply each
+    // one that differs from what's showing, nothing else.
+    document.addEventListener('raume:prefs-applied', function () {
+      function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      const polite = stored(POLITE_KEY) === '1';
+      if (politeToggle && polite !== document.body.classList.contains('show-polite')) applyPoliteMode(polite);
+      const romaji = stored(ROMAJI_KEY) === '1';
+      if (romajiToggle && romaji !== document.body.classList.contains('show-romaji')) applyRomajiMode(romaji);
+      const hl = stored(PROGRESS_HL_KEY) !== '0';
+      if (progressToggle && hl === document.body.classList.contains('no-progress-hl')) applyProgressHl(hl);
+      const lv = (stored(LEVEL_KEY) || '').split(',').filter(Boolean);
+      if (levelChecks && lv.join(',') !== levelSet().join(',')) applyLevelFilter(lv);
+    });
 
     // "Cover answers" (id/class keep the older "selftest" name): a session-only
     // study aid, not persisted, like Expand all. body.selftest-mode blanks the

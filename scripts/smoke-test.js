@@ -1609,6 +1609,19 @@ async function main() {
     const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && readLocalStorage("raume-show-romaji") === "0";
     return offAtStart && on && off && !!rule && rule.style.display === "block";
   })());
+  check("Options synced from another device apply at once (romaji, polite, JLPT level, a folded category), then back", (() => {
+    const cat = catHeads[0].dataset.category, ls = window.localStorage;
+    const fire = () => document.dispatchEvent(new window.CustomEvent("raume:prefs-applied"));
+    ls.setItem("raume-show-romaji", "1"); ls.setItem("raume-show-polite", "1"); ls.setItem("raume-jlpt-filter", "5");
+    ls.setItem("raume-folded-categories", JSON.stringify([cat])); fire();
+    const on = document.body.classList.contains("show-romaji") && document.getElementById("romajiToggle").checked
+      && document.body.classList.contains("show-polite") && document.body.dataset.jlptFilter === "5"
+      && document.getElementById("levelValue").textContent === "N5" && catHeads[0].classList.contains("cat-folded");
+    ls.setItem("raume-show-romaji", "0"); ls.setItem("raume-show-polite", "0"); ls.removeItem("raume-jlpt-filter");
+    ls.removeItem("raume-folded-categories"); fire();
+    return on && !document.body.classList.contains("show-romaji") && !document.body.classList.contains("show-polite")
+      && !document.body.dataset.jlptFilter && !catHeads[0].classList.contains("cat-folded");
+  })());
   check("a romaji-only match tints the kanji whose reading it spells, never the furigana, adds no romaji line, and clears with the query (shi -> 塩)", (() => {
     const input = document.getElementById("tableSearch");
     input.value = "shi";

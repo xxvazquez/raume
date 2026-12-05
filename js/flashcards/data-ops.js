@@ -515,8 +515,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function prefsDirty() { return !isGuestMode() && prefsMeta().dirty === true; }
   // Lay the account's preferences over this device's, newer key by key, and
   // push back what this device has newer. `remote` is the column as read
-  // (undefined: read it here). Applied values take effect the next time
-  // each screen reads them.
+  // (undefined: read it here). An applied value fires raume:prefs-applied
+  // (Practice and the reference Options redraw); other screens read it
+  // next time.
   // Pure: this device's stamps against the account's, key by key. Returns
   // what to write here (`apply`), the merged column and whether the account
   // needs it (`push`).

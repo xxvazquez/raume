@@ -580,8 +580,10 @@ skipped, nothing else stops):
   and this device pushes back what it has newer. Values a device had before
   its first sync get `t: 1`, so the account's win. Checked every 30 s, on
   going to the background, on reconnect and **Sync now**; an applied value
-  fires `raume:prefs-applied` (Practice redraws) and other screens pick it
-  up the next time they read it. Device-only on purpose: the theme, the
+  fires `raume:prefs-applied`: Practice redraws, and the reference page
+  re-applies whichever Options differ (Show polite / romaji, Highlight
+  progress, JLPT level, folded categories); other screens pick a value up
+  the next time they read it. Device-only on purpose: the theme, the
   icon badge, recent searches, drafts, backups, caches and outboxes.
 
 ### Retrying a failed account push
