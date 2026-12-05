@@ -2317,13 +2317,29 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow);
 }
 .rw-tbl-more::before { content: ""; position: absolute; inset: -6px; }
-.rw-tbl-more[hidden], .rw-tbl-menu[hidden] { display: none; }
-.rw-tbl-menu {
+.rw-tbl-more[hidden], .rw-tbl-menu[hidden], .rw-blk-tools[hidden], .rw-blk-menu[hidden], .rw-drop[hidden] { display: none; }
+.rw-tbl-menu, .rw-blk-menu {
   position: absolute; z-index: 6; width: 220px; padding: 4px 0; display: flex; flex-direction: column;
   background: var(--paper); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
 }
-.rw-tbl-menu .rw-block-item:disabled { color: var(--faint); cursor: default; background: none; }
-.rw-tbl-menu .rw-tbl-del { color: var(--wrong); }
+.rw-tbl-menu .rw-block-item:disabled, .rw-blk-menu .rw-block-item:disabled { color: var(--faint); cursor: default; background: none; }
+.rw-tbl-menu .rw-tbl-del, .rw-blk-menu .rw-tbl-del { color: var(--wrong); }
+/* Writing: a gutter on the sheet's leading edge holds the + and grip of
+   the block the caret is in; dragging the grip dims the block and a tint
+   line shows where it lands. */
+.rw-edit { padding-left: 42px; }
+.rw-blk-tools { position: absolute; z-index: 5; display: flex; height: 32px; }
+.rw-blk-tools button {
+  position: relative; width: 19px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--faint);
+}
+.rw-blk-tools button::before { content: ""; position: absolute; inset: -6px 0; }
+.rw-blk-grip { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: hover) { .rw-blk-tools button:hover { color: var(--tint); } }
+@media (hover: none) { .rw-blk-tools button:active { color: var(--tint); } }
+.rw-dragging, .rw-dragging * { -webkit-user-select: none; user-select: none; cursor: grabbing; }
+.rw-edit .rw-lifted { opacity: 0.35; transition: opacity var(--dur-quick) var(--ease-out); }
+.rw-drop { position: absolute; z-index: 6; height: 3px; border-radius: 2px; background: var(--tint); pointer-events: none; }
 .rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--tile) 26%, var(--paper)); }
 .rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
 .rw .rw-c { color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
