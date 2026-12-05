@@ -4277,7 +4277,7 @@ async function main() {
       const card = dashPanel.querySelector(".fc-home-today"), svg = card && card.querySelector(".fc-home-ring svg[role=img]");
       return !!svg && /^\d+ of \d+ practised today$/.test(svg.getAttribute("aria-label"))
         && /practised$/.test(card.querySelector(".fc-home-ring-text").textContent)
-        && /^(\d+ still due|\d+ new words? to start)$/.test(card.querySelector(".fc-home-due").textContent)
+        && /^(\d+still due|\d+new words? to start)$/.test(card.querySelector(".fc-home-due").textContent)
         && /^About \d+ minutes? · from .+$/.test(card.querySelector(".fc-home-today-text .fc-home-sub").textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
@@ -5068,7 +5068,7 @@ async function main() {
     const label = (document.querySelector("#fcPanelDashboard .fc-home-ring svg") || { getAttribute: () => "" }).getAttribute("aria-label");
     const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
     check("Today's practice counts words: one practised, six still due -- a word due in one table is due, not practised", label === "1 of 7 practised today"
-      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "6 still due");
+      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "6still due");
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });

@@ -1575,12 +1575,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   its hue, grey "of 480 words", a thin bar of its share in its hue. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
-- **Row 2, Today's practice** — a 132px ring (112 on a phone) in the
-  section lilac on a 20% track, "15/38" + "practised" inside; beside it a
-  small grey "Today's practice", "23 still due" at `--fs-page-title`, and
-  "About 8 minutes · from Class and Food"; **Continue** trailing (the tinted
-  primary, as wide as its word; under the text on a phone). Nothing due:
-  "All done for today · More come back tomorrow", no button;
+- **Row 2, Today's practice** — titled like its neighbours (a purple
+  tile); under it an 88px ring in the section lilac on a 20% track,
+  "15/38" + "practised" inside, beside the streak's own voice: the number
+  at 28px + "still due" (or "new words to start"), "About 8 minutes · from
+  Class and Food" in grey, and **Continue** under that (the tinted primary,
+  as wide as its word) -- one layout at every width. Nothing due: "All
+  done for today · More come back tomorrow", no button;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number at
   28px), "Longest run: 15 days", this week as seven rounded squares

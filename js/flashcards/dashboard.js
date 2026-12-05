@@ -255,6 +255,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
+    "Today’s practice": ["purple", '<circle cx="9" cy="9" r="6.5"/><path d="M6.2 9.2l2 2 3.8-4.1"/>'],
     "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
     "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
@@ -472,27 +473,31 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</div>";
   }
-  // Row 2: Today's practice -- the ring (practised of practised + still
-  // due), what's left and roughly how long, Continue.
+  // Row 2: Today's practice, titled like its neighbours -- a small ring
+  // (practised of practised + still due) beside what's left, in the
+  // streak's own "number + words" voice, roughly how long, and Continue
+  // under it.
   function todayCardHtml(now, t, learnedAny) {
     var share = t.total ? t.practised / t.total : 1;
-    var ring = '<div class="fc-home-ring"><svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="' +
-      esc(t.practised + " of " + t.total + " practised today") + '"><circle class="fc-home-ring-track" cx="66" cy="66" r="58"/>' +
-      (share > 0 ? '<circle class="fc-home-ring-arc" cx="66" cy="66" r="58" pathLength="100" stroke-dasharray="' + Math.round(share * 1000) / 10 + ' 100" transform="rotate(-90 66 66)"/>' : "") +
+    var ring = '<div class="fc-home-ring"><svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="' +
+      esc(t.practised + " of " + t.total + " practised today") + '"><circle class="fc-home-ring-track" cx="44" cy="44" r="38"/>' +
+      (share > 0 ? '<circle class="fc-home-ring-arc" cx="44" cy="44" r="38" pathLength="100" stroke-dasharray="' + Math.round(share * 1000) / 10 + ' 100" transform="rotate(-90 44 44)"/>' : "") +
       '</svg><span class="fc-home-ring-text" aria-hidden="true"><span class="fc-home-ring-num">' + t.practised + "/" + t.total + "</span>practised</span></div>";
-    var head, line;
+    var figure, line;
     if (t.stillDue) {
       var mins = Math.max(1, Math.round(t.cards * secondsPerCard() / 60));
-      head = learnedAny || t.practised ? t.stillDue + " still due" : plural(t.stillDue, "new word") + " to start";
+      var unit = learnedAny || t.practised ? "still due" : (t.stillDue === 1 ? "new word" : "new words") + " to start";
+      figure = '<span class="fc-home-num">' + t.stillDue + '</span><span class="fc-home-unit">' + esc(unit) + "</span>";
       line = "About " + plural(mins, "minute") + " · from " + joinNames(scopeNames(t.from));
     } else {
-      head = "All done for today";
+      figure = '<span class="fc-home-unit">All done for today</span>';
       line = "More come back tomorrow";
     }
-    return '<div class="fc-viz-card fc-home-today">' + ring +
-      '<div class="fc-home-today-text"><p class="fc-home-label">Today’s practice</p><p class="fc-home-due">' + esc(head) + "</p>" +
-      '<p class="fc-home-sub">' + esc(line) + "</p></div>" +
-      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") + "</div>";
+    return '<div class="fc-viz-card fc-home-today">' + vizTitle("Today’s practice") +
+      '<div class="fc-home-today-body">' + ring +
+      '<div class="fc-home-today-text"><p class="fc-home-figure fc-home-due">' + figure + "</p>" +
+      '<p class="fc-home-sub">' + esc(line) + "</p>" +
+      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") + "</div></div></div>";
   }
   // Row 3, left: the streak -- days in a row, my longest run, this week as
   // seven squares (today outlined until I've practised), and the last 30
