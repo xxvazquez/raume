@@ -5094,7 +5094,7 @@ async function main() {
       && g.find(x => x.id === "hira-yoon").count === 33
       && g.find(x => x.id === "kata-dakuten").count === 20
       && g.find(x => x.id === "hira-handakuten").count === 5
-      && g.find(x => x.label === "Yōon (combinations)");
+      && g.find(x => x.label === "Yōon");
   })());
   const shiItem = kd.itemsFor(["hira-gojuon"]).find(it => it.kana === "し");
   check("a kana item carries its romaji derived from the reading layer", !!shiItem && shiItem.romaji === "shi");
@@ -5139,7 +5139,8 @@ async function main() {
     const k0 = kgrid();
     check("the Kana tab shows the hiragana gojūon chart, every kana new",
       k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
-    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').parentNode.querySelector(".fc-kana-group-pv").textContent === "あいうえお かきくけこ…");
+    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ い う え お"
+    && document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="kata-yoon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ キュ キョ");
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="katakana"]').click();
     check("no Progress list before any kana is practised", !document.querySelector("#fcPanelKana .fc-kana-progress"));
     check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);

@@ -76,14 +76,14 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     { id: "hira-gojuon", script: "hiragana", label: "Gojūon", src: GOJUON },
     { id: "hira-dakuten", script: "hiragana", label: "Dakuten", src: DAKUTEN },
     { id: "hira-handakuten", script: "hiragana", label: "Handakuten", src: HANDAKUTEN },
-    { id: "hira-yoon", script: "hiragana", label: "Yōon (combinations)", src: YOON },
+    { id: "hira-yoon", script: "hiragana", label: "Yōon", src: YOON },
     { id: "hira-sokuon", script: "hiragana", label: "Sokuon", src: SOKUON_HIRA, words: true },
     { id: "kata-gojuon", script: "katakana", label: "Gojūon", src: GOJUON, kata: true },
     { id: "kata-dakuten", script: "katakana", label: "Dakuten", src: DAKUTEN, kata: true },
     { id: "kata-handakuten", script: "katakana", label: "Handakuten", src: HANDAKUTEN, kata: true },
-    { id: "kata-yoon", script: "katakana", label: "Yōon (combinations)", src: YOON, kata: true },
+    { id: "kata-yoon", script: "katakana", label: "Yōon", src: YOON, kata: true },
     { id: "kata-sokuon", script: "katakana", label: "Sokuon", src: SOKUON_KATA, words: true },
-    { id: "kata-choon", script: "katakana", label: "Chōon (long vowels)", src: CHOON_KATA, words: true },
+    { id: "kata-choon", script: "katakana", label: "Chōon", src: CHOON_KATA, words: true },
     { id: "kata-foreign", script: "katakana", label: "Foreign sounds", src: FOREIGN_KATA, extra: true }
   ];
   var DEFAULT_GROUPS = ["hira-gojuon"];
