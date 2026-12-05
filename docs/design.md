@@ -1458,6 +1458,11 @@ card wash on a checked answer. One global `@media (prefers-reduced-motion: reduc
 block near-instants all of it and drops every delay, so nothing staggered
 waits hidden; a few components add local overrides of their own.
 
+Scrolling stops dead at a page's top and bottom with a mouse or trackpad
+(`overscroll-behavior-y: none` under `(hover: hover) and (pointer: fine)`):
+the desktop's elastic bounce pulled the page away from the fixed sidebar and
+glass bars. Touch keeps iOS's bounce, which pull-to-refresh starts from.
+
 **The ramp** (tokens in `:root`): `--dur-press` .12s (a press, a tap's
 colour), `--dur-quick` .15s (a toggle: chevron, switch, fold), `--dur-fade`
 .2s (a fade or colour change, a small popover), `--dur-sheet` .26s (a sheet

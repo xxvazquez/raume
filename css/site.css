@@ -425,6 +425,13 @@ body[data-active-page="flashcards"] {
 }
 
 html { background: var(--page-bg); }
+/* A mouse or trackpad stops dead at the top and bottom of a page: the
+   desktop's elastic bounce dragged the whole page out from under the fixed
+   sidebar and glass bars, so every scroll to an end shook the screen. Touch
+   keeps its bounce -- pull-to-refresh starts from it. */
+@media (hover: hover) and (pointer: fine) {
+  html, body { overscroll-behavior-y: none; }
+}
 /* Touch is iOS's: no grey flash box on a tap -- a control shows its own
    press instead. Every :hover rule sits behind @media (hover: hover) (a
    mouse or trackpad), because iOS Safari leaves a tapped element stuck in
