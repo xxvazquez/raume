@@ -346,11 +346,11 @@ flashcards**, or single words from **Library** or a search result.
   handwritten two and verb forms are off until I turn them on. In a review
   the field's placeholder says what to type, and a written card says
   **Write it in kana** or **in kanji** above the pad.
-- **Answer in kana** (Settings, per device) has Say it in romaji take the
+- **Answer in kana** (Settings) has Say it in romaji take the
   reading in kana: romaji turns into kana as I type, or I use a Japanese
   keyboard. It counts when it spells the reading or sounds like it (こうひい
   for コーヒー).
-- **Time per card** (Settings, per device, off by default): 10, 15, 20 or
+- **Time per card** (Settings, off by default): 10, 15, 20 or
   30 seconds a card. A thin line under the toolbar runs down; at the end the
   answer shows as a miss, **Again** picked. Cards written by hand get three
   times as long, and the clock waits while raume is in the background or
@@ -541,7 +541,7 @@ first one's kana.
 - **Time per kana** (Settings, off by default) gives each kana a clock, the
   same as **Time per card** for words.
 - The wrap-up adds my typical time a kana; the Dashboard's Kana card shows
-  my reading speed and the kana still slow, slowest first (kept per device).
+  my reading speed and the kana still slow, slowest first.
 
 ### Puzzles
 
@@ -550,7 +550,7 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 - The tab opens on a **setup screen**: the puzzle (each style on its own
   pastel tile), the settings below, **Start**, **How to play** and
-  [Stats](#stats). Choices are remembered on this device.
+  [Stats](#stats). Choices are remembered, and follow my account.
 - **Start** is off, with the reason, until there are enough words. When the
   words can't make the puzzle or game, it says so and offers **Choose tables**
   and, where another deal could work, **Try again**.
@@ -735,6 +735,11 @@ I'm on. Cancel leaves the guest cards as they were.
 - **Sync status** — the account dot is green when synced. Otherwise a chip on
   Practice shows *Syncing N…*, *Offline* or *couldn't sync* with **Sync now**;
   **What's pending?** lists what hasn't reached my account.
+- **Everything follows the account** — every review with its answer time,
+  stats, streak, awards and settings, plus preferences (Answer in kana, Time
+  per card, Study from, Options, a game's setup), the newer change winning
+  each one. Only the theme, the icon badge, recent searches and drafts stay
+  on the device.
 - **Nothing is hard-deleted**, except my own words and tables.
 - **Updates itself** — coming back to the app picks up a new deploy and
   reloads at rest, never mid-review, mid-game, mid-note or mid-search.

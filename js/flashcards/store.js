@@ -27,25 +27,24 @@ window.RaumeStudy.flashcards.store = (function () {
   // database predates one refuses its cards, which mustn't stop a word.
   function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || d === "pi-ro"; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
-  // instead. Per device, like the keyboard it's typed on -- not synced.
-  // Kept in memory too, for when localStorage can't be used.
+  // instead. Kept in localStorage and synced with the account's other
+  // preferences (data-ops.js syncPrefs); in memory too, for when
+  // localStorage can't be used.
   var ANSWER_KANA_KEY = "raume-answer-kana", answerKanaMem = null;
   function answerInKana() {
-    if (answerKanaMem !== null) return answerKanaMem;
-    try { return localStorage.getItem(ANSWER_KANA_KEY) === "1"; } catch (e) { return false; }
+    try { return localStorage.getItem(ANSWER_KANA_KEY) === "1"; } catch (e) { return !!answerKanaMem; }
   }
   function setAnswerInKana(on) {
     answerKanaMem = !!on;
     try { if (on) localStorage.setItem(ANSWER_KANA_KEY, "1"); else localStorage.removeItem(ANSWER_KANA_KEY); } catch (e) {}
   }
   // Settings › Time per card / Time per kana: seconds to answer before the
-  // card reveals itself as a miss, 0 for no clock. Per device too: how
-  // fast I type depends on the keyboard in front of me.
+  // card reveals itself as a miss, 0 for no clock. Synced like Answer in
+  // kana.
   var SECONDS_STEPS = [0, 10, 15, 20, 30], secondsMem = {};
   function readSeconds(key) {
-    if (key in secondsMem) return secondsMem[key];
     var v = 0;
-    try { v = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+    try { v = Number(localStorage.getItem(key)) || 0; } catch (e) { v = secondsMem[key] || 0; }
     return SECONDS_STEPS.indexOf(v) >= 0 ? v : 0;
   }
   function writeSeconds(key, v) {
@@ -404,9 +403,9 @@ window.RaumeStudy.flashcards.store = (function () {
     return list;
   }
   // Study from: the one table Study now draws on, or null for every
-  // flashcard. A per-device choice like the theme -- what I drill on the
-  // way to class needn't follow me to the desk -- kept beside, not in, the
-  // card cache, so it never syncs and never touches a card.
+  // flashcard. Kept beside, not in, the card cache, so it never touches a
+  // card; it follows the account with the other preferences (data-ops.js
+  // syncPrefs).
   // Held in memory too, so the pick still works for the visit where
   // storage is blocked.
   var STUDY_FROM_KEY = "raume-flashcards-study-from", studyFromMem = null;
@@ -531,7 +530,10 @@ window.RaumeStudy.flashcards.store = (function () {
       dirs: d, fsrs: sanitizeKanaFsrs(raw.fsrs), cards: raw.cards,
       day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0 } : null,
       logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : [],
-      times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {}
+      times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {},
+      // Signed in: the times this device kept before review rows carried
+      // them (data-ops.js fetchKanaFromServer), set aside once.
+      legacyTimes: raw.legacyTimes && typeof raw.legacyTimes === "object" && !Array.isArray(raw.legacyTimes) ? raw.legacyTimes : null
     };
   }
   function kanaCacheKey() { return isGuestMode() ? KANA_GUEST_KEY : KANA_CACHE_KEY; }

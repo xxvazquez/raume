@@ -212,8 +212,9 @@ flowchart LR
   individually after. Sign-in unions the two lists (a device's pauses aren't
   dropped).
 - **Study from** (Dashboard) narrows Study now to one table without touching
-  any card: a table id in `raume-flashcards-study-from` (per device, never
-  synced; `store.studyFrom` / `setStudyFrom`, with an in-memory fallback).
+  any card: a table id in `raume-flashcards-study-from` (a synced preference, see
+  Preferences below; `store.studyFrom` / `setStudyFrom`, with an in-memory
+  fallback).
   `scopedCards()` (scheduling.js) filters `studyableCards()` to that table and
   feeds `readyToStudy`, `buildQueue` and `introducibleCount`; the rings,
   stats and Library still read everything. `studyScope()` treats a table with
@@ -475,7 +476,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
 `raume-kana-*`, `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (browser-local; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; browser-local; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (browser-local; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
+source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
 the Dashboard's rings last drew up from nothing (once a day; browser-local)), `raume-puzzle-runs` — every finished
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
@@ -498,7 +499,7 @@ Newest 500 kept, plus any older game that still holds a record (a personal
 best, a style's best, Match's fastest round of a size) and each style's latest
 reset marker — a record only goes by being beaten or reset;
 signed in, the whole log is pushed best-effort to `flashcard_settings.puzzle_runs`
-and merged back on sign-in by id), `raume-kanji-write-outline` — Write it's Outline switch (browser-local),
+and merged back on sign-in by id), `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
 `raume-kanji-known` — kanji *and words* marked Known
 ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
 the name predates words):
@@ -549,6 +550,39 @@ Guest mode: part of the cache, so a backup carries it. Signed in: mirrored to
 both sides (`store.mergeJourney`, the earlier day winning) and pushes back
 what the account lacks; `dataOps.saveJourneyRemote` is best-effort on its own
 update, so a project that hasn't re-run `schema.sql` only logs a warning.
+
+### Preferences and answer times
+
+Every stat already lives in its own rows (reviews, cards) or in the
+settings row, merged on read. Two things were device-only and now follow the
+account (`supabase/schema.sql` adds both columns; until it's re-run they're
+skipped, nothing else stops):
+
+- **Answer times are review-row columns.** `review_logs.answer_ms` and
+  `kana_review_logs.answer_ms` hold the ms from a card showing to a right
+  answer (null for a miss, a time-out or a card left in the background),
+  sent with the review from the outbox (`answerMs` on the entry). Signed in,
+  `fetchKanaFromServer` rebuilds the kana cache's `times` (each kana's last
+  three) from those rows plus queued reviews; the times this device kept
+  before are set aside once as `legacyTimes` and stay in front. Guest mode
+  keeps `times` locally as before. Word times aren't shown anywhere yet.
+- **Preferences sync per key** (`dataOps.syncPrefs`), like iCloud's
+  key-value store. `SYNCED_PREFS` lists the keys (`raume-answer-kana`,
+  `raume-card-seconds`, `raume-kana-seconds`,
+  `raume-flashcards-study-from`, `raume-games-setup`, `raume-jlpt-filter`,
+  `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
+  `raume-folded-categories`, `raume-kanji-write-outline`,
+  `raume-notes-study`). Each screen still reads and writes its own key;
+  `notePrefChanges` compares every key with the last value seen
+  (`raume-prefs-meta`: `seen`, `t` per key, `dirty`, `user`) and stamps a
+  change with the time. `flashcard_settings.prefs` holds
+  `{ key: { v, t } }`; on every account read the newer `t` wins key by key,
+  and this device pushes back what it has newer. Values a device had before
+  its first sync get `t: 1`, so the account's win. Checked every 30 s, on
+  going to the background, on reconnect and **Sync now**; an applied value
+  fires `raume:prefs-applied` (Practice redraws) and other screens pick it
+  up the next time they read it. Device-only on purpose: the theme, the
+  icon badge, recent searches, drafts, backups, caches and outboxes.
 
 ### Retrying a failed account push
 

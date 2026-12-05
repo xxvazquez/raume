@@ -177,6 +177,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<h3 class="help-head">Syncing</h3>' +
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Signed in</span><span class="help-desc">Saved on this device first, then synced to your account.</span></li>' +
+      '<li><span class="help-term">Preferences</span><span class="help-desc">Answer in kana, Time per card, Study from, Options and game setups follow the account; the newer change wins.</span></li>' +
       '<li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes sync on their own when you’re back.</span></li>' +
       '<li><span class="help-term">Status</span><span class="help-desc"><em>Syncing…</em>, <em>Offline</em>, or <em>couldn’t sync</em> with Sync now to retry.</span></li>' +
       '<li><span class="help-term">What’s pending?</span><span class="help-desc">Lists exactly what hasn’t reached your account yet.</span></li>' +
@@ -655,7 +656,7 @@ window.RaumeStudy.flashcards.views = (function () {
       setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()) +
         setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
         setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
-        "Answer in kana: Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard. Time per card: a line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background. Set on this device only.") +
+        "Answer in kana: Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard. Time per card: a line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.") +
       setGroup("Word cards",
         setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
         setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +

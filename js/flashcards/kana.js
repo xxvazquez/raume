@@ -289,6 +289,8 @@ window.RaumeStudy.flashcards.kana = (function () {
       s.logsOutbox = s.logsOutbox || [];
       s.logsOutbox.push({
         clientReviewId: uuid(), kanaId: unit.item.id, direction: unit.dir,
+        // A right answer's reading time rides on its review row (answer_ms).
+        answerMs: session.correct === true && session.answerMs != null ? Math.round(session.answerMs) : null,
         baseReps: (prev && prev.reps) || 0, resultCard: card, logFields: res.log
       });
     }

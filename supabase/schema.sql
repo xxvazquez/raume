@@ -219,6 +219,20 @@ create table if not exists public.kana_review_logs (
 
 create index if not exists kana_review_logs_card_idx on public.kana_review_logs (card_id, reviewed_at);
 
+-- How long each right answer took, in ms, from the card showing to the
+-- check -- null for a miss or a card left in the background. One value per
+-- review row, written once with it, so it syncs and merges like the review
+-- itself. The kana drill's reading speed is worked out from these.
+alter table public.review_logs add column if not exists answer_ms integer check (answer_ms >= 0);
+alter table public.kana_review_logs add column if not exists answer_ms integer check (answer_ms >= 0);
+
+-- Preferences (Answer in kana, Time per card, Study from, the reference's
+-- Options, a game's setup...), the way iCloud syncs an app's settings: one
+-- entry per localStorage key, with the time it last changed; the newer
+-- value wins key by key. Shape: { "raume-card-seconds": { "v": "15",
+-- "t": 1764950400000 } } -- "v" null for a key that was cleared.
+alter table public.flashcard_settings add column if not exists prefs jsonb not null default '{}'::jsonb;
+
 -- Custom vocabulary -- the reader's own words and tables (Customize page,
 -- js/vocab/custom-vocab.js). This IS vocabulary content, unlike everything
 -- above, because the reader authored it -- Git only holds the built-in

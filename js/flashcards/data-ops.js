@@ -233,6 +233,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     applyPendingSettings(c);
     saveCache();
     await mergeTodayFromServer(client, user);
+    // Preferences (Answer in kana, Time per card, Options...): newer key wins.
+    // A project without the column yet has no `prefs` here -- skip it.
+    if ("prefs" in settingsRow) syncPrefs(settingsRow.prefs);
     // Kanji marked Known (js/vocab/kanji-known.js) ride in this row too.
     if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.applyRemote(settingsRow.known_kanji || {});
     // And the reader's edits to built-in words (js/vocab/word-edits.js).
@@ -460,6 +463,124 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     }
   }
 
+  // -----------------------------------------------------------------------
+  // Preferences -- the small choices about how I study and read (Answer in
+  // kana, Time per card, Study from, the reference's Options, a game's
+  // setup...), synced the way iOS syncs an app's settings through iCloud:
+  // each one is its own key with the time it last changed, and the newer
+  // value wins key by key, so two devices changing different things never
+  // undo each other. The values stay in their own localStorage keys, read
+  // as they always were; this only notices a change (by comparing with the
+  // last value seen), stamps it, and carries it to `flashcard_settings.prefs`
+  // ({ key: { v, t } }). What belongs to the device -- the theme, the
+  // badge, recent searches, drafts -- stays out.
+  // -----------------------------------------------------------------------
+  var SYNCED_PREFS = [
+    "raume-answer-kana", "raume-card-seconds", "raume-kana-seconds", "raume-flashcards-study-from",
+    "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji",
+    "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study"
+  ];
+  var PREFS_META_KEY = "raume-prefs-meta";
+  function readPrefRaw(k) { try { return localStorage.getItem(k); } catch (e) { return undefined; } }
+  function prefsMeta() {
+    var m = null;
+    try { m = JSON.parse(localStorage.getItem(PREFS_META_KEY) || "null"); } catch (e) {}
+    return m && typeof m === "object" && m.seen && m.t ? m : { user: null, seen: {}, t: {}, dirty: false };
+  }
+  function savePrefsMeta(m) { try { localStorage.setItem(PREFS_META_KEY, JSON.stringify(m)); } catch (e) {} }
+  // Stamp whatever changed since the last look. Values a device already
+  // had before it first synced (or for another account) get the oldest
+  // stamp, so the account's own choices win over them.
+  function notePrefChanges() {
+    var m = prefsMeta(), user = currentUser(), uid = user ? user.id : null;
+    var fresh = !m.init || (uid && m.user !== uid), changed = fresh;
+    SYNCED_PREFS.forEach(function (k) {
+      var v = readPrefRaw(k);
+      if (v === undefined) return;
+      if (fresh) {
+        m.seen[k] = v;
+        m.t[k] = v === null ? 0 : 1;
+        if (v !== null) m.dirty = true;
+      } else if (m.seen[k] !== v) {
+        m.seen[k] = v;
+        m.t[k] = Date.now();
+        m.dirty = changed = true;
+      }
+    });
+    m.init = true;
+    if (uid) m.user = uid;
+    if (changed) savePrefsMeta(m);
+    return m;
+  }
+  function prefsDirty() { return !isGuestMode() && prefsMeta().dirty === true; }
+  // Lay the account's preferences over this device's, newer key by key, and
+  // push back what this device has newer. `remote` is the column as read
+  // (undefined: read it here). Applied values take effect the next time
+  // each screen reads them.
+  // Pure: this device's stamps against the account's, key by key. Returns
+  // what to write here (`apply`), the merged column and whether the account
+  // needs it (`push`).
+  function mergePrefs(m, remote) {
+    if (remote === null || typeof remote !== "object" || Array.isArray(remote)) remote = {};
+    var merged = {}, apply = [], push = false;
+    SYNCED_PREFS.forEach(function (k) {
+      var r = remote[k], lt = m.t[k] || 0;
+      var rt = r && typeof r.t === "number" ? r.t : 0;
+      if (r && rt > lt) {
+        var v = typeof r.v === "string" ? r.v : null;
+        apply.push({ k: k, v: v, t: rt });
+        merged[k] = { v: v, t: rt };
+      } else if (lt > 0) {
+        merged[k] = { v: m.seen[k] === undefined ? null : m.seen[k], t: lt };
+        if (lt > rt) push = true;
+      } else if (r) {
+        merged[k] = r;
+      }
+    });
+    return { merged: merged, apply: apply, push: push };
+  }
+  var prefsChain = Promise.resolve();
+  function syncPrefs(remote) {
+    prefsChain = prefsChain.then(async function () {
+      var user = currentUser();
+      if (isGuestMode() || !configured() || !user) return;
+      var m = notePrefChanges();
+      if (remote === undefined) {
+        var res = await withTimeout(getClient().from("flashcard_settings").select("prefs").eq("user_id", user.id).maybeSingle(), "preferences sync");
+        if (res.error) {
+          if (!MISSING_COLUMN[res.error.code]) throw res.error;
+          m.dirty = false; savePrefsMeta(m); // no column yet: nothing to sync to
+          return;
+        }
+        remote = res.data && res.data.prefs;
+      }
+      var out = mergePrefs(m, remote), applied = false;
+      out.apply.forEach(function (a) {
+        try { if (a.v === null) localStorage.removeItem(a.k); else localStorage.setItem(a.k, a.v); } catch (e) { return; }
+        m.seen[a.k] = a.v; m.t[a.k] = a.t; applied = true;
+      });
+      if (out.push) await withTimeout(upsertSettings(user, { prefs: out.merged }), "preferences sync");
+      m.dirty = false;
+      savePrefsMeta(m);
+      if (applied) document.dispatchEvent(new CustomEvent("raume:prefs-applied"));
+      notifySyncStateChange();
+    }).catch(function (e) {
+      if (e && MISSING_COLUMN[e.code]) { var m = prefsMeta(); m.dirty = false; savePrefsMeta(m); return; }
+      syncErrored = true;
+      console.warn("Flashcards: preferences sync failed, will retry", e);
+      notifySyncStateChange();
+    });
+    return prefsChain;
+  }
+  function syncPrefsIfChanged() {
+    if (isGuestMode() || !configured() || !currentUser()) return;
+    if (notePrefChanges().dirty) syncPrefs();
+  }
+  // A preference changes on many screens; rather than every one calling in,
+  // look every half minute, and when raume goes to the background.
+  setInterval(syncPrefsIfChanged, 30000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) syncPrefsIfChanged(); });
+
   // Vocabulary-page table icons ride along in the same settings row so they
   // sync across devices (see js/vocab/table-custom.js).
   async function saveTableCustomRemote(obj) {
@@ -678,15 +799,30 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Returns true when the log is (now or already) on the server, false when the
   // card it points at no longer exists there -- an orphan review that can never
   // sync, so the caller drops it rather than wedging the whole outbox on it.
+  // A review row carries answer_ms, the time to a right answer (null for
+  // a miss or a card left in the background). An account that hasn't run
+  // the latest schema.sql yet has no such column: the review still goes up,
+  // without its time, rather than waiting forever.
+  var answerMsMissing = false;
+  async function insertReviewLog(table, row, answerMs) {
+    var client = getClient();
+    if (answerMs != null && !answerMsMissing) {
+      var res = await client.from(table).insert(Object.assign({ answer_ms: Math.round(answerMs) }, row));
+      if (!res.error || !MISSING_COLUMN[res.error.code]) return res;
+      answerMsMissing = true;
+      console.warn("Flashcards: run supabase/schema.sql to sync answer times");
+    }
+    return client.from(table).insert(row);
+  }
   async function pushReviewLogRemote(entry) {
-    var client = getClient(), user = currentUser();
-    var res = await client.from("review_logs").insert({
+    var user = currentUser();
+    var res = await insertReviewLog("review_logs", {
       user_id: user.id, card_id: entry.cardId, client_review_id: entry.clientReviewId,
       rating: entry.logFields.rating, state: entry.logFields.state, due: entry.logFields.due,
       stability: entry.logFields.stability, difficulty: entry.logFields.difficulty,
       scheduled_days: entry.logFields.scheduled_days, learning_steps: entry.logFields.learning_steps,
       reviewed_at: entry.logFields.review
-    });
+    }, entry.answerMs);
     if (!res.error || res.error.code === "23505") return true;  // ok, or already synced
     if (res.error.code === "23503") return false;               // FK: the card is gone from the server
     throw res.error;
@@ -750,7 +886,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var syncErrored = false;
   function onSyncStateChange(fn) { syncStateListeners.push(fn); }
   function totalPending() {
-    return isGuestMode() ? 0 : ((getCache().logsOutbox || []).length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0));
+    return isGuestMode() ? 0 : ((getCache().logsOutbox || []).length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0) + (prefsDirty() ? 1 : 0));
   }
   function getSyncState() {
     var online = typeof navigator === "undefined" || navigator.onLine !== false;
@@ -784,6 +920,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (tcDirty()) out.push({ kind: "table" });
     if (weDirty()) out.push({ kind: "words" });
     if (hasPendingSettings()) out.push({ kind: "settings", keys: Object.keys(cache.pendingSettings) });
+    if (prefsDirty()) out.push({ kind: "prefs" });
     return out;
   }
   // Kick every outbox now -- the chip's "Sync now" button, for a queue that
@@ -797,6 +934,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     syncTableCustomIfDirty();
     syncWordEditsIfDirty();
     syncSettings();
+    syncPrefsIfChanged();
   }
   function notifySyncStateChange() {
     var st = getSyncState();
@@ -1054,7 +1192,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
 
   window.addEventListener("online", function () {
-    notifySyncStateChange(); syncOutbox(); syncKanaOutbox(); syncCvOutbox(); syncTableCustomIfDirty(); syncWordEditsIfDirty(); syncSettings();
+    notifySyncStateChange(); syncOutbox(); syncKanaOutbox(); syncCvOutbox(); syncTableCustomIfDirty(); syncWordEditsIfDirty(); syncSettings(); syncPrefsIfChanged();
   });
   window.addEventListener("offline", function () { notifySyncStateChange(); });
 
@@ -1120,8 +1258,35 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (serverFsrs && typeof serverFsrs === "object" && Object.keys(serverFsrs).length) {
       kc.fsrs = store.sanitizeKanaFsrs(serverFsrs);
     }
+    // Reading speed comes from the account's own review rows, so every
+    // device shows the same: each kana's last three right-answer times.
+    // Times kept on this device before the rows had them stay in front, and
+    // reviews still queued here join at the end.
+    var timesRes = await fetchAllRows(function () {
+      return client.from("kana_review_logs").select("card_id, answer_ms, reviewed_at").eq("user_id", user.id).not("answer_ms", "is", null);
+    });
+    if (!timesRes.error) {
+      if (!kc.legacyTimes) kc.legacyTimes = kc.times || {};
+      var kanaOf = {};
+      cardsRes.data.forEach(function (row) { kanaOf[row.id] = row.kana_id; });
+      kc.times = buildKanaTimes(kc.legacyTimes, timesRes.data.map(function (r) {
+        return { kanaId: kanaOf[r.card_id], ms: r.answer_ms, at: r.reviewed_at };
+      }), kc.logsOutbox);
+    } else if (!MISSING_COLUMN[timesRes.error.code]) {
+      console.warn("Flashcards: could not read kana answer times", timesRes.error);
+    }
     kc.userId = user.id;
     store.saveKanaCache();
+  }
+  function buildKanaTimes(legacy, rows, outbox) {
+    var times = {};
+    Object.keys(legacy || {}).forEach(function (id) { if (Array.isArray(legacy[id])) times[id] = legacy[id].slice(); });
+    var add = function (id, ms) { if (id && ms > 0) times[id] = (times[id] || []).concat(Math.round(ms)); };
+    rows.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); })
+      .forEach(function (r) { add(r.kanaId, r.ms); });
+    (outbox || []).forEach(function (e) { if (e.answerMs != null) add(e.kanaId, e.answerMs); });
+    Object.keys(times).forEach(function (id) { times[id] = times[id].slice(-3); });
+    return times;
   }
   async function seedKanaFromGuest(user) {
     var client = getClient(), guestRaw;
@@ -1177,12 +1342,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var row = rowRes.data;
 
     var log = entry.logFields;
-    var logRes = await client.from("kana_review_logs").insert({
+    var logRes = await insertReviewLog("kana_review_logs", {
       user_id: user.id, card_id: row.id, client_review_id: entry.clientReviewId,
       rating: log.rating, state: log.state, due: log.due, stability: log.stability,
       difficulty: log.difficulty, scheduled_days: log.scheduled_days, learning_steps: log.learning_steps,
       reviewed_at: log.review
-    });
+    }, entry.answerMs);
     if (logRes.error && logRes.error.code !== "23505") throw logRes.error; // 23505 = already synced, fine
 
     var payload = fsrsRowFields(entry.resultCard);
@@ -1260,6 +1425,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
     fetchKanaFromServer: fetchKanaFromServer, saveKanaPrefsRemote: saveKanaPrefsRemote,
     getKanaFsrs: getKanaFsrs, saveKanaFsrs: saveKanaFsrs,
-    syncKanaOutbox: syncKanaOutbox, kanaPendingCount: kanaPendingCount, syncSettings: syncSettings
+    syncKanaOutbox: syncKanaOutbox, kanaPendingCount: kanaPendingCount, syncSettings: syncSettings,
+    syncPrefs: syncPrefs, syncPrefsIfChanged: syncPrefsIfChanged, SYNCED_PREFS: SYNCED_PREFS,
+    mergePrefs: mergePrefs, notePrefChanges: notePrefChanges, buildKanaTimes: buildKanaTimes
   };
 })();

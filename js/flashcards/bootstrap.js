@@ -481,6 +481,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       return parts.join(", ") || "Settings";
     }
     if (item.kind === "words") return "Your word edits";
+    if (item.kind === "prefs") return "Preferences";
     return "Table icon/name changes";
   }
 
@@ -805,6 +806,11 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     };
     document.body.appendChild(script);
   }
+  // Preferences changed on another device (data-ops.js syncPrefs): redraw,
+  // unless I'm mid-session.
+  document.addEventListener("raume:prefs-applied", function () {
+    if (!dashboard.getSession() && document.body.dataset.activePage === "flashcards") render();
+  });
 
   document.addEventListener("DOMContentLoaded", function () {
     loadCache();

@@ -1500,6 +1500,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return;
     }
     session.checked = true;
+    noteAnswerMs();
     session.preview = previewRatings(getScheduler(getCache().settings), card, new Date());
     // Pronunciation plays automatically the moment the answer reveals --
     // every direction gets here eventually, including the two (ro-en,
@@ -1622,9 +1623,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // this once the last kana is written, or Show answer is tapped. Clean or
   // with misses counts as recalled; a hint or giving up doesn't.
   function writeKey(card) { return session.startedAt + ":" + session.index + ":" + card.id; }
+  // answer_ms on the review row: the time from the card showing to the
+  // check, capped at five minutes (longer, I'd walked away).
+  function noteAnswerMs() {
+    var ms = session.shownAt != null && !session.timeVoid ? Date.now() - session.shownAt : null;
+    session.answerMs = ms != null && ms <= 300000 ? Math.round(ms) : null;
+  }
   function writeDone(result) {
     var cur = session && !session.checked && currentReviewCard();
     if (!cur || !store.isWriteDirection(cur.card.direction)) return;
+    noteAnswerMs();
     session.write = result;
     session.userAnswer = "";
     session.correct = !result.revealed && !result.hints;
@@ -1800,6 +1808,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       }
     }
     if (session.checked) window.RaumeStudy.shared.cardTimer.stop(); else startCardTimer(shell, card);
+    // The time to a right answer, from when the card first shows; a card
+    // left in the background has none (the kana drill's rule).
+    if (!session.checked && session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; }
     if (writing) {
       dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
       wireRatings(dyn);
@@ -1976,6 +1987,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     } else {
       c.logsOutbox.push({
         clientReviewId: uuid(), cardId: cardId, baseCard: { reps: baseReps },
+        answerMs: session.correct === true ? session.answerMs : null,
         resultCard: result.card, logFields: result.log
       });
     }
@@ -2048,6 +2060,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     event.preventDefault();
     var btn = document.querySelector('.fc-rating-btn[data-rating="' + RATING_NAMES[idx].toLowerCase() + '"]');
     if (btn) btn.click();
+  });
+
+  // Leaving the app mid-card voids its time, as in the kana drill.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && session && !session.checked) session.timeVoid = true;
   });
 
   // Leeches card: Pause a word (per-word pause, nothing deleted) or Keep it.

@@ -7077,6 +7077,39 @@ async function main() {
     fcChange(card);
     return ok && readLocalStorage("raume-card-seconds") === null;
   })());
+  check("preferences merge key by key: the newer change wins each one, so two devices changing different things keep both", (() => {
+    const ops = window.RaumeStudy.flashcards.dataOps;
+    const here = { seen: { "raume-card-seconds": "20", "raume-answer-kana": "1" }, t: { "raume-card-seconds": 500, "raume-answer-kana": 100 } };
+    const account = { "raume-card-seconds": { v: "10", t: 300 }, "raume-answer-kana": { v: null, t: 200 }, "raume-show-romaji": { v: "1", t: 50 }, "raume-theme": { v: "dark", t: 900 } };
+    const out = ops.mergePrefs(here, account);
+    return out.push === true
+      && out.merged["raume-card-seconds"].v === "20" && out.merged["raume-answer-kana"].v === null
+      && out.apply.map(a => a.k).sort().join() === "raume-answer-kana,raume-show-romaji"
+      && !("raume-theme" in out.merged)
+      && ops.mergePrefs({ seen: {}, t: {} }, account).push === false;
+  })());
+  check("a preference changed on this device is stamped newer; what it had before its first sync is stamped oldest, so the account's wins", (() => {
+    const ops = window.RaumeStudy.flashcards.dataOps, keep = readLocalStorage("raume-prefs-meta");
+    try {
+      window.localStorage.removeItem("raume-prefs-meta");
+      window.localStorage.setItem("raume-show-romaji", "1");
+      const first = ops.notePrefChanges();
+      window.localStorage.setItem("raume-card-seconds", "15");
+      const next = ops.notePrefChanges();
+      return first.t["raume-show-romaji"] === 1 && next.t["raume-card-seconds"] > 1000 && next.seen["raume-card-seconds"] === "15" && next.dirty === true;
+    } finally {
+      window.localStorage.removeItem("raume-card-seconds");
+      window.localStorage.removeItem("raume-show-romaji");
+      if (keep == null) window.localStorage.removeItem("raume-prefs-meta"); else window.localStorage.setItem("raume-prefs-meta", keep);
+    }
+  })());
+  check("kana reading speed comes from the review rows: this device's older times first, then the rows by date, then queued reviews, last three each", (() => {
+    const t = window.RaumeStudy.flashcards.dataOps.buildKanaTimes(
+      { a: [900] },
+      [{ kanaId: "a", ms: 700, at: "2026-12-02T00:00:00Z" }, { kanaId: "a", ms: 600, at: "2026-12-01T00:00:00Z" }, { kanaId: "b", ms: 400, at: "2026-12-01T00:00:00Z" }],
+      [{ kanaId: "a", answerMs: 500 }, { kanaId: "b", answerMs: null }]);
+    return t.a.join() === "600,700,500" && t.b.join() === "400";
+  })());
   check("Settings numbers are pop-up rows (value + ⌃⌄ over a native picker), not bare typed fields", (() => {
     const sel = document.getElementById("fcKanaMaxInterval");
     const row = sel && sel.closest(".set-pick");
