@@ -515,6 +515,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
   row — **‹** and the name, **Hint**, **Check** and **⋯** (*New puzzle*, *How
   to play*, *Reveal*, *Clear*, *Save as PDF*, *Stats*). On a wide window the
   clue lists and a scratch **Notes** pad sit beside the grid.
+- Solving one ends on a finish card where the clue bar was, as a game ends:
+  the time (*New best* when it beats my fastest without hints), the words and
+  hints, **New puzzle** and **Stats**. The solved grid stays under it.
 
 | Setting        | Choices                                                                              |
 | -------------- | ------------------------------------------------------------------------------------ |

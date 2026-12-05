@@ -1667,8 +1667,10 @@ always the same primary button: iOS's tinted style -- the section's pastel
 wash (`--section-soft`) with its word in the deep tint, 40px, body type, as
 wide as its word. Never a bar across the screen: a big button only takes
 room from the content. Sign in alone spans its form, under the fields.
-Games use it too: a finish, pause or round-break card's Play again / Resume /
-Next round, a game's Next, an empty state's action.
+Games and puzzles use it too: a finish, pause or round-break card's Play again /
+New puzzle / Resume / Next round, a game's Next, an empty state's action. A
+solved puzzle's finish card is the games' one, standing where the clue bar was
+over the solved grid.
 Anything beside it (Stats, Restart, End game, Try again, Show answer) is a
 plain word in the tint, 44px tall, as **Use without an account** is -- never
 a second row of small white rounded buttons.
