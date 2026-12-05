@@ -2855,9 +2855,9 @@ async function main() {
   check("the Help page starts hidden", document.getElementById("helpPage").hidden === true);
   helpBtn.click();
   check("clicking it reveals the Help page and hides the reference", document.getElementById("helpPage").hidden === false && document.getElementById("vocabPage").hidden === true);
-  check("Help is a short menu of four topic rows, each closed until tapped", (() => {
+  check("Help is a short menu of six topic rows, each closed until tapped", (() => {
     const g = [...document.querySelectorAll("#helpPage .help-group")];
-    return g.length === 4 && g.every(d => !d.open && !!d.querySelector("summary h3") && !d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
+    return g.length === 6 && g.every(d => !d.open && !!d.querySelector("summary h3") && !d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
   })());
   check("it ends with the Ko-fi support link, opening in a new tab", (() => { const a = document.querySelector("#helpPage .help-support"); return !!a && a.href === "https://ko-fi.com/raume" && a.target === "_blank"; })());
   check("the version line sits once, at the foot of Help, not under every page",
@@ -6772,11 +6772,15 @@ async function main() {
       && !wcEl(".fc-wc-en") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
       && document.getElementById("fcLsCount").textContent === "2 / 3" && wcEl(".fc-wc-field").value === "";
   })());
-  check("Hint shows the English of a word that would work, and tapped again the word itself", (() => {
+  check("Hint shows the English of a word that would work, tapped again the word itself, and a wrong try keeps it", (() => {
     document.getElementById("fcXwHint").click();
     const first = /^Hint: .+ · Hint again shows the word$/.test(wcMsg());
     document.getElementById("fcXwHint").click();
-    return first && /^Word: .+ · .+ — type it to go on$/.test(wcMsg());
+    const second = /^Word: .+ · .+ — type it to go on$/.test(wcMsg());
+    wcType("zzz");
+    wcSubmit();
+    const tip = wcEl(".fc-wc-msg-tip");
+    return first && second && wcMsg() !== "" && !!tip && /^Word: .+ — type it to go on$/.test(tip.textContent) && wcMsg().indexOf(tip.textContent) > 0;
   })());
   check("⋯ › Skip this link moves on with a word that works", (() => {
     document.getElementById("fcXwSkip").click();

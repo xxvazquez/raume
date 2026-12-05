@@ -6332,6 +6332,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-msg { min-height: 1.45em; margin: 10px 0 0; color: var(--muted); font-size: var(--fs-nav); line-height: 1.45; text-align: center; }
 .fc-wc-msg-bad { color: var(--wrong-strong); }
 .fc-wc-msg-hint { color: var(--ink); }
+.fc-wc-msg-tip { display: block; color: var(--muted); }
 /* Typing on a phone (crosswords.js): the toolbar row scrolls up under the
    compact title, and the board takes the room for that -- behind the
    keyboard, so it's never seen. */

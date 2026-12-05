@@ -2375,7 +2375,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
     var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked;
     var total = p.links, prog = progressLine([total]);
-    var field, msg, needEl, trailEl, kata = false, pendN = "", shownN = "";
+    var field, msg, needEl, trailEl, kata = false, pendN = "", shownN = "", hintHtml = "";
     function last() { return trail[trail.length - 1]; }
     function count() { setCount(countEl, Math.min(at + 1, total), total); }
     function render() {
@@ -2406,9 +2406,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       needEl.textContent = w.tail;
       trailEl.scrollLeft = trailEl.scrollWidth;
     }
+    // The line under the field: what just happened, then a hint on its
+    // own line, which stays until the link is made -- a wrong try never
+    // takes it away.
     function say(text, cls) {
       msg.className = "fc-wc-msg" + (cls ? " " + cls : "");
-      msg.innerHTML = text;
+      msg.innerHTML = text + (hintHtml ? '<span class="fc-wc-msg-tip">' + hintHtml + "</span>" : "");
     }
     function typedKana(final) { return kr.toKana(field.value.trim(), final); }
     function miss(text) {
@@ -2446,6 +2449,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!linkMissed && !skipped) score++;
       else missed.push(word);
       prog.mark(!linkMissed && !skipped);
+      hintHtml = "";
       // The card under the trail now shows the word and its English; the
       // line only says when it was a skip.
       say(skipped ? "Skipped" : "");
@@ -2480,11 +2484,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!hinted) return;
         help++;
         linkMissed = true;
-        say('<span class="fc-wc-msg-hint">Hint: ' + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again shows the word</span>');
+        hintHtml = '<span class="fc-wc-msg-hint">Hint: ' + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again shows the word</span>';
       } else {
-        say('<span class="fc-wc-msg-hint">Word: <span lang="ja">' + jpShownHtml(hinted.id, hinted.written) + "</span>" +
-          " · " + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">— type it to go on</span>');
+        hintHtml = '<span class="fc-wc-msg-hint">Word: <span lang="ja">' + jpShownHtml(hinted.id, hinted.written) + "</span>" +
+          " · " + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">— type it to go on</span>';
       }
+      say("");
       field.focus({ preventScroll: true });
     }
     function skip() {
@@ -2622,7 +2627,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       game++;
       hidePauseCard(boardEl);
       at = 0; trail = [p.start]; used = {}; used[p.start.key] = true; score = 0; missed = []; help = 0;
-      linkMissed = false; hinted = null; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
+      linkMissed = false; hinted = null; hintHtml = ""; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
       prog.reset();
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
