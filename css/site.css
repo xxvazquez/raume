@@ -4521,13 +4521,13 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 }
 .ks-label { flex: none; }
 .ks-val { text-align: right; color: var(--muted); }
-.ks-val[lang="ja"] { font-size: 17px; color: var(--ink-2); }
+.ks-val[lang="ja"] { font-size: var(--fs-card-heading); color: var(--ink-2); }
 /* The reading sits over the word inside the card's padding, and the English
    shares the word's baseline -- not the top of its ruby box. */
 .ks-example { flex-wrap: wrap; align-items: baseline; padding-top: 26px; padding-bottom: 14px; }
 .ks-example-jp {
   font-family: var(--font-jp);
-  font-size: 20px; line-height: 1.3; color: var(--ink);
+  font-size: var(--fs-section-title); line-height: 1.3; color: var(--ink);
 }
 .ks-example-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .ks-example-en { color: var(--muted); }
@@ -4699,7 +4699,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .ks-credit a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 /* 44pt to a finger, though the line is footnote-sized. */
 .ks-credit a::after { content: ""; position: absolute; left: -4px; right: -4px; top: calc(50% - 22px); bottom: calc(50% - 22px); }
-.ks-rad { font-size: 17px; color: var(--ink-2); }
+.ks-rad { font-size: var(--fs-card-heading); color: var(--ink-2); }
 /* Words with 月: every one from the reader's tables, folded into one
    disclosure row until asked for; the rows are a compact list. */
 .ks-words summary { list-style: none; cursor: pointer; }
@@ -4708,7 +4708,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .ks-chev { display: inline-flex; color: var(--faint); transform: rotate(-90deg); transition: transform var(--dur-quick) var(--ease-standard); }
 .ks-words[open] .ks-chev { transform: none; }
 .ks-words .ks-example { min-height: 0; padding-top: 19px; padding-bottom: 6px; }
-.ks-words .ks-example-jp { font-size: 17px; }
+.ks-words .ks-example-jp { font-size: var(--fs-card-heading); }
 .ks-words .ks-example + .ks-example { background-size: calc(100% - 16px) 1px; }
 .ks-words .ks-example:last-child { padding-bottom: 9px; }
 /* Mark as known: a small white capsule under the meaning, in reach the
@@ -5805,7 +5805,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-fade) var(--ease-standard);
 }
 /* Line-height trimmed so a kanji's furigana fits the tile's 52px, as kana do. */
-.fc-mt-jp { font-size: 17px; line-height: 1.15; }
+.fc-mt-jp { font-size: var(--game-answer); line-height: 1.15; }
 .fc-mt-tile:focus { outline: 0; }
 .fc-mt-tile:focus-visible, .fc-mt-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--section); }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
@@ -5826,7 +5826,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   text-align: center; justify-content: center;
   transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), color var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
-.fc-mt-cols .fc-mt-jp { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.fc-mt-cols .fc-mt-jp { font-size: var(--game-prompt); font-weight: 500; line-height: 1.2; }
 .fc-mt-cols .fc-mt-ro { font-size: 16px; font-weight: 500; }
 .fc-mt-cols .fc-mt-en { font-size: var(--game-answer); color: var(--ink-2); }
 .fc-mt-cols .fc-mt-tile:active:not(:disabled) { transform: scale(.97); }
@@ -5997,7 +5997,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls-side { flex: 1 1 auto; min-width: 0; min-height: 58px; display: grid; align-items: center; }
 .fc-ls-side > * { grid-area: 1 / 1; }
 .fc-ls-listen .fc-ls-word { align-items: flex-start; text-align: left; }
-.fc-ls-listen .fc-ls-written { font-size: 20px; }
+.fc-ls-listen .fc-ls-written { font-size: var(--game-prompt); }
 .fc-ls-sub { color: var(--muted); font-size: var(--game-note); }
 .fc-ls-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
 .fc-ls-choice { text-align: center; font-size: var(--game-answer); }
@@ -6107,7 +6107,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-ghost { visibility: hidden; pointer-events: none; }
 .fc-sb-ghost-pad { flex-basis: 100%; }
 .fc-sb-row:has(> .fc-sb-line-empty) { align-content: center; }
-.fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
+.fc-sb-line-empty { align-self: center; color: var(--muted); font-size: var(--game-note); }
 .fc-sb-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
@@ -6152,7 +6152,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-romaji { color: var(--muted); font-size: var(--game-note); }
 .fc-sb-say { margin-top: 0; }
 .fc-ls-missed li.fc-sb-missed { flex-direction: column; align-items: flex-start; gap: 2px; }
-.fc-sb-missed .fc-sb-whole { font-size: 17px; }
+.fc-sb-missed .fc-sb-whole { font-size: var(--game-answer); }
 .fc-sb-missed .fc-ls-missed-en { margin-left: 0; text-align: left; }
 .fc-sb-answer:not([hidden]) { animation: fc-fb-rise var(--dur-feedback) .2s var(--ease-out) both; }
 /* Particles: the sentence at 22px with each particle a circle -- how a
@@ -6247,7 +6247,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-wc-chain li + li::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: 1px solid var(--row-line); }
 .fc-wc-chain-tile.set-tile { margin-right: 0; }
 .fc-wc-chain-word { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.fc-wc-chain-jp { font-size: 17px; line-height: 1.3; color: var(--ink); }
+.fc-wc-chain-jp { font-size: var(--game-answer); line-height: 1.3; color: var(--ink); }
 .fc-wc-chain-ro { color: var(--muted); font-size: var(--fs-small); }
 .fc-wc-chain-en { margin-left: auto; color: var(--muted); font-size: var(--fs-subhead); text-align: right; }
 /* Word chain: the chain so far as a row of white chips (written
@@ -6268,7 +6268,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 12px; border-radius: var(--radius-tile); background: var(--paper); box-shadow: var(--control-lift);
 }
-.fc-wc-chip-w { font-size: 17px; line-height: 1.25; color: var(--ink); }
+.fc-wc-chip-w { font-size: var(--game-answer); line-height: 1.25; color: var(--ink); }
 .fc-wc-chip-en { font-size: var(--fs-furigana); line-height: 1.3; color: var(--muted); white-space: nowrap; }
 /* Words set side by side (Word chain's chips and finished chain) each
    keep room for
@@ -6426,7 +6426,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; box-sizing: border-box;
 }
 .fc-ls-missed li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
-.fc-ls-missed .fc-ls-written { font-size: 17px; }
+.fc-ls-missed .fc-ls-written { font-size: var(--game-answer); }
 .fc-ls-missed-word { display: flex; flex-direction: column; min-width: 0; }
 .fc-ls-missed-en { margin-left: auto; color: var(--muted); text-align: right; font-size: var(--fs-subhead); }
 .fc-ls-say {
