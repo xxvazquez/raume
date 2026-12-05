@@ -4513,19 +4513,38 @@ async function main() {
     && /\b2 \/ /.test(document.querySelector(".fc-review-progress").textContent));
   document.getElementById("fcEndSession").click();
   const doneText = (document.querySelector(".fc-session-done") || {}).textContent || "";
-  check("ending mid-session shows a wrap-up, not a blank panel", /Session ended/.test(doneText));
+  check("ending mid-session shows a wrap-up, not a blank panel", /Ended early/.test(doneText));
   check("the wrap-up heading takes focus so it isn't lost to the body", (() => {
     const t = document.querySelector(".fc-session-done-title");
     return !!t && t.getAttribute("tabindex") === "-1";
   })());
-  check("the wrap-up counts the card just reviewed: cards · % right · minutes", /1 card · \d+% right · \d+ min/.test(doneText));
-  check("the wrap-up shows today's rings, a news card only with real news, and Keep going (cards left) before Done", (() => {
+  check("the wrap-up counts words, not cards: its title is the words right of the tiles shown, each word one tile, missed ones first", (() => {
     const done = document.querySelector(".fc-session-done");
-    const rows = [...done.querySelectorAll(".fc-done-news .set-row")].map(r => r.textContent);
+    const tiles = [...done.querySelectorAll(".fc-done-tile")];
+    const m = /^(\d+) \/ (\d+)$/.exec(done.querySelector(".fc-session-done-title").textContent);
+    const missed = done.querySelectorAll(".fc-done-tile-missed").length;
+    const firstRight = tiles.findIndex(t => !t.classList.contains("fc-done-tile-missed"));
+    return !!m && +m[2] === tiles.length && +m[1] === tiles.length - missed
+      && (firstRight === -1 || tiles.slice(firstRight).every(t => !t.classList.contains("fc-done-tile-missed")))
+      && done.querySelectorAll(".fc-done-bar i").length === tiles.length
+      && /\d+ min/.test(done.querySelector(".fc-done-stats").textContent);
+  })());
+  check("a tile opens its romaji on a tap, and closes it again, without changing its height", (() => {
+    const tile = document.querySelector(".fc-session-done button.fc-done-tile");
+    if (!tile) return true;
+    const ro = tile.querySelector(".fc-done-ro");
+    const rule = allCssRules.find(r => r.selectorText === ".fc-done-ro");
+    if (!ro.textContent.trim() || !rule || rule.style.visibility !== "hidden" || tile.getAttribute("aria-expanded") !== "false") return false;
+    tile.click();
+    const open = tile.getAttribute("aria-expanded") === "true";
+    tile.click();
+    return open && tile.getAttribute("aria-expanded") === "false";
+  })());
+  check("the wrap-up has Done at its top right and Keep going (cards left) as its one button, no rings, no inline styles", (() => {
+    const done = document.querySelector(".fc-session-done");
     const btns = [...done.querySelectorAll(".fc-cta-row .fc-btn")];
-    return !!done.querySelector("svg.fc-rings[role=img]") && rows.every(t => !/\b0\b/.test(t))
-      && rows.every(t => / in a row$| mastered$|^New award: /.test(t))
-      && btns.map(b => b.textContent).join("|") === "Keep going|Done" && btns[0].classList.contains("fc-btn-primary")
+    return !!done.querySelector(".fc-done-top #fcBackToDashboard") && !done.querySelector("svg.fc-rings")
+      && btns.map(b => b.textContent).join("|") === "Keep going" && btns[0].classList.contains("fc-btn-primary")
       && document.querySelectorAll(".fc-session-done [style]").length === 0;
   })());
   document.getElementById("fcBackToDashboard").click();
@@ -5030,10 +5049,14 @@ async function main() {
     && !kanaInput.classList.contains("fc-answer-locked"));
   check("the reviewed kana is now an FSRS card in local storage", /"reps":1/.test(readLocalStorage("raume-kana-v1") || ""));
   document.getElementById("fcKanaEnd").click();
-  check("ending shows a wrap-up", /reviewed/.test((document.querySelector("#fcPanelKana .fc-session-done") || {}).textContent || ""));
+  check("ending shows a wrap-up: kana right of kana studied, each kana a tile", (() => {
+    const done = document.querySelector("#fcPanelKana .fc-session-done");
+    const m = done && /^(\d+) \/ (\d+)$/.exec(done.querySelector(".fc-session-done-title").textContent);
+    return !!m && +m[2] === done.querySelectorAll(".fc-done-tile").length;
+  })());
   document.getElementById("fcKanaBack").click();
 
-  check("Back to groups returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
+  check("Done returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
 
   // Guest mode keeps no sync outbox -- its local kana cache is the record,
   // exactly like the guest vocab cache. (The signed-in path -- kana_cards /

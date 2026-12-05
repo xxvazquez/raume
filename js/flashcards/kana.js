@@ -154,7 +154,7 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   function startSession() {
     var queue = buildQueue(new Date());
-    session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, done: false };
+    session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: Date.now() };
     rerender();
   }
   function endSession() {
@@ -242,6 +242,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     session.reviewedCount++;
     if (session.correct === true) session.correctCount++;
     session.seen[key] = true;
+    // The wrap-up's tiles: each kana once, missed when any of its cards was.
+    if (!(unit.item.id in session.missed)) { session.words.push(unit.item); session.missed[unit.item.id] = false; }
+    if (session.correct !== true) session.missed[unit.item.id] = true;
     if (ratingName === "Again" && sched.isReady(card, now)) sched.requeueMissed(session.queue, session.index, unit);
     session.index++;
     session.checked = false;
@@ -441,23 +444,21 @@ window.RaumeStudy.flashcards.kana = (function () {
     return true;
   }
 
+  // The wrap-up: the same card as a word session's (shared.sessionSummaryHtml)
+  // -- the kana I got right out of those I studied, each kana a tile, the
+  // missed ones first, its romaji on a tap.
   function renderDone(panel) {
-    var reviewed = session.reviewedCount, correct = session.correctCount;
-    var html = '<div class="fc-session-done">';
-    if (!reviewed) {
-      html += '<p class="fc-session-done-title" tabindex="-1">Nothing to review right now</p>';
-    } else {
-      var stats = reviewed + " reviewed · " + correct + " / " + reviewed +
-        " correct (" + Math.round((correct / reviewed) * 100) + "%)";
-      html += '<p class="fc-session-done-title" tabindex="-1">' + (session.done ? "Session ended" : "Session complete") + "</p>" +
-        '<p class="fc-session-done-stats">' + stats + "</p>";
-    }
+    var reviewed = session.reviewedCount, items = session.words || [];
     var moreReady = buildQueue(new Date()).some(function (u) { return !session.seen[cardKey(u.item, u.dir)]; });
-    html += '<div class="fc-cta-row">' +
-      (moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcKanaMore">Keep going</button>' : "") +
-      '<button type="button" class="fc-btn' + (moreReady ? "" : " fc-btn-primary") + '" id="fcKanaBack">Back to groups</button>' +
-      "</div></div>";
-    panel.innerHTML = html;
+    panel.innerHTML = window.RaumeStudy.shared.sessionSummaryHtml({
+      doneId: "fcKanaBack",
+      noun: "kana",
+      sub: session.done && reviewed ? "Ended early" : "",
+      stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }] : [],
+      items: items.map(function (it) { return { html: esc(it.kana), romaji: it.romaji, missed: session.missed[it.id] }; }),
+      primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcKanaMore">Keep going</button>' : ""
+    });
+    window.RaumeStudy.shared.wireSessionSummary(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");

@@ -1403,7 +1403,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function newSession(queue) {
     var now = new Date();
     return { queue: queue, index: 0, checked: false, preview: null, correct: null,
-      reviewedCount: 0, correctCount: 0, seen: {}, done: false, startedAt: now.getTime(), before: sessionSnapshot(now) };
+      reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: now.getTime(), before: sessionSnapshot(now) };
   }
   function startSession() {
     session = newSession(buildQueue(new Date()));
@@ -1520,74 +1520,51 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<div class="set-row set-row-tiled fc-done-news-row"><span class="set-label"><span class="set-tile" data-tile="' + t[0] + '">' +
       glyphHtml(t[1], 16) + "</span>" + esc(text) + "</span></div>";
   }
-  // A ring that closed during the session draws its last stretch once the
-  // wrap-up is up, from where it stood at the start (the arc's length is an
-  // SVG attribute, tweened -- never a style). Reduced motion: at rest.
-  function animateClosedRings(panel, before, after) {
-    if (!window.requestAnimationFrame || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    RINGS.forEach(function (k, i) {
-      var from = Math.min(ringShare(before[k[0]]), 1), to = Math.min(ringShare(after[k[0]]), 1);
-      if (from >= 1 || to < 1) return;
-      var arc = panel.querySelector('.fc-ring[data-i="' + i + '"] .fc-ring-arc:not(.fc-ring-lap)');
-      if (!arc) return;
-      var t0 = null;
-      arc.setAttribute("stroke-dasharray", from * 100 + " 100");
-      function step(now) {
-        if (!arc.isConnected) return;
-        if (t0 === null) t0 = now + 250;
-        var p = Math.max(0, Math.min((now - t0) / 600, 1)), e = 1 - Math.pow(1 - p, 3);
-        arc.setAttribute("stroke-dasharray", Math.round((from + (to - from) * e) * 1000) / 10 + " 100");
-        if (p < 1) window.requestAnimationFrame(step);
-      }
-      window.requestAnimationFrame(step);
-    });
-  }
-  // The wrap-up, Fitness-style: today's rings, a title that says what
-  // happened, one grey line (cards · % right · minutes), then a card of only
-  // the rows with news -- a streak day added, words newly mastered. Then
-  // Keep going when more cards came ready, or Play a game while the Play
-  // ring is open, and Done.
+  // The wrap-up (shared.sessionSummaryHtml): the words I got right out of
+  // the words I studied, one grey line of news (ended early, a ring closed,
+  // an award), the minutes, the streak and any words mastered as stat cells,
+  // then each word as a tile, the missed ones first. Keep going when more
+  // cards came ready, or Play a game while the Play ring is open; Done at its
+  // top right.
   function renderSessionDone(panel) {
     var reviewed = session.reviewedCount;
     var now = new Date();
     var after = todayRings(now, sched.computeStats(now)), before = session.before || { rings: after, streak: 0, mastered: {} };
-    var html = '<div class="fc-session-done">';
     var playOpen = ringShare(after.play) < 1;
     var moreReady = buildQueue(now).some(function (id) { return !session.seen[id]; });
-    if (!reviewed) {
-      html += '<p class="fc-session-done-title" tabindex="-1">Nothing to review right now</p>';
-    } else {
-      var correct = session.correctCount || 0;
+    var index = getVocabIndex();
+    var words = (session.words || []).filter(function (vid) { return index[vid]; });
+    var sub = [], stats = [];
+    if (reviewed) {
       var mins = Math.max(1, Math.round((now.getTime() - (session.startedAt || now.getTime())) / 60000));
       var closedNow = function (key) { return ringShare(before.rings[key]) < 1 && ringShare(after[key]) >= 1; };
-      var title = ringsClosed(after) && RINGS.some(function (k) { return closedNow(k[0]); }) ? "All rings closed"
-        : closedNow("review") ? "Review ring closed"
-        : closedNow("learn") ? "Learn ring closed"
-        : session.done ? "Session ended" : "Session complete";
+      var ring = ringsClosed(after) && RINGS.some(function (k) { return closedNow(k[0]); }) ? "All rings closed"
+        : closedNow("review") ? "Review ring closed" : closedNow("learn") ? "Learn ring closed" : "";
       var streak = liveStreak(now), mastered = masteredWords();
       var newlyMastered = Object.keys(mastered).filter(function (v) { return !before.mastered[v]; }).length;
-      // An award earned during the session gets its own row, its medal's
-      // glyph as the tile -- celebrated here once, never again.
+      // An award earned during the session is named here once, never again.
       var earned = noteJourney(now, sched.computeStats(now)).journey.awards, beforeAwards = before.awards || earned;
-      var news = (streak > before.streak ? newsRowHtml("streak", streak + (streak === 1 ? " day" : " days") + " in a row") : "") +
-        (newlyMastered ? newsRowHtml("mastered", newlyMastered + (newlyMastered === 1 ? " word" : " words") + " mastered") : "") +
-        AWARDS.filter(function (a) { return earned[a.id] && !beforeAwards[a.id]; }).map(function (a) {
-          return newsRowHtml([a.hue, a.glyph], "New award: " + a.name);
-        }).join("");
-      html += ringsSvgHtml(after, 110, false) +
-        '<p class="fc-session-done-title" tabindex="-1">' + title + "</p>" +
-        '<p class="fc-session-done-stats">' + reviewed + (reviewed === 1 ? " card" : " cards") + " · " + Math.round(correct / reviewed * 100) + "% right · " +
-        mins + " min</p>" +
-        (news ? '<div class="set-card fc-done-news">' + news + "</div>" : "");
+      if (session.done) sub.push("Ended early");
+      if (ring) sub.push(ring);
+      AWARDS.forEach(function (a) { if (earned[a.id] && !beforeAwards[a.id]) sub.push("New award: " + a.name); });
+      stats.push({ tile: "blue", glyph: "time", value: mins + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") });
+      if (streak) stats.push({ tile: "orange", glyph: "streak", value: streak + (streak === 1 ? " day" : " days"), label: "in a row" });
+      if (newlyMastered) stats.push({ tile: "green", glyph: "mastered", value: String(newlyMastered), label: "mastered" });
     }
-    var primary = moreReady ? "more" : playOpen ? "play" : "done";
-    html += '<div class="fc-cta-row">' +
-      (primary === "more" ? '<button type="button" class="fc-btn fc-btn-primary" id="fcStudyMore">Keep going</button>' : "") +
-      (primary === "play" ? '<button type="button" class="fc-btn fc-btn-primary" id="fcPlayGame">Play a game</button>' : "") +
-      '<button type="button" class="fc-btn' + (primary === "done" ? " fc-btn-primary" : "") + '" id="fcBackToDashboard">Done</button>' +
-      "</div></div>";
-    panel.innerHTML = html;
-    if (reviewed) animateClosedRings(panel, before.rings, after);
+    var primary = moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcStudyMore">Keep going</button>'
+      : reviewed && playOpen ? '<button type="button" class="fc-btn fc-btn-primary" id="fcPlayGame">Play a game</button>' : "";
+    panel.innerHTML = window.RaumeStudy.shared.sessionSummaryHtml({
+      doneId: "fcBackToDashboard",
+      noun: "words",
+      sub: sub.join(" · "),
+      stats: stats,
+      items: words.map(function (vid) {
+        var e = index[vid];
+        return { html: e.jpInlineHtml || esc(e.jpPlain), romaji: e.romajiUsable ? e.romajiDisplay : "", missed: session.missed[vid] };
+      }),
+      primaryHtml: primary
+    });
+    window.RaumeStudy.shared.wireSessionSummary(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");
@@ -1942,6 +1919,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (ratingName === "Again" && sched.isReady(card, now)) sched.requeueMissed(session.queue, session.index, cardId);
     session.reviewedCount++;
     if (session.correct === true) session.correctCount++;
+    // The wrap-up's tiles: each word once, in the order I met it, missed
+    // when any of its cards was.
+    if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
+    if (session.correct !== true) session.missed[card.vocabId] = true;
     session.index++;
     session.checked = false;
     session.userAnswer = "";

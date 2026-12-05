@@ -359,9 +359,11 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - **Again** brings the card back a few cards later in the same session (Kana
   too).
 - The navigation hides during a session.
-- The wrap-up shows today's rings, cards · % right · minutes, and only real
-  news (a streak day, words newly mastered, an award), with **Keep going**,
-  **Play a game** and **Done**.
+- The wrap-up leads with the score ("7 / 9 words right") and a bar of one
+  segment per word, then time, streak and words mastered, then each word as a
+  tile, the missed ones first in apricot. Tap a tile for its romaji.
+- **Keep going** or **Play a game** under the tiles; **Done** at the top right.
+  Kana ends the same way.
 
 <details>
 <summary><b>How answers are checked</b></summary>
