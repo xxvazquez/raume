@@ -8048,6 +8048,11 @@ button.fc-done-tile:active { opacity: .7; }
   :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .masthead-right .theme-toggle .theme-cap-system,
   :root[data-theme-choice="light"] .masthead-right .theme-toggle .theme-cap-light,
   :root[data-theme-choice="dark"] .masthead-right .theme-toggle .theme-cap-dark { display: block; }
+  /* The theme row reads as a Settings row: "Appearance", its value trailing in grey. */
+  .masthead-right .theme-toggle .theme-cap-name { display: block; }
+  .masthead-right .theme-toggle .theme-cap-system,
+  .masthead-right .theme-toggle .theme-cap-light,
+  .masthead-right .theme-toggle .theme-cap-dark { margin-left: auto; color: var(--muted); }
   .masthead-right .masthead-gear.active { background: var(--tab-select); }
   .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
   .masthead-account-dot { top: 10px; right: auto; left: 22px; }
