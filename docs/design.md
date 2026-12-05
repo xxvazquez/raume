@@ -1584,7 +1584,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   done for today · More come back tomorrow", no button;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number at
-  28px), "Longest run: 15 days", this week as seven rounded squares
+  28px), "Longest run: 15 days", this week as seven day squares
   (practised filled orange, today outlined until practised, the rest the
   bar track), "24 of the last 30 days practised"; "Counts every table"
   trailing its title (`.fc-viz-title-note`) while tables are chosen. Right, "Words practised each
@@ -1592,9 +1592,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   day letters under, the legend carrying each week's total ("Last week
   268 · This week 373"). The bars stretch to the height the streak takes,
   never taller (`preserveAspectRatio="none"`, 88px on a phone);
-- **Row 4** — "Last 30 days", "N words practised" trailing the title: thirty squares
-  (15 a row on a phone, 30 wider), the track when nothing, then four steps
+- **Row 4** — "Last 30 days", "N words practised" trailing the title: thirty day
+  squares (15 a row, all 30 once the card fits them), the track when nothing, then four steps
   of lilac up to the busiest day, a Fewer / More key;
+- **One day square** — a day drawn as a square is the same everywhere: one
+  rule for the streak's week, the 30 days and the key, `--day-sq` 16px,
+  `--day-gap` 4px, `--day-radius` 4px, never stretched to a column (15 a
+  row plus gaps fit a 375px phone). A new day grid uses it;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
