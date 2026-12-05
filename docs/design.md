@@ -1543,7 +1543,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **The streak strip** (`.fc-dash-streak`, its own white card): an orange
   flame (`--tile-orange`), the number at 28px semibold and "day streak" in
   grey — one streak for all study (reviews, kana, a finished puzzle or game);
-  then this week's seven days, the locale's first day first (Monday
+  then, under it at every width, this week's seven days, the locale's first day first (Monday
   when it can't say) — an 11px muted letter over a 14px dot: filled orange
   studied, a pale orange ring missed, today half-filled until its Review ring
   closes (its letter in ink), the days ahead the bar track. One grey line
