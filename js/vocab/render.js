@@ -1129,7 +1129,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       (row.on || []).map(function (r) { return kanjiReadingRowHtml(row, 'on', r); }).join('') +
       (row.kun || []).map(function (r) { return kanjiReadingRowHtml(row, 'kun', r); }).join('') + '</div>' +
       writing + example + wordsHtml +
-      '<button type="button" class="fc-toggle-btn ks-add" data-vocab-id="' + esc(row.id) + '" aria-pressed="false">' +
+      '<button type="button" class="fc-toggle-btn fc-btn fc-btn-primary ks-add" data-vocab-id="' + esc(row.id) + '" aria-pressed="false">' +
       '<span class="ks-add-off">Add to flashcards</span><span class="ks-add-on">In your flashcards</span></button>';
   }
   vocab.kanjiSheetHtml = kanjiSheetHtml;

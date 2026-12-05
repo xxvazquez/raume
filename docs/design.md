@@ -446,8 +446,9 @@ trailing — the row plays on tap, the speaker is what says so), Writing (Stroke
 Radical, with a grey line under the radical row when it's the kanji itself or
 only there for sorting), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
-compact rows — and one full-width filled rounded rectangle, **Add to flashcards**, that
-turns white (secondary) once added. Under the title sits a small white rounded button,
+compact rows — and the sheet's one action, **Add to flashcards**, the tinted primary
+(pastel wash, 40px, as wide as its words), that turns white (secondary) once added.
+Under the title sits a small white 32px button (8px corners),
 **Write it** sits under Replay in the Writing card (same white rounded button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
