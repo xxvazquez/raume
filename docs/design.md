@@ -56,9 +56,14 @@ New lists use the shared classes -- `.list-head` over a `.list` card of
 trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
 `.list-action` for a word that acts inside a row (Add, Pause: the tint at the
 row's size, no capsule). Older lists keep their own class names but draw
-every value from the same tokens. A content card (a chart, the review card,
-a game's card, the kana chart) keeps `--radius-card` and pads its content
-with `--card-pad`, the rows' own inset, so every left edge lines up. A
+every value from the same tokens. A content card (a Dashboard or Stats
+card, a Customize form card, the Kana tab's Study now card) keeps
+`--radius-card` and pads its content with `--card-pad`, the rows' own
+inset, so every left edge lines up. A study activity's one centred card
+-- the review card, its wrap-up, Listening's card, a game's finish, ended,
+round-break and pause card -- shares one inset of its own: 15px (20 under)
+on a phone, 24 / 22 between, 28 / 26 past 700px. Frames round a grid (the
+kana chart, a crossword) and bands (the current clue) keep their own. A
 screen's one action is every `.fc-btn-primary`: 40pt, as wide as its word.
 
 ## Type
@@ -100,7 +105,13 @@ and fixed glyphs keep their size, as iOS's do.
   17 (a card/section heading sitting directly above a text input, kept a
   step above the field; `--fs-subhead` alone also sizes non-heading content like
   the flashcard review card's answer text, so it can't just move) ·
-  `--fs-section-title` 19 · `--fs-page-title` 22 (every screen's title wider
+  `--fs-section-title` 19 (also every **stat figure** -- a counted value
+  with its label under or beside it: Stats tiles, journey, trends, the
+  Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
+  ring, the wrap-up -- at 500 in
+  tabular figures, one shared rule, each place keeping its own colour; a
+  game card's one result is 46px 600 on every finish, ended, round-break
+  and pause card) · `--fs-page-title` 22 (every screen's title wider
   than a phone, 600), plus `--fs-jp` / `--fs-romaji`
   for the Japanese text itself — each `calc(N px * var(--dt))`, see Dynamic
   Type below) is shared by the reference and Flashcards
@@ -663,8 +674,11 @@ and Help.
   (`tr.tricky-row`), the empty `--progress-track` new. Shape tells them
   apart as well as hue; never a ✓ or ✕. The row itself never changes.
   `--progress-track` (ink at 15% on the ground, a lavender-grey) is the
-  empty part of every progress mark: these rings, the table rings and the
-  table screen's bar.
+  empty part of every progress mark: these rings, the table rings, the
+  Awards' medal rings and the table screen's bar. The Row colours legend and
+  the Kana tab's chart draw the same ring from the same rule (the fills and
+  the 2.5px band defined once); the chart's is 38px round its kana, with no
+  dot, as the kana fills the middle.
   Known and Tricky are announced (`aria-description`); Known wins. The
   Options sheet's **On the rows** group names them, **Highlight progress**
   turns them off (`body.no-progress-hl`), print leaves them out.
@@ -1599,7 +1613,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   there's nothing to choose between;
 - **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
-  the card title with its tile, the number at 28px in a deep shade of
+  the card title with its tile, the number (a stat figure) in a deep shade of
   its hue, grey "of 480 words", a thin bar of its share in its hue. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
@@ -1614,8 +1628,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   "0 of 14" on an empty bar; nothing due: "All done · more tomorrow", the
   same figures and bar, no button;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
-  phone) — left, Streak: orange title tile, "12 days in a row" (the number at
-  28px), "Longest run: 15 days", this week as seven day squares
+  phone) — left, Streak: orange title tile, "12 days in a row" (the number a
+  stat figure), "Longest run: 15 days", this week as seven day squares
   (practised filled orange, today outlined until practised, the rest the
   bar track), "24 of the last 30 days practised"; "Counts every table"
   trailing its title (`.fc-viz-title-note`) while tables are chosen. Right, "Words practised each
@@ -1850,7 +1864,7 @@ time) plays once, in order: the time large (46px, semibold, tabular)
 counting up over ~700ms; a "★ New best" rounded rectangle in the section wash popping
 in; one grey line ("2.1s faster than before · 10 pairs · 1 miss" / "0.8s off
 your best · …"); a 120px ring drawing closed around the pace per pair ("1.6s
-/ a pair") in the medal's hue — gold `--tile-amber` under 2s, silver
+/ a pair", a stat figure) in the medal's hue — gold `--tile-amber` under 2s, silver
 `--tile-slate` under 3s, bronze `--tile-clay` under 4s, the section tint with
 no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
@@ -2019,7 +2033,8 @@ cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
 grey line only for news (Ended early, a ring closed, an award). **The stats**:
 a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
-15px figure and a micro caption — time (with the card count), the streak,
+stat figure and a micro caption (the tile beside them, over them on a
+phone, where three across leave too little room for "12 days") — time (with the card count), the streak,
 words mastered when any were. **The words**: one tile each (Japanese with
 furigana at `--game-answer`, `--radius-tile`, all 78px tall) in an auto-fill
 grid under a 15px header carrying the verdict badge and a count: *To look at

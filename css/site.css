@@ -1098,15 +1098,9 @@ body { --switch-on: var(--tint); }
 /* Row colours legend: each word's state ring, as the rows draw it, or Aa
    in the irregular red, where the glyph sits. */
 .opt-swatch { flex: none; width: 16px; height: 16px; border-radius: var(--radius-icon); }
-.opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning {
-  position: relative; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%;
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-}
-.opt-swatch-known { background: radial-gradient(circle, var(--right) 2px, transparent 2.5px), var(--right); -webkit-mask: none; mask: none;
-  box-shadow: inset 0 0 0 2.5px var(--right), inset 0 0 0 4px var(--paper); }
-.opt-swatch-tricky { background: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
-.opt-swatch-learning { background: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
+.opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning { position: relative; width: 12px; height: 12px; margin: 0 2px; }
+.opt-swatch-known::before, .opt-swatch-tricky::before, .opt-swatch-learning::before { content: ""; position: absolute; inset: 0; }
+.opt-swatch-known::after { content: ""; position: absolute; left: 4px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--right); }
 .opt-swatch-irregular { box-shadow: none; color: var(--irregular-ink); font-size: var(--fs-caption); font-weight: 600; line-height: 16px; text-align: center; }
 .opt-legend-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .opt-legend-name { font-size: var(--fs-nav); line-height: 1.3; color: var(--ink); }
@@ -2726,7 +2720,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 }
 .cv-card {
   border-radius: var(--radius-list);
-  background: var(--paper); padding: 16px 16px 18px; margin-bottom: 12px;
+  background: var(--paper); padding: var(--card-pad); margin-bottom: 12px;
 }
 .cv-hint { margin: 0; color: var(--faint); font-size: var(--fs-micro); line-height: 1.6; }
 .cv-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
@@ -4927,11 +4921,21 @@ button .particle[data-r], button .kr { cursor: inherit; }
    first cell (a conic fill cut to a ring by a mask, the dot an ::after),
    centred on the word's first line, in a fixed inset so every word starts
    at the same place. */
+/* The same ring, one rule: word rows, the Options sheet's Row colours
+   legend and the Kana tab's chart (there, at chart size round its kana,
+   with no dot -- the kana fills the middle) share its four fills and its
+   2.5px band. */
+.fc-kgrid-k::before, .opt-swatch-known::before, .opt-swatch-tricky::before, .opt-swatch-learning::before,
+body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
+  border-radius: 50%; pointer-events: none; background: var(--ring-fill);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
 @media screen {
-  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) { --ring-fill: conic-gradient(var(--progress-track) 0 0); }
-  #vocabulary tbody tr[data-vocab-id].known-row { --ring-fill: conic-gradient(var(--right) 0 0); }
-  #vocabulary tbody tr[data-vocab-id].learning-row { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
-  #vocabulary tbody tr[data-vocab-id].tricky-row { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
+  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile), .fc-kgrid-k { --ring-fill: conic-gradient(var(--progress-track) 0 0); }
+  #vocabulary tbody tr[data-vocab-id].known-row, .fc-kgrid-known, .opt-swatch-known { --ring-fill: conic-gradient(var(--right) 0 0); }
+  #vocabulary tbody tr[data-vocab-id].learning-row, .fc-kgrid-learning, .opt-swatch-learning { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
+  #vocabulary tbody tr[data-vocab-id].tricky-row, .fc-kgrid-tricky, .opt-swatch-tricky { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
   body:not(.no-progress-hl) #vocabulary .vocab tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child,
   body:not(.no-progress-hl) #vocabulary .vocab.vocab-sentences tbody tr[data-vocab-id] > td,
   body:not(.no-progress-hl) #vocabulary .vocab:not(.vocab-kanji) thead th:first-child { padding-left: 36px; }
@@ -4940,11 +4944,6 @@ button .particle[data-r], button .kr { cursor: inherit; }
   body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
     content: ""; position: absolute; left: 14px; top: calc(var(--row-top) + (var(--l1) - 12px) / 2);
     width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
-  }
-  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
-    background: var(--ring-fill);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   }
   body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
     left: 18px; width: 4px; height: 4px; margin-top: 4px; background: var(--right);
@@ -5946,15 +5945,17 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-split-behind { background: var(--wrong-soft); color: var(--wrong-strong); }
 .fc-mt-done {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 28px 20px 24px; border-radius: var(--radius-card); background: var(--paper);
+  border-radius: var(--radius-card); background: var(--paper);
 }
-.fc-mt-done-time { margin: 0; font-size: 34px; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* The card's one result -- a time or a score -- at one size on every
+   finish, ended, round-break and pause card. */
+.fc-mt-done-time { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
 .fc-mt-done-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-nav); }
 /* Pace and rank as two quiet stat cells, then the last ten runs as a
    sparkline in the section tint (higher = faster), this run the dot. */
 .fc-mt-stats { display: flex; gap: 28px; margin: 2px 0 6px; }
 .fc-mt-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.fc-mt-stat-val { font-size: var(--fs-section-title); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-mt-stat-val { color: var(--ink); }
 .fc-mt-stat-lbl { font-size: var(--fs-micro); color: var(--muted); }
 .fc-mt-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: 100%; }
 /* Pause: a bare glyph beside the clock (like ⋯); the card covers the
@@ -5983,7 +5984,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    themselves as a line and this game's dot pops. No confetti, no sound;
    reduced motion shows the finished card at once. */
 .fc-mt-finish { gap: 8px; }
-.fc-mt-finish .fc-mt-done-time { font-size: 46px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 .fc-mt-finish .fc-mt-done-meta { margin: 0; }
 .fc-mt-badge {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 12px; border-radius: var(--radius-chip);
@@ -6008,7 +6008,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   animation: fc-mt-pop var(--dur-slow) 1.2s var(--ease-spring) both;
 }
-.fc-mt-ring-num { font-size: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-mt-ring-num { color: var(--ink); }
 .fc-mt-ring-lbl { font-size: var(--fs-micro); color: var(--muted); }
 .fc-mt-tier-name, .fc-mt-tier-next { margin: 0; animation: fc-fb-rise var(--dur-feedback) 1.35s var(--ease-out) both; }
 .fc-mt-tier-name { font-size: var(--fs-nav); font-weight: 600; color: color-mix(in srgb, var(--tier) 72%, var(--ink)); }
@@ -6035,7 +6035,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-ls { max-width: 640px; margin-inline: auto; } /* centred, as Match */
 .fc-ls-card {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 22px 16px 18px; border-radius: var(--radius-card); background: var(--paper);
+  border-radius: var(--radius-card); background: var(--paper);
 }
 .fc-ls-play {
   appearance: none; display: flex; align-items: center; justify-content: center;
@@ -6515,7 +6515,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-stat-attention .fc-stat-value { color: var(--warn-strong); }
 /* ...with a down arrow, so the dip isn't told by colour alone. */
 .fc-stat-below { vertical-align: -1px; margin-right: 2px; }
-.fc-stat-value { display: block; font-size: var(--fs-section-title); font-weight: 500; color: var(--ink); line-height: 1.2; }
+/* A stat figure -- a counted value with its label under or beside it --
+   is one size everywhere it appears (Stats tiles, journey, trends, the
+   Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
+   ring, the session wrap-up); each place keeps its own colour. */
+.fc-stat-value, .fc-journey-val, .fc-trend-val, .fc-home-num, .fc-next-review-count, .fc-st-fig-val, .fc-mt-stat-val, .fc-mt-ring-num, .fc-done-stat-value {
+  font-size: var(--fs-section-title); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.fc-stat-value { display: block; color: var(--ink); }
 /* The glyph sits on the label's first line; a wrapped label grows down. */
 .fc-stat-label { display: flex; align-items: flex-start; gap: 4px; margin-top: 3px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
 .fc-stat-label-text { min-width: 0; }
@@ -6869,9 +6876,13 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-review-card, .fc-session-done {
   width: 100%; max-width: 560px; margin: 0 auto;
   background: var(--paper);
-  border-radius: var(--radius-card); padding: 24px 22px;
+  border-radius: var(--radius-card);
   display: flex; flex-direction: column; align-items: center; text-align: center;
 }
+/* A study activity's one card -- the review card, its wrap-up, Listening's
+   card, a game's finish / ended / round-break / pause card -- sits in one
+   inset at each width (tighter on a phone, roomier past 700px). */
+.fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 24px 22px; }
 /* With the chrome above hidden, a session shows just the card (or the
    wrap-up) stranded at the top of a tall empty panel -- give the panel a
    min-height and centre its one child instead. Two tiers because how much
@@ -7123,8 +7134,14 @@ mark.fc-diff-co {
 .fc-done-stat { display: flex; align-items: center; min-width: 0; }
 .fc-done-stat .set-tile { margin-right: 10px; }
 .fc-done-stat-text { display: flex; flex-direction: column; min-width: 0; }
-.fc-done-stat-value { font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); white-space: nowrap; }
+.fc-done-stat-value { font-family: var(--font-ui); color: var(--ink); white-space: nowrap; }
 .fc-done-stat-label { font-size: var(--fs-micro); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Three across a phone leave too little width beside the glyph for "12
+   days", so there the glyph sits over its figure. */
+@media (max-width: 640px) {
+  .fc-done-stat { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fc-done-stat .set-tile { margin-right: 0; align-self: flex-start; }
+}
 .fc-done-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); }
 .fc-done-count { margin-left: auto; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
 .fc-done-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
@@ -7181,7 +7198,7 @@ button.fc-done-tile:active { opacity: .7; }
    should land on, and on a phone it was competing with the direction label
    instead. */
 @media (max-width: 560px) {
-  .fc-review-card { padding: 15px 15px 20px; }
+  .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 15px 15px 20px; }
   .fc-review-card .fc-prompt { margin-bottom: 22px; }
   .fc-review-card .fc-prompt-kana { margin-bottom: 22px; }
 }
@@ -7197,7 +7214,7 @@ button.fc-done-tile:active { opacity: .7; }
    hold at the approved design's values at every width, since bumping them
    here made the card read bigger than the design it's meant to match. */
 @media (min-width: 700px) {
-  .fc-review-card { padding: 28px 26px; }
+  .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 28px 26px; }
   .fc-review-card .fc-prompt-kana { font-size: 72px; }
   .fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); }
   .fc-answer-form input { height: 50px; }
@@ -7252,17 +7269,8 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kgrid-k {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; font: 400 calc(18px * var(--dt))/1 var(--font-jp); color: var(--ink);
-  --ring-fill: conic-gradient(var(--progress-track) 0 0);
 }
-.fc-kgrid-k::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: var(--ring-fill);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-}
-.fc-kgrid-known { --ring-fill: conic-gradient(var(--right) 0 0); }
-.fc-kgrid-learning { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
-.fc-kgrid-tricky { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
+.fc-kgrid-k::before { content: ""; position: absolute; inset: 0; } /* the word rows' state ring, Vocabulary's rules */
 .fc-kana-now .fc-kana-bar { margin-top: 12px; }
 
 /* Dashboard before anything is added -- a single next step, not a wall of
@@ -7449,14 +7457,11 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-now-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Every Dashboard card's one action is the same size as Study now. */
 .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; }
-/* The Kana tab's "now" card: the count to study is the headline, large
-   ink, "kana to study" under it and what the groups hold on a quiet line
+/* The Kana tab's "now" card: the count to study as a stat figure in ink,
+   "kana to study" under it and what the groups hold on a quiet line
    below -- a number to act on, beside Study now. */
 .fc-next-review { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.fc-next-review-count {
-  font-size: 44px; line-height: .95; font-weight: 500; letter-spacing: -.02em;
-  color: var(--ink); font-variant-numeric: tabular-nums;
-}
+.fc-next-review-count { color: var(--ink); }
 .fc-next-review-title { font-size: var(--fs-subhead); color: var(--ink); margin-top: 4px; }
 .fc-next-review-sub { color: var(--muted); font-size: var(--fs-small); margin-top: 2px; text-wrap: balance; }
 /* One shared grid past 620px for the Dashboard's multi-item rows --
@@ -7491,8 +7496,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
 .cv-table-btn.fc-home-tables { width: auto; max-width: 52%; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
 .fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); font-weight: 400; text-align: right; }
-.fc-home-num { font-size: 28px; font-weight: 600; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
+.fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
 .fc-home-sub, .fc-home-label { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
 .fc-home-label { font-size: var(--fs-caption); }
 /* Row 1: Learned, Mastered, Still to learn -- side by side, each with a
@@ -7566,13 +7570,11 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-home-words .fc-word-stat + .fc-word-stat { background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px; }
   .fc-home-words .fc-word-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
   .fc-home-words .fc-bar { grid-column: 1 / -1; }
-  .fc-home-words .fc-home-num { font-size: var(--fs-section-title); }
   /* Today's practice as a word-count row: the number trailing the title,
      the bar under, then the note with Continue. */
   .fc-home-today { grid-template-areas: "title fig" "bar bar" "note go"; row-gap: 10px; column-gap: 10px; }
   .fc-home-today .fc-viz-title, .fc-today-figures, .fc-home-today .fc-home-go { margin: 0; }
   .fc-today-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
-  .fc-home-today .fc-home-num { font-size: var(--fs-section-title); }
   .fc-today-note { margin: 0; font-size: var(--fs-small); text-align: left; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
@@ -7593,7 +7595,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   display: flex; flex-direction: column; gap: 3px; min-width: 0; font: inherit; color: inherit; border-radius: 8px;
 }
 .fc-journey-col:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; }
-.fc-journey-val { font-size: var(--fs-section-title); font-weight: 500; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-journey-val { color: var(--ink); }
 .fc-journey-of { color: var(--faint); font-size: var(--fs-small); font-weight: 400; }
 .fc-journey-lbl { color: var(--muted); font-size: var(--fs-micro); }
 .fc-journey-stats { padding-top: 16px; border-top: 1px solid var(--row-line); }
@@ -7632,7 +7634,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-medal-locked .fc-medal-face { width: 40px; height: 40px; background: var(--bar-track); color: var(--faint); box-shadow: none; font-size: 18px; }
 .fc-medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fc-medal-ring circle { fill: none; stroke-width: 2.5; }
-.fc-medal-ring-track { stroke: var(--bar-track); }
+.fc-medal-ring-track { stroke: var(--progress-track); }
 .fc-medal-ring-arc { stroke: var(--tile); stroke-linecap: round; }
 .fc-medal-big { width: 104px; height: 104px; margin: 4px auto 12px; }
 .fc-medal-big .fc-medal-face { width: 88px; height: 88px; font-size: 40px; }
@@ -7748,7 +7750,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-trend-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .fc-trend-name { color: var(--ink); font-size: var(--fs-body); }
 .fc-trend-sub { color: var(--muted); font-size: var(--fs-small); }
-.fc-trend-val { flex: 0 0 auto; color: var(--ink); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fc-trend-val { flex: 0 0 auto; color: var(--ink); }
 .fc-trend[data-dir="none"] .fc-trend-val { color: var(--faint); }
 
 /* Words to Review -- a real, sortable, printable vocabulary table, but on the
@@ -8505,13 +8507,13 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
    captions under it; each point has a native tooltip. A personal best
    opens its history inline; Tricky words are the Manage rows' voice. */
 .fc-st-modes { margin-bottom: 8px; }
-.fc-st-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 8px; }
+.fc-st-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--card-pad); }
 .fc-st-fig { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
 .fc-st-fig + .fc-st-fig { border-left: 1px solid var(--row-line); }
 /* The figures and the trend wear the style's hue, deepened toward --ink so
    the numbers keep text contrast in both themes. */
 #fcPanelStats { --st-hue: var(--tile, var(--section)); --st-hue-ink: color-mix(in srgb, var(--st-hue) 72%, var(--ink)); }
-.fc-st-fig-val { font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--st-hue-ink); font-variant-numeric: tabular-nums; }
+.fc-st-fig-val { color: var(--st-hue-ink); }
 .fc-st-fig-lbl { color: var(--muted); font-size: var(--fs-micro); }
 .fc-st-chev { margin-left: 8px; color: var(--faint); transition: transform var(--dur-quick) var(--ease-standard); flex: none; }
 .fc-st-best[aria-expanded="true"] .fc-st-chev { transform: rotate(180deg); }
