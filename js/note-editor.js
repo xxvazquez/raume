@@ -938,7 +938,9 @@ window.RaumeStudy.noteEditor = (function () {
   // Beside the block the caret is in (never on every line: there's no
   // hover on a finger): + opens a new line under it with the block list,
   // the grip opens Move up / Move down / Turn into / Delete, and holding
-  // the grip drags the block to wherever it's dropped.
+  // the grip drags the block to wherever it's dropped. A finger resting on
+  // the grip is the start of a drag, so it never pops its name (data-no-tip,
+  // as on the writing pads).
   var blkSheet = null, dropSheet = null;
   function blockTools() {
     if (!ed) return;
@@ -946,7 +948,7 @@ window.RaumeStudy.noteEditor = (function () {
       ed.root.insertAdjacentHTML("beforeend",
         '<div class="rw-blk-tools" hidden>' +
         '<button type="button" class="rw-blk-add" aria-label="Add a block below">' + G('<path d="M9 4v10M4 9h10"/>', 16) + "</button>" +
-        '<button type="button" class="rw-blk-grip" aria-label="Move or change this block" aria-haspopup="menu">' + ICON.grip + "</button></div>" +
+        '<button type="button" class="rw-blk-grip" aria-label="Move or change this block" aria-haspopup="menu" data-no-tip>' + ICON.grip + "</button></div>" +
         '<div class="rw-blk-menu" role="menu" hidden></div><div class="rw-drop" hidden></div>');
       ed.blkTools = ed.root.querySelector(".rw-blk-tools");
       ed.blkMenu = ed.root.querySelector(".rw-blk-menu");
