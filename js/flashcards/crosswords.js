@@ -612,7 +612,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // I'm hunting for (kana or romaji, typed before I look); once found,
         // the Japanese takes the field's place, a checkmark after it.
         return '<li data-i="' + i + '"><span class="fc-ws-clue">' + esc(pl.clue) +
-          '</span><input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '" placeholder="Guess"' +
+          '</span><input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '"' +
           ' aria-label="My guess for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' +
           '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + esc(shown) + "</span>" +
           '<span class="fc-ws-tick">' + TICK_ICON + "</span></li>";
