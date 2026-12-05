@@ -4298,10 +4298,10 @@ async function main() {
       return !!c && !!c.querySelector("svg.fc-home-bars[role=img]") && c.querySelectorAll(".fc-home-letters li").length === 7
         && /^Last week \d+\|This week \d+$/.test([...c.querySelectorAll(".fc-home-legend li")].map(l => l.textContent).join("|"));
     })());
-    check("the last 30 days: thirty squares in steps, a Fewer / More key", (() => {
+    check("the last 30 days: thirty squares in steps, a Fewer / More key on the title's row", (() => {
       const m = dashPanel.querySelector(".fc-home-month");
-      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words? practised$/.test(m.querySelector(".fc-viz-title").textContent)
-        && /Fewer.*More/.test(m.querySelector(".fc-home-scale").textContent);
+      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words?$/.test(m.querySelector(".fc-viz-title").textContent)
+        && /Fewer.*More/.test(m.querySelector(".fc-home-month-head > .fc-home-scale").textContent);
     })());
     check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {
       const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));

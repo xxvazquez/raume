@@ -551,7 +551,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<ol class="fc-home-letters" aria-hidden="true">' + cols.map(function (c) { return "<li>" + esc(c.letter) + "</li>"; }).join("") + "</ol>" +
       '<ul class="fc-home-legend"><li class="fc-home-key-last">Last week ' + sums[0] + '</li><li class="fc-home-key-this">This week ' + sums[1] + "</li></ul></div>";
   }
-  // Row 4: the last 30 days, a square a day in four steps of lilac.
+  // Row 4: the last 30 days, a square a day in four steps of lilac; the
+  // scale shares the title's row.
   function monthHtml(now, counts) {
     var max = 0, total = 0, cells = [];
     for (var i = 29; i >= 0; i--) {
@@ -560,14 +561,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       cells.push({ d: d, n: n });
     }
     return '<div class="fc-viz-card fc-home-month">' +
-      vizTitle("Last 30 days", plural(total, "word") + " practised") +
+      '<div class="fc-home-month-head">' + vizTitle("Last 30 days", plural(total, "word")) +
+      '<p class="fc-home-scale" aria-hidden="true">Fewer<span class="fc-home-cell" data-level="1"></span><span class="fc-home-cell" data-level="2"></span>' +
+      '<span class="fc-home-cell" data-level="3"></span><span class="fc-home-cell" data-level="4"></span>More</p></div>' +
       '<ol class="fc-home-grid">' + cells.map(function (c) {
         var lv = c.n && max ? Math.min(4, Math.ceil(c.n / max * 4)) : 0;
         return '<li class="fc-home-cell" data-level="' + lv + '" role="img" aria-label="' +
           esc(c.d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ": " + plural(c.n, "word")) + '"></li>';
-      }).join("") + "</ol>" +
-      '<p class="fc-home-scale" aria-hidden="true">Fewer<span class="fc-home-cell" data-level="1"></span><span class="fc-home-cell" data-level="2"></span>' +
-      '<span class="fc-home-cell" data-level="3"></span><span class="fc-home-cell" data-level="4"></span>More</p></div>';
+      }).join("") + "</ol></div>";
   }
 
   // The streak: days in a row, as data-ops recordStudyActivity keeps it.

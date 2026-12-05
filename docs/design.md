@@ -1592,9 +1592,11 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   day letters under, the legend carrying each week's total ("Last week
   268 · This week 373"). The bars stretch to the height the streak takes,
   never taller (`preserveAspectRatio="none"`, 88px on a phone);
-- **Row 4** — "Last 30 days", "N words practised" trailing the title: thirty day
-  squares (15 a row, all 30 once the card fits them), the track when nothing, then four steps
-  of lilac up to the busiest day, a Fewer / More key;
+- **Row 4** — "Last 30 days" with a grey "N words" after it and the Fewer /
+  More key at the trailing end of the same row (under the title only when the
+  card is too narrow for both): thirty day squares (15 a row, all 30 once the
+  card fits them), the track when nothing, then four steps of lilac up to the
+  busiest day;
 - **One day square** — a day drawn as a square is the same everywhere: one
   rule for the streak's week, the 30 days and the key, `--day-sq` 16px,
   `--day-gap` 4px, `--day-radius` 4px, never stretched to a column (15 a
