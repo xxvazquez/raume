@@ -93,7 +93,7 @@
      for text, always with a ✓ / ✗ or a word. The apricot leans orange so
      it never meets Hard's honey. */
   --wrong: #e0956a;
-  --wrong-soft: #f8e4d6;
+  --wrong-soft: #f8dbc6;
   --wrong-strong: #94512d;
   --right: #5e9ea0;
   --right-soft: #dceced;
@@ -103,7 +103,7 @@
      words missed, retention slipping, the sync chip. Warm enough to pull
      the eye, soft enough it never reads as an alarm. */
   --warn: #e0956a;
-  --warn-soft: #f8e4d6;
+  --warn-soft: #f8dbc6;
   --warn-strong: #94512d;
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
@@ -6127,6 +6127,13 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    popping in at its place as the others slide. */
 .fc-sb-placed.fc-sb-given { color: var(--right-strong); animation: fc-ans-pop var(--dur-sheet) .6s var(--ease-out) both; }
 /* The ✓ / ✕ sits on the piece's corner, a small round badge, so marking
+/* Every answered game tile carries a hairline edge in its state colour:
+   on the lavender-grey ground a pastel wash alone blends in (apricot read
+   as beige), and the edge is what sets the tile apart, with the ✓ / ✕.
+   An inset outline, so it draws over a growing wash and outranks a
+   tapped tile's cleared focus ring. */
+.fc-mt-tile.fc-mt-right, .fc-sb-placed.fc-sb-ok, .htp-ok { outline: 1.5px solid var(--right); outline-offset: -1.5px; }
+.fc-mt-tile.fc-mt-wrong, .fc-sb-placed.fc-sb-off, .htp-bad { outline: 1.5px solid var(--wrong); outline-offset: -1.5px; }
    never changes a piece's width or the line's wrap. */
 .fc-sb-placed .fc-fb-mark {
   top: -7px; right: -7px; width: 14px; height: 14px; padding: 2px; border-radius: 50%;

@@ -159,7 +159,7 @@ nothing bright, nothing neon, never a childish rainbow. Every hue comes from the
 logo's own family -- Fuji lavender, the coral sun, the sage cloud, the
 wordmark's violet-slate ink -- so the app and the mark read as one. A pale lavender-grey ground
 (`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale teal for
-right (`#DCECED`, text `#2F6A6C`; the logo's wave) and a pale sun-apricot for wrong (`#F8E4D6`,
+right (`#DCECED`, text `#2F6A6C`; the logo's wave) and a pale sun-apricot for wrong (`#F8DBC6`,
 text `#94512D`) -- off the green-red axis on purpose, since even a pastel traffic light read as a form error: pastel fills, text in a deep shade of the same hue. Colour
 signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
@@ -1448,7 +1448,7 @@ the spinner and every stagger delay keep their own timing.
 **Answer feel** (the games; `answerFeel` in `crosswords.js`, `.fc-fb-*` in
 CSS). Fitness-quiet, never Duolingo: each motion under half a second and only
 in answer to a tap; colour only means right, wrong or the section. A tile
-scales to .97 while pressed. Once answered, the right tile's sage wash grows
+scales to .97 while pressed. Once answered, the right tile's teal wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws
 itself in its top-right corner — with a springy .95 press if it was my pick,
 or a teal ring pulsing to 2px if I picked another; a wrong pick takes the
@@ -1458,8 +1458,9 @@ paper), with a decaying 8px shake and a drawn ✕. That shake is the one wrong
 answer motion in every game (Match, Sentences, Word search, Word chain,
 Write it), and a right answer never changes the label's weight. Every game's
 right and wrong states are that one pair: `--right-soft` / `--right-strong`
-and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕; How to play's diagrams
-show them as the same fills, no ring. The other choices stay put,
+and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕ and a 1.5px inset edge
+in `--right` / `--wrong` (on the grey ground a pastel wash alone blends in;
+the edge sets the tile apart); How to play's diagrams show them the same way. The other choices stay put,
 unchanged -- only states change, nothing hides or re-enters. The English
 under a word and the explanation line rise 4px into place;
 the counter's number rolls up. In the pick-one games a white rounded button of five
