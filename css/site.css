@@ -6482,7 +6482,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-stat-glyph { flex: none; margin-top: calc((var(--fs-micro) * 1.4 - 12px) / 2); color: var(--faint); }
 .fc-stat-glyph[data-tile] { color: var(--tile); }
 /* "Not enough reviews yet" etc. -- a real sentence, not a headline number. */
-.fc-stat-tile-pending .fc-stat-value { color: var(--muted); font-weight: 400; } /* "No data", on the numbers' own line */
+.fc-stat-tile-pending .fc-stat-value { color: var(--muted); font-weight: 400; } /* a missing figure's "--", on the numbers' own line */
 
 /* Dashboard visualizations -- colors reused from the existing palette. The
    two compact charts share the top row; the mistakes list, which grows,

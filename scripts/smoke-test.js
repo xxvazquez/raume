@@ -4228,11 +4228,11 @@ async function main() {
     check("a zero-review week shows no Reviews this week card, not a bare axis", !/Reviews this week/.test(statsText));
     check("'Words to Review' stays away until there's history", !document.getElementById("fcWordsToReview") && !/Words to review/.test(statsText));
     check("Trends has no card until there are 120 days to compare", !document.querySelector("#fcPanelOverview .fc-trends-card") && !/Trends/.test(statsText));
-    check("Retention spells out its pending state, not a bare \"—\"", (() => {
+    check("Retention's pending value is a grey \"--\", as iOS shows a missing figure", (() => {
       const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")]
         .find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
       const val = tile && tile.querySelector(".fc-stat-value").textContent;
-      return tile && tile.classList.contains("fc-stat-tile-pending") && val === "No data";
+      return tile && tile.classList.contains("fc-stat-tile-pending") && val === "--";
     })());
     check("the Stats screen's stat row keeps three plain tiles, no streak among them", (() => {
       const tiles = [...document.querySelectorAll("#fcPanelOverview .fc-dash-stats .fc-stat-tile")];

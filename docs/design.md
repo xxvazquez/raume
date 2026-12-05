@@ -1573,7 +1573,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
   (Kana tab / Kanji section / Library); a hairline, then the three stat
-  tiles (Retention reads "No data" in grey until FSRS can forecast). No
+  tiles (Retention reads a grey "--" until FSRS can forecast, as does a
+  Trends row without enough reviews). No
   levels: a "Level N" made up from words mastered was invented points, and
   the Words column and word awards already count the real thing.
 - **Awards** (`.fc-dash-awards`), Fitness's medals: a 44px round face in the

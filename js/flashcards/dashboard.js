@@ -189,11 +189,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!panel) return;
     var now = new Date(), stats = sched.computeStats(now);
     loadDashData();
-    // Before FSRS has enough reviews to forecast, say so in Health's words --
-    // a lone "—" reads as a broken value, and a sentence wrapped and broke the
-    // tiles' shared baseline.
+    // Before FSRS has enough reviews to forecast, the value slot shows "--"
+    // in grey, as Health and Fitness show a missing figure: words at the
+    // number size read as a value, and a sentence broke the tiles' baseline.
     var retentionPending = stats.estimatedRetention == null;
-    var retentionText = retentionPending ? "No data" : Math.round(stats.estimatedRetention * 100) + "%";
+    var retentionText = retentionPending ? "--" : Math.round(stats.estimatedRetention * 100) + "%";
     var settings = getCache().settings;
     // A couple of points under target is normal noise, not a real dip -- only
     // flag it once it's meaningfully below what Settings asks FSRS to aim for,
@@ -1134,7 +1134,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return '<li class="fc-trend" data-trend="' + row.key + '" data-dir="' + (row.none ? "none" : row.dir) + '">' +
         '<span class="fc-trend-tile" data-tile="' + tile + '"><svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + "</svg></span>" +
         '<span class="fc-trend-tx"><span class="fc-trend-name">' + esc(row.name) + '</span><span class="fc-trend-sub">' + esc(sub) + "</span></span>" +
-        '<span class="fc-trend-val">' + (row.none ? "—" : esc(row.fmt(row.recent))) + "</span></li>";
+        '<span class="fc-trend-val">' + (row.none ? "--" : esc(row.fmt(row.recent))) + "</span></li>";
     }).join("") + "</ul>";
     return '<div class="fc-viz-card fc-viz-wide fc-trends-card">' +
       '<div class="fc-trends-head">' + vizTitle("Trends") + '<span class="fc-trends-span">Last 90 days</span></div>' + body + "</div>";
