@@ -596,9 +596,9 @@ window.RaumeStudy.shared = (function () {
   // the verdict mark with what I typed -- and anything after it (a diff
   // note, Same sound). `kind` is ok / almost / bad.
   var VERDICT_ICONS = {
-    ok: '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>',
-    bad: '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>',
-    almost: '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L16 15.5H2z"/><path d="M9 7.2v3.4"/><path d="M9 13.1v.1"/></svg>'
+    ok: '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="100" d="M4 9.5l3.2 3.2L14 5.8"/></svg>',
+    bad: '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path pathLength="100" d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>',
+    almost: '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="100" d="M9 2.5L16 15.5H2z"/><path pathLength="100" d="M9 7.2v3.4"/><path pathLength="100" d="M9 13.1v.1"/></svg>'
   };
   function answerStageHtml(kind, wellHtml, lineHtml, afterHtml) {
     return '<div class="fc-stage"><div class="fc-answer-well">' + wellHtml + "</div>" +
