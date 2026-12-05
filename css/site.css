@@ -2801,6 +2801,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 /* The multi-select sheet (openTablesSheet): Done trails the title, as Send
    does; a JLPT level's tile carries its level. */
 .tpick-done { justify-self: end; font-weight: 600; }
+.tpick-all { margin-top: 14px; }
 .tpick-tile.tpick-level { align-items: center; justify-content: center; padding: 0; font: 600 var(--fs-caption)/1 var(--font-ui); }
 .tpick-empty { margin: 48px 16px; text-align: center; color: var(--muted); font-size: var(--fs-small); }
 body.tpick-open { overflow: hidden; }
