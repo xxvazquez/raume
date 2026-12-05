@@ -1067,7 +1067,7 @@ body { --switch-on: var(--tint); }
 .opt-legend svg { flex: none; color: var(--muted); }
 /* Row colours legend: each word's state ring, as the rows draw it, or Aa
    in the irregular red, where the glyph sits. */
-.opt-swatch { flex: none; width: 16px; height: 16px; border-radius: 5px; }
+.opt-swatch { flex: none; width: 16px; height: 16px; border-radius: var(--radius-icon); }
 .opt-swatch-known, .opt-swatch-tricky, .opt-swatch-learning {
   position: relative; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%;
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
@@ -1651,7 +1651,7 @@ svg.si { stroke-width: 1.6; }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 2px; }
 .icon-cell {
   appearance: none; border: 1px solid transparent; background: transparent;
-  border-radius: 7px; padding: 6px;
+  border-radius: var(--radius-button-sm); padding: 6px;
   color: var(--ink); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   aspect-ratio: 1;
@@ -2237,7 +2237,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
 .rw pre, .rw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; }
-.rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: 5px; }
+.rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: var(--radius-icon); }
 .rw pre code { padding: 0; background: none; font-size: inherit; }
 .rw hr { border: 0; height: 1px; background: var(--line); margin: 16px 0; }
 .rw a { color: var(--tint); text-decoration: underline; text-underline-offset: 2px; }
@@ -3029,8 +3029,9 @@ body.tpick-open { overflow: hidden; }
 .help-group .help-rows > li + li::before { left: 16px; }
 .help-term { display: block; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); }
 .help-desc { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.4 var(--font-ui); color: var(--muted); }
-.help-rows kbd {
-  display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: 5px;
+/* One key look for every Help line: a filled grey key, never a box. */
+.help-rows kbd, .page-help kbd {
+  display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: var(--radius-icon);
   background: color-mix(in srgb, var(--ink) 7%, var(--paper)); color: var(--ink);
   font: 500 var(--fs-caption)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center;
 }
@@ -3107,11 +3108,6 @@ body.tpick-open { overflow: hidden; }
 #fcPanelSettings .fc-auth-error { margin: 8px 16px 0; }
 .help-card.fc-help-status > li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-subhead); color: var(--ink); }
 .page-help strong { font-weight: 600; }
-.page-help kbd {
-  font: 600 var(--fs-micro)/1 var(--font-ui);
-  border: 1px solid var(--line-strong); border-radius: 4px;
-  padding: 1px 5px; color: var(--muted);
-}
 
 .controls {
   margin-left: auto;
@@ -6505,7 +6501,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* A card's category tile: the Help / table-row tile at 24px -- a white
    glyph (or kana / kanji) on the card's own hue. */
 .fc-title-tile {
-  flex: none; width: 24px; height: 24px; border-radius: 7px;
+  flex: none; width: 24px; height: 24px; border-radius: var(--radius-icon-tile);
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
   font: 500 var(--fs-small)/1 var(--font-ui);
@@ -8173,7 +8169,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-xw-sheet-head.fc-gs-menu-head { display: none; }
 .fc-gs-opt {
   appearance: none; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  width: 100%; min-height: 44px; padding: 0 12px; border-radius: 14px; cursor: pointer; text-align: left;
+  width: 100%; min-height: 44px; padding: 0 12px; border-radius: calc(var(--radius-menu) - 6px); cursor: pointer; text-align: left;
   color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui);
 }
 .fc-gs-opt:focus-visible { background: var(--row-hover-overlay); outline: 0; }
@@ -8425,7 +8421,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .account-menu-item {
   appearance: none; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; justify-content: space-between; width: 100%;
-  min-height: 44px; padding: 0 12px; border-radius: 12px;
+  min-height: 44px; padding: 0 12px; border-radius: calc(var(--radius-menu) - 6px);
   color: var(--ink); font: 400 var(--fs-body)/1.2 var(--font-ui); text-align: left; text-decoration: none;
 }
 .account-menu-item span { color: var(--faint); }
@@ -8632,7 +8628,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .row-menu-ro { margin-top: 2px; font-size: var(--fs-small); font-style: italic; color: var(--romaji); }
 .row-menu-en { margin-top: 6px; font-size: var(--fs-body); color: var(--ink-2); }
 .row-menu-list {
-  border-radius: 14px; overflow: hidden; background: var(--glass-bg);
+  border-radius: var(--radius-menu); overflow: hidden; background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
 }
