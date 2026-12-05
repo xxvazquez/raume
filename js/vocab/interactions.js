@@ -611,9 +611,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // A step slides the new kanji in from the side it came from.
     sheet.classList.remove('ks-from-next', 'ks-from-prev');
     if (dir) { void sheet.offsetWidth; sheet.classList.add(dir > 0 ? 'ks-from-next' : 'ks-from-prev'); }
-    sheet.scrollTop = 0;
     sheet.hidden = false;
     if (scrim) scrim.hidden = false;
+    // Only once it shows: a hidden sheet has no scroll box, so a reset
+    // before this didn't take and it reopened where I last left it.
+    sheet.scrollTop = 0;
     // Its add-to-flashcards button shows the word's real state.
     const views = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.views;
     if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
