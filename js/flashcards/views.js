@@ -98,7 +98,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. It shows in a grey box, ✓ or ✕ and what I typed under it.</span></li>' +
       '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong (kana go by reading speed). Again comes back later in the session.</span></li>' +
-      '<li><span class="help-term">End session</span><span class="help-desc">Every rating is already saved; this just stops early.</span></li>' +
+      '<li><span class="help-term">‹ Review, End session</span><span class="help-desc">Both stop early (End session is in ⋯); every rating is already saved.</span></li>' +
       '<li><span class="help-term">Several meanings</span><span class="help-desc">Any one counts, or several together: grandfather, old man.</span></li>' +
       '<li><span class="help-term">Plurals</span><span class="help-desc">Don’t matter, and nor does a or the: grape for grapes, bananas for banana.</span></li>' +
       '<li><span class="help-term">Grey note</span><span class="help-desc">A hint like “before a noun” — type just the meaning.</span></li>' +

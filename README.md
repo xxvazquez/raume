@@ -342,8 +342,9 @@ flashcards**, or single words from **Library** or a search result.
   | A verb (opt-in) | **Polite forms** (〜ません, 〜ました, 〜ませんでした, て-form), **Plain forms** (〜ない, 〜た, 〜なかった) |
 
 - Settings groups them by what the card shows, one switch each. The
-  handwritten two and verb forms are off until I turn them on. The review
-  card's header names the card the same way ("Meaning · 3 / 14").
+  handwritten two and verb forms are off until I turn them on. In a review
+  the field's placeholder says what to type, and a written card says
+  **Write it in kana** or **in kanji** above the pad.
 - **Answer in kana** (Settings, per device) has Say it in romaji take the
   reading in kana: romaji turns into kana as I type, or I use a Japanese
   keyboard. It counts when it spells the reading or sounds like it (こうひい
@@ -362,7 +363,10 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - **Return** after the check takes the highlighted rating: **Good** when I was
   right, **Again** when I was wrong (Kana goes by reading speed, below). Any
   other is one tap (or 1–4) away.
-- Every rating saves at once, so **End session** never loses progress.
+- A session is a focus mode, like a game: one toolbar row with **‹ Review**
+  (**‹ Kana** in a drill), the count and **⋯** (**End session**, **Help**).
+- Every rating saves at once, so **‹** or **End session** never loses
+  progress. Help's **‹** comes back to the same card.
 - The field stays focused from card to card, so a phone keyboard stays open.
 - After a wrong answer, **Again / Hard** come first; Good / Easy are dimmed
   but still one tap away for a typo.

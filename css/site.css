@@ -6895,12 +6895,14 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    my thumb. Anchored, the prompt and the field never move; the answer just
    grows downward. (The wrap-up screen stays centred.) */
 .fc-tabpanel:not([hidden]):has(> .fc-review-card) { justify-content: flex-start; padding-top: clamp(4px, 5svh, 48px); }
-.fc-review-meta {
-  align-self: stretch; display: flex; justify-content: space-between; align-items: center;
-  color: var(--muted); font-size: var(--fs-small); margin-bottom: 4px;
-}
-/* iOS "Cancel": a tint-coloured text button on the leading edge with a full 44pt
-   hit area (the padding, cancelled by a negative margin so the row stays slim). */
+/* A session's toolbar row (shared.js studyBarHtml) is the games' own
+   (.fc-xw-actions), on the ground above the card and as wide as it. */
+.fc-tabpanel > .fc-study-bar { width: 100%; max-width: 560px; margin: 0 auto 8px; }
+/* Write cards have no field whose placeholder says what to type: this
+   grey line does (in kana / in kanji). */
+.fc-review-ask { margin: -10px 0 14px; font-size: var(--fs-subhead); color: var(--muted); }
+/* The wrap-up's Done: a tint-coloured text button with a full 44pt hit
+   area (the padding, cancelled by a negative margin so the row stays slim). */
 .fc-session-exit {
   appearance: none; border: 0; background: transparent; font: inherit; cursor: pointer;
   color: var(--tint); padding: 13px 14px 13px 0; margin: -13px 0;
@@ -6910,7 +6912,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* Thin session progress bar (a real <progress>, so it's announced too). */
 .fc-progress {
   appearance: none; -webkit-appearance: none; align-self: stretch; width: 100%; height: var(--bar-h);
-  margin: 8px 0 22px; border: 0; border-radius: var(--bar-radius); overflow: hidden;
+  margin: 0 0 22px; border: 0; border-radius: var(--bar-radius); overflow: hidden;
   background: var(--bar-track); color: var(--bar-fill);
 }
 .fc-progress::-webkit-progress-bar { background: var(--bar-track); }
@@ -6943,18 +6945,19 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
   text-align: center;
 }
 .fc-answer-form input:focus-visible { outline: none; border-color: var(--section); }
-/* The Check arrow (shared.js CHECK_BUTTON_HTML), Messages' send: a 26px
-   filled circle in the section tone at the line's trailing end, sitting on
-   the underline's text band. The field pads both sides by its width, so
-   the typed text stays centred on the line. 44pt to the touch. */
+/* The Check arrow (shared.js CHECK_BUTTON_HTML), Messages' send: a 32px
+   filled circle (the small controls' height) in the section tone at the
+   line's trailing end, centred on the underline's text band. The field
+   pads both sides by its width, so the typed text stays centred on the
+   line. 44pt to the touch. */
 .fc-answer-form { position: relative; }
-.fc-answer-form input { padding-left: 34px; padding-right: 34px; }
+.fc-answer-form input { padding-left: 40px; padding-right: 40px; }
 .fc-check-btn {
-  position: absolute; right: 0; top: 10px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  position: absolute; right: 0; top: calc(50% - 15.5px); width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--section-strong); color: var(--paper); cursor: pointer;
 }
-.fc-check-btn::after { content: ""; position: absolute; inset: -9px; }
+.fc-check-btn::after { content: ""; position: absolute; inset: -6px; }
 .fc-check-btn:active { opacity: .7; }
 .fc-check-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* Locked answer field -- checked, waiting for a rating. Kept in the DOM and
@@ -7148,8 +7151,8 @@ button.fc-done-tile:active { opacity: .7; }
    read as oversized when it scaled up. Placed before the kana -kana / -romaji
    rules so those, at equal specificity, still win for the Kana drill (their
    own sizes -- unaffected). */
-/* The prompt is the one thing on the card -- iOS large-title scale. */
-.fc-review-card .fc-prompt { font-size: calc(36px * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
+/* The prompt is the one thing on the card -- the games' word size. */
+.fc-review-card .fc-prompt { font-size: calc(var(--game-word) * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
 
 /* Kana tab. The review card reuses every .fc-review-* / .fc-rating-* rule
    above; only the prompt glyph and the group picker need their own styling.
@@ -7159,7 +7162,7 @@ button.fc-done-tile:active { opacity: .7; }
    (ろ / る, シ / ツ, ソ / ン) reads apart at a glance; a sokuon word steps
    down to the word card's prompt size. */
 .fc-review-card .fc-prompt-kana { font-size: 64px; line-height: 1.1; margin-bottom: 20px; }
-.fc-review-card .fc-prompt-kana-word { font-size: calc(36px * var(--dt)); line-height: 1.25; }
+.fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); line-height: 1.25; }
 /* A miss: the kana shown, then the one I read, in wrong's apricot, each
    with its romaji under it, the pair centred as the prompt was. */
 .fc-kana-pair { display: inline-flex; gap: 28px; align-items: flex-start; }
@@ -7191,7 +7194,7 @@ button.fc-done-tile:active { opacity: .7; }
 @media (min-width: 700px) {
   .fc-review-card { padding: 28px 26px; }
   .fc-review-card .fc-prompt-kana { font-size: 72px; }
-  .fc-review-card .fc-prompt-kana-word { font-size: calc(36px * var(--dt)); }
+  .fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); }
   .fc-answer-form input { height: 50px; }
 }
 /* Hiragana, then Katakana, one full-width list each in the tab's one
