@@ -1641,16 +1641,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!currentReviewCard()) { session.index++; renderReview(panel); return; }
 
     panel.innerHTML =
+      // A focus mode's one toolbar row (shared.js studyBarHtml), then the
+      // card: a thin progress bar over the prompt.
+      window.RaumeStudy.shared.studyBarHtml("Review") +
       '<div class="fc-review-card">' +
-      // Cancel-style exit on the left, the direction + count on the right, a thin
-      // progress bar under both.
-      '<div class="fc-review-meta">' +
-      '<button type="button" class="fc-session-exit" id="fcEndSession">End session</button>' +
-      '<span class="fc-review-progress"></span></div>' +
       '<progress class="fc-progress" aria-label="Session progress" max="1" value="0"></progress>' +
       '<div class="fc-prompt"></div>' +
       '<div class="fc-prompt-reading" hidden></div>' +
-      // English -> Writing: the pad (write-card.js) in place of the field.
+      // English -> Writing: the pad (write-card.js) in place of the field,
+      // and with no field's placeholder to say it, a line saying what to
+      // write (in kana / in kanji).
+      '<p class="fc-review-ask" hidden></p>' +
       '<div class="fc-write-host" hidden></div>' +
       // One quiet answer line is the whole "answering" screen: Enter (or a
       // phone keyboard's return) checks, and so does the arrow at its end.
@@ -1665,8 +1666,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-review-dynamic" aria-live="polite"></div>' +
       "</div>";
 
-    var endBtn = document.getElementById("fcEndSession");
-    if (endBtn) endBtn.addEventListener("click", endSession);
+    window.RaumeStudy.shared.bindStudyBar(panel, endSession);
     var form = document.getElementById("fcAnswerForm");
     if (form) form.addEventListener("submit", function (event) { event.preventDefault(); submitCheck(); });
     window.RaumeStudy.shared.keepFieldFocus(form);
@@ -1699,9 +1699,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var prompt = promptFor(entry, dir);
     var context = contextDisplayFor(entry, dir);
 
-    var progressEl = shell.querySelector(".fc-review-progress");
-    progressEl.textContent = DIRECTION_LABEL[card.direction] + " · " + (session.index + 1) + " / " + session.queue.length;
-    progressEl.dataset.direction = card.direction;
+    var progressEl = shell.parentNode.querySelector(".fc-review-progress");
+    if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
+    shell.dataset.direction = card.direction;
+    var ask = shell.querySelector(".fc-review-ask");
+    ask.hidden = !store.isWriteDirection(card.direction);
+    ask.textContent = ask.hidden ? "" : DIRECTION_LABEL[card.direction];
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
     var promptEl = shell.querySelector(".fc-prompt");

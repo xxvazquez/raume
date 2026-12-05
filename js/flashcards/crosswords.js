@@ -54,7 +54,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var SKIP_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5 9.5 9 4 13.5M10 4.5 15.5 9 10 13.5"/></svg>';
   var STAR_ICON = '<svg viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/></svg>';
   var STATS_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 15V10M9 15V4M14 15V7.5"/></svg>';
-  var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
+  var MENU_ICON = window.RaumeStudy.shared.MENU_ICON;
   // Same ⓘ glyph as a reference row's grammar notes (js/vocab/render.js's
   // INFO_ICON), at the ⋯ menu's size.
   var INFO_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.4" stroke-linecap="round"/><circle cx="9" cy="5.7" r=".9" fill="currentColor" stroke="none"/></svg>';
@@ -2925,7 +2925,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // menu ("Word search ⌄") -- the one setting I switch often.
   // In play it leads back to the setup screen, ‹ and the name, as an iOS
   // back button -- a different game or other words start from there.
-  var BACK_ICON = '<svg class="fc-xw-title-back" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
+  var BACK_ICON = window.RaumeStudy.shared.BACK_ICON;
   function titleMenuHtml() {
     return '<button type="button" class="fc-xw-title" id="fcXwBack" aria-label="' + esc(optionLabel(MODE_OPTS, state.mode)) + ' — back to the ' + (state.kind === "games" ? "game" : "puzzle") + ' setup">' +
       BACK_ICON + '<span class="fc-xw-title-text">' + esc(optionLabel(MODE_OPTS, state.mode)) + "</span></button>";

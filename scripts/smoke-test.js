@@ -4340,7 +4340,21 @@ async function main() {
   comeBack();
   deploy();
   check("a new version never reloads mid-review", reloads.length === 2 && !appUpdate.atRest());
-  check("the review card has an in-session way out", !!document.getElementById("fcEndSession"));
+  check("the review is a focus mode: one toolbar row (‹ Review, the count, ⋯ with End session and Help), no direction label", (() => {
+    const bar = document.querySelector("#fcPanelDashboard > .fc-study-bar");
+    const items = bar ? [...bar.querySelectorAll(".fc-xw-menu-item")].map(b => b.textContent.trim()) : [];
+    return !!bar && bar.querySelector(".fc-xw-title-text").textContent === "Review"
+      && /^\d+ \/ \d+$/.test(bar.querySelector(".fc-review-progress").textContent)
+      && items.join("|") === "End session|Help" && !document.querySelector(".fc-review-meta");
+  })());
+  check("⋯ › Help pushes Help mid-review, and its ‹ comes back to the same card", (() => {
+    const count = document.querySelector("#fcPanelDashboard .fc-review-progress").textContent;
+    document.querySelector('#fcPanelDashboard .fc-study-bar [data-study="help"]').click();
+    const onHelp = !document.getElementById("fcPanelHelp").hidden && !document.querySelector("#fcPanelDashboard .fc-review-card");
+    document.getElementById("fcBack").click();
+    const back = document.querySelector("#fcPanelDashboard .fc-review-progress");
+    return onHelp && !!back && back.textContent === count;
+  })());
   check("the panel centres the card vertically during a session (desktop)", (() => {
     // A stylesheet rule (not layout, which jsdom can't do): on a wide window the
     // panel holding a review card / wrap-up becomes a centred flex column with a
@@ -4367,8 +4381,8 @@ async function main() {
     return /^(Type the English meaning|Type the romaji reading): /.test(al) && al.indexOf(promptText.trim()) !== -1;
   })());
   answerInput.value = "definitely-not-right";
-  check("Enter on a focused End session, or while an IME composes, doesn't check the card", (() => {
-    document.getElementById("fcEndSession").focus();
+  check("Enter on a focused ‹ Review, or while an IME composes, doesn't check the card", (() => {
+    document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").focus();
     const k1 = new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
     document.dispatchEvent(k1);
     answerInput.focus();
@@ -4405,7 +4419,7 @@ async function main() {
   })());
   check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
   check("the reveal puts the word in one grey well, never repeating the prompt -- Japanese -> English: the English answer, the romaji under the prompt; Japanese -> Romaji: the romaji and its meaning; a romaji or English prompt: the Japanese with furigana, the English only under a romaji prompt, the romaji on a tap under an English one", (() => {
-    const direction = ((document.querySelector(".fc-review-progress") || {}).dataset || {}).direction || "";
+    const direction = ((document.querySelector(".fc-review-card") || {}).dataset || {}).direction || "";
     const well = document.querySelector(".fc-stage .fc-answer-well");
     if (!well || !well.textContent.trim()) return false;
     const prompt = document.querySelector(".fc-prompt").textContent.trim();
@@ -4638,7 +4652,7 @@ async function main() {
     && !answerInput.classList.contains("fc-answer-locked")
     && answerInput.value === ""
     && /\b2 \/ /.test(document.querySelector(".fc-review-progress").textContent));
-  document.getElementById("fcEndSession").click();
+  document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
   const doneText = (document.querySelector(".fc-session-done") || {}).textContent || "";
   check("ending mid-session shows a wrap-up, not a blank panel", /Ended early/.test(doneText));
   check("the wrap-up heading takes focus so it isn't lost to the body", (() => {
@@ -4728,7 +4742,7 @@ async function main() {
       && document.getElementById("fcAnswerForm").hidden && document.querySelector(".fc-prompt").textContent === "water"
       && host.querySelectorAll(".fcw-slot").length === 2 && !!host.querySelector(".fcw-pad")
       && /^1 of 2/.test(host.querySelector(".fcw-status").textContent) && document.querySelectorAll(".fc-rating-btn").length === 0
-      && /^Write it in kana · /.test(document.querySelector(".fc-review-progress").textContent));
+      && document.querySelector(".fc-review-ask").textContent === "Write it in kana");
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     check("Enter doesn't check a writing card -- only the pad does", document.querySelectorAll(".fc-rating-btn").length === 0);
     fcx.writeCard.submit(kw.parsePath(K["み"].p[1])); // み's second stroke first
@@ -4754,19 +4768,19 @@ async function main() {
     document.querySelector(".fcw-reveal").click();
     check("Show answer gives the answer and counts as not recalled", /Not written/.test(document.querySelector(".fc-review-dynamic").textContent)
       && !!document.querySelector(".fc-rating-row-missed") && document.querySelector(".fc-stage-expected").textContent === "みず");
-    document.getElementById("fcEndSession").click();
+    document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
     await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "en-wr": false, "en-wk": true });
     check("switching the kanji one on gives the word its own card", Object.values(c.cards).filter(x => x.vocabId === "v0015" && x.direction === "en-wk").length === 1);
     go.click();
     const kHost = document.querySelector(".fc-write-host");
     check("the kanji card asks for the word as written: one square for 水", kHost.querySelectorAll(".fcw-slot").length === 1
-      && /^Write it in kanji · /.test(document.querySelector(".fc-review-progress").textContent));
+      && document.querySelector(".fc-review-ask").textContent === "Write it in kanji");
     window.RaumeStudy.data.kanjiStrokes["水"].p.forEach(d => fcx.writeCard.submit(kw.parsePath(d)));
     const kDyn = document.querySelector(".fc-review-dynamic");
     check("...and its reveal gives the reading under it", kDyn.querySelector(".fc-stage-expected").textContent === "水"
       && /Written cleanly/.test(kDyn.textContent) && /みず/.test(kDyn.querySelector(".fc-answer-well .fc-stage-meaning").textContent));
-    document.getElementById("fcEndSession").click();
+    document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
     go.remove();
     c.settings = saved.settings; c.cards = saved.cards; c.reviewLogs = saved.reviewLogs; c.day = saved.day;
@@ -5195,7 +5209,7 @@ async function main() {
   })());
   // Return after a right answer takes the highlighted rating.
   document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
-  check("Return after a right answer rates it and advances to the next card", /2 \/ /.test(document.querySelector("#fcPanelKana .fc-review-meta span").textContent));
+  check("Return after a right answer rates it and advances to the next card", /2 \/ /.test(document.querySelector("#fcPanelKana .fc-review-progress").textContent));
   check("rating advances the kana card in place too -- the answer field survives", () =>
     document.getElementById("fcKanaInput") === kanaInput
     && document.querySelectorAll("#fcPanelKana .fc-rating-btn").length === 0
@@ -5215,7 +5229,7 @@ async function main() {
       && cells[1].classList.contains("fc-kana-mine") && cells[1].textContent === (typed === "nu" ? "ぬnu" : "ねne");
   })());
   check("the reviewed kana is now an FSRS card in local storage", /"reps":1/.test(readLocalStorage("raume-kana-v1") || ""));
-  document.getElementById("fcKanaEnd").click();
+  document.querySelector("#fcPanelKana .fc-study-bar .fc-xw-title").click();
   check("ending shows a wrap-up: kana right of kana studied, each kana a tile", (() => {
     const done = document.querySelector("#fcPanelKana .fc-session-done");
     const m = done && /^(\d+) \/ (\d+)$/.exec(done.querySelector(".fc-session-done-title").textContent);

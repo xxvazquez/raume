@@ -433,10 +433,8 @@ window.RaumeStudy.flashcards.kana = (function () {
   function renderReview(panel) {
     if (!currentUnit()) { renderDone(panel); return; }
     panel.innerHTML =
+      window.RaumeStudy.shared.studyBarHtml("Kana") +
       '<div class="fc-review-card">' +
-      '<div class="fc-review-meta">' +
-      '<button type="button" class="fc-session-exit" id="fcKanaEnd">End session</button>' +
-      '<span class="fc-review-progress"></span></div>' +
       '<progress class="fc-progress" aria-label="Session progress" max="1" value="0"></progress>' +
       '<div class="fc-prompt"></div>' +
       // Enter (or a phone keyboard's return) checks, and so does the arrow
@@ -449,8 +447,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       '<div class="fc-review-dynamic" aria-live="polite"></div>' +
       "</div>";
 
-    var end = document.getElementById("fcKanaEnd");
-    if (end) end.addEventListener("click", endSession);
+    window.RaumeStudy.shared.bindStudyBar(panel, endSession);
     var form = document.getElementById("fcKanaForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); submitCheck(); });
     window.RaumeStudy.shared.keepFieldFocus(form);
@@ -469,8 +466,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     var item = unit.item;
     var wordCls = item.word ? " fc-prompt-kana-word" : "";
 
-    shell.querySelector(".fc-review-progress").textContent =
-      (session.index + 1) + " / " + session.queue.length;
+    var progressEl = shell.parentNode.querySelector(".fc-review-progress");
+    if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
     var promptEl = shell.querySelector(".fc-prompt");

@@ -94,10 +94,17 @@ and fixed glyphs keep their size, as iOS's do.
   white rounded buttons. Its reveal is the usual verdict: what was written as the
   answer (in the Japanese face), one grey line for how it went, the other
   spelling (the word with its kanji, or the reading) under it.
-- On the review card the prompt is the anchor — 26px, the largest text on the
-  card, with no direction label above it at all. The answer line ends in the
-  Check arrow — a 26px filled circle in the section tone, Messages' send —
-  and pads both sides by its width so the typed text stays centred. The answer field's own
+- A review or kana drill is a focus mode under the games' one toolbar row
+  (`shared.studyBarHtml`): "‹ Review" / "‹ Kana" (ends the session), the
+  count "1 / 14" in `--muted`, ⋯ with End session and Help (a push; its ‹
+  returns to the same card), on the ground above the card and as wide as
+  it. On the card the prompt is the anchor — `--game-word` (30px), the
+  largest text on the card, with no direction label above it at all; only a
+  written card, which has no field, says "Write it in kana / kanji" in a
+  grey line over the pad. The answer line ends in the Check arrow — a 32px
+  filled circle in the section tone (the small controls' height),
+  Messages' send — and pads both sides by its width so the typed text stays
+  centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
   furigana, and so does the Japanese a Romaji / English card reveals; Japanese → English cards also reveal the reading in small type
@@ -136,7 +143,7 @@ and fixed glyphs keep their size, as iOS's do.
   "stage" panel) tightens but the prompt keeps its full size and air. Past
   700px the reading text I rate from (the stage panel, rating labels) steps
   up a size off the shared `--fs-*` scale — but not the prompt, which stays
-  26px at every width; a roomier window doesn't need a bigger word, and it
+  `--game-word` at every width; a roomier window doesn't need a bigger word, and it
   read as oversized when it scaled up too. That scale is tuned for the
   reference tables and read too small to study from on a desktop window.
 
@@ -1933,7 +1940,7 @@ sheets closes at the foot of one and reopens under the repeated header.
 **The session wrap-up** (`shared.sessionSummaryHtml`, for word sessions and
 Kana alike) is the session's own words, not a dashboard: the review card's
 white card, lead-aligned, in three layers. **The score**: Done at its top
-right (End session's plain tint word, mirrored); "7 / 9" at `--game-word`
+right (a plain word in the tint); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
 cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
