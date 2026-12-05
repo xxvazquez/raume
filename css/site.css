@@ -7350,8 +7350,18 @@ button.fc-done-tile:active { opacity: .7; }
    above; only the prompt glyph and the group picker need their own styling.
    Scoped to .fc-review-card so they outrank the generic .fc-prompt size in
    the size pass lower in this file. */
-.fc-review-card .fc-prompt-kana { font-size: 32px; line-height: 1.15; margin-bottom: 20px; }
-.fc-review-card .fc-prompt-kana-word { font-size: 24px; }
+/* A lone kana is the whole card, set big enough that a look-alike pair
+   (ろ / る, シ / ツ, ソ / ン) reads apart at a glance; a sokuon word steps
+   down to the word card's prompt size. */
+.fc-review-card .fc-prompt-kana { font-size: 64px; line-height: 1.1; margin-bottom: 20px; }
+.fc-review-card .fc-prompt-kana-word { font-size: calc(36px * var(--dt)); line-height: 1.25; }
+/* A miss: the kana shown, then the one I read, in wrong's apricot, each
+   with its romaji under it, the pair centred as the prompt was. */
+.fc-kana-pair { display: inline-flex; gap: 28px; align-items: flex-start; }
+.fc-kana-cell { display: flex; flex-direction: column; align-items: center; }
+.fc-kana-mine { color: var(--wrong); }
+.fc-kana-cap { font: 500 var(--fs-subhead)/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; }
+.fc-kana-mine .fc-kana-cap { color: var(--wrong); }
 /* Phone: the study card and its four-up rating row are laid out for a desktop
    column. Tighten the chrome (meta line, padding, rating row) but let the
    prompt keep its full size + the air around it -- it's the anchor the eye
@@ -7360,7 +7370,7 @@ button.fc-done-tile:active { opacity: .7; }
 @media (max-width: 560px) {
   .fc-review-card { padding: 15px 15px 20px; }
   .fc-review-card .fc-prompt { margin-bottom: 22px; }
-  .fc-review-card .fc-prompt-kana { font-size: 29px; margin-bottom: 22px; }
+  .fc-review-card .fc-prompt-kana { margin-bottom: 22px; }
 }
 /* Desktop: the shared --fs-* scale is tuned for the reference tables, and on a
    roomy window the study card's reading text (the answer I type, the revealed
@@ -7369,14 +7379,14 @@ button.fc-done-tile:active { opacity: .7; }
    itself, which stays 26px at every width now: a roomier window doesn't need
    a bigger prompt, and it read as oversized when it scaled up too. Phone
    keeps the tighter scale above. */
-/* Desktop: only the two kana-drill prompt glyphs get bigger on a roomy
+/* Desktop: only a lone kana gets bigger on a roomy
    window -- the word card's own sizes (prompt, stage text, rating labels)
    hold at the approved design's values at every width, since bumping them
    here made the card read bigger than the design it's meant to match. */
 @media (min-width: 700px) {
   .fc-review-card { padding: 28px 26px; }
-  .fc-review-card .fc-prompt-kana { font-size: 38px; }
-  .fc-review-card .fc-prompt-kana-word { font-size: 28px; }
+  .fc-review-card .fc-prompt-kana { font-size: 72px; }
+  .fc-review-card .fc-prompt-kana-word { font-size: calc(36px * var(--dt)); }
   .fc-answer-form input { height: 50px; }
 }
 /* flex-start, not the default stretch: "Directions" has two rows against the

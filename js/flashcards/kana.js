@@ -188,6 +188,16 @@ window.RaumeStudy.flashcards.kana = (function () {
     return !!item.word && item.answers.some(function (a) { return fold(a, true) === fold(String(input == null ? "" : input).trim(), true); });
   }
 
+  // What I typed, read back as kana in the prompt's script (ru -> る, or ル
+  // on a katakana card); "" unless it spells only kana and isn't the prompt.
+  function typedKana(typed, item) {
+    var kr = window.RaumeStudy.kanaRomaji;
+    var k = kr.toKana(kr.foldWidth(String(typed || "")).trim().toLowerCase(), true);
+    if (!k || !Array.prototype.every.call(k, kr.isKana)) return "";
+    if (item.script === "katakana") k = k.replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+    return k === item.kana ? "" : k;
+  }
+
   // Grade what was typed and move to the checked state. Both directions have a
   // text answer now; only the grader and the prompt differ.
   function submitCheck() {
@@ -389,6 +399,16 @@ window.RaumeStudy.flashcards.kana = (function () {
     promptEl.className = "fc-prompt fc-prompt-kana" + wordCls;
     promptEl.setAttribute("lang", "ja");
     promptEl.textContent = item.kana;
+    var missedKana = session.checked && !session.correct ? typedKana(session.userAnswer, item) : "";
+    // A miss sets the kana I read beside the one shown, at the same size,
+    // each with its romaji under it -- ろ ro | る ru -- so a look-alike pair
+    // is compared where the eye already is. Only when what I typed spells
+    // whole kana (a slip like "rx" has nothing to show).
+    if (missedKana) {
+      promptEl.innerHTML = '<span class="fc-kana-pair">' +
+        '<span class="fc-kana-cell">' + esc(item.kana) + '<span class="fc-kana-cap" lang="en">' + esc(item.romaji) + "</span></span>" +
+        '<span class="fc-kana-cell fc-kana-mine">' + esc(missedKana) + '<span class="fc-kana-cap" lang="en">' + esc(session.userAnswer.trim().toLowerCase()) + "</span></span></span>";
+    }
 
     var input = shell.querySelector("#fcKanaInput");
     // Name the field with its prompt, so a screen-reader user dropped onto it

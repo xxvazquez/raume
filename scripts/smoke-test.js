@@ -5145,6 +5145,16 @@ async function main() {
     document.getElementById("fcKanaInput") === kanaInput
     && document.querySelectorAll("#fcPanelKana .fc-rating-btn").length === 0
     && !kanaInput.classList.contains("fc-answer-locked"));
+  check("a miss sets the kana I read beside the one shown, each with its romaji", (() => {
+    const shown = document.querySelector("#fcPanelKana .fc-prompt-kana").textContent;
+    const typed = shown === "ぬ" ? "ne" : "nu";
+    kanaInput.value = typed;
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    const cells = document.querySelectorAll("#fcPanelKana .fc-prompt-kana .fc-kana-cell");
+    return !!document.querySelector("#fcPanelKana .fc-verdict-bad") && cells.length === 2
+      && cells[0].firstChild.textContent === shown
+      && cells[1].classList.contains("fc-kana-mine") && cells[1].textContent === (typed === "nu" ? "ぬnu" : "ねne");
+  })());
   check("the reviewed kana is now an FSRS card in local storage", /"reps":1/.test(readLocalStorage("raume-kana-v1") || ""));
   document.getElementById("fcKanaEnd").click();
   check("ending shows a wrap-up: kana right of kana studied, each kana a tile", (() => {
