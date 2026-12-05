@@ -33,6 +33,47 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return v.replace(/ou/g, "o").replace(/([aiueo])\1+/g, "$1");
   }
 
+  // A number reads the same spelled out or in digits: "eleven" is 11,
+  // "one thousand" / "a thousand" 1,000 (its comma is already gone), "twenty
+  // years old" 20 years old. Both sides of the check fold, so "this one"
+  // still matches "this one".
+  var NUMBER_WORDS = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+    seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+    sixty: 60, seventy: 70, eighty: 80, ninety: 90
+  };
+  var NUMBER_SCALES = { hundred: 100, thousand: 1000, million: 1000000 };
+  function numberWordValue(t) {
+    if (t in NUMBER_WORDS || t in NUMBER_SCALES) return t;
+    // twenty-one
+    var parts = t.split("-");
+    return parts.length === 2 && NUMBER_WORDS[parts[0]] >= 20 && NUMBER_WORDS[parts[0]] % 10 === 0
+      && NUMBER_WORDS[parts[1]] > 0 && NUMBER_WORDS[parts[1]] < 10 ? parts : null;
+  }
+  function numbersAsDigits(v) {
+    if (!/[a-z]/.test(v)) return v;
+    var words = v.split(" "), out = [], i = 0;
+    while (i < words.length) {
+      var j = i, total = 0, current = 0, any = false;
+      while (j < words.length) {
+        var w = words[j], next = words[j + 1];
+        // "a hundred", "a thousand"; "one hundred and five"
+        if ((w === "a" && next in NUMBER_SCALES) || (w === "and" && any && next && numberWordValue(next))) { j++; continue; }
+        var val = numberWordValue(w);
+        if (!val) break;
+        if (Array.isArray(val)) current += NUMBER_WORDS[val[0]] + NUMBER_WORDS[val[1]];
+        else if (val in NUMBER_WORDS) current += NUMBER_WORDS[val];
+        else if (NUMBER_SCALES[val] === 100) current = (current || 1) * 100;
+        else { total += (current || 1) * NUMBER_SCALES[val]; current = 0; }
+        any = true; j++;
+      }
+      if (any) { out.push(String(total + current)); i = j; }
+      else { out.push(words[i]); i++; }
+    }
+    return out.join(" ");
+  }
+
   function normalizeAnswer(s, romaji) {
     // An iPhone keyboard types a curly apostrophe (o’clock) -- the same mark.
     var v = window.RaumeStudy.kanaRomaji.foldWidth(s).replace(/[‘’ʼ`´]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
@@ -46,7 +87,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (!romaji) v = v.replace(/[~〜～]/g, " ").replace(/\s+/g, " ").trim();
     // An English accent is spelling, not meaning: "cafe" is café. (Romaji
     // keeps its macrons -- there they're the long vowel.)
-    if (!romaji) v = v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+    if (!romaji) v = numbersAsDigits(v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
     if (romaji) {
       // Apostrophes, hyphens and word breaks are spelling conventions, not
       // the reading: kin'en / kinen, shabu-shabu / shabu shabu all count.

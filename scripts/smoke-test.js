@@ -4503,6 +4503,15 @@ async function main() {
   check("English typed without its apostrophes or hyphens counts (1 oclock, deep fry, stirfry), but not a different number", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
     const idx = vi.getVocabIndex();
+  check("a number counts spelled out or in digits (eleven / 11 on 十一, a thousand / 1,000 on 千, ten thousand / 10000 on 万), and this one still answers this one", (() => {
+    const vi = window.RaumeStudy.flashcards.vocabIndex, idx = vi.getVocabIndex();
+    const all = Object.values(idx), kore = all.find(e => /\bthis one\b/.test(e.english || ""));
+    return !!idx.v0173 && vi.checkAnswer(idx.v0173, "jp-en", "eleven") && vi.checkAnswer(idx.v0173, "jp-en", "11")
+      && vi.checkAnswer(idx.v0199, "jp-en", "a thousand") && vi.checkAnswer(idx.v0199, "jp-en", "one thousand") && vi.checkAnswer(idx.v0199, "jp-en", "1,000")
+      && vi.checkAnswer(idx.v0923, "jp-en", "10000") && vi.checkAnswer(idx.v0923, "jp-en", "ten thousand")
+      && !vi.checkAnswer(idx.v0173, "jp-en", "twelve")
+      && (!kore || vi.checkAnswer(kore, "jp-en", "this one"));
+  })());
     const deepFry = Object.values(idx).find(e => e.englishDisplay === "to deep-fry"), stirFry = Object.values(idx).find(e => e.englishDisplay === "to stir-fry");
     return vi.checkAnswer(idx.v0635, "jp-en", "1 oclock") && !vi.checkAnswer(idx.v0635, "jp-en", "2 oclock")
       && !!deepFry && vi.checkAnswer(deepFry, "jp-en", "deep fry") && !!stirFry && vi.checkAnswer(stirFry, "jp-en", "stirfry");

@@ -395,6 +395,8 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - Its full-width letters and digits (`ｔａｂｅ`, `３`) count as plain ones,
   in answers and in search alike.
 - Type only the meaning, never its grey note; brackets are optional, and so
+- A number can be typed in words or digits (`eleven` / `11`, `a thousand` /
+  `1,000`).
   is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or
   several together.
