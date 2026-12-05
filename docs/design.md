@@ -881,7 +881,15 @@ and Help.
     which scroll under the finger. No grey tap-flash box anywhere
     (`-webkit-tap-highlight-color: transparent` on `html`).
   - The Kana tab's Hiragana and Katakana lists share the row's full width
-    as two equal halves, never two narrow cards beside a blank half.
+    as two equal halves, never two narrow cards beside a blank half. Each
+    group row shows its first kana in grey after its name, cut with an
+    ellipsis.
+  - Above them, the gojūon chart: a `.seg` (Hiragana | Katakana) over one
+    white card, at most 520px wide and lead-aligned. Vowels across and
+    consonants down in 12px grey labels; each kana (18px) sits inside a 38px
+    state ring, the word rows' ring at chart size (full teal known, half
+    teal learning, broken honey tricky, the bare track new). No dot on
+    known: it would sit under the kana. Cells are not buttons.
 - **iOS 26 materials** (the "iOS 26 materials" block at the end of
   `css/site.css`): the sticky search bar, the Options / Tables sheets, popovers
   and ⋯ menus are translucent glass — `backdrop-filter` blur with the
