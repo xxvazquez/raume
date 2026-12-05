@@ -311,7 +311,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | -------------------- | ----------------------------------------------------------------------------------- |
 | **Print**            | A4: one table (its printer icon; ⋯ › Print on a phone), the section or everything (Options). Folded tables still print |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
-| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet): four topics, **Support raume** ([Ko-fi](https://ko-fi.com/raume)) and the licences. Practice has its own; on a phone the account menu opens the one for the screen I'm on |
+| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet): six topics, **Support raume** ([Ko-fi](https://ko-fi.com/raume)) and the licences. Practice has its own; on a phone the account menu opens the one for the screen I'm on |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
 | **Screen sizes**     | Phone: a tab bar at the bottom and a large title per screen. Tablet: captioned top icons. Desktop and iPad on its side: a sidebar with the sections, Help and Account |
 | **Version**          | The deployed commit and its date, at the foot of every page                         |

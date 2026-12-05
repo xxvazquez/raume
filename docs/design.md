@@ -571,7 +571,7 @@ and Help.
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
   review (a synthetic table with no table id, so no tile) — stay 15px / 500 in
   `--ink`, since they title a card rather than label a list. The masthead Help
-  page is a short menu: four topic rows (`details.help-group`) in one inset-grouped
+  page is a short menu: six topic rows (`details.help-group`) in one inset-grouped
   card — tile, a 15px title and a chevron, 44px, no grey gist under it (iOS
   Settings has none; the name is enough) — each closed
   until tapped and opening to a few 14px bullets. On a phone the grey ground

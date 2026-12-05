@@ -85,7 +85,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Undo</span><span class="help-desc">Right after a pause, Undo at the bottom takes it back.</span></li>' +
       '<li><span class="help-term">Swipe a word</span><span class="help-desc">On a phone, swipe a Library word left to Pause, Add or Restore it.</span></li>' +
       '<li><span class="help-term">Nothing is deleted</span><span class="help-desc">Scheduling and review history are kept for good.</span></li>' +
-      '<li><span class="help-term">Your own words</span><span class="help-desc">Add them in Customize › My words, then study them like any other.</span></li>' +
+      '<li><span class="help-term">My own words</span><span class="help-desc">Add them in Customize › My words, then study them like any other.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Library icons</h3>' +
       '<ul class="help-rows help-card fc-help-status">' +
@@ -98,7 +98,6 @@ window.RaumeStudy.flashcards.views = (function () {
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. It shows in a grey box, ✓ or ✕ and what I typed under it.</span></li>' +
       '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong (kana go by reading speed). Again comes back later in the session.</span></li>' +
-      '<li><span class="help-term">‹ Review, End session</span><span class="help-desc">Both stop early (End session is in ⋯); every rating is already saved.</span></li>' +
       '<li><span class="help-term">Several meanings</span><span class="help-desc">Any one counts, or several together: grandfather, old man.</span></li>' +
       '<li><span class="help-term">A word in two tables</span><span class="help-desc">A class table’s copy of a word takes raume’s meanings too, and the other way round.</span></li>' +
       '<li><span class="help-term">Plurals</span><span class="help-desc">Don’t matter, and nor does a or the: grape for grapes, bananas for banana.</span></li>' +
@@ -107,8 +106,6 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Typo</span><span class="help-desc">One letter off in the English (bannana) gets one more go before it’s marked.</span></li>' +
       '<li><span class="help-term">Another word</span><span class="help-desc">A different word for the same English (kantan for “easy”) isn’t marked wrong — try again.</span></li>' +
       '<li><span class="help-term">Same sound</span><span class="help-desc">Romaji like atsui can be several words — any of their meanings counts.</span></li>' +
-      '<li><span class="help-term">Audio</span><span class="help-desc">Plays when the answer shows; the speaker plays it again.</span></li>' +
-      '<li><span class="help-term">Picture</span><span class="help-desc">A word with a drawing shows it with the answer.</span></li>' +
       '<li><span class="help-term">Kanji cards</span><span class="help-desc">Its meaning, and any one reading — yama or san.</span></li>' +
       '<li><span class="help-term">New words</span><span class="help-desc">Each starts on its meaning; its other cards follow once I’ve seen it.</span></li>' +
       '<li><span class="help-term">Study directions</span><span class="help-desc">Settings switches each kind of card on or off, grouped by what the card shows — progress is kept.</span></li>' +
@@ -117,33 +114,32 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Time per card</span><span class="help-desc">Off until I set it: a line under the toolbar runs down, then the answer shows as a miss. Time per kana does the same for kana.</span></li>' +
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
         ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +
-      '<li><span class="help-term">Writing</span><span class="help-desc">Off until you turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
-      '<li><span class="help-term">Verb forms</span><span class="help-desc">Off until you turn them on: type a verb’s polite form (〜ません, 〜ました, て-form) or plain form (〜ない, 〜た) in romaji.</span></li>' +
+      '<li><span class="help-term">Writing</span><span class="help-desc">Off until I turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
+      '<li><span class="help-term">Verb forms</span><span class="help-desc">Off until I turn them on: type a verb’s polite form (〜ません, 〜ました, て-form) or plain form (〜ない, 〜た) in romaji.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Dashboard</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Rings</span><span class="help-desc">Review: today’s due cards done. Learn: new cards, of your daily number. Play: one game or puzzle.</span></li>' +
+      '<li><span class="help-term">Rings</span><span class="help-desc">Review: today’s due cards done. Learn: new cards, of my daily number. Play: one game or puzzle.</span></li>' +
       '<li><span class="help-term">Study now</span><span class="help-desc">Starts today’s due reviews and new cards; the number is how many.</span></li>' +
       '<li><span class="help-term">Study from</span><span class="help-desc">All flashcards, one JLPT level’s words or several together (N5 + N4), the words not on the JLPT lists, or one table. Study now follows it; the rings still count everything.</span></li>' +
-      '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row you studied: a review, kana, or a finished puzzle or game. The dots are this week.</span></li>' +
-      '<li><span class="help-term">Missed today</span><span class="help-desc">Words you missed, most-missed first — tap one to practise it.</span></li>' +
+      '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied: a review, kana, or a finished puzzle or game. The dots are this week.</span></li>' +
+      '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
       '<li><span class="help-term">Leeches</span><span class="help-desc">Words forgotten 8+ times after learning. Pause, or Keep studying.</span></li>' +
-      '<li><span class="help-term">Stats</span><span class="help-desc">Everything else: your progress, awards and every chart.</span></li>' +
+      '<li><span class="help-term">Stats</span><span class="help-desc">Everything else: my progress, awards and every chart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Stats</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Awards</span><span class="help-desc">Grey ones show how far along you are; tap one for what it’s for.</span></li>' +
+      '<li><span class="help-term">Awards</span><span class="help-desc">Grey ones show how far along I am; tap one for what it’s for.</span></li>' +
       '<li><span class="help-term">Highlights</span><span class="help-desc">A line only when there’s news, like a new best Match pace.</span></li>' +
       '<li><span class="help-term">Due next 7 days</span><span class="help-desc">Cards coming due each day; overdue counts as today.</span></li>' +
-      '<li><span class="help-term">Trends</span><span class="help-desc">Your last 90 days against your year; it appears after 120 days of study.</span></li>' +
+      '<li><span class="help-term">Trends</span><span class="help-desc">The last 90 days against the year; it appears after 120 days of study.</span></li>' +
       '<li><span class="help-term">Puzzles · Games</span><span class="help-desc">Solved or played, this week, the latest three and See stats.</span></li>' +
-      '<li><span class="help-term">Words to review</span><span class="help-desc">Words you often miss, as a table to sort and print; ⋯ hides a column.</span></li>' +
+      '<li><span class="help-term">Words to review</span><span class="help-desc">Words I often miss, as a table to sort and print; ⋯ hides a column.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Kana</h3>' +
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Chart</span><span class="help-desc">The gojūon, vowels across, consonants down. Each kana\'s ring is how it stands: full known, half learning, broken tricky, empty new.</span></li>' +
       '<li><span class="help-term">Groups</span><span class="help-desc">Gojūon, dakuten, handakuten, yōon (combinations, きゃ) and sokuon (small っ), for each script. Katakana adds chōon (long vowels, ー) and foreign sounds (ファ, ティ). Each row shows a few of its kana under its name.</span></li>' +
-      '<li><span class="help-term">Answering</span><span class="help-desc">See a kana, type its reading in romaji. A miss shows the kana I read beside it.</span></li>' +
       '<li><span class="help-term">Speed</span><span class="help-desc">The time to answer shows after a right one. Read on sight, Return takes Easy; steady, Good; slow, Hard.</span></li>' +
       '<li><span class="help-term">Progress</span><span class="help-desc">At the foot of the tab: each script practised, my reading speed and the kana still slow, as on the Dashboard.</span></li>' +
       '<li><span class="help-term">Schedule</span><span class="help-desc">Its own FSRS schedule and settings, separate from word cards. A new kana comes back once more the same day, then days apart.</span></li>' +
@@ -151,14 +147,13 @@ window.RaumeStudy.flashcards.views = (function () {
       '<h3 class="help-head">Puzzles</h3>' +
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Setup</span><span class="help-desc">Pick the puzzle, where the words come from, their JLPT level, the script and how many, then Start. ‹ goes back.</span></li>' +
-      '<li><span class="help-term">Words from</span><span class="help-desc">Your flashcards (leaning toward words you’re still learning), or as many tables as you like. Each new puzzle or game avoids the last two’s words.</span></li>' +
+      '<li><span class="help-term">Words from</span><span class="help-desc">My flashcards (leaning toward words I’m still learning), or as many tables as I like. Each new puzzle or game avoids the last two’s words.</span></li>' +
       '<li><span class="help-term">JLPT level</span><span class="help-desc">All, or tick one level or several (N5 + N4, or Not on the lists) to play only their words.</span></li>' +
       '<li><span class="help-term">Layout</span><span class="help-desc">A crossword’s clues numbered beside the grid, or each in a square before its answer (Arrows).</span></li>' +
       '<li><span class="help-term">Solving</span><span class="help-desc">Tap a square or clue and type; tap a crossing square again to switch direction. Right squares turn teal and lock.</span></li>' +
-      '<li><span class="help-term">Hint</span><span class="help-desc">Fills the square you’re on, or the next wrong one. In a word search, shows a word.</span></li>' +
-      '<li><span class="help-term">Check</span><span class="help-desc">Marks wrong squares and says how many are left.</span></li>' +
+      '<li><span class="help-term">Hint</span><span class="help-desc">Fills the square I’m on, or the next wrong one. In a word search, shows a word.</span></li>' +
       '<li><span class="help-term">Solved</span><span class="help-desc">The time, the words and any hints, then New puzzle or Stats. The grid stays to look over.</span></li>' +
-      '<li><span class="help-term">How to play</span><span class="help-desc">On the setup screen and in ⋯: each puzzle and game’s rules, step by step, with a drawing of each move.</span></li>' +
+      '<li><span class="help-term">How to play</span><span class="help-desc">On the setup screen and in ⋯: each puzzle and game’s rules, step by step, with a diagram of each move.</span></li>' +
       '<li><span class="help-term">⋯ menu</span><span class="help-desc">New puzzle, How to play, Reveal, Clear, Save as PDF, Stats.</span></li>' +
       '<li><span class="help-term">Notes</span><span class="help-desc">On a wide window, a scratch pad beside the grid.</span></li>' +
       '<li><span class="help-term">Word search</span><span class="help-desc">Type the reading beside a word first, if it helps. Drag across a word, or tap its first and last letter. Any direction, backwards too.</span></li>' +
@@ -172,17 +167,16 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Sentences</span><span class="help-desc">Build: tap the pieces into order. Particles: fill each circle. Verb form: pick the verb’s form. Meaning: pick the English.</span></li>' +
       '<li><span class="help-term">Word chain</span><span class="help-desc">Type a word starting with the kana the last one ends on; romaji turns into kana. ⓘ has the rules.</span></li>' +
       '<li><span class="help-term">Progress line</span><span class="help-desc">Under the toolbar, a segment a question (a pair in Match): teal when right first time, apricot when missed.</span></li>' +
-      '<li><span class="help-term">Stats</span><span class="help-desc">On the setup screen or ⋯, for puzzles too: bests, a trend, and your tricky words — Practise these plays just them.</span></li>' +
+      '<li><span class="help-term">Stats</span><span class="help-desc">On the setup screen or ⋯, for puzzles too: bests, a trend, and my tricky words — Practise these plays just them.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Syncing</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Signed in</span><span class="help-desc">Saved on this device first, then synced to your account.</span></li>' +
+      '<li><span class="help-term">Signed in</span><span class="help-desc">Saved on this device first, then synced to the account.</span></li>' +
       '<li><span class="help-term">Preferences</span><span class="help-desc">Answer in kana, Time per card, Study from, Options and game setups follow the account; the newer change wins.</span></li>' +
-      '<li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes sync on their own when you’re back.</span></li>' +
+      '<li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes sync on their own when I’m back.</span></li>' +
       '<li><span class="help-term">Status</span><span class="help-desc"><em>Syncing…</em>, <em>Offline</em>, or <em>couldn’t sync</em> with Sync now to retry.</span></li>' +
-      '<li><span class="help-term">What’s pending?</span><span class="help-desc">Lists exactly what hasn’t reached your account yet.</span></li>' +
-      '<li><span class="help-term">Signing out</span><span class="help-desc">Anything not yet synced stays on this device and syncs the next time you sign in here.</span></li>' +
-      '<li><span class="help-term">Guest</span><span class="help-desc">Starts with Fruits added; everything stays in this browser.</span></li>' +
+      '<li><span class="help-term">What’s pending?</span><span class="help-desc">Lists exactly what hasn’t reached the account yet.</span></li>' +
+      '<li><span class="help-term">Signing out</span><span class="help-desc">Anything not yet synced stays on this device and syncs the next time I sign in here.</span></li>' +
       '<li><span class="help-term">Back up</span><span class="help-desc">Settings › Back up &amp; restore saves everything to one file — notes too when signed in.</span></li>' +
       '<li><span class="help-term">Restore</span><span class="help-desc">Signed in, it adds back what the account is missing; as a guest, it replaces this browser’s data.</span></li>' +
       '</ul>';
