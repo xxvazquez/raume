@@ -1566,9 +1566,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // I build, and a bank of the sentence's own pieces (row.tiles in
   // data/vocabulary.js), shuffled, each with its furigana and its particles
   // blue. Tap pieces in order; tap a placed one to send it back. The last
-  // piece placed checks the order: right or wrong, the sentence then shows
-  // whole with its romaji and ▶, and Next waits -- a sentence is worth a
-  // look. A miss (or Show answer) brings it back once at the end of the
+  // piece placed checks the order: each piece takes a ✓ where it stands
+  // right or a ✕ where it doesn't, then a wrong line slides into the right
+  // order in place; its romaji and ▶ follow, and Next waits -- a sentence
+  // is worth a look. The line holds the whole sentence's height from the
+  // deal, so the bank under it never moves. A miss (or Show answer) brings it back once at the end of the
   // round. A sentence of one or two pieces is left out
   // (no order to find). Practice only -- never an FSRS review.
   // The Particles exercise asks the same sentences another way: the
@@ -1754,10 +1756,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Build's right answers: the sentence as written, and each other order of
   // its pieces a native speaker would say too (the row's `orders`, checked
   // by hand -- 日本語を 毎日 一時間 as well as 毎日 一時間 日本語を).
+  function buildOrders(row) {
+    return [row.tiles.map(function (t, i) { return i; })].concat(row.orders || []);
+  }
   function buildAnswers(row) {
-    return [row.tiles.join("")].concat((row.orders || []).map(function (o) {
-      return o.map(function (i) { return row.tiles[i]; }).join("");
-    }));
+    return buildOrders(row).map(function (o) { return o.map(function (i) { return row.tiles[i]; }).join(""); });
   }
   function sentencePool() {
     var tricky = {};
@@ -1786,7 +1789,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!segs && (state.exercise === "build" || state.exercise === "verbform")) return;
         var V = window.RaumeStudy.vocab;
         out.push({
-          id: row.id, clue: row.english, tiles: row.tiles, segs: segs, answer: row.tiles.join(""), answers: buildAnswers(row), blanks: blanks, mainVerb: row.mainVerb || null,
+          id: row.id, clue: row.english, tiles: row.tiles, segs: segs, answer: row.tiles.join(""), answers: buildAnswers(row), orders: buildOrders(row), blanks: blanks, mainVerb: row.mainVerb || null,
           romaji: row.romaji, jp: row.jp, speak: (V.jpSpokenOf || V.jpReadingOf)(row.jp), tableId: t.id, weight: tricky[row.id] ? 2 : 1
         });
       });
@@ -2007,13 +2010,49 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
-        '<div class="fc-sb-line" aria-label="Your sentence"><span class="fc-sb-line-empty">Tap the pieces in order</span></div></div>' +
+        '<div class="fc-sb-line" aria-label="Your sentence"><div class="fc-sb-ghost" aria-hidden="true">' +
+        cur.word.tiles.map(function (t, i) { return '<span class="fc-sb-tile fc-sb-ghost-tile" lang="ja"><span class="jpword">' + rubyHtml(cur.word.segs[i]) + "</span></span>"; }).join("") +
+        '</div><div class="fc-sb-row"><span class="fc-sb-line-empty">Tap the pieces in order</span></div></div></div>' +
         '<div class="fc-sb-bank">' + cur.order.map(function (i) { return tileHtml(cur, i); }).join("") + "</div>" +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+      reserveLines();
+    }
+    // The line keeps the whole sentence's height from the start: an unseen
+    // copy of it, in the right order, shares the line's grid cell, so the
+    // bank never drops under my finger when what I build wraps. A wrong
+    // order can wrap onto more lines than the right one, so the most lines
+    // any order of these pieces can take is worked out once and held too.
+    function reserveLines() {
+      var ghost = boardEl.querySelector(".fc-sb-ghost"), tiles = [].slice.call(ghost.children);
+      var room = ghost.clientWidth, gap = parseFloat(getComputedStyle(ghost).columnGap) || 0;
+      if (!room) return;
+      var widths = tiles.map(function (t) { return t.getBoundingClientRect().width; }), full = (1 << widths.length) - 1, memo = {};
+      function next(x, w) { return x && x + gap + w > room ? -w : x ? x + gap + w : w; }
+      // The lines after these: `x` is how far the current line has run.
+      function most(mask, x) {
+        if (mask === full) return 0;
+        var key = mask + ":" + x;
+        if (key in memo) return memo[key];
+        var best = 0;
+        for (var i = 0; i < widths.length; i++) {
+          if (mask & (1 << i)) continue;
+          var nx = next(x, widths[i]), r = (nx < 0 ? 1 : 0) + most(mask | (1 << i), Math.abs(nx));
+          if (r > best) best = r;
+        }
+        return (memo[key] = best);
+      }
+      var asWritten = 1, x = 0;
+      widths.forEach(function (w) { x = next(x, w); if (x < 0) { asWritten++; x = -x; } });
+      var tall = tiles.reduce(function (a, b) { return b.offsetHeight > a.offsetHeight ? b : a; });
+      for (var extra = 1 + most(0, 0) - asWritten; extra > 0; extra--) {
+        var pad = tall.cloneNode(true);
+        pad.classList.add("fc-sb-ghost-pad");
+        ghost.appendChild(pad);
+      }
     }
     function drawLine() {
-      var cur = q(), line = boardEl.querySelector(".fc-sb-line");
+      var cur = q(), line = boardEl.querySelector(".fc-sb-row");
       line.innerHTML = placed.length
         ? placed.map(function (t, at) { return tileHtml(cur, t, " fc-sb-placed").replace('data-t="', 'data-at="' + at + '" data-t="'); }).join("")
         : '<span class="fc-sb-line-empty">Tap the pieces in order</span>';
@@ -2055,12 +2094,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       locked = true;
       var ans = boardEl.querySelector(".fc-sb-answer");
       // Whenever the line above already reads as the whole sentence -- a
-      // right answer, Particles' and Verb form's filled blanks -- only the
-      // romaji and ▶ follow, never the Japanese again. A wrong Build shows
-      // the sentence as it should be. Meaning adds nothing.
+      // right answer, Particles' and Verb form's filled blanks, a wrong
+      // Build once its pieces have slid into order -- only the romaji and ▶
+      // follow, never the Japanese again. Meaning adds nothing.
       if (ans) {
-        ans.innerHTML = (reordered ? '<span class="fc-sb-answer-head">Also right, as written</span>' + sentenceHtml(cur.word, true)
-          : right || particles || verbform ? "" : '<span class="fc-sb-answer-head">The sentence</span>' + sentenceHtml(cur.word, true)) + romajiSayHtml(cur) +
+        ans.innerHTML = (reordered ? '<span class="fc-sb-answer-head">Also right, as written</span>' + sentenceHtml(cur.word, true) : "") + romajiSayHtml(cur) +
           (particles ? particleWhyHtml(cur) : "");
         ans.hidden = false;
       }
@@ -2072,6 +2110,59 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       nextBtn.hidden = false;
       nextBtn.focus({ preventScroll: true });
     }
+    // The right order closest to what I placed (the most pieces already
+    // where it has them): the one the line marks against and slides into.
+    function nearestOrder() {
+      var cur = q(), best = null, bestHits = -1;
+      cur.word.orders.forEach(function (o) {
+        var hits = placed.filter(function (t, k) { return cur.word.tiles[t] === cur.word.tiles[o[k]]; }).length;
+        if (hits > bestHits) { best = o; bestHits = hits; }
+      });
+      return best;
+    }
+    // Each placed piece takes a ✓ where it stands right and a ✕ where it
+    // doesn't, as a teacher marks a line. Then, a beat later, every piece
+    // slides to its place in the same line (a flex order, so nothing is
+    // re-inserted and the marks don't draw again); a piece I never placed
+    // (Show answer) pops in at its own place. The ✕ stays on what I had
+    // wrong -- the red pen beside the fix.
+    function settle(order) {
+      var cur = q(), row = boardEl.querySelector(".fc-sb-row");
+      var nodes = [].slice.call(row.querySelectorAll(".fc-sb-placed")), at = [], used = [];
+      nodes.forEach(function (n, k) {
+        var ok = k < order.length && cur.word.tiles[+n.dataset.t] === cur.word.tiles[order[k]];
+        n.classList.add(ok ? "fc-sb-ok" : "fc-sb-off");
+        n.insertAdjacentHTML("beforeend", ok ? MARK_RIGHT : MARK_WRONG);
+        if (ok) { at[k] = n; used.push(n); }
+      });
+      var spare = cur.word.tiles.map(function (t, i) { return i; }).filter(function (i) { return placed.indexOf(i) === -1; });
+      var empty = row.querySelector(".fc-sb-line-empty");
+      if (empty) empty.remove();
+      order.forEach(function (want, k) {
+        if (at[k]) return;
+        var text = cur.word.tiles[want], n = nodes.filter(function (m) { return used.indexOf(m) === -1 && cur.word.tiles[+m.dataset.t] === text; })[0];
+        if (!n) {
+          var i = spare.filter(function (s) { return cur.word.tiles[s] === text; })[0];
+          spare.splice(spare.indexOf(i), 1);
+          row.insertAdjacentHTML("beforeend", tileHtml(cur, i, " fc-sb-placed fc-sb-given"));
+          n = row.lastElementChild;
+        }
+        at[k] = n; used.push(n);
+      });
+      var before = nodes.map(function (n) { return n.getBoundingClientRect(); });
+      at.forEach(function (n, k) { n.classList.add("fc-sb-o" + k); });
+      var css = getComputedStyle(document.documentElement);
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      nodes.forEach(function (n, k) {
+        var a = n.getBoundingClientRect(), dx = before[k].left - a.left, dy = before[k].top - a.top;
+        if (still || typeof n.animate !== "function" || (!dx && !dy)) return;
+        n.animate([{ transform: "translate(" + dx + "px, " + dy + "px)" }, { transform: "none" }], {
+          duration: parseFloat(css.getPropertyValue("--dur-push")) * 1000,
+          delay: (parseFloat(css.getPropertyValue("--dur-slow")) + parseFloat(css.getPropertyValue("--dur-quick"))) * 1000,
+          easing: css.getPropertyValue("--ease-decel").trim() || "ease-out", fill: "backwards"
+        });
+      });
+    }
     function check() {
       var cur = q(), built = placed.map(function (t) { return cur.word.tiles[t]; }).join("");
       var right = cur.word.answers.indexOf(built) !== -1;
@@ -2079,11 +2170,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (right) {
         streak.hit(true);
         line.classList.add("fc-sb-right");
+        settle(placed);
         if (!retried[cur.word.id]) score++;
         showWhole(true, built !== cur.word.answer);
         return;
       }
       line.classList.add("fc-sb-wrong");
+      settle(nearestOrder());
       miss();
     }
     // A miss, built or asked for: the sentence comes back once at the end.
@@ -2112,6 +2205,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (verbform) { answerVerbForm(null); return; }
         if (meaning) { answerMeaning(null); return; }
         if (particles) drawBlanks(true);
+        else settle(nearestOrder());
         miss();
         return;
       }

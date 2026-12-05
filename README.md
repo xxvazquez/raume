@@ -635,8 +635,10 @@ Practises the Everyday Sentences table. **Register** picks *Polite*, *Casual*
 or both; **Exercise** picks how:
 
 - *Build* — see the English, tap the Japanese pieces into order (three or
-  more). Pieces carry their furigana, particles are blue. Another natural order
-  counts too, with the table's order shown under it.
+  more). Pieces carry their furigana, particles are blue. Each piece then
+  takes a ✓ or ✕ where it stands, and a wrong line slides into the right
+  order in place. Another natural order counts too, with the table's order
+  shown under it.
 - *Particles* — each particle is a circle to fill from six buttons, left to
   right. Only grammar particles and a question's closing か are blanks, never
   よ / ね / な. Where both は and が are natural, either is right. Once checked,
@@ -649,9 +651,9 @@ or both; **Exercise** picks how:
   The wrong two are the sentences that look most like it, never one that means
   the same.
 
-After each answer in Build, Particles and Verb form: the romaji and ▶, and
-after a miss, the sentence as it should be. Misses come back at the end and
-join Tricky words. A sentence I edited sits out of Build and Verb form.
+After each answer in Build, Particles and Verb form: the romaji and ▶, under
+the sentence as it should be. Misses come back at the end and join Tricky
+words. A sentence I edited sits out of Build and Verb form.
 
 </details>
 

@@ -6232,6 +6232,7 @@ async function main() {
       && (pTile === -1 || !!document.querySelector('#fcPanelGames .fc-sb-bank .fc-sb-tile[data-t="' + pTile + '"] .particle'))
       && document.getElementById("fcLsCount").textContent === "1 / " + xw.state.puzzle.questions.length
       && q.order.map(i => q.word.tiles[i]).join("") !== q.word.answer
+      && document.querySelectorAll("#fcPanelGames .fc-sb-ghost[aria-hidden=true] .fc-sb-ghost-tile").length >= q.word.tiles.length
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   const sbFirst = sbCur();
@@ -6243,10 +6244,23 @@ async function main() {
     document.querySelector("#fcPanelGames .fc-sb-placed").click();
     return ok && !document.querySelector("#fcPanelGames .fc-sb-placed");
   })());
-  check("a wrong order: the line washes coral, the sentence shows whole with its romaji, Next waits -- and it comes back at the end", (() => {
-    [...sbFirst.word.tiles.keys()].reverse().forEach(sbTap);
+  // The line as it reads once its pieces have settled: each placed piece
+  // by its flex-order class.
+  const sbSettled = () => [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")]
+    .map(t => ({ k: +(t.className.match(/fc-sb-o(\d+)/) || [0, 0])[1], text: sbCur() ? sbCur().word.tiles[+t.dataset.t] : "" }))
+    .sort((a, b) => a.k - b.k).map(x => x.text).join("");
+  check("a wrong order: each piece takes ✓ or ✕ where it stood, the line slides into the right order in place, only the romaji follows, Next waits -- and it comes back at the end", (() => {
+    const rev = [...sbFirst.word.tiles.keys()].reverse();
+    rev.forEach(sbTap);
     const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
+    const pieces = [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")];
+    const marks = pieces.every((t, k) => {
+      const ok = sbFirst.word.tiles[rev[k]] === sbFirst.word.tiles[k];
+      return t.classList.contains(ok ? "fc-sb-ok" : "fc-sb-off") && !!t.querySelector(".fc-fb-mark");
+    });
     const ok = document.querySelector("#fcPanelGames .fc-sb-line").classList.contains("fc-sb-wrong")
+      && pieces.length === sbFirst.word.tiles.length && marks && pieces.some(t => t.classList.contains("fc-sb-off"))
+      && sbSettled() === sbFirst.word.answer && !ans.querySelector(".fc-sb-answer-head, .fc-sb-whole")
       && !ans.hidden && ans.textContent.includes(sbFirst.word.romaji) && !document.querySelector("#fcPanelGames .fc-ls-next").hidden
       && [...document.querySelectorAll("#fcPanelGames .fc-sb-bank .fc-sb-tile")].every(t => t.disabled);
     document.querySelector("#fcPanelGames .fc-ls-next").click();
@@ -6257,14 +6271,26 @@ async function main() {
     w.tiles.forEach((t, i) => sbTap(i));
     const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
     const ok = document.querySelector("#fcPanelGames .fc-sb-line").classList.contains("fc-sb-right")
+      && [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")].every(t => t.classList.contains("fc-sb-ok") && t.querySelector(".fc-fb-mark"))
       && !ans.hidden && ans.textContent.includes(w.romaji) && !ans.querySelector(".fc-sb-whole");
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
   })());
+  let sbRevealOk = null;
   for (let k = 0; k < 80 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
-    sbCur().word.tiles.forEach((t, i) => sbTap(i));
+    const w = sbCur().word;
+    // The missed sentence's second go: one piece, then Show answer.
+    if (w.id === sbFirst.word.id && sbRevealOk === null) {
+      const first = sbCur().order[0];
+      sbTap(first);
+      document.querySelector("#fcPanelGames .fc-sb-reveal").click();
+      const given = document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-given").length;
+      sbRevealOk = sbSettled() === w.answer && given === w.tiles.length - 1
+        && document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-fb-mark").length === 1;
+    } else w.tiles.forEach((t, i) => sbTap(i));
     document.querySelector("#fcPanelGames .fc-ls-next").click();
   }
+  check("Show answer on Build: the pieces I placed are marked, the rest arrive in the line, all in the right order", sbRevealOk === true);
   check("the end scores first-time sentences, lists the one to build again, and logs a sentences game", (() => {
     const done = document.querySelector("#fcPanelGames .fc-mt-done");
     const n = xw.state.puzzle.questions.length;

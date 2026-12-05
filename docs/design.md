@@ -1882,18 +1882,23 @@ mistake next to the fix.
 
 **Sentences** keeps Listening's toolbar and card: the English at 19px, then
 the line I build — a `--group-ground` well (14px corners, at least 60px
-tall) that wraps like text, "Tap the pieces in order" in grey while empty;
-right washes it teal, wrong apricot with the shake. The bank below is
+tall) that wraps like text, "Tap the pieces in order" in grey while empty.
+The well holds the whole sentence's height from the deal — an unseen copy
+in the right order shares its grid cell, plus a line for any order that
+wraps longer — so the bank never drops under my finger. On the last piece
+each placed piece washes teal with a ✓ or apricot with a ✕ (a small round
+badge on its corner, so its width never changes), a wrong line shakes, and
+a beat later the pieces slide into the right order in the same well (a
+flex order per place, `--dur-push` on `--ease-decel`); the ✕ stays on what
+I had wrong. Show answer marks what I placed and pops the rest in at
+their places, in teal. The bank below is
 Match's white tiles sized to their words (44px tall, `--radius-tile`, the
 Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
-order stays readable. The answer — "The sentence" in grey after a missed
-Build, the sentence at 19px, its romaji, ▶ — rises in under the line;
-anywhere the line already reads as the sentence (a right answer,
-Particles' and Verb form's filled blanks) only the romaji and ▶ follow.
-Their room is held, unseen, from the start in every exercise, so the
-choices under the card never drop when I answer (a miss in Build or
-Build still grows by the sentence it adds). Its Stats hue is
+order stays readable. The answer rises in under the bank: the line already
+reads as the sentence in Build, Particles and Verb form, so only its
+romaji and ▶ follow (and "Also right, as written" with the table's order
+when another natural order was right). Its Stats hue is
 blue (puzzles' blue never shares the Game stats screen). Its **Particles**
 exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana

@@ -6309,18 +6309,26 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    line I build under it -- a ground-grey well that holds the placed
    pieces and wraps like text -- and the bank of pieces below, white
    capsules sized to their words, furigana over the kanji, particles
-   in their blue. Right washes the line teal, wrong apricot with the shake;
-   then the whole sentence, its romaji and ▶. */
+   in their blue. The line keeps the whole sentence's height from the deal
+   (an unseen copy shares its grid cell), so the bank never moves. On the
+   last piece each one takes a ✓ in teal or a ✕ in apricot, a wrong line
+   shakes, and the pieces slide into the right order where they stand
+   (a flex order per place); then its romaji and ▶. */
 .fc-sb-card { gap: 14px; }
 .fc-sb-clue { margin: 0; color: var(--ink); font-size: var(--game-prompt); line-height: 1.35; text-align: center; }
 .fc-sb-line {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px;
-  width: 100%; min-height: 60px; padding: 8px; box-sizing: border-box;
+  display: grid; width: 100%; min-height: 60px; padding: 8px; box-sizing: border-box;
   border-radius: var(--radius-tile); background: var(--group-ground);
 }
+.fc-sb-ghost, .fc-sb-row {
+  grid-area: 1 / 1; min-width: 0;
+  display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; justify-content: center; gap: 6px;
+}
+.fc-sb-ghost { visibility: hidden; pointer-events: none; }
+.fc-sb-ghost-pad { flex-basis: 100%; }
+.fc-sb-row:has(> .fc-sb-line-empty) { align-content: center; }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: 14px; }
-.fc-sb-right { background: var(--right-soft); }
-.fc-sb-wrong { background: var(--wrong-soft); animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
+.fc-sb-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 .fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
 .fc-sb-tile {
   appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
@@ -6337,7 +6345,21 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-placed { box-shadow: none; background: var(--paper); }
 /* What I built stays readable once the round locks: only the bank dims. */
 .fc-sb-placed:disabled { opacity: 1; cursor: default; }
-.fc-sb-right .fc-sb-placed { color: var(--right-strong); }
+.fc-sb-placed { position: relative; }
+.fc-sb-placed.fc-sb-ok { background: var(--right-soft); color: var(--right-strong); }
+.fc-sb-placed.fc-sb-off { background: var(--wrong-soft); color: var(--wrong-strong); }
+/* A piece I never placed (Show answer) arrives as the answer: teal ink,
+   popping in at its place as the others slide. */
+.fc-sb-placed.fc-sb-given { color: var(--right-strong); animation: fc-ans-pop var(--dur-sheet) .6s var(--ease-out) both; }
+/* The ✓ / ✕ sits on the piece's corner, a small round badge, so marking
+   never changes a piece's width or the line's wrap. */
+.fc-sb-placed .fc-fb-mark {
+  top: -7px; right: -7px; width: 14px; height: 14px; padding: 2px; border-radius: 50%;
+  background: var(--paper); box-shadow: var(--control-lift);
+}
+.fc-sb-o1 { order: 1; } .fc-sb-o2 { order: 2; } .fc-sb-o3 { order: 3; } .fc-sb-o4 { order: 4; } .fc-sb-o5 { order: 5; }
+.fc-sb-o6 { order: 6; } .fc-sb-o7 { order: 7; } .fc-sb-o8 { order: 8; } .fc-sb-o9 { order: 9; } .fc-sb-o10 { order: 10; }
+.fc-sb-o11 { order: 11; } .fc-sb-o12 { order: 12; } .fc-sb-o13 { order: 13; } .fc-sb-o14 { order: 14; }
 .fc-sb-answer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; text-align: center; }
 .fc-sb-answer-head { font-size: var(--fs-small); color: var(--muted); }
 .fc-sb-whole { font: 400 19px/1.6 var(--font-jp); color: var(--ink); }
@@ -6406,9 +6428,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mn-q .fc-mn-say svg { width: 22px; height: 22px; }
 .fc-mn-choices { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
 .fc-mn-choice { text-align: left; font-size: var(--fs-subhead); line-height: 1.35; padding: 12px 40px 12px 16px; }
-/* Each circle says right or wrong itself: no wash on the whole line. */
-.fc-sp-line.fc-sb-right, .fc-sp-line.fc-sb-wrong { background: none; }
-.fc-sp-line.fc-sb-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 /* Room under the last line for a wrong circle's right particle. */
 .fc-sp-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; margin: 14px auto 0; }
 .fc-sp-choice { min-width: 48px; font-size: 21px; font-weight: 500; color: var(--particle); }
@@ -6424,7 +6443,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sp-blank.fc-ans-in[data-b="3"] { animation-delay: .18s; }
 @media (prefers-reduced-motion: reduce) {
   .fc-sp-blank.fc-ans-in { animation: none; }
-  .fc-sb-wrong, .fc-sp-line.fc-sb-wrong, .fc-sb-answer:not([hidden]) { animation: none; }
+  .fc-sb-wrong, .fc-sb-answer:not([hidden]), .fc-sb-placed.fc-sb-given { animation: none; }
   .fc-sb-tile { transition: none; }
 }
 /* Word chain's white card: a small grey line ("Starts with") over the
@@ -6746,6 +6765,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Stats › Kana: Hiragana and Katakana, stacked on a phone, side by side
    where the card is wide enough to hold both rows (the 620px block below). */
 .fc-kana-scripts { display: grid; gap: 14px 28px; }
+/* Reading speed under the scripts: the typical time, then the slow kana. */
+.fc-kana-speed { margin-top: 16px; }
+.fc-kana-speed .fc-kj-row { margin-bottom: 4px; }
+.fc-kana-speed-line { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.fc-kana-slow { font-size: var(--fs-subhead); color: var(--ink); letter-spacing: .12em; }
 .fc-jlpt-name { font-size: var(--fs-subhead); color: var(--ink); }
 
 
@@ -7237,6 +7261,8 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 }
 .fc-stage-meaning { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
 .fc-review-dynamic { align-self: stretch; }
+/* A right kana's reading time, after "You wrote": why Return's rating moved. */
+.fc-stage-time { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 mark.fc-diff-you {
   background: transparent; color: var(--wrong-strong); text-decoration: underline;
   text-decoration-color: var(--wrong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 500;
@@ -7275,8 +7301,12 @@ mark.fc-diff-co {
 .fc-rating-btn[data-rating="good"] .fc-rating-name { color: var(--right-strong); }
 .fc-rating-btn[data-rating="easy"] .fc-rating-name { color: var(--accent-strong); }
 .fc-rating-btn[disabled] { opacity: .45; cursor: not-allowed; }
-.fc-rating-row:not(.fc-rating-row-missed) .fc-rating-btn[data-rating="good"] { background: var(--right-soft); }
-.fc-rating-row-missed .fc-rating-btn[data-rating="again"] { background: var(--wrong-soft); }
+/* The rating Return takes wears its own hue's wash: Again when wrong, Good
+   when right -- or, on a kana card, Easy / Good / Hard by reading speed. */
+.fc-rating-pick[data-rating="again"] { background: var(--wrong-soft); }
+.fc-rating-pick[data-rating="hard"] { background: var(--fc-hard-soft); }
+.fc-rating-pick[data-rating="good"] { background: var(--right-soft); }
+.fc-rating-pick[data-rating="easy"] { background: var(--accent-soft); }
 /* The wrap-up (shared.sessionSummaryHtml): the review card's own white card,
    lead-aligned like a screen, in three layers so the eye has somewhere to
    start. The score: Done at the top right (the review's End session,
