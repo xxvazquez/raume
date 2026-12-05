@@ -349,6 +349,11 @@ flashcards**, or single words from **Library** or a search result.
   reading in kana: romaji turns into kana as I type, or I use a Japanese
   keyboard. It counts when it spells the reading or sounds like it (こうひい
   for コーヒー).
+- **Time per card** (Settings, per device, off by default): 10, 15, 20 or
+  30 seconds a card. A thin line under the toolbar runs down; at the end the
+  answer shows as a miss, **Again** picked. Cards written by hand get three
+  times as long, and the clock waits while raume is in the background or
+  the ⋯ menu is open.
 - A session mixes everything due today (plus learning steps due within 20
   minutes) with the day's new cards, shuffled, never the same word twice in a
   row. A review is ready all day on its due date.
@@ -465,7 +470,7 @@ from any page.
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | **Library**             | Every table by category, filtered All / My flashcards / Archived. Add or **Pause** a table, **Add all** a category, or open a table for single words (on a phone, swipe a word left) |
-| **Settings**            | Study directions, **Answer in kana**, FSRS settings (retention, max interval, fuzz, new cards per day) for words and kana separately, **App icon › Badge** and **Back up & restore**. Changes save as I make them |
+| **Settings**            | Study directions, **Answer in kana**, **Time per card** and **Time per kana**, FSRS settings (retention, max interval, fuzz, new cards per day) for words and kana separately, **App icon › Badge** and **Back up & restore**. Changes save as I make them |
 | **Help**                | Adding & pausing, Library icons, reviewing, Dashboard, each tab, syncing        |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from its **Stats** row    |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
@@ -532,6 +537,8 @@ first one's kana.
 - About a second plus typing time per romaji letter is **Easy**, up to about
   three seconds plus a little more per letter is **Good**, slower is
   **Hard**. A card left in the background has no time and stays on **Good**.
+- **Time per kana** (Settings, off by default) gives each kana a clock, the
+  same as **Time per card** for words.
 - The wrap-up adds my typical time a kana; the Dashboard's Kana card shows
   my reading speed and the kana still slow, slowest first (kept per device).
 

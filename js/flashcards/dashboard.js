@@ -1633,6 +1633,26 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
     if (!syncReviewCard()) rerender();
   }
+  // Settings › Time per card ran out: the card shows its answer as a
+  // miss, Again picked, whatever was typed so far as "You wrote".
+  function timeUp() {
+    var cur = session && !session.checked && currentReviewCard();
+    if (!cur) return;
+    session.timedOut = true;
+    if (store.isWriteDirection(cur.card.direction)) { writeDone({ misses: 0, hints: 0, revealed: true }); return; }
+    var input = document.getElementById("fcAnswerInput");
+    session.userAnswer = input ? input.value : "";
+    session.correct = false;
+    session.hint = "";
+    session.checked = true;
+    session.preview = previewRatings(getScheduler(getCache().settings), cur.card, new Date());
+    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
+    if (!syncReviewCard()) rerender();
+  }
+  function startCardTimer(shell, card) {
+    var secs = store.cardSeconds() * (store.isWriteDirection(card.direction) ? 3 : 1);
+    window.RaumeStudy.shared.cardTimer.start(shell.parentNode.querySelector(".fc-card-timer"), writeKey(card), secs * 1000, timeUp);
+  }
   function renderReview(panel) {
     if (session.done || !session.queue.length || session.index >= session.queue.length) {
       renderSessionDone(panel);
@@ -1779,6 +1799,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         writeHost.innerHTML = "";
       }
     }
+    if (session.checked) window.RaumeStudy.shared.cardTimer.stop(); else startCardTimer(shell, card);
     if (writing) {
       dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
       wireRatings(dyn);
@@ -1842,10 +1863,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + esc(h.englishFull) + "</span>";
         }).join("") + "</div>"
       : "";
-    var verdictKind = session.correct ? "ok" : (cmp.near ? "almost" : "bad");
+    var verdictKind = session.correct ? "ok" : (cmp.near && !session.timedOut ? "almost" : "bad");
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
-      window.RaumeStudy.shared.answerStageHtml(verdictKind, wellHtml, window.RaumeStudy.shared.youWroteHtml(typedHtml),
+      window.RaumeStudy.shared.answerStageHtml(verdictKind, wellHtml,
+        (session.timedOut ? "Time’s up" + (typedHtml ? " · " : "") : "") + (session.timedOut && !typedHtml ? "" : window.RaumeStudy.shared.youWroteHtml(typedHtml)),
         (cmp && cmp.note ? '<div class="fc-diff-note">' + cmp.note + "</div>" : "") + sameSoundHtml) +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos
@@ -1864,7 +1886,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
     if (resultEl) resultEl.setAttribute("aria-label",
-      (session.correct ? "Correct." : (cmp.near ? "Almost." : "Not quite.")) +
+      (session.correct ? "Correct." : session.timedOut ? "Time’s up." : (cmp.near ? "Almost." : "Not quite.")) +
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
@@ -1890,7 +1912,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function writeVerdictHtml(entry, direction, context) {
     var w = session.write || { misses: 0, hints: 0, revealed: true };
     var kana = expectedDisplayFor(entry, direction);
-    var how = w.revealed ? "Not written"
+    var how = session.timedOut ? "Time’s up" : w.revealed ? "Not written"
       : w.hints ? "Written with " + w.hints + (w.hints === 1 ? " hint" : " hints")
       : w.misses ? "Written · " + w.misses + (w.misses === 1 ? " miss" : " misses")
       : "Written cleanly";
@@ -1978,6 +2000,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.hint = "";
     session.spellHinted = false;
     session.write = null;
+    session.timedOut = false;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.
     if (session.done || session.index >= session.queue.length || !advanceReviewCard()) rerender();

@@ -4355,6 +4355,35 @@ async function main() {
     const back = document.querySelector("#fcPanelDashboard .fc-review-progress");
     return onHelp && !!back && back.textContent === count;
   })());
+  {
+    // Settings › Time per card: off by default (no line), on it hangs a
+    // line under the toolbar, and running out reveals the card as a miss
+    // with Again picked. The clock is shortened here, not waited out.
+    const fc = window.RaumeStudy.flashcards, sh = window.RaumeStudy.shared, timer = () => document.querySelector("#fcPanelDashboard .fc-study-bar > .fc-card-timer");
+    check("Time per card is off by default: the toolbar's timer line stays hidden", fc.store.cardSeconds() === 0 && !!timer() && timer().hidden);
+    const realStart = sh.cardTimer.start;
+    let asked = 0;
+    sh.cardTimer.start = (host, key, ms, done) => { asked = ms; return realStart(host, key, ms ? 300 : 0, done); };
+    fc.store.setCardSeconds(15);
+    try {
+      fc.render();
+      const shown = !timer().hidden;
+      document.getElementById("fcAnswerInput").value = "zz";
+      await new Promise(r => setTimeout(r, 900));
+      const typed = document.querySelector("#fcPanelDashboard .fc-stage-typed");
+      check("Time per card runs a line under the toolbar, and running out shows the answer as a miss, Again picked, what I typed kept", shown
+        && (asked === 15000 || asked === 45000) && timer().hidden
+        && !!typed && /^Time’s up · You wrote/.test(typed.textContent.trim())
+        && !!document.querySelector('#fcPanelDashboard .fc-rating-pick[data-rating="again"]'));
+    } finally {
+      sh.cardTimer.start = realStart;
+      fc.store.setCardSeconds(0);
+      sh.cardTimer.stop();
+      const ses = fc.dashboard.getSession();
+      Object.assign(ses, { checked: false, correct: null, timedOut: false, userAnswer: "", hint: "", write: null });
+      fc.render();
+    }
+  }
   check("the panel centres the card vertically during a session (desktop)", (() => {
     // A stylesheet rule (not layout, which jsdom can't do): on a wide window the
     // panel holding a review card / wrap-up becomes a centred flex column with a
@@ -7012,6 +7041,19 @@ async function main() {
     return ["fcKanaRetention", "fcKanaMaxInterval", "fcKanaFuzz", "fcKanaNewPerDay"].every(id => !!document.getElementById(id))
       && document.getElementById("fcKanaRetention").value === "90"
       && document.getElementById("fcKanaNewPerDay").value === "15";
+  })());
+  check("Settings › Answers has Time per card and Time per kana pop-ups (Off, 10-30 seconds), saved on this device", (() => {
+    const card = document.getElementById("fcCardSeconds"), kanaSel = document.getElementById("fcKanaSeconds");
+    if (!card || !kanaSel) return false;
+    const opts = [...card.options].map(o => o.textContent).join("|");
+    card.value = "20";
+    fcChange(card);
+    const ok = opts === "Off|10 seconds|15 seconds|20 seconds|30 seconds" && readLocalStorage("raume-card-seconds") === "20"
+      && card.closest(".set-pick").querySelector(".set-pick-val").textContent === "20 seconds"
+      && kanaSel.closest(".set-pick").querySelector(".set-pick-val").textContent === "Off";
+    card.value = "0";
+    fcChange(card);
+    return ok && readLocalStorage("raume-card-seconds") === null;
   })());
   check("Settings numbers are pop-up rows (value + ⌃⌄ over a native picker), not bare typed fields", (() => {
     const sel = document.getElementById("fcKanaMaxInterval");

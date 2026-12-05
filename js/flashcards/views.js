@@ -114,6 +114,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Study directions</span><span class="help-desc">Settings switches each kind of card on or off, grouped by what the card shows — progress is kept.</span></li>' +
       '<li><span class="help-term">Romaji on a tap</span><span class="help-desc">After the answer, tap the Japanese word for its romaji.</span></li>' +
       '<li><span class="help-term">Answer in kana</span><span class="help-desc">Say it in romaji takes kana: romaji I type turns into kana.</span></li>' +
+      '<li><span class="help-term">Time per card</span><span class="help-desc">Off until I set it: a line under the toolbar runs down, then the answer shows as a miss. Time per kana does the same for kana.</span></li>' +
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
         ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +
       '<li><span class="help-term">Writing</span><span class="help-desc">Off until you turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
@@ -577,11 +578,13 @@ window.RaumeStudy.flashcards.views = (function () {
   var PICK_STEPS = {
     retention: [70, 75, 80, 85, 88, 90, 92, 95, 97, 99],
     interval: [30, 90, 180, 365, 730, 1825, 3650, 36500],
-    perDay: [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]
+    perDay: [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200],
+    seconds: [0, 10, 15, 20, 30]
   };
   function pickLabel(kind, v) {
     v = Number(v);
     if (kind === "retention") return v + "%";
+    if (kind === "seconds") return v ? v + " seconds" : "Off";
     if (kind !== "interval") return String(v);
     if (v >= 36500) return "No limit";
     if (v % 365 === 0) return v / 365 + (v === 365 ? " year" : " years");
@@ -649,8 +652,10 @@ window.RaumeStudy.flashcards.views = (function () {
         return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
       }).join("") +
       '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
-      setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()),
-        "Say it in romaji cards take the reading in kana: romaji I type turns into kana as I go, or a Japanese keyboard types it. Set on this device only.") +
+      setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()) +
+        setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
+        setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
+        "Answer in kana: Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard. Time per card: a line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background. Set on this device only.") +
       setGroup("Word cards",
         setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
         setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
@@ -734,6 +739,13 @@ window.RaumeStudy.flashcards.views = (function () {
           // Refused: the iPhone only shows it once notifications are allowed.
           if (note) note.textContent = wanted && !on ? "Allow notifications for raume in iPhone Settings to show the badge." : "Saved";
         });
+        return;
+      }
+      if (target.id === "fcCardSeconds" || target.id === "fcKanaSeconds") {
+        target.closest(".set-pick").querySelector(".set-pick-val").textContent = pickLabel("seconds", target.value);
+        if (target.id === "fcCardSeconds") store.setCardSeconds(target.value); else store.setKanaSeconds(target.value);
+        var savedT = document.getElementById("fcSettingsSaved");
+        if (savedT) savedT.textContent = "Saved";
         return;
       }
       if (target.id === "fcAnswerKana") {

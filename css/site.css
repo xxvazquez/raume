@@ -6909,6 +6909,13 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 }
 @media (hover: hover) { .fc-session-exit:hover { opacity: .7; } }
 @media (hover: none) { .fc-session-exit:active { opacity: .7; } }
+/* Settings › Time per card: a 2px line in the tint under the toolbar row,
+   draining leftward (shared.js cardTimer animates its scale). Out of the
+   flow, so showing or hiding it never moves the card. */
+.fc-study-bar { position: relative; }
+.fc-card-timer { position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; pointer-events: none; }
+.fc-card-timer[hidden] { display: none; }
+.fc-card-timer-fill { display: block; height: 100%; border-radius: 1px; background: var(--tint); transform-origin: left center; }
 /* Thin session progress bar (a real <progress>, so it's announced too). */
 .fc-progress {
   appearance: none; -webkit-appearance: none; align-self: stretch; width: 100%; height: var(--bar-h);

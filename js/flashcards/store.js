@@ -38,6 +38,25 @@ window.RaumeStudy.flashcards.store = (function () {
     answerKanaMem = !!on;
     try { if (on) localStorage.setItem(ANSWER_KANA_KEY, "1"); else localStorage.removeItem(ANSWER_KANA_KEY); } catch (e) {}
   }
+  // Settings › Time per card / Time per kana: seconds to answer before the
+  // card reveals itself as a miss, 0 for no clock. Per device too: how
+  // fast I type depends on the keyboard in front of me.
+  var SECONDS_STEPS = [0, 10, 15, 20, 30], secondsMem = {};
+  function readSeconds(key) {
+    if (key in secondsMem) return secondsMem[key];
+    var v = 0;
+    try { v = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+    return SECONDS_STEPS.indexOf(v) >= 0 ? v : 0;
+  }
+  function writeSeconds(key, v) {
+    v = SECONDS_STEPS.indexOf(Number(v)) >= 0 ? Number(v) : 0;
+    secondsMem[key] = v;
+    try { if (v) localStorage.setItem(key, String(v)); else localStorage.removeItem(key); } catch (e) {}
+  }
+  function cardSeconds() { return readSeconds("raume-card-seconds"); }
+  function setCardSeconds(v) { writeSeconds("raume-card-seconds", v); }
+  function kanaSeconds() { return readSeconds("raume-kana-seconds"); }
+  function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
   // Each card's name in words -- what I do with it, as Settings and the
   // review card's header read it. The card itself shows what it starts
@@ -557,6 +576,7 @@ window.RaumeStudy.flashcards.store = (function () {
   return {
     DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isOptInDirection: isOptInDirection, isVerbFormDirection: isVerbFormDirection, RATING_NAMES: RATING_NAMES,
     answerInKana: answerInKana, setAnswerInKana: setAnswerInKana,
+    cardSeconds: cardSeconds, setCardSeconds: setCardSeconds, kanaSeconds: kanaSeconds, setKanaSeconds: setKanaSeconds,
     CACHE_SCHEMA_VERSION: CACHE_SCHEMA_VERSION,
     setStoredMode: setStoredMode,
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,

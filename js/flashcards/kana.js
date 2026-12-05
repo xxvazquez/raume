@@ -239,6 +239,23 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (!syncReviewCard()) rerender();
   }
 
+  // Settings › Time per kana ran out: the same reveal as a miss, Again
+  // picked, as a word card does (dashboard.js timeUp).
+  function timeUp() {
+    if (!session || session.checked || !currentUnit()) return;
+    var unit = session.queue[session.index];
+    var input = document.getElementById("fcKanaInput");
+    session.userAnswer = input ? input.value : "";
+    session.correct = false;
+    session.timedOut = true;
+    session.checked = true;
+    session.answerMs = null;
+    session.pick = "Again";
+    var base = load().cards[cardKey(unit.item, unit.dir)] || newCard(new Date());
+    session.preview = previewRatings(getScheduler(fsrs()), base, new Date());
+    if (!syncReviewCard()) rerender();
+  }
+
   // Rating commits the review and moves straight on -- no separate "next"
   // step, same as the vocabulary review flow. `ratingKey` is the lowercase
   // data-rating ("again" … "easy").
@@ -293,6 +310,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     session.preview = null;
     session.answerMs = null;
     session.pick = null;
+    session.timedOut = false;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.
     if (session.done || session.index >= session.queue.length || !advanceReviewCard()) rerender();
@@ -494,6 +512,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     var form = shell.querySelector("#fcKanaForm");
     var dyn = shell.querySelector(".fc-review-dynamic");
 
+    var timer = window.RaumeStudy.shared.cardTimer;
+    if (session.checked) timer.stop();
+    else timer.start(shell.parentNode.querySelector(".fc-card-timer"), "kana:" + session.startedAt + ":" + session.index, store.kanaSeconds() * 1000, timeUp);
     if (!session.checked) {
       // The clock starts once per card, when its kana first shows.
       if (session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; }
@@ -516,14 +537,15 @@ window.RaumeStudy.flashcards.kana = (function () {
       (item.english ? '<div class="fc-stage-meaning">' + esc(item.english) + "</div>" : "");
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
-      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml, window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim())) +
+      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml,
+        (session.timedOut ? "Time’s up" + (typedRaw ? " · " + window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim())) : "") : window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim()))) +
         (session.correct && session.answerMs != null ? ' <span class="fc-stage-time">· ' + secondsLabel(session.answerMs) + "</span>" : "")) +
       ratingRowHtml(session.correct === false) +
       "</div>";
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
     if (resultEl) resultEl.setAttribute("aria-label",
-      (session.correct ? "Correct" + (session.answerMs != null ? " in " + secondsLabel(session.answerMs) : "") + "." : "Not quite.") +
+      (session.correct ? "Correct" + (session.answerMs != null ? " in " + secondsLabel(session.answerMs) : "") + "." : session.timedOut ? "Time’s up." : "Not quite.") +
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " Answer: " + expected + "." + (item.english ? " English: " + item.english + "." : ""));
     dyn.querySelectorAll(".fc-rating-btn").forEach(function (btn) {

@@ -570,8 +570,64 @@ window.RaumeStudy.shared = (function () {
       '<div class="section-menu fc-xw-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
-      item("end", "End session", END_ICON) + item("help", "Help", HELP_ICON) + "</div></div></div></div>";
+      item("end", "End session", END_ICON) + item("help", "Help", HELP_ICON) + "</div></div></div>" +
+      // Settings › Time per card: a hairline under the row that drains in
+      // the tint (cardTimer below). No track, so it never reads as a
+      // second progress bar.
+      '<div class="fc-card-timer" hidden><span class="fc-card-timer-fill"></span></div></div>';
   }
+  // A study card's clock (Settings › Time per card): start() runs it for
+  // one card, keyed so a redraw of the same card picks up where it was;
+  // stop() ends it once the card is answered. Time only counts while I can
+  // see the card -- not while raume is in the background, the ⋯ menu is
+  // open or the toolbar isn't on screen (Help opened mid-session). The
+  // drain is a Web Animation (no style attribute, and pause / play for
+  // free); the count itself is a short tick, so it works without one.
+  var cardTimer = (function () {
+    var st = null;
+    function held() {
+      return document.hidden || !st.host.isConnected ||
+        !!st.host.parentNode.querySelector(".section-menu-list:not([hidden])");
+    }
+    function stop() {
+      if (!st) return;
+      clearInterval(st.tick);
+      if (st.anim) st.anim.cancel();
+      if (st.host) st.host.hidden = true;
+      st = null;
+    }
+    function start(host, key, ms, onExpire) {
+      if (!host) return;
+      if (st && st.key === key && st.host === host && st.ms === ms) return;
+      var left = st && st.key === key && st.ms === ms ? st.left : ms;
+      stop();
+      if (!(ms > 0)) { host.hidden = true; return; }
+      host.hidden = false;
+      var fill = host.firstChild;
+      st = { host: host, key: key, ms: ms, left: left, last: Date.now(), anim: null };
+      if (fill && fill.animate) {
+        st.anim = fill.animate([{ transform: "scaleX(" + left / ms + ")" }, { transform: "scaleX(0)" }],
+          { duration: left, easing: "linear", fill: "forwards" });
+      }
+      var me = st;
+      st.tick = setInterval(function () {
+        if (st !== me) return;
+        var now = Date.now(), dt = Math.min(now - me.last, 400);
+        me.last = now;
+        if (held()) {
+          if (me.anim && me.anim.playState === "running") me.anim.pause();
+          // Toolbar gone (Help, another tab): stop ticking, keep the time
+          // left -- start() with the same key resumes it.
+          if (!me.host.isConnected) { clearInterval(me.tick); if (me.anim) me.anim.cancel(); st = { key: me.key, ms: me.ms, left: me.left, host: null }; }
+          return;
+        }
+        if (me.anim && me.anim.playState === "paused") me.anim.play();
+        me.left -= dt;
+        if (me.left <= 0) { stop(); onExpire(); }
+      }, 200);
+    }
+    return { start: start, stop: stop };
+  })();
   // The ⋯ itself opens and closes by interactions.js's shared handler; a
   // chosen item closes it here.
   function bindStudyBar(root, endSession) {
@@ -686,5 +742,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

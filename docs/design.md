@@ -98,11 +98,16 @@ and fixed glyphs keep their size, as iOS's do.
   (`shared.studyBarHtml`): "‹ Review" / "‹ Kana" (ends the session), the
   count "1 / 14" in `--muted`, ⋯ with End session and Help (a push; its ‹
   returns to the same card), on the ground above the card and as wide as
-  it. On the card the prompt is the anchor — `--game-word` (30px), the
-  largest text on the card, with no direction label above it at all; only a
-  written card, which has no field, says "Write it in kana / kanji" in a
-  grey line over the pad. The answer line ends in the Check arrow — a 32px
-  filled circle in the section tone (the small controls' height),
+  it. With Settings › Time per card (or per kana) on, a 2px line in
+  `--tint` hangs just under the row and drains leftward, linear, with no
+  track (a track would read as a second progress bar) and no numbers; it's
+  out of the flow, so it never moves the card, and it disappears once the
+  card is answered. On the card the prompt is the anchor — `--game-word`
+  (30px), the largest text on the card, with no direction label above it
+  at all; only a written card, which has no field, says "Write it in
+  kana / kanji" in a grey line over the pad. The answer line ends in the
+  Check arrow — a 32px filled circle in the section tone (the small
+  controls' height),
   Messages' send — and pads both sides by its width so the typed text stays
   centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
