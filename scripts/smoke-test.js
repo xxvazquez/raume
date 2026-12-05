@@ -4269,7 +4269,7 @@ async function main() {
       const cards = [...dashPanel.querySelectorAll(".fc-home-words .fc-word-stat")];
       const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
       const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
-      return cards.map(c => c.querySelector(".fc-home-name").textContent).join("|") === "Learned|Mastered|Still to learn"
+      return cards.map(c => c.querySelector(".fc-viz-title").textContent).join("|") === "Learned|Mastered|Still to learn"
         && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
     })());
@@ -4291,7 +4291,7 @@ async function main() {
       const s = dashPanel.querySelector(".fc-home-streak");
       return !!s && /^\d+$/.test(s.querySelector(".fc-home-num").textContent) && /days? in a row/.test(s.textContent)
         && /Longest run: \d+ days?/.test(s.textContent) && s.querySelectorAll(".fc-home-day").length === 7
-        && /\d+ of the last 30 days practised/.test(s.textContent) && !s.querySelector(".fc-home-note");
+        && /\d+ of the last 30 days practised/.test(s.textContent) && !s.querySelector(".fc-viz-title-note");
     })());
     check("words practised each day: this week beside last, one image, a legend carrying both weeks' totals", (() => {
       const c = dashPanel.querySelector(".fc-home-chart");
@@ -4300,7 +4300,7 @@ async function main() {
     })());
     check("the last 30 days: thirty squares in steps, a Fewer / More key", (() => {
       const m = dashPanel.querySelector(".fc-home-month");
-      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Words practised, last 30 days · \d+ in all$/.test(m.querySelector(".fc-home-label").textContent)
+      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words? practised$/.test(m.querySelector(".fc-viz-title").textContent)
         && /Fewer.*More/.test(m.querySelector(".fc-home-scale").textContent);
     })());
     check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {

@@ -1556,18 +1556,22 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   one action is Continue's size (40px rounded rectangle)
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
-- **My learning** (`.fc-home`): white cards on the ground, colour only in
-  the tiles, numbers, ring and charts (a tinted card faded into the grey).
+- **My learning** (`.fc-home`): the Dashboard's own cards (`.fc-viz-card`,
+  each titled with `.fc-viz-title` and its 24px tile), 16px apart, colour
+  only in the tiles, numbers, ring and charts (a tinted card faded into the
+  grey).
   A header row: "My learning" (`--fs-page-title`) over a grey line naming
   the tables ("All my tables · each word counted once", "Class only", two
   names, or "4 tables · …"); trailing, the table pop-up — Customize's
-  `.cv-table-btn` (field fill, the table's tile or a list glyph, its name
-  or "3 tables", ⌃⌄) opening the table sheet, multi-select (All tables,
+  `.cv-table-btn` (the table's tile or a list glyph, its name or "3
+  tables", ⌃⌄), white on `--control-lift` because it sits on the ground
+  (it shares `.bar-capsule`'s rule, as Tables | Options), opening the table
+  sheet, multi-select (All tables,
   JLPT level, Recent, each category; a ✓ per row, Done). It steps out when
   there's nothing to choose between;
 - **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
-  a 28px tile + name (15px semibold), the number at 28px in a deep shade of
+  the card title with its tile, the number at 28px in a deep shade of
   its hue, grey "of 480 words", a thin bar of its share in its hue. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
@@ -1578,16 +1582,16 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   primary, as wide as its word; under the text on a phone). Nothing due:
   "All done for today · More come back tomorrow", no button;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
-  phone) — left, Streak: orange tile, "12 days in a row" (the number at
+  phone) — left, Streak: orange title tile, "12 days in a row" (the number at
   28px), "Longest run: 15 days", this week as seven rounded squares
   (practised filled orange, today outlined until practised, the rest the
   bar track), "24 of the last 30 days practised"; "Counts every table"
-  trailing its title while tables are chosen. Right, "Words practised each
+  trailing its title (`.fc-viz-title-note`) while tables are chosen. Right, "Words practised each
   day": last week's bar (pale lilac) beside this week's (lilac) per day,
   day letters under, the legend carrying each week's total ("Last week
   268 · This week 373"). The bars stretch to the height the streak takes,
   never taller (`preserveAspectRatio="none"`, 88px on a phone);
-- **Row 4** — "Words practised, last 30 days · N in all": thirty squares
+- **Row 4** — "Last 30 days", "N words practised" trailing the title: thirty squares
   (15 a row on a phone, 30 wider), the track when nothing, then four steps
   of lilac up to the busiest day, a Fewer / More key;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —

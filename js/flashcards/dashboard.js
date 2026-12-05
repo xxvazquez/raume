@@ -153,7 +153,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wordStatHtml(WORD_STATS[1], words.mastered, words.total) +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
       todayCardHtml(now, today, words.learned > 0) +
-      '<div class="fc-home-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
+      '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
       monthHtml(now, counts) +
       // Nothing missed today, no leeches: no card at all -- an empty card
       // saying so is a row of space for no news.
@@ -255,14 +255,23 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
+    "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
+    "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
+    "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
+    "Streak": ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
+    "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
+    "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "Words to review": ["green", '<path d="M6.5 5h8M6.5 9h8M6.5 13h8"/><circle cx="3.5" cy="5" r=".5" fill="currentColor"/><circle cx="3.5" cy="9" r=".5" fill="currentColor"/><circle cx="3.5" cy="13" r=".5" fill="currentColor"/>']
   };
-  function vizTitle(name) {
+  // `extra`: trailing words on the title row (the streak's "Counts every
+  // table").
+  function vizTitle(name, extra) {
     var t = TITLE_TILES[name];
     var mark = !t ? "" : t[1].charAt(0) === "<"
       ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
       : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
-    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(name) + "</h3>";
+    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(name) +
+      (extra ? '<span class="fc-viz-title-note">' + esc(extra) + "</span>" : "") + "</h3>";
   }
   // A small glyph before each stat's label, as iOS Health marks its
   // summary cards -- in the stat's own hue (the streak's flame orange).
@@ -457,14 +466,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // Row 1: a word count -- tile and name, the number in its hue, "of 480
   // words" and a thin bar of its share.
-  var WORD_STATS = [
-    ["learned", "Learned", "blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
-    ["mastered", "Mastered", "teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
-    ["left", "Still to learn", "slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>']
-  ];
+  var WORD_STATS = [["learned", "Learned"], ["mastered", "Mastered"], ["left", "Still to learn"]];
   function wordStatHtml(k, n, total) {
-    return '<div class="fc-home-card fc-word-stat" data-tile="' + k[2] + '">' +
-      '<div class="fc-home-cardhead"><span class="set-tile">' + glyphHtml(k[3], 16) + '</span><span class="fc-home-name">' + k[1] + "</span></div>" +
+    return '<div class="fc-viz-card fc-word-stat" data-tile="' + TITLE_TILES[k[1]][0] + '">' + vizTitle(k[1]) +
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</div>";
   }
@@ -485,12 +489,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       head = "All done for today";
       line = "More come back tomorrow";
     }
-    return '<div class="fc-home-card fc-home-today">' + ring +
+    return '<div class="fc-viz-card fc-home-today">' + ring +
       '<div class="fc-home-today-text"><p class="fc-home-label">Today’s practice</p><p class="fc-home-due">' + esc(head) + "</p>" +
       '<p class="fc-home-sub">' + esc(line) + "</p></div>" +
       (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") + "</div>";
   }
-  var FLAME_PATH = STAT_GLYPH_PATHS["Day streak"];
   // Row 3, left: the streak -- days in a row, my longest run, this week as
   // seven squares (today outlined until I've practised), and the last 30
   // days. Every table counts: a day is a day.
@@ -506,9 +509,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         '<span class="fc-home-letter" aria-hidden="true">' + esc(d.toLocaleDateString(undefined, { weekday: "narrow" })) + "</span></li>");
     }
     for (var j = 0; j < 30; j++) if (days[localDateStr(dayAt(now, -j))]) last30++;
-    return '<div class="fc-home-half fc-home-streak" data-tile="orange">' +
-      '<div class="fc-home-cardhead"><span class="set-tile">' + glyphHtml(FLAME_PATH, 16) + '</span><span class="fc-home-name">Streak</span>' +
-      (filtered ? '<span class="fc-home-note">Counts every table</span>' : "") + "</div>" +
+    return '<div class="fc-home-half fc-home-streak" data-tile="orange">' + vizTitle("Streak", filtered ? "Counts every table" : "") +
       '<p class="fc-home-figure"><span class="fc-home-num">' + streak + '</span><span class="fc-home-unit">' + (streak === 1 ? "day" : "days") + " in a row</span></p>" +
       '<p class="fc-home-sub">Longest run: ' + plural(best, "day") + "</p>" +
       '<ol class="fc-home-week" aria-label="This week">' + squares.join("") + "</ol>" +
@@ -539,8 +540,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return bar(c.a, 0, "fc-home-bar-last") + (c.b == null ? "" : bar(c.b, 15, "fc-home-bar-this"));
     }).join("");
     var label = cols.map(function (c) { return c.name + ": " + c.a + " last week" + (c.b == null ? "" : ", " + c.b + " this week"); }).join("; ");
-    return '<div class="fc-home-half fc-home-chart" data-tile="purple">' +
-      '<div class="fc-home-cardhead"><span class="set-tile">' + glyphHtml('<path d="M4 15V10M9 15V4M14 15V7.5"/>', 16) + '</span><span class="fc-home-name">Words practised each day</span></div>' +
+    return '<div class="fc-home-half fc-home-chart">' + vizTitle("Words practised each day") +
       '<div class="fc-home-bars-wrap"><svg class="fc-home-bars" viewBox="0 0 280 ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '">' +
       '<line class="fc-home-base" x1="0" y1="' + (H - 0.5) + '" x2="280" y2="' + (H - 0.5) + '" vector-effect="non-scaling-stroke"/>' + bars + "</svg></div>" +
       '<ol class="fc-home-letters" aria-hidden="true">' + cols.map(function (c) { return "<li>" + esc(c.letter) + "</li>"; }).join("") + "</ol>" +
@@ -554,8 +554,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       max = Math.max(max, n); total += n;
       cells.push({ d: d, n: n });
     }
-    return '<div class="fc-home-card fc-home-month">' +
-      '<p class="fc-home-label">Words practised, last 30 days · ' + total + " in all</p>" +
+    return '<div class="fc-viz-card fc-home-month">' +
+      vizTitle("Last 30 days", plural(total, "word") + " practised") +
       '<ol class="fc-home-grid">' + cells.map(function (c) {
         var lv = c.n && max ? Math.min(4, Math.ceil(c.n / max * 4)) : 0;
         return '<li class="fc-home-cell" data-level="' + lv + '" role="img" aria-label="' +
