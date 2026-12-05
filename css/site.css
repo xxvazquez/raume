@@ -6123,10 +6123,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-sb-placed { position: relative; }
 .fc-sb-placed.fc-sb-ok { background: var(--right-soft); color: var(--right-strong); }
 .fc-sb-placed.fc-sb-off { background: var(--wrong-soft); color: var(--wrong-strong); }
-/* A piece I never placed (Show answer) arrives as the answer: teal ink,
-   popping in at its place as the others slide. */
-.fc-sb-placed.fc-sb-given { color: var(--right-strong); animation: fc-ans-pop var(--dur-sheet) .6s var(--ease-out) both; }
-/* The ✓ / ✕ sits on the piece's corner, a small round badge, so marking
 /* Every answered game tile carries a hairline edge in its state colour:
    on the lavender-grey ground a pastel wash alone blends in (apricot read
    as beige), and the edge is what sets the tile apart, with the ✓ / ✕.
@@ -6134,6 +6130,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    tapped tile's cleared focus ring. */
 .fc-mt-tile.fc-mt-right, .fc-sb-placed.fc-sb-ok, .htp-ok { outline: 1.5px solid var(--right); outline-offset: -1.5px; }
 .fc-mt-tile.fc-mt-wrong, .fc-sb-placed.fc-sb-off, .htp-bad { outline: 1.5px solid var(--wrong); outline-offset: -1.5px; }
+/* A piece I never placed (Show answer) arrives as the answer: teal ink,
+   popping in at its place as the others slide. */
+.fc-sb-placed.fc-sb-given { color: var(--right-strong); animation: fc-ans-pop var(--dur-sheet) .6s var(--ease-out) both; }
+/* The ✓ / ✕ sits on the piece's corner, a small round badge, so marking
    never changes a piece's width or the line's wrap. */
 .fc-sb-placed .fc-fb-mark {
   top: -7px; right: -7px; width: 14px; height: 14px; padding: 2px; border-radius: 50%;
@@ -6604,7 +6604,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* A screen's one action (Sign in, a table's Study, a setup's Start) is the
    same button everywhere: 40pt, body type, as wide as its word -- never a
    bar across the screen. Sign in alone spans its form, under the fields. */
-.fc-auth .fc-btn, .tscreen-study, .fc-gs-start,
+.fc-auth .fc-btn, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
 .fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn, .kanji-sheet .ks-add {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
@@ -6877,6 +6877,13 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* A session's toolbar row (shared.js studyBarHtml) is the games' own
    (.fc-xw-actions), on the ground above the card and as wide as it. */
 .fc-tabpanel > .fc-study-bar { width: 100%; max-width: 560px; margin: 0 auto 8px; }
+/* Settings › Time per card: a 2px line in the tint under the toolbar row,
+   draining leftward (shared.js cardTimer animates its scale). Out of the
+   flow, so showing or hiding it never moves the card. */
+.fc-study-bar { position: relative; }
+.fc-card-timer { position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; pointer-events: none; }
+.fc-card-timer[hidden] { display: none; }
+.fc-card-timer-fill { display: block; height: 100%; border-radius: 1px; background: var(--tint); transform-origin: left center; }
 /* Write cards have no field whose placeholder says what to type: this
    grey line does (in kana / in kanji). */
 .fc-review-ask { margin: -10px 0 14px; font-size: var(--fs-subhead); color: var(--muted); }
@@ -6888,13 +6895,6 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 }
 @media (hover: hover) { .fc-session-exit:hover { opacity: .7; } }
 @media (hover: none) { .fc-session-exit:active { opacity: .7; } }
-/* Settings › Time per card: a 2px line in the tint under the toolbar row,
-   draining leftward (shared.js cardTimer animates its scale). Out of the
-   flow, so showing or hiding it never moves the card. */
-.fc-study-bar { position: relative; }
-.fc-card-timer { position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; pointer-events: none; }
-.fc-card-timer[hidden] { display: none; }
-.fc-card-timer-fill { display: block; height: 100%; border-radius: 1px; background: var(--tint); transform-origin: left center; }
 /* Thin session progress bar (a real <progress>, so it's announced too). */
 .fc-progress {
   appearance: none; -webkit-appearance: none; align-self: stretch; width: 100%; height: var(--bar-h);
