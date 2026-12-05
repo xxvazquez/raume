@@ -96,7 +96,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '</ul>' +
       '<h3 class="help-head">Reviewing</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. The word’s table shows under it, in its colour.</span></li>' +
+      '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. It shows in a grey box, ✓ or ✕ and what I typed under it.</span></li>' +
       '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong. Again comes back later in the session.</span></li>' +
       '<li><span class="help-term">End session</span><span class="help-desc">Every rating is already saved; this just stops early.</span></li>' +
       '<li><span class="help-term">Several meanings</span><span class="help-desc">Any one counts, or several together: grandfather, old man.</span></li>' +
@@ -111,6 +111,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Kanji cards</span><span class="help-desc">Its meaning, and any one reading — yama or san.</span></li>' +
       '<li><span class="help-term">New words</span><span class="help-desc">Each starts on its meaning; its other cards follow once I’ve seen it.</span></li>' +
       '<li><span class="help-term">Study directions</span><span class="help-desc">Settings switches each kind of card on or off, grouped by what the card shows — progress is kept.</span></li>' +
+      '<li><span class="help-term">Romaji on a tap</span><span class="help-desc">On Say it in romaji, tap the Japanese answer for its romaji.</span></li>' +
       '<li><span class="help-term">Answer in kana</span><span class="help-desc">Say it in romaji takes kana: romaji I type turns into kana.</span></li>' +
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
         ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +

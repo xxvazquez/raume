@@ -100,25 +100,28 @@ and fixed glyphs keep their size, as iOS's do.
   and pads both sides by its width so the typed text stays centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
-  furigana, and so does the Japanese a Romaji / English card reveals under
-  its answer; Japanese → English cards also reveal the reading in small type
+  furigana, and so does the Japanese a Romaji / English card reveals; Japanese → English cards also reveal the reading in small type
   right under the word once checked (the other three directions already show
   the reading elsewhere, so repeating it there would just echo the answer).
   The prompt itself never moves once checked — nothing echoes it again below
-  — so it reads as the anchor from contrast, not sheer size. The verdict is
-  an icon alone (a check, a caution triangle for a one-letter near-miss, or
-  an ✕) in a small tinted circle — never text, never a pill or a filled
-  block — so the answer beneath it (24px 500, `--ink` — size, not bold) is the one thing to
-  read, prominent by position and contrast, not sheer size — big enough to
-  anchor the card, not so big it shouts on a short word or crowds a long one
-  ("topic / contrast").
+  — so it reads as the anchor from contrast, not sheer size. The answer is
+  one grey well (`--group-ground`, `--radius-tile`, the rating tiles' fill)
+  under the prompt, holding the word and never what the prompt already
+  shows: a Japanese prompt's answer (28px 500 `--ink`) with the English
+  under it when that wasn't asked; a romaji or English prompt's Japanese at
+  `--game-word` with its furigana, the English under it only on Romaji →
+  English, and on English → Romaji its romaji on a tap of the word (15px
+  secondary). One shared builder (`shared.answerStageHtml`) draws it for
+  word cards, kana and the writing pad. Under the well, centred, one line:
+  the verdict icon (a check, a caution triangle for a one-letter near-miss,
+  or an ✕) in a 20px tinted circle, then "You wrote “…”" — never a word
+  for the verdict, never a pill or a filled block.
   A miss is never red-washed: the card flash is a 5% tint and the icon alone
   carries the apricot/ochre. The answer field collapses out of the way once
   checked (opacity + height, never display/visibility, so it stays focused
-  and a phone's on-screen keyboard doesn't close) and what I typed becomes
-  one quiet secondary line below the answer — never struck through, which
-  was hard to read (a one-letter romaji slip gets the same letter-level
-  marks as the answer above it). Once checked, Japanese → English shows the
+  and a phone's on-screen keyboard doesn't close); what I typed is that
+  verdict line, never struck through, which was hard to read (a one-letter
+  romaji slip gets the same letter-level marks as the answer above it). Once checked, Japanese → English shows the
   word's romaji right under it (15px secondary; a bare kanji card its kana
   reading instead), never further down the answer. The card no longer names the word's
   table (noise while studying). The ratings are four equal tiles (`--radius-tile`, 52px tall) on
