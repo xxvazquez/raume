@@ -992,7 +992,10 @@ and Help.
   Store style**: no wordmark row, the large screen title is the top of every
   screen, and one 34px round white account button (`--control-lift`, the sync
   dot on its corner) sits at the title row's trailing edge (the masthead is
-  pinned over it; titles leave 48px for it). It opens `#accountMenu`, a glass
+  pinned over it; titles leave 48px for it). It belongs to a section's top
+  level: every pushed screen (a back row -- a table, Help, Customize,
+  Practice's Settings and Stats, a note) drops it, as iOS's navigation bar
+  holds only back and the screen's own actions. It opens `#accountMenu`, a glass
   menu of words: who I am + sync state, Account (reads "Sign in" for a guest
   and opens the Sign In sheet over the current screen: the table sheet's
   Cancel · title head, one grey line, the form in a white card with a filled

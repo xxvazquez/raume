@@ -8382,9 +8382,12 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
     position: absolute; top: 18px; right: 16px; z-index: 55;
     padding: 0; background: transparent;
   }
-  /* A table's pushed screen has no large title for the account button to
-     sit beside; Back to the list brings it back. */
-  body.table-screen .masthead { display: none; }
+  /* A pushed screen leads with its back row, as iOS's navigation bar does:
+     the account button belongs to the section's top level, and Back brings
+     it back -- a table's screen, Help, Customize, Practice's Settings and
+     Stats, a note. */
+  body.table-screen .masthead,
+  body:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .masthead { display: none; }
   /* A pushed screen's back row lives in the top bar, as iOS's navigation
      bar keeps back and its trailing items: it starts in the bar's strip
      (over the page's top padding) and stays there when the large title
@@ -8416,14 +8419,11 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   .masthead .masthead-account .masthead-account-dot { top: 0; right: 0; border-color: var(--group-ground); }
   .page { padding-top: 16px; }
   /* Room for the button at the end of every large-title row. */
-  .screen-title, .cz-intro h1, .page-help h1 { padding-right: 48px; }
+  .screen-title { padding-right: 48px; }
   .fc-titlebar:not(.fc-titlebar-pushed) .fc-titlebar-actions { margin-right: 46px; }
-  .fc-titlebar-pushed h1 { padding-right: 48px; }
   .notes-titlebar > .notes-add { margin-right: 46px; }
-  .notes-nav .notes-tools { margin-right: 36px; }
   .notes-titlebar h1 { padding-right: 0; }
   .account-menu { top: calc(100% + 8px); right: 0; }
-  .cz-nav .cz-edit { margin-right: 46px; }
 }
 .account-menu-who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--row-line); color: var(--muted); font-size: var(--fs-small); }
 .account-menu-who b { font-weight: 500; font-size: var(--fs-nav); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

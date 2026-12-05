@@ -1868,6 +1868,12 @@ async function main() {
   })());
 
   console.log("Phone account menu (one masthead button on a phone)");
+  check("on a phone every pushed screen drops the account button: a table, Help, Customize, Practice's Settings / Stats, a note", allCssRules.some(r => r.selectorText
+    && r.selectorText.includes("body.table-screen .masthead")
+    && r.selectorText.includes("body:has(.page:not([hidden]) > .fc-back")
+    && r.selectorText.includes(".page-notes:not([hidden]) .notes-nav")
+    && r.selectorText.includes(".page-customize:not([hidden]) > .cz-nav")
+    && r.style.display === "none"));
   const acctMenu = document.getElementById("accountMenu");
   check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
     && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize|Help|Report a Problem|Support raume"

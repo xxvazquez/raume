@@ -314,7 +314,8 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | **Report a Problem** | Account menu and foot of Help: where (filled in), what went wrong, an optional screenshot. **My Reports** lists them Open or Fixed; **Copy All Open Reports** copies them as text. Kept in my account when signed in, on this device as a guest |
 
 The **account button** (the person icon; its dot is **green** when synced,
-**amber** when something is waiting) opens one menu: who I'm signed in as,
+**amber** when something is waiting; on a phone only at a section's top, not
+on a screen with a back button) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
 **Sign out** — plus, on a phone, **Customize**, **Help** and
 **Appearance**. Sign out asks first if something hasn't synced.
