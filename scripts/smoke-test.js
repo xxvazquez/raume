@@ -2786,6 +2786,15 @@ async function main() {
       s.value = ""; s.dispatchEvent(new window.Event("input", { bubbles: true }));
       return ok && named && !document.querySelector("#vocabulary .search-also");
     })());
+    check("search finds a table by its name, in any case, with every word in it", (() => {
+      const s = document.getElementById("tableSearch");
+      s.value = "POSITIONS"; s.dispatchEvent(new window.Event("input", { bubbles: true }));
+      const own = document.getElementById("table-" + newTable.id);
+      const ownRow = own && own.querySelector("tbody tr");
+      const ok = !!own && !own.classList.contains("search-hidden") && !!ownRow && !ownRow.classList.contains("search-hidden");
+      s.value = ""; s.dispatchEvent(new window.Event("input", { bubbles: true }));
+      return ok;
+    })());
     cvNs.deleteTable(newTable.id);
   }
   cvNs.setRemote(null);

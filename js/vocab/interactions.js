@@ -2063,12 +2063,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // A table the reader hid never turns up in results either.
         const userHidden = section.classList.contains('user-hidden');
         const own = isOwnTable(section);
+        // A table's whole name finds the whole table, in any case ("class" ->
+        // Class), its words all showing, even those raume's tables also have.
+        // Only the whole name: "adjective" is a word, not the Adjectives table.
+        const titleEl = section.querySelector('.section-title-text');
+        const title = titleEl ? titleEl.textContent.trim().toLocaleLowerCase() : '';
+        const named = !!mq && title === mq;
         const results = vocab.tableRows(section.dataset.table).map((data, index) => {
           const info = infoFor(data);
-          const hit = userHidden || (lvSet.length && lvSet.indexOf(info.level) === -1) ? { rank: null }
+          let hit = userHidden || (lvSet.length && lvSet.indexOf(info.level) === -1) ? { rank: null }
             : mq ? rankRow(info, mq, qx, prefixOnly, hide) : { rank: 0 };
+          if (named && hit.rank === null && hit.romajiHits) hit = Object.assign(hit, { rank: 4 });
           const r = { data, index, hit, tr: null, section };
-          const kept = hit.rank !== null ? repeatOf(info, seen, own, r) : null;
+          const kept = hit.rank !== null && !named ? repeatOf(info, seen, own, r) : null;
           if (kept) {
             hit.rank = null;
             const name = section.querySelector('.section-title-text');

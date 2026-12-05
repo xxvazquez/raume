@@ -89,6 +89,7 @@ One search field for every section — Japanese, kana, romaji or English;
 - A single letter only finds words that start with it.
 - A word that's also in one of my class tables shows once, in raume's table,
   with "Also in: Class" under its meaning.
+- A table's full name, in any case (`class`), shows every word in that table.
 - The bar stays as it is while I type (**Tables** dims). Clearing the search
   puts back the tables I had open.
 - Nothing found shows **No Results for "…"** where the tables were, with what
