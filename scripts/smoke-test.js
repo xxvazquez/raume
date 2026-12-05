@@ -2535,8 +2535,12 @@ async function main() {
     const goma = seg("ごま油(あぶら)");
     check("...only the kanji before the ( ) carries the reading", Array.isArray(goma)
       && goma[0].text === "ごま" && goma[1].kanji === "油" && goma[1].reading === "あぶら");
-    check("...a multi-kanji run with one reading stays one segment", (() => {
-      const r = seg("醤油(しょうゆ)"); return Array.isArray(r) && r.length === 1 && r[0].kanji === "醤油";
+    check("...each kanji takes its own reading", (() => {
+      const r = seg("食(た)べ物(もの)"); return Array.isArray(r) && r.length === 3 && r[0].kanji === "食" && r[2].kanji === "物" && r[2].reading === "もの";
+    })());
+    check("...one reading over several kanji in ( ) is rejected", cvNs.parseFurigana("人参(にんじん)").error != null);
+    check("...a whole-word reading goes in [ ] as one segment", (() => {
+      const r = seg("今日[きょう]"); return Array.isArray(r) && r.length === 1 && r[0].kanji === "今日" && r[0].reading === "きょう";
     })());
     check("...a kana-only word needs no parentheses", (() => {
       const r = seg("ビール"); return Array.isArray(r) && r.length === 1 && r[0].text === "ビール";
@@ -2547,7 +2551,7 @@ async function main() {
   {
     const res = cvNs.parseImport([
       "japanese,romaji,english",
-      "人参(にんじん),ninjin,carrot",
+      "人(にん)参(じん),ninjin,carrot",
       "broken row",
       "大根,daikon,radish",
       'すし,sushi,"sushi, the rice dish"'
@@ -2555,7 +2559,7 @@ async function main() {
     check("parseImport keeps the good rows and skips the bad", res.rows.length === 2 && res.skipped.length === 2);
     check("...the header line is dropped silently", !res.skipped.some(s => /japanese/i.test(s.raw)));
     check("...each skip carries a line number and a reason", res.skipped.every(s => s.line > 0 && s.reason));
-    const tabbed = cvNs.parseImport("茄子(なす)\tnasu\teggplant, aubergine\tsummer veg").rows;
+    const tabbed = cvNs.parseImport("茄(な)子(す)\tnasu\teggplant, aubergine\tsummer veg").rows;
     check("...cells pasted from a spreadsheet split on their tabs, extra columns left out",
       tabbed.length === 1 && tabbed[0].romaji === "nasu" && tabbed[0].english === "eggplant, aubergine");
     check("...an English value with a comma survives intact", res.rows.some(r => r.english === "sushi, the rice dish"));
@@ -2577,7 +2581,7 @@ async function main() {
   {
     const vegTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
     const before = vegTable.rows.length;
-    const parsed = cvNs.parseImport("茄子(なす),nasu,eggplant").rows[0];
+    const parsed = cvNs.parseImport("茄(な)子(す),nasu,eggplant").rows[0];
     const made = cvNs.addRow(String(vegTable.id), parsed);
     check("addRow merges a custom row into the built-in table", vegTable.rows.length === before + 1
       && /^cv-/.test(made.id) && vegTable.rows.some(r => r.id === made.id && r.__custom));
@@ -2605,8 +2609,8 @@ async function main() {
     czGo("wtable", vegTable.id);
     check("...its screen lists the word as a row that opens its edit screen", !!czq('.cv-owned-open[data-go="word"][data-id="' + made.id + '"] .cv-owned-jp ruby'));
     czGo("word", made.id);
-    check("...whose field holds the word as I'd type it, with Delete word under it", czq(".cv-word-input").value === "茄子(なす), nasu, eggplant" && !!czq(".cv-del-word"));
-    czq(".cv-word-input").value = "茄子(なす), nasu, eggplant, aubergine";
+    check("...whose field holds the word as I'd type it, with Delete word under it", czq(".cv-word-input").value === "茄(な)子(す), nasu, eggplant" && !!czq(".cv-del-word"));
+    czq(".cv-word-input").value = "茄(な)子(す), nasu, eggplant, aubergine";
     czq(".cv-edit-save").click();
     check("Save updates the word and goes back to its table", czScreen() === "wtable" && vegTable.rows.some(r => r.id === made.id && r.english === "eggplant, aubergine"));
     const delBtn = () => document.querySelector('#customizePage .cv-del-row[data-row="' + made.id + '"]');
@@ -2621,7 +2625,7 @@ async function main() {
       return gone && vegTable.rows.some(r => r.id === made.id) && !!document.querySelector('#vocabulary tr[data-vocab-id="' + made.id + '"]');
     })());
     if (delBtn()) delBtn().click(); else cvNs.deleteRow(made.id);
-    const sensei = cvNs.addRow(String(vegTable.id), cvNs.parseImport("先生(せんせい),sensei,teacher").rows[0]);
+    const sensei = cvNs.addRow(String(vegTable.id), cvNs.parseImport("先(せん)生(せい),sensei,teacher").rows[0]);
     const kana = cvNs.addRow(String(vegTable.id), cvNs.parseImport("せんせい,sensei,teacher").rows[0]);
     check("your own word takes the JLPT level of the same word in raume's tables, written alike or read alike", (() => {
       const row = id => vegTable.rows.find(r => r.id === id);

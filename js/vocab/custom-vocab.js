@@ -4,8 +4,10 @@
 // Two ways in: a single row added to any table, or a whole table of my own
 // (signed-in only). Bulk import parses a paste / CSV in the format
 //   japanese(furigana),romaji,english
-// where each kanji run carries its reading in ( ) straight after it --
-// "帰(かえ)る", "お茶(ちゃ)" -> お + 茶(ちゃ), "醤油(しょうゆ)" (one run).
+// where every kanji carries its own reading in ( ) straight after it --
+// "帰(かえ)る", "お茶(ちゃ)", "食(た)べ物(もの)", "人(にん)参(じん)" -- so
+// each reading sits over exactly its kanji. A word read only as a whole
+// (今日, 大人, 一人) takes its reading in [ ] after all its kanji: "今日[きょう]".
 // A verb can come with its polite form, both columns split by " / ":
 //   帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home
 //
@@ -121,10 +123,12 @@ window.RaumeStudy.customVocab = (function () {
 
   // ---- parsing ----------------------------------------------------------
 
-  // "帰(かえ)る" -> [{kanji:"帰",reading:"かえ"},{text:"る"}].
+  // "帰(かえ)る" -> [{kanji:"帰",reading:"かえ"},{text:"る"}]; "今日[きょう]"
+  // -> [{kanji:"今日",reading:"きょう"}].
   // Returns { segments } or { error: "<why>" }.
   function parseFurigana(input) {
-    var str = String(input == null ? "" : input).trim().replace(/（/g, "(").replace(/）/g, ")");
+    var str = String(input == null ? "" : input).trim().replace(/（/g, "(").replace(/）/g, ")")
+      .replace(/［/g, "[").replace(/］/g, "]");
     if (!str) return { error: "no Japanese given" };
     var segments = [], buf = "", i = 0;
     function flush() { if (buf) { segments.push({ text: buf }); buf = ""; } }
@@ -133,16 +137,25 @@ window.RaumeStudy.customVocab = (function () {
       if (IDEOGRAPH.test(ch)) {
         var run = "";
         while (i < str.length && IDEOGRAPH.test(str[i])) { run += str[i]; i++; }
-        if (str[i] !== "(") return { error: 'kanji "' + run + '" needs its reading in ( ) right after it' };
-        var close = str.indexOf(")", i + 1);
-        if (close === -1) return { error: 'unclosed ( ) after "' + run + '"' };
+        var open = str[i], shut = open === "[" ? "]" : ")";
+        if (open !== "(" && open !== "[") {
+          return { error: run.length > 1
+            ? 'each kanji needs its own reading in ( ): ' + run.split("").join("(…)") + "(…)"
+            : 'kanji "' + run + '" needs its reading in ( ) right after it' };
+        }
+        if (open === "(" && run.length > 1) {
+          return { error: 'each kanji needs its own reading in ( ): ' + run.split("").join("(…)") +
+            '(…) -- or [ ] for a word read only as a whole' };
+        }
+        var close = str.indexOf(shut, i + 1);
+        if (close === -1) return { error: "unclosed " + open + " " + shut + ' after "' + run + '"' };
         var reading = str.slice(i + 1, close).trim();
         if (!reading || !KANA_ONLY.test(reading)) return { error: 'the reading for "' + run + '" must be kana' };
         flush();
         segments.push({ kanji: run, reading: reading });
         i = close + 1;
-      } else if (ch === "(") {
-        return { error: "( ) reading with no kanji before it" };
+      } else if (ch === "(" || ch === "[") {
+        return { error: ch + (ch === "(" ? " )" : " ]") + " reading with no kanji before it" };
       } else {
         buf += ch; i++;
       }

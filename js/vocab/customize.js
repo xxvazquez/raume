@@ -124,8 +124,13 @@ window.RaumeStudy.customize = (function () {
   // The reverse of parseFurigana -- segments back to the single-line
   // "japanese(furigana),romaji,english" form Add a word / Import use, so
   // editing a word starts from the text I'd type to add it.
+  // A multi-kanji segment (a whole-word reading, or an older row) comes back
+  // in [ ], so it parses again unchanged.
   function segmentsToText(jp) {
-    return (jp || []).map(function (s) { return s.kanji ? s.kanji + "(" + s.reading + ")" : (s.text || ""); }).join("");
+    return (jp || []).map(function (s) {
+      if (!s.kanji) return s.text || "";
+      return s.kanji + (s.kanji.length > 1 ? "[" + s.reading + "]" : "(" + s.reading + ")");
+    }).join("");
   }
   function rowText(r) {
     return r.forms
@@ -288,10 +293,10 @@ window.RaumeStudy.customize = (function () {
     return chromeHtml("Import a list", {
       info: infoButtonHtml("import", cvInfoImportOpen, "Import format"),
       infoPanel: infoPanelHtml("import", cvInfoImportOpen,
-        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again.</p>')
+        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again.</p>')
     }) +
       '<div class="cv-card">' + targetButton("import", "Into table") +
-      '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄子(なす),nasu,eggplant&#10;人参(にんじん),ninjin,carrot">' + esc(cvImportLeftover || "") + "</textarea>" +
+      '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,eggplant&#10;食(た)べ物(もの),tabemono,food">' + esc(cvImportLeftover || "") + "</textarea>" +
       '<div class="cv-add-actions">' +
       '<label class="cv-file-btn">Choose a .csv / .txt file…<input type="file" class="cv-import-file" accept=".csv,.txt,text/csv,text/plain"></label>' +
       '<button type="button" class="cv-btn cv-import-btn">Import</button></div>' + flashHtml("import") + "</div>";

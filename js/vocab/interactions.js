@@ -1092,7 +1092,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return row.__custom ? (window.RaumeStudy.customVocab ? row : null) : (wordEdits ? row : null);
   }
   function segText(jp) {
-    return (jp || []).map(s => s.kanji ? s.kanji + '(' + s.reading + ')' : (s.text || s.p || '')).join('');
+    // One reading per kanji in ( ); a reading shared by several kanji in [ ].
+    return (jp || []).map(s => !s.kanji ? (s.text || s.p || '')
+      : s.kanji + (s.kanji.length > 1 ? '[' + s.reading + ']' : '(' + s.reading + ')')).join('');
   }
   function segPlain(jp) { return (jp || []).map(s => s.kanji || s.text || s.p || '').join(''); }
   // A typed edit comes back as plain text and kanji; the word's particles

@@ -222,10 +222,13 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 
 ```
 帰(かえ)る,kaeru,to return
+食(た)べ物(もの),tabemono,food
+今日[きょう],kyou,today
 帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home
 ```
 
-Three columns pasted from a spreadsheet work too. My own words work
+Every kanji takes its own reading in `( )`, so each reading sits over its
+kanji. A word read only as a whole (今日, 大人) takes one in `[ ]`. Three columns pasted from a spreadsheet work too. My own words work
 everywhere — furigana, search, print, audio, every flashcard direction — and
 sync when signed in.
 
