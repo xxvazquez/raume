@@ -1022,8 +1022,12 @@ async function main() {
   })());
   check("the review prompt is sized up from the generic .fc-prompt", (() => {
     const rule = allCssRules.find(r => r.selectorText === ".fc-review-card .fc-prompt");
-    // Sizes scale with the iPhone's text size: calc(32px * var(--dt)).
-    return !!rule && parseFloat(rule.style.fontSize.replace(/^calc\(/, "")) >= 24;
+    const root = allCssRules.find(r => r.selectorText === ":root");
+    // Sizes scale with the iPhone's text size: calc(var(--game-word) * var(--dt)),
+    // the token read from :root.
+    const size = rule && rule.style.fontSize.replace(/^calc\(/, "")
+      .replace(/^var\((--[\w-]+)\)/, (m, name) => root ? root.style.getPropertyValue(name).trim() : m);
+    return !!size && parseFloat(size) >= 24;
   })());
   check("speaker buttons stay hidden until a Japanese voice is confirmed available", (() => {
     const base = allCssRules.find(r => r.selectorText === ".jp-speak-btn");
@@ -1725,7 +1729,7 @@ async function main() {
     };
     const see = meanings("see"), sit = meanings("sit"), koohii = meanings("koohii");
     meanings("");
-    return /^to see/.test(see[0] || "") && !see.includes("1,000") && sit.length === 1 && sit[0] === "to sit down" && koohii.includes("coffee");
+    return /^to see/.test(see[0] || "") && !see.includes("1,000") && sit.length === 1 && /^to sit \(?down\)?$/.test(sit[0]) && koohii.includes("coffee");
   })());
   check("one of a word's two readings typed whole is an exact match: yon finds 四 (yon / shi) before 羊肉 (yōniku)", (() => {
     const input = document.getElementById("tableSearch");
