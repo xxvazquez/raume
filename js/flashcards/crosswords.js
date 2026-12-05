@@ -4006,7 +4006,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     if (p.placements.length < MIN_WORDS && state.mode !== "wordchain") {
-      notEnough("Not enough crossings", "These words don’t cross each other enough for a " + MIN_WORDS + "-word puzzle." + orFlashcards, true);
+      notEnough("Not enough crossings", "These words don’t cross each other enough to make a puzzle." + orFlashcards, true);
       return;
     }
     var arroword = state.mode === "arroword";
