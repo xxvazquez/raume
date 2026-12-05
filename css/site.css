@@ -6852,7 +6852,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    bar across the screen. Sign in alone spans its form, under the fields. */
 .fc-auth .fc-btn, .tscreen-study, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
-.fc-session-done .fc-btn-primary {
+.fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
 .fc-auth .fc-btn { width: 100%; }
@@ -7669,7 +7669,7 @@ button.fc-done-tile:active { opacity: .7; }
    progress as one quiet footer line under a hairline. */
 .fc-now-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Every Dashboard card's one action is the same size as Study now. */
-.fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; min-height: 40px; padding: 8px 20px; }
+.fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; }
 /* The Kana tab's "now" card: the count to study is the headline, large
    ink, "kana to study" under it and what the groups hold on a quiet line
    below -- a number to act on, beside Study now. */
