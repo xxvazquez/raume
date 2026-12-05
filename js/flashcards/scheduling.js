@@ -166,9 +166,100 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   function scopedCards() {
     var cards = studyableCards(), ids = studyScope();
-    if (!ids.length) return cards;
+    if (!ids.length) return onePerWord(cards);
     var index = vidx.getVocabIndex(), inScope = scopeTest(ids);
-    return cards.filter(function (card) { return inScope(index[card.vocabId]); });
+    return onePerWord(cards.filter(function (card) { return inScope(index[card.vocabId]); }));
+  }
+  // -----------------------------------------------------------------------
+  // Twins: one word in two tables (a class table's copy, the same wordKey)
+  // is one word to learn, so its cards in the same direction share one
+  // schedule. A review of either is copied onto the other, and the queue and
+  // the counts take one of them. Each copy keeps its own review count
+  // (`reps`): it's what the account's update is guarded on, and the Reviews
+  // total counts what was really reviewed.
+  // -----------------------------------------------------------------------
+  var TWIN_FIELDS = ["state", "due", "stability", "difficulty", "scheduled_days", "learning_steps", "lapses", "last_review"];
+  function twinKey(card, index) {
+    var e = index[card.vocabId];
+    return e ? e.wordKey + "|" + card.direction : null;
+  }
+  // One card per word and direction. A word's cards come from one copy
+  // (the first met), so its directions still meet in order (introducible);
+  // another copy fills in only a direction that copy lacks.
+  function onePerWord(cards) {
+    var index = vidx.getVocabIndex(), lead = {}, covered = {};
+    cards.forEach(function (card) {
+      var e = index[card.vocabId];
+      if (!e) return;
+      if (!lead[e.wordKey]) lead[e.wordKey] = card.vocabId;
+      if (lead[e.wordKey] === card.vocabId) covered[twinKey(card, index)] = true;
+    });
+    return cards.filter(function (card) {
+      var e = index[card.vocabId];
+      if (!e || lead[e.wordKey] === card.vocabId) return true;
+      var k = twinKey(card, index);
+      if (covered[k]) return false;
+      return (covered[k] = true);
+    });
+  }
+  function sameSchedule(a, b) {
+    return TWIN_FIELDS.every(function (f) { return (a[f] == null ? null : a[f]) === (b[f] == null ? null : b[f]); });
+  }
+  function copySchedule(from, to) {
+    TWIN_FIELDS.forEach(function (f) { to[f] = from[f] == null ? null : from[f]; });
+  }
+  function reviewedAt(card) { return card.last_review ? new Date(card.last_review).getTime() : 0; }
+  // Every active card's twins, by word and direction, two or more only.
+  function twinGroups() {
+    var cards = getCache().cards, index = vidx.getVocabIndex(), groups = {};
+    Object.keys(cards).forEach(function (id) {
+      var card = cards[id];
+      if (!card.active) return;
+      var k = twinKey(card, index);
+      if (k) (groups[k] = groups[k] || []).push(card);
+    });
+    return Object.keys(groups).map(function (k) { return groups[k]; }).filter(function (g) { return g.length > 1; });
+  }
+  // A card just reviewed: its twins take its schedule. Returns the cards
+  // changed.
+  function mirrorTwins(card) {
+    var index = vidx.getVocabIndex(), k = twinKey(card, index), cards = getCache().cards, out = [];
+    if (!k) return out;
+    Object.keys(cards).forEach(function (id) {
+      var t = cards[id];
+      if (t === card || !t.active || twinKey(t, index) !== k || sameSchedule(t, card)) return;
+      copySchedule(card, t);
+      out.push(t);
+    });
+    return out;
+  }
+  // Twins that drifted apart -- studied separately before they were linked,
+  // a table added later (its copy new), a review from another device whose
+  // twin update didn't land -- line up on the copy reviewed last. The very
+  // first time, studied separately, they line up on the stronger copy
+  // (higher stability), so a word I already know isn't sent back by a newer
+  // copy that's still being learned. Every review stays in the log.
+  // Returns the cards changed.
+  function lineUpTwins() {
+    var c = getCache(), first = !c.twinsLinedUp, out = [];
+    twinGroups().forEach(function (group) {
+      var lead = null;
+      group.forEach(function (card) {
+        if (!card.last_review || card.state === 0) return;
+        if (!lead) { lead = card; return; }
+        var a = first ? (card.stability || 0) - (lead.stability || 0) : reviewedAt(card) - reviewedAt(lead);
+        var b = first ? reviewedAt(card) - reviewedAt(lead) : (card.stability || 0) - (lead.stability || 0);
+        if (a > 0 || (a === 0 && b > 0)) lead = card;
+      });
+      if (!lead) return;
+      group.forEach(function (card) {
+        if (card === lead || sameSchedule(card, lead)) return;
+        copySchedule(lead, card);
+        out.push(card);
+      });
+    });
+    c.twinsLinedUp = true;
+    return out;
   }
   // Mastered, one rule everywhere (the tables' rows and rings, the
   // Dashboard, the journey): a word's meaning card (Japanese -> English;
@@ -209,8 +300,13 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function leechWords() {
     var kept = store.getLeechKept();
     var worst = {};
+    // One word in two tables is one leech (twins share their lapses).
+    var index = vidx.getVocabIndex(), byWord = {};
     studyableCards().forEach(function (card) {
       var lapses = card.lapses || 0;
+      var e = index[card.vocabId], wk = e ? e.wordKey : card.vocabId;
+      if (byWord[wk] && byWord[wk] !== card.vocabId) return;
+      byWord[wk] = card.vocabId;
       var w = worst[card.vocabId];
       if (!w || lapses > w.lapses) worst[card.vocabId] = { vocabId: card.vocabId, direction: card.direction, lapses: lapses };
     });
@@ -364,7 +460,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       .map(function (card) { return card.id; });
   }
   function computeStats(now) {
-    var cards = studyableCards();
+    var cards = onePerWord(studyableCards());
     var newCount = 0, learningCount = 0, reviewCount = 0, dueCount = 0;
     var retSum = 0, retN = 0;
     var scheduler = getScheduler(getCache().settings);
@@ -397,6 +493,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     studyableCards: studyableCards, leechWords: leechWords,
     studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
     masteredVocab: masteredVocab, introducible: introducible,
+    onePerWord: onePerWord, mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
     endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed,
     readyToStudy: readyToStudy, buildQueue: buildQueue, introducibleCount: introducibleCount, computeStats: computeStats,

@@ -2038,6 +2038,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var wasReview = card.state === 2; // likewise -- Trends' recall counts only cards already in review
     var result = applyRating(scheduler, base, now, ratingName);
     Object.assign(card, result.card);
+    // The same word in another table (same direction) takes this result too.
+    var twins = sched.mirrorTwins(card);
     // Counts against today's new-card allowance the moment a new card is
     // actually studied, not when it's merely offered -- a card queued but
     // never reached (session ended early) shouldn't use up the allowance.
@@ -2063,7 +2065,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
     recordStudyActivity(now);
     store.saveCache();
-    if (!isGuestMode()) syncOutbox();
+    if (!isGuestMode()) { syncOutbox(); if (twins.length) dataOps.pushTwinCards(twins); }
     // This review changed today's counts -- drop the cached weekly chart and
     // mistake insights so the Dashboard recomputes them on the next visit.
     weeklyActivity = null;

@@ -910,6 +910,38 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (res.error) throw res.error;
     return res.data && res.data.length > 0;
   }
+  // Twins (scheduling mirrorTwins / lineUpTwins) copied a schedule onto
+  // these cards: send it to the account. Best effort, no outbox: the copy
+  // is derived from the reviewed card, which syncs as any review does, so a
+  // push that fails (offline) or is refused (another device moved the twin;
+  // guarded on its reps, which a copy never changes) is made again by the
+  // next line-up after a load.
+  async function pushTwinCards(cards) {
+    var client = getClient();
+    if (isGuestMode() || !configured() || !currentUser() || !client) return;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], payload = fsrsRowFields(card);
+      delete payload.reps;
+      payload.updated_at = new Date().toISOString();
+      try {
+        var res = await client.from("flashcards").update(payload).eq("id", card.id).eq("reps", card.reps);
+        if (res.error) throw res.error;
+      } catch (e) {
+        console.warn("Flashcards: a shared word's other copy didn't sync, the next load retries", e);
+        return;
+      }
+    }
+  }
+  // Line twins up (see scheduling lineUpTwins), saving and pushing what
+  // changed. Signed in, only once the account's cards are loaded: lining up
+  // a stale copy would push stale twins.
+  function lineUpTwins() {
+    var c = getCache(), first = !c.twinsLinedUp;
+    var changed = sched.lineUpTwins();
+    if (changed.length || first) saveCache();
+    if (changed.length) pushTwinCards(changed);
+    return changed.length;
+  }
   // A refused update isn't always another device: a request that timed out
   // on our side can still have landed, and replaying it would count one
   // review twice. The server's card is this very review when it is one rep
@@ -1484,7 +1516,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     signUp: signUp, signIn: signIn, signOut: signOut, initAuth: initAuth,
     resetPassword: resetPassword, updatePassword: updatePassword, clearPasswordRecovery: clearPasswordRecovery,
     onAuthChange: onAuthChange, authState: authState,
-    fetchAllFromServer: fetchAllFromServer,
+    fetchAllFromServer: fetchAllFromServer, pushTwinCards: pushTwinCards, lineUpTwins: lineUpTwins,
     addVocab: addVocab, addVocabs: addVocabs, seedGuestStarter: seedGuestStarter,
     archiveVocab: archiveVocab, archiveVocabs: archiveVocabs, setTablePaused: setTablePaused, keepLeech: keepLeech,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,

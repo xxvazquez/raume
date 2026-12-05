@@ -4428,6 +4428,32 @@ async function main() {
     window.localStorage.removeItem("raume-dashboard-tables");
     check("an older Study from pick moves across once", st.dashTables().join() === "jlpt:5,jlpt:4" && window.localStorage.getItem("raume-flashcards-study-from") === null);
     st.setDashTables([]);
+    {
+      // One word in two tables shares one schedule.
+      const cs = st.getCache().cards, jp = v => Object.values(cs).find(c => c.vocabId === v && c.direction === "jp-en");
+      const a = jp(pair[0]), b = jp(pair[1]), keep = [Object.assign({}, a), Object.assign({}, b)], firstFlag = st.getCache().twinsLinedUp;
+      check("a shared word is dealt once per direction, whichever table it's in", (() => {
+        const mine = sched.scopedCards().filter(c => pair.includes(c.vocabId));
+        return mine.length > 0 && new Set(mine.map(c => c.direction)).size === mine.length && mine.every(c => c.vocabId === mine[0].vocabId);
+      })());
+      const reviewed = sched.applyRating(sched.getScheduler(st.getCache().settings), sched.fsrsRowFields(a), new Date(), "Good");
+      Object.assign(a, reviewed.card);
+      const mirrored = sched.mirrorTwins(a);
+      check("reviewing it in one table gives its copy in the other the same schedule, its own review count kept", mirrored.length === 1 && mirrored[0] === b
+        && b.due === a.due && b.stability === a.stability && b.state === a.state && b.last_review === a.last_review && b.reps === keep[1].reps);
+      const t0 = Date.now();
+      Object.assign(a, { state: 2, stability: 40, due: new Date(t0 + 40 * 864e5).toISOString(), last_review: new Date(t0 - 5 * 864e5).toISOString() });
+      Object.assign(b, { state: 1, stability: 1, due: new Date(t0).toISOString(), last_review: new Date(t0 - 864e5).toISOString() });
+      st.getCache().twinsLinedUp = false;
+      sched.lineUpTwins();
+      check("copies studied apart line up once on the stronger one, not the newer", b.stability === 40 && b.state === 2 && st.getCache().twinsLinedUp === true);
+      Object.assign(b, { state: 3, stability: 2, lapses: 1, last_review: new Date(t0).toISOString() });
+      sched.lineUpTwins();
+      check("...after that on the copy reviewed last (a miss on another device reaches both)", a.state === 3 && a.stability === 2 && a.lapses === 1);
+      Object.assign(a, keep[0]); Object.assign(b, keep[1]);
+      st.getCache().twinsLinedUp = firstFlag;
+      st.saveCache();
+    }
     idx[pair[1]].wordKey = twinKey;
     fcNs.render();
     await flush();
@@ -5053,8 +5079,9 @@ async function main() {
       scheduled_days: 0, reps: state ? 2 : 0, lapses: 0, learning_steps: 0, last_review: state ? now.toISOString() : null });
     c.settings = Object.assign({}, c.settings, { queue_new_cards_per_day: 4 });
     c.cards = {};
-    // W1 practised today and mastered; W2 practised today in one table but
-    // still due in the other (one word: due); W3, W4 due; W5-W7 new.
+    // W1 practised today and mastered; W2 practised today in one table, its
+    // copy in the other still due until the two line up (one word, one
+    // schedule: practised); W3, W4 due; W5-W7 new.
     [card("r0", singles[0], 2, far, 30), card("r1", twin[0], 2, far), card("r1b", twin[1], 2, now.toISOString()),
       card("d0", singles[1], 2, now.toISOString()), card("d1", singles[2], 2, now.toISOString()),
       card("n0", singles[3], 0, now.toISOString()), card("n1", singles[4], 0, now.toISOString()), card("n2", singles[5], 0, now.toISOString())]
@@ -5067,8 +5094,8 @@ async function main() {
     F.render();
     const label = (document.querySelector("#fcPanelDashboard .fc-home-ring svg") || { getAttribute: () => "" }).getAttribute("aria-label");
     const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
-    check("Today's practice counts words: one practised, six still due -- a word due in one table is due, not practised", label === "1 of 7 practised today"
-      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "6still due");
+    check("Today's practice counts words: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
+      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "5still due" && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });

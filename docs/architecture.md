@@ -230,6 +230,18 @@ flowchart LR
   Dashboard and the journey: `scheduling.masteredVocab(cards)` (the meaning
   card, else every card, in review with stability >= 21 days), extended to
   the word's copies in other tables.
+- **One word, one schedule.** Twins (active cards with the same `wordKey`
+  and direction) share their FSRS fields, never `reps` (each copy's own
+  review count: the sync guard and the Reviews total). A review copies its
+  result onto the twins (`scheduling.mirrorTwins`, pushed best effort by
+  `dataOps.pushTwinCards`, guarded on the twin's reps, no review log).
+  Every render lines up twins that drifted (`lineUpTwins`, signed in only
+  after the first fetch): the first time on the stronger copy (stability),
+  after that on the copy reviewed last (`cache.twinsLinedUp`). A push that
+  fails is redone by the next line-up, since the copy is derived from the
+  reviewed card, which syncs through the outbox. `scopedCards` and
+  `computeStats` keep one card per word and direction (`onePerWord`, one
+  copy's cards first), and `leechWords` one per word.
 - **Dashboard numbers** come from data already kept: word counts from the
   cards; Today's practice from `readyToStudy`, the day's new-word allowance
   and today's tracker (`fresh` / `reviewed`), by word; the charts from the

@@ -238,7 +238,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyCache(userId) {
-    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], leechKept: {}, journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null };
+    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], leechKept: {}, journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false };
   }
   function isValidCardRecord(c) {
     return c && typeof c.id === "string" && typeof c.vocabId === "string" && DIRECTIONS.indexOf(c.direction) !== -1 &&
@@ -297,7 +297,10 @@ window.RaumeStudy.flashcards.store = (function () {
       // flashcard_settings columns changed on this device that haven't
       // reached the account yet (column -> value); see data-ops pushSettings.
       pendingSettings: raw.pendingSettings && typeof raw.pendingSettings === "object" && !Array.isArray(raw.pendingSettings) ? raw.pendingSettings : {},
-      lastSyncedAt: raw.lastSyncedAt || null
+      lastSyncedAt: raw.lastSyncedAt || null,
+      // Twins (one word in two tables) lined up once on the stronger copy;
+      // after that on the copy reviewed last (scheduling lineUpTwins).
+      twinsLinedUp: raw.twinsLinedUp === true
     };
   }
   // Object.assign is shallow, which would let a stored settings blob missing

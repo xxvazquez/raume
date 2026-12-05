@@ -355,6 +355,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         .catch(function (e) { console.error("Flashcards: could not load kana progress from Supabase", e); })
         .finally(function () { kanaSyncInFlight = false; });
     }
+    // One word in two tables keeps one schedule: line its copies up first
+    // (signed in, once the account's cards are here).
+    if (isGuestMode() || initialSyncDone) dataOps.lineUpTwins();
     var stats = computeStats(new Date());
     var pushed = activeTab === "stats" ? S.puzzleStats.title() : PUSHED_TABS[activeTab];
     if (!pushed) { lastMainTab = activeTab; backTab = null; }

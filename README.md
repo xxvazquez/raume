@@ -363,6 +363,8 @@ flashcards**, or single words from **Library** or a search result.
   minutes) with the day's new cards, shuffled, never the same word twice in a
   row. A review is ready all day on its due date.
 - A new word starts **JP → EN**; its other directions join once I've seen it.
+- A word in two tables (a class table repeating one of raume's) has one
+  schedule: reviewing either copy moves both, and a session asks it once.
 
 ### Reviewing
 
