@@ -7561,10 +7561,13 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-home-words .fc-word-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
   .fc-home-words .fc-bar { grid-column: 1 / -1; }
   .fc-home-words .fc-home-num { font-size: var(--fs-section-title); }
-  .fc-home-today { flex-wrap: wrap; align-items: center; gap: 14px 16px; }
+  /* The ring left, the text beside it, Continue under the text -- a grid,
+     so Continue never shares the text's line and squeezes it. */
+  .fc-home-today { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 16px; }
+  .fc-home-ring { grid-row: 1 / span 2; }
   .fc-home-ring, .fc-home-ring svg { width: 112px; height: 112px; }
-  .fc-home-today-text { flex-basis: 0; }
-  .fc-home-go { margin-left: 128px; }
+  .fc-home-today-text { align-self: end; }
+  .fc-home-go { justify-self: start; align-self: start; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }
