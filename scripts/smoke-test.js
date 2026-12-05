@@ -5141,6 +5141,7 @@ async function main() {
       k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
     check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').parentNode.querySelector(".fc-kana-group-pv").textContent === "あいうえお かきくけこ…");
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="katakana"]').click();
+    check("no Progress list before any kana is practised", !document.querySelector("#fcPanelKana .fc-kana-progress"));
     check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="hiragana"]').click();
   }
@@ -5219,6 +5220,11 @@ async function main() {
 
   check("Done returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
   check("the chart rings the kana just practised", !!document.querySelector("#fcPanelKana .fc-kgrid-k:not(.fc-kgrid-new)"));
+  check("the Kana tab's Progress list shows each script practised and reading speed", (() => {
+    const pr = document.querySelector("#fcPanelKana .fc-kana-progress");
+    return !!pr && pr.querySelector(".fc-kana-head").textContent === "Progress"
+      && pr.querySelectorAll(".fc-kana-script").length === 2 && /a kana$/.test(pr.querySelector(".fc-kana-speed .fc-kj-count")?.textContent || "");
+  })());
 
   // Guest mode keeps no sync outbox -- its local kana cache is the record,
   // exactly like the guest vocab cache. (The signed-in path -- kana_cards /

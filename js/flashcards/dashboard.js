@@ -1325,11 +1325,24 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // Secondary even with kana to study: Study now is the screen's one
       // filled button.
       '<button type="button" class="fc-btn" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
-      '<div class="fc-kana-scripts">' + scripts.map(function (s) {
+      kanaStatsHtml(scripts, kana) + "</div>";
+  }
+  // Hiragana and Katakana practised, then reading speed: the Kana card's
+  // stats, and the Kana tab's own Progress list (kana.js), the same both
+  // places.
+  function kanaStatsHtml(scripts, kana) {
+    if (!scripts) {
+      kana = window.RaumeStudy.flashcards.kana;
+      scripts = [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (s) {
+        var p = kana.scriptProgress(s[0]);
+        return { name: s[1], started: p.started, total: p.total };
+      });
+    }
+    return '<div class="fc-kana-scripts">' + scripts.map(function (s) {
         return '<div class="fc-kana-script"><div class="fc-kj-row"><span class="fc-jlpt-name">' + s.name + "</span>" +
           '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " practised</span></div>" +
           progressBarHtml(s.started, s.total, s.name + ": " + s.started + " of " + s.total + " practised") + "</div>";
-      }).join("") + "</div>" + kanaSpeedHtml(kana.speed ? kana.speed() : null) + "</div>";
+      }).join("") + "</div>" + kanaSpeedHtml(kana.speed ? kana.speed() : null);
   }
   function kanaSpeedHtml(sp) {
     if (!sp) return "";
@@ -2032,6 +2045,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   return {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
-    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords
+    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords,
+    kanaStatsHtml: function () { return kanaStatsHtml(); }
   };
 })();

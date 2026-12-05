@@ -507,7 +507,9 @@ tricky, empty new). Under it, the groups to drill, each row showing its
 first kana —
 **gojūon, dakuten, handakuten, yōon, sokuon** — for each script, plus
 katakana's **chōon** (long-vowel ー words) and **foreign sounds** (ファ, ティ,
-ヴァ …). See a kana, type its reading in romaji (common alternates like `si`
+ヴァ …). Last, **Progress**: the Dashboard's Kana stats (each script
+practised, reading speed, the kana still slow), once a kana is practised.
+See a kana, type its reading in romaji (common alternates like `si`
 count; vowel length counts too). A miss sets the kana I read beside the one
 shown (ろ ro · る ru), so look-alikes sit side by side. Same review card as
 words, with its own FSRS settings. A new kana comes back once more ten
