@@ -151,9 +151,6 @@ window.RaumeStudy.flashcards.kana = (function () {
   function rerender() { S.render(); }
   function clearSession() { session = null; }
 
-  // Same verdict-tag icons as the vocabulary word card (js/flashcards/dashboard.js).
-  var VERDICT_OK_ICON = '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>';
-  var VERDICT_BAD_ICON = '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>';
 
   function startSession() {
     var queue = buildQueue(new Date());
@@ -413,23 +410,13 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (form) form.classList.add("fc-answer-form-checked");
     var expected = item.romaji;
     var typedRaw = session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "";
-    // Same merged reveal as the vocabulary word card: an icon-only verdict,
-    // the ANSWER big and first, what I typed a quiet struck-through line
-    // below it (kana/romaji typos aren't diffed letter-by-letter here the
-    // way a romaji vocabulary answer is, just shown plain).
-    var stageHtml = session.correct
-      ? '<div class="fc-stage-expected">' + esc(expected) + "</div>"
-      : '<div class="fc-stage-compare"><div class="fc-answer-row fc-answer-right"><span class="fc-answer-text">' + esc(expected) + "</span></div>" +
-          '<div class="fc-stage-typed">' + (String(typedRaw || "").trim() ? "You wrote “<span>" + esc(typedRaw) + "</span>”" : "No answer") + "</div></div>";
+    // The same reveal as a word card (shared.answerStageHtml): the romaji in
+    // the well, a sokuon word's meaning under it, then the verdict line.
+    var wellHtml = '<div class="fc-stage-expected">' + esc(expected) + "</div>" +
+      (item.english ? '<div class="fc-stage-meaning">' + esc(item.english) + "</div>" : "");
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
-      // No repeated prompt here -- the original above (.fc-prompt) never
-      // goes anywhere once checked, so echoing it again just below was
-      // showing the same word twice on screen at once.
-      '<div class="fc-stage">' +
-        '<span class="fc-verdict-badge fc-verdict-badge-' + (session.correct ? "ok" : "bad") + '">' + (session.correct ? VERDICT_OK_ICON : VERDICT_BAD_ICON) + "</span>" + stageHtml +
-      // A sokuon word is a word: its meaning, as a word card's reveal has it.
-      (item.english ? '<div class="fc-stage-meaning"><span class="fc-answer-label">English</span>' + esc(item.english) + "</div>" : "") + "</div>" +
+      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml, window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim()))) +
       ratingRowHtml(session.correct === false) +
       "</div>";
 

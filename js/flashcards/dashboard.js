@@ -40,14 +40,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function getSession() { return session; }
   function setSession(v) { session = v; }
 
-  // The verdict tag's icon -- same line-icon idiom as the speaker button
-  // (js/vocab/render.js), just two glyphs, kept local since nothing else uses them.
-  var VERDICT_OK_ICON = '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>';
-  var VERDICT_BAD_ICON = '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>';
-  // A near-miss (exactly one letter off) reads as a caution, not a flat pass
-  // or fail -- same stroke style as the two icons above.
-  var VERDICT_ALMOST_ICON = '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L16 15.5H2z"/><path d="M9 7.2v3.4"/><path d="M9 13.1v.1"/></svg>';
-
   // The Dashboard is a snapshot -- if I sit on it while a learning step's
   // due time passes, "Study now" should light up on its own rather than
   // staying dead until I navigate. A slow poll re-renders only when the
@@ -1784,27 +1776,41 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // Wrong answers get a real letter-level comparison (romaji targets) or a
     // plain typed-vs-correct pair (English targets, which accept several
     // synonyms -- diffing characters against just one of them isn't fair).
-    // Correct answers need none of that -- just the answer, once, restated.
     var cmp = session.correct ? null : answerCompareHtml(entry, dir, session.userAnswer);
-    // The ANSWER is the focus -- big, first thing the eye lands on. What I
-    // typed is one quiet line below it, never struck through (hard to read):
-    // the romaji diff marks the bad letters (cmp.marked), and otherwise the
-    // verdict icon above already says it's wrong. A single letter off is "Almost";
-    // anything else is "Not quite" -- the icon above carries that, not text.
-    var stageHtml = session.correct
-      ? '<div class="fc-stage-expected">' + esc(expected) + "</div>"
-      : '<div class="fc-stage-compare"><div class="fc-answer-row fc-answer-right"><span class="fc-answer-text">' + cmp.correctHtml + "</span></div>" +
-          // What I typed, set off in quotes (“You wrote test” read as one phrase);
-          // a blank answer just says so.
-          '<div class="fc-stage-typed">' + ((session.userAnswer || "").trim() ? "You wrote “" + cmp.youHtml + "”" : "No answer") + "</div>" +
-          (cmp.note ? '<div class="fc-diff-note">' + cmp.note + "</div>" : "") + "</div>";
-    // An English answer's note ("before a noun") sits right under it.
-    if ((dir === "jp-en" || dir === "ro-en") && entry.englishNote) {
-      stageHtml += '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>";
+    var typed = (session.userAnswer || "").trim();
+    var typedHtml = !typed ? "" : cmp ? cmp.youHtml : esc(typed);
+    var answerHtml = cmp ? cmp.correctHtml : esc(expected);
+    var englishNote = entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
+    // The well holds the word, never what's already on screen as the prompt.
+    // A Japanese prompt (jp-en, jp-ro, a verb form) gets the answer it asked
+    // for, plus the English when that wasn't it. A romaji or English prompt
+    // gets the Japanese itself, big with its furigana: the English under it
+    // only when it isn't the prompt (ro-en), and on en-ro the romaji opens
+    // on a tap of the word, as a lesson note's line opens it.
+    var wellHtml;
+    if (dir === "jp-en") {
+      wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" + englishNote;
+    } else if (dir === "jp-ro") {
+      wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
+        (context.value ? '<div class="fc-stage-meaning">' + esc(context.value) + "</div>" : "");
+    } else {
+      var romaji = dir !== "en-ro" ? "" : vidx.isKanaTarget(dir) ? esc(entry.romajiDisplay || "") : answerHtml;
+      wellHtml = '<div class="fc-answer-jp" lang="ja"' + (romaji ? ' role="button" tabindex="0" aria-expanded="false"' : "") + ">" +
+          (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
+        (romaji ? '<div class="fc-answer-romaji" hidden>' + romaji + "</div>" : "") +
+        (dir === "ro-en" ? '<div class="fc-stage-meaning">' + answerHtml + "</div>" + englishNote : "");
     }
     // A Romaji -> English prompt can't tell namesakes apart (any of their
     // meanings was accepted) -- so the reveal names the others, kanji first.
-    var sameSound = dir === "ro-en" ? homophonesOf(entry) : [];
+    // Only other words: the same word in a second table (a vocabulary row
+    // and its kanji row) isn’t a namesake, and would only repeat itself.
+    var seenJp = {};
+    seenJp[entry.jpPlain] = true;
+    var sameSound = (dir === "ro-en" ? homophonesOf(entry) : []).filter(function (h) {
+      if (seenJp[h.jpPlain]) return false;
+      seenJp[h.jpPlain] = true;
+      return true;
+    });
     var sameSoundHtml = sameSound.length
       ? '<div class="fc-stage-meaning fc-stage-homophones"><span class="fc-answer-label">Same sound</span>' +
         sameSound.map(function (h) {
@@ -1812,19 +1818,24 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         }).join("") + "</div>"
       : "";
     var verdictKind = session.correct ? "ok" : (cmp.near ? "almost" : "bad");
-    var verdictIcon = verdictKind === "ok" ? VERDICT_OK_ICON : (verdictKind === "almost" ? VERDICT_ALMOST_ICON : VERDICT_BAD_ICON);
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
-      // No repeated prompt here -- the original above (.fc-prompt) never
-      // goes anywhere once checked, so echoing it again just below was
-      // showing the same word twice on screen at once.
-      '<div class="fc-stage">' +
-        '<span class="fc-verdict-badge fc-verdict-badge-' + verdictKind + '">' + verdictIcon + "</span>" + stageHtml +
-        (dir === "jp-en" || String(context.value).toLowerCase() === String(expected).toLowerCase() ? "" : '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span>' + (context.html ? '<span lang="ja">' + context.html + "</span>" : esc(context.value)) + "</div>") + sameSoundHtml + "</div>" +
+      window.RaumeStudy.shared.answerStageHtml(verdictKind, wellHtml, window.RaumeStudy.shared.youWroteHtml(typedHtml),
+        (cmp && cmp.note ? '<div class="fc-diff-note">' + cmp.note + "</div>" : "") + sameSoundHtml) +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos
       // happen), just not the default read.
       ratingRowHtml() + "</div>";
+    var jpTap = dyn.querySelector('.fc-answer-jp[role="button"]');
+    if (jpTap) {
+      var toggleRomaji = function () {
+        var line = dyn.querySelector(".fc-answer-romaji");
+        line.hidden = !line.hidden;
+        jpTap.setAttribute("aria-expanded", String(!line.hidden));
+      };
+      jpTap.addEventListener("click", toggleRomaji);
+      jpTap.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRomaji(); } });
+    }
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
     if (resultEl) resultEl.setAttribute("aria-label",
@@ -1858,15 +1869,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       : w.misses ? "Written · " + w.misses + (w.misses === 1 ? " miss" : " misses")
       : "Written cleanly";
     var kind = !session.correct ? "bad" : (w.misses ? "almost" : "ok");
-    var icon = kind === "ok" ? VERDICT_OK_ICON : (kind === "almost" ? VERDICT_ALMOST_ICON : VERDICT_BAD_ICON);
     var showJp = context.value !== kana;
     return '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1" aria-label="' +
       esc(how + ". Answer: " + kana + "." + (showJp ? " " + context.label + ": " + context.value + "." : "")) + '">' +
-      '<div class="fc-stage"><span class="fc-verdict-badge fc-verdict-badge-' + kind + '">' + icon + "</span>" +
-      '<div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
-      '<div class="fc-stage-typed">' + how + "</div>" +
-      (showJp ? '<div class="fc-stage-meaning"><span class="fc-answer-label">' + esc(context.label) + '</span><span lang="ja">' + (context.html || esc(context.value)) + "</span></div>" : "") +
-      "</div>";
+      window.RaumeStudy.shared.answerStageHtml(kind,
+        '<div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
+        (showJp ? '<div class="fc-stage-meaning" lang="ja">' + (context.html || esc(context.value)) + "</div>" : ""), how);
   }
 
   // Move to the next card in place (keeping the answer field + its focus, so a

@@ -400,10 +400,14 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 <details>
 <summary><b>What the answer reveals</b></summary>
 
+- The answer sits in a grey box under the prompt, never repeating it; under
+  the box, ✓ or ✕ and what I typed (or "No answer").
 - Meaning (from the Japanese) puts the romaji right under the word — or a
-  bare kanji's kana reading — and the English under that (a miss shows the
-  right meaning first, then what I typed).
-- Romaji and English prompts reveal the Japanese, always with its furigana.
+  bare kanji's kana reading — and the English in the box.
+- Romaji and English prompts put the Japanese in the box, big with its
+  furigana. Say it in romaji opens the romaji on a tap of the word.
+- Same sound lists the other words a romaji prompt could mean, never the
+  word itself.
 - Then the four ratings as tiles — Again, Hard, Good, Easy, each in its own
   colour. The usual pick (Good after a right answer, Again after a miss) sits
   on its colour's pale fill.

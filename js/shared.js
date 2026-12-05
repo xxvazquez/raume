@@ -550,6 +550,25 @@ window.RaumeStudy.shared = (function () {
   }
   var CHECK_BUTTON_HTML = '<button type="submit" class="fc-check-btn" aria-label="Check answer">' +
     '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>';
+  // A review's answer, the same in every study card (words, kana, the
+  // handwriting pad): the answer in its grey well, then one centred line --
+  // the verdict mark with what I typed -- and anything after it (a diff
+  // note, Same sound). `kind` is ok / almost / bad.
+  var VERDICT_ICONS = {
+    ok: '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>',
+    bad: '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>',
+    almost: '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L16 15.5H2z"/><path d="M9 7.2v3.4"/><path d="M9 13.1v.1"/></svg>'
+  };
+  function answerStageHtml(kind, wellHtml, lineHtml, afterHtml) {
+    return '<div class="fc-stage"><div class="fc-answer-well">' + wellHtml + "</div>" +
+      '<div class="fc-stage-typed"><span class="fc-verdict-badge fc-verdict-badge-' + kind + '">' + VERDICT_ICONS[kind] + "</span>" +
+      "<span>" + lineHtml + "</span></div>" + (afterHtml || "") + "</div>";
+  }
+  // "You wrote “soto”", or "No answer" for a blank one. `typedHtml` is
+  // already escaped (it may carry the letter marks).
+  function youWroteHtml(typedHtml) {
+    return typedHtml ? "You wrote “" + typedHtml + "”" : "No answer";
+  }
   function keepFieldFocus(form) {
     var btn = form && form.querySelector(".fc-check-btn");
     if (btn) btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
@@ -566,5 +585,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, answerStageHtml: answerStageHtml, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

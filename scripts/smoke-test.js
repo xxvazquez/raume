@@ -4277,19 +4277,30 @@ async function main() {
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
   check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
-  check("the reveal shows one field of context (meaning/reading), not just the answer -- for Japanese -> English the romaji (or a bare kanji's kana reading) sits right under the word, with no extra line in the answer; the meaning line under the answer for the other three directions", (() => {
+  check("the reveal puts the word in one grey well, never repeating the prompt -- Japanese -> English: the English answer, the romaji under the prompt; Japanese -> Romaji: the romaji and its meaning; a romaji or English prompt: the Japanese with furigana, the English only under a romaji prompt, the romaji on a tap under an English one", (() => {
     const direction = ((document.querySelector(".fc-review-progress") || {}).dataset || {}).direction || "";
+    const well = document.querySelector(".fc-stage .fc-answer-well");
+    if (!well || !well.textContent.trim()) return false;
+    const prompt = document.querySelector(".fc-prompt").textContent.trim();
     if (direction === "jp-en") {
       const readingEl = document.querySelector(".fc-prompt-reading");
-      const answer = document.querySelector(".fc-stage-expected, .fc-stage-compare .fc-answer-right");
-      if (!readingEl || !answer || !answer.textContent.trim().length) return false;
-      return !readingEl.hidden && readingEl.textContent.trim().length > 0 && !document.querySelector(".fc-stage-meaning");
+      return !!well.querySelector(".fc-stage-expected") && !readingEl.hidden && !!readingEl.textContent.trim() && !well.querySelector(".fc-stage-meaning");
     }
-    const meaningEl = document.querySelector(".fc-stage-meaning");
-    // A Japanese meaning line keeps its furigana, like Japanese everywhere else.
-    const jpLine = meaningEl && meaningEl.querySelector('[lang="ja"]');
-    if (jpLine && /[\u4e00-\u9faf]/.test(jpLine.textContent) && !jpLine.querySelector("ruby rt")) return false;
-    return !!meaningEl && meaningEl.textContent.trim().length > 0;
+    if (direction === "jp-ro" || direction === "jp-vf" || direction === "jp-vn") {
+      return !!well.querySelector(".fc-stage-expected") && !!well.querySelector(".fc-stage-meaning");
+    }
+    const jp = well.querySelector('.fc-answer-jp[lang="ja"]');
+    if (!jp || (/[\u4e00-\u9faf]/.test(jp.textContent) && !jp.querySelector("ruby rt"))) return false;
+    const english = well.querySelector(".fc-stage-meaning");
+    if (direction === "ro-en") return !!english && !!english.textContent.trim();
+    if (english || well.textContent.includes(prompt)) return false;
+    const ro = well.querySelector(".fc-answer-romaji");
+    if (!ro) return true;
+    if (!ro.hidden) return false;
+    jp.click();
+    const opened = !ro.hidden && jp.getAttribute("aria-expanded") === "true";
+    jp.click();
+    return opened && ro.hidden;
   })());
   check("every long vowel can be typed doubled (aa ii uu ee oo, or ou) for its macron, and a wrong answer's letter marks treat them as the same sound", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
@@ -4436,7 +4447,7 @@ async function main() {
     return !!ctx && ctx.value === entry.jpPlain && /<rt[ >]/.test(ctx.html);
   })());
   check("the verdict is an icon-only badge, not a text word -- feedback stays out of the way", (() => {
-    const badge = document.querySelector(".fc-verdict-badge");
+    const badge = document.querySelector(".fc-stage-typed .fc-verdict-badge");
     // jsdom doesn't reliably resolve a var()-bearing computed style through a
     // shorthand property, so (as elsewhere in this file) check the declared
     // rule itself rather than getComputedStyle.
@@ -4456,11 +4467,11 @@ async function main() {
     return !!typedEl && /you wrote/i.test(typedEl.textContent) && !typedEl.querySelector("s");
   })());
   check("a wrong answer marks only the letters that differ, not the whole word", (() => {
-    // "definitely-not-right" is wrong regardless of direction, so .fc-stage-compare
+    // "definitely-not-right" is wrong regardless of direction, so .fc-stage
     // should always be there; whether it carries <mark>s depends on whether this
     // session's card landed on a romaji-target direction (jp-ro/en-ro) -- English
     // targets accept multiple synonyms, so those show the two words plain, no marks.
-    const compare = document.querySelector(".fc-stage-compare");
+    const compare = document.querySelector(".fc-stage");
     if (!compare) return false;
     const marks = compare.querySelectorAll("mark.fc-diff-you, mark.fc-diff-co");
     if (!marks.length) return true;
@@ -4608,7 +4619,7 @@ async function main() {
     window.RaumeStudy.data.kanjiStrokes["水"].p.forEach(d => fcx.writeCard.submit(kw.parsePath(d)));
     const kDyn = document.querySelector(".fc-review-dynamic");
     check("...and its reveal gives the reading under it", kDyn.querySelector(".fc-stage-expected").textContent === "水"
-      && /Written cleanly/.test(kDyn.textContent) && /Reading/.test(kDyn.querySelector(".fc-stage-meaning").textContent) && /みず/.test(kDyn.textContent));
+      && /Written cleanly/.test(kDyn.textContent) && /みず/.test(kDyn.querySelector(".fc-answer-well .fc-stage-meaning").textContent));
     document.getElementById("fcEndSession").click();
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
     go.remove();
