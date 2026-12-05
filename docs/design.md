@@ -27,7 +27,10 @@ redesigns. The materials today are the iOS 26 generation's -- a grey
 grouped ground, white borderless cards (20px, `--radius-card`) sitting
 directly on it, hairlines between rows (inset at the text, running to the
 card's trailing edge; an open table's title, header and row lines share one
-inset, so they start and stop together), rounded rectangle controls, and floating chrome (the sticky
+inset, so they start and stop together; a highlighted row, such as the
+current crossword clue, hides the hairlines on both sides so it reads as one
+band, and hover in such a list is a neutral grey, never the highlight's
+colour), rounded rectangle controls, and floating chrome (the sticky
 search band, sheets, ⋯ menus) in translucent glass. Calm, not washed out.
 This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
