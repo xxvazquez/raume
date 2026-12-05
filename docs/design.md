@@ -552,8 +552,8 @@ and Help.
   A header is always one step below the rows it labels, as in iOS / macOS lists.
   The same voice runs through the rest of the app: Practice › Library (a table
   row is the 28px tile + a 14px title + its progress, its category header the
-  12px grey label), the Customize page (an outline: section and category rows
-  15px ink, table name fields 14px, the tile on each table row) and the Kana picker (each script's name is the grey
+  12px grey label), Customize (the same tile rows under the
+  reference's category headers) and the Kana picker (each script's name is the grey
   header above one white card of rows). Card titles that carry a description
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
   review (a synthetic table with no table id, so no tile) — stay 15px / 500 in
@@ -982,14 +982,14 @@ and Help.
   and opens the Sign In sheet over the current screen: the table sheet's
   Cancel · title head, one grey line, the form in a white card with a filled
   Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
-  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customize tables /
+  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customize /
   Help (Practice's own Help while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
   once, then — signed in — a separated **Sign out** row in the apricot
   `--wrong-strong`, iOS's destructive position at the bottom. Wider windows
   open the same menu under the account glyph, minus the rows their own glyphs
-  already are (`data-phone-only`: Customize tables, Help, Appearance). Because
+  already are (`data-phone-only`: Customize, Help, Appearance). Because
   the menu says who I am and holds Sign out, Practice has no "Signed in
   as…" line at any width. The button scrolls away with the title, as on iOS. **The rule app-wide: no
   unexplained icon-only control on touch.** The sticky bar's Tables / Options
@@ -1047,7 +1047,7 @@ and Help.
   running study session hides the bar and gives the space back like the rest of the
   chrome. The table-index sheet (`z-index` 60) and its scrim (59) cover the bar.
 - **Large screen titles, and every screen's `<h1>`** — every screen names itself
-  with a real `<h1>` now (Flashcards, Customize tables, Help — named as the menu names it — and the
+  with a real `<h1>` now (Flashcards, Customize, Help — named as the menu names it — and the
   reference pages' `<h2 class="screen-title" id="screenTitle">` promoted to
   `<h1>`) — one entry point per screen for a screen reader, matched by the
   `hidden` attribute keeping the other screens' `<h1>`s out of the tree so only
@@ -1148,106 +1148,49 @@ and Help.
   the row downward without moving it. Checked by measuring every row
   (speaker, word and English first-line centres within 0.5px) at 375 /
   760 / 1200px, romaji shown and not.
-- **The Customize page** stacks the table list, then a *Your vocabulary* block.
-  Each table row ends in plain tint-text actions — **Hide** / **Show** always,
-  **Reset** only when there's something to reset (a disabled Reset took width
-  from the name field on a phone). A hidden table's tile and name dim, with a
-  "Hidden from the reference" note.
-  Everything collapsible on it shares one disclosure mechanic — a native
-  `<details>`/`<summary>` with a shared `.disclosure-caret` mixin (hidden
-  native marker, one iOS chevron that turns from right to down on `[open]`),
-  the same disclosure language as Practice › Library and the masthead Help. Every open/close is persisted
-  (`localStorage`, `raume-customize-open-v1`, keyed per item) via a `toggle`
-  listener attached to each `<details>` in `applyDetailsState()`, not just
-  held in memory — so what a reader leaves open survives an actual reload,
-  and everything starts collapsed for anyone who hasn't touched it yet:
-  - **The page is on the grey ground** (`.page-customize`, like every other
-    page); content keeps the shared `--column-w` via `.page-customize > *`, so the
-    ground spans the sheet. Everything below is a borderless white `--radius-card` card.
-  - **The table list** reads Section → category → table as one outline, as
-    an iOS sidebar draws it: every row 44pt, back to back, closed by a
-    hairline; the section row (`.cz-section-label`) and category row
-    (`.cz-group-title`) both 15px ink, depth shown by the indent (a category
-    16px in, a table 16px further -- on a phone, at its category's indent,
-    so the longest names still fit), each hairline starting where its row's
-    content does. A row without a drag grip keeps the grip's column empty
-    (`--cz-grip`), so every count and chevron stands in one column; a name
-    too long for its field ends in an ellipsis. As in iOS Settings a row is plain ink with its table count as a
-    trailing secondary value and a chevron that points right while closed and
-    turns down when open (`.disclosure-caret`, shared by every collapsible row
-    on the page) — no coloured marker bars. A section with more than one category (Vocabulary's eight)
-    is itself collapsible — closing it hides all of them at once — with its
-    eyebrow above them; a section that's just one category sharing the
-    section's own name (none since Grammar folded into Vocabulary) skips the redundant
-    eyebrow-then-identical-row and renders as a single merged heading instead
-    (`.cz-group-title-solo`) at the section's level.
-    The 2 top-level rows (Vocabulary/Kanji) sit inside one
-    shared card (`.cz-groups`), iOS Settings grouped-list style — each row's
-    own bottom hairline is the only separator between rows (no divider after
-    the last row). A name reads as the row's plain ink title (the shipped name
-    is the placeholder, also in ink) and becomes a `--field-fill` well with an
-    inset focus ring only while being edited — no grey box per row; a
-    plain-text **Reset**.
-  - **Reordering a table or a category** has one control, as in iOS's edit
-    mode: the `.cz-drag-handle` grip (6 dots) at the trailing edge. Drag it,
-    or focus it and press ↑ / ↓ to move one step — a real button in the tab
-    order (focus ring, 44pt hit area), labelled with its place ("Reorder
-    Drinks, 2 of 7") so a screen reader hears where the item landed; focus
-    follows it through the re-render. Both paths go through
-    `tc().setTableOrder` / `setCategoryOrder`. (Separate ▲▼ buttons beside
-    each row were dropped, 2026-09-23: two controls for one job.)
-    `.cz-drag-handle`'s `margin-left: auto` pushes it flush to the trailing
-    edge. On a category
-    row the chevron (`.disclosure-caret::after`) takes that slack instead and
-    the grip follows it (`order`), so every grip, category or table, sits in
-    one column at the trailing edge — two auto margins would split the space
-    and strand the grip mid-row. Dragging is
-    Pointer Events (mouse, touch and pen in one code path — no separate
-    touch-event handling to duplicate), reordering nothing in the DOM while
-    the gesture is live: only a CSS `transform` on the dragged item and
-    whichever siblings it's currently passed over, both computed from each
-    element's *original* `getBoundingClientRect()` captured once at
-    `pointerdown` (comparing two numbers taken the same way stays correct
-    even mid-auto-scroll, since the scroll offset cancels out of the
-    comparison). The real reorder — and the one re-render that reflects it —
-    happens once, on drop. Picking up an open category collapses it first;
-    dragging near a viewport edge auto-scrolls. The new handle crowded an
-    already-tight phone row, so `.cz-row`'s `gap` and the handle itself both
-    shrink under 640px, clawing back most of what it took from the name
-    field rather than letting names truncate more than before.
-  - **Your vocabulary**'s action rows (Add a word / New table / Import a list,
-    each a `.cv-card` `<details>` with a sentence-case `<summary>` in the
-    15px regular row voice, never bold) sit back to back as one inset-grouped card — an inset
-    hairline between them, corners only on the ends — and all start closed. Forms are label-over-field with filled, unbordered fields; the
-    parsed-ruby preview and the import result sit on `--surface`, an error on
-    `--wrong-soft`; the buttons are tinted (`.cv-btn`) or plain (`.cv-file-btn`).
-  - **Words you've added** is one non-collapsible card under a grey group
-    header (`.cv-group-head`, the same voice as *Your vocabulary*), holding a search field + a Recently added/A–Z sort
-    (`.cv-owned-controls`, filters and reorders via a plain DOM swap in
-    `updateOwnedList()` — no full re-render, so the search input never loses
-    focus mid-keystroke; the sort is an iOS pop-up button, tint text with the
-    native chevron, no fill), then one `<details>` per
-    table (`.cv-owned-group`) — collapsed by default with a word count in its
-    summary, so a reader with words spread across many tables gets a list of
-    tables to open, not one long scroll; each keeps its hairline even
-    closed, so consecutive tables still read as separate entries. No "your
-    table" tag on each row — the section is already titled "Words you've
-    added", so it said nothing a reader didn't already know. Searching swaps
-    to a flat always-open layout (`.cv-owned-group-flat`) instead, since
-    collapsing what I just searched for would defeat the point. Editing a
-    word swaps its row for a single text field (same line format as adding
-    one) with Save/Cancel, reusing the trash icon's stroke style for a
-    matching pencil icon. Deleting a word asks first with the iOS action
-    sheet (**Delete Word**), as deleting a table does (**Delete Table**). A word's row is a list row, as in Practice › Library:
-    the Japanese (kanji with furigana, its line tall enough for a reading in
-    every row) in ink with its romaji small and grey
-    beside it, the English under, the pencil / trash centred on the row
-    (44pt-ish targets). Sentences wrap only at the spaces between phrases
-    (`word-break: keep-all`, anywhere as a fallback), never leaving か。 alone.
-  - A heading's explanatory text (the page intro, the Your vocabulary intro,
-    the import format) lives in an `.info-panel` (an unboxed footnote) toggled
-    by an adjacent `.info-btn` — a bare "i" glyph that takes the accent tint
-    while open — instead of sitting on the page unconditionally.
+- **The Customize page** is iOS Settings: one white card of three › rows
+  (Vocabulary tables, Kanji tables, My words, each with its count), each a
+  pushed screen under a "‹ back" that names the screen below it, with its
+  own large title (`customize.js` keeps the stack; opening Customize starts
+  at the first screen, Back restores where the screen below was scrolled).
+  Every piece is a shared rule -- `.set-card` / `.set-row`, the › row
+  `.set-push` (label, a quiet `.set-value`, `.set-chev`), the tile rows of
+  `.tpick-list`, `.help-head` group headers, `.cv-edit-input` fields --
+  nothing draws a Customize-only look.
+  - **A section's tables**: the reference's own categories as grey group
+    headers over cards of 44pt tile rows (tile · name · "Hidden" when hidden
+    · ›), a hidden table's tile and name dimmed. **Edit** sits at the back
+    row's trailing edge (pinned with it on a phone); in Edit every › becomes
+    the `.cz-drag-handle` grip (6 dots) and a category with neighbours gets
+    one in its header, in the same trailing column; **Done** (semibold) ends
+    it. A grip is a real button: drag it, or focus it and press ↑ / ↓ for
+    one step, labelled with its place ("Reorder Drinks, 2 of 7"); both go
+    through `tc().setTableOrder` / `setCategoryOrder`. Dragging is Pointer
+    Events, moving nothing in the DOM while live -- only a `transform` on
+    the item and the siblings it passes, from rects taken once at
+    `pointerdown` -- and reorders once, on drop; near a viewport edge it
+    auto-scrolls. **Reset order** (asks first) is an action row under the
+    lists once anything has moved.
+  - **A table's screen**: Name (a filled field on the current name; the
+    shipped name, or nothing, stores no custom name), Icon and colour (the
+    tile as its value, opening the icon picker), Show in Vocabulary / Kanji
+    (a switch), then **Restore original**, dimmed when there's nothing to
+    restore. A rename updates the title in place, without a re-render.
+  - **My words**: Add a word, Import a list and New table (accounts only) as
+    › rows, then *Words I've added* -- each table holding my words as a tile
+    row with "N words". A table's screen: a white search field on the ground,
+    the words as one card of rows (the Japanese with furigana and its romaji
+    small beside it, the English under, a ›; sentences wrap only between
+    phrases), swipe left to delete; a table of my own adds its Category
+    pop-up and **Delete table** in `--wrong` (asks first). A word opens
+    **Edit word**: one field in the line format I add with, Save, and
+    **Delete word** in `--wrong` (at once, with Undo).
+  - Forms (Add a word, Import a list, New table, Edit word) are one white
+    `.cv-card` of label-over-field filled fields; the parsed-ruby preview and
+    the import result sit on `--surface`, an error on `--wrong-soft`; the
+    buttons are tinted (`.cv-btn`) or plain (`.cv-file-btn`). A title's
+    explanation (My words, the import format) is an `.info-panel` behind an
+    `.info-btn` beside it.
 - **A written note** (`.rw-*`, `js/note-editor.js`): the title and date
   on the grey ground, the note on one white sheet (`--radius-card`, 18px
   in), read and written alike -- read, a note in parts (`h2`) becomes one

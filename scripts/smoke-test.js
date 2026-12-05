@@ -1048,7 +1048,7 @@ async function main() {
   })());
   check("category labels aren't ALL-CAPS in some places and Title Case in others", (() => {
     // the two that used to be uppercase eyebrows now match the headings
-    return [".tindex-cat-name", ".cz-group-title"].every(sel => {
+    return [".tindex-cat-name", ".help-head"].every(sel => {
       const r = allCssRules.find(x => x.selectorText === sel);
       return r && r.style.textTransform !== "uppercase";
     });
@@ -1365,7 +1365,7 @@ async function main() {
     const base = allCssRules.find(r => r.selectorText === ".screen-title");
     return !!t && t.tagName === "H1" && t.textContent === "Vocabulary" && !!base && base.style.display !== "none" && base.style.position === "absolute" && base.style.clip === "rect(0px, 0px, 0px, 0px)";
   })());
-  check("every other screen's own title is a real <h1> too (Practice, Customize tables, Help)", (() => {
+  check("every other screen's own title is a real <h1> too (Practice, Customize, Help)", (() => {
     const flashTitle = document.querySelector(".page-flashcards h1");
     return !!flashTitle && flashTitle.textContent === "Practice"
       && document.querySelector(".page-help h1").textContent === "Help";
@@ -1658,7 +1658,7 @@ async function main() {
     return !!bar && bar.getAttribute("aria-hidden") === "true"
       && !!base && base.style.position === "fixed" && base.style.pointerEvents === "none"
       && !!rule("body.title-collapsed .compact-title") && rule("body.title-collapsed .compact-title").style.pointerEvents === "auto"
-      && (rule(".page > .fc-back, .page-notes .notes-nav") || {}).style?.position === "sticky"
+      && (rule(".page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav") || {}).style?.position === "sticky"
       && phone.some(r => /\.section-head > :is\(\.tscreen-back, \.controls\)/.test(r.selectorText || "") && r.style.position === "fixed")
       && !!root && /--compact-h/.test(root.style.getPropertyValue("--nav-h"))
       && !search
@@ -1869,8 +1869,8 @@ async function main() {
 
   console.log("Phone account menu (one masthead button on a phone)");
   const acctMenu = document.getElementById("accountMenu");
-  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize tables / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
-    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize tables|Help|Report a Problem|Support raume"
+  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
+    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize|Help|Report a Problem|Support raume"
     && ![...acctMenu.querySelectorAll("[data-menu-go]:not([data-menu-go=support])")].some(b => /›/.test(b.textContent))
     && acctMenu.querySelector('[data-menu-go="signout"]').hidden
     && acctMenu.querySelector('a[href="https://ko-fi.com/raume"]').rel === "noopener"
@@ -2275,48 +2275,84 @@ async function main() {
   window.dispatchEvent(new window.Event("afterprint"));
   check("no checkbox table-selection UI came back", !document.querySelector(".print-all, .print-selected, .table-pick"));
 
-  console.log("Customize page (rename / re-icon any table)");
+  console.log("Customize page (tables, my words)");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   const gear = document.getElementById("customizeToggle");
+  // Customize is pushed screens: each › row has data-go, each screen "‹ back".
+  const czq = s => document.querySelector("#customizePage " + s);
+  const czGo = (go, id) => czq('[data-go="' + go + '"]' + (id != null ? '[data-id="' + id + '"]' : "")).click();
+  const czBack = () => czq(".cz-back").click();
+  const czScreen = () => document.getElementById("customizePage").dataset.screen;
+  // Open Customize afresh on its first screen, whatever is showing.
+  const czOpen = () => {
+    if (document.body.dataset.activePage === "customize") window.RaumeStudy.customize.open(document.getElementById("customizePage"));
+    else gear.click();
+  };
   check("the masthead has a Customize gear", !!gear);
   check("the Customize page starts hidden", document.getElementById("customizePage").hidden === true);
   gear.click();
   check("clicking the gear reveals the Customize page", document.getElementById("customizePage").hidden === false);
   check("...and hides the vocabulary view", document.getElementById("vocabPage").hidden === true);
-  check("its own title is a real <h1>, this screen's entry point for a screen reader", document.querySelector(".cz-intro h1").textContent.startsWith("Customize tables"));
+  check("its own title is a real <h1>", czq(".cz-intro h1").textContent === "Customize");
   check("Customize opens like a pushed screen: \"‹ Vocabulary\" back, and the Vocabulary tab stays lit",
     document.querySelector("#customizePage > .utility-back").textContent === "Vocabulary"
       && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
-  const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("it lists every one of the 58 tables", czRows.length === 58);
-  check("each row has a name field, a reset control and a Hide button", [...czRows].every(r => r.querySelector(".cz-row-name") && r.querySelector(".cz-row-reset[data-reset-for]") && r.querySelector(".cz-row-vis")));
-  check("each row's icon button reuses the shared picker hook", [...czRows].every(r => r.querySelector('.section-icon-btn[data-icon-for]')));
-  check("the name field is a bounded cluster with the reset button, not stretched the full row width", (() => {
-    const field = czRows[0].querySelector(".cz-row-field");
-    return window.getComputedStyle(field).flexGrow === "0";
+  check("it opens on one card of three › rows -- Vocabulary tables, Kanji tables, My words -- each with its count", (() => {
+    const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
+    const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
+    return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 58 && rows.every(r => r.querySelector(".set-chev"));
   })());
-  const czInput = document.querySelector('#customizePage .cz-row[data-table-id="1"] .cz-row-name');
-  check("a table with no custom name shows its original as the placeholder", czInput.placeholder === "Drinks" && czInput.value === "");
+  czGo("tables", "kanji");
+  const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
+  check("a section's tables screen: \"‹ Customize\" back, its title, Edit at the back row's end",
+    czq(".cz-back").textContent === "Customize" && czq(".cz-intro h1").textContent === "Kanji tables" && czq(".cz-nav .cz-edit").textContent === "Edit");
+  czq(".cz-edit").click();
+  check("Kanji (one category) has no category grip in Edit -- nothing to drag it against, its tables do",
+    !czq(".cz-group-head .cz-drag-handle") && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === kanjiRows);
+  czBack();
+  check("Back returns to Customize's first screen, and Edit doesn't carry over", czScreen() === "root");
+  czGo("tables", "vocabulary");
+  const czRows = document.querySelectorAll("#customizePage .cz-row");
+  check("the two sections list every one of the 58 tables", czRows.length + kanjiRows === 58);
+  check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
+    [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
+  check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);
+  czGo("table", "1");
+  const czInput = czq(".cz-name");
+  check("a table's screen: Name as a filled field on its current name, Icon and colour, Show in Vocabulary, Restore original",
+    czInput.placeholder === "Drinks" && czInput.value === "Drinks" && czInput.classList.contains("cv-edit-input")
+      && !!czq('.cz-icon-row[data-icon="1"] .tpick-tile') && czq(".cz-show").checked && czq(".cz-restore").disabled
+      && czq(".cz-back").textContent === "Vocabulary tables" && typeof window.RaumeStudy.vocab.openTableIconPicker === "function");
   czInput.value = "My Drinks";
   czInput.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("committing a custom name updates the vocabulary header in place", document.querySelector('#vocabulary .table-section[data-table="1"] .section-title-text').textContent === "My Drinks");
   check("...and the Jump to a table list", document.querySelector('#tindexMenu a[data-target="1"] .tindex-tname').textContent === "My Drinks");
-  check("...and the reset control becomes enabled", document.querySelector('#customizePage .cz-row[data-table-id="1"] .cz-row-reset').disabled === false);
-  document.querySelector('#customizePage .cz-row[data-table-id="1"] .cz-row-reset').click();
-  check("reset restores the shipped name everywhere", document.querySelector('#vocabulary .table-section[data-table="1"] .section-title-text').textContent === "Drinks" && window.RaumeStudy.tableCustom.nameOf("1") === "");
+  check("...and the screen's title, with Restore original now on, the field still the same node", czq(".cz-intro h1").textContent === "My Drinks"
+    && czq(".cz-restore").disabled === false && czq(".cz-name") === czInput);
+  czq(".cz-restore").click();
+  check("Restore original puts back the shipped name everywhere", document.querySelector('#vocabulary .table-section[data-table="1"] .section-title-text').textContent === "Drinks"
+    && window.RaumeStudy.tableCustom.nameOf("1") === "" && czq(".cz-name").value === "Drinks");
+  check("typing the shipped name back stores no custom name", (() => {
+    const f = czq(".cz-name"); f.value = "Drinks"; f.dispatchEvent(new window.Event("change", { bubbles: true }));
+    return window.RaumeStudy.tableCustom.nameOf("1") === "" && !window.RaumeStudy.tableCustom.getAll()["1"];
+  })());
   check("escaped text survives inside an attribute -- a name with quotes keeps all of it", (() => {
     const name = 'My "best" drinks & Tom\'s <tea>';
     const probe = document.createElement("div");
     probe.innerHTML = '<input value="' + window.RaumeStudy.shared.escapeHtml(name) + '" title=\'' + window.RaumeStudy.shared.escapeHtml(name) + "'>";
     return probe.firstChild.value === name && probe.firstChild.title === name;
   })());
+  czBack();
 
   console.log("Customize page: reordering tables and categories");
+  czq(".cz-edit").click();
+  check("Edit shows the grips and reads Done; rows stop opening", czq(".cz-edit").textContent === "Done"
+    && !czq('[data-go="table"]') && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === czRows.length);
   const foodGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === "Food & Kitchen");
-  // One reorder control, as in iOS edit mode: the drag handle, which also
-  // moves its item one step on Up / Down.
+  // One reorder control, as in iOS edit mode: the grip, which also moves its
+  // item one step on Up / Down.
   const arrowKey = (el, key) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-  check("no separate move-up / move-down buttons -- the drag handle is the one reorder control", !document.querySelector("#customizePage .cz-move-btn"));
   check("Up on the first row's handle and Down on the last's change nothing", (() => {
     const before = [...foodGroup().querySelectorAll(".cz-row")].map(r => r.dataset.tableId).join();
     const rows = [...foodGroup().querySelectorAll(".cz-row")];
@@ -2327,7 +2363,7 @@ async function main() {
   const foodIdsBefore = [...foodGroup().querySelectorAll(".cz-row")].map(r => r.dataset.tableId);
   arrowKey(foodGroup().querySelector(".cz-row .cz-drag-handle"), "ArrowDown");
   const foodIdsAfter = [...foodGroup().querySelectorAll(".cz-row")].map(r => r.dataset.tableId);
-  check("moving a table down swaps it past the next one", foodIdsAfter[0] === foodIdsBefore[1] && foodIdsAfter[1] === foodIdsBefore[0]);
+  check("moving a table down swaps it past the next one, still in Edit", foodIdsAfter[0] === foodIdsBefore[1] && foodIdsAfter[1] === foodIdsBefore[0] && czq(".cz-edit").textContent === "Done");
   check("the vocabulary section order follows in place", (() => {
     const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Kitchen"]')].map(s => s.dataset.table);
     return secs[0] === foodIdsBefore[1] && secs[1] === foodIdsBefore[0];
@@ -2337,56 +2373,39 @@ async function main() {
     const links = [...grp.querySelectorAll("a[data-target]")].map(a => a.dataset.target);
     return links[0] === foodIdsBefore[1] && links[1] === foodIdsBefore[0];
   })());
-  const vocabCats = [...document.querySelectorAll("#customizePage .cz-group-name")].map(e => e.textContent).filter(c => window.RaumeStudy.vocab.sectionOf(c) === "vocabulary");
-  const firstVocabGroup = [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === vocabCats[0]);
+  const vocabCats = [...document.querySelectorAll("#customizePage .cz-group-name")].map(e => e.textContent);
+  const czGroup = name => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === name);
   check("the moved row's handle keeps focus and names its new position", (() => {
     const h = document.activeElement;
     return !!h && h.classList.contains("cz-drag-handle") && h.closest(".cz-row").dataset.tableId === foodIdsBefore[0] && / 2 of \d+$/.test(h.getAttribute("aria-label"));
   })());
-  arrowKey(firstVocabGroup.querySelector(".cz-group-title .cz-drag-handle"), "ArrowDown");
-  const vocabCatsAfter = [...document.querySelectorAll("#customizePage .cz-group-name")].map(e => e.textContent).filter(c => window.RaumeStudy.vocab.sectionOf(c) === "vocabulary");
+  arrowKey(czGroup(vocabCats[0]).querySelector(".cz-group-head .cz-drag-handle"), "ArrowDown");
+  const vocabCatsAfter = [...document.querySelectorAll("#customizePage .cz-group-name")].map(e => e.textContent);
   check("moving a category down reorders the section", vocabCatsAfter[0] === vocabCats[1] && vocabCatsAfter[1] === vocabCats[0]);
   check("...and the vocabulary category headings follow", (() => {
     const heads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]')].map(h => h.dataset.category);
     return heads[0] === vocabCats[1] && heads[1] === vocabCats[0];
   })());
-  check("a Reset order control appears once something is reordered", !!document.querySelector("#customizePage .cz-reset-order"));
-  document.querySelector("#customizePage .cz-reset-order").click();
+  check("a Reset order control appears once something is reordered", !!czq(".cz-reset-order"));
+  czq(".cz-reset-order").click();
   check("Reset order asks first and changes nothing on its own", !!document.getElementById("iosConfirmGo") && window.RaumeStudy.tableCustom.hasCustomOrder());
   document.getElementById("iosConfirmGo").click();
-  check("Reset order clears the custom sequence and hides the control", !window.RaumeStudy.tableCustom.hasCustomOrder() && !document.querySelector("#customizePage .cz-reset-order"));
+  check("Reset order clears the custom sequence and hides the control", !window.RaumeStudy.tableCustom.hasCustomOrder() && !czq(".cz-reset-order"));
   check("...and the section order returns to A-Z", (() => {
     const secs = [...document.querySelectorAll('#vocabulary .table-section[data-category="Food & Kitchen"]')].map(s => s.querySelector(".section-title-text").textContent);
     return secs[0] === "Cooking Ingredients" && secs[1] === "Drinks";
   })());
 
   console.log("Customize page: drag-to-reorder");
-  // firstVocabGroup (above) is a snapshot from before the move-down + reset
-  // clicks already re-rendered #customizePage -- a stale, now-detached node.
-  // vocabCats[0] is just the name string, so it's still good as a lookup key
-  // for querying the *current* live element fresh each time.
-  const freshFirstVocabGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === vocabCats[0]);
-  check("every row carries a drag handle -- a real button in the tab order, labelled with its position, for keyboard and screen-reader users too", (() => {
+  check("every row's grip is a real button, labelled with its position", (() => {
     const handles = [...foodGroup().querySelectorAll(".cz-row .cz-drag-handle")];
     return handles.length === 10 && handles.every((h, i) => h.tagName === "BUTTON" && h.tabIndex === 0 && !h.hasAttribute("aria-hidden")
       && new RegExp("^Reorder .+, " + (i + 1) + " of 10$").test(h.getAttribute("aria-label")));
   })());
-  check("a multi-category section's header carries one too", !!freshFirstVocabGroup().querySelector(".cz-group-title .cz-drag-handle"));
-  check("Kanji (single category in its section) has no category drag handle -- nothing to drag it against", (() => {
-    const g = [...document.querySelectorAll("#customizePage .cz-group")].find(x => x.querySelector(".cz-group-name").textContent === "N5 Kanji");
-    return !g.querySelector(".cz-group-title .cz-drag-handle");
-  })());
-  check("clicking a category's handle (as a stray click after a drag might) doesn't also toggle its <details>", (() => {
-    const g = freshFirstVocabGroup();
-    g.open = false;
-    g.querySelector(".cz-group-title .cz-drag-handle").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
-    return g.open === false;
-  })());
-
+  check("a category with neighbours carries one in its header", !!czGroup(vocabCats[0]).querySelector(".cz-group-head .cz-drag-handle"));
   // getBoundingClientRect is always zeroed in jsdom, so a real drag needs its
   // own deterministic stand-in for the duration of one gesture -- every
-  // sibling stacked rowHeight apart, in current DOM order, matching the flat
-  // list dragTarget() reorders within.
+  // sibling stacked rowHeight apart, in current DOM order.
   function withMockRects(list, rowHeight, fn) {
     const items = [...list.children];
     const originals = items.map(el => el.getBoundingClientRect);
@@ -2401,7 +2420,7 @@ async function main() {
     document.dispatchEvent(new window.PointerEvent("pointermove", Object.assign({}, base, { clientY: toY })));
     document.dispatchEvent(new window.PointerEvent("pointerup", Object.assign({}, base, { clientY: toY })));
   }
-  check("dragging the last row's handle to the top reorders it there, through the same tc().setTableOrder the arrow keys use", (() => {
+  check("dragging the last row's grip to the top reorders it there, through the same tc().setTableOrder the arrow keys use", (() => {
     const rowsBefore = [...foodGroup().querySelectorAll(".cz-row")];
     const last = rowsBefore[rowsBefore.length - 1]; // Vegetables, A-Z last
     const handle = last.querySelector(".cz-drag-handle");
@@ -2412,13 +2431,13 @@ async function main() {
     return idsAfter[0] === last.dataset.tableId
       && document.querySelector('#vocabulary .table-section[data-category="Food & Kitchen"]').dataset.table === last.dataset.tableId;
   })());
-  check("dropping a handle back where it picked up is a no-op -- no needless re-render (the same row node is still in the document)", (() => {
+  check("dropping a grip back where it picked up is a no-op -- no needless re-render (the same row node is still in the document)", (() => {
     const row = foodGroup().querySelector(".cz-row");
     const handle = row.querySelector(".cz-drag-handle");
     withMockRects(foodGroup().querySelector(".cz-list"), 44, () => { dragGesture(handle, 22, 22, 102); });
     return document.contains(row);
   })());
-  check("a second finger picking up a different handle mid-drag is ignored -- one drag at a time, so it can't orphan the first row mid-transform", (() => {
+  check("a second finger picking up a different grip mid-drag is ignored -- one drag at a time", (() => {
     const rows = [...foodGroup().querySelectorAll(".cz-row")];
     const [rowA, rowB] = rows;
     const handleA = rowA.querySelector(".cz-drag-handle");
@@ -2432,27 +2451,17 @@ async function main() {
     });
     return secondIgnored && !rowA.classList.contains("cz-dragging") && !rowB.classList.contains("cz-dragging");
   })());
-  check("picking up an open category collapses it -- nothing to usefully drag past its neighbours while expanded, and it matches the closed state it lands in", (() => {
-    const g = freshFirstVocabGroup();
-    g.open = true;
-    const handle = g.querySelector(".cz-group-title .cz-drag-handle");
-    handle.dispatchEvent(new window.PointerEvent("pointerdown", { clientX: 10, clientY: 5, pointerId: 103, bubbles: true, cancelable: true }));
-    const collapsedOnPickup = g.open === false;
-    document.dispatchEvent(new window.PointerEvent("pointerup", { clientX: 10, clientY: 5, pointerId: 103, bubbles: true, cancelable: true }));
-    return collapsedOnPickup;
-  })());
-  check("dragging a category's handle past a sibling reorders the section, through the same tc().setCategoryOrder the arrow keys use", (() => {
-    const before = [...document.querySelectorAll("#customizePage .cz-groups > .cz-section-block")]
-      .find(s => s.querySelector(".cz-section-label")?.textContent.includes("Vocabulary"))
-      .querySelector(".cz-section-body");
-    const names = [...before.children].map(g => g.dataset.category);
-    const last = before.children[before.children.length - 1];
+  check("dragging a category's grip past a sibling reorders the section, through the same tc().setCategoryOrder the arrow keys use", (() => {
+    const body = czq(".cz-section-body");
+    const names = [...body.children].map(g => g.dataset.category);
+    const last = body.children[body.children.length - 1];
     const handle = last.querySelector(".cz-drag-handle");
-    withMockRects(before, 40, () => { dragGesture(handle, (names.length - 1) * 40 + 20, 0, 104); });
-    const section = document.querySelector("#customizePage .cz-groups > .cz-section-block:has(.cz-section-label)").querySelector(".cz-section-body");
-    return section.children[0].dataset.category === last.dataset.category;
+    withMockRects(body, 40, () => { dragGesture(handle, (names.length - 1) * 40 + 20, 0, 104); });
+    return czq(".cz-section-body").children[0].dataset.category === last.dataset.category;
   })());
   if (window.RaumeStudy.tableCustom.hasCustomOrder()) window.RaumeStudy.tableCustom.resetOrder();
+  czq(".cz-edit").click();
+  check("Done ends Edit: the rows open again", czq(".cz-edit").textContent === "Edit" && !!czq('[data-go="table"]') && !czq(".cz-drag-handle"));
 
   console.log("Hiding a whole table from the reference");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
@@ -2483,15 +2492,18 @@ async function main() {
     return found === 0;
   })());
   document.getElementById("customizeToggle").click();
-  check("Customize lists it as hidden, with a Show button in place of Hide", (() => {
-    const row = document.querySelector('#customizePage .cz-row[data-table-id="' + hideId + '"]');
-    return row.classList.contains("cz-row-hidden") && row.querySelector(".cz-row-vis").textContent === "Show";
+  czGo("tables", "vocabulary");
+  check("Customize lists it as hidden, its row saying so", (() => {
+    const row = czq('.cz-row[data-table-id="' + hideId + '"]');
+    return row.classList.contains("cz-row-hidden") && row.querySelector(".set-value").textContent === "Hidden";
   })());
-  document.querySelector('#customizePage .cz-row[data-table-id="' + hideId + '"] .cz-row-vis').click();
+  czGo("table", hideId);
+  check("...and its screen's Show switch is off", czq(".cz-show").checked === false);
+  czq(".cz-show").click();
   check("Show brings it back: no longer hidden, back in the directory, and the stored record is cleaned up",
     !hideTc.isHidden(hideId) && !hideSec.classList.contains("user-hidden")
     && !!document.querySelector('#tindexMenu a[data-target="' + hideId + '"]') && !hideTc.getAll()[hideId]);
-  check("Reset on Customize leaves a hidden table hidden (it only resets name / icon / colour)", (() => {
+  check("Restore original leaves a hidden table hidden (it only resets name / icon / colour)", (() => {
     hideTc.setHidden(hideId, true); hideTc.setName(hideId, "Tmp"); hideTc.clear(hideId);
     const ok = hideTc.isHidden(hideId) && !hideTc.nameOf(hideId);
     hideTc.setHidden(hideId, false);
@@ -2577,6 +2589,16 @@ async function main() {
       const tr = document.querySelector('#vocabulary tr[data-vocab-id="' + made.id + '"]');
       return !!tr && !!tr.querySelector("ruby rt") && /eggplant/.test(tr.textContent);
     })());
+    czOpen();
+    czGo("words");
+    check("My words lists the table holding my word, with its count", /1 word/.test(czq('[data-go="wtable"][data-id="' + vegTable.id + '"]').textContent));
+    czGo("wtable", vegTable.id);
+    check("...its screen lists the word as a row that opens its edit screen", !!czq('.cv-owned-open[data-go="word"][data-id="' + made.id + '"] .cv-owned-jp ruby'));
+    czGo("word", made.id);
+    check("...whose field holds the word as I'd type it, with Delete word under it", czq(".cv-word-input").value === "茄子(なす), nasu, eggplant" && !!czq(".cv-del-word"));
+    czq(".cv-word-input").value = "茄子(なす), nasu, eggplant, aubergine";
+    czq(".cv-edit-save").click();
+    check("Save updates the word and goes back to its table", czScreen() === "wtable" && vegTable.rows.some(r => r.id === made.id && r.english === "eggplant, aubergine"));
     const delBtn = () => document.querySelector('#customizePage .cv-del-row[data-row="' + made.id + '"]');
     check("deleting your own word happens at once with Undo (no sheet), and Undo puts it back under the same id", (() => {
       if (!delBtn()) return false;
@@ -2603,16 +2625,14 @@ async function main() {
     check("deleting it again removes it, restoring the dataset", vegTable.rows.length === before
       && !window.RaumeStudy.flashcards.vocabIndex.getVocabIndex()[made.id]);
   }
-  check("the Customize page has a Your vocabulary block", !!document.querySelector("#customizePage .cv-section"));
-  check("...with Words you've added as a grey group header over its card, not a bold title inside it", (() => {
-    const h = document.querySelector("#customizePage .cv-group-head");
-    return !!h && /Words you/.test(h.textContent) && !h.closest(".cv-card") && h.nextElementSibling.classList.contains("cv-owned");
+  czOpen();
+  czGo("words");
+  check("My words: \"‹ Customize\", Add a word and Import a list as › rows, then Words I've added as a grey group header", (() => {
+    const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")].map(r => r.firstChild.textContent);
+    const h = [...document.querySelectorAll("#customizePage .help-head")].find(x => /Words I/.test(x.textContent));
+    return czq(".cz-back").textContent === "Customize" && rows.join() === "Add a word,Import a list" && !!h;
   })());
-  check("...a guest sees no New table card (accounts only)", (() => {
-    const heads = [...document.querySelectorAll("#customizePage .cv-card h3, #customizePage .cv-card-summary")]
-      .map(h => h.firstChild ? h.firstChild.textContent : h.textContent);
-    return heads.includes("Add a word") && heads.includes("Import a list") && !heads.includes("New table");
-  })());
+  check("...a guest sees no New table row (accounts only)", !czq('[data-go="new"]'));
   // Signed in (stub remote): a table just created becomes the target of
   // both Add a word and Import, so its first words land in it.
   {
@@ -2635,7 +2655,10 @@ async function main() {
     cvNs.applyRemote(keep);
   }
   cvNs.setRemote({ addRows() {}, deleteRows() {}, addTable() {}, deleteTable() {} });
-  gear.click(); gear.click(); // reopen so it renders signed-in
+  czOpen(); // reopen so it renders signed-in
+  czGo("words");
+  check("signed in, My words offers New table", !!czq('[data-go="new"]'));
+  czGo("new");
   document.querySelector("#customizePage .cv-new-title").value = "Positions";
   check("New table's Category is a pop-up of the real places: each Vocabulary group, New category… (not Kanji, no Grammar)", (() => {
     const sel = document.querySelector("#customizePage select.cv-new-cat");
@@ -2663,6 +2686,7 @@ async function main() {
   document.querySelector("#customizePage .cv-new-btn").click();
   const newTable = cvNs.customTables().find(t => t.title === "Positions");
   check("...the table is filed under the picked category", !!newTable && newTable.category === "Small Words");
+  check("...and its screen replaces the form: \"‹ My words\" back", czScreen() === "wtable" && czq(".cz-back").textContent === "My words");
   if (newTable) {
     const catField = () => document.querySelector('#customizePage select.cv-cat-input[data-table="' + newTable.id + '"]');
     check("your own table shows its Category, editable", !!catField() && catField().value === "Small Words");
@@ -2690,8 +2714,11 @@ async function main() {
     catField().dispatchEvent(new window.Event("change", { bubbles: true }));
   }
   const tableBtn = kind => document.querySelector('#customizePage .cv-table-btn[data-kind="' + kind + '"]');
-  check("creating a table selects it in Add a word and Import", !!newTable
-    && tableBtn("add").dataset.value === newTable.id && tableBtn("import").dataset.value === newTable.id
+  czBack(); czGo("import");
+  const importTarget = tableBtn("import").dataset.value;
+  czBack(); czGo("add");
+  check("creating a table opens its screen and selects it in Add a word and Import", !!newTable
+    && tableBtn("add").dataset.value === newTable.id && importTarget === newTable.id
     && /Positions/.test(tableBtn("add").textContent) && tableBtn("add").getAttribute("aria-haspopup") === "dialog");
   if (newTable) {
     const sheet = () => document.querySelector(".tpick");
@@ -2701,7 +2728,7 @@ async function main() {
     tableBtn("add").click();
     check("the Table row opens a searchable table sheet", !!sheet() && sheet().querySelector('[role="dialog"][aria-modal="true"]')
       && !!document.querySelector(".tpick-search") && rows().length > 20);
-    check("...your own table sits under its own category, ticked as current", (() => {
+    check("...my own table sits under its own category, ticked as current", (() => {
       const r = rows().find(b => b.dataset.id === newTable.id);
       const list = r && r.closest(".tpick-list");
       return !!r && list.previousElementSibling.textContent === "Small Words" && r.getAttribute("aria-current") === "true"
@@ -2717,7 +2744,6 @@ async function main() {
     type("");
     rows().find(b => b.dataset.id === "1").click();
     check("picking a table closes the sheet and updates only that row", !sheet() && tableBtn("add").dataset.value === "1"
-      && tableBtn("import").dataset.value === newTable.id
       && document.querySelector("#customizePage .cv-add-input").value === "上(うえ), ue, above");
     tableBtn("add").click();
     check("...and it shows under Recent next time", document.querySelector(".tpick-cat").textContent === "Recent"
@@ -2725,10 +2751,13 @@ async function main() {
     type("positions");
     document.querySelector(".tpick-search").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     check("Return in the search picks the first match", !sheet() && tableBtn("add").dataset.value === newTable.id);
+    czBack(); czGo("import");
     tableBtn("import").click();
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     check("Escape closes the sheet without changing anything", !sheet() && tableBtn("import").dataset.value === newTable.id
       && !document.body.classList.contains("tpick-open"));
+    czBack(); czGo("add");
+    document.querySelector("#customizePage .cv-add-input").value = "上(うえ), ue, above";
     document.querySelector("#customizePage .cv-add-btn").click();
     check("...and a word added straight after goes into it", cvNs.customRows().some(r => r.tableId === newTable.id && r.romaji === "ue"));
     check("search shows a word once: raume's row, not its repeat in your own table, naming that table under it (Also in:)", (() => {
@@ -2750,9 +2779,9 @@ async function main() {
     cvNs.deleteTable(newTable.id);
   }
   cvNs.setRemote(null);
-  gear.click(); gear.click();
-
+  // Leaving a pushed screen steps back through history, which lands a tick later.
   gear.click();
+  await new Promise(r => setTimeout(r, 20));
   check("clicking the gear again returns to the vocabulary view", document.getElementById("vocabPage").hidden === false && document.getElementById("customizePage").hidden === true);
 
   console.log("Help page (how this works)");

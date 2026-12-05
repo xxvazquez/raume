@@ -203,20 +203,21 @@ dot on it means something is off its default.
 | **Table rings**     | A small ring on each Vocabulary table's row: known green, tricky amber, learning pale green, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
 | **Hide a row**      | Hold the row, then **Hide row**; **Show all** brings them back                       |
-| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; **Show** on Customize brings it back. Flashcards aren't affected (that's Pause table) |
+| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Flashcards aren't affected (that's Pause table) |
 | **Undo**            | Hiding, pausing or deleting shows **Undo** at the bottom for a few seconds           |
 | **Icon names**      | Point at an icon-only button, or touch and hold it, to see its name                  |
 
-**Customize** (the sliders icon; on a phone, the account menu):
+**Customize** (the sliders icon; on a phone, the account menu) is three
+screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 
-|                        |                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| **Icon and colour**    | About 165 icons or my own upload, and nine muted colours. Also from ⋯ › **Choose icon…** |
-| **Name and order**     | Rename any table; drag the grip (or ↑ / ↓) to reorder tables and categories. Tables run A–Z within each category until I move one. Practice › Library follows the same order |
-| **Add a word**         | To any table. The **Table** picker searches by name or category, recent picks on top |
-| **Import a list**      | Paste text or a `.csv` / `.txt`, one word per line (below). Rows that don't parse are listed with the reason |
-| **New table**          | Needs an account. Its **Category** is a Vocabulary category or a new one I name   |
-| **Words you've added** | Search, sort, edit or delete my words (on a phone, swipe left). Deleting a word has **Undo**; deleting a table asks first |
+|                      |                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| **A table**          | Tap it for its **Name**, **Icon and colour** (about 165 icons or my own upload, nine muted colours), **Show in Vocabulary** and **Restore original** |
+| **Order**            | **Edit**, then drag a grip (or ↑ / ↓) to move a table or a category; **Done** ends it. Tables run A–Z until I move one; Practice › Library follows |
+| **Add a word**       | To any table. The **Table** picker searches by name or category, recent picks on top |
+| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). Rows that don't parse are listed with the reason |
+| **New table**        | Needs an account. Its **Category** is a Vocabulary category or a new one I name      |
+| **Words I've added** | Each table holding my words; tap one to search them, a word to edit or delete it (or swipe it left). Deleting a word has **Undo**; deleting a table asks first |
 
 ```
 帰(かえ)る,kaeru,to return
@@ -315,7 +316,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 The **account button** (the person icon; its dot is **green** when synced,
 **amber** when something is waiting) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
-**Sign out** — plus, on a phone, **Customize tables**, **Help** and
+**Sign out** — plus, on a phone, **Customize**, **Help** and
 **Appearance**. Sign out asks first if something hasn't synced.
 
 <sub>[↑ Contents](#contents)</sub>
