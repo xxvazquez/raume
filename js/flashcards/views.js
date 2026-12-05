@@ -123,7 +123,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Learned</span><span class="help-desc">Words I’ve studied at least once. A word in two tables is one word.</span></li>' +
       '<li><span class="help-term">Mastered</span><span class="help-desc">Words whose meaning I’ll likely still recall in three weeks; a miss takes one back.</span></li>' +
       '<li><span class="help-term">Still to learn</span><span class="help-desc">Words I haven’t studied yet.</span></li>' +
-      '<li><span class="help-term">Today’s practice</span><span class="help-desc">Words practised today, of those due today and the day’s new words. Continue studies the rest.</span></li>' +
+      '<li><span class="help-term">Today’s practice</span><span class="help-desc">Words practised today, of those due today and the day’s new words. Continue, or a tap on the card, studies the rest.</span></li>' +
       '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied anything — a review, kana, a puzzle or game — whatever tables are chosen.</span></li>' +
       '<li><span class="help-term">Words each day</span><span class="help-desc">This week’s bars beside last week’s, and the last 30 days as squares: each word once a day.</span></li>' +
       '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
