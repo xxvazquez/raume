@@ -7095,6 +7095,10 @@ mark.fc-diff-co {
    verdict mark and a count: missed on wrong's pale wash in its deep shade,
    right on the rating tiles' grey. */
 .fc-session-done { align-items: stretch; text-align: left; color: var(--muted); }
+/* A review card is one question, so it stays narrow; the wrap-up is a
+   grid of words, so on a wide window it takes the room and the tiles
+   reflow into more columns instead of rows to scroll through. */
+@media (min-width: 900px) { .fc-session-done { max-width: 880px; } }
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
 /* Done as every sheet's Done (the word panel's, Words from's): a plain word
    in the tint at 600, 44pt to a finger. */

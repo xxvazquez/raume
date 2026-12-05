@@ -1939,7 +1939,9 @@ sheets closes at the foot of one and reopens under the repeated header.
 
 **The session wrap-up** (`shared.sessionSummaryHtml`, for word sessions and
 Kana alike) is the session's own words, not a dashboard: the review card's
-white card, lead-aligned, in three layers. **The score**: Done at its top
+white card, lead-aligned, in three layers -- 560px like the card on a
+phone or narrow window, 880px from 900px up so the word grid reflows into
+more columns instead of making me scroll. **The score**: Done at its top
 right (a plain word in the tint); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
 cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
