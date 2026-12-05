@@ -4065,8 +4065,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     bindControls(panel);
     var notes = document.getElementById("fcXwNotes");
     if (notes) {
+      // The pad grows with its text rather than scrolling inside itself:
+      // a line more each time it overflows (rows, as CSP allows no inline
+      // height).
+      var fitNotes = function () {
+        notes.rows = 3;
+        while (notes.scrollHeight > notes.clientHeight && notes.rows < 100) notes.rows++;
+      };
       notes.value = state.notes;
-      notes.addEventListener("input", function () { state.notes = notes.value; });
+      fitNotes();
+      notes.addEventListener("input", function () { state.notes = notes.value; fitNotes(); });
     }
     panel.querySelectorAll(".fc-ws-note").forEach(function (field) {
       field.addEventListener("input", function () { state.wsNotes[field.dataset.i] = field.value; });

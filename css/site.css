@@ -5699,7 +5699,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    one very long one); rows are compact, the number a quiet tabular column
    the text hangs from. */
 .fc-xw-clues {
-  flex: 1 1 300px; min-width: 0; max-width: 620px;
+  flex: 1 1 300px; min-width: 0;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start;
   /* Never stretched to a taller neighbour: each card stays its own height. */
   align-content: start;
@@ -8271,12 +8271,13 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
    squares. */
 .fc-xw-puzzle-ws { grid-template-areas: "grid" "clues" "notes"; }
 .fc-xw-puzzle-arroword { grid-template-areas: "current" "grid" "clues" "notes"; }
-/* Notes: a "Notes" list header over a plain white card. Stacked, a modest
-   fixed height; beside the lists it fills whatever the grid leaves free
-   below it, so neither column ends in a blank stretch of ground. */
+/* Notes: a "Notes" list header over a plain white card, three lines tall
+   to start and growing with what I write (crosswords.js) -- never a big
+   empty white box waiting to be filled. */
 .fc-xw-notes { grid-area: notes; display: flex; flex-direction: column; min-width: 0; }
 .fc-xw-notes-pad {
-  box-sizing: border-box; width: 100%; height: 200px; margin: 0; padding: 12px 16px;
+  box-sizing: border-box; width: 100%; min-height: calc(var(--fs-nav) * 1.5 * 3 + 24px); margin: 0; padding: 12px 16px;
+  overflow: hidden;
   border: 0; border-radius: var(--radius-card); background: var(--paper); color: var(--ink);
   font: 400 var(--fs-nav)/1.5 var(--font-ui); resize: none; caret-color: var(--section);
 }
@@ -8299,19 +8300,20 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
     grid-area: main; align-self: stretch; min-width: 0;
     display: flex; flex-direction: column; gap: 16px;
   }
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-notes { flex: 1 1 auto; }
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-notes-pad { flex: 1 1 auto; height: auto; min-height: 160px; }
   .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap .fc-xw-grid { margin: 0; }
+  /* Beside the grid the lists stop at a readable width; stacked under it
+     they run the grid card's full width, edges lined up. */
+  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-clues { max-width: 620px; }
   /* A word search has no clue bar: grid and list share one row, the
      grid's card dropped by a list header's height so its top lines up
      with the list's card beside it. */
   .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) { grid-template-rows: auto; grid-template-areas: "main clues"; }
   .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap { margin-top: calc(var(--fs-small) * 1.3 + 6px); }
   /* An arroword has no lists: its notes take the lists' place, under the
-     clue bar and as tall as the grid. */
+     clue bar. */
   .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) { grid-template-areas: "grid current" "grid notes"; }
   .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) > .fc-xw-main { display: contents; }
-  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) .fc-xw-notes { align-self: stretch; }
+  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) .fc-xw-notes { align-self: start; }
   /* The grid's column sizes to its cells' intrinsic width, which ignores
      their 40px flex basis -- give them the width outright (they still shrink
      if a very wide grid needs it). */

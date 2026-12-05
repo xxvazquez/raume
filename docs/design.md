@@ -1719,11 +1719,11 @@ watermelon") and the Across / Down cards beside it, so the whole puzzle is in
 view without scrolling; narrower, the clue bar sits above a full-width grid
 and the lists below. Wide, a **notes pad** (`.fc-xw-notes`) sits under the grid, the two
 sharing one column (`.fc-xw-main`) beside the lists: a "Notes" list header
-over a plain white `--radius-card` textarea that fills whatever height the
-grid leaves free beside the lists (160px at least), so neither column ends
-in a blank stretch of ground; no border, no Save, section-tone caret. An
-arroword, which has no lists there, puts it under the clue bar instead, as
-tall as the grid; a stacked puzzle gives it a modest 200px under the lists. It belongs to the puzzle (blank on New
+over a plain white `--radius-card` textarea, three lines tall to start and
+growing with what I write (never a big empty box); no border, no Save,
+section-tone caret. An arroword, which has no lists there, puts it under
+the clue bar instead; a stacked puzzle puts it under the lists, which then
+run the grid card's full width. It belongs to the puzzle (blank on New
 puzzle) and isn't on a phone or in print. **Arroword squares** are 56px on screen where
 there's room, the clue text in them 11px (iOS's smallest size), at most
 three lines, and the letters 20px. A long clue shows a shorter form in its
