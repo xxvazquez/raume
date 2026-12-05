@@ -4468,6 +4468,12 @@ async function main() {
       && vi.checkAnswer(cook, "en-ro", "ryouri shimasu")
       && !vi.checkAnswer(plain, "en-ro", "o " + plain.romajiDisplay.split(" / ")[0]);
   })());
+  check("an English accent doesn't matter (cafe answers 喫茶店's café), but a romaji macron still does", (() => {
+    const vi = window.RaumeStudy.flashcards.vocabIndex, idx = vi.getVocabIndex();
+    const cafe = idx.v0809, granny = Object.values(idx).find(e => e.romajiDisplay === "obāsan");
+    return !!cafe && vi.checkAnswer(cafe, "jp-en", "cafe") && vi.checkAnswer(cafe, "jp-en", "café")
+      && (!granny || !vi.checkAnswer(granny, "jp-ro", "obasan"));
+  })());
   check("Answer in kana: English → Romaji takes the reading in kana, typed straight or turned from romaji, and reveals it in kana; Japanese → Romaji stays romaji", (() => {
     const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex;
     const entries = Object.values(vi.getVocabIndex());

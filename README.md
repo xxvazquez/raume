@@ -389,7 +389,7 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - Long vowels can be typed any way (`kōhī`, `koohii`, `kouhii`) but not left
   out: `obasan` (aunt) isn't `obāsan` (grandmother).
 - Apostrophes, hyphens, spaces and curly quotes don't matter (`kin'en` /
-  `kinen`, `deep fry` / `deep-fry`).
+  `kinen`, `deep fry` / `deep-fry`), nor an English accent (`cafe` / `café`).
 - A Japanese keyboard's spellings count — `tu`, `si`, `sya`, `cch`, `nn`,
   `m` before b / p — and the particles は / へ / を take `ha` / `he` / `wo`.
 - Its full-width letters and digits (`ｔａｂｅ`, `３`) count as plain ones,

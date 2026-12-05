@@ -44,6 +44,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // The ~ in an English meaning marks where the word goes ("that ~",
     // "~ language") -- a placeholder to read, never to type.
     if (!romaji) v = v.replace(/[~〜～]/g, " ").replace(/\s+/g, " ").trim();
+    // An English accent is spelling, not meaning: "cafe" is café. (Romaji
+    // keeps its macrons -- there they're the long vowel.)
+    if (!romaji) v = v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
     if (romaji) {
       // Apostrophes, hyphens and word breaks are spelling conventions, not
       // the reading: kin'en / kinen, shabu-shabu / shabu shabu all count.
