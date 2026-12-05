@@ -24,8 +24,8 @@ consistency, simplicity, precision) in five rules every screen keeps:
 Section colours and the Practice segmented control stay as they are.
 Changes are incremental: the existing tokens used consistently, no broad
 redesigns. The materials today are the iOS 26 generation's -- a grey
-grouped ground, white borderless cards (20px, `--radius-card`) sitting
-directly on it, hairlines between rows (inset at the text, running to the
+grouped ground, white borderless cards sitting directly on it (a list
+card 14px, `--radius-list`; a content card 20px, `--radius-card`), hairlines between rows (inset at the text, running to the
 card's trailing edge; an open table's title, header and row lines share one
 inset, so they start and stop together; a highlighted row, such as the
 current crossword clue, hides the hairlines on both sides so it reads as one
@@ -34,6 +34,32 @@ colour), rounded rectangle controls, and floating chrome (the sticky
 search band, sheets, ⋯ menus) in translucent glass. Calm, not washed out.
 This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
+
+**The one list.** Every inset-grouped list in raume -- the Vocabulary and
+Kanji homes, Library, Settings, both Helps, the Puzzles / Games setups,
+Customize, Notes, the Dashboard's Stats link and every sheet -- is drawn
+from one set of tokens in `:root`, so a list anywhere matches every other:
+
+| Part                   | Token                                   | Value              |
+| ---------------------- | --------------------------------------- | ------------------ |
+| Card corner            | `--radius-list`                         | 14px               |
+| Row height             | `--row-h`                               | 44px               |
+| Leading / trailing     | `--row-pad`                             | 16px               |
+| Row title / subtitle   | `--fs-row` / `--fs-row-sub`             | 15px / 13px        |
+| Tile, gap to its title | `--row-tile` / `--row-gap`              | 28px / 12px        |
+| Hairline inset         | `--row-pad`, or `--row-inset` past a tile | 16px / 56px      |
+| Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
+| Between groups         | `--list-gap`                            | 22px               |
+
+New lists use the shared classes -- `.list-head` over a `.list` card of
+`.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
+trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
+`.list-action` for a word that acts inside a row (Add, Pause: the tint at the
+row's size, no capsule). Older lists keep their own class names but draw
+every value from the same tokens. A content card (a chart, the review card,
+a game's card, the kana chart) keeps `--radius-card` and pads its content
+with `--card-pad`, the rows' own inset, so every left edge lines up. A
+screen's one action is every `.fc-btn-primary`: 40pt, as wide as its word.
 
 ## Type
 
@@ -53,9 +79,10 @@ and fixed glyphs keep their size, as iOS's do.
 - **The logo** (`brand/`): the raume mark -- Fuji, the sun, a cloud and a
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
   lockup tops the desktop / iPad landscape sidebar and the iPad portrait
-  masthead (32px tall), the vertical one
-  sits at the foot of Help over the version (96px); the phone has no
-  wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
+  masthead (32px tall) and heads every printed page and Save as PDF
+  worksheet; the vertical one (`.brand-lockup`, 96px) sits at the foot of
+  Help over the version and over the sign-in screen and sheet; the phone has
+  no wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
   #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
   white is the home-screen icon and favicon (`brand/logo.png` → `icons/`). It is
   the brand mark, the one picture in raume; nothing else borrows from it.
@@ -506,7 +533,7 @@ tone wherever it appears (a vocab heading, the *Jump to a table* list, Practice
 and Help.
 
 - **The reference pages are an iOS inset-grouped list.** One grey ground
-  (`--group-ground`) behind the page and white `--radius-card` cards sitting
+  (`--group-ground`) behind the page and white `--radius-list` cards sitting
   directly on it — no borders, no coloured
   bars, no rules under headings, no box inside a box. A run of collapsed tables
   is ONE card of list cells (inset hairline between them, the disclosure
@@ -531,7 +558,7 @@ and Help.
   table is in; the rest of the row stays neutral. **The same `--tile` hues
   are raume's iOS-style accent family elsewhere** (2026-09-28: iOS
   uses colour with purpose, raume read too white), always as identity, never
-  decoration: each Dashboard card title leads with a 24px tile
+  decoration: each Dashboard card title leads with the list rows' 28px tile
   (`.fc-title-tile` — Card progress slate, Reviews this week blue, Due next 7
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
   Missed today and Leeches clay, Words to review green); a stat's small
@@ -851,16 +878,14 @@ and Help.
     the section tone, never an inset ring the card's corners would cut),
     then **Start** as the primary button, as wide as its word, and a
     Stats row. Start stays in its place on a phone too, anchored under the
-    settings it starts (no floating glass copy over the rows). From
-    760px wide (iPad) the setup is two equal columns under the segment bar,
-    like the Kana tab — the puzzle / game list on the left; Words, Start and
-    Stats on the right — so the whole setup is in view and no half of the
-    screen sits empty; narrower, one 560px column. The 640px game boards centre in
+    settings it starts (no floating glass copy over the rows). One
+    column at every width, the same column as Settings and Library — a
+    list never splits into side-by-side halves. The 640px game boards centre in
     Practice's column under the full-width toolbar. Never a
     row of pills over the content (2026-09-28).
   - **Options sheet** (`.options-sheet`, opened by the sticky bar's `.options-btn`):
     an inset-grouped list on `--group-ground` — 13px sentence-case group headers
-    (Show / Study), white `--radius-card` cards of 44px rows with inset hairlines, switches
+    (Show / Study), white `--radius-list` cards of 44px rows with inset hairlines, switches
     at the trailing edge, plain tint-text action rows, and the folded On the rows
     legend. A 320px popover under the button on a wide screen (no title,
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
@@ -923,7 +948,9 @@ and Help.
   cards, tables, the review card) stay solid. The search bar's blur sits on a
   `::before` layer: backdrop-filter on the bar itself would become the
   containing block for its `position: fixed` bottom sheets. Radii, one token per
-  kind of thing: cards 20px (`--radius-card`), menus 22px (`--radius-menu`),
+  kind of thing: list cards 14px (`--radius-list`, so a one-row card never
+  reads as a capsule), content cards 20px (`--radius-card`), menus 22px
+  (`--radius-menu`),
   sheet tops 30px (`--radius-sheet`). **No pills, ever**: every button, chip,
   badge, segmented control, tab bar and search field is a rounded
   rectangle whose corner follows its height -- a 50pt control 12px
@@ -1425,8 +1452,9 @@ and Help.
   words), the fold chevron trailing. Its tables are one inset-grouped
   card (rows back to back, an inset hairline from the title, corners on the
   first and last row only), as on the reference pages — not a stack of
-  separate cards. A table row is tile, name over "N / M", then Add / Pause as
-  plain tint text and the disclosure chevron trailing; **Add all N remaining
+  separate cards. A table row is the Vocabulary page's own row -- tile, name,
+  then "N / M" as its quiet value, its action word (Add / Pause / Resume /
+  Restore, `.list-action`) and the disclosure chevron trailing, 44pt; **Add all N remaining
   tables** is the card's last row, a tint action row — never a button
   floating on the ground. Its word rows show kanji with their furigana, as everywhere
   in the app; the Japanese line is set tall enough for a reading (34px, rt at
@@ -1514,7 +1542,7 @@ library" below).
 
 The whole Practice page follows the iOS rules the reference pages do: it sits
 on the grey ground (`.page-flashcards` → `--group-ground`, the same as
-`.page-vocab`), every group is a **white `--radius-card` card straight on the
+`.page-vocab`), every group is a **white `--radius-list` card straight on the
 ground — no border, no shadow, no coloured edge bar**, and rows inside a card are
 separated by inset hairlines (`--row-line`). The five sub-tabs are the shared segmented
 control (see "Controls library"), full width on a phone. The dashboard has to
@@ -1557,7 +1585,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
 - **My learning** (`.fc-home`): the Dashboard's own cards (`.fc-viz-card`,
-  each titled with `.fc-viz-title` and its 24px tile), 16px apart, colour
+  each titled with `.fc-viz-title` and the list rows' 28px tile), 16px apart, colour
   only in the tiles, numbers, ring and charts (a tinted card faded into the
   grey).
   A header row: "My learning" (`--fs-page-title`) over a grey line naming
@@ -1575,16 +1603,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   its hue, grey "of 480 words", a thin bar of its share in its hue. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
-- **Row 2, Today's practice** — built as a fourth word count, with
-  the same parts and sizes as Learned / Mastered / Still to learn: a purple
-  title tile with a sun glyph, the title's grey note trailing it ("8 to go ·
-  about 3 min"), the number practised over "of 14 practised", and the bar
-  of that same share in the tile hue; **Continue** (the global tinted
-  primary) beside the number. The whole card is a bigger target for
-  Continue. On a phone it's a word-count row: the number trailing the
-  title, the bar under, then the note with Continue. Not started reads
-  "0 of 14" on an empty bar; nothing due: "All done · more tomorrow", the
-  same figures and bar, no button;
+- **Row 2, Today's practice** — titled like its neighbours (a purple
+  tile); under it an 88px ring in the section lilac on a 20% track,
+  "15/38" + "practised" inside, beside the streak's own voice: the number
+  at 28px + "still due" (or "new words to start"), "About 8 minutes · from
+  Class and Food" in grey, and **Continue** under that (the tinted primary,
+  as wide as its word) -- one layout at every width. Nothing due: "All
+  done for today · More come back tomorrow", no button;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number at
   28px), "Longest run: 15 days", this week as seven day squares
@@ -1664,8 +1689,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 **Library**: the category name is a quiet label on the ground above its cards
 (section tone, no rule beneath, an iOS section chevron at the end — right when
 folded, down when open — with a 44px tap area); each table is one
-white card — a header row (chevron, icon tile, the name over a quiet "N / M"
-subtitle, table actions; the name wraps rather than truncating) over its words
+row of its category's card — tile, name (it wraps rather than truncating), a
+quiet "N / M" value, the action word and the chevron — over its words
 as hairline rows of two lines: the kanji with its romaji small and faint
 beside it, the English under them. Secondary buttons everywhere (`.fc-btn`)
 are white rounded buttons with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s

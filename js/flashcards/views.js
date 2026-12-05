@@ -36,40 +36,32 @@ window.RaumeStudy.flashcards.views = (function () {
   // the vocab modules since it's a tiny, self-contained bit of markup.
   var CHEVRON_ICON = window.RaumeStudy.shared.chevron("down");
 
-  // The per-table Manage actions. Each carries a full label ("Pause table")
-  // and a short one ("Pause") -- a phone shows the short word, never a bare
-  // icon (no hover there to explain one), and it still leaves the table
-  // name room. The icon stays in the markup for anything that wants it.
-  var SVG_OPEN = '<svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  // The per-table Library actions: the row shows its short word ("Pause")
+  // in the tint, as every in-row action; the full label names it for
+  // iconTips and a screen reader.
   var TABLE_ACTIONS = {
     "add-table": {
       label: "Add table", short: "Add",
-      title: "Adds every word in this table to your flashcards (skips any row you’ve hidden on the vocabulary page)",
-      icon: SVG_OPEN + '<path d="M9 4v10M4 9h10"/></svg>'
+      title: "Adds every word in this table to your flashcards (skips any row you’ve hidden on the vocabulary page)"
     },
     "remove-table": {
       label: "Pause table", short: "Pause",
-      title: "Pause the whole table — its cards keep every bit of their progress and drop out of review until you resume it",
-      icon: SVG_OPEN + '<path d="M6 4v10M12 4v10"/></svg>'
+      title: "Pause the whole table — its cards keep every bit of their progress and drop out of review until you resume it"
     },
     "resume-table": {
       label: "Resume table", short: "Resume",
-      title: "Resume this table — every card picks up its own progress exactly where it left off",
-      icon: SVG_OPEN + '<path d="M3 9a6 6 0 1 1 1.8 4.3M3 13V9h4"/></svg>'
+      title: "Resume this table — every card picks up its own progress exactly where it left off"
     },
     "restore-table": {
       label: "Restore table", short: "Restore",
-      title: "Un-pause every individually paused word in this table, progress intact",
-      icon: SVG_OPEN + '<path d="M3 9a6 6 0 1 1 1.8 4.3M3 13V9h4"/></svg>'
+      title: "Un-pause every individually paused word in this table, progress intact"
     }
   };
   function tableActionBtn(action, tableId) {
     var a = TABLE_ACTIONS[action];
     return '<button type="button" class="fc-btn fc-btn-tableaction" data-table-action="' + action +
       '" data-table-id="' + tableId + '" title="' + esc(a.title) + '" aria-label="' + esc(a.label) + '">' +
-      '<span class="fc-btn-ic" aria-hidden="true">' + a.icon + '</span>' +
-      '<span class="fc-btn-tx">' + a.label + '</span>' +
-      '<span class="fc-btn-tx-short" aria-hidden="true">' + a.short + '</span></button>';
+      a.short + '</button>';
   }
 
   // Same iOS list as the masthead Help page: a small grey header over a
@@ -81,7 +73,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Add</span><span class="help-desc">A whole table from Library, or single words from Library or a search result.</span></li>' +
       '<li><span class="help-term">Pause</span><span class="help-desc">Stops reviews but keeps all progress. Paused words collect under Archived.</span></li>' +
-      '<li><span class="help-term">Pause table</span><span class="help-desc">Under My flashcards, the whole table sleeps; Resume brings every card back as it was.</span></li>' +
+      '<li><span class="help-term">Pause a table</span><span class="help-desc">Under My flashcards, Pause on its row sends the whole table to sleep; Resume brings every card back as it was.</span></li>' +
       '<li><span class="help-term">Undo</span><span class="help-desc">Right after a pause, Undo at the bottom takes it back.</span></li>' +
       '<li><span class="help-term">Swipe a word</span><span class="help-desc">On a phone, swipe a Library word left to Pause, Add or Restore it.</span></li>' +
       '<li><span class="help-term">Nothing is deleted</span><span class="help-desc">Scheduling and review history are kept for good.</span></li>' +
@@ -123,7 +115,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Learned</span><span class="help-desc">Words I’ve studied at least once. A word in two tables is one word.</span></li>' +
       '<li><span class="help-term">Mastered</span><span class="help-desc">Words whose meaning I’ll likely still recall in three weeks; a miss takes one back.</span></li>' +
       '<li><span class="help-term">Still to learn</span><span class="help-desc">Words I haven’t studied yet.</span></li>' +
-      '<li><span class="help-term">Today’s practice</span><span class="help-desc">Words practised today, of those due today and the day’s new words. Continue, or a tap on the card, studies the rest.</span></li>' +
+      '<li><span class="help-term">Today’s practice</span><span class="help-desc">Words practised today, of those due today and the day’s new words. Continue studies the rest.</span></li>' +
       '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied anything — a review, kana, a puzzle or game — whatever tables are chosen.</span></li>' +
       '<li><span class="help-term">Words each day</span><span class="help-desc">This week’s bars beside last week’s, and the last 30 days as squares: each word once a day.</span></li>' +
       '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
@@ -331,10 +323,11 @@ window.RaumeStudy.flashcards.views = (function () {
             // The disclosure chevron trails the row (after the actions), as
             // on the reference pages and everywhere else in iOS.
             '<button type="button" class="fc-manage-table-toggle" data-table-id="' + tableId + '" aria-expanded="' + expanded + '" aria-label="' + (expanded ? "Collapse" : "Expand") + " " + esc(displayTitle) + '">' + CHEVRON_ICON + "</button>" +
-            // Title over its count, iOS list-row style: the name gets the whole
-            // width (and may wrap) instead of being cut off beside "0 / 19".
-            '<span class="fc-manage-table-label">' + iconHtml + '<span class="fc-manage-table-text"><span class="fc-manage-table-title">' + esc(displayTitle) + '</span>' +
-            progressHtml + "</span></span>";
+            // One list row, as on the Vocabulary page: tile, name (it wraps
+            // rather than truncating), then "3 / 19" as the row's quiet value,
+            // its action word and the chevron.
+            '<span class="fc-manage-table-label">' + iconHtml + '<span class="fc-manage-table-title">' + esc(displayTitle) + '</span></span>' +
+            progressHtml;
           // Table-level actions per filter. A paused table (only ever shown
           // under "all") gets just Resume. Otherwise "all" is for adding: Add
           // table until it's full, then nothing -- never Pause in Add's place,
@@ -409,26 +402,22 @@ window.RaumeStudy.flashcards.views = (function () {
   var VOCAB_ACTIONS = {
     add: {
       label: "Add",
-      title: "Add this word to your flashcards",
-      icon: SVG_OPEN + '<path d="M9 4v10M4 9h10"/></svg>'
+      title: "Add this word to your flashcards"
     },
     remove: {
       label: "Pause",
-      title: "Keeps its progress — add it back anytime to pick up where you left off",
-      icon: SVG_OPEN + '<path d="M6 4v10M12 4v10"/></svg>'
+      title: "Keeps its progress — add it back anytime to pick up where you left off"
     },
     restore: {
       label: "Restore",
-      title: "Resumes reviewing this word with its previous progress intact",
-      icon: SVG_OPEN + '<path d="M3 9a6 6 0 1 1 1.8 4.3M3 13V9h4"/></svg>'
+      title: "Resumes reviewing this word with its previous progress intact"
     }
   };
   function vocabActionBtn(action, vocabId) {
     var a = VOCAB_ACTIONS[action];
     return '<button type="button" class="fc-btn fc-btn-vocabaction" data-action="' + action +
       '" data-vocab-id="' + esc(vocabId) + '" title="' + esc(a.title) + '" aria-label="' + esc(a.label) + '">' +
-      '<span class="fc-btn-ic" aria-hidden="true">' + a.icon + '</span>' +
-      '<span class="fc-btn-tx">' + a.label + '</span></button>';
+      a.label + '</button>';
   }
   function manageActionsFor(vocabId, state) {
     if (state === "active") return vocabActionBtn("remove", vocabId);
@@ -446,10 +435,11 @@ window.RaumeStudy.flashcards.views = (function () {
   // so a stalled connection ends in a clear message instead of silence.
   var VOCAB_ACTION_PENDING = { add: "Adding…", remove: "Pausing…", restore: "Restoring…" };
   async function runVocabAction(action, vocabId, btn) {
-    var label = btn && btn.querySelector(".fc-btn-tx");
-    var originalLabel = label ? label.textContent : "";
-    if (btn) btn.disabled = true;
-    if (label) label.textContent = VOCAB_ACTION_PENDING[action] || "Working…";
+    var originalLabel = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = VOCAB_ACTION_PENDING[action] || "Working…";
+    }
     try {
       var change = action === "remove" ? archiveVocab(vocabId) : addVocab(vocabId);
       await withTimeout(change, "update");
@@ -467,7 +457,7 @@ window.RaumeStudy.flashcards.views = (function () {
       }
     } catch (e) {
       if (btn) btn.disabled = false;
-      if (label) label.textContent = originalLabel;
+      if (btn) btn.textContent = originalLabel;
       window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   }

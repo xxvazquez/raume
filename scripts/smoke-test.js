@@ -1053,7 +1053,7 @@ async function main() {
   check("category labels aren't ALL-CAPS in some places and Title Case in others", (() => {
     // the two that used to be uppercase eyebrows now match the headings
     return [".tindex-cat-name", ".help-head"].every(sel => {
-      const r = allCssRules.find(x => x.selectorText === sel);
+      const r = allCssRules.find(x => (x.selectorText || "").split(/,\s*/).includes(sel));
       return r && r.style.textTransform !== "uppercase";
     });
   })());
@@ -3697,9 +3697,11 @@ async function main() {
     firstManageTable.querySelector('[data-table-action="add-table"]') &&
     !firstManageTable.querySelector('[data-table-action="remove-table"]') &&
     !firstManageTable.querySelector('.fc-manage-table-actions .fc-btn[disabled]'));
-  check("each table action carries both a text label and an icon (CSS drops the label to icon-only when narrow)", (() => {
+  check("each table action is one plain word in the row (Add), named in full for iconTips (Add table), with its count as the row's value", (() => {
     const b = firstManageTable.querySelector('.fc-manage-table-actions .fc-btn-tableaction');
-    return b && b.querySelector('.fc-btn-tx') && b.querySelector('.fc-btn-ic svg') && b.getAttribute('aria-label') === 'Add table';
+    const head = firstManageTable.querySelector('.fc-manage-table-head');
+    return b && b.textContent === 'Add' && !b.querySelector('svg') && b.getAttribute('aria-label') === 'Add table'
+      && head.querySelector(':scope > .fc-manage-table-progress') && !head.querySelector('.fc-manage-table-label .fc-manage-table-progress');
   })());
   check("a multi-table category offers 'Add all'", !!document.querySelector('#fcPanelManage [data-cat-action="add-cat"]'));
 
@@ -3771,11 +3773,10 @@ async function main() {
   check("clicking the toggle expands just that table", !document.querySelector("#fcPanelManage .fc-manage-table").classList.contains("fc-manage-table-collapsed"));
   const firstAddBtn = document.querySelector('#fcPanelManage [data-action="add"]');
   check("Manage lists addable vocabulary in guest mode too", !!firstAddBtn);
-  check("per-word actions are icon + label buttons (label drops to icon-only on a phone), aria-labelled", () => {
+  check("per-word actions are one plain word, as the table's, aria-labelled", () => {
     const btn = document.querySelector('#fcPanelManage .fc-manage-row [data-action]');
-    return !!btn && btn.classList.contains("fc-btn-vocabaction")
-      && !!btn.querySelector(".fc-btn-ic svg") && !!btn.querySelector(".fc-btn-tx")
-      && /^(Add|Pause|Restore)$/.test(btn.getAttribute("aria-label") || "");
+    return !!btn && btn.classList.contains("fc-btn-vocabaction") && !btn.querySelector("svg")
+      && /^(Add|Pause|Restore)$/.test(btn.textContent) && btn.textContent === btn.getAttribute("aria-label");
   });
   check("Library word rows show kanji with their furigana, on a line set tall enough for it in every row (aligned columns)", () => {
     const jps = [...document.querySelectorAll("#fcPanelManage .fc-manage-row .fc-jp")];
@@ -3791,7 +3792,7 @@ async function main() {
   });
   firstAddBtn.click();
   check("tapping Add shows it at once -- the button reads Adding… and disables while the change is saved",
-    firstAddBtn.disabled === true && firstAddBtn.querySelector(".fc-btn-tx").textContent === "Adding…");
+    firstAddBtn.disabled === true && firstAddBtn.textContent === "Adding…");
   await flush();
   fcStats();
   const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
@@ -4273,21 +4274,13 @@ async function main() {
         && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
     })());
-    check("Today's practice is a fourth word count: practised of the day's words, a bar of the same share, what's left and about how long", (() => {
-      const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("svg.fc-bar[role=img]");
-      return !!bar && /^\d+ of \d+ practised today$/.test(bar.getAttribute("aria-label")) && !card.querySelector(".fc-home-ring")
-        && /^\d+of \d+ practised$/.test(card.querySelector(".fc-today-figures").textContent)
-        && /^\d+ to go · about \d+ min$/.test(card.querySelector(".fc-today-note").textContent)
+    check("Today's practice: a ring read out as practised of the day's words, the words still due and about how long", (() => {
+      const card = dashPanel.querySelector(".fc-home-today"), svg = card && card.querySelector(".fc-home-ring svg[role=img]");
+      return !!svg && /^\d+ of \d+ practised today$/.test(svg.getAttribute("aria-label"))
+        && /practised$/.test(card.querySelector(".fc-home-ring-text").textContent)
+        && /^(\d+still due|\d+new words? to start)$/.test(card.querySelector(".fc-home-due").textContent)
+        && /^About \d+ minutes? · from .+$/.test(card.querySelector(".fc-home-today-text .fc-home-sub").textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
-    })());
-    check("...and a tap anywhere on it is Continue", (() => {
-      const card = dashPanel.querySelector(".fc-home-today"), btn = document.getElementById("fcStudyNow");
-      // Caught on the way down, so no session starts here.
-      let hit = false; const h = e => { if (e.target === btn) { hit = true; e.stopPropagation(); } };
-      dashPanel.addEventListener("click", h, true);
-      card.querySelector(".fc-today-note").click();
-      dashPanel.removeEventListener("click", h, true);
-      return hit && card.classList.contains("fc-home-today-go");
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
@@ -5100,18 +5093,17 @@ async function main() {
     fcStore.setDashTables([]);
     F.setActiveTab("dashboard");
     F.render();
-    const label = (document.querySelector("#fcPanelDashboard .fc-home-today svg.fc-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
+    const label = (document.querySelector("#fcPanelDashboard .fc-home-ring svg") || { getAttribute: () => "" }).getAttribute("aria-label");
     const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
     check("Today's practice counts words: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
-      && /^5 to go/.test(document.querySelector("#fcPanelDashboard .fc-today-note").textContent) && c.cards.r1b.due === far);
+      && document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "5still due" && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
     F.render();
-    check("nothing due: All done, more tomorrow, the same figures and bar, and no Continue",
-      document.querySelector("#fcPanelDashboard .fc-today-note").textContent === "All done · more tomorrow"
-      && !!document.querySelector("#fcPanelDashboard .fc-today-figures") && !document.getElementById("fcStudyNow")
-      && !document.querySelector("#fcPanelDashboard .fc-home-today-go"));
+    check("nothing due: All done for today, More come back tomorrow, and no Continue",
+      document.querySelector("#fcPanelDashboard .fc-home-due").textContent === "All done for today"
+      && /More come back tomorrow/.test(document.querySelector("#fcPanelDashboard .fc-home-today").textContent) && !document.getElementById("fcStudyNow"));
     idx[twin[1]].wordKey = twinKey;
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();

@@ -152,7 +152,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wordStatHtml(WORD_STATS[0], words.learned, words.total) +
       wordStatHtml(WORD_STATS[1], words.mastered, words.total) +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
-      todayCardHtml(now, today) +
+      todayCardHtml(now, today, words.learned > 0) +
       '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
       monthHtml(now, counts) +
       // Nothing missed today, no leeches: no card at all -- an empty card
@@ -164,9 +164,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       "</div>";
     var btn = document.getElementById("fcStudyNow");
     if (btn) btn.addEventListener("click", startSession);
-    // The whole Today's practice card is a bigger target for Continue.
-    var todayCard = btn && btn.closest(".fc-home-today");
-    if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target)) btn.click(); });
     var pick = document.getElementById("fcDashTables");
     if (pick) pick.addEventListener("click", openScopeSheet);
     var go = document.getElementById("fcDashStats");
@@ -258,7 +255,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
-    "Today’s practice": ["purple", '<circle cx="9" cy="9" r="3"/><path d="M9 2.5v1.3M9 14.2v1.3M2.5 9h1.3M14.2 9h1.3M4.4 4.4l.9.9M12.7 12.7l.9.9M4.4 13.6l.9-.9M12.7 5.3l.9-.9"/>'],
+    "Today’s practice": ["purple", '<circle cx="9" cy="9" r="6.5"/><path d="M6.2 9.2l2 2 3.8-4.1"/>'],
     "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
     "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
@@ -476,24 +473,31 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</div>";
   }
-  // Row 2: Today's practice, built as a fourth word count -- the words
-  // practised today, of practised + still due, its bar in the same share,
-  // what's left and roughly how long in the grey note, and Continue beside
-  // the number. On a phone it's a word-count row (number trailing the
-  // title, the bar under), the note and Continue on a line of their own.
-  function todayCardHtml(now, t) {
-    var note;
+  // Row 2: Today's practice, titled like its neighbours -- a small ring
+  // (practised of practised + still due) beside what's left, in the
+  // streak's own "number + words" voice, roughly how long, and Continue
+  // under it.
+  function todayCardHtml(now, t, learnedAny) {
+    var share = t.total ? t.practised / t.total : 1;
+    var ring = '<div class="fc-home-ring"><svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="' +
+      esc(t.practised + " of " + t.total + " practised today") + '"><circle class="fc-home-ring-track" cx="44" cy="44" r="38"/>' +
+      (share > 0 ? '<circle class="fc-home-ring-arc" cx="44" cy="44" r="38" pathLength="100" stroke-dasharray="' + Math.round(share * 1000) / 10 + ' 100" transform="rotate(-90 44 44)"/>' : "") +
+      '</svg><span class="fc-home-ring-text" aria-hidden="true"><span class="fc-home-ring-num">' + t.practised + "/" + t.total + "</span>practised</span></div>";
+    var figure, line;
     if (t.stillDue) {
       var mins = Math.max(1, Math.round(t.cards * secondsPerCard() / 60));
-      note = t.stillDue + " to go · about " + mins + " min";
+      var unit = learnedAny || t.practised ? "still due" : (t.stillDue === 1 ? "new word" : "new words") + " to start";
+      figure = '<span class="fc-home-num">' + t.stillDue + '</span><span class="fc-home-unit">' + esc(unit) + "</span>";
+      line = "About " + plural(mins, "minute") + " · from " + joinNames(scopeNames(t.from));
     } else {
-      note = t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow";
+      figure = '<span class="fc-home-unit">All done for today</span>';
+      line = "More come back tomorrow";
     }
-    return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '" data-tile="' + TITLE_TILES["Today’s practice"][0] + '">' +
-      vizTitle("Today’s practice") + '<p class="fc-home-sub fc-today-note">' + esc(note) + "</p>" +
-      '<div class="fc-word-figures fc-today-figures"><span class="fc-home-num">' + t.practised + '</span><span class="fc-home-sub">of ' + t.total + " practised</span></div>" +
-      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") +
-      progressBarHtml(t.practised, t.total, t.practised + " of " + t.total + " practised today") + "</div>";
+    return '<div class="fc-viz-card fc-home-today">' + vizTitle("Today’s practice") +
+      '<div class="fc-home-today-body">' + ring +
+      '<div class="fc-home-today-text"><p class="fc-home-figure fc-home-due">' + figure + "</p>" +
+      '<p class="fc-home-sub">' + esc(line) + "</p>" +
+      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") + "</div></div></div>";
   }
   // Row 3, left: the streak -- days in a row, my longest run, this week as
   // seven squares (today outlined until I've practised), and the last 30

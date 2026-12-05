@@ -134,6 +134,10 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   }
 
   var authMode = "signin"; // signin | signup | reset
+  // The raume lockup over a sign-in, as an app's own sign-in screen: the
+  // same vertical lockup, at the same size, as Help's foot.
+  var LOCKUP_HTML = '<p class="brand-lockup"><img class="logo-light" src="icons/logo-vertical.png" alt="raume" width="105" height="96">' +
+    '<img class="logo-dark" src="icons/logo-vertical-dark.png" alt="raume" width="105" height="96"></p>';
   var authError = "";
   var authNotice = ""; // a non-error confirmation, e.g. "check your email" -- quiet, not red
   // The fields are one inset-grouped card of 44pt rows, label left -- the
@@ -242,7 +246,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     var sheet = authSheet.querySelector(".fc-auth-sheet");
     sheet.innerHTML = '<div class="tpick-head"><button type="button" class="tpick-cancel" id="fcAuthCancel">Cancel</button>' +
       '<h2 class="tpick-title" id="fcAuthTitle">' + title + "</h2><span></span></div>" +
-      '<div class="tpick-body"><p class="fc-auth-lede">My cards, reviews and settings sync to my account, on every device I sign in on.</p>' +
+      '<div class="tpick-body">' + LOCKUP_HTML + '<p class="fc-auth-lede">My cards, reviews and settings sync to my account, on every device I sign in on.</p>' +
       authFormHtml() + "</div>";
     document.getElementById("fcAuthCancel").addEventListener("click", closeAuthSheet);
     bindAuthForm(true);
@@ -302,7 +306,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // is the only way in and takes the filled button.
   function renderEntryChoice(el) {
     var ok = configured();
-    el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' +
+    el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' + LOCKUP_HTML +
       (ok
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +

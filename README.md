@@ -309,7 +309,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 
 |                      |                                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------- |
-| **Print**            | A4: one table (its printer icon; ⋯ › Print on a phone), the section or everything (Options). Folded tables still print |
+| **Print**            | A4 under the raume logo: one table (its printer icon; ⋯ › Print on a phone), the section or everything (Options). Folded tables still print |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
 | **Help**             | **Help** in the sidebar (the **?** at the top on a tablet): six topics, **Support raume** ([Ko-fi](https://ko-fi.com/raume)) and the licences. Practice has its own; on a phone the account menu opens the one for the screen I'm on |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
@@ -497,7 +497,7 @@ My learning, in words rather than cards. A word in two tables counts once.
 | **Learned**          | Words studied at least once, of all the words in those tables                  |
 | **Mastered**         | Words whose meaning I'll likely still recall in three weeks                    |
 | **Still to learn**   | Words not studied yet                                                          |
-| **Today's practice** | Words practised today of the day's words, with a bar like the counts above, what's left, about how long, and **Continue** (the whole card works) |
+| **Today's practice** | A ring of words practised today, the words still due, about how long, and **Continue** |
 | **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |
 | **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
@@ -597,8 +597,8 @@ Clues that give the answer away are left out. Nothing is scheduled.
   direction, Backspace steps back, Delete clears.
 - **Hint** fills the square I'm on (or the next wrong one); **Check** marks
   wrong squares and says in the clue bar how many are wrong and left.
-- **Save as PDF**: an A4 worksheet with an Answers page (on a phone, the share
-  sheet).
+- **Save as PDF**: an A4 worksheet with an Answers page, the raume logo in
+  its header (on a phone, the share sheet).
 - A solve goes to the Dashboard and Stats; *Reveal* doesn't count. Both
   layouts share Crossword's Stats, each with its own bests.
 
@@ -725,10 +725,10 @@ Nothing here touches my flashcard schedule.
 
 ## Accounts and storage
 
-Signed out, Practice opens on **Sign in**, with **Use without an account** as
-a link at the foot for guest mode; the two modes never mix. As a guest,
-**Sign in** (account menu, or the Notes page) opens a sheet over the screen
-I'm on. Cancel leaves the guest cards as they were.
+Signed out, Practice opens on **Sign in** under the raume logo, with **Use
+without an account** as a link at the foot for guest mode; the two modes
+never mix. As a guest, **Sign in** (account menu, or the Notes page) opens a
+sheet over the screen I'm on. Cancel leaves the guest cards as they were.
 
 |                            | **Guest**                     | **Signed in**                                                    |
 | -------------------------- | ----------------------------- | ---------------------------------------------------------------- |

@@ -189,6 +189,28 @@
   --radius-card: 20px;
   --radius-menu: 22px;
   --radius-sheet: 30px;
+  /* The one list. Every inset-grouped list in raume -- the Vocabulary
+     home, Library, Settings, Help, setups, Notes, sheets -- is a white
+     card of rows built from these, so a list drawn anywhere matches every
+     other: a card (--radius-list, smaller than a content card's so a
+     one-row card never reads as a capsule), 44pt rows, one leading /
+     trailing inset, one title and subtitle size, a 28px tile with one
+     gap to its title, hairlines inset to the text, a grey group header
+     sitting --list-head-gap above its card, --list-gap between groups.
+     New lists use the .list-* classes (further down) or these tokens --
+     never their own values. Content cards (charts, the review card, a
+     game's card) keep --radius-card. */
+  --radius-list: 14px;
+  --row-h: 44px;
+  --row-pad: 16px;
+  --row-tile: 28px;
+  --row-gap: 12px;
+  --row-inset: calc(var(--row-pad) + var(--row-tile) + var(--row-gap));
+  --list-head-gap: 6px;
+  --list-gap: 22px;
+  /* A content card (a chart, a stat, the Dashboard's cards) pads its
+     content to the list rows' own inset, so every left edge lines up. */
+  --card-pad: 16px var(--row-pad);
   /* Below the card: a tile picked or filled by touch in a set (game tiles
      and their slots, the rating buttons, the Kanji grid); a text field or a
      field-styled pop-up row; a 28-30px glyph tile (smaller ones scale down). */
@@ -265,6 +287,9 @@
   --fs-small: calc(13px * var(--dt));
   --fs-micro: calc(11.5px * var(--dt));
   --fs-subhead: calc(15px * var(--dt)); /* card / section sub-headings inside Flashcards */
+  --fs-row: var(--fs-subhead); /* every list row's title, in every list */
+  --fs-row-sub: var(--fs-small); /* a row's subtitle or trailing value */
+  --fs-list-head: var(--fs-small); /* the grey header over a list card */
   --fs-caption: calc(12px * var(--dt)); /* captions, chips, a value's small print */
   --fs-furigana: calc(11px * var(--dt)); /* furigana, readings under a word, the 11px floor */
   /* shared.js chevron("right") as a mask, for a chevron drawn in CSS:
@@ -1038,25 +1063,25 @@ body { --switch-on: var(--tint); }
 .opt-fold-group > summary::-webkit-details-marker { display: none; }
 .opt-fold-chev { transition: transform var(--dur-quick) var(--ease-standard); }
 .opt-fold-group[open] .opt-fold-chev { transform: rotate(90deg); }
-.opt-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.opt-list { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Rows at the tables' own row size, so the sheet never reads bigger than
    the list it sets. */
 .opt-row {
   appearance: none;
   position: relative;
   display: flex; align-items: center;
-  width: 100%; min-height: 44px; padding: 0 64px 0 16px;
+  width: 100%; min-height: var(--row-h); padding: 0 64px 0 var(--row-pad);
   border: 0; background-color: transparent;
   color: var(--ink); text-align: left;
-  font: 400 var(--fs-nav)/1.2 var(--font-ui);
+  font: 400 var(--fs-row)/1.2 var(--font-ui);
   cursor: pointer;
 }
 /* Inset hairline between rows (a gradient, so ::before / ::after stay free). */
 .opt-row + .opt-row {
   background-image: linear-gradient(var(--row-line), var(--row-line));
   background-repeat: no-repeat;
-  background-position: 16px 0;
-  background-size: calc(100% - 16px) 1px;
+  background-position: var(--row-pad) 0;
+  background-size: calc(100% - var(--row-pad)) 1px;
 }
 @media (hover: hover) { .opt-row:hover { background-color: var(--row-hover); } }
 .opt-action { color: var(--tint); padding-right: 16px; }
@@ -1217,7 +1242,7 @@ body.selftest-mode .selftest-hint { display: block; }
 }
 .table-section.collapsed .section-head::before { display: none; }
 /* A collapsed table is a quiet list row, not a section heading. */
-.table-section.collapsed .section-title-text { font-size: var(--fs-nav); font-weight: 400; }
+.table-section.collapsed .section-title-text { font-size: var(--fs-row); font-weight: 400; }
 .table-section.collapsed + .table-section:not(.collapsed) { margin-top: 12px; }
 
 /* iOS "inset grouped" list. One grey ground behind the reference page, white
@@ -1251,12 +1276,12 @@ body.selftest-mode .selftest-hint { display: block; }
 }
 .bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); }
 /* Category name is just a quiet label above its card -- no underline. */
-.page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 16px; margin-bottom: 8px; }
+.page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 var(--row-pad); margin-bottom: var(--list-head-gap); }
 /* iOS / macOS list-header voice, the one group header everywhere (Help,
    Settings, setups, Kana, Library): 13px regular secondary grey, inset to
    line up with the row content -- it labels the group, the rows are what I
    read. */
-.page-vocab .cat-heading { font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.page-vocab .cat-heading { font-size: var(--fs-list-head); font-weight: 400; letter-spacing: 0; color: var(--muted); }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1292,10 +1317,10 @@ main.app:focus { outline: none; }
    under it, so it reads as a group I can open. */
 @media screen {
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded {
-    padding: 0 0 0 16px; border-radius: var(--radius-card); background: var(--paper);
-    font-size: var(--fs-nav); font-weight: 400; color: var(--ink);
+    padding: 0 0 0 var(--row-pad); border-radius: var(--radius-list); background: var(--paper);
+    font-size: var(--fs-row); font-weight: 400; color: var(--ink);
   }
-  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-fold { margin: 0; min-height: 44px; padding: 0 16px 0 0; }
+  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-fold { margin: 0; min-height: var(--row-h); padding: 0 var(--row-pad) 0 0; }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count { font-size: var(--fs-small); }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count::after { content: " tables"; }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count.is-one::after { content: " table"; }
@@ -1326,23 +1351,23 @@ main.app:focus { outline: none; }
    with its neighbours only while both are on screen -- the other sections'
    tables sit in the DOM too (page-hidden). */
 #vocabulary .table-section.collapsed,
-#vocabulary .table-section:not(.collapsed) { background: var(--paper); padding: 0 16px; margin-top: 0; margin-bottom: 0; }
+#vocabulary .table-section:not(.collapsed) { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
 #vocabulary .table-section .section-menu-btn,
 #vocabulary .table-section .print-one { border-color: transparent; background: none; }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-radius: var(--radius-card) var(--radius-card) 0 0; --card-top-r: var(--radius-card); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-card) var(--radius-card); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-card); --card-top-r: var(--radius-card); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-radius: var(--radius-list) var(--radius-list) 0 0; --card-top-r: var(--radius-list); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-list) var(--radius-list); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-list); --card-top-r: var(--radius-list); }
 /* Row: icon tile, title, chevron, actions -- the hairline is inset to start
    under the title, as in an iOS list; the last closed row in a card has
    none. */
-#vocabulary .table-section .section-head { position: relative; padding: 9px 22px 9px 0; margin-bottom: 0; border-bottom: 0; }
+#vocabulary .table-section .section-head { position: relative; gap: var(--row-gap); padding: calc((var(--row-h) - var(--row-tile)) / 2) 22px calc((var(--row-h) - var(--row-tile)) / 2) 0; margin-bottom: 0; border-bottom: 0; }
 #vocabulary .table-section .section-head::after {
   /* right: -16px runs it over the card's side padding to the trailing
      edge, as an iOS separator does. */
   content: ""; position: absolute; left: 0; right: -16px; bottom: 0;
   border-bottom: 1px solid var(--row-line);
 }
-#vocabulary .table-section .section-head:has(> .section-icon:not(.section-icon-empty))::after { left: 37px; }
+#vocabulary .table-section .section-head:has(> .section-icon:not(.section-icon-empty))::after { left: calc(var(--row-tile) + var(--row-gap)); }
 /* An open table's title row pins under the search bar while I scroll
    through it (sticky inside its own section, so the next table's title
    takes over), so I always know which table I'm in and can close it
@@ -1371,9 +1396,9 @@ main.app:focus { outline: none; }
     radial-gradient(circle at 0 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top right / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat;
 }
 #vocabulary .table-section.menu-open:not(.collapsed) > .section-head { z-index: 44; }
-/* Open or closed, the row's title is the same 14px -- growing it on open
+/* Open or closed, the row's title is the same size -- growing it on open
    would move the row I just tapped. */
-#vocabulary .table-section .section-title-text { font-size: var(--fs-nav); font-weight: 400; }
+#vocabulary .table-section .section-title-text { font-size: var(--fs-row); font-weight: 400; }
 #vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) .section-head::after { display: none; }
 /* An open table is framed by full-width lines inside the one card -- above
    its title, after its last row -- where every other line is inset: a
@@ -1466,7 +1491,7 @@ main.app:focus { outline: none; }
   .tsb-tricky { fill: var(--fc-hard); }
   .tsb-learning { fill: color-mix(in srgb, var(--right) 35%, var(--progress-track)); }
   body.table-screen #vocabulary .table-section.screen-open .vocab {
-    margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-card);
+    margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-list);
   }
   /* The rows lead with the word: a step up from the list's type. */
   body.table-screen #vocabulary .table-section.screen-open .vocab:not(.vocab-sentences) td.jp { font-size: calc(17px * var(--dt)); }
@@ -1510,7 +1535,7 @@ main.app:focus { outline: none; }
 [data-tile="slate"] { --tile: var(--tile-slate); }
 #vocabulary .section-head { align-items: center; }
 #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
-  width: 28px; height: 28px; margin-top: 0; padding: 5.5px; box-sizing: border-box;
+  width: var(--row-tile); height: var(--row-tile); margin-top: 0; padding: 5.5px; box-sizing: border-box;
   border-radius: var(--radius-icon-tile);
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
   color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
@@ -1758,13 +1783,13 @@ body.icon-picker-open { overflow: hidden; }
 .notes-flash[hidden] { display: none; }
 .notes-flash-error { color: var(--wrong-strong); }
 .notes-loading { margin: 18px 16px; color: var(--muted); font-size: var(--fs-small); }
-.notes-group-head { margin: 22px 16px 6px; }
-.notes-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.notes-group-head { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); }
+.notes-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .notes-card > li { position: relative; }
-.notes-card > li + li::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: 1px solid var(--row-line); }
+.notes-card > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; border-top: 1px solid var(--row-line); }
 .notes-row {
   appearance: none; border: 0; background: transparent; cursor: pointer; width: 100%;
-  position: relative; display: flex; align-items: center; min-height: 44px; padding: 8px 40px 8px 16px;
+  position: relative; display: flex; align-items: center; min-height: var(--row-h); padding: 8px 40px 8px var(--row-pad);
   text-align: left; color: var(--ink); font: inherit;
 }
 .notes-row::after {
@@ -1773,10 +1798,10 @@ body.icon-picker-open { overflow: hidden; }
 }
 @media (hover: hover) { .notes-row:hover { background: var(--row-hover); } }
 .notes-row:active { background: var(--row-press); }
-.notes-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
+.notes-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .notes-row .set-tile svg { display: block; }
 .notes-row-tx { display: flex; flex-direction: column; min-width: 0; }
-.notes-row-title { font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.notes-row-title { font: 400 var(--fs-row)/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
 .notes-row-sub { margin-top: 1px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 /* iOS's empty-state view (ContentUnavailableView): straight on the ground,
    no card -- a large grey glyph, a title, one grey line, the action. Notes,
@@ -1833,16 +1858,16 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn {
 body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: ""; position: absolute; inset: -7px; }
 .jr-entry .jr-sec .jr-sec-head { margin: 28px 16px 6px; }
 .jr-entry .jr-sec:first-of-type .jr-sec-head { margin-top: 20px; }
-.jr-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.jr-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .jr-card > li { position: relative; }
-.jr-card > li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.jr-card > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .jr-sent {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: 44px; padding: 10px 16px 12px;
+  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 10px var(--row-pad) 12px;
   display: flex; flex-direction: column; gap: 1px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   transition: background-color var(--dur-press) var(--ease-standard);
 }
 .jr-sent:active { background-color: var(--row-press); }
-.jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
+.jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .jr-jp { margin: 0; font: 400 19px/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
 .jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
@@ -1879,7 +1904,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* Words in this entry: one quiet disclosure row, folded by default. */
 .jr-words { margin-top: 30px; }
 .jr-words-head {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: 44px; padding: 0 16px;
+  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 0 var(--row-pad);
   display: flex; align-items: center; gap: 8px; font: inherit; color: var(--muted); cursor: pointer;
 }
 .jr-words-title, .jr-words-count { font-size: var(--fs-small); }
@@ -1887,12 +1912,12 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-chev { flex: none; color: var(--faint); transition: transform var(--dur-quick) var(--ease-standard); }
 .jr-words-head[aria-expanded="true"] .jr-chev { transform: rotate(90deg); }
 #jrWordsList[hidden] { display: none; }
-.jr-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: 44px; padding: 8px 16px; box-sizing: border-box; }
+.jr-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: var(--row-h); padding: 8px var(--row-pad); box-sizing: border-box; }
 .jr-word-jp { font: 400 16px/1.9 var(--font-jp); color: var(--ink); }
 .jr-word-en { flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st { margin-left: auto; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st.jr-new { color: var(--tint); font-weight: 500; }
-.jr-add-words { display: block; min-height: 44px; margin: 14px auto 0; padding: 0 22px; }
+.jr-add-words { display: block; margin: 14px auto 0; }
 .jr-flash { margin: 10px 16px 0; text-align: center; font-size: var(--fs-small); color: var(--muted); }
 .jr-flash[hidden] { display: none; }
 /* Past days: the notes list's rows, the first sentence under the date. */
@@ -1900,7 +1925,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-count { margin: 0 16px; font-size: var(--fs-small); color: var(--muted); }
 .jr-history .notes-card > li + li::before { left: 16px; }
 .jr-day {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: 44px; padding: 8px 16px;
+  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 8px var(--row-pad);
   display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
 }
 @media (hover: hover) { .jr-day:hover { background: var(--row-hover); } }
@@ -2019,14 +2044,14 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-tile-ic svg { width: 16px; height: 16px; }
 /* A section is one card: the header band (tile, title, "1 · Grammar",
    chevron) in the kind's soft hue, then its content on white. */
-.rn-sec { margin: 14px 0 0; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; scroll-margin-top: 120px; }
+.rn-sec { margin: 14px 0 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; scroll-margin-top: 120px; }
 .rn-sec-head { margin: 0; font: inherit; }
 .rn-sec-btn {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%;
   min-height: 64px; padding: 12px 16px; border: 0; background: color-mix(in srgb, var(--rn) 20%, var(--paper)); cursor: pointer; text-align: left;
   color: color-mix(in srgb, var(--rn) 45%, var(--ink));
 }
-.rn-sec-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-card); }
+.rn-sec-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .rn-sec-title { display: block; font: 600 var(--fs-section-title)/1.25 var(--font-ui); }
 .rn-sec-btn .rn-sub { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--rn-strong); }
 .rn-sec-btn .rn-chev { color: var(--rn-strong); }
@@ -2203,7 +2228,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* A word list (or any list of eight rows or more) folds under its heading:
    name, count, chevron; closed until tapped. */
 .rn-fold-head {
-  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 0;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--row-h); padding: 8px 0;
   border: 0; border-bottom: 1px solid var(--row-line); background: none; cursor: pointer; text-align: left;
   font: 600 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink);
 }
@@ -2229,7 +2254,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw { font: 400 calc(15px * var(--dt))/1.65 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
 /* The note is one white sheet on the grey ground (title and date stay on
    the ground, as on every pushed screen); writing uses the same sheet. */
-.rw-read, .rw-edit { background: var(--paper); border-radius: var(--radius-card); padding: 18px 18px 6px; margin-bottom: 30px; }
+.rw-read, .rw-edit { background: var(--paper); border-radius: var(--radius-card); padding: 18px var(--row-pad) 6px; margin-bottom: 30px; }
 .rw > :first-child { margin-top: 0; }
 .rw p { margin: 0 0 12px; min-height: 1.65em; }
 /* Three steps: a part (rule under it), a section, a sub-heading. */
@@ -2239,7 +2264,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw h3 { font-size: var(--fs-subhead); margin: 20px 0 6px; }
 /* A note in parts: one white card per part (note-editor.js sectionCards). */
 .rw-read.rw-secs { background: none; padding: 0; }
-.rw-secs > .rw-sec { background: var(--paper); border-radius: var(--radius-card); padding: 18px 18px 6px; margin-bottom: 14px; }
+.rw-secs > .rw-sec { background: var(--paper); border-radius: var(--radius-card); padding: 18px var(--row-pad) 6px; margin-bottom: 14px; }
 .rw-secs > .rw-sec > :first-child { margin-top: 0; }
 .rw ul, .rw ol { margin: 0 0 12px; padding-left: 24px; }
 .rw li { margin: 4px 0; padding-left: 2px; }
@@ -2571,7 +2596,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
      so the band rounds itself: on white paper it reads as the section's
      heading strip. */
   .rn-sec { overflow: visible; margin-top: 18px; }
-  .rn .rn-sec-btn { border-radius: var(--radius-card); }
+  .rn .rn-sec-btn { border-radius: var(--radius-list); }
   .rn .rn-fold-head { border-bottom: 0; }
   /* A heading keeps its first rows with it: an invisible tail below it
      reserves room, so one that would land at a sheet's foot moves over. */
@@ -2700,7 +2725,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   background: var(--surface); border-radius: 4px; padding: 1px 5px; color: var(--ink);
 }
 .cv-card {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-list);
   background: var(--paper); padding: 16px 16px 18px; margin-bottom: 12px;
 }
 .cv-hint { margin: 0; color: var(--faint); font-size: var(--fs-micro); line-height: 1.6; }
@@ -2784,15 +2809,15 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
 }
-.tpick-cat { margin: 18px 16px 6px; font: 400 var(--fs-caption)/1.3 var(--font-ui); color: var(--muted); }
-.tpick-list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-card); background: var(--paper); overflow: hidden; }
+.tpick-cat { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted); }
+.tpick-list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-list); background: var(--paper); overflow: hidden; }
 .tpick-list li { position: relative; }
-.tpick-list li + li::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--row-line); }
+.tpick-list li + li::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; height: 1px; background: var(--row-line); }
 .tpick-row {
-  appearance: none; border: 0; width: 100%; min-height: 44px; cursor: pointer;
-  display: flex; align-items: center; gap: 12px; padding: 7px 16px;
+  appearance: none; border: 0; width: 100%; min-height: var(--row-h); cursor: pointer;
+  display: flex; align-items: center; gap: 12px; padding: 7px var(--row-pad);
   background: transparent; color: var(--ink); text-align: left;
-  font: 400 14px/1.3 var(--font-ui);
+  font: 400 var(--fs-row)/1.3 var(--font-ui);
 }
 .tpick-row:active { background: var(--row-press-overlay); }
 .tpick-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
@@ -2834,7 +2859,7 @@ body.tpick-open { overflow: hidden; }
 .br-input::placeholder { color: var(--faint); }
 .br-body { min-height: 120px; }
 .br-rows { margin-top: 18px; }
-.br-rows li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; font: 400 14px/1.3 var(--font-ui); color: var(--ink); }
+.br-rows li { display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 var(--row-pad); font: 400 var(--fs-row)/1.3 var(--font-ui); color: var(--ink); }
 .br-rows li:has(> .tpick-row) { padding: 0; }
 .br-rows li + li::before { left: 16px; }
 .br-action { color: var(--tint); }
@@ -2933,7 +2958,7 @@ body.tpick-open { overflow: hidden; }
    when there's no room), the English below, a › to its edit screen. */
 .cv-owned-list { list-style: none; margin: 0; padding: 0; }
 .cv-owned-row { position: relative; }
-.cv-owned-row + .cv-owned-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.cv-owned-row + .cv-owned-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .cv-owned-open {
   appearance: none; border: 0; background: transparent; width: 100%; cursor: pointer; text-align: left;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main chev" "en chev";
@@ -2970,21 +2995,30 @@ body.tpick-open { overflow: hidden; }
 /* --- Help page (#help) ------------------------------------------- */
 .page-help > * { max-width: var(--column-w); }
 /* The logo at the foot of Help, over the version: an About screen's app mark. */
-.help-logo { display: flex; justify-content: center; margin: 28px auto 0; }
-.help-logo img { width: auto; height: 96px; }
+/* The vertical lockup, one size wherever it stands (Help's foot, the
+   sign-in screen and sheet): centred, 96px tall. */
+.brand-lockup { display: flex; justify-content: center; margin: 28px auto 0; }
+.brand-lockup img { width: auto; height: 96px; }
+.fc-entry .brand-lockup, .fc-auth-sheet .brand-lockup { margin: 8px auto 20px; }
+/* The horizontal lockup heading a printed page; never on screen. */
+.print-lockup { display: none; }
+@media print {
+  .print-lockup { display: block; margin: 0 0 6mm; }
+  .print-lockup img { display: block; width: auto; height: 9mm; }
+}
 .page-help h1 {
   font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 6px; color: var(--ink);
 }
 /* Topics are iOS-style disclosure rows in one inset-grouped card: a title with a
    one-line gist under it and a chevron, closed until tapped, so the page is a
    short menu rather than a wall of bullets. */
-.help-list { margin-top: 18px; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.help-list { margin-top: 18px; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .help-group + .help-group { border-top: 1px solid var(--row-line); }
 /* Support link: its own one-row card under the topics, an external link
    (↗) rather than a disclosure, with one footnote under it. */
 .help-support {
-  display: flex; align-items: center; gap: 12px; margin-top: 18px; min-height: 44px; padding: 7px 40px 7px 16px;
-  position: relative; background: var(--paper); border-radius: var(--radius-card); text-decoration: none;
+  display: flex; align-items: center; gap: 12px; margin-top: 18px; min-height: var(--row-h); padding: 7px 40px 7px var(--row-pad);
+  position: relative; background: var(--paper); border-radius: var(--radius-list); text-decoration: none;
 }
 .help-support::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
 @media (hover: hover) { .help-support:hover { background: var(--row-hover); } }
@@ -3003,13 +3037,13 @@ body.tpick-open { overflow: hidden; }
 /* Licences, like iOS Settings › Legal: a list header, a card of 44px rows
    (what it covers left, the licence right, ↗ out) and a footnote. */
 .help-legal-head { margin: 26px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.help-legal { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.help-legal { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .help-legal-row {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 40px 0 16px;
-  color: var(--ink); font-size: var(--fs-subhead); text-decoration: none;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 40px 0 var(--row-pad);
+  color: var(--ink); font-size: var(--fs-row); text-decoration: none;
 }
 .help-legal-row + .help-legal-row {
-  background: linear-gradient(var(--row-line), var(--row-line)) no-repeat 16px 0 / calc(100% - 16px) 1px;
+  background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px;
 }
 .help-legal-row::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
 @media (hover: hover) { .help-legal-row:hover { background-color: var(--row-hover); } }
@@ -3026,13 +3060,13 @@ body.tpick-open { overflow: hidden; }
    short of the licence card's last row when the link is on the first line. */
 .page-help .help-foot a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -6px; height: 44px; }
 .help-group summary {
-  position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none;
-  min-height: 44px; padding: 7px 40px 7px 16px;
+  position: relative; display: flex; align-items: center; gap: var(--row-gap); cursor: pointer; list-style: none;
+  min-height: var(--row-h); padding: 7px 40px 7px var(--row-pad);
 }
-/* An iOS Settings-style tile leads each topic: a white glyph on a soft
+/* The list tile leads each topic: a glyph on a soft
    muted hue (the same --tile palette as the table rows). */
 .help-tile {
-  flex: 0 0 auto; width: 30px; height: 30px; border-radius: var(--radius-icon-tile);
+  flex: 0 0 auto; width: var(--row-tile); height: var(--row-tile); border-radius: var(--radius-icon-tile);
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
@@ -3052,8 +3086,8 @@ body.tpick-open { overflow: hidden; }
    secondary grey -- hairline-separated like an iOS list, instead of
    paragraphs of bold-studded sentences. */
 .help-rows { list-style: none; margin: 0; padding: 0; }
-.help-rows > li { position: relative; margin: 0; padding: 10px 16px; }
-.help-rows > li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.help-rows > li { position: relative; margin: 0; padding: 10px var(--row-pad); }
+.help-rows > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .help-group .help-rows { border-top: 1px solid var(--row-line); padding-left: 42px; }
 .help-group .help-rows > li + li::before { left: 16px; }
 .help-term { display: block; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); }
@@ -3065,34 +3099,45 @@ body.tpick-open { overflow: hidden; }
   font: 500 var(--fs-caption)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center;
 }
 .help-rows code { font-size: var(--fs-caption); }
-/* Flashcards Help: iOS list headers over white cards of those rows. */
-.help-head { margin: 22px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.help-head:first-child { margin-top: 4px; }
-.help-card { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+/* The one list (tokens in :root): .list-head over a .list card of
+   .list-row rows, a .list-tile leading a row, a .list-value or switch
+   trailing it, .list-chev for a row that pushes, .list-foot under the
+   card. Settings, Help, the setups, Dashboard links and every new list
+   share these rules; older lists (Library, Notes, sheets) draw the same
+   thing from the same tokens. */
+.list-head, .help-head { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted); }
+.list-head:first-child, .help-head:first-child { margin-top: 4px; }
+.list, .help-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Settings rows (iOS Settings): 44px, label left, value or control right,
    hairlines inset from the leading edge, a short grey footnote under each
    card. Numbers are plain right-aligned values -- no grey box -- that I
    tap to edit; on/off is an iOS switch, Study directions included. */
-.set-card, .set-card-actions { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
-.set-row {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 44px; padding: 0 16px; box-sizing: border-box; width: 100%;
-  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui); cursor: pointer;
+.set-card, .set-card-actions { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
+.list-row, .set-row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--row-gap);
+  min-height: var(--row-h); padding: 0 var(--row-pad); box-sizing: border-box; width: 100%;
+  color: var(--ink); font: 400 var(--fs-row)/1.3 var(--font-ui); cursor: pointer;
 }
+.list > .list-row + .list-row::before,
+.list > li + li > .list-row::before,
 .set-card > .set-row + .set-row::before,
 .set-card-actions > .set-row + .set-row::before {
-  content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line);
+  content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
 }
 /* A tiled row (iOS Settings): 28px tile, the label beside it, the hairline
    above the next tiled row inset to the text rather than the tile. */
-.set-tile {
-  flex: none; width: 28px; height: 28px; border-radius: var(--radius-icon-tile); margin-right: 14px;
+.list-tile, .set-tile {
+  flex: none; width: var(--row-tile); height: var(--row-tile); border-radius: var(--radius-icon-tile); margin-right: var(--row-gap);
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 .set-row-tiled .set-label { display: inline-flex; align-items: center; }
-.set-card > .set-row-tiled + .set-row-tiled::before { left: 58px; }
-.set-value { display: inline-flex; align-items: baseline; gap: 4px; color: var(--muted); }
+/* A tile straight in a row takes the row's own gap, not a second one. */
+:is(.list-row, .set-row) > :is(.list-tile, .set-tile) { margin-right: 0; }
+.list > .list-row-tiled + .list-row-tiled::before,
+.list > li + li > .list-row-tiled::before,
+.set-card > .set-row-tiled + .set-row-tiled::before { left: var(--row-inset); }
+.list-value, .set-value { display: inline-flex; align-items: baseline; gap: 4px; color: var(--muted); }
 /* A number setting: a pop-up row (value + ⌃⌄), the select laid over it. */
 .set-pick { position: relative; cursor: pointer; }
 @media (hover: hover) { .set-pick:hover { background: var(--row-hover); } }
@@ -3130,8 +3175,8 @@ body.tpick-open { overflow: hidden; }
 @media (hover: hover) { .set-push:hover { background: var(--row-hover); } }
 @media (hover: none) { .set-push:active { background: var(--row-hover); } }
 .set-push:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
-.set-chev { flex: none; color: var(--faint); }
-.set-foot { margin: 6px 16px 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
+.list-chev, .set-chev { flex: none; color: var(--faint); }
+.list-foot, .set-foot { margin: 6px var(--row-pad) 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .set-foot[hidden] { display: none; }
 .set-head { display: flex; align-items: center; gap: 2px; }
 /* The save is silent, as on iOS -- this only speaks to a screen reader. */
@@ -4547,15 +4592,15 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 @keyframes ks-in-next { from { opacity: 0; transform: translateX(24px); } }
 @keyframes ks-in-prev { from { opacity: 0; transform: translateX(-24px); } }
 .ks-group-head { margin: 0; padding: 14px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.ks-card { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.ks-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Two cards back to back (no group header between) keep the grouped-list gap. */
 .ks-card + .ks-card { margin-top: 20px; }
 .ks-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 44px; padding: 8px 16px; font-size: var(--fs-subhead); color: var(--ink);
+  min-height: var(--row-h); padding: 8px var(--row-pad); font-size: var(--fs-row); color: var(--ink);
 }
 .ks-row + .ks-row {
-  background: linear-gradient(var(--row-line), var(--row-line)) no-repeat 16px 0 / calc(100% - 16px) 1px;
+  background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px;
 }
 .ks-label { flex: none; }
 .ks-val { text-align: right; color: var(--muted); }
@@ -5583,7 +5628,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    thumbnail-sized. */
 .fc-xw-current {
   display: flex; align-items: baseline; gap: 10px; min-height: 44px; box-sizing: border-box;
-  margin: 0 0 12px; padding: 12px 16px; background: var(--paper); border-radius: var(--radius-card);
+  margin: 0 0 12px; padding: 12px 16px; background: var(--paper); border-radius: var(--radius-list);
   color: var(--ink); font-size: var(--fs-body); line-height: 1.35;
 }
 .fc-xw-current[hidden] { display: none; }
@@ -5716,9 +5761,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   align-content: start;
 }
 .fc-xw-cluehead { margin: 0 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.fc-xw-cluerows { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
-.fc-xw-cluerows li { position: relative; display: flex; gap: 8px; min-height: 44px; padding: 12px 16px; font-size: var(--fs-nav); line-height: 1.35; color: var(--ink); cursor: pointer; }
-.fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-xw-cluerows { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
+.fc-xw-cluerows li { position: relative; display: flex; gap: 8px; min-height: var(--row-h); padding: 12px var(--row-pad); font-size: var(--fs-row); line-height: 1.35; color: var(--ink); cursor: pointer; }
+.fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 /* The clue I'm on is the one lavender row; hover stays a neutral grey, or
    on Practice (lavender section) the row under the pointer read as a
    second current clue. */
@@ -6267,9 +6312,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Word chain's finish card sets the whole chain as one wrapping line. */
 /* The finished chain: a white inset-grouped card under the result card,
    Settings' tiled rows -- hairlines inset to the text, not the tile. */
-.fc-wc-chain { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
-.fc-wc-chain li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px; box-sizing: border-box; }
-.fc-wc-chain li + li::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-wc-chain { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
+.fc-wc-chain li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px var(--row-pad); box-sizing: border-box; }
+.fc-wc-chain li + li::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; border-top: 1px solid var(--row-line); }
 .fc-wc-chain-tile.set-tile { margin-right: 0; }
 .fc-wc-chain-word { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .fc-wc-chain-jp { font-size: var(--game-answer); line-height: 1.3; color: var(--ink); }
@@ -6419,11 +6464,11 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Words to go over again: an inset-grouped white card under the result
    card (missedListHtml), hairlines inset to the text -- Word chain's
    chain card. */
-.fc-ls-missed { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.fc-ls-missed { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .fc-ls-missed li {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; box-sizing: border-box;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px var(--row-pad); box-sizing: border-box;
 }
-.fc-ls-missed li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-ls-missed li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-ls-missed .fc-ls-written { font-size: var(--game-answer); }
 .fc-ls-missed-word { display: flex; flex-direction: column; min-width: 0; }
 .fc-ls-missed-en { margin-left: auto; color: var(--muted); text-align: right; font-size: var(--fs-subhead); }
@@ -6443,7 +6488,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    "Right now" and "my stats" are one card each; "my progress" is a stack
    of cards, one per chart / list (see .fc-viz-grid below). */
 .fc-dash-now, .fc-dash-stats {
-  background: var(--paper); border-radius: var(--radius-card); padding: 16px 18px; margin-bottom: 16px;
+  background: var(--paper); border-radius: var(--radius-card); padding: var(--card-pad); margin-bottom: 16px;
 }
 .fc-dash-progress { margin-bottom: 16px; }
 /* Today's asks (Missed today, Leeches) under the streak, then the one row
@@ -6491,15 +6536,15 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   grid-template-columns: 1fr;
   gap: 16px;
 }
-.fc-viz-card { background: var(--paper); border-radius: var(--radius-card); padding: 16px 18px; }
+.fc-viz-card { background: var(--paper); border-radius: var(--radius-card); padding: var(--card-pad); }
 /* .fc-viz-wide (Missed today / Words to review) always spans full width,
    regardless of how many columns are live -- narrow or wide. */
 .fc-viz-card.fc-viz-wide { grid-column: 1 / -1; }
-.fc-viz-title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--ink); font-size: var(--fs-subhead); font-weight: 500; }
-/* A card's category tile: the Help / table-row tile at 24px -- a white
+.fc-viz-title { display: flex; align-items: center; gap: var(--row-gap); margin: 0 0 14px; color: var(--ink); font-size: var(--fs-subhead); font-weight: 500; }
+/* A card's category tile: the list rows' own tile, the same size -- a
    glyph (or kana / kanji) on the card's own hue. */
 .fc-title-tile {
-  flex: none; width: 24px; height: 24px; border-radius: var(--radius-icon-tile);
+  flex: none; width: var(--row-tile); height: var(--row-tile); border-radius: var(--radius-icon-tile);
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
   font: 500 var(--fs-small)/1 var(--font-ui);
@@ -6522,7 +6567,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-pz-list { list-style: none; margin: 0; padding: 0; }
 .fc-pz-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 44px; border-top: 1px solid var(--row-line); font-size: var(--fs-small);
+  min-height: var(--row-h); border-top: 1px solid var(--row-line); font-size: var(--fs-small);
 }
 .fc-pz-row:first-child { border-top: 0; }
 .fc-pz-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--ink); }
@@ -6605,8 +6650,8 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Buttons (iOS 26): the secondary button is a white capsule with accent
    text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
    control as the search field, not a greyish tinted fill. .fc-btn-primary is
-   the one filled button; per-row actions (.fc-btn-vocabaction) drop to plain
-   text so a long list isn't a wall of capsules. */
+   the one filled button; an action inside a list row is plain text
+   (.list-action) so a long list isn't a wall of capsules. */
 .fc-btn {
   /* The section's tint, like the filled primary beside it -- one tint per
      screen, never a lavender button next to a brown one. */
@@ -6625,10 +6670,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   background: var(--section-soft); color: var(--tint);
   font-weight: 500; box-shadow: none;
 }
-/* A screen's one action (Sign in, a table's Study, a setup's Start) is the
-   same button everywhere: 40pt, body type, as wide as its word -- never a
-   bar across the screen. Sign in alone spans its form, under the fields. */
-.fc-auth .fc-btn, .fc-gs-start,
+/* A screen's one action (Sign in, Continue, a setup's Start) is the same
+   button everywhere: every .fc-btn-primary is 40pt, body type, as wide as
+   its word -- never a bar across the screen. Sign in alone spans its form,
+   under the fields; only a toolbar's Study steps down to the toolbar's
+   own size. */
+.fc-btn-primary, .fc-auth .fc-btn, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
 .fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn, .kanji-sheet .ks-add {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
@@ -6662,16 +6709,16 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    small disclosure caret at the end. No rule under it. */
 .fc-manage-group {
   background: transparent; border: 0; border-radius: 0;
-  padding: 0; margin-bottom: 22px;
+  padding: 0; margin-bottom: var(--list-gap);
 }
 .fc-manage-group-title {
   cursor: pointer; list-style: none;
   display: flex; align-items: baseline; gap: 12px;
   background: transparent; width: auto;
-  margin: 0 0 8px; padding: 0 16px;
+  margin: 0 0 var(--list-head-gap); padding: 0 var(--row-pad);
 }
 .fc-manage-group-title::-webkit-details-marker { display: none; }
-.fc-manage-group-title .cat-name { font-size: var(--fs-small); font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.fc-manage-group-title .cat-name { font-size: var(--fs-list-head); font-weight: 400; color: var(--muted); letter-spacing: 0; }
 /* Name and count read as one cluster on the left; the fold chevron trails
    at the far edge, as on the Vocabulary list's category headers. */
 .fc-manage-group-title .cat-count { align-self: center; color: var(--faint); font-size: var(--fs-micro); font-weight: 400; }
@@ -6697,35 +6744,34 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    past the chevron and tile), the card's corners only on the first and last
    row -- not a stack of separate cards 12px apart. */
 .fc-manage-table { position: relative; background: var(--paper); overflow: hidden; }
-.fc-manage-table:not(.fc-manage-table + .fc-manage-table) { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
-.fc-manage-table:not(:has(+ .fc-manage-table)) { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); margin-bottom: 12px; }
+.fc-manage-table:not(.fc-manage-table + .fc-manage-table) { border-top-left-radius: var(--radius-list); border-top-right-radius: var(--radius-list); }
+.fc-manage-table:not(:has(+ .fc-manage-table)) { border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); margin-bottom: 12px; }
 .fc-manage-table:last-child { margin-bottom: 0; }
-.fc-manage-table + .fc-manage-table::before { content: ""; position: absolute; top: 0; left: 54px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-manage-table + .fc-manage-table::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; border-top: 1px solid var(--row-line); }
 /* Category-wide "Add all": the card's last row, an action row in the tint. */
 .fc-manage-table + .fc-manage-cat-row::before { left: 16px; }
 .fc-manage-cat-add {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: 44px;
-  padding: 0 16px; text-align: left; color: var(--tint); font: 400 var(--fs-subhead)/1.3 var(--font-ui); cursor: pointer;
+  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h);
+  padding: 0 var(--row-pad); text-align: left; color: var(--tint); font: 400 var(--fs-row)/1.3 var(--font-ui); cursor: pointer;
 }
 @media (hover: hover) { .fc-manage-cat-add:hover { background: var(--row-hover); } }
 .fc-manage-cat-add:active { background: var(--row-press); }
-/* Deliberate columns: [ name + progress ] [ Add · Pause ] [chevron].
-   A grid, not flex -- the middle column is the only one that flexes (and its
-   text ellipsises), so the action buttons keep their own column and never
-   wrap onto a second line on desktop. On a phone the row restacks: name on
-   top, the two buttons sharing a full-width row beneath. */
+/* A table is one row of the list, exactly the Vocabulary page's: tile,
+   name (it wraps rather than truncating), its "3 / 19" as the quiet
+   trailing value, its action word, the chevron. */
 .fc-manage-table-head {
   cursor: pointer;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "label actions toggle";
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "label value actions toggle";
   align-items: center;
-  column-gap: 8px;
-  padding: 8px 10px 8px 14px;
+  column-gap: var(--row-gap);
+  min-height: var(--row-h); box-sizing: border-box;
+  padding: calc((var(--row-h) - var(--row-tile)) / 2) var(--row-pad);
 }
 .fc-manage-table-toggle {
   grid-area: toggle;
-  appearance: none; border: 0; background: transparent; padding: 2px;
+  appearance: none; border: 0; background: transparent; padding: 0;
   display: flex; align-items: center; justify-content: center;
   color: var(--faint); cursor: pointer;
 }
@@ -6738,21 +6784,14 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-manage-table-label {
   grid-area: label;
   min-width: 0;
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: var(--row-gap);
 }
-/* Title over its count (iOS list-row title + subtitle): the name has the
-   whole width and wraps rather than truncating; "3 / 19" is a quiet line
-   under it -- "added" dropped, the fraction already says it. */
-.fc-manage-table-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .fc-manage-table-title {
   min-width: 0; overflow-wrap: break-word;
-  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui);
+  color: var(--ink); font: 400 var(--fs-row)/1.3 var(--font-ui);
 }
-.fc-manage-table-progress { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Fully added registers in the section accent -- against a long ladder of
-   otherwise-identical "N / M added" counts, this is the one that should
-   actually catch the eye. */
-/* Complete: the semantic "done" green, not the section tone -- colour for
+.fc-manage-table-progress { grid-area: value; color: var(--muted); font-size: var(--fs-row-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Complete: the semantic "done" teal, not the section tone -- colour for
    state, at the same weight as the counts around it. */
 .fc-manage-progress-done { color: var(--right-strong); }
 /* A table paused as a unit -- dormant, not gone. The header reads quieter and
@@ -6760,35 +6799,21 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    added table sitting at "17 / 17". */
 .fc-manage-table-dormant { color: var(--faint); font-style: italic; }
 .fc-manage-table-paused .fc-manage-table-title { color: var(--muted); }
-.fc-manage-table-actions { grid-area: actions; display: flex; gap: 6px; white-space: nowrap; }
-/* Add / Pause / Resume / Restore all read as the same plain button -- a
-   table row shouldn't look tappable in one state and inert in
-   another just because "Add" happens to be the common case down a long,
-   mostly-untouched list. */
-.fc-btn-tableaction { gap: 6px; }
-/* On a white card they're plain tint text (iOS's plain button), not white
-   capsules outlined on white. */
-.fc-manage-table-actions .fc-btn {
-  background: transparent; box-shadow: none; color: var(--tint); font-weight: 400; font-size: var(--fs-subhead);
+.fc-manage-table-actions { grid-area: actions; display: flex; white-space: nowrap; }
+/* An action inside a list row (a table's Add / Pause / Resume / Restore, a
+   word's Add / Pause / Restore): iOS's plain button -- the word in the
+   tint at the row's own size, no capsule, no box; the padding is its
+   finger-sized hit area, the negative margin keeps the row's rhythm. */
+.list-action,
+.fc-manage-table-actions .fc-btn,
+.fc-btn-vocabaction {
+  appearance: none; border: 0; background: transparent; box-shadow: none; cursor: pointer;
+  min-height: var(--row-h); margin: calc((var(--row-tile) - var(--row-h)) / 2) -8px; padding: 0 8px;
+  color: var(--tint); font: 400 var(--fs-row)/1 var(--font-ui); white-space: nowrap;
 }
-@media (hover: hover) { .fc-manage-table-actions .fc-btn:hover { background: var(--row-hover); } }
-@media (hover: none) { .fc-manage-table-actions .fc-btn:active { background: var(--row-hover); } }
-.fc-btn-ic { display: none; }
-.fc-btn-ic svg { display: block; }
-/* The actions live in their own grid column and never wrap; on a narrow row
-   they also drop to icon-only, whether one button or two -- a static
-   "Pause table" label was claiming ~98px regardless of what the title
-   next to it needed, truncating longer titles ("Kitchen Tools &
-   Appliances", "Washing Machine & Dryer") well before the row ran out of
-   real room. Icon-only frees that back for the name instead. */
-.fc-btn-tx-short { display: none; }
-/* ...but as a short word ("Pause"), not a bare icon: a phone has no hover
-   to explain a glyph. */
-@media (max-width: 560px) {
-  .fc-manage-table-actions .fc-btn-tableaction { padding: 5px 10px; }
-  .fc-manage-table-actions .fc-btn-tx { display: none; }
-  .fc-manage-table-actions .fc-btn-tx-short { display: inline; }
-}
+@media (hover: hover) { :is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):hover { background: transparent; opacity: .7; } }
+:is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):active { background: transparent; opacity: .5; }
+:is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):focus-visible { outline: 2px solid var(--section); outline-offset: -8px; border-radius: var(--radius-button-sm); }
 .fc-manage-list { border-top: 1px solid var(--row-line); }
 /* One flat line per word: status | kanji romaji english | action. The
    Japanese line is tall enough for furigana in every row, kana or not, so
@@ -6796,7 +6821,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    clean columns down the list. */
 .fc-manage-row {
   position: relative; display: flex; align-items: center; gap: 10px;
-  min-height: 52px; padding: 6px 14px;
+  min-height: 52px; padding: 6px var(--row-pad);
 }
 /* Hairlines inset to where the word starts (past the status dot), as in
    every other iOS list here. */
@@ -6818,31 +6843,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-manage-word .fc-tag { color: var(--faint); font-size: var(--fs-micro); }
 .fc-manage-word .fc-tag-leech { color: var(--warn-strong); }
 .fc-manage-row .fc-actions { flex: 0 0 auto; display: flex; gap: 6px; }
-/* Per-word Add / Pause / Restore -- icon + label, mirroring the table actions.
-   Pause / Restore sit on a soft section-tone capsule (the App Store "Get"
-   shape) so they read as buttons inside the white card -- as plain text they
-   looked like one more line of the word. Add is quieter at rest (it's the
-   common case down a long, mostly-untouched list -- exactly like "Add
-   table") and takes the tinted fill on hover / focus. */
-.fc-btn-vocabaction { gap: 6px; background: var(--section-soft); box-shadow: none; }
-@media (hover: hover) { .fc-btn-vocabaction:hover { background: color-mix(in srgb, var(--section) 22%, var(--paper)); } }
-@media (hover: none) { .fc-btn-vocabaction:active { background: color-mix(in srgb, var(--section) 22%, var(--paper)); } }
-.fc-btn-vocabaction[data-action="add"] { background: transparent; color: var(--faint); }
-.fc-btn-vocabaction[data-action="add"]:focus-visible {
-  background: var(--section-soft); color: var(--section-strong);
-}
-@media (hover: hover) { .fc-btn-vocabaction[data-action="add"]:hover {
-  background: var(--section-soft); color: var(--section-strong);
-} }
-@media (hover: none) { .fc-btn-vocabaction[data-action="add"]:active {
-  background: var(--section-soft); color: var(--section-strong);
-} }
-/* Phone: drop the separate romaji column so each row stays one tight line --
-   kanji + English + the action, which keeps its one-word label (Add / Pause
-   / Restore) rather than shrinking to an unexplained icon. */
-@media (max-width: 560px) {
-  .fc-manage-row .fc-btn-vocabaction { padding: 5px 8px; }
-}
 .fc-empty { padding: 24px 16px; color: var(--muted); text-align: center; }
 
 /* Review flow */
@@ -7215,19 +7215,19 @@ button.fc-done-tile:active { opacity: .7; }
   padding: 0; min-width: 0; margin: 0;
 }
 .fc-kana-fieldset legend, .fc-kana-head {
-  float: left; width: 100%; padding: 0 0 6px 16px; margin: 0;
-  font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted);
+  float: left; width: 100%; padding: 0 0 var(--list-head-gap) var(--row-pad); margin: 0;
+  font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted);
 }
 /* The Settings card model (.set-card / .set-row): no side padding, the
    card's corners clip each row, so a row's highlight runs edge to edge and
    rounds with the card; hairlines inset from the leading edge. */
-.fc-kana-card { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.fc-kana-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .fc-kana-fieldset legend + *, .fc-kana-head + * { clear: both; }
 /* Progress under the groups: the Dashboard's Kana stats in their own card. */
 .fc-kana-progress { margin-top: 20px; }
-.fc-kana-fieldset .fc-kana-group { position: relative; border-radius: 0; min-height: 44px; padding: 7px 16px; box-sizing: border-box; }
+.fc-kana-fieldset .fc-kana-group { position: relative; border-radius: 0; min-height: var(--row-h); padding: 7px var(--row-pad); box-sizing: border-box; }
 .fc-kana-fieldset .fc-kana-group + .fc-kana-group::before {
-  content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line);
+  content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
 }
 .fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
 .fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
@@ -7246,7 +7246,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kana-chart { margin-top: 20px; }
 .fc-kana-chart + .fc-kana-groups { margin-top: 20px; }
 .fc-kana-chart-seg { margin-bottom: 10px; }
-.fc-kana-chart-card { padding: 8px 10px 10px 4px; }
+.fc-kana-chart-card { padding: 8px 10px 10px 4px; border-radius: var(--radius-card); } /* a content card, not a list */
 .fc-kgrid { display: grid; grid-template-columns: 22px repeat(5, minmax(0, 1fr)); grid-template-rows: 24px; grid-auto-rows: 44px; align-items: center; justify-items: center; } /* the vowel row a label strip */
 .fc-kgrid-h { font-size: var(--fs-caption); color: var(--faint); line-height: 24px; }
 .fc-kgrid-k {
@@ -7293,11 +7293,11 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-entry .fc-auth, .fc-auth-sheet .fc-auth { max-width: none; margin: 0; }
 /* The fields: one white card of 44pt rows, label left and the field filling
    the rest, an inset hairline between -- a Settings group, not boxed fields. */
-.fc-auth-group { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; margin-bottom: 16px; }
-.fc-auth-field { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; }
+.fc-auth-group { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; margin-bottom: 16px; }
+.fc-auth-field { display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 var(--row-pad); }
 .fc-auth-field + .fc-auth-field {
   background-image: linear-gradient(var(--row-line), var(--row-line));
-  background-repeat: no-repeat; background-position: 16px 0; background-size: calc(100% - 16px) 1px;
+  background-repeat: no-repeat; background-position: var(--row-pad) 0; background-size: calc(100% - var(--row-pad)) 1px;
 }
 .fc-auth-field label { flex: 0 0 80px; font-size: var(--fs-body); color: var(--ink); }
 .fc-auth-field input {
@@ -7500,21 +7500,25 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .fc-word-figures { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
-/* Row 2: Today's practice -- a fourth word count: the title with its
-   grey note (what's left, about how long) trailing, the number over "of 14
-   practised" with Continue beside it, the bar under. The whole card is a
-   bigger target for Continue. */
-.fc-home-today { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "bar bar"; align-items: center; column-gap: 12px; }
-.fc-home-today .fc-viz-title { grid-area: title; }
-.fc-today-note { grid-area: note; margin: 0 0 14px; font-size: var(--fs-caption); text-align: right; }
-.fc-today-figures { grid-area: fig; }
-.fc-home-today .fc-home-go { grid-area: go; margin-bottom: 12px; }
-.fc-home-today .fc-bar { grid-area: bar; }
-.fc-word-stat .fc-bar-fill, .fc-home-today .fc-bar-fill { fill: var(--tile); }
-.fc-home-today-go { cursor: pointer; }
+.fc-word-stat .fc-bar-fill { fill: var(--tile); }
+/* Row 2: Today's practice -- the ring with "15/38 practised" inside, the
+   words still due and roughly how long, Continue trailing. */
+.fc-home-today-body { display: flex; align-items: center; gap: 16px; }
+.fc-home-ring { position: relative; flex: none; width: 88px; height: 88px; }
+.fc-home-ring svg { display: block; }
+.fc-home-ring circle { fill: none; stroke-width: 8; }
+.fc-home-ring-track { stroke: color-mix(in srgb, var(--section) 20%, var(--paper)); }
+.fc-home-ring-arc { stroke: var(--section); stroke-linecap: round; }
+.fc-home-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--muted); font-size: var(--fs-micro); line-height: 1.2; }
+.fc-home-ring-num { color: var(--ink); font-size: var(--fs-subhead); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fc-home-today-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.fc-home-due { margin: 0; }
+.fc-home-today .fc-home-num { color: color-mix(in srgb, var(--section) 72%, var(--ink)); }
+.fc-home-go { margin-top: 8px; }
 /* Row 3: one card split down the middle -- the streak, the bars. */
 .fc-home-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
-.fc-home-half { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; min-width: 0; }
+.fc-home-half { display: flex; flex-direction: column; gap: 8px; padding: var(--card-pad); min-width: 0; }
 .fc-home-half .fc-viz-title { margin-bottom: 6px; }
 .fc-home-half + .fc-home-half { border-left: 1px solid var(--row-line); }
 .fc-home-figure { margin: 2px 0 0; display: flex; align-items: baseline; gap: 6px; }
@@ -7561,19 +7565,12 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-scale .fc-home-cell:last-of-type { margin-right: 4px; }
 @media (max-width: 640px) {
   .fc-home-words { grid-template-columns: 1fr; gap: 0; background: var(--paper); border-radius: var(--radius-card); }
-  .fc-home-words .fc-word-stat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; border-radius: 0; background: none; }
+  .fc-home-words .fc-word-stat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--row-gap); border-radius: 0; background: none; }
   .fc-home-words .fc-viz-title, .fc-home-words .fc-word-figures { margin: 0; }
-  .fc-home-words .fc-word-stat + .fc-word-stat { border-top: 1px solid var(--row-line); }
+  .fc-home-words .fc-word-stat + .fc-word-stat { background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px; }
   .fc-home-words .fc-word-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
   .fc-home-words .fc-bar { grid-column: 1 / -1; }
   .fc-home-words .fc-home-num { font-size: var(--fs-section-title); }
-  /* Today's practice as a word-count row: the number trailing the title,
-     the bar under, then the note with Continue. */
-  .fc-home-today { grid-template-areas: "title fig" "bar bar" "note go"; row-gap: 10px; column-gap: 10px; }
-  .fc-home-today .fc-viz-title, .fc-today-figures, .fc-home-today .fc-home-go { margin: 0; }
-  .fc-today-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
-  .fc-home-today .fc-home-num { font-size: var(--fs-section-title); }
-  .fc-today-note { margin: 0; font-size: var(--fs-small); text-align: left; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }
@@ -7756,7 +7753,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    section. Strip the filled header strip, the category chip and the heavy
    accent rule; the title matches the other dashboard card headings. */
 #fcWordsToReview { margin-top: 16px; }
-#fcWordsToReview:has(> .table-section) { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+#fcWordsToReview:has(> .table-section) { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Let the ⋯ menu float out of the card while it is open. */
 #fcWordsToReview:has(.menu-open) { overflow: visible; }
 #fcWordsToReview .fc-note { padding: 4px 0; }
@@ -8172,17 +8169,10 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    trailing only what I use mid-play: Hint, Check (or the count / clock)
    and ⋯ -- New puzzle on a phone, How to play, Reveal / Clear / Save as
    PDF, Stats. */
-.fc-gs { max-width: 560px; } /* leading-aligned under the segment bar, as Dashboard, Kana and Library */
+/* One column at every width, the same column as Settings and Library --
+   a list never splits into side-by-side halves anywhere in raume. */
 .fc-gs-col:first-child > .help-head:first-child { margin-top: 0; }
-/* Stacked, Words keeps a group's full gap above it. */
-.fc-gs-col + .fc-gs-col > .help-head:first-child { margin-top: 22px; }
-/* A wide window: the puzzle / game list in the left half, Words, Start and
-   Stats in the right -- the Kana tab's two equal halves, the whole setup
-   in view. One 560px column left the right half of an iPad empty. */
-@media (min-width: 760px) {
-  .fc-gs { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .fc-gs-col + .fc-gs-col > .help-head:first-child { margin-top: 0; }
-}
+.fc-gs-col + .fc-gs-col > .help-head:first-child { margin-top: var(--list-gap); }
 .fc-gs-mode { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
 .fc-gs-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .fc-gs-mode-tx { flex: 1 1 auto; min-width: 0; }
@@ -8221,8 +8211,8 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-xw-sheet-head.fc-gs-menu-head { display: none; }
 .fc-gs-opt {
   appearance: none; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  width: 100%; min-height: 44px; padding: 0 12px; border-radius: calc(var(--radius-menu) - 6px); cursor: pointer; text-align: left;
-  color: var(--ink); font: 400 var(--fs-subhead)/1.3 var(--font-ui);
+  width: 100%; min-height: var(--row-h); padding: 0 12px; border-radius: calc(var(--radius-menu) - 6px); cursor: pointer; text-align: left;
+  color: var(--ink); font: 400 var(--fs-row)/1.3 var(--font-ui);
 }
 .fc-gs-opt:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .fc-gs-opt:hover { background: var(--row-hover-overlay); outline: 0; } }
@@ -8281,17 +8271,17 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-sheet .fc-xw-table-picker { flex: 1 1 auto; min-height: 0; max-height: 236px; margin: 0; }
 /* Grouped as the Options sheet is: each category a list header over a
    white card of 44pt checkmark rows, hairlines inset to the text. */
-.fc-xw-table-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+.fc-xw-table-list { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .fc-xw-table-cat + .fc-xw-table-cat { margin-top: 0; }
 .fc-xw-table-cat:first-child { padding-top: 4px; }
 .fc-xw-table-cat-name { margin: 0; padding: 12px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .fc-xw-table-list .fc-direction-check {
-  min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; font-size: var(--fs-subhead);
+  min-height: var(--row-h); padding: 0 var(--row-pad); border: 0; border-radius: 0; font-size: var(--fs-row);
 }
 /* The card clips its rows, so a keyboard focus ring sits inside the row. */
 .fc-xw-table-list .fc-direction-check:has(input:focus-visible) { outline-offset: -2px; }
 .fc-xw-table-list .fc-direction-check:not([hidden]) ~ .fc-direction-check::before {
-  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--row-line);
+  content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; height: 1px; background: var(--row-line);
 }
 .fc-xw-table-cat[hidden], .fc-xw-table-check[hidden] { display: none; }
 .fc-xw-table-none { margin: 14px 6px; color: var(--muted); font-size: var(--fs-small); }
@@ -8542,7 +8532,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-gs-mode:active, .fc-gs-pick:active, .set-action:active, .opt-row:active,
 .help-support:active, .help-legal-row:active, .help-group summary:active,
 .fc-xw-cluerows li:active, .fc-st-bests .set-row:active { background: var(--row-press); }
-.fc-st-bests .set-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-st-bests .set-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-st-bests .set-row:first-child::before { display: none; }
 .fc-st-best .set-label { display: flex; flex-direction: column; gap: 1px; padding: 8px 0; min-width: 0; }
 .fc-st-best .set-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -8690,7 +8680,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 }
 .row-menu-stack.row-menu-placed { transform: translateX(-50%); }
 .row-menu-preview {
-  padding: 16px 18px; border-radius: var(--radius-card); background: var(--paper);
+  padding: var(--card-pad); border-radius: var(--radius-card); background: var(--paper);
   box-shadow: var(--glass-shadow);
 }
 .row-menu-jp { font-size: calc(var(--fs-jp) * 1.3); line-height: 1.5; color: var(--ink); }

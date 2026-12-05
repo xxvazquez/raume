@@ -46,8 +46,16 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
     return page;
   }
 
+  // The raume lockup at the header's trailing edge, so a printed puzzle says
+  // where it came from; loaded ahead, skipped if it isn't ready yet.
+  var LOCKUP = new Image();
+  LOCKUP.src = "icons/logo-horizontal.png";
   function header(page, title, meta) {
     var ctx = page.ctx;
+    if (LOCKUP.complete && LOCKUP.naturalWidth) {
+      var lh = 7 * MM, lw = lh * LOCKUP.naturalWidth / LOCKUP.naturalHeight;
+      ctx.drawImage(LOCKUP, PAGE_W - MARGIN - lw, page.y, lw, lh);
+    }
     font(ctx, "700", 20);
     ctx.fillStyle = INK;
     ctx.fillText(title, MARGIN, page.y + pt(20) * 0.8);
