@@ -111,7 +111,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0031","jlpt":4,"type":"word","jp":[{"kanji":"酢","reading":"す"}],"romaji":"su","english":"vinegar"},
     {"id":"v0032","type":"word","jp":[{"text":"わさび"}],"romaji":"wasabi","english":"wasabi"},
     {"id":"v0105","type":"word","jp":[{"kanji":"小麦粉","reading":"こむぎこ"}],"romaji":"komugiko","english":"flour"},
-    {"id":"v0110","jlpt":4,"type":"word","jp":[{"kanji":"米","reading":"こめ"}],"romaji":"kome","english":"uncooked rice"},
+    {"id":"v0110","jlpt":4,"type":"word","jp":[{"kanji":"米","reading":"こめ"}],"romaji":"kome","english":"rice (uncooked)"},
     ]
   },
   {
@@ -170,7 +170,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     rows: [
     {"id":"v0066","jlpt":5,"type":"word","jp":[{"text":"パン"}],"romaji":"pan","english":"bread"},
     {"id":"v0067","jlpt":5,"type":"word","jp":[{"kanji":"朝","reading":"あさ"},{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"asagohan","english":"breakfast"},
-    {"id":"v0068","jlpt":5,"type":"word","jp":[{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"gohan","english":"cooked rice, meal"},
+    {"id":"v0068","jlpt":5,"type":"word","jp":[{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"gohan","english":"(cooked) rice, meal"},
     {"id":"v0069","jlpt":5,"type":"word","jp":[{"kanji":"晩","reading":"ばん"},{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"bangohan","english":"dinner"},
     {"id":"v0070","jlpt":5,"type":"word","jp":[{"kanji":"昼","reading":"ひる"},{"text":"ご"},{"kanji":"飯","reading":"はん"}],"romaji":"hirugohan","english":"lunch"},
     {"id":"v0071","jlpt":5,"type":"word","jp":[{"kanji":"料理","reading":"りょうり"}],"romaji":"ryōri","english":"dish, cooking"},

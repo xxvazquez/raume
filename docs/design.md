@@ -123,8 +123,8 @@ and fixed glyphs keep their size, as iOS's do.
   the verdict icon (a check, a caution triangle for a one-letter near-miss,
   or an ✕) in a 20px tinted circle, then "You wrote “…”" — never a word
   for the verdict, never a pill or a filled block.
-  A miss is never red-washed: the card flash is a 5% tint and the icon alone
-  carries the apricot/ochre. The answer field collapses out of the way once
+  Nothing washes the card: when a check lands the icon's circle springs in
+  and its mark draws itself, as a right pick does in the games. The answer field collapses out of the way once
   checked (opacity + height, never display/visibility, so it stays focused
   and a phone's on-screen keyboard doesn't close); what I typed is that
   verdict line, never struck through, which was hard to read (a one-letter
@@ -1418,8 +1418,8 @@ and Help.
 
 ## Motion
 
-Light throughout — short opacity/transform transitions, chevron rotations, one
-card wash on a checked answer. One global `@media (prefers-reduced-motion: reduce)`
+Light throughout — short opacity/transform transitions, chevron rotations, a
+verdict mark that springs in and draws itself on a checked answer. One global `@media (prefers-reduced-motion: reduce)`
 block near-instants all of it and drops every delay, so nothing staggered
 waits hidden; a few components add local overrides of their own.
 
@@ -1940,7 +1940,8 @@ sheets closes at the foot of one and reopens under the repeated header.
 **The session wrap-up** (`shared.sessionSummaryHtml`, for word sessions and
 Kana alike) is the session's own words, not a dashboard: the review card's
 white card, lead-aligned, in three layers -- 560px like the card on a
-phone or narrow window, 880px from 900px up so the word grid reflows into
+phone or narrow window, Practice's whole
+`--column-w` (760px) from 900px up so the word grid reflows into
 more columns instead of making me scroll. **The score**: Done at its top
 right (a plain word in the tint); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never

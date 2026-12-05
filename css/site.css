@@ -6970,20 +6970,6 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    display/visibility, so the input stays focused and a phone's on-screen
    keyboard doesn't close). */
 .fc-answer-form.fc-answer-form-checked { max-height: 0; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
-/* One-shot wash of the whole card in the study-feedback tone when a check
-   lands -- held for a beat, then faded out; gone by the time I rate.
-   (--right-soft / --wrong-soft are too near paper in light mode to register,
-   so mix a stronger-but-still-soft tint.) Shared by both review cards via
-   .fc-verdict-ok/-bad below. */
-@keyframes fc-flash-right {
-  0%, 22% { background: color-mix(in srgb, var(--right) 9%, var(--paper)); }
-  100% { background: var(--paper); }
-}
-@keyframes fc-flash-wrong {
-  0%, 22% { background: color-mix(in srgb, var(--wrong) 5%, var(--paper)); }
-  100% { background: var(--paper); }
-}
-
 /* Answer feedback -- shared by the vocabulary word card and kana.js's review
    card: a compact verdict tag and one merged "stage" panel instead of the
    separate context/answer sections this used to be split across. No repeated
@@ -7004,8 +6990,13 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-verdict-badge-ok { background: var(--right-soft); color: var(--right-strong); }
 .fc-verdict-badge-almost { background: var(--fc-hard-soft); color: var(--fc-hard-strong); }
 .fc-verdict-badge-bad { background: var(--wrong-soft); color: var(--wrong-strong); }
-.fc-review-card:has(.fc-verdict-ok) { animation: fc-flash-right .9s var(--ease-out); }
-.fc-review-card:has(.fc-verdict-bad) { animation: fc-flash-wrong .9s var(--ease-out); }
+/* When a check lands the verdict mark answers, not the card: its circle
+   springs in and the ✓ / ✕ draws itself, as a right pick does in the
+   games. A wash over the whole card blended the white into the grey
+   ground around it. */
+.fc-stage-typed .fc-verdict-badge { animation: fc-verdict-in var(--dur-feedback) var(--ease-spring) both; }
+.fc-stage-typed .fc-verdict-badge path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fc-fb-draw var(--dur-sheet) .1s var(--ease-out) both; }
+@keyframes fc-verdict-in { from { transform: scale(.3); } }
 .fc-stage { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
 /* The answer's well: the word on the card's grey (--group-ground, the
    rating tiles' fill), set apart from the prompt above and the verdict and
@@ -7098,7 +7089,7 @@ mark.fc-diff-co {
 /* A review card is one question, so it stays narrow; the wrap-up is a
    grid of words, so on a wide window it takes the room and the tiles
    reflow into more columns instead of rows to scroll through. */
-@media (min-width: 900px) { .fc-session-done { max-width: 880px; } }
+@media (min-width: 900px) { .fc-session-done { max-width: var(--column-w); } }
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
 /* Done as every sheet's Done (the word panel's, Words from's): a plain word
    in the tint at 600, 44pt to a finger. */
