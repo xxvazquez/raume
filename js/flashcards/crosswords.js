@@ -287,6 +287,26 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       .sort(function (a, b) { return b.k - a.k; })
       .map(function (x) { return x.w; });
   }
+  // Each new puzzle or game is a fresh pick: the words of the last two I
+  // played (any style -- switching from crossword to word search counts)
+  // sink to a tenth of their weight, so they come back only when the pool
+  // has nothing else left to fill the size. The mix stays the same --
+  // learning, Tricky and new words still lead, within whatever Words from
+  // allows. Only puzzles actually started count: the setup screen
+  // regenerates on every change just to count the pool.
+  var RECENT_PLAYS = 2, RECENT_WEIGHT = 0.1, recentPlays = [];
+  function sinkRecent(list) {
+    list.forEach(function (w) {
+      if (recentPlays.some(function (ids) { return ids[w.id]; })) w.weight = (w.weight || 1) * RECENT_WEIGHT;
+    });
+    return list;
+  }
+  function rememberPlayed(puzzle) {
+    var ids = {};
+    (puzzle.placements || []).concat(puzzle.start ? [puzzle.start] : []).forEach(function (w) { ids[w.id] = true; });
+    recentPlays.unshift(ids);
+    recentPlays.length = Math.min(recentPlays.length, RECENT_PLAYS);
+  }
 
   // -----------------------------------------------------------------------
   // Grid construction -- shared by both layouts. Longest word first (a
@@ -2669,13 +2689,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
 
   function generate() {
+    buildPuzzle();
+    if (state.started && state.puzzle) rememberPlayed(state.puzzle);
+  }
+  function buildPuzzle() {
     // The notes pad and a word search's readings belong to one puzzle: a
     // new one starts them blank.
     state.notes = "";
     state.wsNotes = {};
     // Sentences plays the sentence tables, not the word pool.
     if (state.mode === "sentences") {
-      var sentences = sentencePool();
+      var sentences = sinkRecent(sentencePool());
       state.poolCount = sentences.length;
       state.puzzle = buildSentences(sentences, state.size);
       return;
@@ -2688,7 +2712,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var roomy = tables.filter(function (t) { return tableWordPool([t.id]).length >= MIN_WORDS * 2; })[0] || tables[0];
       if (roomy) state.tables = [roomy.id];
     }
-    var pool = wordPool();
+    var pool = sinkRecent(wordPool());
     // Listening: I hear the word, so the script doesn't narrow anything --
     // every word in the pool, deduped on the English (a question can't have
     // two right answers) and on the sound (きる is 切る or 着る -- only one
