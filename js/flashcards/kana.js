@@ -276,10 +276,41 @@ window.RaumeStudy.flashcards.kana = (function () {
     else renderOverview(panel);
   }
 
+  // Each group row shows its first kana (in fives, as the chart reads) or
+  // words, so the list says what each group holds without opening it.
+  function groupPreview(g) {
+    var items = kanaData.allItems()[g.id], kana = items.map(function (it) { return it.kana; });
+    var single = kana[0].length === 1, n = single ? 10 : items[0].word ? 4 : 6;
+    var text = single ? [kana.slice(0, 5).join(""), kana.slice(5, 10).join("")].join(" ").trim() : kana.slice(0, n).join(" ");
+    return text + (kana.length > n ? "…" : "");
+  }
   function groupCheckbox(g, on) {
     return '<label class="fc-kana-group"><input type="checkbox" class="fc-kana-group-cb" data-group="' + g.id + '"' +
       (on ? " checked" : "") + "> " + esc(g.label) +
+      ' <span class="fc-kana-group-pv" lang="ja">' + esc(groupPreview(g)) + "</span>" +
       ' <span class="fc-kana-group-n">' + g.count + "</span></label>";
+  }
+  // The gojūon chart: vowels across, consonants down, each kana inside the
+  // ring of how it stands (the word rows' ring: full teal known, half teal
+  // learning, broken honey tricky, the bare track new) -- か sits where k
+  // meets a, and what I know shows at a glance. One script at a time.
+  var chartScript = "hiragana";
+  var CHART_ROWS = ["", "k", "s", "t", "n", "h", "m", "y", "r", "w", ""];
+  var CHART_GAPS = { 7: [1, 3], 9: [1, 2, 3], 10: [1, 2, 3, 4] };
+  function chartHtml(script) {
+    var items = kanaData.allItems()[script === "hiragana" ? "hira-gojuon" : "kata-gojuon"];
+    var cards = load().cards, at = 0;
+    var html = '<div class="fc-kgrid">' +
+      '<span class="fc-kgrid-h"></span>' + ["a", "i", "u", "e", "o"].map(function (v) { return '<span class="fc-kgrid-h">' + v + "</span>"; }).join("");
+    CHART_ROWS.forEach(function (c, r) {
+      html += '<span class="fc-kgrid-h">' + c + "</span>";
+      for (var col = 0; col < 5; col++) {
+        if ((CHART_GAPS[r] || []).indexOf(col) !== -1) { html += "<span></span>"; continue; }
+        var it = items[at++], s = itemState(it, cards);
+        html += '<span class="fc-kgrid-k fc-kgrid-' + s + '" lang="ja" aria-label="' + esc(it.kana + " " + it.romaji + ", " + s) + '">' + esc(it.kana) + "</span>";
+      }
+    });
+    return html + "</div>";
   }
   // The table screen's thin bar (known teal, tricky honey, learning pale
   // teal) over every basic kana; none until one is practised.
@@ -314,6 +345,12 @@ window.RaumeStudy.flashcards.kana = (function () {
       '<span class="fc-next-review-sub" id="fcKanaSummary">' + esc(summary) + "</span></div>" +
       '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
       "</div>" + kanaBarHtml(b) + "</div>" +
+      '<div class="fc-kana-chart">' +
+      '<div class="seg fc-kana-chart-seg" role="group" aria-label="Chart">' +
+      [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (o) {
+        return '<button type="button" data-script="' + o[0] + '" aria-pressed="' + (chartScript === o[0]) + '">' + o[1] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="fc-kana-card fc-kana-chart-card">' + chartHtml(chartScript) + "</div></div>" +
       '<div class="fc-kana-groups">' +
       ["hiragana", "katakana"].map(function (script) {
         return '<fieldset class="fc-kana-fieldset"><legend>' + (script === "hiragana" ? "Hiragana" : "Katakana") + "</legend>" +
@@ -325,6 +362,14 @@ window.RaumeStudy.flashcards.kana = (function () {
 
     panel.querySelectorAll(".fc-kana-group-cb").forEach(function (cb) {
       cb.addEventListener("change", function () { setGroup(cb.dataset.group, cb.checked); rerender(); });
+    });
+    panel.querySelectorAll(".fc-kana-chart-seg button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (chartScript === btn.dataset.script) return;
+        chartScript = btn.dataset.script;
+        panel.querySelectorAll(".fc-kana-chart-seg button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === btn)); });
+        panel.querySelector(".fc-kana-chart-card").innerHTML = chartHtml(chartScript);
+      });
     });
     var start = document.getElementById("fcKanaStart");
     if (start) start.addEventListener("click", startSession);
@@ -535,20 +580,25 @@ window.RaumeStudy.flashcards.kana = (function () {
   // stands, by the reference tables' own known / tricky / learning rules
   // (kana -> romaji decides known when it exists, as a word's meaning card
   // does).
+  function itemState(it, cards) {
+    var state = window.RaumeStudy.vocab && window.RaumeStudy.vocab.cardState;
+    var read = cards[cardKey(it, "k2r")], write = cards[cardKey(it, "r2k")];
+    if (!read && !write) return "new";
+    if (!state) return "learning";
+    var s = state(read || write);
+    if (s !== "known" && [read, write].some(function (c) { return c && state(c) === "tricky"; })) s = "tricky";
+    return s === "new" ? "learning" : s;
+  }
   function scriptProgress(script) {
-    var cards = load().cards, all = kanaData.allItems(), state = window.RaumeStudy.vocab && window.RaumeStudy.vocab.cardState;
+    var cards = load().cards, all = kanaData.allItems();
     var p = { started: 0, total: 0, known: 0, tricky: 0, learning: 0 };
     Object.keys(all).forEach(function (g) {
       all[g].forEach(function (it) {
         if (it.script !== script || it.word || it.extra) return;
         p.total++;
-        var read = cards[cardKey(it, "k2r")], write = cards[cardKey(it, "r2k")];
-        if (!read && !write) return;
+        var s = itemState(it, cards);
+        if (s === "new") return;
         p.started++;
-        if (!state) return;
-        var s = state(read || write);
-        if (s !== "known" && [read, write].some(function (c) { return c && state(c) === "tricky"; })) s = "tricky";
-        if (s === "new") s = "learning";
         p[s]++;
       });
     });

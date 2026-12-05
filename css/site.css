@@ -7454,6 +7454,36 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
 .fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
 .fc-kana-now + .fc-kana-groups { margin-top: 20px; }
+/* Each group row's first kana, grey after its name, cut with an ellipsis
+   when the row runs out of room. */
+.fc-kana-group .fc-kana-group-pv {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 400 var(--fs-small)/1.3 var(--font-jp); color: var(--faint);
+}
+/* The gojūon chart (kana.js chartHtml): a Hiragana | Katakana .seg over one
+   white card, vowels across and consonants down in small grey labels, each
+   kana inside its state ring -- the word rows' ring at chart size: full
+   teal known, half teal learning, broken honey tricky, the bare track new. */
+.fc-kana-chart { max-width: 520px; margin-top: 20px; }
+.fc-kana-chart + .fc-kana-groups { margin-top: 20px; }
+.fc-kana-chart-seg { margin-bottom: 10px; }
+.fc-kana-chart-card { padding: 8px 10px 10px 4px; }
+.fc-kgrid { display: grid; grid-template-columns: 22px repeat(5, minmax(0, 1fr)); grid-template-rows: 24px; grid-auto-rows: 44px; align-items: center; justify-items: center; } /* the vowel row a label strip */
+.fc-kgrid-h { font-size: var(--fs-caption); color: var(--faint); line-height: 24px; }
+.fc-kgrid-k {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; font: 400 calc(18px * var(--dt))/1 var(--font-jp); color: var(--ink);
+  --ring-fill: conic-gradient(var(--progress-track) 0 0);
+}
+.fc-kgrid-k::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: var(--ring-fill);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.fc-kgrid-known { --ring-fill: conic-gradient(var(--right) 0 0); }
+.fc-kgrid-learning { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
+.fc-kgrid-tricky { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
 .fc-kana-now .fc-kana-bar { margin-top: 12px; }
 
 /* Dashboard before anything is added -- a single next step, not a wall of

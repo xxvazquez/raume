@@ -5105,6 +5105,16 @@ async function main() {
   document.querySelector('.fc-tab[data-tab="kana"]').click();
   check("the Kana tab opens on a group picker with a Study button", !!document.getElementById("fcKanaStart") && document.querySelectorAll("#fcPanelKana .fc-kana-group-cb").length === 12);
   check("hiragana gojūon is on by default", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').checked);
+  {
+    const kgrid = () => [...document.querySelectorAll("#fcPanelKana .fc-kgrid-k")];
+    const k0 = kgrid();
+    check("the Kana tab shows the hiragana gojūon chart, every kana new",
+      k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
+    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').parentNode.querySelector(".fc-kana-group-pv").textContent === "あいうえお かきくけこ…");
+    document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="katakana"]').click();
+    check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);
+    document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="hiragana"]').click();
+  }
   // Each toggle re-renders the panel, so re-query the checkbox every time.
   document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').click();
   check("clearing every group disables Study and says so", document.getElementById("fcKanaStart").disabled && /at least one/i.test(document.getElementById("fcKanaSummary").textContent));
@@ -5165,6 +5175,7 @@ async function main() {
   document.getElementById("fcKanaBack").click();
 
   check("Done returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
+  check("the chart rings the kana just practised", !!document.querySelector("#fcPanelKana .fc-kgrid-k:not(.fc-kgrid-new)"));
 
   // Guest mode keeps no sync outbox -- its local kana cache is the record,
   // exactly like the guest vocab cache. (The signed-in path -- kana_cards /
