@@ -197,7 +197,7 @@ console.log("Directions validation passed.");
 for (const table of tableList) {
   if (table.view !== "family") continue;
   const words = table.rows.map(row => row.jp.map(seg => seg.kanji || seg.text || "").join(""));
-  const want = ["家族", "両親", "おや", "兄弟", "子ども", "父", "お父さん", "母", "お母さん", "兄", "お兄さん", "姉", "お姉さん", "弟", "弟さん", "妹", "妹さん", "おじいさん", "おばあさん", "おじさん", "おばさん", "むすめ"];
+  const want = ["家族", "両親", "親", "兄弟", "子ども", "父", "お父さん", "母", "お母さん", "兄", "お兄さん", "姉", "お姉さん", "弟", "弟さん", "妹", "妹さん", "おじいさん", "おばあさん", "おじさん", "おばさん", "娘"];
   const off = want.filter(w => words.filter(x => x === w).length !== 1);
   if (off.length) {
     console.error("Family validation failed: " + table.title + " needs one row each for " + off.join(", ") + ".");

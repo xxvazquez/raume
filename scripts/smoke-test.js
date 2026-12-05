@@ -212,7 +212,7 @@ async function main() {
     const of = id => phrases(rows.find(r => r.id === id));
     check("a sentence breaks only between phrases: never before an ending, an auxiliary or after この / もう; a new utterance on its own line",
       of("v1152") === "高い！/もう少し|安いの、|ある？"
-      && rows.some(r => phrases(r) === "大学で|日本語を|べんきょうしています。")
+      && rows.some(r => phrases(r) === "大学で|日本語を|勉強しています。")
       && rows.some(r => phrases(r) === "もう少し|ゆっくり|話してください。")
       && rows.some(r => phrases(r) === "すみません、|このかばんは|いくらですか。"));
     // 22px on a 375px phone beside the speaker column holds 13 characters:
@@ -3277,11 +3277,11 @@ async function main() {
         && forms("v0141") === "行きません 行きました 行きませんでした 行かない 行った 行かなかった 行って"
         && forms("v0159") === "起きません 起きました 起きませんでした 起きない 起きた 起きなかった 起きて"
         && forms("v0772") === "洗濯しません 洗濯しました 洗濯しませんでした 洗濯しない 洗濯した 洗濯しなかった 洗濯して"
-        && forms("v1690") === "みがきません みがきました みがきませんでした みがかない みがいた みがかなかった みがいて";
+        && forms("v1690") === "磨きません 磨きました 磨きませんでした 磨かない 磨いた 磨かなかった 磨いて";
     })());
 
     // My own Japanese: readings, notes, the grammar it uses and the slips.
-    const own = J.resegment([], "今日は友だちと公園に行きました。");
+    const own = J.resegment([], "今日は友達と公園に行きました。");
     check("my sentence: known words get their readings, を and a particle after a known noun are marked, the rest stays text", own.segs.some(s => s.kanji === "公園" && s.reading === "こうえん")
       && own.segs.filter(s => s.p).map(s => s.p).join("") === "はとに" && own.parts.some(p => p.t === "verb" && /polite past/.test(p.note)));
     const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();

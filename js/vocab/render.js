@@ -705,9 +705,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     '兄': ['ob', 'mine', 'older brother'], 'お兄さん': ['ob', 'theirs', 'older brother'], '姉': ['os', 'mine', 'older sister'], 'お姉さん': ['os', 'theirs', 'older sister'],
     '弟': ['yb', 'mine', 'younger brother'], '弟さん': ['yb', 'theirs', 'younger brother'], '妹': ['ys', 'mine', 'younger sister'], '妹さん': ['ys', 'theirs', 'younger sister'],
     'おじいさん': ['gf', 'theirs', 'grandfather', 1], 'おばあさん': ['gm', 'theirs', 'grandmother', 1], 'おじさん': ['un', 'theirs', 'uncle', 1],
-    'おばさん': ['au', 'theirs', 'aunt', 1], 'むすめ': ['da', 'mine', 'daughter', 1]
+    'おばさん': ['au', 'theirs', 'aunt', 1], '娘': ['da', 'mine', 'daughter', 1]
   };
-  var FAM_HEADS = { '家族': ['family', 'Family'], '両親': ['parents', 'Parents'], 'おや': ['oya', ''], '兄弟': ['siblings', 'Brothers and sisters'], '子ども': ['children', 'Children'] };
+  var FAM_HEADS = { '家族': ['family', 'Family'], '両親': ['parents', 'Parents'], '親': ['oya', ''], '兄弟': ['siblings', 'Brothers and sisters'], '子ども': ['children', 'Children'] };
   function familyCell(row) {
     var word = row.jp.map(function (s) { return s.kanji || s.text || ''; }).join('');
     var reading = jpReadingOf(row.jp), person = FAM_PEOPLE[word], head = FAM_HEADS[word];
