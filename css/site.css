@@ -5881,12 +5881,16 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-xw-cluehead { margin: 0 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .fc-xw-cluerows { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
 .fc-xw-cluerows li { position: relative; display: flex; gap: 8px; min-height: 44px; padding: 12px 16px; font-size: var(--fs-nav); line-height: 1.35; color: var(--ink); cursor: pointer; }
-.fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: 44px; right: 0; border-top: 1px solid var(--row-line); }
+.fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--row-line); }
 /* The clue I'm on is the one lavender row; hover stays a neutral grey, or
    on Practice (lavender section) the row under the pointer read as a
    second current clue. */
 @media (hover: hover) { .fc-xw-cluerows li:hover { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); } }
 .fc-xw-cluerows li.fc-xw-clue-active { background: var(--accent-soft); }
+/* A highlighted row is one clean band, as iOS draws a selected row: the
+   hairlines above and below it step aside instead of stopping short of it. */
+.fc-xw-cluerows li.fc-xw-clue-active::before, .fc-xw-cluerows li.fc-xw-clue-active + li::before { border-top-color: transparent; }
+@media (hover: hover) { .fc-xw-cluerows li:hover::before, .fc-xw-cluerows li:hover + li::before { border-top-color: transparent; } }
 .fc-xw-cluerows li b { flex: none; width: 20px; text-align: left; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Word search: a white card of plain letters, no cell lines -- a lined grid
    would read as a crossword. Letters sit in 44px squares -- a full touch
@@ -5930,8 +5934,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    trailing value and a checkmark after it -- the checkmark's slot is
    always there, so nothing shifts when it appears. */
 .fc-ws-list .fc-xw-cluerows li { cursor: default; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 10px 16px; }
-.fc-ws-list .fc-xw-cluerows li + li::before { left: 16px; }
-@media (hover: hover) { .fc-ws-list .fc-xw-cluerows li:hover { background: none; } }
+@media (hover: hover) { .fc-ws-list .fc-xw-cluerows li:hover { background: none; } .fc-ws-list .fc-xw-cluerows li:hover::before, .fc-ws-list .fc-xw-cluerows li:hover + li::before { border-top-color: var(--row-line); } }
 @media (hover: none) { .fc-ws-list .fc-xw-cluerows li:active { background: none; } }
 .fc-ws-clue { flex: 1 1 auto; min-width: 0; }
 /* The reading I'm hunting for, typed beside the English in the app's
