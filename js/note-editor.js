@@ -6,7 +6,8 @@
 // callouts, code, tables, dividers, pictures), formatted from a bar -- above the
 // keyboard on a phone, under the top bar on an iPad -- or a "/" menu that
 // narrows as I type. The browser's own editing commands do the work, so
-// typing Japanese (IME composition) and undo / redo stay native.
+// typing Japanese (IME composition) stays native; undo / redo is the
+// editor's own (see "undo / redo").
 //
 // A written note is saved as a small HTML file like any other note:
 // <meta name="raume-note" content="written"> and <article class="rw">.
@@ -491,7 +492,7 @@ window.RaumeStudy.noteEditor = (function () {
       "</div>";
     var root = host.querySelector(".rw-editor");
     ed = {
-      host: host, root: root, opts: o, range: null, timer: null, dirty: false,
+      host: host, root: root, opts: o, range: null, timer: null, dirty: false, hist: { steps: [], at: -1 }, histTimer: null,
       title: root.querySelector(".rw-title"), body: root.querySelector(".rw-edit"),
       bar: root.querySelector(".rw-bar"), panel: root.querySelector(".rw-panel"), panelKind: null
     };
@@ -506,6 +507,7 @@ window.RaumeStudy.noteEditor = (function () {
     cmd("styleWithCSS", false);
     cmd("defaultParagraphSeparator", "p");
     wireEditor();
+    record();
     placeBar();
     (o.title ? ed.body : ed.title).focus({ preventScroll: true });
     if (o.title) caretToEnd();
@@ -525,11 +527,84 @@ window.RaumeStudy.noteEditor = (function () {
 
   // Changes are kept as I make them: the note saves a moment after I stop
   // typing, and again on Done.
-  function changed() {
+  function changed(typing) {
     if (!ed) return;
     ed.dirty = true;
     clearTimeout(ed.timer);
     ed.timer = setTimeout(flush, 1500);
+    if (typing) { clearTimeout(ed.histTimer); ed.histTimer = setTimeout(record, 500); }
+    else record();
+  }
+
+  // ---- undo / redo ----
+  // The editor keeps its own history: Safari won't run the browser's undo
+  // from a script (the bar's buttons, a ⌘Z it has to catch), and the
+  // blocks built here -- dividers, pictures, tables, toggles -- never reach
+  // the browser's own stack anyway. Each step is the note as it stood plus
+  // where the caret was; a burst of typing is one step.
+  var HIST_MAX = 100, HIST_BYTES = 40e6;
+  function caretPath(node, off) {
+    var path = [];
+    while (node && node !== ed.body) {
+      var p = node.parentNode;
+      if (!p) return null;
+      path.unshift(Array.prototype.indexOf.call(p.childNodes, node));
+      node = p;
+    }
+    return node ? { path: path, off: off } : null;
+  }
+  function fromPath(at) {
+    var node = ed.body;
+    for (var i = 0; i < at.path.length; i++) {
+      var next = node.childNodes[at.path[i]];
+      if (!next) return { node: node, off: node.childNodes.length };
+      node = next;
+    }
+    return { node: node, off: Math.min(at.off, node.nodeType === 3 ? node.nodeValue.length : node.childNodes.length) };
+  }
+  function snapshot() {
+    var r = liveRange(), sel = null;
+    if (inBody(r)) sel = { a: caretPath(r.startContainer, r.startOffset), b: caretPath(r.endContainer, r.endOffset) };
+    return { html: ed.body.innerHTML, sel: sel };
+  }
+  function record() {
+    if (!ed) return;
+    clearTimeout(ed.histTimer);
+    ed.histTimer = null;
+    var h = ed.hist, now = snapshot(), top = h.steps[h.at];
+    if (top && top.html === now.html) { top.sel = now.sel || top.sel; return; }
+    h.steps.length = h.at + 1;
+    h.steps.push(now);
+    var bytes = 0;
+    h.steps.forEach(function (s) { bytes += s.html.length; });
+    while (h.steps.length > 2 && (h.steps.length > HIST_MAX || bytes > HIST_BYTES)) bytes -= h.steps.shift().html.length;
+    h.at = h.steps.length - 1;
+  }
+  function history(step) {
+    if (!ed) return;
+    if (ed.histTimer) record();
+    var h = ed.hist, to = h.at + step;
+    if (to < 0 || to >= h.steps.length) return;
+    h.at = to;
+    var s = h.steps[to];
+    slash = null;
+    hidePanel();
+    picTools(null);
+    ed.body.innerHTML = s.html;
+    ed.body.focus({ preventScroll: true });
+    if (s.sel && s.sel.a) {
+      var a = fromPath(s.sel.a), b = s.sel.b ? fromPath(s.sel.b) : a, r = document.createRange();
+      try { r.setStart(a.node, a.off); r.setEnd(b.node, b.off); } catch (e) { r.selectNodeContents(ed.body); r.collapse(false); }
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      remember();
+      var el = a.node.nodeType === 1 ? a.node : a.node.parentElement;
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    }
+    ed.dirty = true;
+    clearTimeout(ed.timer);
+    ed.timer = setTimeout(flush, 1500);
+    tableTools();
   }
   function current() {
     tidyBody();
@@ -547,6 +622,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (!ed) return Promise.resolve();
     var was = ed, p = save ? flush() : Promise.resolve();
     clearTimeout(was.timer);
+    clearTimeout(was.histTimer);
     document.removeEventListener("selectionchange", onSelection);
     window.removeEventListener("resize", tableTools);
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", placeBar); window.visualViewport.removeEventListener("scroll", placeBar); }
@@ -624,11 +700,15 @@ window.RaumeStudy.noteEditor = (function () {
     });
     ed.body.addEventListener("input", function (e) {
       if (!e.isComposing) { if (!shortcut(e)) slashCheck(); }
-      changed();
+      changed(/^(insertText|insertCompositionText|insertFromComposition|deleteContentBackward|deleteContentForward|insertReplacementText)$/.test(e.inputType));
       tableTools();
     });
-    // iOS's Return can arrive only as an input: in a cell it moves down.
+    // Undo from anywhere -- the iPad keyboard's key, shake to undo, the
+    // Edit menu -- comes here as historyUndo / historyRedo: mine, not the
+    // browser's. iOS's Return can arrive only as an input: in a cell it
+    // moves down.
     ed.body.addEventListener("beforeinput", function (e) {
+      if (e.inputType === "historyUndo" || e.inputType === "historyRedo") { e.preventDefault(); history(e.inputType === "historyUndo" ? -1 : 1); return; }
       if (e.isComposing || e.inputType !== "insertParagraph") return;
       var cell = closestIn("td, th");
       if (cell) { e.preventDefault(); cellBelow(cell); }
@@ -655,6 +735,8 @@ window.RaumeStudy.noteEditor = (function () {
 
   function onKey(e) {
     if (e.isComposing || e.keyCode === 229) return;
+    // A key that isn't a letter closes the typing step before it.
+    if (ed.histTimer && (e.key.length > 1 || e.metaKey || e.ctrlKey)) record();
     if (slash && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault();
       moveSlash(e.key === "ArrowDown" ? 1 : -1);
@@ -677,7 +759,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (mod && !e.altKey) {
       var k = e.key.toLowerCase();
       if (k === "b" || k === "i" || k === "u") { e.preventDefault(); inline({ b: "bold", i: "italic", u: "underline" }[k]); return; }
-      if (k === "z") { e.preventDefault(); cmd(e.shiftKey ? "redo" : "undo"); changed(); return; }
+      if (k === "z" || k === "y") { e.preventDefault(); history(k === "z" && !e.shiftKey ? -1 : 1); return; }
       if (k === "k") { e.preventDefault(); inline("link"); return; }
     }
     if (e.key === "Enter" && !e.shiftKey) {
@@ -709,6 +791,7 @@ window.RaumeStudy.noteEditor = (function () {
         changed();
       }
     }
+    if ((e.key === "Backspace" || e.key === "Delete") && removeAround(e.key === "Backspace")) { e.preventDefault(); changed(); tableTools(); return; }
     if (e.key === "Backspace") {
       // Backspace at the start of a heading, quote or code turns it back into text.
       var r = liveRange(), bl = r && blockAt(r.startContainer);
@@ -717,6 +800,71 @@ window.RaumeStudy.noteEditor = (function () {
         setBlock("p");
       }
     }
+  }
+  // Deleting around the blocks the browser can't take apart -- tables,
+  // dividers, pictures -- which WebKit leaves in place (a selection
+  // reaching into a table only empties cells; Backspace after a divider
+  // can do nothing). True when it was handled here.
+  function solid(el) { return !!el && (el.localName === "hr" || el.localName === "figure" || el.classList.contains("rw-tbl")); }
+  function removeAround(back) {
+    var r = liveRange();
+    if (!inBody(r)) return false;
+    if (!r.collapsed) {
+      var sb = blockAt(r.startContainer), eb = blockAt(r.endContainer);
+      if (!sb || !eb || sb === eb) return false;
+      var span = [], n = sb;
+      while (n) { span.push(n); if (n === eb) break; n = n.nextElementSibling; }
+      if (!span.some(solid)) return false;
+      var keepS = !solid(sb), keepE = !solid(eb), after = eb.nextElementSibling;
+      if (keepS) { var rs = document.createRange(); rs.setStart(r.startContainer, r.startOffset); rs.setEnd(sb, sb.childNodes.length); rs.deleteContents(); }
+      if (keepE) { var re = document.createRange(); re.setStart(eb, 0); re.setEnd(r.endContainer, r.endOffset); re.deleteContents(); }
+      span.slice(1, -1).forEach(function (b) { b.remove(); });
+      if (!keepS) sb.remove();
+      if (!keepE) eb.remove();
+      var at;
+      if (keepS && keepE && /^(p|h1|h2|h3)$/.test(sb.localName) && /^(p|h1|h2|h3)$/.test(eb.localName)) {
+        at = document.createRange(); at.selectNodeContents(sb); at.collapse(false);
+        while (eb.firstChild) sb.appendChild(eb.firstChild);
+        eb.remove();
+      }
+      var line = keepS && sb.isConnected ? sb : keepE && eb.isConnected ? eb : null;
+      if (!line) { line = document.createElement("p"); ed.body.insertBefore(line, after); }
+      if (!line.textContent && !line.querySelector("br, img")) line.appendChild(document.createElement("br"));
+      lineAfterTable();
+      if (at && sb.isConnected) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(at); remember(); }
+      else putCaret(line, line === sb);
+      return true;
+    }
+    var bl = blockAt(r.startContainer);
+    if (!bl || solid(bl) || bl.localName === "ul" || bl.localName === "ol") return false;
+    if (back) {
+      var prev = bl.previousElementSibling;
+      if (!solid(prev) || !atStart(r, bl)) return false;
+      if (prev.classList.contains("rw-tbl")) {
+        // Into the table's last cell: a table always has a line after it.
+        var cells = prev.querySelectorAll("td, th");
+        if (cells.length) putCaret(cells[cells.length - 1], true);
+        return true;
+      }
+      prev.remove();
+      putCaret(bl);
+      return true;
+    }
+    var next = bl.nextElementSibling;
+    if (!solid(next) || next.classList.contains("rw-tbl") || !atEnd(r, bl)) return false;
+    next.remove();
+    return true;
+  }
+  // A table can't be the last thing in the note.
+  function lineAfterTable() {
+    var last = ed.body.lastElementChild;
+    if (!last || last.classList.contains("rw-tbl")) ed.body.insertAdjacentHTML("beforeend", "<p><br></p>");
+  }
+  function atEnd(r, el) {
+    var post = document.createRange();
+    post.selectNodeContents(el);
+    post.setStart(r.endContainer, r.endOffset);
+    return post.toString() === "";
   }
   function atStart(r, el) {
     var pre = document.createRange();
@@ -780,7 +928,7 @@ window.RaumeStudy.noteEditor = (function () {
       restore();
       if (k === "todo") setBlock("todo");
       else if (k === "photo") pickPictures();
-      else if (k === "undo" || k === "redo") { cmd(k); changed(); }
+      else if (k === "undo" || k === "redo") history(k === "undo" ? -1 : 1);
       else if (k === "kbd") { ed.body.blur(); ed.title.blur(); }
       return;
     }
@@ -1204,6 +1352,6 @@ window.RaumeStudy.noteEditor = (function () {
     fileHtml: fileHtml,
     cleanHtml: function (html) { return clean(html).innerHTML; },
     __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS, fromClipboard: fromClipboard,
-      setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret }
+      setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret, record: record }
   };
 })();

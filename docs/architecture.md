@@ -258,8 +258,15 @@ own saves are the exception, below).
   callouts, `pre`, `hr`, `table` (a `thead` row of `th`, a `tbody` of `td`, no attributes; cells hold only inline text and `br`, every row the same width -- `fixTables` makes any table so, pasted or saved), `figure.rw-img` (`.rw-sq` for square corners) with a JPEG data URL ≤ 1600px) and
   inline `b i u s code a`, `mark.rw-hl` / `span.rw-c` with `data-c` (a tile
   hue). One allowlist (`clean`) runs on load, on save, on reading and on a paste holding a table (`text/html`, or tab-separated lines); a drawn table sits in a `div.rw-tbl` holder that is never saved. The
-  editor is one `contenteditable` driven by `execCommand` (native undo and
-  IME); colours and inline code wrap the DOM directly. It saves 1.5 s
+  editor is one `contenteditable` driven by `execCommand` (native IME);
+  colours and inline code wrap the DOM directly. Undo is the editor's own
+  (`record` / `history`): Safari refuses `execCommand("undo")` from a
+  script, and DOM-built blocks never reach the native stack. Each step is
+  the body's HTML plus the caret as a child-index path; typing coalesces
+  after 500 ms idle, anything else records at once; ⌘Z / ⇧⌘Z / ⌘Y, the bar
+  and `beforeinput` `historyUndo` / `historyRedo` all route there (≤ 100
+  steps, ≤ 40 MB). `removeAround` handles Backspace / Delete next to a
+  table, `hr` or `figure` that WebKit won't take apart. It saves 1.5 s
   after I stop and on Done (`title`, `html`, `size`); a failed save keeps
   the text in the device copy with `pending: true` (the list sync keeps it),
   sent again on `online` and after the next list load. Pictures decode via

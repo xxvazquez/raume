@@ -257,6 +257,10 @@ or on the public site). Needs an account.
   **Aa** (bold, italic, underline, strikethrough, code, link, highlight, text
   colour), a to-do list, a picture and undo / redo. **/** opens the block
   list, narrowing as I type.
+- Undo (the bar, `⌘Z`, the iPad keyboard or a shake) takes back any change,
+  a typed run of words at a time, blocks and tables too.
+- Deleting across a table, divider or picture takes the whole block;
+  Backspace after a divider or picture deletes it.
 - Markdown at the start of a line: `#`, `##`, `###`, `-`, `1.`, `[]`, `>` or
   ` ``` ` and a space; `---` makes a divider.
 - Pictures (Photos, Files or pasted) are shrunk on the device; tapping one
