@@ -617,7 +617,7 @@ body {
 .site-nav-link.active {
   color: var(--tint);
   font-weight: 500;
-  background: var(--section-soft);
+  background: var(--tab-select);
 }
 
 /* --- Page shell ------------------------------------------------- */
@@ -7944,7 +7944,7 @@ button.fc-done-tile:active { opacity: .7; }
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   }
-  .site-nav-link.active { background: var(--section-soft); color: var(--tint); }
+  .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
 }
 @media print {
   .options-sheet, .tindex-menu, .section-menu-list, .search-recents, .page-vocab .vocab-toolbar::before {
