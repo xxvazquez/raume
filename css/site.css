@@ -7278,8 +7278,9 @@ mark.fc-diff-co {
 /* Focus lands on the score so the outcome is read -- not a ring round it. */
 .fc-session-done-title:focus, .fc-session-done-title:focus-visible { outline: none; }
 .fc-done-cap { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
-.fc-done-bar { display: flex; gap: 3px; height: 8px; margin: 14px 0 0; }
-.fc-done-bar i { flex: 1; min-width: 4px; border-radius: 4px; }
+/* raume's progress bar (--bar-h, --bar-radius), cut into one segment per word. */
+.fc-done-bar { display: flex; gap: 3px; height: var(--bar-h); margin: 14px 0 0; }
+.fc-done-bar i { flex: 1; min-width: 4px; border-radius: var(--bar-radius); }
 .fc-done-seg-right { background: var(--right); }
 .fc-done-seg-missed { background: var(--wrong); }
 .fc-session-done-stats { margin: 10px 0 0; font-size: var(--fs-small); color: var(--muted); }
