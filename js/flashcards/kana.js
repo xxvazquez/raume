@@ -308,18 +308,19 @@ window.RaumeStudy.flashcards.kana = (function () {
     else renderOverview(panel);
   }
 
-  // Each group row shows its first kana (in fives, as the chart reads) or
-  // words, so the list says what each group holds without opening it.
+  // Each group row shows a short sample under its name -- its first five
+  // kana (one chart row), three combinations or two words -- so the list
+  // says what each group holds without opening it, and never runs out of
+  // room on a phone.
   function groupPreview(g) {
-    var items = kanaData.allItems()[g.id], kana = items.map(function (it) { return it.kana; });
-    var single = kana[0].length === 1, n = single ? 10 : items[0].word ? 4 : 6;
-    var text = single ? [kana.slice(0, 5).join(""), kana.slice(5, 10).join("")].join(" ").trim() : kana.slice(0, n).join(" ");
-    return text + (kana.length > n ? "…" : "");
+    var items = kanaData.allItems()[g.id];
+    var n = items[0].kana.length === 1 ? 5 : items[0].word ? 2 : 3;
+    return items.slice(0, n).map(function (it) { return it.kana; }).join(" ");
   }
   function groupCheckbox(g, on) {
     return '<label class="fc-kana-group"><input type="checkbox" class="fc-kana-group-cb" data-group="' + g.id + '"' +
-      (on ? " checked" : "") + "> " + esc(g.label) +
-      ' <span class="fc-kana-group-pv" lang="ja">' + esc(groupPreview(g)) + "</span>" +
+      (on ? " checked" : "") + '> <span class="fc-kana-group-name">' + esc(g.label) +
+      '<span class="fc-kana-group-pv" lang="ja">' + esc(groupPreview(g)) + "</span></span>" +
       ' <span class="fc-kana-group-n">' + g.count + "</span></label>";
   }
   // The gojūon chart: vowels across, consonants down, each kana inside the
