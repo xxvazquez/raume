@@ -7511,11 +7511,12 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-rings-tick { flex: none; color: var(--tile); }
 .fc-rings-line { margin: 0; min-width: 0; color: var(--muted); font-size: var(--fs-small); text-wrap: balance; }
 /* The streak strip: the flame and the number with "day streak", then this
-   week's seven days -- letter over dot (filled studied, hollow missed, half
-   today, grey track ahead); today's letter in ink. One quiet line under it
-   only when there's a best to chase or this is it. */
+   week's seven days under it at every width, so the card reads as one block
+   -- letter over dot (filled studied, hollow missed, half today, grey track
+   ahead); today's letter in ink. One quiet line under it only when there's
+   a best to chase or this is it. */
 .fc-dash-streak {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   background: var(--paper); border-radius: var(--radius-card); padding: 14px 18px; margin-bottom: 16px;
 }
 .fc-streak-head { display: flex; align-items: center; gap: 6px; }
@@ -7531,7 +7532,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-streak-missed .fc-streak-dot { border: 1.5px solid color-mix(in srgb, var(--tile-orange) 45%, var(--paper)); }
 .fc-streak-today .fc-streak-dot { border: 1.5px solid var(--tile-orange); background: linear-gradient(to top, var(--tile-orange) 50%, transparent 50%); }
 .fc-streak-future .fc-streak-dot { background: var(--bar-track); }
-.fc-streak-line { flex-basis: 100%; margin: -2px 0 0; color: var(--muted); font-size: var(--fs-small); }
+.fc-streak-line { margin: -2px 0 0; color: var(--muted); font-size: var(--fs-small); }
 /* Three stat tiles (Total cards, Reviews, Retention) in one even row. */
 @media (max-width: 619.98px) { .fc-stats-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 620px) { .fc-stats-grid-3 .fc-stat-tile { grid-column: span 4; } }
