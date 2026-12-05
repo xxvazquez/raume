@@ -690,8 +690,8 @@ I'm on. Cancel leaves the guest cards as they were.
   **What's pending?** lists what hasn't reached my account.
 - **Nothing is hard-deleted**, except my own words and tables.
 - **Updates itself** — coming back to the app picks up a new deploy and
-  reloads at rest, never mid-review, mid-game or mid-note. Pulling down at
-  the top reloads by hand.
+  reloads at rest, never mid-review, mid-game, mid-note or mid-search.
+  Pulling down at the top reloads by hand.
 - The browser is asked to keep raume's storage when space runs low.
 - The anon key in `js/config.js` is safe to commit (RLS protects the data).
   Never commit the service-role key.

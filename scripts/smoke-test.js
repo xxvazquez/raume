@@ -117,6 +117,17 @@ async function main() {
       window.__badgeCalls = [];
       window.navigator.setAppBadge = n => { window.__badgeCalls.push(n); return Promise.resolve(); };
       window.navigator.clearAppBadge = () => { window.__badgeCalls.push(0); return Promise.resolve(); };
+      // jsdom has no service workers: a stand-in already controlling the
+      // page (an installed app), counting update checks and letting a test
+      // fire controllerchange -- a new deploy taking over.
+      const swListeners = {};
+      window.__sw = { updates: 0, fire(type) { (swListeners[type] || []).forEach(f => f()); } };
+      Object.defineProperty(window.navigator, "serviceWorker", { configurable: true, value: {
+        controller: {},
+        register: () => Promise.resolve({ update() { window.__sw.updates++; return Promise.resolve(); } }),
+        getRegistration: () => Promise.resolve(undefined),
+        addEventListener(type, f) { (swListeners[type] = swListeners[type] || []).push(f); }
+      } });
       // Seed a couple of old-prefix keys so the head migration
       // (js/storage-migration.js) has something to move -- checked after load.
       // Both are signed-in cache keys, never read in the guest-mode flow this
@@ -4211,8 +4222,48 @@ async function main() {
   await window.RaumeStudy.flashcards.dataOps.addVocabs(["v0820", "v0821"]);
   window.RaumeStudy.flashcards.render();
   await flush();
+  console.log("Flashcards: updating itself");
+  // A real reload would reparse the page under the test: record it instead
+  // (kept for the rest of the run, since an update may still be waiting).
+  const appUpdate = window.RaumeStudy.appUpdate;
+  const reloads = [];
+  appUpdate.reload = () => reloads.push(1);
+  const comeBack = () => document.dispatchEvent(new window.Event("visibilitychange"));
+  const deploy = () => window.__sw.fire("controllerchange");
+  {
+    const before = window.__sw.updates;
+    comeBack();
+    check("coming back to the app asks for a newer version", window.__sw.updates === before + 1);
+    check("the Dashboard is at rest", appUpdate.atRest());
+    deploy();
+    check("a new version taking over right after coming back reloads the page at rest", reloads.length === 1);
+    const field = document.createElement("input");
+    document.getElementById("fcPanelDashboard").appendChild(field);
+    field.focus();
+    comeBack();
+    deploy();
+    check("...but not while a field is focused: it waits", reloads.length === 1 && !appUpdate.atRest());
+    field.blur();
+    field.remove();
+    comeBack();
+    check("...and reloads on the next return, at rest again", reloads.length === 2);
+    const search = document.getElementById("tableSearch");
+    search.value = "tea";
+    check("a search left typed, even on another page, is not at rest (a reload would drop it)", !appUpdate.atRest());
+    search.value = "";
+    const sheet = document.getElementById("kanjiSheet");
+    sheet.hidden = false;
+    sheet.getClientRects = () => [{}];
+    check("an open sheet is not at rest", !appUpdate.atRest());
+    sheet.hidden = true;
+    delete sheet.getClientRects;
+    check("a closed one is", appUpdate.atRest());
+  }
   document.getElementById("fcStudyNow").click();
   check("Study now opens a review card", !!document.querySelector(".fc-review-card"));
+  comeBack();
+  deploy();
+  check("a new version never reloads mid-review", reloads.length === 2 && !appUpdate.atRest());
   check("the review card has an in-session way out", !!document.getElementById("fcEndSession"));
   check("the panel centres the card vertically during a session (desktop)", (() => {
     // A stylesheet rule (not layout, which jsdom can't do): on a wide window the

@@ -18,9 +18,30 @@ if ('serviceWorker' in navigator) {
 // comes back on screen it asks for a newer sw.js; the new worker takes over
 // on its own (skipWaiting + claim), and the page reloads into it -- but only
 // right after coming back and only at rest: never mid-review, mid-game or
-// mid-puzzle, in the note editor, with a sheet open or a field focused.
-// Otherwise it waits for the next return. Pull-to-refresh stays as the
-// manual way.
+// mid-puzzle, in the note editor, with a sheet open, a field focused or a
+// search typed (a reload would drop it). Otherwise it waits for the next
+// return. Pull-to-refresh stays as the manual way. RaumeStudy.appUpdate
+// holds the at-rest check and the reload, so the smoke test can drive both.
+window.RaumeStudy = window.RaumeStudy || {};
+window.RaumeStudy.appUpdate = {
+  atRest: function () {
+    var b = document.body;
+    if (!b) return false;
+    if (b.querySelector('#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)')) return false;
+    if (b.querySelector('#notesPage:not([hidden]) .rw-editor')) return false;
+    var dialogs = b.querySelectorAll('[role="dialog"], [role="alertdialog"]');
+    for (var i = 0; i < dialogs.length; i++) {
+      if (!dialogs[i].closest('[hidden]') && dialogs[i].getClientRects().length) return false;
+    }
+    // A search kept on any page, the one on screen or one left behind it.
+    var searches = b.querySelectorAll('input[type="search"]');
+    for (var j = 0; j < searches.length; j++) if (searches[j].value.trim()) return false;
+    var a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+    return true;
+  },
+  reload: function () { window.location.reload(); }
+};
 function watchForUpdates(reg) {
   var sw = navigator.serviceWorker;
   // The very first install also fires controllerchange; that page already
@@ -30,22 +51,12 @@ function watchForUpdates(reg) {
   var returnedAt = Date.now();
   var RETURN_WINDOW_MS = 15000;
 
-  function atRest() {
-    var b = document.body;
-    if (!b) return false;
-    if (b.querySelector('#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)')) return false;
-    if (b.querySelector('#notesPage:not([hidden]) .rw-editor')) return false;
-    var dialogs = b.querySelectorAll('[role="dialog"], [role="alertdialog"]');
-    for (var i = 0; i < dialogs.length; i++) if (dialogs[i].getClientRects().length) return false;
-    var a = document.activeElement;
-    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
-    return true;
-  }
   function tryReload() {
     if (!pending || document.hidden) return;
-    if (Date.now() - returnedAt > RETURN_WINDOW_MS || !atRest()) return;
+    var app = window.RaumeStudy.appUpdate;
+    if (Date.now() - returnedAt > RETURN_WINDOW_MS || !app.atRest()) return;
     pending = false;
-    window.location.reload();
+    app.reload();
   }
   sw.addEventListener('controllerchange', function () {
     if (!hadController) { hadController = true; return; }
