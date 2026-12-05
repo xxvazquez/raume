@@ -502,9 +502,11 @@ to drill —
 **gojūon, dakuten, handakuten, yōon, sokuon** — for each script, plus
 katakana's **chōon** (long-vowel ー words) and **foreign sounds** (ファ, ティ,
 ヴァ …). See a kana, type its reading in romaji (common alternates like `si`
-count; vowel length counts too). Same review card as words, with its own FSRS
-settings. A new kana comes back once more ten minutes on, then days apart, so
-a second session the same day replays the first one's kana.
+count; vowel length counts too). A miss sets the kana I read beside the one
+shown (ろ ro · る ru), so look-alikes sit side by side. Same review card as
+words, with its own FSRS settings. A new kana comes back once more ten
+minutes on, then days apart, so a second session the same day replays the
+first one's kana.
 
 ### Puzzles
 
