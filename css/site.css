@@ -7047,7 +7047,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
   display: none;
 }
 
-.fc-review-card {
+.fc-review-card, .fc-session-done {
   width: 100%; max-width: 560px; margin: 0 auto;
   background: var(--paper);
   border-radius: var(--radius-card); padding: 24px 22px;
@@ -7188,9 +7188,6 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-review-card:has(.fc-verdict-ok) { animation: fc-flash-right .9s var(--ease-out); }
 .fc-review-card:has(.fc-verdict-bad) { animation: fc-flash-wrong .9s var(--ease-out); }
 .fc-stage { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
-.fc-stage > :last-child { margin-bottom: 0; }
-/* The word's drawing heads the answer, on its usual picture ground. */
-.fc-stage-pic { width: min(36vw, 136px); border-radius: 20px; margin: 0 auto 14px; }
 /* The answer's well: the word on the card's grey (--group-ground, the
    rating tiles' fill), set apart from the prompt above and the verdict and
    ratings below, with the rating tiles' corners. */
@@ -7205,6 +7202,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-answer-jp { font: 400 var(--game-word)/1.3 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
 .fc-answer-jp[role="button"] { cursor: pointer; }
 .fc-answer-romaji { font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: anywhere; }
+.fc-stage > :last-child { margin-bottom: 0; }
+/* The word's drawing heads the answer, on its usual picture ground. */
+.fc-stage-pic { width: min(36vw, 136px); border-radius: 20px; margin: 0 auto 14px; }
 .fc-stage-expected { font: 500 28px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
 /* A meaning's note ("before a noun") -- under the English prompt and under
    an English answer, quiet grey: context to read, not part of the answer. */
@@ -7260,17 +7260,60 @@ mark.fc-diff-co {
 .fc-rating-btn[disabled] { opacity: .45; cursor: not-allowed; }
 .fc-rating-row:not(.fc-rating-row-missed) .fc-rating-btn[data-rating="good"] { background: var(--right-soft); }
 .fc-rating-row-missed .fc-rating-btn[data-rating="again"] { background: var(--wrong-soft); }
-.fc-session-done { text-align: center; padding: 40px 16px; color: var(--muted); }
-.fc-session-done-title { margin: 0 0 8px; font-size: var(--fs-section-title); color: var(--ink); font-weight: 500; }
-.fc-session-done-stats { margin: 0 0 4px; font-size: var(--fs-nav-sub); color: var(--muted); }
-/* The wrap-up (dashboard.js renderSessionDone): today's rings at 110px
-   over the title and its grey line, then one inset-grouped card of only the
-   rows with news (a tiled 44px row each -- the streak's flame, a mastered
-   star), then the buttons. */
-.fc-session-done .fc-rings { margin: 0 auto 16px; }
-.fc-done-news { max-width: 360px; margin: 18px auto 0; text-align: left; }
-.fc-done-news .set-row { cursor: default; }
-.fc-session-done .fc-cta-row { justify-content: center; margin-top: 18px; }
+/* The wrap-up (shared.sessionSummaryHtml): the review card's own white card,
+   lead-aligned like a screen, in three layers so the eye has somewhere to
+   start. The score: Done at the top right (the review's End session,
+   mirrored), "7 / 9" at the game word size with its noun under it, and a bar
+   of one segment per word -- right teal, missed apricot, the missed first as
+   the tiles are. Then a grey strip of stat cells (a tinted glyph tile, a
+   figure, a caption). Then the words as tiles under headers carrying the
+   verdict mark and a count: missed on wrong's pale wash in its deep shade,
+   right on the rating tiles' grey. */
+.fc-session-done { align-items: stretch; text-align: left; color: var(--muted); }
+.fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+.fc-done-top .fc-session-exit { padding: 13px 0 13px 14px; font-weight: 500; }
+.fc-session-done-title { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-session-done-title-empty { font-size: var(--fs-section-title); }
+.fc-done-of { color: var(--faint); font-weight: 500; }
+/* Focus lands on the score so the outcome is read -- not a ring round it. */
+.fc-session-done-title:focus, .fc-session-done-title:focus-visible { outline: none; }
+.fc-done-cap { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
+.fc-done-bar { display: flex; gap: 3px; height: 8px; margin: 14px 0 0; }
+.fc-done-bar i { flex: 1; min-width: 4px; border-radius: 4px; }
+.fc-done-seg-right { background: var(--right); }
+.fc-done-seg-missed { background: var(--wrong); }
+.fc-session-done-stats { margin: 10px 0 0; font-size: var(--fs-small); color: var(--muted); }
+.fc-done-stats {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px;
+  margin-top: 16px; padding: 10px; border-radius: var(--radius-tile); background: var(--group-ground);
+}
+.fc-done-stat { display: flex; align-items: center; min-width: 0; }
+.fc-done-stat .set-tile { margin-right: 10px; }
+.fc-done-stat-text { display: flex; flex-direction: column; min-width: 0; }
+.fc-done-stat-value { font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); white-space: nowrap; }
+.fc-done-stat-label { font-size: var(--fs-micro); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-done-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); }
+.fc-done-count { margin-left: auto; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
+.fc-done-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+/* Every tile the same height whatever it holds: room for a reading over the
+   word and for the romaji under it, so a tap never moves anything. */
+.fc-done-tile {
+  appearance: none; border: 0; margin: 0; font: inherit; color: var(--ink);
+  min-height: 78px; padding: 8px 4px 6px; border-radius: var(--radius-tile); background: var(--group-ground);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; text-align: center;
+  -webkit-tap-highlight-color: transparent; transition: opacity var(--dur-press) var(--ease-standard);
+}
+button.fc-done-tile { cursor: pointer; }
+button.fc-done-tile:active { opacity: .7; }
+.fc-done-tile-missed { background: var(--wrong-soft); color: var(--wrong-strong); }
+.fc-done-jp { font: 400 var(--game-answer)/1.3 var(--font-jp); overflow-wrap: anywhere; }
+/* A reading wider than its kanji (くだもの over 果物) runs on past them,
+   centred, rather than prising a small tile's word apart. */
+.fc-done-jp ruby { ruby-position: over; ruby-align: center; }
+.fc-done-ro { min-height: 1.4em; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); visibility: hidden; }
+.fc-done-tile[aria-expanded="true"] .fc-done-ro { visibility: visible; }
+.fc-done-tile-missed .fc-done-ro { color: var(--wrong-strong); }
+.fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 
 /* The prompt is the single thing I'm being tested on, alone on the card --
    real presence (up from the 19px the size pass lower in this file leaves the

@@ -1967,19 +1967,28 @@ on one line, furigana or not) with a little more room above for the
 reading; the frame is drawn on the edge cells, so a table split across
 sheets closes at the foot of one and reopens under the repeated header.
 
-**The session wrap-up** (`renderSessionDone`) is Fitness's workout summary,
-quietly: the rings at 110px; a title that names what happened (*Review ring
-closed* / *Learn ring closed* / *All rings closed* / *Session complete* /
-*Session ended*); one grey line, "12 cards · 83% right · 6 min"; then one
-inset-grouped white card (max 360px) of 44px tiled rows, **only the rows
-with news** — the streak's orange flame ("5 days in a row"), a green star
-("3 words mastered"), an award earned in the session with its medal's glyph
-on its hue ("New award: 7-day streak") — never an empty or "0" row. A ring that closed in the
-session draws its last stretch once the screen is up (600ms after a 250ms
-beat; the arc's length tweened as an SVG attribute, at rest under reduced
-motion). Buttons: one filled — Keep going when more cards came ready, else
-Play a game while the Play ring is open (to Games) — then Done in white;
-with nothing else, Done is the filled one. No sound, no confetti.
+**The session wrap-up** (`shared.sessionSummaryHtml`, for word sessions and
+Kana alike) is the session's own words, not a dashboard: the review card's
+white card, lead-aligned, in three layers. **The score**: Done at its top
+right (End session's plain tint word, mirrored); "7 / 9" at `--game-word`
+600, the total in `--faint`, its noun under it ("words right" — words, never
+cards, so it always matches the tiles); a bar of one 8px segment per word,
+`--right` teal or `--wrong` apricot, the missed first as the tiles are; one
+grey line only for news (Ended early, a ring closed, an award). **The stats**:
+a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
+15px figure and a micro caption — time (with the card count), the streak,
+words mastered when any were. **The words**: one tile each (Japanese with
+furigana at `--game-answer`, `--radius-tile`, all 78px tall) in an auto-fill
+grid under a 15px header carrying the verdict badge and a count: *To look at
+again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
+any of its cards was), then *Right* on `--group-ground`. A tap opens the
+romaji under the word; its line is always reserved (visibility, never
+display), so a tile never grows and nothing moves. A reading wider than its
+kanji runs on centred rather than spreading them. One tinted button under the
+tiles: Keep going when more cards came ready, else Play a game while the Play
+ring is open; with neither, Done alone. No rings here (they live on the
+Dashboard), no sound, no confetti. The score takes focus so the outcome is
+read, with no focus ring drawn round it.
 
 The review card's rating row needs a fourth hue: Again / Good / Easy reuse
 `--wrong` (apricot) / `--right` (teal) / `--accent` (lavender); Hard gets the

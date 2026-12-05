@@ -569,6 +569,65 @@ window.RaumeStudy.shared = (function () {
   function youWroteHtml(typedHtml) {
     return typedHtml ? "You wrote “" + typedHtml + "”" : "No answer";
   }
+  // The end of a study session (word cards, kana), one white card in three
+  // layers: the score -- Done at the top right, "7 / 9" large with what it
+  // counts under it, and a bar of one segment per word (right teal, missed
+  // apricot) -- then a grey strip of stat cells (time, streak, mastered),
+  // then the words themselves as tiles, missed first, each group headed by
+  // its ✓ / ✕ mark and count. A tap on a tile opens its romaji under it.
+  // `items`: [{ html, romaji, missed }]; `stats`: [{ tile, glyph, value,
+  // label }]; `noun` what the score counts; `primaryHtml` the one button.
+  var SUMMARY_GLYPHS = {
+    time: '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.4 1.6"/>',
+    streak: '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>',
+    mastered: '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>',
+    cards: '<rect x="3.5" y="5" width="9" height="10" rx="2"/><path d="M6.5 3h6a2 2 0 0 1 2 2v8"/>'
+  };
+  function sessionSummaryHtml(o) {
+    var items = o.items || [];
+    var missed = items.filter(function (it) { return it.missed; }), right = items.filter(function (it) { return !it.missed; });
+    var tiles = function (list) {
+      return '<div class="fc-done-tiles">' + list.map(function (it) {
+        var cls = "fc-done-tile" + (it.missed ? " fc-done-tile-missed" : "");
+        var inner = '<span class="fc-done-jp" lang="ja">' + it.html + "</span>" +
+          // The romaji's line is always there, only unseen until a tap, so
+          // opening it never changes a tile's height or moves the page.
+          '<span class="fc-done-ro">' + escapeHtml(it.romaji || "") + "</span>";
+        return it.romaji ? '<button type="button" class="' + cls + '" aria-expanded="false">' + inner + "</button>"
+          : '<span class="' + cls + '">' + inner + "</span>";
+      }).join("") + "</div>";
+    };
+    var group = function (kind, name, list) {
+      return list.length ? '<p class="fc-done-head"><span class="fc-verdict-badge fc-verdict-badge-' + kind + '">' + VERDICT_ICONS[kind] + "</span>" +
+        "<span>" + name + '</span><span class="fc-done-count">' + list.length + "</span></p>" + tiles(list) : "";
+    };
+    var stats = (o.stats || []).map(function (st) {
+      return '<div class="fc-done-stat"><span class="set-tile" data-tile="' + st.tile + '"><svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        SUMMARY_GLYPHS[st.glyph] + '</svg></span><span class="fc-done-stat-text"><span class="fc-done-stat-value">' + escapeHtml(st.value) +
+        '</span><span class="fc-done-stat-label">' + escapeHtml(st.label) + "</span></span></div>";
+    }).join("");
+    var head = items.length
+      ? '<p class="fc-session-done-title" tabindex="-1" aria-label="' + right.length + " of " + items.length + " " + escapeHtml(o.noun) + ' right">' +
+          right.length + '<span class="fc-done-of"> / ' + items.length + "</span></p>" +
+        '<p class="fc-done-cap">' + escapeHtml(o.noun) + " right</p>" +
+        '<div class="fc-done-bar" aria-hidden="true">' + missed.concat(right).map(function (it) {
+          return '<i class="' + (it.missed ? "fc-done-seg-missed" : "fc-done-seg-right") + '"></i>';
+        }).join("") + "</div>"
+      : '<p class="fc-session-done-title fc-session-done-title-empty" tabindex="-1">Nothing to review right now</p>';
+    return '<div class="fc-session-done">' +
+      '<div class="fc-done-top"><button type="button" class="fc-session-exit" id="' + o.doneId + '">Done</button></div>' +
+      head + (o.sub ? '<p class="fc-session-done-stats">' + escapeHtml(o.sub) + "</p>" : "") +
+      (stats ? '<div class="fc-done-stats">' + stats + "</div>" : "") +
+      group("bad", "To look at again", missed) + group("ok", "Right", right) +
+      (o.primaryHtml ? '<div class="fc-cta-row">' + o.primaryHtml + "</div>" : "") + "</div>";
+  }
+  function wireSessionSummary(root) {
+    root.querySelectorAll("button.fc-done-tile").forEach(function (tile) {
+      tile.addEventListener("click", function () {
+        tile.setAttribute("aria-expanded", String(tile.getAttribute("aria-expanded") !== "true"));
+      });
+    });
+  }
   function keepFieldFocus(form) {
     var btn = form && form.querySelector(".fc-check-btn");
     if (btn) btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
@@ -585,5 +644,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, answerStageHtml: answerStageHtml, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();
