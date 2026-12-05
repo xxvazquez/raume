@@ -1976,7 +1976,7 @@ window.RaumeStudy.notes = (function () {
     if (!u) {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
       if (!ready) return head;
-      return head + emptyCard("Your class notes, in raume",
+      return head + emptyCard("Class notes",
         "Sign in to keep class notes, private to your account, on every device.",
         '<button type="button" class="fc-btn fc-btn-primary" id="notesSignIn">Sign in</button>');
     }
