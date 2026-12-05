@@ -19,9 +19,9 @@
 // would come straight back from another device. Everything of that style
 // up to its latest marker is left out of every number.
 // localStorage is the immediate source of truth (capped at MAX, newest
-// kept, plus any older game still holding a record); while signed in the whole log is pushed best-effort to
-// flashcard_settings.puzzle_runs (js/flashcards/data-ops.js + bootstrap.js)
-// and merged back on sign-in -- union by id, so no device's games are lost.
+// kept, plus any older game still holding a record); while signed in each new game is pushed best-effort as its own
+// stat_records row (js/flashcards/data-ops.js + bootstrap.js) and merged
+// back on sign-in -- union by id, so no device's games are lost.
 window.RaumeStudy = window.RaumeStudy || {};
 window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 window.RaumeStudy.flashcards.puzzleRuns = (function () {

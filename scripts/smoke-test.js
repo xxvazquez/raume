@@ -4005,7 +4005,8 @@ async function main() {
             }
             if (st.op === "upsert") {
               const keys = st.opts.onConflict.split(",");
-              if (all.some(x => keys.every(k => x[k] === r[k]))) continue;
+              const same = all.find(x => keys.every(k => x[k] === r[k]));
+              if (same) { if (!st.opts.ignoreDuplicates) { Object.assign(same, r); made.push(same); } continue; }
             }
             if (!r.id) r.id = table + "-new-" + (++n);
             all.push(r); made.push(r);
@@ -4024,7 +4025,13 @@ async function main() {
       review_logs: [log("l1", "u1", "a1", "r1"), log("l2", "u1", "a1", "r2"), log("l3", "u1", "a2", "r3"), log("l4", "u1", "a3", "r4"), log("lx", "u2", "x1", "rx")],
       kana_cards: [{ id: "k1", user_id: "u1", kana_id: "a", direction: "k2r", active: true, state: 2, reps: 4 }],
       kana_review_logs: [log("kl1", "u1", "k1", "kr1")],
-      flashcard_settings: [{ user_id: "u1", fsrs_request_retention: 0.85, paused_tables: ["t1"], longest_streak: 12, puzzle_runs: [], kana_prefs: { groups: ["a"] } }],
+      flashcard_settings: [{ user_id: "u1", fsrs_request_retention: 0.85, paused_tables: ["t1"], longest_streak: 12, puzzle_runs: [], kana_prefs: { groups: ["a"] }, journey: { mastered: { v0002: "2026-11-02" }, awards: {} } }],
+      stat_records: [
+        { id: "s1", user_id: "u1", kind: "run", key: "g1", value: { id: "g1", at: "2026-11-20T10:00:00.000Z", mode: "match", n: 5, ms: 20000, miss: 0 } },
+        { id: "s2", user_id: "u1", kind: "kanji", key: "v0500", value: { k: 1, t: 200 } },
+        { id: "s3", user_id: "u1", kind: "mastered", key: "v0001", value: "2026-11-01" },
+        { id: "sx", user_id: "u2", kind: "keep", key: "v0009", value: 3 }
+      ],
       custom_tables: [{ id: "ct-1", user_id: "u1", title: "Mine", category: "My vocabulary", sort_index: 0 }],
       custom_rows: [{ id: "cr-1", user_id: "u1", target_table: "ct-1", jp: [["ねこ"]], romaji: "neko", english: "cat", sort_index: 0 }],
       notes: [
@@ -4041,7 +4048,7 @@ async function main() {
         file.format === "raume-backup" && file.version === 2 && !file.data && file.account.flashcards.length === 3 && file.account.reviewLogs.length === 4
         && file.account.kanaCards.length === 1 && file.account.kanaReviewLogs.length === 1 && file.account.settings.fsrs_request_retention === 0.85
         && file.account.customTables.length === 1 && file.account.customRows.length === 1 && file.account.notes.length === 2
-        && file.account.notes.every(n => n.html) && !json.includes('"user_id"'));
+        && file.account.notes.every(n => n.html) && file.account.statRecords.length === 3 && !json.includes('"user_id"'));
       const parsedAcc = backupApi.parseBackup(json);
       check("...and parses as an account backup with a summary for the confirm",
         parsedAcc.ok && parsedAcc.kind === "account" && parsedAcc.summary.words === 3 && parsedAcc.summary.cards === 3 && parsedAcc.summary.reviews === 4 && parsedAcc.summary.notes === 2);
@@ -4054,6 +4061,10 @@ async function main() {
         review_logs: [log("m1", "u9", "b1", "r1"), log("m9", "u9", "b9", "r9")],
         kana_cards: [], kana_review_logs: [],
         flashcard_settings: [{ user_id: "u9", fsrs_request_retention: 0.9, paused_tables: ["t2"], longest_streak: 4, puzzle_runs: [], kana_prefs: {} }],
+        stat_records: [
+          { id: "t1", user_id: "u9", kind: "kanji", key: "v0500", value: { k: 0, t: 100 } },
+          { id: "t2", user_id: "u9", kind: "mastered", key: "v0001", value: "2026-11-05" }
+        ],
         custom_tables: [], custom_rows: [],
         notes: [{ id: "n1", user_id: "u9", title: "Lesson 1", note_date: "2026-11-01", html: "<p>edited later</p>", size: 20, updated_at: "2026-11-20T00:00:00Z" }]
       };
@@ -4073,6 +4084,16 @@ async function main() {
         setB.fsrs_request_retention === 0.9 && setB.paused_tables.join() === "t2,t1" && setB.longest_streak === 12 && setB.kana_prefs.groups[0] === "a");
       check("...adds a lost note and never replaces a newer one",
         dbB.notes.length === 2 && dbB.notes.find(n => n.id === "n1").html === "<p>edited later</p>" && dbB.notes.find(n => n.id === "n2").user_id === "u9");
+      const stat = (kind, key) => dbB.stat_records.find(r => r.kind === kind && r.key === key);
+      check("...stats come back as one row each: a lost game and an old file's journey blob added, a newer Known mark replacing an older one, a first-mastered day kept",
+        dbB.stat_records.length === 4 && stat("run", "g1").user_id === "u9" && stat("mastered", "v0002").value === "2026-11-02"
+        && stat("kanji", "v0500").value.t === 200 && stat("mastered", "v0001").value === "2026-11-05" && !stat("keep", "v0009")
+        && !setB.journey);
+      check("the sync's stat diff sends only what the account lacks or holds older (stat rows, not blobs)", (() => {
+        const st = ops.stats, have = { "run\ng1": {}, "kanji\nv0500": { k: 1, t: 200 }, "keep\nv0003": 4 };
+        const ahead = st.ahead(have, st.rows({ runs: [stat("run", "g1").value], known: { v0500: { k: 0, t: 300 }, v0600: { k: 1, t: 50 } }, kept: { v0003: 2, v0004: 1 } }));
+        return ahead.map(r => r.kind + ":" + r.key).sort().join() === "kanji:v0500,kanji:v0600,keep:v0004";
+      })());
       const snapshot = JSON.stringify(dbB);
       await backupApi.restoreAccount(parsedAcc.backup);
       check("restoring the same file again changes nothing", JSON.stringify(dbB) === snapshot);

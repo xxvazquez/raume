@@ -98,10 +98,10 @@ flowchart LR
   modes never mix.
 - The schema is [`supabase/schema.sql`](../supabase/schema.sql) — eight tables
   (`flashcards`, `review_logs`, `flashcard_settings`, `kana_cards`,
-  `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`), all under RLS.
+  `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
   `flashcard_settings` also holds the FSRS knobs, the streak counters,
   `kana_prefs` (the Kana picker), `kana_fsrs` (the Kana trainer's separate FSRS
-  knobs), `paused_tables` (the tables paused as a unit — see below), `leech_kept` (leeches marked Keep — see below), `known_kanji` (kanji marked Known), `word_edits` (my changes to built-in words — see below), `puzzle_runs` (every finished puzzle and game) and `journey` (the Dashboard's level and awards — see below). Setup
+  knobs), `paused_tables` (the tables paused as a unit — see below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blobs are no longer written: those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
   reviewed }`, the new cards met today (`count`, held to *New cards per day*,
@@ -445,9 +445,10 @@ and one the account has moved forward only when the file has more `reps`
 (guarded on the account's reps, as a review is); reviews are remapped to the
 account's card ids and added once (`client_review_id`); a missing settings
 row comes back whole, otherwise every setting stays and each list or map
-gains what the file adds (`mergedSettings`: paused tables unioned, Known
-kanji / word edits newest-wins, journey / leech merges as on sign-in, games
-by id, the higher longest streak); a note is added if missing and replaced
+gains what the file adds (`mergedSettings`: paused tables unioned, word
+edits newest-wins, the higher longest streak); stat rows -- and an older
+file's stat blobs -- are added or replace an older value by the sync's own
+rules (`mergeStats`); a note is added if missing and replaced
 only by a newer `updated_at`. Nothing is ever deleted, so a restore that
 fails part way is finished by running it again. Settings then reloads.
 
@@ -498,7 +499,7 @@ device, and every count ignores that style's games up to its latest marker.
 Newest 500 kept, plus any older game that still holds a record (a personal
 best, a style's best, Match's fastest round of a size) and each style's latest
 reset marker — a record only goes by being beaten or reset;
-signed in, the whole log is pushed best-effort to `flashcard_settings.puzzle_runs`
+signed in, each game is pushed best-effort as its own `stat_records` row
 and merged back on sign-in by id), `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
 `raume-kanji-known` — kanji *and words* marked Known
 ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
@@ -506,8 +507,8 @@ the name predates words):
 `{ vocabId: { k: 1|0, t: ms } }`, an un-mark kept as `k: 0` so a merge can tell
 it from never-marked — for a word that `k: 0` is also what overrides the
 automatic green (a word with no entry is Known once its jp-en flashcard is
-mature: in review, stability ≥ 21 days; `interactions.js refreshKnownRows`); signed in, each change is pushed best-effort to
-`flashcard_settings.known_kanji` and `fetchAllFromServer()` merges per kanji,
+mature: in review, stability ≥ 21 days; `interactions.js refreshKnownRows`); signed in, each change is pushed best-effort as its own
+`stat_records` row and `fetchAllFromServer()` merges per kanji,
 newest change winning). Installs from
 before the `sakura` → `raume` rename are migrated once by
 [`js/storage-migration.js`](../js/storage-migration.js), the first `<head>`
@@ -527,13 +528,11 @@ studyable card's `lapses` against `LEECH_LAPSES` (8, Anki's default), re-flaggin
 kept word after `LEECH_RETRIGGER` (4) more lapses. Pausing from the Leeches card is
 the ordinary per-word `archiveVocab`. **Keep** is `{ vocabId: lapses }` in
 `getCache().leechKept` (`store.getLeechKept` / `keepLeech`) — in guest mode the
-record itself, so a backup carries it; signed in it is mirrored to
-`flashcard_settings.leech_kept` (`dataOps.keepLeech`) the way `paused_tables` is:
-local first, and `fetchAllFromServer()` merges both sides (`store.mergeLeechKept`,
-the higher lapse count per word winning) and pushes back whatever the account is
-missing. The push is **best-effort** — a failure (offline, or `leech_kept` not there
-because `schema.sql` hasn't been re-run) only logs a warning, never blocks other
-sync, and heals on the next fetch. Nothing about a card is ever touched by it. The
+record itself, so a backup carries it; signed in each Keep is a
+`stat_records` row (`dataOps.keepLeech`): local first, and `fetchAllFromServer()`
+merges both sides (`store.mergeLeechKept`, the higher lapse count per word winning)
+and pushes back whatever the account is missing. The push is **best-effort** (see
+"Stats as rows") and heals on the next fetch. Nothing about a card is ever touched by it. The
 first version's device-local `raume-flashcards-leech-kept-v1` key is folded into the
 cache once and removed.
 
@@ -545,16 +544,39 @@ session wrap-up; the level is `floor(mastered / 25) + 1`, so a word forgotten
 later never drops one, and an award noted once is never re-celebrated. Award
 values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
 `puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back).
-Guest mode: part of the cache, so a backup carries it. Signed in: mirrored to
-`flashcard_settings.journey` like `leech_kept` — `fetchAllFromServer()` unions
-both sides (`store.mergeJourney`, the earlier day winning) and pushes back
-what the account lacks; `dataOps.saveJourneyRemote` is best-effort on its own
-update, so a project that hasn't re-run `schema.sql` only logs a warning.
+Guest mode: part of the cache, so a backup carries it. Signed in: one `stat_records` row
+per mastered word and per award — `fetchAllFromServer()` unions both sides
+(`store.mergeJourney`, the earlier day winning) and pushes back what the
+account lacks (`dataOps.saveJourneyRemote`, best-effort).
+
+### Stats as rows
+
+Leech Keeps, the journey, Known kanji and finished puzzles and games are
+records, so each entry is its own row of `stat_records` (`kind`, `key`,
+`value`; unique per account, kind and key), never part of a blob a save
+rewrites -- two devices saving close together can't drop each other's
+entries. Kinds: `run` (a game, by its id), `mastered` / `award` (the day; the
+earlier wins in a merge, the first written stays on the account), `kanji` (`{ k, t }`, newest wins), `keep` (lapse count,
+highest wins) -- `dataOps` `statWins`. `run`, `mastered` and `award` are
+written once (`ignoreDuplicates`); the others replace an older row.
+
+- `fetchAllFromServer()` reads the rows (`readStats`, paged), remembers them
+  as `statSeen`, merges in whatever the old `flashcard_settings` blobs still
+  hold, hands each store its part, then pushes everything this device holds
+  that the account lacks -- which is also how the blobs move across.
+- Each change (`saveLeechKeptRemote`, `saveJourneyRemote`,
+  `saveKnownKanjiRemote`, `savePuzzleRunsRemote`) goes through `pushStats`,
+  which diffs against `statSeen` and sends only new or newer rows, one push
+  at a time. Nothing is sent before this sign-in's first fetch (it couldn't
+  tell a newer row from an older one); a failed push only logs a warning
+  and the next fetch sends it.
+- A project without the table yet (`PGRST205` / `42P01`) keeps these stats
+  on the device and in the old blobs it already has, until `schema.sql` is
+  re-run; the next fetch then sends them all.
 
 ### Preferences and answer times
 
-Every stat already lives in its own rows (reviews, cards) or in the
-settings row, merged on read. Two things were device-only and now follow the
+Every stat already lives in its own rows (reviews, cards, `stat_records`). Two things were device-only and now follow the
 account (`supabase/schema.sql` adds both columns; until it's re-run they're
 skipped, nothing else stops):
 

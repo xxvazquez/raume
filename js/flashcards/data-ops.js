@@ -157,6 +157,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (insertRes.error) throw insertRes.error;
       settingsRow = insertRes.data;
     }
+    var stats = await readStats(client, user, settingsRow);
     var c = getCache();
     c.cards = {};
     cardsRes.data.forEach(function (row) {
@@ -206,17 +207,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     (c.pausedTables || []).forEach(function (t) { mergedPaused[t] = true; });
     remotePaused.forEach(function (t) { mergedPaused[t] = true; });
     c.pausedTables = Object.keys(mergedPaused);
-    // Leeches marked "Keep": union with what this device had (the higher lapse
-    // count per word wins), and push back anything the account is missing --
-    // which also heals a Keep whose earlier push failed (offline, or a project
-    // that hasn't re-run schema.sql yet: `leech_kept` is absent, treated as {}).
-    var remoteKept = store.cleanLeechKept(settingsRow.leech_kept);
-    c.leechKept = store.mergeLeechKept(c.leechKept, remoteKept);
-    // The N5 journey (words ever mastered, awards earned): union, the earlier
-    // day winning; push back whatever the account is missing (absent on a
-    // project that hasn't re-run schema.sql -- treated as empty).
-    var remoteJourney = store.cleanJourney(settingsRow.journey);
-    c.journey = store.mergeJourney(c.journey, remoteJourney);
+    // Leeches marked "Keep" (the higher lapse count per word wins) and the
+    // N5 journey (words ever mastered, awards earned; the earlier day wins):
+    // union with what this device had. Whatever the account is missing goes
+    // back up at the end, with the other stats (pushStats).
+    c.leechKept = store.mergeLeechKept(c.leechKept, stats.kept);
+    c.journey = store.mergeJourney(c.journey, stats.journey);
     c.userId = user.id;
     c.lastSyncedAt = new Date().toISOString();
     saveCache();
@@ -224,10 +220,6 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       // Through the settings queue: a failed push stays queued and retries.
       pushSettings({ paused_tables: c.pausedTables });
     }
-    if (Object.keys(c.leechKept).some(function (id) { return !(id in remoteKept) || c.leechKept[id] > remoteKept[id]; })) {
-      saveLeechKeptRemote(c.leechKept);
-    }
-    if (journeyAhead(c.journey, remoteJourney)) saveJourneyRemote(c.journey);
     // Anything changed on this device that hasn't reached the account yet
     // is newer than the row just read -- put it back on top.
     applyPendingSettings(c);
@@ -236,12 +228,15 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // Preferences (Answer in kana, Time per card, Options...): newer key wins.
     // A project without the column yet has no `prefs` here -- skip it.
     if ("prefs" in settingsRow) syncPrefs(settingsRow.prefs);
-    // Kanji marked Known (js/vocab/kanji-known.js) ride in this row too.
-    if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.applyRemote(settingsRow.known_kanji || {});
+    // Kanji marked Known (js/vocab/kanji-known.js), from their rows.
+    if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.applyRemote(stats.known);
     // And the reader's edits to built-in words (js/vocab/word-edits.js).
     if (window.RaumeStudy.wordEdits) window.RaumeStudy.wordEdits.applyRemote(settingsRow.word_edits || {});
-    // So do finished Match / Listening games (puzzle-runs.js).
-    if (window.RaumeStudy.flashcards.puzzleRuns) window.RaumeStudy.flashcards.puzzleRuns.applyRemote(settingsRow.puzzle_runs || []);
+    // And every finished puzzle and game (puzzle-runs.js).
+    if (window.RaumeStudy.flashcards.puzzleRuns) window.RaumeStudy.flashcards.puzzleRuns.applyRemote(stats.runs);
+    // Every stat this device holds that the account lacks goes up now --
+    // which also moves anything left only in the old blobs into rows.
+    pushStats(localStats());
     // The vocabulary page's per-table icons live in this same row -- hand
     // them to their own store so a header icon set on another device shows up.
     if (window.RaumeStudy.tableCustom) {
@@ -588,44 +583,123 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (!getClient() || !currentUser()) return;
     return saveFsrsSettingsRemote({ table_custom: obj || {} });
   }
-  // Best-effort by design: a "Keep" is only a stop-flagging mark, so a failed
-  // push (offline, or `leech_kept` not there yet because schema.sql hasn't been
-  // re-run) must never surface as an error or hold up other sync -- the next
-  // fetchAllFromServer() pushes whatever the account is missing.
-  function saveLeechKeptRemote(obj) {
-    if (!getClient() || !currentUser()) return Promise.resolve();
-    return saveFsrsSettingsRemote({ leech_kept: obj || {} }).catch(function (e) {
-      console.warn("Flashcards: could not sync kept leeches", e);
+  // -----------------------------------------------------------------------
+  // Stats as rows. Leech Keeps, the N5 journey, Known kanji and finished
+  // puzzles and games are records, not settings: each entry is one row of
+  // stat_records (kind, key, value), written on its own, so two devices
+  // saving close together never drop each other's entries the way
+  // rewriting one blob could. Each kind keeps its merge rule (statWins).
+  // Until 2026-12 they were blobs in flashcard_settings; those are still
+  // read, and whatever they hold that the rows lack is moved across.
+  // Pushes are best-effort: a failed one (offline, or a project without
+  // the table yet) is healed by the next fetchAllFromServer(), which sends
+  // everything the account is missing.
+  // -----------------------------------------------------------------------
+  var STAT_TABLE = "stat_records";
+  // Written once, never changed: a game, and the day a word was first
+  // mastered or an award earned (another device's earlier day must stay).
+  var STAT_ONCE = { run: true, mastered: true, award: true };
+  var MISSING_TABLE = { PGRST205: true, "42P01": true };
+  function missingTable(e) { return !!(e && MISSING_TABLE[e.code]); }
+  // The account's rows as last read or written (kind + key -> value) --
+  // null until this sign-in has read them: a push before that couldn't tell
+  // a newer row from an older one, so it waits for the fetch.
+  var statSeen = null, statUser = null, statChain = Promise.resolve();
+  function statKey(r) { return r.kind + "\n" + r.key; }
+  // Should `a` replace `b` (same kind and key)?
+  function statWins(kind, a, b) {
+    if (kind === "mastered" || kind === "award") return a < b; // the earlier day
+    if (kind === "kanji") return a.t > b.t; // the newer mark
+    if (kind === "keep") return a > b; // the higher lapse count
+    return false; // a game is written once
+  }
+  // { runs, journey, known, kept } (any of them) -> rows, each through the
+  // validator its own store loads with.
+  function statRows(part) {
+    var rows = [], kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
+    function add(kind, map) { Object.keys(map).forEach(function (k) { rows.push({ kind: kind, key: k, value: map[k] }); }); }
+    if (part.runs && pr) pr.sanitize(part.runs).forEach(function (r) { rows.push({ kind: "run", key: r.id, value: r }); });
+    if (part.journey) { var j = store.cleanJourney(part.journey); add("mastered", j.mastered); add("award", j.awards); }
+    if (part.known && kk) add("kanji", kk.sanitize(part.known));
+    if (part.kept) add("keep", store.cleanLeechKept(part.kept));
+    return rows;
+  }
+  function statParts(rows) {
+    var p = { runs: [], journey: { mastered: {}, awards: {} }, known: {}, kept: {} };
+    rows.forEach(function (r) {
+      if (r.kind === "run") p.runs.push(r.value);
+      else if (r.kind === "mastered") p.journey.mastered[r.key] = r.value;
+      else if (r.kind === "award") p.journey.awards[r.key] = r.value;
+      else if (r.kind === "kanji") p.known[r.key] = r.value;
+      else if (r.kind === "keep") p.kept[r.key] = r.value;
+    });
+    return p;
+  }
+  // One row per kind + key, the winner of any duplicates.
+  function bestStatRows(rows) {
+    var best = {};
+    rows.forEach(function (r) { var k = statKey(r), b = best[k]; if (!b || statWins(r.kind, r.value, b.value)) best[k] = r; });
+    return Object.keys(best).map(function (k) { return best[k]; });
+  }
+  // The rows of `rows` an account holding `have` (kind + key -> value)
+  // still needs: ones it lacks, and newer values of the kinds that change.
+  function statsAhead(have, rows) {
+    return bestStatRows(rows).filter(function (r) {
+      var k = statKey(r);
+      return !(k in have) || (!STAT_ONCE[r.kind] && statWins(r.kind, r.value, have[k]));
     });
   }
-  // Best-effort like the leech Keeps, on its own update so a project without
-  // the `journey` column never breaks any other settings save.
-  function saveJourneyRemote(journey) {
-    if (!getClient() || !currentUser()) return Promise.resolve();
-    return saveFsrsSettingsRemote({ journey: journey || {} }).catch(function (e) {
-      console.warn("Flashcards: could not sync the journey", e);
-    });
+  // Writes rows for `uid`: the once-only kinds never overwrite a row that
+  // is there, the others replace it.
+  async function writeStats(client, uid, rows) {
+    for (var i = 0; i < rows.length; i += 500) {
+      var chunk = rows.slice(i, i + 500).map(function (r) { return { user_id: uid, kind: r.kind, key: r.key, value: r.value }; });
+      var once = chunk.filter(function (r) { return STAT_ONCE[r.kind]; }), newer = chunk.filter(function (r) { return !STAT_ONCE[r.kind]; });
+      var res;
+      if (once.length) { res = await client.from(STAT_TABLE).upsert(once, { onConflict: "user_id,kind,key", ignoreDuplicates: true }); if (res.error) throw res.error; }
+      if (newer.length) { res = await client.from(STAT_TABLE).upsert(newer, { onConflict: "user_id,kind,key" }); if (res.error) throw res.error; }
+    }
   }
-  // Does `local` hold an id the account lacks, or an earlier day for one?
-  function journeyAhead(local, remote) {
-    return ["mastered", "awards"].some(function (k) {
-      return Object.keys(local[k] || {}).some(function (id) { return !(id in remote[k]) || local[k][id] < remote[k][id]; });
-    });
+  // fetchAllFromServer: the account's rows, plus whatever the old blobs in
+  // its settings row still hold, merged per kind -> { runs, journey, known, kept }.
+  async function readStats(client, user, settingsRow) {
+    var res = await fetchAllRows(function () { return client.from(STAT_TABLE).select("id,kind,key,value").eq("user_id", user.id); });
+    if (res.error && !missingTable(res.error)) throw res.error;
+    var server = [];
+    if (res.error) {
+      console.warn("Flashcards: no stat_records table yet (re-run supabase/schema.sql); stats stay on this device", res.error);
+      statSeen = null; statUser = null;
+    } else {
+      server = statRows(statParts(res.data || []));
+      statSeen = {}; statUser = user.id;
+      server.forEach(function (r) { statSeen[statKey(r)] = r.value; });
+    }
+    var legacy = statRows({ runs: settingsRow.puzzle_runs || [], journey: settingsRow.journey, known: settingsRow.known_kanji || {}, kept: settingsRow.leech_kept });
+    return statParts(bestStatRows(server.concat(legacy)));
   }
-  // Best-effort like the leech Keeps: a Known mark is a view preference, and
-  // the next sign-in pushes whatever the account is missing.
-  function saveKnownKanjiRemote(obj) {
-    if (!getClient() || !currentUser()) return Promise.resolve();
-    return saveFsrsSettingsRemote({ known_kanji: obj || {} }).catch(function (e) {
-      console.warn("Flashcards: could not sync known kanji", e);
-    });
+  // Everything this device holds, for the push at the end of a fetch.
+  function localStats() {
+    var c = getCache(), kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
+    return { kept: c.leechKept || {}, journey: c.journey, known: kk ? kk.getAll() : null, runs: pr ? pr.all() : null };
   }
-  function savePuzzleRunsRemote(arr) {
-    if (!getClient() || !currentUser()) return Promise.resolve();
-    return saveFsrsSettingsRemote({ puzzle_runs: arr || [] }).catch(function (e) {
-      console.warn("Flashcards: could not sync puzzle games", e);
+  // Sends only what the account lacks (or holds older), one at a time.
+  function pushStats(part) {
+    statChain = statChain.then(async function () {
+      var client = getClient(), user = currentUser();
+      if (isGuestMode() || !client || !user || !statSeen || statUser !== user.id) return;
+      var rows = statsAhead(statSeen, statRows(part));
+      if (!rows.length) return;
+      await withTimeout(writeStats(client, user.id, rows), "stats sync");
+      if (statUser === user.id) rows.forEach(function (r) { statSeen[statKey(r)] = r.value; });
+    }).catch(function (e) {
+      console.warn("Flashcards: could not sync stats; the next refresh sends them", e);
     });
+    return statChain;
   }
+  function saveLeechKeptRemote(obj) { return pushStats({ kept: obj || {} }); }
+  function saveJourneyRemote(journey) { return pushStats({ journey: journey || {} }); }
+  function saveKnownKanjiRemote(obj) { return pushStats({ known: obj || {} }); }
+  function savePuzzleRunsRemote(arr) { return pushStats({ runs: arr || [] }); }
   // Keep a leech (see scheduling.leechWords): local first, then the account.
   async function keepLeech(vocabId, lapses) {
     var kept = store.keepLeech(vocabId, lapses);
@@ -1415,7 +1489,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     archiveVocab: archiveVocab, archiveVocabs: archiveVocabs, setTablePaused: setTablePaused, keepLeech: keepLeech,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,
     saveDirectionSettings: saveDirectionSettings, refreshData: refreshData,
-    saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveJourneyRemote: saveJourneyRemote, saveTableCustomRemoteQueued: saveTableCustomRemoteQueued,
+    saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveJourneyRemote: saveJourneyRemote,
+    stats: { rows: statRows, parts: statParts, ahead: statsAhead, write: writeStats, read: readStats, push: pushStats, missingTable: missingTable }, saveTableCustomRemoteQueued: saveTableCustomRemoteQueued,
     syncTableCustomIfDirty: syncTableCustomIfDirty,
     saveWordEditsRemoteQueued: saveWordEditsRemoteQueued, syncWordEditsIfDirty: syncWordEditsIfDirty,
     customVocabAddRowsQueued: customVocabAddRowsQueued, customVocabDeleteRowsQueued: customVocabDeleteRowsQueued,

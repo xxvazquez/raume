@@ -173,6 +173,25 @@ alter table public.flashcard_settings add column if not exists puzzle_runs jsonb
 -- { "mastered": { "v0123": "2026-10-01" }, "awards": { "streak-7": "2026-10-01" } }.
 alter table public.flashcard_settings add column if not exists journey jsonb not null default '{}'::jsonb;
 
+-- Stats as rows: since 2026-12 the four blobs above (leech_kept, known_kanji,
+-- puzzle_runs, journey) are no longer written -- each entry is one row here,
+-- written on its own, so two devices saving close together can never drop
+-- each other's entries the way rewriting a whole blob could. The app still
+-- reads the old columns once and moves whatever they hold across.
+--   kind 'run'      key = the game's id    value = the game's record
+--   kind 'mastered' key = vocab id         value = "2026-10-01" (written once)
+--   kind 'award'    key = award id         value = "2026-10-01" (written once)
+--   kind 'kanji'    key = vocab id         value = { "k": 1 | 0, "t": <ms> } (newest wins)
+--   kind 'keep'     key = vocab id         value = lapse count when kept (highest wins)
+create table if not exists public.stat_records (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('run', 'mastered', 'award', 'kanji', 'keep')),
+  key text not null,
+  value jsonb not null,
+  unique (user_id, kind, key)
+);
+
 -- Kana trainer cards + review history -- the exact parallel of flashcards /
 -- review_logs above, for the "Kana" tab's own hiragana/katakana drill.
 -- kana_id is the trainer's stable item id ("hira-gojuon:あ", ...); direction
@@ -343,6 +362,7 @@ alter table public.custom_rows enable row level security;
 alter table public.notes enable row level security;
 alter table public.bug_reports enable row level security;
 alter table public.journal_entries enable row level security;
+alter table public.stat_records enable row level security;
 
 -- drop-then-create (rather than a bare `create policy`) so this file can be
 -- re-run after a change like the one above without erroring on policies
@@ -385,4 +405,8 @@ create policy "bug_reports: owner full access" on public.bug_reports
 
 drop policy if exists "journal_entries: owner full access" on public.journal_entries;
 create policy "journal_entries: owner full access" on public.journal_entries
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "stat_records: owner full access" on public.stat_records;
+create policy "stat_records: owner full access" on public.stat_records
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

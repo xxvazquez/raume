@@ -185,6 +185,12 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (res.error) throw res.error;
     return strip(res.data);
   }
+  // A project that hasn't re-run schema.sql has no stat_records yet: its
+  // stats are still in the settings row, which the file holds anyway.
+  async function readStatRecords(client, uid) {
+    try { return await readAll(client, uid, "stat_records"); }
+    catch (e) { if (dataOps().stats.missingTable(e)) return []; throw e; }
+  }
   // Notes can be up to 5 MB each, so their html comes a few at a time.
   var NOTE_BATCH = 4;
   async function readNotes(client, uid) {
@@ -216,6 +222,7 @@ window.RaumeStudy.flashcards.backup = (function () {
         settings: settings.data ? strip([settings.data])[0] : null,
         customTables: await readAll(client, uid, "custom_tables"),
         customRows: await readAll(client, uid, "custom_rows"),
+        statRecords: await readStatRecords(client, uid),
         notes: await readNotes(client, uid)
       }
     };
@@ -271,7 +278,8 @@ window.RaumeStudy.flashcards.backup = (function () {
   var ACCOUNT_LISTS = {
     flashcards: ["vocab_id", "direction"], reviewLogs: ["card_id", "client_review_id"],
     kanaCards: ["kana_id", "direction"], kanaReviewLogs: ["card_id", "client_review_id"],
-    customTables: ["id", "title"], customRows: ["id", "target_table"], notes: ["id", "title", "html"]
+    customTables: ["id", "title"], customRows: ["id", "target_table"], notes: ["id", "title", "html"],
+    statRecords: ["kind", "key"]
   };
   function parseAccount(raw) {
     var a = raw.account, out = {};
@@ -439,21 +447,13 @@ window.RaumeStudy.flashcards.backup = (function () {
   function mergedSettings(server, file) {
     var patch = {};
     function set(col, v) { if (JSON.stringify(v) !== JSON.stringify(server[col])) patch[col] = v; }
-    var kk = window.RaumeStudy.knownKanji, we = window.RaumeStudy.wordEdits, pr = window.RaumeStudy.flashcards.puzzleRuns;
+    var we = window.RaumeStudy.wordEdits;
     if (Array.isArray(file.paused_tables)) {
       var seen = {}, list = (server.paused_tables || []).concat(file.paused_tables).map(String).filter(function (t) { return !seen[t] && (seen[t] = true); });
       set("paused_tables", list);
     }
-    if (isPlainObject(file.leech_kept)) set("leech_kept", store.mergeLeechKept(store.cleanLeechKept(server.leech_kept), store.cleanLeechKept(file.leech_kept)));
-    if (isPlainObject(file.journey)) set("journey", store.mergeJourney(store.cleanJourney(server.journey), store.cleanJourney(file.journey)));
-    if (isPlainObject(file.known_kanji) && kk) set("known_kanji", newerById(kk.sanitize(server.known_kanji), kk.sanitize(file.known_kanji)));
     if (isPlainObject(file.word_edits) && we) set("word_edits", newerById(we.sanitize(server.word_edits), we.sanitize(file.word_edits)));
     if (isPlainObject(file.table_custom)) set("table_custom", Object.assign({}, file.table_custom, server.table_custom || {}));
-    if (Array.isArray(file.puzzle_runs) && pr) {
-      var byId = {};
-      pr.sanitize(file.puzzle_runs).concat(pr.sanitize(server.puzzle_runs)).forEach(function (r) { byId[r.id] = r; });
-      set("puzzle_runs", pr.sanitize(Object.keys(byId).map(function (id) { return byId[id]; })));
-    }
     ["kana_prefs", "kana_fsrs"].forEach(function (col) {
       if (isPlainObject(file[col]) && Object.keys(file[col]).length && !Object.keys(server[col] || {}).length) set(col, file[col]);
     });
@@ -469,6 +469,23 @@ window.RaumeStudy.flashcards.backup = (function () {
     ok(await client.from("flashcard_settings").update(patch).eq("user_id", uid));
     return true;
   }
+  // Stats (finished games, the journey, Known kanji, leech Keeps): the
+  // file's rows -- and, from a file made before they were rows, the blobs
+  // in its settings -- each added if the account lacks it, or replacing an
+  // older value by the same rule a sync uses. Resolves how many were written.
+  async function mergeStats(client, uid, a) {
+    var st = dataOps().stats, s = a.settings || {};
+    var rows = st.rows(st.parts(a.statRecords || []))
+      .concat(st.rows({ runs: s.puzzle_runs || [], journey: s.journey, known: s.known_kanji || {}, kept: s.leech_kept }));
+    if (!rows.length) return 0;
+    var res = await dataOps().fetchAllRows(function () { return client.from("stat_records").select("id,kind,key,value").eq("user_id", uid); });
+    if (res.error) { if (st.missingTable(res.error)) return 0; throw res.error; }
+    var have = {};
+    res.data.forEach(function (r) { have[r.kind + "\n" + r.key] = r.value; });
+    var put = st.ahead(have, rows);
+    await st.write(client, uid, put);
+    return put.length;
+  }
   // Resolves a tally of what changed; rejects on the first failed write
   // (what landed before it stays -- each step only ever adds, so running
   // the restore again finishes the rest).
@@ -483,8 +500,9 @@ window.RaumeStudy.flashcards.backup = (function () {
     var words = await mergeCards(client, uid, "flashcards", "review_logs", "vocab_id", a.flashcards, a.reviewLogs);
     var kana = await mergeCards(client, uid, "kana_cards", "kana_review_logs", "kana_id", a.kanaCards, a.kanaReviewLogs);
     var settings = await mergeSettingsRow(client, uid, a.settings);
+    var stats = await mergeStats(client, uid, a);
     var notes = await mergeNotes(client, uid, a.notes);
-    return { customTables: customTables, customWords: customWords, words: words, kana: kana, settings: settings, notes: notes };
+    return { customTables: customTables, customWords: customWords, words: words, kana: kana, settings: settings, stats: stats, notes: notes };
   }
 
   return {

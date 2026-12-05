@@ -121,7 +121,7 @@ window.RaumeStudy.flashcards.store = (function () {
   // Leeches the reader chose to "Keep" (see scheduling.leechWords): vocabId ->
   // the word's lapse count at that moment. Part of the cache -- in guest mode
   // the record itself (so a backup carries it), signed in mirrored to
-  // flashcard_settings.leech_kept by data-ops so a Keep follows the account.
+  // the account's stat_records by data-ops so a Keep follows the account.
   // It is only a "stop flagging this" mark and never touches a card.
   var LEGACY_LEECH_KEPT_KEY = "raume-flashcards-leech-kept-v1";
   function cleanLeechKept(raw) {
@@ -181,7 +181,7 @@ window.RaumeStudy.flashcards.store = (function () {
   // earned, each id -> the day it happened ("YYYY-MM-DD"). Kept so a word
   // forgotten later never takes a level back, and so an award is celebrated
   // once. Part of the cache (a guest backup carries it); signed in, mirrored
-  // to flashcard_settings.journey by data-ops.
+  // to the account's stat_records by data-ops.
   var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   function cleanDayMap(raw) {
     var out = {};
@@ -289,10 +289,10 @@ window.RaumeStudy.flashcards.store = (function () {
       // filters until the table is resumed. Synced via flashcard_settings.
       pausedTables: Array.isArray(raw.pausedTables) ? raw.pausedTables.filter(function (t) { return typeof t === "string"; }) : [],
       // Leeches marked "Keep" -- vocabId -> lapse count at the time. Synced via
-      // flashcard_settings.leech_kept (see js/flashcards/data-ops.js).
+      // stat_records (see js/flashcards/data-ops.js).
       leechKept: cleanLeechKept(raw.leechKept),
       // Words ever mastered and awards earned -- see cleanJourney. Synced via
-      // flashcard_settings.journey.
+      // stat_records.
       journey: cleanJourney(raw.journey),
       // flashcard_settings columns changed on this device that haven't
       // reached the account yet (column -> value); see data-ops pushSettings.

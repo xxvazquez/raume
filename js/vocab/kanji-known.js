@@ -2,10 +2,10 @@
 // sheet (their tiles turn green) and words from a row's hold menu (the row
 // gets a soft green wash and a ✓, js/vocab/interactions.js), so what's still
 // to learn stands out. Keyed by the row's permanent vocab id, never a copy of
-// its content. (The name and the account column, known_kanji, date from
+// its content. (The name and the account rows' kind, kanji, date from
 // when only kanji could be marked.)
 // localStorage is the immediate source of truth; while signed in each change
-// is also pushed to the account (flashcard_settings.known_kanji, see
+// is also pushed to the account (one stat_records row per mark, see
 // js/flashcards/data-ops.js + bootstrap.js) and merged back on sign-in.
 // Shape: { "<vocabId>": { "k": 1 | 0, "t": <ms of the last change> } } --
 // an un-mark is kept (k: 0) so a merge can tell it from "never marked", and
