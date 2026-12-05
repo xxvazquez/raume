@@ -5766,7 +5766,9 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The reading I'm hunting for, typed beside the English in the app's
    in-row field (the edit field's look, below), gone once the word is found
    -- the answer takes its place. */
-.fc-ws-note { flex: 0 1 40%; min-width: 0; box-sizing: border-box; }
+/* A fixed share of the row, so every row's field lines up however many
+   lines its English wraps to. */
+.fc-ws-note { flex: 0 0 40%; min-width: 0; box-sizing: border-box; }
 .fc-ws-done .fc-ws-note { display: none; }
 .fc-ws-answer { flex: none; max-width: 55%; text-align: right; color: var(--muted); }
 .fc-ws-tick { flex: none; width: 16px; display: flex; align-items: center; justify-content: flex-end; color: transparent; }

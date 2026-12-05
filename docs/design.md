@@ -1755,7 +1755,8 @@ tinted.
 
 A **word search**'s list rows carry the app's in-row text field (the one
 my own words are edited in) for the reading I'm hunting for, a faint
-"Reading" placeholder in it; hidden once the word is found, the answer
+"Guess" placeholder in it, the same width in every row however far the
+English wraps; hidden once the word is found, the answer
 taking its place, so
 it has no Notes pad. It swaps Check for a quiet "3 / 15" count — Listening's
 format, short enough for a phone's action row; "3 of 15 words found" for a
