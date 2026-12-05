@@ -1014,8 +1014,8 @@ and Help.
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
-  nav is still top tabs, but the selected one sits on a soft rounded highlight of
-  its section's colour (`--section-soft`, shared with the phone tab bar), `--tint` text (the section's saturated
+  nav is still top tabs, but the selected one sits on the neutral rounded
+  `--tab-select` highlight (shared with the phone tab bar and the sidebar), `--tint` text (the section's saturated
   tint, as iOS tints a selected tab; the deep `--section-strong` read as one
   more grey), weight 500 — instead of a
   tinted block over a 3px underline; the rest are plain secondary text. Its
