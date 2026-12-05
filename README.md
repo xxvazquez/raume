@@ -502,6 +502,8 @@ Clues that give the answer away are left out. Nothing is scheduled.
 - **Start** is off, with the reason, until there are enough words. When the
   words can't make the puzzle or game, it says so and offers **Choose tables**
   and, where another deal could work, **Try again**.
+- Every new puzzle or game is a fresh pick: the words of the last two I
+  played sit out unless there aren't enough others to fill it.
 - **How to play** (also in ⋯) is two or three steps, each a small diagram of
   the move beside one line.
 - In play it's a focus mode: the navigation steps out, leaving one toolbar

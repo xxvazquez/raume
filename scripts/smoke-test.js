@@ -5153,6 +5153,24 @@ async function main() {
     const tableUnweighted = xw.tableWordPool([biggest.id]).every(w => w.weight === undefined);
     return weightsOk && carried && fresh > mastered * 2 && mastered > 100 && tableUnweighted;
   })());
+  check("each new puzzle is a fresh pick: the last puzzle's words sit out (whatever the style) while the pool has others, and setup's recounts don't count as played", (() => {
+    const st = xw.state, was = { source: st.source, tables: st.tables, mode: st.mode, script: st.script, size: st.size, puzzle: st.puzzle, poolCount: st.poolCount, started: st.started, levels: st.levels };
+    const roomy = (window.RaumeStudy.data.vocabularyTables || []).filter(t => t.tableClass !== "vocab-kanji")
+      .map(t => ({ t, n: xw.tableWordPool([t.id]).filter(w => /^[ぁ-ゖー]+$/.test(w.answer)).length }))
+      .sort((a, b) => b.n - a.n)[0];
+    Object.assign(st, { source: "table", tables: [roomy.t.id], script: "hiragana", size: 10, levels: [], started: true });
+    const ids = () => st.puzzle.placements.map(w => w.id);
+    let shared = 0;
+    const modes = ["crossword", "wordsearch", "arroword", "wordsearch", "crossword", "wordsearch"];
+    st.mode = modes[0]; xw.generate();
+    let last = ids();
+    modes.slice(1).forEach(m => { st.mode = m; xw.generate(); const now = ids(); shared += now.filter(id => last.includes(id)).length; last = now; });
+    // A setup recount (not started) leaves the last played words in place.
+    st.started = false; xw.generate(); st.started = true; xw.generate();
+    const afterSetup = ids().filter(id => last.includes(id)).length;
+    Object.assign(st, was);
+    return roomy.n >= 30 && shared <= 5 && afterSetup <= 2;
+  })());
 
   // Three short words, each sharing a letter directly with the longest (so
   // every one connects to the backbone regardless of placement order) --
