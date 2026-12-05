@@ -1307,7 +1307,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // says what it can't: how many a session of the chosen groups would hold
   // now, then Hiragana and Katakana each with its own teal bar (side by
   // side on a wide window) -- the same basic kana as the Kana practised
-  // figure and the Hiragana / Katakana awards.
+  // figure and the Hiragana / Katakana awards. Last, reading speed once a
+  // kana has been timed: the typical time to read one, and the kana still
+  // slow, slowest first, so I see which ones to look at.
   function kanaCardHtml(now) {
     var kana = window.RaumeStudy.flashcards.kana;
     if (!kana || !kana.summary || !kana.scriptProgress) return "";
@@ -1327,7 +1329,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         return '<div class="fc-kana-script"><div class="fc-kj-row"><span class="fc-jlpt-name">' + s.name + "</span>" +
           '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " practised</span></div>" +
           progressBarHtml(s.started, s.total, s.name + ": " + s.started + " of " + s.total + " practised") + "</div>";
-      }).join("") + "</div></div>";
+      }).join("") + "</div>" + kanaSpeedHtml(kana.speed ? kana.speed() : null) + "</div>";
+  }
+  function kanaSpeedHtml(sp) {
+    if (!sp) return "";
+    var shown = sp.slow.slice(0, 12);
+    return '<div class="fc-kana-speed"><div class="fc-kj-row"><span class="fc-jlpt-name">Reading speed</span>' +
+      '<span class="fc-kj-count"><b>' + (sp.ms / 1000).toFixed(1) + " s</b> a kana</span></div>" +
+      '<p class="fc-kana-speed-line">' + (sp.slow.length
+        ? sp.slow.length + " still slow" + (sp.slow.length > shown.length ? ", the slowest:" : ":") +
+          ' <span class="fc-kana-slow" lang="ja">' + shown.map(function (it) { return esc(it.kana); }).join(" ") + "</span>"
+        : "None slow of the " + sp.timed + " timed") + "</p></div>";
   }
   // The Puzzles / Games / Kana / Kanji cards' buttons: to that tab, or the
   // Kanji section.
@@ -1827,7 +1839,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function ratingRowHtml() {
     return '<div class="fc-rating-row' + (session.correct === false ? " fc-rating-row-missed" : "") + '">' + RATING_NAMES.map(function (name) {
       var p = session.preview[name];
-      return '<button type="button" class="fc-rating-btn" data-rating="' + name.toLowerCase() + '"><span class="fc-rating-name">' + name + '</span><span class="fc-rating-interval">' + p.intervalLabel + "</span></button>";
+      var pick = name === (session.correct === false ? "Again" : "Good");
+      return '<button type="button" class="fc-rating-btn' + (pick ? " fc-rating-pick" : "") + '" data-rating="' + name.toLowerCase() + '"><span class="fc-rating-name">' + name + '</span><span class="fc-rating-interval">' + p.intervalLabel + "</span></button>";
     }).join("") + "</div>";
   }
   function wireRatings(dyn) {

@@ -581,7 +581,8 @@ window.RaumeStudy.shared = (function () {
     time: '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.4 1.6"/>',
     streak: '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>',
     mastered: '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>',
-    cards: '<rect x="3.5" y="5" width="9" height="10" rx="2"/><path d="M6.5 3h6a2 2 0 0 1 2 2v8"/>'
+    cards: '<rect x="3.5" y="5" width="9" height="10" rx="2"/><path d="M6.5 3h6a2 2 0 0 1 2 2v8"/>',
+    speed: '<path d="M10.2 2.5 4.5 10h4.2l-.9 5.5 5.7-7.5H9.3z"/>'
   };
   function sessionSummaryHtml(o) {
     var items = o.items || [];

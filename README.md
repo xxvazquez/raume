@@ -360,7 +360,8 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 ```
 
 - **Return** after the check takes the highlighted rating: **Good** when I was
-  right, **Again** when I was wrong. Any other is one tap (or 1–4) away.
+  right, **Again** when I was wrong (Kana goes by reading speed, below). Any
+  other is one tap (or 1–4) away.
 - Every rating saves at once, so **End session** never loses progress.
 - The field stays focused from card to card, so a phone keyboard stays open.
 - After a wrong answer, **Again / Hard** come first; Good / Easy are dimmed
@@ -488,7 +489,8 @@ Under **Details**:
 - Card progress, reviews this week, due in the next 7 days.
 - **Trends** — the last 90 days against my year: reviews a day, recall, study
   days a week. Shows once there are 120 days of history.
-- **Kana** — how many to study now, and Hiragana and Katakana practised.
+- **Kana** — how many to study now, Hiragana and Katakana practised, and my
+  reading speed with the kana still slow.
 - **Puzzles** and **Games** — results, this week, the last three,
   **See stats**.
 - **Kanji** and **JLPT levels** — each level's words and how many are Known
@@ -511,6 +513,15 @@ shown (ろ ro · る ru), so look-alikes sit side by side. Same review card as
 words, with its own FSRS settings. A new kana comes back once more ten
 minutes on, then days apart, so a second session the same day replays the
 first one's kana.
+
+- Reading speed counts: a kana read on sight is learned, one worked out is
+  still being learned. The time from the kana appearing to the check shows
+  after "You wrote", and picks the rating **Return** takes.
+- About a second plus typing time per romaji letter is **Easy**, up to about
+  three seconds plus a little more per letter is **Good**, slower is
+  **Hard**. A card left in the background has no time and stays on **Good**.
+- The wrap-up adds my typical time a kana; the Dashboard's Kana card shows
+  my reading speed and the kana still slow, slowest first (kept per device).
 
 ### Puzzles
 

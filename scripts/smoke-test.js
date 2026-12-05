@@ -5171,19 +5171,33 @@ async function main() {
   })());
   check("the checked kana result is focusable and announces the outcome", (() => {
     const res = document.querySelector("#fcPanelKana .fc-review-verdict");
-    return !!res && res.getAttribute("tabindex") === "-1" && /^(Correct|Not quite)\./.test(res.getAttribute("aria-label") || "");
+    return !!res && res.getAttribute("tabindex") === "-1" && /^(Correct( in [\d.]+ s)?|Not quite)\./.test(res.getAttribute("aria-label") || "");
   })());
   check("checking updates the kana card in place -- same <input> node, focus kept", () =>
     document.getElementById("fcKanaInput") === kanaInput
     && document.activeElement === kanaInput
     && document.querySelector("#fcPanelKana .fc-review-dynamic")?.getAttribute("aria-live") === "polite");
-  // Return after a right answer takes Good, the highlighted rating.
+  check("a right kana read on sight shows its time and highlights Easy for Return", (() => {
+    const p = document.getElementById("fcPanelKana"), picks = p.querySelectorAll(".fc-rating-pick");
+    return /^· \d+\.\d s$/.test(p.querySelector(".fc-stage-time")?.textContent || "")
+      && picks.length === 1 && picks[0].dataset.rating === "easy";
+  })());
+  check("reading speed sets the rating: fast Easy, steady Good, slow Hard, longer readings get more time", (() => {
+    const r = window.RaumeStudy.flashcards.kana.__testHooks.speedRating, a = { romaji: "a" }, kitte = { romaji: "kitte" };
+    return r(a, 1000) === "Easy" && r(a, 2500) === "Good" && r(a, 4000) === "Hard"
+      && r(kitte, 2500) === "Easy" && r(kitte, 5500) === "Good" && r(kitte, 7000) === "Hard";
+  })());
+  // Return after a right answer takes the highlighted rating.
   document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   check("Return after a right answer rates it and advances to the next card", /2 \/ /.test(document.querySelector("#fcPanelKana .fc-review-meta span").textContent));
   check("rating advances the kana card in place too -- the answer field survives", () =>
     document.getElementById("fcKanaInput") === kanaInput
     && document.querySelectorAll("#fcPanelKana .fc-rating-btn").length === 0
     && !kanaInput.classList.contains("fc-answer-locked"));
+  check("a right answer's time is kept for the kana's reading speed", (() => {
+    const sp = window.RaumeStudy.flashcards.kana.speed();
+    return !!sp && sp.timed >= 1 && sp.ms >= 0 && Array.isArray(sp.slow);
+  })());
   check("a miss sets the kana I read beside the one shown, each with its romaji", (() => {
     const shown = document.querySelector("#fcPanelKana .fc-prompt-kana").textContent;
     const typed = shown === "ぬ" ? "ne" : "nu";
