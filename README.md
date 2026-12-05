@@ -489,7 +489,8 @@ to drill —
 katakana's **chōon** (long-vowel ー words) and **foreign sounds** (ファ, ティ,
 ヴァ …). See a kana, type its reading in romaji (common alternates like `si`
 count; vowel length counts too). Same review card as words, with its own FSRS
-settings.
+settings. A new kana comes back once more ten minutes on, then days apart, so
+a second session the same day replays the first one's kana.
 
 ### Puzzles
 
