@@ -900,12 +900,13 @@ and Help.
   containing block for its `position: fixed` bottom sheets. Radii, one token per
   kind of thing: cards 20px (`--radius-card`), menus 22px (`--radius-menu`),
   sheet tops 30px (`--radius-sheet`). **No pills, ever**: every button, chip,
-  badge, segmented control, switch, tab bar and search field is a rounded
+  badge, segmented control, tab bar and search field is a rounded
   rectangle whose corner follows its height -- a 50pt control 12px
   (`--radius-button-lg`), a 36-44pt control or segmented track 10px
   (`--radius-button`), a 32-34pt button or segment thumb 8px
   (`--radius-button-sm`), a 20-30pt chip or badge 6px (`--radius-chip`); only
-  a round icon button is a circle. A tile
+  a round icon button is a circle, and the switch keeps iOS's round-ended
+  track and round knob (a squared switch stops reading as one). A tile
   picked or filled by touch in a set -- game tiles and their slots, the
   rating buttons, the Kanji grid -- is 14px (`--radius-tile`); a text field
   or field-styled pop-up row is 10px (`--radius-field`); a 28-30px glyph tile
