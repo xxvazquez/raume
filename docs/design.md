@@ -1972,7 +1972,7 @@ Kana alike) is the session's own words, not a dashboard: the review card's
 white card, lead-aligned, in three layers. **The score**: Done at its top
 right (End session's plain tint word, mirrored); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
-cards, so it always matches the tiles); a bar of one 8px segment per word,
+cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
 grey line only for news (Ended early, a ring closed, an award). **The stats**:
 a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
