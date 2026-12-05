@@ -2995,6 +2995,32 @@ async function main() {
     check("...a selection across a table deletes it and joins the two lines", ted.innerHTML === "<p>alta</p>");
     tbox.querySelector('[data-bar="undo"]').click();
     check("...and the bar's Undo puts it all back", /alpha/.test(ted.textContent) && !!ted.querySelector("table") && /beta/.test(ted.textContent));
+    ted.innerHTML = "<p>one</p><p>two</p><p>three</p>";
+    ne.__testHooks.record();
+    ne.__testHooks.putCaret(ted.children[0]);
+    ne.__testHooks.blockTools();
+    const btools = tbox.querySelector(".rw-blk-tools"), bmenu = tbox.querySelector(".rw-blk-menu");
+    check("blocks: the + and grip show beside the line the caret is in", !!btools && !btools.hidden && !!btools.querySelector(".rw-blk-add[aria-label]") && !!btools.querySelector(".rw-blk-grip[aria-label]"));
+    btools.querySelector(".rw-blk-grip").click();
+    const bitems = Array.from(bmenu.querySelectorAll("[data-blk]"));
+    check("...tapping the grip opens Move up (off on the first line), Move down, Turn into and Delete", !bmenu.hidden
+      && bitems.map(b => b.textContent).join("|") === "Move up|Move down|Turn into…|Delete" && bitems[0].disabled && !bitems[1].disabled);
+    bmenu.querySelector('[data-blk="down"]').click();
+    check("...Move down moves it one line", Array.from(ted.children).map(n => n.textContent).join(",") === "two,one,three" && bmenu.hidden);
+    key("ArrowDown", { metaKey: true, shiftKey: true });
+    check("...⇧⌘↓ moves it again", Array.from(ted.children).map(n => n.textContent).join(",") === "two,three,one");
+    key("z", { metaKey: true });
+    check("...and a move is one undo step", Array.from(ted.children).map(n => n.textContent).join(",") === "two,one,three");
+    ne.__testHooks.putCaret(ted.children[0]);
+    ne.__testHooks.blockTools();
+    btools.querySelector(".rw-blk-add").click();
+    check("...+ opens an empty line under the block, with the block list", ted.children[1].localName === "p" && !ted.children[1].textContent
+      && !tbox.querySelector(".rw-panel").hidden && !!tbox.querySelector(".rw-panel [data-block]"));
+    ne.__testHooks.putCaret(ted.children[0]);
+    ne.__testHooks.blockTools();
+    btools.querySelector(".rw-blk-grip").click();
+    bmenu.querySelector('[data-blk="delete"]').click();
+    check("...and Delete takes the block out", !/two/.test(ted.textContent) && /one/.test(ted.textContent));
     th2.close();
     tbox.remove();
   })();

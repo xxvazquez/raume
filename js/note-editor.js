@@ -423,6 +423,7 @@ window.RaumeStudy.noteEditor = (function () {
     code: G('<path d="m6 5-4 4 4 4M12 5l4 4-4 4"/>'),
     hr: G('<path d="M2.5 9h13"/>'),
     table: G('<rect x="2.5" y="3" width="13" height="12" rx="2.5"/><path d="M2.5 7.2h13M2.5 11.1h13M9 3v12"/>'),
+    grip: G('<circle cx="6.5" cy="4.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.5" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/>'),
     more: G('<circle cx="4" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1.1" fill="currentColor" stroke="none"/>'),
     link: G('<path d="M7.6 10.4a3 3 0 0 0 4.3 0l2.2-2.2a3 3 0 0 0-4.3-4.3l-.9.9"/><path d="M10.4 7.6a3 3 0 0 0-4.3 0l-2.2 2.2a3 3 0 0 0 4.3 4.3l.9-.9"/>')
   };
@@ -605,6 +606,7 @@ window.RaumeStudy.noteEditor = (function () {
     clearTimeout(ed.timer);
     ed.timer = setTimeout(flush, 1500);
     tableTools();
+    blockTools();
   }
   function current() {
     tidyBody();
@@ -625,9 +627,12 @@ window.RaumeStudy.noteEditor = (function () {
     clearTimeout(was.histTimer);
     document.removeEventListener("selectionchange", onSelection);
     window.removeEventListener("resize", tableTools);
+    window.removeEventListener("resize", placeBlockTools);
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", placeBar); window.visualViewport.removeEventListener("scroll", placeBar); }
     if (barSheet) barSheet.replaceSync("");
     if (tblSheet) tblSheet.replaceSync("");
+    if (blkSheet) blkSheet.replaceSync("");
+    if (dropSheet) dropSheet.replaceSync("");
     ed = null;
     return p;
   }
@@ -667,6 +672,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (slash) slashCheck();
     markBar();
     tableTools();
+    blockTools();
   }
   // Which formats the caret is in, shown on the format panel's buttons.
   function markBar() {
@@ -702,6 +708,7 @@ window.RaumeStudy.noteEditor = (function () {
       if (!e.isComposing) { if (!shortcut(e)) slashCheck(); }
       changed(/^(insertText|insertCompositionText|insertFromComposition|deleteContentBackward|deleteContentForward|insertReplacementText)$/.test(e.inputType));
       tableTools();
+      blockTools();
     });
     // Undo from anywhere -- the iPad keyboard's key, shake to undo, the
     // Edit menu -- comes here as historyUndo / historyRedo: mine, not the
@@ -720,9 +727,11 @@ window.RaumeStudy.noteEditor = (function () {
     // corners (rounded or square) and Delete, over its top corner.
     ed.body.addEventListener("click", function (e) {
       var t = e.target, btn = t.closest && t.closest(".rw-pic-tools button");
+      if (ed.blkMenu) ed.blkMenu.hidden = true;
       if (btn) { e.preventDefault(); picAction(btn); return; }
       var fig = t.closest && t.closest("figure.rw-img");
       picTools(fig);
+      if (fig || t.localName === "hr") pickSolid(fig || t);
       var li = t.closest && t.closest(".rw-todo > li");
       if (li && e.offsetX < 30) { li.classList.toggle("rw-done"); changed(); }
     });
@@ -731,6 +740,7 @@ window.RaumeStudy.noteEditor = (function () {
     ed.bar.addEventListener("mousedown", function (e) { if (!e.target.closest("input")) e.preventDefault(); });
     ed.bar.addEventListener("click", onBar);
     window.addEventListener("resize", tableTools);
+    window.addEventListener("resize", placeBlockTools);
   }
 
   function onKey(e) {
@@ -744,6 +754,7 @@ window.RaumeStudy.noteEditor = (function () {
     }
     if (slash && e.key === "Enter") { e.preventDefault(); pickSlash(); return; }
     if (slash && e.key === "Escape") { e.preventDefault(); hidePanel(); return; }
+    if (e.key === "Escape" && ed.blkMenu && !ed.blkMenu.hidden) { e.preventDefault(); ed.blkMenu.hidden = true; return; }
     var cell = closestIn("td, th");
     if (cell) {
       // Tab and Return move between cells; Shift-Return is a new line in one.
@@ -761,6 +772,12 @@ window.RaumeStudy.noteEditor = (function () {
       if (k === "b" || k === "i" || k === "u") { e.preventDefault(); inline({ b: "bold", i: "italic", u: "underline" }[k]); return; }
       if (k === "z" || k === "y") { e.preventDefault(); history(k === "z" && !e.shiftKey ? -1 : 1); return; }
       if (k === "k") { e.preventDefault(); inline("link"); return; }
+      // ⇧⌘↑ / ⇧⌘↓ move the block I'm in, as Notion's do.
+      if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        var mb = blockAt(liveRange() && liveRange().startContainer);
+        if (mb && (e.key === "ArrowUp" ? mb.previousElementSibling : mb.nextElementSibling)) { e.preventDefault(); moveBlock(mb, e.key === "ArrowUp" ? mb.previousElementSibling : mb.nextElementSibling && mb.nextElementSibling.nextElementSibling); }
+        return;
+      }
     }
     if (e.key === "Enter" && !e.shiftKey) {
       var b = blockAt(liveRange() && liveRange().startContainer);
@@ -915,6 +932,178 @@ window.RaumeStudy.noteEditor = (function () {
     return clean("<table>" + lines.map(function (l) {
       return "<tr>" + l.split("\t").map(function (c) { return "<td>" + esc(c.trim()) + "</td>"; }).join("") + "</tr>";
     }).join("") + "</table>").innerHTML;
+  }
+
+  // ---- a block's + and grip ----
+  // Beside the block the caret is in (never on every line: there's no
+  // hover on a finger): + opens a new line under it with the block list,
+  // the grip opens Move up / Move down / Turn into / Delete, and holding
+  // the grip drags the block to wherever it's dropped.
+  var blkSheet = null, dropSheet = null;
+  function blockTools() {
+    if (!ed) return;
+    if (!ed.blkTools) {
+      ed.root.insertAdjacentHTML("beforeend",
+        '<div class="rw-blk-tools" hidden>' +
+        '<button type="button" class="rw-blk-add" aria-label="Add a block below">' + G('<path d="M9 4v10M4 9h10"/>', 16) + "</button>" +
+        '<button type="button" class="rw-blk-grip" aria-label="Move or change this block" aria-haspopup="menu">' + ICON.grip + "</button></div>" +
+        '<div class="rw-blk-menu" role="menu" hidden></div><div class="rw-drop" hidden></div>');
+      ed.blkTools = ed.root.querySelector(".rw-blk-tools");
+      ed.blkMenu = ed.root.querySelector(".rw-blk-menu");
+      ed.drop = ed.root.querySelector(".rw-drop");
+      [ed.blkTools, ed.blkMenu].forEach(function (el) { el.addEventListener("mousedown", function (e) { e.preventDefault(); }); });
+      ed.blkTools.querySelector(".rw-blk-add").addEventListener("click", addBelow);
+      var grip = ed.blkTools.querySelector(".rw-blk-grip");
+      grip.addEventListener("pointerdown", gripDown);
+      grip.addEventListener("click", function (e) {
+        // The click that ends a drag isn't a tap.
+        if (Date.now() - (ed.dropped || 0) < 400) return;
+        e.preventDefault();
+        if (ed.blkMenu.hidden) blockMenu(); else ed.blkMenu.hidden = true;
+        placeBlockTools();
+      });
+      ed.blkMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-blk]"); if (b && !b.disabled) blockAction(b.dataset.blk); });
+    }
+    if (ed.dragging) return;
+    var live = liveRange(), r = inBody(live) ? live : null;
+    var bl = r ? (r.startContainer === ed.body ? (ed.body.childNodes[r.startOffset] && ed.body.childNodes[r.startOffset].nodeType === 1 ? ed.body.childNodes[r.startOffset] : null) : blockAt(r.startContainer)) : null;
+    if (bl !== ed.blk) ed.blkMenu.hidden = true;
+    ed.blk = bl;
+    ed.blkTools.hidden = !bl;
+    if (!bl) ed.blkMenu.hidden = true;
+    placeBlockTools();
+  }
+  function placeBlockTools() {
+    if (!ed || !ed.blk || !ed.blk.isConnected) return;
+    if (blkSheet === null) blkSheet = newSheet();
+    if (!blkSheet) return;
+    var root = ed.root.getBoundingClientRect(), body = ed.body.getBoundingClientRect(), b = ed.blk.getBoundingClientRect();
+    var lh = parseFloat(getComputedStyle(ed.blk).lineHeight) || 24;
+    var top = Math.round(b.top - root.top + Math.min(b.height, lh) / 2 - 16);
+    var left = Math.round(body.left - root.left + 2);
+    var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
+    var menuH = ed.blkMenu.hidden ? 0 : ed.blkMenu.offsetHeight || 180;
+    var menuTop = root.top + top + 36 + menuH > bottom ? top - menuH - 4 : top + 36;
+    blkSheet.replaceSync(".rw-blk-tools { top: " + top + "px; left: " + left + "px; } .rw-blk-menu { top: " + Math.round(menuTop) + "px; left: " + (left + 20) + "px; }");
+  }
+  function blockMenu() {
+    var bl = ed.blk;
+    var item = function (k, label, off, cls) {
+      return '<button type="button" class="rw-block-item' + (cls ? " " + cls : "") + '" role="menuitem" data-blk="' + k + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
+    };
+    ed.blkMenu.innerHTML = item("up", "Move up", !bl.previousElementSibling) + item("down", "Move down", !bl.nextElementSibling) +
+      item("turn", "Turn into…", solid(bl)) + item("delete", "Delete", false, "rw-tbl-del");
+    ed.blkMenu.hidden = false;
+  }
+  function blockAction(k) {
+    var bl = ed.blk;
+    ed.blkMenu.hidden = true;
+    if (!bl || !bl.isConnected) return;
+    if (k === "up" || k === "down") { moveBlock(bl, k === "up" ? bl.previousElementSibling : bl.nextElementSibling && bl.nextElementSibling.nextElementSibling); return; }
+    if (k === "turn") { putCaret(firstLine(bl), true); togglePanel("blocks"); return; }
+    if (k === "delete") {
+      var next = bl.nextElementSibling || bl.previousElementSibling;
+      bl.remove();
+      if (!next) { next = document.createElement("p"); next.innerHTML = "<br>"; ed.body.appendChild(next); }
+      lineAfterTable();
+      putCaret(firstLine(next));
+      changed();
+      blockTools();
+      tableTools();
+    }
+  }
+  // Where the caret goes in a block: its first line of text, a table's
+  // first cell, or the block itself.
+  function firstLine(bl) { return bl.querySelector("td, th, li, p") || bl; }
+  // Moves a block before `before` (null: to the end), caret back in it.
+  function moveBlock(bl, before) {
+    if (before === bl || (before && before === bl.nextElementSibling)) return;
+    ed.body.insertBefore(bl, before);
+    lineAfterTable();
+    if (solid(bl) && !bl.classList.contains("rw-tbl")) pickSolid(bl);
+    else putCaret(firstLine(bl), true);
+    changed();
+    blockTools();
+    tableTools();
+    if (bl.scrollIntoView) bl.scrollIntoView({ block: "nearest" });
+  }
+  // A divider or picture has no caret of its own: tapping it selects it
+  // whole, so its grip shows.
+  function pickSolid(bl) {
+    var r = document.createRange();
+    r.selectNode(bl);
+    var sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(r);
+    remember();
+  }
+  function addBelow() {
+    var bl = ed.blk;
+    if (!bl) return;
+    var line = bl;
+    if (bl.localName !== "p" || bl.textContent || bl.querySelector("img")) {
+      line = document.createElement("p");
+      line.innerHTML = "<br>";
+      bl.after(line);
+    }
+    putCaret(line);
+    changed();
+    blockTools();
+    togglePanel("blocks");
+  }
+  // Holding the grip: once the finger moves, the block lifts (dimmed in
+  // place), a line shows where it will land, and the page scrolls near
+  // the top or bottom edge. A grip that doesn't move is a tap: the menu.
+  function gripDown(e) {
+    if (e.button > 0 || !ed.blk) return;
+    var grip = e.currentTarget, bl = ed.blk, y0 = e.clientY, target = null, scroller = null, lastY = y0;
+    try { grip.setPointerCapture(e.pointerId); } catch (err) { /* older WebKit */ }
+    function blocks() { return Array.prototype.filter.call(ed.body.children, function (n) { return n !== bl; }); }
+    function aim(y) {
+      var list = blocks(), before = null;
+      for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (y < r.top + r.height / 2) { before = list[i]; break; } }
+      target = before;
+      var root = ed.root.getBoundingClientRect(), body = ed.body.getBoundingClientRect(), at;
+      if (before) at = before.getBoundingClientRect().top - 6;
+      else { var last = list[list.length - 1]; at = last ? last.getBoundingClientRect().bottom + 2 : body.top; }
+      if (dropSheet === null) dropSheet = newSheet();
+      if (dropSheet) dropSheet.replaceSync(".rw-drop { top: " + Math.round(at - root.top) + "px; left: " + Math.round(body.left - root.left + 24) + "px; right: " + Math.round(root.right - body.right + 18) + "px; }");
+    }
+    function edge() {
+      var vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
+      return lastY < 90 ? -14 : lastY > h - 140 ? 14 : 0;
+    }
+    function move(ev) {
+      lastY = ev.clientY;
+      if (!ed.dragging) {
+        if (Math.abs(ev.clientY - y0) < 6) return;
+        ed.dragging = true;
+        ed.blkMenu.hidden = true;
+        hidePanel();
+        bl.classList.add("rw-lifted");
+        ed.drop.hidden = false;
+        ed.root.classList.add("rw-dragging");
+        scroller = setInterval(function () { var d = edge(); if (d) { window.scrollBy(0, d); aim(lastY); } }, 30);
+      }
+      ev.preventDefault();
+      aim(ev.clientY);
+    }
+    function up() {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      grip.removeEventListener("pointercancel", cancel);
+      clearInterval(scroller);
+      if (!ed || !ed.dragging) return;
+      ed.dragging = false;
+      ed.dropped = Date.now();
+      bl.classList.remove("rw-lifted");
+      ed.drop.hidden = true;
+      ed.root.classList.remove("rw-dragging");
+      moveBlock(bl, target);
+    }
+    function cancel() { target = bl.nextElementSibling; up(); }
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+    grip.addEventListener("pointercancel", cancel);
   }
 
   // ---- the bar and its panels ----
@@ -1352,6 +1541,6 @@ window.RaumeStudy.noteEditor = (function () {
     fileHtml: fileHtml,
     cleanHtml: function (html) { return clean(html).innerHTML; },
     __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS, fromClipboard: fromClipboard,
-      setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret, record: record }
+      setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret, record: record, blockTools: blockTools }
   };
 })();
