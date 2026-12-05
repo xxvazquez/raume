@@ -609,9 +609,10 @@ Clues that give the answer away are left out. Nothing is scheduled.
 **Match**, **Listening**, **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. Nothing is
 scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
-- A right answer washes green with a ✓, a wrong one red with a ✕. Five dots by
-  the counter fill with each right answer in a row. No sounds, points or
-  confetti.
+- A right answer washes green with a ✓, a wrong one red with a ✕. No sounds,
+  points or confetti.
+- The toolbar shows the count (Match: the clock); under it one progress line,
+  a segment a question, fills teal when right first time, apricot when missed.
 - Kanji always carry their furigana.
 - On a keyboard, arrows move, Enter or Space picks and 1–4 picks a choice.
 - Switching tab pauses a game; coming back finds it where I left it.
@@ -621,9 +622,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
 - Tap a word, then its meaning. A right pair springs and fades; a wrong one
   shakes and adds a second.
-- Over the board: the clock, the round, my best on these words and a progress
-  line, a segment a pair. A chip by the clock says how far ahead or behind my
-  best I am.
+- The progress line has a segment a pair, the rounds set apart. A chip by the
+  clock says how far ahead or behind my best I am.
 - Rounds of up to 6 pairs, with a break between them; **⏸** pauses. Two words
   that share a meaning (やさしい, かんたん) never meet in one round.
 - The end card: my time, pairs, misses, and a pace medal — **gold** under 2s a

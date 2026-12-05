@@ -979,38 +979,37 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var same = prev && prev.textContent === String(n);
     countEl.innerHTML = '<span class="fc-fb-num' + (prev && !same ? " fc-fb-roll" : "") + '">' + n + "</span> / " + total;
   }
-  // Five dots beside the counter fill with each right answer in a row; the
-  // fifth glows once and says "5 in a row", then they start again. A miss
-  // empties them. Quiet: no number, no sound.
-  var STREAK_DOTS = 5;
-  function streakHtml() {
-    var dots = "";
-    for (var i = 0; i < STREAK_DOTS; i++) dots += '<span class="fc-fb-dot"></span>';
-    return '<span class="fc-fb-streak" id="fcStreak" role="img" aria-label="0 right in a row">' + dots +
-      '<span class="fc-fb-hot-lbl">' + STREAK_DOTS + " in a row</span></span>";
-  }
-  function streakMeter() {
-    var n = 0, timer = null;
-    function el() { return document.getElementById("fcStreak"); }
-    function draw(pop) {
-      var box = el();
-      if (!box) return;
-      box.querySelectorAll(".fc-fb-dot").forEach(function (d, i) {
-        d.classList.toggle("fc-fb-on", i < n);
-        d.classList.toggle("fc-fb-pop", i === pop);
-      });
-      box.classList.toggle("fc-fb-hot", n === STREAK_DOTS);
-      box.setAttribute("aria-label", n + " right in a row");
-    }
+  // Every game's progress line, under its toolbar beside the count (or
+  // Match's clock): a segment a question -- a pair in Match, its rounds
+  // set apart by a wider gap -- filling as I go, teal for one right first
+  // time and apricot for a miss, the wrap-up bar's colours. The one place
+  // a game shows how far along I am; the finish card lists each ✓ / ✕.
+  var PROG_HTML = '<div class="fc-mt-prog" id="fcGameProg" role="progressbar" aria-label="Progress" aria-valuemin="0"></div>';
+  function progressLine(rounds) {
+    var at = 0, total = rounds.reduce(function (sum, n) { return sum + n; }, 0);
+    function el() { return document.getElementById("fcGameProg"); }
     return {
-      hit: function (right) {
-        clearTimeout(timer);
-        if (n === STREAK_DOTS) n = 0;
-        n = right ? n + 1 : 0;
-        draw(right ? n - 1 : -1);
-        if (n === STREAK_DOTS) timer = setTimeout(function () { n = 0; draw(-1); }, 1800);
+      reset: function () {
+        var box = el();
+        at = 0;
+        if (!box) return;
+        // Past 30 the gaps close, so a long game is still one bar.
+        box.classList.toggle("fc-mt-prog-dense", total > 30);
+        box.innerHTML = rounds.map(function (n) {
+          var segs = "";
+          for (var i = 0; i < n; i++) segs += '<i class="fc-mt-seg"></i>';
+          return '<span class="fc-mt-prog-round">' + segs + "</span>";
+        }).join("");
+        box.setAttribute("aria-valuemax", total);
+        box.setAttribute("aria-valuenow", 0);
       },
-      reset: function () { clearTimeout(timer); n = 0; draw(-1); }
+      mark: function (right) {
+        var box = el(), seg = box && box.querySelectorAll(".fc-mt-seg")[at];
+        if (!seg) return;
+        at++;
+        seg.classList.add(right ? "fc-done-seg-right" : "fc-done-seg-missed");
+        box.setAttribute("aria-valuenow", at);
+      }
     };
   }
   // The words to go over again, under the result card as Word chain's
@@ -1157,17 +1156,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return sh;
   }
 
-  // Match's header, over the board: the clock as the one big number with
-  // the split beside it, the round and my best quietly on the right, and
-  // a progress line under them -- a segment a pair, the rounds set apart
-  // by a wider gap. It stays put through round breaks and the pause card,
-  // so nothing jumps between rounds; a finished game hides it (the result
-  // card has the time).
-  var MATCH_HUD = '<div class="fc-mt-hud">' +
-    '<p class="fc-mt-hud-time"><span class="fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>' +
-    '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span></p>' +
-    '<p class="fc-mt-hud-meta"><span class="fc-mt-hud-round"></span><span class="fc-mt-hud-best"></span></p>' +
-    '<div class="fc-mt-prog" role="progressbar" aria-label="Pairs matched" aria-valuemin="0"></div></div>';
   var REVIEW_RIGHT = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 9.5l3 2.8 6-6.6"/></svg>';
   var REVIEW_MISS = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 5.5l7 7M12.5 5.5l-7 7"/></svg>';
   // Under a round break or the finish card: that round's (or game's)
@@ -1189,21 +1177,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // -- before the first tap, during a round break, paused, finished).
     var round, acc, runAt, started, penalty, misses, roundMisses, selected, left, game = 0, splits, pb, missedIds, phase;
     var splitEl = document.getElementById("fcMtSplit");
-    var gameEl = boardEl.parentNode, hudRound = gameEl.querySelector(".fc-mt-hud-round"),
-      hudBest = gameEl.querySelector(".fc-mt-hud-best"), progEl = gameEl.querySelector(".fc-mt-prog"), matched;
-    function drawProgress() {
-      var at = 0;
-      progEl.innerHTML = p.rounds.map(function (words) {
-        return '<span class="fc-mt-prog-round">' + words.map(function () { return '<i class="fc-mt-seg"></i>'; }).join("") + "</span>";
-      }).join("");
-      progEl.setAttribute("aria-valuemax", p.placements.length);
-      progEl.setAttribute("aria-valuenow", at);
-    }
-    function fillProgress() {
-      var seg = progEl.querySelectorAll(".fc-mt-seg")[matched++];
-      if (seg) seg.classList.add("fc-mt-seg-on");
-      progEl.setAttribute("aria-valuenow", matched);
-    }
+    var prog = progressLine(p.rounds.map(function (words) { return words.length; }));
     function showSplit(i, at) {
       if (!splitEl || !pb || pb[i] == null) return;
       var d = at - pb[i], ahead = d <= 0;
@@ -1248,7 +1222,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       selected = null;
       roundMisses = 0;
       setPhase("play");
-      hudRound.textContent = p.rounds.length > 1 ? "Round " + (round + 1) + " of " + p.rounds.length : "";
       boardEl.innerHTML =
         '<div class="fc-mt-cols fc-mt-enter" data-rows="' + words.length + '">' +
         '<div class="fc-mt-col">' + shuffle(order).map(function (i) { return tileHtml("l", i, words[i].answer, words[i].id); }).join("") + "</div>" +
@@ -1307,7 +1280,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         splits: splits, sizes: sizes, missed: Object.keys(missedIds), ended: true });
       if (splitEl) splitEl.hidden = true;
       clockEl.classList.add("fc-ws-count-done");
-      gameEl.classList.add("fc-mt-over");
       boardEl.classList.remove("fc-mt-paused");
       boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
         '<p class="fc-mt-done-time">' + formatClock(total) + "</p>" +
@@ -1325,7 +1297,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (splitEl) splitEl.hidden = true;
       clockEl.textContent = formatClock(total);
       clockEl.classList.add("fc-ws-count-done");
-      gameEl.classList.add("fc-mt-over");
       var key = matchBestKey(p), best = bestTime(key);
       var isBest = typeof best !== "number" || total < best;
       var run = recordRun({ mode: "match", n: p.placements.length, ms: total, miss: misses, setup: key, splits: splits, missed: Object.keys(missedIds) });
@@ -1369,7 +1340,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // place kept, so nothing under my finger moves).
         pair.forEach(function (t) { t.classList.add("fc-mt-right"); t.disabled = true; t.insertAdjacentHTML("beforeend", MARK_RIGHT); });
         setTimeout(function () { pair.forEach(function (t) { t.classList.add("fc-mt-gone"); }); }, 480);
-        fillProgress();
+        prog.mark(!missedIds[p.rounds[round][+a.dataset.i].id]);
         if (--left) return;
         // The round's split is when its last pair cleared, not after the
         // short pause before the next round appears.
@@ -1403,11 +1374,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       hidePauseCard(boardEl);
       round = 0; acc = 0; runAt = null; started = false; penalty = 0; misses = 0; splits = []; missedIds = {};
       pb = bestSplits(matchBestKey(p), p.rounds.length);
-      var best = bestTime(matchBestKey(p));
-      hudBest.textContent = typeof best === "number" ? "Best " + formatClock(best) : "";
-      gameEl.classList.remove("fc-mt-over");
-      matched = 0;
-      drawProgress();
+      prog.reset();
       if (splitEl) splitEl.hidden = true;
       clockEl.textContent = formatClock(0);
       clockEl.classList.remove("fc-ws-count-done");
@@ -1467,7 +1434,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-ls-sub"><span lang="ja">' + (written !== w.answer && ruby === esc(written) ? esc(w.answer) + " · " : "") + "</span>" + esc(romaji) + "</span>";
   }
   function wireListening(boardEl, countEl, p) {
-    var at, score, missed, played, streak = streakMeter();
+    var at, score, missed, played, prog = progressLine([p.questions.length]);
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
     function renderQuestion() {
       var q = p.questions[at];
@@ -1501,7 +1468,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       });
       if (!right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
       answerFeel(rightBtn, btn);
-      streak.hit(right);
+      prog.mark(right);
       var word = boardEl.querySelector(".fc-ls-word");
       word.innerHTML = spokenWordHtml(q.word);
       word.hidden = false;
@@ -1551,7 +1518,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Same words, same questions, from the top.
     function reset() {
       at = 0; score = 0; missed = []; played = false;
-      streak.reset();
+      prog.reset();
       renderQuestion();
     }
     var sh = quizShell(boardEl, countEl, { mode: "listening", total: p.questions.length, unit: "word", verb: "answered", againId: "fcLsAgain",
@@ -1837,8 +1804,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function wireSentences(boardEl, countEl, p) {
     // `queue`: the questions still to go -- a missed sentence goes back on
     // the end, once. `placed`: the bank indexes on the line, in order.
-    var queue, at, score, missed, retried, placed, locked, streak = streakMeter();
-    var total = p.questions.length;
+    var queue, at, score, missed, retried, placed, locked;
+    var total = p.questions.length, prog = progressLine([total]);
     var V = window.RaumeStudy.vocab;
     var particles = state.exercise === "particles", verbform = state.exercise === "verbform", meaning = state.exercise === "meaning", exercise = state.exercise;
     // Particles: `filled` holds each blank's choice (null while empty).
@@ -1909,7 +1876,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var right = cur.word.blanks.every(function (i, b) { return particleOk(cur.word.jp[i], filled[b]); });
       drawBlanks(true);
       if (right) {
-        streak.hit(true);
+        if (!retried[cur.word.id]) prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -1960,7 +1927,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       answerFeel(rightBtn, btn);
       boardEl.querySelector(".fc-sp-line").innerHTML = verbLineHtml(cur, cur.grid.choices[cur.grid.answer]);
       if (right) {
-        streak.hit(true);
+        if (!retried[cur.word.id]) prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -1992,7 +1959,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (btn && !right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
       answerFeel(rightBtn, btn);
       if (right) {
-        streak.hit(true);
+        if (!retried[cur.word.id]) prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -2168,7 +2135,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var right = cur.word.answers.indexOf(built) !== -1;
       var line = boardEl.querySelector(".fc-sb-line");
       if (right) {
-        streak.hit(true);
+        if (!retried[cur.word.id]) prog.mark(true);
         line.classList.add("fc-sb-right");
         settle(placed);
         if (!retried[cur.word.id]) score++;
@@ -2182,8 +2149,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // A miss, built or asked for: the sentence comes back once at the end.
     function miss() {
       var cur = q();
-      streak.hit(false);
       if (!retried[cur.word.id]) {
+        prog.mark(false);
         missed.push(cur.word);
         retried[cur.word.id] = true;
         queue.push(cur);
@@ -2257,7 +2224,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function reset() {
       queue = p.questions.slice(); at = 0; score = 0; missed = []; retried = {};
-      streak.reset();
+      prog.reset();
       render();
     }
     var sh = quizShell(boardEl, countEl, { mode: "sentences", total: total, unit: "sentence", verb: "finished", againId: "fcSbAgain",
@@ -2406,8 +2373,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var WC_RULES = "A particle (は, から) is not a word here. A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
   function wireTypedChain(boardEl, countEl, p) {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
-    var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked, streak = streakMeter();
-    var total = p.links;
+    var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked;
+    var total = p.links, prog = progressLine([total]);
     var field, msg, needEl, trailEl, kata = false, pendN = "", shownN = "";
     function last() { return trail[trail.length - 1]; }
     function count() { setCount(countEl, Math.min(at + 1, total), total); }
@@ -2447,7 +2414,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function miss(text) {
       say(text, "fc-wc-msg-bad");
       linkMissed = true;
-      streak.hit(false);
       var form = field.parentNode;
       form.classList.remove("fc-wc-shake");
       void form.offsetWidth;
@@ -2477,8 +2443,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       trail.push(word);
       trailEl.insertAdjacentHTML("beforeend", chainChipHtml(word, false, true));
       at++;
-      if (!linkMissed && !skipped) { score++; streak.hit(true); }
-      else { missed.push(word); if (skipped) streak.hit(false); }
+      if (!linkMissed && !skipped) score++;
+      else missed.push(word);
+      prog.mark(!linkMissed && !skipped);
       // The card under the trail now shows the word and its English; the
       // line only says when it was a skip.
       say(skipped ? "Skipped" : "");
@@ -2513,7 +2480,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!hinted) return;
         help++;
         linkMissed = true;
-        streak.hit(false);
         say('<span class="fc-wc-msg-hint">Hint: ' + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again shows the word</span>');
       } else {
         say('<span class="fc-wc-msg-hint">Word: <span lang="ja">' + jpShownHtml(hinted.id, hinted.written) + "</span>" +
@@ -2657,7 +2623,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       hidePauseCard(boardEl);
       at = 0; trail = [p.start]; used = {}; used[p.start.key] = true; score = 0; missed = []; help = 0;
       linkMissed = false; hinted = null; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
-      streak.reset();
+      prog.reset();
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
       countEl.classList.remove("fc-ws-count-done");
@@ -3661,8 +3627,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         (typed ? '<button type="button" class="fc-btn fc-xw-hint" id="fcXwHint" title="A word that would work">' + HINT_ICON + "Hint</button>" : "") +
         (mt ? '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>"
           : '<button type="button" class="fc-btn fc-xw-hint" id="fcXwHint" title="' + (ws ? "Reveal a word" : "Reveal a letter") + '">' + HINT_ICON + "Hint</button>") +
-        (ls ? streakHtml() + '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
-          : state.mode === "match" ? ""
+        (ls ? '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
           : mt ? '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>'
           : ws ? '<span class="fc-ws-count" id="fcWsCount" aria-live="polite"></span>'
           : '<button type="button" class="fc-btn fc-btn-primary" id="fcXwCheck">Check</button>')) +
@@ -4023,7 +3988,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var printMeta = titleLabel + " · " + placedCount + " words · " + scriptLabel;
 
     if (state.mode === "listening") {
-      panel.innerHTML = toolbarHtml() + '<div class="fc-ls"></div>';
+      panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls"></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var board = panel.querySelector(".fc-ls");
@@ -4043,7 +4008,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     if (state.mode === "wordchain") {
-      panel.innerHTML = toolbarHtml() + '<div class="fc-ls fc-wc"></div>';
+      panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-wc"></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var chain = wireTypedChain(panel.querySelector(".fc-wc"), document.getElementById("fcLsCount"), p);
@@ -4052,7 +4017,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     if (state.mode === "sentences") {
-      panel.innerHTML = toolbarHtml() + '<div class="fc-ls fc-sb"></div>';
+      panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-sb"></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var build = wireSentences(panel.querySelector(".fc-sb"), document.getElementById("fcLsCount"), p);
@@ -4061,7 +4026,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
     if (state.mode === "match") {
-      panel.innerHTML = toolbarHtml() + '<div class="fc-mt-game">' + MATCH_HUD + '<div class="fc-mt"></div></div>';
+      panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-mt-game"><div class="fc-mt"></div></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var game = wireMatch(panel.querySelector(".fc-mt"), document.getElementById("fcMtClock"), p, romajiMode);

@@ -5770,31 +5770,17 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* Centred in Practice's 900px column on a wide window (iPad), under the
    full-width toolbar, rather than hugging its left edge. */
 .fc-mt, .fc-mt-game { max-width: 640px; margin-inline: auto; }
-/* Match's header: the clock is the screen's one big number (tabular, so
-   it never shifts as it runs), the split capsule beside it; the round and
-   my best sit quiet on the right; under them a hairline progress line, a
-   segment a pair, rounds set apart by a wider gap, filling in the tint. */
-.fc-mt-hud {
-  display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 10px 12px;
-  margin: 2px 0 16px;
-}
-.fc-mt-over .fc-mt-hud { display: none; }
-.fc-mt-hud-time { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
-.fc-mt-hud .fc-mt-clock {
-  font: 600 30px/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink);
-  transition: color var(--dur-fade) var(--ease-standard);
-}
-.fc-mt-hud .fc-mt-clock.fc-ws-count-done { color: var(--muted); }
-.fc-mt-hud-meta {
-  display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: 0;
-  color: var(--muted); font-size: var(--fs-micro); line-height: 1.25; font-variant-numeric: tabular-nums; text-align: right;
-}
-.fc-mt-hud-round { color: var(--ink-2); font-weight: 500; }
-.fc-mt-hud-round:empty, .fc-mt-hud-best:empty { display: none; }
-.fc-mt-prog { grid-column: 1 / -1; display: flex; gap: 8px; height: 4px; }
+/* Every game's progress line, under the toolbar and over the board
+   (progressLine): raume's progress bar (--bar-h, --bar-radius) on the grey
+   ground's --progress-track, cut into a segment a question -- a pair in
+   Match, its rounds set apart by a wider gap. A segment fills with the
+   wrap-up bar's own classes (.fc-done-seg-right / -missed, later in this
+   file, so they win). Past 30 the gaps close into one bar. */
+.fc-mt-prog { display: flex; gap: 8px; max-width: 640px; height: var(--bar-h); margin: 0 auto 16px; }
 .fc-mt-prog-round { flex: 1; display: flex; gap: 3px; }
-.fc-mt-seg { flex: 1; border-radius: 2px; background: var(--line); transition: background-color var(--dur-feedback) var(--ease-standard); }
-.fc-mt-seg-on { background: var(--section); }
+.fc-mt-seg { flex: 1; border-radius: var(--bar-radius); background: var(--progress-track); transition: background-color var(--dur-feedback) var(--ease-standard); }
+.fc-mt-prog-dense .fc-mt-prog-round { gap: 0; border-radius: var(--bar-radius); overflow: hidden; }
+.fc-mt-prog-dense .fc-mt-seg { border-radius: 0; }
 /* The two columns are one grid, filled column by column (data-rows = the
    round's pairs), so a two-line English tile makes its whole row taller
    and every tile stays level with its neighbour. */
@@ -5875,13 +5861,12 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-mt-rv-miss .fc-mt-rv-mark { color: var(--wrong-strong); }
 .fc-mt-rv-miss .fc-ls-missed-en { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) {
-  .fc-mt-cols .fc-mt-tile, .fc-mt-seg, .fc-mt-hud .fc-mt-clock { transition: none; }
+  .fc-mt-cols .fc-mt-tile, .fc-mt-seg { transition: none; }
   .fc-mt-cols .fc-mt-right { animation: none; }
   .fc-mt-cols .fc-mt-wrong, .fc-mt-enter .fc-mt-tile, .fc-mt-game .fc-mt-done, .fc-xw-done { animation: none; }
   .fc-mt-cols .fc-mt-tile:active:not(:disabled) { transform: none; }
 }
 .fc-mt-clock { min-width: 4.5ch; text-align: right; }
-.fc-mt-hud .fc-mt-clock { min-width: 0; text-align: left; }
 /* The live split beside the clock: a small tabular capsule, teal when
    ahead of my best at this round, apricot when behind. */
 .fc-mt-split {
@@ -6382,42 +6367,19 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
 .fc-fb-roll { animation: fc-fb-roll var(--dur-feedback) var(--ease-decel); }
-/* Right in a row: five small dots in a white capsule beside the counter,
-   filling in the section tint; the fifth pops, the capsule takes the
-   section wash, glows once and says "5 in a row". */
-.fc-fb-streak {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-chip);
-  background: var(--paper); box-shadow: var(--control-lift); transition: background-color var(--dur-feedback) var(--ease-standard);
-}
-.fc-fb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color var(--dur-fade) var(--ease-standard); }
-.fc-fb-dot.fc-fb-on { background: var(--section); }
-.fc-fb-dot.fc-fb-pop { animation: fc-fb-pop var(--dur-slow) var(--ease-spring); }
-.fc-fb-hot-lbl { display: none; font: 600 var(--fs-micro)/1 var(--font-ui); color: var(--section-strong); white-space: nowrap; }
-.fc-fb-streak.fc-fb-hot { background: color-mix(in srgb, var(--section) 14%, var(--paper)); animation: fc-fb-glow 1.1s var(--ease-out); }
-.fc-fb-hot .fc-fb-hot-lbl { display: inline; animation: fc-fb-rise var(--dur-feedback) var(--ease-out) both; }
-/* On a phone the label would crowd the title: the glow says it alone. */
-@media (max-width: 420px) { .fc-fb-hot .fc-fb-hot-lbl { display: none; } }
-/* A phone's toolbar has Hint, pause, the streak, the count and ⋯ beside the
-   game's name: the streak goes down to its bare dots (the glow still marks
-   a hot streak) and the gaps tighten, so the name reads in full instead of
-   "W…". */
+/* A phone's toolbar has Hint, pause, the count and ⋯ beside the game's
+   name: the gaps tighten, so the name reads in full instead of "W…". */
 @media (max-width: 420px) {
   .fc-xw-actions, .fc-xw-actions-end { gap: 6px; }
   .fc-xw-actions .fc-btn.fc-xw-hint { padding: 7px 12px; }
-  .fc-xw-actions .fc-fb-streak { padding: 0 2px; gap: 3px; background: none; box-shadow: none; }
   .fc-xw-actions .fc-xw-title { font-size: 16px; }
-  .fc-xw-actions .fc-fb-streak.fc-fb-hot { padding: 0 8px; background: color-mix(in srgb, var(--section) 14%, var(--paper)); }
   .fc-xw-actions .fc-ws-count { padding: 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
   /* 44pt still, reaching over what doesn't act rather than a neighbour:
-     left into the free toolbar (Match, ⋯ beside it), or right over the
-     quiet streak (Word chain, Hint beside it). */
+     left into the free toolbar beside the name, or, with Hint beside it
+     (Word chain), right over the count. */
   .fc-xw-actions .fc-mt-pause-btn::after { left: -16px; right: 0; }
-  .fc-xw-actions .fc-mt-pause-btn:has(+ .fc-fb-streak)::after { left: -6px; right: -10px; }
-  /* Word chain alone also carries Hint: six items were one too many, so
-     its streak steps out on a phone -- the count still says where I am,
-     and the finish card lists every link right or missed. */
-  .fc-xw-actions-end:has(.fc-xw-hint) .fc-fb-streak { display: none; }
+  .fc-xw-actions .fc-xw-hint + .fc-mt-pause-btn::after { left: -3px; right: -13px; }
 }
 @keyframes fc-fb-wash { to { clip-path: ellipse(75% 75% at 50% 50%); } }
 @keyframes fc-fb-press { 35% { transform: scale(.95); } }
@@ -6430,11 +6392,6 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 @keyframes fc-fb-draw { to { stroke-dashoffset: 0; } }
 @keyframes fc-fb-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes fc-fb-roll { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
-@keyframes fc-fb-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
-@keyframes fc-fb-glow {
-  from { box-shadow: var(--control-lift), 0 0 0 0 color-mix(in srgb, var(--section) 35%, transparent); }
-  to { box-shadow: var(--control-lift), 0 0 0 12px color-mix(in srgb, var(--section) 0%, transparent); }
-}
 /* Words to go over again: an inset-grouped white card under the result
    card (missedListHtml), hairlines inset to the text -- Word chain's
    chain card. */

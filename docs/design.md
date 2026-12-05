@@ -1473,12 +1473,15 @@ in `--right` / `--wrong` (on the grey ground a pastel wash alone blends in;
 the edge sets the tile apart); How to play's diagrams show them the same way. The other choices stay put,
 unchanged -- only states change, nothing hides or re-enters. The English
 under a word and the explanation line rise 4px into place;
-the counter's number rolls up. In the pick-one games a white rounded button of five
-6px dots sits before the counter: each right answer in a row fills one in the
-section tint (it pops), the fifth turns the rounded rectangle the section wash with one
-soft glow and "5 in a row" (the words dropped at phone width, where the glow
-says it), then they empty; a miss empties them. Word chain, whose toolbar
-also carries Hint, drops the dots at phone width -- five items, not six.
+the counter's number rolls up. **Every game shows its progress one way**:
+the count (Match: its clock, the split chip beside it) in the toolbar, and
+under the toolbar one progress line (`.fc-mt-prog`, 640px like the board) --
+raume's progress bar (`--bar-h`, `--bar-radius`) on `--progress-track`, cut
+into a segment a question (a pair in Match, its rounds set apart by an 8px
+gap), each filling `--right` teal when right first time or `--wrong`
+apricot when missed (the wrap-up bar's `.fc-done-seg-*`). Colour only, as
+the row bars are; the finish card lists each ✓ / ✕. Past 30 segments the
+gaps close into one bar. No streak meter, no second header.
 
 Every control takes the same focus ring: a 2px `--section` outline at a 2px
 offset (the search box included). A table's title row and a Vocabulary
@@ -1765,15 +1768,13 @@ the text: the English leading, and once found the reading in grey as the
 trailing value and a teal checkmark after it (its slot always held, so
 nothing shifts).
 
-**Match** keeps only ⏸ (a bare 32px glyph, like ⋯; dimmed on a break or
-at the end) and ⋯ (New game / How to play / Restart / Stats) in the toolbar.
-Its own header sits over the board and stays put through breaks and the
-pause card: the clock as the screen's one big number (30px semibold,
-tabular, grey once done), after each round, once a best on the same words
-exists, a small split rounded rectangle beside it ("−1.4s" on `--right-soft`, "+0.9s"
-on `--wrong-soft`); "Round 1 of 3" and "Best 0:24.3" quiet and right-aligned;
-under them a 4px progress line, a segment a pair, rounds set apart by a
-wider gap, filling in the section tint. The board is two columns of solid
+**Match** keeps ⏸ (a bare 32px glyph, like ⋯; dimmed on a break or at the
+end), its clock where the other games keep their count (tabular, teal once
+done) and ⋯ (New game / How to play / Restart / Stats) in the toolbar.
+After each round, once a best on the same words exists, a small split
+rounded rectangle sits before the clock ("−1.4s" on `--right-soft`,
+"+0.9s" on `--wrong-soft`); the progress line under the toolbar
+(Motion › Answer feel) groups its pair segments by round. The board is two columns of solid
 white tiles on the ground (`--control-lift`, `--radius-tile`), at least 56px
 tall and up to 84px on a tall phone (9.5svh) so the board fills the screen
 rather than leaving its lower half empty, every word centred: the Japanese
