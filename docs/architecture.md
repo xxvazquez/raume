@@ -805,6 +805,13 @@ Installable and offline-capable once visited.
   refreshes the cache for next time. `notes-frame.html` (the Notes page's
   sealed frame) is precached and is a page load of its own: offline it falls
   back to itself, never to the app shell.
+- **Self-updating** (`js/sw-register.js`): each time the app comes back on
+  screen it calls `registration.update()`; a new worker takes over at once
+  (`skipWaiting` + `clients.claim`), and on `controllerchange` the page
+  reloads -- only within 15 s of coming back and only at rest (no study
+  focus mode, note editor, open `role="dialog"` or focused field), else it
+  waits for the next return. The first install's `controllerchange` is
+  ignored. `js/pull-refresh.js` (touch) stays as the manual reload.
 - App icons and the favicon are generated from `brand/logo.png` (the master icon:
   the raume mark -- Fuji, the sun, clouds and a wave -- on a white 1024px
   square) by `scripts/generate-icons.py`: 192/512 PWA icons, maskable
