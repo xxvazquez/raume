@@ -1705,6 +1705,11 @@ Escape. The title and search stay put; the list scrolls inside, about
 four tables tall with half the next peeking, so the popover never covers
 half the screen. No pills over the content: an earlier row of four setting pills
 plus a row of actions read as a settings screen stacked on the game.
+Grid states: the word I'm in has a lavender wash on its open squares and the
+section tint on every square's edge, so it stays one shape across right and
+wrong squares; the square I'm on adds a doubled ring. A right square is
+`--right-soft` with a teal letter (and locks); a wrong one `--wrong-soft` with
+an apricot letter and a small ✕ in its free top corner.
 The puzzle is one grid-areas layout:
 ≥760px the grid leads (40px squares) with the white clue bar ("1 Down ·
 watermelon") and the Across / Down cards beside it, so the whole puzzle is in

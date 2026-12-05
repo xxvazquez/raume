@@ -5814,18 +5814,20 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   font: 400 16px/1 var(--font-ui); appearance: none;
 }
 .fc-xw-cell-input:focus { outline: 0; }
-.fc-xw-cell-active-word { background: var(--accent-soft); }
-.fc-xw-cell:has(.fc-xw-cell-input:focus) { z-index: 1; border-color: var(--section-strong); box-shadow: inset 0 0 0 1px var(--section-strong); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
-/* Check's verdict is a background tint, not text colour alone -- the same
-   green/red-on-soft-fill pairing the rating icons use elsewhere. */
-.fc-xw-cell-correct { background: var(--right-soft); }
+/* The word I'm in: a lavender wash on its open squares and the section
+   tint on every square's edge, so the whole word stays one shape even
+   where its squares are already right or wrong. The square I'm on gets the
+   doubled ring. */
+.fc-xw-cell-active-word { z-index: 1; background: var(--accent-soft); border-color: var(--section); }
+.fc-xw-cell:has(.fc-xw-cell-input:focus) { z-index: 2; border-color: var(--section-strong); box-shadow: inset 0 0 0 1px var(--section-strong); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+/* A verdict is a fill that wins over the word's wash (a right letter turns
+   teal as it's typed, even under the focus ring), plus a shape for wrong:
+   a small ✕ in the top corner the clue number leaves free. */
+.fc-xw-cell-correct, .fc-xw-cell-correct:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
 .fc-xw-cell-correct .fc-xw-cell-input { color: var(--right-strong); }
-.fc-xw-cell-wrong { background: var(--wrong-soft); }
+.fc-xw-cell-wrong, .fc-xw-cell-wrong:has(.fc-xw-cell-input:focus) { background: var(--wrong-soft); }
 .fc-xw-cell-wrong .fc-xw-cell-input { color: var(--wrong-strong); }
-/* The square I'm on keeps its verdict under the focus ring: a word's last
-   right letter turns teal as it's typed, not once I tap away. */
-.fc-xw-cell-correct:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
-.fc-xw-cell-wrong:has(.fc-xw-cell-input:focus) { background: var(--wrong-soft); }
+.fc-xw-cell-wrong::after { content: "✕"; position: absolute; top: 2px; right: 3px; font: 400 10px/1 var(--font-ui); color: var(--wrong-strong); pointer-events: none; }
 .fc-xw-cell-clue {
   background: color-mix(in srgb, var(--ink) 5%, var(--paper)); flex-direction: column; gap: 1px;
   padding: 1px 0; text-align: center; overflow: hidden; cursor: pointer;
