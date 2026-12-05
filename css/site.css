@@ -5822,6 +5822,10 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-xw-cell-correct .fc-xw-cell-input { color: var(--right-strong); }
 .fc-xw-cell-wrong { background: var(--wrong-soft); }
 .fc-xw-cell-wrong .fc-xw-cell-input { color: var(--wrong-strong); }
+/* The square I'm on keeps its verdict under the focus ring: a word's last
+   right letter turns teal as it's typed, not once I tap away. */
+.fc-xw-cell-correct:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
+.fc-xw-cell-wrong:has(.fc-xw-cell-input:focus) { background: var(--wrong-soft); }
 .fc-xw-cell-clue {
   background: color-mix(in srgb, var(--ink) 5%, var(--paper)); flex-direction: column; gap: 1px;
   padding: 1px 0; text-align: center; overflow: hidden; cursor: pointer;
@@ -5860,7 +5864,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
   .fc-xw-puzzle-compact .fc-xw-cluetext { display: none; }
   .fc-xw-puzzle-compact .fc-xw-cell-clue .fc-xw-arrow-svg { width: 14px; height: 14px; color: var(--muted); }
   .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) > .fc-xw-side { display: none; }
-  .fc-xw-clues-arroword li b { display: flex; align-items: center; justify-content: flex-end; height: 1.35em; }
+  .fc-xw-clues-arroword li b { display: flex; align-items: center; justify-content: flex-start; height: 1.35em; }
   .fc-xw-clues-arroword .fc-xw-arrow-svg { width: 12px; height: 12px; color: var(--muted); }
 }
 /* Clue list: iOS inset-grouped -- a 13px secondary header over a white
@@ -5880,7 +5884,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: 44px; right: 0; border-top: 1px solid var(--row-line); }
 @media (hover: hover) { .fc-xw-cluerows li:hover { background: var(--row-hover); } }
 .fc-xw-cluerows li.fc-xw-clue-active { background: var(--accent-soft); }
-.fc-xw-cluerows li b { flex: none; width: 20px; text-align: right; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.fc-xw-cluerows li b { flex: none; width: 20px; text-align: left; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Word search: a white card of plain letters, no cell lines -- a lined grid
    would read as a crossword. Letters sit in 44px squares -- a full touch
    target each -- that shrink with the row, so even a 40-word block fits a

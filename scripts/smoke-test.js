@@ -5376,6 +5376,20 @@ async function main() {
     const filled = cells.filter(c => c.querySelector(".fc-xw-cell-input").value !== "");
     return filled.length === 1 && filled[0].classList.contains("fc-xw-cell-correct");
   })());
+  check("a right square is locked: typing over it or Backspace never changes it, and Check always says what it found", (() => {
+    const right = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].find(i => i.value !== "");
+    const was = right.value;
+    right.focus();
+    right.dispatchEvent(new window.InputEvent("beforeinput", { inputType: "insertText", data: "q", bubbles: true, cancelable: true }));
+    right.focus();
+    right.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Backspace", bubbles: true, cancelable: true }));
+    right.focus();
+    right.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+    document.getElementById("fcXwCheck").click();
+    const said = document.querySelector("#fcPanelCrosswords .fc-xw-current").textContent;
+    return right.value === was && right.closest(".fc-xw-cell").classList.contains("fc-xw-cell-correct")
+      && /^Check/.test(said) && /to go/.test(said);
+  })());
   check("Save as PDF packs its pages into a real PDF (one A4 page per image, landscape when wider)", (() => {
     const pdf = window.RaumeStudy.flashcards.puzzlePdf;
     const blob = pdf.pdfFromJpegs([{ bytes: new Uint8Array([255, 216, 255, 217]), width: 1680, height: 2376 }, { bytes: new Uint8Array([255, 216, 255, 217]), width: 2376, height: 1680 }]);
@@ -5401,6 +5415,8 @@ async function main() {
       && runs.all().filter(r => r.mode === "crossword").length === before + 1;
   })());
 
+  // Reveal left every square right (and so locked): start clean.
+  document.getElementById("fcXwReset").click();
   check("tapping a clue in the list tints it, spells it out in the clue bar, and typing then runs along that word's own direction", (() => {
     const li = document.querySelector('#fcPanelCrosswords .fc-xw-cluerows li[data-dir="down"]')
       || document.querySelector("#fcPanelCrosswords .fc-xw-cluerows li");

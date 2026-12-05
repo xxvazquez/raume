@@ -51,13 +51,13 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       return [
         [grid(["ねこ#", "#.#", ".#."], { "0:0": "on", "0:1": "on" }), "Tap a square or a clue", "Its word lights up and its clue shows."],
         [row([field("neko"), ARROW, chip("ねこ")]), "Type the word", "Romaji turns into kana as you type. Tap a crossing square again to switch direction."],
-        [grid(["ねこ#", "#.#", ".#."], { "0:0": "ok", "0:1": "ok" }), "Check", "Right squares turn green. Hint fills in one letter."]
+        [grid(["ねこ#", "#.#", ".#."], { "0:0": "ok", "0:1": "ok" }), "Check", "Right squares turn teal and lock. Check marks wrong ones; Hint fills in one letter."]
       ];
     },
     arroword: function () {
       return [
         [row(['<span class="htp-clue">cat ▸</span>', grid(["ねこ"])]), "The clue is in a square", "Its arrow points to where the answer goes."],
-        [grid(["ねこ"], { "0:0": "ok", "0:1": "ok" }), "Type the answer", "As in a crossword: tap a square, then type. Check marks the right ones."]
+        [grid(["ねこ"], { "0:0": "ok", "0:1": "ok" }), "Type the answer", "As in a crossword: tap a square, then type. Right squares turn teal and lock."]
       ];
     },
     wordsearch: function () {

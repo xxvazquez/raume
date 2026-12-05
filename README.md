@@ -522,11 +522,12 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 - Tap a square or clue and type; tap a crossing square again to switch
   direction. On a hardware keyboard, romaji turns into kana in a kana grid.
-- A right square turns green; the last right square solves it.
+- A right square turns teal and locks (typing skips past it); the last right
+  square solves it.
 - Keys: arrows move, Tab / Shift-Tab next / previous word, Space switches
   direction, Backspace steps back, Delete clears.
 - **Hint** fills the square I'm on (or the next wrong one); **Check** marks
-  filled squares.
+  wrong squares and says in the clue bar how many are wrong and left.
 - **Save as PDF**: an A4 worksheet with an Answers page (on a phone, the share
   sheet).
 - A solve goes to the Dashboard and Stats; *Reveal* doesn't count. Both

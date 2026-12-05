@@ -3113,7 +3113,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // On a hardware keyboard a kana grid takes romaji, the way a Japanese
   // keyboard does: "ka" fills か, "kya" きゃ across two squares, "nn" ん --
   // no Japanese input method needed. The half-typed syllable waits in its
-  // square until it makes a kana. A square turns green as soon as it holds
+  // square until it makes a kana. A square turns teal (and locks) once it holds
   // the right kana or letter (a wrong one stays plain until Check), and the
   // last right square finishes the puzzle (`onSolved`).
   // -----------------------------------------------------------------------
@@ -3198,6 +3198,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       input.closest(".fc-xw-cell").classList.remove("fc-xw-cell-correct", "fc-xw-cell-wrong");
     }
     function rightAt(input) { return input.value === p.grid[input.dataset.r + "," + input.dataset.c]; }
+    // A right square is done: it can't be typed over or deleted, and typing
+    // runs on past it to the next open square of the word.
+    function locked(input) { return input.closest(".fc-xw-cell").classList.contains("fc-xw-cell-correct"); }
+    function openFrom(input) { while (input && locked(input)) input = step(input, 1); return input; }
     // Green as soon as it's right; the whole grid right is the solve.
     function verdict(input) {
       clearVerdict(input);
@@ -3212,13 +3216,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var out = kr.toKana(buf, false), kana = out.replace(/[a-z'\-]+$/, ""), rest = out.slice(kana.length);
       var at = input;
       Array.from(kana).forEach(function (ch, i) {
-        if (i && at) at = step(at, 1) || null;
+        if (i && at) at = openFrom(step(at, 1)) || null;
         if (!at) return;
         at.value = kanaFor(ch);
         verdict(at);
       });
       if (!at) { pend = null; return; }
-      var next = kana && rest ? step(at, 1) : at;
+      var next = kana && rest ? openFrom(step(at, 1)) : at;
       if (rest && next) {
         if (next !== at) { pend = null; go(next); }
         next.value = rest;
@@ -3226,8 +3230,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         pend = { input: next, buf: rest };
       } else {
         pend = null;
-        if (kana) go(step(at, 1) || at);
+        if (kana) go(openFrom(step(at, 1)) || at);
       }
+    }
+    // Typing into a right square goes to the next open one instead; null
+    // when the word has none left.
+    function redirect(input) {
+      var to = openFrom(input);
+      if (to && to !== input) go(to);
+      return to;
     }
     // Leaving a square with romaji still waiting in it: finish it (a lone n
     // is ん), or clear it when it can't make a kana.
@@ -3279,6 +3290,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     gridEl.addEventListener("beforeinput", function (e) {
       var input = e.target.closest(".fc-xw-cell-input");
+      if (input && locked(input) && /^delete/.test(e.inputType || "")) { e.preventDefault(); return; }
       if (!input || composing || e.isComposing || e.inputType !== "insertText" || !e.data) return;
       e.preventDefault();
       typeText(input, e.data);
@@ -3289,6 +3301,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var input = e.target.closest(".fc-xw-cell-input");
       if (!input || composing || e.isComposing || /Composition/.test(e.inputType || "")) return;
       var v = input.value;
+      if (!v && locked(input)) { input.value = p.grid[input.dataset.r + "," + input.dataset.c]; return; }
       if (!v) { clearVerdict(input); if (pend && pend.input === input) pend = null; return; }
       typeText(input, kanaGrid && /[a-z]/i.test(v) ? v.replace(/[^a-z'\-]/gi, "").slice(-1) : v.slice(-1));
     });
@@ -3307,6 +3320,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewport);
 
     function typeText(input, text) {
+      // An IME or the field itself may already have changed a right square.
+      if (locked(input)) input.value = p.grid[input.dataset.r + "," + input.dataset.c];
+      input = redirect(input);
+      if (!input) return;
       clearVerdict(input);
       text = text.replace(/\s+/g, "").toLowerCase();
       // Romaji into a kana square from a keyboard that skipped keydown
@@ -3323,15 +3340,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // suggestion) fill the word's squares in turn.
       var chars = Array.from(text), at = input;
       for (var i = 0; i < chars.length && at; i++) {
-        if (i) at = step(at, 1);
+        if (i) at = openFrom(step(at, 1));
         if (!at) break;
         at.value = kanaGrid ? kanaFor(chars[i]) : chars[i];
         verdict(at);
-        if (i === chars.length - 1) input = at;
+        input = at;
       }
       // Letter cells in a line are always one word (fits() never lets two
       // words run end to end), so the next cell along is still this word.
-      go(step(input, 1));
+      go(openFrom(step(input, 1)));
     }
 
     // The nearest square in a direction, past clue and blank squares.
@@ -3357,6 +3374,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!input || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
       if (kanaGrid && /^[a-zA-Z'\-]$/.test(e.key)) {
         e.preventDefault();
+        input = redirect(input);
+        if (!input) return;
         var buf = (pend && pend.input === input ? pend.buf : "") + e.key.toLowerCase();
         input.value = "";
         feedRomaji(input, buf);
@@ -3369,12 +3388,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!pend.buf) pend = null;
         return;
       }
-      if (e.key === "Backspace" && !input.value) {
+      // Backspace on a right square just steps back; it never clears one.
+      if (e.key === "Backspace" && (!input.value || locked(input))) {
         var prev = step(input, -1);
-        if (prev) { e.preventDefault(); prev.value = ""; clearVerdict(prev); go(prev); }
+        e.preventDefault();
+        if (prev && !locked(prev)) { prev.value = ""; clearVerdict(prev); }
+        if (prev) go(prev);
         return;
       }
-      if (e.key === "Delete") { e.preventDefault(); input.value = ""; clearVerdict(input); return; }
+      if (e.key === "Delete") { e.preventDefault(); if (!locked(input)) { input.value = ""; clearVerdict(input); } return; }
       if (e.key === "Tab") { e.preventDefault(); wordStep(input, e.shiftKey ? -1 : 1); return; }
       // Space flips direction where two words cross.
       if (e.key === " ") {
@@ -3408,7 +3430,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // by the time Hint runs, so it can't just read document.activeElement.
       lastInput: function () { return lastInput; },
       // After a hint, on to the next square of the word.
-      after: function (input) { pend = null; verdict(input); go(step(input, 1) || input); },
+      after: function (input) { pend = null; verdict(input); go(openFrom(step(input, 1)) || input); },
+      // Check's answer, in the clue bar until the next square is tapped.
+      say: function (label, text) {
+        if (!currentEl) return;
+        currentEl.innerHTML = '<span class="fc-xw-current-label">' + esc(label) + "</span>" + '<span class="fc-xw-current-clue">' + esc(text) + "</span>";
+        currentEl.classList.remove("fc-xw-current-idle");
+      },
       activeCells: function () {
         var pl = lastInput && activePlacement(lastInput);
         return pl ? cellsForPlacement(pl) : [];
@@ -4008,6 +4036,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var wrong = [];
       var all = checkGrid(gridEl, p, wrong);
       missCells(wrong);
+      // Right squares already show as they're typed, so Check always says
+      // what it found -- otherwise a grid with no mistakes looked unchanged.
+      var empty = [].filter.call(gridEl.querySelectorAll(".fc-xw-cell-input"), function (i) { return !i.value.trim(); }).length;
+      var cells = gridEl.querySelectorAll(".fc-xw-cell-input").length;
+      var left = empty ? empty + (empty === 1 ? " square" : " squares") + " to go" : "";
+      nav.say("Check", all ? "✓ Solved"
+        : empty === cells ? "Nothing typed yet"
+        : wrong.length ? "✕ " + wrong.length + " wrong" + (left ? " · " + left : "")
+        : "✓ All right so far · " + left);
       if (all) solved(p.placements.length, gridEl.querySelectorAll(".fc-xw-cell-input").length);
     });
     bindMenu(panel, {
