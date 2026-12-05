@@ -368,6 +368,25 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // English card shows only that spelling, so it can't say which of them
     // it means -- each entry knows its namesakes, and any of their meanings
     // is a right answer there.
+    // One word in two tables (a class table repeats raume's own rows, with
+    // the class's wording: "meal, cooked rice" beside "(cooked) rice, meal")
+    // is still one word -- any meaning either copy gives is right on both.
+    var byWord = {};
+    Object.keys(index).forEach(function (id) {
+      var e = index[id];
+      if (e.kanji || !e.jpPlain) return;
+      var key = e.jpPlain + "|" + String(e.romajiDisplay || "").trim().toLowerCase();
+      (byWord[key] = byWord[key] || []).push(e);
+    });
+    Object.keys(byWord).forEach(function (key) {
+      var copies = byWord[key];
+      if (copies.length < 2) return;
+      var all = copies.reduce(function (list, e) {
+        e.englishAnswers.forEach(function (a) { if (list.indexOf(a) === -1) list.push(a); });
+        return list;
+      }, []);
+      copies.forEach(function (e) { e.englishAnswers = all.slice(); });
+    });
     var bySound = {};
     Object.keys(index).forEach(function (id) {
       var e = index[id];

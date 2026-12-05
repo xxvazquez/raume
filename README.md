@@ -398,6 +398,8 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
   is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or
   several together.
+- A word in two tables (a class table repeating one of raume's) is one word:
+  either copy's meanings count on both cards.
 - Japanese has no plural or article, so neither matters: *grape* answers
   ぶどう (*grapes*), *bananas* or *a banana* answers バナナ — unless it's
   another word's own meaning (*glass* isn't *glasses*).
