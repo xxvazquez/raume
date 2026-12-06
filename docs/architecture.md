@@ -384,11 +384,12 @@ read again from the tables.
   `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
   written as `漢字(よみ)` in standard spelling; an id is pattern + place
   (`past12`), so lines are only ever added at the end of a list. `dealt(day)`
-  gives a day's five: the bank shuffled once per cycle (`length / 5` days,
-  seeded by the cycle number) and laid out so a day's five differ in pattern
-  and, where possible, topic — the same on every device, nothing stored.
-  `raume-journal-count` (1–5, default 3, a synced preference) shows the first
-  N; an answered one stays shown. The flashcards smoke test checks every
+  gives a day's five: one fixed order of the bank (a seeded shuffle, laid
+  out so a day's five differ in pattern and, where possible, topic), a day's
+  block after the last, round and round every `length / 5` days — the same
+  on every device, nothing stored. `raume-journal-count` (1–5, default 3, a
+  synced preference) shows the first N, starting one further on each time
+  round so every question gets its turn; an answered one stays shown. The flashcards smoke test checks every
   kanji has a reading and stroke data.
 - **My own text**: `resegment(oldSegs, text)` keeps every old segment
   outside the changed stretch, reads the rest against a map of every table
@@ -530,7 +531,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
 `raume-kana-*`, `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
+source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
 the Dashboard's rings last drew up from nothing (once a day; browser-local)), `raume-puzzle-runs` — every finished
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):

@@ -3381,21 +3381,35 @@ async function main() {
     seg.click();
     await new Promise(r => setTimeout(r, 0));
     const page = document.getElementById("notesPage");
-    check("Journal is #notes/journal: today's date, then Morning, Meals, Day and Evening, each asking today's question over a field to write in and a Hint -- no ready-made sentences", window.location.hash === "#notes/journal"
+    window.localStorage.removeItem("raume-journal-count");
+    window.RaumeStudy.journal.render(page, {});
+    const cards = () => [...page.querySelectorAll(".jr-entry > .jr-card")];
+    check("Journal is #notes/journal: today's date, then three question cards, each its question over a field to write in -- no sections, labels, Hint or ready-made sentences", window.location.hash === "#notes/journal"
       && page.classList.contains("journal-on") && !!page.querySelector(".jr-date-jp")
-      && [...page.querySelectorAll(".jr-sec-head")].map(h => h.textContent).join() === "Morning,Meals,Day,Evening"
-      && page.querySelectorAll(".jr-sec").length === 4 && [...page.querySelectorAll(".jr-sec")].every(s => s.querySelector(".jr-q ruby") && s.querySelector("[data-write]") && s.querySelector("[data-hint]") && s.querySelector("[data-add]").disabled)
+      && cards().length === 3 && cards().every(c => c.firstElementChild.matches(".jr-q") && c.querySelector(".jr-q ruby") && c.querySelector("[data-write]") && c.querySelector("[data-add]").disabled)
+      && !page.querySelector(".jr-sec, .jr-q-label, [data-hint]") && !/Today’s question/.test(page.textContent)
       && !page.querySelector(".jr-sent") && !page.querySelector(".jr-words") && page.querySelectorAll("[style]").length === 0);
+    check("the questions-a-day pull-down sits in the toolbar row beside Lessons | Journal, 3 to start", (() => {
+      const sel = page.querySelector(".notes-toolbar > .jr-count select[data-jr-count]");
+      return !!sel && sel.value === "3" && sel.options.length === 5 && /3 questions/.test(page.querySelector(".jr-count").textContent);
+    })());
 
-    // The questions and patterns: N5 kanji only, every one with its reading.
-    const n5 = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N5 Kanji").flatMap(t => t.rows.flatMap(r => r.jp.filter(s => s.kanji).flatMap(s => [...s.kanji]))));
-    const texts = Object.values(J.QUESTIONS).flat().flatMap(q => [q.jp].concat(q.a ? q.a.split(" / ") : [])).concat(J.PATTERNS.map(p => p.jp));
-    check("every question, answer frame and pattern uses raume's N5 kanji only, each with its reading", texts.every(t => J.J(t).every(s => !s.kanji || (s.reading && [...s.kanji].every(k => n5.has(k))))
-      && !/[㐀-鿿]/.test(J.J(t).filter(s => !s.kanji).map(s => s.text).join(""))));
-    check("each section has questions at every step: one fact, two joined or a reason, then open", Object.values(J.QUESTIONS).every(qs => [1, 2, 3].every(lv => qs.some(q => q.lv === lv))));
-    check("a section's question stays the same all day and changes the next", ["morning", "meals", "day", "evening"].every(k =>
-      J.questionFor({ day: "2026-12-03", s: [] }, k) === J.questionFor({ day: "2026-12-03", s: [] }, k)
-      && J.questionFor({ day: "2026-12-03", s: [] }, k) !== J.questionFor({ day: "2026-12-04", s: [] }, k)));
+    // The bank: hundreds of N5 questions, standard spelling, every kanji read.
+    const strokes = window.RaumeStudy.data.kanjiStrokes;
+    check("hundreds of questions, ids unique, every kanji with its reading and stroke data, none twice", J.QUESTIONS.length >= 300
+      && new Set(J.QUESTIONS.map(q => q.id)).size === J.QUESTIONS.length && new Set(J.QUESTIONS.map(q => q.jp)).size === J.QUESTIONS.length
+      && J.QUESTIONS.every(q => q.en && J.J(q.jp).every(s => !s.kanji || (s.reading && [...s.kanji].every(k => strokes[k])))
+        && !/[㐀-鿿]/.test(J.J(q.jp).filter(s => !s.kanji).map(s => s.text).join(""))));
+    check("a day's five questions are the same all day, each a different pattern, and change the next day", (() => {
+      const a = J.dealt("2026-12-03"), b = J.dealt("2026-12-03"), c = J.dealt("2026-12-04");
+      return a.length === 5 && a.map(q => q.id).join() === b.map(q => q.id).join() && new Set(a.map(q => q.g)).size === 5
+        && !a.some(q => c.includes(q));
+    })());
+    check("no question comes back until the whole bank has gone round", (() => {
+      const days = Math.floor(J.QUESTIONS.length / 5), seen = new Set();
+      for (let i = 0; i < days; i++) J.dealt(new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10)).forEach(q => seen.add(q.id));
+      return seen.size === days * 5;
+    })());
     check("the verb forms hold for u-, ru- and irregular verbs: ました, ませんでした, て, ない, た", (() => {
       const vi = window.RaumeStudy.flashcards.vocabIndex, V = window.RaumeStudy.vocab;
       const forms = id => vi.verbFormsOf(vi.getRawVocabRow(id), plain, V.jpReadingOf).map(f => plain(f.jp)).join(" ");
@@ -3434,55 +3448,63 @@ async function main() {
     window.localStorage.removeItem("raume-journal-drafts");
     J.reset();
     window.RaumeStudy.journal.render(page, {});
-    let field = page.querySelector('[data-write="morning"]');
+    const [k0, k1, k2] = cards().map(c => c.dataset.group);
+    const card = k => page.querySelector(`.jr-card[data-group="${k}"]`);
+    let field = page.querySelector(`[data-write="${k0}"]`);
     field.value = "七時に起きました";
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
-    check("as I type, Add wakes up and what I wrote is kept as a draft on this device", !page.querySelector('[data-add="morning"]').disabled
+    check("as I type, Add wakes up and what I wrote is kept as a draft on this device", !page.querySelector(`[data-add="${k0}"]`).disabled
       && /七時に起きました/.test(window.localStorage.getItem("raume-journal-drafts")));
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
-    check("plain Return is a new line, not Add", !page.querySelector('.jr-sec[data-sec="morning"] .jr-sent'));
+    check("plain Return is a new line, not Add", !card(k0).querySelector(".jr-sent"));
     field.dispatchEvent(new window.CompositionEvent("compositionstart", { bubbles: true }));
     window.RaumeStudy.journal.__testHooks.refresh();
-    check("a redraw waits while the keyboard is converting kana (the field I'm typing in stays)", page.querySelector('[data-write="morning"]') === field);
+    check("a redraw waits while the keyboard is converting kana (the field I'm typing in stays)", page.querySelector(`[data-write="${k0}"]`) === field);
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true }));
-    check("...and ⌘Return doesn't add mid-conversion either", !page.querySelector('.jr-sec[data-sec="morning"] .jr-sent'));
+    check("...and ⌘Return doesn't add mid-conversion either", !card(k0).querySelector(".jr-sent"));
     field.dispatchEvent(new window.CompositionEvent("compositionend", { bubbles: true }));
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true }));
-    const sent = page.querySelector('.jr-sec[data-sec="morning"] .jr-sent');
-    check("⌘Return adds it to its section with its readings, under the morning's question, and the field empties", !!sent && !!sent.querySelector("ruby rt")
-      && page.querySelector('.jr-sec[data-sec="morning"] .jr-card').firstElementChild.classList.contains("jr-q")
-      && page.querySelector('[data-write="morning"]').value === "" && !/七時/.test(window.localStorage.getItem("raume-journal-drafts")));
+    const sent = card(k0).querySelector(".jr-sent");
+    check("⌘Return adds it under its question with its readings, and the field empties", !!sent && !!sent.querySelector("ruby rt")
+      && card(k0).firstElementChild.classList.contains("jr-q")
+      && page.querySelector(`[data-write="${k0}"]`).value === "" && !/七時/.test(window.localStorage.getItem("raume-journal-drafts")));
     const saved = JSON.parse(window.localStorage.getItem(J.storeKey()));
     const day = saved && saved.days[Object.keys(saved.days)[0]];
-    check("...saved on this device straight away, as written (segments, word notes)", !!day && day.s.length === 1 && plain(day.s[0].jp) === "七時に起きました。" && day.dirty === true
-      && day.s[0].parts.some(p => p.id === "v0159"));
-    field = page.querySelector('[data-write="evening"]');
+    check("...saved on this device straight away, as written (segments, word notes, the question as asked)", !!day && day.s.length === 1 && plain(day.s[0].jp) === "七時に起きました。" && day.dirty === true
+      && day.s[0].parts.some(p => p.id === "v0159") && day.s[0].q === k0 && day.s[0].qjp === J.QUESTIONS.find(q => q.id === k0).jp && !day.s[0].sec);
+    field = page.querySelector(`[data-write="${k1}"]`);
     field.value = "九時にうちへかえりました。\n本を読みました";
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
-    page.querySelector('[data-add="evening"]').click();
-    check("two sentences written at once (one per line) become two rows", page.querySelectorAll('.jr-sec[data-sec="evening"] .jr-sent').length === 2);
+    page.querySelector(`[data-add="${k1}"]`).click();
+    check("two sentences written at once (one per line) become two rows", card(k1).querySelectorAll(".jr-sent").length === 2);
 
-    // Hint, only when asked.
-    page.querySelector('[data-write="day"]').value = "スーパーへ";
-    page.querySelector('[data-hint="day"]').click();
-    let hs = document.querySelector(".jr-hint-sheet");
-    check("Hint opens today's question with how to answer it, and the diary's patterns", !!hs && /Today’s question/.test(hs.textContent)
-      && !!hs.querySelector(".jr-frame") && hs.querySelectorAll(".jr-hint-list .jr-part").length === J.PATTERNS.length);
-    const q = hs.querySelector("[data-hint-q]");
-    q.value = "shop";
-    q.dispatchEvent(new window.Event("input", { bubbles: true }));
-    check("searching 'shop' finds the went-to-buy pattern (買いに行きました) and the word for a shop", /to buy milk/.test(hs.querySelector(".jr-hint-list").textContent)
-      && [...hs.querySelectorAll(".jr-insert-word")].some(b => /店|みせ/.test(b.dataset.insert)));
-    q.value = "buy";
-    q.dispatchEvent(new window.Event("input", { bubbles: true }));
-    const buy = [...hs.querySelectorAll(".jr-form")].find(b => b.dataset.insert === "買いました");
-    check("a verb offers the forms a diary uses (ました, ませんでした, て)", !!buy && [...hs.querySelectorAll(".jr-form")].some(b => b.dataset.insert === "買って"));
-    buy.click();
-    check("tapping one writes it in where I was typing and puts me back in the field", !document.querySelector(".jr-hint-sheet")
-      && page.querySelector('[data-write="day"]').value === "スーパーへ買いました");
+    // How many questions: the pull-down; an answered question never hides.
+    const pick = n => { const sel = page.querySelector("[data-jr-count]"); sel.value = String(n); sel.dispatchEvent(new window.Event("change", { bubbles: true })); };
+    pick(5);
+    check("choosing 5 shows five questions, kept as a synced preference", cards().length === 5 && window.localStorage.getItem("raume-journal-count") === "5"
+      && window.RaumeStudy.flashcards.dataOps.SYNCED_PREFS.includes("raume-journal-count"));
+    pick(1);
+    check("choosing 1 shows one -- but the two I've answered stay, with what I wrote", cards().length === 2 && !!card(k0) && card(k1).querySelectorAll(".jr-sent").length === 2 && !card(k2));
+    pick(3);
+
+    // A day written before the questions: one card per old section, no question.
+    const oldBook = JSON.parse(window.localStorage.getItem(J.storeKey()));
+    oldBook.days["2026-11-01"] = { day: "2026-11-01", s: [
+      Object.assign({ id: "o1", sec: "morning", how: "own", en: "" }, J.sentenceFrom("七時に起きました")),
+      Object.assign({ id: "o2", sec: "morning", how: "own", en: "" }, J.sentenceFrom("パンを食べました")),
+      Object.assign({ id: "o3", sec: "evening", how: "own", en: "" }, J.sentenceFrom("本を読みました"))], at: null, server: null, dirty: false, rev: 0 };
+    window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
+    J.reset();
+    window.RaumeStudy.journal.render(page, { day: "2026-11-01" });
+    check("an old entry still opens: its sentences in their sections' order, one card each, no question over them", cards().length === 2
+      && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, .jr-count"));
+    delete oldBook.days["2026-11-01"];
+    window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
+    J.reset();
+    window.RaumeStudy.journal.render(page, {});
 
     // Tapping a sentence explains it.
-    page.querySelector('.jr-sec[data-sec="morning"] .jr-sent').click();
+    card(k0).querySelector(".jr-sent").click();
     const ss = document.querySelector(".jr-sent-sheet");
     check("tapping a sentence explains it: its words (起きました ← 起きる, polite past, ru-verb), particles, romaji, and Edit", !!ss
       && /起きる → polite past/.test(ss.textContent) && /ru-verb/.test(ss.textContent) && /Particles/.test(ss.textContent)
@@ -3498,10 +3520,10 @@ async function main() {
     const s2 = after.days[Object.keys(after.days)[0]].s[0];
     check("saving an edit keeps the sentence's readings and the notes for words still in it, with my English", plain(s2.jp) === "七時半に起きました。" && s2.en === "I got up at 7:30."
       && s2.jp.some(x => x.kanji === "半" && x.reading === "はん") && s2.jp.some(x => x.kanji === "起" && x.reading === "お") && s2.parts.some(p => p.id === "v0159"));
-    page.querySelector('[data-write="meals"]').value = "今日はさむいでした";
-    page.querySelector('[data-add="meals"]').disabled = false;
-    page.querySelector('[data-add="meals"]').click();
-    const slipRow = page.querySelector('.jr-sec[data-sec="meals"] .jr-sent');
+    page.querySelector(`[data-write="${k2}"]`).value = "今日はさむいでした";
+    page.querySelector(`[data-add="${k2}"]`).disabled = false;
+    page.querySelector(`[data-add="${k2}"]`).click();
+    const slipRow = card(k2).querySelector(".jr-sent");
     slipRow.click();
     const ck = document.querySelector(".jr-sent-sheet");
     check("a slip shows under the sentence as Check, and its sheet gives the fix with ✕ / ✓", /Check: さむいでした/.test(slipRow.textContent)

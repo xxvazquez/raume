@@ -3,20 +3,15 @@
 // #notes/journal-YYYY-MM-DD); js/notes.js hands the page over when the
 // route asks for it.
 //
-// I write it myself. A day is four optional sections (Morning, Meals, Day,
-// Evening), each a list of sentences I typed. On today's page each
-// section asks one question about it in Japanese, the way a teacher
-// sets a diary: 何時におきましたか。 -- answered about my own day, the
-// question already showing the form (～ました). A different question each
-// day; they step down as the diary grows (one fact, then two joined with
-// ～て / ～から, then only "write about this morning"), so the help fades
-// as I stop needing it.
-//
-// Help only when I ask: Hint opens a sheet with how to answer the question,
-// raume's words by English or romaji (tapping one writes it in) and the
-// diary's handful of patterns. Tapping a sentence explains it: its words,
-// particles, verb and adjective forms, and the two slips a beginner makes
-// most (さむいでした, 今日に).
+// I write it myself. Today's page asks a few questions in Japanese, the
+// way a teacher sets a diary -- 何時(なんじ)に起(お)きましたか。 -- each over
+// the sentences I wrote for it and a field to write in, the question
+// already showing the form the answer takes (～ました). The questions come
+// from a bank of a few hundred, each practising one N5 pattern; a day deals
+// five, I choose how many of them to show (1-5), and one doesn't come back
+// for weeks. Tapping a sentence explains it: its words, particles, verb and
+// adjective forms, and the two slips a beginner makes most (さむいでした,
+// 今日に).
 //
 // Words raume knows get their readings; 漢字(かんじ) sets one by hand; a
 // kanji nobody gave a reading to stays without one rather than a guess.
@@ -96,18 +91,6 @@ window.RaumeStudy.journal = (function () {
   // Conjugation
   // ---------------------------------------------------------------------
   var CLASS_NAME = { godan: "u-verb", ichidan: "ru-verb", irregular: "irregular verb" };
-  var VERB_FORM = { past: 1, pastNeg: 2, te: 6 };
-  var FORM_NOTE = {
-    past: "polite past: ～ました",
-    pastNeg: "polite past negative: ～ませんでした",
-    te: "て-form: joins this action to the next"
-  };
-  function verbForm(id, which) {
-    var r = row(id);
-    var forms = r && vidx.verbFormsOf ? vidx.verbFormsOf(r, plainOf, readingOf) : null;
-    if (!forms) return null;
-    return { jp: copy(forms[VERB_FORM[which]].jp), note: FORM_NOTE[which] };
-  }
   // An い-adjective's past drops い for かった (いい is irregular: よかった);
   // a な-adjective or a noun takes でした. Polite either way (です).
   function statePast(id, neg) {
@@ -132,95 +115,450 @@ window.RaumeStudy.journal = (function () {
   }
 
   // ---------------------------------------------------------------------
-  // The day's questions and the diary's patterns
+  // The day's questions
   // ---------------------------------------------------------------------
-  // Written with every reading in brackets, 漢字(かんじ), and raume's N5
-  // kanji only (anything past them in kana, as a textbook would). ＿ is the
-  // part of the answer that's mine; " / " separates two ways to answer.
-  // lv: 1 one fact, 2 two joined or a reason, 3 open.
-  var SECTIONS = [
-    { key: "morning", label: "Morning" },
-    { key: "meals", label: "Meals" },
-    { key: "day", label: "Day" },
-    { key: "evening", label: "Evening" }
-  ];
-  var QUESTIONS = {
-    morning: [
-      { lv: 1, jp: "何(なん)時(じ)におきましたか。", en: "What time did you get up?", a: "＿時(じ)におきました。", n: "に after a clock time: at." },
-      { lv: 1, jp: "けさ、何(なに)を食(た)べましたか。", en: "What did you eat this morning?", a: "＿を食(た)べました。", n: "を marks what I ate." },
-      { lv: 1, jp: "けさ、何(なに)を飲(の)みましたか。", en: "What did you drink this morning?", a: "＿を飲(の)みました。", n: "を marks what I drank." },
-      { lv: 1, jp: "何(なん)時(じ)にうちを出(で)ましたか。", en: "What time did you leave home?", a: "＿時(じ)にうちを出(で)ました。", n: "出る takes を: the place I left." },
-      { lv: 1, jp: "ゆうべはよくねましたか。", en: "Did you sleep well last night?", a: "はい、よくねました。 / いいえ、あまりねませんでした。", n: "あまり + ～ませんでした: not much." },
-      { lv: 1, jp: "けさ、シャワーをあびましたか。", en: "Did you shower this morning?", a: "はい、あびました。 / いいえ、あびませんでした。", n: "～ませんでした: didn’t." },
-      { lv: 2, jp: "おきて、何(なに)をしましたか。", en: "What did you do after you got up?", a: "おきて、＿ました。", n: "～て、: first this, and then that." },
-      { lv: 2, jp: "けさはねむかったですか。", en: "Were you sleepy this morning?", a: "はい、ねむかったです。 / いいえ、ねむくなかったです。", n: "ねむい → ねむかったです, never ねむいでした." },
-      { lv: 2, jp: "何(なに)をしてから、うちを出(で)ましたか。", en: "What did you do before you left home?", a: "＿てから、うちを出(で)ました。", n: "～てから: after doing." },
-      { lv: 3, jp: "けさのことを書(か)いてください。", en: "Write about this morning.", a: "", n: "When, what, and how it was." }
+  // Written as a native writes them, with every reading in brackets,
+  // 漢字(かんじ) -- JLPT N5 grammar and words only.
+  // The questions, by the N5 pattern each one practises (its key) and a
+  // topic: "topic|question|English". The question shows the form its
+  // answer takes (～ましたか → ～ました). A question's id is its pattern and
+  // place (past12), and an answer saved under it keeps the question's text,
+  // so add only at the end of a list; never reorder or delete.
+  var BANK = {
+    past: [
+      "am|何時(なんじ)に起(お)きましたか。|What time did you get up?",
+      "am|今朝(けさ)、何(なに)を食(た)べましたか。|What did you eat this morning?",
+      "am|今朝(けさ)、何(なに)を飲(の)みましたか。|What did you drink this morning?",
+      "am|何時(なんじ)に家(いえ)を出(で)ましたか。|What time did you leave home?",
+      "am|昨日(きのう)の夜(よる)はよく寝(ね)ましたか。|Did you sleep well last night?",
+      "am|今朝(けさ)、シャワーを浴(あ)びましたか。|Did you shower this morning?",
+      "am|今朝(けさ)、新聞(しんぶん)を読(よ)みましたか。|Did you read the newspaper this morning?",
+      "am|今朝(けさ)、何(なに)を着(き)ましたか。|What did you put on this morning?",
+      "am|今朝(けさ)、誰(だれ)と話(はな)しましたか。|Who did you talk to this morning?",
+      "food|昼(ひる)ご飯(はん)に何(なに)を食(た)べましたか。|What did you have for lunch?",
+      "food|晩(ばん)ご飯(はん)に何(なに)を食(た)べましたか。|What did you have for dinner?",
+      "food|どこで昼(ひる)ご飯(はん)を食(た)べましたか。|Where did you have lunch?",
+      "food|誰(だれ)と晩(ばん)ご飯(はん)を食(た)べましたか。|Who did you have dinner with?",
+      "food|今日(きょう)、料理(りょうり)をしましたか。|Did you cook today?",
+      "food|今日(きょう)、何(なに)を作(つく)りましたか。|What did you make today?",
+      "food|今日(きょう)、果物(くだもの)を食(た)べましたか。|Did you eat any fruit today?",
+      "food|今日(きょう)、野菜(やさい)を食(た)べましたか。|Did you eat any vegetables today?",
+      "food|今日(きょう)、お茶(ちゃ)を飲(の)みましたか。|Did you drink tea today?",
+      "food|今日(きょう)、お菓子(かし)を食(た)べましたか。|Did you eat any sweets today?",
+      "out|今日(きょう)、どこへ行(い)きましたか。|Where did you go today?",
+      "out|今日(きょう)、電車(でんしゃ)に乗(の)りましたか。|Did you take a train today?",
+      "out|今日(きょう)、バスに乗(の)りましたか。|Did you take a bus today?",
+      "out|今日(きょう)、何(なに)を買(か)いましたか。|What did you buy today?",
+      "out|今日(きょう)、誰(だれ)に会(あ)いましたか。|Who did you meet today?",
+      "out|今日(きょう)、どこを歩(ある)きましたか。|Where did you walk today?",
+      "out|何時(なんじ)に家(いえ)へ帰(かえ)りましたか。|What time did you get home?",
+      "out|今日(きょう)、外(そと)へ出(で)ましたか。|Did you go outside today?",
+      "work|今日(きょう)、仕事(しごと)をしましたか。|Did you work today?",
+      "work|今日(きょう)、日本語(にほんご)を勉強(べんきょう)しましたか。|Did you study Japanese today?",
+      "work|今日(きょう)、何(なに)を勉強(べんきょう)しましたか。|What did you study today?",
+      "work|今日(きょう)、メールを書(か)きましたか。|Did you write any emails today?",
+      "work|今日(きょう)、誰(だれ)に電話(でんわ)をかけましたか。|Who did you phone today?",
+      "work|今日(きょう)、漢字(かんじ)を書(か)きましたか。|Did you write any kanji today?",
+      "work|今日(きょう)、日本語(にほんご)で何(なに)を読(よ)みましたか。|What did you read in Japanese today?",
+      "home|今日(きょう)、部屋(へや)を掃除(そうじ)しましたか。|Did you clean your room today?",
+      "home|今日(きょう)、洗濯(せんたく)をしましたか。|Did you do the laundry today?",
+      "home|今日(きょう)、お風呂(ふろ)に入(はい)りましたか。|Did you have a bath today?",
+      "home|今日(きょう)、テレビを見(み)ましたか。何(なに)を見(み)ましたか。|Did you watch TV today? What did you watch?",
+      "home|今日(きょう)、本(ほん)を読(よ)みましたか。|Did you read a book today?",
+      "home|今日(きょう)、音楽(おんがく)を聞(き)きましたか。|Did you listen to music today?",
+      "home|今日(きょう)、お皿(さら)を洗(あら)いましたか。|Did you wash the dishes today?",
+      "people|今日(きょう)、誰(だれ)にメッセージを送(おく)りましたか。|Who did you send a message to today?",
+      "people|今日(きょう)、家族(かぞく)と話(はな)しましたか。|Did you talk with your family today?",
+      "people|今日(きょう)、友達(ともだち)に会(あ)いましたか。|Did you see a friend today?",
+      "people|今日(きょう)、誰(だれ)かに何(なに)かをもらいましたか。|Did anyone give you something today?",
+      "people|今日(きょう)、誰(だれ)かに何(なに)かをあげましたか。|Did you give anyone something today?",
+      "people|今日(きょう)、誰(だれ)に「ありがとう」と言(い)いましたか。|Who did you say “thank you” to today?",
+      "free|今日(きょう)、散歩(さんぽ)をしましたか。|Did you go for a walk today?",
+      "free|今日(きょう)、運動(うんどう)をしましたか。|Did you exercise today?",
+      "free|今日(きょう)、写真(しゃしん)を撮(と)りましたか。何(なに)を撮(と)りましたか。|Did you take any photos today? Of what?",
+      "free|今日(きょう)、歌(うた)を歌(うた)いましたか。|Did you sing today?",
+      "free|週末(しゅうまつ)は何(なに)をしましたか。|What did you do at the weekend?",
+      "free|先週(せんしゅう)の日曜日(にちようび)に何(なに)をしましたか。|What did you do last Sunday?",
+      "free|昨日(きのう)の夜(よる)、何(なに)をしましたか。|What did you do last night?",
+      "free|先週(せんしゅう)、映画(えいが)を見(み)ましたか。|Did you see a film last week?",
+      "weather|今日(きょう)、雨(あめ)が降(ふ)りましたか。|Did it rain today?",
+      "body|今日(きょう)、薬(くすり)を飲(の)みましたか。|Did you take any medicine today?",
+      "body|今日(きょう)、水(みず)をたくさん飲(の)みましたか。|Did you drink plenty of water today?",
+      "time|昨日(きのう)は何時(なんじ)に寝(ね)ましたか。|What time did you go to bed last night?",
+      "time|今日(きょう)、何時(なんじ)に昼(ひる)ご飯(はん)を食(た)べましたか。|What time did you have lunch today?"
     ],
-    meals: [
-      { lv: 1, jp: "ひるごはんに何(なに)を食(た)べましたか。", en: "What did you have for lunch?", a: "ひるごはんに＿を食(た)べました。", n: "を marks what I ate." },
-      { lv: 1, jp: "どこで食(た)べましたか。", en: "Where did you eat?", a: "＿で食(た)べました。", n: "で marks where something happens." },
-      { lv: 1, jp: "だれと食(た)べましたか。", en: "Who did you eat with?", a: "＿と食(た)べました。 / 一人(ひとり)で食(た)べました。", n: "と: with someone. 一人で: by myself." },
-      { lv: 1, jp: "ばんごはんに何(なに)を食(た)べましたか。", en: "What did you have for dinner?", a: "ばんごはんに＿を食(た)べました。", n: "を marks what I ate." },
-      { lv: 1, jp: "今日(きょう)、コーヒーを飲(の)みましたか。", en: "Did you drink coffee today?", a: "はい、飲(の)みました。 / いいえ、飲(の)みませんでした。", n: "～ませんでした: didn’t." },
-      { lv: 2, jp: "何(なに)を食(た)べましたか。おいしかったですか。", en: "What did you eat? Was it good?", a: "＿を食(た)べました。とてもおいしかったです。", n: "おいしい → おいしかったです." },
-      { lv: 2, jp: "ばんごはんをつくりましたか。何(なに)をつくりましたか。", en: "Did you cook dinner? What did you make?", a: "はい、＿をつくりました。 / いいえ、つくりませんでした。", n: "を marks what I made." },
-      { lv: 2, jp: "今日(きょう)、何(なに)が食(た)べたかったですか。", en: "What did you want to eat today?", a: "＿が食(た)べたかったです。", n: "ます-stem + たかったです: wanted to." },
-      { lv: 3, jp: "今日(きょう)のごはんのことを書(か)いてください。", en: "Write about today’s meals.", a: "", n: "What, where, with whom, and how it was." }
+    habit: [
+      "am|毎朝(まいあさ)、何時(なんじ)に起(お)きますか。|What time do you get up every morning?",
+      "am|朝(あさ)ご飯(はん)はいつも何(なに)を食(た)べますか。|What do you usually have for breakfast?",
+      "am|毎朝(まいあさ)、コーヒーを飲(の)みますか。|Do you drink coffee every morning?",
+      "am|朝(あさ)、新聞(しんぶん)を読(よ)みますか。|Do you read the newspaper in the morning?",
+      "am|毎朝(まいあさ)、何時(なんじ)に家(いえ)を出(で)ますか。|What time do you leave home each morning?",
+      "food|昼(ひる)ご飯(はん)はいつもどこで食(た)べますか。|Where do you usually have lunch?",
+      "food|よく料理(りょうり)をしますか。|Do you cook often?",
+      "food|晩(ばん)ご飯(はん)はいつも何時(なんじ)ごろ食(た)べますか。|About what time do you usually have dinner?",
+      "food|よく外(そと)で食(た)べますか。|Do you often eat out?",
+      "food|毎日(まいにち)、果物(くだもの)を食(た)べますか。|Do you eat fruit every day?",
+      "food|お酒(さけ)を飲(の)みますか。|Do you drink alcohol?",
+      "out|いつも電車(でんしゃ)に乗(の)りますか。|Do you usually take the train?",
+      "out|どこでよく買(か)い物(もの)をしますか。|Where do you often go shopping?",
+      "out|週末(しゅうまつ)はよくどこへ行(い)きますか。|Where do you often go at weekends?",
+      "out|よく公園(こうえん)へ行(い)きますか。|Do you often go to the park?",
+      "out|よく喫茶店(きっさてん)へ行(い)きますか。|Do you often go to cafés?",
+      "out|よく図書館(としょかん)へ行(い)きますか。|Do you often go to the library?",
+      "work|毎日(まいにち)、日本語(にほんご)を勉強(べんきょう)しますか。|Do you study Japanese every day?",
+      "work|いつもどこで勉強(べんきょう)しますか。|Where do you usually study?",
+      "home|毎晩(まいばん)、何時(なんじ)に寝(ね)ますか。|What time do you go to bed every night?",
+      "home|毎晩(まいばん)、お風呂(ふろ)に入(はい)りますか。|Do you take a bath every night?",
+      "home|よくテレビを見(み)ますか。|Do you often watch TV?",
+      "home|夜(よる)はいつも何(なに)をしますか。|What do you usually do in the evening?",
+      "home|いつ洗濯(せんたく)をしますか。|When do you do the laundry?",
+      "people|よく家族(かぞく)に電話(でんわ)をかけますか。|Do you often phone your family?",
+      "people|週末(しゅうまつ)はよく誰(だれ)と会(あ)いますか。|Who do you often see at weekends?",
+      "people|よく友達(ともだち)と出(で)かけますか。|Do you often go out with friends?",
+      "people|家族(かぞく)の中(なか)で、誰(だれ)と一番(いちばん)よく話(はな)しますか。|Who in your family do you talk to most?",
+      "free|休(やす)みの日(ひ)は何(なに)をしますか。|What do you do on your days off?",
+      "free|よく音楽(おんがく)を聞(き)きますか。どんな音楽(おんがく)ですか。|Do you often listen to music? What kind?",
+      "free|よく本(ほん)を読(よ)みますか。|Do you read often?",
+      "free|よく写真(しゃしん)を撮(と)りますか。|Do you often take photos?",
+      "free|よく散歩(さんぽ)をしますか。|Do you often go for walks?",
+      "free|スポーツをしますか。何(なに)をしますか。|Do you play any sport? Which?",
+      "weather|雨(あめ)の日(ひ)は何(なに)をしますか。|What do you do on rainy days?",
+      "weather|寒(さむ)い日(ひ)は何(なに)を飲(の)みますか。|What do you drink on cold days?"
     ],
-    day: [
-      { lv: 1, jp: "今日(きょう)はどんな天(てん)気(き)でしたか。", en: "What was the weather like today?", a: "＿でした。", n: "A noun + でした: 雨でした, はれでした." },
-      { lv: 1, jp: "今日(きょう)、どこへ行(い)きましたか。", en: "Where did you go today?", a: "＿へ行(い)きました。", n: "へ: where I went to." },
-      { lv: 1, jp: "何(なに)で行(い)きましたか。", en: "How did you get there?", a: "＿で行(い)きました。 / あるいて行(い)きました。", n: "で: by (電車で, バスで)." },
-      { lv: 1, jp: "今日(きょう)、だれに会(あ)いましたか。", en: "Who did you meet today?", a: "＿に会(あ)いました。", n: "会う takes に, not を." },
-      { lv: 1, jp: "今日(きょう)、何(なに)を買(か)いましたか。", en: "What did you buy today?", a: "＿を買(か)いました。", n: "を marks what I bought." },
-      { lv: 1, jp: "何(なん)時(じ)から何(なん)時(じ)まで、しごとをしましたか。", en: "From what time until what time did you work?", a: "＿時(じ)から＿時(じ)まで、しごとをしました。", n: "から … まで: from … until." },
-      { lv: 2, jp: "今日(きょう)は、さむかったですか。", en: "Was it cold today?", a: "はい、さむかったです。 / いいえ、さむくなかったです。", n: "さむい → さむかったです, never さむいでした." },
-      { lv: 2, jp: "どこへ何(なに)をしに行(い)きましたか。", en: "Where did you go, and what for?", a: "＿へ＿を＿に行(い)きました。", n: "ます-stem + に行きました: went to do it (買います → 買いに)." },
-      { lv: 2, jp: "どこへ行(い)って、何(なに)をしましたか。", en: "Where did you go, and what did you do?", a: "＿へ行(い)って、＿ました。", n: "～て、: first this, and then that." },
-      { lv: 2, jp: "今日(きょう)は何(なに)がたのしかったですか。", en: "What was fun today?", a: "＿がたのしかったです。", n: "たのしい → たのしかったです." },
-      { lv: 2, jp: "今日(きょう)はいそがしかったですか。どうしてですか。", en: "Were you busy today? Why?", a: "＿から、いそがしかったです。", n: "～から、: the reason first, then what it caused." },
-      { lv: 3, jp: "今日(きょう)の午(ご)後(ご)のことを書(か)いてください。", en: "Write about this afternoon.", a: "", n: "Where I went, what I did, and how it was." }
+    adjPast: [
+      "am|今朝(けさ)は眠(ねむ)かったですか。|Were you sleepy this morning?",
+      "am|朝(あさ)ご飯(はん)はおいしかったですか。|Was breakfast good?",
+      "weather|今日(きょう)は寒(さむ)かったですか。|Was it cold today?",
+      "weather|今日(きょう)は暑(あつ)かったですか。|Was it hot today?",
+      "weather|今日(きょう)はいい天気(てんき)でしたか。|Was the weather nice today?",
+      "weather|今日(きょう)は風(かぜ)が強(つよ)かったですか。|Was it windy today?",
+      "weather|昨日(きのう)はどんな天気(てんき)でしたか。|What was the weather like yesterday?",
+      "weather|今日(きょう)はどんな天気(てんき)でしたか。|What was the weather like today?",
+      "work|今日(きょう)は忙(いそが)しかったですか。|Were you busy today?",
+      "work|今日(きょう)の仕事(しごと)は大変(たいへん)でしたか。|Was work hard today?",
+      "work|今日(きょう)の日本語(にほんご)の勉強(べんきょう)は難(むずか)しかったですか。|Was studying Japanese hard today?",
+      "work|今日(きょう)は暇(ひま)でしたか。|Did you have free time today?",
+      "food|昼(ひる)ご飯(はん)はおいしかったですか。|Was lunch good?",
+      "food|晩(ばん)ご飯(はん)は高(たか)かったですか。|Was dinner expensive?",
+      "food|今日(きょう)食(た)べた物(もの)で、何(なに)が一番(いちばん)おいしかったですか。|Of what you ate today, what was best?",
+      "out|今日(きょう)行(い)った店(みせ)はどうでしたか。|How was the shop you went to today?",
+      "out|今日(きょう)の電車(でんしゃ)はどうでしたか。|How was the train today?",
+      "out|今日(きょう)買(か)った物(もの)は安(やす)かったですか。|Was what you bought today cheap?",
+      "free|週末(しゅうまつ)は楽(たの)しかったですか。|Was the weekend fun?",
+      "free|今日(きょう)は何(なに)が楽(たの)しかったですか。|What was fun today?",
+      "free|この前(まえ)見(み)た映画(えいが)は面白(おもしろ)かったですか。|Was the last film you saw good?",
+      "people|今日(きょう)会(あ)った人(ひと)は元気(げんき)でしたか。|Was the person you met today well?",
+      "home|今日(きょう)は静(しず)かな日(ひ)でしたか。|Was today a quiet day?",
+      "home|今日(きょう)はどんな日(ひ)でしたか。|What kind of day was it?",
+      "home|今日(きょう)は何(なに)が大変(たいへん)でしたか。|What was hard today?",
+      "body|今日(きょう)は元気(げんき)でしたか。|Were you well today?",
+      "body|今日(きょう)、どこか痛(いた)かったですか。|Did anything hurt today?",
+      "time|去年(きょねん)の冬(ふゆ)は寒(さむ)かったですか。|Was last winter cold?",
+      "time|去年(きょねん)の夏(なつ)はどうでしたか。|How was last summer?"
     ],
-    evening: [
-      { lv: 1, jp: "何(なん)時(じ)にうちへかえりましたか。", en: "What time did you get home?", a: "＿時(じ)にうちへかえりました。", n: "に after a clock time: at." },
-      { lv: 1, jp: "ばんごはんの後(あと)で、何(なに)をしましたか。", en: "What did you do after dinner?", a: "ばんごはんの後(あと)で、＿をしました。", n: "A noun + の後で: after." },
-      { lv: 1, jp: "今日(きょう)、本(ほん)を読(よ)みましたか。", en: "Did you read today?", a: "はい、読(よ)みました。 / いいえ、読(よ)みませんでした。", n: "～ませんでした: didn’t." },
-      { lv: 1, jp: "今日(きょう)、日(に)本(ほん)語(ご)をべんきょうしましたか。", en: "Did you study Japanese today?", a: "はい、べんきょうしました。 / いいえ、べんきょうしませんでした。", n: "～ませんでした: didn’t." },
-      { lv: 1, jp: "何(なん)時(じ)にねますか。", en: "What time will you go to bed?", a: "＿時(じ)にねます。", n: "～ます for what’s still ahead tonight." },
-      { lv: 2, jp: "ねる前(まえ)に、何(なに)をしますか。", en: "What do you do before bed?", a: "ねる前(まえ)に、＿ます。", n: "Dictionary form + 前に: before doing." },
-      { lv: 2, jp: "今日(きょう)はつかれましたか。どうしてですか。", en: "Are you tired today? Why?", a: "＿から、つかれました。", n: "～から、: the reason first, then what it caused." },
-      { lv: 2, jp: "今日(きょう)はどんな日(ひ)でしたか。", en: "What kind of day was it?", a: "＿日(ひ)でした。", n: "いい日でした. A な-adjective keeps な before a noun: たいへんな日." },
-      { lv: 3, jp: "こんばんのことを書(か)いてください。", en: "Write about this evening.", a: "", n: "What I did, and how I feel." }
+    adj: [
+      "home|部屋(へや)は広(ひろ)いですか、狭(せま)いですか。|Is your room big or small?",
+      "home|家(いえ)の近(ちか)くはどんな所(ところ)ですか。|What is it like near your home?",
+      "home|家(いえ)から駅(えき)まで遠(とお)いですか。|Is it far from your home to the station?",
+      "out|住(す)んでいる町(まち)はどんな町(まち)ですか。|What is the town you live in like?",
+      "out|町(まち)で一番(いちばん)高(たか)い建物(たてもの)は何(なん)ですか。|What is the tallest building in your town?",
+      "work|日本語(にほんご)は難(むずか)しいですか。|Is Japanese difficult?",
+      "work|仕事(しごと)は面白(おもしろ)いですか。|Is your work interesting?",
+      "work|会社(かいしゃ)や学校(がっこう)は家(いえ)から近(ちか)いですか。|Is your work or school near your home?",
+      "people|家族(かぞく)はみんな元気(げんき)ですか。|Is everyone in your family well?",
+      "people|友達(ともだち)はどんな人(ひと)ですか。|What is your friend like?",
+      "people|日本語(にほんご)の先生(せんせい)はどんな人(ひと)ですか。|What is your Japanese teacher like?",
+      "weather|今(いま)、外(そと)は寒(さむ)いですか。|Is it cold outside now?",
+      "weather|今(いま)、どんな天気(てんき)ですか。|What's the weather like now?",
+      "weather|この町(まち)の冬(ふゆ)は寒(さむ)いですか。|Are winters cold in this town?",
+      "time|今(いま)、何時(なんじ)ですか。|What time is it now?",
+      "time|今日(きょう)は何月(なんがつ)何日(なんにち)ですか。|What's the date today?",
+      "time|今日(きょう)は何曜日(なんようび)ですか。|What day of the week is it today?",
+      "body|今(いま)、眠(ねむ)いですか。|Are you sleepy now?",
+      "free|今(いま)、何(なに)が一番(いちばん)楽(たの)しいですか。|What's the most fun thing for you right now?"
+    ],
+    like: [
+      "food|どんな食(た)べ物(もの)が好(す)きですか。|What kind of food do you like?",
+      "food|好(す)きな飲(の)み物(もの)は何(なん)ですか。|What's your favourite drink?",
+      "food|甘(あま)い物(もの)が好(す)きですか。|Do you like sweet things?",
+      "food|日本(にほん)の料理(りょうり)で、何(なに)が一番(いちばん)好(す)きですか。|Which Japanese dish do you like best?",
+      "free|どんな音楽(おんがく)が好(す)きですか。|What kind of music do you like?",
+      "free|好(す)きな映画(えいが)は何(なん)ですか。|What's your favourite film?",
+      "free|好(す)きなスポーツは何(なん)ですか。|What's your favourite sport?",
+      "free|好(す)きな歌(うた)は何(なん)ですか。|What's your favourite song?",
+      "free|料理(りょうり)が上手(じょうず)ですか。|Are you good at cooking?",
+      "free|歌(うた)が上手(じょうず)ですか。|Are you good at singing?",
+      "free|何(なに)が下手(へた)ですか。|What are you bad at?",
+      "weather|どの季節(きせつ)が一番(いちばん)好(す)きですか。|Which season do you like best?",
+      "weather|雨(あめ)の日(ひ)が好(す)きですか。|Do you like rainy days?",
+      "weather|雪(ゆき)が好(す)きですか。|Do you like snow?",
+      "out|好(す)きな店(みせ)はどこですか。|Which shop is your favourite?",
+      "out|好(す)きな町(まち)はどこですか。|What's your favourite town?",
+      "people|どんな人(ひと)が好(す)きですか。|What kind of people do you like?",
+      "home|好(す)きな色(いろ)は何色(なにいろ)ですか。|What's your favourite colour?",
+      "work|日本語(にほんご)の勉強(べんきょう)は好(す)きですか。|Do you like studying Japanese?",
+      "work|好(す)きな漢字(かんじ)は何(なん)ですか。どうしてですか。|What's your favourite kanji? Why?",
+      "am|朝(あさ)が好(す)きですか。|Do you like mornings?",
+      "time|一週間(いっしゅうかん)で何曜日(なんようび)が一番(いちばん)好(す)きですか。|Which day of the week do you like best?"
+    ],
+    want: [
+      "food|今(いま)、何(なに)が食(た)べたいですか。|What do you want to eat now?",
+      "food|明日(あした)、何(なに)を作(つく)りたいですか。|What do you want to make tomorrow?",
+      "food|日本(にほん)で何(なに)を食(た)べたいですか。|What do you want to eat in Japan?",
+      "food|今日(きょう)、何(なに)が飲(の)みたかったですか。|What did you want to drink today?",
+      "out|週末(しゅうまつ)、どこへ行(い)きたいですか。|Where do you want to go at the weekend?",
+      "out|日本(にほん)のどこへ行(い)きたいですか。|Where in Japan do you want to go?",
+      "out|今(いま)、何(なに)が買(か)いたいですか。|What do you want to buy now?",
+      "out|どこに住(す)みたいですか。|Where do you want to live?",
+      "free|明日(あした)、何(なに)をしたいですか。|What do you want to do tomorrow?",
+      "free|次(つぎ)の休(やす)みに何(なに)をしたいですか。|What do you want to do on your next day off?",
+      "free|どんな映画(えいが)が見(み)たいですか。|What kind of film do you want to see?",
+      "free|何(なに)を習(なら)いたいですか。|What do you want to learn?",
+      "free|どんな本(ほん)を読(よ)みたいですか。|What kind of book do you want to read?",
+      "free|今(いま)、一番(いちばん)したいことは何(なん)ですか。|What do you most want to do now?",
+      "people|誰(だれ)に会(あ)いたいですか。|Who do you want to see?",
+      "people|誰(だれ)と話(はな)したいですか。|Who do you want to talk to?",
+      "people|日本(にほん)の人(ひと)と何(なに)を話(はな)したいですか。|What do you want to talk about with Japanese people?",
+      "work|日本語(にほんご)で何(なに)がしたいですか。|What do you want to do in Japanese?",
+      "work|どんな仕事(しごと)がしたいですか。|What kind of work do you want to do?",
+      "home|今晩(こんばん)、何時(なんじ)に寝(ね)たいですか。|What time do you want to go to bed tonight?",
+      "home|今(いま)、何(なに)がしたいですか。|What do you want to do now?",
+      "home|今日(きょう)、本当(ほんとう)は何(なに)がしたかったですか。|What did you really want to do today?",
+      "weather|暑(あつ)い日(ひ)は何(なに)が飲(の)みたいですか。|What do you want to drink on hot days?",
+      "body|今(いま)、どこで休(やす)みたいですか。|Where do you want to rest now?",
+      "am|明日(あした)の朝(あさ)、何(なに)が食(た)べたいですか。|What do you want for breakfast tomorrow?",
+      "am|明日(あした)は何時(なんじ)に起(お)きたいですか。|What time do you want to get up tomorrow?"
+    ],
+    hoshii: [
+      "out|今(いま)、何(なに)が欲(ほ)しいですか。|What would you like to have now?",
+      "out|誕生日(たんじょうび)に何(なに)が欲(ほ)しいですか。|What do you want for your birthday?",
+      "home|どんな部屋(へや)が欲(ほ)しいですか。|What kind of room would you like?",
+      "home|新(あたら)しい服(ふく)が欲(ほ)しいですか。|Do you want new clothes?",
+      "free|欲(ほ)しい本(ほん)がありますか。|Is there a book you want?",
+      "time|子(こ)どもの時(とき)、何(なに)が欲(ほ)しかったですか。|What did you want as a child?",
+      "free|もっと時間(じかん)が欲(ほ)しいですか、お金(かね)が欲(ほ)しいですか。|Would you rather have more time or more money?",
+      "food|今(いま)、どんな飲(の)み物(もの)が欲(ほ)しいですか。|What kind of drink would you like now?"
+    ],
+    te: [
+      "am|起(お)きて、まず何(なに)をしましたか。|What did you do first after you got up?",
+      "am|朝(あさ)、顔(かお)を洗(あら)って、何(なに)をしましたか。|In the morning, after washing your face, what did you do?",
+      "out|家(いえ)を出(で)て、どこへ行(い)きましたか。|After you left home, where did you go?",
+      "out|今日(きょう)、どこへ行(い)って、何(なに)をしましたか。|Where did you go today, and what did you do?",
+      "out|駅(えき)まで歩(ある)いて行(い)きましたか。|Did you walk to the station?",
+      "out|電車(でんしゃ)を降(お)りて、どこへ行(い)きましたか。|Where did you go after you got off the train?",
+      "food|晩(ばん)ご飯(はん)を作(つく)って、誰(だれ)と食(た)べましたか。|Did you cook dinner, and who did you eat with?",
+      "food|何(なに)を買(か)って、何(なに)を作(つく)りましたか。|What did you buy, and what did you make?",
+      "home|家(いえ)へ帰(かえ)って、まず何(なに)をしましたか。|What did you do first when you got home?",
+      "home|今朝(けさ)、何(なに)を着(き)て出(で)かけましたか。|What did you wear when you went out this morning?",
+      "people|友達(ともだち)に会(あ)って、何(なに)をしましたか。|What did you do when you met your friend?",
+      "people|今日(きょう)、誰(だれ)と会(あ)って、何(なに)を話(はな)しましたか。|Who did you see today, and what did you talk about?",
+      "free|週末(しゅうまつ)、どこへ行(い)って、何(なに)を見(み)ましたか。|At the weekend, where did you go and what did you see?",
+      "free|昨日(きのう)の夜(よる)は何(なに)をして、何時(なんじ)に寝(ね)ましたか。|What did you do last night, and what time did you go to bed?"
+    ],
+    tekara: [
+      "am|朝(あさ)ご飯(はん)を食(た)べてから、何(なに)をしましたか。|What did you do after breakfast?",
+      "am|何(なに)をしてから、家(いえ)を出(で)ましたか。|What did you do before you left home?",
+      "home|家(いえ)へ帰(かえ)ってから、何(なに)をしましたか。|What did you do after you got home?",
+      "work|仕事(しごと)が終(お)わってから、どこへ行(い)きましたか。|Where did you go after work?",
+      "home|お風呂(ふろ)に入(はい)ってから、何(なに)をしましたか。|What did you do after your bath?",
+      "work|日本語(にほんご)を勉強(べんきょう)してから、何(なに)をしましたか。|What did you do after studying Japanese?",
+      "people|友達(ともだち)と会(あ)ってから、どこへ行(い)きましたか。|Where did you go after meeting your friend?",
+      "home|今晩(こんばん)、何(なに)をしてから寝(ね)ますか。|What will you do before you go to bed tonight?"
+    ],
+    mae: [
+      "home|寝(ね)る前(まえ)に、何(なに)をしますか。|What do you do before bed?",
+      "home|毎晩(まいばん)、寝(ね)る前(まえ)に何(なに)を飲(の)みますか。|What do you drink before bed each night?",
+      "am|家(いえ)を出(で)る前(まえ)に、何(なに)をしましたか。|What did you do before you left home?",
+      "food|晩(ばん)ご飯(はん)の前(まえ)に、何(なに)をしましたか。|What did you do before dinner?",
+      "food|ご飯(はん)を食(た)べる前(まえ)に、手(て)を洗(あら)いますか。|Do you wash your hands before eating?",
+      "work|仕事(しごと)の前(まえ)に、何(なに)をしますか。|What do you do before work?",
+      "work|日本語(にほんご)を勉強(べんきょう)する前(まえ)に、何(なに)をしますか。|What do you do before studying Japanese?",
+      "out|出(で)かける前(まえ)に、天気(てんき)を見(み)ますか。|Do you check the weather before you go out?",
+      "people|友達(ともだち)に会(あ)う前(まえ)に、何(なに)をしましたか。|What did you do before meeting your friend?",
+      "time|三年前(さんねんまえ)、どこに住(す)んでいましたか。|Where did you live three years ago?",
+      "time|十年前(じゅうねんまえ)、何(なに)をしていましたか。|What were you doing ten years ago?"
+    ],
+    ato: [
+      "home|晩(ばん)ご飯(はん)の後(あと)で、何(なに)をしましたか。|What did you do after dinner?",
+      "food|昼(ひる)ご飯(はん)の後(あと)で、何(なに)をしましたか。|What did you do after lunch?",
+      "work|仕事(しごと)の後(あと)で、何(なに)をしましたか。|What did you do after work?",
+      "work|日本語(にほんご)のクラスの後(あと)で、何(なに)をしますか。|What do you do after Japanese class?",
+      "food|ご飯(はん)の後(あと)で、何(なに)を飲(の)みますか。|What do you drink after a meal?",
+      "am|朝(あさ)ご飯(はん)の後(あと)で、コーヒーを飲(の)みますか。|Do you have coffee after breakfast?",
+      "weather|雨(あめ)の後(あと)で、空(そら)はどうでしたか。|After the rain, what was the sky like?",
+      "home|お風呂(ふろ)の後(あと)で、何(なに)を飲(の)みますか。|What do you drink after your bath?"
+    ],
+    because: [
+      "work|今日(きょう)は忙(いそが)しかったですか。どうしてですか。|Were you busy today? Why?",
+      "body|今日(きょう)は疲(つか)れましたか。どうしてですか。|Are you tired today? Why?",
+      "work|どうして日本語(にほんご)を勉強(べんきょう)していますか。|Why are you studying Japanese?",
+      "food|好(す)きな食(た)べ物(もの)は何(なん)ですか。どうして好(す)きですか。|What's your favourite food? Why do you like it?",
+      "weather|どの季節(きせつ)が嫌(きら)いですか。どうしてですか。|Which season do you dislike? Why?",
+      "out|今日(きょう)は出(で)かけましたか。どうしてですか。|Did you go out today? Why, or why not?",
+      "people|今日(きょう)はうれしかったですか。どうしてですか。|Were you happy today? Why?",
+      "home|今日(きょう)は早(はや)く寝(ね)ますか。どうしてですか。|Are you going to bed early today? Why?",
+      "am|今朝(けさ)は早(はや)く起(お)きましたか。どうしてですか。|Did you get up early this morning? Why?",
+      "time|一週間(いっしゅうかん)で何曜日(なんようび)が一番(いちばん)忙(いそが)しいですか。どうしてですか。|Which day of the week is your busiest? Why?",
+      "free|今(いま)、どこへ一番(いちばん)行(い)きたいですか。どうしてですか。|Where do you most want to go now? Why?",
+      "food|嫌(きら)いな食(た)べ物(もの)は何(なん)ですか。どうしてですか。|What food do you dislike? Why?",
+      "work|日本語(にほんご)で何(なに)が一番(いちばん)難(むずか)しいですか。どうしてですか。|What's the hardest thing about Japanese? Why?"
+    ],
+    toDo: [
+      "out|今日(きょう)、どこへ何(なに)をしに行(い)きましたか。|Where did you go today, and what for?",
+      "out|スーパーへ何(なに)を買(か)いに行(い)きましたか。|What did you go to the supermarket to buy?",
+      "out|週末(しゅうまつ)、何(なに)をしに出(で)かけましたか。|What did you go out to do at the weekend?",
+      "food|今週(こんしゅう)、何(なに)を食(た)べに行(い)きたいですか。|What do you want to go and eat this week?",
+      "free|公園(こうえん)へ何(なに)をしに行(い)きますか。|What do you go to the park to do?",
+      "free|日本(にほん)へ何(なに)をしに行(い)きたいですか。|What do you want to go to Japan to do?",
+      "people|よく友達(ともだち)の家(いえ)へ遊(あそ)びに行(い)きますか。|Do you often go round to friends' homes?",
+      "work|図書館(としょかん)へ何(なに)をしに行(い)きますか。|What do you go to the library to do?",
+      "people|今日(きょう)、誰(だれ)かに会(あ)いに行(い)きましたか。|Did you go to see anyone today?",
+      "weather|天気(てんき)がいい日(ひ)は、どこへ遊(あそ)びに行(い)きますか。|On a fine day, where do you go to have fun?"
+    ],
+    exist: [
+      "home|部屋(へや)に何(なに)がありますか。|What is there in your room?",
+      "home|机(つくえ)の上(うえ)に何(なに)がありますか。|What is on your desk?",
+      "home|家(いえ)の近(ちか)くに何(なに)がありますか。|What is there near your home?",
+      "home|家(いえ)にペットがいますか。|Do you have a pet?",
+      "people|兄弟(きょうだい)がいますか。|Do you have brothers or sisters?",
+      "people|日本人(にほんじん)の友達(ともだち)がいますか。|Do you have Japanese friends?",
+      "people|今(いま)、家(いえ)に誰(だれ)がいますか。|Who is at home now?",
+      "out|駅(えき)の近(ちか)くにどんな店(みせ)がありますか。|What kind of shops are near the station?",
+      "out|この町(まち)に大(おお)きい公園(こうえん)がありますか。|Is there a big park in this town?",
+      "work|日本語(にほんご)のクラスは何曜日(なんようび)にありますか。|What day is your Japanese class?",
+      "work|今週(こんしゅう)、テストがありますか。|Do you have a test this week?",
+      "work|明日(あした)は仕事(しごと)がありますか。|Do you have work tomorrow?",
+      "time|今日(きょう)、時間(じかん)がありましたか。|Did you have any time today?",
+      "food|今(いま)、家(いえ)に何(なに)か食(た)べ物(もの)がありますか。|Is there any food at home now?",
+      "free|今日(きょう)、何(なに)かいいことがありましたか。|Did anything good happen today?"
+    ],
+    count: [
+      "food|今日(きょう)、コーヒーを何杯(なんばい)飲(の)みましたか。|How many cups of coffee did you drink today?",
+      "food|今日(きょう)、水(みず)を何杯(なんばい)飲(の)みましたか。|How many glasses of water did you drink today?",
+      "food|今週(こんしゅう)、卵(たまご)をいくつ食(た)べましたか。|How many eggs did you eat this week?",
+      "food|一日(いちにち)に何回(なんかい)ご飯(はん)を食(た)べますか。|How many meals a day do you eat?",
+      "food|昼(ひる)ご飯(はん)はいくらでしたか。|How much was lunch?",
+      "out|今日(きょう)、いくら使(つか)いましたか。|How much did you spend today?",
+      "out|家(いえ)から駅(えき)まで何分(なんぷん)ぐらいかかりますか。|About how many minutes is it from your home to the station?",
+      "out|今日(きょう)、何時間(なんじかん)外(そと)にいましたか。|How many hours were you outside today?",
+      "work|今日(きょう)、何時間(なんじかん)仕事(しごと)をしましたか。|How many hours did you work today?",
+      "work|今日(きょう)、何分(なんぷん)日本語(にほんご)を勉強(べんきょう)しましたか。|How many minutes did you study Japanese today?",
+      "work|今日(きょう)、漢字(かんじ)をいくつ書(か)きましたか。|How many kanji did you write today?",
+      "work|一週間(いっしゅうかん)に何回(なんかい)日本語(にほんご)のクラスがありますか。|How many Japanese classes do you have a week?",
+      "home|昨日(きのう)は何時間(なんじかん)寝(ね)ましたか。|How many hours did you sleep last night?",
+      "home|家(いえ)に部屋(へや)がいくつありますか。|How many rooms are there in your home?",
+      "home|一週間(いっしゅうかん)に何回(なんかい)部屋(へや)を掃除(そうじ)しますか。|How many times a week do you clean your room?",
+      "home|家(いえ)に本(ほん)が何冊(なんさつ)ぐらいありますか。|About how many books are there in your home?",
+      "people|家族(かぞく)は何人(なんにん)ですか。|How many people are in your family?",
+      "people|今日(きょう)、何人(なんにん)と話(はな)しましたか。|How many people did you talk to today?",
+      "people|日本語(にほんご)のクラスに学生(がくせい)が何人(なんにん)いますか。|How many students are in your Japanese class?",
+      "time|何年(なんねん)日本語(にほんご)を勉強(べんきょう)していますか。|How many years have you been studying Japanese?",
+      "free|一(いっ)か月(げつ)に何回(なんかい)映画(えいが)を見(み)ますか。|How many films do you watch a month?"
+    ],
+    compare: [
+      "food|肉(にく)と魚(さかな)と、どちらが好(す)きですか。|Which do you prefer, meat or fish?",
+      "food|コーヒーとお茶(ちゃ)と、どちらをよく飲(の)みますか。|Which do you drink more, coffee or tea?",
+      "home|犬(いぬ)と猫(ねこ)と、どちらが好(す)きですか。|Which do you prefer, dogs or cats?",
+      "weather|夏(なつ)と冬(ふゆ)と、どちらが好(す)きですか。|Which do you prefer, summer or winter?",
+      "weather|今日(きょう)は昨日(きのう)より寒(さむ)かったですか。|Was today colder than yesterday?",
+      "work|ひらがなとカタカナと、どちらが難(むずか)しいですか。|Which is harder, hiragana or katakana?",
+      "out|電車(でんしゃ)とバスと、どちらによく乗(の)りますか。|Which do you take more, the train or the bus?",
+      "free|本(ほん)と映画(えいが)と、どちらが好(す)きですか。|Which do you like better, books or films?",
+      "am|朝(あさ)と夜(よる)と、どちらが好(す)きですか。|Which do you prefer, mornings or evenings?",
+      "time|一年(いちねん)で何月(なんがつ)が一番(いちばん)好(す)きですか。|Which month of the year do you like best?",
+      "people|家族(かぞく)の中(なか)で、誰(だれ)が一番(いちばん)背(せ)が高(たか)いですか。|Who is the tallest in your family?",
+      "out|この町(まち)で一番(いちばん)好(す)きな所(ところ)はどこですか。|What's your favourite place in this town?"
+    ],
+    toki: [
+      "body|疲(つか)れた時(とき)、何(なに)をしますか。|What do you do when you're tired?",
+      "time|子(こ)どもの時(とき)、何(なに)が好(す)きでしたか。|What did you like as a child?",
+      "time|子(こ)どもの時(とき)、どこに住(す)んでいましたか。|Where did you live as a child?",
+      "time|子(こ)どもの時(とき)、よく何(なに)をして遊(あそ)びましたか。|What did you often play as a child?",
+      "weather|暑(あつ)い時(とき)、何(なに)を食(た)べますか。|What do you eat when it's hot?",
+      "body|風邪(かぜ)の時(とき)、何(なに)を食(た)べますか。|What do you eat when you have a cold?",
+      "free|暇(ひま)な時(とき)、何(なに)をしますか。|What do you do when you have free time?",
+      "time|学生(がくせい)の時(とき)、何(なに)を勉強(べんきょう)しましたか。|What did you study as a student?",
+      "work|日本語(にほんご)がわからない時(とき)、どうしますか。|What do you do when you don't understand some Japanese?"
+    ],
+    already: [
+      "home|もう晩(ばん)ご飯(はん)を食(た)べましたか。|Have you had dinner yet?",
+      "home|もうお風呂(ふろ)に入(はい)りましたか。|Have you had your bath yet?",
+      "work|今日(きょう)の勉強(べんきょう)はもう終(お)わりましたか。|Have you finished today's studying yet?",
+      "out|今週(こんしゅう)の買(か)い物(もの)はもうしましたか。|Have you done this week's shopping yet?",
+      "home|今週(こんしゅう)はもう洗濯(せんたく)をしましたか。|Have you done the laundry yet this week?",
+      "people|今週(こんしゅう)、もう家族(かぞく)に電話(でんわ)をかけましたか。|Have you phoned your family yet this week?",
+      "am|もう朝(あさ)ご飯(はん)を食(た)べましたか。|Have you had breakfast yet?"
+    ],
+    become: [
+      "weather|今晩(こんばん)は寒(さむ)くなりましたか。|Has it got cold this evening?",
+      "weather|外(そと)はもう暗(くら)くなりましたか。|Has it got dark outside yet?",
+      "work|日本語(にほんご)が上手(じょうず)になりましたか。|Has your Japanese got better?",
+      "work|日本語(にほんご)の勉強(べんきょう)は面白(おもしろ)くなりましたか。|Has studying Japanese got more interesting?",
+      "home|部屋(へや)はきれいになりましたか。|Is your room clean now?",
+      "time|子(こ)どもの時(とき)、何(なに)になりたかったですか。|What did you want to be as a child?"
+    ],
+    plan: [
+      "time|明日(あした)は何時(なんじ)に起(お)きますか。|What time will you get up tomorrow?",
+      "time|明日(あした)、何(なに)をしますか。|What will you do tomorrow?",
+      "out|明日(あした)、どこへ行(い)きますか。|Where will you go tomorrow?",
+      "free|今週(こんしゅう)の週末(しゅうまつ)、何(なに)をしますか。|What will you do this weekend?",
+      "people|明日(あした)、誰(だれ)に会(あ)いますか。|Who will you see tomorrow?",
+      "food|明日(あした)の昼(ひる)ご飯(はん)は何(なに)を食(た)べますか。|What will you have for lunch tomorrow?",
+      "home|今晩(こんばん)、何時(なんじ)に寝(ね)ますか。|What time will you go to bed tonight?",
+      "work|明日(あした)、何(なに)を勉強(べんきょう)しますか。|What will you study tomorrow?",
+      "weather|明日(あした)はいい天気(てんき)でしょうか。|Will it be fine tomorrow?",
+      "out|来週(らいしゅう)、どこかへ出(で)かけますか。|Are you going anywhere next week?"
+    ],
+    now: [
+      "home|どこに住(す)んでいますか。|Where do you live?",
+      "home|誰(だれ)と住(す)んでいますか。|Who do you live with?",
+      "home|今(いま)、何(なに)を着(き)ていますか。|What are you wearing now?",
+      "home|今(いま)、何(なに)をしていますか。|What are you doing now?",
+      "weather|今(いま)、雨(あめ)が降(ふ)っていますか。|Is it raining now?",
+      "home|今(いま)、何(なに)を聞(き)いていますか。|What are you listening to now?",
+      "food|今(いま)、お腹(なか)が空(す)いていますか。|Are you hungry now?",
+      "food|今(いま)、何(なに)か飲(の)んでいますか。|Are you drinking anything now?",
+      "people|日本語(にほんご)を話(はな)す友達(ともだち)を知(し)っていますか。|Do you know anyone who speaks Japanese?",
+      "work|どんな仕事(しごと)をしていますか。|What kind of work do you do?",
+      "work|どこで日本語(にほんご)を勉強(べんきょう)していますか。|Where are you studying Japanese?",
+      "work|今(いま)、どんな本(ほん)を読(よ)んでいますか。|What book are you reading at the moment?",
+      "work|今週(こんしゅう)、何(なに)を勉強(べんきょう)していますか。|What are you studying this week?",
+      "free|今(いま)、どんな音楽(おんがく)をよく聞(き)いていますか。|What music are you listening to these days?",
+      "free|自転車(じてんしゃ)を持(も)っていますか。|Do you have a bicycle?",
+      "home|車(くるま)を持(も)っていますか。|Do you have a car?",
+      "out|かばんに何(なに)が入(はい)っていますか。|What's in your bag?",
+      "time|今日(きょう)の三時(さんじ)ごろ、何(なに)をしていましたか。|What were you doing around three today?",
+      "time|昨日(きのう)の今(いま)ごろ、何(なに)をしていましたか。|What were you doing this time yesterday?"
+    ],
+    open: [
+      "am|今朝(けさ)のことを書(か)いてください。|Write about this morning.",
+      "food|今日(きょう)のご飯(はん)のことを書(か)いてください。|Write about today's meals.",
+      "out|今日(きょう)の午後(ごご)のことを書(か)いてください。|Write about this afternoon.",
+      "home|今晩(こんばん)のことを書(か)いてください。|Write about this evening.",
+      "people|家族(かぞく)のことを書(か)いてください。|Write about your family.",
+      "people|友達(ともだち)のことを書(か)いてください。|Write about a friend.",
+      "home|住(す)んでいる部屋(へや)のことを書(か)いてください。|Write about the room you live in.",
+      "out|住(す)んでいる町(まち)のことを書(か)いてください。|Write about the town you live in.",
+      "weather|今日(きょう)の天気(てんき)のことを書(か)いてください。|Write about today's weather.",
+      "food|好(す)きな食(た)べ物(もの)のことを書(か)いてください。|Write about a food you like.",
+      "free|週末(しゅうまつ)のことを書(か)いてください。|Write about the weekend.",
+      "work|今日(きょう)の仕事(しごと)のことを書(か)いてください。|Write about today's work.",
+      "work|日本語(にほんご)の勉強(べんきょう)のことを書(か)いてください。|Write about studying Japanese.",
+      "time|子(こ)どもの時(とき)のことを書(か)いてください。|Write about when you were a child.",
+      "time|明日(あした)のことを書(か)いてください。|Write about tomorrow.",
+      "time|今週(こんしゅう)のことを書(か)いてください。|Write about this week.",
+      "free|好(す)きな季節(きせつ)のことを書(か)いてください。|Write about your favourite season."
     ]
   };
-  // What a beginner's diary keeps reaching for. Shown in the Hint sheet;
-  // k is extra English the search finds a pattern by.
-  var PATTERNS = [
-    { jp: "7時(じ)におきました。", en: "I got up at 7.", n: "に after a clock time: at. Not after 今日, 毎日 or きのう.", k: "at time o'clock when" },
-    { jp: "7時(じ)半(はん)にねました。", en: "I went to bed at half past 7.", n: "半: half past.", k: "half past thirty" },
-    { jp: "スーパーへ行(い)きました。", en: "I went to the supermarket.", n: "へ (or に): where I went.", k: "go went to" },
-    { jp: "スーパーへぎゅうにゅうを買(か)いに行(い)きました。", en: "I went to the supermarket to buy milk.", n: "ます-stem + に行きました: went to do it (買います → 買いに).", k: "to buy shop shopping go to do in order to went for" },
-    { jp: "電(でん)車(しゃ)で行(い)きました。", en: "I went by train.", n: "で: by (a way of going).", k: "by train bus car bike how" },
-    { jp: "うちでばんごはんを食(た)べました。", en: "I had dinner at home.", n: "で: where something happens.", k: "at in where place home" },
-    { jp: "友(とも)だちと話(はな)しました。", en: "I talked with a friend.", n: "と: with someone.", k: "with together friend" },
-    { jp: "一(ひと)人(り)で食(た)べました。", en: "I ate by myself.", n: "一人で: alone.", k: "alone myself by myself" },
-    { jp: "パンを食(た)べました。", en: "I ate bread.", n: "を: what I ate, drank, bought or saw.", k: "ate drank bought saw what object" },
-    { jp: "友(とも)だちに会(あ)いました。", en: "I met a friend.", n: "会う takes に, not を.", k: "met meet saw someone" },
-    { jp: "食(た)べませんでした。", en: "I didn’t eat.", n: "～ませんでした: didn’t.", k: "didn't not no negative" },
-    { jp: "おきて、シャワーをあびました。", en: "I got up and took a shower.", n: "～て、: first this, and then that.", k: "and then after that" },
-    { jp: "ごはんを食(た)べてから、出(で)かけました。", en: "After eating, I went out.", n: "～てから: after doing.", k: "after" },
-    { jp: "ばんごはんの後(あと)で、テレビを見(み)ました。", en: "After dinner I watched TV.", n: "A noun + の後で: after.", k: "after" },
-    { jp: "ねる前(まえ)に、本(ほん)を読(よ)みました。", en: "Before bed I read a book.", n: "Dictionary form + 前に: before doing.", k: "before" },
-    { jp: "雨(あめ)でしたから、うちにいました。", en: "It was raining, so I stayed home.", n: "～から、: the reason comes first. For two actions in a row it’s ～て.", k: "because so reason why" },
-    { jp: "9時(じ)から5時(じ)まで、しごとをしました。", en: "I worked from 9 to 5.", n: "から … まで: from … until.", k: "from until till work" },
-    { jp: "さむかったです。", en: "It was cold.", n: "い-adjective past: drop い, add かったです. Never さむいでした. いい → よかったです.", k: "was cold hot adjective past good" },
-    { jp: "ねむくなかったです。", en: "I wasn’t sleepy.", n: "い-adjective: drop い, add くなかったです.", k: "wasn't not negative adjective" },
-    { jp: "しずかでした。", en: "It was quiet.", n: "A な-adjective or a noun + でした (雨でした).", k: "was quiet weather rain" },
-    { jp: "ねたかったです。", en: "I wanted to sleep.", n: "ます-stem + たかったです: wanted to.", k: "want wanted wish" },
-    { jp: "とてもたのしかったです。", en: "It was a lot of fun.", n: "とても: very.", k: "very really fun" }
-  ];
-  // 漢字(よみ) → segments, for the questions and patterns above.
+  var QUESTIONS = [], QMAP = {};
+  Object.keys(BANK).forEach(function (g) {
+    BANK[g].forEach(function (line, i) {
+      var f = line.split("|"), q = { id: g + (i + 1), g: g, t: f[0], jp: f[1], en: f[2] };
+      QUESTIONS.push(q);
+      QMAP[q.id] = q;
+    });
+  });
+  // 漢字(よみ) → segments, for the questions above.
   var BRACKETED = /([㐀-鿿豈-﫿々〆ヶ]+)\(([ぁ-ゟ゠-ヿー]+)\)/g;
   function J(str) {
     var out = [], last = 0, m;
@@ -233,19 +571,50 @@ window.RaumeStudy.journal = (function () {
     if (last < str.length) out.push(T(str.slice(last)));
     return out;
   }
-  // How far along the diary is: days written so far, not counting today.
-  function level() {
-    var b = load(), today = isoToday();
-    var n = Object.keys(b.days).filter(function (k) { return k !== today && b.days[k].s.length; }).length;
-    return n >= 30 ? 3 : n >= 10 ? 2 : 1;
+  // Each day deals PER_DAY questions from one fixed order of the whole
+  // bank (shuffled once, laid out so a day's questions differ in pattern
+  // and, where it can, topic), a day's block after the last, round and
+  // round: a question comes back only after the whole bank has (76 days),
+  // every device deals the same, and nothing needs storing. The count
+  // setting shows 1-5 of the day's questions, starting one further on
+  // each time round, so with fewer than five a day every question still
+  // gets its turn.
+  var PER_DAY = 5, COUNT_KEY = "raume-journal-count", DEFAULT_COUNT = 3;
+  function rng(seed) {
+    return function () {
+      seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
   }
-  // The day's question for a section: the same all day, a different one the
-  // next (counted from the date), from this level and the one before it.
-  function questionFor(d, key) {
-    var lv = level(), pool = QUESTIONS[key].filter(function (q) { return q.lv === lv || q.lv === lv - 1; });
-    var date = dateOf(d.day), n = date ? Math.round(date.getTime() / 864e5) : 0;
-    var skip = d.q && d.q[key] || 0;
-    return pool[(n + sectionIndex(key) * 3 + skip) % pool.length];
+  var deck = null;
+  function deckOrder() {
+    if (deck) return deck;
+    var rand = rng(2026), pool = QUESTIONS.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+    function fits(day, q, topic) { return day.every(function (d) { return d.g !== q.g && (!topic || d.t !== q.t); }); }
+    deck = [];
+    while (pool.length) {
+      var day = deck.slice(deck.length - deck.length % PER_DAY), pick = -1, k;
+      for (k = 0; k < pool.length && pick < 0; k++) if (fits(day, pool[k], true)) pick = k;
+      for (k = 0; k < pool.length && pick < 0; k++) if (fits(day, pool[k], false)) pick = k;
+      deck.push(pool.splice(Math.max(pick, 0), 1)[0]);
+    }
+    return deck;
+  }
+  // The day's questions, in the order they're shown.
+  function dealt(iso) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || "");
+    var n = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : 0;
+    var days = Math.floor(QUESTIONS.length / PER_DAY), at = (n % days) * PER_DAY, turn = Math.floor(n / days);
+    var block = deckOrder().slice(at, at + PER_DAY);
+    return block.slice(turn % PER_DAY).concat(block.slice(0, turn % PER_DAY));
+  }
+  function count() {
+    var n = 0;
+    try { n = parseInt(localStorage.getItem(COUNT_KEY), 10); } catch (e) {}
+    return n >= 1 && n <= PER_DAY ? n : DEFAULT_COUNT;
   }
 
   // ---------------------------------------------------------------------
@@ -608,25 +977,53 @@ window.RaumeStudy.journal = (function () {
       "</button></li>";
   }
   function questionHtml(q) {
-    return '<li class="jr-q"><p class="jr-q-label">Today’s question</p><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en">' + esc(q.en) + "</p></li>";
+    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en">' + esc(q.en) + "</p></li>";
   }
-  function writeHtml(sec, placeholder) {
-    var text = drafts()[draftKey(sec.key)] || "";
-    return '<li class="jr-write"><textarea class="jr-field" lang="ja" rows="1" data-write="' + sec.key + '"' +
-      ' placeholder="' + esc(placeholder) + '" aria-label="' + esc("Write about " + sec.label.toLowerCase()) + '"' +
+  function writeHtml(g) {
+    var text = drafts()[draftKey(g.key)] || "";
+    var placeholder = g.s.length ? "Add a sentence" : g.q ? "Answer in Japanese" : "Write in Japanese";
+    return '<li class="jr-write"><textarea class="jr-field" lang="ja" rows="1" data-write="' + esc(g.key) + '"' +
+      ' placeholder="' + placeholder + '" aria-label="' + (g.q ? "Answer" : "Write in Japanese") + '"' +
       ' autocapitalize="off" autocorrect="off" spellcheck="false">' + esc(text) + "</textarea>" +
-      '<button type="button" class="jr-hint-btn" data-hint="' + sec.key + '">Hint</button>' +
-      '<button type="button" class="jr-send" data-add="' + sec.key + '" aria-label="Add sentence"' + (text.trim() ? "" : " disabled") + ">" + SEND + "</button></li>";
+      '<button type="button" class="jr-send" data-add="' + esc(g.key) + '" aria-label="Add sentence"' + (text.trim() ? "" : " disabled") + ">" + SEND + "</button></li>";
   }
-  // Today, every section asks its question at the top, over what I've
-  // written; a past day just has its writing.
-  function sectionHtml(d, sec) {
-    var list = d.s.filter(function (s) { return s.sec === sec.key; });
-    var q = pushed ? null : questionFor(d, sec.key);
-    return '<section class="jr-sec" data-sec="' + sec.key + '">' +
-      '<h2 class="help-head jr-sec-head">' + esc(sec.label) + "</h2>" +
-      '<ul class="jr-card">' + (q ? questionHtml(q) : "") + list.map(sentenceHtml).join("") +
-      writeHtml(sec, q ? "Answer in Japanese" : list.length ? "Add a sentence" : "Write in Japanese") + "</ul></section>";
+  // A sentence answers a question (q, with the question's text saved beside
+  // it, so an old entry reads as it was written) or, in a day written before
+  // the questions, belongs to one of the old sections (sec). Either way it's
+  // one card per group, the question at its top.
+  function groupKey(s) { return s.q || s.sec || ""; }
+  function savedQuestion(s) {
+    var q = QMAP[s.q] || {};
+    return { id: s.q, jp: s.qjp || q.jp || "", en: s.qen || q.en || "" };
+  }
+  // Today: the first `count` questions of the day's deal, plus any other one
+  // of them already answered (the count lowered after writing).
+  function todaysQuestions(d) {
+    var answered = {}, n = count();
+    d.s.forEach(function (s) { if (s.q) answered[s.q] = s; });
+    var shown = dealt(d.day).filter(function (q, i) { return i < n || answered[q.id]; });
+    Object.keys(answered).forEach(function (id) {
+      if (!shown.some(function (q) { return q.id === id; })) shown.push(savedQuestion(answered[id]));
+    });
+    return shown;
+  }
+  function groupsOf(d) {
+    var groups = [], byKey = {};
+    function group(key, q) {
+      if (!byKey[key]) { byKey[key] = { key: key, q: q, s: [] }; groups.push(byKey[key]); }
+      return byKey[key];
+    }
+    if (!pushed) {
+      d.s.forEach(function (s) { if (!s.q) group(groupKey(s), null); });
+      todaysQuestions(d).forEach(function (q) { group(q.id, q); });
+    }
+    d.s.forEach(function (s) { group(groupKey(s), s.q ? savedQuestion(s) : null).s.push(s); });
+    if (!groups.length) group("", null);
+    return groups;
+  }
+  function groupHtml(g) {
+    return '<ul class="jr-card" data-group="' + esc(g.key) + '">' + (g.q && g.q.jp ? questionHtml(g.q) : "") +
+      g.s.map(sentenceHtml).join("") + writeHtml(g) + "</ul>";
   }
   function entryWords(d) {
     var seen = {}, out = [];
@@ -661,7 +1058,7 @@ window.RaumeStudy.journal = (function () {
     var reading = d.s.map(function (s) { return readingOf(s.jp); }).join("");
     return '<div class="jr-date"><div><p class="jr-date-jp" lang="ja">' + esc(jpDate(d.day)) + "</p>" +
       '<p class="jr-date-en">' + esc(longDate(d.day)) + "</p></div>" + (reading ? speaker(reading) : "") + "</div>" +
-      SECTIONS.map(function (sec) { return sectionHtml(d, sec); }).join("") + wordsHtml(d);
+      groupsOf(d).map(groupHtml).join("") + wordsHtml(d);
   }
   function historyHtml() {
     var b = load(), today = isoToday();
@@ -685,13 +1082,22 @@ window.RaumeStudy.journal = (function () {
       '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="lessons">Lessons</button>' +
       '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="journal">Journal</button></div>';
   }
+  // How many questions a day: a pull-down at the toolbar's trailing end (the
+  // native picker laid over it), synced like my other preferences.
+  function questionsLabel(n) { return n + " question" + (n === 1 ? "" : "s"); }
+  function countHtml() {
+    var n = count(), opts = "";
+    for (var i = 1; i <= PER_DAY; i++) opts += '<option value="' + i + '"' + (i === n ? " selected" : "") + ">" + questionsLabel(i) + " a day</option>";
+    return '<label class="fc-titlebar-btn jr-count"><span>' + questionsLabel(n) + "</span>" + (shared.chevron ? shared.chevron("updown", "fc-xw-updown") : "") +
+      '<select class="fc-xw-pick-select" data-jr-count aria-label="Questions a day">' + opts + "</select></label>";
+  }
   function pageHtml() {
     var d = dayOf(shownDay);
     if (pushed) {
       return '<div class="notes-nav"><button type="button" class="fc-back" id="jrBack">' + BACK + "Journal</button></div>" +
         '<div class="jr-entry">' + entryHtml(d) + "</div>";
     }
-    return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + "</div>" +
+    return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + countHtml() + "</div>" +
       '<div class="jr-entry">' + entryHtml(d) + "</div>" + historyHtml();
   }
   // host: #notesPage. day: an ISO date for a past day (a pushed screen), or
@@ -746,7 +1152,6 @@ window.RaumeStudy.journal = (function () {
     return null;
   }
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function sectionIndex(key) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].key === key) return i; return 0; }
   // My Japanese, read into a sentence: readings for the words raume knows,
   // a 。 if I left it off, and its notes written down now.
   function sentenceFrom(input, old) {
@@ -764,11 +1169,15 @@ window.RaumeStudy.journal = (function () {
   function addWritten(key) {
     var f = hostEl && hostEl.querySelector('[data-write="' + key + '"]');
     if (!f || !f.value.trim()) return;
-    var d = dayOf(shownDay), at = 0;
-    d.s.forEach(function (x, i) { if (sectionIndex(x.sec) <= sectionIndex(key)) at = i + 1; });
+    var d = dayOf(shownDay), groups = groupsOf(d), at = 0;
+    var keys = groups.map(function (g) { return g.key; }), ki = keys.indexOf(key), g = groups[ki];
+    if (!g) return;
+    // After the group's last sentence, or where its card sits.
+    d.s.forEach(function (x, i) { if (keys.indexOf(groupKey(x)) <= ki) at = i + 1; });
+    var of = g.q ? { q: g.q.id, qjp: g.q.jp, qen: g.q.en } : key ? { sec: key } : {};
     var added = splitSentences(f.value).map(function (t) {
       var s = sentenceFrom(t);
-      return s && Object.assign({ id: newId(), sec: key, how: "own", en: "" }, s);
+      return s && Object.assign({ id: newId() }, of, { how: "own", en: "" }, s);
     }).filter(Boolean);
     if (!added.length) return;
     d.s.splice.apply(d.s, [at, 0].concat(added));
@@ -802,123 +1211,18 @@ window.RaumeStudy.journal = (function () {
     if (focus) focus.focus({ preventScroll: true });
     return el;
   }
-  function closeSheet(keepFocus) {
+  function closeSheet() {
     if (!sheet) return;
     document.removeEventListener("keydown", onKey);
     sheet.el.remove();
     sheet.scrim.remove();
     var o = sheet.opener;
     sheet = null;
-    hint = null;
-    if (!keepFocus && o && o.focus && document.contains(o)) o.focus({ preventScroll: true });
+    if (o && o.focus && document.contains(o)) o.focus({ preventScroll: true });
   }
   function onKey(e) { if (e.key === "Escape") closeSheet(); }
   function topBar(left, title, right) {
     return '<div class="we-top">' + left + '<p class="we-title">' + esc(title) + "</p>" + right + "</div>";
-  }
-
-  // Hint: only when I ask. How to answer today's question, raume's words by
-  // English or romaji (a tap writes one in where I was typing), and the
-  // diary's patterns.
-  var hint = null, allWords = null;
-  function wordList() {
-    if (allWords) return allWords;
-    allWords = [];
-    (R.data && R.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
-      t.rows.forEach(function (r) { if (r.id && (r.jp || r.forms)) allWords.push(r); });
-    });
-    return allWords;
-  }
-  function openHint(key) {
-    var f = hostEl.querySelector('[data-write="' + key + '"]');
-    hint = { key: key, at: f ? [f.selectionStart, f.selectionEnd] : null, q: "" };
-    var sec = SECTIONS[sectionIndex(key)];
-    openSheet(topBar('<span aria-hidden="true"></span>', "Hint · " + sec.label, '<button type="button" class="we-save" data-close>Done</button>') +
-      '<div class="jr-hint-q"></div>' +
-      '<label class="search-box jr-pick-search"><input type="search" data-hint-q placeholder="Search English or romaji" aria-label="Search words and patterns" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
-      '<div class="jr-hint-list"></div>', "word-edit-sheet jr-hint-sheet");
-    drawHint();
-  }
-  function hintQuestion() {
-    return pushed ? null : questionFor(dayOf(shownDay), hint.key);
-  }
-  function drawHint() {
-    if (!sheet || !hint) return;
-    var q = hintQuestion(), box = sheet.el.querySelector(".jr-hint-q");
-    box.innerHTML = q ? '<p class="ks-group-head">Today’s question</p><div class="ks-card">' +
-      '<div class="jr-big"><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en">' + esc(q.en) + "</p></div>" +
-      (q.a ? '<div class="ks-row ks-row-sub jr-part"><span class="ks-label">How to answer</span>' + q.a.split(" / ").map(function (a) {
-        return '<span class="jr-frame" lang="ja">' + jpHtml(J(a)) + "</span>";
-      }).join("") + '<span class="ks-sub">' + esc(q.n) + "</span></div>"
-        : '<div class="ks-row ks-row-sub jr-part"><span class="ks-sub">' + esc(q.n) + "</span></div>") +
-      '<button type="button" class="ks-row jr-act" data-another>Another question</button></div>' : "";
-    drawHintList();
-  }
-  function fold(s) { var kr = R.kanaRomaji; return kr && kr.foldRomaji ? kr.foldRomaji(s) : String(s).toLowerCase(); }
-  // A word whose meaning is the search scores highest, then one whose
-  // meaning starts with it, then romaji that starts with it ("shop" finds
-  // 店 before しょっぱい).
-  function wordScore(r, q) {
-    var en = String(r.english || "").toLowerCase(), ro = fold(r.romaji || (r.forms && r.forms[0].romaji) || ""), fq = fold(q);
-    var jp = segsOf(r), kana = readingOf(jp), plain = plainOf(jp);
-    var meanings = en.split(",").map(function (x) { return x.replace(/\(.*?\)/g, "").replace(/^to /, "").trim(); });
-    if (meanings.indexOf(q.replace(/^to /, "")) !== -1 || ro === fq || kana === q || plain === q) return 3;
-    if (new RegExp("\\b" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(en) || kana.indexOf(q) === 0) return 2;
-    if (ro.indexOf(fq) === 0 || (q.length > 2 && (en.indexOf(q) !== -1 || ro.indexOf(fq) !== -1))) return 1;
-    return 0;
-  }
-  function drawHintList() {
-    var box = sheet.el.querySelector(".jr-hint-list"), q = hint.q.trim().toLowerCase();
-    var pats = PATTERNS.filter(function (p) { return !q || (p.en + " " + p.k).toLowerCase().indexOf(q) !== -1; });
-    var words = !q ? [] : wordList().map(function (r) { return { r: r, n: wordScore(r, q) }; })
-      .filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 20);
-    var html = "";
-    if (words.length) html += '<p class="ks-group-head">Words</p><div class="ks-card">' + words.map(function (x) { return hintWordHtml(x.r); }).join("") + "</div>";
-    if (pats.length) html += '<p class="ks-group-head">' + (q ? "Patterns" : "Diary patterns") + '</p><div class="ks-card">' + pats.map(function (p) {
-      return '<div class="ks-row ks-row-sub jr-part"><span class="jr-part-jp" lang="ja">' + jpHtml(J(p.jp)) + "</span>" +
-        '<span class="ks-val">' + esc(p.en) + '</span><span class="ks-sub">' + esc(p.n) + "</span></div>";
-    }).join("") + "</div>";
-    if (!html) html = '<p class="jr-pick-empty">Nothing matches.</p>';
-    box.innerHTML = html;
-  }
-  // A word row writes its dictionary form in; a verb or an い-adjective
-  // also offers the forms a diary uses.
-  function hintWordHtml(r) {
-    var base = segsOf(r), forms = [];
-    if (r.type === "verb-pair") {
-      var vf = vidx.verbFormsOf ? vidx.verbFormsOf(r, plainOf, readingOf) : null;
-      if (vf) forms = [vf[1], vf[2], vf[6]].map(function (f) { return { jp: f.jp, label: f.label }; });
-    } else if (r.adj === "i") {
-      [false, true].forEach(function (neg) { var f = statePast(r.id, neg); if (f) forms.push({ jp: f.jp, label: neg ? "wasn’t" : "past" }); });
-    }
-    return '<div class="ks-row ks-row-sub jr-hint-word">' +
-      '<button type="button" class="jr-insert jr-insert-word" data-insert="' + esc(plainOf(base)) + '"><span class="jr-part-jp" lang="ja">' + jpHtml(base) + "</span>" +
-      '<span class="ks-val">' + esc(meaningOf(r)) + (r.enNote ? ' <span class="jr-part-note">' + esc(r.enNote) + "</span>" : "") + "</span></button>" +
-      (forms.length ? '<span class="jr-forms">' + forms.map(function (f) {
-        return '<button type="button" class="jr-insert jr-form" data-insert="' + esc(plainOf(f.jp)) + '" aria-label="' + esc(plainOf(f.jp) + ", " + f.label) + '">' +
-          '<span lang="ja">' + esc(plainOf(f.jp)) + '</span><span class="jr-form-label">' + esc(f.label) + "</span></button>";
-      }).join("") + "</span>" : "") + "</div>";
-  }
-  // Writes the word where my cursor was and puts me back in the field.
-  function insert(text) {
-    var key = hint.key, at = hint.at;
-    closeSheet(true);
-    var f = hostEl.querySelector('[data-write="' + key + '"]');
-    if (!f) return;
-    var a = at ? at[0] : f.value.length, b = at ? at[1] : f.value.length;
-    f.value = f.value.slice(0, a) + text + f.value.slice(b);
-    f.focus({ preventScroll: true });
-    f.setSelectionRange(a + text.length, a + text.length);
-    onWrite(f);
-  }
-  function anotherQuestion() {
-    var d = dayOf(shownDay);
-    d.q = d.q || {};
-    d.q[hint.key] = (d.q[hint.key] || 0) + 1;
-    saveDay(d);
-    refresh();
-    drawHint();
   }
 
   // Tapping a sentence: what's in it, word by word.
@@ -1008,7 +1312,7 @@ window.RaumeStudy.journal = (function () {
     var en = (sheet.el.querySelector("[data-en]").value || "").trim();
     var same = JSON.stringify(f.s.jp) === JSON.stringify(r.jp);
     if (!same || (f.s.en || "") !== en) {
-      f.d.s[f.i] = { id: f.s.id, sec: f.s.sec, how: "own", jp: r.jp, en: en, parts: same ? f.s.parts : r.parts };
+      f.d.s[f.i] = Object.assign({}, f.s, { how: "own", jp: r.jp, en: en, parts: same ? f.s.parts : r.parts });
       saveDay(f.d);
     }
     editing = null;
@@ -1018,8 +1322,7 @@ window.RaumeStudy.journal = (function () {
 
   function onSheetInput(e) {
     var t = e.target;
-    if (t.matches("[data-jp]")) { previewEdit(); return; }
-    if (t.matches("[data-hint-q]") && hint) { hint.q = t.value; drawHintList(); }
+    if (t.matches("[data-jp]")) previewEdit();
   }
   function onSheetClick(e) {
     var t = e.target, el;
@@ -1028,8 +1331,6 @@ window.RaumeStudy.journal = (function () {
     if (t.closest("[data-edit-save]")) { if (editing) saveEdit(); return; }
     if ((el = t.closest("[data-edit]"))) { openEditor(el.dataset.edit); return; }
     if ((el = t.closest("[data-delete]"))) { remove(el.dataset.delete); return; }
-    if ((el = t.closest("[data-insert]")) && hint) { insert(el.dataset.insert); return; }
-    if (t.closest("[data-another]") && hint) { anotherQuestion(); return; }
   }
 
   // ---------------------------------------------------------------------
@@ -1044,6 +1345,11 @@ window.RaumeStudy.journal = (function () {
   }
   function wire(host) {
     host.addEventListener("input", function (e) { if (isShown() && e.target.matches && e.target.matches("[data-write]")) onWrite(e.target); });
+    host.addEventListener("change", function (e) {
+      if (!isShown() || !e.target.matches || !e.target.matches("[data-jr-count]")) return;
+      try { localStorage.setItem(COUNT_KEY, e.target.value); } catch (err) {}
+      refresh();
+    });
     host.addEventListener("compositionstart", function () { composing = true; });
     host.addEventListener("compositionend", function () {
       composing = false;
@@ -1063,7 +1369,6 @@ window.RaumeStudy.journal = (function () {
       var t = e.target, el;
       if (!t.closest) return;
       if ((el = t.closest("[data-add]"))) { addWritten(el.dataset.add); return; }
-      if ((el = t.closest("[data-hint]"))) { openHint(el.dataset.hint); return; }
       if ((el = t.closest(".jr-sent"))) { openSentence(el.dataset.sent); return; }
       if ((el = t.closest(".jr-day"))) { fromList = true; if (R.vocab && R.vocab.showNotesPage) R.vocab.showNotesPage({ noteId: "journal-" + el.dataset.day }); return; }
       if (t.closest("#jrBack")) {
@@ -1098,6 +1403,8 @@ window.RaumeStudy.journal = (function () {
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function () { book = null; bookKey = null; if (isShown()) refresh(); sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); });
   }
+  // The count changed on another device.
+  document.addEventListener("raume:prefs-applied", function () { if (isShown()) refresh(); });
   window.addEventListener("online", function () { sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); });
 
   return {
@@ -1107,8 +1414,8 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
-      J: J, QUESTIONS: QUESTIONS, PATTERNS: PATTERNS, questionFor: questionFor, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
-      resegment: resegment, editableText: editableText, statePast: statePast, verbForm: verbForm,
+      J: J, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
+      resegment: resegment, editableText: editableText, statePast: statePast,
       romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
     }
