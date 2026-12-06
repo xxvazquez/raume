@@ -126,8 +126,9 @@ and fixed glyphs keep their size, as iOS's do.
   sentence at a glance, and colour alone wasn't enough against Japanese text.
   It holds everywhere, with no exception -- tables, cards, games, the
   Journal, written notes and print. A set phrase stored as plain text
-  (そうですか, いいですね, a class row) still shows its closing か / ね / よ
-  after a です / ます form as a particle (`render.js` `finalParticles`).
+  (そうですか, いいですね, a class row) or my own writing (楽しかったよ,
+  そうだね) still shows its closing か / ね / よ as a particle (`render.js`
+  `finalParticles`).
 - An **English → Japanese** (kana / kanji) card swaps the answer line for the
   writing pad: a row of 36px `--group-ground` squares, one per character (the one being written
   ringed in the section tone, finished ones filled in Japanese type), over

@@ -689,11 +689,13 @@ async function main() {
     const e = particleCells.map(td => td.querySelector(".particle")).find(p => p && p.textContent === "へ");
     return wa && wa.dataset.r === "wa" && e && e.dataset.r === "e";
   })());
-  check("a set phrase's closing か / ね shows as a particle, every sentence end in a run, and nothing else does", (() => {
+  check("a sentence's closing か / ね / よ shows as a particle (polite or plain), every sentence end in a run, and nothing else does", (() => {
     const h = window.RaumeStudy.vocab.jpSegmentsHtml;
     return /そうです<span class="particle"[^>]*>か<\/span>/.test(h([{ text: "そうですか" }]))
       && (h([{ text: "そうですか。いいですね。" }]).match(/class="particle"/g) || []).length === 2
-      && !/particle/.test(h([{ text: "ありがとうございます" }])) && !/particle/.test(h([{ text: "かね" }]));
+      && !/particle/.test(h([{ text: "ありがとうございます" }])) && !/particle/.test(h([{ text: "かね" }]))
+      && /かった<span class="particle"[^>]*>よ<\/span>/.test(h([{ text: "楽しかったよ。" }])) && /だ<span class="particle"[^>]*>よね<\/span>/.test(h([{ text: "そうだよね" }]))
+      && !/particle/.test(h([{ text: "なんだか、" }]));
   })());
 
   check("section toggle is a real <button> (native keyboard activation)", document.querySelector(".section-toggle").tagName === "BUTTON");
@@ -1596,6 +1598,28 @@ async function main() {
     const loose = allCssRules.filter(r => r.selectorText && /:hover/.test(r.selectorText) && !gated(r)).map(r => r.selectorText);
     if (loose.length) console.log("    ungated :hover:", loose.slice(0, 5).join(" | "));
     return loose.length === 0;
+  })());
+  check("one button per job: every primary carries the shared one-action size (fc-btn-block), every Done is the shared done-btn (a confirm sheet's Done row aside), and no selector list sizes buttons by hand", (() => {
+    const jsFiles = [];
+    const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f); else if (f.endsWith(".js")) jsFiles.push(f);
+    });
+    walk(path.resolve("js"));
+    const bad = [];
+    jsFiles.forEach(f => {
+      const src = fs.readFileSync(f, "utf8");
+      (src.match(/["'][^"'\n]*\bfc-btn-primary\b[^"'\n]*["']/g) || [])
+        .filter(c => !/^["']\./.test(c) && !/\bfc-btn-block\b/.test(c)).forEach(c => bad.push(path.basename(f) + ": " + c));
+      (src.match(/<button[^>]*>Done<\/button>/g) || [])
+        .filter(b => !/\bdone-btn\b|\bios-confirm-cancel\b/.test(b)).forEach(b => bad.push(path.basename(f) + ": " + b));
+    });
+    if (bad.length) console.log("    stray buttons:", bad.slice(0, 4).join(" | "));
+    const sizeRules = allCssRules.filter(r => r.selectorText && /min-height:\s*40px/.test(r.style.cssText)
+      && /\.fc-btn/.test(r.selectorText) && r.selectorText.split(",").length > 2);
+    return bad.length === 0 && sizeRules.length === 0
+      && allCssRules.some(r => r.selectorText === ".fc-btn-block" && r.style.minHeight === "40px")
+      && allCssRules.some(r => r.selectorText === ".done-btn" && r.style.minHeight === "44px");
   })());
   check("clicking the Japanese word reveals its romaji (touch path) and toggles the pinned state", (() => {
     const jpword = saltRow.querySelector('td.jp .jpword[data-romaji]');

@@ -157,7 +157,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var PARTICLE_ROMAJI = {
     'は': 'wa', 'が': 'ga', 'を': 'o', 'に': 'ni', 'へ': 'e', 'で': 'de',
     'と': 'to', 'から': 'kara', 'まで': 'made', 'の': 'no', 'も': 'mo',
-    'か': 'ka', 'ね': 'ne', 'よ': 'yo', 'や': 'ya', 'わ': 'wa', 'ぞ': 'zo', 'な': 'na'
+    'か': 'ka', 'ね': 'ne', 'よ': 'yo', 'よね': 'yo ne', 'や': 'ya', 'わ': 'wa', 'ぞ': 'zo', 'な': 'na'
   };
   // A { p: "は" } segment is a grammatical particle -- rendered as its own
   // highlighted span (css/site.css .particle), never kana-decorated: it's a
@@ -182,16 +182,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return parts.length === 1 ? plain(seg.text) : parts.map(function (x) { return x.p ? jpSegments([x]) : plain(x.text); }).join('');
     }).join('');
   }
-  // Plain text → text and { p } pieces, each sentence-ending か / ね / よ
-  // after a です / ます form its own particle.
-  var FINAL_PARTICLE = /(です|ます|ません|でした|ました|ましょう|でしょう)([かねよ])(?=[。？！?!、\s]|$)/g;
+  // Plain text → text and { p } pieces, each sentence-ending particle its
+  // own: か after a です / ます form, ね / よ / よね after that or a plain
+  // ending (楽しかったよ, そうだね, 行かないね). Not か after だ / ない:
+  // なんだか is a word.
+  var FINAL_PARTICLE = /(です|ます|ません|でした|ました|ましょう|でしょう|かった|だ|ない)(か|よね|よ|ね)(?=[。？！?!、\s]|$)/g;
   function finalParticles(text) {
     var out = [], last = 0, m;
     FINAL_PARTICLE.lastIndex = 0;
     while ((m = FINAL_PARTICLE.exec(text))) {
+      if (m[2] === "か" && /^(かった|だ|ない)$/.test(m[1])) continue;
       var at = m.index + m[1].length;
       out.push({ text: text.slice(last, at) }, { p: m[2] });
-      last = at + 1;
+      last = at + m[2].length;
     }
     out.push({ text: text.slice(last) });
     return out.filter(function (x) { return x.p || x.text; });
