@@ -1450,13 +1450,14 @@ window.RaumeStudy.notes = (function () {
   function linkLine(line, idx, known) {
     // The line as units -- one per character of its own text, one per
     // ruby -- read without its spaces, since a lesson note spaces its
-    // phrases (ごちそうさま でした is one expression). Another element in
-    // the line (a bold particle) ends a word.
-    var units = [], cs = "", unitAt = [], first = [], last = [];
+    // phrases (ごちそうさま でした is one expression). A particle may only
+    // end a word (そうですか), never start or sit inside one (は｜し is not
+    // はし); any other element in the line ends a word.
+    var units = [], cs = "", unitAt = [], first = [], last = [], isP = [];
     function push(u, text) {
       units.push(u);
       for (var k = 0; k < text.length; k++) {
-        unitAt.push(units.length - 1); first.push(k === 0); last.push(k === text.length - 1);
+        unitAt.push(units.length - 1); first.push(k === 0); last.push(k === text.length - 1); isP.push(!!u.particle);
       }
       cs += text;
     }
@@ -1470,6 +1471,8 @@ window.RaumeStudy.notes = (function () {
         var base = Array.prototype.filter.call(n.childNodes, function (c) { return !(c.nodeType === 1 && /^(RT|RP)$/.test(c.tagName)); })
           .map(function (c) { return c.textContent; }).join("").replace(/\s+/g, "");
         push({ node: n, ruby: true }, base || "\u0000");
+      } else if (n.nodeType === 1 && n.classList.contains("particle") && n.textContent) {
+        push({ node: n, ruby: true, particle: true }, n.textContent);
       } else {
         push({ node: n, stop: true }, "\u0000");
       }
@@ -1485,6 +1488,7 @@ window.RaumeStudy.notes = (function () {
           // longer word or a name (たつ in たつおさん), unless a particle
           // follows (うちに).
           if (ids && len === 2 && KANA_ONLY.test(cs.substr(i, 2)) && /[\u3040-\u309f]/.test(cs.charAt(i + 2)) && LINK_PARTICLE_NEXT.indexOf(cs.charAt(i + 2)) === -1) ids = null;
+          for (var q = i; ids && q < i + len - 1; q++) if (isP[q]) ids = null;
           if (ids) { hit = ids; break; }
         }
       }

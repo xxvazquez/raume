@@ -3326,6 +3326,17 @@ async function main() {
       host.querySelectorAll(".rn")[1].remove();
       return ok && opens && closed;
     })());
+    check("a marked particle may end a linked word (そうですか) but never starts or sits inside one (は｜し is not はし)", (() => {
+      const spot4 = document.createElement("p");
+      host.appendChild(spot4);
+      nh.showLessonHtml('<html><head><meta name="raume-note" content="1"></head><body><article class="rn"><section class="rn-sec" data-tile="blue">' +
+        '<h2 class="rn-sec-head">Day</h2><div class="rn-st"><div class="rn-jp">そうです<span class="particle">か</span>。わたし<span class="particle">は</span>しごと</div></div></section></article></body></html>', spot4);
+      const note = host.querySelectorAll(".rn")[1];
+      const words = [...note.querySelectorAll(".nw")].map(w => w.textContent.replace(/\s+/g, ""));
+      const ok = words.includes("そうですか") && words.includes("しごと") && !words.some(w => /はし/.test(w)) && !!note.querySelector(".nw .particle");
+      note.remove();
+      return ok;
+    })());
     check("every speaker reads a clock time, minutes and an age with the counter's own reading (7じ しちじ, 4じ よじ, 20ぷん にじゅっぷん, 18さい じゅうはっさい)", (() => {
       const box = document.createElement("article");
       box.className = "rn";

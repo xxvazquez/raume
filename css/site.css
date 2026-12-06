@@ -5148,6 +5148,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     --ink: #1b1b1b; --ink-2: #333; --muted: #444; --romaji: #555; --faint: #666; --furigana: #767676;
     --line: #cfcfcf; --line-strong: #9a9a9a;
     --section: #555; --section-strong: #444;
+    --particle: #2f6fb0;
   }
   .masthead, .site-nav, .compact-title, .screen-title, .vocab-toolbar, .cat-heading, .table-index { display: none !important; }
   .app-frame { max-width: none; margin: 0; border: 0; border-radius: 0; }
