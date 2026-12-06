@@ -148,7 +148,8 @@ One search field for every section — Japanese, kana, romaji or English;
 - City and sight names, and foods the lists leave out, say plainly that
   they're **not on the JLPT lists** — topic words, never given a guessed level.
 - My own words, class tables included, take the level of the same word in
-  raume's tables.
+  raume's tables, and its grey note (*romantic*, *near you*) beside the
+  meaning.
 
 </details>
 

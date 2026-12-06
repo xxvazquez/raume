@@ -296,6 +296,22 @@ window.RaumeStudy.customVocab = (function () {
       return byReading[readingOf(jp || [])] || 0;
     };
   }
+  // A class word that is also one of raume's (written and read the same)
+  // takes that row's grey note ("romantic", "near you"): the class copy
+  // reads like raume's, and the meaning stays what I'd type.
+  function builtInNotes(all) {
+    var byWord = {};
+    all.forEach(function (t) {
+      if (t.__custom) return;
+      t.rows.forEach(function (row) {
+        if (row.__custom || !row.enNote) return;
+        var jp = row.type === "verb-pair" && row.forms ? row.forms[0].jp : row.jp;
+        var k = plainOf(jp || []) + "|" + readingOf(jp || []);
+        if (!(k in byWord)) byWord[k] = row.enNote;
+      });
+    });
+    return function (jp) { return byWord[plainOf(jp || []) + "|" + readingOf(jp || [])] || ""; };
+  }
   function readingOf(segs) { return segs.map(function (s) { return s.reading || s.text || ""; }).join(""); }
   function applyToDataset() {
     var data = window.RaumeStudy.data;
@@ -309,7 +325,7 @@ window.RaumeStudy.customVocab = (function () {
       }
     }
     var c = load();
-    var levelOf = builtInLevels(all);
+    var levelOf = builtInLevels(all), noteOf = builtInNotes(all);
     var customById = {};
     c.tables.slice().sort(bySort).forEach(function (t) {
       var obj = { id: t.id, title: t.title, category: t.category || DEFAULT_CATEGORY, rows: [], __custom: true };
@@ -332,6 +348,8 @@ window.RaumeStudy.customVocab = (function () {
         : { id: r.id, type: "word", jp: r.jp, romaji: r.romaji, english: r.english, __custom: true };
       var lv = levelOf(r.jp);
       if (lv) row.jlpt = lv;
+      var note = noteOf(r.jp);
+      if (note) row.enNote = note;
       target.rows.push(row);
       if (!target.__custom) target.__hasCustomRows = true;
     });
