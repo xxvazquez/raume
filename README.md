@@ -638,7 +638,7 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   shakes and adds a second.
 - The progress line has a segment a pair, the rounds set apart. A chip by the
   clock says how far ahead or behind my best I am.
-- Rounds of up to 6 pairs, with a break between them; **⏸** pauses. Two words
+- Rounds of up to 6 pairs, with a break between them; **⏸** pauses and **▶** resumes. Two words
   that share a meaning (やさしい, かんたん) never meet in one round.
 - The end card: my time, pairs, misses, and a pace medal — **gold** under 2s a
   pair, **silver** under 3s, **bronze** under 4s — with my last ten games on

@@ -44,7 +44,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var PRINT_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>';
   var EYE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 9S4.5 3.5 9 3.5 16.5 9 16.5 9 13.5 14.5 9 14.5 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg>';
   // Two bars: pause. A bare 32px glyph beside the clock, like ⋯.
-  var PAUSE_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3.5" width="3" height="11" rx="1"/><rect x="10.5" y="3.5" width="3" height="11" rx="1"/></svg>';
+  // Paused, the pause glyph becomes play (css/site.css, by the board's
+  // fc-mt-paused), the way a player's button does.
+  var PAUSE_ICON = '<svg class="pi-pause" viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3.5" width="3" height="11" rx="1"/><rect x="10.5" y="3.5" width="3" height="11" rx="1"/></svg>' +
+    '<svg class="pi-play" viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.9v10.2a1 1 0 0 0 1.5.86l8.3-5.1a1 1 0 0 0 0-1.72L7 3.04a1 1 0 0 0-1.5.86z"/></svg>';
   var HINT_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5a4.5 4.5 0 0 0-2.5 8.25c.4.28.6.7.6 1.15v.6h4v-.6c0-.45.2-.87.6-1.15A4.5 4.5 0 0 0 9 2.5Z"/><path d="M7 15h4M7.5 13.4h3"/></svg>';
   var RESET_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M14.5 3v4h-4"/></svg>';
   // Same ⋯ glyph as a reference table's overflow menu (js/vocab/render.js's
@@ -1062,14 +1065,30 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // Pausing covers the board (no studying the tiles on a stopped clock)
   // and brings the card; Resume takes it away with the board as it was.
+  // The toolbar's button, now play, resumes as well (pauseLabel).
   function showPauseCard(boardEl, line, handlers) {
     boardEl.classList.add("fc-mt-paused");
     boardEl.insertAdjacentHTML("beforeend", pauseCardHtml(line));
-    document.getElementById("fcPauseResume").addEventListener("click", handlers.resume);
-    document.getElementById("fcPauseRestart").addEventListener("click", handlers.restart);
-    document.getElementById("fcPauseEnd").addEventListener("click", handlers.end);
+    pauseLabel(true);
+    [["fcPauseResume", handlers.resume], ["fcPauseRestart", handlers.restart], ["fcPauseEnd", handlers.end]].forEach(function (b) {
+      document.getElementById(b[0]).addEventListener("click", function () { pauseLabel(false); b[1](); });
+    });
   }
+  function pauseLabel(paused) {
+    var pb = document.getElementById("fcMtPause");
+    if (!pb) return;
+    pb.setAttribute("aria-label", paused ? "Resume" : "Pause");
+    if (paused) pb.disabled = false;
+  }
+  // A tap on the play glyph is Resume; the game's own pause handler never sees it.
+  document.addEventListener("click", function (e) {
+    var pb = e.target.closest && e.target.closest("#fcMtPause"), resume = pb && document.getElementById("fcPauseResume");
+    if (!resume) return;
+    e.stopImmediatePropagation();
+    resume.click();
+  }, true);
   function hidePauseCard(boardEl) {
+    pauseLabel(false);
     boardEl.classList.remove("fc-mt-paused");
     var card = boardEl.querySelector(".fc-mt-pause");
     if (card) card.remove();

@@ -2467,7 +2467,7 @@ async function main() {
 
   console.log("Customise page: reordering tables and categories");
   czq(".cz-edit").click();
-  check("Edit shows the grips and reads Done; rows stop opening", czq(".cz-edit").textContent === "Done"
+  check("Edit shows the grips and reads Done (the shared Done button); rows stop opening", czq(".cz-edit").textContent === "Done" && czq(".cz-edit").classList.contains("done-btn")
     && !czq('[data-go="table"]') && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === czRows.length);
   const foodGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === "Food & Kitchen");
   // One reorder control, as in iOS edit mode: the grip, which also moves its
@@ -6434,6 +6434,9 @@ async function main() {
       mtClock() === c1 && board.classList.contains("fc-mt-paused") && !!board.querySelector(".fc-mt-pause")
       && window.getComputedStyle(board.querySelector(".fc-mt-cols")).display === "none"
       && !!document.getElementById("fcPauseResume") && !!document.getElementById("fcPauseRestart") && !!document.getElementById("fcPauseEnd"));
+    const pb = document.getElementById("fcMtPause");
+    check("paused, the toolbar's ⏸ turns ▶ (Resume), live, and tapping it resumes", pb.getAttribute("aria-label") === "Resume" && !pb.disabled
+      && (() => { pb.click(); const ok = !board.classList.contains("fc-mt-paused") && pb.getAttribute("aria-label") === "Pause"; pb.click(); return ok && board.classList.contains("fc-mt-paused"); })());
     document.getElementById("fcPauseResume").click();
     check("Resume brings the same board back, the pair already cleared still cleared",
       !board.classList.contains("fc-mt-paused") && !board.querySelector(".fc-mt-pause") && mtTile("l", 0).disabled);
