@@ -1415,9 +1415,9 @@ window.RaumeStudy.notes = (function () {
   // element's own text and ruby are read as one line, so a word split by
   // its furigana (<ruby>高<rt>たか</rt></ruby>い) still matches; a word never
   // spans two elements.
-  function linkWords(root) {
+  function linkWords(root, idx) {
     if (!root) return;
-    var idx = linkIndex();
+    idx = idx || linkIndex();
     if (!idx.longest) return;
     var v = vocab(), known = v.knownWordTest ? v.knownWordTest() : function () { return false; };
     var parents = [], seen = new Set();
@@ -2294,6 +2294,12 @@ window.RaumeStudy.notes = (function () {
 
   return {
     render: render,
+    // The Journal underlines its questions' words the same way: each
+    // element of `els`, one index for them all.
+    linkWordsIn: function (els) {
+      var idx = linkIndex();
+      Array.prototype.forEach.call(els, function (el) { linkWords(el, idx); });
+    },
     __testHooks: {
       writtenHtml: writtenHtml,
       cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,

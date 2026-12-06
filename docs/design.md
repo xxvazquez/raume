@@ -1316,7 +1316,8 @@ and Help.
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then one white card per question,
   `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
-  with furigana, particles bold blue, English in grey, no label), my
+  with furigana, particles bold blue, English in grey, no label; its
+  words linked with the notes' dotted underline and popover), my
   sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —

@@ -401,7 +401,10 @@ read again from the tables.
   on every device, nothing stored. `raume-journal-count` (1–5, default 3, a
   synced preference) shows the first N, starting one further on each time
   round so every question gets its turn; an answered one stays shown. The flashcards smoke test checks every
-  kanji has a reading and stroke data.
+  kanji has a reading and stroke data. After every draw the questions'
+  words are underlined by Notes' own `notes.linkWordsIn` (one index for
+  all of them), so a tap opens the notes' word popover; my sentences and
+  fields are never linked.
 - **My own text**: `resegment(oldSegs, text)` keeps every old segment
   outside the changed stretch, reads the rest against a map of every table
   word and verb / adjective form under its kanji and its kana (longest

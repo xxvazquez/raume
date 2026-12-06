@@ -3491,6 +3491,15 @@ async function main() {
         && items.length === 5 && items.filter(b => b.getAttribute("aria-checked") === "true").map(b => b.dataset.jrCount).join() === "3"
         && !page.querySelector("select, .jr-count");
     })());
+    check("a question's words are linked as a note's: a tap opens the word popover with Open in Vocabulary; the fields stay plain", (() => {
+      const w = page.querySelector(".jr-q-jp .nw[data-ids]");
+      if (!w || page.querySelector(".jr-field .nw, [data-write] .nw")) return false;
+      w.click();
+      const pop = document.querySelector(".nw-pop");
+      const ok = !!pop && !!pop.querySelector(".nw-open[data-open][data-table]");
+      document.body.click();
+      return ok && !document.querySelector(".nw-pop");
+    })());
 
     // The bank: hundreds of N5 questions, standard spelling, every kanji read.
     const strokes = window.RaumeStudy.data.kanjiStrokes;

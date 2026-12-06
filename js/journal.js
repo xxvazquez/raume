@@ -1120,7 +1120,7 @@ window.RaumeStudy.journal = (function () {
     host.classList.add("journal-on");
     host.classList.toggle("notes-reading", pushed);
     host.innerHTML = '<div class="notes-wrap jr-wrap">' + pageHtml() + "</div>";
-    fitFields();
+    drawn();
     if (!wired) { wire(host); wired = true; }
     sync().then(function (fresh) { if (fresh && isShown()) refresh(); });
   }
@@ -1137,7 +1137,7 @@ window.RaumeStudy.journal = (function () {
     var keep = focusKey || (active && active.dataset && active.dataset.write);
     var caret = !focusKey && keep ? [active.selectionStart, active.selectionEnd] : null;
     hostEl.innerHTML = '<div class="notes-wrap jr-wrap">' + pageHtml() + "</div>";
-    fitFields();
+    drawn();
     window.scrollTo(0, y);
     var f = keep && hostEl.querySelector('[data-write="' + keep + '"]');
     if (!f) return;
@@ -1149,6 +1149,14 @@ window.RaumeStudy.journal = (function () {
   function fit(f) {
     f.rows = 1;
     while (f.scrollHeight > f.clientHeight + 1 && f.rows < 12) f.rows++;
+  }
+  // After each draw: the fields fit what I wrote, and the questions' words
+  // are underlined as a note's are (Notes' own linkWords and popover; my
+  // own sentences stay plain).
+  function drawn() {
+    fitFields();
+    var notes = window.RaumeStudy.notes;
+    if (notes && notes.linkWordsIn) notes.linkWordsIn(hostEl.querySelectorAll(".jr-q-jp"));
   }
   function fitFields() { if (hostEl) Array.prototype.forEach.call(hostEl.querySelectorAll(".jr-field"), fit); }
   function leave(host) { if (host) host.classList.remove("journal-on"); }
