@@ -7284,12 +7284,14 @@ button.fc-done-tile:active { opacity: .7; }
 /* The Practice entry screen (signed out) and the password-recovery landing:
    one column -- the title, a line, the fields as an inset-grouped card, the
    filled action, then quiet links. On a phone it's the screen, its large
-   title leading; wider, it's a sign-in screen centred on one axis with the
-   nav and its links, as an iPad sign-in is. */
+   title leading; once the window is wider than the column, it's a sign-in
+   screen centred on one axis with its links, as an iPad sign-in is -- a
+   lead-aligned 400px column would leave the other half empty. The guest
+   link sits 8px under Forgot password: their tap padding already parts them. */
 .fc-entry { max-width: 400px; }
 .fc-entry .fc-lede { margin-bottom: 16px; }
-.fc-entry-guest { margin-top: 24px; text-align: center; }
-@media (min-width: 641px) {
+.fc-entry-guest { margin-top: 8px; text-align: center; }
+@media (min-width: 481px) {
   .fc-entry { margin: 24px auto 0; }
   .fc-entry h1, .fc-entry .fc-lede { text-align: center; }
 }
