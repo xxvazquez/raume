@@ -390,7 +390,9 @@ read again from the tables.
 
 - **Questions**: `BANK`, by N5 pattern (`past`, `habit`, `adjPast`,
   `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
-  written as `漢字(よみ)` in standard spelling; an id is pattern + place
+  written as `漢字(よみ)` with each particle as `{は}` (drawn bold blue), in
+  standard spelling and open questions that ask for a sentence, not a
+  yes or no; an id is pattern + place
   (`past12`), so lines are only ever added at the end of a list. `dealt(day)`
   gives a day's five: one fixed order of the bank (a seeded shuffle, laid
   out so a day's five differ in pattern and, where possible, topic), a day's
