@@ -2729,16 +2729,19 @@ async function main() {
         && JSON.parse(window.localStorage.getItem("raume-import-flags") || "[]").length === 2);
       if (sheet) document.getElementById("iosConfirmCancel").click();
       const list = () => czq(".cv-differ-list");
-      check("...and lists them under Import, each saying what differs, with Use raume's, and Use raume's for all",
-        !!list() && list().querySelectorAll(".cv-differ-row").length === 2 && /raume writes it エビ/.test(list().textContent)
-        && /raume’s English: toilet/.test(list().textContent) && !!czq(".cv-use-raume-all"));
+      check("...and lists them under Import as rows saying what differs, with Use raume's for 2 words and Keep mine as action rows",
+        !!list() && list().querySelectorAll(".cv-owned-row").length === 2 && /raume writes it エビ/.test(list().textContent)
+        && /raume’s English: toilet/.test(list().textContent) && /Use raume’s for 2 words/.test((czq(".cv-use-raume-all.set-action") || {}).textContent) && !!czq(".cv-keep-mine.set-action"));
       const ebi = added.find(r => r.romaji === "ebi");
-      czq('.cv-use-raume[data-row="' + ebi.id + '"]').click();
-      check("...Use raume's gives the word raume's spelling, keeps it, and takes it off the list",
-        cvNs.customRows().find(r => r.id === ebi.id).jp.map(x => x.text).join("") === "エビ"
-        && list().querySelectorAll(".cv-differ-row").length === 1);
+      czq('.cv-differ-list [data-go="word"][data-id="' + ebi.id + '"]').click();
+      check("...a flagged word's edit screen says what differs and offers Use raume's",
+        czScreen() === "word" && /raume writes it エビ/.test((czq(".cv-differ-foot") || {}).textContent) && !!czq(".cv-use-raume.set-action"));
+      czq(".cv-use-raume").click();
+      check("...Use raume's gives the word raume's spelling, keeps it, goes back and takes it off the list",
+        czScreen() === "import" && cvNs.customRows().find(r => r.id === ebi.id).jp.map(x => x.text).join("") === "エビ"
+        && list().querySelectorAll(".cv-owned-row").length === 1);
       const toilet = added.find(r => r.romaji === "toire");
-      czq('.cv-differ-row [data-go="word"][data-id="' + toilet.id + '"]').click();
+      czq('.cv-differ-list [data-go="word"][data-id="' + toilet.id + '"]').click();
       check("...a flagged word opens its edit screen, and saving raume's wording clears the list", (() => {
         if (czScreen() !== "word") return false;
         czq(".cv-word-input").value = "トイレ, toire, toilet";

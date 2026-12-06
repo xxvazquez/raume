@@ -332,6 +332,9 @@ window.RaumeStudy.customize = (function () {
     if (kept.length !== cvDiffer.length) { cvDiffer = kept; saveDiffer(); }
     return out;
   }
+  // A row each, like My words: the word, its romaji and what differs; it
+  // opens the edit screen, which offers Use raume's. Under the card, one
+  // action row each for the whole list.
   function differHtml() {
     var list = differRows();
     if (!list.length) return "";
@@ -339,22 +342,21 @@ window.RaumeStudy.customize = (function () {
     return '<h3 class="help-head">' + countLabel(list.length, "word doesn’t", "words don’t") + " match raume’s tables</h3>" +
       '<ul class="help-card cv-owned-list cv-differ-list">' + list.map(function (d) {
         var r = d.row;
-        return '<li class="cv-owned-row cv-differ-row">' +
+        return '<li class="cv-owned-row">' +
           '<button type="button" class="cv-owned-open" data-go="word" data-id="' + esc(r.id) + '">' +
           '<span class="cv-owned-main"><span class="cv-owned-jp jpword" lang="ja">' + V().jpGroupedHtml(r.jp || [], { plain: true }) + "</span>" +
           '<span class="cv-owned-ro">' + esc(r.romaji) + "</span></span>" +
-          '<span class="cv-owned-en"><span class="cv-differ-what">' + esc(d.notes.join("; ")) + "</span></span></button>" +
-          (d.notes.twin ? '<button type="button" class="list-action cv-use-raume" data-row="' + esc(r.id) + '">Use raume’s</button>' : "") +
-          // The chevron stays at the trailing edge, after Use raume's; it opens the word too.
-          '<button type="button" class="cv-differ-chev" data-go="word" data-id="' + esc(r.id) + '" tabindex="-1" aria-hidden="true">' + CHEV + "</button>" +
-          "</li>";
-      }).join("") +
-      // One row closes the list: raume's wording for every word it can fix,
-      // or Keep mine -- the words stay as they are and the list empties.
-      '<li class="cv-owned-row cv-differ-all">' +
-      (fixable > 1 ? '<button type="button" class="list-action cv-use-raume-all">Use raume’s for all ' + fixable + "</button>" : "") +
-      '<button type="button" class="list-action cv-keep-mine">Keep mine</button></li>' +
-      "</ul>";
+          '<span class="cv-owned-en cv-differ-what">' + esc(d.notes.join("; ")) + "</span>" + CHEV + "</button></li>";
+      }).join("") + "</ul>" +
+      '<div class="help-card set-card-actions cz-card">' +
+      (fixable ? '<button type="button" class="set-row set-action cv-use-raume-all">Use raume’s for ' + countLabel(fixable, "word", "words") + "</button>" : "") +
+      '<button type="button" class="set-row set-action cv-keep-mine">Keep mine</button></div>';
+  }
+  // The edit screen of a word on that list: what differs, under the field.
+  function differOf(id) {
+    var hit = null;
+    differRows().forEach(function (d) { if (d.row.id === id) hit = d; });
+    return hit;
   }
   function useRaume(ids) {
     var byId = {};
@@ -414,13 +416,17 @@ window.RaumeStudy.customize = (function () {
         : "");
   }
   function wordHtml(hit) {
+    var differ = cvDiffer.indexOf(hit.row.id) !== -1 ? differOf(hit.row.id) : null;
     return chromeHtml("Edit word") +
       '<div class="cv-card">' +
       '<label class="cv-field"><span>Word</span>' +
       '<input type="text" class="cv-edit-input cv-word-input" data-row="' + esc(hit.row.id) + '" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rowText(hit.row)) + '"></label>' +
       (cvEditError ? '<div class="cv-preview cv-preview-bad">' + esc(cvEditError) + "</div>" : "") +
       '<div class="cv-add-actions"><button type="button" class="cv-btn cv-edit-save" data-row="' + esc(hit.row.id) + '">Save</button></div></div>' +
-      '<div class="help-card set-card-actions cz-card"><button type="button" class="set-row set-action cz-danger cv-del-word" data-row="' + esc(hit.row.id) + '">Delete word</button></div>';
+      (differ ? '<p class="list-foot cv-differ-foot">Doesn’t match raume’s tables: <span class="cv-differ-what">' + esc(differ.notes.join("; ")) + "</span></p>" : "") +
+      '<div class="help-card set-card-actions cz-card">' +
+      (differ && differ.notes.twin ? '<button type="button" class="set-row set-action cv-use-raume" data-row="' + esc(hit.row.id) + '">Use raume’s</button>' : "") +
+      '<button type="button" class="set-row set-action cz-danger cv-del-word" data-row="' + esc(hit.row.id) + '">Delete word</button></div>';
   }
 
   // Category: where a table of mine shows up -- a pop-up row of the
@@ -1030,7 +1036,7 @@ window.RaumeStudy.customize = (function () {
       if (t.closest(".cv-new-btn")) { createTable(host); return; }
       if (t.closest(".cv-import-btn")) { runImport(host); return; }
       var useOne = t.closest(".cv-use-raume");
-      if (useOne) { useRaume([useOne.dataset.row]); return; }
+      if (useOne) { useRaume([useOne.dataset.row]); pop(); return; }
       if (t.closest(".cv-use-raume-all")) { useRaume(cvDiffer.slice()); return; }
       if (t.closest(".cv-keep-mine")) { cvDiffer = []; saveDiffer(); render(host); return; }
       var editSave = t.closest(".cv-edit-save");

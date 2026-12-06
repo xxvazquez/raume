@@ -253,11 +253,12 @@ flowchart LR
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customize › Import still adds those rows, then says
-  so in a notice and lists them under Import with what differs: a row opens
-  its edit screen, **Use raume's** (`customVocab.builtInAsParsed` through
-  `updateRow`, id and progress kept) takes raume's spelling, romaji and
-  English; **Keep mine** empties the list and leaves the words as they
-  are. The list is re-checked on every render and its row ids kept in
+  so in a notice and lists them under Import with what differs. A row opens
+  its edit screen, which says what differs and offers **Use raume's**
+  (`customVocab.builtInAsParsed` through `updateRow`, id and progress kept:
+  raume's spelling, romaji and English); under the list, action rows apply
+  it to every word or **Keep mine** empties the list and leaves the words
+  as they are. The list is re-checked on every render and its row ids kept in
   `raume-import-flags` (browser-local) until each word matches or is kept.
   `node scripts/check-import.js <file>` runs the same check on an import
   file before it goes in (exit 1 on any difference).
