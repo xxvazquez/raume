@@ -1748,8 +1748,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-toolbar > .jr-seg { flex: none; margin: 4px auto 4px 0; } /* 44pt, the row's height alone or wrapped */
 .notes-toolbar > .notes-search { flex: 1 1 200px; margin: 0; }
 .notes-toolbar > .notes-filter, .notes-toolbar > .notes-add { flex: none; }
-/* Journal's questions-a-day pull-down: the toolbar word, the picker over it. */
-.notes-toolbar > .jr-count { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.notes-toolbar > .jr-menu { flex: none; }
 @media (max-width: 640px) { .notes-toolbar > .notes-search { order: 1; flex-basis: 100%; } }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; }
 .notes-add svg { display: block; }

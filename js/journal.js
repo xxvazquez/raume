@@ -1082,14 +1082,19 @@ window.RaumeStudy.journal = (function () {
       '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="lessons">Lessons</button>' +
       '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="journal">Journal</button></div>';
   }
-  // How many questions a day: a pull-down at the toolbar's trailing end (the
-  // native picker laid over it), synced like my other preferences.
-  function questionsLabel(n) { return n + " question" + (n === 1 ? "" : "s"); }
+  // How many questions a day: the toolbar's ⋯ menu, raume's own (a grey
+  // header over ticked rows, as a note's Mark as), synced like my other
+  // preferences.
+  var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
+  var CHECK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
   function countHtml() {
-    var n = count(), opts = "";
-    for (var i = 1; i <= PER_DAY; i++) opts += '<option value="' + i + '"' + (i === n ? " selected" : "") + ">" + questionsLabel(i) + " a day</option>";
-    return '<label class="fc-titlebar-btn jr-count"><span>' + questionsLabel(n) + "</span>" + (shared.chevron ? shared.chevron("updown", "fc-xw-updown") : "") +
-      '<select class="fc-xw-pick-select" data-jr-count aria-label="Questions a day">' + opts + "</select></label>";
+    var n = count(), items = "";
+    for (var i = 1; i <= PER_DAY; i++) {
+      items += '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="' + (i === n) + '" data-jr-count="' + i + '">' +
+        '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + i + " question" + (i === 1 ? "" : "s") + "</span></button>";
+    }
+    return '<div class="section-menu notes-menu jr-menu"><button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Journal options">' + MENU_ICON + "</button>" +
+      '<div class="section-menu-list" role="menu" hidden><p class="notes-menu-head" role="presentation">Questions a day</p>' + items + "</div></div>";
   }
   function pageHtml() {
     var d = dayOf(shownDay);
@@ -1345,11 +1350,6 @@ window.RaumeStudy.journal = (function () {
   }
   function wire(host) {
     host.addEventListener("input", function (e) { if (isShown() && e.target.matches && e.target.matches("[data-write]")) onWrite(e.target); });
-    host.addEventListener("change", function (e) {
-      if (!isShown() || !e.target.matches || !e.target.matches("[data-jr-count]")) return;
-      try { localStorage.setItem(COUNT_KEY, e.target.value); } catch (err) {}
-      refresh();
-    });
     host.addEventListener("compositionstart", function () { composing = true; });
     host.addEventListener("compositionend", function () {
       composing = false;
@@ -1369,6 +1369,11 @@ window.RaumeStudy.journal = (function () {
       var t = e.target, el;
       if (!t.closest) return;
       if ((el = t.closest("[data-add]"))) { addWritten(el.dataset.add); return; }
+      if ((el = t.closest("[data-jr-count]"))) {
+        try { localStorage.setItem(COUNT_KEY, el.dataset.jrCount); } catch (err) {}
+        refresh();
+        return;
+      }
       if ((el = t.closest(".jr-sent"))) { openSentence(el.dataset.sent); return; }
       if ((el = t.closest(".jr-day"))) { fromList = true; if (R.vocab && R.vocab.showNotesPage) R.vocab.showNotesPage({ noteId: "journal-" + el.dataset.day }); return; }
       if (t.closest("#jrBack")) {

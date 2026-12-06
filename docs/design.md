@@ -1302,8 +1302,8 @@ and Help.
   and last the field, like a message field: a `--group-ground` rounded rectangle
   (18px radius, 17px Japanese, growing a row at a time) and a round tinted
   Add (↑, grey while empty). The toolbar's trailing end holds the
-  questions-a-day pull-down: "3 questions ⌃⌄" as a tinted toolbar word, the
-  native picker laid over it. Words in
+  Notes reader's ⋯ menu: a "Questions a day" header over five ticked
+  rows (1-5 questions). Words in
   this entry is one quiet grey disclosure row at the foot (count, chevron
   turning); past days are the notes list's card of rows. Every sheet is the
   kanji sheet (bottom sheet on a phone; the edit form from the top, like

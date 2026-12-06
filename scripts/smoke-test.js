@@ -3389,9 +3389,12 @@ async function main() {
       && cards().length === 3 && cards().every(c => c.firstElementChild.matches(".jr-q") && c.querySelector(".jr-q ruby") && c.querySelector("[data-write]") && c.querySelector("[data-add]").disabled)
       && !page.querySelector(".jr-sec, .jr-q-label, [data-hint]") && !/Today’s question/.test(page.textContent)
       && !page.querySelector(".jr-sent") && !page.querySelector(".jr-words") && page.querySelectorAll("[style]").length === 0);
-    check("the questions-a-day pull-down sits in the toolbar row beside Lessons | Journal, 3 to start", (() => {
-      const sel = page.querySelector(".notes-toolbar > .jr-count select[data-jr-count]");
-      return !!sel && sel.value === "3" && sel.options.length === 5 && /3 questions/.test(page.querySelector(".jr-count").textContent);
+    check("questions a day is raume's ⋯ menu at the toolbar row's end: a header over five ticked rows, 3 to start", (() => {
+      const m = page.querySelector(".notes-toolbar > .section-menu.jr-menu");
+      const items = m ? [...m.querySelectorAll(".section-menu-list > .filter-menu-item[role=menuitemradio]")] : [];
+      return !!m && !!m.querySelector(".section-menu-btn[aria-label]") && m.querySelector(".notes-menu-head").textContent === "Questions a day"
+        && items.length === 5 && items.filter(b => b.getAttribute("aria-checked") === "true").map(b => b.dataset.jrCount).join() === "3"
+        && !page.querySelector("select, .jr-count");
     })());
 
     // The bank: hundreds of N5 questions, standard spelling, every kanji read.
@@ -3479,7 +3482,7 @@ async function main() {
     check("two sentences written at once (one per line) become two rows", card(k1).querySelectorAll(".jr-sent").length === 2);
 
     // How many questions: the pull-down; an answered question never hides.
-    const pick = n => { const sel = page.querySelector("[data-jr-count]"); sel.value = String(n); sel.dispatchEvent(new window.Event("change", { bubbles: true })); };
+    const pick = n => page.querySelector(`[data-jr-count="${n}"]`).click();
     pick(5);
     check("choosing 5 shows five questions, kept as a synced preference", cards().length === 5 && window.localStorage.getItem("raume-journal-count") === "5"
       && window.RaumeStudy.flashcards.dataOps.SYNCED_PREFS.includes("raume-journal-count"));
@@ -3497,7 +3500,7 @@ async function main() {
     J.reset();
     window.RaumeStudy.journal.render(page, { day: "2026-11-01" });
     check("an old entry still opens: its sentences in their sections' order, one card each, no question over them", cards().length === 2
-      && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, .jr-count"));
+      && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, .jr-menu"));
     delete oldBook.days["2026-11-01"];
     window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
     J.reset();
