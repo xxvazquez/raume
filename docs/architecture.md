@@ -256,8 +256,9 @@ flowchart LR
   so in a notice and lists them under Import with what differs: a row opens
   its edit screen, **Use raume's** (`customVocab.builtInAsParsed` through
   `updateRow`, id and progress kept) takes raume's spelling, romaji and
-  English. The list is re-checked on every render and its row ids kept in
-  `raume-import-flags` (browser-local) until each word matches.
+  English; **Keep mine** empties the list and leaves the words as they
+  are. The list is re-checked on every render and its row ids kept in
+  `raume-import-flags` (browser-local) until each word matches or is kept.
   `node scripts/check-import.js <file>` runs the same check on an import
   file before it goes in (exit 1 on any difference).
 - **One word, one schedule.** Twins (active cards with the same `wordKey`

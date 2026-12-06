@@ -2960,7 +2960,9 @@ body.tpick-open { overflow: hidden; }
   .cv-differ-row .cv-owned-open:active { background: transparent; }
   .cv-differ-row:has(.cv-owned-open:active, .cv-differ-chev:active) { background: var(--row-hover); }
 }
-.cv-differ-all > .list-action { margin: 0; padding: 0 16px; }
+.cv-differ-all { display: flex; justify-content: space-between; gap: 16px; padding: 0 var(--row-pad); }
+.cv-differ-all > .list-action { margin-block: 0; }
+.cv-differ-all > .cv-keep-mine { margin-left: auto; }
 .cv-differ-what { color: var(--wrong-strong); }
 /* The text field inside a row: a table's Name, a word search's reading,
    a word's edit field. */

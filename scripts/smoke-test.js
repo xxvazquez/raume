@@ -2746,7 +2746,17 @@ async function main() {
         if (czScreen() !== "import") czBack();
         return czScreen() === "import" && !list() && !window.localStorage.getItem("raume-import-flags");
       })());
-      cvNs.deleteRows(added.map(r => r.id));
+      czq(".cv-import-text").value = "茄(な)子(す)\tnasu\tegg plant";
+      czq(".cv-import-btn").click();
+      const odd = cvNs.customRows().filter(r => before.indexOf(r.id) === -1 && added.every(a => a.id !== r.id));
+      if (document.querySelector(".ios-confirm")) document.getElementById("iosConfirmCancel").click();
+      check("...Keep mine leaves a flagged word as it is and empties the list", (() => {
+        if (!list() || !czq(".cv-keep-mine")) return false;
+        czq(".cv-keep-mine").click();
+        return !list() && !window.localStorage.getItem("raume-import-flags")
+          && odd.length === 1 && cvNs.customRows().some(r => r.id === odd[0].id && r.english === "egg plant");
+      })());
+      cvNs.deleteRows(added.concat(odd).map(r => r.id));
     }
     czOpen();
     czGo("words");

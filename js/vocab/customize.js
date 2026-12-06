@@ -306,7 +306,7 @@ window.RaumeStudy.customize = (function () {
     return chromeHtml("Import a list", {
       info: infoButtonHtml("import", cvInfoImportOpen, "Import format"),
       infoPanel: infoPanelHtml("import", cvInfoImportOpen,
-        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated or romanised differently from raume’s own rows go in, and are listed below with <b>Use raume’s</b> until they match.</p>')
+        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated or romanised differently from raume’s own rows go in, and are listed below until each is fixed or kept.</p>')
     }) +
       '<div class="cv-card">' + targetButton("import", "Into table") +
       '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,aubergine&#10;食(た)べ物(もの),tabemono,food&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
@@ -326,7 +326,9 @@ window.RaumeStudy.customize = (function () {
     }));
     var out = rows.map(function (r, i) { return { row: r, notes: notes[i] }; }).filter(function (d) { return d.notes.length; });
     var still = out.map(function (d) { return d.row.id; });
-    var kept = cvDiffer.filter(function (id) { return !byId[id] || still.indexOf(id) !== -1; });
+    // A missing row was deleted -- unless no rows have loaded yet.
+    var loaded = rows.length || cv().customRows().length;
+    var kept = cvDiffer.filter(function (id) { return byId[id] ? still.indexOf(id) !== -1 : !loaded; });
     if (kept.length !== cvDiffer.length) { cvDiffer = kept; saveDiffer(); }
     return out;
   }
@@ -347,7 +349,11 @@ window.RaumeStudy.customize = (function () {
           '<button type="button" class="cv-differ-chev" data-go="word" data-id="' + esc(r.id) + '" tabindex="-1" aria-hidden="true">' + CHEV + "</button>" +
           "</li>";
       }).join("") +
-      (fixable > 1 ? '<li class="cv-owned-row cv-differ-all"><button type="button" class="list-action cv-use-raume-all">Use raume’s for all ' + fixable + "</button></li>" : "") +
+      // One row closes the list: raume's wording for every word it can fix,
+      // or Keep mine -- the words stay as they are and the list empties.
+      '<li class="cv-owned-row cv-differ-all">' +
+      (fixable > 1 ? '<button type="button" class="list-action cv-use-raume-all">Use raume’s for all ' + fixable + "</button>" : "") +
+      '<button type="button" class="list-action cv-keep-mine">Keep mine</button></li>' +
       "</ul>";
   }
   function useRaume(ids) {
@@ -961,7 +967,7 @@ window.RaumeStudy.customize = (function () {
     var n = differRows().length;
     if (n) {
       shared.notice(countLabel(n, "word doesn’t", "words don’t") + " match raume’s tables",
-        "They’re in the table, listed under Import with what differs. Use raume’s fixes one to raume’s spelling, romaji and English; tap a word to edit it.");
+        "They’re added, and listed under Import with what differs. Use raume’s takes raume’s spelling, romaji and English; tap a word to edit it, or Keep mine to leave them as they are.");
     }
   }
   function flashHtml(scope) {
@@ -1026,6 +1032,7 @@ window.RaumeStudy.customize = (function () {
       var useOne = t.closest(".cv-use-raume");
       if (useOne) { useRaume([useOne.dataset.row]); return; }
       if (t.closest(".cv-use-raume-all")) { useRaume(cvDiffer.slice()); return; }
+      if (t.closest(".cv-keep-mine")) { cvDiffer = []; saveDiffer(); render(host); return; }
       var editSave = t.closest(".cv-edit-save");
       if (editSave) { saveEdit(host, editSave.dataset.row); return; }
       var delRow = t.closest(".cv-del-row");
