@@ -803,7 +803,8 @@ and Help.
   English under them, then Notes / Pattern / Particles / Forms, each a
   `--faint` micro heading over a hairline. Forms is a grid: polite beside
   plain, a tense a row (now, negative, past, past neg.), the て-form last
-  across both; a form never wraps (a step smaller, then polite stacked
+  across both; each column's shared stem in ink and its endings in the
+  tint (`.vf-end`, the same as Verb form's grid); a form never wraps (a step smaller, then polite stacked
   over plain, if a long one doesn't fit). A bottom sheet on a phone
   (scrim, grabber); on a wider window a 420px panel beside the table card,
   top level with its row (over the card's trailing edge when there's no
@@ -1954,9 +1955,13 @@ what each particle does there, in the particle blue, bold (は the topic ·
 verb's blank as that circle made long — a rounded rectangle a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
 **always in the same places**: present on top, past below, the negative on
-the right — the grid itself teaches the pattern, so it stays 2 × 2 on the
-narrowest iPhone too (the forms drop to 15px there; Listening's own grid
-stacks). A closing 。 never starts a line: it holds on to the blank before
+the right, named by grey axis labels (Do · Don't over the columns, Now ·
+Past beside the rows, the word panel's Forms header voice). Each form's
+stem stays ink and its ending takes the tint (`.vf-end`, shared with the
+word panel's Forms; an answered tile's state colour wins); a long form
+wraps only between the two. The grid itself teaches the pattern, so it
+stays 2 × 2 on the narrowest iPhone too (the forms drop to 15px there;
+Listening's own grid stacks). A closing 。 never starts a line: it holds on to the blank before
 it, the verb's rounded rectangle or a particle's circle. Every sentence in the game
 wraps as the sentence tables do — only between its pieces, never inside a
 word (食 / べに), into even centred lines (no lone い？ under the rest) — and

@@ -369,6 +369,25 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       [te, 'て-form']];
   }
   vocab.verbForms = verbForms;
+  // How much of a set of verb forms is the stem they share, in written
+  // characters (書き in 書きます / 書きません…, 書 in 書く / 書かない…;
+  // a hand reading like 来(こ) doesn't count). What follows is the
+  // ending: drawn in the tint (.vf-end) wherever forms sit side by side --
+  // the word's panel and the Verb form game -- so the change stands out.
+  // A polite or たい set's endings all start with the same kana (ま, た),
+  // so their shared start would run one kana too far (書きま): there the
+  // ending is cut off whole.
+  var SET_ENDING = /(?:ませんでした|ません|ました|ます|たくなかった|たくない|たかった|たい)$/;
+  function formStemLength(words) {
+    words = words.map(function (w) { return String(w).replace(/\([^)]*\)/g, ''); });
+    if (words.length && words.every(function (w) { return SET_ENDING.test(w); })) {
+      return Math.min.apply(null, words.map(function (w) { return w.length - w.match(SET_ENDING)[0].length; }));
+    }
+    var a = words[0] || '', n = a.length;
+    words.forEach(function (w) { var i = 0; while (i < n && w.charAt(i) === a.charAt(i)) i++; n = i; });
+    return n;
+  }
+  vocab.formStemLength = formStemLength;
   function verbFormsNote(row) {
     var forms = verbForms(row);
     // data-now: the polite and plain present (あります / ある), the forms

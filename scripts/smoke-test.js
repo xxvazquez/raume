@@ -6838,12 +6838,20 @@ async function main() {
       && iku.grid.answer === 3 && w(iku.grid.choices[3]) === "行(い)きませんでした"
       && w(tai.grid.choices[0]) === "行(い)きたい" && w(tai.grid.choices[1]) === "行(い)きたくない";
   })());
+  check("a set of forms splits into its shared stem and the ending that changes: 書き | ます…, 書 | く…, する whole", (() => {
+    const len = window.RaumeStudy.vocab.formStemLength;
+    return len(["書きます", "書きません", "書きました", "書きませんでした"]) === 2 && len(["書く", "書かない", "書いた", "書かなかった"]) === 1
+      && len(["来(く)る", "来(こ)ない", "来(き)た", "来(こ)なかった"]) === 1 && len(["行きたい", "行きたくない", "行きたかった", "行きたくなかった"]) === 2
+      && len(["する", "しない", "した", "しなかった"]) === 0;
+  })());
   xwStart();
   const vfCur = () => xw.state.puzzle.questions.find(q => q.word.clue === document.querySelector("#fcPanelGames .fc-sb-clue").textContent);
   const vfFirst = vfCur();
   check("a Verb form question: the sentence with its verb a blank, and the four forms as Listening's 2 × 2 choices", (() => {
     return !!vfFirst && document.querySelectorAll("#fcPanelGames .fc-vf-blank").length === 1
       && document.querySelectorAll("#fcPanelGames .fc-ls-choices .fc-vf-choice").length === 4
+      && [...document.querySelectorAll("#fcPanelGames .fc-vf-axis")].map(a => a.textContent).join() === "Do,Don’t,Now,Past"
+      && [...document.querySelectorAll("#fcPanelGames .fc-vf-choice")].every(b => b.querySelector(".vf-stem + .vf-end"))
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   check("a wrong form: ✕ on yours, ✓ on the right one, which fills the blank; the romaji and Next follow", (() => {

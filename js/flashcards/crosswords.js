@@ -1678,7 +1678,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (lead.length === 1 && lead[0].reading.length === 1) return [{ kanji: lead[0].kanji, reading: reading.charAt(0) }, { text: reading.slice(1) }];
       return [{ text: reading }];
     }
-    return { choices: set.map(written), answer: set.indexOf(said), punct: own.punct };
+    var choices = set.map(written);
+    var stem = window.RaumeStudy.vocab.formStemLength(choices.map(function (c) { return c.map(function (g) { return g.kanji || g.text || ""; }).join(""); }));
+    return { choices: choices, answer: set.indexOf(said), punct: own.punct, stem: stem };
   }
   var SENTENCE_MIN_TILES = 3;
   // The buttons' fixed order, and the ones a wrong choice is drawn from.
@@ -1925,15 +1927,32 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       flush();
       return phraseWrap(out.join(""));
     }
+    // A form as its stem in ink and its ending in the tint (.vf-end, as
+    // in the word's panel): only the ending changes across the grid.
+    function formChoiceHtml(segs, stem) {
+      var lead = [], end = [], at = 0;
+      segs.forEach(function (g) {
+        var w = g.kanji || g.text || "";
+        if (at + w.length <= stem || g.kanji) lead.push(g);
+        else if (at >= stem) end.push(g);
+        else { lead.push({ text: w.slice(0, stem - at) }); end.push({ text: w.slice(stem - at) }); }
+        at += w.length;
+      });
+      return '<span class="vf-stem">' + rubyHtml(lead) + "</span>" + (end.length ? '<span class="vf-end">' + rubyHtml(end) + "</span>" : "");
+    }
     function renderVerbForm(cur) {
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
         '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its verb blank">' + verbLineHtml(cur, null) + "</p></div>" +
-        '<div class="fc-ls-choices fc-vf-grid" role="group" aria-label="Forms of the verb">' + cur.grid.choices.map(function (segs, i) {
-          return '<button type="button" class="fc-mt-tile fc-ls-choice fc-vf-choice" data-i="' + i + '" lang="ja" aria-label="' +
+        // The grid's two axes named in grey: do / don't across, now / past down.
+        '<div class="fc-ls-choices fc-vf-grid" role="group" aria-label="Forms of the verb">' +
+        '<span aria-hidden="true"></span><span class="fc-vf-axis fc-vf-axis-col" aria-hidden="true">Do</span><span class="fc-vf-axis fc-vf-axis-col" aria-hidden="true">Don’t</span>' +
+        cur.grid.choices.map(function (segs, i) {
+          return (i % 2 ? "" : '<span class="fc-vf-axis" aria-hidden="true">' + (i ? "Past" : "Now") + "</span>") +
+            '<button type="button" class="fc-mt-tile fc-ls-choice fc-vf-choice" data-i="' + i + '" lang="ja" aria-label="' +
             esc(segs.map(function (g) { return g.kanji || g.text; }).join("") + ", " + VERB_GRID_LABELS[i]) + '">' +
-            '<span class="jpword">' + rubyHtml(segs) + "</span></button>";
+            '<span class="jpword">' + formChoiceHtml(segs, cur.grid.stem) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';

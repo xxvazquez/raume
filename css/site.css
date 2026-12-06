@@ -5407,8 +5407,12 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
    never wraps inside itself (the script steps the size down, then stacks
    polite over plain, if a long one doesn't fit). */
 .wp-forms { border-collapse: collapse; table-layout: auto; width: 100%; font-size: var(--fs-subhead); line-height: 1.3; }
-.wp-forms th { font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--muted); text-align: left; padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: bottom; }
-.wp-forms thead th { color: var(--faint); padding-top: 0; }
+.wp-forms th, .fc-vf-axis { font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--muted); text-align: left; padding: 3px 10px 3px 0; white-space: nowrap; vertical-align: bottom; }
+.wp-forms thead th, .fc-vf-axis-col { color: var(--faint); padding-top: 0; }
+/* A verb form's ending, wherever forms sit side by side (the word's
+   panel, the Verb form grid): the stem stays ink, what changes is tinted. */
+.vf-end { color: var(--tint); }
+:is(.fc-mt-right, .fc-mt-wrong) .vf-end { color: inherit; }
 .wp-forms td { width: 50%; padding: 3px 10px 3px 0; vertical-align: bottom; }
 .wp-forms td:last-child { padding-right: 0; }
 .wp-form { white-space: nowrap; font-family: var(--font-jp); }
@@ -6174,7 +6178,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sp-tail { white-space: nowrap; }
 /* Always the 2 × 2, a phone too: the places are the point (Listening's
    own grid stacks under 380px). */
-.fc-vf-grid, .fc-ls-choices.fc-vf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 330px; margin-inline: auto; }
+.fc-vf-grid, .fc-ls-choices.fc-vf-grid { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); row-gap: 8px; max-width: 400px; margin-inline: auto; }
+/* A long form wraps only between its stem and its ending, never inside either. */
+.fc-vf-choice :is(.vf-stem, .vf-end) { display: inline-block; white-space: nowrap; }
+.fc-vf-grid .fc-vf-axis { align-self: center; padding: 0; }
+.fc-vf-grid .fc-vf-axis-col { align-self: end; text-align: center; }
 .fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
 @media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: var(--fs-subhead); padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }

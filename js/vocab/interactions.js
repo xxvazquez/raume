@@ -3423,14 +3423,22 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // otherwise the reading the row itself gives that kanji -- set like the
     // tables' (render.js jpGroupedSegments), the reading running on over the
     // kana after it instead of spreading the kanji apart.
-    function formHtml(text, readings) {
+    // stem: how many written characters lead the form before its ending
+    // (vocab.formStemLength); the rest is drawn in the tint.
+    function formHtml(text, readings, stem) {
       const parts = [];
       String(text).replace(/([\u3400-\u9fff々]+)(?:\(([^)]+)\))?|([^\u3400-\u9fff々]+)/g, function (m, kanji, reading, kana) {
         parts.push(kanji ? { kanji: kanji, reading: reading || readings[kanji] || '' } : { kana: kana });
         return m;
       });
+      let at = 0;
       return '<span class="jpword">' + parts.map(function (p, i) {
-        if (!p.kanji) return escapeHtml(p.kana);
+        if (!p.kanji) {
+          const cut = stem == null ? p.kana.length : Math.max(0, Math.min(p.kana.length, stem - at));
+          at += p.kana.length;
+          return escapeHtml(p.kana.slice(0, cut)) + (cut < p.kana.length ? '<span class="vf-end">' + escapeHtml(p.kana.slice(cut)) + '</span>' : '');
+        }
+        at += p.kanji.length;
         if (!p.reading) return escapeHtml(p.kanji);
         const next = parts[i + 1], room = next && next.kana ? (parts[i + 2] ? Math.min(8, next.kana.length) : 'x') : (next ? 0 : 'x');
         return '<ruby class="rb rt-' + Math.min(12, p.reading.length) + ' kb-' + Math.min(8, p.kanji.length) + ' rm-' + room + '"><rb class="jpmain">' +
@@ -3481,12 +3489,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           const rb = r.querySelector('rb'), rt = r.querySelector('rt');
           if (rb && rt) readings[rb.textContent] = rt.textContent;
         });
-        const cell = function (t) { return '<td class="wp-form">' + formHtml(t, readings) + '</td>'; };
-        const line = function (label, a, b) { return '<tr><th scope="row">' + label + '</th>' + cell(a) + cell(b) + '</tr>'; };
+        // Each column's shared stem in ink, its endings in the tint; the
+        // て-form follows the plain column (書 + いて).
+        const stemOf = window.RaumeStudy.vocab.formStemLength;
+        const polStem = now ? stemOf([now[0], f[0][0], f[1][0], f[2][0]]) : null;
+        const plainStem = now ? stemOf([now[1], f[3][0], f[4][0], f[5][0]]) : null;
+        const teStem = plainStem != null && stemOf([now[1], f[6][0]]) >= plainStem ? plainStem : null;
+        const cell = function (t, stem) { return '<td class="wp-form">' + formHtml(t, readings, stem) + '</td>'; };
+        const line = function (label, a, b) { return '<tr><th scope="row">' + label + '</th>' + cell(a, polStem) + cell(b, plainStem) + '</tr>'; };
         html += panelSection('Forms', '<table class="wp-forms" lang="ja"><thead><tr><th></th><th scope="col">Polite</th><th scope="col">Plain</th></tr></thead><tbody>' +
           (now ? line('Now', now[0], now[1]) : '') + line('Negative', f[0][0], f[3][0]) + line('Past', f[1][0], f[4][0]) +
           line('Past neg.', f[2][0], f[5][0]) +
-          '<tr class="wp-te"><th scope="row">て-form</th><td class="wp-form" colspan="2">' + formHtml(f[6][0], readings) + '</td></tr></tbody></table>');
+          '<tr class="wp-te"><th scope="row">て-form</th><td class="wp-form" colspan="2">' + formHtml(f[6][0], readings, teStem) + '</td></tr></tbody></table>');
       }
       return html;
     }

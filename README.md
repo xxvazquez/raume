@@ -160,7 +160,7 @@ The word's panel shows, under the word and its meaning:
 | **Notes**     | Where a word breaks its pattern (きれい, いい, 切る, 帰る, 来る), usage traps (多い doesn't go right before a noun; 遊ぶ isn't for sports), a phrase it lives in |
 | **Pattern**   | A sentence's grammar (〜ことがすき)                                           |
 | **Particles** | The particles a word takes, e.g. 聞く: を *what you listen to*, に *who you ask* |
-| **Forms**     | A verb's polite and plain forms side by side — now, negative, past, past negative (書かない, 行った, 来(こ)ない, ある → ない) — then its て-form (行って, 来(き)て) |
+| **Forms**     | A verb's polite and plain forms side by side — now, negative, past, past negative (書かない, 行った, 来(こ)ない, ある → ない) — then its て-form (行って, 来(き)て). The stem is in ink and the ending tinted, so what changes stands out |
 
 The JLPT level stays out of it: levels are for filtering. Mimetic words
 (*mochimochi*) are 擬態語, not adjectives, and get no type.
@@ -694,8 +694,8 @@ or both; **Exercise** picks how:
   each square holds the right particle in teal, a wrong pick struck through
   in apricot beside it, and one grey line says what each particle does there.
 - *Verb form* — the verb is a blank; pick its form from four, always in the
-  same places: present on top, past below, negative on the right. Only the
-  English tells them apart.
+  same places and labelled: now on top, past below, don't on the right. The
+  stem stays in ink and only the tinted ending changes; the English decides.
 - *Meaning* — read the Japanese (▶ plays it) and pick its English from three.
   The wrong two are the sentences that look most like it, never one that means
   the same.

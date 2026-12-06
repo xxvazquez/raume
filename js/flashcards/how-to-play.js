@@ -96,7 +96,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
         return [
           [en("I didn’t eat."), "Read the English", "It says which form the sentence needs."],
           ['<span class="htp-four htp-four-sm">' + chip("ます") + chip("ません") + chip("ました") + chip("ませんでした", "ok") + "</span>",
-            "Pick the verb’s form", "Present on top, past below, the negative on the right — always in the same places."]
+            "Pick the verb’s form", "Now on top, past below, don’t on the right — always in the same places. Only the tinted ending changes."]
         ];
       }
       if (o.exercise === "meaning") {
