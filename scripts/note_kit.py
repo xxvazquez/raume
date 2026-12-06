@@ -393,7 +393,7 @@ def tiles(items, n=4, az=False):
     return f'<div class="rn-tiles rn-c{n}">' + "".join(out) + "</div>"
 
 
-# A class note (Class) holds the lesson -- patterns, rules, practice
+# A class note holds the lesson -- patterns, rules, practice
 # -- and no word lists: its words go to that class's vocabulary table.
 # words() takes them without drawing anything, and render(source=...) writes
 # them to <date>.<source>.csv in raume's Import a list format

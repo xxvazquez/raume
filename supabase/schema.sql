@@ -303,10 +303,16 @@ create table if not exists public.notes (
 
 create index if not exists custom_tables_user_idx on public.custom_tables (user_id);
 create index if not exists notes_user_idx on public.notes (user_id);
--- Where a note comes from, shown as its list icon: a class at Class, or the
+-- Where a note comes from, shown as its list icon: my class, or the
 -- reader's own. Null = unmarked. ('sakura' stays allowed so this re-runs on
 -- a live project; the app no longer offers it and reads it as unmarked.)
 alter table public.notes add column if not exists source text
+  check (source in ('sakura', 'class', 'mine'));
+-- An older class mark becomes 'class', and the check follows it.
+alter table public.notes drop constraint if exists notes_source_check;
+update public.notes set source = 'class'
+  where source is not null and source not in ('sakura', 'class', 'mine');
+alter table public.notes add constraint notes_source_check
   check (source in ('sakura', 'class', 'mine'));
 -- Report a Problem (js/bug-reports.js): what went wrong and where, with an
 -- optional screenshot (a JPEG data URL, at most 1600px on its long side).

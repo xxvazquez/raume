@@ -36,7 +36,7 @@ window.RaumeStudy.notes = (function () {
   // The reference tables' speaker glyph (js/vocab/render.js).
   var SPEAKER_ICON = '<svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   var META_BASE = "id,title,note_date,size,created_at,updated_at";
-  // `source` (the mark: Class / mine) is a later column -- an account
+  // `source` (the mark: class / mine) is a later column -- an account
   // whose database hasn't had supabase/schema.sql re-run yet lacks it, and
   // the notes still load, just without marks (sourceMissing).
   var sourceMissing = false;
@@ -76,10 +76,9 @@ window.RaumeStudy.notes = (function () {
     delete: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10M7.6 8v4.5M10.4 8v4.5"/></svg>'
   };
 
-  // Where a note comes from, shown as its list tile: a class at my class -- the
-  // school (a wave, from its seaside art) -- or the
-  // reader's own (a panda). An older note still marked "sakura" reads as
-  // unmarked.
+  // Where a note comes from, shown as its list tile: my class (a wave) or
+  // my own (a panda). An older note still marked "sakura" reads as
+  // unmarked; any other mark the app no longer knows reads as the class.
   var MARKS = {
     class: { label: "Class", tile: "blue", icon: '<svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       // A cresting wave (波) over a ripple line.
@@ -179,8 +178,9 @@ window.RaumeStudy.notes = (function () {
   // The account's notes
   // ---------------------------------------------------------------------
   function metaOf(n) {
-    return { id: n.id, title: n.title, note_date: n.note_date, size: n.size, created_at: n.created_at, updated_at: n.updated_at, source: n.source || null };
+    return { id: n.id, title: n.title, note_date: n.note_date, size: n.size, created_at: n.created_at, updated_at: n.updated_at, source: sourceOf(n.source) };
   }
+  function sourceOf(s) { return !s || s === "sakura" ? null : MARKS[s] ? s : "class"; }
   function loadList() {
     var u = user(), c = client();
     if (!u || !c || loading) return;
@@ -1414,8 +1414,8 @@ window.RaumeStudy.notes = (function () {
         });
       });
     });
-    // A word in raume's own tables and also in one of mine (a class table
-    // such as Class) is shown once, from raume's table: the class copy
+    // A word in raume's own tables and also in one of mine (a class
+    // table) is shown once, from raume's table: the class copy
     // repeats it.
     Object.keys(map).forEach(function (form) {
       var ids = map[form];

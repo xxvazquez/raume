@@ -2187,7 +2187,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (expandBar) expandBar.classList.toggle('search-hidden', Boolean(q));
       if (q) document.body.classList.remove('expand-all-mode');
 
-      // A word in raume's tables and again in a class table (Class, which
+      // A word in raume's tables and again in a class table (which
       // holds every word that class taught) turns up once: raume's
       // row, then the first table of my own it's in. raume's tables are
       // searched first so theirs is the one kept; a raume table I hid, or
@@ -2213,8 +2213,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // A table the reader hid never turns up in results either.
         const userHidden = section.classList.contains('user-hidden');
         const own = isOwnTable(section);
-        // A table's whole name finds the whole table, in any case ("class" ->
-        // Class), its words all showing, even those raume's tables also have.
+        // A table's whole name finds the whole table, in any case, its
+        // words all showing, even those raume's tables also have.
         // Only the whole name: "adjective" is a word, not the Adjectives table.
         const titleEl = section.querySelector('.section-title-text');
         const title = titleEl ? titleEl.textContent.trim().toLocaleLowerCase() : '';

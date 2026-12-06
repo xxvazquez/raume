@@ -1323,7 +1323,7 @@ and Help.
 - **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
   sage tone, `--sec-notes`, a document glyph in the phone tab bar) is an inset-grouped list
   like Help: a month list header over a white card of 44px rows (indigo
-  document tile — or the note's mark: a wave on blue for Class, a panda on slate for my own — the note's name,
+  document tile — or the note's mark: a wave on blue for my class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
   first, under one toolbar row: **Lessons | Journal** · Search all notes
   (flexing) · the filter glyph · **Add** -- on a phone the search drops
@@ -1603,7 +1603,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   only in the tiles, numbers, ring and charts (a tinted card faded into the
   grey).
   A header row: "My learning" (`--fs-page-title`) over a grey line naming
-  the tables ("All my tables · each word counted once", "Class only", two
+  the tables ("All my tables · each word counted once", one table's name, two
   names, or "4 tables · …"); trailing, the table pop-up — Customize's
   `.cv-table-btn` (the table's tile or a list glyph, its name or "3
   tables", ⌃⌄), white on `--control-lift` because it sits on the ground
