@@ -1013,7 +1013,7 @@ async function main() {
     return /transition-duration:\s*0?\.01ms/.test(txt) && /animation-duration:\s*0?\.01ms/.test(txt);
   })());
   check("the search box uses the same outline focus ring as every other control", (() => {
-    const rule = allCssRules.find(r => r.selectorText === ".search-box:focus-within");
+    const rule = allCssRules.find(r => r.selectorText && r.selectorText.split(/\s*,\s*/).includes(".search-box:focus-within"));
     return !!rule && rule.style.outline.includes("2px") && rule.style.boxShadow === "";
   })());
   check("the kana group picker renders as iOS-style checkmark rows, not checkbox squares", (() => {
@@ -1072,8 +1072,9 @@ async function main() {
       && r.style.getPropertyValue("--field-fill").trim() !== ""
       && r.style.getPropertyValue("--card-line").trim() !== "");
     const usesToken = (sel, varName) => {
-      const r = allCssRules.find(x => x.selectorText === sel);
-      return r && new RegExp("var\\(--" + varName + "\\)").test(r.style.cssText);
+      const r = allCssRules.find(x => x.selectorText && x.selectorText.split(/\s*,\s*/).includes(sel)
+        && new RegExp("var\\(--" + varName + "\\)").test(x.style.cssText));
+      return !!r;
     };
     // .fc-answer-form input is a bare underline now (the approved design),
     // no fill -- it still has to repaint for dark mode, just via the border
