@@ -1986,9 +1986,13 @@ left-aligned, a grey "Tap to listen" — or, once answered, in the same place,
 the word as written at 20px (an eleven-kana greeting stays on one line) with
 its furigana and romaji. The card is always one height -- room for a kanji
 word with its furigana -- so the choices never move. Under the card, the four choices are Match's white tiles in
-a 2x2 grid (one column under 380px), centred. After an answer the right one
-washes teal with a ✓, a wrong pick apricot with a ✕ (the mark, not only the
-hue), the other two drop to half opacity; Next (filled) appears only after a
+a 2x2 grid (one column under 380px), centred, each 80px tall from the
+start. After an answer the right one washes teal with a ✓, a wrong pick
+apricot with a ✕ (the mark, not only the hue), the other two stay as they
+are; every choice then shows its Japanese under its English (Match's
+Japanese size, furigana, no romaji, a small tinted speaker glyph) and a tap
+on it plays that word, so a miss is two sounds to compare -- the tiles had
+room for that line all along, so nothing moves; Next (filled) appears only after a
 wrong pick. The end card is Match's; the missed words sit under it as Word
 chain's chain does (`missedListHtml`) — a list header with no colon
 ("Words to listen to again"), then their own inset-grouped white card of

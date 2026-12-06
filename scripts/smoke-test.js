@@ -6591,7 +6591,7 @@ async function main() {
     // the word as written, its furigana left out (a kanji word's <rt>s sit in its text)
     const bare = word.cloneNode(true);
     bare.querySelectorAll("rt").forEach(rt => rt.remove());
-    return wrong.classList.contains("fc-ls-chosen-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.disabled)
+    return wrong.classList.contains("fc-ls-chosen-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.hasAttribute("data-done"))
       && !word.hidden && bare.textContent.includes(String(xwIndex[q.word.id].jpPlain || q.word.answer).replace(/^〜/, ""))
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
   })());
@@ -6600,9 +6600,17 @@ async function main() {
     const right = lsChoices()[q.choices.indexOf(q.word)];
     const wrong = document.querySelector("#fcPanelGames .fc-ls-chosen-wrong");
     return right.classList.contains("fc-fb") && right.classList.contains("fc-fb-ring") && !!right.querySelector(".fc-fb-mark")
-      && wrong.classList.contains("fc-fb") && !!wrong.querySelector(".fc-fb-mark") && right.textContent === q.word.clue
+      && wrong.classList.contains("fc-fb") && !!wrong.querySelector(".fc-fb-mark") && right.querySelector(".fc-ls-choice-en").textContent === q.word.clue
       && !document.getElementById("fcStreak") && document.querySelectorAll("#fcGameProg .fc-mt-seg").length === lsQ().length
       && document.querySelector("#fcGameProg .fc-mt-seg").classList.contains("fc-done-seg-missed");
+  })());
+  check("once answered, every choice shows its Japanese under its English and plays it on a tap, staying in place", (() => {
+    const q = lsQ()[0], tiles = lsChoices(), other = tiles.find(b => !b.classList.contains("fc-mt-right") && !b.classList.contains("fc-ls-chosen-wrong"));
+    const c = q.choices[+other.dataset.i], top = other.offsetTop;
+    other.click();
+    return tiles.every(b => b.querySelector(".fc-ls-choice-en + .fc-ls-choice-jp .fc-ls-choice-say"))
+      && spoken[spoken.length - 1] === c.speak && !other.classList.contains("fc-mt-wrong") && other.offsetTop === top
+      && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
   })());
   document.querySelector("#fcPanelGames .fc-ls-next").click();
   check("Next moves on and says the next word, the counter's number rolling up", lsCount() === "2 / " + lsQ().length && spoken[spoken.length - 1] === lsQ()[1].word.speak

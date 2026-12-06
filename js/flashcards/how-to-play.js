@@ -75,7 +75,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     listening: function () {
       return [
         [PLAY, "Tap the speaker to hear a word", "Play it again as often as you like."],
-        [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, you see how it’s written."]
+        [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, every choice shows its Japanese. Tap one to hear it."]
       ];
     },
     wordchain: function () {

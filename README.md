@@ -653,6 +653,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 
 - Tap the **speaker** to hear a word and pick its English from four; nothing
   written shows until I answer.
+- Then every choice shows its Japanese, and a tap plays it, so I can hear
+  what I picked beside the word that played.
 - No two choices share a meaning, and of two words that sound alike (切る,
   着る) only one plays.
 - The end card: score, accuracy against my average, and the missed words to

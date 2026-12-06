@@ -1469,9 +1469,18 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-side"><p class="fc-ls-hint">' + (played ? "Tap to hear it again" : "Tap to listen") + "</p>" +
         '<p class="fc-ls-word" aria-live="polite" hidden></p></div></div>' +
         '<div class="fc-ls-choices">' + q.choices.map(function (c, i) {
-          return '<button type="button" class="fc-mt-tile fc-ls-choice" data-i="' + i + '">' + esc(c.clue) + "</button>";
+          return '<button type="button" class="fc-mt-tile fc-ls-choice fc-ls-heard" data-i="' + i + '"><span class="fc-ls-choice-en">' + esc(c.clue) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
+    }
+    // Once answered, every choice shows its Japanese (furigana, no romaji)
+    // under its English and plays its word on a tap, so a miss becomes two
+    // sounds to compare. The tile is tall enough for it from the start: no
+    // choice moves.
+    function choiceWordHtml(w) {
+      var entry = vocabIndex()[w.id] || {};
+      return '<span class="fc-ls-choice-jp fc-mt-jp" lang="ja">' + jpShownHtml(w.id, firstForm(entry.jpPlain || w.answer)) +
+        (canSpeak() ? '<span class="fc-ls-choice-say">' + SPEAKER_ICON + "</span>" : "") + "</span>";
     }
     function next() {
       at++;
@@ -1484,8 +1493,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function answer(btn) {
       var q = p.questions[at], chosen = q.choices[+btn.dataset.i], right = chosen === q.word, thisGame = sh.game, rightBtn = null;
       boardEl.querySelectorAll(".fc-ls-choice").forEach(function (b) {
-        b.disabled = true;
-        if (q.choices[+b.dataset.i] === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
+        var c = q.choices[+b.dataset.i];
+        b.dataset.done = "";
+        b.insertAdjacentHTML("beforeend", choiceWordHtml(c));
+        b.setAttribute("aria-label", b.querySelector(".fc-ls-choice-en").textContent + ", " + firstForm((vocabIndex()[c.id] || {}).jpPlain || c.answer) + (canSpeak() ? ". Play it" : ""));
+        if (c === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
       });
       if (!right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
       answerFeel(rightBtn, btn);
@@ -1531,7 +1543,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         return;
       }
       var choice = e.target.closest(".fc-ls-choice");
-      if (choice && !choice.disabled) { answer(choice); return; }
+      if (choice && choice.hasAttribute("data-done")) { if (canSpeak()) speakWord(p.questions[at].choices[+choice.dataset.i]); return; }
+      if (choice) { answer(choice); return; }
       if (e.target.closest(".fc-ls-next")) { next(); return; }
       var say = e.target.closest(".fc-ls-say");
       if (say) speakWord(missed[+say.dataset.m]);
@@ -1544,7 +1557,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     var sh = quizShell(boardEl, countEl, { mode: "listening", total: p.questions.length, unit: "word", verb: "answered", againId: "fcLsAgain",
       setup: function () { return setupKey(p.questions.length); }, at: function () { return at; }, score: function () { return score; },
-      answered: function () { return at + (boardEl.querySelector(".fc-ls-choice:disabled") ? 1 : 0); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
+      answered: function () { return at + (boardEl.querySelector(".fc-ls-choice[data-done]") ? 1 : 0); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
     sh.restart();
     return sh.api();
   }
