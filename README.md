@@ -743,10 +743,12 @@ sheet over the screen I'm on. Cancel leaves the guest cards as they were.
   sync is queued, survives a reload and retries on its own.
 - **Nothing unsynced is lost** — signing out (or the session ending offline)
   keeps queued changes on this device, hidden from anyone else, until I sign
-  in here again.
+  in here again. A login that runs out is renewed on its own; if it can't be,
+  the app says I'm signed out and nothing queued is dropped.
 - **Sync status** — the account dot is teal when synced. Otherwise a chip on
-  Practice shows *Syncing N…*, *Offline* or *couldn't sync* with **Sync now**;
-  **What's pending?** lists what hasn't reached my account.
+  Practice shows *Syncing N…*, *Offline* or *couldn't sync* with **Sync now**,
+  or *signed out* with **Sign in**; **What's pending?** lists what hasn't
+  reached my account.
 - **Everything follows the account** — every review with its answer time,
   stats, streak, awards and settings, plus preferences (Answer in kana, Time
   per card, the Dashboard's tables, Options, a game's setup), the newer

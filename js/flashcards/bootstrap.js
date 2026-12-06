@@ -500,8 +500,13 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     var detail = document.getElementById("fcSyncDetail");
     if (!chip) return;
     var st = getSyncState();
-    var text = "", cls = "", showBtn = false;
-    if (!st.online) {
+    var text = "", cls = "", showBtn = false, signIn = false;
+    if (st.signedOut && st.online) {
+      // The login ran out under the app: Sync now can't help, signing in can.
+      text = st.pending > 0 ? changeCount(st.pending) + " waiting — signed out" : "Signed out — changes won't sync";
+      cls = " fc-sync-chip-offline";
+      showBtn = signIn = true;
+    } else if (!st.online) {
       text = "Offline — changes are saved on this device";
       cls = " fc-sync-chip-offline";
     } else if (st.pending > 0) {
@@ -529,12 +534,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fc-sync-now";
-      btn.textContent = "Sync now";
-      btn.addEventListener("click", function () { syncNow(); });
+      btn.addEventListener("click", function () { if (getSyncState().signedOut) openSignInSheet(); else syncNow(); });
       chip.appendChild(btn);
     } else if (!showBtn && btn) {
       btn.remove();
     }
+    if (showBtn) btn.textContent = signIn ? "Sign in" : "Sync now";
 
     var items = getPendingItems ? getPendingItems() : [];
     var toggle = chip.querySelector(".fc-sync-details-toggle");
@@ -583,11 +588,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // Called back into by the view modules (dashboard.js, views.js).
   S.render = render;
-  // The account menu's Account row: a guest gets the Sign In sheet over the
-  // screen they're on (true: nothing else to do) -- the guest cards stay
-  // as they are until a session lands; anyone else goes to Practice.
+  // The account menu's Account row: a guest, or an account whose login ran
+  // out, gets the Sign In sheet over the screen they're on (true: nothing
+  // else to do) -- cards and queued changes stay as they are until a
+  // session lands; anyone else goes to Practice.
   S.openSignIn = function () {
-    if (!isGuestMode() || !configured()) return false;
+    if (!configured() || !(isGuestMode() || getSyncState().signedOut)) return false;
     openSignInSheet();
     return true;
   };
@@ -679,10 +685,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     if (!btn) return;
     var signedIn = !!authState.session;
     var st = signedIn ? getSyncState() : null;
-    var pending = !!(st && (st.pending > 0 || !st.online));
+    var lost = !!(st && st.signedOut);
+    var pending = !!(st && (st.pending > 0 || !st.online || lost));
     btn.classList.toggle("masthead-account-signed-in", signedIn && !pending);
     btn.classList.toggle("masthead-account-pending", signedIn && pending);
     var label = !signedIn ? "Guest — not signed in"
+      : lost ? currentUser().email + " — signed out, sign in again to sync"
       : !st.online ? "Signed in as " + currentUser().email + " — offline, changes are saved on this device"
       : pending ? "Signed in as " + currentUser().email + " — " + st.pending + (st.pending === 1 ? " change" : " changes") + " not yet synced"
       : "Signed in as " + currentUser().email + " — synced";
@@ -694,8 +702,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     // Sign out lives here, under who I am and whether I'm synced.
     document.querySelectorAll("#accountMenu [data-signed-in-only]").forEach(function (el) { el.hidden = !signedIn; });
     var go = document.querySelector('#accountMenu [data-menu-go="account"]');
-    if (go && go.firstChild) go.firstChild.textContent = signedIn ? "Account" : "Sign in";
+    if (go && go.firstChild) go.firstChild.textContent = signedIn && !lost ? "Account" : "Sign in";
     if (status) status.textContent = !signedIn ? "This device only · not backed up"
+      : lost ? "Signed out · sign in again to sync"
       : !st.online ? "Offline · changes are saved on this device"
       : pending ? st.pending + (st.pending === 1 ? " change" : " changes") + " not yet synced"
       : "Synced";

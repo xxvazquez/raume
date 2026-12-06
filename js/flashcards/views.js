@@ -169,7 +169,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Signed in</span><span class="help-desc">Saved on this device first, then synced to the account.</span></li>' +
       '<li><span class="help-term">Preferences</span><span class="help-desc">Answer in kana, Time per card, Study from, Options and game setups follow the account; the newer change wins.</span></li>' +
       '<li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes sync on their own when I’m back.</span></li>' +
-      '<li><span class="help-term">Status</span><span class="help-desc"><em>Syncing…</em>, <em>Offline</em>, or <em>couldn’t sync</em> with Sync now to retry.</span></li>' +
+      '<li><span class="help-term">Status</span><span class="help-desc"><em>Syncing…</em>, <em>Offline</em>, or <em>couldn’t sync</em> with Sync now to retry, or <em>signed out</em> with Sign in when the login ran out.</span></li>' +
       '<li><span class="help-term">What’s pending?</span><span class="help-desc">Lists exactly what hasn’t reached the account yet.</span></li>' +
       '<li><span class="help-term">Signing out</span><span class="help-desc">Anything not yet synced stays on this device and syncs the next time I sign in here.</span></li>' +
       '<li><span class="help-term">Back up</span><span class="help-desc">Settings › Back up &amp; restore saves everything to one file — notes too when signed in.</span></li>' +

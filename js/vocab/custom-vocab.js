@@ -539,7 +539,14 @@ window.RaumeStudy.customVocab = (function () {
     remoteData.tables.forEach(function (t) { haveTable[t.id] = true; });
     var mine = isSignedIn() ? load() : { tables: [], rows: [] };
     var extraRows = [], guestRows = [];
-    mine.rows.forEach(function (r) { if (owed[r.id] && !haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
+    // An owed row is this device's newer copy: an edit to a word the account
+    // already has replaces the account's older one, or the edit vanished
+    // from the table until its queued send landed.
+    var owedRows = mine.rows.filter(function (r) { return owed[r.id]; });
+    var owedById = {};
+    owedRows.forEach(function (r) { owedById[r.id] = r; });
+    remoteData.rows = remoteData.rows.map(function (r) { return owedById[r.id] || r; });
+    owedRows.forEach(function (r) { if (!haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
     readGuest().rows.forEach(function (r) { if (!haveRow[r.id] && !gone[r.id]) { haveRow[r.id] = true; guestRows.push(r); } });
     var extraTables = mine.tables.filter(function (t) { return owed[t.id] && !haveTable[t.id]; });
     cache = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };

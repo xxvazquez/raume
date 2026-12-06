@@ -635,6 +635,16 @@ skipped, nothing else stops):
 
 ### Retrying a failed account push
 
+A lost login is handled before any of this: every request goes through
+`skewTolerantFetch`, and a `401` from `/rest/v1/` runs `checkSessionSoon()`,
+which asks supabase-js for the session (it renews an expired one). A new
+token is adopted and `syncNow()` retries; no session at all sets
+`authState.sessionLost`, which `getSyncState().signedOut` turns into the
+chip's **Sign in** and the account menu's "Sign in" row. Nothing is reset:
+signing back in as the same account clears the flag and syncs, and
+`customVocab.applyRemote` keeps an owed row's local copy over the account's
+older one, so a queued edit doesn't revert on the next fetch.
+
 Reviews, table customisations, and custom vocabulary are all local-first --
 the change applies immediately regardless of connectivity -- and all retried
 automatically on reconnect (or the Flashcards page's "Sync now"), not just

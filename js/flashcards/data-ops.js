@@ -54,7 +54,37 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       });
     }
     // A Request object's body can only be read once: send it as it is.
-    return typeof input === "string" || (input && input.href) ? attempt(SKEW_RETRIES) : send();
+    var sent = typeof input === "string" || (input && input.href) ? attempt(SKEW_RETRIES) : send();
+    return sent.then(function (res) {
+      if (res.status === 401 && /\/rest\/v1\//.test(String(input && input.href || input))) checkSessionSoon();
+      return res;
+    });
+  }
+
+  // The login can die under the app: it expired while the tab slept and
+  // couldn't be renewed, or another tab on this site signed out. The app
+  // still showed me signed in and every save was turned away (401, or an
+  // RLS refusal), queueing silently. A refused request now asks supabase-js
+  // for the session -- it renews an expired one itself -- and retries what's
+  // queued with it; with none left, `sessionLost` turns the sync chip into
+  // "sign in again". Nothing is reset or dropped: the outboxes wait for the
+  // same account to sign back in.
+  var sessionCheck = null;
+  function checkSessionSoon() {
+    if (sessionCheck || !authState.session) return;
+    var failedToken = authState.session.access_token;
+    sessionCheck = getClient().auth.getSession().then(function (res) {
+      var s = res && res.data && res.data.session;
+      if (s && s.access_token !== failedToken) {
+        authState.session = s;
+        store.setSession(s);
+        setTimeout(syncNow, 0);
+      } else if (!s && !authState.sessionLost) {
+        authState.sessionLost = true;
+        notifyAuthChange();
+        notifySyncStateChange();
+      }
+    }, function () {}).then(function () { sessionCheck = null; });
   }
 
   // `passwordRecovery` is set when the user lands here via a "reset your
@@ -64,7 +94,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // that tells the UI to show "set a new password" instead of the ordinary
   // signed-in shell, even though a (real, if short-lived-in-intent) session
   // now exists. Cleared once a new password is set, or the user backs out.
-  var authState = { session: null, ready: false, passwordRecovery: false };
+  var authState = { session: null, ready: false, passwordRecovery: false, sessionLost: false };
   var authListeners = [];
   function onAuthChange(fn) { authListeners.push(fn); }
   function notifyAuthChange() { authListeners.forEach(function (fn) { fn(authState); }); }
@@ -86,7 +116,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (event === "PASSWORD_RECOVERY") authState.passwordRecovery = true;
       var newUserId = session ? session.user.id : null;
       if (newUserId !== prevUserId) { resetCacheForUser(newUserId); resetKanaCacheForUser(newUserId); }
+      // Signed back in after a lost login: whatever queued meanwhile goes now.
+      var recovered = authState.sessionLost && !!session;
+      if (session || newUserId !== prevUserId) authState.sessionLost = false;
       notifyAuthChange();
+      if (recovered) setTimeout(syncNow, 0);
     });
   }
   function currentUser() { return authState.session ? authState.session.user : null; }
@@ -1001,6 +1035,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var busy = syncing || kanaSyncing || cvSyncing;
     return {
       online: online, pending: pending, syncing: busy,
+      // The login died under the app (checkSessionSoon): only signing in
+      // again can send anything.
+      signedOut: !!authState.sessionLost && !isGuestMode(),
       // Queued changes, online, not mid-attempt, and the last try failed --
       // offer a manual retry rather than waiting on the next trigger.
       stalled: pending > 0 && online && !busy && syncErrored
