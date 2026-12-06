@@ -229,17 +229,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // screen I'm on (the table sheet's: Cancel, title), the form in a white
   // card. Cancel leaves guest mode and its cards exactly as they were;
   // only a session landing ends it.
-  var authSheet = null, authOpener = null;
-  function authSheetKey(e) { if (e.key === "Escape") closeAuthSheet(); }
-  function closeAuthSheet() {
-    if (!authSheet) return;
-    document.removeEventListener("keydown", authSheetKey);
-    authSheet.remove();
-    authSheet = null;
-    document.body.classList.remove("tpick-open");
-    authMode = "signin"; authError = ""; authNotice = "";
-    if (authOpener && authOpener.focus && document.contains(authOpener)) authOpener.focus({ preventScroll: true });
-  }
+  var authSheet = null, authHandle = null;
+  function closeAuthSheet() { if (authHandle) authHandle.close(); }
   function renderAuthSheet() {
     if (!authSheet) return;
     var title = authMode === "signup" ? "Sign Up" : authMode === "reset" ? "Reset Password" : "Sign In";
@@ -254,15 +245,11 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   }
   function openSignInSheet() {
     closeAuthSheet();
-    authOpener = document.activeElement;
     authMode = "signin"; authError = ""; authNotice = "";
-    authSheet = document.createElement("div");
-    authSheet.className = "tpick";
-    authSheet.innerHTML = '<div class="tpick-scrim"></div><div class="tpick-sheet fc-auth-sheet" role="dialog" aria-modal="true" aria-labelledby="fcAuthTitle" tabindex="-1"></div>';
-    document.body.appendChild(authSheet);
-    document.body.classList.add("tpick-open");
-    authSheet.querySelector(".tpick-scrim").addEventListener("click", closeAuthSheet);
-    document.addEventListener("keydown", authSheetKey);
+    authHandle = window.RaumeStudy.shared.openSheet({ className: "tpick fc-auth", replace: ".tpick.fc-auth", bodyClass: "tpick-open",
+      html: '<div class="tpick-scrim"></div><div class="tpick-sheet fc-auth-sheet" role="dialog" aria-modal="true" aria-labelledby="fcAuthTitle" tabindex="-1"></div>',
+      onClose: function () { authSheet = authHandle = null; authMode = "signin"; authError = ""; authNotice = ""; } });
+    authSheet = authHandle.host;
     renderAuthSheet();
   }
 

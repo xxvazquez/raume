@@ -1199,35 +1199,22 @@ window.RaumeStudy.journal = (function () {
   var sheet = null;
   function openSheet(html, cls) {
     closeSheet();
-    var scrim = document.createElement("div");
-    scrim.className = "kanji-scrim jr-scrim";
-    var el = document.createElement("div");
-    el.className = "kanji-sheet jr-sheet" + (cls ? " " + cls : "");
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-modal", "true");
-    el.innerHTML = '<div class="ks-grab" aria-hidden="true"></div>' + html;
-    document.body.appendChild(scrim);
-    document.body.appendChild(el);
-    sheet = { el: el, scrim: scrim, opener: document.activeElement };
-    scrim.addEventListener("click", closeSheet);
+    var s = window.RaumeStudy.shared.openSheet({ className: "jr-host",
+      html: '<div class="kanji-scrim jr-scrim"></div><div class="kanji-sheet jr-sheet' + (cls ? " " + cls : "") + '" role="dialog" aria-modal="true">' +
+        '<div class="ks-grab" aria-hidden="true"></div>' + html + "</div>",
+      onClose: function () { sheet = null; } });
+    var el = s.host.querySelector(".jr-sheet");
+    sheet = { el: el, close: s.close };
     el.addEventListener("click", onSheetClick);
     el.addEventListener("input", onSheetInput);
     el.addEventListener("submit", function (e) { e.preventDefault(); });
-    document.addEventListener("keydown", onKey);
     var focus = el.querySelector("[autofocus]");
     if (focus) focus.focus({ preventScroll: true });
     return el;
   }
   function closeSheet() {
-    if (!sheet) return;
-    document.removeEventListener("keydown", onKey);
-    sheet.el.remove();
-    sheet.scrim.remove();
-    var o = sheet.opener;
-    sheet = null;
-    if (o && o.focus && document.contains(o)) o.focus({ preventScroll: true });
+    if (sheet) sheet.close();
   }
-  function onKey(e) { if (e.key === "Escape") closeSheet(); }
   function topBar(left, title, right) {
     return '<div class="we-top">' + left + '<p class="we-title">' + esc(title) + "</p>" + right + "</div>";
   }

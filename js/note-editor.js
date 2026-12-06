@@ -360,21 +360,16 @@ window.RaumeStudy.noteEditor = (function () {
     if (text && shared.speech) shared.speech.speak(text);
   }
   function viewImage(img) {
-    var host = document.createElement("div");
-    host.className = "rw-viewer";
+    var s = shared.openSheet({ className: "rw-viewer", html: '<button type="button" class="done-btn rw-viewer-done">Done</button>' });
+    var host = s.host;
     host.setAttribute("role", "dialog");
     host.setAttribute("aria-modal", "true");
     host.setAttribute("aria-label", "Picture");
-    host.innerHTML = '<button type="button" class="done-btn rw-viewer-done">Done</button>';
     var big = document.createElement("img");
     big.src = img.src;
     big.alt = "";
     host.appendChild(big);
-    document.body.appendChild(host);
-    function close() { document.removeEventListener("keydown", onKey); host.remove(); }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.addEventListener("click", function (e) { if (e.target === host || e.target.closest(".rw-viewer-done")) close(); });
+    host.addEventListener("click", function (e) { if (e.target === host || e.target.closest(".rw-viewer-done")) s.close(); });
     host.querySelector(".rw-viewer-done").focus({ preventScroll: true });
   }
 

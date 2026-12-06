@@ -346,7 +346,7 @@ window.RaumeStudy.shared = (function () {
     };
     function onKey(e) { if (e.key === "Escape") s.close(); }
     document.addEventListener("keydown", onKey);
-    var scrim = host.querySelector(".ios-confirm-scrim, .tpick-scrim");
+    var scrim = host.querySelector(".ios-confirm-scrim, .tpick-scrim, .kanji-scrim");
     if (scrim) scrim.addEventListener("click", function () { s.close(); });
     return s;
   }
