@@ -1053,7 +1053,7 @@ window.RaumeStudy.journal = (function () {
           '<span class="jr-word-en">' + esc(meaningOf({ english: p.en })) + "</span>" +
           '<span class="jr-word-st' + (st === "none" ? " jr-new" : "") + '">' + esc(STATE_LABEL[st] || "") + "</span></li>";
       }).join("") + "</ul>" +
-      (fresh.length ? '<button type="button" class="fc-btn fc-btn-primary jr-add-words" data-add-words>Add ' + fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " to Practice</button>" : "") +
+      (fresh.length ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block jr-add-words" data-add-words>Add ' + fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " to Practice</button>" : "") +
       '<p class="jr-flash" role="status" hidden></p></div></section>';
   }
   function entryHtml(d) {

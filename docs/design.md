@@ -64,7 +64,8 @@ inset, so every left edge lines up. A study activity's one centred card
 round-break and pause card -- shares one inset of its own: 15px (20 under)
 on a phone, 24 / 22 between, 28 / 26 past 700px. Frames round a grid (the
 kana chart, a crossword) and bands (the current clue) keep their own. A
-screen's one action is every `.fc-btn-primary`: 40pt, as wide as its word.
+screen's one action is `.fc-btn-block`: 40pt, as wide as its word; every
+`.fc-btn-primary` carries it.
 
 ## Type
 
@@ -848,11 +849,17 @@ and Help.
     `<label>`, so the whole row flips it; a column switch is on while the
     column shows.
   - **Buttons** (all rounded rectangles, never pills): *primary* (`.fc-btn-primary`, the
-    tinted style: `--section-soft` wash, deep-tint word, no shadow, 40px and
-    as wide as its word; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
+    tinted style: `--section-soft` wash, deep-tint word, no shadow; one per
+    screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
     no border — never a grey tint), and *plain* (the Options sheet's **Expand
     all** / **Print…** rows and its trigger: tint text, no box, dim on hover/press
-    instead of an underline).
+    instead of an underline). A screen's one action, primary or a Dashboard
+    card's white one, adds `.fc-btn-block` (40px, body type, as wide as its
+    word); only a toolbar steps it down to the toolbar's size. No selector
+    list sizes a button by hand.
+  - **Done** (`.done-btn`): every sheet's or bar's Done is one plain word in
+    the tint, semibold, body size, 44pt hit area; a screen only places it.
+    The confirm sheet's own Done row (`.ios-confirm-cancel`) is the one other.
   - **Table picker** (`.cv-table-btn` → `.tpick`, Customise › Add a word /
     Import a list): a choice among up to a few hundred tables is never a native
     picker wheel (it can't be searched). It's a pop-up row in the field fill —

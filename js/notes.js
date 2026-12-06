@@ -1991,13 +1991,13 @@ window.RaumeStudy.notes = (function () {
       if (!ready) return head + toolbarHtml([]) + flashHtml();
       return head + toolbarHtml([]) + flashHtml() + emptyCard("Class notes",
         "Sign in to keep class notes, private to your account, on every device.",
-        '<button type="button" class="fc-btn fc-btn-primary" id="notesSignIn">Sign in</button>');
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="notesSignIn">Sign in</button>');
     }
     if (!notes) return head + toolbarHtml([addBtnHtml()]) + flashHtml() + '<p class="notes-loading" role="status">Loading your notes…</p>';
     if (!notes.length) {
       return head + toolbarHtml([addBtnHtml()]) + flashHtml() + emptyCard("No notes yet",
         "Write up a class, a handout or a summary. Only you can see them.",
-        '<button type="button" class="fc-btn fc-btn-primary" data-notes-add>Add notes</button>');
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-notes-add>Add notes</button>');
     }
     // Once any note is marked, the filter menu narrows the list by mark.
     var marked = notes.some(function (n) { return markOf(n); });
@@ -2121,7 +2121,7 @@ window.RaumeStudy.notes = (function () {
       '<button type="button" class="fc-titlebar-btn notes-edit-btn" id="notesEdit" hidden>Edit</button>' +
       '<button type="button" class="fc-titlebar-btn notes-quiz" id="notesQuiz" aria-pressed="false" hidden>Quiz</button>' +
       '<button type="button" class="fc-titlebar-btn notes-editing-btn" id="notesCancel" hidden>Cancel</button>' +
-      '<button type="button" class="fc-titlebar-btn notes-editing-btn notes-done" id="notesDone" hidden>Done</button>' +
+      '<button type="button" class="done-btn notes-editing-btn notes-done" id="notesDone" hidden>Done</button>' +
       '<button type="button" class="notes-tool" id="notesFindBtn" aria-label="Search this note" hidden>' + SEARCH_GLYPH + "</button>" +
       '<div class="section-menu notes-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Note options">' + MENU_ICON + "</button>" +
@@ -2142,7 +2142,7 @@ window.RaumeStudy.notes = (function () {
       '<div class="notes-findbar" hidden><label class="search-box notes-find">' + SEARCH_ICON +
       '<input type="search" id="notesFind" placeholder="Search this note" aria-label="Search this note" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
       '<button type="button" class="clear-search" data-clear="notesFind" aria-label="Clear search">×</button></label>' +
-      '<button type="button" class="fc-titlebar-btn notes-find-done" id="notesFindDone">Done</button></div>' +
+      '<button type="button" class="done-btn notes-find-done" id="notesFindDone">Done</button></div>' +
       '<p class="notes-filter-empty" id="notesFindNone" hidden>Nothing in this note matches.</p>' +
       '<p class="notes-loading" role="status" id="notesReaderStatus" data-title="' + esc(titleOf(note)) + '">Opening…</p>';
   }

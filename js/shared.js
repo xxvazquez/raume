@@ -742,7 +742,7 @@ window.RaumeStudy.shared = (function () {
         }).join("") + "</div>"
       : '<p class="fc-session-done-title fc-session-done-title-empty" tabindex="-1">Nothing to review right now</p>';
     return '<div class="fc-session-done">' +
-      '<div class="fc-done-top"><button type="button" class="fc-session-exit" id="' + o.doneId + '">Done</button></div>' +
+      '<div class="fc-done-top"><button type="button" class="done-btn" id="' + o.doneId + '">Done</button></div>' +
       head + (o.sub ? '<p class="fc-session-done-stats">' + escapeHtml(o.sub) + "</p>" : "") +
       (stats ? '<div class="fc-done-stats">' + stats + "</div>" : "") +
       group("bad", "To look at again", missed) + group("ok", "Right", right) +

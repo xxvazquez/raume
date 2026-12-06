@@ -151,7 +151,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         (authError ? '<div class="fc-auth-error">' + esc(authError) + "</div>" : "") +
         (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
         '<div class="fc-auth-group">' + EMAIL_ROW + "</div>" +
-        '<button type="submit" class="fc-btn fc-btn-primary">Send reset link</button>' +
+        '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">Send reset link</button>' +
         '<div class="fc-auth-switch"><button type="button" id="fcAuthBack">Back to sign in</button></div>' +
         "</form>";
     }
@@ -160,7 +160,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
       '<div class="fc-auth-group">' + EMAIL_ROW +
       '<div class="fc-auth-field"><label for="fcPassword">Password</label><input id="fcPassword" type="password" required placeholder="Required" autocomplete="' + (authMode === "signup" ? "new-password" : "current-password") + '" minlength="6"></div></div>' +
-      '<button type="submit" class="fc-btn fc-btn-primary">' + (authMode === "signup" ? "Sign up" : "Sign in") + "</button>" +
+      '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">' + (authMode === "signup" ? "Sign up" : "Sign in") + "</button>" +
       (authMode === "signin" ? '<button type="button" class="fc-auth-link" id="fcForgotPassword">Forgot password?</button>' : "") +
       // Only offered while the project accepts new accounts (config.allowSignups).
       ((window.RaumeStudy.config && window.RaumeStudy.config.allowSignups) || authMode === "signup"
@@ -277,7 +277,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<form class="fc-auth" id="fcRecoveryForm">' +
       (recoveryError ? '<div class="fc-auth-error">' + esc(recoveryError) + "</div>" : "") +
       '<div class="fc-auth-group"><div class="fc-auth-field"><label for="fcNewPassword">New</label><input id="fcNewPassword" type="password" required placeholder="Password" autocomplete="new-password" minlength="6"></div></div>' +
-      '<button type="submit" class="fc-btn fc-btn-primary">Set new password</button>' +
+      '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">Set new password</button>' +
       "</form>" +
       '<button type="button" class="fc-auth-link" id="fcRecoveryCancel">Cancel</button>' +
       "</div>";
@@ -311,7 +311,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +
       '<div class="fc-entry-guest">' +
-      '<button type="button" class="' + (ok ? "fc-auth-link" : "fc-btn fc-btn-primary") + '" id="fcUseGuest">Use without an account</button>' +
+      '<button type="button" class="' + (ok ? "fc-auth-link" : "fc-btn fc-btn-primary fc-btn-block") + '" id="fcUseGuest">Use without an account</button>' +
       '<p class="fc-note">Saved on this device only</p></div>' +
       "</div>";
     document.getElementById("fcUseGuest").addEventListener("click", function () {

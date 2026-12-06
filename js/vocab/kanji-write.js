@@ -148,7 +148,7 @@ window.RaumeStudy.kanjiWrite = (function () {
       ? '<div class="kw-finish" role="status"><p class="kw-finish-big">' + total + " / " + total + " strokes</p>" +
         '<p class="kw-finish-meta">' + (st.misses ? st.misses + (st.misses === 1 ? " miss" : " misses") : "Clean run — no misses") + "</p>" +
         '<div class="kw-finish-actions"><button type="button" class="fc-btn kw-again">Again</button>' +
-        (nextKanjiId(st.vocabId) ? '<button type="button" class="fc-btn fc-btn-primary kw-next">Next kanji</button>' : "") + "</div></div>"
+        (nextKanjiId(st.vocabId) ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block kw-next">Next kanji</button>' : "") + "</div></div>"
       : '<p class="kw-status" aria-live="polite">Stroke ' + (st.i + 1) + " of " + total +
         (st.misses ? ' <span class="kw-misses">· ' + st.misses + (st.misses === 1 ? " miss" : " misses") + "</span>" : "") + "</p>";
     return '<div class="ks-grab" aria-hidden="true"></div>' +

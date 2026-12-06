@@ -365,7 +365,7 @@ window.RaumeStudy.noteEditor = (function () {
     host.setAttribute("role", "dialog");
     host.setAttribute("aria-modal", "true");
     host.setAttribute("aria-label", "Picture");
-    host.innerHTML = '<button type="button" class="fc-titlebar-btn rw-viewer-done">Done</button>';
+    host.innerHTML = '<button type="button" class="done-btn rw-viewer-done">Done</button>';
     var big = document.createElement("img");
     big.src = img.src;
     big.alt = "";

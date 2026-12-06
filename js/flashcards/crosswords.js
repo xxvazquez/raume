@@ -1023,7 +1023,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A finished game's buttons: Play again (New puzzle for a puzzle) with
   // new words, and Stats.
   function doneActionsHtml(againId, label) {
-    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary" id="' + againId + '">' + (label || "Play again") + "</button>" +
+    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="' + againId + '">' + (label || "Play again") + "</button>" +
       '<button type="button" class="fc-btn" id="fcDoneStats">Stats</button></div>';
   }
   function bindDoneActions(againId) {
@@ -1056,7 +1056,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<p class="fc-mt-pause-title">Paused</p>' +
       '<p class="fc-mt-done-time">' + esc(big) + "</p>" +
       (line ? '<p class="fc-mt-done-meta">' + esc(line) + "</p>" : "") +
-      '<div class="fc-mt-done-actions fc-mt-pause-actions"><button type="button" class="fc-btn fc-btn-primary" id="fcPauseResume">Resume</button></div>' +
+      '<div class="fc-mt-done-actions fc-mt-pause-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcPauseResume">Resume</button></div>' +
       '<div class="fc-mt-done-actions"><button type="button" class="fc-btn" id="fcPauseRestart">Restart</button>' +
       '<button type="button" class="fc-btn" id="fcPauseEnd">End game</button></div></div>';
   }
@@ -1251,7 +1251,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<p class="fc-mt-done-meta">' + (roundMisses ? roundMisses + (roundMisses === 1 ? " miss" : " misses") : "No misses") +
         (vs === null ? "" : " · " + (Math.abs(vs) / 1000).toFixed(1) + "s " + (vs >= 0 ? "ahead of" : "behind") + " your best") + "</p>" +
         (fastest ? '<p class="fc-mt-best-round">Your fastest round yet</p>' : "") +
-        '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary" id="fcMtNextRound">Next round</button></div></div>' +
+        '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcMtNextRound">Next round</button></div></div>' +
         matchReviewHtml("This round", p.rounds[round], missedIds);
       var next = document.getElementById("fcMtNextRound");
       next.addEventListener("click", function () { round++; renderRound(); run(); });
@@ -1452,7 +1452,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-choices">' + q.choices.map(function (c, i) {
           return '<button type="button" class="fc-mt-tile fc-ls-choice" data-i="' + i + '">' + esc(c.clue) + "</button>";
         }).join("") + "</div>" +
-        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
     }
     function next() {
       at++;
@@ -1871,7 +1871,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           return '<button type="button" class="fc-sb-tile fc-sp-choice" data-p="' + esc(c) + '" lang="ja">' + esc(c) + "</button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
-        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
     }
     function checkParticles() {
       var cur = q();
@@ -1917,7 +1917,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
             '<span class="jpword">' + rubyHtml(segs) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
-        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
     }
     function answerVerbForm(btn) {
       var cur = q(), right = btn ? +btn.dataset.i === cur.grid.answer : false, rightBtn = null;
@@ -1950,7 +1950,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           return '<button type="button" class="fc-mt-tile fc-ls-choice fc-mn-choice" data-i="' + i + '">' + esc(en) + "</button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
-        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
     }
     function answerMeaning(btn) {
       var cur = q(), right = btn ? +btn.dataset.i === cur.meaning.answer : false, rightBtn = null;
@@ -1984,7 +1984,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '</div><div class="fc-sb-row"><span class="fc-sb-line-empty">Tap the pieces in order</span></div></div></div>' +
         '<div class="fc-sb-bank">' + cur.order.map(function (i) { return tileHtml(cur, i); }).join("") + "</div>" +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
-        '<button type="button" class="fc-btn fc-btn-primary fc-ls-next" hidden>Next</button></div>';
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
       reserveLines();
     }
     // The line keeps the whole sentence's height from the start: an unseen
@@ -2955,7 +2955,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return '<div class="fc-xw-scrim"' + (state.tablesOpen ? "" : " hidden") + "></div>" +
       '<div class="fc-xw-sheet" id="fcXwSheet" role="dialog" aria-label="Words from"' + (state.tablesOpen ? "" : " hidden") + ">" +
       '<div class="fc-xw-sheet-head"><h4 class="fc-xw-sheet-title">Words from</h4>' +
-      '<button type="button" class="fc-xw-sheet-done" id="fcXwTablesDone">Done</button></div>' +
+      '<button type="button" class="done-btn fc-xw-sheet-done" id="fcXwTablesDone">Done</button></div>' +
       '<label class="fc-xw-search">' + SEARCH_ICON + '<input type="search" id="fcXwSearch" placeholder="Search" aria-label="Search tables" autocomplete="off"></label>' +
       tableChecklistHtml() + "</div>";
   }
@@ -3054,7 +3054,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
-      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button></div>" +
+      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button></div>" +
       '<div class="help-card set-card fc-gs-more">' +
       '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsHowto" aria-haspopup="dialog"><span class="set-label">How to play</span>' + ROW_CHEVRON + "</button>" +
       '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsStats"><span class="set-label">Stats</span>' + ROW_CHEVRON + "</button></div>" +
@@ -3637,7 +3637,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         (ls ? '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
           : mt ? '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>'
           : ws ? '<span class="fc-ws-count" id="fcWsCount" aria-live="polite"></span>'
-          : '<button type="button" class="fc-btn fc-btn-primary" id="fcXwCheck">Check</button>')) +
+          : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcXwCheck">Check</button>')) +
       '<div class="section-menu fc-xw-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
@@ -3955,7 +3955,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var pick = state.mode !== "sentences";
       panel.innerHTML = toolbarHtml(true) + '<div class="fc-empty fc-xw-empty"><p class="fc-empty-title">' + title + "</p>" +
         '<p class="fc-empty-sub">' + msg + "</p>" +
-        (pick ? '<button type="button" class="fc-btn fc-btn-primary" id="fcXwChoose">Choose tables</button>' : "") +
+        (pick ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcXwChoose">Choose tables</button>' : "") +
         (canRetry ? '<button type="button" class="fc-btn" id="fcXwRetry">Try again</button>' : "") + "</div>";
       bindControls(panel);
       bindMenu(panel, {});

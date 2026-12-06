@@ -1821,7 +1821,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-findbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
 .notes-findbar[hidden] { display: none; }
 .notes-findbar .notes-find { margin: 0; flex: 1 1 auto; }
-.notes-find-done { flex: none; min-height: 44px; font-weight: 600; }
+.notes-find-done { flex: none; margin-right: -10px; }
 
 /* Search all notes (the list) and Search this note (the reader): the
    reference search capsule, full width, above what it filters. */
@@ -2205,8 +2205,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .notes-editing :is(#notesEdit, #notesQuiz, #notesFindBtn, .notes-menu) { display: none; }
 .notes-editing #notesBack { visibility: hidden; }
 .notes-tools :is(.notes-editing-btn, .notes-edit-btn) { min-height: 44px; padding: 0 10px; }
-.notes-tools .notes-done { font-weight: 600; }
-.notes-tools .notes-done:disabled { opacity: .45; }
 
 /* A note written in raume (js/note-editor.js): the same blocks read and
    edited. Text is the reading size; headings step down the ramp from the
@@ -2369,7 +2367,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   background: rgba(10, 10, 14, .94); padding: calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));
 }
 .rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
-.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #fff; font-weight: 600; min-height: 44px; }
+.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #fff; }
 
 /* Writing: the note's title becomes the first field, and the page's own
    chrome steps out (the tab bar too -- the keyboard bar takes its place). */
@@ -2785,7 +2783,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .tpick-check { flex: 0 0 auto; display: flex; color: var(--tint); }
 /* The multi-select sheet (openTablesSheet): Done trails the title, as Send
    does; a JLPT level's tile carries its level. */
-.tpick-done { justify-self: end; font-weight: 600; }
+.tpick-done { justify-self: end; }
 .tpick-all { margin-top: 14px; }
 .tpick-tile.tpick-level { align-items: center; justify-content: center; padding: 0; font: 600 var(--fs-caption)/1 var(--font-ui); }
 .tpick-empty { margin: 48px 16px; text-align: center; color: var(--muted); font-size: var(--fs-small); }
@@ -5396,11 +5394,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 }
 .wp-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
 .wp-romaji:not([hidden]) + .wp-type::before { content: " · "; }
-.wp-done {
-  flex: none; appearance: none; border: 0; background: none; cursor: pointer;
-  margin: -6px -6px 0 0; padding: 6px; min-height: 44px; min-width: 44px;
-  font: 600 var(--fs-body)/1 var(--font-ui); color: var(--tint);
-}
+.done-btn.wp-done { flex: none; margin: -6px -6px 0 0; padding: 0 6px; min-width: 44px; }
 .wp-en { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; }
 .wp-sec { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--line); }
 .wp-sec-head { margin: 0 0 4px; font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--faint); }
@@ -6299,8 +6293,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; padding: 0; flex: none; display: flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border-radius: 50%; background: var(--section); color: #fff; cursor: pointer;
 }
-.fc-wc-go, .fc-xw-sheet-done { position: relative; }
-.fc-wc-info::after, .fc-wc-go::after, .fc-xw-sheet-done::after {
+.fc-wc-go { position: relative; }
+.fc-wc-info::after, .fc-wc-go::after {
   content: ""; position: absolute; inset: min(0px, calc(50% - 22px)); /* 44pt hit area */
 }
 .fc-wc-shake { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
@@ -6558,7 +6552,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* The dashboard's primary action, sitting right under the due / next-review
    summary -- a little room below it before the slower stat tiles begin. */
 .fc-cta-row-primary { margin-bottom: 18px; }
-.fc-cta-row-primary .fc-btn { min-height: 34px; padding: 6px 20px; }
 /* A one-sentence system note, not prose -- it spans the dashboard content
    width and stays on one line at normal desktop widths rather than wrapping
    into a narrow block. (Genuine explanatory prose still gets a reading-width
@@ -6594,17 +6587,16 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   background: var(--section-soft); color: var(--tint);
   font-weight: 500; box-shadow: none;
 }
-/* A screen's one action (Sign in, Continue, a setup's Start) is the same
-   button everywhere: every .fc-btn-primary is 40pt, body type, as wide as
-   its word -- never a bar across the screen. Sign in alone spans its form,
+/* A screen's one action (Sign in, Continue, a setup's Start, a Dashboard
+   card's action) is the same button everywhere: .fc-btn-block, 40pt, body
+   type, as wide as its word -- never a bar across the screen. Every
+   .fc-btn-primary carries it (the smoke test checks). Sign in alone spans its form,
    under the fields; only a toolbar's Study steps down to the toolbar's
    own size. */
-.fc-btn-primary, .fc-auth .fc-btn, .fc-gs-start,
-.notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
-.fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn {
+.fc-btn-block {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
-.fc-auth .fc-btn { width: 100%; }
+.fc-auth .fc-btn-block { width: 100%; }
 /* Anything beside that one action (Stats, Restart, Try again, a game's
    Show answer) is a plain word in the tint, as Forgot password? is under
    Sign in -- never a second row of small capsules. 44pt to a finger. */
@@ -6620,6 +6612,20 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
   color: var(--tint);
 } }
+/* A sheet's or a bar's Done: one plain word in the tint, bold, at body
+   size, 44pt to a finger. Every Done is this button; a screen only places
+   it (the bottom sheet's Done row stays the confirm sheet's own). */
+.done-btn {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 10px; border-radius: var(--radius-button);
+  font: 600 var(--fs-body)/1 var(--font-ui); color: var(--tint);
+}
+.done-btn[hidden] { display: none; }
+@media (hover: hover) { .done-btn:hover { opacity: .7; } }
+.done-btn:active { opacity: .5; }
+.done-btn:disabled { opacity: .45; cursor: default; }
+.done-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
 /* An action inside a list row: iOS's plain button -- the word in the
@@ -6706,14 +6712,6 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* Write cards have no field whose placeholder says what to type: this
    grey line does (in kana / in kanji). */
 .fc-review-ask { margin: -10px 0 14px; font-size: var(--fs-subhead); color: var(--muted); }
-/* The wrap-up's Done: a tint-coloured text button with a full 44pt hit
-   area (the padding, cancelled by a negative margin so the row stays slim). */
-.fc-session-exit {
-  appearance: none; border: 0; background: transparent; font: inherit; cursor: pointer;
-  color: var(--tint); padding: 13px 14px 13px 0; margin: -13px 0;
-}
-@media (hover: hover) { .fc-session-exit:hover { opacity: .7; } }
-@media (hover: none) { .fc-session-exit:active { opacity: .7; } }
 /* Thin session progress bar (a real <progress>, so it's announced too). */
 .fc-progress {
   appearance: none; -webkit-appearance: none; align-self: stretch; width: 100%; height: var(--bar-h);
@@ -6898,7 +6896,7 @@ mark.fc-diff-co {
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
 /* Done as every sheet's Done (the word panel's, Words from's): a plain word
    in the tint at 600, 44pt to a finger. */
-.fc-done-top .fc-session-exit { min-height: 44px; padding: 0 0 0 14px; margin: -4px 0; font: 600 var(--fs-body)/1 var(--font-ui); }
+.fc-done-top .done-btn { padding: 0 0 0 14px; margin: -4px 0; }
 .fc-session-done-title { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-session-done-title-empty { font-size: var(--fs-section-title); }
 .fc-done-of { color: var(--faint); font-weight: 500; }
@@ -8029,10 +8027,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-sheet[hidden], .fc-xw-scrim[hidden] { display: none; }
 .fc-xw-sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 6px; }
 .fc-xw-sheet-title { margin: 0; font: 600 var(--fs-body)/1.3 var(--font-ui); color: var(--ink); }
-.fc-xw-sheet-done {
-  appearance: none; border: 0; background: none; padding: 6px 2px; cursor: pointer;
-  color: var(--tint); font: 600 var(--fs-nav)/1 var(--font-ui);
-}
+.fc-xw-sheet-done { margin: -10px -8px -10px 0; }
 /* Words from: the title row and search stay put; only the list scrolls. */
 #fcXwSheet { display: flex; flex-direction: column; overflow: hidden; }
 #fcXwSheet[hidden] { display: none; }

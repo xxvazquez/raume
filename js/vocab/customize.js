@@ -626,7 +626,7 @@ window.RaumeStudy.customize = (function () {
       '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="tpickTitle" tabindex="-1">' +
       '<div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
       '<h2 class="tpick-title" id="tpickTitle">' + esc(opts.title || "Tables") + "</h2>" +
-      '<button type="button" class="tpick-cancel tpick-done">Done</button></div>' +
+      '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
       '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
       '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>' +
       '<div class="tpick-body">' + bodyHtml("") + "</div></div>";

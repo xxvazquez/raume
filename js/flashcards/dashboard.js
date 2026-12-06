@@ -80,7 +80,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       "<h3>No flashcards yet</h3>" +
       "<p>Open a vocabulary table and tap Study: its words come here.</p>" +
       '<div class="fc-cta-row fc-cta-row-primary">' +
-      '<button type="button" class="fc-btn fc-btn-primary" id="fcEmptyBrowse">Browse vocabulary</button>' +
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcEmptyBrowse">Browse vocabulary</button>' +
       "</div></div>" +
       // Puzzles work without flashcards (Tables as the source), so their
       // games still get their card.
@@ -486,7 +486,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '" data-tile="' + TITLE_TILES["Today’s practice"][0] + '">' +
       vizTitle("Today’s practice") + '<p class="fc-home-sub fc-today-note">' + esc(note) + "</p>" +
       '<div class="fc-word-figures fc-today-figures"><span class="fc-home-num">' + t.practised + '</span><span class="fc-home-sub">of ' + t.total + " practised</span></div>" +
-      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-home-go" id="fcStudyNow">Continue</button>' : "") +
+      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">Continue</button>' : "") +
       progressBarHtml(t.practised, t.total, t.practised + " of " + t.total + " practised today") + "</div>";
   }
   // Row 3, left: the streak -- days in a row, my longest run, this week as
@@ -1265,7 +1265,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Play (white) and See stats (plain) at the foot of each card -- See
   // stats only once there's something to see.
   function pzActionsHtml(kind, empty) {
-    return '<div class="fc-pz-actions"><button type="button" class="fc-btn" data-dash-go="' + kind + '">' + (kind === "games" ? "Play a game" : "Play a puzzle") + "</button>" +
+    return '<div class="fc-pz-actions"><button type="button" class="fc-btn fc-btn-block" data-dash-go="' + kind + '">' + (kind === "games" ? "Play a game" : "Play a puzzle") + "</button>" +
       (empty ? "" : '<button type="button" class="fc-pz-link" data-dash-go="stats-' + kind + '">See stats</button>') + "</div>";
   }
   // How many in the last seven days (today included).
@@ -1310,7 +1310,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var known = kj.known, total = kj.total;
     return '<div class="fc-viz-card fc-viz-wide fc-kanji-card">' + vizTitle("Kanji") +
       '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span>" +
-      '<button type="button" class="fc-btn" data-dash-go="kanji">' + (known ? "Open Kanji" : "Mark kanji you know") + "</button></div>" +
+      '<button type="button" class="fc-btn fc-btn-block" data-dash-go="kanji">' + (known ? "Open Kanji" : "Mark kanji you know") + "</button></div>" +
       progressBarHtml(known, total, known + " of " + total + " kanji known") + "</div>";
   }
   // --- Dashboard: JLPT levels ---
@@ -1391,7 +1391,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span>" +
       // Secondary even with kana to study: Study now is the screen's one
       // filled button.
-      '<button type="button" class="fc-btn" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
+      '<button type="button" class="fc-btn fc-btn-block" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
       kanaStatsHtml(scripts, kana) + "</div>";
   }
   // Hiragana and Katakana practised, then reading speed: the Kana card's
@@ -1637,8 +1637,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (streak) stats.push({ tile: "orange", glyph: "streak", value: streak + (streak === 1 ? " day" : " days"), label: "in a row" });
       if (newlyMastered) stats.push({ tile: "green", glyph: "mastered", value: String(newlyMastered), label: "mastered" });
     }
-    var primary = moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcStudyMore">Keep going</button>'
-      : reviewed && !playedToday ? '<button type="button" class="fc-btn fc-btn-primary" id="fcPlayGame">Play a game</button>' : "";
+    var primary = moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcStudyMore">Keep going</button>'
+      : reviewed && !playedToday ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcPlayGame">Play a game</button>' : "";
     panel.innerHTML = window.RaumeStudy.shared.sessionSummaryHtml({
       doneId: "fcBackToDashboard",
       noun: "words",

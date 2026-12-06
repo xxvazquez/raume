@@ -608,7 +608,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       head.querySelector(':scope > .section-title').after(sub);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'fc-btn fc-btn-primary tscreen-study';
+      btn.className = 'fc-btn fc-btn-primary fc-btn-block tscreen-study';
       head.querySelector(':scope > .controls').appendChild(btn);
       // Search this table: the reference search's field, in the toolbar
       // row's free width (its own row under it on a phone).
@@ -3463,7 +3463,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         '<button type="button" class="wp-word" lang="ja" aria-label="Show romaji"><span class="jpword">' + (word ? word.innerHTML : '') + '</span></button>' +
         '<div class="wp-sub"><span class="wp-romaji" hidden>' + escapeHtml(jw ? jw.dataset.romaji || '' : '') + '</span>' +
         (type ? '<span class="wp-type">' + escapeHtml(type) + '</span>' : '') + '</div></div>' +
-        '<button type="button" class="wp-done">Done</button></div>' +
+        '<button type="button" class="done-btn wp-done">Done</button></div>' +
         (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
       if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
       q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });

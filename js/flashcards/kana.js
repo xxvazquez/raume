@@ -396,7 +396,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       '<div class="fc-next-review fc-next-review-due"><span class="fc-next-review-count">' + queued + "</span>" +
       '<span class="fc-next-review-title">' + "kana to study" + "</span>" +
       '<span class="fc-next-review-sub" id="fcKanaSummary">' + esc(summary) + "</span></div>" +
-      '<button type="button" class="fc-btn fc-btn-primary fc-now-btn" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-now-btn" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
       "</div>" + kanaBarHtml(b) + "</div>" +
       '<div class="fc-kana-chart">' +
       '<div class="seg fc-kana-chart-seg" role="group" aria-label="Chart">' +
@@ -579,7 +579,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }]
         .concat(session.times.length ? [{ tile: "teal", glyph: "speed", value: secondsLabel(median(session.times)), label: "a kana" }] : []) : [],
       items: items.map(function (it) { return { html: esc(it.kana), romaji: it.romaji, missed: session.missed[it.id] }; }),
-      primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary" id="fcKanaMore">Keep going</button>' : ""
+      primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcKanaMore">Keep going</button>' : ""
     });
     window.RaumeStudy.shared.wireSessionSummary(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
