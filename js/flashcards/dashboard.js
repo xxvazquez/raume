@@ -797,28 +797,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var a = AWARDS.filter(function (x) { return x.id === id; })[0];
     if (!a) return;
     var now = new Date(), n = noteJourney(now, sched.computeStats(now)), earned = n.journey.awards[id];
-    var old = document.querySelector(".fc-medal-host");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm fc-medal-host";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
+    var s = window.RaumeStudy.shared.openSheet({ className: "ios-confirm fc-medal-host", replace: ".fc-medal-host",
+      html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="fcMedalName">' +
       '<div class="ios-confirm-group fc-medal-sheet">' + medalHtml(a, n.vals, earned, true) +
       '<p class="fc-medal-name" id="fcMedalName">' + esc(a.name) + "</p>" +
       '<p class="fc-medal-what">' + esc(a.what) + "</p>" +
       '<p class="fc-medal-when">' + esc(earned ? "Earned " + dayText(earned) : awardGoal(a, n.vals) === 1 ? "Not earned yet" : awardProgress(a, n.vals) + " so far") + "</p></div>" +
-      '<button type="button" class="ios-confirm-cancel" id="fcMedalDone">Done</button></div>';
-    document.body.appendChild(host);
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
-    document.getElementById("fcMedalDone").addEventListener("click", close);
+      '<button type="button" class="ios-confirm-cancel" id="fcMedalDone">Done</button></div>' });
+    document.getElementById("fcMedalDone").addEventListener("click", s.close);
     document.getElementById("fcMedalDone").focus({ preventScroll: true });
   }
   document.addEventListener("click", function (event) {

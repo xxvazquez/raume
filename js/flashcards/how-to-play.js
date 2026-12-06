@@ -133,26 +133,13 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
   // on the dimmed page or Escape closes it; focus goes back where it was.
   function open(mode, o) {
     if (!STEPS[mode]) return;
-    var old = document.querySelector(".htp-host");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm htp-host";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
-      '<div class="ios-confirm-sheet htp-sheet" role="dialog" aria-modal="true" aria-labelledby="htpTitle">' +
-      '<div class="ios-confirm-group htp-group">' + sheetHtml(mode, o) + "</div>" +
-      '<button type="button" class="ios-confirm-cancel" id="htpDone">Done</button></div>';
-    document.body.appendChild(host);
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
-    var done = host.querySelector("#htpDone");
-    done.addEventListener("click", close);
+    var s = window.RaumeStudy.shared.openSheet({ className: "ios-confirm htp-host", replace: ".htp-host",
+      html: '<div class="ios-confirm-scrim"></div>' +
+        '<div class="ios-confirm-sheet htp-sheet" role="dialog" aria-modal="true" aria-labelledby="htpTitle">' +
+        '<div class="ios-confirm-group htp-group">' + sheetHtml(mode, o) + "</div>" +
+        '<button type="button" class="ios-confirm-cancel" id="htpDone">Done</button></div>' });
+    var done = s.host.querySelector("#htpDone");
+    done.addEventListener("click", s.close);
     done.focus({ preventScroll: true });
   }
 

@@ -297,32 +297,19 @@ window.RaumeStudy.bugReports = (function () {
   var BACK = '<svg viewBox="0 0 10 17" width="10" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>';
   var CHECK = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 9.5 3 3 6-7"/></svg>';
 
-  var root = null, opener = null, view = null, draft = null, reports = null, loadError = null, filter = "open";
+  var root = null, sheet = null, view = null, draft = null, reports = null, loadError = null, filter = "open";
   function open() {
     if (root) close();
-    opener = document.activeElement;
     draft = { screen: currentScreen(), body: "", screenshot: null };
-    root = document.createElement("div");
-    root.className = "tpick br";
-    root.innerHTML = '<div class="tpick-scrim"></div><div class="tpick-sheet br-sheet" role="dialog" aria-modal="true" aria-labelledby="brTitle" tabindex="-1"></div>';
-    document.body.appendChild(root);
-    document.body.classList.add("tpick-open");
-    root.querySelector(".tpick-scrim").addEventListener("click", close);
-    document.addEventListener("keydown", onKey);
+    sheet = shared.openSheet({ className: "tpick br", bodyClass: "tpick-open", onClose: function () { root = sheet = null; },
+      html: '<div class="tpick-scrim"></div><div class="tpick-sheet br-sheet" role="dialog" aria-modal="true" aria-labelledby="brTitle" tabindex="-1"></div>' });
+    root = sheet.host;
     wire(root.querySelector(".br-sheet"));
     show("new");
     reports = null;
     load();
   }
-  function close() {
-    if (!root) return;
-    document.removeEventListener("keydown", onKey);
-    root.remove();
-    root = null;
-    document.body.classList.remove("tpick-open");
-    if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-  }
-  function onKey(e) { if (e.key === "Escape") close(); }
+  function close() { if (sheet) sheet.close(); }
   function load() {
     return listReports().then(function (res) {
       reports = res.data || [];

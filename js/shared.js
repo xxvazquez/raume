@@ -301,32 +301,54 @@ window.RaumeStudy.shared = (function () {
   // With no o.confirm it is a notice (see notice() below): the message and
   // one OK in Cancel's place.
   function confirmSheet(o) {
-    var old = document.querySelector(".ios-confirm");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
+    var s = openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="iosConfirmMsg">' +
       '<div class="ios-confirm-group"><div class="ios-confirm-msg' + (o.confirm ? "" : " ios-confirm-msg-only") + '" id="iosConfirmMsg">' +
       (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") +
       "<p>" + escapeHtml(o.message) + "</p></div>" +
       (o.confirm ? '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") +
       (o.other ? '<button type="button" class="ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" : "") + "</div>" +
-      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button></div>";
-    document.body.appendChild(host);
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
+      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button></div>" });
+    var close = s.close;
     document.getElementById("iosConfirmCancel").addEventListener("click", close);
     if (o.confirm) document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });
     if (o.other) document.getElementById("iosConfirmOther").addEventListener("click", function () { close(); o.other.onConfirm(); });
     document.getElementById("iosConfirmCancel").focus({ preventScroll: true });
+  }
+
+  // Every modal sheet's plumbing, written once: the host goes on the page
+  // (replacing one already open of the same kind), Escape or a tap on its
+  // scrim closes it, and focus goes back to whatever opened it.
+  // o: { className, html, replace (selector, default the host's first
+  // class), bodyClass (on <body> while open), onClose }
+  // -> { host, close, opener } -- set opener to send focus somewhere else.
+  function openSheet(o) {
+    var sel = o.replace || "." + o.className.split(" ")[0];
+    var old = document.querySelector(sel);
+    if (old) { if (old.closeSheet) old.closeSheet(true); else old.remove(); }
+    var s = { opener: document.activeElement };
+    var host = s.host = document.createElement("div");
+    host.className = o.className;
+    host.innerHTML = o.html;
+    document.body.appendChild(host);
+    if (o.bodyClass) document.body.classList.add(o.bodyClass);
+    var open = true;
+    s.close = host.closeSheet = function (replaced) {
+      if (!open) return;
+      open = false;
+      document.removeEventListener("keydown", onKey);
+      host.remove();
+      replaced = replaced === true; // a click handler passes its event
+      if (o.bodyClass && !replaced) document.body.classList.remove(o.bodyClass);
+      var to = s.opener;
+      if (!replaced && to && to.focus && document.contains(to)) to.focus({ preventScroll: true });
+      if (o.onClose) o.onClose();
+    };
+    function onKey(e) { if (e.key === "Escape") s.close(); }
+    document.addEventListener("keydown", onKey);
+    var scrim = host.querySelector(".ios-confirm-scrim, .tpick-scrim");
+    if (scrim) scrim.addEventListener("click", function () { s.close(); });
+    return s;
   }
 
   // Something went wrong (a sync that failed, a name that isn't allowed):
@@ -771,5 +793,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

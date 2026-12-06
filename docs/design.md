@@ -2078,6 +2078,11 @@ Something that went wrong (a failed sync, a name that isn't allowed, an
 image too large) is the same sheet as a notice (`shared.notice` /
 `failNotice`): what happened as the title, why in grey, and **OK** in
 Cancel's place; never the browser's `window.alert`.
+Every modal sheet on the `.ios-confirm` or `.tpick` host (this one, How to
+play, a medal, the Notes sheets, Customise's table pickers, Report a
+Problem) opens through `shared.openSheet`: it replaces one of its kind,
+closes on Escape or the scrim and hands focus back to what opened it. A new
+sheet uses it, never its own copy of that plumbing.
 What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
 centred near the bottom (just above the tab bar on a phone), what happened

@@ -1261,12 +1261,7 @@ window.RaumeStudy.notes = (function () {
   // ---------------------------------------------------------------------
   // o: { title, message?, label, type?, value, confirm, onConfirm(value) }
   function fieldSheet(o) {
-    var old = document.querySelector(".ios-confirm");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
+    var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<form class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesFieldTitle">' +
       '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
       '<p class="ios-confirm-title" id="notesFieldTitle">' + esc(o.title) + "</p>" +
@@ -1274,18 +1269,10 @@ window.RaumeStudy.notes = (function () {
       '<input class="ios-confirm-field" id="notesField" type="' + (o.type || "text") + '" autocomplete="off" required aria-label="' + esc(o.label) + '">' +
       "</div>" +
       '<button type="submit" class="ios-confirm-go">' + esc(o.confirm) + "</button></div>" +
-      '<button type="button" class="ios-confirm-cancel">Cancel</button></form>';
-    document.body.appendChild(host);
+      '<button type="button" class="ios-confirm-cancel">Cancel</button></form>' });
+    var host = s.host, close = s.close;
     var field = host.querySelector("#notesField");
     field.value = o.value || "";
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
     host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
     host.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1609,27 +1596,14 @@ window.RaumeStudy.notes = (function () {
       : !fresh.length ? "All " + ids.length + " of this note’s words that raume has are already in Practice."
       : fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " from this note: " + names + "." +
         (had ? " " + had + " more " + (had === 1 ? "is" : "are") + " already in Practice." : "");
-    var old = document.querySelector(".ios-confirm");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
+    var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesPracticeTitle">' +
       '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
       '<p class="ios-confirm-title" id="notesPracticeTitle">Add words to Practice</p><p lang="ja">' + esc(message) + "</p></div>" +
       (fresh.length ? '<button type="button" class="ios-confirm-go" id="notesPracticeGo">Add ' + fresh.length + " Word" + (fresh.length === 1 ? "" : "s") + "</button>" : "") +
       "</div>" +
-      '<button type="button" class="ios-confirm-cancel">' + (fresh.length ? "Cancel" : "OK") + "</button></div>";
-    document.body.appendChild(host);
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
+      '<button type="button" class="ios-confirm-cancel">' + (fresh.length ? "Cancel" : "OK") + "</button></div>" });
+    var host = s.host, close = s.close;
     host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
     var go = host.querySelector("#notesPracticeGo");
     if (go) go.addEventListener("click", function () {
@@ -1660,12 +1634,7 @@ window.RaumeStudy.notes = (function () {
   // file picker -- each choice is a tap, so the picker may still open from it.
   function addSheet() {
     if (sourceMissing) { pickFiles(true, function (files) { upload(files, null); }); return; }
-    var old = document.querySelector(".ios-confirm");
-    if (old) old.remove();
-    var opener = document.activeElement;
-    var host = document.createElement("div");
-    host.className = "ios-confirm";
-    host.innerHTML = '<div class="ios-confirm-scrim"></div>' +
+    var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesAddTitle">' +
       (writer ? '<div class="ios-confirm-group"><button type="button" class="ios-confirm-go notes-add-mark" data-add-write>' +
         '<span class="notes-mark-ic" data-tile="slate" aria-hidden="true">' + MENU_ICONS.rename + "</span>Write a note</button></div>" : "") +
@@ -1676,16 +1645,8 @@ window.RaumeStudy.notes = (function () {
           '<span class="notes-mark-ic" data-tile="' + MARKS[k].tile + '" aria-hidden="true">' + MARKS[k].icon + "</span>" + esc(MARKS[k].label) + "</button>";
       }).join("") +
       '<button type="button" class="ios-confirm-go notes-add-mark" data-add-mark="">No mark</button></div>' +
-      '<button type="button" class="ios-confirm-cancel">Cancel</button></div>';
-    document.body.appendChild(host);
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      host.remove();
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    host.querySelector(".ios-confirm-scrim").addEventListener("click", close);
+      '<button type="button" class="ios-confirm-cancel">Cancel</button></div>' });
+    var host = s.host, close = s.close;
     host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
     var w = host.querySelector("[data-add-write]");
     if (w) w.addEventListener("click", function () { close(); newNote(); });

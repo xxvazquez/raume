@@ -510,29 +510,17 @@ window.RaumeStudy.customize = (function () {
     return out;
   }
   function openTablePicker(host, kind) {
-    var old = document.querySelector(".tpick");
-    if (old) old.remove();
-    var opener = document.activeElement;
     var selected = targetId(kind);
-    var root = document.createElement("div");
-    root.className = "tpick";
-    root.innerHTML = '<div class="tpick-scrim"></div>' +
+    var s = shared.openSheet({ className: "tpick", bodyClass: "tpick-open", html: '<div class="tpick-scrim"></div>' +
       '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="tpickTitle" tabindex="-1">' +
       '<div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
       '<h2 class="tpick-title" id="tpickTitle">' + (kind === "import" ? "Import into" : "Add to") + "</h2><span></span></div>" +
       '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
       '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>' +
-      '<div class="tpick-body">' + pickerBodyHtml("", selected) + "</div></div>";
-    document.body.appendChild(root);
-    document.body.classList.add("tpick-open");
+      '<div class="tpick-body">' + pickerBodyHtml("", selected) + "</div></div>" });
+    var root = s.host, close = s.close;
     var body = root.querySelector(".tpick-body");
     var search = root.querySelector(".tpick-search");
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      root.remove();
-      document.body.classList.remove("tpick-open");
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
     function pick(id) {
       cvTarget[kind] = id;
       rememberRecent(id);
@@ -540,12 +528,9 @@ window.RaumeStudy.customize = (function () {
       // list already typed beside it.
       var label = kind === "import" ? "Into table" : "Table";
       host.querySelectorAll('.cv-table-btn[data-kind="' + kind + '"]').forEach(function (b) { b.parentNode.outerHTML = targetButton(kind, label); });
-      opener = host.querySelector('.cv-table-btn[data-kind="' + kind + '"]');
+      s.opener = host.querySelector('.cv-table-btn[data-kind="' + kind + '"]');
       close();
     }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    root.querySelector(".tpick-scrim").addEventListener("click", close);
     root.querySelector(".tpick-cancel").addEventListener("click", close);
     body.addEventListener("click", function (e) {
       var row = e.target.closest && e.target.closest(".tpick-row");
@@ -579,9 +564,6 @@ window.RaumeStudy.customize = (function () {
       (on ? '<span class="tpick-check">' + CHECK_GLYPH + "</span>" : "") + "</button></li>";
   }
   function openTablesSheet(opts) {
-    var old = document.querySelector(".tpick");
-    if (old) old.remove();
-    var opener = document.activeElement;
     var allowed = {};
     (opts.ids || []).forEach(function (id) { allowed[String(id)] = true; });
     var chosen = {};
@@ -620,26 +602,17 @@ window.RaumeStudy.customize = (function () {
       if (!any && q) out = '<p class="tpick-empty">No tables match “' + esc(query.trim()) + "”.</p>";
       return out;
     }
-    var root = document.createElement("div");
-    root.className = "tpick";
-    root.innerHTML = '<div class="tpick-scrim"></div>' +
+    var s = shared.openSheet({ className: "tpick", bodyClass: "tpick-open", html: '<div class="tpick-scrim"></div>' +
       '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="tpickTitle" tabindex="-1">' +
       '<div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
       '<h2 class="tpick-title" id="tpickTitle">' + esc(opts.title || "Tables") + "</h2>" +
       '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
       '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
       '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>' +
-      '<div class="tpick-body">' + bodyHtml("") + "</div></div>";
-    document.body.appendChild(root);
-    document.body.classList.add("tpick-open");
+      '<div class="tpick-body">' + bodyHtml("") + "</div></div>" });
+    var root = s.host, close = s.close;
     var body = root.querySelector(".tpick-body");
     var search = root.querySelector(".tpick-search");
-    function close() {
-      document.removeEventListener("keydown", onKey);
-      root.remove();
-      document.body.classList.remove("tpick-open");
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
-    }
     function done() {
       var list = Object.keys(chosen);
       var tablesOn = list.filter(function (id) { return id.indexOf("jlpt:") !== 0; });
@@ -649,9 +622,6 @@ window.RaumeStudy.customize = (function () {
       close();
       opts.onDone(list);
     }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    root.querySelector(".tpick-scrim").addEventListener("click", close);
     root.querySelector(".tpick-cancel").addEventListener("click", close);
     root.querySelector(".tpick-done").addEventListener("click", done);
     body.addEventListener("click", function (e) {
