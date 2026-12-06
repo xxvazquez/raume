@@ -1696,10 +1696,10 @@ sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
 card's background from the legend's midline). The sync chip is a tinted rounded rectangle
 with no outline, and the sign-in fields are one borderless white card. Signed
-out, Practice is one column: title, a grey line, the fields, **Sign in** as the
-primary button across the form, then **Use without an account** as a quiet link -- the large title
-leading on a phone, the whole column centred under the nav wider, as an iPad
-sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
+out, Practice is one centred column: the raume logo (no "Practice" title over
+it -- two names stacked), a grey line, the fields, **Sign in** as the primary
+button across the form, then **Use without an account** as a quiet link -- the
+column centred under the nav wider, as an iPad sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
 always the same primary button: iOS's tinted style -- the section's pastel
 wash (`--section-soft`) with its word in the deep tint, 40px, body type, as
 wide as its word. Never a bar across the screen: a big button only takes

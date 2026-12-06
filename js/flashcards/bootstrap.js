@@ -306,7 +306,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // is the only way in and takes the filled button.
   function renderEntryChoice(el) {
     var ok = configured();
-    el.innerHTML = '<div class="fc-entry"><h1>Practice</h1>' + LOCKUP_HTML +
+    el.innerHTML = '<div class="fc-entry">' + LOCKUP_HTML +
       (ok
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +

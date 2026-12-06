@@ -7071,11 +7071,13 @@ button.fc-done-tile:active { opacity: .7; }
    lead-aligned 400px column would leave the other half empty. The guest
    link sits 8px under Forgot password: their tap padding already parts them. */
 .fc-entry { max-width: 400px; }
-.fc-entry .fc-lede { margin-bottom: 16px; }
+/* The logo heads it, so no "Practice" title above (the masthead and tab
+   already say where I am); the line under the logo centres on its axis. */
+.fc-entry .fc-lede { margin-bottom: 16px; text-align: center; }
 .fc-entry-guest { margin-top: 8px; text-align: center; }
 @media (min-width: 481px) {
   .fc-entry { margin: 24px auto 0; }
-  .fc-entry h1, .fc-entry .fc-lede { text-align: center; }
+  .fc-entry h1 { text-align: center; }
 }
 .fc-entry-guest .fc-note { margin: 0; }
 .fc-entry-guest .fc-btn { width: 100%; min-height: 44px; margin-bottom: 8px; }
