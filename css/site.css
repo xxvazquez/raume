@@ -2636,7 +2636,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
    bar holds them; Done is the bolder word. */
 .cz-nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .cz-nav .fc-back { margin-bottom: 0; }
-.cz-edit[aria-pressed="true"] { font-weight: 600; }
+.cz-nav .cz-edit { min-height: 44px; padding: 0 10px; margin-right: -10px; }
 /* Cards on one screen stand apart as Settings' groups do. */
 .cz-card { margin-top: 22px; }
 /* A section's tables: the reference's categories as grey group headers
@@ -4690,7 +4690,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-back {
   justify-self: start; appearance: none; border: 0; background: none; padding: 6px 0; cursor: pointer;
   display: inline-flex; align-items: center; gap: 2px;
-  color: var(--tint); font: 400 var(--fs-subhead)/1.2 var(--font-ui);
+  color: var(--tint); font: 400 var(--fs-body)/1.2 var(--font-ui);
 }
 .kw-title { margin: 0; font: 600 var(--fs-card-heading)/1.25 var(--font-ui); color: var(--ink); }
 .kw-top .ks-close { justify-self: end; }
@@ -5272,7 +5272,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 @media (max-width: 640px) { .fc-titlebar-actions { display: none; } }
 .fc-titlebar-btn, .fc-back {
   appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
-  color: var(--tint); font: 400 var(--fs-nav)/1.4 var(--font-ui);
+  color: var(--tint); font: 400 var(--fs-body)/1.4 var(--font-ui);
   min-height: 32px;
 }
 .fc-back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 2px -5px; }
@@ -6623,7 +6623,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   color: var(--tint);
 } }
 /* A sheet's or a bar's Done: one plain word in the tint, bold, at body
-   size, 44pt to a finger. Every Done is this button; a screen only places
+   size -- the size of every bar word and ‹ back beside it -- 44pt to a finger. Every Done is this button; a screen only places
    it (the bottom sheet's Done row stays the confirm sheet's own). */
 .done-btn {
   appearance: none; border: 0; background: none; cursor: pointer;
@@ -7081,14 +7081,11 @@ button.fc-done-tile:active { opacity: .7; }
    lead-aligned 400px column would leave the other half empty. The guest
    link sits 8px under Forgot password: their tap padding already parts them. */
 .fc-entry { max-width: 400px; }
-/* The logo heads it, so no "Practice" title above (the masthead and tab
+/* The logo heads it (sign-in and a new password alike), so no "Practice" title above (the masthead and tab
    already say where I am); the line under the logo centres on its axis. */
 .fc-entry .fc-lede { margin-bottom: 16px; text-align: center; }
 .fc-entry-guest { margin-top: 8px; text-align: center; }
-@media (min-width: 481px) {
-  .fc-entry { margin: 24px auto 0; }
-  .fc-entry h1 { text-align: center; }
-}
+@media (min-width: 481px) { .fc-entry { margin: 24px auto 0; } }
 .fc-entry-guest .fc-note { margin: 0; }
 .fc-entry-guest .fc-btn { width: 100%; min-height: 44px; margin-bottom: 8px; }
 

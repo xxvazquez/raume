@@ -217,7 +217,7 @@ window.RaumeStudy.customize = (function () {
     }).join("");
     var canResetOrder = tc() && tc().hasCustomOrder();
     return chromeHtml(SECTION_LABEL[sec] + " tables", {
-      trailing: '<button type="button" class="fc-titlebar-btn cz-edit" aria-pressed="' + editing + '">' + (editing ? "Done" : "Edit") + "</button>"
+      trailing: '<button type="button" class="' + (editing ? "done-btn" : "fc-titlebar-btn") + ' cz-edit" aria-pressed="' + editing + '">' + (editing ? "Done" : "Edit") + "</button>"
     }) +
       '<div class="cz-section-body" data-section="' + sec + '">' + body + "</div>" +
       // Reset order: an action row under the lists it resets, in the tint.

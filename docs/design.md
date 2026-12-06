@@ -859,7 +859,11 @@ and Help.
     list sizes a button by hand.
   - **Done** (`.done-btn`): every sheet's or bar's Done is one plain word in
     the tint, semibold, body size, 44pt hit area; a screen only places it.
+    An Edit that turns into Done (Customise) swaps onto it while editing.
     The confirm sheet's own Done row (`.ios-confirm-cancel`) is the one other.
+  - **Bar words**: every ‹ back, a bar's plain words (Settings, Help, Edit,
+    Cancel) and Done share the body size, as a sheet's Cancel does -- one
+    size for every word in a bar or a sheet's head.
   - **Table picker** (`.cv-table-btn` → `.tpick`, Customise › Add a word /
     Import a list): a choice among up to a few hundred tables is never a native
     picker wheel (it can't be searched). It's a pop-up row in the field fill —
