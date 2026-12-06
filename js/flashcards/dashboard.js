@@ -78,10 +78,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // icon on the Flashcards screens.
       '<svg class="fc-dash-empty-glyph" viewBox="0 0 18 18" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + STAT_GLYPH_PATHS["Total cards"] + "</svg>" +
       "<h3>No flashcards yet</h3>" +
-      "<p>Add words from the vocabulary tables to study them here.</p>" +
+      "<p>Open a vocabulary table and tap Study: its words come here.</p>" +
       '<div class="fc-cta-row fc-cta-row-primary">' +
       '<button type="button" class="fc-btn fc-btn-primary" id="fcEmptyBrowse">Browse vocabulary</button>' +
-      '<button type="button" class="fc-btn" id="fcEmptyManage">Choose tables in Library</button>' +
       "</div></div>" +
       // Puzzles work without flashcards (Tables as the source), so their
       // games still get their card.
@@ -91,11 +90,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (browse) browse.addEventListener("click", function () {
       var v = window.RaumeStudy.vocab;
       if (v && v.showSection) v.showSection("vocabulary");
-    });
-    var manage = document.getElementById("fcEmptyManage");
-    if (manage) manage.addEventListener("click", function () {
-      window.RaumeStudy.flashcards.setActiveTab("manage");
-      rerender();
     });
   }
 
@@ -752,7 +746,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var kanaAll = fc.kana && fc.kana.basicProgress ? fc.kana.basicProgress() : null;
     if (kanaAll) cols.push(["kana", "Kana practised", kanaAll.started, kanaAll.total]);
     if (kj) cols.push(["kanji", "Kanji known", kj.known, kj.total]);
-    cols.push(["manage", "Words mastered", Object.keys(masteredWords()).length, Object.keys(inDeck).length]);
+    cols.push(["vocabulary", "Words mastered", Object.keys(masteredWords()).length, Object.keys(inDeck).length]);
     return '<div class="fc-dash-stats fc-journey">' +
       '<div class="fc-journey-cols">' + cols.map(function (c) {
         return '<button type="button" class="fc-journey-col" data-dash-go="' + c[0] + '"><span class="fc-journey-val">' + c[2] +
@@ -838,8 +832,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // Leeches -- words that keep lapsing (see scheduling.leechWords). Shown only
   // when there are any, so a healthy deck never sees an empty card. Two
-  // outcomes per word: Pause (the existing per-word pause -- progress and
-  // history kept, Resume in Manage) or Keep (stop flagging it for now).
+  // outcomes per word: Hide (the row's Hide row -- out of the table and my
+  // flashcards, progress kept, Show all brings it back) or Keep (stop
+  // flagging it for now).
   var LEECH_SHOWN = 5;
   function leechesHtml() {
     var list = sched.leechWords();
@@ -848,7 +843,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var rows = list.filter(function (w) { return idx[w.vocabId]; });
     if (!rows.length) return "";
     return '<div class="fc-viz-card fc-viz-wide fc-leech-card">' + vizTitle("Leeches") +
-      '<p class="fc-note">Words that keep slipping out of memory. Pausing takes one out of review — its progress is kept, and you can resume it any time in Library. Keep leaves it studied and stops flagging it for now.</p>' +
+      '<p class="fc-note">Words that keep slipping out of memory. Hide takes one out of its table and your flashcards, progress kept; Show all in the table brings it back. Keep leaves it studied and stops flagging it for now.</p>' +
       '<ul class="fc-leech-list">' + rows.slice(0, LEECH_SHOWN).map(function (w) {
         var e = idx[w.vocabId];
         var what = e.englishFull;
@@ -857,7 +852,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           '<span class="fc-missed-gloss"><span class="fc-missed-ro">' + esc(e.romajiDisplay) + '</span><span class="fc-missed-sep"> · </span><span class="fc-missed-en">' + esc(what) + "</span></span>" +
           '<span class="fc-leech-meta">Forgotten ' + w.lapses + "× · " + esc(DIRECTION_LABEL[w.direction] || w.direction) + "</span></div>" +
           '<div class="fc-leech-actions">' +
-          '<button type="button" class="fc-btn" data-leech-pause="' + esc(w.vocabId) + '" aria-label="Pause ' + esc(what) + '" title="Take this word out of review — progress is kept">Pause</button>' +
+          '<button type="button" class="fc-btn" data-leech-hide="' + esc(w.vocabId) + '" aria-label="Hide ' + esc(what) + '" title="Out of its table and your flashcards — progress is kept">Hide</button>' +
           '<button type="button" class="fc-btn" data-leech-keep="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" aria-label="Keep ' + esc(what) + ' in review" title="Keep studying it — stop flagging it for now">Keep</button>' +
           "</div></li>";
       }).join("") + "</ul>" +
@@ -1433,14 +1428,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       btn.addEventListener("click", function () {
         var go = btn.dataset.dashGo;
         if (go.indexOf("stats-") === 0) { window.RaumeStudy.flashcards.puzzleStats.open(go.slice(6)); return; }
-        var tab = { puzzles: "crosswords", games: "games", kana: "kana", manage: "manage" }[go];
+        var tab = { puzzles: "crosswords", games: "games", kana: "kana" }[go];
         if (tab) {
           window.RaumeStudy.flashcards.setActiveTab(tab);
           rerender();
           return;
         }
         var v = window.RaumeStudy.vocab;
-        if (v && v.showSection) v.showSection("kanji");
+        if (v && v.showSection) v.showSection(go === "vocabulary" ? "vocabulary" : "kanji");
       });
     });
   }
@@ -2135,33 +2130,26 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (document.hidden && session && !session.checked) session.timeVoid = true;
   });
 
-  // Leeches card: Pause a word (per-word pause, nothing deleted) or Keep it.
+  // Leeches card: Hide a word (nothing deleted; the hidden-words list
+  // redraws Practice) or Keep it.
   document.addEventListener("click", async function (event) {
-    var pause = event.target.closest && event.target.closest("[data-leech-pause]");
+    var hide = event.target.closest && event.target.closest("[data-leech-hide]");
     var keep = event.target.closest && event.target.closest("[data-leech-keep]");
-    if (!pause && !keep) return;
+    if (!hide && !keep) return;
+    if (hide) {
+      var tc = window.RaumeStudy.tableCustom, leechId = hide.dataset.leechHide;
+      if (!tc) return;
+      tc.setWordsHidden([leechId], true);
+      window.RaumeStudy.shared.undoToast({
+        message: "Word hidden",
+        onUndo: function () { tc.setWordsHidden([leechId], false); }
+      });
+      return;
+    }
     try {
-      if (pause) {
-        pause.disabled = true;
-        var leechId = pause.dataset.leechPause;
-        await dataOps.archiveVocab(leechId);
-        await dataOps.refreshData();
-        invalidateInsights();
-        window.RaumeStudy.shared.undoToast({
-          message: "Word paused",
-          onUndo: async function () {
-            await dataOps.addVocab(leechId);
-            await dataOps.refreshData();
-            invalidateInsights();
-            rerender();
-          }
-        });
-      } else {
-        await dataOps.keepLeech(keep.dataset.leechKeep, Number(keep.dataset.lapses) || 0);
-      }
+      await dataOps.keepLeech(keep.dataset.leechKeep, Number(keep.dataset.lapses) || 0);
       rerender();
     } catch (e) {
-      if (pause) pause.disabled = false;
       window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
     }
   });

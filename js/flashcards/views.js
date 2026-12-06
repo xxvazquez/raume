@@ -1,9 +1,9 @@
-// Flashcards -- the Library tab (key "manage"), Settings and Help (RaumeStudy.flashcards.views).
+// Flashcards -- Settings, Help and Study (RaumeStudy.flashcards.views).
 //
-// Manage: browse every vocab entry by category > table, add / pause / restore
-// individually or a whole table at once. Settings: Study Directions, the FSRS
-// knobs, and the daily new-card cap. Help: the reference card.
-// Nothing here deletes a card or its history -- pause only archives.
+// Settings: Study Directions, the FSRS knobs, and the daily new-card cap.
+// Help: the reference card. Study: a table's words join my flashcards and a
+// round starts -- the one way a word comes in. Nothing deletes a card or its
+// history.
 window.RaumeStudy = window.RaumeStudy || {};
 window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 window.RaumeStudy.flashcards.views = (function () {
@@ -13,13 +13,9 @@ window.RaumeStudy.flashcards.views = (function () {
   var store = fc.store, vidx = fc.vocabIndex, dataOps = fc.dataOps, dashboard = fc.dashboard, sched = fc.scheduling;
   var esc = window.RaumeStudy.shared.escapeHtml;
 
-  var getCache = store.getCache, hasActiveSession = store.hasActiveSession, isTablePaused = store.isTablePaused;
-  var setTablePaused = dataOps.setTablePaused;
+  var getCache = store.getCache, hasActiveSession = store.hasActiveSession;
   var DIRECTIONS = store.DIRECTIONS, DIRECTION_LABEL = store.DIRECTION_LABEL;
-  var getVocabIndex = vidx.getVocabIndex;
-  var addVocab = dataOps.addVocab, archiveVocab = dataOps.archiveVocab;
-  var withTimeout = dataOps.withTimeout;
-  var addVocabs = dataOps.addVocabs, archiveVocabs = dataOps.archiveVocabs;
+  var addVocabs = dataOps.addVocabs;
   var refreshData = dataOps.refreshData;
   var saveFsrsSettings = dataOps.saveFsrsSettings, saveQueueSettings = dataOps.saveQueueSettings, saveDirectionSettings = dataOps.saveDirectionSettings;
   var getKanaFsrs = dataOps.getKanaFsrs, saveKanaFsrs = dataOps.saveKanaFsrs;
@@ -29,62 +25,18 @@ window.RaumeStudy.flashcards.views = (function () {
   // so this file does not depend on its load order.
   function rerender() { window.RaumeStudy.flashcards.render(); }
 
-  var manageFilter = "all"; // all | mine | archived
-  var manageExpandedTables = {}; // tableId -> true; session-only UI state, collapsed (absent) by default
-  // Same chevron used for every other collapse/expand control in the app
-  // (sidebar groups, Overview rows) -- kept here rather than exported from
-  // the vocab modules since it's a tiny, self-contained bit of markup.
-  var CHEVRON_ICON = window.RaumeStudy.shared.chevron("down");
-
-  // The per-table Library actions: the row shows its short word ("Pause")
-  // in the tint, as every in-row action; the full label names it for
-  // iconTips and a screen reader.
-  var TABLE_ACTIONS = {
-    "add-table": {
-      label: "Add table", short: "Add",
-      title: "Adds every word in this table to your flashcards (skips any row you’ve hidden on the vocabulary page)"
-    },
-    "remove-table": {
-      label: "Pause table", short: "Pause",
-      title: "Pause the whole table — its cards keep every bit of their progress and drop out of review until you resume it"
-    },
-    "resume-table": {
-      label: "Resume table", short: "Resume",
-      title: "Resume this table — every card picks up its own progress exactly where it left off"
-    },
-    "restore-table": {
-      label: "Restore table", short: "Restore",
-      title: "Un-pause every individually paused word in this table, progress intact"
-    }
-  };
-  function tableActionBtn(action, tableId) {
-    var a = TABLE_ACTIONS[action];
-    return '<button type="button" class="fc-btn fc-btn-tableaction" data-table-action="' + action +
-      '" data-table-id="' + tableId + '" title="' + esc(a.title) + '" aria-label="' + esc(a.label) + '">' +
-      a.short + '</button>';
-  }
-
   // Same iOS list as the masthead Help page: a small grey header over a
   // white card of two-line rows -- the term, then one short plain line -- so
   // the screen scans instead of reading as paragraphs.
   function renderHelp(panel) {
     panel.innerHTML =
-      '<h3 class="help-head">Adding &amp; pausing</h3>' +
+      '<h3 class="help-head">Adding words</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Add</span><span class="help-desc">A whole table from Library, or single words from Library or a search result.</span></li>' +
-      '<li><span class="help-term">Pause</span><span class="help-desc">Stops reviews but keeps all progress. Paused words collect under Archived.</span></li>' +
-      '<li><span class="help-term">Pause a table</span><span class="help-desc">Under My flashcards, Pause on its row sends the whole table to sleep; Resume brings every card back as it was.</span></li>' +
-      '<li><span class="help-term">Undo</span><span class="help-desc">Right after a pause, Undo at the bottom takes it back.</span></li>' +
-      '<li><span class="help-term">Swipe a word</span><span class="help-desc">On a phone, swipe a Library word left to Pause, Add or Restore it.</span></li>' +
+      '<li><span class="help-term">Study</span><span class="help-desc">On a table’s screen: the words it shows join my flashcards, and a round of them starts.</span></li>' +
+      '<li><span class="help-term">Kanji</span><span class="help-desc">A Kanji table’s ⋯ › Study does the same.</span></li>' +
+      '<li><span class="help-term">Hide a word</span><span class="help-desc">Hold its row › Hide row: gone from the table and my flashcards. Show all brings it back, progress kept.</span></li>' +
       '<li><span class="help-term">Nothing is deleted</span><span class="help-desc">Scheduling and review history are kept for good.</span></li>' +
       '<li><span class="help-term">My own words</span><span class="help-desc">Add them in Customize › My words, then study them like any other.</span></li>' +
-      '</ul>' +
-      '<h3 class="help-head">Library icons</h3>' +
-      '<ul class="help-rows help-card fc-help-status">' +
-      '<li><span class="fc-status fc-status-none">' + STATUS_META.none.glyph + '</span> Not added</li>' +
-      '<li><span class="fc-status fc-status-active">' + STATUS_META.active.glyph + '</span> In flashcards</li>' +
-      '<li><span class="fc-status fc-status-due">' + STATUS_META.due.glyph + '</span> Due for review now</li>' +
-      '<li><span class="fc-status fc-status-archived">' + STATUS_META.archived.glyph + '</span> Paused</li>' +
       '</ul>' +
       '<h3 class="help-head">Reviewing</h3>' +
       '<ul class="help-rows help-card">' +
@@ -120,7 +72,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Streak</span><span class="help-desc">Days in a row I studied anything — a review, kana, a puzzle or game — whatever tables are chosen.</span></li>' +
       '<li><span class="help-term">Words each day</span><span class="help-desc">This week’s bars beside last week’s, and the last 30 days as squares: each word once a day.</span></li>' +
       '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
-      '<li><span class="help-term">Leeches</span><span class="help-desc">Words forgotten 8+ times after learning. Pause, or Keep studying.</span></li>' +
+      '<li><span class="help-term">Leeches</span><span class="help-desc">Words forgotten 8+ times after learning. Hide one, or Keep studying it.</span></li>' +
       '<li><span class="help-term">Stats</span><span class="help-desc">Everything else: my progress, awards and every chart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Stats</h3>' +
@@ -178,384 +130,13 @@ window.RaumeStudy.flashcards.views = (function () {
       '</ul>';
   }
 
-  // --- Manage: browse every vocab entry, add / pause / restore ---
+  // Which of a word's cards are in my flashcards: none yet, or in study.
   function cardsForVocab(vocabId) {
     return Object.keys(getCache().cards).map(function (id) { return getCache().cards[id]; }).filter(function (c) { return c.vocabId === vocabId; });
   }
   function vocabState(vocabId) {
-    var cards = cardsForVocab(vocabId);
-    if (!cards.length) return "none";
-    if (cards.some(function (c) { return c.active; })) return "active";
-    return "archived";
+    return cardsForVocab(vocabId).length ? "active" : "none";
   }
-  // A finer status for the Manage list's per-row indicator: like vocabState
-  // but splitting "active" into whether anything is actually due right now.
-  function vocabStatus(vocabId) {
-    var state = vocabState(vocabId);
-    if (state !== "active") return state; // none | archived
-    var now = new Date();
-    var due = cardsForVocab(vocabId).some(function (c) {
-      return c.active && sched.isReady(c, now);
-    });
-    return due ? "due" : "active";
-  }
-  var STATUS_META = {
-    none: { glyph: "○", label: "Not added" },
-    active: { glyph: "●", label: "In flashcards" },
-    due: { glyph: "◷", label: "Due for review" },
-    archived: { glyph: "◌", label: "Paused" }
-  };
-  function statusIndicatorHtml(vocabId, tablePaused) {
-    var s = vocabStatus(vocabId);
-    // A word that's in my deck but its whole table is paused reads as
-    // dormant, not "in flashcards" -- but a word never added still reads as
-    // "not added" (○), so I can tell progress from a clean slate.
-    if (tablePaused && s !== "none") s = "archived";
-    var m = STATUS_META[s] || STATUS_META.none;
-    return '<span class="fc-status fc-status-' + s + '" aria-label="' + esc(m.label) + '">' + m.glyph + '</span>';
-  }
-
-  // Rows currently hidden via the vocabulary page's Hide row are read
-  // straight from that page's own DOM (hidden/shown by class -- see
-  // js/vocab/interactions.js) so a bulk table-add here matches the same one
-  // on the vocabulary page exactly, regardless of which page happens to be
-  // open right now. A table never opened is built first (render.js
-  // ensureRows) -- it has no hidden rows, but no rows at all until then.
-  function visibleVocabIdsForTable(tableId) {
-    var section = document.querySelector('.table-section[data-table="' + tableId + '"]');
-    if (!section) return [];
-    if (window.RaumeStudy.vocab.ensureRows) window.RaumeStudy.vocab.ensureRows(section);
-    return [].slice.call(section.querySelectorAll("tbody tr:not(.row-hidden)"))
-      .map(function (tr) { return tr.dataset.vocabId; }).filter(Boolean);
-  }
-
-  function renderManage(panel) {
-    var index = getVocabIndex();
-    var leechIds = {};
-    // A word in two tables is one leech: flag both rows.
-    var leechWords = {};
-    sched.leechWords().forEach(function (w) { leechWords[index[w.vocabId] ? index[w.vocabId].wordKey : w.vocabId] = true; });
-    Object.keys(index).forEach(function (id) { if (leechWords[index[id].wordKey]) leechIds[id] = true; });
-    var ids = Object.keys(index);
-    var filtered = ids.filter(function (id) {
-      // A table paused as a unit is dormant -- it only appears under "All
-      // vocabulary" (with a Resume table action), never in "My flashcards" or
-      // "Archived". Individually paused words still show under "Archived".
-      if (isTablePaused(index[id].tableId)) return manageFilter === "all";
-      var state = vocabState(id);
-      if (manageFilter === "mine") return state === "active";
-      if (manageFilter === "archived") return state === "archived";
-      return true;
-    });
-    // Category > table, the same grouping the vocabulary page itself uses --
-    // tables are the natural unit to add/remove in bulk, not a flat word list.
-    var byCategory = {};
-    filtered.forEach(function (id) {
-      var entry = index[id];
-      var cat = entry.category || "Tables";
-      byCategory[cat] = byCategory[cat] || {};
-      var tables = byCategory[cat];
-      var key = entry.tableId;
-      (tables[key] = tables[key] || { title: entry.tableTitle, ids: [] }).ids.push(id);
-    });
-    var V = window.RaumeStudy.vocab;
-    var catNames = V.orderedCategoryNames(Object.keys(byCategory), "vocabulary").filter(function (c) { return c !== "N5 Kanji"; })
-      .concat(Object.keys(byCategory).indexOf("N5 Kanji") !== -1 ? ["N5 Kanji"] : []);
-
-    var html = '<div class="seg fc-manage-filters">' +
-      [["all", "All vocabulary"], ["mine", "My flashcards"], ["archived", "Archived"]].map(function (f) {
-        return '<button type="button" data-filter="' + f[0] + '" class="' + (manageFilter === f[0] ? "active" : "") + '">' + f[1] + "</button>";
-      }).join("") + "</div>";
-
-    if (!catNames.length) {
-      html += '<div class="fc-manage-list"><div class="fc-empty">Nothing here yet.</div></div>';
-    } else {
-      catNames.forEach(function (cat) {
-        // The same order as the reference page (render.js orderTables).
-        var tableIds = V.orderTables(cat, Object.keys(byCategory[cat]).map(function (k) {
-          return { id: /^\d+$/.test(k) ? Number(k) : k, title: byCategory[cat][k].title };
-        })).map(function (t) { return String(t.id); });
-        // The header counts the tables under it, as on the Vocabulary page;
-        // each table row already says its words ("N / M").
-        html += '<details open class="fc-manage-group"><summary class="fc-manage-group-title">' + window.RaumeStudy.vocab.categoryHeaderHtml(cat, tableIds.length) + "</summary>";
-        // Bulk add for the whole category -- the "no way to add more than one
-        // table at once" gap. Only worth showing when more than one table
-        // still has words left to add. It's the card's last row, an iOS
-        // action row in the tint, not a button floating on the ground.
-        var catAddRow = "";
-        if (manageFilter === "all") {
-          var partialTables = tableIds.filter(function (k) {
-            if (isTablePaused(k)) return false; // resume it before bulk-adding
-            var t = byCategory[cat][k];
-            return t.ids.filter(function (id) { return vocabState(id) === "active"; }).length < t.ids.length;
-          });
-          if (partialTables.length > 1) {
-            catAddRow = '<div class="fc-manage-table fc-manage-cat-row">' +
-              '<button type="button" class="fc-manage-cat-add" data-cat-action="add-cat" data-cat="' + esc(cat) + '" title="Adds every word from every table in this category (skips rows you’ve hidden on the vocabulary page)">Add all ' + partialTables.length + ' remaining tables</button></div>';
-          }
-        }
-        tableIds.forEach(function (tableId) {
-          var table = byCategory[cat][tableId];
-          var tablePaused = isTablePaused(tableId);
-          var addedCount = table.ids.filter(function (id) { return vocabState(id) === "active"; }).length;
-          // Collapsed by default -- with 14 tables and a few hundred words,
-          // showing every row of every table at once makes this an
-          // enormous scroll for what's usually just a couple of clicks on
-          // "Add table". A row list is only worth expanding when actually
-          // picking through individual words, so that's opt-in per table.
-          var expanded = !!manageExpandedTables[tableId];
-          // Show the same custom name and icon the reader set on the vocabulary
-          // page / Customize page, so a table reads identically in both places.
-          var vocabNs = window.RaumeStudy.vocab;
-          var displayTitle = vocabNs.tableTitle ? vocabNs.tableTitle(tableId, table.title) : table.title;
-          var iconHtml = (vocabNs.tableIconValue && vocabNs.tableIconValue(tableId) && vocabNs.tableIconGlyph)
-            ? '<span class="fc-manage-table-icon">' + vocabNs.tableIconGlyph(tableId) + "</span>" : "";
-          // A fully-added table is the one thing this list exists to surface at
-          // a glance -- flagged so the count can pick up the section accent
-          // instead of reading identically to an untouched table's "0 / N".
-          var tableDone = table.ids.length > 0 && addedCount === table.ids.length;
-          var progressHtml = tablePaused
-            ? '<span class="fc-manage-table-progress fc-manage-table-dormant">Paused</span>'
-            : '<span class="fc-manage-table-progress' + (tableDone ? " fc-manage-progress-done" : "") + '" aria-label="' + addedCount + " of " + table.ids.length + ' added">' + addedCount + " / " + table.ids.length + "</span>";
-          var tileKey = vocabNs.tableTile ? vocabNs.tableTile(tableId, cat) : "";
-          html += '<div class="fc-manage-table' + (expanded ? "" : " fc-manage-table-collapsed") + (tablePaused ? " fc-manage-table-paused" : "") + '"' +
-            (tileKey ? ' data-tile="' + tileKey + '"' : "") + '>' +
-            '<div class="fc-manage-table-head">' +
-            // The disclosure chevron trails the row (after the actions), as
-            // on the reference pages and everywhere else in iOS.
-            '<button type="button" class="fc-manage-table-toggle" data-table-id="' + tableId + '" aria-expanded="' + expanded + '" aria-label="' + (expanded ? "Collapse" : "Expand") + " " + esc(displayTitle) + '">' + CHEVRON_ICON + "</button>" +
-            // One list row, as on the Vocabulary page: tile, name (it wraps
-            // rather than truncating), then "3 / 19" as the row's quiet value,
-            // its action word and the chevron.
-            '<span class="fc-manage-table-label">' + iconHtml + '<span class="fc-manage-table-title">' + esc(displayTitle) + '</span></span>' +
-            progressHtml;
-          // Table-level actions per filter. A paused table (only ever shown
-          // under "all") gets just Resume. Otherwise "all" is for adding: Add
-          // table until it's full, then nothing -- never Pause in Add's place,
-          // where a second tap would pause what I just added. "My
-          // flashcards" gets Pause table; "Archived" gets Restore table
-          // (un-pause the words paused one at a time).
-          if (tablePaused) {
-            html += '<div class="fc-manage-table-actions">' + tableActionBtn("resume-table", tableId) + "</div>";
-          } else if (manageFilter === "all") {
-            if (addedCount < table.ids.length) html += '<div class="fc-manage-table-actions">' + tableActionBtn("add-table", tableId) + "</div>";
-          } else if (manageFilter === "mine" && addedCount) {
-            html += '<div class="fc-manage-table-actions">' + tableActionBtn("remove-table", tableId) + "</div>";
-          } else if (manageFilter === "archived") {
-            html += '<div class="fc-manage-table-actions">' + tableActionBtn("restore-table", tableId) + "</div>";
-          }
-          html += "</div><div class=\"fc-manage-list\">";
-          table.ids.forEach(function (id) {
-            var entry = index[id];
-            var state = vocabState(id);
-            // Kanji with their furigana, as everywhere; the line is set tall
-            // enough for it in every row (site.css), so the status dots and
-            // buttons still line up. Romaji right after it, small; the
-            // English on the line below.
-            html += '<div class="fc-manage-row">' +
-              statusIndicatorHtml(id, tablePaused) +
-              '<span class="fc-manage-word">' +
-              '<span class="fc-jp" lang="ja">' + entry.jpInlineHtml + "</span>" +
-              '<span class="fc-ro">' + esc(entry.romajiDisplay) + "</span>" +
-              '<span class="fc-en">' + esc(entry.englishFull) + "</span>" +
-              (entry.romajiUsable ? "" : '<span class="fc-tag">EN only</span>') +
-              (leechIds[id] ? '<span class="fc-tag fc-tag-leech" title="You keep forgetting this word — consider pausing it">Leech</span>' : "") +
-              "</span>" +
-              // No per-word action while the whole table is paused -- resume it first.
-              '<span class="fc-actions">' + (tablePaused ? "" : manageActionsFor(id, state)) + "</span></div>";
-          });
-          html += "</div></div>";
-        });
-        html += catAddRow + "</details>";
-      });
-    }
-    panel.innerHTML = html;
-
-    panel.querySelectorAll(".fc-manage-filters button").forEach(function (btn) {
-      btn.addEventListener("click", function () { manageFilter = btn.dataset.filter; rerender(); });
-    });
-    bindManageActionButtons(panel);
-    panel.querySelectorAll("[data-table-action]").forEach(function (btn) {
-      btn.addEventListener("click", function () { runTableAction(btn.dataset.tableAction, btn.dataset.tableId, btn); });
-    });
-    panel.querySelectorAll("[data-cat-action]").forEach(function (btn) {
-      btn.addEventListener("click", function () { runCategoryAdd(btn.dataset.cat, btn); });
-    });
-    // The whole row opens its table, as an iOS disclosure row does -- not
-    // just the small chevron. Its own buttons (Add / Pause…) still act.
-    panel.querySelectorAll(".fc-manage-table-head").forEach(function (head) {
-      var btn = head.querySelector(".fc-manage-table-toggle");
-      if (!btn) return;
-      head.addEventListener("click", function (e) {
-        var hit = e.target.closest("button, a, input");
-        if (hit && hit !== btn) return;
-        var id = btn.dataset.tableId;
-        manageExpandedTables[id] = !manageExpandedTables[id];
-        rerender();
-      });
-    });
-  }
-  // The per-word Manage actions. Same icon + label shape as the table-level
-  // actions (TABLE_ACTIONS): CSS ghosts "Add" at rest and drops all three
-  // labels to icon-only on a narrow screen, so a long list of untouched rows
-  // stays quiet instead of a ladder of buttons. Pause / Restore only archive
-  // (active = false) -- nothing here ever deletes a card or its history.
-  var VOCAB_ACTIONS = {
-    add: {
-      label: "Add",
-      title: "Add this word to your flashcards"
-    },
-    remove: {
-      label: "Pause",
-      title: "Keeps its progress — add it back anytime to pick up where you left off"
-    },
-    restore: {
-      label: "Restore",
-      title: "Resumes reviewing this word with its previous progress intact"
-    }
-  };
-  function vocabActionBtn(action, vocabId) {
-    var a = VOCAB_ACTIONS[action];
-    return '<button type="button" class="fc-btn fc-btn-vocabaction" data-action="' + action +
-      '" data-vocab-id="' + esc(vocabId) + '" title="' + esc(a.title) + '" aria-label="' + esc(a.label) + '">' +
-      a.label + '</button>';
-  }
-  function manageActionsFor(vocabId, state) {
-    if (state === "active") return vocabActionBtn("remove", vocabId);
-    if (state === "archived") return vocabActionBtn("restore", vocabId);
-    return vocabActionBtn("add", vocabId);
-  }
-  function bindManageActionButtons(scope) {
-    scope.querySelectorAll("[data-action]").forEach(function (btn) {
-      btn.addEventListener("click", function () { runVocabAction(btn.dataset.action, btn.dataset.vocabId, btn); });
-    });
-  }
-  // The tap shows at once ("Adding…", disabled) -- signed in, the change
-  // waits on the account, and a button that sat unchanged read as "nothing
-  // happened". Every account round-trip is capped (dataOps.withTimeout, 20s),
-  // so a stalled connection ends in a clear message instead of silence.
-  var VOCAB_ACTION_PENDING = { add: "Adding…", remove: "Pausing…", restore: "Restoring…" };
-  async function runVocabAction(action, vocabId, btn) {
-    var originalLabel = btn ? btn.textContent : "";
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = VOCAB_ACTION_PENDING[action] || "Working…";
-    }
-    try {
-      var change = action === "remove" ? archiveVocab(vocabId) : addVocab(vocabId);
-      await withTimeout(change, "update");
-      await withTimeout(refreshData(), "refresh");
-      invalidateInsights();
-      rerender();
-      refreshRowToggleButtons();
-      // A pause is one tap from the Library or a search result -- easy to
-      // make by mistake, so it offers Undo (the same as Restore).
-      if (action === "remove") {
-        window.RaumeStudy.shared.undoToast({
-          message: "Word paused",
-          onUndo: function () { return runVocabAction("restore", vocabId); }
-        });
-      }
-    } catch (e) {
-      if (btn) btn.disabled = false;
-      if (btn) btn.textContent = originalLabel;
-      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
-    }
-  }
-  // Swipe a Library word left for its button's action (Pause, Restore or
-  // Add) -- see shared.swipeRows. A word in a paused table has no button,
-  // so no swipe either.
-  var SWIPE_LABEL = { remove: "Pause", restore: "Restore", add: "Add" };
-  window.RaumeStudy.shared.swipeRows({
-    rows: "#fcPanelManage .fc-manage-row",
-    action: function (row) {
-      var btn = row.querySelector(".fc-btn-vocabaction:not(:disabled)");
-      if (!btn) return null;
-      return { label: SWIPE_LABEL[btn.dataset.action] || btn.textContent, tone: btn.dataset.action === "remove" ? "pause" : "", button: btn };
-    }
-  });
-
-  // Table-level actions -- the default way to manage a deck, per table:
-  //  - Add table    : add every (non-hidden) word to flashcards
-  //  - Pause table   : mark the whole table dormant -- an overlay, the cards
-  //                    keep their own state (js/flashcards/data-ops setTablePaused)
-  //  - Resume table  : lift that overlay
-  //  - Restore table : un-archive the words paused one at a time (Archived view)
-  // Nothing here ever hard-deletes.
-  var TABLE_ACTION_PENDING = { "add-table": "Adding…", "remove-table": "Pausing…", "resume-table": "Resuming…", "restore-table": "Restoring…" };
-  async function runTableAction(action, tableId, btn) {
-    var index = getVocabIndex();
-    var allIds = Object.keys(index).filter(function (id) { return String(index[id].tableId) === String(tableId); });
-    var originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = TABLE_ACTION_PENDING[action] || "Working…";
-    try {
-      if (action === "add-table") {
-        var visible = visibleVocabIdsForTable(tableId);
-        var targetIds = visible.length ? visible.filter(function (id) { return allIds.indexOf(id) !== -1; }) : allIds;
-        await withTimeout(addVocabs(targetIds), "update");
-      } else if (action === "remove-table") {
-        await withTimeout(setTablePaused(tableId, true), "update");
-      } else if (action === "resume-table") {
-        await withTimeout(setTablePaused(tableId, false), "update");
-      } else if (action === "restore-table") {
-        await withTimeout(addVocabs(allIds.filter(function (id) { return vocabState(id) === "archived"; })), "update");
-      }
-      // Pause / Resume is an overlay on this device, queued for the account
-      // -- it works offline, so there's nothing to fetch back.
-      if (action !== "remove-table" && action !== "resume-table") await withTimeout(refreshData(), "refresh");
-      invalidateInsights();
-      rerender();
-      refreshRowToggleButtons();
-      if (action === "remove-table") {
-        window.RaumeStudy.shared.undoToast({
-          message: "Table paused",
-          onUndo: async function () {
-            await withTimeout(setTablePaused(tableId, false), "update");
-            invalidateInsights();
-            rerender();
-            refreshRowToggleButtons();
-          }
-        });
-      }
-    } catch (e) {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
-    }
-  }
-  // Category-wide "Add all": every not-yet-active word across every table in
-  // the category, skipping rows hidden on the vocabulary page (same rule as
-  // "Add table"). Nothing to pause/restore at this level -- that stays per
-  // table where the intent is unambiguous.
-  async function runCategoryAdd(cat, btn) {
-    var index = getVocabIndex();
-    var tableIds = {};
-    Object.keys(index).forEach(function (id) { if ((index[id].category || "Tables") === cat) tableIds[index[id].tableId] = true; });
-    var targetIds = [];
-    Object.keys(tableIds).forEach(function (tid) {
-      var allIds = Object.keys(index).filter(function (id) { return String(index[id].tableId) === String(tid); });
-      var visible = visibleVocabIdsForTable(tid);
-      var ids = visible.length ? visible.filter(function (id) { return allIds.indexOf(id) !== -1; }) : allIds;
-      ids.forEach(function (id) { if (vocabState(id) !== "active") targetIds.push(id); });
-    });
-    if (!targetIds.length) return;
-    var originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Adding…";
-    try {
-      await addVocabs(targetIds);
-      await refreshData();
-      invalidateInsights();
-      rerender();
-      refreshRowToggleButtons();
-    } catch (e) {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
-    }
-  }
-
   // --- Settings ---
   // Settings follows iOS Settings: a grey group header, a white card of 44px
   // rows (label left, value or control right), and a short grey footnote
@@ -877,86 +458,26 @@ window.RaumeStudy.flashcards.views = (function () {
     });
   }
 
-  // -----------------------------------------------------------------------
-  // Row-level "add to flashcards" toggle. js/vocab/render.js draws a
-  // .fc-toggle-btn on each reference row but CSS shows it only while a search
-  // is running (body.is-searching) -- a permanent per-row icon was redundant
-  // with this module's Manage tab and just took up space. Its + / check state
-  // is refreshed here when a search starts and after every add/pause.
-  // -----------------------------------------------------------------------
+  // The reference rows' known / tricky marks follow the cards: redrawn after
+  // a review, a sync or a sign-in.
   function refreshRowToggleButtons() {
-    refreshToggleButtonsIn(document);
-    // The mode's cards just changed, so which words are mastered may have too.
     if (window.RaumeStudy.vocab.refreshKnownRows) window.RaumeStudy.vocab.refreshKnownRows();
   }
-  // A table built later (js/vocab/render.js ensureRows) gets its toggles' state then.
-  if (window.RaumeStudy.vocab.onRowsBuilt) window.RaumeStudy.vocab.onRowsBuilt(function (section) { refreshToggleButtonsIn(section); });
-  function refreshToggleButtonsIn(root) {
-    root.querySelectorAll(".fc-toggle-btn").forEach(function (btn) {
-      var state = vocabState(btn.dataset.vocabId);
-      var added = state === "active";
-      btn.classList.toggle("fc-added", added);
-      btn.setAttribute("aria-pressed", String(added));
-      btn.title = added ? "Pause (keeps its progress — add it back anytime)" : "Add to flashcards";
-      btn.setAttribute("aria-label", btn.title);
-    });
-  }
-  document.addEventListener("click", function (event) {
-    var btn = event.target.closest && event.target.closest(".fc-toggle-btn");
-    if (!btn) return;
-    event.stopPropagation();
-    if (!hasActiveSession()) {
-      if (window.RaumeStudy.vocab.showFlashcardsPage) window.RaumeStudy.vocab.showFlashcardsPage();
-      return;
-    }
-    var vocabId = btn.dataset.vocabId;
-    var state = vocabState(vocabId);
-    runVocabAction(state === "active" ? "remove" : (state === "archived" ? "restore" : "add"), vocabId);
-  });
 
-  // "Add table to flashcards" -- the common case (add everything at once)
-  // instead of requiring one click per word. Skips rows currently hidden in
-  // that table (the vocabulary page's Hide row) -- if I've already
-  // hidden a row because I know it, a bulk add shouldn't pull it back in.
+  // Study: on a Vocabulary table's screen, the words its filter and search
+  // show; in a Kanji table's ⋯, its rows. They join my flashcards if they
+  // aren't in yet (a hidden word never does), then Practice opens on a
+  // round of them.
   document.addEventListener("click", async function (event) {
-    var btn = event.target.closest && event.target.closest(".fc-add-table-btn");
+    var btn = event.target.closest && event.target.closest(".tscreen-study, .table-study-btn");
     if (!btn || btn.disabled) return;
-    event.stopPropagation();
-    if (!hasActiveSession()) {
-      if (window.RaumeStudy.vocab.showFlashcardsPage) window.RaumeStudy.vocab.showFlashcardsPage();
-      return;
-    }
-    var vocabIds = visibleVocabIdsForTable(btn.dataset.table);
-    if (!vocabIds.length) return;
-    var originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Adding…";
-    try {
-      await addVocabs(vocabIds);
-      await refreshData();
-      invalidateInsights();
-      refreshRowToggleButtons();
-      var activeTab = window.RaumeStudy.flashcards.getActiveTab();
-      if (activeTab === "dashboard" || activeTab === "manage") rerender();
-      btn.textContent = "Added " + vocabIds.length + " word" + (vocabIds.length === 1 ? "" : "s");
-      setTimeout(function () { btn.textContent = originalText; btn.disabled = false; }, 2000);
-    } catch (e) {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      window.RaumeStudy.shared.failNotice("Couldn’t add this table to flashcards", e);
-    }
-  });
-
-  // Study on a Vocabulary table's screen: the words its filter and
-  // search show join my flashcards if they aren't in yet (a paused word stays
-  // paused), then Practice opens on a round of them.
-  document.addEventListener("click", async function (event) {
-    var btn = event.target.closest && event.target.closest(".tscreen-study");
-    if (!btn || btn.disabled) return;
-    var V = window.RaumeStudy.vocab;
+    var V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom;
     if (!hasActiveSession()) { V.showFlashcardsPage(); return; }
     var section = btn.closest(".table-section");
-    var ids = section && V.screenStudyIds ? V.screenStudyIds(section) : [];
+    var ids = !section ? []
+      : btn.classList.contains("tscreen-study") ? (V.screenStudyIds ? V.screenStudyIds(section) : [])
+      : V.tableRows(section.dataset.table).map(function (r) { return r.id; })
+        .filter(function (id) { return id && !(tc && tc.isWordHidden(id)); });
     if (!ids.length) return;
     var fresh = ids.filter(function (id) { return vocabState(id) === "none"; });
     btn.disabled = true;
@@ -979,20 +500,18 @@ window.RaumeStudy.flashcards.views = (function () {
   window.RaumeStudy.flashcards.refreshRowToggleButtons = refreshRowToggleButtons;
 
   // Adds a batch of words from outside Practice (a lesson note's words,
-  // js/notes.js) and refreshes everything that shows them -- the same steps as
-  // Add table above, minus the button.
+  // js/notes.js) and refreshes everything that shows them.
   async function addWords(vocabIds) {
     if (!hasActiveSession() || !vocabIds.length) return 0;
     await addVocabs(vocabIds);
     await refreshData();
     invalidateInsights();
     refreshRowToggleButtons();
-    var activeTab = window.RaumeStudy.flashcards.getActiveTab();
-    if (activeTab === "dashboard" || activeTab === "manage") rerender();
+    if (window.RaumeStudy.flashcards.getActiveTab() === "dashboard") rerender();
     return vocabIds.length;
   }
   return {
-    renderManage: renderManage, renderSettings: renderSettings, renderHelp: renderHelp,
+    renderSettings: renderSettings, renderHelp: renderHelp,
     refreshRowToggleButtons: refreshRowToggleButtons, addWords: addWords, vocabState: vocabState
   };
 })();

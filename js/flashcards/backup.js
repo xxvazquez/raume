@@ -4,8 +4,8 @@
 //
 // Guest mode keeps everything in this browser's localStorage, so clearing site
 // data (or switching browsers) loses it. A guest file's `data` holds that
-// on-device data: the flashcard cache (cards, review history, settings, paused
-// tables), the Kana trainer cache, table names/icons/order, the reader's own
+// on-device data: the flashcard cache (cards, review history, settings), the
+// Kana trainer cache, table names/icons/order, the reader's own
 // custom words, the kanji they marked Known and their finished games.
 // Restoring it REPLACES the on-device data with the file's contents.
 //
@@ -13,8 +13,8 @@
 // on sign-out, and Supabase's free plan keeps no backups), so a signed-in
 // file's `account` holds every row the account owns, read with the same
 // anon-key queries the app makes: cards with their FSRS state, every review,
-// Kana cards and reviews, the settings row (table customisations, paused
-// tables, word edits, Known kanji, games...), custom tables and words, and
+// Kana cards and reviews, the settings row (table customisations, word edits,
+// Known kanji, games...), custom tables and words, and
 // every note. Restoring MERGES into the account: it adds what is missing,
 // moves a card forward only when the file has more reviews than the account,
 // replaces a note only with a newer one, and never deletes anything.
@@ -380,7 +380,9 @@ window.RaumeStudy.flashcards.backup = (function () {
     have.forEach(function (r) { byKey[key(r)] = r; });
     cards.forEach(function (c) {
       var s = byKey[key(c)];
-      if (!s) { var row = pick(c, FSRS_FIELDS.concat([keyCol, "direction", "created_at"])); row.user_id = uid; missing.push(row); }
+      // Pause is retired: a word paused in an older file comes back into
+      // review with the rest.
+      if (!s) { var row = pick(c, FSRS_FIELDS.concat([keyCol, "direction", "created_at"])); row.user_id = uid; if (cardTable === "flashcards") row.active = true; missing.push(row); }
       else if ((c.reps || 0) > (s.reps || 0)) behind.push({ server: s, card: c });
       if (s) idMap[c.id] = s.id;
     });
@@ -393,6 +395,7 @@ window.RaumeStudy.flashcards.backup = (function () {
     }
     for (var j = 0; j < behind.length; j++) {
       var b = behind[j], patch = pick(b.card, FSRS_FIELDS);
+      if (cardTable === "flashcards") patch.active = true;
       patch.updated_at = new Date().toISOString();
       var upd = ok(await client.from(cardTable).update(patch).eq("id", b.server.id).eq("reps", b.server.reps || 0).select("id"));
       moved += upd.length;
@@ -448,10 +451,6 @@ window.RaumeStudy.flashcards.backup = (function () {
     var patch = {};
     function set(col, v) { if (JSON.stringify(v) !== JSON.stringify(server[col])) patch[col] = v; }
     var we = window.RaumeStudy.wordEdits;
-    if (Array.isArray(file.paused_tables)) {
-      var seen = {}, list = (server.paused_tables || []).concat(file.paused_tables).map(String).filter(function (t) { return !seen[t] && (seen[t] = true); });
-      set("paused_tables", list);
-    }
     if (isPlainObject(file.word_edits) && we) set("word_edits", newerById(we.sanitize(server.word_edits), we.sanitize(file.word_edits)));
     if (isPlainObject(file.table_custom)) set("table_custom", Object.assign({}, file.table_custom, server.table_custom || {}));
     ["kana_prefs", "kana_fsrs"].forEach(function (col) {

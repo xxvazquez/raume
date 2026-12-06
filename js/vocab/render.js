@@ -444,20 +444,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   var SECTION_ORDER = ['vocabulary', 'kanji'];
   vocab.sectionOf = sectionOf;
-  // The add-to-flashcards toggle. Always in the DOM but hidden by CSS unless a
-  // search is running (body.is-searching) -- the moment I want it is right
-  // after finding a word, and a permanent third icon on every row was judged
-  // clutter. Its state (plus / green check) and click are owned by
-  // js/flashcards/views.js (refreshRowToggleButtons + the delegated handler).
-  // Add / in my flashcards: a + and, once added, the Practice tab's own
-  // cards glyph (its front card filled) in Practice's tone -- never a ✓,
-  // which would read as the known mark on the same row. One <i>, its mask
-  // swapped by aria-pressed (css/site.css .ic-add).
-  var FC_TOGGLE_ADD = '<i class="ic ic-add" aria-hidden="true"></i>';
-  function flashcardToggle(vocabId) {
-    if (!vocabId) return '';
-    return '<button type="button" class="fc-toggle-btn" data-vocab-id="' + esc(vocabId) + '" aria-pressed="false" aria-label="Add to flashcards">' + FC_TOGGLE_ADD + '</button>';
-  }
   // Wrapped in its own cluster so it can sit as a fixed-width flex item
   // pinned to the Meaning cell's right edge (see css/site.css), instead of
   // flowing inline after the text at a position that drifts with its length.
@@ -479,7 +465,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // iOS keeps an occasional action in a context menu: an eye on every row
   // crowded the ⓘ under 44pt and took width from the English.
   function rowActions(vocabId, hasInfo) {
-    return '<span class="row-actions">' + flashcardToggle(vocabId) + (hasInfo ? rowInfoButton() : '') + '</span>';
+    return '<span class="row-actions">' + (hasInfo ? rowInfoButton() : '') + '</span>';
   }
   // The flex row lives on a <div> wrapper, not the <td> itself -- table-layout:
   // fixed's column-width percentages stop being respected on a cell whose own
@@ -1128,9 +1114,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       cardHead('readings') + '<div class="ks-card">' +
       (row.on || []).map(function (r) { return kanjiReadingRowHtml(row, 'on', r); }).join('') +
       (row.kun || []).map(function (r) { return kanjiReadingRowHtml(row, 'kun', r); }).join('') + '</div>' +
-      writing + example + wordsHtml +
-      '<button type="button" class="fc-toggle-btn fc-btn fc-btn-primary ks-add" data-vocab-id="' + esc(row.id) + '" aria-pressed="false">' +
-      '<span class="ks-add-off">Add to flashcards</span><span class="ks-add-on">In your flashcards</span></button>';
+      writing + example + wordsHtml;
   }
   vocab.kanjiSheetHtml = kanjiSheetHtml;
   // isDefault marks the column the table renders sorted by (English) -- it
@@ -1146,7 +1130,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
   var CHOOSE_ICON_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="11" rx="1.5"/><circle cx="6.5" cy="7" r="1.2"/><path d="M15 11.5 11.5 8 5 14"/></svg>';
   var HIDE_TABLE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/></svg>';
-  var ADD_TO_FC_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v10M4 9h10"/></svg>';
+  var STUDY_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="10" height="9" rx="1.5"/><path d="M5.5 3h8.5a1.5 1.5 0 0 1 1.5 1.5V11"/></svg>';
   function menuItemHtml(icon, label) {
     return '<span class="menu-item-ic" aria-hidden="true">' + icon + '</span><span class="menu-item-tx">' + label + '</span>';
   }
@@ -1217,7 +1201,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // .section-icon-btn so the existing delegated click handler
     // (interactions.js) needs no logic change to open the picker from here.
     if (controls.addTable) menuItems.push('<button type="button" class="section-icon-btn" role="menuitem" data-icon-for="' + o.id + '">' + menuItemHtml(CHOOSE_ICON_ICON, 'Choose icon…') + '</button>');
-    if (controls.addTable) menuItems.push('<button type="button" class="fc-add-table-btn" role="menuitem" data-table="' + o.id + '" title="Add every row in this table to your flashcards">' + menuItemHtml(ADD_TO_FC_ICON, 'Add to flashcards') + '</button>');
+    // A Kanji table has no screen of its own, so its Study lives here; a
+    // Vocabulary table's is on its toolbar.
+    if (controls.addTable && o.section !== 'vocabulary') menuItems.push('<button type="button" class="table-study-btn" role="menuitem">' + menuItemHtml(STUDY_ICON, 'Study') + '</button>');
     // Hide the whole table from the reference pages -- Customize lists it
     // with a Show button to bring it back.
     if (controls.addTable) menuItems.push('<button type="button" class="hide-table-btn" role="menuitem" data-hide-table="' + o.id + '">' + menuItemHtml(HIDE_TABLE_ICON, 'Hide table') + '</button>');
@@ -1500,7 +1486,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.tableTile = tableTile;
   // The name to show for a table: the reader's custom name (Customize page) if
   // they've set one, otherwise the name shipped in the dataset. Used everywhere
-  // a table is labelled -- section header, table directory, Flashcards Manage.
+  // a table is labelled -- section header, table directory, Practice.
   function tableTitle(id, fallback) {
     var tc = window.RaumeStudy.tableCustom;
     var custom = tc ? tc.nameOf(id) : '';
@@ -1519,17 +1505,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<span class="section-icon' + (v ? '' : ' section-icon-empty') + '">' + tableIconGlyph(id) + '</span>';
   }
   vocab.tableIconGlyph = tableIconGlyph;
-  // Category header -- just the name and its table count. No decorative
-  // icon: the categories read fine as plain labels, and an icon per row
-  // would be noise on what is meant to be a quiet reference index.
-  function categoryHeaderHtml(name, count) {
-    return '<span class="cat-name">' + esc(name) + '</span>' +
-      '<span class="cat-count">' + count + '</span>';
-  }
-  // Exposed so js/flashcards/views.js's Manage tab renders the exact same
-  // name/count category header as the vocabulary sections, instead of a plain
-  // unstyled heading of its own.
-  vocab.categoryHeaderHtml = categoryHeaderHtml;
   // Reorder `items` to honour a reader's custom sequence: anything named in
   // `customList` comes first, in that order; everything else keeps its prior
   // (A-Z) order after them. Array.sort is stable, so the untouched tail holds.
@@ -1568,8 +1543,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.orderedCategoryNames = orderedCategoryNames;
   vocab.orderTables = orderTables;
   // Group tables by category, honouring the reader's custom category/table
-  // order for `section` (falls back to A-Z). Used to lay out #vocabulary, the
-  // table directory, and (via the exposed helpers) the Flashcards Manage tab.
+  // order for `section` (falls back to A-Z). Used to lay out #vocabulary and
+  // the table directory.
   function groupByCategory(tables, section) {
     var byName = {};
     tables.forEach(function (t) {

@@ -49,8 +49,8 @@ window.RaumeStudy.tableCustom = (function () {
   function colorOf(id) { return entry(id).color || ""; }
   function getAll() { return JSON.parse(JSON.stringify(load())); }
   // Hidden from the reference pages entirely (Customize brings it back).
-  // Separate from Flashcards' Pause table -- this is about what I browse,
-  // not what I study.
+  // A hidden table's words keep their flashcards; hiding a word (below)
+  // takes it out of study too.
   function isHidden(id) { return !!entry(id).hidden; }
 
   // Set (or, with a falsy value, clear) one field of a table's record, pruning
@@ -193,9 +193,54 @@ window.RaumeStudy.tableCustom = (function () {
   function onChange(fn) { listeners.push(fn); }
   function setRemotePush(fn) { remotePush = fn; }
 
+  // Hidden words (a row's Hide row): out of the tables and out of my
+  // flashcards -- Study skips them, reviews, counts and games leave them
+  // out, and their cards keep every bit of progress for when Show all
+  // brings them back. A list of vocab ids, a synced preference
+  // (data-ops SYNCED_PREFS), so it follows me to another device.
+  var WORDS_KEY = "raume-hidden-words";
+  var hiddenWords = null;
+  var wordListeners = [];
+  function loadHiddenWords() {
+    if (hiddenWords) return hiddenWords;
+    hiddenWords = {};
+    try {
+      var list = JSON.parse(window.localStorage.getItem(WORDS_KEY) || "[]");
+      if (Array.isArray(list)) list.forEach(function (id) { hiddenWords[String(id)] = true; });
+    } catch (e) {}
+    return hiddenWords;
+  }
+  function isWordHidden(id) { return !!loadHiddenWords()[String(id)]; }
+  function hiddenWordIds() { return Object.keys(loadHiddenWords()); }
+  function setWordsHidden(ids, hidden) {
+    var map = loadHiddenWords(), changed = false;
+    (ids || []).forEach(function (id) {
+      var k = String(id);
+      if (!!map[k] === !!hidden) return;
+      if (hidden) map[k] = true; else delete map[k];
+      changed = true;
+    });
+    if (!changed) return;
+    var list = Object.keys(map);
+    try {
+      if (list.length) window.localStorage.setItem(WORDS_KEY, JSON.stringify(list));
+      else window.localStorage.removeItem(WORDS_KEY);
+    } catch (e) {}
+    wordListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  function onWordsChange(fn) { wordListeners.push(fn); }
+  // Hidden on another device: read the list again.
+  document.addEventListener("raume:prefs-applied", function () {
+    var before = JSON.stringify(Object.keys(loadHiddenWords()).sort());
+    hiddenWords = null;
+    if (JSON.stringify(Object.keys(loadHiddenWords()).sort()) === before) return;
+    wordListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+  });
+
   return {
     iconOf: iconOf, nameOf: nameOf, colorOf: colorOf, entry: entry, getAll: getAll,
     isHidden: isHidden, setHidden: setHidden,
+    isWordHidden: isWordHidden, hiddenWordIds: hiddenWordIds, setWordsHidden: setWordsHidden, onWordsChange: onWordsChange,
     setIcon: setIcon, setColor: setColor, setName: setName, clear: clear, forget: forget,
     tableOrder: tableOrder, categoryOrder: categoryOrder, categoryName: categoryName,
     setTableOrder: setTableOrder, setCategoryOrder: setCategoryOrder,

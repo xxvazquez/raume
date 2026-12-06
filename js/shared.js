@@ -374,7 +374,7 @@ window.RaumeStudy.shared = (function () {
   // are left alone (rows are touch-action: pan-y, so scrolling never waits).
   // The slide is drawn through one constructed sheet, never a style attribute.
   // o: { rows: selector, action(row) -> { label, tone: "destructive" |
-  //      "pause" | "", button } or null } -- `button` is the row's own control.
+  //      "", button } or null } -- `button` is the row's own control.
   var swipeSheet = null, swipeOpen = null;
   function swipeSet(px) {
     if (!swipeSheet) return;

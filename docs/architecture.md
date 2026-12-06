@@ -101,7 +101,7 @@ flowchart LR
   `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
   `flashcard_settings` also holds the FSRS knobs, the streak counters,
   `kana_prefs` (the Kana picker), `kana_fsrs` (the Kana trainer's separate FSRS
-  knobs), `paused_tables` (the tables paused as a unit — see below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blobs are no longer written: those stats are rows of `stat_records` (see "Stats as rows" below). Setup
+  knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blobs are no longer written: those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
   reviewed }`, the new cards met today (`count`, held to *New cards per day*,
@@ -203,17 +203,27 @@ flowchart LR
   switched on and after each sign-in fetch. Remotely the written rows go up in
   their own upsert, so a project whose `flashcards_direction_check` predates it
   still adds the word; switching it on there reports that `schema.sql` needs
-  re-running. Pausing a word ("archive") keeps the FSRS state and full
-  history forever; there is no hard delete.
-- **Pausing a whole table** ("Pause table" in Library) is an *overlay*, not a
-  state on the cards: a flat list of table ids in `getCache().pausedTables`
-  (synced to the `paused_tables` column). `studyableCards()` (scheduling.js)
-  filters out any card whose table is in that list, so the queue and every stat
-  tile skip it; the Library filters hide it from "My flashcards" / "Archived".
-  Each card's own `active` flag is untouched, so **Resume table** is a clean
-  revert — a word paused individually before the table pause is still paused
-  individually after. Sign-in unions the two lists (a device's pauses aren't
-  dropped).
+  re-running. A card is never deleted: FSRS state and full history are kept
+  forever.
+- **Study is the one way in, Hide row the one way out.** A table's Study
+  (`views.js`) adds the words shown with `addWords` and starts a round. Hide
+  row keeps a word out: `tableCustom` hidden words, a list of vocab ids in
+  `raume-hidden-words` (a synced preference). `scheduling.hiddenWordKeys()`
+  turns them into `wordKey`s, so both copies of a word in two tables go;
+  `studyableCards()` skips them (queue, stats, leeches, the Dashboard) and the
+  puzzle and game pools leave them out. The cards themselves are untouched, so
+  **Show all** brings a word back exactly where it was. Hiding a whole table
+  (`hidden` in table customisations) is only about browsing; its words stay
+  in study.
+- **Pause, retired (2026-12).** Words paused one by one (`active: false`) and
+  tables paused as a unit (`getCache().pausedTables`, the `paused_tables`
+  column) come back into review once: `dataOps.rejoinPaused()` on the first
+  render with the cards loaded sets them active (the account first, then the
+  cache), spreads the overdue ones 20 a day over the next days, empties the
+  list and sets `pauseRetired`. A failed write leaves it all for the next
+  load. A restore never brings a pause back: account restore writes every
+  card active and no longer merges `paused_tables`; an older guest file has no
+  `pauseRetired`, so the rejoin runs again.
 - **The Dashboard's tables** narrow its numbers and Continue without
   touching any card: a JSON list of table ids and JLPT levels (`jlpt:4`) in
   `raume-dashboard-tables` (a synced preference, see Preferences below;
@@ -222,8 +232,8 @@ flowchart LR
   (`raume-flashcards-study-from`, "12" or "jlpt:5,4") moves across once.
   `scopedCards()` (scheduling.js) filters `studyableCards()` to the union
   of the chosen tables and levels (`scopeTest()`), and feeds
-  `readyToStudy`, `buildQueue` and `introducibleCount`; stats and Library
-  still read everything. `studyScope()` drops a choice with nothing left in
+  `readyToStudy`, `buildQueue` and `introducibleCount`; the Stats screen
+  still reads everything. `studyScope()` drops a choice with nothing left in
   study, so a stale id reads as every table. The pick comes from
   Customize's table sheet, multi-select (`customize.openTablesSheet`).
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
@@ -352,22 +362,27 @@ own saves are the exception, below).
 `js/journal.js` (`RaumeStudy.journal`, loaded before `notes.js`; Notes ›
 Journal at `#notes/journal`, a past day at `#notes/journal-YYYY-MM-DD` —
 `notes.js` hands the page over for those ids). One record per day:
-`{ day, s: [sentence], q, at, server, dirty, rev }` (`q`: how many times
-Another question moved a section on). A sentence is
-`{ id, sec, how: "own", jp: [segments], en, parts }`:
+`{ day, s: [sentence], at, server, dirty, rev }`. A sentence is
+`{ id, q, qjp, qen, how: "own", jp: [segments], en, parts }` (`q` the
+question's id, `qjp` / `qen` its text as asked; a day written before the
+questions has `sec`, one of the four old sections, instead, and reads as
+one card per section):
 `jp` is raume's segment format with `m: 1` on a reading set by hand,
 `parts` the notes it's explained with (`t: word | verb | adj | particle |
 grammar | slip`, `id`, `jp`, `base`, `en`, `cls`, `note`, a slip's `fix`).
 All of it is written once, when the sentence is added or edited — never
 read again from the tables.
 
-- **Questions and patterns**: `QUESTIONS` (per section, `lv` 1–3, with
-  an answer frame and a one-line note) and `PATTERNS`, written as
-  `漢字(よみ)` and N5 kanji only (the reference smoke test checks both).
-  `questionFor(day, section)` picks from the current level and the one
-  below it by the date's day number, so a section's question holds all
-  day and moves on the next; the level counts days written before today
-  (10 → 2, 30 → 3).
+- **Questions**: `BANK`, by N5 pattern (`past`, `habit`, `adjPast`,
+  `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
+  written as `漢字(よみ)` in standard spelling; an id is pattern + place
+  (`past12`), so lines are only ever added at the end of a list. `dealt(day)`
+  gives a day's five: the bank shuffled once per cycle (`length / 5` days,
+  seeded by the cycle number) and laid out so a day's five differ in pattern
+  and, where possible, topic — the same on every device, nothing stored.
+  `raume-journal-count` (1–5, default 3, a synced preference) shows the first
+  N; an answered one stays shown. The flashcards smoke test checks every
+  kanji has a reading and stroke data.
 - **My own text**: `resegment(oldSegs, text)` keeps every old segment
   outside the changed stretch, reads the rest against a map of every table
   word and verb / adjective form under its kanji and its kana (longest
@@ -376,7 +391,7 @@ read again from the tables.
   sentence's joins and forms and its slips (an い-adjective + でした; 今日,
   きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
   (also returning each form's segments), い-adjectives through `statePast`.
-- **Drafts**: `raume-journal-drafts` (`{ "YYYY-MM-DD:section": text }`,
+- **Drafts**: `raume-journal-drafts` (`{ "YYYY-MM-DD:question id": text }`,
   browser-local) holds what's in a field until it's added.
 - **Storage**: `localStorage` `raume-journal-v1:<user id | guest>`
   (`{ days, pulled }`). Signed in, `journal_entries` (`user_id`, `day`,
@@ -476,7 +491,7 @@ and one the account has moved forward only when the file has more `reps`
 (guarded on the account's reps, as a review is); reviews are remapped to the
 account's card ids and added once (`client_review_id`); a missing settings
 row comes back whole, otherwise every setting stays and each list or map
-gains what the file adds (`mergedSettings`: paused tables unioned, word
+gains what the file adds (`mergedSettings`: word
 edits newest-wins, the higher longest streak); stat rows -- and an older
 file's stat blobs -- are added or replace an older value by the sync's own
 rules (`mergeStats`); a note is added if missing and replaced
@@ -556,8 +571,8 @@ clear any of it under storage pressure.
 
 **Leeches.** The detector is `scheduling.leechWords()`: per word, the worst
 studyable card's `lapses` against `LEECH_LAPSES` (8, Anki's default), re-flagging a
-kept word after `LEECH_RETRIGGER` (4) more lapses. Pausing from the Leeches card is
-the ordinary per-word `archiveVocab`. **Keep** is `{ vocabId: lapses }` in
+kept word after `LEECH_RETRIGGER` (4) more lapses. **Hide** on the Leeches card is
+the row's Hide row (`tableCustom.setWordsHidden`). **Keep** is `{ vocabId: lapses }` in
 `getCache().leechKept` (`store.getLeechKept` / `keepLeech`) — in guest mode the
 record itself, so a backup carries it; signed in each Keep is a
 `stat_records` row (`dataOps.keepLeech`): local first, and `fetchAllFromServer()`
@@ -625,7 +640,7 @@ skipped, nothing else stops):
   `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
   `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
-  `raume-notes-study`). Each screen still reads and writes its own key;
+  `raume-notes-study`, `raume-hidden-words`). Each screen still reads and writes its own key;
   `notePrefChanges` compares every key with the last value seen
   (`raume-prefs-meta`: `seen`, `t` per key, `dirty`, `user`) and stamps a
   change with the time. `flashcard_settings.prefs` holds
@@ -749,13 +764,13 @@ js/
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
     dashboard.js         the Dashboard tab (today's work), its pushed Stats screen (journey, awards, charts) and Awards screen + the review session
-    views.js             the Library (key "manage") / Settings / Help tabs
+    views.js             the Settings / Help screens + a table's Study
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab
     how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
     crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening
     bootstrap.js         app shell + init
-  journal.js            Notes › Journal: my day in Japanese (today's questions, Hint,
+  journal.js            Notes › Journal: my day in Japanese (today's questions,
                         my sentences saved as written; localStorage + journal_entries)
   note-editor.js        Notes › Write a note: the editor (blocks, bar, "/" menu, pictures)
                         and reading a written note (allowlist, furigana, speakers)
@@ -1068,7 +1083,7 @@ fails, since it would silently read as ichidan in the UI.
   assertions when the markup changes on purpose, and add coverage for new
   behaviour. It runs in three areas, each on a fresh page: **reference** (the
   tables, search, Options, Customize, the Help page), **flashcards** (guest
-  mode, Library, reviews, Dashboard, Kana, Settings, Flashcards Help) and
+  mode, reviews, Dashboard, Kana, Settings, Flashcards Help) and
   **games** (Puzzles, Games, their stats). With no area named it runs all three
   as parallel processes; `--serial` runs them in one page, in order. A new
   check goes in the area it exercises; a helper more than one area needs goes

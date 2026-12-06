@@ -232,10 +232,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         "pi-ro": settingsRow.enabled_pi_ro === true
       }
     };
-    // Paused tables: union the account's list with whatever this device had
-    // (guest tables paused before signing in aren't dropped); push the merge
-    // back up if this device contributed anything new. `paused_tables` is
-    // absent on a project that hasn't re-run schema.sql -- treat that as [].
+    // Tables paused before Pause was retired: the account's list and this
+    // device's, for rejoinPaused to bring back. `paused_tables` is absent
+    // on a project that hasn't re-run schema.sql -- treat that as [].
     var remotePaused = Array.isArray(settingsRow.paused_tables) ? settingsRow.paused_tables.map(String) : [];
     var mergedPaused = {};
     (c.pausedTables || []).forEach(function (t) { mergedPaused[t] = true; });
@@ -250,10 +249,6 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     c.userId = user.id;
     c.lastSyncedAt = new Date().toISOString();
     saveCache();
-    if (c.pausedTables.some(function (t) { return remotePaused.indexOf(t) === -1; })) {
-      // Through the settings queue: a failed push stays queued and retries.
-      pushSettings({ paused_tables: c.pausedTables });
-    }
     // Anything changed on this device that hasn't reached the account yet
     // is newer than the row just read -- put it back on top.
     applyPendingSettings(c);
@@ -366,19 +361,13 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     }
     if (!rows.length) return [];
     // Only user_id/vocab_id/direction/active are in the payload, so on a
-    // conflict (an archived row already exists) Postgres's upsert only
+    // conflict (the row already exists) Postgres's upsert only
     // touches `active` -- every FSRS field and its review history is left
     // exactly as it was. On no conflict it inserts a fresh row using the
     // table's own createEmptyCard-equivalent column defaults.
     var res = await client.from("flashcards").upsert(rows, { onConflict: "user_id,vocab_id,direction" }).select();
     if (res.error) throw res.error;
     return res.data;
-  }
-  async function archiveVocabsRemote(vocabIds) {
-    if (!vocabIds.length) return;
-    var client = getClient(), user = currentUser();
-    var res = await client.from("flashcards").update({ active: false }).eq("user_id", user.id).in("vocab_id", vocabIds);
-    if (res.error) throw res.error;
   }
   async function saveFsrsSettingsRemote(patch) {
     var client = getClient(), user = currentUser();
@@ -509,7 +498,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var SYNCED_PREFS = [
     "raume-answer-kana", "raume-card-seconds", "raume-kana-seconds", "raume-dashboard-tables",
     "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji",
-    "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study"
+    "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study", "raume-hidden-words",
+    "raume-journal-count"
   ];
   var PREFS_META_KEY = "raume-prefs-meta";
   function readPrefRaw(k) { try { return localStorage.getItem(k); } catch (e) { return undefined; } }
@@ -741,13 +731,70 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var kept = store.keepLeech(vocabId, lapses);
     if (!isGuestMode()) await saveLeechKeptRemote(kept);
   }
-  // Pause / resume a whole table. An overlay -- the cards themselves are left
-  // exactly as they are (see store.setTablePausedLocal), so resuming is a
-  // clean revert. Local first, then the account; a paused table drops out of
-  // review, the stat tiles and every Manage filter except "All vocabulary".
-  async function setTablePaused(tableId, paused) {
-    var list = store.setTablePausedLocal(tableId, paused);
-    if (!isGuestMode()) await pushSettings({ paused_tables: list });
+  // Pause is retired: a word or table paused before then comes back into
+  // review once, its FSRS state and history untouched. Overdue reviews
+  // among them are spread over the next days, 20 a day, so they never land
+  // as one pile. Signed in, only once the account's cards are loaded, and
+  // the account first -- a failed write leaves it all for the next load.
+  var REJOIN_PER_DAY = 20;
+  var rejoining = false;
+  async function rejoinPaused() {
+    var c = getCache();
+    if (c.pauseRetired || rejoining) return 0;
+    var paused = {}, index = getVocabIndex();
+    (c.pausedTables || []).forEach(function (t) { paused[t] = true; });
+    var back = Object.keys(c.cards).map(function (id) { return c.cards[id]; }).filter(function (card) {
+      var entry = index[card.vocabId];
+      return !card.active || (entry && paused[String(entry.tableId)]);
+    });
+    var now = Date.now(), dayMs = 86400000, today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var due = {};
+    back.filter(function (card) { return card.state !== 0 && new Date(card.due).getTime() <= now; })
+      .sort(function (a, b) { return new Date(a.due) - new Date(b.due); })
+      .forEach(function (card, i) {
+        var day = Math.floor(i / REJOIN_PER_DAY);
+        if (day) due[card.id] = new Date(today.getTime() + day * dayMs + 9 * 3600000).toISOString();
+      });
+    rejoining = true;
+    try {
+      if (!isGuestMode() && back.length) {
+        var client = getClient(), user = currentUser();
+        if (!client || !user) return 0;
+        var rows = back.map(function (card) {
+          var row = { user_id: user.id, vocab_id: card.vocabId, direction: card.direction, active: true };
+          if (due[card.id]) row.due = due[card.id];
+          return row;
+        });
+        // Rows with and without a new due date go up apart: an upsert
+        // payload shares one set of columns.
+        var moved = rows.filter(function (r) { return r.due; }), kept = rows.filter(function (r) { return !r.due; });
+        for (var i = 0; i < moved.length; i += 500) {
+          var mres = await client.from("flashcards").upsert(moved.slice(i, i + 500), { onConflict: "user_id,vocab_id,direction" });
+          if (mres.error) throw mres.error;
+        }
+        for (var j = 0; j < kept.length; j += 500) {
+          var kres = await client.from("flashcards").upsert(kept.slice(j, j + 500), { onConflict: "user_id,vocab_id,direction" });
+          if (kres.error) throw kres.error;
+        }
+      }
+      if (getCache() !== c) return 0;
+      back.forEach(function (card) {
+        card.active = true;
+        if (due[card.id]) card.due = due[card.id];
+      });
+      var hadTables = (c.pausedTables || []).length > 0;
+      c.pausedTables = [];
+      c.pauseRetired = true;
+      saveCache();
+      if (hadTables && !isGuestMode()) pushSettings({ paused_tables: [] });
+      return back.length;
+    } catch (e) {
+      console.warn("Flashcards: paused words couldn't rejoin review yet, the next load retries", e);
+      return 0;
+    } finally {
+      rejoining = false;
+    }
   }
 
   // -----------------------------------------------------------------------
@@ -787,7 +834,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // that way but has none yet -- words added before the direction existed.
   // Only for a direction switched on, so a deck that never writes never gets
   // them. Re-run safely any time (after switching one on, after each sign-in
-  // fetch): a word that already has one, studied or archived, is left alone.
+  // fetch): a word that already has one is left alone.
   async function ensureWritingCards() {
     var c = getCache();
     var dirs = ["en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"].filter(function (d) { return c.settings.enabled_directions[d] === true; });
@@ -834,7 +881,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   // A first-time guest starts with one small table already added, so the
   // Dashboard, a study session and Puzzles all have something to show.
-  // Only into a deck that has never held a card -- archiving keeps cards,
+  // Only into a deck that has never held a card -- cards are never deleted,
   // so anyone who has used guest mode before is left exactly as they were.
   var STARTER_TABLE_ID = 3; // Fruits
   function seedGuestStarter() {
@@ -844,13 +891,6 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     addVocabsLocal(table.rows.map(function (row) { return row.id; }));
     return true;
   }
-  function archiveVocabsLocal(vocabIds) {
-    var c = getCache();
-    Object.keys(c.cards).forEach(function (id) {
-      if (vocabIds.indexOf(c.cards[id].vocabId) !== -1) c.cards[id].active = false;
-    });
-    saveCache();
-  }
 
   // -----------------------------------------------------------------------
   // Mode-aware entry points -- everything outside this module (UI, review
@@ -859,8 +899,6 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // -----------------------------------------------------------------------
   async function addVocabs(vocabIds) { return isGuestMode() ? addVocabsLocal(vocabIds) : addVocabsRemote(vocabIds); }
   async function addVocab(vocabId) { return addVocabs([vocabId]); }
-  async function archiveVocabs(vocabIds) { return isGuestMode() ? archiveVocabsLocal(vocabIds) : archiveVocabsRemote(vocabIds); }
-  async function archiveVocab(vocabId) { return archiveVocabs([vocabId]); }
   async function saveFsrsSettings(patch) {
     Object.assign(getCache().settings, patch);
     saveCache();
@@ -1557,7 +1595,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     onAuthChange: onAuthChange, authState: authState,
     fetchAllFromServer: fetchAllFromServer, pushTwinCards: pushTwinCards, lineUpTwins: lineUpTwins,
     addVocab: addVocab, addVocabs: addVocabs, seedGuestStarter: seedGuestStarter,
-    archiveVocab: archiveVocab, archiveVocabs: archiveVocabs, setTablePaused: setTablePaused, keepLeech: keepLeech,
+    rejoinPaused: rejoinPaused, keepLeech: keepLeech,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,
     saveDirectionSettings: saveDirectionSettings, refreshData: refreshData,
     saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveJourneyRemote: saveJourneyRemote,

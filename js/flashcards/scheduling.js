@@ -98,15 +98,21 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var c = getCache();
     return Object.keys(c.cards).map(function (id) { return c.cards[id]; }).filter(function (card) { return card.active; });
   }
-  // Cards in a direction the user has switched off in Settings (Study
-  // Directions), or in a table paused as a unit (Manage -> "Pause table"),
-  // are left exactly as they are -- state, history, everything -- just
-  // excluded from what gets studied or counted, the same way an archived card
-  // is. Re-enabling the direction / resuming the table picks them back up with
-  // nothing lost.
+  // Cards in a direction switched off in Settings (Study Directions), or of
+  // a hidden word (its row's Hide row -- both copies of a word in two
+  // tables), are left exactly as they are -- state, history, everything --
+  // just excluded from what gets studied or counted. Switching the
+  // direction back on / Show all picks them back up with nothing lost.
+  function hiddenWordKeys(index) {
+    var tc = window.RaumeStudy.tableCustom, keys = {};
+    if (!tc || !tc.hiddenWordIds) return keys;
+    tc.hiddenWordIds().forEach(function (id) { var e = index[id]; keys[e ? e.wordKey : id] = true; });
+    return keys;
+  }
+  function isWordOut(entry, hidden) { return !!hidden[entry.wordKey]; }
   function studyableCards() {
     var enabled = getCache().settings.enabled_directions;
-    var index = vidx.getVocabIndex();
+    var index = vidx.getVocabIndex(), hidden = hiddenWordKeys(index);
     return activeCards().filter(function (card) {
       if (enabled[card.direction] === false) return false;
       // An opt-in direction (writing, verb forms) counts only when switched
@@ -122,13 +128,13 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // ...nor a Picture → Romaji card: the drawings are retired, its cards
       // and history stay but are never dealt.
       if (card.direction === "pi-ro") return false;
-      return !!entry && !store.isTablePaused(entry.tableId);
+      return !!entry && !isWordOut(entry, hidden);
     });
   }
   // The Dashboard's tables (store.dashTables): the tables with cards in
   // study, and the cards its numbers and Continue draw on -- the chosen
   // tables' and levels' together, or every one's. A choice whose table has
-  // nothing left in study (deleted, paused, every word archived) drops out,
+  // nothing left in study (deleted, every word hidden) drops out,
   // and with none left it reads as every table, so Continue never goes
   // quiet over a stale pick.
   function studyTables() {
@@ -491,7 +497,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     getScheduler: getScheduler, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards, leechWords: leechWords,
-    studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
+    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
     masteredVocab: masteredVocab, introducible: introducible,
     onePerWord: onePerWord, mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,

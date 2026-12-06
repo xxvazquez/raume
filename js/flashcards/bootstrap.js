@@ -42,7 +42,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var onSyncStateChange = dataOps.onSyncStateChange, getSyncState = dataOps.getSyncState;
   var getPendingItems = dataOps.pendingItems;
   var renderDashboard = dashboard.renderDashboard, invalidateInsights = dashboard.invalidateInsights;
-  var renderManage = views.renderManage, renderSettings = views.renderSettings, renderHelp = views.renderHelp;
+  var renderSettings = views.renderSettings, renderHelp = views.renderHelp;
   var refreshRowToggleButtons = views.refreshRowToggleButtons;
 
   // -----------------------------------------------------------------------
@@ -51,7 +51,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // Each segment but the Dashboard has its own address (#practice/games), so
   // a reload -- pull to refresh -- lands back on it. Switching segments only
   // replaces the address: they're one place, not a trail for Back.
-  var TAB_SLUGS = { kana: "kana", crosswords: "puzzles", games: "games", manage: "library" };
+  var TAB_SLUGS = { kana: "kana", crosswords: "puzzles", games: "games" };
   function tabFromSlug(slug) {
     for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
     return null;
@@ -361,7 +361,11 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     }
     // One word in two tables keeps one schedule: line its copies up first
     // (signed in, once the account's cards are here).
-    if (isGuestMode() || initialSyncDone) dataOps.lineUpTwins();
+    if (isGuestMode() || initialSyncDone) {
+      dataOps.lineUpTwins();
+      // Words and tables paused before Pause was retired: back in review once.
+      if (!store.getCache().pauseRetired) dataOps.rejoinPaused().then(function (n) { if (n) { invalidateInsights(); render(); } });
+    }
     var stats = computeStats(new Date());
     var pushed = activeTab === "stats" ? S.puzzleStats.title() : PUSHED_TABS[activeTab];
     if (!pushed) { lastMainTab = activeTab; backTab = null; }
@@ -372,17 +376,15 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       }
     }
     var backLabel = backTab ? PUSHED_TABS[backTab] : "Practice";
-    // Five segments -- the most an iOS segmented control holds and still
-    // reads at a glance; nothing more joins without restructuring.
+    // Four segments -- an iOS segmented control holds five at most and
+    // still reads at a glance. Library was the fifth until Study took over
+    // adding words (2026-12-05).
     // The tabs live in the title bar: on a phone they wrap to their own
     // full-width row under the large title; on a wider window the title is
     // visually hidden (the top bar already names the page, as on the
     // reference pages) and tabs + Settings / Help share one row.
     var tabsHtml = '<div class="seg fc-tabs" role="tablist">' +
-      // What I do first, my collection last: Library (every table, what's
-      // in my flashcards, what's archived) is the Music / Books tab's name
-      // for it -- "Manage" read as a settings verb. Its key stays "manage".
-      [["dashboard", "Dashboard"], ["kana", "Kana"], ["crosswords", "Puzzles"], ["games", "Games"], ["manage", "Library"]].map(function (t) {
+      [["dashboard", "Dashboard"], ["kana", "Kana"], ["crosswords", "Puzzles"], ["games", "Games"]].map(function (t) {
         return '<button type="button" class="fc-tab' + (activeTab === t[0] ? " active" : "") + '" data-tab="' + t[0] + '" role="tab" aria-selected="' + (activeTab === t[0]) + '">' + t[1] + "</button>";
       }).join("") +
       "</div>";
@@ -403,7 +405,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-sync-chip" id="fcSyncChip" hidden><span class="fc-sync-chip-text" role="status" aria-live="polite"></span></div>' +
       '<ul class="fc-sync-detail" id="fcSyncDetail" hidden></ul>' +
       '<div class="fc-tabpanel"' + (activeTab === "dashboard" ? "" : " hidden") + ' id="fcPanelDashboard"></div>' +
-      '<div class="fc-tabpanel"' + (activeTab === "manage" ? "" : " hidden") + ' id="fcPanelManage"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "kana" ? "" : " hidden") + ' id="fcPanelKana"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "crosswords" ? "" : " hidden") + ' id="fcPanelCrosswords"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "games" ? "" : " hidden") + ' id="fcPanelGames"></div>' +
@@ -430,7 +431,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     });
 
     if (activeTab === "dashboard") renderDashboard(document.getElementById("fcPanelDashboard"), stats);
-    else if (activeTab === "manage") renderManage(document.getElementById("fcPanelManage"));
     else if (activeTab === "kana") kana.renderKana(document.getElementById("fcPanelKana"));
     else if (activeTab === "crosswords") crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
     else if (activeTab === "games") crosswords.renderGames(document.getElementById("fcPanelGames"));

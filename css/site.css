@@ -190,7 +190,7 @@
   --radius-menu: 22px;
   --radius-sheet: 30px;
   /* The one list. Every inset-grouped list in raume -- the Vocabulary
-     home, Library, Settings, Help, setups, Notes, sheets -- is a white
+     home, Settings, Help, setups, Notes, sheets -- is a white
      card of rows built from these, so a list drawn anywhere matches every
      other: a card (--radius-list, smaller than a content card's so a
      one-row card never reads as a capsule), 44pt rows, one leading /
@@ -828,10 +828,6 @@ body {
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
-/* Kept: the Flashcards Manage tab renders category headers with .cat-name /
-   .cat-count via the shared window.categoryHeaderHtml helper. */
-.cat-name { font-size: var(--fs-nav); font-weight: 500; color: var(--ink); letter-spacing: -.005em; }
-.cat-count { color: var(--faint); font-size: var(--fs-micro); font-variant-numeric: tabular-nums; }
 
 /* --- Vocabulary toolbar: search + column controls -------------- */
 /* Sticky under the nav so search and the column controls stay reachable
@@ -969,7 +965,7 @@ body { --switch-on: var(--tint); }
 :root[data-theme="dark"] body { --switch-on: color-mix(in srgb, var(--tint) 60%, var(--paper)); }
 /* Segmented control (iOS 26): one shared .seg -- a grey track, segments of
    equal width, the selected one raised on a white thumb, labels in ink.
-   Single-select only: the Practice tabs, Library's filter, Notes / Journal
+   Single-select only: the Practice tabs, Notes / Journal
    and the Notes filter, My Reports, Appearance, a word chain's あ | ア, the
    shape views. Multi-select on/off sets are switches or checkmark menu
    items, never this (the note editor's B / I / U row is a format bar).
@@ -1272,7 +1268,7 @@ body.selftest-mode .selftest-hint { display: block; }
 /* Category name is just a quiet label above its card -- no underline. */
 .page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 var(--row-pad); margin-bottom: var(--list-head-gap); }
 /* iOS / macOS list-header voice, the one group header everywhere (Help,
-   Settings, setups, Kana, Library): 13px regular secondary grey, inset to
+   Settings, setups, Kana): 13px regular secondary grey, inset to
    line up with the row content -- it labels the group, the rows are what I
    read. */
 .page-vocab .cat-heading { font-size: var(--fs-list-head); font-weight: 400; letter-spacing: 0; color: var(--muted); }
@@ -1752,6 +1748,8 @@ body.icon-picker-open { overflow: hidden; }
 .notes-toolbar > .jr-seg { flex: none; margin: 4px auto 4px 0; } /* 44pt, the row's height alone or wrapped */
 .notes-toolbar > .notes-search { flex: 1 1 200px; margin: 0; }
 .notes-toolbar > .notes-filter, .notes-toolbar > .notes-add { flex: none; }
+/* Journal's questions-a-day pull-down: the toolbar word, the picker over it. */
+.notes-toolbar > .jr-count { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 @media (max-width: 640px) { .notes-toolbar > .notes-search { order: 1; flex-basis: 100%; } }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; }
 .notes-add svg { display: block; }
@@ -1836,11 +1834,11 @@ body.icon-picker-open { overflow: hidden; }
 .notes-reader-mark svg { width: 15px; height: 15px; color: var(--tile); }
 
 /* Notes › Journal (js/journal.js): my day in Japanese, written by me. The
-   entry leads -- each section a grey header over one white card: today's
-   question while it's empty, my sentences (Japanese 19px with its
-   reading, the English under it in grey), then the field I write in with
-   Hint and Add at its trailing edge, like a message field. Words in this
-   entry folds away at the foot; past days list like the notes. */
+   entry leads -- one white card per question: the question, my sentences
+   (Japanese 19px with its reading, the English under it in grey), then
+   the field I write in with Add at its trailing edge, like a message
+   field. Words in this entry folds away at the foot; past days list like
+   the notes. */
 .jr-date { display: flex; align-items: center; gap: 12px; margin: 4px 16px 0; }
 .jr-date > div { flex: 1 1 auto; min-width: 0; }
 .jr-date-jp { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-jp); color: var(--ink); }
@@ -1851,8 +1849,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn {
   background: color-mix(in srgb, var(--section) 14%, transparent); color: var(--section-strong);
 }
 body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: ""; position: absolute; inset: -7px; }
-.jr-entry .jr-sec .jr-sec-head { margin: 28px 16px 6px; }
-.jr-entry .jr-sec:first-of-type .jr-sec-head { margin-top: 20px; }
+.jr-entry > .jr-card { margin-top: var(--list-gap); }
 .jr-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .jr-card > li { position: relative; }
 .jr-card > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
@@ -1868,13 +1865,12 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
-/* Today's question: the teacher's line at the top of the card. */
+/* The question: the teacher's line at the top of its card. */
 .jr-q { padding: 10px 16px 12px; }
-.jr-q-label { margin: 0 0 10px; font-size: var(--fs-small); color: var(--muted); }
 .jr-q-jp { margin: 0; font: 400 var(--fs-subhead)/1.9 var(--font-jp); color: var(--ink); }
-.jr-q-jp rt, .jr-frame rt { font-size: var(--fs-furigana); color: var(--furigana); }
-/* The field: a soft grey capsule like a message field, growing with what
-   I write (rows, set as I type); Hint and Add at its trailing edge. */
+.jr-q-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
+/* The field: a soft grey field like a message field, growing with what
+   I write (rows, set as I type); Add at its trailing edge. */
 .jr-write { display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px 8px 12px; }
 .jr-field {
   flex: 1 1 0; width: 0; min-width: 0; min-height: 36px; margin: 0; padding: 6px 14px; box-sizing: border-box;
@@ -1883,17 +1879,16 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .jr-field:focus, .jr-field:focus-visible { outline: none; box-shadow: none; }
 .jr-field::placeholder { color: var(--faint); font-family: var(--font-ui); }
-.jr-hint-btn, .jr-send {
+.jr-send {
   appearance: none; border: 0; position: relative; flex: none; min-height: 36px; cursor: pointer;
   transition: opacity var(--dur-press) var(--ease-standard);
 }
-.jr-hint-btn::after, .jr-send::after { content: ""; position: absolute; inset: -4px -3px; }
-.jr-hint-btn { padding: 0 4px; background: transparent; color: var(--tint); font: 400 var(--fs-small)/1 var(--font-ui); }
+.jr-send::after { content: ""; position: absolute; inset: -4px -3px; }
 .jr-send { width: 36px; border-radius: 50%; background: var(--tint); color: var(--paper); display: grid; place-items: center; }
 .jr-send:disabled { background: var(--group-ground); color: var(--faint); cursor: default; }
 .jr-send svg { display: block; }
-.jr-hint-btn:active, .jr-send:not(:disabled):active { opacity: .6; }
-.jr-hint-btn:focus-visible, .jr-send:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button); }
+.jr-send:not(:disabled):active { opacity: .6; }
+.jr-send:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button); }
 /* A slip in a sentence: the word "Check" with it, in the red pen. */
 .jr-check { margin-top: 2px; font-size: var(--fs-small); color: var(--wrong-strong); }
 /* Words in this entry: one quiet disclosure row, folded by default. */
@@ -1936,8 +1931,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-sheet button.ks-row:active { background-color: var(--row-press); }
 .jr-sheet .ks-card + .ks-card { margin-top: 20px; }
 .jr-preview { padding: 12px 16px 14px; }
-.jr-pick-search { max-width: none; margin: 0 0 4px; }
-.jr-pick-empty { margin: 24px 0; text-align: center; font-size: var(--fs-small); color: var(--muted); }
 .jr-big { margin-top: 4px; padding: 12px 16px 14px; }
 .jr-big-top { display: flex; align-items: flex-start; gap: 10px; }
 .jr-big-top .jr-jp { flex: 1 1 auto; font-size: 22px; }
@@ -1952,26 +1945,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-text-row { align-items: flex-start; }
 .jr-text-row .ks-label { padding-top: 1px; }
 .jr-text { resize: none; min-height: 3.2em; line-height: 1.5; }
-/* Hint: the question and how to answer it, then words and patterns. */
-.jr-hint-q .jr-big { padding: 10px 16px 12px; }
-.jr-frame { flex: 0 0 100%; font: 400 16px/1.9 var(--font-jp); color: var(--ink); }
-.jr-hint-q .ks-label { flex: 0 0 100%; font-size: var(--fs-small); color: var(--muted); }
-.jr-hint-sheet .jr-pick-search { margin-top: 20px; }
-.jr-hint-word { align-items: center; }
-.jr-insert {
-  appearance: none; border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer; text-align: left;
-  transition: opacity var(--dur-press) var(--ease-standard);
-}
-.jr-insert:active { opacity: .6; }
-.jr-insert-word { flex: 1 1 100%; min-height: 44px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; padding: 0; }
-.jr-forms { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; }
-.jr-form {
-  position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 36px; padding: 4px 10px;
-  border-radius: var(--radius-tile); background: var(--group-ground);
-}
-.jr-form [lang="ja"] { font: 400 var(--fs-subhead)/1.4 var(--font-jp); }
-.jr-form-label { font-size: var(--fs-furigana); color: var(--muted); }
-.jr-form::after { content: ""; position: absolute; inset: -4px 0; }
 .jr-slip { color: var(--wrong-strong); }
 .jr-fix { color: var(--right-strong); }
 .notes-menu-danger, .section-menu-list .notes-menu-danger .menu-item-ic { color: var(--wrong-strong); }
@@ -2704,13 +2677,6 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .cz-dragging { position: relative; z-index: 5; cursor: grabbing; background: var(--group-ground); border-radius: 8px; }
 .cz-dragging .cz-drag-handle { cursor: grabbing; }
 body.cz-drag-active { user-select: none; -webkit-user-select: none; }
-/* The same icon tile as the reference rows (see "Icon tile" above). */
-.fc-manage-table-icon {
-  flex: 0 0 auto; align-self: center; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
-  border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
-  background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper));
-}
-.fc-manage-table-icon .si { display: block; width: 100%; height: 100%; }
 
 /* --- Customize: my words ------------------------------------- */
 /* A form screen (Add a word, Import a list, New table, a word's edit) is
@@ -2948,7 +2914,7 @@ body.tpick-open { overflow: hidden; }
 .cv-skip-reason { color: var(--wrong-strong); }
 .cv-skip-raw { color: var(--faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .cv-empty { margin: 0 16px; color: var(--faint); font-size: var(--fs-small); }
-/* A table's words: one card of rows, as in Practice › Library -- the
+/* A table's words: one card of rows -- the
    Japanese in ink with its romaji small beside it (wrapping under it only
    when there's no room), the English below, a › to its edit screen. */
 .cv-owned-list { list-style: none; margin: 0; padding: 0; }
@@ -3098,7 +3064,7 @@ body.tpick-open { overflow: hidden; }
    .list-row rows, a .list-tile leading a row, a .list-value or switch
    trailing it, .list-chev for a row that pushes, .list-foot under the
    card. Settings, Help, the setups, Dashboard links and every new list
-   share these rules; older lists (Library, Notes, sheets) draw the same
+   share these rules; older lists (Notes, sheets) draw the same
    thing from the same tokens. */
 .list-head, .help-head { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted); }
 .list-head:first-child, .help-head:first-child { margin-top: 4px; }
@@ -3177,7 +3143,6 @@ body.tpick-open { overflow: hidden; }
 /* The save is silent, as on iOS -- this only speaks to a screen reader. */
 .set-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 #fcPanelSettings .fc-auth-error { margin: 8px 16px 0; }
-.help-card.fc-help-status > li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-subhead); color: var(--ink); }
 .page-help strong { font-weight: 600; }
 
 .controls {
@@ -3233,7 +3198,6 @@ body.tpick-open { overflow: hidden; }
 .section-menu-list[hidden] { display: none; }
 .table-section.menu-open { overflow: visible; }
 .section-menu-list .section-icon-btn,
-.section-menu-list .fc-add-table-btn,
 .section-menu-list .print-menu-item,
 .section-menu-list .print-scope,
 .section-menu-list .fc-xw-menu-item,
@@ -3261,11 +3225,10 @@ body.tpick-open { overflow: hidden; }
 .section-menu-list > * + * { border-top: 1px solid var(--row-line); }
 .section-menu-list .menu-item-ic { flex: 0 0 auto; display: flex; color: var(--muted); }
 .section-menu-list .menu-item-ic svg { display: block; }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .fc-add-table-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .fc-add-table-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .fc-add-table-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic { color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .fc-add-table-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic { color: var(--accent-strong); } }
-.section-menu-list .fc-add-table-btn[disabled] { opacity: .5; cursor: default; }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic { color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic { color: var(--accent-strong); } }
 .section-menu-list .print-menu-item { display: none; }
 /* Column checkmarks (Words to review's ⋯ menu): an iOS menu's multi-select
    group -- the tick leads, a blank slot keeps the labels aligned when a
@@ -4808,13 +4771,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kanji-sheet .ks-known:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .ks-known-on, .ks-known[aria-pressed="true"] .ks-known-off { display: none; }
 .ks-known[aria-pressed="true"] .ks-known-on { display: inline-flex; align-items: center; gap: 4px; }
-/* Add to flashcards: the sheet's one action, the tinted primary (size from
-   the shared rule under .fc-btn-primary); once added, a white (secondary)
-   one that says so. Overrides only the row toggle's faint glyph look. */
-.kanji-sheet .ks-add { display: flex; margin: 18px 0 0; opacity: 1; color: var(--tint) !important; }
-.kanji-sheet .ks-add[aria-pressed="true"] { background: var(--paper); box-shadow: var(--control-lift); }
-.ks-add-on, .ks-add[aria-pressed="true"] .ks-add-off { display: none; }
-.ks-add[aria-pressed="true"] .ks-add-on { display: inline; }
 @media (max-width: 640px) {
   .kanji-sheet {
     left: 0; right: 0; top: auto; bottom: 0; transform: none;
@@ -5031,9 +4987,6 @@ body.hide-english .vocab tbody td:nth-child(2) *,
 body.hide-furigana .vocab .furigana {
   color: transparent !important;
 }
-/* Keep the row action icons usable even when their column's text is hidden. */
-body.hide-english .vocab td:last-child .fc-toggle-btn { color: var(--faint) !important; }
-
 /* "Cover answers" mode (body.selftest-mode): a session-only cover-and-check
    aid. Blank the English column's text row by row; a tap adds .revealed to
    that row to check just its answer. Only the text goes transparent -- widths, rules and
@@ -5044,8 +4997,6 @@ body.selftest-mode .vocab tbody td:nth-child(2) { color: transparent !important;
 body.selftest-mode .vocab tbody td:nth-child(2) mark.search-hit { color: transparent !important; background: transparent !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) { color: var(--ink-2) !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { color: var(--hl-ink) !important; background: var(--hl) !important; }
-/* Keep the row action icons readable while the English text is blanked. */
-body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--faint) !important; }
 
 /* --- Focus + selection ------------------------------------------- */
 :focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
@@ -5283,7 +5234,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
   #vocabulary .table-section:not(.collapsed) .vocab :is(th, td):first-child,
   .vocab :is(th, td):first-child { padding-left: 14px !important; }
   /* Drop the row actions in print. */
-  .sort-button, .row-info-btn, .fc-toggle-btn, .jp-speak-btn { display: none !important; }
+  .sort-button, .row-info-btn, .jp-speak-btn { display: none !important; }
   .vocab.vocab-kanji .meaning-cell { display: block !important; }
   .vocab.vocab-kanji .meaning-text { display: inline !important; }
   .kanji-gloss { display: none !important; }
@@ -5536,38 +5487,16 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .row-info-btn[aria-expanded="true"] { color: var(--section-strong); }
 @media (hover: hover) { .row-info-btn:hover { color: var(--section-strong); } }
 @media (hover: none) { .row-info-btn:active { color: var(--section-strong); } }
-/* A row's icons (the search-time +, then the ⓘ) each get a full 44pt: 26px
-   apart, so neighbours' touch areas meet halfway and never overlap. */
-body.is-searching .row-actions > .fc-toggle-btn + .row-info-btn { margin-left: 26px; }
-/* A row with nothing to explain keeps the ⓘ's slot empty, so the +
-   stands in one column down every table instead of jumping to the edge
-   (the gap above + the ⓘ's 15px glyph and padding). */
-body.is-searching .row-actions > .fc-toggle-btn:last-child { margin-right: calc(26px + 15px + 4px); }
-.row-actions > :is(.fc-toggle-btn, .row-info-btn)::after {
+/* The ⓘ's full 44pt hit area, kept clear of the speaker beside it. */
+.row-actions > .row-info-btn::after {
   left: min(-13px, calc(50% - 22px)); right: min(-13px, calc(50% - 22px));
 }
 /* Nothing to explain while the English is hidden or covered (a particle's
    role would give the answer away), so the ⓘ fades with the row icons. */
 body.hide-english .vocab .row-info-btn,
 body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
-.fc-toggle-btn {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-left: 5px;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 2px;
-  cursor: pointer;
-  transition: opacity var(--dur-press) var(--ease-standard);
-}
-.fc-toggle-btn { color: var(--faint) !important; opacity: .45; }
-.vocab tbody tr:focus-within .fc-toggle-btn, .fc-toggle-btn:focus-visible, .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
-@media (hover: hover) { .vocab tbody tr:hover .fc-toggle-btn { opacity: 1; } }
-/* Only while searching (body.is-searching) -- see js/vocab/render.js. */
-.vocab .fc-toggle-btn { display: none; }
-body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
-/* Row icons (speaker, ⓘ, eye, + / in my flashcards) are one empty <i>
+
+/* Row icons (speaker, ⓘ) are one empty <i>
    each, drawn by a CSS mask in currentColor -- not an inline <svg> per row:
    2,500 rows of SVG were half the page's elements. The button's colour,
    opacity and hover rules apply unchanged. */
@@ -5580,20 +5509,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 .ic-speak { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7v4h3l4 3V4L5 7H2Z'/%3E%3Cpath d='M12 6.3a3 3 0 0 1 0 5.4'/%3E%3Cpath d='M14.2 4.3a6 6 0 0 1 0 9.4'/%3E%3C/svg%3E"); }
 .ic-disclose { --ic-size: 13px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E"); }
 .ic-info { --ic-size: 15px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 8.2v4.4' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='5.7' r='.9' fill='black' stroke='none'/%3E%3C/svg%3E"); }
-.ic-add { --ic-size: 14px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v10M4 9h10'/%3E%3C/svg%3E"); }
-.fc-toggle-btn[aria-pressed="true"] .ic-add { --ic-size: 16px; --ic-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' fill='black'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
 .ks-reading .jp-speak-btn .ic { --ic-size: 18px; }
-@media (hover: hover) { .fc-toggle-btn:hover { color: var(--accent-dark) !important; } }
-@media (hover: none) { .fc-toggle-btn:active { color: var(--accent-dark) !important; } }
-/* Already in my flashcards: the Practice tab's cards glyph in Practice's
-   own tone -- green is the known-word mark, so this stays clear of it.
-   Quiet enough not to speckle the table, clear enough to pick out the rows
-   I've added. */
-.fc-toggle-btn[aria-pressed="true"] { color: var(--sec-flashcards) !important; }
-@media (hover: none) {
-  .fc-toggle-btn { opacity: .8; }               /* secondary -- grey, not tinted, but plainly there */
-  .fc-toggle-btn[aria-pressed="true"] { opacity: 1; }
-}
 
 .fc-lede { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.5; max-width: 60ch; }
 
@@ -6691,7 +6607,7 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
    own size. */
 .fc-btn-primary, .fc-auth .fc-btn, .fc-gs-start,
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary, .fc-mt-done-actions .fc-btn-primary, .fc-ls-next,
-.fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn, .kanji-sheet .ks-add {
+.fc-session-done .fc-btn-primary, .fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn {
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
 .fc-auth .fc-btn { width: 100%; }
@@ -6712,151 +6628,18 @@ body.is-searching .vocab .fc-toggle-btn { display: inline-flex; }
 } }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
-/* Manage: reuses the overview list-row pattern. The filter is the shared
-   segmented control (see above), one segment raised at a time. */
-.fc-manage-filters { margin-bottom: 14px; }
-/* Full width on a phone; past it, sized to its widest segment (still all
-   equal) rather than stretched across the 900px column. */
-@media (min-width: 641px) { .fc-manage-filters { display: inline-grid; } }
-/* Category group -- a quiet label on the ground above its cards, like the
-   reference pages' .cat-heading: name in the section tone, count beside it, a
-   small disclosure caret at the end. No rule under it. */
-.fc-manage-group {
-  background: transparent; border: 0; border-radius: 0;
-  padding: 0; margin-bottom: var(--list-gap);
-}
-.fc-manage-group-title {
-  cursor: pointer; list-style: none;
-  display: flex; align-items: baseline; gap: 12px;
-  background: transparent; width: auto;
-  margin: 0 0 var(--list-head-gap); padding: 0 var(--row-pad);
-}
-.fc-manage-group-title::-webkit-details-marker { display: none; }
-.fc-manage-group-title .cat-name { font-size: var(--fs-list-head); font-weight: 400; color: var(--muted); letter-spacing: 0; }
-/* Name and count read as one cluster on the left; the fold chevron trails
-   at the far edge, as on the Vocabulary list's category headers. */
-.fc-manage-group-title .cat-count { align-self: center; color: var(--faint); font-size: var(--fs-micro); font-weight: 400; }
-@media (hover: hover) { .fc-manage-group-title:hover .cat-name { color: var(--ink); } }
-@media (hover: none) { .fc-manage-group-title:active .cat-name { color: var(--ink); } }
-/* The iOS collapsible-section chevron: points right when folded, down when
-   open (a filled triangle is a desktop tree control, not iOS). */
-.fc-manage-group-title::after {
-  content: ""; display: inline-block; width: 13px; height: 13px; flex: 0 0 auto; align-self: center; margin-left: auto;
-  background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform var(--dur-quick) var(--ease-standard);
-}
-.fc-manage-group[open] > .fc-manage-group-title::after { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) { .fc-manage-group-title::after { transition: none; } }
-/* The header line is 12px type; its tap area is still 44px tall. */
-.fc-manage-group-title { position: relative; }
-.fc-manage-group-title::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -12px; }
-
-/* One table = one white card: its header row on top (chevron, name, progress,
-   actions), the words beneath as hairline-separated rows. */
-/* A category's tables are one inset-grouped card, as on the reference
-   pages: rows back to back, an inset hairline between them (from the title,
-   past the chevron and tile), the card's corners only on the first and last
-   row -- not a stack of separate cards 12px apart. */
-.fc-manage-table { position: relative; background: var(--paper); overflow: hidden; }
-.fc-manage-table:not(.fc-manage-table + .fc-manage-table) { border-top-left-radius: var(--radius-list); border-top-right-radius: var(--radius-list); }
-.fc-manage-table:not(:has(+ .fc-manage-table)) { border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); margin-bottom: 12px; }
-.fc-manage-table:last-child { margin-bottom: 0; }
-.fc-manage-table + .fc-manage-table::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; border-top: 1px solid var(--row-line); }
-/* Category-wide "Add all": the card's last row, an action row in the tint. */
-.fc-manage-table + .fc-manage-cat-row::before { left: 16px; }
-.fc-manage-cat-add {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h);
-  padding: 0 var(--row-pad); text-align: left; color: var(--tint); font: 400 var(--fs-row)/1.3 var(--font-ui); cursor: pointer;
-}
-@media (hover: hover) { .fc-manage-cat-add:hover { background: var(--row-hover); } }
-.fc-manage-cat-add:active { background: var(--row-press); }
-/* A table is one row of the list, exactly the Vocabulary page's: tile,
-   name (it wraps rather than truncating), its "3 / 19" as the quiet
-   trailing value, its action word, the chevron. */
-.fc-manage-table-head {
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "label value actions toggle";
-  align-items: center;
-  column-gap: var(--row-gap);
-  min-height: var(--row-h); box-sizing: border-box;
-  padding: calc((var(--row-h) - var(--row-tile)) / 2) var(--row-pad);
-}
-.fc-manage-table-toggle {
-  grid-area: toggle;
-  appearance: none; border: 0; background: transparent; padding: 0;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--faint); cursor: pointer;
-}
-@media (hover: hover) { .fc-manage-table-toggle:hover { color: var(--section-strong); } }
-@media (hover: none) { .fc-manage-table-toggle:active { color: var(--section-strong); } }
-.fc-manage-table-toggle svg { transition: transform var(--dur-quick) var(--ease-standard); }
-.fc-manage-table:not(.fc-manage-table-collapsed) .fc-manage-table-toggle svg { transform: rotate(0deg); }
-.fc-manage-table.fc-manage-table-collapsed .fc-manage-table-toggle svg { transform: rotate(-90deg); }
-.fc-manage-table.fc-manage-table-collapsed .fc-manage-list { display: none; }
-.fc-manage-table-label {
-  grid-area: label;
-  min-width: 0;
-  display: flex; align-items: center; gap: var(--row-gap);
-}
-.fc-manage-table-title {
-  min-width: 0; overflow-wrap: break-word;
-  color: var(--ink); font: 400 var(--fs-row)/1.3 var(--font-ui);
-}
-.fc-manage-table-progress { grid-area: value; color: var(--muted); font-size: var(--fs-row-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Complete: the semantic "done" teal, not the section tone -- colour for
-   state, at the same weight as the counts around it. */
-.fc-manage-progress-done { color: var(--right-strong); }
-/* A table paused as a unit -- dormant, not gone. The header reads quieter and
-   the count is replaced by a plain "Paused" so it doesn't look like a fully
-   added table sitting at "17 / 17". */
-.fc-manage-table-dormant { color: var(--faint); font-style: italic; }
-.fc-manage-table-paused .fc-manage-table-title { color: var(--muted); }
-.fc-manage-table-actions { grid-area: actions; display: flex; white-space: nowrap; }
-/* An action inside a list row (a table's Add / Pause / Resume / Restore, a
-   word's Add / Pause / Restore): iOS's plain button -- the word in the
+/* An action inside a list row: iOS's plain button -- the word in the
    tint at the row's own size, no capsule, no box; the padding is its
    finger-sized hit area, the negative margin keeps the row's rhythm. */
-.list-action,
-.fc-manage-table-actions .fc-btn,
-.fc-btn-vocabaction {
+.list-action {
   appearance: none; border: 0; background: transparent; box-shadow: none; cursor: pointer;
   min-height: var(--row-h); margin: calc((var(--row-tile) - var(--row-h)) / 2) -8px; padding: 0 8px;
   color: var(--tint); font: 400 var(--fs-row)/1 var(--font-ui); white-space: nowrap;
 }
-@media (hover: hover) { :is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):hover { background: transparent; opacity: .7; } }
-:is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):active { background: transparent; opacity: .5; }
-:is(.list-action, .fc-manage-table-actions .fc-btn, .fc-btn-vocabaction):focus-visible { outline: 2px solid var(--section); outline-offset: -8px; border-radius: var(--radius-button-sm); }
-.fc-manage-list { border-top: 1px solid var(--row-line); }
-/* One flat line per word: status | kanji romaji english | action. The
-   Japanese line is tall enough for furigana in every row, kana or not, so
-   rows stay one height and the status glyphs and action buttons line up in
-   clean columns down the list. */
-.fc-manage-row {
-  position: relative; display: flex; align-items: center; gap: 10px;
-  min-height: 52px; padding: 6px var(--row-pad);
-}
-/* Hairlines inset to where the word starts (past the status dot), as in
-   every other iOS list here. */
-.fc-manage-row + .fc-manage-row::before {
-  content: ""; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid var(--row-line);
-}
-/* Two lines, so I can see what I'm adding: the Japanese with its romaji
-   right after it (small, faint -- the reading, not a second answer), then the
-   English under them. */
-.fc-manage-word {
-  flex: 1 1 auto; min-width: 0;
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px;
-}
-.fc-manage-word .fc-jp { order: 1; font-size: var(--fs-subhead); line-height: 34px; color: var(--ink); }
-.fc-manage-word .fc-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
-.fc-manage-word .fc-ro { order: 2; color: var(--faint); font-size: var(--fs-caption); }
-.fc-manage-word .fc-tag { order: 3; }
-.fc-manage-word .fc-en { order: 4; flex-basis: 100%; color: var(--muted); font-size: var(--fs-small); }
-.fc-manage-word .fc-tag { color: var(--faint); font-size: var(--fs-micro); }
-.fc-manage-word .fc-tag-leech { color: var(--warn-strong); }
-.fc-manage-row .fc-actions { flex: 0 0 auto; display: flex; gap: 6px; }
+@media (hover: hover) { .list-action:hover { background: transparent; opacity: .7; } }
+.list-action:active { background: transparent; opacity: .5; }
+.list-action:focus-visible { outline: 2px solid var(--section); outline-offset: -8px; border-radius: var(--radius-button-sm); }
+
 .fc-empty { padding: 24px 16px; color: var(--muted); text-align: center; }
 
 /* Review flow */
@@ -7435,30 +7218,10 @@ button.fc-done-tile:active { opacity: .7; }
 }
 
 /* ---------------------------------------------------------------------
-   Flashcards additions: Help tab, Manage status dots, and the Dashboard's
+   Flashcards additions: Help tab and the Dashboard's
    Today / Next review / Missed today / Words to Review sections. All
    reuse the existing card, list and palette language.
    --------------------------------------------------------------------- */
-
-/* Manage status indicator -- one glyph per row, computed from live card state. */
-.fc-manage-row .fc-status,
-.fc-help-status .fc-status {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5em;
-  font-size: var(--fs-nav);
-  line-height: 1;
-}
-/* Status colours carry meaning, not decoration: neutral for absent/paused,
-   teal for "in my deck and on schedule", apricot for "due now" -- a due
-   review wants a glance, and apricot is the attention tone everywhere on the
-   dashboard too. */
-.fc-status-none { color: var(--faint); }
-.fc-status-active { color: var(--right-strong); }
-.fc-status-due { color: var(--warn-strong); font-weight: 500; }
-.fc-status-archived { color: var(--faint); }
 
 /* "Right now": the count (or All caught up) and Study now share one row --
    the headline and the thing I do about it side by side -- then today's
@@ -7727,7 +7490,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-missed-gloss { flex-basis: 100%; order: 1; }
 }
 
-/* Leeches: one row per word -- the word and its meta on the left, Pause / Keep
+/* Leeches: one row per word -- the word and its meta on the left, Hide / Keep
    on the right (stacked under the word on a phone). Plain hairlines between
    rows, no edge bar. */
 .fc-leech-list { margin: 8px 0 0; padding: 0; list-style: none; }
@@ -7889,16 +7652,16 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    Settings / Help, the Puzzles links) -- on a tablet these desktop-sized
    controls take a finger too. */
 /* (The search bar's Tables / Options, the kanji sheet's buttons and speakers,
-   the small ⓘ and Library's table chevron joined after a tap-target audit --
+   the small ⓘ joined after a tap-target audit --
    each drew a 16-36pt box.) */
-.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .fc-toggle-btn, .row-info-btn,
+.fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-info-btn,
 .print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.fc-stat-info, .fc-manage-table-toggle, .info-btn, .kw-back, .clear-search { position: relative; }
-.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .fc-toggle-btn::after, .row-info-btn::after,
+.fc-stat-info, .info-btn, .kw-back, .clear-search { position: relative; }
+.fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-info-btn::after,
 .print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
-#kanjiSheet .jp-speak-btn::after, .fc-stat-info::after, .fc-manage-table-toggle::after,
+#kanjiSheet .jp-speak-btn::after, .fc-stat-info::after,
 .info-btn::after, .kw-back::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
@@ -8183,7 +7946,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    trailing only what I use mid-play: Hint, Check (or the count / clock)
    and ⋯ -- New puzzle on a phone, How to play, Reveal / Clear / Save as
    PDF, Stats. */
-/* One column at every width, the same column as Settings and Library --
+/* One column at every width, the same column as Settings --
    a list never splits into side-by-side halves anywhere in raume. */
 .fc-gs-col:first-child > .help-head:first-child { margin-top: 0; }
 .fc-gs-col + .fc-gs-col > .help-head:first-child { margin-top: var(--list-gap); }
@@ -8514,7 +8277,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
    right). The trend is one accent line on a hairline baseline -- better is
    always up -- with the best value and the reading direction as two quiet
    captions under it; each point has a native tooltip. A personal best
-   opens its history inline; Tricky words are the Manage rows' voice. */
+   opens its history inline. */
 .fc-st-modes { margin-bottom: 8px; }
 .fc-st-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--card-pad); }
 .fc-st-fig { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
@@ -8603,7 +8366,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   .ios-confirm-sheet { width: 320px; padding: 0; animation: none; }
 }
 
-/* Undo (shared.js undoToast -- Hide row, Hide table, Pause, deleting one of
+/* Undo (shared.js undoToast -- Hide row, Hide table, deleting one of
    my own words): a glass capsule centred near the bottom, as in Mail --
    what happened on the left, a tinted Undo on the right. On a phone it
    floats just above the tab bar. Rises in; reduced motion just shows it. */
@@ -8658,11 +8421,11 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 
 /* Swipe actions (shared.js swipeRows), as in Mail: the row slides left over
    its action, an 88px block of colour on the right edge -- red Delete,
-   orange Pause, the tint otherwise -- in white text. The lists clip it;
+   the tint otherwise -- in white text. The lists clip it;
    rows keep vertical scrolling to the browser (pan-y). Settles in .25s;
    reduced motion snaps. */
-#fcPanelManage .fc-manage-row, #customizePage .cv-owned-row { touch-action: pan-y; }
-#fcPanelManage .fc-manage-list, #customizePage .cv-owned-list { overflow: hidden; overflow: clip; }
+#customizePage .cv-owned-row { touch-action: pan-y; }
+#customizePage .cv-owned-list { overflow: hidden; overflow: clip; }
 .swipe-live { position: relative; background: var(--paper); z-index: 1; }
 .swipe-settle { transition: transform var(--dur-sheet) var(--ease-decel); }
 .swipe-action {
@@ -8674,7 +8437,6 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 /* Fixed, not the theme's state tones: those turn pale in dark mode, and
    the label is white on the fill in both. */
 .swipe-destructive { background: #c4443a; }
-.swipe-pause { background: color-mix(in srgb, var(--tile-orange) 72%, #000); }
 @media (prefers-reduced-motion: reduce) { .swipe-settle { transition: none; } }
 
 /* A word's context menu (interactions.js openRowMenu), as iOS shows one:

@@ -36,7 +36,7 @@ This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
 
 **The one list.** Every inset-grouped list in raume -- the Vocabulary and
-Kanji homes, Library, Settings, both Helps, the Puzzles / Games setups,
+Kanji homes, Settings, both Helps, the Puzzles / Games setups,
 Customize, Notes, the Dashboard's Stats link and every sheet -- is drawn
 from one set of tokens in `:root`, so a list anywhere matches every other:
 
@@ -54,8 +54,8 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
 trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
-`.list-action` for a word that acts inside a row (Add, Pause: the tint at the
-row's size, no capsule). Older lists keep their own class names but draw
+`.list-action` for a word that acts inside a row (the tint at the row's
+size, no capsule). Older lists keep their own class names but draw
 every value from the same tokens. A content card (a Dashboard or Stats
 card, a Customize form card, the Kana tab's Study now card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
@@ -224,8 +224,8 @@ the ground is *darker* than the card). All CSS custom properties in
 Functional roles, each one job — all muted:
 
 - **wave teal** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
-  "done / on schedule / progressing": the Library "in my deck" glyph, the
-  in-flashcards row toggle, the Reviews-completed stat rule, a cleared queue;
+  "done / on schedule / progressing": a known word's ring, the
+  Reviews-completed stat rule, a cleared queue;
 - **sun apricot** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
   warm attention family: cards due, words missed, retention slipping, the sync
   chip, **and** a wrong answer in review. Warm enough to pull the eye,
@@ -270,8 +270,7 @@ The hues sit well over 20° apart (the smoke test enforces it), light and
 dark, so moving between sections reads as a change of place.
 
 **The tint** (`--tint`, switched with the section): everything I can act on — filled and secondary buttons, plain action
-rows (Options › Expand all / Print, Settings › Back up, Library's Add and
-Add all), every text bar button (Tables, Options, ‹ Practice, Settings /
+rows (Options › Expand all / Print, Settings › Back up), every text bar button (Tables, Options, ‹ Practice, Settings /
 Help, Done, Show all), checkmarks, a switch that's on, and the table rows'
 speaker. One
 per section, the deep shade of its soft tone, so it stays in the family
@@ -496,8 +495,7 @@ trailing — the row plays on tap, the speaker is what says so), Writing (Stroke
 Radical, with a grey line under the radical row when it's the kanji itself or
 only there for sorting), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
-compact rows — and the sheet's one action, **Add to flashcards**, the tinted primary
-(pastel wash, 40px, as wide as its words), that turns white (secondary) once added.
+compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my flashcards.
 Under the title sits a small white 32px button (8px corners),
 **Write it** sits under Replay in the Writing card (same white rounded button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
@@ -539,8 +537,8 @@ carries furigana.
 ## Labels and measure
 
 One label, one style: a category name reads the same Title-Case-in-the-section-
-tone wherever it appears (a vocab heading, the *Jump to a table* list, Practice
-› Library, the Customize page). Card titles are sentence case throughout Settings
+tone wherever it appears (a vocab heading, the *Jump to a table* list, the
+Customize page). Card titles are sentence case throughout Settings
 and Help.
 
 - **The reference pages are an iOS inset-grouped list.** One grey ground
@@ -583,7 +581,7 @@ and Help.
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
-  reference list and Library's table rows. Never on a word being
+  reference list and Customize's table rows. Never on a word being
   answered — in Match a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
   desktop): a category header is the one group header used everywhere --
@@ -601,9 +599,7 @@ and Help.
   one centred axis. Only kicks in above ~700px (a phone or a split-screen
   window never reaches the cap); the top bar stays full width.
   A header is always one step below the rows it labels, as in iOS / macOS lists.
-  The same voice runs through the rest of the app: Practice › Library (a table
-  row is the 28px tile + a 14px title + its progress, its category header the
-  12px grey label), Customize (the same tile rows under the
+  The same voice runs through the rest of the app: Customize (the same tile rows under the
   reference's category headers) and the Kana picker (each script's name is the grey
   header above one white card of rows). Card titles that carry a description
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
@@ -628,8 +624,7 @@ and Help.
   glyphs, the Flashcards segments, Settings / Help, the Puzzles links, and the
   wide-window section links an iPad's finger hits) get an invisible `::after`
   grown to 44pt on the short sides only (on touch, a table row's ⋯ and print
-  glyphs sit 12px apart so their pads don't overlap; a row's search-time + and
-  its chevron sit 26px apart so each gets a full 44pt and their pads meet halfway;
+  glyphs sit 12px apart so their pads don't overlap;
   Hide row lives only in the row's hold menu, not as an eye on every row), and a
   collapsed table's whole row is its toggle; ⋯ menus use the horizontal ⋯ glyph
   (never Android's vertical ⋮); the
@@ -715,7 +710,7 @@ and Help.
   checks every sentence).
 - **A kanji always carries its furigana**, wherever a word is shown: the
   reference tables, every puzzle and game (Match tiles, Speed
-  sort, Listening's answer, Word chain's trail, card and hints), Library,
+  sort, Listening's answer, Word chain's trail, card and hints),
   My words and Stats' Tricky words. The only bare characters are a Kanji
   table's own rows: their readings sit beside them, and a kanji card asks
   for the reading. In a line of text the word sits on the text's baseline.
@@ -790,9 +785,8 @@ and Help.
   edge; it and a tap on the English open the word's panel (`.word-panel`).
   The row's controls keep fixed columns in every table: the speaker between
   Japanese and English (a sentence's on its Japanese line, over the
-  ⓘ), the ⓘ trailing, and the search-time + just before the
-  ⓘ's slot, which stays empty on a row with nothing to explain, so
-  the + never jumps to the edge. The panel:
+  ⓘ), the ⓘ trailing, its slot empty on a row with nothing to
+  explain. The panel:
   one white surface sized to its content — the word (romaji and type
   under it, romaji on a tap of the word) with **Done** trailing, the
   English under them, then Notes / Pattern / Particles / Forms, each a
@@ -821,7 +815,7 @@ and Help.
     edge; the tint only on a control that acts (Tables, a title menu). A fold
     turns it 90deg; nothing draws its own.
   - **Segmented control** — one shared `.seg` class, so a change lands
-    everywhere at once (the Flashcards tabs, Library's filter, Notes /
+    everywhere at once (the Flashcards tabs, Notes /
     Journal and the Notes filter, My Reports, the Appearance picker, Word
     chain's あ | ア, the shape views); each use adds only its margins and
     width. Segments are equal width, 32px tall, labels in ink at 400.
@@ -851,10 +845,7 @@ and Help.
   - **Buttons** (all rounded rectangles, never pills): *primary* (`.fc-btn-primary`, the
     tinted style: `--section-soft` wash, deep-tint word, no shadow, 40px and
     as wide as its word; one per screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
-    no border — never a grey tint), *tinted* (per-word Pause / Restore,
-    `.fc-btn-vocabaction`: section-tone text on the soft `--section-soft` wash,
-    App Store "Get" style, so it reads as a button inside a white card; Add stays
-    faint text until hover) and *plain* (the Options sheet's **Expand
+    no border — never a grey tint), and *plain* (the Options sheet's **Expand
     all** / **Print…** rows and its trigger: tint text, no box, dim on hover/press
     instead of an underline).
   - **Table picker** (`.cv-table-btn` → `.tpick`, Customize › Add a word /
@@ -893,7 +884,7 @@ and Help.
     then **Start** as the primary button, as wide as its word, and a
     Stats row. Start stays in its place on a phone too, anchored under the
     settings it starts (no floating glass copy over the rows). One
-    column at every width, the same column as Settings and Library — a
+    column at every width, the same column as Settings — a
     list never splits into side-by-side halves. The 640px game boards centre in
     Practice's column under the full-width toolbar. Never a
     row of pills over the content (2026-09-28).
@@ -977,9 +968,9 @@ and Help.
   rating buttons, the Kanji grid -- is 14px (`--radius-tile`); a text field
   or field-styled pop-up row is 10px (`--radius-field`); a 28-30px glyph tile
   is 8px (`--radius-icon-tile`), smaller ones scaled down with it.
-- **Swipe actions** (`shared.swipeRows`): a Library word or one of my own
+- **Swipe actions** (`shared.swipeRows`): one of my own
   words slides left on a touch screen to show its action, an 88px block on
-  the right edge in white text — red Delete, orange Pause, the section tone
+  the right edge in white text — red Delete, the section tone
   for Add / Restore — exactly the row's own button. Past halfway it stays
   open (tap it, or anywhere else to close); past 60% it runs at once, as in
   Mail. A gesture from the left 24px is the system back swipe and one more
@@ -992,7 +983,7 @@ and Help.
   white preview card lifts beside the row (the Japanese 1.3× with its
   furigana, romaji, English — only what the row shows), and a 14px-radius
   glass menu of 44px rows sits under it (label left, glyph right): Play,
-  Copy, Add to flashcards / Pause in flashcards, Hide row. Each is the row's
+  Copy, Mark as known, Edit, Hide row. Each is the row's
   own control, so it adds no hidden gesture. Placed through a constructed
   sheet (never a `style` attribute); focus goes to the first item, ↑ / ↓
   move, Escape or the scrim closes; touch screens get no system callout or
@@ -1063,8 +1054,7 @@ and Help.
   the menu says who I am and holds Sign out, Practice has no "Signed in
   as…" line at any width. The button scrolls away with the title, as on iOS. **The rule app-wide: no
   unexplained icon-only control on touch.** The sticky bar's Tables / Options
-  become text bar buttons on a phone; Library's buttons keep a one-word label
-  (Add / Pause / Resume / Restore); the per-row glyphs (speaker, hide, chevron, +, ⋯ —
+  become text bar buttons on a phone; the per-row glyphs (speaker, ⓘ, chevron, ⋯ —
   CSS-masked `.ic` elements in the button's colour, see `docs/architecture.md`)
   name themselves on a hold (below); the two a row can't explain on its own,
   + and ⋯, are spelled out in the Options sheet's **On the rows** group
@@ -1303,21 +1293,21 @@ and Help.
 - **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
   the app's segmented control, in the same toolbar row as on Lessons. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the
-  section-tinted round speaker beside it; then each section's grey header
-  over one white card: today's question at the top ("Today's question" in
-  grey, the Japanese 15px with furigana, English in grey), my sentences — Japanese 19px with 11px
+  section-tinted round speaker beside it; then one white card per question,
+  `--list-gap` apart: the question at the top (the Japanese 15px with
+  furigana, English in grey, no label), my sentences — Japanese 19px with 11px
   furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
   and last the field, like a message field: a `--group-ground` rounded rectangle
-  (18px radius, 17px Japanese, growing a row at a time), a tinted **Hint**
-  text button and a round tinted Add (↑, grey while empty). Words in
+  (18px radius, 17px Japanese, growing a row at a time) and a round tinted
+  Add (↑, grey while empty). The toolbar's trailing end holds the
+  questions-a-day pull-down: "3 questions ⌃⌄" as a tinted toolbar word, the
+  native picker laid over it. Words in
   this entry is one quiet grey disclosure row at the foot (count, chevron
   turning); past days are the notes list's card of rows. Every sheet is the
   kanji sheet (bottom sheet on a phone; the edit form from the top, like
-  Edit a word). Hint: the question card (frame, note, Another question),
-  the search field, then Words (a tap writes it in; a verb's forms as
-  small `--group-ground` tiles) and Patterns. A slip in the sentence sheet
+  Edit a word). A slip in the sentence sheet
   reads ✕ wrong / ✓ fix in `--wrong-strong` / `--right-strong`. A kanji
   without a reading has a dotted underline, never a colour.
 - **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
@@ -1449,7 +1439,7 @@ and Help.
   the title bar. On a phone: the large "Practice" title with the account
   button alone (Settings and Help are in its menu, as on every other tab),
   the segments full width under it, every segment the same width (UIKit's
-  rule, here and in Library's filter). Wider: the title is visually hidden (the
+  rule). Wider: the title is visually hidden (the
   top bar names the page, as on the reference pages), segments leading and
   Settings / Help trailing on one row. With the sidebar they'd repeat its
   foot, so they step out: the sidebar's Help opens Practice's Help while
@@ -1458,22 +1448,7 @@ and Help.
   tabs and every panel on the same edges (padding on
   `#flashcardsPage`, so the inline-flex tabs line up too). Customize
   and Help centre on the same column, so no page hugs
-  the left edge of a wide window. **Library** fills
-  that column — its rows are content-driven, not a proportional grid. Its
-  filter (All vocabulary / My flashcards / Archived) runs full width with
-  equal segments. A category's header is the reference list's: name and
-  its table count leading (tables, as on Vocabulary; each row gives its
-  words), the fold chevron trailing. Its tables are one inset-grouped
-  card (rows back to back, an inset hairline from the title, corners on the
-  first and last row only), as on the reference pages — not a stack of
-  separate cards. A table row is the Vocabulary page's own row -- tile, name,
-  then "N / M" as its quiet value, its action word (Add / Pause / Resume /
-  Restore, `.list-action`) and the disclosure chevron trailing, 44pt; **Add all N remaining
-  tables** is the card's last row, a tint action row — never a button
-  floating on the ground. Its word rows show kanji with their furigana, as everywhere
-  in the app; the Japanese line is set tall enough for a reading (34px, rt at
-  10px) in every row, kana or not, so rows stay one height and the status
-  glyphs and action buttons line up. Romaji stays beside it.
+  the left edge of a wide window.
 - **The Dashboard** gets its own wider cap (900px). Uncapped, its tiles and
   cards are sized as *fractions* of the sheet, so a 2-up row ballooned into two
   ~600px panels holding a couple of words each. Capped, the top row, the four
@@ -1649,7 +1624,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
-  (Kana tab / Kanji section / Library); a hairline, then the three stat
+  (Kana tab / Kanji section / Vocabulary); a hairline, then the three stat
   tiles (Retention reads a grey "--" until FSRS can forecast, as does a
   Trends row without enough reviews). No
   levels: a "Level N" made up from words mastered was invented points, and
@@ -1697,19 +1672,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   the badge alone carries the attention tone.
 - **Leeches** (`.fc-leech-card`, only when there is one) is a full-width card of
   hairline-separated rows — word, gloss and a muted "Forgotten N× · direction"
-  line on the left, tinted **Pause** / **Keep** buttons on the right (under the
-  word on a phone). Library's matching *Leech* tag uses `--warn-strong`.
+  line on the left, tinted **Hide** / **Keep** buttons on the right (under the
+  word on a phone).
 - **Words to review** is the standard vocabulary table in its own card
   (`#fcWordsToReview:has(> .table-section)`), with the segmented column toggle in
   its header.
 
-**Library**: the category name is a quiet label on the ground above its cards
-(section tone, no rule beneath, an iOS section chevron at the end — right when
-folded, down when open — with a 44px tap area); each table is one
-row of its category's card — tile, name (it wraps rather than truncating), a
-quiet "N / M" value, the action word and the chevron — over its words
-as hairline rows of two lines: the kanji with its romaji small and faint
-beside it, the English under them. Secondary buttons everywhere (`.fc-btn`)
+Secondary buttons everywhere (`.fc-btn`)
 are white rounded buttons with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s
 sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
@@ -2069,7 +2038,7 @@ three big figures (the style's measure — best per pair / word, or accuracy —
 played, day streak) split by hairlines; then grey-headed white cards of
 44px rows (Overview; Personal bests, each row a disclosure with a trailing
 chevron that turns, a quiet "N games" under the setup, its history opening
-inline; Tricky words in the Library rows' voice — Japanese with small romaji
+inline; Tricky words in a word list's voice — Japanese with small romaji
 beside it, English under, "3×" right — with Practise these as the card's
 last row in tint text, iOS Settings' action row), and Reset as a lone
 apricot-text row in its own card at the foot. Reset asks first with an iOS
@@ -2091,7 +2060,7 @@ Cancel's place; never the browser's `window.alert`.
 What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
 centred near the bottom (just above the tab bar on a phone), what happened
-on the left ("Row hidden", "Table hidden", "Word paused", "Table paused",
+on the left ("Row hidden", "Table hidden", "Word hidden",
 "Word deleted"), a semibold tinted **Undo** on the right with a 44pt target.
 Six seconds, held while pointed at or focused; a new one replaces the last;
 `role="status"` announces it without moving focus; it rises in, or just
@@ -2105,11 +2074,9 @@ gridlines, no axis numbers; tap a point (there's no hover on a phone) and
 its date and value replace the best, as Health shows a selected bar. A
 finished game's card puts a plain Stats under Play again.
 
-The sub-tabs are five segments (Dashboard / Kana / Puzzles / Games / Library —
-what I do first, my collection last; Library is the Music / Books tab's
-name for it, "Manage" read as a settings verb — 2026-09-29) —
-the most an iOS segmented control holds and still reads at a glance, so
-nothing more joins without restructuring. Settings and Help
+The sub-tabs are four segments (Dashboard / Kana / Puzzles / Games; Library
+was the fifth until a table's Study took over adding words, 2026-12) — an
+iOS segmented control holds five at most and still reads at a glance. Settings and Help
 are plain tint-text buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control. A pushed screen

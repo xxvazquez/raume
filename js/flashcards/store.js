@@ -96,7 +96,7 @@ window.RaumeStudy.flashcards.store = (function () {
   // The mode is read from storage once and then kept here: getCache() asks
   // for it on every call -- once per word while a list renders -- and a
   // storage read each time (or, where storage throws, a thrown error each
-  // time) was most of a Library render's cost. Another tab changing it
+  // time) was most of a long list render's cost. Another tab changing it
   // arrives as a "storage" event.
   var inMemoryMode = null, modeLoaded = false;
   var currentSession = null;
@@ -238,7 +238,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyCache(userId) {
-    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], leechKept: {}, journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false };
+    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], leechKept: {}, journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false };
   }
   function isValidCardRecord(c) {
     return c && typeof c.id === "string" && typeof c.vocabId === "string" && DIRECTIONS.indexOf(c.direction) !== -1 &&
@@ -283,10 +283,9 @@ window.RaumeStudy.flashcards.store = (function () {
       // (the Dashboard's rings).
       day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0,
         fresh: idList(raw.day.fresh), reviewed: idList(raw.day.reviewed) } : null,
-      // Whole tables paused as a unit -- an overlay of table ids, not a state
-      // on the cards. Their cards keep their own active/archived flag; this
-      // list just holds them out of review, the stat tiles and the Manage
-      // filters until the table is resumed. Synced via flashcard_settings.
+      // Tables paused as a unit back when Pause existed -- read once by
+      // data-ops rejoinPaused, which brings them back into review and
+      // empties the list. Pause is gone; nothing adds to it any more.
       pausedTables: Array.isArray(raw.pausedTables) ? raw.pausedTables.filter(function (t) { return typeof t === "string"; }) : [],
       // Leeches marked "Keep" -- vocabId -> lapse count at the time. Synced via
       // stat_records (see js/flashcards/data-ops.js).
@@ -300,7 +299,9 @@ window.RaumeStudy.flashcards.store = (function () {
       lastSyncedAt: raw.lastSyncedAt || null,
       // Twins (one word in two tables) lined up once on the stronger copy;
       // after that on the copy reviewed last (scheduling lineUpTwins).
-      twinsLinedUp: raw.twinsLinedUp === true
+      twinsLinedUp: raw.twinsLinedUp === true,
+      // Paused words and tables brought back into review (rejoinPaused).
+      pauseRetired: raw.pauseRetired === true
     };
   }
   // Object.assign is shallow, which would let a stored settings blob missing
@@ -391,19 +392,6 @@ window.RaumeStudy.flashcards.store = (function () {
     // to read/write the wrong one.
     if (!cache || cacheLoadedKey !== cacheKey()) return loadCache();
     return cache;
-  }
-  // Paused-tables overlay (see validateCache). Table ids are compared as
-  // strings -- vocabulary.js has both numeric and string ids.
-  function pausedTables() { return (getCache().pausedTables || []).slice(); }
-  function isTablePaused(tableId) { return (getCache().pausedTables || []).indexOf(String(tableId)) !== -1; }
-  function setTablePausedLocal(tableId, paused) {
-    var c = getCache();
-    var id = String(tableId);
-    var list = (c.pausedTables || []).filter(function (t) { return t !== id; });
-    if (paused) list.push(id);
-    c.pausedTables = list;
-    saveCache();
-    return list;
   }
   // The Dashboard's tables: what its numbers count and Continue studies --
   // table ids and JLPT levels ("jlpt:5"), together; an empty list is every
@@ -602,7 +590,6 @@ window.RaumeStudy.flashcards.store = (function () {
     mergeLeechKept: mergeLeechKept, cleanLeechKept: cleanLeechKept,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
     loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
-    isTablePaused: isTablePaused, pausedTables: pausedTables, setTablePausedLocal: setTablePausedLocal,
     dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,

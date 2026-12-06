@@ -768,9 +768,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Only once it shows: a hidden sheet has no scroll box, so a reset
     // before this didn't take and it reopened where I last left it.
     sheet.scrollTop = 0;
-    // Its add-to-flashcards button shows the word's real state.
-    const views = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.views;
-    if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
     kanjiOpener = tile;
     const keep = dir && sheet.querySelector('.ks-step[data-step="' + dir + '"]:not([disabled])');
     (keep || sheet.querySelector('.ks-close')).focus({ preventScroll: true });
@@ -985,8 +982,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const tile = body && [...body.querySelectorAll('tr.kanji-tile')].find(r => r.dataset.vocabId === id);
         if (tile) kanjiOpener = tile;
         sheet.innerHTML = vocab.kanjiSheetHtml(id).replace('<div class="ks-top">', (tile ? kanjiPagerHtml(tile) : '') + '<div class="ks-top">');
-        const views = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.views;
-        if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
         const w = sheet.querySelector('.ks-write');
         if (w) w.focus({ preventScroll: true });
       });
@@ -1059,10 +1054,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   /* A word's context menu, as iOS shows one: hold a reference row (or
      right-click it) and the word lifts into a small preview with its
-     actions under it -- Play, Copy, Add to flashcards (or Pause), Hide. A
-     bigger target for the row's own controls, never the only way in: each
-     action is the row's speaker, + / ✓ or eye doing exactly what it does,
-     and Copy puts the Japanese on the clipboard. The preview shows only
+     actions under it -- Play, Copy, Mark as known, Edit, Hide row. Play is
+     the row's own speaker; Copy puts the Japanese on the clipboard. The preview shows only
      what the row shows -- a hidden column, or Cover answers' blank, stays
      hidden. A hold that moves (a scroll) never opens it; the hold's own
      tap is swallowed so it doesn't also reveal the romaji. Kanji tiles keep
@@ -1089,22 +1082,45 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const tr = t && t.closest && t.closest('#vocabulary tbody tr[data-vocab-id]');
     return tr && !tr.classList.contains('kanji-tile') && !tr.closest('.vocab-kanji') ? tr : null;
   }
-  // Hide row (the hold menu's): out of view until Show all, with an Undo.
+  // Hide row (the hold menu's): the word leaves the table and my
+  // flashcards (table-custom.js hidden words) until Show all, with an Undo.
+  // Remembered, and synced, so it stays hidden.
   function hideRow(row) {
-    const section = row.closest('.table-section');
-    row.classList.add('row-hidden');
-    updateHiddenStatus(section);
+    const tc = window.RaumeStudy.tableCustom, id = row.dataset.vocabId;
+    if (tc) tc.setWordsHidden([id], true);
     window.RaumeStudy.shared.undoToast({
       message: 'Row hidden',
-      onUndo: function () { row.classList.remove('row-hidden'); updateHiddenStatus(section); }
+      onUndo: function () { if (tc) tc.setWordsHidden([id], false); }
     });
   }
+  // Every built table follows the hidden words: on build, and whenever the
+  // list changes (here, Show all, Undo, another device). Then whatever counts
+  // the flashcards redraws.
+  function markHiddenRows(section) {
+    const tc = window.RaumeStudy.tableCustom;
+    if (!tc) return;
+    let any = false;
+    section.querySelectorAll('tbody tr[data-vocab-id]').forEach(function (tr) {
+      const on = tc.isWordHidden(tr.dataset.vocabId);
+      if (tr.classList.contains('row-hidden') !== on) { tr.classList.toggle('row-hidden', on); any = true; }
+    });
+    if (any || section.querySelector('tbody tr.row-hidden')) updateHiddenStatus(section);
+    return any;
+  }
+  if (vocab.onRowsBuilt) vocab.onRowsBuilt(markHiddenRows);
+  if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.onWordsChange(function () {
+    document.querySelectorAll('#vocabulary .table-section').forEach(function (sec) {
+      if (markHiddenRows(sec) && sec === screenSection && vocab.refreshTableScreen) vocab.refreshTableScreen();
+    });
+    const fc = window.RaumeStudy.flashcards;
+    if (fc && fc.dashboard && fc.dashboard.invalidateInsights) fc.dashboard.invalidateInsights();
+    if (fc && fc.render && document.body.dataset.activePage === 'flashcards') fc.render();
+  });
   function openRowMenu(tr) {
     closeRowMenu();
     const esc = window.RaumeStudy.shared.escapeHtml;
     const body = document.body.classList;
     const speak = tr.querySelector('.jp-speak-btn');
-    const fcBtn = tr.querySelector('.fc-toggle-btn');
     const jpCell = tr.querySelector('td.jp');
     const jpWord = jpCell && jpCell.querySelector('.jpword');
     const romaji = jpWord && jpWord.dataset.romaji;
@@ -1116,11 +1132,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // The meaning with its note, the note grey as in the row.
     const enHtml = enCell ? enCell.cloneNode(true) : null;
     if (enHtml) enHtml.querySelectorAll('mark').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
-    const added = fcBtn && fcBtn.classList.contains('fc-added');
     const items = [];
     if (speak && body.contains('ja-voice-ready')) items.push(['play', 'Play', '<path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/>']);
     if (jpWord) items.push(['copy', 'Copy', '<rect x="6" y="6" width="9" height="9" rx="2"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/>']);
-    if (fcBtn) items.push(['fc', added ? 'Pause in flashcards' : 'Add to flashcards', added ? '<path d="M7 4.5v9M11 4.5v9"/>' : '<path d="M9 4v10M4 9h10"/>']);
     const known = wordKnown(tr.dataset.vocabId);
     items.push(['known', known ? 'Mark as not known' : 'Mark as known', known ? '<path d="M4 9.5l3.2 3L14 5.5"/><path d="M3 15 15 3"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>']);
     if (editableRow(tr)) items.push(['edit', 'Edit', '<path d="M11.5 3.5l3 3L6 15H3v-3l8.5-8.5Z"/><path d="M10 5l3 3"/>']);
@@ -1160,7 +1174,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const act = item.dataset.act;
       closeRowMenu();
       if (act === 'play') speak.click();
-      else if (act === 'fc') fcBtn.click();
       else if (act === 'hide') hideRow(tr);
       else if (act === 'edit') openWordEdit(tr);
       else if (act === 'known' && window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.setKnown(tr.dataset.vocabId, !wordKnown(tr.dataset.vocabId));
@@ -2142,8 +2155,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (q && !wasSearching) {
         // Searching from a table's screen searches every table, from the list.
         if (vocab.leaveTableScreen) vocab.leaveTableScreen();
-        const fcNs = window.RaumeStudy.flashcards;
-        if (fcNs && fcNs.refreshRowToggleButtons) fcNs.refreshRowToggleButtons();
         // Search opens every table it matches in; clearing it puts back the
         // tables I had open -- leaving thirty tables open was both a
         // different page from the one I left and a long one to lay out.
@@ -2669,8 +2680,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.show-all-rows'))) {
         event.stopPropagation();
         const section = el.closest('.table-section');
-        section.querySelectorAll('tbody tr.row-hidden').forEach(function (row) { row.classList.remove('row-hidden'); });
-        updateHiddenStatus(section);
+        const ids = [...section.querySelectorAll('tbody tr.row-hidden')].map(function (row) { return row.dataset.vocabId; });
+        if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.setWordsHidden(ids, false);
       } else if ((el = t.closest('.sort-button'))) {
         event.stopPropagation();
         vocab.sortTableFromButton(el);
@@ -2686,7 +2697,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
             onUndo: function () { tc.setHidden(hideId, false); }
           });
         }
-      } else if (t.closest('.fc-add-table-btn') || t.closest('.section-menu-list .section-icon-btn')) {
+      } else if (t.closest('.table-study-btn') || t.closest('.section-menu-list .section-icon-btn')) {
         closeSectionMenus();
       }
     });

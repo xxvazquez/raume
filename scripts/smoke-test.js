@@ -12,7 +12,7 @@
 // no live project to test against here and needs manual verification instead.
 //
 // Three areas, each a fresh page: reference (the tables, search, Options,
-// Customize, Help), flashcards (guest mode, Library, reviews, Dashboard,
+// Customize, Help), flashcards (guest mode, reviews, Dashboard,
 // Kana, Settings, Help) and games (Puzzles and Games, their stats).
 //   node scripts/smoke-test.js              all three, side by side
 //   node scripts/smoke-test.js games        just one (or several) areas
@@ -284,8 +284,8 @@ async function main() {
   check("table rows draw their icons as one masked <i> each, never an inline <svg> (half the page's elements were row SVGs)", (() => {
     const rows = document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]");
     const ic = document.querySelectorAll("#vocabulary tbody .ic");
-    const btn = document.querySelector("#vocabulary tbody .fc-toggle-btn");
-    return rows.length > 1000 && !document.querySelector("#vocabulary tbody svg") && ic.length > rows.length * 2
+    const btn = document.querySelector("#vocabulary tbody .row-info-btn");
+    return rows.length > 1000 && !document.querySelector("#vocabulary tbody svg") && ic.length > rows.length
       && !!btn && btn.querySelectorAll(".ic").length === 1;
   })());
   console.log("Global pull-to-refresh (touch)");
@@ -492,7 +492,7 @@ async function main() {
       && /Strokes13/.test(sheet.textContent.replace(/\s/g, "")) && /斤おのづくり/.test(sheet.textContent.replace(/\s/g, ""))
       && [...sheet.querySelectorAll(".ks-words .ks-example-en")].some(e => e.textContent === "new")
       && ![...sheet.querySelectorAll(".ks-words .ks-example-jp")].some(e => e.textContent.includes("新幹線"))
-      && sheet.querySelector(".ks-add").dataset.vocabId === tile.dataset.vocabId
+      && !sheet.querySelector(".ks-add, .fc-toggle-btn")
       && document.activeElement === sheet.querySelector(".ks-close");
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const focusBack = document.activeElement === tile;
@@ -2179,12 +2179,12 @@ async function main() {
       && row.querySelector("td.jp").getAttribute("aria-description") === "Known");
     check("a Known / Tricky row draws no glyph over the word's ::after, so tapping it still shows the romaji",
       !allCssRules.some(r => r.selectorText && /tr\.(known|tricky)-row/.test(r.selectorText) && r.selectorText.includes("jpword::after")));
-    check("Options › On the rows names Known, Tricky, Learning and Irregular, each with its swatch, then the + and ⋯ (one group, no Row icons group)", (() => {
+    check("Options › On the rows names Known, Tricky, Learning and Irregular, each with its swatch, then the ⋯ (one group, no Row icons group)", (() => {
       const heads = [...document.querySelectorAll("#optionsSheet .opt-head")].map(h => h.textContent);
       const g = [...document.querySelectorAll("#optionsSheet .opt-group")].find(x => (x.querySelector(".opt-head") || {}).textContent === "On the rows");
       const names = g ? [...g.querySelectorAll(".opt-legend-name")].map(n => n.textContent) : [];
       return !heads.includes("Row icons") && !heads.includes("Row colours")
-        && names.join() === "Known,Tricky,Learning,Irregular,Add to flashcards,Table menu" && g.querySelectorAll(".opt-swatch").length === 4;
+        && names.join() === "Known,Tricky,Learning,Irregular,Table menu" && g.querySelectorAll(".opt-swatch").length === 4;
     })());
     const ring = sec.querySelector(":scope > .section-head > .table-ring");
     const total = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === sec.dataset.table).rows.length;
@@ -2221,17 +2221,19 @@ async function main() {
     row.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     document.querySelector('.row-menu-item[data-act="hide"]').click();
   };
-  check("holding (or right-clicking) a row opens its context menu -- a preview and Copy / Add to flashcards / Hide row -- and Hide row hides it", (() => {
+  check("holding (or right-clicking) a row opens its context menu -- a preview and Copy / Hide row, no Add to flashcards -- and Hide row hides it", (() => {
     firstRow.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     const menu = document.querySelector(".row-menu");
     const acts = menu ? [...menu.querySelectorAll(".row-menu-item")].map(b => b.dataset.act) : [];
     const ok = !!menu && menu.querySelector('[role="dialog"]') && !!menu.querySelector(".row-menu-preview .jpword")
-      && ["copy", "fc", "hide"].every(a => acts.includes(a)) && document.activeElement === menu.querySelector(".row-menu-item")
+      && ["copy", "hide"].every(a => acts.includes(a)) && !acts.includes("fc") && document.activeElement === menu.querySelector(".row-menu-item")
       && document.querySelectorAll("[style]").length === 0;
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const closed = !document.querySelector(".row-menu");
     hideViaMenu(firstRow);
-    return ok && closed && !document.querySelector(".row-menu") && firstRow.classList.contains("row-hidden");
+    return ok && closed && !document.querySelector(".row-menu") && firstRow.classList.contains("row-hidden")
+      && window.RaumeStudy.tableCustom.isWordHidden(firstRow.dataset.vocabId)
+      && JSON.parse(readLocalStorage("raume-hidden-words") || "[]").includes(firstRow.dataset.vocabId);
   })());
   check("...and offers Undo, which brings it straight back", (() => {
     const toast = document.querySelector(".undo-toast");
@@ -2272,7 +2274,8 @@ async function main() {
   const status = drinksSectionManage.querySelector(".rows-hidden-status");
   check("the status line appears and reports the count", status.hidden === false && status.querySelector(".rows-hidden-count").textContent === "1 row hidden");
   status.querySelector(".show-all-rows").click();
-  check("Show all restores the row", !firstRow.classList.contains("row-hidden"));
+  check("Show all restores the row, and forgets it was hidden", !firstRow.classList.contains("row-hidden")
+    && !window.RaumeStudy.tableCustom.isWordHidden(firstRow.dataset.vocabId) && readLocalStorage("raume-hidden-words") === null);
   check("the status line hides again once nothing is hidden", drinksSectionManage.querySelector(".rows-hidden-status").hidden === true);
 
   console.log("Removed controls stay removed");
@@ -3564,33 +3567,22 @@ async function main() {
     return ok;
   })());
 
-  console.log("Flashcards: per-row add toggle appears only while searching");
+  console.log("Flashcards: no add or pause controls on the reference rows");
   const drinksSectionFc = document.querySelector('.table-section[data-table="2"]');
   const firstRowFc = drinksSectionFc.querySelector("tbody tr");
   check("every rendered row carries its permanent vocab id", /^v\d{4,}$/.test(firstRowFc.dataset.vocabId));
-  // The permanent per-row icon was removed as clutter (Manage owns bulk
-  // add/remove); it's back only as a search-result affordance, hidden at rest.
-  const rowToggle = firstRowFc.querySelector(".fc-toggle-btn");
-  check("each row has an add toggle keyed to its vocab id, first in the row-action cluster", !!rowToggle && rowToggle.dataset.vocabId === firstRowFc.dataset.vocabId
-    && /^fc-toggle-btn(,row-info-btn)?$/.test([...firstRowFc.querySelector(".row-actions").children].map(c => c.className.split(" ")[0]).join(",")));
-  check("...hidden while nothing is being searched", window.getComputedStyle(rowToggle).display === "none");
-  const searchBox = document.getElementById("tableSearch");
-  searchBox.value = "cooking oil";
-  searchBox.dispatchEvent(new window.Event("input", { bubbles: true }));
-  const shownToggle = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden) .fc-toggle-btn')][0];
-  check("...and shown on the rows a search matches", !!shownToggle && document.body.classList.contains("is-searching") && window.getComputedStyle(shownToggle).display !== "none");
-  searchBox.value = "";
-  searchBox.dispatchEvent(new window.Event("input", { bubbles: true }));
-  check("...hidden again once the search is cleared", !document.body.classList.contains("is-searching") && window.getComputedStyle(rowToggle).display === "none");
+  check("no row carries an add-to-flashcards toggle -- Study is the one way in", !document.querySelector("#vocabulary .fc-toggle-btn"));
 
-  console.log("Flashcards: add a whole table at once");
+  console.log("Flashcards: a table's ⋯ menu");
   const fcMenuBtn = drinksSectionFc.querySelector(".section-menu-btn");
   check("secondary table actions sit behind one overflow menu button", !!fcMenuBtn && fcMenuBtn.getAttribute("aria-haspopup") === "true");
   check("the menu starts closed", drinksSectionFc.querySelector(".section-menu-list").hidden === true);
   fcMenuBtn.click();
   check("clicking the menu button opens it", drinksSectionFc.querySelector(".section-menu-list").hidden === false && fcMenuBtn.getAttribute("aria-expanded") === "true");
-  const addTableBtn = drinksSectionFc.querySelector(".section-menu-list .fc-add-table-btn");
-  check("the menu holds an \"Add to flashcards\" action for this table", !!addTableBtn && addTableBtn.dataset.table === "2");
+  check("a Vocabulary table's menu holds no Add to flashcards and no Study (its Study is on its screen)",
+    !drinksSectionFc.querySelector(".section-menu-list .fc-add-table-btn, .section-menu-list .table-study-btn"));
+  check("a Kanji table's menu holds Study instead",
+    !!document.querySelector('#vocabulary .table-section[data-section="kanji"] .section-menu-list .table-study-btn'));
   check("no \"Manage rows\" mode left to find -- Hide row is always in the hold menu", !document.querySelector(".manage-rows-toggle"));
   document.body.click();
   check("clicking elsewhere dismisses the menu", drinksSectionFc.querySelector(".section-menu-list").hidden === true);
@@ -3654,27 +3646,23 @@ async function main() {
   window.RaumeStudy.flashcards.store.saveCache();
   window.RaumeStudy.flashcards.render();
 
-  // The vocabulary page's own "Add to flashcards" (table-options kebab) used
-  // to call addVocabsRemote/fetchAllFromServer unconditionally, so it threw
-  // "Cannot read properties of null (reading 'id')" for every guest -- the
-  // one mode that button is reachable from without ever signing in. Manage's
-  // "Add table" (tested below) took the correct addVocabs/refreshData path
-  // all along, which is why this regressed unnoticed.
-  console.log("Flashcards: the vocabulary page's own \"Add to flashcards\" works in guest mode too");
-  document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-  const kebabTable = document.querySelector('.table-section[data-table="2"]');
+  // A Kanji table's ⋯ › Study works for a guest too: the words join the
+  // on-device deck and a round of them starts.
+  console.log("Flashcards: a Kanji table's Study works in guest mode");
+  document.querySelector('#siteNav .site-nav-link[data-section="kanji"]').click();
+  const kebabTable = document.querySelector('#vocabulary .table-section[data-section="kanji"]');
   kebabTable.querySelector(".section-menu-btn").click();
-  kebabTable.querySelector(".fc-add-table-btn").click();
+  kebabTable.querySelector(".table-study-btn").click();
   await flush();
   const cacheAfterKebabAdd = window.RaumeStudy.flashcards.store.getCache();
   const kebabAddedIds = Object.keys(cacheAfterKebabAdd.cards);
-  check("it adds cards with no thrown error, not just from Manage's \"Add table\"", kebabAddedIds.length > 0);
-  // Wipe those cards back out directly -- archiveVocabs would leave an
-  // "archived" record behind, a different state from "never added" that the
-  // Manage-page checks just below rely on staying pristine.
+  check("it adds the table's words with no thrown error and opens a round on Practice", kebabAddedIds.length > 0
+    && document.getElementById("flashcardsPage").hidden === false && !!window.RaumeStudy.flashcards.dashboard.getSession());
+  // Wipe those cards back out so the checks below start from a pristine deck.
+  window.RaumeStudy.flashcards.dashboard.setSession(null);
   kebabAddedIds.forEach((id) => { delete cacheAfterKebabAdd.cards[id]; });
   window.RaumeStudy.flashcards.store.saveCache();
-  window.RaumeStudy.flashcards.render(); // the add's own rerender left the (hidden) dashboard populated
+  window.RaumeStudy.flashcards.render();
   document.querySelector('#siteNav .site-nav-link[data-page="flashcards"]').click();
 
   // Offline / pending-sync chip: hidden while online and clean, surfaced as a
@@ -3728,116 +3716,57 @@ async function main() {
   check("guest mode is remembered in localStorage", readLocalStorage("raume-flashcards-mode") === "guest");
   check("with nothing added yet, the Dashboard shows an empty state (not a grid of zeroes)",
     !document.querySelector(".fc-stats-grid") && /No flashcards yet/.test(document.querySelector("#fcPanelDashboard").textContent));
-  document.querySelector('.fc-tab[data-tab="manage"]').click();
-  const firstManageTable = document.querySelector("#fcPanelManage .fc-manage-table");
-  check("each table starts collapsed (this list gets long fast otherwise)", firstManageTable.classList.contains("fc-manage-table-collapsed"));
-  check("...its row list is actually hidden, not just visually collapsed", window.getComputedStyle(firstManageTable.querySelector(".fc-manage-list")).display === "none");
-  check("a fresh deck shows no dead buttons -- 'Add table' only, no disabled 'Pause table'",
-    firstManageTable.querySelector('[data-table-action="add-table"]') &&
-    !firstManageTable.querySelector('[data-table-action="remove-table"]') &&
-    !firstManageTable.querySelector('.fc-manage-table-actions .fc-btn[disabled]'));
-  check("each table action is one plain word in the row (Add), named in full for iconTips (Add table), with its count as the row's value", (() => {
-    const b = firstManageTable.querySelector('.fc-manage-table-actions .fc-btn-tableaction');
-    const head = firstManageTable.querySelector('.fc-manage-table-head');
-    return b && b.textContent === 'Add' && !b.querySelector('svg') && b.getAttribute('aria-label') === 'Add table'
-      && head.querySelector(':scope > .fc-manage-table-progress') && !head.querySelector('.fc-manage-table-label .fc-manage-table-progress');
-  })());
-  check("a multi-table category offers 'Add all'", !!document.querySelector('#fcPanelManage [data-cat-action="add-cat"]'));
+  check("Practice has four segments -- no Library", [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(t => t.dataset.tab).join() === "dashboard,kana,crosswords,games"
+    && !document.getElementById("fcPanelManage"));
 
-  // Fully-added vs. untouched should be structurally distinguishable, not just
-  // by colour (jsdom can't resolve the var()-based border anyway -- checked in
-  // the browser instead). Add a whole table, assert the count picks up the
-  // done flag and its Add goes (no Pause in its place), then pause it from
-  // My flashcards so
-  // the counts the rest of this section expects aren't disturbed.
-  console.log("Manage: a fully-added table's count picks up the accent");
-  const doneTableId = firstManageTable.querySelector(".fc-manage-table-toggle").dataset.tableId;
-  firstManageTable.querySelector('[data-table-action="add-table"]').click();
-  await flush();
-  const doneTable = document.querySelector('.fc-manage-table-toggle[data-table-id="' + doneTableId + '"]').closest(".fc-manage-table");
-  check("its progress count is flagged done once every word in it is added",
-    doneTable.querySelector(".fc-manage-table-progress").classList.contains("fc-manage-progress-done"));
-  check("a fully added table drops Add under All vocabulary, with no Pause in its place",
-    !doneTable.querySelector('[data-table-action="remove-table"]') && !doneTable.querySelector('[data-table-action="add-table"]'));
-  check("a still-untouched table's count and button are unaffected", (() => {
-    const untouched = [...document.querySelectorAll("#fcPanelManage .fc-manage-table")].find(t => t !== doneTable);
-    return !!untouched && !untouched.querySelector(".fc-manage-table-progress").classList.contains("fc-manage-progress-done")
-      && !!untouched.querySelector('[data-table-action="add-table"]');
-  })());
-  // "Pause table" is an overlay: it marks the whole table dormant without
-  // touching any card. It should vanish from "My flashcards" and "Archived",
-  // stay under "All vocabulary" with a Resume action, and drop out of review.
-  console.log("Manage: pausing a whole table");
-  {
-    const sched = window.RaumeStudy.flashcards.scheduling;
-    const store = window.RaumeStudy.flashcards.store;
-    const before = { queue: sched.buildQueue(new Date()).length, total: sched.computeStats(new Date()).total };
-    document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="mine"]').click(); await flush();
-    document.querySelector('.fc-manage-table-toggle[data-table-id="' + doneTableId + '"]')
-      .closest(".fc-manage-table").querySelector('[data-table-action="remove-table"]').click();
-    await flush();
-    check("Pause table offers Undo", /Table paused/.test((document.querySelector(".undo-toast") || {}).textContent || ""));
-    check("the table is now in pausedTables, its cards untouched", () =>
-      store.isTablePaused(doneTableId) && sched.computeStats(new Date()).total === 0 && sched.buildQueue(new Date()).length === 0
-      && Object.keys(store.getCache().cards).length > 0);
-    const paused = () => document.querySelector('.fc-manage-table-toggle[data-table-id="' + doneTableId + '"]');
-    document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="mine"]').click(); await flush();
-    check("a paused table is gone from 'My flashcards'", !paused());
-    document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="archived"]').click(); await flush();
-    check("...and gone from 'Archived' too (only individually paused words show there)", !paused());
-    document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="all"]').click(); await flush();
-    const t = paused().closest(".fc-manage-table");
-    check("...but still under 'All vocabulary', reading 'Paused', with a Resume action and no per-word buttons", () =>
-      !!t && /Paused/.test(t.querySelector(".fc-manage-table-progress").textContent)
-      && !!t.querySelector('[data-table-action="resume-table"]') && !t.querySelector('[data-table-action="remove-table"]')
-      && !t.querySelector('.fc-manage-row .fc-actions [data-action]'));
-    t.querySelector('[data-table-action="resume-table"]').click();
-    await flush();
-    check("Resume table lifts the overlay -- queue, stats and the card all come back exactly as they were", () => {
-      const now = new Date();
-      return !store.isTablePaused(doneTableId)
-        && sched.buildQueue(now).length === before.queue && sched.computeStats(now).total === before.total;
-    });
-  }
-
-  // Put the table back to paused for the assertions the rest of this section
-  // expects (a quiet, empty-ish dashboard) -- from My flashcards, then back.
-  document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="mine"]').click(); await flush();
-  document.querySelector('.fc-manage-table-toggle[data-table-id="' + doneTableId + '"]')
-    .closest(".fc-manage-table").querySelector('[data-table-action="remove-table"]').click();
-  await flush();
-  document.querySelector('#fcPanelManage .fc-manage-filters button[data-filter="all"]').click(); await flush();
-
-  firstManageTable.querySelector(".fc-manage-table-toggle").click(); // sync render -- re-query fresh, this reference is now stale
-  check("clicking the toggle expands just that table", !document.querySelector("#fcPanelManage .fc-manage-table").classList.contains("fc-manage-table-collapsed"));
-  const firstAddBtn = document.querySelector('#fcPanelManage [data-action="add"]');
-  check("Manage lists addable vocabulary in guest mode too", !!firstAddBtn);
-  check("per-word actions are one plain word, as the table's, aria-labelled", () => {
-    const btn = document.querySelector('#fcPanelManage .fc-manage-row [data-action]');
-    return !!btn && btn.classList.contains("fc-btn-vocabaction") && !btn.querySelector("svg")
-      && /^(Add|Pause|Restore)$/.test(btn.textContent) && btn.textContent === btn.getAttribute("aria-label");
-  });
-  check("Library word rows show kanji with their furigana, on a line set tall enough for it in every row (aligned columns)", () => {
-    const jps = [...document.querySelectorAll("#fcPanelManage .fc-manage-row .fc-jp")];
-    const rule = allCssRules.find(r => r.selectorText === ".fc-manage-word .fc-jp");
-    return jps.length > 0 && jps.every(jp => jp.textContent.trim().length > 0
-      // (a Kanji table's row is the bare character, its readings beside it)
-      && (!/[一-龯]/.test(jp.textContent) || [...jp.textContent.trim()].length === 1 || !!jp.querySelector("ruby rt.furigana")))
-      && jps.some(jp => !!jp.querySelector("ruby rt.furigana")) && !!rule && /px/.test(rule.style.lineHeight || "");
-  });
-  check("Manage rows have a fixed min-height so the status glyphs line up down the list", () => {
-    const rule = allCssRules.find(r => r.selectorText === ".fc-manage-row");
-    return !!rule && /px/.test(rule.style.minHeight || "");
-  });
-  firstAddBtn.click();
-  check("tapping Add shows it at once -- the button reads Adding… and disables while the change is saved",
-    firstAddBtn.disabled === true && firstAddBtn.textContent === "Adding…");
+  console.log("Flashcards: adding a word, hiding it, and paused words coming back");
+  const addedWordId = firstRowFc.dataset.vocabId;
+  await window.RaumeStudy.flashcards.views.addWords([addedWordId]);
   await flush();
   fcStats();
   const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
   fcDashboard();
   check("adding a word in guest mode updates the count with zero network calls", totalTileAfter === "4");
   check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
+  {
+    const sched = window.RaumeStudy.flashcards.scheduling, tc = window.RaumeStudy.tableCustom;
+    const inStudy = () => sched.studyableCards().some(c => c.vocabId === addedWordId);
+    const was = inStudy();
+    tc.setWordsHidden([addedWordId], true);
+    const out = !inStudy() && Object.values(window.RaumeStudy.flashcards.store.getCache().cards).some(c => c.vocabId === addedWordId)
+      && document.querySelector('#vocabulary tbody tr[data-vocab-id="' + addedWordId + '"]').classList.contains("row-hidden");
+    tc.setWordsHidden([addedWordId], false);
+    check("a hidden word leaves study but keeps its cards; Show all brings it back", was && out && inStudy()
+      && !document.querySelector('#vocabulary tbody tr[data-vocab-id="' + addedWordId + '"]').classList.contains("row-hidden"));
+  }
+  // A second word, so the checks below that mark one word Known still find
+  // another one to study.
+  await window.RaumeStudy.flashcards.views.addWords([drinksSectionFc.querySelectorAll("tbody tr[data-vocab-id]")[1].dataset.vocabId]);
+  await flush();
+  check("words and tables paused before Pause was retired come back into review once, overdue ones spread over the days ahead", await (async () => {
+    const store = window.RaumeStudy.flashcards.store, c = store.getCache();
+    const cards = Object.values(c.cards).filter(card => card.vocabId === addedWordId);
+    const was = cards.map(card => ({ active: card.active, due: card.due, state: card.state }));
+    const past = new Date(Date.now() - 86400000).toISOString();
+    cards.forEach(card => { card.active = false; });
+    // 25 overdue reviews on paused words: 20 come back today, 5 tomorrow;
+    // and a new card in a paused table.
+    const T = window.RaumeStudy.data.vocabularyTables;
+    const fruitRow = T.find(t => t.id === 3).rows[0];
+    const others = T.filter(t => t.id !== 3).flatMap(t => t.rows || []).filter(r => r.id && r.id !== addedWordId).slice(0, 25);
+    others.forEach((r, i) => { c.cards["t" + i] = { id: "t" + i, vocabId: r.id, direction: "jp-en", active: false, state: 2, due: past }; });
+    c.cards.tf = { id: "tf", vocabId: fruitRow.id, direction: "jp-en", active: true, state: 0, due: past };
+    c.pausedTables = ["3"]; c.pauseRetired = false;
+    const n = await window.RaumeStudy.flashcards.dataOps.rejoinPaused();
+    const back = cards.every(card => card.active) && others.every((r, i) => c.cards["t" + i].active) && c.pausedTables.length === 0 && c.pauseRetired === true;
+    const later = others.filter((r, i) => c.cards["t" + i].due !== past).length;
+    const again = await window.RaumeStudy.flashcards.dataOps.rejoinPaused();
+    others.forEach((r, i) => { delete c.cards["t" + i]; });
+    delete c.cards.tf;
+    cards.forEach((card, i) => Object.assign(card, was[i]));
+    store.saveCache();
+    return n === cards.length + 26 && back && later === 5 && again === 0;
+  })());
 
   console.log("Flashcards: words you've mastered turn green on their own");
   check("a word turns green once its Japanese -> English card is mature (3+ weeks), and your own Mark as not known still wins", (() => {
@@ -4061,7 +3990,7 @@ async function main() {
     const card = (id, uid, vocab, reps, extra) => Object.assign({ id, user_id: uid, vocab_id: vocab, direction: "jp-en", active: true, state: reps ? 2 : 0, due: "2026-12-01T00:00:00Z", stability: reps, difficulty: 5, scheduled_days: reps, reps, lapses: 0, learning_steps: 0, last_review: null }, extra);
     const log = (id, uid, cardId, crid) => ({ id, user_id: uid, card_id: cardId, client_review_id: crid, rating: 3, state: 2, reviewed_at: "2026-11-20T10:00:00Z" });
     const dbA = {
-      flashcards: [card("a1", "u1", "v0001", 3), card("a2", "u1", "v0002", 1), card("a3", "u1", "v0003", 2), card("x1", "u2", "v0001", 9)],
+      flashcards: [card("a1", "u1", "v0001", 3), card("a2", "u1", "v0002", 1), card("a3", "u1", "v0003", 2, { active: false }), card("x1", "u2", "v0001", 9)],
       review_logs: [log("l1", "u1", "a1", "r1"), log("l2", "u1", "a1", "r2"), log("l3", "u1", "a2", "r3"), log("l4", "u1", "a3", "r4"), log("lx", "u2", "x1", "rx")],
       kana_cards: [{ id: "k1", user_id: "u1", kana_id: "a", direction: "k2r", active: true, state: 2, reps: 4 }],
       kana_review_logs: [log("kl1", "u1", "k1", "kr1")],
@@ -4120,8 +4049,9 @@ async function main() {
         dbB.kana_cards.length === 1 && dbB.kana_review_logs.length === 1 && dbB.kana_review_logs[0].card_id === dbB.kana_cards[0].id
         && dbB.custom_tables.length === 1 && dbB.custom_rows.length === 1 && dbB.custom_rows[0].user_id === "u9");
       const setB = dbB.flashcard_settings[0];
-      check("...keeps the account's own settings while its lists gain what the file adds",
-        setB.fsrs_request_retention === 0.9 && setB.paused_tables.join() === "t2,t1" && setB.longest_streak === 12 && setB.kana_prefs.groups[0] === "a");
+      check("...keeps the account's own settings while its lists gain what the file adds -- but no paused tables (Pause is retired)",
+        setB.fsrs_request_retention === 0.9 && setB.paused_tables.join() === "t2" && setB.longest_streak === 12 && setB.kana_prefs.groups[0] === "a");
+      check("...and a card paused in the file comes back in review", fc("v0003").active === true);
       check("...adds a lost note and never replaces a newer one",
         dbB.notes.length === 2 && dbB.notes.find(n => n.id === "n1").html === "<p>edited later</p>" && dbB.notes.find(n => n.id === "n2").user_id === "u9");
       const stat = (kind, key) => dbB.stat_records.find(r => r.kind === kind && r.key === key);
@@ -4143,11 +4073,11 @@ async function main() {
   })();
   // Settings and Help open like a pushed screen from the title bar; Back
   // returns to the segment I came from.
-  check("the Flashcards sub-tabs are five segments -- Settings and Help moved to the title bar",
-    [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games|Library"
+  check("the Flashcards sub-tabs are four segments -- Settings and Help moved to the title bar",
+    [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games"
     && [...document.querySelectorAll("#flashcardsPage .fc-titlebar-btn")].map(b => b.textContent).join("|") === "Settings|Help");
-  document.querySelector('.fc-tab[data-tab="manage"]').click();
-  const libraryHash = window.location.hash;
+  document.querySelector('.fc-tab[data-tab="kana"]').click();
+  const kanaHash = window.location.hash;
   fcOpenPushed("settings");
   const settingsHash = window.location.hash;
   check("Settings opens as a pushed screen: its own title, a Back button, no segmented control",
@@ -4173,17 +4103,17 @@ async function main() {
     delete fileInput.files;
   }
   document.getElementById("fcBack").click();
-  check("Back returns to the segment you came from", document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "manage");
-  check("each segment has its own address: Library is #practice/library, Settings #practice/settings, #practice/games opens Games, the Dashboard is plain #practice", (() => {
+  check("Back returns to the segment you came from", document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "kana");
+  check("each segment has its own address: Kana is #practice/kana, Settings #practice/settings, #practice/games opens Games, the Dashboard is plain #practice", (() => {
     const lengthBefore = window.history.length;
     window.location.hash = "#practice/games";
     window.dispatchEvent(new window.Event("popstate"));
     const games = document.querySelector("#flashcardsPage .fc-tab.active").dataset.tab === "games";
     document.querySelector('.fc-tab[data-tab="dashboard"]').click();
     const dashHash = window.location.hash;
-    document.querySelector('.fc-tab[data-tab="manage"]').click();
-    return libraryHash === "#practice/library" && settingsHash === "#practice/settings" && games && dashHash === "#practice"
-      && window.location.hash === "#practice/library" && window.history.length === lengthBefore + 1;
+    document.querySelector('.fc-tab[data-tab="kana"]').click();
+    return kanaHash === "#practice/kana" && settingsHash === "#practice/settings" && games && dashHash === "#practice"
+      && window.location.hash === "#practice/kana" && window.history.length === lengthBefore + 1;
   })());
   fcStats();
 
@@ -4237,6 +4167,7 @@ async function main() {
     const restore = () => {
       saved.forEach(s => { s.c.lapses = s.lapses; s.c.active = s.active; });
       fcNs.store.unkeepLeech(word.vocabId);
+      window.RaumeStudy.tableCustom.setWordsHidden([word.vocabId], false);
       fcNs.store.saveCache();
       fcNs.render();
     };
@@ -4248,16 +4179,10 @@ async function main() {
       fcNs.render();
       const flagged = sched.leechWords();
       check("a card at the threshold flags its word, with that card's count", flagged.length === 1 && flagged[0].vocabId === word.vocabId && flagged[0].lapses === sched.LEECH_LAPSES);
-      check("the Leeches card lists it with the count and offers Pause and Keep", (() => {
+      check("the Leeches card lists it with the count and offers Hide and Keep", (() => {
         const card = leechCard();
         return !!card && /Forgotten 8×/.test(card.textContent)
-          && !!card.querySelector('[data-leech-pause="' + word.vocabId + '"]') && !!card.querySelector('[data-leech-keep="' + word.vocabId + '"]');
-      })());
-      check("Manage marks the same word with a Leech tag", (() => {
-        document.querySelector('.fc-tab[data-tab="manage"]').click();
-        const tagged = document.querySelectorAll("#fcPanelManage .fc-tag-leech").length;
-        document.querySelector('.fc-tab[data-tab="dashboard"]').click();
-        return tagged >= 1;
+          && !!card.querySelector('[data-leech-hide="' + word.vocabId + '"]') && !!card.querySelector('[data-leech-keep="' + word.vocabId + '"]');
       })());
       document.querySelector("[data-leech-keep]").click();
       await flush();
@@ -4279,15 +4204,16 @@ async function main() {
       word.lapses = sched.LEECH_LAPSES + 4;
       check("...and is flagged again after another four", sched.leechWords().length === 1);
       fcNs.render();
-      document.querySelector("[data-leech-pause]").click();
+      document.querySelector("[data-leech-hide]").click();
       await flush();
-      check("Pause archives the word's cards but keeps their lapse history, and offers Undo", wordCards().every(c => c.active === false) && word.lapses === sched.LEECH_LAPSES + 4
-        && /Word paused/.test((document.querySelector(".undo-toast") || {}).textContent || ""));
-      check("a paused word is no longer a leech and the card is gone", sched.leechWords().length === 0 && !leechCard());
+      check("Hide takes the word out of study but keeps its cards and lapse history, and offers Undo", window.RaumeStudy.tableCustom.isWordHidden(word.vocabId)
+        && wordCards().every(c => c.active === true) && word.lapses === sched.LEECH_LAPSES + 4
+        && /Word hidden/.test((document.querySelector(".undo-toast") || {}).textContent || ""));
+      check("a hidden word is no longer a leech and the card is gone", sched.leechWords().length === 0 && !leechCard());
     } finally {
       restore();
     }
-    await flush(); // Pause invalidated the cached insights -- let them reload before the next section reads the dashboard
+    await flush(); // Hide invalidated the cached insights -- let them reload before the next section reads the dashboard
   }
 
   console.log("Flashcards: Dashboard with cards but no review history");
@@ -6948,9 +6874,9 @@ async function main() {
     document.getElementById("fcXwSkip").click();
     return document.querySelectorAll("#fcPanelGames .fc-wc-chip").length === 3 && wcMsg() === "Skipped";
   })());
-  check("going to Library and back keeps the game where it was -- the same trail, paused, and Resume carries on", (() => {
+  check("going to Kana and back keeps the game where it was -- the same trail, paused, and Resume carries on", (() => {
     const panel = document.getElementById("fcPanelGames");
-    document.querySelector('.fc-tab[data-tab="manage"]').click();
+    document.querySelector('.fc-tab[data-tab="kana"]').click();
     const away = !document.getElementById("fcPanelGames").querySelector(".fc-wc-chip");
     document.querySelector('.fc-tab[data-tab="games"]').click();
     const back = document.getElementById("fcPanelGames");
@@ -7164,8 +7090,8 @@ async function main() {
   })());
   }
   if (want("flashcards")) {
-  check("Library and Words you've added rows swipe like Mail: vertical scrolling stays the browser's, and each swipe is a row's own button", (() => {
-    const pan = allCssRules.find(r => r.selectorText === "#fcPanelManage .fc-manage-row, #customizePage .cv-owned-row");
+  check("Words you've added rows swipe like Mail: vertical scrolling stays the browser's, and each swipe is a row's own button", (() => {
+    const pan = allCssRules.find(r => r.selectorText === "#customizePage .cv-owned-row");
     const action = allCssRules.find(r => r.selectorText === ".swipe-action");
     return typeof window.RaumeStudy.shared.swipeRows === "function"
       && !!pan && pan.style.touchAction === "pan-y" && !!action && action.style.position === "absolute";
@@ -7363,10 +7289,9 @@ async function main() {
 
   console.log("Flashcards: Help tab");
   fcOpenPushed("help");
-  check("the Manage status legend documents all four states, including Paused", (() => {
-    const items = [...document.querySelectorAll("#fcPanelHelp .fc-help-status li")].map(li => li.textContent.trim());
-    return items.length === 4 && items.some(t => t.includes("Not added")) && items.some(t => t.includes("In flashcards"))
-      && items.some(t => t.includes("Due for review")) && items.some(t => t.includes("Paused"));
+  check("Help names no Library, Pause or Archived -- Study adds words, Hide row keeps one out", (() => {
+    const text = document.getElementById("fcPanelHelp").textContent;
+    return !/Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
   })());
   check("Words to Review renders no icon-choosing UI -- it's a synthetic table, nothing to persist an icon against", (() => {
     const host = document.getElementById("fcWordsToReview");

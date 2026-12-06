@@ -6,7 +6,7 @@
 //
 // The tables screens write through RaumeStudy.tableCustom (name, icon,
 // colour, order, hidden), the same per-table store the table's ⋯ menu uses,
-// so a change shows on the reference pages and in Practice › Library and
+// so a change shows on the reference pages and in Practice, and
 // syncs while signed in. They never touch the dataset.
 //
 // My words writes through RaumeStudy.customVocab (js/vocab/custom-vocab.js)

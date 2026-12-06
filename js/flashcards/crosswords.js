@@ -216,20 +216,21 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (runs) runs.trickyWords(Infinity).forEach(function (t) { if (weights[t.id]) weights[t.id] += 1; });
+    var hidden = window.RaumeStudy.flashcards.scheduling.hiddenWordKeys(index);
     var entries = Object.keys(weights)
       .map(function (id) { return index[id]; })
-      .filter(function (entry) { return entry && !store.isTablePaused(entry.tableId); });
+      .filter(function (entry) { return entry && !hidden[entry.wordKey]; });
     return poolFromEntries(entries).map(function (w) { w.weight = weights[w.id]; return w; });
   }
-  // Source 2: every word across one or more vocabulary tables, regardless
-  // of flashcards status -- a themed puzzle doesn't need the tables added
+  // Source 2: every word across one or more vocabulary tables (but a
+  // hidden one), regardless of flashcards status -- a themed puzzle doesn't need the tables added
   // first, and mixing a few ("Numbers" + "Time") is a bigger, richer pool.
   function tableWordPool(tableIds) {
     var ids = (tableIds || []).map(String);
-    var index = vocabIndex();
+    var index = vocabIndex(), hidden = window.RaumeStudy.flashcards.scheduling.hiddenWordKeys(index);
     var entries = Object.keys(index)
       .map(function (id) { return index[id]; })
-      .filter(function (entry) { return ids.indexOf(String(entry.tableId)) !== -1; });
+      .filter(function (entry) { return ids.indexOf(String(entry.tableId)) !== -1 && !hidden[entry.wordKey]; });
     return poolFromEntries(entries);
   }
   // Source 3: a fixed list -- the Stats screen's Tricky words, whatever

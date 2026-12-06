@@ -116,7 +116,6 @@ One search field for every section — Japanese, kana, romaji or English;
 
 |                     |                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
-| **+ on a result**   | Adds the word to flashcards; it turns into Practice's cards icon (tap again to pause)             |
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
@@ -171,11 +170,11 @@ The JLPT level stays out of it: levels are for filtering. Mimetic words
 |                  |                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | **Grid**         | Each theme is a grid of tiles: the kanji, its on (katakana) and kun (hiragana) readings and its first meaning. Themes run in teaching order, kanji in natural order (一 二 三…) |
-| **Kanji sheet**  | Tap a tile: each reading with romaji and a speaker, stroke count, radical, an example word, **Words with** it and **Add to flashcards**. **‹ / ›**, a sideways swipe or `←` / `→` step through the table, stopping at either end. The ⓘ beside **Readings** and **Writing** explains each for a beginner |
+| **Kanji sheet**  | Tap a tile: each reading with romaji and a speaker, stroke count, radical, an example word, and **Words with** it. **‹ / ›**, a sideways swipe or `←` / `→` step through the table, stopping at either end. The ⓘ beside **Readings** and **Writing** explains each for a beginner |
 | **Stroke order** | The sheet draws the kanji stroke by stroke, each stroke numbered; **Replay** draws it again |
 | **Write it**     | A pad under the drawing: draw each stroke in order. A right stroke snaps clean, a wrong one shakes and counts a miss, three misses show a hint. **Outline** shows the kanji to trace. Then **Again** or **Next kanji**. Practice only |
 | **Known**        | **Mark as known** turns the tile teal with a check; the Dashboard counts them. Synced when signed in |
-| **Flashcards**   | Two cards per kanji: meaning (山 → mountain) and one reading in romaji (*yama* or *san*). Kanji stay out of Puzzles |
+| **Flashcards**   | A table's ⋯ › **Study** adds its kanji and starts a round. Two cards per kanji: meaning (山 → mountain) and one reading in romaji (*yama* or *san*). Kanji stay out of Puzzles |
 
 ### Options
 
@@ -191,22 +190,22 @@ dot on it means something is off its default.
 | **Show polite**                   | Switches verbs to 〜ます. Only while the Verbs table is open                |
 | **Highlight progress**            | The rows' known, tricky and learning rings and the table rings, on or off together |
 | **Expand all · Print**            | Open every table; **Print** opens **This section** or **Whole reference**, as A4 |
-| **On the rows**                   | Folded at the foot of the sheet: what the marks mean (Known, Tricky, Learning, Irregular), and the + and ⋯ |
+| **On the rows**                   | Folded at the foot of the sheet: what the marks mean (Known, Tricky, Learning, Irregular), and the ⋯         |
 
 ### Making it mine
 
 |                     |                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------ |
-| **Hold a word**     | Hold a row (or right-click it): **Play**, **Copy**, **Add to flashcards** / **Pause**, **Mark as known**, **Edit**, **Hide row** |
+| **Hold a word**     | Hold a row (or right-click it): **Play**, **Copy**, **Mark as known**, **Edit**, **Hide row** |
 | **Edit a word**     | Change a built-in word's Japanese (readings in brackets: お茶(ちゃ)), romaji, English and grey note. It changes everywhere, flashcard history kept. **Restore original** undoes it |
 | **Known words**     | A small teal ring with a dot before the word. Mark them myself, or a word turns teal once I've known its meaning in flashcards for three weeks. **Mark as not known** always wins |
 | **Tricky words**    | A broken honey ring for a word I keep forgetting in flashcards. Known wins over it. A word I'm still learning gets half a teal ring, a new one an empty grey ring |
 | **Study**           | On a table's screen: the words its filter and search show join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
 | **Table rings**     | A small ring on each Vocabulary table's row: known teal, tricky honey, learning pale teal, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
-| **Hide a row**      | Hold the row, then **Hide row**; **Show all** brings them back                       |
-| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Flashcards aren't affected (that's Pause table) |
-| **Undo**            | Hiding, pausing or deleting shows **Undo** at the bottom for a few seconds           |
+| **Hide a row**      | Hold the row, then **Hide row**: the word leaves the table and my flashcards, on every device. **Show all** brings it back, progress kept |
+| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Its words stay in my flashcards |
+| **Undo**            | Hiding or deleting shows **Undo** at the bottom for a few seconds                    |
 | **Icon names**      | Point at an icon-only button, or touch and hold it, to see its name                  |
 
 **Customize** (the sliders icon; on a phone, the account menu) is three
@@ -215,9 +214,9 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 |                      |                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------ |
 | **A table**          | Tap it for its **Name**, **Icon and colour** (about 165 icons or my own upload, nine muted colours), **Show in Vocabulary** and **Restore original** |
-| **Order**            | **Edit**, then drag a grip (or ↑ / ↓) to move a table or a category; **Done** ends it. Tables run A–Z until I move one; Practice › Library follows |
+| **Order**            | **Edit**, then drag a grip (or ↑ / ↓) to move a table or a category; **Done** ends it. Tables run A–Z until I move one |
 | **Add a word**       | To any table. The **Table** picker searches by name or category, recent picks on top |
-| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). A word the table already has is skipped, but still takes any lessons the list gives it; skipped rows are listed with the reason |
+| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). A word the table already has is skipped, but still takes any lessons the list gives it; skipped rows are listed with the reason, and so are words raume's own tables lack or write, translate or romanise another way |
 | **New table**        | Needs an account. Its **Category** is a Vocabulary category or a new one I name      |
 | **Words I've added** | Each table holding my words; tap one to search them, a word to edit or delete it (or swipe it left). Deleting a word has **Undo**; deleting a table asks first |
 
@@ -296,14 +295,15 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 
 |                         |                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **The day**             | Today's date in Japanese, then **Morning**, **Meals**, **Day** and **Evening**, each optional, with a field, **Hint** and Add (↑, or `⌘Return`). Return starts a new line and the field grows, so an answer can run long; each line or sentence becomes its own row; an unfinished line stays as a draft. The speaker by the date reads the whole entry |
-| **Today's question**    | Each section asks one question in Japanese with its readings (何時におきましたか。 What time did you get up?), a different one each day. They grow with the diary: one fact for the first 10 days, then two joined or a reason (～て, ～から), from 30 days mostly "write about this morning" |
-| **Hint**                | Only when I tap it: the answer's frame (＿時におきました。) and grammar in one line, **Another question**, a word search that writes the word in (verbs offer ～ました, ～ませんでした, ～て) and the diary's patterns. N5 kanji only |
+| **The day**             | Today's date in Japanese, then one card per question: the question, what I wrote for it, and a field with Add (↑, or `⌘Return`). Return starts a new line and the field grows, so an answer can run long; each line or sentence becomes its own row; an unfinished line stays as a draft. The speaker by the date reads the whole entry |
+| **Questions**           | Asked in Japanese with their readings (何時に起きましたか。 What time did you get up?), the form of the answer already in them. A bank of 380, N5 grammar and words only, each practising one pattern; a day's questions spread across patterns and topics |
+| **How many**            | The pull-down beside **Lessons \| Journal** shows 1 to 5 questions a day (3 at first), synced across my devices. Lowering it never hides a question I've answered |
+| **Never the same**      | No question comes back for about two and a half months, and every device gets the same ones on the same day |
 | **What I write**        | Known words get their readings (さむい finds 寒い), particles after a known noun turn blue, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare, dotted underline |
 | **Tap a sentence**      | Romaji and English, then **Check** (a beginner's two commonest slips, ✕ / ✓: さむいでした → さむかったです), **Words** (dictionary form and what happened to it), **Particles** and **Grammar**. **Edit** changes the Japanese and adds my English, keeping every piece I didn't touch |
 | **Words in this entry** | Folded at the foot: each word with New / In Practice; **Add N new words to Practice** queues the new ones |
-| **Past days**           | Under today, by month: the date and the first sentence. Each opens as a pushed screen (‹ Journal) and can still be changed |
-| **Saved as written**    | A sentence keeps its own Japanese, English and word notes, so an old entry never changes under me |
+| **Past days**           | Under today, by month: the date and the first sentence. Each opens as a pushed screen (‹ Journal), each answer under its question, and can still be changed |
+| **Saved as written**    | A sentence keeps its own Japanese, English, word notes and question, so an old entry never changes under me |
 | **Offline and sync**    | Saved on the device as I write. Signed in, a changed day goes up a moment later, others come down when the Journal opens, and the later edit of a day wins |
 
 ### Around the app
@@ -331,8 +331,8 @@ on a screen with a back button) opens one menu: who I'm signed in as,
 
 ## Practice
 
-Flashcards, the Kana drill, Puzzles and Games. Add a whole table with **Add to
-flashcards**, or single words from **Library** or a search result.
+Flashcards, the Kana drill, Puzzles and Games. A table's **Study** is how words
+join my flashcards; **Hide row** keeps one out.
 
 ### How cards work
 
@@ -471,7 +471,7 @@ each character stroke by stroke, in order.
 
 ### Screens
 
-Five segments — **Dashboard**, **Kana**, **Puzzles**, **Games**, **Library** —
+Four segments — **Dashboard**, **Kana**, **Puzzles**, **Games** —
 with **Settings** and **Help** beside them on an iPad in portrait. With the
 sidebar, the sidebar's **Help** opens Practice's Help and **Practice
 settings** is in the account menu, as on a phone. Settings, Help, Awards and Stats slide in as pushed screens; each **‹**
@@ -480,16 +480,14 @@ from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Library**             | Every table by category, filtered All / My flashcards / Archived. Add or **Pause** a table, **Add all** a category, or open a table for single words (on a phone, swipe a word left) |
 | **Settings**            | Study directions, **Answer in kana**, **Time per card** and **Time per kana**, FSRS settings (retention, max interval, fuzz, new cards per day) for words and kana separately, **App icon › Badge** and **Back up & restore**. Changes save as I make them |
-| **Help**                | Adding & pausing, Library icons, reviewing, Dashboard, each tab, syncing        |
+| **Help**                | Studying and hiding words, reviewing, Dashboard, each tab, syncing              |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from its **Stats** row    |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
 
-**Pausing** keeps everything: a paused word moves to *Archived*, a paused
-table drops out of reviews until I resume it, and FSRS history is always kept.
-**Undo** takes a pause back.
+Nothing is ever deleted: a hidden word keeps its FSRS state and history, and
+**Show all** puts it back where it was.
 
 ### Dashboard
 
@@ -505,7 +503,7 @@ My learning, in words rather than cards. A word in two tables counts once.
 | **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |
 | **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
-| **Leeches**          | Only when there are any: words forgotten 8+ times, each with *Pause* or *Keep* |
+| **Leeches**          | Only when there are any: words forgotten 8+ times, each with *Hide* or *Keep*  |
 | **Stats ›**          | One row to everything else, with how many words I've mastered                  |
 
 The **Stats** screen:
