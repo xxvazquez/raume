@@ -325,7 +325,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1424","jlpt":4,"type":"word","jp":[{"text":"だめ"}],"romaji":"dame","english":"no good, not allowed","adj":"na"},
     {"id":"v1425","jlpt":2,"type":"word","jp":[{"kanji":"惜","reading":"お"},{"text":"しい"}],"romaji":"oshii","english":"so close, almost","adj":"i"},
     {"id":"v1484","jlpt":5,"type":"word","jp":[{"kanji":"背","reading":"せ"},{"p":"が"},{"kanji":"高","reading":"たか"},{"text":"い"}],"romaji":"se ga takai","english":"tall","enNote":"person","adj":"i"},
-    {"id":"v1485","jlpt":5,"type":"word","jp":[{"text":"せ"},{"p":"が"},{"text":"ひくい"}],"romaji":"se ga hikui","english":"short","enNote":"person","adj":"i"},
+    {"id":"v1485","jlpt":5,"type":"word","jp":[{"kanji":"背","reading":"せ"},{"p":"が"},{"kanji":"低","reading":"ひく"},{"text":"い"}],"romaji":"se ga hikui","english":"short","enNote":"person","adj":"i"},
     {"id":"v1486","jlpt":4,"type":"word","jp":[{"text":"ひどい"}],"romaji":"hidoi","english":"terrible, awful","adj":"i"},
     {"id":"v1487","jlpt":3,"type":"word","jp":[{"kanji":"得意","reading":"とくい"}],"romaji":"tokui","english":"good at, strong point","adj":"na","adjNote":"Ends in い but takes な: とくいな"},
     {"id":"v1488","jlpt":3,"type":"word","jp":[{"kanji":"苦手","reading":"にがて"}],"romaji":"nigate","english":"bad at, weak point","adj":"na"},
