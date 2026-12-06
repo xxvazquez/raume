@@ -10,6 +10,9 @@
 // (今日, 大人, 一人) takes its reading in [ ] after all its kanji: "今日[きょう]".
 // A verb can come with its polite form, both columns split by " / ":
 //   帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home
+// Pasted from a spreadsheet (tab-separated), a fourth column may name the
+// class lessons a word belongs to -- "3", "2, 4", "L2 L4" -- which a table's
+// screen can then filter by (interactions.js).
 //
 // Storage: Supabase is authoritative. Signed in, localStorage is only a
 // read-through cache of the custom_tables / custom_rows tables; as a guest the
@@ -55,6 +58,17 @@ window.RaumeStudy.customVocab = (function () {
       return null;
     }).filter(Boolean);
   }
+  // The class lessons a word of my own was taught in: whole numbers 1-99,
+  // each once, in order -- or none at all.
+  function cleanLessons(v) {
+    if (!Array.isArray(v)) return null;
+    var seen = {}, out = [];
+    v.forEach(function (n) {
+      n = Number(n);
+      if (n >= 1 && n <= 99 && Math.floor(n) === n && !seen[n]) { seen[n] = true; out.push(n); }
+    });
+    return out.length ? out.sort(function (a, b) { return a - b; }) : null;
+  }
   // A verb of my own carries its polite form too, like the built-in verbs:
   // verb = { jp: the -masu form's segments, romaji, verbClass }.
   var VERB_CLASSES = { godan: 1, ichidan: 1, irregular: 1 };
@@ -88,6 +102,8 @@ window.RaumeStudy.customVocab = (function () {
       var row = { id: r.id, tableId: r.tableId, jp: cleanSegments(r.jp), romaji: String(r.romaji), english: String(r.english), sort: Number(r.sort) || 0 };
       var verb = cleanVerb(r.verb);
       if (verb) row.verb = verb;
+      var lessons = cleanLessons(r.lessons);
+      if (lessons) row.lessons = lessons;
       return row;
     }).filter(function (r) { return r.jp.length && r.romaji && r.english; });
     return { tables: tables, rows: rows };
@@ -188,6 +204,12 @@ window.RaumeStudy.customVocab = (function () {
     return { segments: a.segments, romaji: ros[0], verb: { jp: b.segments, romaji: ros[1], verbClass: verbClassOf(plainOf(a.segments), plainOf(b.segments)) } };
   }
 
+  // "3", "2, 4", "L2 L4", "Lesson 3" -> [2, 4]; anything else (a note in
+  // that column) -> null.
+  function lessonsOf(cell) {
+    if (!/^(lessons?|l)?\s*\d+(\s*[,;\/&\s]\s*(l|lesson)?\s*\d+)*$/i.test(String(cell || "").trim())) return null;
+    return cleanLessons(String(cell).match(/\d+/g));
+  }
   function isRomajiUsable(s) {
     var fc = window.RaumeStudy.flashcards;
     var fn = fc && fc.vocabIndex && fc.vocabIndex.isRomajiUsable;
@@ -203,7 +225,9 @@ window.RaumeStudy.customVocab = (function () {
   // japanese(furigana),romaji,english. English may contain commas, so only the
   // first two commas split -- romaji and the furigana field never carry one.
   // A line with tabs in it (cells copied from a spreadsheet) splits on its
-  // tabs instead. Returns { rows:[{segments,romaji,english}], skipped:[{line,raw,reason}] }.
+  // tabs instead, and there a fourth cell of lesson numbers ("3", "2, 4",
+  // "L2 L4") files the word under those lessons.
+  // Returns { rows:[{segments,romaji,english,lessons?}], skipped:[{line,raw,reason}] }.
   function parseImport(text) {
     var out = { rows: [], skipped: [] };
     String(text || "").split(/\r?\n/).forEach(function (raw, idx) {
@@ -218,7 +242,9 @@ window.RaumeStudy.customVocab = (function () {
       }
       var jp = stripQuotes(line.slice(0, c1));
       var ro = stripQuotes(line.slice(c1 + 1, c2));
-      var en = stripQuotes(line.slice(c2 + 1).split("\t")[0]); // a spreadsheet's further columns aren't the English
+      var cells = line.slice(c2 + 1).split("\t");
+      var en = stripQuotes(cells[0]); // a spreadsheet's further columns aren't the English
+      var lessons = sep === "\t" ? lessonsOf(stripQuotes(cells[1] || "")) : null;
       if (jp.toLowerCase() === "japanese" && ro.toLowerCase() === "romaji" && en.toLowerCase() === "english") return;
       if (!jp || !ro || !en) {
         out.skipped.push({ line: idx + 1, raw: line, reason: "a column is empty" });
@@ -233,6 +259,7 @@ window.RaumeStudy.customVocab = (function () {
       }
       var parsed = { segments: fp.segments, romaji: pair ? pair.romaji : ro, english: en, line: idx + 1, raw: line };
       if (pair) parsed.verb = pair.verb;
+      if (lessons) parsed.lessons = lessons;
       out.rows.push(parsed);
     });
     return out;
@@ -346,6 +373,7 @@ window.RaumeStudy.customVocab = (function () {
         ? { id: r.id, type: "verb-pair", forms: [{ jp: r.jp, romaji: r.romaji }, { jp: r.verb.jp, romaji: r.verb.romaji }],
             verbClass: r.verb.verbClass, jp: r.jp, romaji: r.romaji, english: r.english, __custom: true }
         : { id: r.id, type: "word", jp: r.jp, romaji: r.romaji, english: r.english, __custom: true };
+      if (r.lessons) row.lessons = r.lessons.slice();
       var lv = levelOf(r.jp);
       if (lv) row.jlpt = lv;
       var note = noteOf(r.jp);
@@ -387,15 +415,19 @@ window.RaumeStudy.customVocab = (function () {
     };
     var verb = cleanVerb(parsed.verb);
     if (verb) row.verb = verb;
+    var lessons = cleanLessons(parsed.lessons);
+    if (lessons) row.lessons = lessons;
     return row;
   }
 
   // A word is the same word when it's written the same and read the same
   // (先生 and せんせい stay two words). Built-in rows count too: the dataset
-  // table already holds them beside my own.
+  // table already holds them beside my own. "Read" is its kana, not its
+  // romaji, so kōkō and koukou are one word.
   function wordKey(jp, romaji) {
     var plain = (jp || []).map(function (seg) { return seg.kanji || seg.text || seg.p || ""; }).join("");
-    return plain + "|" + String(romaji || "").toLowerCase().replace(/\s+/g, "");
+    var kana = (jp || []).map(function (seg) { return seg.reading || seg.text || seg.p || ""; }).join("");
+    return plain + "|" + (kana || String(romaji || "").toLowerCase().replace(/\s+/g, ""));
   }
   function rowKey(r) {
     var f = r.jp ? r : (r.forms && r.forms[0]) || {};
@@ -433,6 +465,31 @@ window.RaumeStudy.customVocab = (function () {
     return made;
   }
   function addRow(tableId, parsed) { return addRows(tableId, [parsed])[0]; }
+  // An import that names lessons for words the table already has files
+  // those words under them too (the lessons join any they had). Only my own
+  // rows carry lessons. Returns how many words changed.
+  function addLessons(tableId, parsedList) {
+    var byKey = {};
+    (parsedList || []).forEach(function (p) {
+      var ls = p && cleanLessons(p.lessons);
+      if (!ls) return;
+      var k = wordKey(p.segments, p.romaji);
+      byKey[k] = cleanLessons((byKey[k] || []).concat(ls));
+    });
+    var changed = load().rows.filter(function (r) {
+      var add = r.tableId === String(tableId) && byKey[wordKey(r.jp, r.romaji)];
+      if (!add) return false;
+      var next = cleanLessons((r.lessons || []).concat(add));
+      if (r.lessons && next.join() === r.lessons.join()) return false;
+      r.lessons = next;
+      return true;
+    });
+    if (!changed.length) return 0;
+    persist();
+    refreshApp();
+    if (remote) { try { remote.addRows(changed); } catch (e) { console.warn("custom vocab: row sync failed", e); } }
+    return changed.length;
+  }
 
   // A category is a group inside a section, so it needs a name and can't
   // take a section's own -- a "Vocabulary" group on the Vocabulary page
@@ -584,7 +641,7 @@ window.RaumeStudy.customVocab = (function () {
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,
     applyToDataset: applyToDataset,
-    addRow: addRow, addRows: addRows, duplicatesIn: duplicatesIn, updateRow: updateRow,
+    addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, updateRow: updateRow,
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,

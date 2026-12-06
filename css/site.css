@@ -1458,7 +1458,8 @@ main.app:focus { outline: none; }
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
-  #vocabulary tbody tr.tsearch-out { display: none; }
+  #vocabulary tbody tr.tsearch-out,
+  #vocabulary tbody tr.lesson-out { display: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-filter,
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
@@ -3297,11 +3298,16 @@ body.tpick-open { overflow: hidden; }
 /* A note's "Mark as" group (js/notes.js): a quiet header, then the three
    marks -- tick leading, the mark's glyph trailing in its own hue -- set
    off from the actions below by the same ground band. */
-.section-menu-list .notes-menu-head {
+.section-menu-list .notes-menu-head,
+.section-menu-list .lesson-menu-head {
   margin: 0; padding: 10px 14px 4px; color: var(--muted);
   font: 400 var(--fs-small)/1.3 var(--font-ui);
 }
-.section-menu-list .notes-menu-head + .notes-mark-item { border-top: 0; }
+.section-menu-list .notes-menu-head + .notes-mark-item,
+.section-menu-list .lesson-menu-head + .filter-menu-item { border-top: 0; }
+/* A class table's Lessons (interactions.js applyLessonFilter): its own
+   group under All / New / Tricky, set off by the same ground band. */
+.section-menu-list .filter-menu-item[data-sfilter] + .lesson-menu-head { border-top: 6px solid var(--group-ground); }
 .section-menu-list .notes-check-item[hidden] + .notes-menu-head { border-top: 0; }
 .section-menu-list .notes-mark-item .menu-item-tx { flex: 1 1 auto; }
 .notes-mark-ic { display: flex; color: var(--tile); }

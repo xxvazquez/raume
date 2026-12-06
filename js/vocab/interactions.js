@@ -463,6 +463,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     section.classList.add('screen-open');
     section.dataset.stateFilter = 'all';
+    section.dataset.lessons = '';
     expandSection(section);
     refreshTableScreen();
     updatePoliteVisibility();
@@ -484,6 +485,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.body.classList.remove('table-screen');
     s.classList.remove('screen-open', 'tsearch-none');
     delete s.dataset.stateFilter;
+    delete s.dataset.lessons;
+    s.querySelectorAll('tbody tr.lesson-out').forEach(function (tr) { tr.classList.remove('lesson-out'); });
     // The search is this visit's: the table comes back whole.
     const find = s.querySelector(':scope > .section-head .tscreen-search');
     if (find && find.querySelector('input').value) {
@@ -516,7 +519,68 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       : tr.classList.contains('learning-row') ? 'learning' : 'new';
   }
   function screenRows(section) {
-    return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
+    return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out):not(.lesson-out)')];
+  }
+  // A class table whose words carry their lessons (custom-vocab.js, from an
+  // import's lesson column) narrows to the lessons I tick, one or several,
+  // as if those lessons were the whole table: the state counts, bar, search
+  // and Study then describe just them. Lesson numbers come from the rows
+  // themselves, so a lesson appears in the menu once a word has it.
+  function tableLessons(section) {
+    const id = section.dataset.table, map = {};
+    const t = ((window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables) || []).find(function (x) { return String(x.id) === id; });
+    (t ? t.rows : []).forEach(function (r) { if (r.lessons && r.lessons.length) map[r.id] = r.lessons; });
+    return map;
+  }
+  function pickedLessons(section) {
+    return (section.dataset.lessons || '').split(' ').filter(Boolean).map(Number);
+  }
+  function lessonLabel(list) {
+    return (list.length === 1 ? 'Lesson ' : 'Lessons ') + list.join(', ');
+  }
+  // Marks the rows outside the ticked lessons and fills the menu's Lessons
+  // group (hidden while no word has a lesson). Counts are each lesson's
+  // whole share of the table.
+  function applyLessonFilter(section) {
+    const map = tableLessons(section);
+    const rows = [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
+    const count = {};
+    rows.forEach(function (tr) {
+      (map[tr.dataset.vocabId] || []).forEach(function (n) { count[n] = (count[n] || 0) + 1; });
+    });
+    // A ticked lesson whose last word went drops out of the pick.
+    const picked = pickedLessons(section).filter(function (k) { return count[k]; });
+    section.dataset.lessons = picked.join(' ');
+    rows.forEach(function (tr) {
+      const ls = map[tr.dataset.vocabId] || [];
+      tr.classList.toggle('lesson-out', !!picked.length && !ls.some(function (n) { return picked.indexOf(n) !== -1; }));
+    });
+    const list = section.querySelector('.tscreen-filter .section-menu-list');
+    if (!list) return picked;
+    const nums = Object.keys(count).map(Number).sort(function (a, b) { return a - b; });
+    // The same lessons as last time: ticks and counts change in place, so
+    // the item just tapped stays in the menu (rebuilt, it would read as a
+    // tap outside and close it).
+    if (list.dataset.lessonSig === nums.join(' ') && nums.length) {
+      list.querySelectorAll('[data-lesson]').forEach(function (b) {
+        const k = b.dataset.lesson;
+        b.setAttribute('aria-checked', String(k === 'all' ? !picked.length : picked.indexOf(Number(k)) !== -1));
+        b.lastChild.textContent = String(k === 'all' ? rows.length : count[k]);
+      });
+      return picked;
+    }
+    list.dataset.lessonSig = nums.join(' ');
+    list.querySelectorAll('.lesson-menu-head, [data-lesson]').forEach(function (el) { el.remove(); });
+    if (!nums.length) return [];
+    const check = list.querySelector('.menu-item-check');
+    const item = function (key, label, n, on) {
+      return '<button type="button" class="filter-menu-item" role="menuitemcheckbox" aria-checked="' + on + '" data-lesson="' + key + '">' +
+        '<span class="menu-item-check">' + (check ? check.innerHTML : '') + '</span><span class="menu-item-tx">' + label + '</span><span class="filter-menu-n">' + n + '</span></button>';
+    };
+    list.insertAdjacentHTML('beforeend', '<p class="lesson-menu-head" role="presentation">Lessons</p>' +
+      item('all', 'All lessons', rows.length, !picked.length) +
+      nums.map(function (k) { return item(k, 'Lesson ' + k, count[k], picked.indexOf(k) !== -1); }).join(''));
+    return picked;
   }
   // The words Study practises: the rows the filter and the search show.
   vocab.screenStudyIds = function (section) {
@@ -554,8 +618,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         '<button type="button" class="clear-search tscreen-search-clear" aria-label="Clear search">×</button>';
       head.querySelector(':scope > .controls').before(find);
     }
-    // The search narrows the rows first; the filter, its counts and the
-    // bar still describe the whole table.
+    // The lessons I ticked stand in for the whole table; then the search
+    // narrows the rows, while the filter, its counts and the bar still
+    // describe those lessons.
+    const lessons = applyLessonFilter(section);
     const findInput = head.querySelector('.tscreen-search input');
     const found = vocab.tableSearch ? vocab.tableSearch(section, findInput.value) : -1;
     findInput.parentNode.classList.toggle('has-value', found !== -1);
@@ -584,12 +650,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // The filter's glyph fills while it narrows the list, and the line under
     // the title says what I'm looking at.
     const fb = section.querySelector('.tscreen-filter .section-menu-btn');
-    if (fb) fb.classList.toggle('filter-on', f !== 'all');
+    if (fb) fb.classList.toggle('filter-on', f !== 'all' || !!lessons.length);
     let shown = f === 'all' ? n.total : n[f];
     if (found !== -1) shown = vocab.screenStudyIds(section).length;
     const words = shown + (shown === 1 ? ' word' : ' words');
-    head.querySelector('.tscreen-sub').textContent = found !== -1 ? (f === 'all' ? '' : names[f] + ' · ') + shown + ' found'
-      : f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words;
+    const lead = lessons.length ? lessonLabel(lessons) + ' · ' : '';
+    head.querySelector('.tscreen-sub').textContent = lead + (found !== -1 ? (f === 'all' ? '' : names[f] + ' · ') + shown + ' found'
+      : f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words);
     // Nothing found: the reference search's empty state, where the rows were.
     const empty = document.getElementById('searchEmpty');
     section.classList.toggle('tsearch-none', found !== -1 && !shown);
@@ -634,6 +701,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (t.disabled) return;
     closeSectionMenus();
     screenSection.dataset.stateFilter = t.dataset.sfilter;
+    refreshTableScreen();
+  });
+  // A lesson ticks on or off and the menu stays open for the next one, as
+  // a multi-select menu does; All lessons clears them.
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest && e.target.closest('.tscreen-filter [data-lesson]');
+    if (!t || !screenSection) return;
+    const k = t.dataset.lesson;
+    let picked = pickedLessons(screenSection);
+    if (k === 'all') picked = [];
+    else if (picked.indexOf(Number(k)) !== -1) picked = picked.filter(function (n) { return n !== Number(k); });
+    else picked.push(Number(k));
+    screenSection.dataset.lessons = picked.sort(function (a, b) { return a - b; }).join(' ');
     refreshTableScreen();
   });
 

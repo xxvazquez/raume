@@ -1873,6 +1873,32 @@ async function main() {
     window.RaumeStudy.vocab.refreshTableScreen();
     return narrowed && none && shown().length === rows.length && document.getElementById("searchEmpty").hidden && !s.querySelector("tbody mark.search-hit");
   })());
+  check("words carrying class lessons add a Lessons group to its filter: one lesson, several, then All lessons", (() => {
+    const cv = window.RaumeStudy.customVocab;
+    const made = cv.addRows(advId, cv.parseImport("茄(な)子(す)\tnasu\teggplant\t1\n大(だい)根(こん)\tdaikon\tradish\t2, 3").rows);
+    window.location.hash = "#vocabulary";
+    window.dispatchEvent(new window.Event("popstate"));
+    window.location.hash = "#table-" + advId;
+    window.dispatchEvent(new window.Event("popstate"));
+    const s = document.querySelector('.table-section[data-table="' + advId + '"]');
+    const rows = () => [...s.querySelectorAll("tbody tr[data-vocab-id]")];
+    const shown = () => rows().filter(tr => window.getComputedStyle(tr).display !== "none");
+    const items = [...s.querySelectorAll(".tscreen-filter [data-lesson]")].map(b => b.querySelector(".menu-item-tx").textContent + "=" + b.lastChild.textContent);
+    const group = !!s.querySelector(".tscreen-filter .lesson-menu-head") && items.join("|") === "All lessons=" + rows().length + "|Lesson 1=1|Lesson 2=1|Lesson 3=1";
+    s.querySelector('.tscreen-filter [data-lesson="2"]').click();
+    const one = shown().length === 1 && shown()[0].dataset.vocabId === made[1].id && window.RaumeStudy.vocab.screenStudyIds(s).join() === made[1].id
+      && /^Lesson 2 · 1 word/.test(s.querySelector(".tscreen-sub").textContent) && s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on")
+      && s.querySelector('.tscreen-filter [data-lesson="2"]').getAttribute("aria-checked") === "true";
+    s.querySelector('.tscreen-filter [data-lesson="1"]').click();
+    const two = shown().length === 2 && /^Lessons 1, 2 · 2 words/.test(s.querySelector(".tscreen-sub").textContent);
+    s.querySelector('.tscreen-filter [data-lesson="all"]').click();
+    const all = shown().length === rows().length && !s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on");
+    cv.deleteRows(made.map(r => r.id));
+    window.RaumeStudy.vocab.refreshTableScreen();
+    const fresh = document.querySelector('.table-section[data-table="' + advId + '"]');
+    const gone = !fresh.querySelector(".tscreen-filter [data-lesson]") && !fresh.querySelector(".tscreen-filter .lesson-menu-head");
+    return made.length === 2 && group && one && two && all && gone;
+  })());
   const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;
   window.dispatchEvent(new window.Event("popstate"));
@@ -2594,6 +2620,19 @@ async function main() {
     check("...cells pasted from a spreadsheet split on their tabs, extra columns left out",
       tabbed.length === 1 && tabbed[0].romaji === "nasu" && tabbed[0].english === "eggplant, aubergine");
     check("...an English value with a comma survives intact", res.rows.some(r => r.english === "sushi, the rice dish"));
+    const withLessons = cvNs.parseImport("japanese\tromaji\tenglish\tlessons\n茄(な)子(す)\tnasu\teggplant\tL4 L2\n大(だい)根(こん)\tdaikon\tradish\t3").rows;
+    check("...a fourth tab-separated column of lesson numbers files the word under them", withLessons.length === 2
+      && withLessons[0].lessons.join() === "2,4" && withLessons[1].lessons.join() === "3" && !tabbed[0].lessons);
+  }
+  {
+    const vegTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
+    const first = cvNs.addRow(String(vegTable.id), cvNs.parseImport("茄(な)子(す)\tnasu\teggplant\t1").rows[0]);
+    const again = cvNs.parseImport("茄(な)子(す)\tnaso\teggplant\t3").rows;
+    const filed = cvNs.duplicatesIn(String(vegTable.id), again)[0] && cvNs.addLessons(String(vegTable.id), again);
+    const row = vegTable.rows.find(r => r.id === first.id);
+    check("a word already in the table is the same word by its kana, and an import gives it the new lessons too",
+      filed === 1 && !!row && row.lessons.join() === "1,3" && vegTable.rows.filter(r => r.__custom && r.romaji === "nasu").length === 1);
+    cvNs.deleteRow(first.id);
   }
   {
     const pairs = cvNs.parseImport("踊(おど)る / 踊(おど)ります,odoru / odorimasu,to dance\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;

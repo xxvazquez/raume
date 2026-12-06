@@ -351,6 +351,9 @@ create index if not exists custom_rows_user_idx on public.custom_rows (user_id);
 -- A verb of my own carries its polite form and group too:
 -- { jp, romaji, verbClass } (js/vocab/custom-vocab.js). Null for other words.
 alter table public.custom_rows add column if not exists verb jsonb;
+-- The class lessons a word of my own was taught in (1-99, in order), for a
+-- table screen's Lessons filter. Null for a word with none.
+alter table public.custom_rows add column if not exists lessons smallint[];
 
 alter table public.flashcards enable row level security;
 alter table public.review_logs enable row level security;

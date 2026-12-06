@@ -162,7 +162,10 @@ flowchart LR
   `uuid`. `custom_rows.target_table` is a built-in table id as text (`"3"`) or a
   `custom_tables.id`. `custom_rows.verb` (jsonb, null for other words) holds a
   verb's polite form and group — `{ jp, romaji, verbClass }` — and makes the
-  row a `verb-pair` like a built-in verb. `applyToDataset()` merges every custom table/row straight
+  row a `verb-pair` like a built-in verb. `custom_rows.lessons` (`smallint[]`,
+  null for none) lists the class lessons a word was taught in — set from an
+  import's fourth, tab-separated column, merged into a word already there —
+  and drives a table screen's Lessons filter. `applyToDataset()` merges every custom table/row straight
   into `RaumeStudy.data.vocabularyTables` (marked `__custom`) before the
   reference page renders and again whenever custom vocab changes or syncs, so
   every downstream feature — search, print, furigana, speech, the flashcards

@@ -120,7 +120,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
-| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, a search field, the filter, **⋯** and **Study** on one row (the search under it on a phone) and a progress bar under it once I've studied some of it. The search narrows just that table, matching like the main search; the filter picks **All**, **New** or **Tricky**, with their counts. **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
+| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, a search field, the filter, **⋯** and **Study** on one row (the search under it on a phone) and a progress bar under it once I've studied some of it. The search narrows just that table, matching like the main search; the filter picks **All**, **New** or **Tricky**, with their counts, and in a class table whose words carry their lessons, one lesson or several (**All lessons** for the lot). **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
 | **Back to top**     | Tap the section I'm on to scroll to the top; tap again to go to its start                         |
 | **URL**             | Follows the view (`#kanji`, `#table-15`, `#notes/journal`, `#practice/games`, `#practice/stats`…), so any view can be bookmarked and a reload lands back on it |
 
@@ -217,7 +217,7 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 | **A table**          | Tap it for its **Name**, **Icon and colour** (about 165 icons or my own upload, nine muted colours), **Show in Vocabulary** and **Restore original** |
 | **Order**            | **Edit**, then drag a grip (or ↑ / ↓) to move a table or a category; **Done** ends it. Tables run A–Z until I move one; Practice › Library follows |
 | **Add a word**       | To any table. The **Table** picker searches by name or category, recent picks on top |
-| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). A word the table already has is skipped; skipped rows are listed with the reason |
+| **Import a list**    | Paste text or a `.csv` / `.txt`, one word per line (below). A word the table already has is skipped, but still takes any lessons the list gives it; skipped rows are listed with the reason |
 | **New table**        | Needs an account. Its **Category** is a Vocabulary category or a new one I name      |
 | **Words I've added** | Each table holding my words; tap one to search them, a word to edit or delete it (or swipe it left). Deleting a word has **Undo**; deleting a table asks first |
 
@@ -229,7 +229,7 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 ```
 
 Every kanji takes its own reading in `( )`, so each reading sits over its
-kanji. A word read only as a whole (今日, 大人) takes one in `[ ]`. Three columns pasted from a spreadsheet work too. My own words work
+kanji. A word read only as a whole (今日, 大人) takes one in `[ ]`. Three columns pasted from a spreadsheet work too, and a fourth there names the class lessons a word was taught in (`3`, `2, 4`), which its table's filter can pick. My own words work
 everywhere — furigana, search, print, audio, every flashcard direction — and
 sync when signed in.
 
