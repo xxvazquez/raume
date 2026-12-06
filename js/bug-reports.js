@@ -301,7 +301,7 @@ window.RaumeStudy.bugReports = (function () {
   function open() {
     if (root) close();
     draft = { screen: currentScreen(), body: "", screenshot: null };
-    sheet = shared.openSheet({ className: "tpick br", bodyClass: "tpick-open", onClose: function () { root = sheet = null; },
+    sheet = shared.openSheet({ className: "tpick br", replace: ".tpick.br", bodyClass: "tpick-open", onClose: function () { root = sheet = null; },
       html: '<div class="tpick-scrim"></div><div class="tpick-sheet br-sheet" role="dialog" aria-modal="true" aria-labelledby="brTitle" tabindex="-1"></div>' });
     root = sheet.host;
     wire(root.querySelector(".br-sheet"));

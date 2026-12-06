@@ -1723,6 +1723,9 @@ body.icon-picker-open { overflow: hidden; }
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     border-bottom: 0;
   }
+  /* Clear of the sheet's rounder top corners. */
+  .icon-picker-head { padding: 16px 16px 12px; }
+  .icon-picker-body { padding: 8px 16px 12px; }
 }
 
 /* --- Notes page (#notes, js/notes.js) ------------------------------ */
