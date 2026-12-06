@@ -44,7 +44,7 @@ window.RaumeStudy.shared = (function () {
       }).filter(Boolean);
   }
   // A meaning's brackets hold words I never have to type ("(cooked) rice",
-  // "to bring (someone)"): they read in grey, as the grey note beside it.
+  // "one pair (of shoes)"): they read in grey, like the grey note beside it.
   function englishHtml(s) {
     return escapeHtml(String(s || "")).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>');
   }
