@@ -166,7 +166,8 @@ window.RaumeStudy.customVocab = (function () {
         var close = str.indexOf(shut, i + 1);
         if (close === -1) return { error: "unclosed " + open + " " + shut + ' after "' + run + '"' };
         var reading = str.slice(i + 1, close).trim();
-        if (!reading || !KANA_ONLY.test(reading)) return { error: 'the reading for "' + run + '" must be kana' };
+        // Two readings ("よん / し") are one cell: each side must be kana.
+        if (!reading || !reading.split(/\s*[\/／]\s*/).every(function (r) { return KANA_ONLY.test(r); })) return { error: 'the reading for "' + run + '" must be kana' };
         flush();
         segments.push({ kanji: run, reading: reading });
         i = close + 1;
@@ -250,7 +251,9 @@ window.RaumeStudy.customVocab = (function () {
         out.skipped.push({ line: idx + 1, raw: line, reason: "a column is empty" });
         return;
       }
-      var pair = /[\/／]/.test(jp) ? parseVerbPair(jp, ro) : null;
+      // A slash outside the brackets splits a verb pair; one inside them
+      // is two readings of one word (九(きゅう / く)).
+      var pair = /[\/／]/.test(jp.replace(/[(（\[［][^)）\]］]*[)）\]］]/g, "")) ? parseVerbPair(jp, ro) : null;
       var fp = pair || parseFurigana(jp);
       if (fp.error) { out.skipped.push({ line: idx + 1, raw: line, reason: fp.error }); return; }
       if (!isRomajiUsable(ro)) {
@@ -438,16 +441,63 @@ window.RaumeStudy.customVocab = (function () {
   // A word is the same word when it's written the same and read the same
   // (先生 and せんせい stay two words). Built-in rows count too: the dataset
   // table already holds them beside my own. "Read" is its kana, not its
-  // romaji, so kōkō and koukou are one word.
+  // romaji, so kōkō and koukou are one word -- and えび is エビ.
   function wordKey(jp, romaji) {
-    var plain = (jp || []).map(function (seg) { return seg.kanji || seg.text || seg.p || ""; }).join("");
-    var kana = (jp || []).map(function (seg) { return seg.reading || seg.text || seg.p || ""; }).join("");
+    var fold = window.RaumeStudy.shared.foldScript;
+    var plain = fold((jp || []).map(function (seg) { return seg.kanji || seg.text || seg.p || ""; }).join(""));
+    var kana = fold((jp || []).map(function (seg) { return seg.reading || seg.text || seg.p || ""; }).join(""));
     return plain + "|" + (kana || String(romaji || "").toLowerCase().replace(/\s+/g, ""));
   }
   function rowKey(r) {
     var f = r.jp ? r : (r.forms && r.forms[0]) || {};
     return wordKey(f.jp, f.romaji);
   }
+  // A class table copies raume's own rows, spelled and translated the same,
+  // so the two count as one word. One list of differences per parsed row
+  // (empty when it matches): a word raume's tables don't have, or have
+  // written, translated or romanised another way. Flagged, never refused --
+  // the fix belongs in whichever copy is wrong.
+  function foldRomaji(s) {
+    return String(s || "").trim().toLowerCase().replace(/ā/g, "aa").replace(/ī/g, "ii").replace(/ū/g, "uu")
+      .replace(/ē/g, "ee").replace(/ō/g, "ou");
+  }
+  function builtInIndex() {
+    var fold = window.RaumeStudy.shared.foldScript, byWord = {}, bySound = {};
+    var data = window.RaumeStudy.data;
+    ((data && data.vocabularyTables) || []).forEach(function (t) {
+      (t.rows || []).forEach(function (r) {
+        if (r.__custom || r.type === "kanji") return;
+        var f = r.jp ? r : (r.forms && r.forms[0]) || {};
+        var e = { row: r, plain: (f.jp || []).map(function (x) { return x.kanji || x.text || x.p || ""; }).join(""), romaji: r.jp ? r.romaji : r.forms.map(function (x) { return x.romaji; }).join(" / ") };
+        (byWord[rowKey(r)] = byWord[rowKey(r)] || []).push(e);
+        var sound = fold(readingOf(f.jp || []));
+        (bySound[sound] = bySound[sound] || []).push(e);
+      });
+    });
+    return { byWord: byWord, bySound: bySound };
+  }
+  function compareWithBuiltIn(parsedList) {
+    var shared = window.RaumeStudy.shared, ix = builtInIndex();
+    return (parsedList || []).map(function (p) {
+      if (!p || !p.segments) return [];
+      var plain = plainOf(p.segments);
+      var romaji = p.verb ? p.romaji + " / " + p.verb.romaji : p.romaji;
+      var twins = ix.byWord[wordKey(p.segments, p.romaji)] || [];
+      if (!twins.length) {
+        var alike = (ix.bySound[shared.foldScript(readingOf(p.segments))] || []).filter(function (e) { return shared.shareMeaning(e.row.english, p.english); });
+        return [alike.length ? "raume writes it " + alike.map(function (e) { return e.plain; }).join(" or ") : "not in raume's tables"];
+      }
+      // A homograph (そば the noodles, そば beside) is the copy sharing a meaning.
+      var twin = twins.filter(function (e) { return shared.shareMeaning(e.row.english, p.english); })[0] || (twins.length === 1 ? twins[0] : null);
+      if (!twin) return ["meaning differs from raume's: " + twins.map(function (e) { return e.row.english; }).join(" / ")];
+      var out = [];
+      if (twin.plain !== plain) out.push("raume writes it " + twin.plain);
+      if (String(p.english).trim() !== twin.row.english) out.push("raume's English: " + twin.row.english);
+      if (foldRomaji(romaji) !== foldRomaji(twin.romaji)) out.push("raume's romaji: " + twin.romaji);
+      return out;
+    });
+  }
+
   // One flag per parsed row: already in the table, or earlier in the list.
   function duplicatesIn(tableId, parsedList) {
     var seen = {};
@@ -656,7 +706,7 @@ window.RaumeStudy.customVocab = (function () {
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,
     applyToDataset: applyToDataset,
-    addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, updateRow: updateRow,
+    addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, compareWithBuiltIn: compareWithBuiltIn, updateRow: updateRow,
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,

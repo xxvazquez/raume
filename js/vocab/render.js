@@ -294,7 +294,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // genericNote fills in for the rows verbNote leaves unexplained (する and
     // its compounds) -- without it "irregular verb" alone says nothing about
     // what that means. 来る overrides it with its own, more specific note.
-    irregular: { badge: '変格', reading: 'へんかく', label: 'irregular verb', genericNote: "doesn't follow the u-verb / ru-verb rules -- する becomes します, not a predictable change, so its forms are memorized" }
+    irregular: { badge: '変格', reading: 'へんかく', label: 'irregular verb', genericNote: "doesn't follow the u-verb / ru-verb rules -- する becomes します, not a predictable change, so its forms are memorised" }
   };
   function verbBadge(row) {
     var meta = VERB_CLASS_META[row.verbClass];

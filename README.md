@@ -779,6 +779,7 @@ build step. Everything hangs off one global, `window.RaumeStudy`.
 npm run validate                    # every JS file parses + the vocab data is well-formed
 npm install && npm test             # jsdom smoke test of the whole page + service-worker test
 node scripts/smoke-test.js games    # one area only: reference | flashcards | games
+node scripts/check-import.js my.tsv # a word list vs raume's own rows, before importing it
 npm run generate:vocab-ids          # give new vocab rows their permanent ids
 ```
 

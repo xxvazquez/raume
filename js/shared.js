@@ -48,6 +48,17 @@ window.RaumeStudy.shared = (function () {
   function englishHtml(s) {
     return escapeHtml(String(s || "")).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>');
   }
+  // Kana compared by sound: katakana as hiragana (a romaji keyboard types
+  // hiragana), spaces and punctuation left out.
+  function foldKana(s) {
+    return foldScript(s).replace(/[・、。,.!?！？〜~]/g, "");
+  }
+  // Only the script and spacing: 〜本 (a counter) and お大事に。 (a
+  // sentence) stay apart from 本 and お大事に.
+  function foldScript(s) {
+    return String(s == null ? "" : s).replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+      .replace(/[\s\u3000]/g, "");
+  }
   function shareMeaning(a, b) {
     var mine = meaningsOf(a);
     return meaningsOf(b).some(function (m) { return mine.indexOf(m) !== -1; });
@@ -760,5 +771,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

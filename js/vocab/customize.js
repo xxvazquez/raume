@@ -293,10 +293,10 @@ window.RaumeStudy.customize = (function () {
     return chromeHtml("Import a list", {
       info: infoButtonHtml("import", cvInfoImportOpen, "Import format"),
       infoPanel: infoPanelHtml("import", cvInfoImportOpen,
-        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again.</p>')
+        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated or romanised differently from raume’s own rows are listed too.</p>')
     }) +
       '<div class="cv-card">' + targetButton("import", "Into table") +
-      '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,eggplant&#10;食(た)べ物(もの),tabemono,food&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
+      '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,aubergine&#10;食(た)べ物(もの),tabemono,food&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
       '<div class="cv-add-actions">' +
       '<label class="cv-file-btn">Choose a .csv / .txt file…<input type="file" class="cv-import-file" accept=".csv,.txt,text/csv,text/plain"></label>' +
       '<button type="button" class="cv-btn cv-import-btn">Import</button></div>' + flashHtml("import") + "</div>";
@@ -847,6 +847,11 @@ window.RaumeStudy.customize = (function () {
     var ta = host.querySelector(".cv-import-text");
     if (!ta) return;
     var res = cv().parseImport(ta.value);
+    // Every word that parsed, checked against raume's own rows: a class
+    // table's copy should match them (spelling, English, romaji).
+    var differ = cv().compareWithBuiltIn(res.rows).map(function (notes, i) {
+      return notes.length ? { raw: res.rows[i].raw, reason: notes.join("; ") } : null;
+    }).filter(Boolean);
     var tableId = targetId("import");
     cvTarget.import = tableId;
     var dupe = cv().duplicatesIn(tableId, res.rows);
@@ -869,7 +874,7 @@ window.RaumeStudy.customize = (function () {
         known.forEach(function (r) { filedRaw[r.raw] = true; });
         res.skipped = res.skipped.filter(function (s) { return !(s.dupe && filedRaw[s.raw]); });
       }
-      cvFlash = { scope: "import", added: added, filed: filed, skipped: res.skipped };
+      cvFlash = { scope: "import", added: added, filed: filed, skipped: res.skipped, differ: differ };
       // Leave only the rows that need fixing in the box (not the ones the
       // table already has).
       if (added || filed || res.skipped.some(function (s) { return s.dupe; })) {
@@ -889,6 +894,11 @@ window.RaumeStudy.customize = (function () {
     if (sk.length) {
       out += '<p class="cv-skip-head">' + sk.length + (sk.length === 1 ? " row skipped:" : " rows skipped:") + "</p><ul class=\"cv-skip-list\">" +
         sk.map(function (s) { return '<li><span class="cv-skip-reason">' + esc(s.reason) + '</span> <span class="cv-skip-raw">' + esc(s.raw) + "</span></li>"; }).join("") + "</ul>";
+    }
+    var df = cvFlash.differ || [];
+    if (df.length) {
+      out += '<p class="cv-skip-head">' + df.length + (df.length === 1 ? " word doesn’t match raume’s tables:" : " words don’t match raume’s tables:") + '</p><ul class="cv-skip-list cv-differ-list">' +
+        df.map(function (s) { return '<li><span class="cv-skip-reason">' + esc(s.reason) + '</span> <span class="cv-skip-raw">' + esc(s.raw) + "</span></li>"; }).join("") + "</ul>";
     }
     return out + "</div>";
   }

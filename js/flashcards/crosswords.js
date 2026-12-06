@@ -171,11 +171,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var reading = String(entry.jpReading || "").replace(/^〜/, "").trim();
       if (reading.length < MIN_LEN || reading.length > MAX_LEN) return;
       if (!KANA_ONLY.test(reading)) return;
-      // One entry per word: the same word in two tables (雨 in Weather and
-      // a class table) plays once, but two words that only share a reading
-      // (切る, 着る) are both words -- a game that shows or plays the kana
-      // alone sorts them out itself (generate()).
-      var wordKey = reading + "|" + String(entry.jpPlain || "");
+      // One entry per word (vocab-index wordKey): the same word in two
+      // tables (雨 in Weather and a class table) plays once, but two words
+      // that only share a reading (切る, 着る) or a spelling (そば the
+      // noodles, そば beside) are both words -- a game that shows or plays
+      // the kana alone sorts them out itself (generate()).
+      var wordKey = entry.wordKey || reading + "|" + String(entry.jpPlain || "");
       if (seen[wordKey]) return;
       seen[wordKey] = true;
       var clue = String(entry.englishDisplay || "").split(" / ")[0].trim();

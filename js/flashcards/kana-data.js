@@ -57,7 +57,7 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   var WORD_ENGLISH = {
     "きって": "stamp", "がっこう": "school", "ざっし": "magazine", "きっぷ": "ticket",
     "けっこん": "marriage", "ちょっと": "a little", "いっぱい": "full, a lot", "しゅっぱつ": "departure",
-    "コップ": "cup, glass", "ベッド": "bed", "サッカー": "soccer", "マッチ": "match",
+    "コップ": "cup, glass", "ベッド": "bed", "サッカー": "football", "マッチ": "match",
     "スリッパ": "slippers", "バッグ": "bag", "チケット": "ticket", "ネックレス": "necklace",
     "コーヒー": "coffee", "ケーキ": "cake", "スーパー": "supermarket", "ノート": "notebook",
     "テーブル": "table", "ゲーム": "game", "ボールペン": "ballpoint pen", "パーティー": "party"

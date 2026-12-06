@@ -417,11 +417,14 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // One word in two tables (a class table repeats raume's own rows, with
     // the class's wording: "meal, cooked rice" beside "(cooked) rice, meal")
     // is still one word -- any meaning either copy gives is right on both.
+    // Copies match on what they say, not how they were typed: hiragana or
+    // katakana (えび, エビ), spaces, romaji spelling (kin iro, kin'iro).
+    var foldScript = window.RaumeStudy.shared.foldScript;
     var byWord = {};
     Object.keys(index).forEach(function (id) {
       var e = index[id];
       if (e.kanji || !e.jpPlain) return;
-      var key = e.jpPlain + "|" + String(e.romajiDisplay || "").trim().toLowerCase();
+      var key = foldScript(e.jpPlain) + "|" + foldScript(e.jpReading);
       (byWord[key] = byWord[key] || []).push(e);
     });
     // Copies are one word only when they share a meaning: そば the noodles
@@ -457,7 +460,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     Object.keys(index).forEach(function (id) {
       var e = index[id];
       e.wordKey = e.kanji || !e.jpPlain ? "#" + id
-        : String(e.jpReading || "").replace(/^〜/, "").trim() + "|" + e.jpPlain + (e.wordSense ? "#" + e.wordSense : "");
+        : foldScript(String(e.jpReading || "").replace(/^〜/, "")) + "|" + foldScript(e.jpPlain) + (e.wordSense ? "#" + e.wordSense : "");
     });
     var bySound = {};
     Object.keys(index).forEach(function (id) {
@@ -540,12 +543,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var s = String(input == null ? "" : input).trim();
     return /[a-z]/i.test(s) ? window.RaumeStudy.kanaRomaji.toKana(s.replace(/\s+/g, ""), true) : s;
   }
-  // Kana compared by sound: katakana as hiragana (a romaji keyboard types
-  // hiragana), spaces and punctuation left out.
-  function foldKana(s) {
-    return String(s == null ? "" : s).replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
-      .replace(/[\s\u3000・、。,.!?！？〜~]/g, "");
-  }
+  function foldKana(s) { return window.RaumeStudy.shared.foldKana(s); }
   function answerPlaceholderFor(direction) {
     if (isKanaTarget(direction)) return "Kana";
     return direction === "jp-en" || direction === "ro-en" ? "English" : "Romaji";

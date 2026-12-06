@@ -2623,6 +2623,15 @@ async function main() {
     check("...cells pasted from a spreadsheet split on their tabs, extra columns left out",
       tabbed.length === 1 && tabbed[0].romaji === "nasu" && tabbed[0].english === "eggplant, aubergine");
     check("...an English value with a comma survives intact", res.rows.some(r => r.english === "sushi, the rice dish"));
+    const twoReadings = cvNs.parseImport("九(きゅう / く)\tkyū / ku\tnine, 9").rows;
+    check("...two readings in one bracket are one word, not a verb pair", twoReadings.length === 1 && !twoReadings[0].verb
+      && twoReadings[0].segments[0].reading === "きゅう / く");
+    check("an imported word is checked against raume's own rows: missing, spelt, translated or romanised another way", (() => {
+      const notes = cvNs.compareWithBuiltIn(cvNs.parseImport(["エビ\tebi\tprawn, shrimp", "えび\tebi\tprawn, shrimp",
+        "トイレ\ttoire\ttoilet, restroom", "金(きん)色(いろ)\tkin iro\tgold", "ぴえろ\tpiero\tclown", "九(きゅう / く)\tkyū / ku\tnine, 9"].join("\n")).rows);
+      return notes[0].length === 0 && /raume writes it エビ/.test(notes[1]) && /English: toilet$/.test(notes[2])
+        && /romaji: kin'iro/.test(notes[3]) && /not in raume/.test(notes[4]) && notes[5].length === 0;
+    })());
     const withLessons = cvNs.parseImport("japanese\tromaji\tenglish\tlessons\n茄(な)子(す)\tnasu\teggplant\tL4 L2\n大(だい)根(こん)\tdaikon\tradish\t3").rows;
     check("...a fourth tab-separated column of lesson numbers files the word under them", withLessons.length === 2
       && withLessons[0].lessons.join() === "2,4" && withLessons[1].lessons.join() === "3" && !tabbed[0].lessons);
@@ -2686,6 +2695,22 @@ async function main() {
     czq(".cv-word-input").value = "茄(な)子(す), nasu, eggplant, aubergine";
     czq(".cv-edit-save").click();
     check("Save updates the word and goes back to its table", czScreen() === "wtable" && vegTable.rows.some(r => r.id === made.id && r.english === "eggplant, aubergine"));
+    check("Import lists the words that don't match raume's tables, and still adds them", (() => {
+      const before = cvNs.customRows().map(r => r.id);
+      czOpen();
+      czGo("words");
+      czGo("import");
+      czq(".cv-import-text").value = "えび\tebi\tprawn, shrimp\n金(きん)色(いろ)\tkin'iro\tgold";
+      czq(".cv-import-btn").click();
+      const list = czq(".cv-differ-list");
+      const added = cvNs.customRows().filter(r => before.indexOf(r.id) === -1);
+      const ok = !!list && list.children.length === 1 && /raume writes it エビ/.test(list.textContent) && added.length === 2;
+      cvNs.deleteRows(added.map(r => r.id));
+      return ok;
+    })());
+    czOpen();
+    czGo("words");
+    czGo("wtable", vegTable.id);
     const delBtn = () => document.querySelector('#customizePage .cv-del-row[data-row="' + made.id + '"]');
     check("deleting your own word happens at once with Undo (no sheet), and Undo puts it back under the same id", (() => {
       if (!delBtn()) return false;

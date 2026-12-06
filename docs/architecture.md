@@ -238,14 +238,21 @@ flowchart LR
   Customize's table sheet, multi-select (`customize.openTablesSheet`).
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
-  in two tables (a class table's copy) is one word in the Dashboard's counts
-  and charts. Copies are one word only when they share a meaning
+  in two tables (a class table's copy) is one word in the Dashboard's counts,
+  charts and game pools. Both halves go through `shared.foldScript`
+  (katakana as hiragana, no spaces), so えび and エビ, or romaji typed two
+  ways, still meet; punctuation and 〜 stay, so 〜本 and お大事に。 keep apart. Copies are one word only when they share a meaning
   (`shared.shareMeaning`: a comma-list meaning in common, brackets, "to",
   plurals and accents aside); a homograph (そば noodles / そば beside) gets a
   `wordSense` suffix on its key and keeps its own answers. Mastered is one rule for the tables' rows and rings, the
   Dashboard and the journey: `scheduling.masteredVocab(cards)` (the meaning
   card, else every card, in review with stability >= 21 days), extended to
   the word's copies in other tables.
+- **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
+  lists each parsed word that raume's tables lack, or write, translate or
+  romanise another way; Customize › Import shows it under the added count
+  (rows are still added), and `node scripts/check-import.js <file>` runs the
+  same check on an import file before it goes in (exit 1 on any difference).
 - **One word, one schedule.** Twins (active cards with the same `wordKey`
   and direction) share their FSRS fields, never `reps` (each copy's own
   review count: the sync guard and the Reviews total). A review copies its
@@ -957,6 +964,7 @@ npm run validate            # check every JS file parses + the vocab data is wel
 npm install && npm test     # render the page in jsdom and exercise it; runs the SW test too
 node scripts/smoke-test.js games   # just one area: reference | flashcards | games
 npm run generate:vocab-ids  # assign ids to any new vocab rows
+node scripts/check-import.js words.tsv   # an import file vs raume's own rows: missing, spelt, translated or romanised another way
 npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
