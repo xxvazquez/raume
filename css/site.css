@@ -1859,31 +1859,25 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .jr-sent:active { background-color: var(--row-press); }
 .jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
-.jr-jp { margin: 0; font: 400 19px/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
+.jr-jp { margin: 0; font: 400 var(--fs-jp)/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
 .jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
 /* The question: the teacher's line at the top of its card. */
 .jr-q { padding: 10px 16px 12px; }
-.jr-q-jp { margin: 0; font: 400 var(--fs-subhead)/1.9 var(--font-jp); color: var(--ink); }
+.jr-q-jp { margin: 0; font: 400 var(--fs-jp)/1.9 var(--font-jp); color: var(--ink); }
 .jr-q-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
-/* The field: a soft grey field like a message field, growing with what
-   I write (rows, set as I type); Add at its trailing edge. */
-.jr-write { display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px 8px 12px; }
-.jr-field {
-  flex: 1 1 0; width: 0; min-width: 0; min-height: 36px; margin: 0; padding: 6px 14px; box-sizing: border-box;
-  border: 0; border-radius: var(--radius-button); background: var(--group-ground); resize: none; appearance: none;
-  font: 400 var(--fs-subhead)/1.5 var(--font-jp); color: var(--ink); outline: none; box-shadow: none;
-}
-.jr-field:focus, .jr-field:focus-visible { outline: none; box-shadow: none; }
-.jr-field::placeholder { color: var(--faint); font-family: var(--font-ui); }
+/* The field: raume's in-row field (.cv-edit-input), growing with what
+   I write (rows, set as I type); Add at its trailing edge, as tall. */
+.jr-write { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 8px 16px; }
+.jr-field { flex: 1 1 0; width: 0; min-width: 0; min-height: 28px; margin: 0; box-sizing: border-box; resize: none; }
 .jr-send {
-  appearance: none; border: 0; position: relative; flex: none; min-height: 36px; cursor: pointer;
+  appearance: none; border: 0; position: relative; flex: none; height: 28px; cursor: pointer;
   transition: opacity var(--dur-press) var(--ease-standard);
 }
-.jr-send::after { content: ""; position: absolute; inset: -4px -3px; }
-.jr-send { width: 36px; border-radius: 50%; background: var(--tint); color: var(--paper); display: grid; place-items: center; }
+.jr-send::after { content: ""; position: absolute; inset: -8px; }
+.jr-send { width: 28px; border-radius: 50%; background: var(--tint); color: var(--paper); display: grid; place-items: center; }
 .jr-send:disabled { background: var(--group-ground); color: var(--faint); cursor: default; }
 .jr-send svg { display: block; }
 .jr-send:not(:disabled):active { opacity: .6; }
@@ -1902,7 +1896,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-words-head[aria-expanded="true"] .jr-chev { transform: rotate(90deg); }
 #jrWordsList[hidden] { display: none; }
 .jr-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: var(--row-h); padding: 8px var(--row-pad); box-sizing: border-box; }
-.jr-word-jp { font: 400 16px/1.9 var(--font-jp); color: var(--ink); }
+.jr-word-jp { font: 400 var(--fs-jp)/1.9 var(--font-jp); color: var(--ink); }
 .jr-word-en { flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st { margin-left: auto; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st.jr-new { color: var(--tint); font-weight: 500; }
@@ -2947,13 +2941,13 @@ body.tpick-open { overflow: hidden; }
 .cv-differ-what { color: var(--wrong-strong); }
 /* The text field inside a row: a table's Name, a word search's reading,
    a word's edit field. */
-.cv-edit-input, .fc-ws-note {
+.cv-edit-input, .fc-ws-note, .jr-field {
   -webkit-appearance: none; appearance: none; border: 0; border-radius: var(--radius-field);
   background: var(--field-fill); font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--ink);
   padding: 5px 8px;
 }
-.cv-edit-input::placeholder, .fc-ws-note::placeholder { color: var(--faint); }
-.cv-edit-input:focus, .fc-ws-note:focus { outline: 2px solid var(--section); outline-offset: 1px; }
+.cv-edit-input::placeholder, .fc-ws-note::placeholder, .jr-field::placeholder { color: var(--faint); }
+.cv-edit-input:focus, .fc-ws-note:focus, .jr-field:focus { outline: 2px solid var(--section); outline-offset: 1px; }
 
 /* --- Help page (#help) ------------------------------------------- */
 .page-help > * { max-width: var(--column-w); }
