@@ -460,7 +460,7 @@ window.RaumeStudy.flashcards.views = (function () {
 
   // The reference rows' known / tricky marks follow the cards: redrawn after
   // a review, a sync or a sign-in.
-  function refreshRowToggleButtons() {
+  function refreshRowMarks() {
     if (window.RaumeStudy.vocab.refreshKnownRows) window.RaumeStudy.vocab.refreshKnownRows();
   }
 
@@ -495,9 +495,9 @@ window.RaumeStudy.flashcards.views = (function () {
   });
 
   // Kept on the namespace root too, so dashboard.js (which redraws the
-  // "Words to Review" table) can refresh the row toggles without importing
+  // "Words to Review" table) can refresh the row marks without importing
   // this whole module.
-  window.RaumeStudy.flashcards.refreshRowToggleButtons = refreshRowToggleButtons;
+  window.RaumeStudy.flashcards.refreshRowMarks = refreshRowMarks;
 
   // Adds a batch of words from outside Practice (a lesson note's words,
   // js/notes.js) and refreshes everything that shows them.
@@ -509,12 +509,12 @@ window.RaumeStudy.flashcards.views = (function () {
     await addVocabs(vocabIds);
     await refreshData();
     invalidateInsights();
-    refreshRowToggleButtons();
+    refreshRowMarks();
     if (window.RaumeStudy.flashcards.getActiveTab() === "dashboard") rerender();
     return vocabIds.length;
   }
   return {
     renderSettings: renderSettings, renderHelp: renderHelp,
-    refreshRowToggleButtons: refreshRowToggleButtons, addWords: addWords, vocabState: vocabState
+    refreshRowMarks: refreshRowMarks, addWords: addWords, vocabState: vocabState
   };
 })();

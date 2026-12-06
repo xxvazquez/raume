@@ -43,7 +43,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var getPendingItems = dataOps.pendingItems;
   var renderDashboard = dashboard.renderDashboard, invalidateInsights = dashboard.invalidateInsights;
   var renderSettings = views.renderSettings, renderHelp = views.renderHelp;
-  var refreshRowToggleButtons = views.refreshRowToggleButtons;
+  var refreshRowMarks = views.refreshRowMarks;
 
   // -----------------------------------------------------------------------
   // App shell / tab routing
@@ -70,7 +70,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // Settings and Help are screens I visit, not places I switch between
   // -- they open like a pushed iOS screen (a Back button, their own title)
   // instead of being two more segments. Back returns to whichever of the
-  // five segments I came from.
+  // segments I came from.
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
   // is pushed too, from its Stats row. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
@@ -199,7 +199,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         }
         // A successful sign-in re-renders via onAuthChange once the session
         // lands; the sheet only has to go.
-        if (sheet) { setStoredMode(null); closeAuthSheet(); invalidateInsights(); refreshRowToggleButtons(); render(); }
+        if (sheet) { setStoredMode(null); closeAuthSheet(); invalidateInsights(); refreshRowMarks(); render(); }
       } catch (e) {
         authError = e.message || String(e);
         redraw();
@@ -319,7 +319,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       dataOps.seedGuestStarter(); // a first-time guest starts with Fruits added, not an empty deck
       invalidateInsights();
       render();
-      refreshRowToggleButtons(); // the vocabulary page's own "added" icons switch to this mode's cache too
+      refreshRowMarks(); // the reference rows' known / tricky marks switch to this mode's cache too
     });
     if (configured()) bindAuthForm();
   }
@@ -601,7 +601,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // back to the entry choice, which says what's missing -- only the "use
   // guest mode" preference is forgotten, never the guest's cards.)
   S.openAccount = function () {
-    if (isGuestMode()) { setStoredMode(null); invalidateInsights(); refreshRowToggleButtons(); }
+    if (isGuestMode()) { setStoredMode(null); invalidateInsights(); refreshRowMarks(); }
     render();
   };
   // Signing out never loses anything still queued (an offline review, a
@@ -720,7 +720,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     var uid = currentUser() ? currentUser().id : null;
     if (uid !== syncedUserId) { syncedUserId = uid; initialSyncDone = false; lastInitialSyncAttempt = 0; lastKanaSyncAttempt = 0; }
   });
-  onAuthChange(function () { wireCustomVocabRemote(); invalidateInsights(); render(); refreshRowToggleButtons(); updateAccountIndicator(); });
+  onAuthChange(function () { wireCustomVocabRemote(); invalidateInsights(); render(); refreshRowMarks(); updateAccountIndicator(); });
 
   // Vocabulary-page table icons: while signed in, a local pick is pushed to
   // the account (fetchAllFromServer pulls them back the other way on sign-in).
@@ -833,7 +833,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     loadKanaCache();
     initAuth();
     render();
-    refreshRowToggleButtons();
+    refreshRowMarks();
     updateAppBadge();
     requestAnimationFrame(function () { setTimeout(loadKanjiStrokes, 0); });
     setTimeout(loadKanjiStrokes, 1000);

@@ -1435,7 +1435,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       });
     });
     const views = fc && fc.views;
-    if (views && views.refreshRowToggleButtons) views.refreshRowToggleButtons();
+    if (views && views.refreshRowMarks) views.refreshRowMarks();
     const search = document.getElementById('tableSearch');
     if (search && search.value.trim()) search.dispatchEvent(new Event('input'));
   }
@@ -2161,9 +2161,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // Options › Level narrows results the same way; a typed token wins.
       const lvSet = lvTok ? [lvTok] : (document.body.dataset.jlptFilter || '').split(',').filter(Boolean);
       box.classList.toggle('has-value', Boolean(q));
-      // Shows each row's add-to-flashcards toggle (css/site.css) only while
-      // searching; its plus/check state is refreshed as the search starts,
-      // since nothing else keeps hidden rows' toggles current.
       const wasSearching = document.body.classList.contains('is-searching');
       document.body.classList.toggle('is-searching', Boolean(q));
       if (q && !wasSearching) {
@@ -3341,8 +3338,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (selftestToggle) {
       selftestToggle.addEventListener('change', function () { applySelftestMode(selftestToggle.checked); });
     }
-    // Tap anywhere on a row -- but not on one of its buttons (sort, hide,
-    // add-to-flashcards) -- to reveal or re-hide its blanked answer.
+    // Tap anywhere on a row -- but not on one of its buttons (sort, ⓘ,
+    // speaker) -- to reveal or re-hide its blanked answer.
     document.addEventListener('click', function (event) {
       if (!document.body.classList.contains('selftest-mode')) return;
       const t = event.target;

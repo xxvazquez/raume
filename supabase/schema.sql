@@ -136,10 +136,9 @@ alter table public.flashcard_settings add column if not exists kana_fsrs jsonb n
 -- Fuzz is on by default (it was off before 2026-11); existing rows keep their value.
 alter table public.flashcard_settings alter column fsrs_enable_fuzz set default true;
 
--- Whole tables paused as a unit ("Pause table" in Manage). A flat list of
--- vocabulary table ids -- an overlay, not a state on the cards: the cards keep
--- their own active/archived flag, this just holds the table out of review and
--- the Manage filters until it's resumed. Shape: ["1", "15", ...].
+-- Tables paused as a unit before Pause was retired (2026-12). The app reads
+-- it once, brings those tables back into review and empties it; nothing adds
+-- to it any more. Shape: ["1", "15", ...].
 alter table public.flashcard_settings add column if not exists paused_tables jsonb not null default '[]'::jsonb;
 
 -- Leeches the reader marked "Keep" on the dashboard (words forgotten many

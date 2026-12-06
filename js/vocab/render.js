@@ -1075,8 +1075,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // hiragana with the okurigana lighter, romaji beside, a speaker), how it's
   // written (its stroke order drawn, strokes, its radical) -- each card with
   // one ⓘ explainer on its header -- an example word with furigana, and the reader's words that
-  // use it (wordsWithKanji, folded away until asked for) -- and the same
-  // add-to-flashcards toggle a search result has (js/flashcards/views.js).
+  // use it (wordsWithKanji, folded away until asked for).
   function kanjiSheetHtml(vocabId) {
     var row = rawRow(vocabId);
     if (!row || row.type !== 'kanji') return '';

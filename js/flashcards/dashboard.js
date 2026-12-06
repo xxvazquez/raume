@@ -904,7 +904,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       id: "wtr", title: "Words to review", rows: rows, presort: false,
       controls: { print: true, viewMode: true }
     });
-    window.RaumeStudy.flashcards.refreshRowToggleButtons();
+    window.RaumeStudy.flashcards.refreshRowMarks();
     // Sync the just-drawn column checkmarks (and this table's cell aria-hidden)
     // to whatever columns are currently hidden globally.
     if (window.RaumeStudy.vocab.applyColVisibility) window.RaumeStudy.vocab.applyColVisibility();

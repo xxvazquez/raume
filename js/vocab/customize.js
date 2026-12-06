@@ -32,19 +32,6 @@ window.RaumeStudy.customize = (function () {
   var cvFlash = null;
   // One-shot: the skipped lines left in the import box after a partial import.
   var cvImportLeftover = null;
-  // Imported words that don't match raume's tables, by row id. Kept on the
-  // device so the list outlasts a reload until each word is fixed; an id
-  // whose row isn't loaded (yet) stays until it is.
-  var DIFFER_KEY = "raume-import-flags";
-  var cvDiffer = (function () {
-    try { var a = JSON.parse(localStorage.getItem(DIFFER_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
-  })();
-  function saveDiffer() {
-    try {
-      if (cvDiffer.length) localStorage.setItem(DIFFER_KEY, JSON.stringify(cvDiffer));
-      else localStorage.removeItem(DIFFER_KEY);
-    } catch (e) { /* private mode: the list lasts this visit */ }
-  }
   // Which table Add a word / Import put things in -- kept across renders.
   var cvTarget = { add: "", import: "" };
   // Set around a change made here, so the store's onChange doesn't re-render
@@ -306,64 +293,13 @@ window.RaumeStudy.customize = (function () {
     return chromeHtml("Import a list", {
       info: infoButtonHtml("import", cvInfoImportOpen, "Import format"),
       infoPanel: infoPanelHtml("import", cvInfoImportOpen,
-        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated or romanised differently from raume’s own rows go in, and are listed below with <b>Use raume’s</b> until they match.</p>')
+        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated or romanised differently from raume’s own rows are listed too.</p>')
     }) +
       '<div class="cv-card">' + targetButton("import", "Into table") +
       '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,aubergine&#10;食(た)べ物(もの),tabemono,food&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
       '<div class="cv-add-actions">' +
       '<label class="cv-file-btn">Choose a .csv / .txt file…<input type="file" class="cv-import-file" accept=".csv,.txt,text/csv,text/plain"></label>' +
-      '<button type="button" class="cv-btn cv-import-btn">Import</button></div>' + flashHtml("import") + "</div>" + differHtml();
-  }
-  // The flagged words still differing, checked afresh on every render: one
-  // fixed here or on its edit screen drops off the list.
-  function differRows() {
-    if (!cv() || !cvDiffer.length) return [];
-    var byId = {};
-    cv().customRows().forEach(function (r) { byId[r.id] = r; });
-    var rows = cvDiffer.map(function (id) { return byId[id]; }).filter(Boolean);
-    var notes = cv().compareWithBuiltIn(rows.map(function (r) {
-      return { segments: r.jp, romaji: r.romaji, english: r.english, verb: r.verb };
-    }));
-    var out = rows.map(function (r, i) { return { row: r, notes: notes[i] }; }).filter(function (d) { return d.notes.length; });
-    var still = out.map(function (d) { return d.row.id; });
-    var kept = cvDiffer.filter(function (id) { return !byId[id] || still.indexOf(id) !== -1; });
-    if (kept.length !== cvDiffer.length) { cvDiffer = kept; saveDiffer(); }
-    return out;
-  }
-  function differHtml() {
-    var list = differRows();
-    if (!list.length) return "";
-    var fixable = list.filter(function (d) { return d.notes.twin; }).length;
-    return '<h3 class="help-head">' + countLabel(list.length, "word doesn’t", "words don’t") + " match raume’s tables</h3>" +
-      '<ul class="help-card cv-owned-list cv-differ-list">' + list.map(function (d) {
-        var r = d.row;
-        return '<li class="cv-owned-row cv-differ-row">' +
-          '<button type="button" class="cv-owned-open" data-go="word" data-id="' + esc(r.id) + '">' +
-          '<span class="cv-owned-main"><span class="cv-owned-jp jpword" lang="ja">' + V().jpGroupedHtml(r.jp || [], { plain: true }) + "</span>" +
-          '<span class="cv-owned-ro">' + esc(r.romaji) + "</span></span>" +
-          '<span class="cv-owned-en"><span class="cv-differ-what">' + esc(d.notes.join("; ")) + "</span></span></button>" +
-          (d.notes.twin ? '<button type="button" class="list-action cv-use-raume" data-row="' + esc(r.id) + '">Use raume’s</button>' : "") +
-          // The chevron stays at the trailing edge, after Use raume's; it opens the word too.
-          '<button type="button" class="cv-differ-chev" data-go="word" data-id="' + esc(r.id) + '" tabindex="-1" aria-hidden="true">' + CHEV + "</button>" +
-          "</li>";
-      }).join("") +
-      (fixable > 1 ? '<li class="cv-owned-row cv-differ-all"><button type="button" class="list-action cv-use-raume-all">Use raume’s for all ' + fixable + "</button></li>" : "") +
-      "</ul>";
-  }
-  function useRaume(ids) {
-    var byId = {};
-    differRows().forEach(function (d) { byId[d.row.id] = d; });
-    quietly(function () {
-      ids.forEach(function (id) {
-        var d = byId[id];
-        if (!d || !d.notes.twin) return;
-        var fix = cv().builtInAsParsed(d.notes.twin);
-        // A verb keeps its own polite form when raume's row has none.
-        if (!fix.verb && d.row.verb) fix.verb = d.row.verb;
-        try { cv().updateRow(id, fix); } catch (e) { shared.failNotice("Couldn’t update that word", e); }
-      });
-    });
-    render();
+      '<button type="button" class="cv-btn cv-import-btn">Import</button></div>' + flashHtml("import") + "</div>";
   }
   function newTableHtml() {
     return chromeHtml("New table") +
@@ -386,8 +322,8 @@ window.RaumeStudy.customize = (function () {
     return '<ul class="help-card cv-owned-list">' + rows.map(function (r) {
       return '<li class="cv-owned-row">' +
         '<button type="button" class="cv-owned-open" data-go="word" data-id="' + esc(r.id) + '">' +
-        '<span class="cv-owned-main"><span class="cv-owned-jp jpword" lang="ja">' + V().jpGroupedHtml(r.jp || [], { plain: true }) +
-        (r.forms ? " / " + V().jpGroupedHtml(r.forms[1].jp || [], { plain: true }) : "") + "</span>" +
+        '<span class="cv-owned-main"><span class="cv-owned-jp jpword" lang="ja">' + V().jpSegmentsHtml(r.jp || [], false) +
+        (r.forms ? " / " + V().jpSegmentsHtml(r.forms[1].jp || [], false) : "") + "</span>" +
         '<span class="cv-owned-ro">' + esc(r.romaji + (r.forms ? " / " + r.forms[1].romaji : "")) + "</span></span>" +
         '<span class="cv-owned-en">' + esc(r.english) + "</span>" + CHEV + "</button>" +
         // What a swipe left presses (shared.swipeRows).
@@ -832,8 +768,8 @@ window.RaumeStudy.customize = (function () {
     if (p.error) { box.className = "cv-preview cv-preview-bad"; box.textContent = p.error; return; }
     box.className = "cv-preview";
     var verb = p.row.verb;
-    box.innerHTML = '<span class="jpword" lang="ja">' + V().jpGroupedHtml(p.row.segments, { plain: true }) +
-      (verb ? " / " + V().jpGroupedHtml(verb.jp, { plain: true }) : "") + "</span>" +
+    box.innerHTML = '<span lang="ja">' + V().jpSegmentsHtml(p.row.segments, false) +
+      (verb ? " / " + V().jpSegmentsHtml(verb.jp, false) : "") + "</span>" +
       '<span class="cv-preview-sep">·</span>' + esc(p.row.romaji + (verb ? " / " + verb.romaji : "")) +
       '<span class="cv-preview-sep">·</span>' + esc(p.row.english);
   }
@@ -913,7 +849,9 @@ window.RaumeStudy.customize = (function () {
     var res = cv().parseImport(ta.value);
     // Every word that parsed, checked against raume's own rows: a class
     // table's copy should match them (spelling, English, romaji).
-    var flagged = cv().compareWithBuiltIn(res.rows).map(function (notes) { return notes.length > 0; });
+    var differ = cv().compareWithBuiltIn(res.rows).map(function (notes, i) {
+      return notes.length ? { raw: res.rows[i].raw, reason: notes.join("; ") } : null;
+    }).filter(Boolean);
     var tableId = targetId("import");
     cvTarget.import = tableId;
     var dupe = cv().duplicatesIn(tableId, res.rows);
@@ -922,18 +860,12 @@ window.RaumeStudy.customize = (function () {
     res.rows.forEach(function (r, i) {
       if (dupe[i]) res.skipped.push({ line: r.line, raw: r.raw, reason: "already in this table", dupe: true });
     });
-    var knownFlagged = res.rows.filter(function (r, i) { return dupe[i] && flagged[i]; });
-    flagged = flagged.filter(function (f, i) { return !dupe[i]; });
     res.rows = res.rows.filter(function (r, i) { return !dupe[i]; });
     res.skipped.sort(function (a, b) { return a.line - b.line; });
     quietly(function () {
       var added = 0, filed = 0;
       if (res.rows.length) {
-        try {
-          var made = cv().addRows(tableId, res.rows);
-          added = made.length;
-          made.forEach(function (r, i) { if (flagged[i]) cvDiffer.push(r.id); });
-        }
+        try { added = cv().addRows(tableId, res.rows).length; }
         catch (err) { cvFlash = { scope: "import", error: err.message }; return; }
       }
       if (known.length) {
@@ -942,14 +874,7 @@ window.RaumeStudy.customize = (function () {
         known.forEach(function (r) { filedRaw[r.raw] = true; });
         res.skipped = res.skipped.filter(function (s) { return !(s.dupe && filedRaw[s.raw]); });
       }
-      // A word the table had already is listed too when it doesn't match.
-      var keyOf = function (r) { return segmentsToText(r.jp) + "|" + r.romaji; };
-      var knownKeys = knownFlagged.map(function (r) { return segmentsToText(r.segments) + "|" + r.romaji; });
-      cv().customRows().forEach(function (r) {
-        if (r.tableId === tableId && knownKeys.indexOf(keyOf(r)) !== -1 && cvDiffer.indexOf(r.id) === -1) cvDiffer.push(r.id);
-      });
-      saveDiffer();
-      cvFlash = { scope: "import", added: added, filed: filed, skipped: res.skipped };
+      cvFlash = { scope: "import", added: added, filed: filed, skipped: res.skipped, differ: differ };
       // Leave only the rows that need fixing in the box (not the ones the
       // table already has).
       if (added || filed || res.skipped.some(function (s) { return s.dupe; })) {
@@ -958,11 +883,6 @@ window.RaumeStudy.customize = (function () {
       pendingFocus = ".cv-import-text";
     });
     render(host);
-    var n = differRows().length;
-    if (n) {
-      shared.notice(countLabel(n, "word doesn’t", "words don’t") + " match raume’s tables",
-        "They’re in the table, listed under Import with what differs. Use raume’s fixes one to raume’s spelling, romaji and English; tap a word to edit it.");
-    }
   }
   function flashHtml(scope) {
     if (!cvFlash || cvFlash.scope !== scope) return "";
@@ -974,6 +894,11 @@ window.RaumeStudy.customize = (function () {
     if (sk.length) {
       out += '<p class="cv-skip-head">' + sk.length + (sk.length === 1 ? " row skipped:" : " rows skipped:") + "</p><ul class=\"cv-skip-list\">" +
         sk.map(function (s) { return '<li><span class="cv-skip-reason">' + esc(s.reason) + '</span> <span class="cv-skip-raw">' + esc(s.raw) + "</span></li>"; }).join("") + "</ul>";
+    }
+    var df = cvFlash.differ || [];
+    if (df.length) {
+      out += '<p class="cv-skip-head">' + df.length + (df.length === 1 ? " word doesn’t match raume’s tables:" : " words don’t match raume’s tables:") + '</p><ul class="cv-skip-list cv-differ-list">' +
+        df.map(function (s) { return '<li><span class="cv-skip-reason">' + esc(s.reason) + '</span> <span class="cv-skip-raw">' + esc(s.raw) + "</span></li>"; }).join("") + "</ul>";
     }
     return out + "</div>";
   }
@@ -1023,9 +948,6 @@ window.RaumeStudy.customize = (function () {
       if (t.closest(".cv-add-btn")) { addWord(host); return; }
       if (t.closest(".cv-new-btn")) { createTable(host); return; }
       if (t.closest(".cv-import-btn")) { runImport(host); return; }
-      var useOne = t.closest(".cv-use-raume");
-      if (useOne) { useRaume([useOne.dataset.row]); return; }
-      if (t.closest(".cv-use-raume-all")) { useRaume(cvDiffer.slice()); return; }
       var editSave = t.closest(".cv-edit-save");
       if (editSave) { saveEdit(host, editSave.dataset.row); return; }
       var delRow = t.closest(".cv-del-row");

@@ -2942,26 +2942,6 @@ body.tpick-open { overflow: hidden; }
 .cv-owned-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .cv-owned-ro { color: var(--faint); font-size: var(--fs-micro); }
 .cv-owned-en { grid-area: en; color: var(--muted); line-height: 1.35; }
-/* Import's words that don't match raume's tables: the row opens its edit
-   screen, Use raume's sits at its trailing edge. */
-.cv-differ-row { display: flex; align-items: center; }
-.cv-differ-row .cv-owned-open { flex: 1 1 auto; min-width: 0; padding-right: 8px; }
-.cv-differ-row > .list-action { flex: none; margin: 0; }
-.cv-differ-chev {
-  appearance: none; border: 0; background: transparent; cursor: pointer; flex: none;
-  align-self: stretch; display: flex; align-items: center; padding: 0 16px 0 4px; color: inherit;
-}
-/* One row, one highlight: the word and its chevron press together. */
-@media (hover: hover) {
-  .cv-differ-row .cv-owned-open:hover { background: transparent; }
-  .cv-differ-row:has(.cv-owned-open:hover, .cv-differ-chev:hover) { background: var(--row-hover); }
-}
-@media (hover: none) {
-  .cv-differ-row .cv-owned-open:active { background: transparent; }
-  .cv-differ-row:has(.cv-owned-open:active, .cv-differ-chev:active) { background: var(--row-hover); }
-}
-.cv-differ-all > .list-action { margin: 0; padding: 0 16px; }
-.cv-differ-what { color: var(--wrong-strong); }
 /* The text field inside a row: a table's Name, a word search's reading,
    a word's edit field. */
 .cv-edit-input, .fc-ws-note {
@@ -3487,61 +3467,60 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    js/vocab/render.js jpGroupedSegments groups consecutive kanji under one
    reading and tags each ruby with its counts; the arithmetic is here, in em,
    so it holds at every table's size: reading width - kanji width - room.
-   The kanji sheet's example words (js/vocab/render.js kanjiSheetHtml) and
-   Customize's word lists are set the same way.
+   The kanji sheet's example words (js/vocab/render.js kanjiSheetHtml) are
+   set the same way.
    The kanji and the reading share one grid cell, the reading lifted by its
    own height and given no width of its own, so it can't widen the box.
    Not an absolutely positioned <rt>: WebKit's ruby layout (iOS 27) stopped
    drawing those at all, and every reference table lost its furigana.
    Practice's games set theirs the same way (crosswords.js rubyHtml); where
    a game's furigana is 10px, --rt-w says so (below). */
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb {
   --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .58em);
   display: inline-grid; line-height: 1;
   margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb rb { grid-area: 1 / 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb rt.furigana {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb rb { grid-area: 1 / 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rb rt.furigana {
   display: block; grid-area: 1 / 1; align-self: start; width: 0;
   transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-1 { --rt: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-2 { --rt: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-3 { --rt: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-4 { --rt: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-5 { --rt: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-6 { --rt: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-7 { --rt: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-8 { --rt: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-9 { --rt: 9; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-10 { --rt: 10; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-11 { --rt: 11; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-12 { --rt: 12; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-1 { --kb: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-2 { --kb: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-3 { --kb: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-4 { --kb: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-5 { --kb: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-6 { --kb: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-7 { --kb: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-8 { --kb: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-0 { --rm: 0; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-1 { --rm: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-2 { --rm: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-3 { --rm: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-4 { --rm: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-5 { --rm: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-6 { --rm: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-7 { --rm: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-8 { --rm: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-x { --rm: 99; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-1 { --rt: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-2 { --rt: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-3 { --rt: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-4 { --rt: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-5 { --rt: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-6 { --rt: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-7 { --rt: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-8 { --rt: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-9 { --rt: 9; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-10 { --rt: 10; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-11 { --rt: 11; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rt-12 { --rt: 12; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-1 { --kb: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-2 { --kb: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-3 { --kb: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-4 { --kb: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-5 { --kb: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-6 { --kb: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-7 { --kb: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.kb-8 { --kb: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-0 { --rm: 0; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-1 { --rm: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-2 { --rm: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-3 { --rm: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-4 { --rm: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-5 { --rm: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-6 { --rm: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-7 { --rm: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-8 { --rm: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel) .jpword ruby.rm-x { --rm: 99; }
 /* A game line has no tables' tall line-height to float the reading in,
    so each kanji box keeps the reading's height above it, as native ruby
    did: the line grows, and nothing above (a count, the line before) is
    ever written over. */
 :is(.fc-tabpanel, .word-panel) .jpword ruby.rb { padding-top: calc(var(--rt-w) + 2px); }
 .fc-tabpanel :is(.fc-sb-tile, .fc-sb-whole, .fc-sp-line, .fc-vf-choice) ruby.rb { --rt-w: 10px; }
-#customizePage .jpword ruby.rb { --rt-w: 10px; }
 
 /* Romaji reveal: click (or tap) the Japanese word/sentence itself -- not
    hover, unlike the per-kana reading layer below (.kr) -- to see its romaji

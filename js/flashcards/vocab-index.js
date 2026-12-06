@@ -308,8 +308,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
             return '<span class="jpword">' + jpHtmlFn(f.jp) + "</span>";
           }).join('<span class="fc-jp-slash"> / </span>');
           entry.jpPlain = row.forms.map(function (f) { return jpPlainOf(f.jp); }).join(" / ");
-          // Only the review card's prompt gets a speaker button (the Manage
-          // list and "Missed today" tile above reuse jpHtml/jpInlineHtml as
+          // Only the review card's prompt gets a speaker button (the
+          // "Missed today" tile above reuses jpHtml/jpInlineHtml as
           // plain display). Both forms always show here, one line, slash-
           // separated like jpInlineHtml above -- deliberately NOT gated by
           // body.show-polite (that toggle is a Vocabulary-page-only
