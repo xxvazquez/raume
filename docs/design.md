@@ -1708,9 +1708,10 @@ Games and puzzles use it too: a finish, pause or round-break card's Play again /
 New puzzle / Resume / Next round, a game's Next, an empty state's action. A
 solved puzzle's finish card is the games' one, standing where the clue bar was
 over the solved grid.
-Anything beside it (Stats, Restart, End game, Try again, Show answer) is a
-plain word in the tint, 44px tall, as **Use without an account** is -- never
-a second row of small white rounded buttons.
+Anything beside it (Stats, Restart, End game, Try again, Show answer, the
+writing pad's too) is a quiet word in the tint, the same rule as **Forgot
+password?** under Sign in: `--fs-small`, 500, 44px tall -- never a second
+row of small white rounded buttons, and never as big as the action.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the
