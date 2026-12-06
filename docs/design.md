@@ -1294,14 +1294,14 @@ and Help.
   the app's segmented control, in the same toolbar row as on Lessons. The entry is the
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then one white card per question,
-  `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
-  with furigana, particles bold blue, English in grey, no label), my
-  sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
+  `--list-gap` apart: the question at the top (the Japanese 15px with
+  furigana, English in grey, no label), my sentences — Japanese 19px with 11px
+  furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
-  and last the field: raume's in-row field (`.cv-edit-input`, 13px,
-  growing a row at a time) and a 28px round tinted Add beside it
-  (↑, grey while empty). The toolbar's trailing end holds the
+  and last the field, like a message field: a `--group-ground` rounded rectangle
+  (18px radius, 17px Japanese, growing a row at a time) and a round tinted
+  Add (↑, grey while empty). The toolbar's trailing end holds the
   Notes reader's ⋯ menu: a "Questions a day" header over five ticked
   rows (1-5 questions). Words in
   this entry is one quiet grey disclosure row at the foot (count, chevron
