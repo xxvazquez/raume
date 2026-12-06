@@ -1855,9 +1855,10 @@ section tint (higher is faster) that draws itself, this run's dot popping
 last; then the primary Play again and a plain
 Stats under it. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
-the board: *Paused* (a small grey title, the clock large, "Round 2 of 3",
-the primary Resume, then plain Restart and End game; in Match just *Paused* at
-17px and the buttons, its header already showing the clock and round), the board's tiles hidden
+the board, kept small and lead-aligned since the toolbar already shows the
+count or clock: *Paused* at 17px, one grey line ("3 right so far",
+"Round 2 of 3"), then one row of the primary Resume and the quiet Restart
+and End game, the board's tiles hidden
 rather than dimmed so a stopped clock isn't study time; between rounds,
 "Round 1 of 3 done" with that round's time large, its misses and the split
 against my best on one grey line, "Your fastest round yet" in teal when it

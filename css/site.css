@@ -5832,10 +5832,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-game .fc-mt-done, .fc-xw-done { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
 /* A solved puzzle's card stands where the clue bar was, over the grid. */
 .fc-xw-done { margin: 0 0 16px; }
-/* The header already shows the stopped clock and the round, so Match's
-   pause card is the word and its buttons only. */
-.fc-mt-game .fc-mt-pause :is(.fc-mt-done-time, .fc-mt-done-meta) { display: none; }
-.fc-mt-game .fc-mt-pause .fc-mt-pause-title { margin-bottom: 10px; color: var(--ink); font-size: var(--fs-card-heading); font-weight: 600; }
 /* A round's (or game's) pairs under its card: the missed-words list with
    a mark in front -- an apricot ✕ for a pair I missed, a teal ✓ otherwise. */
 .fc-mt-review { margin-bottom: 8px; }
@@ -5889,7 +5885,12 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-pause-btn[hidden] { display: none; }
 .fc-mt-pause-btn:disabled { opacity: .35; cursor: default; }
 .fc-mt-paused > :not(.fc-mt-pause) { display: none; }
-.fc-mt-pause-title { margin: 0; color: var(--muted); font-size: var(--fs-small); }
+/* The pause card leads like every screen: the word, its line, then one
+   row of Resume and the quiet words. */
+.fc-mt-done.fc-mt-pause { align-items: flex-start; gap: 2px; }
+.fc-mt-pause-title { margin: 0; color: var(--ink); font: 600 var(--fs-card-heading)/1.3 var(--font-ui); }
+.fc-mt-pause .fc-mt-done-meta { margin: 0; }
+.fc-mt-pause .fc-mt-done-actions { justify-content: flex-start; align-items: center; margin-top: 12px; }
 .fc-mt-best-round { margin: -6px 0 12px; color: var(--right-strong); font-size: var(--fs-small); font-weight: 500; }
 .fc-mt-done-note { margin: -6px 0 12px; color: var(--faint); font-size: var(--fs-micro); }
 /* Match's finish card plays once, in order: the time counts up (JS), a

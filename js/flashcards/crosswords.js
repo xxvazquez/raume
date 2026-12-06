@@ -1049,22 +1049,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     return best ? best.splits : null;
   }
-  // The pause card and a stopped game's card share one look: the finish
-  // card's white panel, the time big, one quiet line, then the buttons.
-  function pauseCardHtml(big, line) {
+  // The pause card: the finish card's white panel, kept small -- the
+  // toolbar already shows the count or clock -- so it's the word, one
+  // quiet line, and Resume with Restart / End game beside it in one row.
+  function pauseCardHtml(line) {
     return '<div class="fc-mt-done fc-mt-pause" role="dialog" aria-label="Paused">' +
       '<p class="fc-mt-pause-title">Paused</p>' +
-      '<p class="fc-mt-done-time">' + esc(big) + "</p>" +
       (line ? '<p class="fc-mt-done-meta">' + esc(line) + "</p>" : "") +
-      '<div class="fc-mt-done-actions fc-mt-pause-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcPauseResume">Resume</button></div>' +
-      '<div class="fc-mt-done-actions"><button type="button" class="fc-btn" id="fcPauseRestart">Restart</button>' +
+      '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcPauseResume">Resume</button>' +
+      '<button type="button" class="fc-btn" id="fcPauseRestart">Restart</button>' +
       '<button type="button" class="fc-btn" id="fcPauseEnd">End game</button></div></div>';
   }
   // Pausing covers the board (no studying the tiles on a stopped clock)
   // and brings the card; Resume takes it away with the board as it was.
-  function showPauseCard(boardEl, big, line, handlers) {
+  function showPauseCard(boardEl, line, handlers) {
     boardEl.classList.add("fc-mt-paused");
-    boardEl.insertAdjacentHTML("beforeend", pauseCardHtml(big, line));
+    boardEl.insertAdjacentHTML("beforeend", pauseCardHtml(line));
     document.getElementById("fcPauseResume").addEventListener("click", handlers.resume);
     document.getElementById("fcPauseRestart").addEventListener("click", handlers.restart);
     document.getElementById("fcPauseEnd").addEventListener("click", handlers.end);
@@ -1109,7 +1109,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     sh.pause = function () {
       if (sh.done || pausedAt !== null || !boardEl.isConnected) return;
       pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(o.at() + 1, o.total) + " / " + o.total, o.score() + " right so far", {
+      showPauseCard(boardEl, o.score() + " right so far", {
         resume: function () {
           pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl);
           var fn = waiting; waiting = null;
@@ -1262,7 +1262,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       setPhase("paused");
       halt();
       select(null);
-      showPauseCard(boardEl, formatClock(elapsed()),
+      showPauseCard(boardEl,
         p.rounds.length > 1 ? "Round " + (round + 1) + " of " + p.rounds.length : "", {
         resume: function () { hidePauseCard(boardEl); setPhase("play"); run(); },
         restart: restart,
@@ -2602,7 +2602,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function pause() {
       if (done || pausedAt !== null || !boardEl.isConnected) return;
       pausedAt = Date.now();
-      showPauseCard(boardEl, Math.min(at + 1, total) + " / " + total, score + " right so far", {
+      showPauseCard(boardEl, score + " right so far", {
         resume: function () { pausedMs += Date.now() - pausedAt; pausedAt = null; hidePauseCard(boardEl); if (field) field.focus({ preventScroll: true }); },
         restart: restart,
         end: endEarly
