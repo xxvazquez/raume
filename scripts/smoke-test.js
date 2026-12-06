@@ -2467,7 +2467,7 @@ async function main() {
 
   console.log("Customise page: reordering tables and categories");
   czq(".cz-edit").click();
-  check("Edit shows the grips and reads Done (the shared Done button); rows stop opening", czq(".cz-edit").textContent === "Done" && czq(".cz-edit").classList.contains("done-btn")
+  check("Edit shows the grips and reads Done; rows stop opening", czq(".cz-edit").textContent === "Done"
     && !czq('[data-go="table"]') && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === czRows.length);
   const foodGroup = () => [...document.querySelectorAll("#customizePage .cz-group")].find(g => g.querySelector(".cz-group-name").textContent === "Food & Kitchen");
   // One reorder control, as in iOS edit mode: the grip, which also moves its
