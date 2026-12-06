@@ -175,11 +175,28 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       }
       // kg: one reading shared by several kanji (弁護士 over べんごし) --
       // css/site.css spreads it across the whole run on a review card.
-      return seg.kanji
-        ? '<ruby' + (seg.kanji.length > 1 ? ' class="kg"' : '') + '><rb class="jpmain">' + esc(seg.kanji) + '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>'
-        : plain(seg.text);
+      if (seg.kanji) return '<ruby' + (seg.kanji.length > 1 ? ' class="kg"' : '') + '><rb class="jpmain">' + esc(seg.kanji) + '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>';
+      // A set phrase stored as plain text (そうですか, いいですね, a class
+      // row) still shows its closing か / ね / よ as the particle it is.
+      var parts = finalParticles(seg.text || '');
+      return parts.length === 1 ? plain(seg.text) : parts.map(function (x) { return x.p ? jpSegments([x]) : plain(x.text); }).join('');
     }).join('');
   }
+  // Plain text → text and { p } pieces, each sentence-ending か / ね / よ
+  // after a です / ます form its own particle.
+  var FINAL_PARTICLE = /(です|ます|ません|でした|ました|ましょう|でしょう)([かねよ])(?=[。？！?!、\s]|$)/g;
+  function finalParticles(text) {
+    var out = [], last = 0, m;
+    FINAL_PARTICLE.lastIndex = 0;
+    while ((m = FINAL_PARTICLE.exec(text))) {
+      var at = m.index + m[1].length;
+      out.push({ text: text.slice(last, at) }, { p: m[2] });
+      last = at + 1;
+    }
+    out.push({ text: text.slice(last) });
+    return out.filter(function (x) { return x.p || x.text; });
+  }
+  vocab.finalParticles = finalParticles;
   // Reference furigana is set the way printed Japanese does, in word and
   // sentence tables alike: consecutive kanji share one reading (三十三歳 over
   // さんじゅうさんさい, not four squeezed ones), and the reading starts exactly

@@ -689,6 +689,12 @@ async function main() {
     const e = particleCells.map(td => td.querySelector(".particle")).find(p => p && p.textContent === "へ");
     return wa && wa.dataset.r === "wa" && e && e.dataset.r === "e";
   })());
+  check("a set phrase's closing か / ね shows as a particle, every sentence end in a run, and nothing else does", (() => {
+    const h = window.RaumeStudy.vocab.jpSegmentsHtml;
+    return /そうです<span class="particle"[^>]*>か<\/span>/.test(h([{ text: "そうですか" }]))
+      && (h([{ text: "そうですか。いいですね。" }]).match(/class="particle"/g) || []).length === 2
+      && !/particle/.test(h([{ text: "ありがとうございます" }])) && !/particle/.test(h([{ text: "かね" }]));
+  })());
 
   check("section toggle is a real <button> (native keyboard activation)", document.querySelector(".section-toggle").tagName === "BUTTON");
   check("controls are siblings of the toggle, not nested inside it", !document.querySelector(".section-toggle .print-one"));

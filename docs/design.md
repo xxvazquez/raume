@@ -124,6 +124,10 @@ and fixed glyphs keep their size, as iOS's do.
   chips. The sole exception is a **particle** (`.particle`,
   700 + `--particle` blue): a grammar signal that needs to jump out of a
   sentence at a glance, and colour alone wasn't enough against Japanese text.
+  It holds everywhere, with no exception -- tables, cards, games, the
+  Journal, written notes and print. A set phrase stored as plain text
+  (そうですか, いいですね, a class row) still shows its closing か / ね / よ
+  after a です / ます form as a particle (`render.js` `finalParticles`).
 - An **English → Japanese** (kana / kanji) card swaps the answer line for the
   writing pad: a row of 36px `--group-ground` squares, one per character (the one being written
   ringed in the section tone, finished ones filled in Japanese type), over
@@ -218,7 +222,7 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#D0D5DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
-| `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **bold** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark; flattens to bold-black in print |
+| `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **bold** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark and the same blue in print |
 | `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small rounded rectangle). `#B39DDB` / `#7FC79A` in dark |
 
 Functional roles, each one job — all muted:
@@ -1922,12 +1926,10 @@ filled; marked, every circle fills teal with
 the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's rounded chips, particle blue, always in
-one order (は が を に で へ と も の から まで より か). Here the particles are
-the content, not a cue inside a sentence, so every particle in the
-Sentences game (line, tiles, choices, why-line) sets at 500, not the tables'
-700: at 21-22px bold read heavy. Answered, under the
+one order (は が を に で へ と も の から まで より か), bold like every
+particle in raume. Answered, under the
 romaji and ▶, one grey line at `--game-note` names
-what each particle does there, the particle blue at 500 (は the topic ·
+what each particle does there, in the particle blue, bold (は the topic ·
 を what the verb acts on). **Verb form** draws the
 verb's blank as that circle made long — a rounded rectangle a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,

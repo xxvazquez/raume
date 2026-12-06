@@ -188,7 +188,7 @@ window.RaumeStudy.noteEditor = (function () {
   // ---------------------------------------------------------------------
   // Reading a written note
   // ---------------------------------------------------------------------
-  var KANJI = /[㐀-鿿豈-﫿々〆ヶ]/;
+  var KANA_KANJI = /[ぁ-ゖ㐀-鿿豈-﫿々〆ヶ]/;
   var JAPANESE = /[぀-ヿ㐀-鿿豈-﫿々〆ヶ]/;
   var SPEAKER_ICON = '<svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   // Furigana over the kanji of words raume knows, set in the text nodes of
@@ -197,13 +197,20 @@ window.RaumeStudy.noteEditor = (function () {
     var journal = window.RaumeStudy.journal;
     if (!journal || !journal.segments) return;
     var walker = el.ownerDocument.createTreeWalker(el, 4), texts = [], t;
-    while ((t = walker.nextNode())) if (KANJI.test(t.nodeValue) && !t.parentElement.closest("code, pre")) texts.push(t);
+    while ((t = walker.nextNode())) if (KANA_KANJI.test(t.nodeValue) && !t.parentElement.closest("code, pre")) texts.push(t);
+    var finals = window.RaumeStudy.vocab && window.RaumeStudy.vocab.finalParticles;
     texts.forEach(function (node) {
-      var segs = journal.segments(node.nodeValue);
-      if (!segs.some(function (s) { return s.kanji && s.reading; })) return;
+      var segs = [];
+      journal.segments(node.nodeValue).forEach(function (s) { segs.push.apply(segs, s.text && finals ? finals(s.text) : [s]); });
+      if (!segs.some(function (s) { return (s.kanji && s.reading) || s.p; })) return;
       var frag = el.ownerDocument.createDocumentFragment();
       segs.forEach(function (s) {
-        if (s.kanji && s.reading) {
+        if (s.p) {
+          var p = el.ownerDocument.createElement("span");
+          p.className = "particle";
+          p.textContent = s.p;
+          frag.appendChild(p);
+        } else if (s.kanji && s.reading) {
           var ruby = el.ownerDocument.createElement("ruby");
           ruby.appendChild(el.ownerDocument.createTextNode(s.kanji));
           var rt = el.ownerDocument.createElement("rt");

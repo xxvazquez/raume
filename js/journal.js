@@ -66,7 +66,8 @@ window.RaumeStudy.journal = (function () {
         return s.reading ? "<ruby>" + esc(s.kanji) + "<rt>" + esc(s.reading) + "</rt></ruby>"
           : '<span class="jr-noread">' + esc(s.kanji) + "</span>";
       }
-      return esc(s.text || "");
+      var finals = R.vocab && R.vocab.finalParticles;
+      return finals ? finals(s.text || "").map(function (x) { return x.p ? jpHtml([x]) : esc(x.text); }).join("") : esc(s.text || "");
     }).join("");
   }
   var PARTICLE_ROMAJI = { "は": "wa", "へ": "e", "を": "o" };
