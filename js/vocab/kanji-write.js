@@ -147,7 +147,8 @@ window.RaumeStudy.kanjiWrite = (function () {
     var status = finished
       ? '<div class="kw-finish" role="status"><p class="kw-finish-big">' + total + " / " + total + " strokes</p>" +
         '<p class="kw-finish-meta">' + (st.misses ? st.misses + (st.misses === 1 ? " miss" : " misses") : "Clean run — no misses") + "</p>" +
-        '<div class="kw-finish-actions"><button type="button" class="fc-btn kw-again">Again</button>' +
+        // Again is the one action on the last kanji, a quiet word beside Next.
+        '<div class="kw-finish-actions"><button type="button" class="fc-btn kw-again' + (nextKanjiId(st.vocabId) ? "" : " fc-btn-primary fc-btn-block") + '">Again</button>' +
         (nextKanjiId(st.vocabId) ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block kw-next">Next kanji</button>' : "") + "</div></div>"
       : '<p class="kw-status" aria-live="polite">Stroke ' + (st.i + 1) + " of " + total +
         (st.misses ? ' <span class="kw-misses">· ' + st.misses + (st.misses === 1 ? " miss" : " misses") + "</span>" : "") + "</p>";
