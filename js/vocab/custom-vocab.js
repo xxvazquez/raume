@@ -477,7 +477,7 @@ window.RaumeStudy.customVocab = (function () {
     return { byWord: byWord, bySound: bySound };
   }
   // raume's row as one of mine: its spelling, romaji and English, for
-  // Customize's "Use raume's" on a word that doesn't match.
+  // Customise's "Use raume's" on a word that doesn't match.
   function builtInAsParsed(r) {
     if (!r.forms) return { segments: r.jp, romaji: r.romaji, english: r.english };
     return { segments: r.forms[0].jp, romaji: r.forms[0].romaji, english: r.english,

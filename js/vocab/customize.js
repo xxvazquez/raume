@@ -1,4 +1,4 @@
-// The Customize page (RaumeStudy.customize) -- how the tables look and my
+// The Customise page (RaumeStudy.customize) -- how the tables look and my
 // own words, as iOS Settings lays such things out: one card of three rows
 // (Vocabulary tables, Kanji tables, My words), each a pushed screen with
 // "‹ back". Reached from the masthead (#customize); routing and show/hide
@@ -56,7 +56,7 @@ window.RaumeStudy.customize = (function () {
   // A table's word search -- kept while I'm on that table's screen.
   var wordQuery = "";
 
-  // Which disclosures were open on the old one-page Customize; nothing
+  // Which disclosures were open on the old one-page Customise; nothing
   // reads it any more.
   try { window.localStorage.removeItem("raume-customize-open-v1"); } catch (e) {}
 
@@ -152,9 +152,9 @@ window.RaumeStudy.customize = (function () {
   }
 
   // ---- screen chrome ------------------------------------------------------
-  // Every screen: "‹ back" (the root's leaves Customize), then its large
+  // Every screen: "‹ back" (the root's leaves Customise), then its large
   // title. `trailing` sits at the back row's trailing edge (Edit / Done).
-  var BACK_LABEL = { root: "Customize", words: "My words" };
+  var BACK_LABEL = { root: "Customise", words: "My words" };
   function backLabel() {
     var under = stack[stack.length - 2];
     if (under.v === "tables") return SECTION_LABEL[under.id] + " tables";
@@ -184,7 +184,7 @@ window.RaumeStudy.customize = (function () {
       n[V().sectionOf(t.category)]++;
       words += myRows(t).length;
     });
-    return chromeHtml("Customize") +
+    return chromeHtml("Customise") +
       '<div class="help-card set-card">' +
       pushRow("tables", "vocabulary", "Vocabulary tables", n.vocabulary) +
       pushRow("tables", "kanji", "Kanji tables", n.kanji) +
@@ -1109,7 +1109,7 @@ window.RaumeStudy.customize = (function () {
     document.addEventListener("pointerup", endDrag);
     document.addEventListener("pointercancel", endDrag);
     // A change from elsewhere (the table's ⋯ menu, a sync) redraws the
-    // screen I'm on -- only while Customize is showing.
+    // screen I'm on -- only while Customise is showing.
     function refresh() {
       if (selfMutating || !hostEl || document.body.dataset.activePage !== "customize") return;
       render(hostEl);
@@ -1152,7 +1152,7 @@ window.RaumeStudy.customize = (function () {
       pendingFocus = null;
     }
   }
-  // Opening Customize starts at its first screen.
+  // Opening Customise starts at its first screen.
   function open(host) {
     stack = [{ v: "root" }];
     editing = false;

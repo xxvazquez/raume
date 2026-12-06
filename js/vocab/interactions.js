@@ -216,7 +216,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
      Flashcards is its own page. Search is the one thing that reaches across
      section boundaries -- it reveals matches everywhere, then restores the
      active section when the query is cleared. */
-  // Help and Customize are screens I visit from where I am, not places of
+  // Help and Customise are screens I visit from where I am, not places of
   // their own: each opens like a pushed iOS screen -- "‹ Vocabulary" back
   // to where I was, scrolled as I left it, and that tab stays lit in the
   // nav. Going from one to the other keeps the one origin; reached by URL
@@ -264,7 +264,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   function markActiveNav(sectionName) {
     const shown = document.body.dataset.activePage;
-    // On Help or Customize, the tab I came from stays lit.
+    // On Help or Customise, the tab I came from stays lit.
     const from = UTILITY_PAGES[shown] ? (utilityFrom || UTILITY_HOME) : null;
     const page = from ? from.page : shown;
     if (from) sectionName = from.section;
@@ -294,7 +294,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
 
   // Re-sequence #vocabulary + the table directory to the current custom order
-  // (Customize page), then keep search's order snapshot in step. Cheap and
+  // (Customise page), then keep search's order snapshot in step. Cheap and
   // idempotent -- safe to call on every section entry and order change.
   function applyTableOrder() {
     if (vocab.reflowLayout) vocab.reflowLayout();
@@ -719,7 +719,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   // The reference (#vocabPage) plus four standalone pages that sit alongside
   // the nav sections -- Notes and Flashcards (nav tabs), and the masthead's
-  // Customize and Help utility screens. Exactly one is visible; `which` is 'vocab' |
+  // Customise and Help utility screens. Exactly one is visible; `which` is 'vocab' |
   // 'flashcards' | 'notes' | 'customize' | 'help'.
   // The kanji detail sheet (#kanjiSheet): tap -- or Enter on -- a tile in a
   // Kanji table to open it; a centred card on a wide screen, a bottom sheet
@@ -1466,7 +1466,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     window.scrollTo({ top: 0 });
   };
 
-  // The Customize page (rename / re-icon / reorder tables) -- a utility screen
+  // The Customise page (rename / re-icon / reorder tables) -- a utility screen
   // reached from the masthead gear, not a fourth nav item. js/vocab/customize.js
   // owns everything inside it.
   vocab.showCustomizePage = function (opts) {
@@ -1629,7 +1629,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
      under it), so nothing moves when it appears. The large title itself
      stays the screen's real heading; the bar is aria-hidden. Whichever
      page's h1 is on screen counts, so the reference sections, Practice and
-     its pushed screens, Customize and Help all get it. */
+     its pushed screens, Customise and Help all get it. */
   document.addEventListener('DOMContentLoaded', function () {
     const bar = document.getElementById('compactTitle');
     if (!bar || !window.matchMedia) return;
@@ -1683,7 +1683,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // restored verbatim when a search is cleared, since ranking reorders the
     // sections while a query is active.
     const vocabOrder = [...vocabHost.children];
-    // vocab.reflowLayout() (a Customize-page reorder) physically moves these
+    // vocab.reflowLayout() (a Customise-page reorder) physically moves these
     // same nodes, so re-take the snapshots afterwards or "clear search" would
     // snap the page back to the pre-reorder sequence.
     vocab.resyncLayoutSnapshot = function () {
@@ -2975,7 +2975,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     // The account menu (index.html #accountMenu): who I am and the sync
     // state (filled in by js/flashcards/bootstrap.js), Account, Support and
-    // Sign out -- plus, on a phone, Customize / Help (the pages the
+    // Sign out -- plus, on a phone, Customise / Help (the pages the
     // wider masthead's glyphs open), Practice settings while on Practice
     // (its title bar keeps no buttons there), and Appearance as a System / Light /
     // Dark switch that applies at once and leaves the menu open. Closes on
@@ -3073,7 +3073,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
 
     // Table personalisation: a chosen icon or custom name (from the section
-    // icon picker, or the Customize page) swaps in wherever that table shows --
+    // icon picker, or the Customise page) swaps in wherever that table shows --
     // its header and the "jump to a table" directory -- without a re-render.
     function shippedTitle(id) {
       const t = (window.RaumeStudy.data.vocabularyTables || []).filter(function (x) { return String(x.id) === String(id); })[0];
@@ -3140,7 +3140,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       vocab.openTableIconPicker(btn.dataset.iconFor, (menuBtn ? menuBtn.querySelector('.section-menu-btn') : btn) || btn);
     });
     // A table's icon and colour picker -- from its ⋯ menu here, and from
-    // Customize's Icon and colour row.
+    // Customise's Icon and colour row.
     vocab.openTableIconPicker = function (id, focusTarget) {
       if (!window.RaumeStudy.iconPicker) return;
       const tcu = window.RaumeStudy.tableCustom, vocabNs = window.RaumeStudy.vocab;

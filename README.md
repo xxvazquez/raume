@@ -204,11 +204,11 @@ dot on it means something is off its default.
 | **Table rings**     | A small ring on each Vocabulary table's row: known teal, tricky honey, learning pale teal, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
 | **Hide a row**      | Hold the row, then **Hide row**: the word leaves its tables and my flashcards, on every device. **Show all** brings it back, progress kept |
-| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Its words stay in my flashcards |
+| **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customise brings it back. Its words stay in my flashcards |
 | **Undo**            | Hiding or deleting shows **Undo** at the bottom for a few seconds                    |
 | **Icon names**      | Point at an icon-only button, or touch and hold it, to see its name                  |
 
-**Customize** (the sliders icon; on a phone, the account menu) is three
+**Customise** (the sliders icon; on a phone, the account menu) is three
 screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 
 |                      |                                                                                      |
@@ -322,7 +322,7 @@ The **account button** (the person icon; its dot is **teal** when synced,
 **amber** when something is waiting; on a phone only at a section's top, not
 on a screen with a back button) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
-**Sign out** — plus, on a phone, **Customize**, **Help** and
+**Sign out** — plus, on a phone, **Customise**, **Help** and
 **Appearance**. Sign out asks first if something hasn't synced.
 
 <sub>[↑ Contents](#contents)</sub>
@@ -475,7 +475,7 @@ Four segments — **Dashboard**, **Kana**, **Puzzles**, **Games** —
 with **Settings** and **Help** beside them on an iPad in portrait. With the
 sidebar, the sidebar's **Help** opens Practice's Help and **Practice
 settings** is in the account menu, as on a phone. Settings, Help, Awards and Stats slide in as pushed screens; each **‹**
-names where it returns. The masthead's Help and Customize open the same way
+names where it returns. The masthead's Help and Customise open the same way
 from any page.
 
 | Screen                  | What it does                                                                    |

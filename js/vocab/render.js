@@ -1220,7 +1220,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // A Kanji table has no screen of its own, so its Study lives here; a
     // Vocabulary table's is on its toolbar.
     if (controls.addTable && o.section !== 'vocabulary') menuItems.push('<button type="button" class="table-study-btn" role="menuitem">' + menuItemHtml(STUDY_ICON, 'Study') + '</button>');
-    // Hide the whole table from the reference pages -- Customize lists it
+    // Hide the whole table from the reference pages -- Customise lists it
     // with a Show button to bring it back.
     if (controls.addTable) menuItems.push('<button type="button" class="hide-table-btn" role="menuitem" data-hide-table="' + o.id + '">' + menuItemHtml(HIDE_TABLE_ICON, 'Hide table') + '</button>');
     // Only fold print into the menu when the menu already exists for other
@@ -1445,7 +1445,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
   var CHEVRON_ICON = window.RaumeStudy.shared.chevron("down");
   // Empty icon slot -- a quiet "+", "click to choose". A dashed square here read
-  // as an unchecked checkbox, worst as a column of them on the Customize page.
+  // as an unchecked checkbox, worst as a column of them on the Customise page.
   // Filled slots render the chosen icon (js/vocab/icons.js) or an uploaded
   // image instead.
   var EMPTY_ICON = '<svg class="si" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
@@ -1500,7 +1500,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return ic ? ic.groupColor(tableIconValue(id)) : '';
   }
   vocab.tableTile = tableTile;
-  // The name to show for a table: the reader's custom name (Customize page) if
+  // The name to show for a table: the reader's custom name (Customise page) if
   // they've set one, otherwise the name shipped in the dataset. Used everywhere
   // a table is labelled -- section header, table directory, Practice.
   function tableTitle(id, fallback) {
@@ -1537,7 +1537,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   }
   // Category names for a section, A-Z then shuffled by the reader's custom
-  // category order (Customize page). `section` may be omitted (no custom order).
+  // category order (Customise page). `section` may be omitted (no custom order).
   function orderedCategoryNames(names, section) {
     var sorted = names.slice().sort(function (a, b) { return a.localeCompare(b); });
     var tc = window.RaumeStudy.tableCustom;
@@ -1694,7 +1694,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (indexHost) { indexHost.innerHTML = renderTableIndex(vocabularyTables); lastIndexHtml = null; }
     // Every freshly rendered section starts .page-hidden. If the reader is
     // currently on a vocabulary section, re-run routing to reveal it again;
-    // if they're on Flashcards / Customize / Help, leave the rebuilt DOM
+    // if they're on Flashcards / Customise / Help, leave the rebuilt DOM
     // hidden -- normal routing reveals it when they navigate back.
     var active = document.body.dataset.activeSection;
     if (active && vocab.showSection) vocab.showSection(active, { fromRoute: true });
@@ -1709,11 +1709,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
 
   // Re-sequence the already-rendered #vocabulary headings/sections and rebuild
-  // the table directory to match the current custom order (Customize page).
+  // the table directory to match the current custom order (Customise page).
   // No re-render -- existing section nodes keep their expand/collapse state,
   // hidden rows, and sort. Called by interactions.js after an order change and
   // on section navigation.
-  // A table the reader hid (Customize / the table's ⋯ menu) drops out of
+  // A table the reader hid (Customise / the table's ⋯ menu) drops out of
   // the reference entirely: its section is marked .user-hidden and parked at
   // the very end of the page -- so it never sits between two visible rows
   // and breaks their shared rounded card -- a category whose tables are all

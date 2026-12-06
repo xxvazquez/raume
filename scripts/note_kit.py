@@ -23,7 +23,7 @@ Every note has the same shape, so lessons read alike side by side:
   what to fix. stack(..., check=False) skips one line on purpose.
 - A class note -- render(..., source="class") -- has no word
   lists: the lesson's words go in words(), and render() writes them to a
-  .csv beside the note for that class's vocabulary table (Customize ›
+  .csv beside the note for that class's vocabulary table (Customise ›
   Import a list). See words().
 
 Notes are Japanese and English only -- never Polish: class material that

@@ -1322,10 +1322,10 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       tcPushWaiting = false;
       var tc = window.RaumeStudy.tableCustom;
       try {
-        await withTimeout(saveTableCustomRemote(tc ? tc.getAll() : {}), "table customization sync");
+        await withTimeout(saveTableCustomRemote(tc ? tc.getAll() : {}), "table customisation sync");
         setTcDirty(false);
       } catch (e) {
-        console.warn("Flashcards: could not sync a table customization, will retry", e);
+        console.warn("Flashcards: could not sync a table customisation, will retry", e);
         setTcDirty(true);
       }
       notifySyncStateChange();

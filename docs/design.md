@@ -37,7 +37,7 @@ source for the system, and the sections below cover each part of it.
 
 **The one list.** Every inset-grouped list in raume -- the Vocabulary and
 Kanji homes, Settings, both Helps, the Puzzles / Games setups,
-Customize, Notes, the Dashboard's Stats link and every sheet -- is drawn
+Customise, Notes, the Dashboard's Stats link and every sheet -- is drawn
 from one set of tokens in `:root`, so a list anywhere matches every other:
 
 | Part                   | Token                                   | Value              |
@@ -57,7 +57,7 @@ trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
 `.list-action` for a word that acts inside a row (the tint at the row's
 size, no capsule). Older lists keep their own class names but draw
 every value from the same tokens. A content card (a Dashboard or Stats
-card, a Customize form card, the Kana tab's Study now card) keeps
+card, a Customise form card, the Kana tab's Study now card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
 inset, so every left edge lines up. A study activity's one centred card
 -- the review card, its wrap-up, Listening's card, a game's finish, ended,
@@ -542,7 +542,7 @@ carries furigana.
 
 One label, one style: a category name reads the same Title-Case-in-the-section-
 tone wherever it appears (a vocab heading, the *Jump to a table* list, the
-Customize page). Card titles are sentence case throughout Settings
+Customise page). Card titles are sentence case throughout Settings
 and Help.
 
 - **The reference pages are an iOS inset-grouped list.** One grey ground
@@ -561,7 +561,7 @@ and Help.
   `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9a82bc`
   purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
   `#d88a7a` coral, N5 Kanji `#b08f4c` amber). The tile key is
-  `data-tile` on the `.table-section` (and the Customize row), resolved in
+  `data-tile` on the `.table-section` (and the Customise row), resolved in
   `render.js` `tableTile()`: the reader's pick, else the category's, else — a
   table of my own — the hue of its icon's group (Food & drink green, Travel
   teal, Home & objects orange, Nature & weather blue, the rest slate). The
@@ -585,7 +585,7 @@ and Help.
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
   line. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
-  reference list and Customize's table rows. Never on a word being
+  reference list and Customise's table rows. Never on a word being
   answered — in Match a shared hue would be the answer.
   Surfaces stay white; no gradients, no pink. **List type scale** (phone and
   desktop): a category header is the one group header used everywhere --
@@ -594,7 +594,7 @@ and Help.
 - **On a wide desktop window the list is a centred `--column-w` (760px) column**
   (`.page-vocab`), not the full 1180px sheet — an inset list stays an inset
   list, closer to Apple's own measure than the 900px an earlier pass tried.
-  Every page shares that one column (Notes, Practice, Customize, Help), so
+  Every page shares that one column (Notes, Practice, Customise, Help), so
   switching tabs never moves the content's edges.
   900px still read as stranded on the left rather than centred: the sheet's
   own white edge is nearly invisible against the page past the masthead, so
@@ -603,7 +603,7 @@ and Help.
   one centred axis. Only kicks in above ~700px (a phone or a split-screen
   window never reaches the cap); the top bar stays full width.
   A header is always one step below the rows it labels, as in iOS / macOS lists.
-  The same voice runs through the rest of the app: Customize (the same tile rows under the
+  The same voice runs through the rest of the app: Customise (the same tile rows under the
   reference's category headers) and the Kana picker (each script's name is the grey
   header above one white card of rows). Card titles that carry a description
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
@@ -852,7 +852,7 @@ and Help.
     no border — never a grey tint), and *plain* (the Options sheet's **Expand
     all** / **Print…** rows and its trigger: tint text, no box, dim on hover/press
     instead of an underline).
-  - **Table picker** (`.cv-table-btn` → `.tpick`, Customize › Add a word /
+  - **Table picker** (`.cv-table-btn` → `.tpick`, Customise › Add a word /
     Import a list): a choice among up to a few hundred tables is never a native
     picker wheel (it can't be searched). It's a pop-up row in the field fill —
     the table's tile, its name, ⌃⌄ — opening a glass sheet (bottom sheet on a
@@ -1021,7 +1021,7 @@ and Help.
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
   (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
   selected one on the neutral `--tab-select` highlight in its section tint),
-  and Help, Customize, Appearance and Account as the same rows at its foot;
+  and Help, Customise, Appearance and Account as the same rows at its foot;
   the account menu opens just above the Account row. Masthead and `#siteNav`
   share the frame's first grid column, so the markup is the phone's; nothing
   sits above the pages, so the search bar pins at the very top
@@ -1032,29 +1032,29 @@ and Help.
   tab bar. On a window under 500px tall (an iPhone on its side) the tabs
   keep the iPad portrait row and they and the masthead scroll away instead of pinning — pinned, they and the search bar
   took a third of the height; the search bar still pins, at the very top. The four masthead controls — account, help,
-  customize, theme — are **bare 20px glyphs** in secondary grey inside 40px tap
+  customise, theme — are **bare 20px glyphs** in secondary grey inside 40px tap
   targets: no box, no outline. On a tablet (`hover: none`) each glyph gets a 10px
-  caption under it — Account / Help / Customize / the current theme — since a
+  caption under it — Account / Help / Customise / the current theme — since a
   tooltip can't explain it there. **On a phone (≤640px) the masthead is App
   Store style**: no wordmark row, the large screen title is the top of every
   screen, and one 34px round white account button (`--control-lift`, the sync
   dot on its corner) sits at the title row's trailing edge (the masthead is
   pinned over it; titles leave 48px for it). It belongs to a section's top
-  level: every pushed screen (a back row -- a table, Help, Customize,
+  level: every pushed screen (a back row -- a table, Help, Customise,
   Practice's Settings and Stats, a note) drops it, as iOS's navigation bar
   holds only back and the screen's own actions. It opens `#accountMenu`, a glass
   menu of words: who I am + sync state, Account (reads "Sign in" for a guest
   and opens the Sign In sheet over the current screen: the table sheet's
   Cancel · title head, one grey line, the form in a white card with a filled
   Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
-  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customize /
+  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customise /
   Help (Practice's own Help while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
   once, then — signed in — a separated **Sign out** row in the apricot
   `--wrong-strong`, iOS's destructive position at the bottom. Wider windows
   open the same menu under the account glyph, minus the rows their own glyphs
-  already are (`data-phone-only`: Customize, Help, Appearance). Because
+  already are (`data-phone-only`: Customise, Help, Appearance). Because
   the menu says who I am and holds Sign out, Practice has no "Signed in
   as…" line at any width. The button scrolls away with the title, as on iOS. **The rule app-wide: no
   unexplained icon-only control on touch.** The sticky bar's Tables / Options
@@ -1074,7 +1074,7 @@ and Help.
   moving straight on to the next glyph shows that one at once), and a finger
   holding it shows the same label above it, like the Large Content Viewer on
   an iOS tab bar — letting go then doesn't act. So every new icon-only
-  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Customize, Help) shows
+  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Customise, Help) shows
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
@@ -1111,12 +1111,12 @@ and Help.
   running study session hides the bar and gives the space back like the rest of the
   chrome. The table-index sheet (`z-index` 60) and its scrim (59) cover the bar.
 - **Large screen titles, and every screen's `<h1>`** — every screen names itself
-  with a real `<h1>` now (Flashcards, Customize, Help — named as the menu names it — and the
+  with a real `<h1>` now (Flashcards, Customise, Help — named as the menu names it — and the
   reference pages' `<h2 class="screen-title" id="screenTitle">` promoted to
   `<h1>`) — one entry point per screen for a screen reader, matched by the
   `hidden` attribute keeping the other screens' `<h1>`s out of the tree so only
   one is ever exposed at once. On a phone the screens that already had a title
-  (Flashcards, Customize, the masthead Help) set it at `--fs-large-title` (28px,
+  (Flashcards, Customise, the masthead Help) set it at `--fs-large-title` (28px,
   weight 600) instead of `--fs-page-title`; the reference pages' own `<h1>`,
   `showSection()` keeps in step with the active section (Vocabulary /
   Kanji), as an iOS large title names each tab's screen. On screen at
@@ -1130,7 +1130,7 @@ and Help.
   (`.compact-title`, 15px semibold, the search band's own glass so the two
   read as one header) — iOS navigation's collapsing title, on every screen
   with a large title (reference sections, Practice and its pushed screens,
-  Customize, Help). The bar's height is reserved for good on a phone
+  Customise, Help). The bar's height is reserved for good on a phone
   (`--compact-h`, which `--nav-h` follows), so the sticky search bar and a
   pinned table title stop under it and nothing moves when it appears; at
   the top it is clear and empty, and lets taps through; once shown it takes
@@ -1212,15 +1212,15 @@ and Help.
   the row downward without moving it. Checked by measuring every row
   (speaker, word and English first-line centres within 0.5px) at 375 /
   760 / 1200px, romaji shown and not.
-- **The Customize page** is iOS Settings: one white card of three › rows
+- **The Customise page** is iOS Settings: one white card of three › rows
   (Vocabulary tables, Kanji tables, My words, each with its count), each a
   pushed screen under a "‹ back" that names the screen below it, with its
-  own large title (`customize.js` keeps the stack; opening Customize starts
+  own large title (`customize.js` keeps the stack; opening Customise starts
   at the first screen, Back restores where the screen below was scrolled).
   Every piece is a shared rule -- `.set-card` / `.set-row`, the › row
   `.set-push` (label, a quiet `.set-value`, `.set-chev`), the tile rows of
   `.tpick-list`, `.help-head` group headers, `.cv-edit-input` fields --
-  nothing draws a Customize-only look.
+  nothing draws a Customise-only look.
   - **A section's tables**: the reference's own categories as grey group
     headers over cards of 44pt tile rows (tile · name · "Hidden" when hidden
     · ›), a hidden table's tile and name dimmed. **Edit** sits at the back
@@ -1420,7 +1420,7 @@ and Help.
   the English switch blur what they cover (5px, 55%), and a tap uncovers
   the whole item; reduced motion drops the fade. Non-lesson HTML is shown as its author made it,
   in a white rounded sheet (always light) sized to the note.
-- **Help and Customize** (the masthead's, reached from any page) open like a
+- **Help and Customise** (the masthead's, reached from any page) open like a
   pushed screen: a "‹ Vocabulary" back (`.utility-back`, named for the page
   I came from) above the large title, that page's tab still lit in the nav,
   Back returning me where I was scrolled. Going from one to the other keeps
@@ -1450,7 +1450,7 @@ and Help.
   I'm on Practice, and the account menu adds Practice settings.
 - **Flashcards is the one centred `--column-w` column** past phone width — title bar,
   tabs and every panel on the same edges (padding on
-  `#flashcardsPage`, so the inline-flex tabs line up too). Customize
+  `#flashcardsPage`, so the inline-flex tabs line up too). Customise
   and Help centre on the same column, so no page hugs
   the left edge of a wide window.
 - **The Dashboard** gets its own wider cap (900px). Uncapped, its tiles and
@@ -1583,7 +1583,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   grey).
   A header row: "My learning" (`--fs-page-title`) over a grey line naming
   the tables ("All my tables · each word counted once", one table's name, two
-  names, or "4 tables · …"); trailing, the table pop-up — Customize's
+  names, or "4 tables · …"); trailing, the table pop-up — Customise's
   `.cv-table-btn` (the table's tile or a list glyph, its name or "3
   tables", ⌃⌄), white on `--control-lift` because it sits on the ground
   (it shares `.bar-capsule`'s rule, as Tables | Options), opening the table

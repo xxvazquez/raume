@@ -36,7 +36,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Kanji</span><span class="help-desc">A Kanji table’s ⋯ › Study does the same.</span></li>' +
       '<li><span class="help-term">Hide a word</span><span class="help-desc">Hold its row › Hide row: gone from the table and my flashcards. Show all brings it back, progress kept.</span></li>' +
       '<li><span class="help-term">Nothing is deleted</span><span class="help-desc">Scheduling and review history are kept for good.</span></li>' +
-      '<li><span class="help-term">My own words</span><span class="help-desc">Add them in Customize › My words, then study them like any other.</span></li>' +
+      '<li><span class="help-term">My own words</span><span class="help-desc">Add them in Customise › My words, then study them like any other.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Reviewing</h3>' +
       '<ul class="help-rows help-card">' +

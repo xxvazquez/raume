@@ -673,7 +673,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // The masthead's account icon (index.html) is the only sign-in AND sync
   // indicator outside this page -- table renames and custom vocabulary sync
-  // from the reference/Customize pages, nowhere near the Flashcards sync
+  // from the reference/Customise pages, nowhere near the Flashcards sync
   // chip, so this is the only place a reader editing there would ever see
   // "that hasn't reached my account yet". interactions.js wires its click
   // before this file loads; this is just the state (colour + label), since
@@ -841,7 +841,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // Pure-logic hooks for scripts/smoke-test.js -- exposes nothing sensitive
   // (no network/auth/cache access), just lets answer-checking / vocab-index
-  // behavior be tested without a live Supabase project.
+  // behaviour be tested without a live Supabase project.
   S.__testHooks = {
     normalizeAnswer: vidx.normalizeAnswer, checkAnswer: vidx.checkAnswer, otherLanguageHint: vidx.otherLanguageHint, otherWordHint: vidx.otherWordHint,
     spellingHint: vidx.spellingHint, getVocabIndex: vidx.getVocabIndex, directionsForEntry: vidx.directionsForEntry,

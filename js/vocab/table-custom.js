@@ -48,7 +48,7 @@ window.RaumeStudy.tableCustom = (function () {
   function nameOf(id) { return entry(id).name || ""; }
   function colorOf(id) { return entry(id).color || ""; }
   function getAll() { return JSON.parse(JSON.stringify(load())); }
-  // Hidden from the reference pages entirely (Customize brings it back).
+  // Hidden from the reference pages entirely (Customise brings it back).
   // A hidden table's words keep their flashcards; hiding a word (below)
   // takes it out of study too.
   function isHidden(id) { return !!entry(id).hidden; }
@@ -73,7 +73,7 @@ window.RaumeStudy.tableCustom = (function () {
   function setName(id, name) {
     setField(id, "name", typeof name === "string" ? name.trim().slice(0, 40) : "");
   }
-  // Drop every customisation for one table (the Customize page's per-row reset).
+  // Drop every customisation for one table (the Customise page's per-row reset).
   // Order lives under a separate key, so a table keeps its custom position;
   // hidden survives too -- Reset is about name/icon/colour, and un-hiding has
   // its own control.
@@ -103,7 +103,7 @@ window.RaumeStudy.tableCustom = (function () {
 
   // ---- Running order -------------------------------------------------------
   // One reserved record, "__order", holds the custom sequence the reader set
-  // on the Customize page:
+  // on the Customise page:
   //   { tables: { [categoryName]: [tableId, ...] },
   //     categories: { [sectionName]: [categoryName, ...] } }
   // A list only names the items the reader has moved; anything unlisted keeps

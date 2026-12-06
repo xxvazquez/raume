@@ -12,7 +12,7 @@
 // no live project to test against here and needs manual verification instead.
 //
 // Three areas, each a fresh page: reference (the tables, search, Options,
-// Customize, Help), flashcards (guest mode, reviews, Dashboard,
+// Customise, Help), flashcards (guest mode, reviews, Dashboard,
 // Kana, Settings, Help) and games (Puzzles and Games, their stats).
 //   node scripts/smoke-test.js              all three, side by side
 //   node scripts/smoke-test.js games        just one (or several) areas
@@ -1375,7 +1375,7 @@ async function main() {
     const base = allCssRules.find(r => r.selectorText === ".screen-title");
     return !!t && t.tagName === "H1" && t.textContent === "Vocabulary" && !!base && base.style.display !== "none" && base.style.position === "absolute" && base.style.clip === "rect(0px, 0px, 0px, 0px)";
   })());
-  check("every other screen's own title is a real <h1> too (Practice, Customize, Help)", (() => {
+  check("every other screen's own title is a real <h1> too (Practice, Customise, Help)", (() => {
     const flashTitle = document.querySelector(".page-flashcards h1");
     return !!flashTitle && flashTitle.textContent === "Practice"
       && document.querySelector(".page-help h1").textContent === "Help";
@@ -1935,15 +1935,15 @@ async function main() {
   })());
 
   console.log("Phone account menu (one masthead button on a phone)");
-  check("on a phone every pushed screen drops the account button: a table, Help, Customize, Practice's Settings / Stats, a note", allCssRules.some(r => r.selectorText
+  check("on a phone every pushed screen drops the account button: a table, Help, Customise, Practice's Settings / Stats, a note", allCssRules.some(r => r.selectorText
     && r.selectorText.includes("body.table-screen .masthead")
     && r.selectorText.includes("body:has(.page:not([hidden]) > .fc-back")
     && r.selectorText.includes(".page-notes:not([hidden]) .notes-nav")
     && r.selectorText.includes(".page-customize:not([hidden]) > .cz-nav")
     && r.style.display === "none"));
   const acctMenu = document.getElementById("accountMenu");
-  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customize / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
-    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customize|Help|Report a Problem|Support raume"
+  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customise / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
+    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customise|Help|Report a Problem|Support raume"
     && ![...acctMenu.querySelectorAll("[data-menu-go]:not([data-menu-go=support])")].some(b => /›/.test(b.textContent))
     && acctMenu.querySelector('[data-menu-go="signout"]').hidden
     && acctMenu.querySelector('a[href="https://ko-fi.com/raume"]').rel === "noopener"
@@ -2371,26 +2371,26 @@ async function main() {
   window.dispatchEvent(new window.Event("afterprint"));
   check("no checkbox table-selection UI came back", !document.querySelector(".print-all, .print-selected, .table-pick"));
 
-  console.log("Customize page (tables, my words)");
+  console.log("Customise page (tables, my words)");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   const gear = document.getElementById("customizeToggle");
-  // Customize is pushed screens: each › row has data-go, each screen "‹ back".
+  // Customise is pushed screens: each › row has data-go, each screen "‹ back".
   const czq = s => document.querySelector("#customizePage " + s);
   const czGo = (go, id) => czq('[data-go="' + go + '"]' + (id != null ? '[data-id="' + id + '"]' : "")).click();
   const czBack = () => czq(".cz-back").click();
   const czScreen = () => document.getElementById("customizePage").dataset.screen;
-  // Open Customize afresh on its first screen, whatever is showing.
+  // Open Customise afresh on its first screen, whatever is showing.
   const czOpen = () => {
     if (document.body.dataset.activePage === "customize") window.RaumeStudy.customize.open(document.getElementById("customizePage"));
     else gear.click();
   };
-  check("the masthead has a Customize gear", !!gear);
-  check("the Customize page starts hidden", document.getElementById("customizePage").hidden === true);
+  check("the masthead has a Customise gear", !!gear);
+  check("the Customise page starts hidden", document.getElementById("customizePage").hidden === true);
   gear.click();
-  check("clicking the gear reveals the Customize page", document.getElementById("customizePage").hidden === false);
+  check("clicking the gear reveals the Customise page", document.getElementById("customizePage").hidden === false);
   check("...and hides the vocabulary view", document.getElementById("vocabPage").hidden === true);
-  check("its own title is a real <h1>", czq(".cz-intro h1").textContent === "Customize");
-  check("Customize opens like a pushed screen: \"‹ Vocabulary\" back, and the Vocabulary tab stays lit",
+  check("its own title is a real <h1>", czq(".cz-intro h1").textContent === "Customise");
+  check("Customise opens like a pushed screen: \"‹ Vocabulary\" back, and the Vocabulary tab stays lit",
     document.querySelector("#customizePage > .utility-back").textContent === "Vocabulary"
       && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
   check("it opens on one card of three › rows -- Vocabulary tables, Kanji tables, My words -- each with its count", (() => {
@@ -2401,13 +2401,13 @@ async function main() {
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
-  check("a section's tables screen: \"‹ Customize\" back, its title, Edit at the back row's end",
-    czq(".cz-back").textContent === "Customize" && czq(".cz-intro h1").textContent === "Kanji tables" && czq(".cz-nav .cz-edit").textContent === "Edit");
+  check("a section's tables screen: \"‹ Customise\" back, its title, Edit at the back row's end",
+    czq(".cz-back").textContent === "Customise" && czq(".cz-intro h1").textContent === "Kanji tables" && czq(".cz-nav .cz-edit").textContent === "Edit");
   czq(".cz-edit").click();
   check("Kanji (one category) has no category grip in Edit -- nothing to drag it against, its tables do",
     !czq(".cz-group-head .cz-drag-handle") && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === kanjiRows);
   czBack();
-  check("Back returns to Customize's first screen, and Edit doesn't carry over", czScreen() === "root");
+  check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
   check("the two sections list every one of the 58 tables", czRows.length + kanjiRows === 58);
@@ -2441,7 +2441,7 @@ async function main() {
   })());
   czBack();
 
-  console.log("Customize page: reordering tables and categories");
+  console.log("Customise page: reordering tables and categories");
   czq(".cz-edit").click();
   check("Edit shows the grips and reads Done; rows stop opening", czq(".cz-edit").textContent === "Done"
     && !czq('[data-go="table"]') && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === czRows.length);
@@ -2492,7 +2492,7 @@ async function main() {
     return secs[0] === "Cooking Ingredients" && secs[1] === "Drinks";
   })());
 
-  console.log("Customize page: drag-to-reorder");
+  console.log("Customise page: drag-to-reorder");
   check("every row's grip is a real button, labelled with its position", (() => {
     const handles = [...foodGroup().querySelectorAll(".cz-row .cz-drag-handle")];
     return handles.length === 10 && handles.every((h, i) => h.tagName === "BUTTON" && h.tabIndex === 0 && !h.hasAttribute("aria-hidden")
@@ -2589,7 +2589,7 @@ async function main() {
   })());
   document.getElementById("customizeToggle").click();
   czGo("tables", "vocabulary");
-  check("Customize lists it as hidden, its row saying so", (() => {
+  check("Customise lists it as hidden, its row saying so", (() => {
     const row = czq('.cz-row[data-table-id="' + hideId + '"]');
     return row.classList.contains("cz-row-hidden") && row.querySelector(".set-value").textContent === "Hidden";
   })());
@@ -2605,7 +2605,7 @@ async function main() {
     hideTc.setHidden(hideId, false);
     return ok && !hideTc.getAll()[hideId];
   })());
-  // Leaves the Customize page open, as the Custom vocabulary checks below expect.
+  // Leaves the Customise page open, as the Custom vocabulary checks below expect.
 
   console.log("Custom vocabulary (your own rows / tables)");
   const cvNs = window.RaumeStudy.customVocab;
@@ -2809,10 +2809,10 @@ async function main() {
   }
   czOpen();
   czGo("words");
-  check("My words: \"‹ Customize\", Add a word and Import a list as › rows, then Words I've added as a grey group header", (() => {
+  check("My words: \"‹ Customise\", Add a word and Import a list as › rows, then Words I've added as a grey group header", (() => {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")].map(r => r.firstChild.textContent);
     const h = [...document.querySelectorAll("#customizePage .help-head")].find(x => /Words I/.test(x.textContent));
-    return czq(".cz-back").textContent === "Customize" && rows.join() === "Add a word,Import a list" && !!h;
+    return czq(".cz-back").textContent === "Customise" && rows.join() === "Add a word,Import a list" && !!h;
   })());
   check("...a guest sees no New table row (accounts only)", !czq('[data-go="new"]'));
   // Signed in (stub remote): a table just created becomes the target of

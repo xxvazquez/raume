@@ -54,7 +54,7 @@ Update **all** of these or `npm test` fails:
 Built-in vocabulary content lives only in Git. Both storage modes hold nothing
 but a reference to it (`vocab_id`) plus the user's own learning data — never a
 copy of row content. The **one exception is custom vocabulary** (words and
-tables the reader authors on the Customize page): that content has no home in
+tables the reader authors on the Customise page): that content has no home in
 Git, so it is stored — in `localStorage` for a guest, in Supabase for a signed-in
 account. See "Custom vocabulary" below.
 
@@ -133,7 +133,7 @@ flowchart LR
   otherwise): an icon/colour patches just that table's header and directory
   link; anything else (a name can re-sort the A–Z default) runs
   `applyTableOrder`, and `reflowLayout` only moves sections or rebuilds the
-  directory when the order or markup actually changed. Customize re-renders
+  directory when the order or markup actually changed. Customise re-renders
   only while it's on screen. Pushes to the account run one at a time and each
   sends the state as it is when it goes out (`saveTableCustomRemoteQueued`),
   so two quick edits can't land out of order and leave the account holding a
@@ -237,7 +237,7 @@ flowchart LR
   `readyToStudy`, `buildQueue` and `introducibleCount`; the Stats screen
   still reads everything. `studyScope()` drops a choice with nothing left in
   study, so a stale id reads as every table. The pick comes from
-  Customize's table sheet, multi-select (`customize.openTablesSheet`).
+  Customise's table sheet, multi-select (`customize.openTablesSheet`).
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,
@@ -252,7 +252,7 @@ flowchart LR
   the word's copies in other tables.
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
-  romanise another way. Customize › Import still adds those rows, then says
+  romanise another way. Customise › Import still adds those rows, then says
   so in a notice and lists them under Import with what differs. A row opens
   its edit screen, which says what differs and offers **Use raume's**
   (`customVocab.builtInAsParsed` through `updateRow`, id and progress kept:
@@ -542,7 +542,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
 `raume-kana-*`, `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customize table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-import-flags` — the imported words Customize › Import lists as not matching raume's tables (row ids; browser-local, dropped as each is fixed), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
+source / tables / script / size / sortBy / register / exercise; browser-local), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends; signed in, Trends count a year of `review_logs` instead, once a day), `raume-answer-kana` — `"1"` when Settings › Answers › Answer in kana is on (a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Answers › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App icon › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-import-flags` — the imported words Customise › Import lists as not matching raume's tables (row ids; browser-local, dropped as each is fixed), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-notes-study` — a lesson note's Romaji / English / Furigana / Quiz choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-rings-shown` — the date
 the Dashboard's rings last drew up from nothing (once a day; browser-local)), `raume-puzzle-runs` — every finished
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
@@ -769,7 +769,7 @@ js/
     custom-vocab.js      the reader's own rows / tables, merged into the dataset
     word-edits.js        the reader's edits to built-in words, patched onto the dataset
     kanji-write.js       the kanji sheet's Write it pad (stroke-order practice + judge)
-    customize.js         the Customize page
+    customize.js         the Customise page
     render.js            tables (rows built on open), nav, sorting
     interactions.js      routing, search, view modes, print, theme
   flashcards/            the Flashcards feature
@@ -892,7 +892,7 @@ Web Speech.
      real character/style list (never hardcoded — the id-to-character
      mapping lives in the compiled voice library, not anywhere source code
      can see it), picks a handful of "ノーマル" (Normal) styles, and
-     synthesizes the sample words in each. Download the `audio-preview`
+     synthesises the sample words in each. Download the `audio-preview`
      artifact: the clips plus a `PREVIEW_SPEAKERS.txt` naming which speaker
      id is which character, straight from the engine.
   2. Listen, then run again with mode `full` and the chosen `speaker_id`
@@ -1102,7 +1102,7 @@ fails, since it would silently read as ichidan in the UI.
 - The smoke test (`scripts/smoke-test.js`) is DOM-coupled — expect to update its
   assertions when the markup changes on purpose, and add coverage for new
   behaviour. It runs in three areas, each on a fresh page: **reference** (the
-  tables, search, Options, Customize, the Help page), **flashcards** (guest
+  tables, search, Options, Customise, the Help page), **flashcards** (guest
   mode, reviews, Dashboard, Kana, Settings, Flashcards Help) and
   **games** (Puzzles, Games, their stats). With no area named it runs all three
   as parallel processes; `--serial` runs them in one page, in order. A new
