@@ -476,6 +476,13 @@ window.RaumeStudy.customVocab = (function () {
     });
     return { byWord: byWord, bySound: bySound };
   }
+  // raume's row as one of mine: its spelling, romaji and English, for
+  // Customize's "Use raume's" on a word that doesn't match.
+  function builtInAsParsed(r) {
+    if (!r.forms) return { segments: r.jp, romaji: r.romaji, english: r.english };
+    return { segments: r.forms[0].jp, romaji: r.forms[0].romaji, english: r.english,
+      verb: { jp: r.forms[1].jp, romaji: r.forms[1].romaji, verbClass: r.verbClass } };
+  }
   function compareWithBuiltIn(parsedList) {
     var shared = window.RaumeStudy.shared, ix = builtInIndex();
     return (parsedList || []).map(function (p) {
@@ -485,15 +492,18 @@ window.RaumeStudy.customVocab = (function () {
       var twins = ix.byWord[wordKey(p.segments, p.romaji)] || [];
       if (!twins.length) {
         var alike = (ix.bySound[shared.foldScript(readingOf(p.segments))] || []).filter(function (e) { return shared.shareMeaning(e.row.english, p.english); });
-        return [alike.length ? "raume writes it " + alike.map(function (e) { return e.plain; }).join(" or ") : "not in raume's tables"];
+        var miss = [alike.length ? "raume writes it " + alike.map(function (e) { return e.plain; }).join(" or ") : "not in raume’s tables"];
+        if (alike.length === 1) miss.twin = alike[0].row;
+        return miss;
       }
       // A homograph (そば the noodles, そば beside) is the copy sharing a meaning.
       var twin = twins.filter(function (e) { return shared.shareMeaning(e.row.english, p.english); })[0] || (twins.length === 1 ? twins[0] : null);
-      if (!twin) return ["meaning differs from raume's: " + twins.map(function (e) { return e.row.english; }).join(" / ")];
+      if (!twin) return ["meaning differs from raume’s: " + twins.map(function (e) { return e.row.english; }).join(" or ")];
       var out = [];
+      out.twin = twin.row;
       if (twin.plain !== plain) out.push("raume writes it " + twin.plain);
-      if (String(p.english).trim() !== twin.row.english) out.push("raume's English: " + twin.row.english);
-      if (foldRomaji(romaji) !== foldRomaji(twin.romaji)) out.push("raume's romaji: " + twin.romaji);
+      if (String(p.english).trim() !== twin.row.english) out.push("raume’s English: " + twin.row.english);
+      if (foldRomaji(romaji) !== foldRomaji(twin.romaji)) out.push("raume’s romaji: " + twin.romaji);
       return out;
     });
   }
@@ -706,7 +716,7 @@ window.RaumeStudy.customVocab = (function () {
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,
     applyToDataset: applyToDataset,
-    addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, compareWithBuiltIn: compareWithBuiltIn, updateRow: updateRow,
+    addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, compareWithBuiltIn: compareWithBuiltIn, builtInAsParsed: builtInAsParsed, updateRow: updateRow,
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,

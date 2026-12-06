@@ -2715,19 +2715,39 @@ async function main() {
     czq(".cv-word-input").value = "茄(な)子(す), nasu, eggplant, aubergine";
     czq(".cv-edit-save").click();
     check("Save updates the word and goes back to its table", czScreen() === "wtable" && vegTable.rows.some(r => r.id === made.id && r.english === "eggplant, aubergine"));
-    check("Import lists the words that don't match raume's tables, and still adds them", (() => {
+    {
       const before = cvNs.customRows().map(r => r.id);
       czOpen();
       czGo("words");
       czGo("import");
-      czq(".cv-import-text").value = "えび\tebi\tprawn, shrimp\n金(きん)色(いろ)\tkin'iro\tgold";
+      czq(".cv-import-text").value = "えび\tebi\tprawn, shrimp\nトイレ\ttoire\ttoilet, restroom\n金(きん)色(いろ)\tkin'iro\tgold";
       czq(".cv-import-btn").click();
-      const list = czq(".cv-differ-list");
       const added = cvNs.customRows().filter(r => before.indexOf(r.id) === -1);
-      const ok = !!list && list.children.length === 1 && /raume writes it エビ/.test(list.textContent) && added.length === 2;
+      const sheet = document.querySelector(".ios-confirm");
+      check("Import adds every word but tells me in a notice which don't match raume's tables, and keeps the list on the device", added.length === 3
+        && !!sheet && /2 words don’t match raume’s tables/.test(sheet.textContent)
+        && JSON.parse(window.localStorage.getItem("raume-import-flags") || "[]").length === 2);
+      if (sheet) document.getElementById("iosConfirmCancel").click();
+      const list = () => czq(".cv-differ-list");
+      check("...and lists them under Import, each saying what differs, with Use raume's, and Use raume's for all",
+        !!list() && list().querySelectorAll(".cv-differ-row").length === 2 && /raume writes it エビ/.test(list().textContent)
+        && /raume’s English: toilet/.test(list().textContent) && !!czq(".cv-use-raume-all"));
+      const ebi = added.find(r => r.romaji === "ebi");
+      czq('.cv-use-raume[data-row="' + ebi.id + '"]').click();
+      check("...Use raume's gives the word raume's spelling, keeps it, and takes it off the list",
+        cvNs.customRows().find(r => r.id === ebi.id).jp.map(x => x.text).join("") === "エビ"
+        && list().querySelectorAll(".cv-differ-row").length === 1);
+      const toilet = added.find(r => r.romaji === "toire");
+      czq('.cv-differ-row [data-go="word"][data-id="' + toilet.id + '"]').click();
+      check("...a flagged word opens its edit screen, and saving raume's wording clears the list", (() => {
+        if (czScreen() !== "word") return false;
+        czq(".cv-word-input").value = "トイレ, toire, toilet";
+        czq(".cv-edit-save").click();
+        if (czScreen() !== "import") czBack();
+        return czScreen() === "import" && !list() && !window.localStorage.getItem("raume-import-flags");
+      })());
       cvNs.deleteRows(added.map(r => r.id));
-      return ok;
-    })());
+    }
     czOpen();
     czGo("words");
     czGo("wtable", vegTable.id);
