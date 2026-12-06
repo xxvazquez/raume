@@ -154,7 +154,7 @@ window.RaumeStudy.customize = (function () {
   // ---- screen chrome ------------------------------------------------------
   // Every screen: "‹ back" (the root's leaves Customise), then its large
   // title. `trailing` sits at the back row's trailing edge (Edit / Done).
-  var BACK_LABEL = { root: "Customise", words: "My words" };
+  var BACK_LABEL = { root: "Customise", words: "My words", "import": "Import a list" };
   function backLabel() {
     var under = stack[stack.length - 2];
     if (under.v === "tables") return SECTION_LABEL[under.id] + " tables";
@@ -358,7 +358,7 @@ window.RaumeStudy.customize = (function () {
     differRows().forEach(function (d) { if (d.row.id === id) hit = d; });
     return hit;
   }
-  function useRaume(ids) {
+  function useRaume(ids, then) {
     var byId = {};
     differRows().forEach(function (d) { byId[d.row.id] = d; });
     quietly(function () {
@@ -371,7 +371,7 @@ window.RaumeStudy.customize = (function () {
         try { cv().updateRow(id, fix); } catch (e) { shared.failNotice("Couldn’t update that word", e); }
       });
     });
-    render();
+    (then || render)();
   }
   function newTableHtml() {
     return chromeHtml("New table") +
@@ -1036,7 +1036,7 @@ window.RaumeStudy.customize = (function () {
       if (t.closest(".cv-new-btn")) { createTable(host); return; }
       if (t.closest(".cv-import-btn")) { runImport(host); return; }
       var useOne = t.closest(".cv-use-raume");
-      if (useOne) { useRaume([useOne.dataset.row]); pop(); return; }
+      if (useOne) { useRaume([useOne.dataset.row], pop); return; }
       if (t.closest(".cv-use-raume-all")) { useRaume(cvDiffer.slice()); return; }
       if (t.closest(".cv-keep-mine")) { cvDiffer = []; saveDiffer(); render(host); return; }
       var editSave = t.closest(".cv-edit-save");

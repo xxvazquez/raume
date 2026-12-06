@@ -2740,8 +2740,8 @@ async function main() {
         && /raume’s English: toilet/.test(list().textContent) && /Use raume’s for 2 words/.test((czq(".cv-use-raume-all.set-action") || {}).textContent) && !!czq(".cv-keep-mine.set-action"));
       const ebi = added.find(r => r.romaji === "ebi");
       czq('.cv-differ-list [data-go="word"][data-id="' + ebi.id + '"]').click();
-      check("...a flagged word's edit screen says what differs and offers Use raume's",
-        czScreen() === "word" && /raume writes it エビ/.test((czq(".cv-differ-foot") || {}).textContent) && !!czq(".cv-use-raume.set-action"));
+      check("...a flagged word's edit screen goes back to Import a list, says what differs and offers Use raume's",
+        czScreen() === "word" && /Import a list/.test(czq(".cz-back").textContent) && /raume writes it エビ/.test((czq(".cv-differ-foot") || {}).textContent) && !!czq(".cv-use-raume.set-action"));
       czq(".cv-use-raume").click();
       check("...Use raume's gives the word raume's spelling, keeps it, goes back and takes it off the list",
         czScreen() === "import" && cvNs.customRows().find(r => r.id === ebi.id).jp.map(x => x.text).join("") === "エビ"
