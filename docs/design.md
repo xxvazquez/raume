@@ -1949,10 +1949,14 @@ the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's rounded chips, particle blue, always in
 one order (は が を に で へ と も の から まで より か), bold like every
-particle in raume. Answered, under the
-romaji and ▶, one grey line at `--game-note` names
-what each particle does there, in the particle blue, bold (は the topic ·
-を what the verb acts on). **Verb form** draws the
+particle in raume. Answered, what each particle does there is captioned
+under its circle (`.fc-sp-role`, `--fs-micro` grey, centred) in a sentence
+of up to three blanks; its line is taller from the start (line-height 2.8,
+`.fc-sp-roomy`) so the caption sits inside its own line box, clear of the
+furigana below, and answering moves nothing. When two captions would meet
+or one would pass the line's edge -- or past three blanks -- one grey line
+at `--game-note` under the romaji and ▶ names them instead, in the particle
+blue, bold (は the topic · を what the verb acts on). **Verb form** draws the
 verb's blank as that circle made long — a rounded rectangle a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
 **always in the same places**: present on top, past below, the negative on

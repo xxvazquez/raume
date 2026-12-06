@@ -696,7 +696,9 @@ or both; **Exercise** picks how:
   left to right. Only grammar particles and a question's closing か are blanks, never
   よ / ね / な. Where both は and が are natural, either is right. Once checked,
   each square holds the right particle in teal, a wrong pick struck through
-  in apricot beside it, and one grey line says what each particle does there.
+  in apricot beside it, and what each particle does there sits in grey under
+  its square (one line under the choices when there are more than three, or
+  they don't fit).
 - *Verb form* — the verb is a blank; pick its form from four, always in the
   same places and labelled: now on top, past below, don't on the right. The
   stem stays in ink and only the tinted ending changes; the English decides.

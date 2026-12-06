@@ -1843,6 +1843,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var queue, at, score, missed, retried, placed, locked;
     var total = p.questions.length, prog = progressLine([total]);
     var V = window.RaumeStudy.vocab;
+    var CAPTION_MAX = 3, captioned = false;
     var particles = state.exercise === "particles", verbform = state.exercise === "verbform", meaning = state.exercise === "meaning", exercise = state.exercise;
     // Particles: `filled` holds each blank's choice (null while empty).
     var filled;
@@ -1883,24 +1884,48 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // A 。 after the circle holds on to it: a line never starts with it.
         var after = segs[k + 1], punct = after && after.text ? (after.text.match(LEADING_PUNCT) || [""])[0] : "";
         held = punct;
+        var role = marked && cur.word.blanks.length <= CAPTION_MAX ? PARTICLE_WHY[blankRole(cur, b).why] : "";
         var btn = '<button type="button" class="' + cls + '" data-b="' + b + '" aria-label="' +
-          (marked ? "Blank " + (b + 1) + ": " + shown + (ok ? "" : got ? ", not " + got : ", the answer") : got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
+          (marked ? "Blank " + (b + 1) + ": " + shown + (ok ? "" : got ? ", not " + got : ", the answer") + (role ? ", " + role : "") : got ? "Blank " + (b + 1) + ": " + got : "Blank " + (b + 1) + ", empty") + '"' + (marked ? " disabled" : "") + ">" +
           (marked && !ok && got ? '<s class="fc-sp-was">' + esc(got) + "</s>" : "") +
-          '<span class="fc-sp-got">' + esc(shown || "") + "</span></button>";
+          '<span class="fc-sp-got">' + esc(shown || "") + "</span>" +
+          (role ? '<span class="fc-sp-role" aria-hidden="true">' + esc(role) + "</span>" : "") + "</button>";
         out.push(punct ? '<span class="fc-sp-tail">' + btn + esc(punct) + "</span>" : btn);
       });
       flush();
       return phraseWrap(out.join(""));
     }
+    // Once marked, a sentence of up to CAPTION_MAX blanks captions each
+    // circle with what its particle does, in the room its line kept for
+    // it from the start (.fc-sp-roomy) -- so nothing moves. Two captions
+    // that would meet, or one past the line's edge, fall back to the one
+    // line under the choices (particleWhyHtml).
     function drawBlanks(marked) {
-      boardEl.querySelector(".fc-sp-line").innerHTML = blankLineHtml(q(), marked);
+      var line = boardEl.querySelector(".fc-sp-line");
+      line.innerHTML = blankLineHtml(q(), marked);
+      captioned = false;
+      var caps = line.querySelectorAll(".fc-sp-role");
+      if (!caps.length) return;
+      // offset* ignore the circles' pop-in scale; the line is their offsetParent.
+      var boxes = Array.prototype.map.call(caps, function (c) {
+        var b = c.parentNode, w = c.offsetWidth, mid = b.offsetLeft + b.offsetWidth / 2;
+        return { top: b.offsetTop, left: mid - w / 2, right: mid + w / 2 };
+      });
+      var fits = boxes.every(function (x, k) {
+        return x.left >= 0 && x.right <= line.clientWidth && boxes.slice(k + 1).every(function (y) {
+          return y.top !== x.top || y.left >= x.right + 6 || y.right <= x.left - 6;
+        });
+      });
+      if (fits) captioned = true;
+      else Array.prototype.forEach.call(caps, function (c) { c.remove(); });
     }
     function renderParticles(cur) {
       filled = cur.word.blanks.map(function () { return null; });
+      captioned = false;
       boardEl.innerHTML =
         '<div class="fc-ls-card fc-sb-card">' +
         '<p class="fc-sb-clue">' + esc(cur.word.clue) + "</p>" +
-        '<p class="fc-sp-line jpword" lang="ja" aria-label="The sentence, with its particles blank">' + blankLineHtml(cur, false) + "</p></div>" +
+        '<p class="fc-sp-line jpword' + (cur.word.blanks.length <= CAPTION_MAX ? " fc-sp-roomy" : "") + '" lang="ja" aria-label="The sentence, with its particles blank">' + blankLineHtml(cur, false) + "</p></div>" +
         '<div class="fc-sp-choices" role="group" aria-label="Particles">' + cur.choices.map(function (c) {
           return '<button type="button" class="fc-sb-tile fc-sp-choice" data-p="' + esc(c) + '" lang="ja">' + esc(c) + "</button>";
         }).join("") + "</div>" +
@@ -2082,14 +2107,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     // The romaji and ▶ under the sentence (Meaning's card has had its ▶
     // from the start).
-    // Particles' one line on why: each blank's particle and what it does.
+    // What blank b's particle does: the particle the circle shows (mine
+    // where it was right, a は / が blank's `alt` included, else the
+    // sentence's own) and its PARTICLE_WHY line, or none.
+    function blankRole(cur, b) {
+      var seg = cur.word.jp[cur.word.blanks[b]], p = particleOk(seg, filled[b]) ? filled[b] : seg.p;
+      return { p: p, why: p === seg.p ? seg.why : seg.altWhy };
+    }
+    // Particles' one line on why, when the roles aren't captioned under
+    // their circles: each blank's particle and what it does.
     function particleWhyHtml(cur) {
+      if (captioned) return "";
       var seen = {}, parts = [];
       cur.word.blanks.forEach(function (i, b) {
-        // The particle the circle shows: mine where it was right (a は / が
-        // blank's `alt` included), else the sentence's own.
-        var seg = cur.word.jp[i], p = particleOk(seg, filled[b]) ? filled[b] : seg.p;
-        var why = p === seg.p ? seg.why : seg.altWhy, what = PARTICLE_WHY[why], key = p + why;
+        var r = blankRole(cur, b), p = r.p, what = PARTICLE_WHY[r.why], key = p + r.why;
         if (!what || seen[key]) return;
         seen[key] = true;
         parts.push('<span class="particle" lang="ja">' + esc(p) + "</span> " + esc(what));

@@ -6171,6 +6171,16 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sp-blank:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .fc-sp-blank.fc-sp-right { border-color: transparent; background: var(--right-soft); color: var(--right-strong); }
 .fc-sp-blank:disabled { cursor: default; }
+/* Particles, up to three blanks: once marked, what each particle does
+   sits under its circle in grey. The line is that much taller from the
+   start (.fc-sp-roomy: the caption stays inside its own line box, clear
+   of the furigana of the line below), so answering moves nothing. */
+.fc-sp-line { position: relative; }
+.fc-sp-line.fc-sp-roomy { line-height: 2.8; }
+.fc-sp-role {
+  position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%);
+  font: 400 var(--fs-micro)/1.2 var(--font-ui); color: var(--muted); white-space: nowrap; pointer-events: none;
+}
 /* A wrong pick inside its corrected blank, before the right particle:
    smaller, apricot, struck through -- in the line, so it never meets the
    furigana of the line below. */
