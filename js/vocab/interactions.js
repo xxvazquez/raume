@@ -1096,21 +1096,35 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Every built table follows the hidden words: on build, and whenever the
   // list changes (here, Show all, Undo, another device). Then whatever counts
   // the flashcards redraws.
-  function markHiddenRows(section) {
+  // A word hidden in one table is hidden in every table it's in (one
+  // wordKey, as Practice counts it), so its other copy never shows a row
+  // that Study would then skip.
+  function hiddenWordTest() {
+    const tc = window.RaumeStudy.tableCustom, fc = window.RaumeStudy.flashcards;
+    if (!tc) return function () { return false; };
+    if (!tc.hiddenWordIds().length) return function () { return false; };
+    const index = fc && fc.vocabIndex && fc.vocabIndex.getVocabIndex ? fc.vocabIndex.getVocabIndex() : null;
+    if (!index || !fc.scheduling) return function (id) { return tc.isWordHidden(id); };
+    const keys = fc.scheduling.hiddenWordKeys(index);
+    return function (id) { const e = index[id]; return !!keys[e ? e.wordKey : id]; };
+  }
+  function markHiddenRows(section, test) {
     const tc = window.RaumeStudy.tableCustom;
     if (!tc) return;
+    const isHidden = test || hiddenWordTest();
     let any = false;
     section.querySelectorAll('tbody tr[data-vocab-id]').forEach(function (tr) {
-      const on = tc.isWordHidden(tr.dataset.vocabId);
+      const on = isHidden(tr.dataset.vocabId);
       if (tr.classList.contains('row-hidden') !== on) { tr.classList.toggle('row-hidden', on); any = true; }
     });
     if (any || section.querySelector('tbody tr.row-hidden')) updateHiddenStatus(section);
     return any;
   }
-  if (vocab.onRowsBuilt) vocab.onRowsBuilt(markHiddenRows);
+  if (vocab.onRowsBuilt) vocab.onRowsBuilt(function (section) { markHiddenRows(section); });
   if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.onWordsChange(function () {
+    const test = hiddenWordTest();
     document.querySelectorAll('#vocabulary .table-section').forEach(function (sec) {
-      if (markHiddenRows(sec) && sec === screenSection && vocab.refreshTableScreen) vocab.refreshTableScreen();
+      if (markHiddenRows(sec, test) && sec === screenSection && vocab.refreshTableScreen) vocab.refreshTableScreen();
     });
     const fc = window.RaumeStudy.flashcards;
     if (fc && fc.dashboard && fc.dashboard.invalidateInsights) fc.dashboard.invalidateInsights();
@@ -2680,8 +2694,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.show-all-rows'))) {
         event.stopPropagation();
         const section = el.closest('.table-section');
-        const ids = [...section.querySelectorAll('tbody tr.row-hidden')].map(function (row) { return row.dataset.vocabId; });
-        if (window.RaumeStudy.tableCustom) window.RaumeStudy.tableCustom.setWordsHidden(ids, false);
+        // Every hidden id behind these rows -- a row may be hidden by its
+        // copy in another table.
+        const tc = window.RaumeStudy.tableCustom, fc = window.RaumeStudy.flashcards;
+        const index = fc && fc.vocabIndex && fc.vocabIndex.getVocabIndex ? fc.vocabIndex.getVocabIndex() : {};
+        const keyOf = function (id) { return index[id] ? index[id].wordKey : id; };
+        const keys = {};
+        section.querySelectorAll('tbody tr.row-hidden').forEach(function (row) { keys[keyOf(row.dataset.vocabId)] = true; });
+        if (tc) tc.setWordsHidden(tc.hiddenWordIds().filter(function (id) { return keys[keyOf(id)]; }), false);
       } else if ((el = t.closest('.sort-button'))) {
         event.stopPropagation();
         vocab.sortTableFromButton(el);

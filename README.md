@@ -203,7 +203,7 @@ dot on it means something is off its default.
 | **Study**           | On a table's screen: the words its filter and search show join my flashcards if they aren't in yet, and Practice opens on their due and new cards (all of them when nothing is due) |
 | **Table rings**     | A small ring on each Vocabulary table's row: known teal, tricky honey, learning pale teal, the rest grey. A hold gives the numbers ("9 of 18 known, 2 tricky") |
 | **Irregular words** | Exceptions (irregular verbs, 4 / 7 / 9) are written in red                           |
-| **Hide a row**      | Hold the row, then **Hide row**: the word leaves the table and my flashcards, on every device. **Show all** brings it back, progress kept |
+| **Hide a row**      | Hold the row, then **Hide row**: the word leaves its tables and my flashcards, on every device. **Show all** brings it back, progress kept |
 | **Hide a table**    | ⋯ › **Hide table** removes it from the pages, Tables list and search; its **Show** switch in Customize brings it back. Its words stay in my flashcards |
 | **Undo**            | Hiding or deleting shows **Undo** at the bottom for a few seconds                    |
 | **Icon names**      | Point at an icon-only button, or touch and hold it, to see its name                  |

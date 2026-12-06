@@ -2277,6 +2277,26 @@ async function main() {
   check("Show all restores the row, and forgets it was hidden", !firstRow.classList.contains("row-hidden")
     && !window.RaumeStudy.tableCustom.isWordHidden(firstRow.dataset.vocabId) && readLocalStorage("raume-hidden-words") === null);
   check("the status line hides again once nothing is hidden", drinksSectionManage.querySelector(".rows-hidden-status").hidden === true);
+  check("hiding a word hides its copy in another table too, and Show all there brings both back", (() => {
+    // Two rows in two tables made one word for the check (a class table's
+    // copy shares raume's row's wordKey the same way).
+    const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
+    const rowOf = id => document.querySelector('#vocabulary tbody tr[data-vocab-id="' + id + '"]');
+    const a = document.querySelector('#vocabulary .table-section[data-table="1"] tbody tr[data-vocab-id]').dataset.vocabId;
+    const b = document.querySelector('#vocabulary .table-section[data-table="2"] tbody tr[data-vocab-id]').dataset.vocabId;
+    const was = idx[b].wordKey;
+    idx[b].wordKey = idx[a].wordKey;
+    const tc = window.RaumeStudy.tableCustom;
+    try {
+      tc.setWordsHidden([a], true);
+      const both = rowOf(a).classList.contains("row-hidden") && rowOf(b).classList.contains("row-hidden");
+      rowOf(b).closest(".table-section").querySelector(".show-all-rows").click();
+      return both && !rowOf(a).classList.contains("row-hidden") && !rowOf(b).classList.contains("row-hidden")
+        && tc.hiddenWordIds().length === 0;
+    } finally {
+      idx[b].wordKey = was;
+    }
+  })());
 
   console.log("Removed controls stay removed");
   check("no print-all button", !document.querySelector(".print-all"));
@@ -3793,6 +3813,14 @@ async function main() {
   // another one to study.
   await window.RaumeStudy.flashcards.views.addWords([drinksSectionFc.querySelectorAll("tbody tr[data-vocab-id]")[1].dataset.vocabId]);
   await flush();
+  check("a note or the Journal can't add a hidden word -- it stays out until Show all", await (async () => {
+    const tc = window.RaumeStudy.tableCustom, id = drinksSectionFc.querySelectorAll("tbody tr[data-vocab-id]")[2].dataset.vocabId;
+    tc.setWordsHidden([id], true);
+    const n = await window.RaumeStudy.flashcards.views.addWords([id]);
+    const none = !Object.values(window.RaumeStudy.flashcards.store.getCache().cards).some(c => c.vocabId === id);
+    tc.setWordsHidden([id], false);
+    return n === 0 && none;
+  })());
   check("words and tables paused before Pause was retired come back into review once, overdue ones spread over the days ahead", await (async () => {
     const store = window.RaumeStudy.flashcards.store, c = store.getCache();
     const cards = Object.values(c.cards).filter(card => card.vocabId === addedWordId);

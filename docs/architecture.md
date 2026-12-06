@@ -209,10 +209,12 @@ flowchart LR
   (`views.js`) adds the words shown with `addWords` and starts a round. Hide
   row keeps a word out: `tableCustom` hidden words, a list of vocab ids in
   `raume-hidden-words` (a synced preference). `scheduling.hiddenWordKeys()`
-  turns them into `wordKey`s, so both copies of a word in two tables go;
+  turns them into `wordKey`s, so both copies of a word in two tables go --
+  both rows hide, and Show all in either table brings both back;
   `studyableCards()` skips them (queue, stats, leeches, the Dashboard) and the
   puzzle and game pools leave them out. The cards themselves are untouched, so
-  **Show all** brings a word back exactly where it was. Hiding a whole table
+  **Show all** brings a word back exactly where it was. `views.addWords`
+  (a note's or the Journal's Practice) skips a hidden word too. Hiding a whole table
   (`hidden` in table customisations) is only about browsing; its words stay
   in study.
 - **Pause, retired (2026-12).** Words paused one by one (`active: false`) and

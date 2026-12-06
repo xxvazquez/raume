@@ -502,6 +502,9 @@ window.RaumeStudy.flashcards.views = (function () {
   // Adds a batch of words from outside Practice (a lesson note's words,
   // js/notes.js) and refreshes everything that shows them.
   async function addWords(vocabIds) {
+    // A hidden word stays out until Show all, whoever asks (a note, the Journal).
+    var index = fc.vocabIndex.getVocabIndex(), hidden = fc.scheduling.hiddenWordKeys(index);
+    vocabIds = vocabIds.filter(function (id) { var e = index[id]; return !hidden[e ? e.wordKey : id]; });
     if (!hasActiveSession() || !vocabIds.length) return 0;
     await addVocabs(vocabIds);
     await refreshData();
