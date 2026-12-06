@@ -1037,7 +1037,7 @@ window.RaumeStudy.journal = (function () {
     return out;
   }
   function wordState(id) { return fc.vocabState ? fc.vocabState(id) : "none"; }
-  var STATE_LABEL = { none: "New", active: "In Practice", archived: "Paused" };
+  var STATE_LABEL = { none: "New", active: "In Practice" };
   function wordsHtml(d) {
     var words = entryWords(d);
     if (!words.length) return "";
