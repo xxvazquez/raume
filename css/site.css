@@ -6279,8 +6279,14 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* A Match tile centres its word with its reading as one group: as much
    room above the reading as under the word. */
 .fc-mt-jp { display: flex; align-items: center; }
-/* The kana a word links on: the section tint, in the word or its furigana. */
-:is(.fc-wc-chip, .fc-wc-chain) u { text-decoration: none; color: var(--section-strong); font-weight: 600; }
+/* The kana a word links on, in the word or its furigana: the "Starts
+   with" card's deep tint on a pastel wash, so the link reads at a glance
+   even as a kanji word's reading; a 1px margin keeps two marks side by
+   side (ごにん) apart. */
+:is(.fc-wc-chip, .fc-wc-chain) u {
+  text-decoration: none; color: var(--section-strong); font-weight: 600;
+  background: var(--section-soft); border-radius: 3px; padding: 0 1px; margin: 0 1px;
+}
 .fc-wc-chip-new { animation: fc-wc-in var(--dur-feedback) var(--ease-decel); }
 @keyframes fc-wc-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .fc-wc-need { position: relative; }

@@ -671,6 +671,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   picks the first word and the hints.
 - The trail's last chip is the word to follow, with its meaning; the card
   under it shows the kana to start with.
+- In every chip the kana it starts on and the kana it links on are tinted,
+  so the chain and its rules (きっさてん → て) show at a glance.
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ
   counts as its big kana, and a word ending in ん carries on from the kana
   before it (きっさてん → て).

@@ -1882,8 +1882,9 @@ game.").
 rounded rectangle before ⏸, and *Skip this link* first in ⋯. Typed, never tapped:
 the chain so far is a sideways-scrolling row of white chips
 (`--control-lift`, 14px corners) — the written form at 17px, kanji with
-their furigana, the kana it links on in the section tint, semibold
-(in the furigana when that's where it is) — the newest sliding in from the right. Under it a white card:
+their furigana, the kana it links on in `--section-strong`, semibold, on a
+`--section-soft` wash with 3px corners (in the furigana when that's where it
+is; 1px apart when two sit side by side) so the link reads at a glance — the newest sliding in from the right. Under it a white card:
 a quiet "Starts with", the kana at 44px in `--section-strong` (the word
 it comes from is the trail's last chip, so the card doesn't repeat it),
 and a bare ⓘ in its corner opening
