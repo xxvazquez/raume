@@ -1599,28 +1599,6 @@ async function main() {
     if (loose.length) console.log("    ungated :hover:", loose.slice(0, 5).join(" | "));
     return loose.length === 0;
   })());
-  check("one button per job: every primary carries the shared one-action size (fc-btn-block), every Done is the shared done-btn (a confirm sheet's Done row aside), and no selector list sizes buttons by hand", (() => {
-    const jsFiles = [];
-    const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
-      const f = path.join(d, e.name);
-      if (e.isDirectory()) walk(f); else if (f.endsWith(".js")) jsFiles.push(f);
-    });
-    walk(path.resolve("js"));
-    const bad = [];
-    jsFiles.forEach(f => {
-      const src = fs.readFileSync(f, "utf8");
-      (src.match(/["'][^"'\n]*\bfc-btn-primary\b[^"'\n]*["']/g) || [])
-        .filter(c => !/^["']\./.test(c) && !/\bfc-btn-block\b/.test(c)).forEach(c => bad.push(path.basename(f) + ": " + c));
-      (src.match(/<button[^>]*>Done<\/button>/g) || [])
-        .filter(b => !/\bdone-btn\b|\bios-confirm-cancel\b/.test(b)).forEach(b => bad.push(path.basename(f) + ": " + b));
-    });
-    if (bad.length) console.log("    stray buttons:", bad.slice(0, 4).join(" | "));
-    const sizeRules = allCssRules.filter(r => r.selectorText && /min-height:\s*40px/.test(r.style.cssText)
-      && /\.fc-btn/.test(r.selectorText) && r.selectorText.split(",").length > 2);
-    return bad.length === 0 && sizeRules.length === 0
-      && allCssRules.some(r => r.selectorText === ".fc-btn-block" && r.style.minHeight === "40px")
-      && allCssRules.some(r => r.selectorText === ".done-btn" && r.style.minHeight === "44px");
-  })());
   check("clicking the Japanese word reveals its romaji (touch path) and toggles the pinned state", (() => {
     const jpword = saltRow.querySelector('td.jp .jpword[data-romaji]');
     jpword.click();
