@@ -402,19 +402,22 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - Long vowels can be typed any way (`kōhī`, `koohii`, `kouhii`) but not left
   out: `obasan` (aunt) isn't `obāsan` (grandmother).
 - Apostrophes, hyphens, spaces and curly quotes don't matter (`kin'en` /
-  `kinen`, `deep fry` / `deep-fry`), nor an English accent (`cafe` / `café`).
-- A number can be typed in words or digits (`eleven` / `11`, `a thousand` /
-  `1,000`).
+  `kinen`, `deep fry` / `deep-fry`), nor an English accent (`cafe` / `café`)
+  or British spelling (`colour` / `color`, `centre` / `center`).
+- A number can be typed in words or digits, with or without its commas
+  (`eleven` / `11`, `a million` / `1000000`).
 - A Japanese keyboard's spellings count — `tu`, `si`, `sya`, `cch`, `nn`,
   `m` before b / p — and the particles は / へ / を take `ha` / `he` / `wo`.
 - Its full-width letters and digits (`ｔａｂｅ`, `３`) count as plain ones,
   in answers and in search alike.
-- Type only the meaning, never its grey note; brackets are optional, and so
-  is a verb's "to" and a meaning's `~` (*that ~* takes `that`).
+- Type only the meaning, never its grey note; words in brackets (grey in the
+  tables and on the card) are optional, and so is any verb's "to" and a
+  meaning's `~` (*to go* takes `go`, *that ~* takes `that`).
 - A word's meanings are a comma list (*job, work*): any one counts, or
   several together.
-- A word in two tables (a class table repeating one of raume's) is one word:
-  either copy's meanings count on both cards.
+- A word in two tables (a class table repeating one of raume's) is one word
+  when the two share a meaning: either copy's meanings count on both cards.
+  そば the noodles and そば *beside* stay two words.
 - Japanese has no plural or article, so neither matters: *grape* answers
   ぶどう (*grapes*), *bananas* or *a banana* answers バナナ — unless it's
   another word's own meaning (*glass* isn't *glasses*).

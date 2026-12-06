@@ -34,6 +34,24 @@ window.RaumeStudy.shared = (function () {
   function singularEnglish(s) {
     return String(s).replace(ENGLISH_ARTICLE, "").split(" ").map(singularWord).join(" ");
   }
+  // Two rows written and read the same are one word only when they share a
+  // meaning: アイス "iced, ice cream" in Drinks and a class table's アイス
+  // "ice cream" are one, そば the noodles and そば "beside" are two.
+  function meaningsOf(english) {
+    return String(english || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[（(][^)）]*[)）]/g, " ").split(/[,;]\s+/).map(function (m) {
+        return singularEnglish(m.replace(/[~〜～?!.]/g, " ").replace(/\s+/g, " ").trim().replace(/^to /, ""));
+      }).filter(Boolean);
+  }
+  // A meaning's brackets hold words I never have to type ("(cooked) rice",
+  // "to bring (someone)"): they read in grey, as the grey note beside it.
+  function englishHtml(s) {
+    return escapeHtml(String(s || "")).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>');
+  }
+  function shareMeaning(a, b) {
+    var mine = meaningsOf(a);
+    return meaningsOf(b).some(function (m) { return mine.indexOf(m) !== -1; });
+  }
 
   // Spoken pronunciation. Prefers a prerendered native-voice clip (see
   // scripts/generate-audio.js -- VOICEVOX, generated offline, never at
@@ -742,5 +760,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

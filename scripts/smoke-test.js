@@ -401,7 +401,7 @@ async function main() {
   const sections = document.querySelectorAll(".table-section");
   check("renders 58 table sections", sections.length === 58);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 1536 vocabulary rows", totalRows === 1536);
+  check("renders 1902 vocabulary rows", totalRows === 1902);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -744,7 +744,7 @@ async function main() {
       && !!ichidanRule && /var\(--verb-ichidan-ink\)/.test(ichidanRule.style.color)
       && !!irrRule && /var\(--irregular-ink\)/.test(irrRule.style.color);
   })());
-  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the six exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
+  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the seven exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const rows = [...verbsSection.querySelectorAll("tbody tr[data-vocab-id]")];
@@ -755,8 +755,8 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 96 && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 6 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
+    return badgeOk && rows.length === 139 && document.querySelectorAll(".vocab .adj-note").length === 0
+      && irr.length === 7 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
       && kuru.cells[1].querySelector(".verb-badge").dataset.reading === "へんかく"
@@ -1751,7 +1751,7 @@ async function main() {
     const found = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden) .meaning-text')].map(m => m.textContent.trim());
     input.value = "";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
-    return /^(4|four)$/.test(found[0] || "") && found.indexOf("lamb, mutton") > 0;
+    return found[0] === "four, 4" && found.indexOf("lamb, mutton") > 0;
   })());
   check("a reading split over furigana and okurigana tints the word as written (ookii -> 大きい, おお untinted)", (() => {
     const input = document.getElementById("tableSearch");
@@ -2635,17 +2635,17 @@ async function main() {
     cvNs.deleteRow(first.id);
   }
   {
-    const pairs = cvNs.parseImport("踊(おど)る / 踊(おど)ります,odoru / odorimasu,to dance\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
-    check("a verb imports with its polite form, its group read from the pair (踊ります: u-verb)", pairs.length === 2
-      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "odorimasu" && pairs[1].verb.verbClass === "ichidan");
+    const pairs = cvNs.parseImport("飛(と)ぶ / 飛(と)びます,tobu / tobimasu,to fly\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
+    check("a verb imports with its polite form, its group read from the pair (飛びます: u-verb)", pairs.length === 2
+      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "tobimasu" && pairs[1].verb.verbClass === "ichidan");
     const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types");
     const made = cvNs.addRow(String(verbsTable.id), pairs[0]);
     const row = verbsTable.rows.find(r => r.id === made.id);
     const vi = window.RaumeStudy.flashcards.vocabIndex, entry = vi.getVocabIndex()[made.id];
     check("...it joins the table as a verb pair with both Verb → form cards, and takes the meaning with or without its to",
-      !!row && row.type === "verb-pair" && row.forms[1].romaji === "odorimasu" && !!entry
+      !!row && row.type === "verb-pair" && row.forms[1].romaji === "tobimasu" && !!entry
       && vi.directionsForEntry(entry).indexOf("jp-vf") !== -1 && vi.directionsForEntry(entry).indexOf("jp-vn") !== -1
-      && vi.checkAnswer(entry, "jp-en", "dance") && vi.checkAnswer(entry, "jp-en", "to dance"));
+      && vi.checkAnswer(entry, "jp-en", "fly") && vi.checkAnswer(entry, "jp-en", "to fly"));
     cvNs.deleteRow(made.id);
   }
   {
@@ -4768,7 +4768,7 @@ async function main() {
   check("any one meaning of a comma list counts (long, thin items), but a number's comma and a sentence's don't split", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
     const idx = vi.getVocabIndex();
-    const thousand = Object.values(idx).find(e => e.englishDisplay === "1,000");
+    const thousand = Object.values(idx).find(e => e.englishDisplay === "one thousand, 1,000");
     return vi.checkAnswer(idx.v0003, "jp-en", "long") && vi.checkAnswer(idx.v0003, "jp-en", "thin items")
       && vi.checkAnswer(idx.v0003, "jp-en", "long, thin items")
       && !!thousand && !vi.checkAnswer(thousand, "jp-en", "1") && vi.checkAnswer(thousand, "jp-en", "1,000")
@@ -7545,7 +7545,7 @@ async function main() {
   const listenEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "to hear, to listen, to ask");
   check("multi-answer English fields accept any listed alternative", !!listenEntry && fc.checkAnswer(listenEntry, "jp-en", "listen") && fc.checkAnswer(listenEntry, "jp-en", "ask"));
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
-  const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "0");
+  const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "zero, 0" && e.jpPlain === "零");
   check("the Numbers table now carries real romaji (not kana), so the row is romaji-usable", !!numberEntry && numberEntry.romajiUsable === true);
   check("...so the four typed directions are offered for it", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro"]));
   check("a verb offers Verb → polite form (jp-vf) and Verb → plain form (jp-vn); a noun neither", (() => {

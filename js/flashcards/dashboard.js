@@ -1810,7 +1810,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // and the second call's cancel() -- seeing the first still in flight --
     // wedged the speech engine permanently: exactly the failure mode
     // speak()'s own comment already warns about, just self-inflicted.
-    promptEl.innerHTML = prompt.html || esc(prompt.text) +
+    promptEl.innerHTML = prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
       (prompt.note ? '<span class="fc-prompt-note">' + esc(prompt.note) + "</span>" : "");
 
     // Once checked, a Japanese -> English card says how the word sounds
@@ -1901,7 +1901,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var cmp = session.correct ? null : answerCompareHtml(entry, dir, session.userAnswer);
     var typed = (session.userAnswer || "").trim();
     var typedHtml = !typed ? "" : cmp ? cmp.youHtml : esc(typed);
-    var answerHtml = cmp ? cmp.correctHtml : esc(expected);
+    var answerHtml = cmp ? cmp.correctHtml : window.RaumeStudy.shared.englishHtml(expected);
     var englishNote = entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
     // The well holds the word, never what's already on screen as the prompt.
     // A Japanese prompt (jp-en, jp-ro, a verb form) gets the answer it asked
@@ -1914,7 +1914,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" + englishNote;
     } else if (dir === "jp-ro") {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
-        (context.value ? '<div class="fc-stage-meaning">' + esc(context.value) + "</div>" : "");
+        (context.value ? '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(context.value) + "</div>" : "");
     } else {
       var romaji = dir !== "en-ro" ? "" : vidx.isKanaTarget(dir) ? esc(entry.romajiDisplay || "") : answerHtml;
       wellHtml = '<div class="fc-answer-jp" lang="ja"' + (romaji ? ' role="button" tabindex="0" aria-expanded="false"' : "") + ">" +

@@ -497,7 +497,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // row.enNote is context for the meaning ("before a noun"), set apart under
   // it in small grey -- read, never typed as part of a flashcard answer.
   function meaningCell(english, vocabId, badges, note, lead) {
-    return '<td><div class="meaning-cell">' + (lead || '') + '<span class="meaning-text">' + esc(english) +
+    return '<td><div class="meaning-cell">' + (lead || '') + '<span class="meaning-text">' + window.RaumeStudy.shared.englishHtml(english) +
       (note ? ' <span class="meaning-note">' + esc(note) + '</span>' : '') + '</span>' +
       (badges ? '<span class="row-badges">' + badges + '</span>' : '') + rowActions(vocabId, hasDetails(badges)) + '</div></td>';
   }

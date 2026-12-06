@@ -87,6 +87,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (!romaji) v = v.replace(/[~〜～]/g, " ").replace(/\s+/g, " ").trim();
     // An English accent is spelling, not meaning: "cafe" is café. (Romaji
     // keeps its macrons -- there they're the long vowel.)
+    // British and American spellings are one word: colour / color.
+    if (!romaji) v = v.replace(/\b(colo|flavo|favo|neighbo|hono)ur/g, "$1r").replace(/\b(cent|met|theat)re\b/g, "$1er");
     if (!romaji) v = numbersAsDigits(v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
     if (romaji) {
       // Apostrophes, hyphens and word breaks are spelling conventions, not
@@ -422,14 +424,32 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       var key = e.jpPlain + "|" + String(e.romajiDisplay || "").trim().toLowerCase();
       (byWord[key] = byWord[key] || []).push(e);
     });
+    // Copies are one word only when they share a meaning: そば the noodles
+    // and そば "beside" are two words that happen to look alike, each with
+    // its own answers and its own place in the counts (wordSense).
+    var shareMeaning = window.RaumeStudy.shared.shareMeaning;
     Object.keys(byWord).forEach(function (key) {
       var copies = byWord[key];
       if (copies.length < 2) return;
-      var all = copies.reduce(function (list, e) {
-        e.englishAnswers.forEach(function (a) { if (list.indexOf(a) === -1) list.push(a); });
-        return list;
-      }, []);
-      copies.forEach(function (e) { e.englishAnswers = all.slice(); });
+      var senses = [];
+      copies.forEach(function (e) {
+        var merged = [e];
+        senses = senses.filter(function (g) {
+          var same = g.some(function (o) { return shareMeaning(o.englishDisplay, e.englishDisplay); });
+          if (same) merged = merged.concat(g);
+          return !same;
+        });
+        senses.push(merged);
+      });
+      senses.forEach(function (g, i) {
+        if (senses.length > 1 && i > 0) g.forEach(function (e) { e.wordSense = g[0].vocabId; });
+        if (g.length < 2) return;
+        var all = g.reduce(function (list, e) {
+          e.englishAnswers.forEach(function (a) { if (list.indexOf(a) === -1) list.push(a); });
+          return list;
+        }, []);
+        g.forEach(function (e) { e.englishAnswers = all.slice(); });
+      });
     });
     // The word a row is, wherever it's listed: its reading and its written
     // form (the puzzles' key), so 雨 in Weather and in a class table are one
@@ -437,7 +457,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     Object.keys(index).forEach(function (id) {
       var e = index[id];
       e.wordKey = e.kanji || !e.jpPlain ? "#" + id
-        : String(e.jpReading || "").replace(/^〜/, "").trim() + "|" + e.jpPlain;
+        : String(e.jpReading || "").replace(/^〜/, "").trim() + "|" + e.jpPlain + (e.wordSense ? "#" + e.wordSense : "");
     });
     var bySound = {};
     Object.keys(index).forEach(function (id) {

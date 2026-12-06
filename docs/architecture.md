@@ -229,7 +229,10 @@ flowchart LR
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts
-  and charts. Mastered is one rule for the tables' rows and rings, the
+  and charts. Copies are one word only when they share a meaning
+  (`shared.shareMeaning`: a comma-list meaning in common, brackets, "to",
+  plurals and accents aside); a homograph (そば noodles / そば beside) gets a
+  `wordSense` suffix on its key and keeps its own answers. Mastered is one rule for the tables' rows and rings, the
   Dashboard and the journey: `scheduling.masteredVocab(cards)` (the meaning
   card, else every card, in review with stability >= 21 days), extended to
   the word's copies in other tables.
@@ -987,7 +990,9 @@ device (`raume-jlpt-filter`, "5,4"). A custom row has no level of its own: at me
 (`custom-vocab.js` `builtInLevels`) it takes the level of the built-in word
 written the same, else of the one read the same when that reading has a
 single level. Its `enNote` comes the same way (`builtInNotes`), from the
-built-in word written and read the same -- a custom row stores none, so a
+built-in word written and read the same with a meaning in common
+(`shared.shareMeaning`; a homograph's level comes from its own sense too) --
+a custom row stores none, so a
 class copy's meaning stays what I type and its context shows as raume's
 does. Puzzles / Games setup carries a `levels` list — none (All)
 or any of "5"…"1" (`wordPool()` filters by the vocab index's `jlpt`; Tricky
@@ -999,7 +1004,8 @@ one-item list).
 the English in grey on the same line in the tables, under an English prompt or answer in
 Flashcards, and in parentheses in lists and puzzle clues — it's never part of a
 right answer. Parentheses left in `english` are optional words inside the answer
-itself ("one pair (of shoes)"); answer-checking accepts it with or without them.
+itself ("one pair (of shoes)"); answer-checking accepts it with or without them,
+and every list and card draws them in grey (`shared.englishHtml`, `.en-paren`).
 `enNote` is English only. Japanese that helps with a word (a phrase it lives in,
 `infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
 optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a

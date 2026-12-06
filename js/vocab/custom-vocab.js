@@ -299,7 +299,7 @@ window.RaumeStudy.customVocab = (function () {
   // raume's own tables, so a class table is levelled like the rest; a word
   // raume doesn't have stays unlevelled, as its own unlisted words do.
   function builtInLevels(all) {
-    var byText = {}, byReading = {};
+    var byText = {}, byReading = {}, senses = {};
     // The same writing twice keeps its easier level; a reading shared by
     // words of different levels (はし) is no answer at all.
     function note(map, k, n, ambiguousToZero) {
@@ -311,33 +311,48 @@ window.RaumeStudy.customVocab = (function () {
       if (t.__custom) return;
       t.rows.forEach(function (row) {
         var n = Number(row.jlpt);
-        if (row.__custom || !(n >= 1 && n <= 5)) return;
+        if (row.__custom || row.type === "kanji") return;
         var jp = row.type === "verb-pair" && row.forms ? row.forms[0].jp : row.jp;
+        var k = plainOf(jp || []) + "|" + readingOf(jp || []);
+        (senses[k] = senses[k] || []).push({ english: row.english, level: n >= 1 && n <= 5 ? n : 0 });
+        if (!(n >= 1 && n <= 5)) return;
         note(byText, plainOf(jp || []), n, false);
         note(byReading, readingOf(jp || []), n, true);
       });
     });
-    return function (jp) {
+    return function (jp, english) {
+      // A homograph (そば) takes the level of the raume word it means.
+      var same = (senses[plainOf(jp || []) + "|" + readingOf(jp || [])] || []).filter(function (s) {
+        return window.RaumeStudy.shared.shareMeaning(s.english, english);
+      });
+      if (same.length) return same[0].level;
       var text = plainOf(jp || []);
       if (byText[text]) return byText[text];
       return byReading[readingOf(jp || [])] || 0;
     };
   }
-  // A class word that is also one of raume's (written and read the same)
-  // takes that row's grey note ("romantic", "near you"): the class copy
-  // reads like raume's, and the meaning stays what I'd type.
+  // A class word that is also one of raume's (written and read the same,
+  // with a meaning in common) takes that row's grey note ("romantic", "near
+  // you"): the class copy reads like raume's, and the meaning stays what
+  // I'd type. A homograph with another meaning (そば "beside" beside the
+  // noodles) takes none.
   function builtInNotes(all) {
     var byWord = {};
     all.forEach(function (t) {
       if (t.__custom) return;
       t.rows.forEach(function (row) {
-        if (row.__custom || !row.enNote) return;
+        if (row.__custom || row.type === "kanji") return;
         var jp = row.type === "verb-pair" && row.forms ? row.forms[0].jp : row.jp;
         var k = plainOf(jp || []) + "|" + readingOf(jp || []);
-        if (!(k in byWord)) byWord[k] = row.enNote;
+        (byWord[k] = byWord[k] || []).push(row);
       });
     });
-    return function (jp) { return byWord[plainOf(jp || []) + "|" + readingOf(jp || [])] || ""; };
+    return function (jp, english) {
+      var same = (byWord[plainOf(jp || []) + "|" + readingOf(jp || [])] || []).filter(function (row) {
+        return window.RaumeStudy.shared.shareMeaning(row.english, english);
+      });
+      return same.length ? same[0].enNote || "" : "";
+    };
   }
   function readingOf(segs) { return segs.map(function (s) { return s.reading || s.text || ""; }).join(""); }
   function applyToDataset() {
@@ -374,9 +389,9 @@ window.RaumeStudy.customVocab = (function () {
             verbClass: r.verb.verbClass, jp: r.jp, romaji: r.romaji, english: r.english, __custom: true }
         : { id: r.id, type: "word", jp: r.jp, romaji: r.romaji, english: r.english, __custom: true };
       if (r.lessons) row.lessons = r.lessons.slice();
-      var lv = levelOf(r.jp);
+      var lv = levelOf(r.jp, r.english);
       if (lv) row.jlpt = lv;
-      var note = noteOf(r.jp);
+      var note = noteOf(r.jp, r.english);
       if (note) row.enNote = note;
       target.rows.push(row);
       if (!target.__custom) target.__hasCustomRows = true;

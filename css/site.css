@@ -5365,6 +5365,7 @@ body.selftest-mode .vocab tbody td:nth-child(2) .fc-toggle-btn { color: var(--fa
    without it): secondary grey right after the English, on its line, and
    only when it doesn't fit does it drop -- whole -- under it. A note under
    every such row made those rows taller than their neighbours. */
+.en-paren { color: var(--muted); }
 .meaning-note { display: inline-block; max-width: 100%; color: var(--muted); font-size: var(--fs-small); letter-spacing: .005em; }
 /* Search only: the tables of mine a result's word is also in (their own
    rows are left out of the results). A line of its own under the meaning,

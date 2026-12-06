@@ -91,9 +91,10 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Checking</span><span class="help-desc">Type the answer, then Return or ↑. Leave it blank to just see the answer. It shows in a grey box, ✓ or ✕ and what I typed under it.</span></li>' +
       '<li><span class="help-term"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span class="help-desc">Again, Hard, Good, Easy — tap one or press its number. Return takes the highlighted one: Good when right, Again when wrong (kana go by reading speed). Again comes back later in the session.</span></li>' +
       '<li><span class="help-term">Several meanings</span><span class="help-desc">Any one counts, or several together: grandfather, old man.</span></li>' +
-      '<li><span class="help-term">A word in two tables</span><span class="help-desc">One word: either copy’s meanings count, a review moves both, and a session asks it once.</span></li>' +
+      '<li><span class="help-term">A word in two tables</span><span class="help-desc">One word when they share a meaning: either copy’s meanings count, a review moves both, and a session asks it once.</span></li>' +
       '<li><span class="help-term">Plurals</span><span class="help-desc">Don’t matter, and nor does a or the: grape for grapes, bananas for banana.</span></li>' +
       '<li><span class="help-term">Grey note</span><span class="help-desc">A hint like “before a noun” — type just the meaning.</span></li>' +
+      '<li><span class="help-term">Less to type</span><span class="help-desc">Grey words in brackets, a verb’s “to” and commas are optional: go for to go, 1000000 for 1,000,000, colour or color.</span></li>' +
       '<li><span class="help-term">Wrong language</span><span class="help-desc">Romaji on an English card (or the reverse) isn’t marked wrong — type the other one.</span></li>' +
       '<li><span class="help-term">Typo</span><span class="help-desc">One letter off in the English (bannana) gets one more go before it’s marked.</span></li>' +
       '<li><span class="help-term">Another word</span><span class="help-desc">A different word for the same English (kantan for “easy”) isn’t marked wrong — try again.</span></li>' +
