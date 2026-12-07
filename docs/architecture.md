@@ -392,15 +392,17 @@ read again from the tables.
 - **Questions**: `BANK`, by N5 pattern (`past`, `habit`, `adjPast`,
   `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
   written as `漢字(よみ)` with each particle as `{は}` (drawn bold blue), in
-  standard spelling and open questions that ask for a sentence, not a
-  yes or no; an id is pattern + place
+  standard spelling; each opens a small story (two or three questions:
+  what and then what, where, who with, how it was, why), so the answer
+  takes three sentences or more, never one fact or a yes or no; an id is
+  pattern + place
   (`past12`), so lines are only ever added at the end of a list. `dealt(day)`
   gives a day's five: one fixed order of the bank (a seeded shuffle, laid
   out so a day's five differ in pattern and, where possible, topic), a day's
   block after the last, round and round every `length / 5` days — the same
   on every device, nothing stored. `raume-journal-count` (1–5, default 3, a
   synced preference) shows the first N, starting one further on each time
-  round so every question gets its turn; an answered one stays shown. The flashcards smoke test checks every
+  round so every question gets its turn; an answered one stays shown. The reference smoke test checks every
   kanji has a reading and stroke data. After every draw the questions'
   words are underlined by Notes' own `notes.linkWordsIn` (one index for
   all of them), so a tap opens the notes' word popover; my sentences and
