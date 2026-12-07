@@ -6354,7 +6354,7 @@ async function main() {
   check("Word search shows plain letters and a clue-only list A–Z under the grid, a found count where Check was, and word-sized ⋯ actions", (() => {
     const p = xw.state.puzzle;
     const items = [...document.querySelectorAll("#fcPanelCrosswords .fc-ws-list li")];
-    const clues = items.map(li => li.querySelector(".fc-ws-clue").textContent);
+    const clues = items.map(li => li.querySelector(".fc-ws-clue").textContent.replace(/\([^)]*\)/g, "").trim());
     if (clues.join("|") !== clues.slice().sort((a, b) => a.localeCompare(b)).join("|")) return false;
     return !!document.querySelector("#fcPanelCrosswords .fc-ws-grid") && !document.querySelector("#fcPanelCrosswords .fc-xw-cell-input")
       && !document.getElementById("fcXwCheck") && wsCount() === "0 / " + p.placements.length

@@ -586,7 +586,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (cells[fr][fc] === null) cells[fr][fc] = pool[Math.floor(Math.random() * pool.length)] || "";
       }
     }
-    placements.sort(function (a, b) { return a.clue.localeCompare(b.clue); });
+    // A–Z by the word itself: "(Japanese) pear" files under p.
+    function az(clue) { return clue.replace(/\([^)]*\)/g, "").trim(); }
+    placements.sort(function (a, b) { return az(a.clue).localeCompare(az(b.clue)); });
     return { placements: placements, rows: side, cols: side, letters: cells, overlaps: overlaps };
   }
 
