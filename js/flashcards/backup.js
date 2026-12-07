@@ -462,7 +462,14 @@ window.RaumeStudy.flashcards.backup = (function () {
   async function mergeSettingsRow(client, uid, file) {
     if (!file) return false;
     var server = ok(await client.from("flashcard_settings").select("*").eq("user_id", uid).maybeSingle());
-    if (!server) { ok(await client.from("flashcard_settings").insert(Object.assign({}, file, { user_id: uid }))); return true; }
+    if (!server) {
+      // A file from before stats were rows still carries the old stat blobs;
+      // those columns are gone, so they come back through mergeStats instead.
+      var row = Object.assign({}, file, { user_id: uid });
+      ["leech_kept", "known_kanji", "puzzle_runs", "journey"].forEach(function (col) { delete row[col]; });
+      ok(await client.from("flashcard_settings").insert(row));
+      return true;
+    }
     var patch = mergedSettings(server, file);
     if (!Object.keys(patch).length) return false;
     ok(await client.from("flashcard_settings").update(patch).eq("user_id", uid));

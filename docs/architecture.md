@@ -101,7 +101,7 @@ flowchart LR
   `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
   `flashcard_settings` also holds the FSRS knobs, the streak counters,
   `kana_prefs` (the Kana picker), `kana_fsrs` (the Kana trainer's separate FSRS
-  knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blobs are no longer written: those stats are rows of `stat_records` (see "Stats as rows" below). Setup
+  knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blob columns are gone (dropped 2026-12): those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
   reviewed }`, the new cards met today (`count`, held to *New cards per day*,
@@ -515,7 +515,7 @@ account's card ids and added once (`client_review_id`); a missing settings
 row comes back whole, otherwise every setting stays and each list or map
 gains what the file adds (`mergedSettings`: word
 edits newest-wins, the higher longest streak); stat rows -- and an older
-file's stat blobs -- are added or replace an older value by the sync's own
+file's stat blobs, which never go back into settings -- are added or replace an older value by the sync's own
 rules (`mergeStats`); a note is added if missing and replaced
 only by a newer `updated_at`. Nothing is ever deleted, so a restore that
 fails part way is finished by running it again. Settings then reloads.
@@ -629,9 +629,8 @@ highest wins) -- `dataOps` `statWins`. `run`, `mastered` and `award` are
 written once (`ignoreDuplicates`); the others replace an older row.
 
 - `fetchAllFromServer()` reads the rows (`readStats`, paged), remembers them
-  as `statSeen`, merges in whatever the old `flashcard_settings` blobs still
-  hold, hands each store its part, then pushes everything this device holds
-  that the account lacks -- which is also how the blobs move across.
+  as `statSeen`, hands each store its part, then pushes everything this
+  device holds that the account lacks.
 - Each change (`saveLeechKeptRemote`, `saveJourneyRemote`,
   `saveKnownKanjiRemote`, `savePuzzleRunsRemote`) goes through `pushStats`,
   which diffs against `statSeen` and sends only new or newer rows, one push
@@ -639,7 +638,7 @@ written once (`ignoreDuplicates`); the others replace an older row.
   tell a newer row from an older one); a failed push only logs a warning
   and the next fetch sends it.
 - A project without the table yet (`PGRST205` / `42P01`) keeps these stats
-  on the device and in the old blobs it already has, until `schema.sql` is
+  on the device until `schema.sql` is
   re-run; the next fetch then sends them all.
 
 ### Preferences and answer times

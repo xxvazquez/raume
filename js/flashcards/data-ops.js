@@ -191,7 +191,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (insertRes.error) throw insertRes.error;
       settingsRow = insertRes.data;
     }
-    var stats = await readStats(client, user, settingsRow);
+    var stats = await readStats(client, user);
     var c = getCache();
     c.cards = {};
     cardsRes.data.forEach(function (row) {
@@ -686,9 +686,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (newer.length) { res = await client.from(STAT_TABLE).upsert(newer, { onConflict: "user_id,kind,key" }); if (res.error) throw res.error; }
     }
   }
-  // fetchAllFromServer: the account's rows, plus whatever the old blobs in
-  // its settings row still hold, merged per kind -> { runs, journey, known, kept }.
-  async function readStats(client, user, settingsRow) {
+  // fetchAllFromServer: the account's rows, merged per kind -> { runs, journey, known, kept }.
+  async function readStats(client, user) {
     var res = await fetchAllRows(function () { return client.from(STAT_TABLE).select("id,kind,key,value").eq("user_id", user.id); });
     if (res.error && !missingTable(res.error)) throw res.error;
     var server = [];
@@ -700,8 +699,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       statSeen = {}; statUser = user.id;
       server.forEach(function (r) { statSeen[statKey(r)] = r.value; });
     }
-    var legacy = statRows({ runs: settingsRow.puzzle_runs || [], journey: settingsRow.journey, known: settingsRow.known_kanji || {}, kept: settingsRow.leech_kept });
-    return statParts(bestStatRows(server.concat(legacy)));
+    return statParts(server);
   }
   // Everything this device holds, for the push at the end of a fetch.
   function localStats() {

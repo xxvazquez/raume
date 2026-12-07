@@ -141,18 +141,6 @@ alter table public.flashcard_settings alter column fsrs_enable_fuzz set default 
 -- to it any more. Shape: ["1", "15", ...].
 alter table public.flashcard_settings add column if not exists paused_tables jsonb not null default '[]'::jsonb;
 
--- Leeches the reader marked "Keep" on the dashboard (words forgotten many
--- times that they chose to keep studying). A map of vocab id -> the word's lapse
--- count when kept; it is flagged again only after a few more lapses. Purely a
--- "stop flagging this" mark -- it never touches a card. Shape: {"v0123": 9}.
-alter table public.flashcard_settings add column if not exists leech_kept jsonb not null default '{}'::jsonb;
-
--- Kanji the reader marked Known in the Kanji section (their tiles turn
--- green). A view preference, not a flashcards concept -- it rides along in
--- this row like table_custom. Shape: { "<vocabId>": { "k": 1 | 0, "t": <ms> } },
--- newest change per kanji wins on merge.
-alter table public.flashcard_settings add column if not exists known_kanji jsonb not null default '{}'::jsonb;
-
 -- The reader's own edits to built-in words (js/vocab/word-edits.js): a word's
 -- Japanese, romaji, English or note, keyed by its permanent vocab id and laid
 -- over the Git dataset. Shape: { "<vocabId>": { "t": <ms>, "jp", "romaji",
@@ -160,23 +148,12 @@ alter table public.flashcard_settings add column if not exists known_kanji jsonb
 -- restored; newest change per word wins on merge.
 alter table public.flashcard_settings add column if not exists word_edits jsonb not null default '{}'::jsonb;
 
--- Finished Puzzles games (Match and Listening) for the Dashboard's Puzzles
--- card -- practice only, never FSRS. The client keeps the newest 500 and
--- merges by id. Shape: [{ "id": "...", "at": "<ISO>", "mode": "match" |
--- "listening", "n": 15, "ms": 23400, "miss": 1, "right": 8, "setup": "..." }].
-alter table public.flashcard_settings add column if not exists puzzle_runs jsonb not null default '[]'::jsonb;
-
--- The Dashboard's N5 journey: every word ever mastered (so forgetting one
--- never drops a level) and every award earned (so each is celebrated once),
--- id -> the day it happened. Union on merge, the earlier day wins. Shape:
--- { "mastered": { "v0123": "2026-10-01" }, "awards": { "streak-7": "2026-10-01" } }.
-alter table public.flashcard_settings add column if not exists journey jsonb not null default '{}'::jsonb;
-
--- Stats as rows: since 2026-12 the four blobs above (leech_kept, known_kanji,
--- puzzle_runs, journey) are no longer written -- each entry is one row here,
+-- Stats as rows: leech Keeps, Known kanji, finished games and the N5
+-- journey (words ever mastered, awards earned) -- each entry is one row here,
 -- written on its own, so two devices saving close together can never drop
--- each other's entries the way rewriting a whole blob could. The app still
--- reads the old columns once and moves whatever they hold across.
+-- each other's entries the way rewriting a whole blob could. The four old
+-- blob columns on flashcard_settings that held them went in 2026-12, once
+-- every device had moved its blobs across.
 --   kind 'run'      key = the game's id    value = the game's record
 --   kind 'mastered' key = vocab id         value = "2026-10-01" (written once)
 --   kind 'award'    key = award id         value = "2026-10-01" (written once)
@@ -190,6 +167,11 @@ create table if not exists public.stat_records (
   value jsonb not null,
   unique (user_id, kind, key)
 );
+alter table public.flashcard_settings
+  drop column if exists leech_kept,
+  drop column if exists known_kanji,
+  drop column if exists puzzle_runs,
+  drop column if exists journey;
 
 -- Kana trainer cards + review history -- the exact parallel of flashcards /
 -- review_logs above, for the "Kana" tab's own hiragana/katakana drill.
