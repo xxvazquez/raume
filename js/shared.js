@@ -661,7 +661,7 @@ window.RaumeStudy.shared = (function () {
   var cardTimer = (function () {
     var st = null;
     function held() {
-      return document.hidden || !st.host.isConnected ||
+      return document.hidden || !st.host.isConnected || !!st.host.closest("[hidden]") ||
         !!st.host.parentNode.querySelector(".section-menu-list:not([hidden])");
     }
     function stop() {
@@ -691,7 +691,7 @@ window.RaumeStudy.shared = (function () {
         me.last = now;
         if (held()) {
           if (me.anim && me.anim.playState === "running") me.anim.pause();
-          // Toolbar gone (Help, another tab): stop ticking, keep the time
+          // Toolbar gone (another tab): stop ticking, keep the time
           // left -- start() with the same key resumes it.
           if (!me.host.isConnected) { clearInterval(me.tick); if (me.anim) me.anim.cancel(); st = { key: me.key, ms: me.ms, left: me.left, host: null }; }
           return;
@@ -715,9 +715,7 @@ window.RaumeStudy.shared = (function () {
       list.hidden = true;
       bar.querySelector(".section-menu-btn").setAttribute("aria-expanded", "false");
       if (t.dataset.study === "end") { endSession(); return; }
-      var fc = window.RaumeStudy.flashcards;
-      fc.setActiveTab("help");
-      fc.render();
+      window.RaumeStudy.vocab.showHelpPage({ topic: "reviewing" });
     });
   }
   var CHECK_BUTTON_HTML = '<button type="submit" class="fc-check-btn" aria-label="Check answer">' +

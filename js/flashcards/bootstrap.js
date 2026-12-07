@@ -42,7 +42,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var onSyncStateChange = dataOps.onSyncStateChange, getSyncState = dataOps.getSyncState;
   var getPendingItems = dataOps.pendingItems;
   var renderDashboard = dashboard.renderDashboard, invalidateInsights = dashboard.invalidateInsights;
-  var renderSettings = views.renderSettings, renderHelp = views.renderHelp;
+  var renderSettings = views.renderSettings;
   var refreshRowMarks = views.refreshRowMarks;
 
   // -----------------------------------------------------------------------
@@ -56,28 +56,28 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
     return null;
   }
-  // Settings, Help and the Dashboard's Stats have their own address too
+  // Settings and the Dashboard's Stats have their own address too
   // (#practice/settings), so a reload stays on them; Back from one reached
   // that way goes to the Dashboard. Awards keeps Stats' address, and a
   // puzzle's Stats its segment's -- both need the screen they came from.
-  var PUSHED_SLUGS = { settings: "settings", help: "help", overview: "stats" };
+  var PUSHED_SLUGS = { settings: "settings", overview: "stats" };
   function pushedFromSlug(slug) {
     for (var t in PUSHED_SLUGS) if (PUSHED_SLUGS[t] === slug) return t;
     return null;
   }
   var hashTab = (location.hash || "").match(/^#(?:practice|flashcards)\/(\w+)$/);
   var activeTab = (hashTab && (tabFromSlug(hashTab[1]) || pushedFromSlug(hashTab[1]))) || "dashboard";
-  // Settings and Help are screens I visit, not places I switch between
-  // -- they open like a pushed iOS screen (a Back button, their own title)
-  // instead of being two more segments. Back returns to whichever of the
-  // segments I came from.
+  // Settings is a screen I visit, not a place I switch between -- it
+  // opens like a pushed iOS screen (a Back button, its own title) instead
+  // of being one more segment. Back returns to whichever of the segments I
+  // came from. Help beside it is raume's one Help page (interactions.js).
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
   // is pushed too, from Stats in its header. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
   // names which. Awards pushes from the Stats screen's Show all. A screen
   // pushed from another pushed screen goes back to it (backTab), as a
   // second level does in iOS; one level deep is as far as it goes.
-  var PUSHED_TABS = { settings: "Settings", help: "Help", overview: "Stats", stats: "Stats", awards: "Awards" };
+  var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards" };
   // Settings' own screens, pushed from its rows (views.js renderSettings),
   // drawn in the Settings panel and kept at its address.
   var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Answers", "set-words": "Word cards", "set-kana": "Kana cards", "set-backup": "Back up &amp; restore" };
@@ -88,7 +88,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   function root() { return document.getElementById("flashcardsPage"); }
 
   // Screen changes move the way iOS moves them: a pushed screen (Settings,
-  // Help, Stats, Awards) slides in from the right over the screen it came
+  // Stats, Awards) slides in from the right over the screen it came
   // from, Back slides it away and returns me to where I was scrolled,
   // and a review card turns into the wrap-up as a session ends. A View
   // Transition: the tab bar and top bar hold still while the page moves.
@@ -401,7 +401,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-tabpanel"' + (activeTab === "crosswords" ? "" : " hidden") + ' id="fcPanelCrosswords"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "games" ? "" : " hidden") + ' id="fcPanelGames"></div>' +
       '<div class="fc-tabpanel"' + (isSettingsTab(activeTab) ? "" : " hidden") + ' id="fcPanelSettings"></div>' +
-      '<div class="fc-tabpanel"' + (activeTab === "help" ? "" : " hidden") + ' id="fcPanelHelp"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "overview" ? "" : " hidden") + ' id="fcPanelOverview"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "stats" ? "" : " hidden") + ' id="fcPanelStats"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "awards" ? "" : " hidden") + ' id="fcPanelAwards"></div>';
@@ -415,6 +414,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     el.querySelectorAll(".fc-tab, .fc-titlebar-actions .fc-titlebar-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (btn.dataset.tab === activeTab && window.RaumeStudy.shared.scrollToTopFirst()) return;
+        // Help is raume's one Help, opened at Reviewing (interactions.js).
+        if (btn.dataset.tab === "help") { window.RaumeStudy.vocab.showHelpPage({ topic: "reviewing" }); return; }
         activeTab = btn.dataset.tab;
         dashboard.setSession(null);
         if (kana) kana.clearSession();
@@ -426,7 +427,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     else if (activeTab === "kana") kana.renderKana(document.getElementById("fcPanelKana"));
     else if (activeTab === "crosswords") crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
     else if (activeTab === "games") crosswords.renderGames(document.getElementById("fcPanelGames"));
-    else if (activeTab === "help") renderHelp(document.getElementById("fcPanelHelp"));
     else if (activeTab === "overview") dashboard.renderStats(document.getElementById("fcPanelOverview"));
     else if (activeTab === "stats") S.puzzleStats.render(document.getElementById("fcPanelStats"));
     else if (activeTab === "awards") dashboard.renderAwards(document.getElementById("fcPanelAwards"));

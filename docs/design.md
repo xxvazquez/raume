@@ -36,7 +36,7 @@ This note records the rules so they stay consistent; it is the single
 source for the system, and the sections below cover each part of it.
 
 **The one list.** Every inset-grouped list in raume -- the Vocabulary and
-Kanji homes, Settings, both Helps, the Puzzles / Games setups,
+Kanji homes, Settings, Help, the Puzzles / Games setups,
 Customise, Notes, the Dashboard's Stats link and every sheet -- is drawn
 from one set of tokens in `:root`, so a list anywhere matches every other:
 
@@ -87,7 +87,7 @@ and fixed glyphs keep their size, as iOS's do.
   lockup tops the desktop / iPad landscape sidebar and the iPad portrait
   masthead (32px tall) and heads every printed page and Save as PDF
   worksheet; the vertical one (`.brand-lockup`, 96px) sits at the foot of
-  Help over the version and over the sign-in screen and sheet; the phone has
+  Help's About raume over the version and over the sign-in screen and sheet; the phone has
   no wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
   #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
   white is the home-screen icon and favicon (`brand/logo.png` → `icons/`). It is
@@ -141,8 +141,8 @@ and fixed glyphs keep their size, as iOS's do.
   spelling (the word with its kanji, or the reading) under it.
 - A review or kana drill is a focus mode under the games' one toolbar row
   (`shared.studyBarHtml`): "‹ Review" / "‹ Kana" (ends the session), the
-  count "1 / 14" in `--muted`, ⋯ with End session and Help (a push; its ‹
-  returns to the same card), on the ground above the card and as wide as
+  count "1 / 14" in `--muted`, ⋯ with End session and Help (Help at
+  Reviewing; its ‹ Practice returns to the same card), on the ground above the card and as wide as
   it. With Settings › Time per card (or per kana) on, a 2px line in
   `--tint` hangs just under the row and drains leftward, linear, with no
   track (a track would read as a second progress bar) and no numbers; it's
@@ -613,11 +613,7 @@ and Help.
   header above one white card of rows). Card titles that carry a description
   beneath them — the Settings and Dashboard cards, and the dashboard's Words to
   review (a synthetic table with no table id, so no tile) — stay 15px / 500 in
-  `--ink`, since they title a card rather than label a list. The masthead Help
-  page is a short menu: six topic rows (`details.help-group`) in one inset-grouped
-  card — tile, a 15px title and a chevron, 44px, no grey gist under it (iOS
-  Settings has none; the name is enough) — each closed
-  until tapped and opening to a few 14px bullets. On a phone the grey ground
+  `--ink`, since they title a card rather than label a list. On a phone the grey ground
   (`--group-ground`) is also `html` / `body` / `.app-frame`, so a short page has no
   lighter band beneath it — at every width now, not just the phone.
   **Platform hygiene** (checked against Apple's guidance): text fields keep
@@ -771,12 +767,18 @@ and Help.
   name needs the room, as iOS drops a long back title) and the count
   under the name, as iOS's navigation subtitle. Search, Expand all and Kanji tables still open tables in place, in
   their category's card.
-- **Help screens** (masthead Help, Flashcards › Help) are iOS lists, not
-  prose: each topic / group is a white card of two-line rows — the term on its
-  own line (15px ink), one short plain line under it (13px muted) — hairlines
-  between. Masthead topics are disclosure rows led by an iOS Settings-style
-  icon tile; Flashcards Help puts a 13px grey header over each card. Keep a
-  row to one idea and one line of explanation; keys are `kbd` chips.
+- **Help** is one screen for all of raume, as Apple's own guides are: the
+  search field (the `.search-box` look), then the five topics and Report a
+  Problem / About raume as two cards of tiled push rows (the one list). A
+  topic pushes its own screen under "‹ Help": grey group headers over white
+  cards of two-line rows — the term on its own line (15px ink), one short
+  plain line under it (13px muted), hairlines between. Typing swaps the
+  cards for one card of hits, each the same two-line row with its topic in
+  `--faint` on the term's line; nothing found is the reference search's
+  empty state. About raume: Privacy as one row with the rest behind its ⓘ,
+  Support raume and the licences as ↗ rows, the logo and the version. Keep a
+  row to one idea and one line of explanation, said once in all of Help;
+  keys are `kbd` chips. Practice's Help opens it at Reviewing.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
   level of three groups (Study: Card types, Answers; Scheduling: Word cards,
   Kana cards; App: the Badge switch, Back up & restore), each › row showing
@@ -895,8 +897,8 @@ and Help.
     tint with a ✓, the text greys), then a tint action row (Copy All Open
     Reports) or a red one (Delete Fixed Reports, confirmed first). A report
     opens to its text, a facts card (Where / When / Device / Build), the
-    screenshot, and Mark as Fixed / Copy / Delete Report. On Help it's a card
-    like Support raume's, a clay ⚠ tile and a chevron instead of ↗.
+    screenshot, and Mark as Fixed / Copy / Delete Report. On Help it's a
+    tiled push row beside About raume, a clay ⚠ tile.
   - **Title menu** (`.fc-xw-title`, Puzzle / Game stats): the screen's subject as
     17px text + a small tint chevron, a native `<select>` laid invisibly over
     it (UIKit's navigation title menu). In play on Puzzles / Games the same
@@ -1098,7 +1100,7 @@ and Help.
   Cancel · title head, one grey line, the form in a white card with a filled
   Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
   title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customise /
-  Help (Practice's own Help while on Practice) — plain rows, no › chevrons
+  Help (at Reviewing while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
   once, then — signed in — a separated **Sign out** row in the apricot
@@ -2201,9 +2203,10 @@ was the fifth until a table's Study took over adding words, 2026-12) — an
 iOS segmented control holds five at most and still reads at a glance. Settings and Help
 are plain tint-text buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
-button above their own large title, no segmented control. A pushed screen
-(Settings, Help, Stats, Awards; Settings, Help and Stats each with its own
-address, `#practice/settings`) slides in from the right over the screen it
+button above their own large title, no segmented control (Help is raume's
+one Help, opened at Reviewing). A pushed screen
+(Settings, Stats, Awards; Settings and Stats each with its own address,
+`#practice/settings`) slides in from the right over the screen it
 came from, which eases a third left and dims; Back runs it in reverse and
 puts me back where I was scrolled; as a session ends the review card
 turns into the wrap-up. A View Transition (`bootstrap.js` `render`,

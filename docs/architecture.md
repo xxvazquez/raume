@@ -799,7 +799,7 @@ js/
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
     dashboard.js         the Dashboard tab (today's work), its pushed Stats screen (journey, awards, charts) and Awards screen + the review session
-    views.js             the Settings / Help screens + a table's Study
+    views.js             the Settings screens + a table's Study
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab
     how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
@@ -982,7 +982,7 @@ Installable and offline-capable once visited.
   `brand/logo.png` itself is not served. Rerun the script after editing
   it; it needs Pillow (dev-time only).
 - The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
-  bar) and `icons/logo-vertical.png` (the foot of Help), each with a
+  bar) and `icons/logo-vertical.png` (the foot of Help's About raume), each with a
   `-dark` copy whose letters are near white (#fbfcfe; light: #282b35); CSS shows the one
   for the resolved theme. They are precached bare, like the app icons.
   `brand/` holds the full logo kit (vertical, horizontal, app icon, mark,
@@ -1122,7 +1122,7 @@ fails, since it would silently read as ichidan in the UI.
   assertions when the markup changes on purpose, and add coverage for new
   behaviour. It runs in three areas, each on a fresh page: **reference** (the
   tables, search, Options, Customise, the Help page), **flashcards** (guest
-  mode, reviews, Dashboard, Kana, Settings, Flashcards Help) and
+  mode, reviews, Dashboard, Kana, Settings, Help from Practice) and
   **games** (Puzzles, Games, their stats). With no area named it runs all three
   as parallel processes; `--serial` runs them in one page, in order. A new
   check goes in the area it exercises; a helper more than one area needs goes

@@ -1509,21 +1509,101 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (window.RaumeStudy.notes && notesPage) window.RaumeStudy.notes.render(notesPage, { noteId: opts.noteId });
   };
 
-  // The Help page -- a static "how this works" rundown of the reference side,
-  // reached from the masthead "?" (its content lives in index.html).
+  // Help -- one searchable guide for all of raume, as Apple's own guides
+  // are (its content lives in index.html): a search over every line, a few
+  // topic rows, each pushing its list (#help/reviewing), then Report a
+  // Problem and About raume. Practice's Help opens it at Reviewing. A topic
+  // replaces the address rather than adding to history, so ‹ Help and the
+  // page's own ‹ never get out of step with Back.
+  let helpHomeY = 0;
+  function showHelpScreen(name) {
+    const page = document.getElementById('helpPage');
+    if (!page) return;
+    if (!page.querySelector('[data-help-screen="' + name + '"]')) name = 'home';
+    page.querySelectorAll('[data-help-screen]').forEach(function (s) { s.hidden = s.dataset.helpScreen !== name; });
+    page.querySelector('.utility-back').hidden = name !== 'home';
+    page.querySelector('.help-back').hidden = name === 'home';
+  }
+  function helpSearch(q) {
+    const page = document.getElementById('helpPage');
+    const hits = document.getElementById('helpHits'), none = document.getElementById('helpNoHits');
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    page.querySelector('.help-search').classList.toggle('has-value', !!q);
+    page.querySelector('.help-menu').hidden = !!words.length;
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; none.hidden = true; return; }
+    page.querySelectorAll('.help-topic').forEach(function (topic) {
+      const name = topic.querySelector('h1').textContent;
+      topic.querySelectorAll('.help-rows > li').forEach(function (li) {
+        const text = li.textContent.toLowerCase();
+        if (!words.every(function (w) { return text.includes(w); })) return;
+        // The line as its topic has it, the topic named in grey beside it.
+        const hit = li.cloneNode(true);
+        const where = document.createElement('span');
+        where.className = 'help-hit-topic';
+        where.textContent = name;
+        hit.classList.add('help-hit');
+        hit.insertBefore(where, hit.querySelector('.help-desc'));
+        hits.appendChild(hit);
+      });
+    });
+    hits.hidden = !hits.children.length;
+    none.hidden = !!hits.children.length;
+    document.getElementById('helpNoHitsTitle').textContent = 'No Results for “' + q.trim() + '”';
+  }
   vocab.showHelpPage = function (opts) {
     opts = opts || {};
+    const topic = opts.topic || 'home';
+    if (document.body.dataset.activePage !== 'help') {
+      const field = document.getElementById('helpSearch');
+      if (field && field.value) { field.value = ''; helpSearch(''); }
+    }
     noteUtilityOrigin(opts.fromRoute);
     if (vocab.clearSearchQuery) vocab.clearSearchQuery();
     document.body.dataset.activeSection = '';
     document.body.dataset.activePage = 'help';
     const back = document.querySelector('#helpPage > .utility-back');
     if (back) back.outerHTML = vocab.utilityBackHtml();
+    showHelpScreen(topic);
     showStandalonePage('help');
     markActiveNav(null);
-    if (setHash('help', opts.fromRoute)) utilityDepth++;
+    if (setHash(topic === 'home' ? 'help' : 'help/' + topic, opts.fromRoute)) utilityDepth++;
     window.scrollTo({ top: 0 });
   };
+  document.addEventListener('DOMContentLoaded', function () {
+    const page = document.getElementById('helpPage');
+    if (!page) return;
+    const field = document.getElementById('helpSearch');
+    field.addEventListener('input', function () { helpSearch(field.value); });
+    document.getElementById('helpSearchClear').addEventListener('click', function () {
+      field.value = '';
+      helpSearch('');
+      field.focus();
+    });
+    page.addEventListener('click', function (e) {
+      const row = e.target.closest('[data-help-topic]');
+      if (row) {
+        helpHomeY = window.scrollY || 0;
+        showHelpScreen(row.dataset.helpTopic);
+        try { history.replaceState(null, '', '#help/' + row.dataset.helpTopic); } catch (err) { /* stays on #help */ }
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (e.target.closest('.help-back')) {
+        showHelpScreen('home');
+        try { history.replaceState(null, '', '#help'); } catch (err) { /* stays put */ }
+        window.scrollTo(0, helpHomeY);
+        return;
+      }
+      // About's Privacy ⓘ: the rest of the line, under its card.
+      const info = e.target.closest('.set-info');
+      if (info) {
+        const open = info.getAttribute('aria-expanded') !== 'true';
+        info.setAttribute('aria-expanded', String(open));
+        document.getElementById(info.getAttribute('aria-controls')).hidden = !open;
+      }
+    });
+  });
 
   // A word tapped in a note (notes.js linkWords): its table opens with the
   // row brought into view and lit for a moment, under a "‹ Notes" that
@@ -1619,7 +1699,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return;
     }
     if (h === 'customize') { vocab.showCustomizePage({ fromRoute: true }); return; }
-    if (h === 'help') { vocab.showHelpPage({ fromRoute: true }); return; }
+    const help = h.match(/^help(?:\/(\w+))?$/);
+    if (help) { vocab.showHelpPage({ topic: help[1], fromRoute: true }); return; }
     if (h === 'notes') { vocab.showNotesPage({ fromRoute: true }); return; }
     const note = h.match(/^notes\/(.+)$/);
     if (note) { vocab.showNotesPage({ noteId: decodeURIComponent(note[1]), fromRoute: true }); return; }
@@ -2762,10 +2843,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (helpToggle) {
       helpToggle.addEventListener('click', function () {
         if (document.body.dataset.activePage === 'help') vocab.leaveUtilityPage();
-        // On Practice, its own Help (the sidebar hides Practice's title-bar
-        // Help, so this is the one way there).
-        else if (document.body.dataset.activePage === 'flashcards' && openPracticeScreen('help')) return;
-        else vocab.showHelpPage();
+        // On Practice, Help opens at Reviewing.
+        else vocab.showHelpPage({ topic: document.body.dataset.activePage === 'flashcards' ? 'reviewing' : null });
       });
     }
     // Sign-in status lives in the masthead so it's visible everywhere, not
@@ -3016,9 +3095,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (accountToggle) accountToggle.setAttribute('aria-expanded', String(open));
       if (open) { const first = accountMenu.querySelector('.account-menu-item'); if (first) first.focus({ preventScroll: true }); }
     }
-    // Practice's Settings / Help, from the menu: on another pushed screen
-    // (Help open, Settings asked for) its title bar has no buttons, so go
-    // Back first.
+    // Practice's Settings, from the menu: on another pushed screen (Stats
+    // open, Settings asked for) its title bar has no buttons, so go Back
+    // first.
     function openPracticeScreen(tab) {
       const sel = '#flashcardsPage .fc-titlebar-btn[data-tab="' + tab + '"]';
       const pushedTitle = document.querySelector('#flashcardsPage .fc-titlebar-pushed h1');
@@ -3048,12 +3127,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         else if (go.dataset.menuGo === 'customize') vocab.showCustomizePage();
         else if (go.dataset.menuGo === 'practice-settings') openPracticeScreen('settings');
         else if (go.dataset.menuGo === 'help') {
-          // Help for the screen I'm on: on Practice, the Flashcards Help
-          // (already open: stay there); anywhere else, the reference Help.
-          // (Before Practice has a title bar -- the sign-in choice -- the
-          // reference Help instead of a tap that does nothing.)
-          if (document.body.dataset.activePage === 'flashcards' && openPracticeScreen('help')) return;
-          vocab.showHelpPage();
+          // The one Help; from Practice, at Reviewing.
+          vocab.showHelpPage({ topic: document.body.dataset.activePage === 'flashcards' ? 'reviewing' : null });
         }
         else if (go.dataset.menuGo === 'signout') { const fc = window.RaumeStudy.flashcards; if (fc && fc.signOut) fc.signOut(); }
       });

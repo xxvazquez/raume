@@ -3035,15 +3035,45 @@ async function main() {
   check("the Help page starts hidden", document.getElementById("helpPage").hidden === true);
   helpBtn.click();
   check("clicking it reveals the Help page and hides the reference", document.getElementById("helpPage").hidden === false && document.getElementById("vocabPage").hidden === true);
-  check("Help is a short menu of six topic rows, each closed until tapped", (() => {
-    const g = [...document.querySelectorAll("#helpPage .help-group")];
-    return g.length === 6 && g.every(d => !d.open && !!d.querySelector("summary h3") && !d.querySelector(".help-sub") && d.querySelectorAll("li").length >= 3);
+  check("Help is one search over five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
+    const rows = [...document.querySelectorAll('#helpPage .help-menu .list-row')].map(r => r.textContent.trim());
+    const topics = [...document.querySelectorAll("#helpPage .help-topic")];
+    return rows.join("|") === "Vocabulary and Kanji|Notes and Journal|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
+      && !!document.getElementById("helpSearch") && topics.length === 6 && topics.every(s => s.hidden)
+      && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
-  check("it ends with the Ko-fi support link, opening in a new tab", (() => { const a = document.querySelector("#helpPage .help-support"); return !!a && a.href === "https://ko-fi.com/raume" && a.target === "_blank"; })());
-  check("the version line sits once, at the foot of Help, not under every page",
+  check("no Help line is said twice, and every line is a term + one short line", (() => {
+    const lis = [...document.querySelectorAll("#helpPage .help-topic .help-rows > li")];
+    const descs = lis.map(li => li.querySelector(".help-desc").textContent);
+    return new Set(descs).size === descs.length && lis.every(li => li.children.length === 2 && li.querySelector(".help-term")) && descs.every(d => d.length <= 140);
+  })());
+  {
+    const field = document.getElementById("helpSearch");
+    field.value = "typo";
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+    const hits = [...document.querySelectorAll("#helpHits > li")];
+    const found = hits.length === 1 && hits[0].querySelector(".help-term").textContent === "Typo" && hits[0].querySelector(".help-hit-topic").textContent === "Reviewing"
+      && document.querySelector("#helpPage .help-menu").hidden;
+    field.value = "zzqx";
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+    const none = !document.getElementById("helpNoHits").hidden && document.getElementById("helpHits").hidden && /No Results for “zzqx”/.test(document.getElementById("helpNoHitsTitle").textContent);
+    document.getElementById("helpSearchClear").click();
+    check("Search filters every topic's lines as I type, each hit naming its topic in grey; nothing found says so; clearing brings the topics back",
+      found && none && !document.querySelector("#helpPage .help-menu").hidden && document.getElementById("helpHits").hidden);
+  }
+  document.querySelector('#helpPage [data-help-topic="notes"]').click();
+  check("a topic row pushes its list under \"‹ Help\", at its own address",
+    !document.querySelector('[data-help-screen="notes"]').hidden && document.querySelector('[data-help-screen="home"]').hidden
+      && !document.querySelector("#helpPage .help-back").hidden && document.querySelector("#helpPage > .utility-back").hidden && window.location.hash === "#help/notes");
+  document.querySelector("#helpPage .help-back").click();
+  check("...and ‹ Help comes back to the topics", !document.querySelector('[data-help-screen="home"]').hidden && document.querySelector('[data-help-screen="notes"]').hidden && window.location.hash === "#help");
+  check("the version line sits once, at the foot of About raume, under the logo, not under every page",
     !document.querySelector(".site-footer") && document.querySelectorAll(".help-version").length === 1
-      && document.querySelector("#helpPage > .help-version:last-of-type") === document.querySelector("#helpPage > p:last-of-type"));
-  check("its content is a real rundown, not a stub", document.querySelectorAll("#helpPage h3").length >= 3 && /Furigana/.test(document.getElementById("helpPage").textContent));
+      && document.querySelector(".help-about > p:last-of-type").classList.contains("help-version") && !!document.querySelector(".help-about .brand-lockup"));
+  check("About raume holds Support raume (Ko-fi, a new tab) and the licences", (() => {
+    const a = document.querySelector('.help-about a[href="https://ko-fi.com/raume"]');
+    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 4;
+  })());
   check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
     document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"
       && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
@@ -3122,9 +3152,14 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
-    check("Help says what's kept where: no tracking, guest data on the device, the account in the EU, GitHub Pages' IP logs", (() => {
-      const t = document.getElementById("helpPage").textContent;
-      return /No tracking, ads or cookies/.test(t) && /stays on this device/.test(t) && /stored in the EU/.test(t) && /GitHub Pages/.test(t);
+    check("About raume's Privacy is one line, what's kept where behind its ⓘ: guest data on the device, the account in the EU, GitHub Pages' IP logs", (() => {
+      const foot = document.getElementById("helpPrivacyFoot"), info = document.querySelector('.help-about .set-info');
+      const line = document.querySelector(".help-about .help-static").textContent === "No tracking, ads or cookies";
+      const t = foot.textContent, closed = foot.hidden;
+      info.click();
+      const open = !foot.hidden && info.getAttribute("aria-expanded") === "true";
+      info.click();
+      return line && closed && open && foot.hidden && /stays on this device/.test(t) && /stored in the EU/.test(t) && /GitHub Pages/.test(t);
     })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
@@ -4715,14 +4750,18 @@ async function main() {
       && /^\d+ \/ \d+$/.test(bar.querySelector(".fc-review-progress").textContent)
       && items.join("|") === "End session|Help" && !document.querySelector(".fc-review-meta");
   })());
-  check("⋯ › Help pushes Help mid-review, and its ‹ comes back to the same card", (() => {
+  await (async () => {
     const count = document.querySelector("#fcPanelDashboard .fc-review-progress").textContent;
     document.querySelector('#fcPanelDashboard .fc-study-bar [data-study="help"]').click();
-    const onHelp = !document.getElementById("fcPanelHelp").hidden && !document.querySelector("#fcPanelDashboard .fc-review-card");
-    document.getElementById("fcBack").click();
+    const onHelp = document.body.dataset.activePage === "help" && !document.querySelector('[data-help-screen="reviewing"]').hidden;
+    document.querySelector("#helpPage .help-back").click();
+    const backLabel = document.querySelector("#helpPage > .utility-back").textContent;
+    document.querySelector("#helpPage > .utility-back").click();
+    await new Promise(r => setTimeout(r, 50));
     const back = document.querySelector("#fcPanelDashboard .fc-review-progress");
-    return onHelp && !!back && back.textContent === count;
-  })());
+    check("⋯ › Help opens raume's one Help at Reviewing mid-review, and its ‹ Practice comes back to the same card",
+      onHelp && backLabel === "Practice" && document.body.dataset.activePage === "flashcards" && !!back && back.textContent === count);
+  })();
   {
     // Settings › Time per card: off by default (no line), on it hangs a
     // line under the toolbar, and running out reveals the card as a miss
@@ -7528,10 +7567,10 @@ async function main() {
       return { finished: Promise.resolve() };
     };
     try {
-      fcOpenPushed("help");
-      const pushed = !document.getElementById("fcPanelHelp").hidden;
+      fcOpenPushed("settings");
+      const pushed = !document.getElementById("fcPanelSettings").hidden;
       document.getElementById("fcBack").click();
-      return pushed && kinds.join(",") === "push,pop" && document.getElementById("fcPanelHelp").hidden;
+      return pushed && kinds.join(",") === "push,pop" && document.getElementById("fcPanelSettings").hidden;
     } finally { delete document.startViewTransition; }
   })());
   fcOpenPushed("settings");
@@ -7700,11 +7739,10 @@ async function main() {
   fcChange(document.getElementById("fcKanaNewPerDay")); // restore defaults for later checks
   await flush();
 
-  console.log("Flashcards: Help tab");
-  fcOpenPushed("help");
-  check("Help names no Library, Pause or Archived -- Study adds words, Hide row keeps one out", (() => {
-    const text = document.getElementById("fcPanelHelp").textContent;
-    return !/Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
+  console.log("Flashcards: Help");
+  check("Practice has no second Help screen, and raume's Help names no Library, Pause or Archived -- Study adds words, Hide row keeps one out", (() => {
+    const text = document.getElementById("helpPage").textContent;
+    return !document.getElementById("fcPanelHelp") && !/Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
   })());
   check("Words to Review renders no icon-choosing UI -- it's a synthetic table, nothing to persist an icon against", (() => {
     const host = document.getElementById("fcWordsToReview");
@@ -7741,24 +7779,24 @@ async function main() {
     if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
     return ok;
   })());
-  check("with the sidebar, Practice's title bar drops Settings / Help: the masthead Help glyph opens the Flashcards Help there, and the menu keeps Practice settings", (() => {
+  await (async () => {
     const rules = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch (e) { return []; } })
       .filter(r => r.media && /min-width: 900px\) and \(min-height: 501px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
     const hides = rules.some(r => r.selectorText === ".fc-titlebar-actions" && r.style.display === "none");
     const keeps = rules.some(r => r.selectorText === ".account-menu [data-phone-only][data-practice-only]" && r.style.display === "flex");
+    const atReviewing = () => document.body.dataset.activePage === "help" && !document.querySelector('[data-help-screen="reviewing"]').hidden;
+    const leave = async () => { window.RaumeStudy.vocab.leaveUtilityPage(); await new Promise(r => setTimeout(r, 50)); return document.body.dataset.activePage === "flashcards"; };
     document.getElementById("helpToggle").click();
-    const ok = document.body.dataset.activePage === "flashcards" && !document.getElementById("fcPanelHelp").hidden;
-    if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
-    return hides && keeps && ok;
-  })());
-  check("on Practice the account menu's Help opens the Flashcards Help, not the reference one", (() => {
+    const glyph = atReviewing() && await leave();
+    check("with the sidebar, Practice's title bar drops Settings / Help: the masthead Help glyph opens raume's Help at Reviewing, and the menu keeps Practice settings",
+      hides && keeps && glyph);
     document.getElementById("accountToggle").click();
     document.querySelector('#accountMenu [data-menu-go="help"]').click();
-    const ok = document.body.dataset.activePage === "flashcards" && !document.getElementById("fcPanelHelp").hidden
-      && document.getElementById("accountMenu").hidden;
-    if (document.getElementById("fcBack")) document.getElementById("fcBack").click();
-    return ok;
-  })());
+    const menu = atReviewing() && document.getElementById("accountMenu").hidden && await leave();
+    document.querySelector('#flashcardsPage .fc-titlebar-btn[data-tab="help"]').click();
+    const titlebar = atReviewing() && await leave();
+    check("on Practice the account menu's Help and the title bar's Help open the same Help, at Reviewing", menu && titlebar);
+  })();
   const guestDeck = String(window.RaumeStudy.flashcards.scheduling.studyableCards().length);
   document.getElementById("accountToggle").click();
   const goAccountBtn = document.querySelector('#accountMenu [data-menu-go="account"]');

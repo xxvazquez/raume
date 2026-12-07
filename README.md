@@ -313,11 +313,11 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | -------------------- | ----------------------------------------------------------------------------------- |
 | **Print**            | A4 under the raume logo: one table (its printer icon; ⋯ › Print on a phone), the section or everything (Options). Folded tables still print |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
-| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet): six topics, **Support raume** ([Ko-fi](https://ko-fi.com/raume)) and the licences. Practice has its own; on a phone the account menu opens the one for the screen I'm on |
+| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet, the account menu on a phone): a search over every line, five topics, **Report a Problem** and **About raume** (privacy, **Support raume** on [Ko-fi](https://ko-fi.com/raume), the licences, the version). From Practice it opens at Reviewing |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
 | **Screen sizes**     | Phone: a tab bar at the bottom and a large title per screen. Tablet: captioned top icons. Desktop and iPad on its side: a sidebar with the sections, Help and Account, hidden or shown with the glyph beside the logo |
-| **Version**          | The deployed commit and its date, at the foot of every page                         |
-| **Report a Problem** | Account menu and foot of Help: where (filled in), what went wrong, an optional screenshot. **My Reports** lists them Open or Fixed; **Copy All Open Reports** copies them as text. Kept in my account when signed in, on this device as a guest |
+| **Version**          | The deployed commit and its date, at the foot of Help › About raume                 |
+| **Report a Problem** | Account menu and Help: where (filled in), what went wrong, an optional screenshot. **My Reports** lists them Open or Fixed; **Copy All Open Reports** copies them as text. Kept in my account when signed in, on this device as a guest |
 
 The **account button** (the person icon; its dot is **teal** when synced,
 **amber** when something is waiting; on a phone only at a section's top, not
@@ -475,15 +475,14 @@ each character stroke by stroke, in order.
 
 Four segments — **Dashboard**, **Kana**, **Puzzles**, **Games** —
 with **Settings** and **Help** beside them on an iPad in portrait. With the
-sidebar, the sidebar's **Help** opens Practice's Help and **Practice
-settings** is in the account menu, as on a phone. Settings, Help, Awards and Stats slide in as pushed screens; each **‹**
-names where it returns. The masthead's Help and Customise open the same way
-from any page.
+sidebar, **Practice settings** is in the account menu, as on a phone.
+Settings, Awards and Stats slide in as pushed screens; each **‹** names where
+it returns. Help is the app's one Help, opened at Reviewing; it and
+Customise open the same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | **Settings**            | One short list: **Card types** (study directions) and **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz, new a day), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
-| **Help**                | Studying and hiding words, reviewing, Dashboard, each tab, syncing              |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |

@@ -1816,7 +1816,7 @@ body.icon-picker-open { overflow: hidden; }
    a readable width in the centred column; a way out is a plain word under it. */
 .notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary { max-width: 320px; }
 /* A search that finds nothing (#searchEmpty) uses it too, where the tables were. */
-.search-empty[hidden] { display: none; }
+.search-empty[hidden], .help-no-hits[hidden] { display: none; }
 .fc-empty .fc-btn + .fc-btn { margin-top: 4px; }
 /* Under the title, one grey line: where the note is from (its mark) and
    the lesson date when the title isn't it. */
@@ -2545,7 +2545,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 .nw-table { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--faint); }
 .nw-open .rn-chev { color: var(--faint); }
 .vocab-bar > .note-back { flex: none; min-height: 44px; margin: -6px 2px -6px -5px; white-space: nowrap; }
-.note-back[hidden] { display: none; }
+.note-back[hidden], .page-help > .fc-back[hidden] { display: none; }
 #vocabulary tbody tr.row-found > td { animation: row-found 2s var(--ease-out); }
 @keyframes row-found {
   0%, 35% { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--tint) 22%, transparent); }
@@ -2966,8 +2966,7 @@ body.tpick-open { overflow: hidden; }
 
 /* --- Help page (#help) ------------------------------------------- */
 .page-help > * { max-width: var(--column-w); }
-/* The logo at the foot of Help, over the version: an About screen's app mark. */
-/* The vertical lockup, one size wherever it stands (Help's foot, the
+/* The vertical lockup, one size wherever it stands (About raume, the
    sign-in screen and sheet): centred, 96px tall. */
 .brand-lockup { display: flex; justify-content: center; margin: 28px auto 0; }
 .brand-lockup img { width: auto; height: 96px; }
@@ -2981,87 +2980,52 @@ body.tpick-open { overflow: hidden; }
 .page-help h1 {
   font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 6px; color: var(--ink);
 }
-/* Topics are iOS-style disclosure rows in one inset-grouped card: a title with a
-   one-line gist under it and a chevron, closed until tapped, so the page is a
-   short menu rather than a wall of bullets. */
-.help-list { margin-top: 18px; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
-.help-group + .help-group { border-top: 1px solid var(--row-line); }
-/* Support link: its own one-row card under the topics, an external link
-   (↗) rather than a disclosure, with one footnote under it. */
-.help-support {
-  display: flex; align-items: center; gap: 12px; margin-top: 18px; min-height: var(--row-h); padding: 7px 40px 7px var(--row-pad);
-  position: relative; background: var(--paper); border-radius: var(--radius-list); text-decoration: none;
-}
-.help-support::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
-@media (hover: hover) { .help-support:hover { background: var(--row-hover); } }
-/* Report a Problem: the same card, opening a sheet in the app (a
-   chevron, not ↗). */
-.help-report {
-  appearance: none; border: 0; width: 100%; cursor: pointer; text-align: left;
-  color: inherit; font: inherit; margin-top: 10px;
-}
-.help-report::after { content: "›"; font-size: 20px; }
-.help-report:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
-/* A footnote is an iOS section footer: ragged-right like all of iOS (never
-   justified -- a narrow column opens gaps between the words), with the rag
-   evened out where the browser can. */
-.page-help .help-foot { margin: 6px 16px 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; text-align: start; text-wrap: pretty; }
-/* Licences, like iOS Settings › Legal: a list header, a card of 44px rows
-   (what it covers left, the licence right, ↗ out) and a footnote. */
-.help-legal-head { margin: 26px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.help-legal { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
-.help-legal-row {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 40px 0 var(--row-pad);
-  color: var(--ink); font-size: var(--fs-row); text-decoration: none;
-}
-.help-legal-row + .help-legal-row {
-  background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px;
-}
-.help-legal-row::after { content: "↗"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; }
-@media (hover: hover) { .help-legal-row:hover { background-color: var(--row-hover); } }
-.help-legal-val { margin-left: auto; color: var(--muted); text-align: right; }
-/* The version line closing Help -- centred, quiet, like the foot of an iOS
-   app's About screen. */
-.page-help .help-version {
-  margin: 28px 16px 0; text-align: center;
-  color: var(--faint); font-size: var(--fs-micro); line-height: 1.4; font-variant-numeric: tabular-nums;
-}
+/* Help's home: the search field, then the topics and Report a Problem /
+   About raume as two cards of tiled push rows (the one list). A search
+   swaps the cards for its hits. */
+.help-search { max-width: none; margin: 4px 0 0; }
+.help-menu > .list, .help-rows.help-hits, .help-about > .help-more { margin-top: var(--list-gap); }
+.help-no-hits { margin-top: 40px; }
+/* A hit is the line as its topic has it, the topic named in grey on the
+   term's line. */
+.help-hit { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+.help-hit .help-desc { grid-column: 1 / -1; }
+.help-hit-topic { color: var(--faint); font-size: var(--fs-small); text-align: end; }
+/* A row that leaves raume (Ko-fi, a licence): ↗ where a push row has its
+   chevron. */
+.page-help a.list-row { text-decoration: none; }
+.help-out::after { content: "↗"; flex: none; color: var(--faint); font-size: 14px; }
+.help-out .list-value { margin-left: auto; text-align: end; }
+/* About's Privacy line: a row that only reads. */
+.help-static { margin: 0; cursor: default; }
+@media (hover: hover) { .help-out:hover { background: var(--row-hover); } }
+.help-report:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .page-help .help-foot a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 /* 44pt to a finger without spacing the sentence out. The pad hangs below
    the link (only plain text and the logo there) and reaches just 6px up,
    short of the licence card's last row when the link is on the first line. */
 .page-help .help-foot a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -6px; height: 44px; }
-.help-group summary {
-  position: relative; display: flex; align-items: center; gap: var(--row-gap); cursor: pointer; list-style: none;
-  min-height: var(--row-h); padding: 7px 40px 7px var(--row-pad);
+/* The version line closing About -- centred, quiet, like the foot of an
+   iOS app's About screen. */
+.page-help .help-version {
+  margin: 12px 16px 0; text-align: center;
+  color: var(--faint); font-size: var(--fs-micro); line-height: 1.4; font-variant-numeric: tabular-nums;
 }
-/* The list tile leads each topic: a glyph on a soft
-   muted hue (the same --tile palette as the table rows). */
+/* A glyph on a soft muted hue (the --tile palette), as a list tile
+   draws it -- an empty state's large mark. */
 .help-tile {
   flex: 0 0 auto; width: var(--row-tile); height: var(--row-tile); border-radius: var(--radius-icon-tile);
   display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
 .help-tile svg { display: block; }
-.help-sum { min-width: 0; }
-.help-group summary::-webkit-details-marker { display: none; }
-.help-group summary::after {
-  content: ""; position: absolute; right: 16px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px;
-  background: var(--faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
-  transition: transform var(--dur-quick) var(--ease-standard);
-}
-.help-group[open] summary::after { transform: rotate(90deg); }
-@media (hover: hover) { .help-group summary:hover { background: var(--row-hover); } }
-.page-help h3 { margin: 0; padding: 0; font-size: var(--fs-subhead); font-weight: 400; color: var(--ink); }
-/* Inside a topic, and on the Flashcards Help screen: scannable two-line
+/* Inside a Help topic: scannable two-line
    rows -- the term on its own line (15px), one short plain line under it in
    secondary grey -- hairline-separated like an iOS list, instead of
    paragraphs of bold-studded sentences. */
 .help-rows { list-style: none; margin: 0; padding: 0; }
 .help-rows > li { position: relative; margin: 0; padding: 10px var(--row-pad); }
 .help-rows > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
-.help-group .help-rows { border-top: 1px solid var(--row-line); padding-left: 42px; }
-.help-group .help-rows > li + li::before { left: 16px; }
 .help-term { display: block; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink); }
 .help-desc { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.4 var(--font-ui); color: var(--muted); }
 /* One key look for every Help line: a filled grey key, never a box. */
@@ -3104,7 +3068,7 @@ body.tpick-open { overflow: hidden; }
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   background: color-mix(in srgb, var(--tile, var(--section)) var(--tile-fill), var(--paper)); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
 }
-.set-row-tiled .set-label { display: inline-flex; align-items: center; }
+:is(.set-row-tiled, .list-row-tiled) .set-label { display: inline-flex; align-items: center; }
 /* A tile straight in a row takes the row's own gap, not a second one. */
 :is(.list-row, .set-row) > :is(.list-tile, .set-tile) { margin-right: 0; }
 .list > .list-row-tiled + .list-row-tiled::before,
@@ -3155,7 +3119,6 @@ body.tpick-open { overflow: hidden; }
 /* The save is silent, as on iOS -- this only speaks to a screen reader. */
 .set-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 #fcPanelSettings .fc-auth-error { margin: 8px 16px 0; }
-.page-help strong { font-weight: 600; }
 
 .controls {
   margin-left: auto;
@@ -8462,7 +8425,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (hover: hover) { .fc-st-bests .set-row:hover { background: var(--row-hover); } }
 /* A finger has no hover: every tappable list row darkens while pressed. */
 .fc-gs-mode:active, .fc-gs-pick:active, .set-action:active, .opt-row:active,
-.help-support:active, .help-legal-row:active, .help-group summary:active,
+.help-out:active,
 .fc-xw-cluerows li:active, .fc-st-bests .set-row:active { background: var(--row-press); }
 .fc-st-bests .set-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-st-bests .set-row:first-child::before { display: none; }
