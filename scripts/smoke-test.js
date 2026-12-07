@@ -1016,11 +1016,11 @@ async function main() {
     const rule = allCssRules.find(r => r.selectorText && r.selectorText.split(/\s*,\s*/).includes(".search-box:focus-within"));
     return !!rule && rule.style.outline.includes("2px") && rule.style.boxShadow === "";
   })());
-  check("the kana group picker renders as iOS-style checkmark rows, not checkbox squares", (() => {
+  check("the table pickers render as iOS-style checkmark rows, not checkbox squares", (() => {
     const hidden = allCssRules.find(r => r.selectorText
-      && /\.fc-kana-group input\[type="checkbox"\]/.test(r.selectorText)
+      && /\.fc-direction-check input\[type="checkbox"\]/.test(r.selectorText)
       && r.style.position === "absolute" && r.style.opacity === "0");
-    const tick = allCssRules.find(r => r.selectorText && /\.fc-kana-group:has\(input:checked\)::after/.test(r.selectorText));
+    const tick = allCssRules.find(r => r.selectorText && /\.fc-direction-check:has\(input:checked\)::after/.test(r.selectorText));
     return !!hidden && !!tick;
   })());
   check("the Fuzz setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
@@ -5533,19 +5533,21 @@ async function main() {
   check("the Kana tab opens on its study card: the count, Study now and a Groups row naming the group",
     !!document.querySelector("#fcPanelKana .fc-kana-now .fc-viz-title") && /^\d+$/.test(document.querySelector("#fcPanelKana .fc-kana-now .fc-home-num").textContent)
     && !!document.getElementById("fcKanaStart") && document.getElementById("fcKanaGroupsValue").textContent === "Hiragana gojūon"
-    && !document.querySelector("#fcPanelKana .fc-kana-group-cb"));
-  const kanaSheetCb = g => document.querySelector('.fc-kana-sheet .fc-kana-group-cb[data-group="' + g + '"]');
+    && !document.querySelector("#fcPanelKana .tpick-row"));
+  const kanaSheetCb = g => document.querySelector('.fc-kana-sheet .tpick-row[data-group="' + g + '"]');
+  const kanaOn = g => kanaSheetCb(g).getAttribute("aria-pressed") === "true";
   document.getElementById("fcKanaGroups").click();
-  check("Groups opens a sheet of the 12 groups under Hiragana and Katakana", document.querySelectorAll(".fc-kana-sheet .fc-kana-group-cb").length === 12
+  check("Groups opens a sheet of the 12 groups under Hiragana and Katakana", document.querySelectorAll(".fc-kana-sheet .tpick-row").length === 12
     && [...document.querySelectorAll(".fc-kana-sheet .tpick-cat")].map(h => h.textContent).join() === "Hiragana,Katakana");
-  check("hiragana gojūon is on by default", kanaSheetCb("hira-gojuon").checked);
+  check("hiragana gojūon is on by default, ticked with the Tables sheet's tick", kanaOn("hira-gojuon") && !!kanaSheetCb("hira-gojuon").querySelector(".tpick-check svg")
+    && !kanaSheetCb("hira-dakuten").querySelector(".tpick-check svg"));
   {
     const kgrid = () => [...document.querySelectorAll("#fcPanelKana .fc-kgrid-k")];
     const k0 = kgrid();
     check("the Kana tab shows the hiragana gojūon chart, every kana new",
       k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
-    check("each group row previews its kana", kanaSheetCb("hira-gojuon").closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ か さ た な"
-    && kanaSheetCb("kata-yoon").closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ シュ チョ");
+    check("each group row previews its kana", kanaSheetCb("hira-gojuon").querySelector(".fc-kana-group-pv").textContent === "あ か さ た な"
+    && kanaSheetCb("kata-yoon").querySelector(".fc-kana-group-pv").textContent === "キャ シュ チョ");
   check("every group's sample is made of that group's own kana", (() => {
     const kd = window.RaumeStudy.flashcards.kanaData, all = kd.allItems();
     return kd.groups().every(g => g.sample && g.sample.split(" ").every(k => all[g.id].some(it => it.kana === k)));
@@ -5565,13 +5567,13 @@ async function main() {
   }
   // A tick re-renders the card behind the sheet, which stays open.
   kanaSheetCb("hira-gojuon").click();
-  check("clearing every group disables Study and says so", document.getElementById("fcKanaStart").disabled
+  check("clearing every group hides Study now and says why", !document.getElementById("fcKanaStart")
     && /choose a group/i.test(document.getElementById("fcKanaSummary").textContent) && document.getElementById("fcKanaGroupsValue").textContent === "None");
   kanaSheetCb("hira-dakuten").click();
   check("the Groups row names the groups ticked", document.getElementById("fcKanaGroupsValue").textContent === "Hiragana dakuten");
   kanaSheetCb("hira-dakuten").click();
   kanaSheetCb("hira-gojuon").click();
-  check("re-selecting a group re-enables Study", !document.getElementById("fcKanaStart").disabled);
+  check("re-selecting a group brings Study now back", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon"));
   document.querySelector(".fc-kana-sheet .tpick-done").click();
   check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
@@ -5642,13 +5644,13 @@ async function main() {
   })());
   document.getElementById("fcKanaBack").click();
 
-  check("Done returns to the study card", !!document.getElementById("fcKanaStart") && !!document.getElementById("fcKanaGroups"));
+  check("Done returns to the study card", !!document.querySelector("#fcPanelKana .fc-kana-now") && !!document.getElementById("fcKanaGroups"));
   check("the chart rings the kana just practised", !!document.querySelector("#fcPanelKana .fc-kgrid-k:not(.fc-kgrid-new)"));
   check("the Kana tab lists each script practised and reading speed", (() => {
     const heads = [...document.querySelectorAll("#fcPanelKana .list-head")].map(h => h.textContent);
     const lists = document.querySelectorAll("#fcPanelKana .fc-kana-stats");
     return heads.join() === "Progress,Practised,Reading speed" && lists.length === 2
-      && [...lists[0].querySelectorAll(".list-row")].every(r => /^\d+ of 104$/.test(r.querySelector(".fc-kj-count").textContent) && !!r.querySelector(".fc-bar"))
+      && [...lists[0].querySelectorAll(".list-row")].every(r => /^\d+ of 104$/.test(r.querySelector(".list-value").textContent) && !!r.querySelector(".fc-bar"))
       && /^\d+\.\d s a kana$/.test(lists[1].querySelector(".list-value").textContent);
   })());
 

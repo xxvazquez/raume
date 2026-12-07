@@ -942,7 +942,7 @@ and Help.
     row, or a re-render never scrolls the page: focus moves with
     `preventScroll`, and a row hiding its checkbox is `position: relative`
     so focusing that box can't scroll some outer container.
-  - **Checkmark rows** (kana groups, study directions): the row is the tap
+  - **Checkmark rows** (study directions, a game's tables): the row is the tap
     target and a tick appears at the trailing edge. They sit in the Settings card
     model — the card has no side padding and clips its rows, so a row's hover /
     press fill (`--row-hover` / `--row-press`: the live section's pastel
@@ -962,11 +962,11 @@ and Help.
     column as Settings is: the study card, Progress, Practised, Reading
     speed. The study card is built from Today's practice's parts -- the
     Kana tile and title, the count at the stat size with "kana to study"
-    beside it and **Study now** trailing, a grey note only when there's
-    nothing to study -- and a **Groups** row at its foot (value: the groups
+    beside it and **Study now** trailing (gone, as Continue is, when
+    there's nothing to study; a grey note says why) -- and a **Groups** row at its foot (value: the groups
     by name while they fit, a count past that) opening the Groups sheet:
-    Hiragana and Katakana headers over cards of checkmark rows, opened at
-    the first ticked row. Each group row is a subtitle row: its name, and
+    the Tables sheet's rows and tick under Hiragana and Katakana headers,
+    the count as each row's value, opened at the first ticked row. Each group row is a subtitle row: its name, and
     under it in grey a sample a teacher would write (あ か さ た な, が ざ だ
     ば, きゃ しゅ ちょ, a word for sokuon and chōon) -- never wrapped or cut.
   - Progress is a list header whose ⓘ (the Settings ⓘ) holds the ring
@@ -977,10 +977,10 @@ and Help.
     teal learning, broken honey tricky, the bare track new). No dot on
     known: it would sit under the kana. Cells are not buttons.
   - Practised and Reading speed are the one list: a header over a card of
-    44pt rows. Practised has a row per script, "8 of 104" with the count at
-    the stat size and its bar on a line under it; Reading speed a Typical
-    time row and a Still slow row, the slow kana on their own line under it
-    at row size.
+    44pt rows, every value the plain grey row value. Practised has a row
+    per script, "8 of 104" with its bar on a line under it; Reading speed a
+    Typical time row and a Still slow row, the slow kana on their own line
+    under it at the Dashboard Kana card's size (one `.fc-kana-slow` rule).
 - **iOS 26 materials** (the "iOS 26 materials" block at the end of
   `css/site.css`): the sticky search bar, the Options / Tables sheets, popovers
   and ⋯ menus are translucent glass — `backdrop-filter` blur with the

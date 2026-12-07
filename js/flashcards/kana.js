@@ -328,13 +328,14 @@ window.RaumeStudy.flashcards.kana = (function () {
     else renderOverview(panel);
   }
 
-  // A group's checkmark row in the Groups sheet: its name over a short
-  // sample of its kana, the count as the value, a tick while chosen.
-  function groupCheckbox(g, on) {
-    return '<label class="fc-kana-group"><input type="checkbox" class="fc-kana-group-cb" data-group="' + g.id + '"' +
-      (on ? " checked" : "") + '> <span class="fc-kana-group-name">' + esc(g.label) +
-      '<span class="fc-kana-group-pv" lang="ja">' + esc(g.sample) + "</span></span>" +
-      ' <span class="fc-kana-group-n">' + g.count + "</span></label>";
+  // A group's checkmark row in the Groups sheet -- the Tables sheet's row
+  // and tick: its name over a short sample of its kana, the count as the
+  // value, the tick while chosen.
+  function groupRowHtml(g, on) {
+    var cz = window.RaumeStudy.customize;
+    return '<li><button type="button" class="tpick-row" data-group="' + g.id + '" aria-pressed="' + on + '">' +
+      '<span class="tpick-name">' + esc(g.label) + '<span class="fc-kana-group-pv" lang="ja">' + esc(g.sample) + "</span></span>" +
+      '<span class="list-value">' + g.count + '</span><span class="tpick-check">' + (on && cz ? cz.CHECK_GLYPH : "") + "</span></button></li>";
   }
   // The gojūon chart: vowels across, consonants down, each kana inside the
   // ring of how it stands (the word rows' ring: full teal known, half teal
@@ -379,39 +380,46 @@ window.RaumeStudy.flashcards.kana = (function () {
   // The Groups sheet: every group as a checkmark row under its script's
   // header, Done to close. A tick counts at once (the card behind recounts),
   // as a setting does; it opens scrolled to the first ticked row.
-  function openGroupsSheet() {
+  function groupsSheetBody() {
     var selected = selectedGroupIds(), groups = kanaData.groups();
+    return [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (sc) {
+      return '<h3 class="tpick-cat">' + sc[1] + '</h3><ul class="tpick-list">' +
+        groups.filter(function (g) { return g.script === sc[0]; })
+          .map(function (g) { return groupRowHtml(g, selected.indexOf(g.id) !== -1); }).join("") + "</ul>";
+    }).join("");
+  }
+  function openGroupsSheet() {
     var s = window.RaumeStudy.shared.openSheet({ className: "tpick fc-kana-sheet", replace: ".fc-kana-sheet", bodyClass: "tpick-open",
       html: '<div class="tpick-scrim"></div>' +
         '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="fcKanaGroupsTitle" tabindex="-1">' +
         '<div class="tpick-head"><span></span><h2 class="tpick-title" id="fcKanaGroupsTitle">Groups</h2>' +
         '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
-        '<div class="tpick-body">' + [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (sc) {
-          return '<h3 class="tpick-cat">' + sc[1] + '</h3><div class="fc-kana-card">' +
-            groups.filter(function (g) { return g.script === sc[0]; })
-              .map(function (g) { return groupCheckbox(g, selected.indexOf(g.id) !== -1); }).join("") + "</div>";
-        }).join("") + "</div></div>" });
-    var root = s.host;
+        '<div class="tpick-body">' + groupsSheetBody() + "</div></div>" });
+    var root = s.host, body = root.querySelector(".tpick-body");
     root.querySelector(".tpick-done").addEventListener("click", s.close);
-    root.querySelectorAll(".fc-kana-group-cb").forEach(function (cb) {
-      cb.addEventListener("change", function () { setGroup(cb.dataset.group, cb.checked); rerender(); });
+    body.addEventListener("click", function (e) {
+      var row = e.target.closest && e.target.closest(".tpick-row");
+      if (!row) return;
+      setGroup(row.dataset.group, row.getAttribute("aria-pressed") !== "true");
+      rerender();
+      // Redraw in place: the list keeps its scroll and the tapped row stays put.
+      var y = body.scrollTop;
+      body.innerHTML = groupsSheetBody();
+      body.scrollTop = y;
     });
-    var body = root.querySelector(".tpick-body"), first = root.querySelector(".fc-kana-group-cb:checked");
-    if (first) {
-      var row = first.closest(".fc-kana-group");
-      body.scrollTop = Math.max(0, row.offsetTop - body.offsetTop - 48);
-    }
+    var first = root.querySelector('.tpick-row[aria-pressed="true"]');
+    if (first) body.scrollTop = Math.max(0, first.getBoundingClientRect().top - body.getBoundingClientRect().top - 48);
     root.querySelector(".tpick-sheet").focus({ preventScroll: true });
   }
-  // Practised: each script's basic kana practised, the count at the stat
-  // size, its bar under -- a row each. Nothing until a kana is practised.
+  // Practised: each script's basic kana practised as the row's value, its
+  // bar under -- a row each. Nothing until a kana is practised.
   function practisedHtml(b, bar) {
     if (!b.started) return "";
     return '<h3 class="list-head">Practised</h3><div class="list fc-kana-stats">' +
       [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (s) {
         var p = scriptProgress(s[0]);
         return '<div class="list-row fc-kana-stat-row"><span>' + s[1] + "</span>" +
-          '<span class="fc-kj-count"><b>' + p.started + "</b> of " + p.total + "</span>" +
+          '<span class="list-value">' + p.started + " of " + p.total + "</span>" +
           bar(p.started, p.total, s[1] + ": " + p.started + " of " + p.total + " practised") + "</div>";
       }).join("") + "</div>";
   }
@@ -444,7 +452,8 @@ window.RaumeStudy.flashcards.kana = (function () {
       (dash && dash.vizTitle ? dash.vizTitle("Kana") : "") +
       (note ? '<p class="fc-home-sub fc-today-note" id="fcKanaSummary">' + esc(note) + "</p>" : "") +
       '<div class="fc-word-figures fc-kana-figures"><span class="fc-home-num">' + queued + '</span><span class="fc-home-sub">kana to study</span></div>' +
-      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
+      // Like Continue, Study now shows only with kana to study; the note says why not.
+      (canStudy ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart">Study now</button>' : "") +
       '<button type="button" class="list-row set-push fc-kana-groups-row" id="fcKanaGroups" aria-haspopup="dialog"><span>Groups</span>' +
       '<span class="list-value" id="fcKanaGroupsValue">' + esc(groupsValue(selected)) + "</span>" + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button>" +
       "</div>" +

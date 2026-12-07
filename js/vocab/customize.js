@@ -1129,5 +1129,5 @@ window.RaumeStudy.customize = (function () {
     render(host);
   }
 
-  return { render: render, open: open, openTablesSheet: openTablesSheet, tableTileHtml: function (t) { return tableTileHtml(t); }, levelName: levelName };
+  return { render: render, open: open, openTablesSheet: openTablesSheet, tableTileHtml: function (t) { return tableTileHtml(t); }, levelName: levelName, CHECK_GLYPH: CHECK_GLYPH };
 })();

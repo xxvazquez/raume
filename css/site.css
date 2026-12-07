@@ -3072,7 +3072,8 @@ body.tpick-open { overflow: hidden; }
 .list > .list-row + .list-row::before,
 .list > li + li > .list-row::before,
 .set-card > .set-row + .set-row::before,
-.set-card-actions > .set-row + .set-row::before {
+.set-card-actions > .set-row + .set-row::before,
+.fc-kana-groups-row::before {
   content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
 }
 /* A tiled row (iOS Settings): 28px tile, the label beside it, the hairline
@@ -7060,7 +7061,6 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kana-now .fc-kana-figures { grid-area: fig; flex-direction: row; align-items: baseline; gap: 6px; margin: 0; }
 .fc-kana-now .fc-home-go { grid-area: go; }
 .fc-kana-groups-row { grid-area: groups; width: auto; margin: 14px calc(-1 * var(--row-pad)) 0; }
-.fc-kana-groups-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-kana-groups-row .list-value { display: block; margin-left: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fc-kana-legend { margin-bottom: 10px; }
 .fc-kana-chart-seg { margin-bottom: 10px; }
@@ -7071,19 +7071,13 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kana-stat-row { flex-wrap: wrap; row-gap: 8px; padding-top: 11px; padding-bottom: 12px; cursor: default; }
 .fc-kana-stats .list-row { cursor: default; }
 .fc-kana-stat-row .fc-bar, .fc-kana-stat-row .fc-kana-slow { flex: 0 0 100%; }
-.fc-kana-stat-row .fc-kana-slow { font: 400 var(--fs-row)/1.5 var(--font-jp); letter-spacing: .12em; }
-/* The Groups sheet: Hiragana, then Katakana, each a card of checkmark
-   rows -- a name over a grey sample of its kana, the count, the tick. */
-.fc-kana-sheet .fc-kana-group { position: relative; border-radius: 0; min-height: var(--row-h); padding: 7px var(--row-pad); box-sizing: border-box; }
-.fc-kana-sheet .fc-kana-group + .fc-kana-group::before {
-  content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
-}
-.fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
-.fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
-/* Each group row is a subtitle row: its name, a short sample of its kana
-   in grey on the line under it -- short enough never to wrap or cut. */
-.fc-kana-group-name { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
-.fc-kana-group .fc-kana-group-pv {
+/* The Groups sheet: the Tables sheet's rows and tick, Hiragana then
+   Katakana -- a name over a grey sample of its kana, the count, the tick
+   (its slot kept, so the counts line up). No tiles, so the hairlines inset
+   to the text. Each sample is short enough never to wrap or cut. */
+.fc-kana-sheet .tpick-list li + li::before { left: var(--row-pad); }
+.fc-kana-sheet .tpick-check { min-width: 16px; }
+.fc-kana-group-pv {
   display: block; margin-top: 1px; white-space: nowrap; letter-spacing: .04em;
   font: 400 var(--fs-small)/1.3 var(--font-jp); color: var(--faint);
 }
@@ -7202,31 +7196,26 @@ button.fc-done-tile:active { opacity: .7; }
    hidden, and a CSS tick fades in at the trailing edge on :checked (no
    inline SVG, so it stays within the style-src 'self' CSP). :has() picks up
    the row's own :focus-visible/:checked state from the hidden input. */
-.fc-kana-group,
 .fc-direction-check {
   display: flex; align-items: center; gap: 8px;
   color: var(--ink); font-size: var(--fs-small); cursor: pointer;
   padding: 8px 6px; border-radius: var(--radius-chip);
   transition: background var(--dur-press) var(--ease-standard);
 }
-.fc-kana-group { font-size: var(--fs-subhead); } /* an iOS list row, not a caption */
 /* Hover / press: the Settings rows' neutral fill, never a tinted block. */
-@media (hover: hover) { .fc-kana-group:hover, .fc-direction-check:hover {
+@media (hover: hover) { .fc-direction-check:hover {
   background: var(--row-hover);
 } }
-.fc-kana-group:active,
 .fc-direction-check:active { background: var(--row-press); }
 /* The hidden checkbox sits in its own row: with no positioned row it was
    placed against the Words from sheet, so focusing a ticked table far down
    the list scrolled the sheet's contents out of sight and the page with it. */
-.fc-kana-group, .fc-direction-check { position: relative; }
-.fc-kana-group input[type="checkbox"],
+.fc-direction-check { position: relative; }
 .fc-direction-check input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.fc-kana-group::after,
 .fc-direction-check::after {
   content: "";
   margin-left: auto;
@@ -7238,15 +7227,9 @@ button.fc-done-tile:active { opacity: .7; }
   opacity: 0;
   transition: opacity var(--dur-press) var(--ease-standard);
 }
-.fc-kana-group:has(input:checked)::after,
 .fc-direction-check:has(input:checked)::after {
   opacity: 1;
 }
-/* A group's kana count is the row's value: right-aligned in one column
-   (iOS Settings' label left / value right), the tick's slot after it. */
-.fc-kana-group .fc-kana-group-n { margin-left: auto; color: var(--muted); font-size: var(--fs-small); }
-.fc-kana-group::after { margin-left: 12px; }
-.fc-kana-group:has(input:focus-visible),
 .fc-direction-check:has(input:focus-visible) {
   outline: 2px solid var(--section); outline-offset: 2px;
 }
