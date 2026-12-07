@@ -822,7 +822,7 @@ and Help.
   bar; **Print** pushes the same way (This section / Whole reference).
   Closing the sheet always reopens it on the main page.
 - **Controls library** — one set of components everywhere, tokens `--seg-track`,
-  `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-on`, `--radius-button`:
+  `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-thumb-shadow`, `--switch-on`, `--tip-fill` (the tap-a-kana romaji bubble), `--radius-button`:
   - **Chevron**: one glyph, `shared.js` `chevron("right" | "down" | "updown")`
     -- 13px, one stroke weight -- and `--chevron`, the same glyph as a CSS
     mask for a chevron drawn in a `::after`. `--faint` on a row's trailing
