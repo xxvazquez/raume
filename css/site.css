@@ -5786,9 +5786,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   .fc-ws-romaji .fc-ws-cell { font-size: 16px; }
   .fc-ws-dense .fc-ws-cell { font-size: var(--fs-subhead); }
 }
-.fc-ws-cell:focus { outline: 0; }
-.fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
-.fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
 /* Furigana over a kanji (setup's Furigana switch): the reading sits at the
    top of its square and every letter steps down a little to make room, so
    letters with and without a reading share one line and the squares and
@@ -5802,6 +5799,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    shrink (a big grid on a phone), so it never runs into the next one's. */
 .fc-ws-rt-3 { font-size: min(var(--fs-furigana), 32cqw); }
 .fc-ws-rt-4 { font-size: min(var(--fs-furigana), 24cqw); }
+.fc-ws-cell:focus { outline: 0; }
+.fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
+.fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
 .fc-ws-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
 .fc-ws-count { color: var(--muted); font-size: var(--fs-nav); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
@@ -7999,8 +7999,6 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    scroll away with the page instead of pinning -- pinned, they and the
    search bar took a third of the height. The search bar still pins, at the
    very top. */
-  /* A crossword in play takes the whole window: the grid is sized from it. */
-  #flashcardsPage:has(.fc-xw-play) { padding-left: 28px; padding-right: 28px; }
 @media (min-width: 641px) and (max-height: 500px) {
   :root { --nav-h: 1px; }
   .masthead, .site-nav { position: relative; top: auto; }
@@ -8015,6 +8013,8 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    the same edge. */
 @media (min-width: 641px) {
   #flashcardsPage, #customizePage, #helpPage { padding-left: max(28px, calc((100% - var(--column-w)) / 2)); padding-right: max(28px, calc((100% - var(--column-w)) / 2)); }
+  /* A crossword in play takes the whole window: the grid is sized from it. */
+  #flashcardsPage:has(.fc-xw-play) { padding-left: 28px; padding-right: 28px; }
 }
 /* Flashcards header: the tabs share the title bar. Phone: large title and
    Settings / Help on the first row, the tabs full width under them. Wider:
