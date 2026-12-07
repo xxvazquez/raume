@@ -78,6 +78,11 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // pushed from another pushed screen goes back to it (backTab), as a
   // second level does in iOS; one level deep is as far as it goes.
   var PUSHED_TABS = { settings: "Settings", help: "Help", overview: "Stats", stats: "Stats", awards: "Awards" };
+  // Settings' own screens, pushed from its rows (views.js renderSettings),
+  // drawn in the Settings panel and kept at its address.
+  var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Answers", "set-words": "Word cards", "set-kana": "Kana cards", "set-backup": "Back up &amp; restore" };
+  Object.keys(SETTINGS_SCREENS).forEach(function (t) { PUSHED_TABS[t] = SETTINGS_SCREENS[t]; });
+  function isSettingsTab(t) { return t === "settings" || !!SETTINGS_SCREENS[t]; }
   var lastMainTab = "dashboard", backTab = null;
 
   function root() { return document.getElementById("flashcardsPage"); }
@@ -395,7 +400,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-tabpanel"' + (activeTab === "kana" ? "" : " hidden") + ' id="fcPanelKana"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "crosswords" ? "" : " hidden") + ' id="fcPanelCrosswords"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "games" ? "" : " hidden") + ' id="fcPanelGames"></div>' +
-      '<div class="fc-tabpanel"' + (activeTab === "settings" ? "" : " hidden") + ' id="fcPanelSettings"></div>' +
+      '<div class="fc-tabpanel"' + (isSettingsTab(activeTab) ? "" : " hidden") + ' id="fcPanelSettings"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "help" ? "" : " hidden") + ' id="fcPanelHelp"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "overview" ? "" : " hidden") + ' id="fcPanelOverview"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "stats" ? "" : " hidden") + ' id="fcPanelStats"></div>' +
@@ -425,7 +430,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     else if (activeTab === "overview") dashboard.renderStats(document.getElementById("fcPanelOverview"));
     else if (activeTab === "stats") S.puzzleStats.render(document.getElementById("fcPanelStats"));
     else if (activeTab === "awards") dashboard.renderAwards(document.getElementById("fcPanelAwards"));
-    else renderSettings(document.getElementById("fcPanelSettings"));
+    else renderSettings(document.getElementById("fcPanelSettings"), activeTab);
 
     updateSyncChip();
   }

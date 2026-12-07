@@ -776,7 +776,11 @@ and Help.
   between. Masthead topics are disclosure rows led by an iOS Settings-style
   icon tile; Flashcards Help puts a 13px grey header over each card. Keep a
   row to one idea and one line of explanation; keys are `kbd` chips.
-- **Settings** (Flashcards › Settings) follows iOS Settings: a 13px grey header
+- **Settings** (Flashcards › Settings) follows iOS Settings: one short top
+  level of three groups (Study: Card types, Answers; Scheduling: Word cards,
+  Kana cards; App: the Badge switch, Back up & restore), each › row showing
+  its value ("6 of 8", "90% · 10 new a day") and pushing its own screen
+  with "‹ Settings". Every screen has a 13px grey header
   over each white card of 44px rows (label left, value or control right); the
   card's explainer sits behind a small ⓘ after its header (`.set-info`, the
   Dashboard's retention ⓘ) and shows as a grey footnote only when tapped. Numbers are plain right-aligned values

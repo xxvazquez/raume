@@ -481,7 +481,7 @@ from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | Study directions, **Answer in kana**, **Time per card** and **Time per kana**, FSRS settings (retention, max interval, fuzz, new cards per day) for words and kana separately, **App icon › Badge** and **Back up & restore**. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions) and **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz, new a day), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Help**                | Studying and hiding words, reviewing, Dashboard, each tab, syncing              |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from its **Stats** row    |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |

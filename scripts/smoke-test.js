@@ -113,7 +113,7 @@ async function main() {
     beforeParse(window) {
       window.RaumeStudy = { config: { url: "", anonKey: "" } };
       // jsdom has no Badging API: a stand-in that records what the app asks
-      // for, so the app-icon badge (Settings › App icon) can be checked.
+      // for, so the app-icon badge (Settings › App) can be checked.
       window.__badgeCalls = [];
       window.navigator.setAppBadge = n => { window.__badgeCalls.push(n); return Promise.resolve(); };
       window.navigator.clearAppBadge = () => { window.__badgeCalls.push(0); return Promise.resolve(); };
@@ -7416,11 +7416,31 @@ async function main() {
     // no title has a Title-Cased second word (acronyms like FSRS are fine)
     return titles.length >= 3 && titles.every(t => !/ [A-Z][a-z]/.test(t));
   })());
-  check("Settings › App icon has a Badge switch, off by default, counting what Study now and Kana hold", await (async () => {
+  check("Settings is one short screen: Study (Card types, Answers), Scheduling (Word cards, Kana cards) and App, each row with its value pushing its own screen", (() => {
+    const top = document.querySelector('#fcPanelSettings [data-settings-screen="settings"]');
+    const shown = [...document.querySelectorAll("#fcPanelSettings [data-settings-screen]")].filter(s => !s.hidden);
+    const heads = [...top.querySelectorAll(".set-head")].map(h => h.textContent.trim());
+    const pushes = [...top.querySelectorAll("[data-settings-push]")];
+    return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
+      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Answers|Word cards|Kana cards|Back up & restore"
+      && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
+      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% · \d+ new a day$/.test(pushes[2].querySelector(".set-value").textContent);
+  })());
+  check("a Settings row pushes its screen under \u2039 Settings, and Back returns to the list", (() => {
+    document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();
+    const screen = document.querySelector('#fcPanelSettings [data-settings-screen="set-words"]');
+    const ok = !screen.hidden && document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
+      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Word cards"
+      && /Settings/.test(document.getElementById("fcBack").textContent) && !!screen.querySelector("#fcRetention");
+    document.getElementById("fcBack").click();
+    return ok && !document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
+      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings";
+  })());
+  check("Settings › App has a Badge switch, off by default, counting what Study now and Kana hold", await (async () => {
     const fcNs = window.RaumeStudy.flashcards, sw = document.getElementById("fcAppBadge");
     const now = new Date();
     const counts = fcNs.appBadge.count(now) === fcNs.dashboard.studyNowCount(now) + fcNs.kana.toStudyCount(now);
-    if (!sw || sw.checked || !counts || !/App icon/.test(sw.closest(".set-card").previousElementSibling.textContent)) return false;
+    if (!sw || sw.checked || !counts || !/^App/.test(sw.closest(".set-card").previousElementSibling.textContent)) return false;
     window.__badgeCalls.length = 0;
     const on = await fcNs.appBadge.setOn(true);
     const set = window.__badgeCalls.slice(-1)[0] === fcNs.appBadge.count(new Date());
@@ -7447,7 +7467,7 @@ async function main() {
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 8 studyable directions are offered as a setting", dirChecks.length === 8);
   check("Study directions read as iOS Settings: four groups by what the card shows, each row one line -- its name and a switch, no arrows, no subtitle", (() => {
-    const heads = [...document.querySelectorAll("#fcPanelSettings .set-head")].map(h => h.textContent.trim());
+    const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     return ["Japanese word", "Romaji", "English meaning", "Verbs"].every((h, i) => heads[i] === h) && heads[4] !== "Pictures"
       && rows.length === 8 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))

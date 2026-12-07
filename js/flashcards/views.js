@@ -58,7 +58,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Answer in kana</span><span class="help-desc">Say it in romaji takes kana: romaji I type turns into kana.</span></li>' +
       '<li><span class="help-term">Time per card</span><span class="help-desc">Off until I set it: a line under the toolbar runs down, then the answer shows as a miss. Time per kana does the same for kana.</span></li>' +
       (window.RaumeStudy.flashcards.appBadge && window.RaumeStudy.flashcards.appBadge.supported
-        ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App icon puts the number of cards to study on raume’s icon.</span></li>' : '') +
+        ? '<li><span class="help-term">Badge</span><span class="help-desc">Settings › App puts the number of cards to study on raume’s icon.</span></li>' : '') +
       '<li><span class="help-term">Writing</span><span class="help-desc">Off until I turn it on: write the word stroke by stroke, in kana (みず) or with its kanji (水).</span></li>' +
       '<li><span class="help-term">Verb forms</span><span class="help-desc">Off until I turn them on: type a verb’s polite form (〜ません, 〜ました, て-form) or plain form (〜ない, 〜た) in romaji.</span></li>' +
       '</ul>' +
@@ -191,14 +191,9 @@ window.RaumeStudy.flashcards.views = (function () {
       '</h3><div class="help-card set-card">' + rowsHtml + "</div>" +
       (foot ? '<p class="set-foot" id="' + id + '" hidden>' + foot + "</p>" : "");
   }
-  // The app-icon badge (bootstrap.js S.appBadge): only where the browser can
-  // show one. A per-device choice, so it isn't one of the synced settings.
-  function appBadgeGroupHtml() {
-    var badge = window.RaumeStudy.flashcards.appBadge;
-    if (!badge || !badge.supported) return "";
-    return setGroup("App icon", setSwitch("fcAppBadge", "Badge", badge.isOn()),
-      "The number on raume’s icon: the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — you’re asked when you turn it on.");
-  }
+  // The app-icon badge (bootstrap.js S.appBadge) shows only where the
+  // browser can show one. A per-device choice, so it isn't one of the
+  // synced settings.
   // Study directions as iOS Settings would put them: grouped by what the
   // card shows, one line per row named for what I do, a switch. What needs
   // saying waits behind its group's ⓘ, once. [header, [[direction, name]], ⓘ]
@@ -217,33 +212,70 @@ window.RaumeStudy.flashcards.views = (function () {
     return '<label class="set-row set-dir"><span class="set-label">' + esc(r[1]) + "</span>" +
       '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
   }
-  function renderSettings(panel) {
+  // Settings is one short screen, as iOS Settings is: a row per kind of
+  // setting with its current value, each pushing its own screen (bootstrap.js
+  // SETTINGS_SCREENS, "‹ Settings" back). Every screen's rows are built each
+  // time and the ones not on screen are hidden, so one save reads them all.
+  var CHEVRON = window.RaumeStudy.shared.chevron("right", "set-chev");
+  function pushRow(tab, label, value) {
+    return '<button type="button" class="set-row set-push" data-settings-push="' + tab + '"><span>' + esc(label) + "</span>" +
+      '<span class="set-value">' + esc(value) + "</span>" + CHEVRON + "</button>";
+  }
+  function screenHtml(name, shown, html) {
+    return '<div class="set-screen" data-settings-screen="' + name + '"' + (shown ? "" : " hidden") + ">" + html + "</div>";
+  }
+  function scheduleValue(retention, perDay) { return Math.round(retention * 100) + "% · " + perDay + " new a day"; }
+  function renderSettings(panel, tab) {
     var s = getCache().settings;
     var k = getKanaFsrs();
+    var screen = tab && tab !== "settings" ? tab : "settings";
+    var rows = [].concat.apply([], DIRECTION_GROUPS.map(function (g) { return g[1]; }));
+    var on = rows.filter(function (r) { var d = r[0]; return store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false; }).length;
+    var badge = window.RaumeStudy.flashcards.appBadge, backup = window.RaumeStudy.flashcards.backup;
+    var appRows = (badge && badge.supported ? setSwitch("fcAppBadge", "Badge on the app icon", badge.isOn()) : "") +
+      (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");
     panel.innerHTML =
-      DIRECTION_GROUPS.map(function (g) {
-        return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
-      }).join("") +
-      '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>' +
-      setGroup("Answers", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()) +
-        setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
-        setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
-        "Answer in kana: Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard. Time per card: a line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.") +
-      setGroup("Word cards",
-        setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
-        setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
-        setPick("fcNewPerDay", "New cards per day", s.queue_new_cards_per_day, "perDay") +
-        setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
-        "FSRS-6 brings a card back when your recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.") +
-      setGroup("Kana cards",
-        setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
-        setPick("fcKanaMaxInterval", "Maximum interval", k.fsrs_maximum_interval, "interval") +
-        setPick("fcKanaNewPerDay", "New kana per day", k.new_per_day, "perDay") +
-        setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz),
-        "Its own schedule, separate from word cards.") +
-      appBadgeGroupHtml() +
-      '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>' +
-      backupSectionHtml();
+      screenHtml("settings", screen === "settings",
+        setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
+          pushRow("set-answers", "Answers", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() || store.kanaSeconds() ? "timed" : "no timer"))) +
+        setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention, s.queue_new_cards_per_day)) +
+          pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention, k.new_per_day)),
+          "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
+        (appRows ? setGroup("App", appRows, badge && badge.supported
+          ? "Badge: the number on raume’s icon, the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — you’re asked when you turn it on." : "") : "")) +
+      screenHtml("set-cards", screen === "set-cards",
+        DIRECTION_GROUPS.map(function (g) {
+          return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
+        }).join("") +
+        '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>') +
+      screenHtml("set-answers", screen === "set-answers",
+        setGroup("Typing", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()),
+          "Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard.") +
+        setGroup("Timer", setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
+          setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
+          "A line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.")) +
+      screenHtml("set-words", screen === "set-words",
+        setGroup("Schedule",
+          setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
+          setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
+          setPick("fcNewPerDay", "New cards per day", s.queue_new_cards_per_day, "perDay") +
+          setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
+          "FSRS-6 brings a card back when your recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.")) +
+      screenHtml("set-kana", screen === "set-kana",
+        setGroup("Schedule",
+          setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
+          setPick("fcKanaMaxInterval", "Maximum interval", k.fsrs_maximum_interval, "interval") +
+          setPick("fcKanaNewPerDay", "New kana per day", k.new_per_day, "perDay") +
+          setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz),
+          "Its own schedule, separate from word cards.")) +
+      screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
+      '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>';
+    panel.querySelectorAll("[data-settings-push]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        window.RaumeStudy.flashcards.setActiveTab(btn.dataset.settingsPush);
+        window.RaumeStudy.flashcards.render();
+      });
+    });
     wireBackup();
     panel.querySelectorAll(".set-info").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -355,8 +387,8 @@ window.RaumeStudy.flashcards.views = (function () {
       ? "Your account is the only full copy of your notes, flashcards and progress. A backup saves all of it to one file; restoring adds back whatever the account is missing and never deletes or replaces newer work. The Save row shows when this device last made one."
       : "This device is the only copy of your flashcards, Kana progress, table customisations and your own words. Restoring replaces what's here with the file. The Save row shows when this device last made one.";
     // The explainer sits behind the header's ⓘ like every other Settings card.
-    return '<h3 class="help-head set-head">Back up &amp; restore' +
-      '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcBackupFoot" aria-label="About Back up &amp; restore">' + INFO_GLYPH + '</button></h3>' +
+    return '<h3 class="help-head set-head">Backup file' +
+      '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcBackupFoot" aria-label="About Backup file">' + INFO_GLYPH + '</button></h3>' +
       '<div class="help-card set-card-actions">' +
       '<button type="button" class="set-row set-action set-action-value" id="fcBackupExport"><span>Save a backup…</span>' +
       '<span class="set-value" id="fcBackupLast">' + esc(lastBackupText(backup.lastBackupAt())) + '</span></button>' +
