@@ -613,7 +613,12 @@ stability ≥ 21 days) and every award earned, with the local day it happened.
 session wrap-up; the level is `floor(mastered / 25) + 1`, so a word forgotten
 later never drops one, and an award noted once is never re-celebrated. Award
 values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
-`puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back).
+`puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back;
+tables known from the table rings' `vocab.tableProgress`; recall held from the
+Trends' day totals, 90%+ of 100+ reviews of review cards over 30 days; kanji
+written from the N5 kanji in words whose `en-wk` card is learnt). A retired id
+(`RETIRED_AWARDS`) is never added again but stays in the journey and on the
+Awards screen once earned.
 Guest mode: part of the cache, so a backup carries it. Signed in: one `stat_records` row
 per mastered word and per award — `fetchAllFromServer()` unions both sides
 (`store.mergeJourney`, the earlier day winning) and pushes back what the
