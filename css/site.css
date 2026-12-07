@@ -8133,8 +8133,12 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-actions-end { flex: none; }
 .fc-xw-menu-list { min-width: 250px; }
 .fc-xw-row-chev { flex: none; color: var(--faint); }
-.fc-xw-menu-val { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 150px; color: var(--muted); }
-.fc-xw-menu-val { overflow: hidden; text-overflow: ellipsis; }
+/* A pop-up row's value: one line, as iOS's -- it takes the row's room
+   beside its label and ends in "…" past that, never wrapping onto a
+   second line. */
+.fc-xw-menu-val { display: inline-flex; align-items: center; gap: 5px; min-width: 0; margin-left: auto; padding-left: 12px; color: var(--muted); }
+.fc-xw-menu-val > .set-pick-val { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(.fc-gs-pick, .set-pick) > .set-label { flex: none; }
 .fc-xw-menu-val .fc-xw-updown { flex: none; color: var(--faint); }
 /* New puzzle is its own button on a wide window, the menu's first item on
    a phone. */

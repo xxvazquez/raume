@@ -903,7 +903,9 @@ and Help.
   - **Setup screen** (`.fc-gs`, Puzzles / Games — 2026-10-02: a game
     starts from its own setup, never mid-game with a random one): Settings
     cards — the styles as checkmark rows with a grey line on how each plays,
-    then **value rows** (`.fc-gs-pick`: name left, value + faint ⌃⌄ right —
+    then **value rows** (`.fc-gs-pick`: name left, value + faint ⌃⌄ right,
+    the value on one line taking the row's free width and ending in "…"
+    past it, never wrapping — Settings' pop-up rows share the rule —
     Words from, Script, Word count and Sort by alike, each opening the same
     glass menu under its own row, a bottom sheet on a phone: checkmark rows,
     a tap picks and closes; Words from's is the multi-select checklist with

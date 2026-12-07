@@ -3341,7 +3341,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // under its own row (.fc-gs-menu-at-N, N = the row's place).
   function setupPickHtml(name, label, shown) {
     return '<button type="button" class="set-row fc-gs-pick" data-pick="' + name + '" aria-haspopup="menu" aria-expanded="false" aria-controls="fcGsMenu-' + name + '">' +
-      '<span class="set-label">' + esc(label) + '</span><span class="fc-xw-menu-val">' + esc(shown) + UPDOWN_ICON + "</span></button>";
+      '<span class="set-label">' + esc(label) + '</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(shown) + "</span>" + UPDOWN_ICON + "</span></button>";
   }
   function setupMenuHtml(name, label, options, current, at) {
     return '<div class="fc-xw-sheet fc-gs-menu fc-gs-menu-at-' + at + '" id="fcGsMenu-' + name + '" role="menu" aria-label="' + esc(label) + '" hidden>' +
@@ -3396,7 +3396,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<div class="fc-gs-col"><h3 class="help-head set-head">' + (sentences ? "Sentences" : "Words") + "</h3>" +
       '<div class="fc-gs-words"><div class="help-card set-card">' +
       (sentences ? "" : '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
-        '<span class="set-label">Words from</span><span class="fc-xw-menu-val">' + esc(sourceLabel()) + UPDOWN_ICON + "</span></button>") +
+        '<span class="set-label">Words from</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(sourceLabel()) + "</span>" + UPDOWN_ICON + "</span></button>") +
       picks.map(function (p) { return setupPickHtml(p[0], p[1], p[2]); }).join("") +
       // A word search can ask for each word's Japanese before I hunt for it:
       // recall first, then the search. Off, the list is the English alone.
