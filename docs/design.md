@@ -1673,8 +1673,12 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   under it at 11px, two lines at most; a locked one's progress ("38/50", or
   "Not yet") under that. Six on the Dashboard — newest earned first, then
   the nearest to go — three a row on a phone, six on a wide window; **Show
-  all** (plain tint text) pushes the Awards screen ("‹ Practice"): "7 of 23
-  earned", then a list header and one white card per kind. A medal opens a
+  all** (plain tint text) pushes the Awards screen ("‹ Practice"): "7 of 27
+  earned", then a list header and one white card per kind. A retired award
+  (First game, First puzzle) is gone unless earned; earned, it keeps its
+  filled medal with "Retired" where a locked one's progress goes, stays off
+  the Stats screen's six, and its sheet says "Earned … · Retired, no longer
+  awarded". A medal opens a
   sheet built from the confirm sheet's parts (glass group over a solid Done;
   a centred card on a wide window): the medal at 88px, its name 17px
   semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
