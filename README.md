@@ -534,8 +534,8 @@ Under **Details**:
 
 ### Kana trainer
 
-The tab opens on its study card: how many kana to study now with **Study
-now** beside it, and a **Groups** row naming what the drill holds.
+The tab opens on its study card: how many kana to study now and about how
+long, **Study now**, and a **Groups** row naming what the drill holds.
 
 - **Groups** opens a sheet of checkmark rows, each with a few of its kana
   under its name: **gojūon, dakuten, handakuten, yōon, sokuon** for each

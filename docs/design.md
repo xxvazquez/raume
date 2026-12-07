@@ -949,7 +949,7 @@ and Help.
   - **Checkmark rows** (a game's tables, a setup's choices): the row is the tap
     target and raume's one checkmark (`shared.CHECK_GLYPH`, 16px in the
     tint) appears at the trailing edge -- the same tick in every sheet,
-    setup and picker. They sit in the Settings card
+    setup and picker, and leading each ⋯ menu item. They sit in the Settings card
     model — the card has no side padding and clips its rows, so a row's hover /
     press fill (`--row-hover` / `--row-press`: the live section's pastel
     `--section-soft`, deepened toward `--section` on press -- a grey wash was
@@ -967,9 +967,11 @@ and Help.
   - The Kana tab is one column at every width, capped at the Practice
     column as Settings is: the study card, Progress, Practised, Reading
     speed. The study card is built from Today's practice's parts -- the
-    Kana tile and title, the count at the stat size with "kana to study"
-    beside it and **Study now** trailing (gone, as Continue is, when
-    there's nothing to study; a grey note says why) -- and a **Groups** row at its foot (value: the groups
+    Kana tile and title, the grey note (about how long, timed from my
+    reading speed, or why there's nothing to study), the count at the stat
+    size with "kana to study" beside it and **Study now** trailing (gone, as
+    Continue is, when there's nothing to study), laid out as Today's
+    practice is at each width -- and a **Groups** row at its foot (value: the groups
     by name while they fit, a count past that) opening the Groups sheet:
     the Tables sheet's rows and tick under Hiragana and Katakana headers,
     the count as each row's value, opened at the first ticked row. Each group row is a subtitle row: its name, and

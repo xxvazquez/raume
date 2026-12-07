@@ -5633,7 +5633,8 @@ async function main() {
   check("the Groups row names the groups ticked", document.getElementById("fcKanaGroupsValue").textContent === "Hiragana dakuten");
   kanaSheetCb("hira-dakuten").click();
   kanaSheetCb("hira-gojuon").click();
-  check("re-selecting a group brings Study now back", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon"));
+  check("re-selecting a group brings Study now back, the note timing it", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
+    && /^About \d+ min$/.test(document.getElementById("fcKanaSummary").textContent));
   document.querySelector(".fc-kana-sheet .tpick-done").click();
   check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
@@ -7662,7 +7663,8 @@ async function main() {
     const cols = [...wrap.querySelectorAll(".section-menu-list .col-menu-item[role=menuitemcheckbox]")].map(b => b.dataset.col);
     return typeof window.RaumeStudy.vocab.applyColVisibility === "function"
       && !/col-menu-item/.test(without)
-      && ["japanese", "furigana", "english"].every(k => cols.includes(k));
+      && ["japanese", "furigana", "english"].every(k => cols.includes(k))
+      && wrap.querySelector(".col-menu-item .menu-item-check svg path").getAttribute("d") === "M3 8.5l3.2 3.2L13 4.8";
   })());
   check("Words to Review's column items are ⋯ menu checkmarks, never a multi-select segmented control", (() => {
     const host = document.getElementById("fcWordsToReview");

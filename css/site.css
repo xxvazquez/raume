@@ -3256,7 +3256,7 @@ body.tpick-open { overflow: hidden; }
 }
 @media (hover: hover) { .section-menu-list .col-menu-item:hover, .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--accent-soft); color: var(--accent-strong); } }
 @media (hover: none) { .section-menu-list .col-menu-item:active, .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
-.section-menu-list .menu-item-check { flex: 0 0 14px; display: flex; color: var(--tint); }
+.section-menu-list .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
    choice with its count, an empty one greyed; the glyph fills in the tint
    while it narrows the list (Mail, Photos). */
@@ -7117,9 +7117,10 @@ button.fc-done-tile:active { opacity: .7; }
   .fc-answer-form input { height: 50px; }
 }
 /* The Kana tab (kana.js renderOverview), one column: the study card --
-   Today's practice's parts: the Kana tile, the count with Study now
-   beside it, a grey note only when there's nothing to study -- with a
-   Groups row at its foot opening the Groups sheet; then Progress (its ⓘ
+   Today's practice's parts and layout: the Kana tile, the grey note, the
+   count with Study now beside it (on a phone the count trails the title,
+   the note and Study now share a line) -- with a Groups row at its foot
+   opening the Groups sheet; then Progress (its ⓘ
    holds the ring legend), the chart, and Practised and Reading speed as
    lists. */
 .fc-kana-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "groups groups"; align-items: center; column-gap: 12px; padding-bottom: 0; overflow: hidden; }
@@ -7409,6 +7410,10 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-home-today .fc-viz-title, .fc-today-figures, .fc-home-today .fc-home-go { margin: 0; }
   .fc-today-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
   .fc-today-note { margin: 0; font-size: var(--fs-small); text-align: left; }
+  .fc-kana-now { grid-template-areas: "title fig" "note go" "groups groups"; row-gap: 10px; column-gap: 10px; }
+  .fc-kana-now .fc-viz-title, .fc-kana-now .fc-home-go { margin: 0; }
+  .fc-kana-now .fc-kana-figures { justify-content: flex-end; }
+  .fc-kana-groups-row { margin-top: 4px; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }
