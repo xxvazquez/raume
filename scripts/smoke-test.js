@@ -615,12 +615,12 @@ async function main() {
     window.RaumeStudy.vocab.closeKanjiSheet();
     return opened && missed && finished && back && !kw.isOpen();
   })());
-  check("a kanji's sheet lists the other N5 kanji with its radical as tiles (none for a sorting-only radical or a hidden table), and a tile opens that kanji", (() => {
+  check("a kanji's sheet lists the other N5 kanji with its radical as tiles, each with its reading (none for a sorting-only radical or a hidden table), and a tile opens that kanji", (() => {
     const sheet = document.getElementById("kanjiSheet");
     const tileOf = ch => [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === ch);
-    const chars = () => [...sheet.querySelectorAll(".ks-rel-tile .ks-rel-char")].map(c => c.textContent).join("");
+    const chars = () => [...sheet.querySelectorAll(".ks-rel-tile .ks-rel-char ruby")].map(c => c.firstChild.textContent).join("");
     tileOf("話").click();
-    const listed = chars() === "語言読";
+    const listed = chars() === "語言読" && [...sheet.querySelectorAll(".ks-rel-char rt.furigana")].every(rt => rt.textContent);
     const rel = [...sheet.querySelectorAll(".ks-rel-tile")].find(b => b.textContent.startsWith("語"));
     const sec = document.querySelector('#vocabulary .table-section[data-table="' + rel.dataset.relTable + '"]');
     rel.click();

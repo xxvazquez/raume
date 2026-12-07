@@ -59,17 +59,35 @@ window.RaumeStudy.journal = (function () {
     });
     return out;
   }
+  // Furigana set as the tables set it (render.js jpGroupedHtml): consecutive
+  // kanji share one reading, and a long reading runs on over the kana after
+  // it instead of spreading the word apart (勉強, 難しかった). A bare kanji or
+  // an older note's unread text breaks the run and is drawn on its own.
   function jpHtml(segs) {
-    return (segs || []).map(function (s) {
-      if (s.p) return '<span class="particle">' + esc(s.p) + "</span>";
-      if (s.kanji) {
-        return s.reading ? "<ruby>" + esc(s.kanji) + "<rt>" + esc(s.reading) + "</rt></ruby>"
-          : '<span class="jr-noread">' + esc(s.kanji) + "</span>";
-      }
-      if (/[㐀-鿿]/.test(s.text || "")) return textHtml(s.text);
-      var finals = R.vocab && R.vocab.finalParticles;
-      return finals ? finals(s.text || "").map(function (x) { return x.p ? jpHtml([x]) : esc(x.text); }).join("") : esc(s.text || "");
-    }).join("");
+    var out = "", run = [];
+    function flush() {
+      if (!run.length) return;
+      var V = R.vocab;
+      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
+        : run.map(oneHtml).join("");
+      run = [];
+    }
+    (segs || []).forEach(function (s) {
+      if ((s.kanji && !s.reading) || /[㐀-鿿]/.test(s.text || "")) { flush(); out += oneHtml(s); }
+      else run.push(s);
+    });
+    flush();
+    return out;
+  }
+  function oneHtml(s) {
+    if (s.p) return '<span class="particle">' + esc(s.p) + "</span>";
+    if (s.kanji) {
+      return s.reading ? "<ruby>" + esc(s.kanji) + "<rt>" + esc(s.reading) + "</rt></ruby>"
+        : '<span class="jr-noread">' + esc(s.kanji) + "</span>";
+    }
+    if (/[㐀-鿿]/.test(s.text || "")) return textHtml(s.text);
+    var finals = R.vocab && R.vocab.finalParticles;
+    return finals ? finals(s.text || "").map(function (x) { return x.p ? oneHtml(x) : esc(x.text); }).join("") : esc(s.text || "");
   }
   // Every kanji shows its reading, in notes and checks too: the notes below
   // write theirs as 漢字(よみ); a word an older entry saved bare is read the
@@ -1136,7 +1154,7 @@ window.RaumeStudy.journal = (function () {
   // header over ticked rows, as a note's Mark as), synced like my other
   // preferences.
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
-  var CHECK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
+  var CHECK_ICON = window.RaumeStudy.shared.CHECK_GLYPH;
   function countHtml() {
     var n = count(), items = "";
     for (var i = 1; i <= PER_DAY; i++) {
@@ -1565,7 +1583,7 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
-      J: J, jpDate: jpDate, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
+      J: J, jpDate: jpDate, jpHtml: jpHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
       resegment: resegment, editableText: editableText, statePast: statePast,
       romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }

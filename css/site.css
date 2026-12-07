@@ -3256,7 +3256,7 @@ body.tpick-open { overflow: hidden; }
 }
 @media (hover: hover) { .section-menu-list .col-menu-item:hover, .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--accent-soft); color: var(--accent-strong); } }
 @media (hover: none) { .section-menu-list .col-menu-item:active, .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
-.section-menu-list .menu-item-check { flex: 0 0 14px; display: flex; color: var(--tint); }
+.section-menu-list .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
    choice with its count, an empty one greyed; the glyph fills in the tint
    while it narrows the list (Mail, Photos). */

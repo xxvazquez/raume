@@ -1357,8 +1357,10 @@ and Help.
   turning); past days are the notes list's card of rows. Every sheet is the
   kanji sheet (bottom sheet on a phone; the edit form from the top, like
   Edit a word). A slip in the sentence sheet
-  reads ✕ wrong / ✓ fix in `--wrong-strong` / `--right-strong`. A kanji
-  without a reading has a dotted underline, never a colour.
+  reads ✕ wrong / ✓ fix in `--wrong-strong` / `--right-strong`. Furigana
+  is set like the tables' everywhere in it (print too): a long reading runs
+  on over the kana after it, never spreading a word apart (勉強, 難しかった).
+  A kanji without a reading has a dotted underline, never a colour.
 - **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
   sage tone, `--sec-notes`, a document glyph in the phone tab bar) is an inset-grouped list
   like Help: a month list header over a white card of 44px rows (indigo
