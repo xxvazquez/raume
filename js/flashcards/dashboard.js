@@ -1382,16 +1382,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       kanaStatsHtml(scripts, kana) + "</div>";
   }
   // Hiragana and Katakana practised, then reading speed: the Kana card's
-  // stats, and the Kana tab's own Progress list (kana.js), the same both
-  // places.
+  // stats (the Kana tab lists the same numbers as rows, kana.js).
   function kanaStatsHtml(scripts, kana) {
-    if (!scripts) {
-      kana = window.RaumeStudy.flashcards.kana;
-      scripts = [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (s) {
-        var p = kana.scriptProgress(s[0]);
-        return { name: s[1], started: p.started, total: p.total };
-      });
-    }
     return '<div class="fc-kana-scripts">' + scripts.map(function (s) {
         return '<div class="fc-kana-script"><div class="fc-kj-row"><span class="fc-jlpt-name">' + s.name + "</span>" +
           '<span class="fc-kj-count"><b>' + s.started + "</b> of " + s.total + " practised</span></div>" +
@@ -2152,6 +2144,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords,
-    kanaStatsHtml: function () { return kanaStatsHtml(); }
+    vizTitle: vizTitle, progressBarHtml: progressBarHtml
   };
 })();

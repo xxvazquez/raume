@@ -57,7 +57,7 @@ trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
 `.list-action` for a word that acts inside a row (the tint at the row's
 size, no capsule). Older lists keep their own class names but draw
 every value from the same tokens. A content card (a Dashboard or Stats
-card, a Customise form card, the Kana tab's Study now card) keeps
+card, a Customise form card, the Kana tab's study card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
 inset, so every left edge lines up. A study activity's one centred card
 -- the review card, its wrap-up, Listening's card, a game's finish, ended,
@@ -958,17 +958,29 @@ and Help.
     finger is down (`:active`), as an iOS cell does — except table rows,
     which scroll under the finger. No grey tap-flash box anywhere
     (`-webkit-tap-highlight-color: transparent` on `html`).
-  - The Kana tab is one full-width column at every width: the Study now
-    card, the chart, the Hiragana list, the Katakana list, Progress. Each
-    group row is a subtitle row: its name, and under it in grey a sample a
-    teacher would write (あ か さ た な, が ざ だ ば, きゃ しゅ ちょ, a word for
-    sokuon and chōon) -- never wrapped or cut.
-  - Above them, the gojūon chart: a `.seg` (Hiragana | Katakana) over one
-    white card, the column's full width. Vowels across and
+  - The Kana tab is one column at every width, capped at the Practice
+    column as Settings is: the study card, Progress, Practised, Reading
+    speed. The study card is built from Today's practice's parts -- the
+    Kana tile and title, the count at the stat size with "kana to study"
+    beside it and **Study now** trailing, a grey note only when there's
+    nothing to study -- and a **Groups** row at its foot (value: the groups
+    by name while they fit, a count past that) opening the Groups sheet:
+    Hiragana and Katakana headers over cards of checkmark rows, opened at
+    the first ticked row. Each group row is a subtitle row: its name, and
+    under it in grey a sample a teacher would write (あ か さ た な, が ざ だ
+    ば, きゃ しゅ ちょ, a word for sokuon and chōon) -- never wrapped or cut.
+  - Progress is a list header whose ⓘ (the Settings ⓘ) holds the ring
+    legend, then the gojūon chart: a `.seg` (Hiragana | Katakana) over one
+    white card, the column's full width, all 11 rows. Vowels across and
     consonants down in 12px grey labels; each kana (18px) sits inside a 38px
     state ring, the word rows' ring at chart size (full teal known, half
     teal learning, broken honey tricky, the bare track new). No dot on
     known: it would sit under the kana. Cells are not buttons.
+  - Practised and Reading speed are the one list: a header over a card of
+    44pt rows. Practised has a row per script, "8 of 104" with the count at
+    the stat size and its bar on a line under it; Reading speed a Typical
+    time row and a Still slow row, the slow kana on their own line under it
+    at row size.
 - **iOS 26 materials** (the "iOS 26 materials" block at the end of
   `css/site.css`): the sticky search bar, the Options / Tables sheets, popovers
   and ⋯ menus are translucent glass — `backdrop-filter` blur with the

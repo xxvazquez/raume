@@ -87,9 +87,9 @@ window.RaumeStudy.flashcards.views = (function () {
       '<h3 class="help-head">Kana</h3>' +
       '<ul class="help-rows help-card">' +
       '<li><span class="help-term">Chart</span><span class="help-desc">The gojūon, vowels across, consonants down. Each kana\'s ring is how it stands: full known, half learning, broken tricky, empty new.</span></li>' +
-      '<li><span class="help-term">Groups</span><span class="help-desc">Gojūon, dakuten, handakuten, yōon (combinations, きゃ) and sokuon (small っ), for each script. Katakana adds chōon (long vowels, ー) and foreign sounds (ファ, ティ). Each row shows a few of its kana under its name.</span></li>' +
+      '<li><span class="help-term">Groups</span><span class="help-desc">The row under Study now opens them: gojūon, dakuten, handakuten, yōon (combinations, きゃ) and sokuon (small っ), for each script. Katakana adds chōon (long vowels, ー) and foreign sounds (ファ, ティ). Each row shows a few of its kana under its name.</span></li>' +
       '<li><span class="help-term">Speed</span><span class="help-desc">The time to answer shows after a right one. Read on sight, Return takes Easy; steady, Good; slow, Hard.</span></li>' +
-      '<li><span class="help-term">Progress</span><span class="help-desc">At the foot of the tab: each script practised, my reading speed and the kana still slow, as on the Dashboard.</span></li>' +
+      '<li><span class="help-term">Progress</span><span class="help-desc">The chart, then each script practised and my reading speed, with the kana still slow. The ⓘ names the rings.</span></li>' +
       '<li><span class="help-term">Schedule</span><span class="help-desc">Its own FSRS schedule and settings, separate from word cards. A new kana comes back once more the same day, then days apart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Puzzles</h3>' +

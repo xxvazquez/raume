@@ -529,16 +529,20 @@ Under **Details**:
 
 ### Kana trainer
 
-The tab opens on its own **Study now** card — "208 kana · 168 new" over
-every basic kana, with the same progress bar as a table — then the gojūon
-chart (**Hiragana** | **Katakana**): vowels across, consonants down, each
-kana inside the ring a word's row uses (full known, half learning, broken
-tricky, empty new). Under it, the groups to drill, each row with a few of
-its kana under its name — **gojūon, dakuten, handakuten, yōon, sokuon** —
-for each script, plus
-katakana's **chōon** (long-vowel ー words) and **foreign sounds** (ファ, ティ,
-ヴァ …). Last, **Progress**: the Dashboard's Kana stats (each script
-practised, reading speed, the kana still slow), once a kana is practised.
+The tab opens on its study card: how many kana to study now with **Study
+now** beside it, and a **Groups** row naming what the drill holds.
+
+- **Groups** opens a sheet of checkmark rows, each with a few of its kana
+  under its name: **gojūon, dakuten, handakuten, yōon, sokuon** for each
+  script, plus katakana's **chōon** (ー words) and **foreign sounds** (ファ,
+  ティ, ヴァ …).
+- **Progress** is the gojūon chart (**Hiragana** | **Katakana**): vowels
+  across, consonants down, each kana inside the ring a word's row uses. Its
+  ⓘ names the rings (full known, half learning, broken tricky, empty new).
+- **Practised** shows each script's basic kana practised, with a bar, once
+  a kana is practised; **Reading speed** my typical time a kana and the
+  kana still slow, once one is timed.
+
 See a kana, type its reading in romaji (common alternates like `si`
 count; vowel length counts too). A miss sets the kana I read beside the one
 shown (ろ ro · る ru), so look-alikes sit side by side. Same review card as

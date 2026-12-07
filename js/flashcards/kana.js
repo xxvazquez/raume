@@ -328,6 +328,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     else renderOverview(panel);
   }
 
+  // A group's checkmark row in the Groups sheet: its name over a short
+  // sample of its kana, the count as the value, a tick while chosen.
   function groupCheckbox(g, on) {
     return '<label class="fc-kana-group"><input type="checkbox" class="fc-kana-group-cb" data-group="' + g.id + '"' +
       (on ? " checked" : "") + '> <span class="fc-kana-group-name">' + esc(g.label) +
@@ -356,65 +358,111 @@ window.RaumeStudy.flashcards.kana = (function () {
     });
     return html + "</div>";
   }
-  // The table screen's thin bar (known teal, tricky honey, learning pale
-  // teal) over every basic kana; none until one is practised.
-  function kanaBarHtml(b) {
+  // The Groups row's value: the chosen groups by name while they fit
+  // ("Hiragana gojūon, dakuten", "All hiragana"), a count past that.
+  function groupsValue(selected) {
+    if (!selected.length) return "None";
+    var parts = [], groups = kanaData.groups();
+    var scripts = [["hiragana", "Hiragana"], ["katakana", "Katakana"]].filter(function (s) {
+      return groups.some(function (g) { return g.script === s[0] && selected.indexOf(g.id) !== -1; });
+    });
+    if (scripts.length === 2 && groups.every(function (g) { return selected.indexOf(g.id) !== -1; })) return "All kana";
+    scripts.forEach(function (s) {
+      var mine = groups.filter(function (g) { return g.script === s[0]; });
+      var on = mine.filter(function (g) { return selected.indexOf(g.id) !== -1; });
+      parts.push(on.length === mine.length ? "All " + s[1].toLowerCase()
+        : s[1] + " " + on.map(function (g) { return g.label.toLowerCase(); }).join(", "));
+    });
+    var text = parts.join(", ");
+    return text.length <= 28 ? text : selected.length + " groups";
+  }
+  // The Groups sheet: every group as a checkmark row under its script's
+  // header, Done to close. A tick counts at once (the card behind recounts),
+  // as a setting does; it opens scrolled to the first ticked row.
+  function openGroupsSheet() {
+    var selected = selectedGroupIds(), groups = kanaData.groups();
+    var s = window.RaumeStudy.shared.openSheet({ className: "tpick fc-kana-sheet", replace: ".fc-kana-sheet", bodyClass: "tpick-open",
+      html: '<div class="tpick-scrim"></div>' +
+        '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="fcKanaGroupsTitle" tabindex="-1">' +
+        '<div class="tpick-head"><span></span><h2 class="tpick-title" id="fcKanaGroupsTitle">Groups</h2>' +
+        '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
+        '<div class="tpick-body">' + [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (sc) {
+          return '<h3 class="tpick-cat">' + sc[1] + '</h3><div class="fc-kana-card">' +
+            groups.filter(function (g) { return g.script === sc[0]; })
+              .map(function (g) { return groupCheckbox(g, selected.indexOf(g.id) !== -1); }).join("") + "</div>";
+        }).join("") + "</div></div>" });
+    var root = s.host;
+    root.querySelector(".tpick-done").addEventListener("click", s.close);
+    root.querySelectorAll(".fc-kana-group-cb").forEach(function (cb) {
+      cb.addEventListener("change", function () { setGroup(cb.dataset.group, cb.checked); rerender(); });
+    });
+    var body = root.querySelector(".tpick-body"), first = root.querySelector(".fc-kana-group-cb:checked");
+    if (first) {
+      var row = first.closest(".fc-kana-group");
+      body.scrollTop = Math.max(0, row.offsetTop - body.offsetTop - 48);
+    }
+    root.querySelector(".tpick-sheet").focus({ preventScroll: true });
+  }
+  // Practised: each script's basic kana practised, the count at the stat
+  // size, its bar under -- a row each. Nothing until a kana is practised.
+  function practisedHtml(b, bar) {
     if (!b.started) return "";
-    var x = 0;
-    return '<div class="tscreen-bar fc-kana-bar" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none">' +
-      ["known", "tricky", "learning"].map(function (k) {
-        var w = 100 * b[k] / b.total, r = '<rect class="tsb-' + k + '" y="0" height="6" x="' + x.toFixed(2) + '" width="' + w.toFixed(2) + '"/>';
-        x += w;
-        return r;
-      }).join("") + "</svg></div>";
+    return '<h3 class="list-head">Practised</h3><div class="list fc-kana-stats">' +
+      [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (s) {
+        var p = scriptProgress(s[0]);
+        return '<div class="list-row fc-kana-stat-row"><span>' + s[1] + "</span>" +
+          '<span class="fc-kj-count"><b>' + p.started + "</b> of " + p.total + "</span>" +
+          bar(p.started, p.total, s[1] + ": " + p.started + " of " + p.total + " practised") + "</div>";
+      }).join("") + "</div>";
   }
-  // Progress at the tab's foot: the Dashboard's Kana stats (each script
-  // practised, reading speed and the kana still slow), so they're here
-  // where I study kana. Nothing until a kana is practised.
-  function progressHtml(b) {
-    var dash = window.RaumeStudy.flashcards.dashboard;
-    if (!b.started || !dash || !dash.kanaStatsHtml) return "";
-    return '<section class="fc-kana-progress"><h3 class="fc-kana-head">Progress</h3>' +
-      '<div class="fc-viz-card">' + dash.kanaStatsHtml() + "</div></section>";
+  // Reading speed: the typical time a kana takes, then the ones still slow,
+  // slowest first, on their own line at reading size. Once a kana is timed.
+  function speedHtml() {
+    var sp = speed();
+    if (!sp) return "";
+    return '<h3 class="list-head">Reading speed</h3><div class="list fc-kana-stats">' +
+      '<div class="list-row"><span>Typical time</span><span class="list-value">' + (sp.ms / 1000).toFixed(1) + " s a kana</span></div>" +
+      '<div class="list-row fc-kana-stat-row"><span>Still slow</span><span class="list-value">' +
+      (sp.slow.length ? sp.slow.length : "None of " + sp.timed) + "</span>" +
+      (sp.slow.length ? '<span class="fc-kana-slow" lang="ja">' + sp.slow.map(function (it) { return esc(it.kana); }).join(" ") + "</span>" : "") +
+      "</div></div>";
   }
+  var INFO_GLYPH = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg>';
   function renderOverview(panel) {
     var selected = selectedGroupIds();
-    var groups = kanaData.groups();
-    var byScript = { hiragana: [], katakana: [] };
-    groups.forEach(function (g) { byScript[g.script].push(g); });
     var b = basicProgress();
     var queued = buildQueue(new Date()).length, canStudy = queued > 0;
+    var dash = S.dashboard;
+    var bar = dash && dash.progressBarHtml ? dash.progressBarHtml : function () { return ""; };
+    var note = canStudy ? "" : !selected.length ? "Choose a group to study" : "All done · more tomorrow";
 
-    var summary = !selected.length
-      ? "Choose at least one group to practise."
-      : b.total + " kana · " + (b.started ? (b.total - b.started) + " new" : "all new");
-
-    // What a session holds now, with Study now beside it -- the Dashboard's
-    // own "now" card, so both trainers open the same way.
+    // The study card, built from Today's practice's parts: the Kana title
+    // tile, the count with Study now beside it, then the Groups row that
+    // sets what it holds.
     panel.innerHTML =
-      '<div class="fc-dash-now fc-kana-now"><div class="fc-now-row">' +
-      '<div class="fc-next-review fc-next-review-due"><span class="fc-next-review-count">' + queued + "</span>" +
-      '<span class="fc-next-review-title">' + "kana to study" + "</span>" +
-      '<span class="fc-next-review-sub" id="fcKanaSummary">' + esc(summary) + "</span></div>" +
-      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-now-btn" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
-      "</div>" + kanaBarHtml(b) + "</div>" +
-      '<div class="fc-kana-chart">' +
+      '<div class="fc-viz-card fc-kana-now" data-tile="orange">' +
+      (dash && dash.vizTitle ? dash.vizTitle("Kana") : "") +
+      (note ? '<p class="fc-home-sub fc-today-note" id="fcKanaSummary">' + esc(note) + "</p>" : "") +
+      '<div class="fc-word-figures fc-kana-figures"><span class="fc-home-num">' + queued + '</span><span class="fc-home-sub">kana to study</span></div>' +
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart"' + (canStudy ? "" : " disabled") + ">Study now</button>" +
+      '<button type="button" class="list-row set-push fc-kana-groups-row" id="fcKanaGroups" aria-haspopup="dialog"><span>Groups</span>' +
+      '<span class="list-value" id="fcKanaGroupsValue">' + esc(groupsValue(selected)) + "</span>" + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button>" +
+      "</div>" +
+      '<h3 class="list-head set-head">Progress<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcKanaLegend" aria-label="About Progress">' + INFO_GLYPH + "</button></h3>" +
+      '<p class="set-foot fc-kana-legend" id="fcKanaLegend" hidden>Each kana sits in a ring: full when known, half while learning, broken when tricky, empty when new.</p>' +
       '<div class="seg fc-kana-chart-seg" role="group" aria-label="Chart">' +
       [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (o) {
         return '<button type="button" data-script="' + o[0] + '" aria-pressed="' + (chartScript === o[0]) + '">' + o[1] + "</button>";
       }).join("") + "</div>" +
-      '<div class="fc-kana-card fc-kana-chart-card">' + chartHtml(chartScript) + "</div></div>" +
-      '<div class="fc-kana-groups">' +
-      ["hiragana", "katakana"].map(function (script) {
-        return '<fieldset class="fc-kana-fieldset"><legend>' + (script === "hiragana" ? "Hiragana" : "Katakana") + "</legend>" +
-          '<div class="fc-kana-card">' +
-          byScript[script].map(function (g) { return groupCheckbox(g, selected.indexOf(g.id) !== -1); }).join("") +
-          "</div></fieldset>";
-      }).join("") +
-      "</div>" + progressHtml(b);
+      '<div class="fc-kana-card fc-kana-chart-card">' + chartHtml(chartScript) + "</div>" +
+      practisedHtml(b, bar) + speedHtml();
 
-    panel.querySelectorAll(".fc-kana-group-cb").forEach(function (cb) {
-      cb.addEventListener("change", function () { setGroup(cb.dataset.group, cb.checked); rerender(); });
+    document.getElementById("fcKanaGroups").addEventListener("click", openGroupsSheet);
+    var info = panel.querySelector(".set-info");
+    info.addEventListener("click", function () {
+      var open = info.getAttribute("aria-expanded") !== "true";
+      info.setAttribute("aria-expanded", String(open));
+      document.getElementById("fcKanaLegend").hidden = !open;
     });
     panel.querySelectorAll(".fc-kana-chart-seg button").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -669,10 +717,10 @@ window.RaumeStudy.flashcards.kana = (function () {
     });
     return p;
   }
-  // Reading speed, for the Dashboard's Kana card: each timed kana's usual
-  // time (the median of its last three right answers), the typical one
-  // across them, and the kana still slow by the same marks the ratings use,
-  // slowest first.
+  // Reading speed, for the Dashboard's Kana card and the Kana tab: each
+  // timed kana's usual time (the median of its last three right answers),
+  // the typical one across them, and the kana still slow by the same marks
+  // the ratings use, slowest first.
   function speed() {
     var times = load().times || {}, all = kanaData.allItems(), per = [], seen = {};
     Object.keys(all).forEach(function (g) {
@@ -690,8 +738,8 @@ window.RaumeStudy.flashcards.kana = (function () {
         .sort(function (a, b) { return b.ms - a.ms; }).map(function (p) { return p.item; })
     };
   }
-  // Both scripts' basic kana together: the Kana tab's bar and line, and
-  // Stats' Kana practised.
+  // Both scripts' basic kana together: the Kana tab's Practised rows show
+  // each script, Stats' Kana practised the two together.
   function basicProgress() {
     var h = scriptProgress("hiragana"), k = scriptProgress("katakana"), p = {};
     Object.keys(h).forEach(function (key) { p[key] = h[key] + k[key]; });

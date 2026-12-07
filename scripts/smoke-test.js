@@ -5517,29 +5517,50 @@ async function main() {
     && window.RaumeStudy.flashcards.kana.scriptProgress("katakana").total === 104);
 
   document.querySelector('.fc-tab[data-tab="kana"]').click();
-  check("the Kana tab opens on a group picker with a Study button", !!document.getElementById("fcKanaStart") && document.querySelectorAll("#fcPanelKana .fc-kana-group-cb").length === 12);
-  check("hiragana gojūon is on by default", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').checked);
+  check("the Kana tab opens on its study card: the count, Study now and a Groups row naming the group",
+    !!document.querySelector("#fcPanelKana .fc-kana-now .fc-viz-title") && /^\d+$/.test(document.querySelector("#fcPanelKana .fc-kana-now .fc-home-num").textContent)
+    && !!document.getElementById("fcKanaStart") && document.getElementById("fcKanaGroupsValue").textContent === "Hiragana gojūon"
+    && !document.querySelector("#fcPanelKana .fc-kana-group-cb"));
+  const kanaSheetCb = g => document.querySelector('.fc-kana-sheet .fc-kana-group-cb[data-group="' + g + '"]');
+  document.getElementById("fcKanaGroups").click();
+  check("Groups opens a sheet of the 12 groups under Hiragana and Katakana", document.querySelectorAll(".fc-kana-sheet .fc-kana-group-cb").length === 12
+    && [...document.querySelectorAll(".fc-kana-sheet .tpick-cat")].map(h => h.textContent).join() === "Hiragana,Katakana");
+  check("hiragana gojūon is on by default", kanaSheetCb("hira-gojuon").checked);
   {
     const kgrid = () => [...document.querySelectorAll("#fcPanelKana .fc-kgrid-k")];
     const k0 = kgrid();
     check("the Kana tab shows the hiragana gojūon chart, every kana new",
       k0.length === 46 && k0[0].textContent === "あ" && k0[45].textContent === "ん" && k0.every(k => k.classList.contains("fc-kgrid-new")));
-    check("each group row previews its kana", document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ か さ た な"
-    && document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="kata-yoon"]').closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ シュ チョ");
+    check("each group row previews its kana", kanaSheetCb("hira-gojuon").closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "あ か さ た な"
+    && kanaSheetCb("kata-yoon").closest(".fc-kana-group").querySelector(".fc-kana-group-pv").textContent === "キャ シュ チョ");
   check("every group's sample is made of that group's own kana", (() => {
     const kd = window.RaumeStudy.flashcards.kanaData, all = kd.allItems();
     return kd.groups().every(g => g.sample && g.sample.split(" ").every(k => all[g.id].some(it => it.kana === k)));
   })());
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="katakana"]').click();
-    check("no Progress list before any kana is practised", !document.querySelector("#fcPanelKana .fc-kana-progress"));
+    check("no Practised or Reading speed list before any kana is practised", !document.querySelector("#fcPanelKana .fc-kana-stats"));
+    check("Progress's ⓘ holds the ring legend, hidden until tapped", (() => {
+      const info = document.querySelector('#fcPanelKana .set-info[aria-label="About Progress"]'), legend = document.getElementById("fcKanaLegend");
+      if (!info || !legend || !legend.hidden) return false;
+      info.click();
+      const shown = !legend.hidden && /full when known/.test(legend.textContent);
+      info.click();
+      return shown;
+    })());
     check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="hiragana"]').click();
   }
-  // Each toggle re-renders the panel, so re-query the checkbox every time.
-  document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').click();
-  check("clearing every group disables Study and says so", document.getElementById("fcKanaStart").disabled && /at least one/i.test(document.getElementById("fcKanaSummary").textContent));
-  document.querySelector('#fcPanelKana .fc-kana-group-cb[data-group="hira-gojuon"]').click();
+  // A tick re-renders the card behind the sheet, which stays open.
+  kanaSheetCb("hira-gojuon").click();
+  check("clearing every group disables Study and says so", document.getElementById("fcKanaStart").disabled
+    && /choose a group/i.test(document.getElementById("fcKanaSummary").textContent) && document.getElementById("fcKanaGroupsValue").textContent === "None");
+  kanaSheetCb("hira-dakuten").click();
+  check("the Groups row names the groups ticked", document.getElementById("fcKanaGroupsValue").textContent === "Hiragana dakuten");
+  kanaSheetCb("hira-dakuten").click();
+  kanaSheetCb("hira-gojuon").click();
   check("re-selecting a group re-enables Study", !document.getElementById("fcKanaStart").disabled);
+  document.querySelector(".fc-kana-sheet .tpick-done").click();
+  check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
 
   check("the picker has no direction choice -- kana -> romaji is the only drill",
@@ -5608,12 +5629,14 @@ async function main() {
   })());
   document.getElementById("fcKanaBack").click();
 
-  check("Done returns to the picker, now showing progress", !!document.getElementById("fcKanaStart") && /^208 kana · \d+ new$/.test(document.getElementById("fcKanaSummary").textContent) && !!document.querySelector(".fc-kana-bar"));
+  check("Done returns to the study card", !!document.getElementById("fcKanaStart") && !!document.getElementById("fcKanaGroups"));
   check("the chart rings the kana just practised", !!document.querySelector("#fcPanelKana .fc-kgrid-k:not(.fc-kgrid-new)"));
-  check("the Kana tab's Progress list shows each script practised and reading speed", (() => {
-    const pr = document.querySelector("#fcPanelKana .fc-kana-progress");
-    return !!pr && pr.querySelector(".fc-kana-head").textContent === "Progress"
-      && pr.querySelectorAll(".fc-kana-script").length === 2 && /a kana$/.test(pr.querySelector(".fc-kana-speed .fc-kj-count")?.textContent || "");
+  check("the Kana tab lists each script practised and reading speed", (() => {
+    const heads = [...document.querySelectorAll("#fcPanelKana .list-head")].map(h => h.textContent);
+    const lists = document.querySelectorAll("#fcPanelKana .fc-kana-stats");
+    return heads.join() === "Progress,Practised,Reading speed" && lists.length === 2
+      && [...lists[0].querySelectorAll(".list-row")].every(r => /^\d+ of 104$/.test(r.querySelector(".fc-kj-count").textContent) && !!r.querySelector(".fc-bar"))
+      && /^\d+\.\d s a kana$/.test(lists[1].querySelector(".list-value").textContent);
   })());
 
   // Guest mode keeps no sync outbox -- its local kana cache is the record,

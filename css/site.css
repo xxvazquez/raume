@@ -6440,7 +6440,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* iOS: white 12px cards straight on the grey ground -- no border, no shadow.
    "Right now" and "my stats" are one card each; "my progress" is a stack
    of cards, one per chart / list (see .fc-viz-grid below). */
-.fc-dash-now, .fc-dash-stats {
+.fc-dash-stats {
   background: var(--paper); border-radius: var(--radius-card); padding: var(--card-pad); margin-bottom: 16px;
 }
 .fc-dash-progress { margin-bottom: 16px; }
@@ -6451,7 +6451,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-dash-links { margin-bottom: 16px; }
 .fc-dash-link { color: var(--ink); justify-content: space-between; gap: 12px; width: 100%; }
 .fc-dash-link .set-value { align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-.fc-dash-now > *:last-child, .fc-dash-stats > *:last-child, .fc-dash-progress > *:last-child {
+.fc-dash-stats > *:last-child, .fc-dash-progress > *:last-child {
   margin-bottom: 0;
 }
 
@@ -6472,7 +6472,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    is one size everywhere it appears (Stats tiles, journey, trends, the
    Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
    ring, the session wrap-up); each place keeps its own colour. */
-.fc-stat-value, .fc-journey-val, .fc-trend-val, .fc-home-num, .fc-next-review-count, .fc-st-fig-val, .fc-mt-stat-val, .fc-mt-ring-num, .fc-done-stat-value {
+.fc-stat-value, .fc-journey-val, .fc-trend-val, .fc-home-num, .fc-st-fig-val, .fc-mt-stat-val, .fc-mt-ring-num, .fc-done-stat-value {
   font-size: var(--fs-section-title); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums;
 }
 .fc-stat-value { display: block; color: var(--ink); }
@@ -7048,36 +7048,38 @@ button.fc-done-tile:active { opacity: .7; }
   .fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); }
   .fc-answer-form input { height: 50px; }
 }
-/* Hiragana, then Katakana, one full-width list each in the tab's one
-   column (as Settings lists are): side by side, five rows beside seven
-   left two cards of different heights. */
-.fc-kana-groups { display: flex; flex-direction: column; gap: 20px; margin: 16px 0 4px; }
-/* One list per picker: the legend is the iOS list header (12px grey, inset)
-   on the ground, the rows one white card beneath it, separated by inset
-   hairlines. The legend is floated into normal flow so it sits above the card
-   as a plain label rather than straddling a fieldset border. */
-.fc-kana-fieldset {
-  display: block; border: 0; background: transparent;
-  padding: 0; min-width: 0; margin: 0;
-}
-.fc-kana-fieldset legend, .fc-kana-head {
-  float: left; width: 100%; padding: 0 0 var(--list-head-gap) var(--row-pad); margin: 0;
-  font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted);
-}
-/* The Settings card model (.set-card / .set-row): no side padding, the
-   card's corners clip each row, so a row's highlight runs edge to edge and
-   rounds with the card; hairlines inset from the leading edge. */
+/* The Kana tab (kana.js renderOverview), one column: the study card --
+   Today's practice's parts: the Kana tile, the count with Study now
+   beside it, a grey note only when there's nothing to study -- with a
+   Groups row at its foot opening the Groups sheet; then Progress (its ⓘ
+   holds the ring legend), the chart, and Practised and Reading speed as
+   lists. */
+.fc-kana-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "groups groups"; align-items: center; column-gap: 12px; padding-bottom: 0; overflow: hidden; }
+.fc-kana-now .fc-viz-title { grid-area: title; }
+.fc-kana-now .fc-today-note { grid-area: note; }
+.fc-kana-now .fc-kana-figures { grid-area: fig; flex-direction: row; align-items: baseline; gap: 6px; margin: 0; }
+.fc-kana-now .fc-home-go { grid-area: go; }
+.fc-kana-groups-row { grid-area: groups; width: auto; margin: 14px calc(-1 * var(--row-pad)) 0; }
+.fc-kana-groups-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
+.fc-kana-groups-row .list-value { display: block; margin-left: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-kana-legend { margin-bottom: 10px; }
+.fc-kana-chart-seg { margin-bottom: 10px; }
 .fc-kana-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
-.fc-kana-fieldset legend + *, .fc-kana-head + * { clear: both; }
-/* Progress under the groups: the Dashboard's Kana stats in their own card. */
-.fc-kana-progress { margin-top: 20px; }
-.fc-kana-fieldset .fc-kana-group { position: relative; border-radius: 0; min-height: var(--row-h); padding: 7px var(--row-pad); box-sizing: border-box; }
-.fc-kana-fieldset .fc-kana-group + .fc-kana-group::before {
+.fc-kana-chart-card { padding: 8px 10px 10px 4px; border-radius: var(--radius-card); } /* a content card, not a list */
+/* Practised and Reading speed: a row's label and value on its first line,
+   its bar or the slow kana on a line of their own under them. */
+.fc-kana-stat-row { flex-wrap: wrap; row-gap: 8px; padding-top: 11px; padding-bottom: 12px; cursor: default; }
+.fc-kana-stats .list-row { cursor: default; }
+.fc-kana-stat-row .fc-bar, .fc-kana-stat-row .fc-kana-slow { flex: 0 0 100%; }
+.fc-kana-stat-row .fc-kana-slow { font: 400 var(--fs-row)/1.5 var(--font-jp); letter-spacing: .12em; }
+/* The Groups sheet: Hiragana, then Katakana, each a card of checkmark
+   rows -- a name over a grey sample of its kana, the count, the tick. */
+.fc-kana-sheet .fc-kana-group { position: relative; border-radius: 0; min-height: var(--row-h); padding: 7px var(--row-pad); box-sizing: border-box; }
+.fc-kana-sheet .fc-kana-group + .fc-kana-group::before {
   content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
 }
 .fc-kana-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); color: var(--ink); cursor: pointer; }
 .fc-kana-group-n { color: var(--faint); font-variant-numeric: tabular-nums; font-size: var(--fs-micro); }
-.fc-kana-now + .fc-kana-groups { margin-top: 20px; }
 /* Each group row is a subtitle row: its name, a short sample of its kana
    in grey on the line under it -- short enough never to wrap or cut. */
 .fc-kana-group-name { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
@@ -7089,10 +7091,6 @@ button.fc-done-tile:active { opacity: .7; }
    white card, vowels across and consonants down in small grey labels, each
    kana inside its state ring -- the word rows' ring at chart size: full
    teal known, half teal learning, broken honey tricky, the bare track new. */
-.fc-kana-chart { margin-top: 20px; }
-.fc-kana-chart + .fc-kana-groups { margin-top: 20px; }
-.fc-kana-chart-seg { margin-bottom: 10px; }
-.fc-kana-chart-card { padding: 8px 10px 10px 4px; border-radius: var(--radius-card); } /* a content card, not a list */
 .fc-kgrid { display: grid; grid-template-columns: 22px repeat(5, minmax(0, 1fr)); grid-template-rows: 24px; grid-auto-rows: 44px; align-items: center; justify-items: center; } /* the vowel row a label strip */
 .fc-kgrid-h { font-size: var(--fs-caption); color: var(--faint); line-height: 24px; }
 .fc-kgrid-k {
@@ -7100,7 +7098,6 @@ button.fc-done-tile:active { opacity: .7; }
   width: 38px; height: 38px; font: 400 calc(18px * var(--dt))/1 var(--font-jp); color: var(--ink);
 }
 .fc-kgrid-k::before { content: ""; position: absolute; inset: 0; } /* the word rows' state ring, Vocabulary's rules */
-.fc-kana-now .fc-kana-bar { margin-top: 12px; }
 
 /* Dashboard before anything is added -- a single next step, not a wall of
    zeroes. */
@@ -7260,19 +7257,8 @@ button.fc-done-tile:active { opacity: .7; }
    reuse the existing card, list and palette language.
    --------------------------------------------------------------------- */
 
-/* "Right now": the count (or All caught up) and Study now share one row --
-   the headline and the thing I do about it side by side -- then today's
-   progress as one quiet footer line under a hairline. */
-.fc-now-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Every Dashboard card's one action is the same size as Study now. */
-.fc-now-btn, .fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; }
-/* The Kana tab's "now" card: the count to study as a stat figure in ink,
-   "kana to study" under it and what the groups hold on a quiet line
-   below -- a number to act on, beside Study now. */
-.fc-next-review { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.fc-next-review-count { color: var(--ink); }
-.fc-next-review-title { font-size: var(--fs-subhead); color: var(--ink); margin-top: 4px; }
-.fc-next-review-sub { color: var(--muted); font-size: var(--fs-small); margin-top: 2px; text-wrap: balance; }
+.fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; }
 /* One shared grid past 620px for the Dashboard's multi-item rows --
    .fc-stats-grid and .fc-viz-grid -- so a seam in one lines up with
    a seam in another instead of three grids each rounding independently (each
