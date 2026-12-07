@@ -4768,6 +4768,8 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .ks-rel { flex: 0 0 100%; padding: 4px 0 6px; }
 .ks-rel-tile { justify-content: center; }
 .ks-rel-char { font: 400 var(--game-word)/1.1 var(--font-jp); }
+.ks-rel-char ruby { ruby-position: over; ruby-align: center; }
+.ks-rel-char rt { font-size: var(--fs-furigana); }
 .ks-rel-en { max-width: 100%; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
 /* Words with 月: every one from the reader's tables, folded into one
    disclosure row until asked for; the rows are a compact list. */

@@ -1094,8 +1094,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '</span><span class="ks-val">' + val + '</span>' + (sub ? '<span class="ks-sub">' + sub + '</span>' : '') +
       (rel.length ? '<span class="fc-done-tiles ks-rel">' + rel.map(function (k) {
         var r = k.row;
-        return '<button type="button" class="fc-done-tile ks-rel-tile" data-rel-id="' + esc(r.id) + '" data-rel-table="' + esc(k.table) + '"><span class="ks-rel-char" lang="ja">' +
-          esc(r.jp[0].kanji) + '</span><span class="ks-rel-en">' + esc(firstMeaning(r.english)) + '</span></button>';
+        return '<button type="button" class="fc-done-tile ks-rel-tile" data-rel-id="' + esc(r.id) + '" data-rel-table="' + esc(k.table) + '"><span class="ks-rel-char" lang="ja"><ruby>' +
+          esc(r.jp[0].kanji) + '<rt class="furigana">' + esc(r.jp[0].reading) + '</rt></ruby></span><span class="ks-rel-en">' + esc(firstMeaning(r.english)) + '</span></button>';
       }).join('') + '</span>' : '') + '</div>';
   }
   // The other N5 kanji filed under the same part -- the way a teacher
@@ -1234,7 +1234,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // global `body.hide-*` state, so a column hidden here stays hidden on the
   // reference pages too. No Romaji item -- there's no Romaji column left to
   // hide (it's an on-demand reveal on the word itself instead, see jpCell).
-  var CHECK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
+  var CHECK_ICON = window.RaumeStudy.shared.CHECK_GLYPH;
   var COL_MENU_ITEMS = [['japanese', 'Japanese'], ['furigana', 'Furigana'], ['english', 'English']].map(function (c) {
     return '<button type="button" class="col-menu-item" role="menuitemcheckbox" aria-checked="true" data-col="' + c[0] + '">' +
       '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + c[1] + '</span></button>';
