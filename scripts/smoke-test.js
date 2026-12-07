@@ -6343,9 +6343,11 @@ async function main() {
   const wsCell = (r, c) => document.querySelector('#fcPanelCrosswords .fc-ws-cell[data-r="' + r + '"][data-c="' + c + '"]');
   const wsKey = (el, key) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }));
   const wsCount = () => document.getElementById("fcWsCount").textContent;
-  check("Word search shows plain letters and a clue-only list, a found count where Check was, and word-sized ⋯ actions", (() => {
+  check("Word search shows plain letters and a clue-only list A–Z under the grid, a found count where Check was, and word-sized ⋯ actions", (() => {
     const p = xw.state.puzzle;
     const items = [...document.querySelectorAll("#fcPanelCrosswords .fc-ws-list li")];
+    const clues = items.map(li => li.querySelector(".fc-ws-clue").textContent);
+    if (clues.join("|") !== clues.slice().sort((a, b) => a.localeCompare(b)).join("|")) return false;
     return !!document.querySelector("#fcPanelCrosswords .fc-ws-grid") && !document.querySelector("#fcPanelCrosswords .fc-xw-cell-input")
       && !document.getElementById("fcXwCheck") && wsCount() === "0 / " + p.placements.length
       && items.length === p.placements.length && items.every(li => li.querySelector(".fc-ws-answer").hidden)

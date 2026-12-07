@@ -8147,8 +8147,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-scrim { display: none; }
 .fc-xw-actions + .fc-xw-footnote { margin-top: -6px; }
 
-/* A word search: the grid, then its list -- side by side on a wide window
-   while the grid fits there at full size (fitPuzzle), stacked otherwise. */
+/* A word search: the grid, then its list under it at every width. */
 .fc-xw-puzzle-ws {
   display: grid; grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "grid" "clues"; gap: 14px; align-items: start;
@@ -8156,20 +8155,10 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-puzzle-ws > .fc-xw-main { display: contents; }
 .fc-xw-puzzle-ws .fc-xw-main > .fc-xw-gridwrap { grid-area: grid; }
 .fc-xw-puzzle-ws > .fc-xw-side { grid-area: clues; min-width: 0; }
-@media (min-width: 760px) {
-  /* The grid's column never grows past what's left beside the list
-     (minmax(0, …)), so the page itself never scrolls sideways; the list's
-     card is dropped by a list header's height so its top lines up with
-     the grid's. */
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) {
-    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
-    grid-template-areas: "main clues"; gap: 14px 24px;
-  }
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) > .fc-xw-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap .fc-xw-grid { margin: 0; }
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-clues { max-width: 620px; }
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap { margin-top: calc(var(--fs-small) * 1.3 + 6px); }
-}
+.fc-ws-list { display: block; }
+/* Its words in columns that read down, A–Z (fitWordList sets how many). */
+.fc-ws-list .fc-xw-cluerows { display: grid; grid-template-columns: minmax(0, 1fr); }
+
 /* A crossword (fitGrid sets the layout and --xw-h, the room down to the
    foot of the screen). A phone: the clue line, the grid across the width,
    then the clue list scrolling in what's left -- the keyboard only ever

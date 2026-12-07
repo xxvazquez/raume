@@ -2806,12 +2806,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // null when the row has no clean written form to show.
   function isGridMode() { return state.mode === "crossword" || state.mode === "arroword"; }
 
-  // A word search's wide window puts its list beside the grid -- but only
-  // when the grid fits there at full cell size. Otherwise it stacks (list
-  // below, grid across the whole width) rather than pushing the page
-  // sideways. Sizes match .fc-ws-cell, the grid card's 25px of padding
-  // (.fc-xw-gridwrap) and the 260px + 24px list column.
-  var WS_CELL = 44, WS_CELL_DENSE = 38, GRID_CARD_PAD = 25, SIDE_COLUMN = 284;
+  // A word search stacks its list under the grid at every width, the words
+  // A–Z in as many columns as fit, up to three, reading down each column
+  // (fitWordList): a column needs WS_COL, or WS_COL_FIELD while each word
+  // carries its field.
+  var WS_COL = 200, WS_COL_FIELD = 300;
   // A crossword's grid is sized from the room it really has, never past it
   // (fitGrid): a landscape window puts it in a column beside the clues and
   // fills that column's height; a portrait one fills the width up to 58% of
@@ -2873,10 +2872,19 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (el.classList.contains("fc-xw-puzzle-arroword")) el.classList.toggle("fc-xw-puzzle-compact", cell < ARROW_MIN);
   }
   function fitPuzzle() {
-    var el = document.querySelector(".fc-xw-puzzle[data-natural], .fc-xw-play");
+    var el = document.querySelector(".fc-xw-puzzle-ws, .fc-xw-play");
     if (!el || !el.clientWidth) return;
-    if (el.classList.contains("fc-xw-play")) { fitGrid(el); return; }
-    el.classList.toggle("fc-xw-puzzle-stack", Number(el.dataset.natural) + SIDE_COLUMN > el.clientWidth);
+    if (el.classList.contains("fc-xw-play")) fitGrid(el);
+    else fitWordList(el);
+  }
+  function fitWordList(el) {
+    var ol = el.querySelector(".fc-ws-list .fc-xw-cluerows");
+    if (!ol || !ol.clientWidth) return;
+    var n = ol.children.length, min = ol.querySelector(".fc-ws-note") ? WS_COL_FIELD : WS_COL;
+    var cols = Math.max(1, Math.min(3, n, Math.floor(ol.clientWidth / min))), rows = Math.ceil(n / cols);
+    // A column's first word draws no hairline over it.
+    sizeSheet(".fc-ws-list .fc-xw-cluerows { grid-template-columns: repeat(" + cols + ", minmax(0, 1fr)); grid-template-rows: repeat(" + rows + ", auto); grid-auto-flow: column; }" +
+      " .fc-ws-list .fc-xw-cluerows li:nth-child(" + rows + "n + 1)::before { content: none; }");
   }
   window.addEventListener("resize", fitPuzzle);
   // The script a round is played in. A grid square can't hold a written
@@ -4253,7 +4261,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       toolbarHtml() + (wordsearch ? "" : PROG_HTML.replace('class="fc-mt-prog"', 'class="fc-mt-prog fc-mt-prog-dense fc-xw-prog"')) +
       (footnote ? '<p class="fc-xw-footnote">' + esc(footnote) + "</p>" : "") +
       (wordsearch
-        ? '<div class="fc-xw-puzzle print-target fc-xw-puzzle-ws" data-natural="' + (p.cols * (p.cols > 10 ? WS_CELL_DENSE : WS_CELL) + GRID_CARD_PAD) + '">' + head +
+        ? '<div class="fc-xw-puzzle print-target fc-xw-puzzle-ws">' + head +
           '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' + wordSearchGridHtml(p, romajiMode) + "</div></div>" +
           '<div class="fc-xw-side">' + wordSearchListHtml(p, state.wsNotes) + "</div></div>"
         : '<div class="fc-xw-puzzle fc-xw-play print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + '" data-rows="' + p.rows + '" data-cols="' + p.cols + '">' + head +
