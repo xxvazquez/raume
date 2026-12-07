@@ -242,7 +242,7 @@ window.RaumeStudy.flashcards.views = (function () {
           pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention, k.new_per_day)),
           "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
         (appRows ? setGroup("App", appRows, badge && badge.supported
-          ? "Badge: the number on raume’s icon, the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — you’re asked when you turn it on." : "") : "")) +
+          ? "Badge: the number on raume’s icon, the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — iOS asks once, when I turn it on." : "") : "")) +
       screenHtml("set-cards", screen === "set-cards",
         DIRECTION_GROUPS.map(function (g) {
           return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
@@ -260,7 +260,7 @@ window.RaumeStudy.flashcards.views = (function () {
           setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
           setPick("fcNewPerDay", "New cards per day", s.queue_new_cards_per_day, "perDay") +
           setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
-          "FSRS-6 brings a card back when your recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.")) +
+          "FSRS-6 brings a card back when my recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.")) +
       screenHtml("set-kana", screen === "set-kana",
         setGroup("Schedule",
           setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
