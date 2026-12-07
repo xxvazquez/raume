@@ -6200,10 +6200,16 @@ async function main() {
     const css = rules.includes(".fc-xw-puzzle-compact .fc-xw-cluetext") && rules.includes(".fc-xw-play.fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) .fc-xw-clues")
       && rules.includes(".fc-xw-puzzle-arroword .fc-xw-cluetext-full");
     const short = [...pz.querySelectorAll(".fc-xw-cluetext-short")].every(s => {
+    // Roomy in height too: a wide window sizes the squares from its height,
+    // and a tall grid in jsdom's 768px could fall under the threshold.
+    const innerH = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => 4000 });
       const full = s.previousElementSibling;
       return full && full.classList.contains("fc-xw-cluetext-full") && s.textContent.length < full.textContent.length;
     });
     return cols > 0 && compact && roomy && css && short;
+    if (innerH) Object.defineProperty(window, "innerHeight", innerH); else delete window.innerHeight;
+    window.dispatchEvent(new window.Event("resize"));
   })());
   check("tapping a clue focuses that word's first cell", (() => {
     const cc = document.querySelector("#fcPanelCrosswords .fc-xw-cell-clue");
