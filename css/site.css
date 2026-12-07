@@ -3727,6 +3727,9 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
 }
 .kanji-okuri, .kanji-sep { color: var(--faint); }
 .kanji-on, .kanji-kun { display: block; }
+/* A small gap between the on and kun lines, so 四's four readings read as
+   two groups rather than one grey block. */
+.kanji-on + .kanji-kun { margin-top: 3px; }
 .kanji-r { white-space: nowrap; }
 /* ・ is set full width -- its side bearings read as gaps around the dot
    ("なな ・ ななつ"); pull them in so the group reads as one list. */

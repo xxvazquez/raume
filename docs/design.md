@@ -474,7 +474,7 @@ and chevron, closed until I open it -- and opens as a grid of tiles inside
 its card, like a Photos grid, on the title row's 16px edge with 10px between
 tiles: each tile a `--group-ground` rounded square (14px), the character at 34px in
 ink, its on readings (katakana) on one line and its kun readings (hiragana)
-on the next at 11px in the furigana tone, ・ between readings with its
+on the next, 3px below, at 11px in the furigana tone, ・ between readings with its
 full-width bearings pulled in (hidden with furigana), then its first
 meaning (`.kanji-gloss`, 山 "mountain", 間 "between" -- not every meaning) at
 `--fs-micro` muted, hidden with English and covered by Cover answers;
