@@ -789,9 +789,9 @@ and Help.
   Back up & restore is two tint-text action rows. Study directions are
   grouped by what the card shows (Shown the Japanese / the romaji / the
   English / a verb), each row (`.set-dir`) one 44px line: a name for what I
-  do ("Meaning", "Write it in kana"), one worked example in grey
-  (`.set-ex`, 水 → water, the same word on every row, so each row says what
-  it asks at a glance) and a switch. What needs explaining (Study now's rule, the
+  do ("Type the meaning", "Write it in kana") and a switch -- the header
+  says what the card shows, the row what I do; never arrow labels or worked
+  examples on the rows (tried 2026-12-07: too heavy). What needs explaining (Study now's rule, the
   pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
   leave its field, a switch at once — with no Save button; the last
   direction can't be switched off.

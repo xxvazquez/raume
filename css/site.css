@@ -1865,7 +1865,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-sent:active { background-color: var(--row-press); }
 .jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .jr-jp { margin: 0; font: 400 var(--fs-jp)/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
-.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt, .set-ex rt { font-size: var(--fs-furigana); color: var(--furigana); }
+.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
@@ -3111,9 +3111,6 @@ body.tpick-open { overflow: hidden; }
 .list > li + li > .list-row-tiled::before,
 .set-card > .set-row-tiled + .set-row-tiled::before { left: var(--row-inset); }
 .list-value, .set-value { display: inline-flex; align-items: baseline; gap: 4px; color: var(--muted); }
-/* A card type's worked example (水 → water), grey beside its switch. */
-.set-ex { margin-left: auto; font: 400 var(--fs-row-sub)/1.3 var(--font-jp); white-space: nowrap; }
-.set-ex-arrow { color: var(--faint); }
 /* A number setting: a pop-up row (value + ⌃⌄), the select laid over it. */
 .set-pick { position: relative; cursor: pointer; }
 @media (hover: hover) { .set-pick:hover { background: var(--row-hover); } }
