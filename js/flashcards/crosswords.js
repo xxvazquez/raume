@@ -606,7 +606,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // hidden word, so it never gives a word away.
   var READ_WHOLE = ["今日", "昨日", "明日", "一昨日", "明後日", "今朝", "今年", "一昨年", "大人", "一人", "二人", "時計", "眼鏡", "果物",
     "上手", "下手", "土産", "八百屋", "二十歳", "一日", "二日", "三日", "四日", "五日", "六日", "七日", "八日", "九日", "十日", "二十日", "七夕",
-    "長芋", "植木鉢"];
+    // and one the rule splits wrong: 植木 is 植(うえ)木(き), not う|えき.
+    "植木鉢"];
   var VOICED = { か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご", さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ", た: "だ", ち: "ぢ", つ: "づ", て: "で", と: "ど", は: "ば", ひ: "び", ふ: "ぶ", へ: "べ", ほ: "ぼ" };
   var HALF_VOICED = { は: "ぱ", ひ: "ぴ", ふ: "ぷ", へ: "ぺ", ほ: "ぽ" };
   var ON_SHAPE = /^[^ぁぃぅぇぉゃゅょっんー][ゃゅょ]?[んういくきつちっー]?$/;
@@ -639,8 +640,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (kanjiReadings) return kanjiReadings;
     var known = {}, groups = [];
     function add(k, r) { (known[k] = known[k] || {})[r] = true; }
+    // A Kanji table's row stores its headword word as the reading (長
+    // ながい, 見 みる) -- the word, not what the kanji reads -- so it's skipped.
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       (t.rows || []).forEach(function (r) {
+        if (r.type === "kanji") return;
         [r.jp].concat((r.forms || []).map(function (f) { return f.jp; })).forEach(function (segs) {
           (segs || []).forEach(function (g) {
             if (!g.kanji || !g.reading) return;
