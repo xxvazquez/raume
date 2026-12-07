@@ -121,7 +121,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     o = o || {};
     var name = NAMES[mode] || "";
     if (mode === "sentences" && EXERCISE_NAMES[o.exercise]) name += " · " + EXERCISE_NAMES[o.exercise];
-    return '<div class="htp-head"><p class="htp-title" id="htpTitle">How to play</p><p class="htp-name">' + esc(name) + "</p></div>" +
+    return '<div class="htp-head"><p class="htp-title" id="htpTitle">How to play <span class="htp-name">' + esc(name) + "</span></p></div>" +
       '<ol class="htp-steps">' + steps(mode, o).map(function (s) {
         return '<li class="htp-step"><span class="htp-ill" aria-hidden="true">' + s[0] + "</span>" +
           '<span class="htp-tx"><span class="htp-step-title">' + esc(s[1]) + '</span><span class="htp-step-desc">' + esc(s[2]) + "</span></span></li>";

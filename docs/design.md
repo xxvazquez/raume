@@ -1777,10 +1777,11 @@ letter" / "Reveal a word" as Hint's title) — then ⋯. Games keep their own
 row (Hint, pause, count or clock; a wide window's white **New game**). A
 puzzle's ⋯: New puzzle, How to play, Reveal puzzle / Clear / Save as PDF,
 Stats. **How to play** (also a row above
-Stats on the setup screen) is the iOS sheet the confirmations use: "How to
-play" over the style's name, then two or three steps, each a UI diagram in a
-fixed 140 × 84 `--group-ground` well beside a 15px title and one 13px
-muted line, Done under it (`js/flashcards/how-to-play.js`). The diagrams
+Stats on the setup screen) is the iOS sheet the confirmations use: one
+title line ("How to play Match"), then two or three steps packed close
+(10px apart), each a UI diagram in a 148px-wide `--group-ground` well as
+tall as its drawing beside a 15px title and one 13px muted line, Done
+under it (`js/flashcards/how-to-play.js`). The diagrams
 are made of the app's own pieces at fixed sizes — white chips, letter
 squares, the answer field, the section-tone ring for
 "tap this", `--right` for right, `--wrong` for wrong — never pictures or screenshots, so they

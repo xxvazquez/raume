@@ -6086,19 +6086,20 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 :root { --pic-ground: transparent; }
 :root[data-theme="dark"] { --pic-ground: #c3c7cf; }
 /* How to play (js/flashcards/how-to-play.js): the iOS sheet the
-   confirmations use, holding a list of steps -- a small drawing in a fixed
-   140 x 84 well beside its title and one line. The drawings are built
+   confirmations use, holding a list of steps -- a small drawing in a
+   fixed-width well (as wide as the widest drawing, its height the
+   drawing's own) beside its title and one line. The drawings are built
    from the app's own pieces at fixed sizes, so they never shrink or change
-   shape; a phone gives the text the rest of the width. */
-.ios-confirm-group.htp-group { text-align: left; max-height: min(78vh, 640px); overflow-y: auto; padding: 18px 16px 6px; }
-.htp-head { text-align: center; margin-bottom: 6px; }
+   shape; a phone gives the text the rest of the width. One title line
+   ("How to play Match"), steps packed close: no room that only waits. */
+.ios-confirm-group.htp-group { text-align: left; max-height: min(78vh, 640px); overflow-y: auto; padding: 14px 16px 4px; }
+.htp-head { text-align: center; margin-bottom: 2px; }
 .htp-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); }
-.htp-name { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
 .htp-steps { list-style: none; margin: 0; padding: 0; }
-.htp-step { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.htp-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
 .htp-step + .htp-step { border-top: 1px solid var(--row-line); }
 .htp-ill {
-  flex: none; width: 140px; min-height: 84px; box-sizing: border-box; padding: 8px;
+  flex: none; width: 148px; min-height: 52px; box-sizing: border-box; padding: 6px 5px;
   display: flex; align-items: center; justify-content: center; border-radius: var(--radius-tile); background: var(--group-ground);
 }
 .htp-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
