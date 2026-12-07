@@ -6509,6 +6509,15 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-ls-missed li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-ls-missed .fc-ls-written { font-size: var(--game-answer); }
 .fc-ls-missed-word { display: flex; flex-direction: column; min-width: 0; }
+/* A game word whose romaji I tap to see (spokenWordHtml): the word and,
+   under it, its romaji covered until the tap -- its room kept, as Cover
+   answers keeps a table cell's. A word, never a button's look. */
+.fc-ro-cell {
+  appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: inherit;
+  display: flex; flex-direction: column; align-items: inherit; gap: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.fc-ro-cell:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
+.fc-ro-cell[aria-expanded="false"] .fc-ro-hid { visibility: hidden; }
 .fc-ls-missed-en { margin-left: auto; color: var(--muted); text-align: right; font-size: var(--fs-subhead); }
 .fc-ls-say {
   appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;

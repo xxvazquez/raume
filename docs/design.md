@@ -2047,7 +2047,9 @@ in the tint, never a solid disc or a media ▶ (it says a word, it doesn't
 play a track); a press scales it to 94% -- and beside it,
 left-aligned, a grey "Tap to listen" — or, once answered, in the same place,
 the word as written at 20px (an eleven-kana greeting stays on one line) with
-its furigana and romaji. The card is always one height -- room for a kanji
+its furigana, and under it its romaji, covered (its room kept) until I tap
+the word -- the one tap-to-reveal of every game word list (Match's round
+pairs, the missed words), as Cover answers reveals a table cell. The card is always one height -- room for a kanji
 word with its furigana -- so the choices never move. Under the card, the four choices are Match's white tiles in
 a 2x2 grid (one column under 380px), centred, each 80px tall from the
 start. After an answer the right one washes teal with a ✓, a wrong pick

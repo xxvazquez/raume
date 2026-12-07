@@ -1558,9 +1558,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var romaji = String(entry.romajiDisplay || "").split(" / ")[0];
     var ruby = jpShownHtml(w.id, written);
     // With furigana over the kanji, the kana line under it would say it twice.
-    return '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
-      '<span class="fc-ls-sub"><span lang="ja">' + (written !== w.answer && ruby === esc(written) ? esc(w.answer) + " · " : "") + "</span>" + esc(romaji) + "</span>";
+    // The romaji stays covered until I tap the word (its room kept, so the
+    // row never grows), as Cover answers reveals a table cell: these games
+    // train reading the kana.
+    var kana = written !== w.answer && ruby === esc(written) ? esc(w.answer) : "";
+    return '<button type="button" class="fc-ro-cell" aria-expanded="false" aria-label="' + esc(written) + ', show its romaji">' +
+      '<span class="fc-ls-written" lang="ja">' + ruby + "</span>" +
+      '<span class="fc-ls-sub">' + (kana ? '<span lang="ja">' + kana + "</span>" : "") + '<span class="fc-ro-hid">' + (kana ? " · " : "") + esc(romaji) + "</span></span></button>";
   }
+  // Tap a word to show its romaji, again to cover it.
+  document.addEventListener("click", function (e) {
+    var cell = e.target.closest && e.target.closest(".fc-ro-cell");
+    if (!cell) return;
+    var shown = cell.getAttribute("aria-expanded") !== "true";
+    cell.setAttribute("aria-expanded", String(shown));
+    cell.setAttribute("aria-label", cell.getAttribute("aria-label").replace(/, (show|hide) its romaji$/, shown ? ", hide its romaji" : ", show its romaji"));
+  });
   function wireListening(boardEl, countEl, p) {
     var at, score, missed, played, prog = progressLine([p.questions.length]);
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }

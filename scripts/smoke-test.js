@@ -5744,6 +5744,8 @@ async function main() {
   }
   console.log("Flashcards: Crosswords (Puzzles) tab");
   const xw = window.RaumeStudy.flashcards.crosswords.__testHooks;
+  // A game word with its romaji still covered (spokenWordHtml): tap to see it.
+  const roCovered = el => !!el.querySelector(".fc-ro-cell[aria-expanded=\"false\"] .fc-ro-hid");
   // Each tab opens on its setup screen: xwSetup goes back to it from play,
   // xwStart presses Start (when there are words enough). xwPick changes one
   // setting there and starts again.
@@ -6519,13 +6521,17 @@ async function main() {
     if (brk) {
       const c1 = mtClock();
       await new Promise(r => setTimeout(r, 250));
-      if (!mtBreakSeen) mtBreakSeen = { text: brk.textContent, still: mtClock() === c1, pauseOff: document.getElementById("fcMtPause").disabled };
+      if (!mtBreakSeen) {
+        const rv = document.querySelector("#fcPanelGames .fc-mt-review");
+        mtBreakSeen = { text: brk.textContent, still: mtClock() === c1, pauseOff: document.getElementById("fcMtPause").disabled,
+          recap: !!rv && !!rv.querySelector(".fc-ls-missed-word .fc-ro-cell .fc-ls-written") && [...rv.querySelectorAll("li")].every(li => roCovered(li)) };
+      }
       document.getElementById("fcMtNextRound").click();
     }
   }
   if (xw.state.puzzle.rounds.length > 1) {
-    check("between rounds a break card says how the round went, the clock stopped and ⏸ dimmed, until Next round",
-      !!mtBreakSeen && /Round 1 of \d+ done/.test(mtBreakSeen.text) && /1 miss/.test(mtBreakSeen.text) && mtBreakSeen.still && mtBreakSeen.pauseOff);
+    check("between rounds a break card says how the round went, the clock stopped and ⏸ dimmed, until Next round; the round's words under it, romaji covered until tapped",
+      !!mtBreakSeen && /Round 1 of \d+ done/.test(mtBreakSeen.text) && /1 miss/.test(mtBreakSeen.text) && mtBreakSeen.still && mtBreakSeen.pauseOff && mtBreakSeen.recap);
   }
   check("clearing every round ends on the time, New best and the miss count, and the best time is read back from the log", (() => {
     const done = document.querySelector("#fcPanelGames .fc-mt-done");
@@ -6742,7 +6748,14 @@ async function main() {
     bare.querySelectorAll("rt").forEach(rt => rt.remove());
     return wrong.classList.contains("fc-ls-chosen-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.hasAttribute("data-done"))
       && !word.hidden && bare.textContent.includes(String(xwIndex[q.word.id].jpPlain || q.word.answer).replace(/^〜/, ""))
-      && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
+      && !document.querySelector("#fcPanelGames .fc-ls-next").hidden && roCovered(word);
+  })());
+  check("the answer's romaji shows only when I tap the word, and hides on a second tap", (() => {
+    const cell = document.querySelector("#fcPanelGames .fc-ls-word .fc-ro-cell");
+    cell.click();
+    const shown = cell.getAttribute("aria-expanded") === "true" && cell.querySelector(".fc-ro-hid").textContent.trim() !== "";
+    cell.click();
+    return shown && roCovered(document.querySelector("#fcPanelGames .fc-ls-word"));
   })());
   check("answer feel: a drawn ✕ on the wrong pick, a ✓ and a ring on the right one, the first segment of the progress line apricot", (() => {
     const q = lsQ()[0];

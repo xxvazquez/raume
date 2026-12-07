@@ -648,7 +648,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   sounds, points or confetti.
 - The toolbar shows the count (Match: the clock); under it one progress line,
   a segment a question, fills teal when right first time, apricot when missed.
-- Kanji always carry their furigana.
+- Kanji always carry their furigana. An answer's romaji stays covered until I
+  tap the word, so I read the kana first.
 - On a keyboard, arrows move, Enter or Space picks and 1–4 picks a choice.
 - Switching tab pauses a game; coming back finds it where I left it.
 
@@ -665,7 +666,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   pair, **silver** under 3s, **bronze** under 4s — with my last ten games on
   the same words.
 - Under each round break and the end card, that round's pairs: the ones I
-  missed first, marked ✕, the rest ✓.
+  missed first, marked ✕, the rest ✓. Each word shows with its furigana;
+  a tap on it shows its romaji.
 
 </details>
 
