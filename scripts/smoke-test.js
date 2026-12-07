@@ -3492,6 +3492,12 @@ async function main() {
       && cards().length === 3 && cards().every(c => c.firstElementChild.matches(".jr-q") && c.querySelector(".jr-q ruby") && c.querySelector("[data-write]") && c.querySelector("[data-add]").disabled)
       && !page.querySelector(".jr-sec, .jr-q-label, [data-hint]") && !/Today’s question/.test(page.textContent)
       && !page.querySelector(".jr-sent") && !page.querySelector(".jr-words") && page.querySelectorAll("[style]").length === 0);
+    check("a question's English starts covered, so the Japanese is read first; a tap shows it", (() => {
+      const en = page.querySelector(".jr-q .jr-en");
+      const covered = !!en && en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === cards().length;
+      en.click();
+      return covered && !en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === cards().length - 1;
+    })());
     check("questions a day is raume's ⋯ menu at the toolbar row's end: a header over five ticked rows, 3 to start", (() => {
       const m = page.querySelector(".notes-toolbar > .section-menu.jr-menu");
       const items = m ? [...m.querySelectorAll(".section-menu-list > .filter-menu-item[role=menuitemradio]")] : [];

@@ -2502,6 +2502,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 /* Study modes: covered lines blur until tapped */
 .rn-no-furigana rt { visibility: hidden; }
 .rn-no-english .rn-st:not(.rn-shown) .rn-en,
+.jr-q .jr-en.jr-cover,
 .rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-jp, .rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-ro {
   filter: blur(5px); opacity: .55; cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter var(--dur-fade), opacity var(--dur-fade);
 }

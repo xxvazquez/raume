@@ -976,12 +976,14 @@ window.RaumeStudy.journal = (function () {
     var slips = slipsOf(s);
     return '<li><button type="button" class="jr-sent" data-sent="' + esc(s.id) + '">' +
       '<span class="jr-jp" lang="ja">' + jpHtml(s.jp) + "</span>" +
-      (s.en ? '<span class="jr-en">' + esc(s.en) + "</span>" : "") +
       (slips.length ? '<span class="jr-check">Check: ' + esc(slips.map(function (p) { return plainOf(p.jp); }).join("、")) + "</span>" : "") +
       "</button></li>";
   }
+  // A question's English starts covered, as in a note, so I read the
+  // Japanese first; a tap shows it until the app is closed.
+  var shownEnglish = {};
   function questionHtml(q) {
-    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en">' + esc(q.en) + "</p></li>";
+    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en' + (shownEnglish[q.id] ? "" : " jr-cover") + '" data-q="' + esc(q.id) + '">' + esc(q.en) + "</p></li>";
   }
   function writeHtml(g) {
     var text = drafts()[draftKey(g.key)] || "";
@@ -1461,6 +1463,7 @@ window.RaumeStudy.journal = (function () {
       var t = e.target, el;
       if (!t.closest) return;
       if ((el = t.closest("[data-add]"))) { addWritten(el.dataset.add); return; }
+      if ((el = t.closest(".jr-q .jr-cover"))) { el.classList.remove("jr-cover"); shownEnglish[el.dataset.q] = 1; return; }
       if (t.closest("[data-jr-print]")) {
         var menu = t.closest(".section-menu");
         menu.querySelector(".section-menu-list").hidden = true;
