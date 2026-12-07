@@ -946,7 +946,7 @@ and Help.
     row, or a re-render never scrolls the page: focus moves with
     `preventScroll`, and a row hiding its checkbox is `position: relative`
     so focusing that box can't scroll some outer container.
-  - **Checkmark rows** (study directions, a game's tables): the row is the tap
+  - **Checkmark rows** (a game's tables, a setup's choices): the row is the tap
     target and raume's one checkmark (`shared.CHECK_GLYPH`, 16px in the
     tint) appears at the trailing edge -- the same tick in every sheet,
     setup and picker. They sit in the Settings card
