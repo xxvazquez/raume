@@ -2119,13 +2119,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       miss();
     }
-    // Meaning: the sentence on its own, no card around it, and its speaker
-    // in a column of its own beside the first line; three English choices
-    // under it. No romaji, before or after: the furigana already give
+    // Meaning: the sentence in the white card every game's question sits
+    // in, its speaker in a column of its own beside the first line; three
+    // English choices under it, marked as Listening's are. No romaji, before or after: the furigana already give
     // every reading in kana.
     function renderMeaning(cur) {
       boardEl.innerHTML =
-        '<div class="fc-mn-q fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
+        '<div class="fc-ls-card fc-mn-q fc-mn-card" data-sentence="' + esc(cur.word.id) + '">' +
         '<p class="fc-sb-whole fc-mn-jp jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(cur.word))) + "</p>" +
         (canSpeak() ? '<button type="button" class="fc-kt-say fc-sb-say fc-mn-say" aria-label="Hear it">' + SPEAKER_ICON + "</button>" : "") +
         "</div>" +
@@ -2262,7 +2262,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       boardEl.querySelectorAll(".fc-sb-tile").forEach(function (t) { t.disabled = true; });
       boardEl.querySelectorAll(".fc-vf-choice, .fc-mn-choice").forEach(function (b) { b.disabled = true; });
-      if (particles || verbform) boardEl.querySelector(".fc-sp-line").classList.add(right ? "fc-sb-right" : "fc-sb-wrong");
+      // The card the answer filled in takes its state, as an answered
+      // tile does: a teal or apricot edge and a ✓ or ✕ in its corner.
+      if (particles || verbform) {
+        boardEl.querySelector(".fc-sp-line").classList.add(right ? "fc-sb-right" : "fc-sb-wrong");
+        var card = boardEl.querySelector(".fc-sb-card");
+        card.classList.add(right ? "fc-sb-card-right" : "fc-sb-card-wrong");
+        card.insertAdjacentHTML("beforeend", right ? MARK_RIGHT : MARK_WRONG);
+      }
       boardEl.querySelector(".fc-sb-reveal").hidden = true;
       var nextBtn = boardEl.querySelector(".fc-ls-next");
       nextBtn.hidden = false;

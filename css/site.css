@@ -6217,6 +6217,13 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sb-o1 { order: 1; } .fc-sb-o2 { order: 2; } .fc-sb-o3 { order: 3; } .fc-sb-o4 { order: 4; } .fc-sb-o5 { order: 5; }
 .fc-sb-o6 { order: 6; } .fc-sb-o7 { order: 7; } .fc-sb-o8 { order: 8; } .fc-sb-o9 { order: 9; } .fc-sb-o10 { order: 10; }
 .fc-sb-o11 { order: 11; } .fc-sb-o12 { order: 12; } .fc-sb-o13 { order: 13; } .fc-sb-o14 { order: 14; }
+/* Particles' and Verb form's card once the blanks are filled: the edge and
+   corner mark every answered tile has (.fc-mt-right / -wrong). */
+.fc-sb-card { position: relative; }
+.fc-sb-card-right { outline: 1.5px solid var(--right); outline-offset: -1.5px; }
+.fc-sb-card-wrong { outline: 1.5px solid var(--wrong); outline-offset: -1.5px; }
+.fc-sb-card-right > .fc-fb-mark { color: var(--right-strong); }
+.fc-sb-card-wrong > .fc-fb-mark { color: var(--wrong-strong); }
 .fc-sb-answer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; text-align: center; }
 .fc-sb-answer-head { font-size: var(--fs-small); color: var(--muted); }
 .fc-sb-whole { font: 400 19px/1.6 var(--font-jp); color: var(--ink); }
@@ -6284,7 +6291,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
 @media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: var(--fs-subhead); padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
-/* Meaning: no card -- the sentence is the content, set on the ground as a
+/* Meaning: the sentence in every game's white question card, as a
    teacher writes it on the board: 22px, left-aligned, each utterance on
    its own line and a line breaking only between phrases (render.js
    phraseSegments). The speaker keeps one column of its own, level with

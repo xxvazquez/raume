@@ -731,7 +731,8 @@ or both; **Exercise** picks how:
   the same.
 
 After each answer in Build, Particles and Verb form: the romaji and ▶, under
-the sentence as it should be. Misses come back at the end and join Tricky
+the sentence as it should be; in Particles and Verb form the sentence's card
+takes a teal ✓ or an apricot ✕ edge. Misses come back at the end and join Tricky
 words. A sentence I edited sits out of Build and Verb form.
 
 </details>

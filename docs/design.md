@@ -2026,9 +2026,11 @@ wraps as the sentence tables do — only between its pieces, never inside a
 word (食 / べに), into even centred lines (no lone い？ under the rest) — and
 a particle's romaji never shows inside a tile: tapping it is the tile's. Answered, Listening's ✓ / ✕
 marks the choices and the blank fills teal with the right form, so the line
-reads as the finished sentence; under it only the romaji and ▶. **Meaning**
-has no card: the sentence is the content, set on the ground at 22px,
-left-aligned, as a teacher writes it on the board -- each utterance on its
+reads as the finished sentence; under it only the romaji and ▶. Particles'
+and Verb form's card then takes the answer's state as an answered tile
+does: a 1.5px inset edge in `--right` / `--wrong` and a ✓ / ✕ in its
+corner. **Meaning** sits in the same white card as every game's question,
+the sentence at 22px, left-aligned, as a teacher writes it on the board -- each utterance on its
 own line, a line breaking only between phrases. Its speaker (the row's
 tinted glyph, 44pt) keeps a column of its own beside the first line, as in
 a table row, never glued to the last word. No romaji, before or after

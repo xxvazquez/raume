@@ -6966,6 +6966,7 @@ async function main() {
     const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
     const ok = first.classList.contains("fc-sp-right") && first.querySelector(".fc-sp-got").textContent === right[0]
       && first.querySelector(".fc-sp-was").textContent === wrong
+      && document.querySelector("#fcPanelGames .fc-sb-card").classList.contains("fc-sb-card-wrong") && !!document.querySelector("#fcPanelGames .fc-sb-card > .fc-fb-mark")
       && !ans.hidden && !ans.querySelector(".fc-sb-answer-head") && !!ans.querySelector(".fc-sb-romaji")
       && (right.length === 1
         ? !ans.querySelector(".fc-ss-why") && !!first.querySelector(".fc-sp-role") && document.querySelector("#fcPanelGames .fc-sp-line").classList.contains("fc-sp-roomy")
@@ -7064,10 +7065,10 @@ async function main() {
       && !document.querySelector("#fcPanelGames .fc-sb-answer") && !document.querySelector("#fcPanelGames .fc-sb-clue")
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
-  check("Meaning's sentence stands on the ground, no card, its speaker in a column of its own beside it", (() => {
+  check("Meaning's sentence sits in the white card every game's question has, its speaker in a column of its own beside it", (() => {
     const q = document.querySelector("#fcPanelGames .fc-mn-q");
     const say = q && q.querySelector(":scope > .fc-mn-say");
-    return !!q && !q.closest(".fc-ls-card") && !q.classList.contains("fc-ls-card")
+    return !!q && q.classList.contains("fc-ls-card")
       && !!q.querySelector(":scope > .fc-mn-jp") && (!say || !q.querySelector(".fc-mn-jp .fc-mn-say"));
   })());
   check("a wrong meaning: ✕ on yours, ✓ on the right one, still no romaji, one speaker only, and Next", (() => {
