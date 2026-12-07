@@ -4390,6 +4390,11 @@ async function main() {
         && /^\d+ (mastered|cards?)$/.test(row.querySelector(".set-value").textContent.trim())
         && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview, .fc-rings") && !/Details/.test(dash);
     })());
+    check("the Stats row's mastered count is the Mastered card's own number", (() => {
+      const v = document.querySelector("#fcDashStats .set-value").textContent.trim();
+      const card = document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")[1].textContent.trim();
+      return /cards?$/.test(v) ? card === "0" : v === card + " mastered";
+    })());
     check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
       && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary") && document.getElementById("fcStudyNow").textContent === "Continue");
@@ -5329,16 +5334,8 @@ async function main() {
       return m.mastered.a === "2026-01-01" && m.mastered.b === "2026-05-05" && m.awards.x === "2026-03-01" && !("bad" in m.awards)
         && !!kept && kept.journey.awards["reviews-100"] === today;
     })());
-    c.journey.awards["games-1"] = "2026-01-03"; // a retired award, earned before it retired
     document.getElementById("fcAwardsAll").click();
     const awardsPanel = document.getElementById("fcPanelAwards");
-    check("a retired award stays on the shelf once earned, marked Retired; one never earned is gone, and the new learning awards are there", (() => {
-      const kept = awardsPanel.querySelector('[data-award="games-1"]');
-      return !!kept && !kept.querySelector(".fc-medal-locked") && kept.querySelector(".fc-award-cap").textContent === "Retired"
-        && !awardsPanel.querySelector('[data-award="puzzles-1"]')
-        && ["tables-1", "recall-90", "written-all"].every(id => !!awardsPanel.querySelector('[data-award="' + id + '"]'))
-        && ![...panel.querySelectorAll(".fc-dash-awards .fc-award")].some(m => m.dataset.award === "games-1");
-    })());
     check("Show all pushes the Awards screen: back to Stats, a count, every award grouped by kind",
       F.getActiveTab() === "awards" && !awardsPanel.hidden && !!document.getElementById("fcBack") && /Stats/.test(document.getElementById("fcBack").textContent)
       && /^\d+ of \d+ earned$/.test(awardsPanel.querySelector(".fc-awards-count").textContent)

@@ -514,10 +514,6 @@ The **Stats** screen:
 | **Awards**     | The newest six and the nearest to go; **Show all** for the rest                       |
 | **Highlights** | One line, only when there's news                                                      |
 
-Awards mark real learning: streaks, reviews, recall held for a month, words
-and whole tables known, kana, kanji known and written, puzzles and games. One
-I earned before it was retired stays on the shelf, marked *Retired*.
-
 Under **Details**:
 
 - Card progress, reviews this week, due in the next 7 days.

@@ -77,7 +77,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '</ul>' +
       '<h3 class="help-head">Stats</h3>' +
       '<ul class="help-rows help-card">' +
-      '<li><span class="help-term">Awards</span><span class="help-desc">Grey ones show how far along I am; tap one for what it’s for. One I earned before it was retired stays, marked Retired.</span></li>' +
+      '<li><span class="help-term">Awards</span><span class="help-desc">Grey ones show how far along I am; tap one for what it’s for.</span></li>' +
       '<li><span class="help-term">Highlights</span><span class="help-desc">A line only when there’s news, like a new best Match pace.</span></li>' +
       '<li><span class="help-term">Due next 7 days</span><span class="help-desc">Cards coming due each day; overdue counts as today.</span></li>' +
       '<li><span class="help-term">Trends</span><span class="help-desc">The last 90 days against the year; it appears after 120 days of study.</span></li>' +
