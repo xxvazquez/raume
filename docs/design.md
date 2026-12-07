@@ -1538,7 +1538,8 @@ in answer to a tap; colour only means right, wrong or the section. A tile
 scales to .97 while pressed. Once answered, the right tile's teal wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws
 itself in its top-right corner — with a springy .95 press if it was my pick,
-or a teal ring pulsing to 2px if I picked another; a wrong pick takes the
+or a teal ring that pulses out and settles into the shared 1.5px edge if I
+picked another (right and wrong rest at one weight); a wrong pick takes the
 same `--wrong-soft` wash and `--wrong-strong` text every game uses for a
 wrong answer (dark mode has its own tuned pair, never a mix over the
 paper), with a decaying 8px shake and a drawn ✕. That shake is the one wrong
@@ -1967,8 +1968,9 @@ and no card keeps empty room for an answer to come.
 **Game cards share one type scale** (2026-12-02, `--game-*` in `:root`):
 `--game-word` 30px for a Japanese word asked (Listening's
 revealed word), `--game-prompt` 19px for an English prompt
-(Sentences), `--game-answer` 17px for the answer once shown, `--game-note` 13px for a
-note or the romaji. **The answer appears where the question was**:
+(Sentences, and the Japanese of a tile or a Verb form choice), `--game-answer` 17px for the answer once shown
+(Match's romaji too), `--game-sentence` 22px for a whole sentence on the card
+(Particles, Meaning), `--game-note` 13px for a note or the romaji. **The answer appears where the question was**:
 Particles' circles and Verb form's rounded rectangle fill with the right form, all in the right answer's teal, popping in
 left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
 wrong pick stays beside it in apricot, as a teacher's red pen leaves the

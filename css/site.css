@@ -303,6 +303,7 @@
   --game-word: 30px;
   --game-prompt: 19px;
   --game-answer: 17px;
+  --game-sentence: 22px; /* a whole sentence on a game's card */
   --game-note: var(--fs-small);
   /* A card/section heading that sits directly above a text input -- every
      text input is forced to 16px on a touch screen (the shared rule further
@@ -5886,7 +5887,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), color var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-mt-cols .fc-mt-jp { font-size: var(--game-prompt); font-weight: 500; line-height: 1.2; }
-.fc-mt-cols .fc-mt-ro { font-size: 16px; font-weight: 500; }
+.fc-mt-cols .fc-mt-ro { font-size: var(--game-answer); font-weight: 500; }
 .fc-mt-cols .fc-mt-en { font-size: var(--game-answer); color: var(--ink-2); }
 .fc-mt-cols .fc-mt-tile:active:not(:disabled) { transform: scale(.97); }
 .fc-mt-cols .fc-mt-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--section); }
@@ -6184,7 +6185,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
   display: inline-flex; align-items: flex-end; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
-  font: 400 19px/1.2 var(--font-jp); cursor: pointer;
+  font: 400 var(--game-prompt)/1.2 var(--font-jp); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-sb-tile ruby { ruby-position: over; }
@@ -6202,9 +6203,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    on the lavender-grey ground a pastel wash alone blends in (apricot read
    as beige), and the edge is what sets the tile apart, with the ✓ / ✕.
    An inset outline, so it draws over a growing wash and outranks a
-   tapped tile's cleared focus ring. */
-.fc-mt-tile.fc-mt-right, .fc-sb-placed.fc-sb-ok, .htp-ok { outline: 1.5px solid var(--right); outline-offset: -1.5px; }
-.fc-mt-tile.fc-mt-wrong, .fc-sb-placed.fc-sb-off, .htp-bad { outline: 1.5px solid var(--wrong); outline-offset: -1.5px; }
+   tapped tile's cleared focus ring. The edge replaces the lift, so right
+   and wrong rest at one weight. */
+.fc-mt-tile.fc-mt-right, .fc-sb-placed.fc-sb-ok, .htp-ok { outline: 1.5px solid var(--right); outline-offset: -1.5px; box-shadow: none; }
+.fc-mt-tile.fc-mt-wrong, .fc-sb-placed.fc-sb-off, .htp-bad { outline: 1.5px solid var(--wrong); outline-offset: -1.5px; box-shadow: none; }
 /* A piece I never placed (Show answer) arrives as the answer: teal ink,
    popping in at its place as the others slide. */
 .fc-sb-placed.fc-sb-given { color: var(--right-strong); animation: fc-ans-pop var(--dur-sheet) .6s var(--ease-out) both; }
@@ -6226,7 +6228,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sb-card-wrong > .fc-fb-mark { color: var(--wrong-strong); }
 .fc-sb-answer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; text-align: center; }
 .fc-sb-answer-head { font-size: var(--fs-small); color: var(--muted); }
-.fc-sb-whole { font: 400 19px/1.6 var(--font-jp); color: var(--ink); }
+.fc-sb-whole { font: 400 var(--game-prompt)/1.6 var(--font-jp); color: var(--ink); }
 /* As the sentence tables: a line breaks only between phrases (crosswords.js
    phraseWrap() holds each whole in a .jp-phrase, <wbr> between), never inside a word, and
    。、」 never start one. Centred, a wrapped sentence splits into even
@@ -6244,7 +6246,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    empty (the next one in the tint, the same 1.5px ring), my choice inside once
    filled; marked, it fills teal or apricot, a wrong one with the right
    particle small under it. The six choices are the bank's capsules. */
-.fc-sp-line { margin: 0; text-align: center; font: 400 22px/2.1 var(--font-jp); color: var(--ink); }
+.fc-sp-line { margin: 0; text-align: center; font: 400 var(--game-sentence)/2.1 var(--font-jp); color: var(--ink); }
 .fc-sp-line rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sp-blank {
   appearance: none; position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -6288,7 +6290,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-vf-choice :is(.vf-stem, .vf-end) { display: inline-block; white-space: nowrap; }
 .fc-vf-grid .fc-vf-axis { align-self: center; padding: 0; }
 .fc-vf-grid .fc-vf-axis-col { align-self: end; text-align: center; }
-.fc-vf-choice { text-align: center; font: 400 19px/1.5 var(--font-jp); padding-block: 8px; }
+.fc-vf-choice { text-align: center; font: 400 var(--game-prompt)/1.5 var(--font-jp); padding-block: 8px; }
 @media (max-width: 380px) { .fc-ls-choices .fc-vf-choice { font-size: var(--fs-subhead); padding-inline: 12px; } }
 .fc-vf-choice rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 /* Meaning: the sentence in every game's white question card, as a
@@ -6301,7 +6303,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    full width -- sentences are too long for its 2 × 2. */
 .fc-mn-q { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 4px; }
 .fc-ls-card.fc-mn-q { padding-right: 12px; }
-.fc-mn-jp { margin: 0; font-size: 22px; line-height: 1.75; text-align: left; }
+.fc-mn-jp { margin: 0; font-size: var(--game-sentence); line-height: 1.75; text-align: left; }
 .fc-mn-q .fc-mn-say { width: 44px; height: 44px; margin: -3px 0 0; }
 .fc-mn-q .fc-mn-say::after { inset: 0; }
 .fc-mn-q .fc-mn-say svg { width: 22px; height: 22px; }
@@ -6442,7 +6444,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    tile squeezes a little under a finger; once answered, the right tile's
    teal wash grows from its middle (the colour on a layer under the label,
    so the label never moves) and a ✓ draws itself in its corner -- a short
-   springy press if it was my pick, a teal ring if I picked another --
+   springy press if it was my pick, a teal ring that pulses into the edge if I
+   picked another --
    and a wrong pick washes apricot with a firmer shake and a ✕. The English
    and the line under the grid rise into place. All under half a second,
    only in answer to a tap; reduced motion leaves the end state. */
@@ -6491,7 +6494,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 @keyframes fc-fb-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--right) 0%, transparent); }
   40% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--right) 90%, transparent); }
-  100% { box-shadow: 0 0 0 2px var(--right); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--right) 0%, transparent); }
 }
 @keyframes fc-fb-draw { to { stroke-dashoffset: 0; } }
 @keyframes fc-fb-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
