@@ -5877,7 +5877,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    rather than leaving its lower half empty), every word centred, the word
    the lead and its meaning a size down in the second ink. A press sinks
    the tile a little; a pick is the tint ring. A right pair turns teal
-   with a ✓, springs once and fades where it stood; a wrong one washes
+   with a ✓, then the two draw together and fade (crosswords.js joinPair); a wrong one washes
    apricot with a ✕ and the one answer shake. The marks draw at once,
    with no wait: a wrong pair lets go in under half a second. A new round's tiles rise in row by row. */
 .fc-mt-cols .fc-mt-tile {
@@ -5893,8 +5893,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-cols .fc-mt-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-mt-cols .fc-mt-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-mt-cols .fc-mt-right {
-  background: var(--right-soft); color: var(--right-strong); box-shadow: none;
-  animation: fc-mt-clear var(--dur-slow) var(--ease-decel) forwards;
+  background: var(--right-soft); color: var(--right-strong); box-shadow: none; z-index: 1;
 }
 .fc-mt-cols .fc-mt-wrong {
   background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none;
@@ -5907,7 +5906,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-enter .fc-mt-tile:nth-child(4) { animation-delay: 90ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(5) { animation-delay: 120ms; }
 .fc-mt-enter .fc-mt-tile:nth-child(6) { animation-delay: 150ms; }
-@keyframes fc-mt-clear { 0% { transform: scale(1); } 30% { transform: scale(1.04); } 55% { transform: scale(1); opacity: 1; } 100% { transform: scale(.96); opacity: 0; } }
 @keyframes fc-mt-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* The break and finish cards come in as a continuation of the board. */
 .fc-mt-game .fc-mt-done, .fc-xw-done { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
@@ -5922,7 +5920,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-rv-miss .fc-ls-missed-en { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) {
   .fc-mt-cols .fc-mt-tile, .fc-mt-seg { transition: none; }
-  .fc-mt-cols .fc-mt-right { animation: none; }
   .fc-mt-cols .fc-mt-wrong, .fc-mt-enter .fc-mt-tile, .fc-mt-game .fc-mt-done, .fc-xw-done { animation: none; }
   .fc-mt-cols .fc-mt-tile:active:not(:disabled) { transform: none; }
 }

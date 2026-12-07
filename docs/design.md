@@ -1894,8 +1894,10 @@ The columns are one grid of rows, so a two- or three-line
 English tile makes its whole row taller and every tile stays level with its
 neighbour. A new round's tiles rise in row by row (30ms apart); a press
 sinks a tile to 97%; a picked tile takes an inset tint ring and faint fill; a
-right pair turns `--right-soft` / `--right-strong` with a ✓, springs once (to
-104%) and fades where it stood, its place kept so nothing under my finger
+right pair turns `--right-soft` / `--right-strong` with a ✓ and its 1.5px
+edge, then the two tiles draw together -- each halfway to the other,
+shrinking to 92% -- and fade as one (160ms for the ✓, 240ms to meet, so
+the clock loses nothing), their places kept so nothing under my finger
 moves; a wrong pair washes `--wrong-soft` / `--wrong-strong` with a ✕ and the
 answer shake. Match's marks draw at once, with no wait, since a wrong pair
 lets go after .45s.

@@ -1299,6 +1299,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     return '<h3 class="help-head fc-wc-chain-head">' + esc(title) + '</h3><ul class="fc-ls-missed fc-mt-review">' + rows.join("") + "</ul>";
   }
+  // A right pair's join: a beat for the ✓ to draw, then 240ms (under the
+  // ~250ms a clock tap can spare) to meet halfway and fade.
+  var MATCH_JOIN_DELAY = 160, MATCH_JOIN_MS = 400;
+  function joinPair(pair) {
+    var a = pair[0].getBoundingClientRect(), b = pair[1].getBoundingClientRect();
+    var dx = (b.left + b.width / 2 - a.left - a.width / 2) / 2, dy = (b.top + b.height / 2 - a.top - a.height / 2) / 2;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pair.forEach(function (t, i) {
+      if (typeof t.animate !== "function") return;
+      var s = i ? -1 : 1, to = still ? "none" : "translate(" + s * dx + "px, " + s * dy + "px) scale(.92)";
+      t.animate([{ transform: "none", opacity: 1 }, { transform: to, opacity: 0 }],
+        { duration: MATCH_JOIN_MS - MATCH_JOIN_DELAY, delay: MATCH_JOIN_DELAY, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
+    });
+  }
   function wireMatch(boardEl, clockEl, p, romajiMode) {
     // The clock only runs while I play: `acc` holds the time banked
     // before the last stop, `runAt` when it last started (null = stopped
@@ -1464,10 +1478,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var a = selected, pair = [a, tile], thisGame = game;
       select(null);
       if (a.dataset.i === tile.dataset.i) {
-        // Teal and a ✓, a small spring, then it fades where it stood (its
-        // place kept, so nothing under my finger moves).
+        // Teal and a ✓ on both, then the two draw together -- each halfway
+        // to the other -- and fade as one, the edge riding with them; their
+        // places are kept, so nothing under my finger moves.
         pair.forEach(function (t) { t.classList.add("fc-mt-right"); t.disabled = true; t.insertAdjacentHTML("beforeend", MARK_RIGHT); });
-        setTimeout(function () { pair.forEach(function (t) { t.classList.add("fc-mt-gone"); }); }, 480);
+        joinPair(pair);
+        setTimeout(function () { pair.forEach(function (t) { t.classList.add("fc-mt-gone"); }); }, MATCH_JOIN_MS);
         prog.mark(!missedIds[p.rounds[round][+a.dataset.i].id]);
         if (--left) return;
         // The round's split is when its last pair cleared, not after the
