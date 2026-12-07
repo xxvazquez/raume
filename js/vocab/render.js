@@ -1105,7 +1105,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function kanjiSharingPart(row) {
     var out = [];
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass !== 'vocab-kanji' || !document.querySelector('#vocabulary .table-section[data-table="' + t.id + '"]')) return;
+      if (t.tableClass !== 'vocab-kanji' || !document.querySelector('#vocabulary .table-section:not(.user-hidden)[data-table="' + t.id + '"]')) return;
       t.rows.forEach(function (r) {
         if (r.id !== row.id && r.radical && !r.radical.sortOnly && r.radical.r === row.radical.r) out.push({ row: r, table: t.id });
       });

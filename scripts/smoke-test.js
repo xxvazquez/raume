@@ -615,6 +615,27 @@ async function main() {
     window.RaumeStudy.vocab.closeKanjiSheet();
     return opened && missed && finished && back && !kw.isOpen();
   })());
+  check("a kanji's sheet lists the other N5 kanji with its radical as tiles (none for a sorting-only radical or a hidden table), and a tile opens that kanji", (() => {
+    const sheet = document.getElementById("kanjiSheet");
+    const tileOf = ch => [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === ch);
+    const chars = () => [...sheet.querySelectorAll(".ks-rel-tile .ks-rel-char")].map(c => c.textContent).join("");
+    tileOf("話").click();
+    const listed = chars() === "語言読";
+    const rel = [...sheet.querySelectorAll(".ks-rel-tile")].find(b => b.textContent.startsWith("語"));
+    const sec = document.querySelector('#vocabulary .table-section[data-table="' + rel.dataset.relTable + '"]');
+    rel.click();
+    const opened = sheet.querySelector(".ks-char").textContent === "語" && !sheet.hidden;
+    window.RaumeStudy.vocab.closeKanjiSheet();
+    tileOf("五").click();
+    const sortOnly = !sheet.querySelector(".ks-rel");
+    window.RaumeStudy.vocab.closeKanjiSheet();
+    sec.classList.add("user-hidden");
+    tileOf("話").click();
+    const hidden = chars() === "言読";
+    window.RaumeStudy.vocab.closeKanjiSheet();
+    sec.classList.remove("user-hidden");
+    return listed && opened && sortOnly && hidden;
+  })());
   check("Words with ... draws on every other table, never the kanji or sentence tables, shortest first, all of them", (() => {
     const w = window.RaumeStudy.vocab.wordsWithKanji("日", "");
     return w.length > 8 && w.every(x => x.text.includes("日")) && w.every((x, i) => !i || w[i - 1].text.length <= x.text.length)
