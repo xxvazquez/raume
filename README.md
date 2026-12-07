@@ -483,7 +483,7 @@ from any page.
 | ----------------------- | ------------------------------------------------------------------------------- |
 | **Settings**            | One short list: **Card types** (study directions) and **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz, new a day), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Help**                | Studying and hiding words, reviewing, Dashboard, each tab, syncing              |
-| **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from its **Stats** row    |
+| **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
 
