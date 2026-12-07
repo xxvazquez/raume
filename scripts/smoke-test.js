@@ -987,9 +987,9 @@ async function main() {
     const chip = allCssRules.find(r => r.selectorText === ".particle-chip");
     return !!chip && /var\(--particle\)/.test(chip.style.color);
   })());
-  check("the .particle rule is blue (var(--particle)) and bold", (() => {
+  check("the .particle rule is blue (var(--particle)) and semibold", (() => {
     const r = allCssRules.find(x => x.selectorText === ".particle");
-    return !!r && /var\(--particle\)/.test(r.style.color) && String(r.style.fontWeight) === "700";
+    return !!r && /var\(--particle\)/.test(r.style.color) && String(r.style.fontWeight) === "600";
   })());
   check("--particle is a real colour in both themes, not left as an alias", (() => {
     const light = allCssRules.find(r => r.selectorText === ":root");

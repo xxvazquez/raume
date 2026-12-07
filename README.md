@@ -130,7 +130,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Columns**         | **Japanese** (with furigana) and **English**. Tap a word for its **romaji**, or turn on Options › Show › **Romaji** for every row. Context for a meaning ("before a noun") follows the English in grey |
 | **Furigana**        | Always shown. Words are spelled as a native writes them (怖い, 猫, 勉強), in kana only where Japanese is (りんご, きれい). Consecutive kanji share one reading (三十三歳 → さんじゅうさんさい), and each reading starts where its kanji start |
 | **Katakana**        | Hover or tap any katakana to see its romaji                                             |
-| **Particles**       | Blue and bold everywhere; tap one for how it's read (は is "wa")                        |
+| **Particles**       | Blue and semibold everywhere; tap one for how it's read (は is "wa")                     |
 | **Speaker**         | A recorded native voice; my own words use the device's voice. A particle on its own is said as one: は "wa", へ "e" (歯, tooth, stays "ha") |
 | **Sorting**         | The English header sorts A–Z / Z–A. Tables taught as a sequence (counting, days, こそあど, particles, family…) open in that order |
 | **Verb groups**     | **Verbs** lists u-verbs, ru-verbs and irregular verbs under their own headers, each A–Z. Sorting by English sets the headers aside; a third tap brings them back |
@@ -723,8 +723,8 @@ or both; **Exercise** picks how:
   よ / ね / な. Where both は and が are natural, either is right. Once checked,
   each square holds the right particle in teal, a wrong pick struck through
   in apricot beside it, and what each particle does there sits in grey under
-  its square (one line under the choices when there are more than three, or
-  they don't fit).
+  its square (one row per particle under the choices when there are more
+  than three, or they don't fit).
 - *Verb form* — the verb is a blank; pick its form from four, always in the
   same places and labelled: now on top, past below, don't on the right. The
   stem stays in ink and only the tinted ending changes; the English decides.

@@ -99,8 +99,8 @@ and fixed glyphs keep their size, as iOS's do.
   Windows — never Inter's fallback, so kanji keep Japanese glyph shapes.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
-  genuinely active or labelled state, 600 for titles and the selected
-  segment, 700 only for grammatical particles. One type scale (`--fs-*` tokens: `--fs-furigana` 11 (furigana and
+  genuinely active or labelled state, 600 for titles, the selected
+  segment and grammatical particles. One type scale (`--fs-*` tokens: `--fs-furigana` 11 (furigana and
   readings, the floor) · `--fs-micro` 11.5 · `--fs-caption` 12 · `--fs-small`
   13 · `--fs-english` 13.5 · `--fs-nav` 14 · `--fs-subhead` 15 · `--fs-card-heading`
   17 (a card/section heading sitting directly above a text input, kept a
@@ -123,8 +123,9 @@ and fixed glyphs keep their size, as iOS's do.
   remain only where a token would be wrong: the prompt and kana glyphs on the
   review card, the verdict badge (a test reads its declared size) and tiny
   chips. The sole exception is a **particle** (`.particle`,
-  700 + `--particle` blue): a grammar signal that needs to jump out of a
-  sentence at a glance, and colour alone wasn't enough against Japanese text.
+  600 + `--particle` blue): a grammar signal that needs to jump out of a
+  sentence at a glance, and colour alone wasn't enough against Japanese text;
+  full bold (700) read too heavy, so it sits at the same weight as a title.
   It holds everywhere, with no exception -- tables, cards, games, the
   Journal, written notes and print. A set phrase stored as plain text
   (そうですか, いいですね, a class row) or my own writing (楽しかったよ,
@@ -224,7 +225,7 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#D0D5DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
-| `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **bold** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark and the same blue in print |
+| `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark and the same blue in print |
 | `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small rounded rectangle). `#B39DDB` / `#7FC79A` in dark |
 
 Functional roles, each one job — all muted:
@@ -1206,7 +1207,7 @@ and Help.
   rounded rectangle reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
   **一段** terracotta or **変格** (`--irregular-ink`), its reading in parentheses
   and its English name (u-verb / ru-verb / irregular verb) beside it; a particle
-  the word takes (`.particle-chip`) is the particle blue, bold. An exception — a
+  the word takes (`.particle-chip`) is the particle blue, semibold. An exception — a
   な-adjective ending in い, いい / かっこいい, 切る / 帰る, 来る — gets the
   **outlined** rounded rectangle (`-irr`, a 1.5px ring, no fill) and its reason on the
   line (`adjNote` / `verbNote`, else `VERB_CLASS_META.irregular.genericNote`).
@@ -1345,7 +1346,7 @@ and Help.
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then one white card per question,
   `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
-  with furigana, particles bold blue, English in grey, no label; its
+  with furigana, particles semibold blue, English in grey, no label; its
   words linked with the notes' dotted underline and popover), my
   sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
@@ -1459,7 +1460,7 @@ and Help.
   rounded rectangle (the reference search's) drops in under the bar from the glyph,
   with Done beside it; the list's sits above the list; searching leaves only matching rows, opening
   what they're in. Every
-  Japanese item is Japanese with furigana (particles bold blue,
+  Japanese item is Japanese with furigana (particles semibold blue,
   `.particle`, as everywhere in raume) and the reference tables' speaker
   button, then English, in the tables' own type — `--font-jp` at `--fs-jp`
   (16px; 15px on a phone), `--fs-english` (12.5px on a phone); as in the
@@ -2007,15 +2008,18 @@ filled; marked, every circle fills teal with
 the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
 choices under the card are the bank's rounded chips, particle blue, always in
-one order (は が を に で へ と も の から まで より か), bold like every
+one order (は が を に で へ と も の から まで より か), semibold like every
 particle in raume. Answered, what each particle does there is captioned
 under its circle (`.fc-sp-role`, `--fs-micro` grey, centred) in a sentence
 of up to three blanks; its line is taller from the start (line-height 2.8,
 `.fc-sp-roomy`) so the caption sits inside its own line box, clear of the
 furigana below, and answering moves nothing. When two captions would meet
-or one would pass the line's edge -- or past three blanks -- one grey line
-at `--game-note` under the romaji and ▶ names them instead, in the particle
-blue, bold (は the topic · を what the verb acts on). **Verb form** draws the
+or one would pass the line's edge -- or past three blanks -- a dt/dd grid
+under the romaji and ▶ names them instead, one row per particle (`.fc-ss-why`,
+the same pattern as a word panel's Particles section: the particle semibold
+blue in the `dt`, what it does in grey beside it in the `dd` -- 2026-12-07,
+replacing a run-on line joined by "·" that read as one long sentence).
+**Verb form** draws the
 verb's blank as that circle made long — a rounded rectangle a few kana wide — and
 offers the four forms as Listening's 2 × 2 choices at 19px with furigana,
 **always in the same places**: present on top, past below, the negative on

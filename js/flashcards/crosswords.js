@@ -2250,18 +2250,19 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var seg = cur.word.jp[cur.word.blanks[b]], p = particleOk(seg, filled[b]) ? filled[b] : seg.p;
       return { p: p, why: p === seg.p ? seg.why : seg.altWhy };
     }
-    // Particles' one line on why, when the roles aren't captioned under
-    // their circles: each blank's particle and what it does.
+    // Particles' rows on why, when the roles aren't captioned under their
+    // circles: each blank's particle and what it does, one row each -- the
+    // same dt/dd grid as a word panel's Particles section (.wp-particles).
     function particleWhyHtml(cur) {
       if (captioned) return "";
-      var seen = {}, parts = [];
+      var seen = {}, rows = [];
       cur.word.blanks.forEach(function (i, b) {
         var r = blankRole(cur, b), p = r.p, what = PARTICLE_WHY[r.why], key = p + r.why;
         if (!what || seen[key]) return;
         seen[key] = true;
-        parts.push('<span class="particle" lang="ja">' + esc(p) + "</span> " + esc(what));
+        rows.push('<div><dt class="particle" lang="ja">' + esc(p) + "</dt><dd>" + esc(what) + "</dd></div>");
       });
-      return parts.length ? '<span class="fc-ss-why fc-ss-en-shown">' + parts.join(" · ") + "</span>" : "";
+      return rows.length ? '<dl class="fc-ss-why fc-ss-en-shown">' + rows.join("") + "</dl>" : "";
     }
     function romajiSayHtml(cur) {
       return '<span class="fc-sb-romaji">' + esc(cur.word.romaji) + "</span>" +
