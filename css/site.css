@@ -5557,8 +5557,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   opacity: 0; appearance: none; border: 0; font-size: 16px; cursor: pointer;
 }
 .fc-xw-updown { flex: none; }
-/* The table list: category captions over checkmark rows (.fc-direction-check,
-   the Settings tab's own), capped so 30-odd tables don't shove the puzzle
+/* The table list: category captions over checkmark rows (.fc-direction-check),
+   capped so 30-odd tables don't shove the puzzle
    off the screen. */
 .fc-xw-table-picker { margin: 6px 0 4px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; }
 /* Footnote under a group, iOS-style: secondary text, inset to the card's
@@ -7243,9 +7243,9 @@ button.fc-done-tile:active { opacity: .7; }
 }
 /* iOS Settings-style checkmark row, not a checkbox square: the whole row is
    the tap target, the native checkbox is kept (for a11y) but visually
-   hidden, and a CSS tick fades in at the trailing edge on :checked (no
-   inline SVG, so it stays within the style-src 'self' CSP). :has() picks up
-   the row's own :focus-visible/:checked state from the hidden input. */
+   hidden, and a ticked row ends in raume's one checkmark (.tpick-check, as
+   the Tables sheet's rows). :has() picks up the row's own :focus-visible
+   state from the hidden input. */
 .fc-direction-check {
   display: flex; align-items: center; gap: 8px;
   color: var(--ink); font-size: var(--fs-small); cursor: pointer;
@@ -7266,20 +7266,7 @@ button.fc-done-tile:active { opacity: .7; }
   opacity: 0;
   pointer-events: none;
 }
-.fc-direction-check::after {
-  content: "";
-  margin-left: auto;
-  flex: 0 0 auto;
-  width: 5px; height: 10px;
-  border: solid var(--tint);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  opacity: 0;
-  transition: opacity var(--dur-press) var(--ease-standard);
-}
-.fc-direction-check:has(input:checked)::after {
-  opacity: 1;
-}
+.fc-direction-check .tpick-check { margin-left: auto; }
 .fc-direction-check:has(input:focus-visible) {
   outline: 2px solid var(--section); outline-offset: 2px;
 }
@@ -8037,7 +8024,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-gs-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .fc-gs-mode-tx { flex: 1 1 auto; min-width: 0; }
 .fc-gs-mode-name { display: block; color: var(--ink); }
-.fc-gs-check { flex: none; color: var(--tint); visibility: hidden; }
+.fc-gs-check { flex: none; display: flex; color: var(--tint); visibility: hidden; }
 .fc-gs-radio:checked ~ .fc-gs-check { visibility: visible; }
 @media (hover: hover) { .fc-gs-mode:hover, .fc-gs-pick:hover { background: var(--row-hover); } }
 /* Keyboard focus on a row is the row lit in the section tone, as iOS

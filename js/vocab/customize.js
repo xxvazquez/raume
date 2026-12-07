@@ -468,7 +468,7 @@ window.RaumeStudy.customize = (function () {
   // every table under its category in the reference's order.
   var RECENT_KEY = "raume-table-picker-recent";
   var RECENT_MAX = 4;
-  var CHECK_GLYPH = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+  var CHECK_GLYPH = shared.CHECK_GLYPH;
   var recent = null; // in memory too, for when storage is unavailable
   function loadRecent() {
     if (recent) return recent;
@@ -1129,5 +1129,5 @@ window.RaumeStudy.customize = (function () {
     render(host);
   }
 
-  return { render: render, open: open, openTablesSheet: openTablesSheet, tableTileHtml: function (t) { return tableTileHtml(t); }, levelName: levelName, CHECK_GLYPH: CHECK_GLYPH };
+  return { render: render, open: open, openTablesSheet: openTablesSheet, tableTileHtml: function (t) { return tableTileHtml(t); }, levelName: levelName };
 })();

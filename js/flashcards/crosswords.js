@@ -3063,17 +3063,19 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     var cats = Object.keys(byCategory).sort(function (a, b) { return a.localeCompare(b); });
     var selected = state.source === "table" ? state.tables.map(String) : [];
+    // A ticked row ends in raume's one checkmark, as the Tables sheet's do.
+    function tick(on) { return on ? '<span class="tpick-check">' + window.RaumeStudy.shared.CHECK_GLYPH + "</span>" : ""; }
     // Where the words come from: my flashcards (or, after Stats' Practise
     // these, my tricky words) on top, then any number of tables.
     var top = '<div class="fc-xw-table-cat"><div class="fc-xw-table-list">' +
-      '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="flashcards"' + (state.source === "flashcards" ? " checked" : "") + ">Flashcards</label>" +
-      (state.source === "tricky" ? '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="tricky" checked>Tricky words</label>' : "") +
+      '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="flashcards"' + (state.source === "flashcards" ? " checked" : "") + ">Flashcards" + tick(state.source === "flashcards") + "</label>" +
+      (state.source === "tricky" ? '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="tricky" checked>Tricky words' + tick(true) + "</label>" : "") +
       "</div></div>";
     var groups = top + cats.map(function (cat) {
       var items = byCategory[cat].slice().sort(function (a, b) { return a.title.localeCompare(b.title); })
         .map(function (t) {
           var on = selected.indexOf(String(t.id)) !== -1;
-          return '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-table-id="' + t.id + '"' + (on ? " checked" : "") + ">" + esc(tableInfo(t.id).name) + "</label>";
+          return '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-table-id="' + t.id + '"' + (on ? " checked" : "") + ">" + esc(tableInfo(t.id).name) + tick(on) + "</label>";
         }).join("");
       return '<div class="fc-xw-table-cat"><div class="fc-xw-table-cat-name">' + esc(cat) + '</div><div class="fc-xw-table-list">' + items + "</div></div>";
     }).join("");
@@ -3125,7 +3127,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var t = MODE_TILES[mode];
     return t ? '<span class="set-tile" data-tile="' + t[0] + '"><svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg></span>" : "";
   }
-  var CHECK_ICON = '<svg class="fc-gs-check" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 7.5 13.5 14.5 5"/></svg>';
+  var CHECK_ICON = '<span class="fc-gs-check">' + window.RaumeStudy.shared.CHECK_GLYPH + "</span>";
   // Script, Word count, Sort by: the same row as Words from -- the value
   // and ⌃⌄ -- opening the same glass menu of checkmark rows; a tap picks
   // and closes it. The menus sit after the card (it clips), each anchored

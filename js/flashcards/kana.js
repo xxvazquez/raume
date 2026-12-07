@@ -332,10 +332,9 @@ window.RaumeStudy.flashcards.kana = (function () {
   // and tick: its name over a short sample of its kana, the count as the
   // value, the tick while chosen.
   function groupRowHtml(g, on) {
-    var cz = window.RaumeStudy.customize;
     return '<li><button type="button" class="tpick-row" data-group="' + g.id + '" aria-pressed="' + on + '">' +
       '<span class="tpick-name">' + esc(g.label) + '<span class="fc-kana-group-pv" lang="ja">' + esc(g.sample) + "</span></span>" +
-      '<span class="list-value">' + g.count + '</span><span class="tpick-check">' + (on && cz ? cz.CHECK_GLYPH : "") + "</span></button></li>";
+      '<span class="list-value">' + g.count + '</span><span class="tpick-check">' + (on ? window.RaumeStudy.shared.CHECK_GLYPH : "") + "</span></button></li>";
   }
   // The gojūon chart: vowels across, consonants down, each kana inside the
   // ring of how it stands (the word rows' ring: full teal known, half teal

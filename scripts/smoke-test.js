@@ -1020,7 +1020,7 @@ async function main() {
     const hidden = allCssRules.find(r => r.selectorText
       && /\.fc-direction-check input\[type="checkbox"\]/.test(r.selectorText)
       && r.style.position === "absolute" && r.style.opacity === "0");
-    const tick = allCssRules.find(r => r.selectorText && /\.fc-direction-check:has\(input:checked\)::after/.test(r.selectorText));
+    const tick = allCssRules.find(r => r.selectorText === ".fc-direction-check .tpick-check");
     return !!hidden && !!tick;
   })());
   check("the Fuzz setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
@@ -6205,6 +6205,10 @@ async function main() {
   check("unticking a table drops it, leaving the other one active", (() => {
     return xw.state.tables.length === 1 && String(xw.state.tables[0]) === String(xwOtherTable.id)
       && !document.querySelector("#fcPanelCrosswords #fcXwSource .fc-xw-menu-val").textContent.includes(xwDefaultTable.title);
+  })());
+  check("a ticked table ends in raume's one checkmark, an unticked one has none", (() => {
+    const row = id => document.querySelector('#fcXwTablePicker input[data-table-id="' + id + '"]').closest("label");
+    return !!row(xwOtherTable.id).querySelector(".tpick-check svg") && !row(xwDefaultTable.id).querySelector(".tpick-check");
   })());
   check("the sheet's search narrows the list to matching tables (a category with none hides), a tick keeps the list where it was scrolled and the search as typed, and Escape clears the search before it closes the sheet", (() => {
     const field = document.getElementById("fcXwSearch");
