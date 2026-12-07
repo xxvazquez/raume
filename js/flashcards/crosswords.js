@@ -1635,7 +1635,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         b.setAttribute("aria-label", b.querySelector(".fc-ls-choice-en").textContent + ", " + firstForm((vocabIndex()[c.id] || {}).jpPlain || c.answer) + (canSpeak() ? ". Play it" : ""));
         if (c === q.word) { b.classList.add("fc-mt-right"); rightBtn = b; }
       });
-      if (!right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
+      if (!right) btn.classList.add("fc-mt-wrong");
       answerFeel(rightBtn, btn);
       prog.mark(right);
       var word = boardEl.querySelector(".fc-ls-word");
@@ -2137,7 +2137,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         b.disabled = true;
         if (+b.dataset.i === cur.grid.answer) { b.classList.add("fc-mt-right"); rightBtn = b; }
       });
-      if (btn && !right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
+      if (btn && !right) btn.classList.add("fc-mt-wrong");
       answerFeel(rightBtn, btn);
       boardEl.querySelector(".fc-sp-line").innerHTML = verbLineHtml(cur, cur.grid.choices[cur.grid.answer]);
       if (right) {
@@ -2170,7 +2170,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         b.disabled = true;
         if (+b.dataset.i === cur.meaning.answer) { b.classList.add("fc-mt-right"); rightBtn = b; }
       });
-      if (btn && !right) btn.classList.add("fc-mt-wrong", "fc-ls-chosen-wrong");
+      if (btn && !right) btn.classList.add("fc-mt-wrong");
       answerFeel(rightBtn, btn);
       if (right) {
         if (!retried[cur.word.id]) prog.mark(true);

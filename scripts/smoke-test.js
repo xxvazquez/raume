@@ -6756,7 +6756,7 @@ async function main() {
     // the word as written, its furigana left out (a kanji word's <rt>s sit in its text)
     const bare = word.cloneNode(true);
     bare.querySelectorAll("rt").forEach(rt => rt.remove());
-    return wrong.classList.contains("fc-ls-chosen-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.hasAttribute("data-done"))
+    return wrong.classList.contains("fc-mt-wrong") && right.classList.contains("fc-mt-right") && lsChoices().every(b => b.hasAttribute("data-done"))
       && !word.hidden && bare.textContent.includes(String(xwIndex[q.word.id].jpPlain || q.word.answer).replace(/^〜/, ""))
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden && roCovered(word);
   })());
@@ -6770,14 +6770,14 @@ async function main() {
   check("answer feel: a drawn ✕ on the wrong pick, a ✓ and a ring on the right one, the first segment of the progress line apricot", (() => {
     const q = lsQ()[0];
     const right = lsChoices()[q.choices.indexOf(q.word)];
-    const wrong = document.querySelector("#fcPanelGames .fc-ls-chosen-wrong");
+    const wrong = document.querySelector("#fcPanelGames .fc-mt-wrong");
     return right.classList.contains("fc-fb") && right.classList.contains("fc-fb-ring") && !!right.querySelector(".fc-fb-mark")
       && wrong.classList.contains("fc-fb") && !!wrong.querySelector(".fc-fb-mark") && right.querySelector(".fc-ls-choice-en").textContent === q.word.clue
       && !document.getElementById("fcStreak") && document.querySelectorAll("#fcGameProg .fc-mt-seg").length === lsQ().length
       && document.querySelector("#fcGameProg .fc-mt-seg").classList.contains("fc-done-seg-missed");
   })());
   check("once answered, every choice shows its Japanese under its English and plays it on a tap, staying in place", (() => {
-    const q = lsQ()[0], tiles = lsChoices(), other = tiles.find(b => !b.classList.contains("fc-mt-right") && !b.classList.contains("fc-ls-chosen-wrong"));
+    const q = lsQ()[0], tiles = lsChoices(), other = tiles.find(b => !b.classList.contains("fc-mt-right") && !b.classList.contains("fc-mt-wrong"));
     const c = q.choices[+other.dataset.i], top = other.offsetTop;
     other.click();
     return tiles.every(b => b.querySelector(".fc-ls-choice-en + .fc-ls-choice-jp .fc-ls-choice-say"))
@@ -7040,7 +7040,7 @@ async function main() {
   check("a wrong form: ✕ on yours, ✓ on the right one, which fills the blank; the romaji and Next follow", (() => {
     const wrong = (vfFirst.grid.answer + 1) % 4;
     document.querySelector('#fcPanelGames .fc-vf-choice[data-i="' + wrong + '"]').click();
-    const ok = document.querySelector('#fcPanelGames .fc-vf-choice[data-i="' + wrong + '"]').classList.contains("fc-ls-chosen-wrong")
+    const ok = document.querySelector('#fcPanelGames .fc-vf-choice[data-i="' + wrong + '"]').classList.contains("fc-mt-wrong")
       && document.querySelector('#fcPanelGames .fc-vf-choice[data-i="' + vfFirst.grid.answer + '"]').classList.contains("fc-mt-right")
       && document.querySelector("#fcPanelGames .fc-vf-blank").classList.contains("fc-sp-right")
       && document.querySelector("#fcPanelGames .fc-sb-answer").textContent.includes(vfFirst.word.romaji)
@@ -7097,7 +7097,7 @@ async function main() {
   check("a wrong meaning: ✕ on yours, ✓ on the right one, still no romaji, one speaker only, and Next", (() => {
     const wrong = (mnFirst.meaning.answer + 1) % 3;
     document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + wrong + '"]').click();
-    const ok = document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + wrong + '"]').classList.contains("fc-ls-chosen-wrong")
+    const ok = document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + wrong + '"]').classList.contains("fc-mt-wrong")
       && document.querySelector('#fcPanelGames .fc-mn-choice[data-i="' + mnFirst.meaning.answer + '"]').classList.contains("fc-mt-right")
       && !document.querySelector("#fcPanelGames .fc-sb-romaji")
       && document.querySelectorAll("#fcPanelGames .fc-sb-say").length <= 1 && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
