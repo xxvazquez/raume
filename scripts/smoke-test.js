@@ -3492,6 +3492,14 @@ async function main() {
       && cards().length === 3 && cards().every(c => c.firstElementChild.matches(".jr-q") && c.querySelector(".jr-q ruby") && c.querySelector("[data-write]") && c.querySelector("[data-add]").disabled)
       && !page.querySelector(".jr-sec, .jr-q-label, [data-hint]") && !/Today’s question/.test(page.textContent)
       && !page.querySelector(".jr-sent") && !page.querySelector(".jr-words") && page.querySelectorAll("[style]").length === 0);
+    check("the date's kanji all carry their readings, the numbers bare: 12月(がつ)7日(か)（月(げつ)）", (() => {
+      const d = J.jpDate("2026-12-07"), html = page.querySelector(".jr-date-jp").innerHTML;
+      const read = iso => J.jpDate(iso).map(x => x.kanji ? x.kanji + "(" + x.reading + ")" : x.text).join("");
+      return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
+        && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt>/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby>.*?<\/ruby>/g, ""));
+    })());
+    check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
+      && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);
     check("a question's English starts covered, so the Japanese is read first; a tap shows it", (() => {
       const en = page.querySelector(".jr-q .jr-en");
       const covered = !!en && en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === cards().length;
@@ -3628,8 +3636,8 @@ async function main() {
     // Tapping a sentence explains it.
     card(k0).querySelector(".jr-sent").click();
     const ss = document.querySelector(".jr-sent-sheet");
-    check("tapping a sentence explains it: its words (起きました ← 起きる, polite past, ru-verb), particles, romaji, and Edit", !!ss
-      && /起きる → polite past/.test(ss.textContent) && /ru-verb/.test(ss.textContent) && /Particles/.test(ss.textContent)
+    check("tapping a sentence explains it: its words (起きました ← 起きる, its kanji read, polite past, ru-verb), particles, romaji, and Edit", !!ss
+      && /起おきる → polite past/.test(ss.textContent) && /ru-verb/.test(ss.textContent) && /Particles/.test(ss.textContent)
       && /Shichiji ni okimashita/.test(ss.querySelector(".jr-ro").textContent) && !!ss.querySelector("[data-edit]"));
     ss.querySelector("[data-edit]").click();
     const ed = document.querySelector(".jr-edit-sheet"), edField = ed.querySelector("[data-jp]");

@@ -66,9 +66,35 @@ window.RaumeStudy.journal = (function () {
         return s.reading ? "<ruby>" + esc(s.kanji) + "<rt>" + esc(s.reading) + "</rt></ruby>"
           : '<span class="jr-noread">' + esc(s.kanji) + "</span>";
       }
+      if (/[㐀-鿿]/.test(s.text || "")) return textHtml(s.text);
       var finals = R.vocab && R.vocab.finalParticles;
       return finals ? finals(s.text || "").map(function (x) { return x.p ? jpHtml([x]) : esc(x.text); }).join("") : esc(s.text || "");
     }).join("");
+  }
+  // Every kanji shows its reading, in notes and checks too: the notes below
+  // write theirs as 漢字(よみ); a word an older entry saved bare is read the
+  // Journal's way, and old template wording gets its readings back.
+  var OLD_NOTES = [["買います → 買いに", "買(か)います → 買(か)いに"], ["(7時に)", "(7時(じ)に)"], ["～に行きました", "～に行(い)きました"]];
+  var MARKED = /([㐀-鿿豈-﫿々〆ヶ]+)\(([ぁ-ゟ゠-ヿー]+)\)/g;
+  function textHtml(str) {
+    str = String(str || "");
+    OLD_NOTES.forEach(function (o) { str = str.split(o[0]).join(o[1]); });
+    var out = "", last = 0, m;
+    MARKED.lastIndex = 0;
+    while ((m = MARKED.exec(str))) {
+      out += bareHtml(str.slice(last, m.index)) + "<ruby>" + esc(m[1]) + "<rt>" + esc(m[2]) + "</rt></ruby>";
+      last = m.index + m[0].length;
+    }
+    return out + bareHtml(str.slice(last));
+  }
+  function bareHtml(t) {
+    if (!/[㐀-鿿]/.test(t)) return esc(t);
+    return segmentText(t, {}).segs.map(function (x) {
+      return x.kanji ? (x.reading ? "<ruby>" + esc(x.kanji) + "<rt>" + esc(x.reading) + "</rt></ruby>" : esc(x.kanji)) : esc(x.text || x.p || "");
+    }).join("");
+  }
+  function markupOf(segs) {
+    return (segs || []).map(function (x) { return x.kanji ? x.kanji + (x.reading ? "(" + x.reading + ")" : "") : (x.text || x.p || ""); }).join("");
   }
   var PARTICLE_ROMAJI = { "は": "wa", "へ": "e", "を": "o" };
   function romajiOf(segs) {
@@ -806,6 +832,7 @@ window.RaumeStudy.journal = (function () {
   }
   // The joins and forms a diary sentence leans on, and the two slips a
   // beginner makes most -- each said once, in words.
+  var NO_NI_READ = { "今日": "今日(きょう)", "毎日": "毎日(まいにち)", "今週": "今週(こんしゅう)", "先週": "先週(せんしゅう)", "毎週": "毎週(まいしゅう)" };
   var NO_NI = /(今日|きょう|毎日|まいにち|きのう|あした|けさ|こんばん|今週|こんしゅう|先週|せんしゅう|毎週|まいしゅう)に(?!は|も)/;
   function goesToDo(text) {
     if (!wordMap) wordMap = buildWordMap();
@@ -813,22 +840,30 @@ window.RaumeStudy.journal = (function () {
   }
   function grammarOf(text, parts) {
     var out = [];
-    function g(jp, note) { out.push({ t: "grammar", jp: [T(jp)], note: note }); }
+    function g(jp, note) { out.push({ t: "grammar", jp: J(jp), note: note }); }
     if (parts.some(function (p) { return p.t === "verb" && p.note === "て-form"; }) && /[てで]から/.test(text)) g("～てから", "after doing: the first action, then the next");
     else if (parts.some(function (p) { return p.t === "verb" && p.note === "て-form"; }) && /[てで]、/.test(text)) g("～て、", "joins two actions in order: first this, and then that");
     if (/から.*まで/.test(text)) g("～から～まで", "from … until");
     else if (/から、/.test(text) && !/[てで]から、/.test(text)) g("～から、", "because: the reason comes first, then what it caused");
-    if (goesToDo(text)) g("～に行きました", "ます-stem + に: went to do it (買います → 買いに)");
+    if (goesToDo(text)) g("～に行(い)きました", "ます-stem + に: went to do it (買(か)います → 買(か)いに)");
     if (/たかった/.test(text)) g("～たかったです", "ます-stem + たかったです: wanted to");
     parts.forEach(function (p) {
       if (p.t !== "adj" || p.cls !== "i-adjective" || p.base) return;
       var w = plainOf(p.jp);
       if (!/い$/.test(w) || text.indexOf(w + "でした") === -1) return;
       var past = /いい$/.test(w) ? w.slice(0, -2) + "よかったです" : w.slice(0, -1) + "かったです";
-      out.push({ t: "slip", jp: [T(w + "でした")], fix: past, note: "an い-adjective makes its own past: " + past + ". でした follows a noun or a な-adjective." });
+      var fixJp = copy(p.jp), end = fixJp[fixJp.length - 1];
+      if (end && end.text) end.text = /いい$/.test(end.text) ? end.text.slice(0, -2) + "よかったです" : end.text.slice(0, -1) + "かったです";
+      else fixJp = [T(past)];
+      out.push({ t: "slip", jp: tidy(copy(p.jp).concat(T("でした"))), fix: past, fixJp: tidy(fixJp),
+        note: "an い-adjective makes its own past: " + markupOf(fixJp) + ". でした follows a noun or a な-adjective." });
     });
     var m = NO_NI.exec(text);
-    if (m) out.push({ t: "slip", jp: [T(m[1] + "に")], fix: m[1], note: m[1] + " takes no に. に goes after a clock time or a date (7時に)." });
+    if (m) {
+      var word = J(NO_NI_READ[m[1]] || m[1]);
+      out.push({ t: "slip", jp: tidy(word.concat(T("に"))), fix: m[1], fixJp: word,
+        note: markupOf(word) + " takes no に. に goes after a clock time or a date (7時(じ)に)." });
+    }
     return out;
   }
 
@@ -945,9 +980,18 @@ window.RaumeStudy.journal = (function () {
     return d.toLocaleDateString("en-GB", o);
   }
   var WEEKDAY_JP = ["日", "月", "火", "水", "木", "金", "土"];
+  // 12月7日（月）: each kanji carries its reading, the numbers stay bare --
+  // 月 がつ, 日 にち, or か for the days read ふつか…とおか, 14, 20 and 24
+  // (1日 is ついたち), and the weekday's kanji.
+  var KA_DAYS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24];
+  var WEEKDAY_READ = ["にち", "げつ", "か", "すい", "もく", "きん", "ど"];
   function jpDate(iso) {
     var d = dateOf(iso);
-    return d ? (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAY_JP[d.getDay()] + "）" : "";
+    if (!d) return [];
+    var day = d.getDate();
+    return [T(String(d.getMonth() + 1)), { kanji: "月", reading: "がつ" },
+      T(String(day)), { kanji: "日", reading: day === 1 ? "ついたち" : KA_DAYS.indexOf(day) >= 0 ? "か" : "にち" },
+      T("（"), { kanji: WEEKDAY_JP[d.getDay()], reading: WEEKDAY_READ[d.getDay()] }, T("）")];
   }
   function monthLabel(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : ""; }
 
@@ -976,7 +1020,7 @@ window.RaumeStudy.journal = (function () {
     var slips = slipsOf(s);
     return '<li><button type="button" class="jr-sent" data-sent="' + esc(s.id) + '">' +
       '<span class="jr-jp" lang="ja">' + jpHtml(s.jp) + "</span>" +
-      (slips.length ? '<span class="jr-check">Check: ' + esc(slips.map(function (p) { return plainOf(p.jp); }).join("、")) + "</span>" : "") +
+      (slips.length ? '<span class="jr-check">Check: ' + slips.map(function (p) { return jpHtml(p.jp); }).join("、") + "</span>" : "") +
       "</button></li>";
   }
   // A question's English starts covered, as in a note, so I read the
@@ -1062,7 +1106,7 @@ window.RaumeStudy.journal = (function () {
   }
   function entryHtml(d) {
     var reading = d.s.map(function (s) { return readingOf(s.jp); }).join("");
-    return '<div class="jr-date"><div><p class="jr-date-jp" lang="ja">' + esc(jpDate(d.day)) + "</p>" +
+    return '<div class="jr-date"><div><p class="jr-date-jp" lang="ja">' + jpHtml(jpDate(d.day)) + "</p>" +
       '<p class="jr-date-en">' + esc(longDate(d.day)) + "</p></div>" + (reading ? speaker(reading) : "") + "</div>" +
       groupsOf(d).map(groupHtml).join("") + wordsHtml(d);
   }
@@ -1079,7 +1123,7 @@ window.RaumeStudy.journal = (function () {
           var first = b.days[k].s[0];
           return '<li><button type="button" class="jr-day" data-day="' + k + '"><span class="jr-day-tx">' +
             '<span class="jr-day-title">' + esc(longDate(k)) + "</span>" +
-            '<span class="jr-day-sub" lang="ja">' + esc(plainOf(first.jp)) + "</span></span>" + chevron() + "</button></li>";
+            '<span class="jr-day-sub" lang="ja">' + jpHtml(first.jp) + "</span></span>" + chevron() + "</button></li>";
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
@@ -1256,7 +1300,7 @@ window.RaumeStudy.journal = (function () {
       '<div class="ks-card jr-big"><div class="jr-big-top"><p class="jr-jp" lang="ja">' + jpHtml(s.jp) + "</p>" + speaker(readingOf(s.jp)) + "</div>" +
       '<p class="jr-ro">' + esc(romajiOf(s.jp)) + "</p>" + (s.en ? '<p class="jr-en">' + esc(s.en) + "</p>" : "") + "</div>" +
       (slips.length ? '<p class="ks-group-head">Check</p><div class="ks-card">' + slips.map(function (p) {
-        return '<div class="ks-row ks-row-sub jr-part"><span class="jr-part-jp jr-slip" lang="ja">✕ ' + esc(plainOf(p.jp)) + '</span><span class="jr-part-jp jr-fix" lang="ja">✓ ' + esc(p.fix) + '</span><span class="ks-sub">' + esc(p.note) + "</span></div>";
+        return '<div class="ks-row ks-row-sub jr-part"><span class="jr-part-jp jr-slip" lang="ja">✕ ' + jpHtml(p.jp) + '</span><span class="jr-part-jp jr-fix" lang="ja">✓ ' + (p.fixJp ? jpHtml(p.fixJp) : textHtml(p.fix)) + '</span><span class="ks-sub">' + textHtml(p.note) + "</span></div>";
       }).join("") + "</div>" : "") +
       (missing.length ? '<p class="jr-warn">No reading for ' + esc(missing.join("、")) + " yet: Edit, then write it as " + esc(missing[0]) + "(よみ).</p>" : "") +
       (words.length ? '<p class="ks-group-head">Words</p><div class="ks-card">' + words.map(partRowHtml).join("") + "</div>" : "") +
@@ -1268,14 +1312,14 @@ window.RaumeStudy.journal = (function () {
   function partRowHtml(p) {
     var head = jpHtml(p.jp), sub = [];
     if (p.t === "verb" || p.t === "adj") {
-      if (p.base && plainOf(p.base) !== plainOf(p.jp)) sub.push(plainOf(p.base) + " → " + p.note);
+      if (p.base && plainOf(p.base) !== plainOf(p.jp)) sub.push(markupOf(p.base) + " → " + p.note);
       else if (p.note) sub.push(p.note);
       if (p.cls) sub.push(p.cls);
     } else if (p.note) sub.push(p.t === "particle" ? p.note.replace(/^[ぁ-ゟ]+:\s*/, "") : p.note);
     var en = p.t === "particle" || p.t === "grammar" ? "" : p.en;
     return '<div class="ks-row ks-row-sub jr-part"><span class="jr-part-jp" lang="ja">' + head + "</span>" +
       (en ? '<span class="ks-val">' + esc(en) + (p.enNote ? ' <span class="jr-part-note">' + esc(p.enNote) + "</span>" : "") + "</span>" : "") +
-      (sub.length ? '<span class="ks-sub">' + esc(sub.join(" · ")) + "</span>" : "") + "</div>";
+      (sub.length ? '<span class="ks-sub">' + textHtml(sub.join(" · ")) + "</span>" : "") + "</div>";
   }
   function remove(id) {
     var f = findSentence(id);
@@ -1413,7 +1457,7 @@ window.RaumeStudy.journal = (function () {
           if (!byKey[k]) { byKey[k] = { q: s.q ? savedQuestion(s) : null, s: [] }; groups.push(byKey[k]); }
           byKey[k].s.push(s);
         });
-        return '<h2 lang="ja">' + esc(jpDate(day)) + "</h2>" + (days.length > 1 ? '<p class="jr-print-en">' + esc(fullDate(day)) + "</p>" : "") +
+        return '<h2 lang="ja">' + jpHtml(jpDate(day)) + "</h2>" + (days.length > 1 ? '<p class="jr-print-en">' + esc(fullDate(day)) + "</p>" : "") +
           groups.map(function (g) {
             return (g.q && g.q.jp ? '<h3 lang="ja">' + jpHtml(J(g.q.jp)) + '</h3><p class="jr-print-en">' + esc(g.q.en) + "</p>" : "") +
               g.s.map(function (s) {
@@ -1521,7 +1565,7 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
-      J: J, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
+      J: J, jpDate: jpDate, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
       resegment: resegment, editableText: editableText, statePast: statePast,
       romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
