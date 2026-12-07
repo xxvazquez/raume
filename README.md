@@ -582,10 +582,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
 - **How to play** (also in ⋯) is two or three steps, each a small diagram of
   the move beside one line.
 - In play it's a focus mode: the navigation steps out, leaving one toolbar
-  row — **‹** and the name, **Hint**, **Check** and **⋯** (*New puzzle*, *How
-  to play*, *Reveal*, *Clear*, *Save as PDF*, *Stats*). On a wide window the
-  clue lists and a scratch **Notes** pad sit beside the grid.
-- Solving one ends on a finish card where the clue bar was, as a game ends:
+  row — **‹** and the name, the count, **Hint**, **Check** and **⋯** (*New
+  puzzle*, *How to play*, *Reveal*, *Clear*, *Save as PDF*, *Stats*).
+- Solving one ends on a finish card over the grid, as a game ends:
   the time (*New best* when it beats my fastest without hints), the words and
   hints, **New puzzle** and **Stats**. The solved grid stays under it.
 
@@ -595,19 +594,25 @@ Clues that give the answer away are left out. Nothing is scheduled.
 | **JLPT level** | *All*, or one level or several (N5 + N4, *Not on the lists*). Puzzles and every game |
 | **Script**     | *Romaji* (*koohii*), *Japanese* (furigana over kanji; not in Crossword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Hiragana*. A word is never forced into a script it isn't written in |
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100)                                 |
-| **Layout**     | Crossword only: *Numbered* (clues beside the grid) or *Arrows* (each clue in a square before its answer) |
+| **Layout**     | Crossword only: *Numbered* (clues in a list) or *Arrows* (each clue in a square before its answer) |
 
 <details>
 <summary><b>Crossword</b></summary>
 
+- The grid fills the screen it's on; the current clue sits right above it,
+  **‹ ›** stepping through the clues. The list sits beside the grid on a
+  wide screen, under it on a phone; a scratch **Notes** pad joins it on an
+  iPad or wider.
 - Tap a square or clue and type; tap a crossing square again to switch
   direction. On a hardware keyboard, romaji turns into kana in a kana grid.
-- A right square turns teal and locks (typing skips past it); the last right
-  square solves it.
+- A right square locks (typing skips past it); the last right square solves
+  it. The toolbar counts the words with every square filled, and their clues
+  go grey with a dot.
 - Keys: arrows move, Tab / Shift-Tab next / previous word, Space switches
   direction, Backspace steps back, Delete clears.
-- **Hint** fills the square I'm on (or the next wrong one); **Check** marks
-  wrong squares and says in the clue bar how many are wrong and left.
+- **Hint** fills the square I'm on (or the next wrong one) in teal;
+  **Check** marks wrong squares and says over the grid how many are wrong
+  and left.
 - **Save as PDF**: an A4 worksheet with an Answers page, the raume logo in
   its header (on a phone, the share sheet).
 - A solve goes to the Dashboard and Stats; *Reveal* doesn't count. Both

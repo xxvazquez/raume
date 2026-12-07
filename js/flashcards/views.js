@@ -97,8 +97,8 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Setup</span><span class="help-desc">Pick the puzzle, where the words come from, their JLPT level, the script and how many, then Start. ‹ goes back.</span></li>' +
       '<li><span class="help-term">Words from</span><span class="help-desc">My flashcards (leaning toward words I’m still learning), or as many tables as I like. Each new puzzle or game avoids the last two’s words.</span></li>' +
       '<li><span class="help-term">JLPT level</span><span class="help-desc">All, or tick one level or several (N5 + N4, or Not on the lists) to play only their words.</span></li>' +
-      '<li><span class="help-term">Layout</span><span class="help-desc">A crossword’s clues numbered beside the grid, or each in a square before its answer (Arrows).</span></li>' +
-      '<li><span class="help-term">Solving</span><span class="help-desc">Tap a square or clue and type; tap a crossing square again to switch direction. Right squares turn teal and lock.</span></li>' +
+      '<li><span class="help-term">Layout</span><span class="help-desc">A crossword’s clues numbered in a list, or each in a square before its answer (Arrows).</span></li>' +
+      '<li><span class="help-term">Solving</span><span class="help-desc">Tap a square or clue and type; tap a crossing square again to switch direction, ‹ › for the next clue. A right square locks; a hinted one is teal.</span></li>' +
       '<li><span class="help-term">Hint</span><span class="help-desc">Fills the square I’m on, or the next wrong one. In a word search, shows a word.</span></li>' +
       '<li><span class="help-term">Solved</span><span class="help-desc">The time, the words and any hints, then New puzzle or Stats. The grid stays to look over.</span></li>' +
       '<li><span class="help-term">How to play</span><span class="help-desc">On the setup screen and in ⋯: each puzzle and game’s rules, step by step, with a diagram of each move.</span></li>' +

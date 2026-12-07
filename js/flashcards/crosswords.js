@@ -2806,21 +2806,77 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // null when the row has no clean written form to show.
   function isGridMode() { return state.mode === "crossword" || state.mode === "arroword"; }
 
-  // A wide window puts the clues beside the grid -- but only when the grid
-  // fits there at full cell size. Otherwise the puzzle stacks (clues below,
-  // grid across the whole width) rather than pushing the page sideways.
-  // Sizes match .fc-xw-cell / .fc-ws-cell, the grid card's 25px of padding
-  // (.fc-xw-gridwrap) and the 260px + 24px clue column.
-  var GRID_CELL = 40, ARROW_CELL = 56, WS_CELL = 44, WS_CELL_DENSE = 38, GRID_CARD_PAD = 25, SIDE_COLUMN = 284;
-  // An arroword whose squares would shrink under ARROW_MIN can't hold 11px
-  // clue text: it goes compact -- arrows alone in the squares, the clues
-  // listed under the grid.
-  var ARROW_MIN = 50;
+  // A word search's wide window puts its list beside the grid -- but only
+  // when the grid fits there at full cell size. Otherwise it stacks (list
+  // below, grid across the whole width) rather than pushing the page
+  // sideways. Sizes match .fc-ws-cell, the grid card's 25px of padding
+  // (.fc-xw-gridwrap) and the 260px + 24px list column.
+  var WS_CELL = 44, WS_CELL_DENSE = 38, GRID_CARD_PAD = 25, SIDE_COLUMN = 284;
+  // A crossword's grid is sized from the room it really has, never past it
+  // (fitGrid): a landscape window puts it in a column beside the clues and
+  // fills that column's height; a portrait one fills the width up to 58% of
+  // the screen's height, the lists in two columns under it; a phone fills
+  // the width, one list under it. The squares stop at GRID_MAX (a short
+  // grid on a big screen) and shrink to GRID_MIN before the grid scrolls
+  // sideways. An arroword square under ARROW_MIN can't hold 11px clue text:
+  // it shows its arrow alone, and the clues are listed under the grid.
+  var GRID_MAX = 96, GRID_MIN = 22, ARROW_MIN = 50, LIST_MIN = 300;
+  // The sizes go into one constructed sheet, so nothing carries a style=""
+  // attribute (CSP); without one the CSS's own 40px squares stand.
+  var gridSheet = null;
+  function sizeSheet(css) {
+    if (gridSheet === null) {
+      gridSheet = false;
+      if ("adoptedStyleSheets" in document && typeof CSSStyleSheet === "function") {
+        try { gridSheet = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([gridSheet]); } catch (e) { gridSheet = false; }
+      }
+    }
+    if (gridSheet) gridSheet.replaceSync(css);
+  }
+  function fitGrid(el) {
+    var rows = Number(el.dataset.rows), cols = Number(el.dataset.cols), w = el.clientWidth;
+    var wide = w > 640 && window.innerWidth > window.innerHeight, tall = w > 640 && !wide;
+    el.classList.toggle("fc-xw-wide", wide);
+    el.classList.toggle("fc-xw-tall", tall);
+    // An arroword's clue line sits over its notes beside the grid on a
+    // landscape window (it has no list there), over the grid otherwise.
+    var line = el.querySelector(".fc-xw-current"), main = el.querySelector(".fc-xw-main"), side = el.querySelector(".fc-xw-side");
+    if (el.classList.contains("fc-xw-puzzle-arroword") && line) {
+      var home = wide ? side : main;
+      if (line.parentNode !== home) home.insertBefore(line, home.firstChild);
+    }
+    // The puzzle runs to the foot of the screen: the lists scroll inside
+    // what's left, and the keyboard only ever covers them.
+    var top = el.getBoundingClientRect().top + window.scrollY;
+    var height = Math.max(320, window.innerHeight - top - (wide ? 24 : 16));
+    // Landscape: the grid's column is 1.6 to the clues' 1, and may take more
+    // of the width (the clues keep LIST_MIN) where the screen's height lets
+    // the squares grow -- no empty band under a grid that could be bigger.
+    var colW = wide ? w - 32 - LIST_MIN : w, lineH = wide && line && line.parentNode === main ? line.offsetHeight + 10 : 0, cell;
+    function sizes() {
+      cell = Math.floor((colW - 1 - cols) / cols);
+      if (wide) cell = Math.min(cell, Math.floor((height - lineH - 1 - rows) / rows));
+      else if (tall) cell = Math.min(cell, Math.floor((window.innerHeight * 0.58 - 1 - rows) / rows));
+      cell = Math.max(GRID_MIN, Math.min(GRID_MAX, cell));
+      // The clue number keeps to its corner and the kana steps down clear
+      // of it in a small square.
+      var num = cell >= 44 ? 12 : cell >= 36 ? 10 : 8;
+      var gridCol = Math.max(Math.floor((w - 32) * 1.6 / 2.6), cell * cols + cols + 1);
+      return ".fc-xw-play { --xw-col: " + gridCol + "px; --xw-cell: " + cell + "px; --xw-kana: " + Math.max(11, Math.round(cell * 0.44)) + "px; --xw-num: " + num + "px; --xw-drop: " +
+        (cell >= 60 ? 0 : Math.round(cell * 0.14)) + "px; --xw-h: " + Math.floor(height) + "px; }";
+    }
+    sizeSheet(sizes());
+    // The page's own padding under the puzzle comes off, so the screen
+    // never scrolls by a sliver.
+    var spare = document.documentElement.scrollHeight - window.innerHeight;
+    if (spare > 0 && spare < 120 && height - spare >= 320) { height -= spare; sizeSheet(sizes()); }
+    if (el.classList.contains("fc-xw-puzzle-arroword")) el.classList.toggle("fc-xw-puzzle-compact", cell < ARROW_MIN);
+  }
   function fitPuzzle() {
-    var el = document.querySelector(".fc-xw-puzzle[data-natural]");
+    var el = document.querySelector(".fc-xw-puzzle[data-natural], .fc-xw-play");
     if (!el || !el.clientWidth) return;
+    if (el.classList.contains("fc-xw-play")) { fitGrid(el); return; }
     el.classList.toggle("fc-xw-puzzle-stack", Number(el.dataset.natural) + SIDE_COLUMN > el.clientWidth);
-    if (el.dataset.cols) el.classList.toggle("fc-xw-puzzle-compact", el.clientWidth < Number(el.dataset.cols) * ARROW_MIN);
   }
   window.addEventListener("resize", fitPuzzle);
   // The script a round is played in. A grid square can't hold a written
@@ -3221,7 +3277,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // its bracketed words (optional ones -- "skin" for "skin (chicken skin on
   // a yakitori menu; also peel)"), then keeps its first meanings ("thin,
   // mild" for "thin, mild, light in flavor"); anything still too long ends
-  // in an ellipsis. The whole clue is in print, the clue bar and the phone's
+  // in an ellipsis. The whole clue is in print, the clue line and the phone's
   // list.
   var SQUARE_CLUE = 22;
   function squareClue(clue) {
@@ -3239,39 +3295,57 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-xw-cluetext fc-xw-cluetext-short">' + esc(short) + "</span>";
   }
 
-  // A scratch pad under the grid on a wide window -- readings, guesses,
-  // kana while solving. Kept for the puzzle it was written on (across tab
-  // switches), blank again with the next one; a phone has no room for it.
+  // A scratch pad under the clue list on an iPad or a wider window --
+  // readings, guesses, kana while solving. Kept for the puzzle it was
+  // written on (across tab switches), blank again with the next one; a
+  // phone has no room for it.
   function notesHtml() {
     return '<div class="fc-xw-notes"><h4 class="fc-xw-cluehead"><label for="fcXwNotes">Notes</label></h4>' +
       '<textarea id="fcXwNotes" class="fc-xw-notes-pad" placeholder="Readings, guesses, kana…" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>';
   }
 
-  // An arroword's clues live in their squares; this list is for a phone,
-  // whose squares are too small to hold readable text (they show the arrow
-  // alone) -- its words in reading order, each led by its arrow, not a number.
-  function clueListHtml(p, arroword) {
+  // The clues as one white list, → words then ↓ words, each row its
+  // number (a crossword's), the clue on one line and a dot once every square
+  // of its word has a letter. The arrow sits in a narrow gutter on its
+  // group's first row, never a row of its own; a full-width line starts the
+  // ↓ group. Two lists, so a portrait iPad can set them side by side. An
+  // arroword's clues live in their squares; its list is for a grid whose
+  // squares are too small to hold them (they show the arrow alone).
+  function cluesInOrder(p, arroword) {
     var order = arroword
       ? function (a, b) { return a.row - b.row || a.col - b.col; }
       : function (a, b) { return a.number - b.number; };
-    var across = p.placements.filter(function (pl) { return pl.dir === "across"; }).sort(order);
-    var down = p.placements.filter(function (pl) { return pl.dir === "down"; }).sort(order);
-    function group(title, items) {
+    return ["across", "down"].map(function (d) {
+      return p.placements.filter(function (pl) { return pl.dir === d; }).sort(order);
+    });
+  }
+  function dirArrow(dir) { return dir === "down" ? "↓" : "→"; }
+  function clueListHtml(p, arroword) {
+    var groups = cluesInOrder(p, arroword);
+    return '<div class="fc-xw-clues' + (arroword ? " fc-xw-clues-arroword" : "") + '">' + groups.map(function (items, g) {
       if (!items.length) return "";
-      return '<div class="fc-xw-cluegroup"><h4 class="fc-xw-cluehead">' + title + "</h4><ol class=\"fc-xw-cluerows\">" +
-        items.map(function (pl) {
-          return "<li" + (arroword ? "" : ' value="' + pl.number + '"') + ' data-start="' + pl.row + "," + pl.col + '" data-dir="' + pl.dir + '" role="button" tabindex="0"><b>' +
-            (arroword ? arrowIcon(pl.dir) : pl.number) + "</b> " + esc(pl.clue) + "</li>";
-        }).join("") +
-        "</ol></div>";
-    }
-    return '<div class="fc-xw-clues' + (arroword ? " fc-xw-clues-arroword" : "") + '">' + group("Across", across) + group("Down", down) + "</div>";
+      return '<ol class="fc-xw-cluerows fc-xw-cl-' + (g ? "down" : "across") + '">' + items.map(function (pl, i) {
+        return "<li" + (arroword ? "" : ' value="' + pl.number + '"') + ' data-start="' + pl.row + "," + pl.col + '" data-dir="' + pl.dir + '" role="button" tabindex="0">' +
+          '<span class="fc-xw-cl-arrow" aria-hidden="true">' + (i ? "" : dirArrow(pl.dir)) + "</span>" +
+          (arroword ? "" : "<b>" + pl.number + "</b>") + '<span class="fc-xw-cl-text">' + esc(pl.clue) + '</span><i class="fc-xw-cl-dot" aria-hidden="true"></i></li>';
+      }).join("") + "</ol>";
+    }).join("") + "</div>";
+  }
+  // The clue I'm on, straight over the grid: its number and arrow in the
+  // tint, the clue, and ‹ › stepping to the previous and next clue. A tap on
+  // the clue goes to its word.
+  var CHEV_PREV = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2l-6 6 6 6"/></svg>';
+  var CHEV_NEXT = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2l6 6-6 6"/></svg>';
+  function clueLineHtml() {
+    return '<div class="fc-xw-current"><button type="button" class="fc-xw-cur-main" aria-live="polite"></button>' +
+      '<button type="button" class="fc-xw-cur-step" data-step="-1" aria-label="Previous clue">' + CHEV_PREV + "</button>" +
+      '<button type="button" class="fc-xw-cur-step" data-step="1" aria-label="Next clue">' + CHEV_NEXT + "</button></div>";
   }
 
   // -----------------------------------------------------------------------
   // Interactivity: typing, auto-advance, arrow-key/backspace navigation,
   // tap-a-clue-to-jump, the current word highlighted while its cell is
-  // focused (its clue tinted in the list and spelled out in the clue bar
+  // focused (its clue tinted in the list and spelled out in the clue line
   // above the grid), Check (marks right/wrong without giving anything away)
   // and Reveal (fills the solution in). All of this mutates the live grid
   // DOM directly rather than going through rerender()/innerHTML -- a full
@@ -3287,13 +3361,23 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // On a hardware keyboard a kana grid takes romaji, the way a Japanese
   // keyboard does: "ka" fills か, "kya" きゃ across two squares, "nn" ん --
   // no Japanese input method needed. The half-typed syllable waits in its
-  // square until it makes a kana. A square turns teal (and locks) once it holds
-  // the right kana or letter (a wrong one stays plain until Check), and the
-  // last right square finishes the puzzle (`onSolved`).
+  // square until it makes a kana. A square locks once it holds the right
+  // kana or letter (a wrong one stays plain until Check; only a hinted
+  // letter is teal), and the last right square finishes the puzzle
+  // (`onSolved`). `onFill` hears every change, for the filled-words count.
   // -----------------------------------------------------------------------
-  function wireGrid(gridEl, cluesEl, currentEl, p, arroword, script, onSolved) {
+  function wireGrid(gridEl, cluesEl, currentEl, p, arroword, script, onSolved, onFill) {
     var dir = "across", lastInput = null, kr = window.RaumeStudy.kanaRomaji;
     var kanaGrid = script !== "romaji";
+    // Every clue in the list's order, for the clue line's ‹ ›; the line
+    // shows the first until a square is picked.
+    var clueOrder = [].concat.apply([], cluesInOrder(p, arroword)), curPl = clueOrder[0] || null;
+    var lineText = currentEl && currentEl.querySelector(".fc-xw-cur-main");
+    function showLine(label, text) {
+      if (lineText) lineText.innerHTML = '<span class="fc-xw-current-label">' + esc(label) + "</span>" + '<span class="fc-xw-current-clue">' + esc(text) + "</span>";
+    }
+    function lineLabel(pl) { return (arroword ? "" : pl.number + " ") + dirArrow(pl.dir); }
+    if (curPl) showLine(lineLabel(curPl), curPl.clue);
     var pend = null; // { input, buf }: romaji typed into a kana square, not yet a kana
     function inputAt(r, c) {
       return gridEl.querySelector('.fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
@@ -3305,7 +3389,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Moving to a square never lets the browser scroll for it: WebKit
     // re-centres every newly focused field above the keyboard, so the page
     // lurched on each letter. Instead the page moves only when the square
-    // (with the clue bar, where both fit) is actually out of sight.
+    // (with the clue line, where both fit) is actually out of sight.
     function go(el) {
       if (!el) return;
       el.focus({ preventScroll: true });
@@ -3354,12 +3438,18 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (el) el.closest(".fc-xw-cell").classList.add("fc-xw-cell-active-word");
       });
       var li = cluesEl && cluesEl.querySelector('[data-start="' + pl.row + "," + pl.col + '"][data-dir="' + pl.dir + '"]');
-      if (li) li.classList.add("fc-xw-clue-active");
-      if (currentEl) {
-        var label = arroword ? (pl.dir === "down" ? "Down" : "Across") : pl.number + " " + (pl.dir === "down" ? "Down" : "Across");
-        currentEl.innerHTML = '<span class="fc-xw-current-label">' + label + "</span>" + '<span class="fc-xw-current-clue">' + esc(pl.clue) + "</span>";
-        currentEl.classList.remove("fc-xw-current-idle");
+      if (li) {
+        li.classList.add("fc-xw-clue-active");
+        // The list scrolls inside its own card: bring the row into it.
+        [li.closest(".fc-xw-cluerows"), li.closest(".fc-xw-clues")].forEach(function (b) {
+          if (!b || b.scrollHeight <= b.clientHeight) return;
+          var r = li.getBoundingClientRect(), br = b.getBoundingClientRect();
+          if (r.top < br.top) b.scrollTop -= br.top - r.top;
+          else if (r.bottom > br.bottom) b.scrollTop += r.bottom - br.bottom;
+        });
       }
+      curPl = pl;
+      showLine(lineLabel(pl), pl.clue);
     }
     function focusAt(key, d) {
       var parts = key.split(","), el = inputAt(parts[0], parts[1]);
@@ -3370,6 +3460,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function clearVerdict(input) {
       input.closest(".fc-xw-cell").classList.remove("fc-xw-cell-correct", "fc-xw-cell-wrong");
+      if (onFill) onFill();
     }
     function rightAt(input) { return input.value === p.grid[input.dataset.r + "," + input.dataset.c]; }
     // A right square is done: it can't be typed over or deleted, and typing
@@ -3379,6 +3470,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Green as soon as it's right; the whole grid right is the solve.
     function verdict(input) {
       clearVerdict(input);
+      if (onFill) onFill();
       if (!input.value || !rightAt(input)) return;
       input.closest(".fc-xw-cell").classList.add("fc-xw-cell-correct");
       if (onSolved && [].every.call(gridEl.querySelectorAll(".fc-xw-cell-input"), rightAt)) onSolved();
@@ -3430,7 +3522,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     // Leaving the grid entirely (Print, a control, another tab) drops the
     // highlight rather than leaving a stale tinted word on the page; the
-    // clue bar keeps showing the last clue, so it doesn't flicker.
+    // clue line keeps showing the last clue, so it doesn't flicker.
     gridEl.addEventListener("focusout", function () {
       window.setTimeout(function () { if (!gridEl.contains(document.activeElement)) clearWordHighlight(); }, 0);
     });
@@ -3598,6 +3690,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     gridEl.querySelectorAll(".fc-xw-cell-clue[data-start]").forEach(bindJump);
     if (cluesEl) cluesEl.querySelectorAll("[data-start]").forEach(bindJump);
+    // The clue line: its clue goes to that word, ‹ › to the one before or
+    // after it. A tap there never takes focus from the square I'm in, so a
+    // phone's keyboard stays up.
+    function goClue(pl) { if (pl) focusAt(pl.row + "," + pl.col, pl.dir); }
+    if (currentEl) {
+      currentEl.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
+      lineText.addEventListener("click", function () { goClue(curPl); });
+      currentEl.querySelectorAll(".fc-xw-cur-step").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var i = clueOrder.indexOf(curPl), n = clueOrder.length;
+          goClue(clueOrder[((i === -1 ? 0 : i) + Number(b.dataset.step) + n) % n]);
+        });
+      });
+    }
 
     return {
       // The cell the reader was last in -- a toolbar/menu tap has taken focus
@@ -3605,12 +3711,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       lastInput: function () { return lastInput; },
       // After a hint, on to the next square of the word.
       after: function (input) { pend = null; verdict(input); go(openFrom(step(input, 1)) || input); },
-      // Check's answer, in the clue bar until the next square is tapped.
-      say: function (label, text) {
-        if (!currentEl) return;
-        currentEl.innerHTML = '<span class="fc-xw-current-label">' + esc(label) + "</span>" + '<span class="fc-xw-current-clue">' + esc(text) + "</span>";
-        currentEl.classList.remove("fc-xw-current-idle");
-      },
+      // Check's answer, in the clue line until the next square is tapped.
+      say: showLine,
       activeCells: function () {
         var pl = lastInput && activePlacement(lastInput);
         return pl ? cellsForPlacement(pl) : [];
@@ -3635,8 +3737,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function revealGrid(gridEl, p) {
     gridEl.querySelectorAll(".fc-xw-cell-input").forEach(function (input) {
-      input.value = p.grid[input.dataset.r + "," + input.dataset.c];
-      var cell = input.closest(".fc-xw-cell");
+      var right = p.grid[input.dataset.r + "," + input.dataset.c], cell = input.closest(".fc-xw-cell");
+      // What I typed right stays mine; the rest reads as given, as a hint does.
+      if (input.value !== right) cell.classList.add("fc-xw-cell-hinted");
+      input.value = right;
       cell.classList.remove("fc-xw-cell-wrong");
       cell.classList.add("fc-xw-cell-correct");
     });
@@ -3655,7 +3759,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     target.value = p.grid[target.dataset.r + "," + target.dataset.c];
     var cell = target.closest(".fc-xw-cell");
     cell.classList.remove("fc-xw-cell-wrong");
-    cell.classList.add("fc-xw-cell-correct");
+    cell.classList.add("fc-xw-cell-correct", "fc-xw-cell-hinted");
     nav.after(target);
     return target.dataset.r + "," + target.dataset.c;
   }
@@ -3664,15 +3768,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function resetGridInputs(gridEl) {
     gridEl.querySelectorAll(".fc-xw-cell-input").forEach(function (input) {
       input.value = "";
-      input.closest(".fc-xw-cell").classList.remove("fc-xw-cell-correct", "fc-xw-cell-wrong");
+      input.closest(".fc-xw-cell").classList.remove("fc-xw-cell-correct", "fc-xw-cell-wrong", "fc-xw-cell-hinted");
     });
   }
 
   // The toolbar: one row, as an iOS game screen has it. Leading, the title
-  // menu (the puzzle or game); trailing, what I use mid-play -- Hint,
-  // Check (or the count / clock) -- and ⋯. Everything else is in ⋯: New
-  // puzzle (its own button too on a wide window), the settings as a group
-  // of value rows, How to play, Reveal / Clear / Save as PDF, and Stats.
+  // menu (the puzzle or game); trailing, what I use mid-play -- a puzzle's
+  // count, Hint and Check, a game's Hint, pause and count or clock -- and ⋯.
+  // Everything else is in ⋯: New puzzle (a game's its own button too on a
+  // wide window), How to play, Reveal / Clear / Save as PDF, and Stats.
   var NEW_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v10M4 9h10"/></svg>';
   // A page with a folded corner and a down arrow: a file I keep.
   var PDF_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2H5a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 5 16h8a1.5 1.5 0 0 0 1.5-1.5V6Z"/><path d="M10.5 2v4h4"/><path d="M9 8.5v4.5M7 11l2 2 2-2"/></svg>';
@@ -3710,16 +3814,29 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // and Skip -- give up on this link -- first in ⋯.
     var typed = !bare && state.mode === "wordchain";
     if (typed) actions = [["skip", "Skip this link", SKIP_ICON]].concat(actions);
+    // A puzzle's bar: how many words have a letter in every square (a word
+    // search's: found), then Hint and Check as plain words in the tint --
+    // New puzzle is in ⋯ at every size.
+    if (!bare && !mt) {
+      return '<div class="fc-xw-actions">' + titleMenuHtml() +
+        '<div class="fc-xw-actions-end">' +
+        '<span class="fc-ws-count" id="' + (ws ? "fcWsCount" : "fcXwCount") + '" aria-live="polite"></span>' +
+        '<button type="button" class="done-btn fc-xw-word" id="fcXwHint" title="' + (ws ? "Reveal a word" : "Reveal a letter") + '">Hint</button>' +
+        (ws ? "" : '<button type="button" class="done-btn fc-xw-word" id="fcXwCheck">Check</button>') +
+        '<div class="section-menu fc-xw-menu">' +
+        '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
+        '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
+        menuItemHtml(["newMenu", "", NEW_ICON], newLabel) +
+        actions.map(function (a) { return menuItemHtml(a, labels[a[0]] || a[1]); }).join("") +
+        "</div></div></div></div>";
+    }
     return '<div class="fc-xw-actions">' + titleMenuHtml() +
       '<div class="fc-xw-actions-end">' +
       (bare ? "" : '<button type="button" class="fc-btn fc-xw-new" id="fcXwNew">' + newLabel + "</button>" +
         (typed ? '<button type="button" class="fc-btn fc-xw-hint" id="fcXwHint" title="A word that would work">' + HINT_ICON + "Hint</button>" : "") +
-        (mt ? '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>"
-          : '<button type="button" class="fc-btn fc-xw-hint" id="fcXwHint" title="' + (ws ? "Reveal a word" : "Reveal a letter") + '">' + HINT_ICON + "Hint</button>") +
+        '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>" +
         (ls ? '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
-          : mt ? '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>'
-          : ws ? '<span class="fc-ws-count" id="fcWsCount" aria-live="polite"></span>'
-          : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcXwCheck">Check</button>')) +
+          : '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>')) +
       '<div class="section-menu fc-xw-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
@@ -4124,26 +4241,23 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return;
     }
 
-    // Toolbar, then the puzzle: grid leading with the current clue and the
-    // clue lists beside it on a wide window; on a phone the clue bar sits
-    // above the grid and the lists below (grid areas, one DOM order).
+    // Toolbar and its progress line, then the puzzle. A crossword: the clue
+    // line over the grid, the clue list and Notes beside it on a landscape
+    // window, under it otherwise (fitGrid). A word search: the grid, its
+    // list beside it where there's room.
+    var head = '<header class="fc-xw-print-head"><h2 class="fc-xw-print-title">' + esc(printTitle) + "</h2>" +
+      '<p class="fc-xw-print-meta">' + esc(printMeta) + "</p></header>";
     panel.innerHTML =
-      toolbarHtml() +
+      toolbarHtml() + (wordsearch ? "" : PROG_HTML.replace('class="fc-mt-prog"', 'class="fc-mt-prog fc-mt-prog-dense fc-xw-prog"')) +
       (footnote ? '<p class="fc-xw-footnote">' + esc(footnote) + "</p>" : "") +
-      '<div class="fc-xw-puzzle print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + (wordsearch ? " fc-xw-puzzle-ws" : "") +
-      '" data-natural="' + ((wordsearch ? p.cols * (p.cols > 10 ? WS_CELL_DENSE : WS_CELL) : p.cols * (arroword ? ARROW_CELL : GRID_CELL)) + GRID_CARD_PAD) + '"' + (arroword ? ' data-cols="' + p.cols + '"' : "") + ">" +
-      '<header class="fc-xw-print-head"><h2 class="fc-xw-print-title">' + esc(printTitle) + "</h2>" +
-      '<p class="fc-xw-print-meta">' + esc(printMeta) + "</p></header>" +
-      (wordsearch ? "" : '<p class="fc-xw-current fc-xw-current-idle" aria-live="polite">Tap a square or a clue to start</p>') +
-      // The grid with the notes pad under it, so on a wide window the pad
-      // fills the space below the grid beside the (longer) lists.
-      '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' +
-      (wordsearch ? wordSearchGridHtml(p, romajiMode)
-        : '<div class="fc-xw-grid">' + gridHtml(p, arroword, romajiMode) + "</div>") +
-      // A word search writes its readings in the list instead.
-      "</div>" + (wordsearch ? "" : notesHtml()) + "</div>" +
-      '<div class="fc-xw-side">' + (wordsearch ? wordSearchListHtml(p, state.wsNotes) : clueListHtml(p, arroword)) + "</div>" +
-      "</div>";
+      (wordsearch
+        ? '<div class="fc-xw-puzzle print-target fc-xw-puzzle-ws" data-natural="' + (p.cols * (p.cols > 10 ? WS_CELL_DENSE : WS_CELL) + GRID_CARD_PAD) + '">' + head +
+          '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' + wordSearchGridHtml(p, romajiMode) + "</div></div>" +
+          '<div class="fc-xw-side">' + wordSearchListHtml(p, state.wsNotes) + "</div></div>"
+        : '<div class="fc-xw-puzzle fc-xw-play print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + '" data-rows="' + p.rows + '" data-cols="' + p.cols + '">' + head +
+          '<div class="fc-xw-main">' + clueLineHtml() +
+          '<div class="fc-xw-gridwrap"><div class="fc-xw-grid">' + gridHtml(p, arroword, romajiMode) + "</div></div></div>" +
+          '<div class="fc-xw-side">' + clueListHtml(p, arroword) + notesHtml() + "</div></div>");
 
     fitPuzzle();
     bindControls(panel);
@@ -4164,7 +4278,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       field.addEventListener("input", function () { state.wsNotes[field.dataset.i] = field.value; });
       field.addEventListener("keydown", function (e) { if (e.key === "Enter") field.blur(); });
     });
-    document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
     // A solved grid or word search goes to the Dashboard's log, once per
     // puzzle: the time from when it appeared and how many letters / words
     // were revealed. Revealing the whole puzzle means it wasn't solved.
@@ -4187,7 +4300,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       showSolved(ms, counted, !solve.help && best !== null && ms < best);
     }
     // Solved: the game's finish card -- the time, the words and the help
-    // I needed, New puzzle and Stats -- where the clue bar was, the solved
+    // I needed, New puzzle and Stats -- where the clue line was, the solved
     // grid left under it to look over. Hint and Check have nothing left
     // to do.
     function showSolved(ms, counted, isBest) {
@@ -4206,6 +4319,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         (counted ? "" : '<p class="fc-mt-done-note">Every ' + (wordsearch ? "word" : "square") + " was revealed, so it isn’t counted.</p>") +
         doneActionsHtml("fcXwAgain", "New puzzle");
       panel.querySelector(".fc-xw-puzzle").before(card);
+      fitPuzzle();
       countUpClock(card.querySelector(".fc-mt-done-time"), ms);
       bindDoneActions("fcXwAgain");
       card.scrollIntoView({ block: "nearest" });
@@ -4234,9 +4348,46 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       });
       return;
     }
-    var gridEl = panel.querySelector(".fc-xw-grid");
-    var nav = wireGrid(gridEl, panel.querySelector(".fc-xw-clues"), panel.querySelector(".fc-xw-current"), p, arroword, playScript(),
-      function () { solved(p.placements.length, gridEl.querySelectorAll(".fc-xw-cell-input").length); });
+    var gridEl = panel.querySelector(".fc-xw-grid"), cluesEl = panel.querySelector(".fc-xw-clues");
+    // Words filled in: every square has a letter, right or not (a romaji
+    // syllable still waiting for its kana isn't one yet) -- the bar's count,
+    // its progress line, and a quiet row with a dot in the list. Counted
+    // after the keystroke settles, once however many squares it filled.
+    var kanaGrid = playScript() !== "romaji", fillQueued = false, segs = null;
+    function countFilled() {
+      fillQueued = false;
+      if (!gridEl.isConnected) return;
+      var n = 0;
+      p.placements.forEach(function (pl) {
+        var full = cellsForPlacement(pl).every(function (k) {
+          var parts = k.split(","), el = gridEl.querySelector('.fc-xw-cell-input[data-r="' + parts[0] + '"][data-c="' + parts[1] + '"]');
+          return el && el.value && !(kanaGrid && /[a-z]/i.test(el.value));
+        });
+        if (full) n++;
+        var li = cluesEl && cluesEl.querySelector('[data-start="' + pl.row + "," + pl.col + '"][data-dir="' + pl.dir + '"]');
+        if (li) li.classList.toggle("fc-xw-clue-filled", full);
+      });
+      var count = document.getElementById("fcXwCount");
+      if (count) count.textContent = n + " / " + p.placements.length;
+      var prog = document.getElementById("fcGameProg");
+      if (prog) {
+        if (!segs) {
+          prog.innerHTML = '<span class="fc-mt-prog-round">' + p.placements.map(function () { return '<i class="fc-mt-seg"></i>'; }).join("") + "</span>";
+          prog.setAttribute("aria-valuemax", p.placements.length);
+          segs = prog.querySelectorAll(".fc-mt-seg");
+        }
+        [].forEach.call(segs, function (seg, i) { seg.classList.toggle("fc-xw-seg-on", i < n); });
+        prog.setAttribute("aria-valuenow", n);
+      }
+    }
+    function queueFilled() {
+      if (fillQueued) return;
+      fillQueued = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(countFilled); else window.setTimeout(countFilled, 0);
+    }
+    var nav = wireGrid(gridEl, cluesEl, panel.querySelector(".fc-xw-current"), p, arroword, playScript(),
+      function () { solved(p.placements.length, gridEl.querySelectorAll(".fc-xw-cell-input").length); }, queueFilled);
+    countFilled();
 
     document.getElementById("fcXwCheck").addEventListener("click", function () {
       var wrong = [];
@@ -4255,8 +4406,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     bindMenu(panel, {
       hint: function () { solve.help++; var k = hintGrid(gridEl, p, nav); if (k) missCells([k]); },
-      reveal: function () { solve.done = true; revealGrid(gridEl, p); },
-      reset: function () { resetGridInputs(gridEl); },
+      reveal: function () { solve.done = true; revealGrid(gridEl, p); countFilled(); },
+      reset: function () { resetGridInputs(gridEl); countFilled(); },
       print: savePdf
     });
   }

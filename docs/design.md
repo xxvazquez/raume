@@ -1738,8 +1738,8 @@ wide as its word. Never a bar across the screen: a big button only takes
 room from the content. Sign in alone spans its form, under the fields.
 Games and puzzles use it too: a finish, pause or round-break card's Play again /
 New puzzle / Resume / Next round, a game's Next, an empty state's action. A
-solved puzzle's finish card is the games' one, standing where the clue bar was
-over the solved grid.
+solved puzzle's finish card is the games' one, standing over the solved
+grid.
 Anything beside it (Stats, Restart, End game, Try again, Show answer, the
 writing pad's too) is a quiet word in the tint, the same rule as **Forgot
 password?** under Sign in: `--fs-small`, 500, 44px tall -- never a second
@@ -1753,11 +1753,13 @@ no two styles in a tab share one;
 screen -- a focus mode like a review: the masthead, the Practice title bar and
 tabs and the phone's tab bar hide while `#fcXwBack` is on screen (`:has()`, no
 JS flag): **‹ and the name** leading (back to setup), and trailing
-only what I use mid-play — **Hint** (white, lightbulb + word; "Reveal a
-letter" / "Reveal a word" as its title), filled **Check** (or the quiet
-count / clock) — then ⋯. A wide window adds a white **New puzzle** before
-Hint. The ⋯ menu: New puzzle (phone only), then How to play, Reveal
-puzzle / Clear / Save as PDF, Stats. **How to play** (also a row above
+only what I use mid-play — a puzzle's faint tabular count ("2 / 10" words
+filled, a word search's found), then **Hint** and **Check** as plain words
+in the tint (the bar-word button, `.done-btn` at weight 400; "Reveal a
+letter" / "Reveal a word" as Hint's title) — then ⋯. Games keep their own
+row (Hint, pause, count or clock; a wide window's white **New game**). A
+puzzle's ⋯: New puzzle, How to play, Reveal puzzle / Clear / Save as PDF,
+Stats. **How to play** (also a row above
 Stats on the setup screen) is the iOS sheet the confirmations use: "How to
 play" over the style's name, then two or three steps, each a UI diagram in a
 fixed 140 × 84 `--group-ground` well beside a 15px title and one 13px
@@ -1780,50 +1782,51 @@ Escape. The title and search stay put; the list scrolls inside, about
 four tables tall with half the next peeking, so the popover never covers
 half the screen. No pills over the content: an earlier row of four setting pills
 plus a row of actions read as a settings screen stacked on the game.
-Grid states: the word I'm in has a lavender wash on its open squares and the
-section tint on every square's edge, so it stays one shape across right and
-wrong squares; the square I'm on adds a doubled ring. A right square is
-`--right-soft` with a teal letter (and locks); a wrong one `--wrong-soft` with
-an apricot letter and a small ✕ in its free top corner.
-The puzzle is one grid-areas layout:
-≥760px the grid leads (40px squares) with the white clue bar ("1 Down ·
-watermelon") and the Across / Down cards beside it, so the whole puzzle is in
-view without scrolling; narrower, the clue bar sits above a full-width grid
-and the lists below. Wide, a **notes pad** (`.fc-xw-notes`) sits under the grid, the two
-sharing one column (`.fc-xw-main`) beside the lists: a "Notes" list header
-over a plain white `--radius-card` textarea, three lines tall to start and
-growing with what I write (never a big empty box); no border, no Save,
-section-tone caret. An arroword, which has no lists there, puts it under
-the clue bar instead; a stacked puzzle puts it under the lists, which then
-run the grid card's full width. It belongs to the puzzle (blank on New
-puzzle) and isn't on a phone or in print. **Arroword squares** are 56px on screen where
-there's room, the clue text in them 11px (iOS's smallest size), at most
-three lines, and the letters 20px. A long clue shows a shorter form in its
-square — bracketed (optional) words dropped, then just its first meanings
-("thin, mild" for "thin, mild, light in flavor") — and the whole clue in the
-clue bar, the list and print. Where the squares would shrink under 50px (a
-phone, a narrow window) the text can't stay readable, so `fitPuzzle()` makes
-the puzzle compact (`.fc-xw-puzzle-compact`): each clue square shows its
-arrow alone (14px), and the clues are listed under the grid instead
-(`.fc-xw-clues-arroword`): Across and Down cards in reading order, each row
-led by its arrow where a crossword has its number; a tap selects that word,
-as a clue square does. A clue square keeps no side padding (its text does):
-a shrinking row scales each square by its width less its padding, so a
-padded one came out wider and the columns stopped lining up. The clue bar is there from the start (a muted "Tap a square or a clue to
-start" until one is picked), so the first tap never pushes the grid down; moving square to
-square focuses without the browser's scroll, and the page moves only to bring a hidden square
-(and its clue bar) back into view — the
-how-to lives behind a bare ⓘ beside Check (a small glass popover), not as a
-standing line. Every puzzle's grid sits on one white card (`--radius-card`,
-12px inset; `.fc-xw-gridwrap`), as wide as the lists under it on a phone and
-hugging the grid beside them, so a crossword and a word search read as one
-treatment. The grid draws only the letter squares — a hairline square, blanks
-the card itself — shrinking to a 24px floor before it
-scrolls; the active word takes `--accent-soft`, the focused square a
-`--section-strong` ring. Check's verdict is the green / red soft fill. Across
-and Down are inset-grouped cards (side by side when there's room), compact rows
-with the number as a quiet right-aligned tabular column, the active clue
-tinted.
+**The crossword's play screen** (`.fc-xw-play`, P14). Under the toolbar,
+the games' progress line, here 3px and unbroken, filling in the accent
+lavender as words fill. Then the **clue line**, straight over the grid on the
+ground (no card): the number and arrow in the tint ("6 →"), the clue in ink
+on one line, ‹ › at its end stepping to the previous / next clue (44pt
+each); 19px, 17px on a phone. It shows the first clue from the start and
+Check's verdict until the next square. The **grid** is the centrepiece,
+straight on the grey ground: white squares 1px apart over `--line-strong`,
+blocks (and an arroword's clue squares) a grey a clear step darker than the
+ground, 8px outer corners. `fitGrid()` sizes the squares from the room the
+grid really has, never past it (96px at most, 22px before it scrolls
+sideways), into one constructed sheet (no inline style): kana 0.44 of a
+square in the Japanese face at 400 (the reference tables' Hiragino W3, never
+a heavy fallback), the number 12px faint in its top-left corner (10px, then
+8px in small squares, the kana stepping down and right clear of it).
+States, each distinct: the word I'm in a clear lavender wash (`--xw-word`,
+the accent at 34% on paper), the square I'm on a step deeper (`--xw-here`)
+with a 2.5px inset edge in the tint -- never heavier type; a typed letter is
+ink on white, right or not (a right one locks); a letter Hint or Reveal gave
+is `--right-soft` with teal kana; a wrong one after Check `--wrong-soft` with
+an apricot ✕ in the corner. The **clue list** is one white inset list of 44px
+rows: the → / ↓ in an 18px gutter on its group's first row (never a row or
+the words Across / Down), the number, the clue on one line (ellipsis), and a
+lavender dot once every square of the word has a letter (the row goes faint
+too); a full-width line starts the ↓ group; the clue I'm on wears the word's
+wash, its number in the tint, and scrolls into view inside the list.
+**Layouts**: landscape (iPad, a desktop window, which takes the whole width
+in play) -- the grid column (1.6 to the clues' 1, wider where the height lets
+the grid grow, the clues keeping 300px) and the clue column 32px apart, the
+grid filling its column's height, the list level with the grid's top and
+scrolling inside it, **Notes** under it. Portrait iPad -- the clue line, the
+grid centred up to 58% of the screen's height, then two columns: the → list
+| the ↓ list with Notes under it, each scrolling on its own. Phone -- the
+clue line, the grid across the width, the one list scrolling in what's left
+(the keyboard only ever covers the list), no Notes. **Notes** is a "Notes"
+list header over a plain white `--radius-card` textarea, three lines tall
+and growing with what I write; it belongs to the puzzle (blank on New
+puzzle). **Arroword**: the same frame; its clues are in their squares (11px
+and up with the square, at most three lines; a long clue shows a shorter
+form -- bracketed words dropped, then its first meanings), so landscape's
+clue column holds only the clue line and Notes. Where the squares are under
+50px (a phone) each clue square shows its arrow alone and the clues are
+listed under the grid, rows led by the group's arrow, no numbers. Moving
+square to square focuses without the browser's scroll; the page moves only
+to bring a hidden square (and its clue line) back into view.
 
 A **word search**'s list rows carry the app's in-row text field (the one
 my own words are edited in) for the reading I'm hunting for, empty
@@ -1833,7 +1836,7 @@ taking its place, so
 it has no Notes pad. It swaps Check for a quiet "3 / 15" count — Listening's
 format, short enough for a phone's action row; "3 of 15 words found" for a
 screen reader — (teal once all are found) and draws no cell lines — a lined grid reads as a crossword.
-The letters sit on the same grid card as a crossword's, 44px
+The letters sit on a white grid card (`.fc-xw-gridwrap`), 44px
 squares (a full touch target; 20px letters, 18px on a phone) shrinking with
 the row so a 40-word block fits a phone — past ten columns 38px squares and
 smaller letters — romaji set in capitals. Wide, the grid shares one row with

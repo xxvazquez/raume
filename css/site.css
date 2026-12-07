@@ -5567,16 +5567,28 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-xw-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .fc-xw-actions-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .fc-xw-actions .fc-btn { min-height: 34px; padding: 7px 16px; }
-/* The clue I'm on, spelled out above the grid -- on a phone the clue
-   list is a scroll away below it, and an arroword's in-cell clues are
-   thumbnail-sized. */
+/* The clue I'm on, straight over the grid on the ground, no card: its
+   number and arrow in the tint, the clue in ink on one line, ‹ › at its
+   end -- 19px, a phone's 17. The clue is itself a button (to its word);
+   each chevron is 44pt wide. */
 .fc-xw-current {
-  display: flex; align-items: baseline; gap: 10px; min-height: 44px; box-sizing: border-box;
-  margin: 0 0 12px; padding: 12px 16px; background: var(--paper); border-radius: var(--radius-list);
-  color: var(--ink); font-size: var(--fs-body); line-height: 1.35;
+  display: flex; align-items: center; min-width: 0; height: 44px; flex: none;
+  color: var(--ink); font-size: 19px;
 }
 .fc-xw-current[hidden] { display: none; }
-.fc-xw-current-idle { color: var(--muted); }
+.fc-xw-cur-main {
+  flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 14px;
+  appearance: none; border: 0; background: none; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.fc-xw-cur-step {
+  flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  appearance: none; border: 0; background: none; padding: 0; color: var(--faint); cursor: pointer;
+}
+.fc-xw-cur-step:last-child { margin-right: -14px; }
+.fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: 8px; }
+@media (hover: hover) { .fc-xw-cur-step:hover, .fc-xw-cur-main:hover .fc-xw-current-clue { opacity: .7; } }
+@media (hover: none) { .fc-xw-cur-step:active, .fc-xw-cur-main:active .fc-xw-current-clue { opacity: .7; } }
+@media (max-width: 640px) { .fc-xw-current { font-size: 17px; } }
 /* How to play is a ⋯ item opening a small glass note under the toolbar,
    not a standing line over the grid: the clue bar only appears once
    there's a clue to show. */
@@ -5589,8 +5601,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   color: var(--ink); font-size: var(--fs-small); line-height: 1.4;
 }
 .fc-xw-tip-pop[hidden] { display: none; }
-.fc-xw-current-label { flex: none; color: var(--section-strong); font-size: var(--fs-small); }
-.fc-xw-current-clue { min-width: 0; }
+.fc-xw-current-label { flex: none; color: var(--tint); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fc-xw-current-clue { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Grid and clues side by side while there's room, the grid centred in its
    own column and the clues taking the rest; stacked on a phone. */
 .fc-xw-puzzle { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start; }
@@ -5633,22 +5645,24 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    own hairline frames it), one character, 16px so iOS never zooms in. Set
    3px low, as a printed grid sets its letters, clear of the corner number. */
 .fc-xw-cell-input {
-  box-sizing: border-box; width: 100%; height: 100%; border: 0; margin: 0; padding: 3px 0 0; border-radius: 0;
+  box-sizing: border-box; width: 100%; height: 100%; border: 0; margin: 0; padding: var(--xw-drop, 3px) 0 0 calc(var(--xw-drop, 3px) / 2); border-radius: 0;
   background: transparent; color: var(--ink); text-align: center; caret-color: transparent;
-  font: 400 16px/1 var(--font-ui); appearance: none;
+  font: 400 var(--xw-kana, 16px)/1 var(--font-ui); appearance: none;
 }
+/* Kana in the reference tables' own face and weight (Hiragino W3 on an
+   iPhone) -- never a heavy fallback. */
+.fc-xw-cell-input[lang="ja"] { font-family: var(--font-jp); font-weight: 400; }
 .fc-xw-cell-input:focus { outline: 0; }
-/* The word I'm in: a lavender wash on its open squares and the section
-   tint on every square's edge, so the whole word stays one shape even
-   where its squares are already right or wrong. The square I'm on gets the
-   doubled ring. */
-.fc-xw-cell-active-word { z-index: 1; background: var(--accent-soft); border-color: var(--section); }
-.fc-xw-cell:has(.fc-xw-cell-input:focus) { z-index: 2; border-color: var(--section-strong); box-shadow: inset 0 0 0 1px var(--section-strong); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
-/* A verdict is a fill that wins over the word's wash (a right letter turns
-   teal as it's typed, even under the focus ring), plus a shape for wrong:
-   a small ✕ in the top corner the clue number leaves free. */
-.fc-xw-cell-correct, .fc-xw-cell-correct:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
-.fc-xw-cell-correct .fc-xw-cell-input { color: var(--right-strong); }
+/* The word I'm in: a clear lavender wash on its squares; the square I'm on
+   a step deeper with a 2.5px edge in the tint -- never heavier type. */
+.fc-xw-cell-active-word { z-index: 1; background: var(--xw-word); }
+.fc-xw-cell:has(.fc-xw-cell-input:focus) { z-index: 2; box-shadow: inset 0 0 0 2.5px var(--tint); background: var(--xw-here); }
+/* A typed letter is ink on white, right or not (a right one locks). A
+   letter Hint or Reveal gave is a teal wash with teal kana; a wrong one
+   after Check an apricot wash with a small ✕ in the corner the number
+   leaves free. Both win over the word's wash. */
+.fc-xw-cell-hinted, .fc-xw-cell-hinted:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
+.fc-xw-cell-hinted .fc-xw-cell-input { color: var(--right-strong); }
 .fc-xw-cell-wrong, .fc-xw-cell-wrong:has(.fc-xw-cell-input:focus) { background: var(--wrong-soft); }
 .fc-xw-cell-wrong .fc-xw-cell-input { color: var(--wrong-strong); }
 .fc-xw-cell-wrong::after { content: "✕"; position: absolute; top: 2px; right: 3px; font: 400 10px/1 var(--font-ui); color: var(--wrong-strong); pointer-events: none; }
@@ -5669,29 +5683,49 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
 .fc-xw-arrow-svg { color: var(--faint); flex: none; pointer-events: none; }
-/* Arroword: each clue lives in its square, so on screen the squares are
-   56px where there's room, the clue text 11px (iOS's smallest) and the
-   letters 20px. Where the squares would shrink under 50px (a phone, a
-   narrow window) the text can't fit at a readable size, so fitPuzzle()
-   makes the puzzle compact: each clue square shows its arrow alone, larger,
-   and the clues are listed under the grid instead (.fc-xw-clues-arroword),
-   each row led by its arrow. Print keeps its own 9mm squares with the text
-   in them. */
+/* Arroword: each clue lives in its square, the clue text 11px (iOS's
+   smallest). Where the squares are under 50px (a phone) the text can't
+   fit at a readable size, so fitGrid() makes the puzzle compact: each clue
+   square shows its arrow alone, larger, and the clues are listed under the
+   grid instead. Print keeps its own 9mm squares with the text in them. */
 @media screen {
-  .fc-xw-puzzle.fc-xw-puzzle-arroword .fc-xw-cell { flex-basis: 56px; width: 56px; }
   .fc-xw-puzzle-arroword .fc-xw-cell-clue { padding: 2px 0; gap: 2px; }
   .fc-xw-puzzle-arroword .fc-xw-cluetext {
-    padding: 0 1px; font-size: var(--fs-furigana); line-height: 1.1; -webkit-line-clamp: 3;
+    padding: 0 1px; font-size: clamp(var(--fs-furigana), calc(var(--xw-cell, 40px) * .2), 15px); line-height: 1.1; -webkit-line-clamp: 3;
     -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word;
   }
-  .fc-xw-puzzle-arroword .fc-xw-cell-input { font-size: 20px; }
-  .fc-xw-puzzle-compact .fc-xw-cell-input { font-size: 16px; }
   .fc-xw-puzzle-arroword .fc-xw-cluetext-full { display: none; }
   .fc-xw-puzzle-compact .fc-xw-cluetext { display: none; }
   .fc-xw-puzzle-compact .fc-xw-cell-clue .fc-xw-arrow-svg { width: 14px; height: 14px; color: var(--muted); }
-  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) > .fc-xw-side { display: none; }
-  .fc-xw-clues-arroword li b { display: flex; align-items: center; justify-content: flex-start; height: 1.35em; }
-  .fc-xw-clues-arroword .fc-xw-arrow-svg { width: 12px; height: 12px; color: var(--muted); }
+  .fc-xw-play.fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) .fc-xw-clues { display: none; }
+}
+/* The crossword's play screen (.fc-xw-play). The grid is the centrepiece,
+   straight on the grey ground: white squares 1px apart over the hairline
+   colour, blocks a grey a clear step darker than the ground, 8px outer
+   corners. fitGrid() sizes the squares (--xw-cell) from the room the grid
+   has, the kana 0.44 of a square, the number 12px faint in its corner. */
+.fc-xw-play {
+  --xw-word: color-mix(in srgb, var(--accent) 34%, var(--paper));
+  --xw-here: color-mix(in srgb, var(--accent) 56%, var(--paper));
+  --xw-block: color-mix(in srgb, var(--ink) 13%, var(--group-ground));
+}
+:root[data-theme="dark"] .fc-xw-play {
+  --xw-word: color-mix(in srgb, var(--accent) 32%, var(--paper));
+  --xw-here: color-mix(in srgb, var(--accent) 50%, var(--paper));
+  --xw-block: color-mix(in srgb, #000 32%, var(--group-ground));
+}
+@media screen {
+  .fc-xw-play .fc-xw-gridwrap { padding: 0; background: none; border-radius: 0; display: flex; justify-content: center; align-items: flex-start; }
+  .fc-xw-play .fc-xw-grid {
+    flex: none; max-width: none; margin: 0; gap: 1px; padding: 1px;
+    background: var(--line-strong); border-radius: 8px; overflow: hidden;
+  }
+  .fc-xw-play .fc-xw-row { gap: 1px; }
+  .fc-xw-play .fc-xw-cell { flex: none; width: var(--xw-cell, 40px); height: var(--xw-cell, 40px); min-width: 0; margin: 0; border: 0; aspect-ratio: auto; }
+  /* An arroword's clue squares are blocks that hold their clue. */
+  .fc-xw-play :is(.fc-xw-cell-blank, .fc-xw-cell-clue) { background: var(--xw-block); }
+  .fc-xw-play .fc-xw-num { top: calc(var(--xw-num, 12px) / 3); left: calc(var(--xw-num, 12px) / 2.4); font-size: var(--xw-num, 12px); color: var(--faint); }
+  .fc-xw-play .fc-xw-cell-wrong::after { top: calc(var(--xw-num, 12px) / 3); right: calc(var(--xw-num, 12px) / 2.4); font-size: var(--xw-num, 12px); }
 }
 /* Clue list: iOS inset-grouped -- a 13px secondary header over a white
    card of hairline rows; the clue I'm on is tinted. Across and Down sit
@@ -7867,7 +7901,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    the sticky search bar pins at the very top. An iPhone on its side keeps
    the tablet's tab row: a sidebar's rows don't fit that height. */
 @media (min-width: 900px) and (min-height: 501px) {
-  :root { --nav-h: 1px; --sidebar-w: 232px; }
+  :root { --nav-h: 1px; --sidebar-w: 208px; }
   /* Practice's Settings / Help would repeat the sidebar's foot: its Help
      opens Practice's Help while I'm there, and the Account menu holds
      Practice settings, as on a phone. */
@@ -7929,11 +7963,34 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame > .app,
   body:has(#notesPage:not([hidden]) .rw-editor) .app-frame > .app { grid-column: 1; }
   body:has(#notesPage:not([hidden]) .rw-editor) .masthead { display: none; }
+  /* The sidebar toggle: one glyph, at the sidebar's top trailing corner
+     beside the logo, and -- with the sidebar hidden -- at the window's
+     top-leading corner, in the ground beside the page's first row (the
+     column is centred, so it never covers content). It steps out with the
+     sidebar in a focus mode. */
+  .sidebar-toggle {
+    display: grid; place-items: center; position: fixed; z-index: 51;
+    top: 12px; left: calc(var(--sidebar-w) - 8px - 44px); width: 44px; height: 44px;
+    appearance: none; border: 0; padding: 0; border-radius: var(--radius-field);
+    background: none; color: var(--muted); cursor: pointer;
+  }
+  .sidebar-toggle svg { display: block; }
+  @media (hover: hover) { .sidebar-toggle:hover { background: var(--tab-select); } }
+  @media (hover: none) { .sidebar-toggle:active { background: var(--tab-select); } }
+  :root[data-sidebar="hidden"] .sidebar-toggle { left: 12px; }
+  :root[data-sidebar="hidden"] .app-frame { grid-template-columns: minmax(0, 1fr); }
+  :root[data-sidebar="hidden"] .app-frame > .app { grid-column: 1; }
+  :root[data-sidebar="hidden"] .masthead, :root[data-sidebar="hidden"] .site-nav { display: none; }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .sidebar-toggle,
+  body:has(#notesPage:not([hidden]) .rw-editor) .sidebar-toggle { display: none; }
 }
+.sidebar-toggle { display: none; }
 /* An iPhone on its side (a window under 500px tall): the top bar and tabs
    scroll away with the page instead of pinning -- pinned, they and the
    search bar took a third of the height. The search bar still pins, at the
    very top. */
+  /* A crossword in play takes the whole window: the grid is sized from it. */
+  #flashcardsPage:has(.fc-xw-play) { padding-left: 28px; padding-right: 28px; }
 @media (min-width: 641px) and (max-height: 500px) {
   :root { --nav-h: 1px; }
   .masthead, .site-nav { position: relative; top: auto; }
@@ -8100,29 +8157,105 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-scrim { display: none; }
 .fc-xw-actions + .fc-xw-footnote { margin-top: -6px; }
 
-/* The puzzle: one DOM order (clue bar, grid + notes, clue lists) laid out
-   by grid areas -- stacked on a phone (clue bar above the grid, lists
-   below), the grid leading with the clue bar and lists beside it on a wide
-   window, so the whole puzzle is in view without scrolling. The grid and
-   its notes pad share .fc-xw-main: a column of its own beside the lists on
-   a wide window, dissolved into the stack (display: contents) otherwise. */
-.fc-xw-puzzle {
+/* A word search: the grid, then its list -- side by side on a wide window
+   while the grid fits there at full size (fitPuzzle), stacked otherwise. */
+.fc-xw-puzzle-ws {
   display: grid; grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "current" "grid" "clues" "notes"; gap: 14px; align-items: start;
+  grid-template-areas: "grid" "clues"; gap: 14px; align-items: start;
 }
-.fc-xw-puzzle > .fc-xw-current { grid-area: current; margin: 0; }
-.fc-xw-main { display: contents; }
-.fc-xw-main > .fc-xw-gridwrap { grid-area: grid; }
-.fc-xw-puzzle > .fc-xw-side { grid-area: clues; min-width: 0; }
-/* A word search has no clue bar. An arroword lists its clues only when
-   compact (its squares show the arrow alone); otherwise they're in the
-   squares. */
-.fc-xw-puzzle-ws { grid-template-areas: "grid" "clues" "notes"; }
-.fc-xw-puzzle-arroword { grid-template-areas: "current" "grid" "clues" "notes"; }
+.fc-xw-puzzle-ws > .fc-xw-main { display: contents; }
+.fc-xw-puzzle-ws .fc-xw-main > .fc-xw-gridwrap { grid-area: grid; }
+.fc-xw-puzzle-ws > .fc-xw-side { grid-area: clues; min-width: 0; }
+@media (min-width: 760px) {
+  /* The grid's column never grows past what's left beside the list
+     (minmax(0, …)), so the page itself never scrolls sideways; the list's
+     card is dropped by a list header's height so its top lines up with
+     the grid's. */
+  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) {
+    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
+    grid-template-areas: "main clues"; gap: 14px 24px;
+  }
+  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) > .fc-xw-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
+  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap .fc-xw-grid { margin: 0; }
+  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-clues { max-width: 620px; }
+  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap { margin-top: calc(var(--fs-small) * 1.3 + 6px); }
+}
+/* A crossword (fitGrid sets the layout and --xw-h, the room down to the
+   foot of the screen). A phone: the clue line, the grid across the width,
+   then the clue list scrolling in what's left -- the keyboard only ever
+   covers the list; no Notes. */
+.fc-xw-play { display: flex; flex-flow: column nowrap; gap: 0; align-items: stretch; min-width: 0; }
+.fc-xw-play .fc-xw-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: none; }
+.fc-xw-play .fc-xw-gridwrap { overflow-x: auto; }
+.fc-xw-play .fc-xw-side { display: flex; flex-direction: column; gap: 20px; min-height: 0; min-width: 0; margin-top: 16px; }
+.fc-xw-play .fc-xw-notes { display: none; flex: none; }
+@media screen {
+  .fc-xw-play { height: var(--xw-h, auto); }
+  .fc-xw-play .fc-xw-side { flex: 1 1 auto; }
+  .fc-xw-play .fc-xw-clues { flex: 0 1 auto; min-height: 132px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+}
+/* The clue list: one white inset list of 44px rows -- the → / ↓ in a
+   narrow gutter on its group's first row, the number, the clue on one line
+   (ellipsis), then a dot once the word has a letter in every square. The
+   ↓ group starts under a full-width line. The clue I'm on wears the word's
+   wash, its number in the tint; a filled word's row goes grey. */
+.fc-xw-play .fc-xw-clues { display: block; background: var(--paper); border-radius: var(--radius-list); }
+.fc-xw-play .fc-xw-cluerows { border-radius: 0; background: none; overflow: visible; }
+.fc-xw-play .fc-xw-cluerows li {
+  display: grid; grid-template-columns: 18px 24px minmax(0, 1fr) 8px; column-gap: 8px; align-items: center;
+  min-height: var(--row-h); box-sizing: border-box; padding: 0 var(--row-pad) 0 14px; line-height: 1.3;
+}
+.fc-xw-play .fc-xw-clues-arroword .fc-xw-cluerows li { grid-template-columns: 18px minmax(0, 1fr) 8px; }
+.fc-xw-play .fc-xw-cluerows li + li::before { left: 54px; border-top-width: 0.5px; }
+.fc-xw-play .fc-xw-clues-arroword .fc-xw-cluerows li + li::before { left: 40px; }
+.fc-xw-play .fc-xw-cl-down li:first-child::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 0.5px solid var(--row-line);
+}
+.fc-xw-play .fc-xw-cl-arrow { color: var(--faint); }
+.fc-xw-play .fc-xw-cluerows li b { width: auto; color: var(--faint); font-size: var(--fs-small); }
+.fc-xw-cl-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-xw-cl-dot { width: 7px; height: 7px; border-radius: 50%; }
+.fc-xw-play .fc-xw-cluerows li.fc-xw-clue-active { background: var(--xw-word); }
+.fc-xw-play .fc-xw-cluerows li.fc-xw-clue-active b { color: var(--tint); font-weight: 500; }
+.fc-xw-cluerows li.fc-xw-clue-filled { color: var(--faint); }
+.fc-xw-clue-filled .fc-xw-cl-dot { background: var(--accent); }
+/* Wider than a phone: Notes under the list. */
+.fc-xw-play.fc-xw-wide .fc-xw-notes, .fc-xw-play.fc-xw-tall .fc-xw-notes { display: flex; }
+/* Landscape (iPad, a desktop window): the grid column (1.6 to the clues'
+   1, wider where the grid can grow -- fitGrid's --xw-col) and the clue
+   column 32px apart, the grid filling its column's height; the list starts
+   level with the grid's top, under the clue line's height. */
+.fc-xw-play.fc-xw-wide {
+  display: grid; grid-template-columns: var(--xw-col, minmax(0, 1.6fr)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 32px;
+}
+.fc-xw-play.fc-xw-wide .fc-xw-main { gap: 10px; min-height: 0; }
+.fc-xw-play.fc-xw-wide .fc-xw-side { margin-top: 0; padding-top: 54px; }
+.fc-xw-play.fc-xw-puzzle-arroword.fc-xw-wide .fc-xw-side { padding-top: 0; }
+/* Portrait iPad: the grid centred, then two columns -- the → list | the
+   ↓ list with Notes under it, each list scrolling on its own. */
+.fc-xw-play.fc-xw-tall .fc-xw-main { gap: 8px; }
+.fc-xw-play.fc-xw-tall .fc-xw-side {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 20px;
+  grid-template-rows: minmax(0, max-content) auto 1fr; margin-top: 20px;
+}
+.fc-xw-play.fc-xw-tall .fc-xw-clues { display: contents; }
+.fc-xw-play.fc-xw-tall .fc-xw-cluerows {
+  min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  background: var(--paper); border-radius: var(--radius-list);
+}
+.fc-xw-play.fc-xw-tall .fc-xw-cl-across { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+.fc-xw-play.fc-xw-tall .fc-xw-cl-down { grid-column: 2; grid-row: 1; }
+.fc-xw-play.fc-xw-tall .fc-xw-cl-down li:first-child::before { display: none; }
+.fc-xw-play.fc-xw-tall .fc-xw-notes { grid-column: 2; grid-row: 2; }
+.fc-xw-play.fc-xw-tall.fc-xw-puzzle-arroword .fc-xw-notes { grid-column: 1 / -1; grid-row: 1; }
+/* The progress line under a puzzle's bar runs its full width: filled
+   words in the accent lavender. */
+.fc-xw-prog { max-width: none; height: 3px; margin: 8px 0 12px; }
+.fc-xw-seg-on { background: var(--accent); }
 /* Notes: a "Notes" list header over a plain white card, three lines tall
    to start and growing with what I write (crosswords.js) -- never a big
    empty white box waiting to be filled. */
-.fc-xw-notes { grid-area: notes; display: flex; flex-direction: column; min-width: 0; }
+.fc-xw-notes { flex-direction: column; min-width: 0; }
 .fc-xw-notes-pad {
   box-sizing: border-box; width: 100%; min-height: calc(var(--fs-nav) * 1.5 * 3 + 24px); margin: 0; padding: 12px 16px;
   overflow: hidden;
@@ -8131,42 +8264,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-notes-pad::placeholder { color: var(--faint); }
 .fc-xw-notes-pad:focus { outline: 0; }
-@media (max-width: 759px) {
-  .fc-xw-notes { display: none; }
-}
-@media (min-width: 760px) {
-  /* The grid's column never grows past what's left beside the clues
-     (minmax(0, …)), so the page itself never scrolls sideways; a grid too
-     wide for that gets .fc-xw-puzzle-stack from fitPuzzle() instead. */
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) {
-    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "main current" "main clues";
-    gap: 14px 24px;
-  }
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) > .fc-xw-main {
-    grid-area: main; align-self: stretch; min-width: 0;
-    display: flex; flex-direction: column; gap: 16px;
-  }
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap .fc-xw-grid { margin: 0; }
-  /* Beside the grid the lists stop at a readable width; stacked under it
-     they run the grid card's full width, edges lined up. */
-  .fc-xw-puzzle:not(.fc-xw-puzzle-stack) .fc-xw-clues { max-width: 620px; }
-  /* A word search has no clue bar: grid and list share one row, the
-     grid's card dropped by a list header's height so its top lines up
-     with the list's card beside it. */
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) { grid-template-rows: auto; grid-template-areas: "main clues"; }
-  .fc-xw-puzzle-ws:not(.fc-xw-puzzle-stack) .fc-xw-gridwrap { margin-top: calc(var(--fs-small) * 1.3 + 6px); }
-  /* An arroword has no lists: its notes take the lists' place, under the
-     clue bar. */
-  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) { grid-template-areas: "grid current" "grid notes"; }
-  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) > .fc-xw-main { display: contents; }
-  .fc-xw-puzzle-arroword:not(.fc-xw-puzzle-stack) .fc-xw-notes { align-self: start; }
-  /* The grid's column sizes to its cells' intrinsic width, which ignores
-     their 40px flex basis -- give them the width outright (they still shrink
-     if a very wide grid needs it). */
-  .fc-xw-puzzle .fc-xw-cell { width: 40px; }
-}
 @media (max-width: 640px) {
   #fcXwNew { display: none; }
   .section-menu-list .fc-xw-menu-new { display: flex; }

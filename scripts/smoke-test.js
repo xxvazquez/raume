@@ -5958,7 +5958,7 @@ async function main() {
     [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.tagName === "INPUT" && i.value === ""));
   check("in play the puzzle is a focus mode, as a review is: the masthead, tabs and Practice title bar step out while the ‹ name button is on screen", allCssRules.some(r => r.selectorText
     && r.selectorText.includes("#fcXwBack") && r.selectorText.includes(".masthead") && r.selectorText.includes(".site-nav") && r.selectorText.includes(".fc-tabs") && r.style.display === "none"));
-  check("one toolbar row: ‹ and the puzzle's name (back to setup), then Hint, Check (filled) and ⋯ -- no row of setting pills", (() => {
+  check("one toolbar row: ‹ and the puzzle's name (back to setup), then the words-filled count, Hint and Check as plain tint words, and ⋯ -- no row of setting pills, New puzzle only in ⋯; the progress line under it", (() => {
     const bar = document.querySelector("#fcPanelCrosswords .fc-xw-actions");
     const title = bar.querySelector(".fc-xw-title");
     const hint = document.getElementById("fcXwHint");
@@ -5967,8 +5967,10 @@ async function main() {
       && !document.querySelector("#fcPanelCrosswords .fc-xw-picks, #fcPanelCrosswords .fc-xw-chip")
       && hint && !hint.closest(".section-menu") && hint.textContent.trim() === "Hint" && hint.title === "Reveal a letter"
       && hint.nextElementSibling === document.getElementById("fcXwCheck")
-      && document.getElementById("fcXwCheck").classList.contains("fc-btn-primary")
-      && document.getElementById("fcXwNew").classList.contains("fc-btn") && !document.getElementById("fcXwNew").classList.contains("fc-btn-primary")
+      && hint.previousElementSibling === document.getElementById("fcXwCount")
+      && document.getElementById("fcXwCount").textContent === "0 / " + xw.state.puzzle.placements.length
+      && [hint, document.getElementById("fcXwCheck")].every(b => b.classList.contains("done-btn") && !b.classList.contains("fc-btn") && !b.querySelector("svg"))
+      && !document.getElementById("fcXwNew") && !!document.querySelector("#fcPanelCrosswords .fc-xw-prog .fc-mt-seg")
       && !document.getElementById("fcXwTip");
   })());
   check("⋯ holds New puzzle (a phone's way to it), How to play, Reveal puzzle, Clear answers, Save as PDF, Stats -- the settings stay on the setup screen", (() => {
@@ -5977,9 +5979,18 @@ async function main() {
     return items.join("|") === "New puzzle|How to play|Reveal puzzle|Clear answers|Save as PDF|Stats"
       && !menu.querySelector("select, #fcXwSource") && menu.querySelector(".section-menu-list").hidden;
   })());
-  check("the clue bar holds its place from the start (a quiet prompt until a square is picked, so the grid never moves) -- ⋯ › How to play opens the illustrated sheet, Escape closes it", (() => {
+  check("the clue line shows the list's first clue from the start, number and arrow first, with ‹ › stepping on to the next -- ⋯ › How to play opens the illustrated sheet, Escape closes it", (() => {
     const bar = document.querySelector("#fcPanelCrosswords .fc-xw-current");
-    if (bar.hidden || !bar.classList.contains("fc-xw-current-idle") || !/Tap a square/.test(bar.textContent) || document.querySelector(".htp-host")) return false;
+    const rows = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cluerows li")];
+    const label = () => bar.querySelector(".fc-xw-current-label").textContent;
+    const first = rows[0];
+    if (bar.hidden || !bar.querySelector(".fc-xw-current-clue") || bar.querySelector(".fc-xw-current-clue").textContent !== first.querySelector(".fc-xw-cl-text").textContent
+      || label() !== first.querySelector("b").textContent + " " + (first.dataset.dir === "down" ? "↓" : "→")
+      || bar.querySelectorAll(".fc-xw-cur-step").length !== 2 || document.querySelector(".htp-host")) return false;
+    bar.querySelector('.fc-xw-cur-step[data-step="1"]').click();
+    const stepped = rows[1].classList.contains("fc-xw-clue-active") && document.activeElement.dataset.r === rows[1].dataset.start.split(",")[0]
+      && label().indexOf(rows[1].querySelector("b").textContent + " ") === 0;
+    if (!stepped) return false;
     document.getElementById("fcXwHowto").click();
     const sheet = document.querySelector(".htp-host [role=dialog]");
     const opened = !!sheet && /Crossword/.test(sheet.querySelector(".htp-name").textContent)
@@ -6017,8 +6028,11 @@ async function main() {
       && cells.filter(c => c.classList.contains("fc-xw-cell-correct") || c.classList.contains("fc-xw-cell-wrong")).length === 1;
   })());
   document.getElementById("fcXwReveal").click();
-  check("Reveal fills every cell with its correct letter and marks it right",
-    [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value.length === 1 && i.closest(".fc-xw-cell").classList.contains("fc-xw-cell-correct")));
+  check("Reveal fills every cell with its correct letter and marks it right, every word filled: the bar counts them all and every clue row has its dot",
+    [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value.length === 1 && i.closest(".fc-xw-cell").classList.contains("fc-xw-cell-correct"))
+    && document.getElementById("fcXwCount").textContent === xw.state.puzzle.placements.length + " / " + xw.state.puzzle.placements.length
+    && [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cluerows li")].every(li => li.classList.contains("fc-xw-clue-filled"))
+    && document.querySelectorAll("#fcPanelCrosswords .fc-xw-prog .fc-xw-seg-on").length === xw.state.puzzle.placements.length);
   const xwAnswers = {};
   document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input").forEach(i => { xwAnswers[i.dataset.r + "," + i.dataset.c] = i.value; });
 
@@ -6029,10 +6043,11 @@ async function main() {
       && !c.classList.contains("fc-xw-cell-correct") && !c.classList.contains("fc-xw-cell-wrong"));
   })());
   document.getElementById("fcXwHint").click();
-  check("Hint reveals exactly one cell -- a nudge, not the full solution Reveal gives", (() => {
+  check("Hint reveals exactly one cell -- a nudge, not the full solution Reveal gives -- in the hint's teal, which a typed letter never wears", (() => {
     const cells = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-letter")];
     const filled = cells.filter(c => c.querySelector(".fc-xw-cell-input").value !== "");
-    return filled.length === 1 && filled[0].classList.contains("fc-xw-cell-correct");
+    return filled.length === 1 && filled[0].classList.contains("fc-xw-cell-correct") && filled[0].classList.contains("fc-xw-cell-hinted")
+      && cells.filter(c => c.classList.contains("fc-xw-cell-hinted")).length === 1;
   })());
   check("a right square is locked: typing over it or Backspace never changes it, and Check always says what it found", (() => {
     const right = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].find(i => i.value !== "");
@@ -6091,8 +6106,8 @@ async function main() {
     const start = document.activeElement;
     const bar = document.querySelector("#fcPanelCrosswords .fc-xw-current");
     const ok = start.dataset.r === String(r) && start.dataset.c === String(c)
-      && li.classList.contains("fc-xw-clue-active") && !bar.classList.contains("fc-xw-current-idle") && !bar.hidden
-      && bar.textContent.includes(li.textContent.replace(/^\d+\s*/, "").trim());
+      && li.classList.contains("fc-xw-clue-active") && !bar.hidden
+      && bar.querySelector(".fc-xw-current-clue").textContent === li.querySelector(".fc-xw-cl-text").textContent;
     start.value = "a";
     start.dispatchEvent(new window.Event("input", { bubbles: true }));
     const next = document.activeElement;
@@ -6119,7 +6134,9 @@ async function main() {
     const rows = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-clues-arroword li")];
     const p = window.RaumeStudy.flashcards.crosswords.__testHooks.state.puzzle;
     return !!document.querySelector("#fcPanelCrosswords .fc-xw-cell-clue") && rows.length === p.placements.length
-      && rows.every(li => li.querySelector("b .fc-xw-arrow-svg") && !li.hasAttribute("value") && li.dataset.start);
+      && rows.every(li => !li.querySelector("b") && !li.hasAttribute("value") && li.dataset.start)
+      && rows.filter(li => li.querySelector(".fc-xw-cl-arrow").textContent).map(li => li.querySelector(".fc-xw-cl-arrow").textContent).join("") ===
+        (p.placements.some(x => x.dir === "across") ? "→" : "") + (p.placements.some(x => x.dir === "down") ? "↓" : "");
   })());
   check("a fresh Arrows puzzle's cells are empty again -- switching style starts a new grid", [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value === ""));
   check("an arroword clue cell is keyboard-reachable and knows which cell its word starts at", (() => {
@@ -6137,7 +6154,7 @@ async function main() {
     const roomy = !pz.classList.contains("fc-xw-puzzle-compact");
     delete pz.clientWidth;
     const rules = allCssRules.map(r => r.selectorText || "");
-    const css = rules.includes(".fc-xw-puzzle-compact .fc-xw-cluetext") && rules.includes(".fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) > .fc-xw-side")
+    const css = rules.includes(".fc-xw-puzzle-compact .fc-xw-cluetext") && rules.includes(".fc-xw-play.fc-xw-puzzle-arroword:not(.fc-xw-puzzle-compact) .fc-xw-clues")
       && rules.includes(".fc-xw-puzzle-arroword .fc-xw-cluetext-full");
     const short = [...pz.querySelectorAll(".fc-xw-cluetext-short")].every(s => {
       const full = s.previousElementSibling;
@@ -6327,7 +6344,7 @@ async function main() {
     window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
     const kept = field().value === "みず";
     const puzzle = xw.state.puzzle;
-    document.getElementById("fcXwNew").click();
+    document.getElementById("fcXwNewMenu").click();
     const blank = field().value === "";
     xw.state.puzzle = puzzle;
     window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
