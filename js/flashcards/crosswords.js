@@ -990,6 +990,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // Every finished Match / Listening game goes to the Dashboard's log.
   function recordRun(run) {
+    // A game finished or ended is no longer one to resume.
+    if (run && isGame(run.mode)) writeSaved(run.mode, null);
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     return runs ? runs.record(run) : null;
   }
@@ -1098,12 +1100,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // a game shows how far along I am; the finish card lists each ✓ / ✕.
   var PROG_HTML = '<div class="fc-mt-prog" id="fcGameProg" role="progressbar" aria-label="Progress" aria-valuemin="0"></div>';
   function progressLine(rounds) {
-    var at = 0, total = rounds.reduce(function (sum, n) { return sum + n; }, 0);
+    var at = 0, total = rounds.reduce(function (sum, n) { return sum + n; }, 0), marks = [];
     function el() { return document.getElementById("fcGameProg"); }
     return {
+      // What's marked so far (true right, false missed), for a saved game;
+      // replay() draws it back.
+      list: function () { return marks.slice(); },
+      replay: function (list) { var self = this; (list || []).forEach(function (m) { self.mark(m); }); },
       reset: function () {
         var box = el();
-        at = 0;
+        at = 0; marks = [];
         if (!box) return;
         // Past 30 the gaps close, so a long game is still one bar.
         box.classList.toggle("fc-mt-prog-dense", total > 30);
@@ -1117,6 +1123,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       },
       mark: function (right) {
         var box = el(), seg = box && box.querySelectorAll(".fc-mt-seg")[at];
+        marks.push(!!right);
         if (!seg) return;
         at++;
         seg.classList.add(right ? "fc-done-seg-right" : "fc-done-seg-missed");
@@ -1205,12 +1212,75 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var activeGame = null;
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && activeGame && activeGame.pause) activeGame.pause();
+    if (document.hidden) saveGame();
   });
+  window.addEventListener("pagehide", function () { saveGame(); });
   // So does going to Vocabulary, Kanji or another page: Practice stays in
   // the page, hidden, and the clock would otherwise run on.
   new MutationObserver(function () {
-    if (document.body.dataset.activePage !== "flashcards" && activeGame && activeGame.pause) activeGame.pause();
+    if (document.body.dataset.activePage !== "flashcards" && activeGame && activeGame.pause) { activeGame.pause(); saveGame(); }
   }).observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
+
+  // A game left part-way -- the app closed, another page, ‹ back to the
+  // setup -- is kept on this device, one per game (never synced: it's a
+  // moment, not a record): its settings, its words and how far I got, at
+  // the last question (Match: the start of the round I was in). The setup
+  // screen then offers Resume beside New game; finishing or ending it, or
+  // starting a new one, lets it go.
+  var SAVED_KEY = "raume-games-saved";
+  function savedAll() {
+    try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function savedGame(mode) {
+    var g = savedAll()[mode];
+    return g && g.v === 1 && g.puzzle && g.progress ? g : null;
+  }
+  // A kept game's progress, handed once to the game being drawn.
+  function takeSaved() {
+    var saved = state.savedProgress || null;
+    state.savedProgress = null;
+    return saved;
+  }
+  // A kept puzzle comes back from JSON as copies: what a game matches by
+  // sameness (Listening's answer among its choices, Word chain's first
+  // word in the dictionary) is linked up again.
+  function relinkSaved(mode, p) {
+    if (mode === "listening") p.questions.forEach(function (q) { q.word = q.choices.filter(function (c) { return c.id === q.word.id; })[0] || q.word; });
+    if (mode === "wordchain" && p.start) p.start = chainDictionary().byId[p.start.id] || p.start;
+    return p;
+  }
+  function resumeSaved() {
+    var g = savedGame(state.mode);
+    if (!g) return;
+    SETUP_FIELDS.forEach(function (f) { if (f in g.settings) state[f] = g.settings[f]; });
+    saveSetup();
+    generate();
+    state.puzzle = relinkSaved(state.mode, g.puzzle);
+    state.savedProgress = g.progress;
+    state.started = true;
+    rerender();
+  }
+  function writeSaved(mode, entry) {
+    var all = savedAll();
+    if (entry) all[mode] = entry; else if (all[mode]) delete all[mode]; else return;
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(all)); } catch (e) { /* full or blocked: nothing kept */ }
+  }
+  // The game on screen, as it stands; nothing answered yet (or done) clears
+  // what was kept for it.
+  function saveGame() {
+    var g = activeGame;
+    if (!g || !g.snapshot || !g.mode) return;
+    var progress = g.snapshot();
+    writeSaved(g.mode, progress ? { v: 1, at: Date.now(), settings: g.settings, puzzle: g.puzzle, progress: progress } : null);
+  }
+  // The api a game hands back, with what saving it needs.
+  function gameApi(api, mode, p) {
+    var settings = {};
+    SETUP_FIELDS.forEach(function (f) { settings[f] = state[f]; });
+    api.mode = mode; api.puzzle = p; api.settings = settings;
+    activeGame = api;
+    return api;
+  }
 
   // Listening and Sentences share one frame around
   // their questions: a clock that leaves out the time on the pause card,
@@ -1268,18 +1338,21 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       countEl.classList.add("fc-ws-count-done");
       return ms();
     };
-    sh.restart = function () {
+    // `saved`: a kept game's progress (o.snapshot()'s), its time banked.
+    sh.restart = function (saved) {
       sh.game++;
       hidePauseCard(boardEl);
-      startedAt = Date.now(); pausedMs = 0; pausedAt = null; waiting = null; sh.done = false;
+      startedAt = Date.now() - (saved && saved.ms || 0); pausedMs = 0; pausedAt = null; waiting = null; sh.done = false;
       pauseButton(true);
       countEl.classList.remove("fc-ws-count-done");
-      o.reset();
+      o.reset(saved && saved.ms != null ? saved : null);
     };
-    sh.api = function () {
-      var api = { restart: sh.restart, pause: sh.pause };
-      activeGame = api;
-      return api;
+    sh.api = function (p) {
+      return gameApi({ restart: function () { sh.restart(); }, pause: sh.pause, snapshot: function () {
+        var snap = sh.done ? null : o.snapshot();
+        if (snap) snap.ms = ms();
+        return snap;
+      } }, o.mode, p);
     };
     return sh;
   }
@@ -1313,11 +1386,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         { duration: MATCH_JOIN_MS - MATCH_JOIN_DELAY, delay: MATCH_JOIN_DELAY, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
     });
   }
-  function wireMatch(boardEl, clockEl, p, romajiMode) {
+  function wireMatch(boardEl, clockEl, p, romajiMode, saved) {
     // The clock only runs while I play: `acc` holds the time banked
     // before the last stop, `runAt` when it last started (null = stopped
     // -- before the first tap, during a round break, paused, finished).
     var round, acc, runAt, started, penalty, misses, roundMisses, selected, left, game = 0, splits, pb, missedIds, phase;
+    // Where the round on screen began, for a kept game: it comes back at
+    // that round's start, its time and misses as they were then.
+    var roundStart = null;
     var splitEl = document.getElementById("fcMtSplit");
     var prog = progressLine(p.rounds.map(function (words) { return words.length; }));
     function showSplit(i, at) {
@@ -1359,6 +1435,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     function renderRound() {
       var words = p.rounds[round];
+      roundStart = { round: round, acc: acc, penalty: penalty, misses: misses, missedIds: Object.assign({}, missedIds),
+        splits: splits.slice(), marks: prog.list() };
       var order = words.map(function (w, i) { return i; });
       left = words.length;
       selected = null;
@@ -1512,22 +1590,35 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
     });
     // Same words, reshuffled, clock back to zero.
-    function restart() {
+    // `from`: a kept game -- its round from the top, the clock where that
+    // round began (it runs again at my first tap).
+    function restart(from) {
       stopMatchTimer();
       game++;
       hidePauseCard(boardEl);
       round = 0; acc = 0; runAt = null; started = false; penalty = 0; misses = 0; splits = []; missedIds = {};
       pb = bestSplits(matchBestKey(p), p.rounds.length);
       prog.reset();
+      if (from) {
+        round = from.round; acc = from.acc; penalty = from.penalty; misses = from.misses;
+        missedIds = from.missedIds || {}; splits = from.splits || [];
+        prog.replay(from.marks);
+      }
       if (splitEl) splitEl.hidden = true;
-      clockEl.textContent = formatClock(0);
+      clockEl.textContent = formatClock(elapsed());
       clockEl.classList.remove("fc-ws-count-done");
       renderRound();
     }
-    restart();
-    var api = { restart: restart, pause: pause };
-    activeGame = api;
-    return api;
+    restart(saved);
+    return gameApi({ restart: function () { restart(); }, pause: pause, snapshot: function () {
+      if (phase === "done" || !roundStart || (!roundStart.round && !started)) return null;
+      // On a break the next round is where it carries on.
+      if (phase === "break" || phase === "between") {
+        if (round + 1 >= p.rounds.length) return null;
+        return { round: round + 1, acc: acc, penalty: penalty, misses: misses, missedIds: Object.assign({}, missedIds), splits: splits.slice(), marks: prog.list() };
+      }
+      return roundStart;
+    } }, "match", p);
   }
 
   // -----------------------------------------------------------------------
@@ -1590,7 +1681,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     cell.setAttribute("aria-expanded", String(shown));
     cell.setAttribute("aria-label", cell.getAttribute("aria-label").replace(/, (show|hide) its romaji$/, shown ? ", hide its romaji" : ", show its romaji"));
   });
-  function wireListening(boardEl, countEl, p) {
+  function wireListening(boardEl, countEl, p, saved) {
     var at, score, missed, played, prog = progressLine([p.questions.length]);
     function count() { setCount(countEl, Math.min(at + 1, p.questions.length), p.questions.length); }
     function renderQuestion() {
@@ -1685,17 +1776,30 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var say = e.target.closest(".fc-ls-say");
       if (say) speakWord(missed[+say.dataset.m]);
     });
-    // Same words, same questions, from the top.
-    function reset() {
+    // Same words, same questions, from the top -- or from where a kept
+    // game stopped.
+    function reset(saved) {
       at = 0; score = 0; missed = []; played = false;
       prog.reset();
+      if (saved) {
+        at = saved.at; score = saved.score;
+        missed = saved.missed.map(function (i) { return p.questions[i].word; });
+        prog.replay(saved.marks);
+      }
       renderQuestion();
     }
-    var sh = quizShell(boardEl, countEl, { mode: "listening", total: p.questions.length, unit: "word", verb: "answered", againId: "fcLsAgain",
+    // Kept at the next question: one answered counts as done.
+    function snapshot() {
+      var done = at + (boardEl.querySelector(".fc-ls-choice[data-done]") ? 1 : 0);
+      if (!done || done >= p.questions.length) return null;
+      return { at: done, score: score, marks: prog.list(),
+        missed: missed.map(function (w) { return p.questions.map(function (q) { return q.word; }).indexOf(w); }) };
+    }
+    var sh = quizShell(boardEl, countEl, { mode: "listening", snapshot: snapshot, total: p.questions.length, unit: "word", verb: "answered", againId: "fcLsAgain",
       setup: function () { return setupKey(p.questions.length); }, at: function () { return at; }, score: function () { return score; },
       answered: function () { return at + (boardEl.querySelector(".fc-ls-choice[data-done]") ? 1 : 0); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
-    sh.restart();
-    return sh.api();
+    sh.restart(saved);
+    return sh.api(p);
   }
 
   // -----------------------------------------------------------------------
@@ -1973,7 +2077,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return '<span class="fc-sb-whole jpword" lang="ja">' + phraseWrap(rubyHtml(phrased(s))) + "</span>" +
       (bare ? "" : '<span class="fc-sb-romaji">' + esc(s.romaji) + "</span>");
   }
-  function wireSentences(boardEl, countEl, p) {
+  function wireSentences(boardEl, countEl, p, saved) {
     // `queue`: the questions still to go -- a missed sentence goes back on
     // the end, once. `placed`: the bank indexes on the line, in order.
     var queue, at, score, missed, retried, placed, locked;
@@ -2450,16 +2554,33 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         }));
       bindDoneActions("fcSbAgain");
     }
-    function reset() {
+    function reset(saved) {
       queue = p.questions.slice(); at = 0; score = 0; missed = []; retried = {};
       prog.reset();
+      if (saved) {
+        queue = saved.queue.map(function (i) { return p.questions[i]; });
+        at = saved.at; score = saved.score;
+        missed = saved.missed.map(function (i) { return p.questions[i].word; });
+        saved.retried.forEach(function (i) { retried[p.questions[i].word.id] = true; });
+        prog.replay(saved.marks);
+      }
       render();
     }
-    var sh = quizShell(boardEl, countEl, { mode: "sentences", total: total, unit: "sentence", verb: "finished", againId: "fcSbAgain",
+    // Kept at the next sentence: an answered one is done (a miss already
+    // queued at the end).
+    function snapshot() {
+      var rest = locked ? queue.slice(1) : queue, idx = function (cur) { return p.questions.indexOf(cur); };
+      var words = p.questions.map(function (cur) { return cur.word; });
+      if (!rest.length || (!at && !locked)) return null;
+      return { queue: rest.map(idx), at: at + (locked ? 1 : 0), score: score, marks: prog.list(),
+        missed: missed.map(function (w) { return words.indexOf(w); }),
+        retried: p.questions.map(function (cur, i) { return retried[cur.word.id] ? i : -1; }).filter(function (i) { return i >= 0; }) };
+    }
+    var sh = quizShell(boardEl, countEl, { mode: "sentences", snapshot: snapshot, total: total, unit: "sentence", verb: "finished", againId: "fcSbAgain",
       setup: setup, at: function () { return at; }, score: function () { return score; },
       answered: function () { return Math.min(at + (locked ? 1 : 0), total); }, missedIds: function () { return missed.map(function (w) { return w.id; }); }, reset: reset });
-    sh.restart();
-    return sh.api();
+    sh.restart(saved);
+    return sh.api(p);
   }
 
   // A table's name (my own, if I renamed it) and category.
@@ -2627,7 +2748,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
   }
   var WC_RULES = "A particle (は, から) is not a word here. A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
-  function wireTypedChain(boardEl, countEl, p) {
+  function wireTypedChain(boardEl, countEl, p, saved) {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
     var at, trail, used, score, missed, help, linkMissed, hinted, game = 0, startedAt, pausedMs, pausedAt, done, locked;
     var total = p.links, prog = progressLine([total]);
@@ -2636,7 +2757,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function count() { setCount(countEl, Math.min(at + 1, total), total); }
     function render() {
       boardEl.innerHTML =
-        '<div class="fc-wc-trail" aria-label="The chain so far">' + chainChipHtml(trail[0], true, false) + "</div>" +
+        '<div class="fc-wc-trail" aria-label="The chain so far">' + trail.map(function (w, i) { return chainChipHtml(w, !i, false); }).join("") + "</div>" +
         '<div class="fc-ls-card fc-ss-card fc-wc-need">' +
         '<button type="button" class="fc-wc-info" aria-label="Word chain rules" aria-expanded="false">' + INFO_ICON + "</button>" +
         '<p class="fc-xw-tip-pop fc-wc-rules" role="note" hidden>' + WC_RULES + "</p>" +
@@ -2900,22 +3021,34 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         doneActionsHtml("fcWcAgain") + "</div>";
       bindDoneActions("fcWcAgain");
     }
-    // The same first word, from the top.
-    function restart() {
+    // The same first word, from the top -- or, for a kept game, its chain
+    // so far (`from`).
+    function restart(from) {
       game++;
       hidePauseCard(boardEl);
       at = 0; trail = [p.start]; used = {}; used[p.start.key] = true; score = 0; missed = []; help = 0;
       linkMissed = false; hinted = null; hintStep = 0; hintHtml = ""; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
       prog.reset();
+      if (from) {
+        trail = from.trail.map(function (id) { return d.byId[id]; }).filter(Boolean);
+        if (trail[0] !== p.start) trail = [p.start];
+        trail.forEach(function (w) { used[w.key] = true; });
+        at = trail.length - 1; score = from.score; help = from.help;
+        missed = from.missed.map(function (id) { return d.byId[id]; }).filter(Boolean);
+        startedAt = Date.now() - from.ms;
+        prog.replay(from.marks);
+      }
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
       countEl.classList.remove("fc-ws-count-done");
       render();
     }
-    restart();
-    var api = { restart: restart, pause: pause, hint: hint, skip: skip };
-    activeGame = api;
-    return api;
+    restart(saved);
+    return gameApi({ restart: function () { restart(); }, pause: pause, hint: hint, skip: skip, snapshot: function () {
+      if (done || locked || !at) return null;
+      return { trail: trail.map(function (w) { return w.id; }), missed: missed.map(function (w) { return w.id; }), score: score, help: help,
+        marks: prog.list(), ms: (pausedAt || Date.now()) - startedAt - pausedMs };
+    } }, "wordchain", p);
   }
 
   // -----------------------------------------------------------------------
@@ -3356,8 +3489,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           '<span class="fc-gs-opt-tx">' + esc(Array.isArray(o) ? o[1] : String(o)) + "</span>" + CHECK_ICON + "</button>";
       }).join("") + "</div>";
   }
+  // The kept game in one grey line: how far it got and when.
+  function savedLine(g) {
+    var pr = g.progress, n = (pr.marks || []).length, right = (pr.marks || []).filter(Boolean).length;
+    var when = new Date(g.at), today = new Date().toDateString() === when.toDateString();
+    var time = when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return "Unfinished game from " + (today ? time : when.toLocaleDateString([], { day: "numeric", month: "short" }) + ", " + time) +
+      " · " + right + " of " + n + " right so far";
+  }
   function setupHtml() {
     var games = state.kind === "games";
+    var saved = games ? savedGame(state.mode) : null;
     var short = state.poolCount < MIN_WORDS;
     var why = state.source === "table" && !state.tables.length ? "Choose a table to play with."
       : "This needs at least " + MIN_WORDS + " usable words" + (state.poolCount ? " — these have " + state.poolCount : "") +
@@ -3408,7 +3550,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
-      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button></div>" +
+      '<div class="fc-gs-go">' + (saved
+        ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart" data-resume aria-describedby="fcGsSaved">Resume</button>' +
+          '<button type="button" class="done-btn fc-gs-new" id="fcGsNew"' + (short ? " disabled" : "") + ">New game</button>"
+        : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button>") + "</div>" +
+      (saved ? '<p class="set-foot fc-gs-saved" id="fcGsSaved">' + esc(savedLine(saved)) + "</p>" : "") +
       '<div class="help-card set-card fc-gs-more">' +
       '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsHowto" aria-haspopup="dialog"><span class="set-label">How to play</span>' + ROW_CHEVRON + "</button>" +
       '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsStats"><span class="set-label">Stats</span>' + ROW_CHEVRON + "</button></div>" +
@@ -3437,15 +3583,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (wsWrite) wsWrite.addEventListener("change", function () { state.wsWrite = wsWrite.checked; saveSetup(); });
     var wsFurigana = document.getElementById("fcGsWsFurigana");
     if (wsFurigana) wsFurigana.addEventListener("change", function () { state.wsFurigana = wsFurigana.checked; saveSetup(); });
-    document.getElementById("fcGsStart").addEventListener("click", function () {
+    // Start, or with a kept game Resume -- New game then lets the kept one
+    // go and starts afresh.
+    var resume = !!document.querySelector(".fc-gs-start[data-resume]");
+    function start() {
       state.started = true;
       generate();
       rerender();
-    });
+    }
+    document.getElementById("fcGsStart").addEventListener("click", resume ? resumeSaved : start);
+    var fresh = document.getElementById("fcGsNew");
+    if (fresh) fresh.addEventListener("click", function () { writeSaved(state.mode, null); start(); });
     document.getElementById("fcGsStats").addEventListener("click", openStats);
     document.getElementById("fcGsHowto").addEventListener("click", openHowTo);
   }
   function backToSetup() {
+    saveGame();
     state.started = false;
     stopMatchTimer();
     activeGame = null;
@@ -4351,7 +4504,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var kind = state === states.games ? "games" : "puzzles";
     var staying = nextTab === (kind === "games" ? "games" : "crosswords");
     if (staying && own) return;
-    if (!staying && activeGame && activeGame.pause) activeGame.pause();
+    if (!staying && activeGame && activeGame.pause) { activeGame.pause(); saveGame(); }
     var focused = staying && panel.contains(document.activeElement) ? document.activeElement : null;
     keptPanels[kind] = { panel: panel, puzzle: state.puzzle, game: activeGame, focused: focused };
   }
@@ -4436,7 +4589,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         bindMenu(panel, { reset: rerender });
         return;
       }
-      var listen = wireListening(board, document.getElementById("fcLsCount"), p);
+      var listen = wireListening(board, document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", listen.pause);
       bindMenu(panel, { reset: listen.restart });
       return;
@@ -4445,7 +4598,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-wc"></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
-      var chain = wireTypedChain(panel.querySelector(".fc-wc"), document.getElementById("fcLsCount"), p);
+      var chain = wireTypedChain(panel.querySelector(".fc-wc"), document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", chain.pause);
       bindMenu(panel, { reset: chain.restart, skip: chain.skip });
       return;
@@ -4454,7 +4607,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-sb"></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
-      var build = wireSentences(panel.querySelector(".fc-sb"), document.getElementById("fcLsCount"), p);
+      var build = wireSentences(panel.querySelector(".fc-sb"), document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", build.pause);
       bindMenu(panel, { reset: build.restart });
       return;
@@ -4463,7 +4616,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-mt-game"><div class="fc-mt"></div></div>';
       bindControls(panel);
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
-      var game = wireMatch(panel.querySelector(".fc-mt"), document.getElementById("fcMtClock"), p, romajiMode);
+      var game = wireMatch(panel.querySelector(".fc-mt"), document.getElementById("fcMtClock"), p, romajiMode, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", game.pause);
       bindMenu(panel, { reset: game.restart });
       return;

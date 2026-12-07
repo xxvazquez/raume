@@ -653,6 +653,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   tap the word, so I read the kana first.
 - On a keyboard, arrows move, Enter or Space picks and 1–4 picks a choice.
 - Switching tab pauses a game; coming back finds it where I left it.
+- A game left part-way (‹ back, another page, the app closed) is kept on this
+  device: its setup offers **Resume** beside **New game**, with how far I got.
 
 <details>
 <summary><b>Match</b></summary>

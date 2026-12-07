@@ -8114,7 +8114,11 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why, .fc-gs-count { margin-top: 8px; }
-.fc-gs-go { display: flex; margin: 24px 0; }
+.fc-gs-go { display: flex; align-items: center; gap: 8px; margin: 24px 0; }
+/* A kept game (crosswords.js savedGame): Resume, New game beside it, and
+   one grey line under them saying how far it got. */
+.fc-gs-go:has(+ .fc-gs-saved) { margin-bottom: 6px; }
+.fc-gs-saved { margin: 0 0 24px; }
 .fc-gs-start:disabled { opacity: .4; cursor: default; }
 .fc-xw-title-back { flex: none; margin-left: -5px; color: var(--section-strong); }
 .fc-xw-actions, .fc-xw-current { max-width: none; }

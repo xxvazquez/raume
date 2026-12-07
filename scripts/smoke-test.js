@@ -6787,6 +6787,19 @@ async function main() {
   document.querySelector("#fcPanelGames .fc-ls-next").click();
   check("Next moves on and says the next word, the counter's number rolling up", lsCount() === "2 / " + lsQ().length && spoken[spoken.length - 1] === lsQ()[1].word.speak
     && !!document.querySelector("#fcLsCount .fc-fb-roll"));
+  {
+    const ids = lsQ().map(q => q.word.id).join();
+    xwSetup();
+    const kept = JSON.parse(window.localStorage.getItem("raume-games-saved") || "{}").listening;
+    check("‹ back keeps the unfinished game on this device: the setup offers Resume beside New game, and one grey line says how far it got",
+      !!kept && kept.progress.marks.length === 1 && !!xwPanel().querySelector("#fcGsStart[data-resume]") && !!xwPanel().querySelector("#fcGsNew")
+      && /^Unfinished game from .+ · 0 of 1 right so far$/.test(xwPanel().querySelector("#fcGsSaved").textContent));
+    xwStart();
+    check("Resume picks up at the same question with the same words, the first segment still apricot",
+      lsCount() === "2 / " + lsQ().length && lsQ().map(q => q.word.id).join() === ids
+      && document.querySelector("#fcGameProg .fc-mt-seg").classList.contains("fc-done-seg-missed")
+      && lsQ()[1].choices.includes(lsQ()[1].word));
+  }
   await fastGamePauses(window, async () => { for (let i = 1; i < lsQ().length; i++) {
     const q = lsQ()[i];
     lsChoices()[q.choices.indexOf(q.word)].click();
@@ -7217,6 +7230,14 @@ async function main() {
       && !!chips[1].querySelector("ruby rt.furigana") && chips[1].querySelector(".fc-wc-chip-en").textContent === wcNext.clue
       && !wcEl(".fc-wc-en") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
       && document.getElementById("fcLsCount").textContent === "2 / 3" && wcEl(".fc-wc-field").value === "";
+  })());
+  check("Word chain left by ‹ back resumes with the whole trail, the same last kana and the count", (() => {
+    xwSetup();
+    const offered = !!xwPanel().querySelector("#fcGsStart[data-resume]");
+    xwStart();
+    const chips = document.querySelectorAll("#fcPanelGames .fc-wc-chip");
+    return offered && chips.length === 2 && wcWritten(chips[1].querySelector(".fc-wc-chip-w")) === wcNext.written
+      && wcEl(".fc-wc-kana").textContent === wcNext.tail && document.getElementById("fcLsCount").textContent === "2 / 3";
   })());
   check("Hint sits beside the field (not in the toolbar): the first meaning of a word that would work, its other meanings and note when the row has them, then the word itself; a capital H in the field is Hint too; a wrong try keeps it", (() => {
     const placed = !!wcEl(".fc-wc-entry #fcXwHint") && !document.querySelector("#fcPanelGames .fc-xw-actions #fcXwHint");

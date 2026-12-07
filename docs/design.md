@@ -1769,7 +1769,9 @@ row of small white rounded buttons, and never as big as the action.
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
-no two styles in a tab share one;
+no two styles in a tab share one; a game left part-way turns **Start** into
+**Resume**, the quiet **New game** beside it and one grey line under them
+("Unfinished game from 19:43 · 3 of 5 right so far");
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
 screen -- a focus mode like a review: the masthead, the Practice title bar and
 tabs and the phone's tab bar hide while `#fcXwBack` is on screen (`:has()`, no
