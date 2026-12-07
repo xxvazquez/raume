@@ -195,21 +195,26 @@ window.RaumeStudy.flashcards.views = (function () {
   // browser can show one. A per-device choice, so it isn't one of the
   // synced settings.
   // Study directions as iOS Settings would put them: grouped by what the
-  // card shows, one line per row named for what I do, a switch. What needs
-  // saying waits behind its group's ⓘ, once. [header, [[direction, name]], ⓘ]
+  // card shows, one line per row named for what I do, a switch, and one
+  // word (水, water) worked through every card as a grey example, so a row
+  // says at a glance what it asks. What needs saying waits behind its
+  // group's ⓘ, once. [header, [[direction, name, shown, answer]], ⓘ]
+  var MIZU = "<ruby>水<rt>みず</rt></ruby>", NOMU = "<ruby>飲<rt>の</rt></ruby>む";
   var DIRECTION_GROUPS = [
-    ["Japanese word", [["jp-en", "Meaning"], ["jp-ro", "Reading"]],
+    ["Shown the Japanese", [["jp-en", "Meaning", MIZU, "water"], ["jp-ro", "Reading", MIZU, "mizu"]],
       "Study now only deals the cards switched on here. Switching one off keeps its cards and progress."],
-    ["Romaji", [["ro-en", "Meaning"]], ""],
-    ["English meaning", [["en-ro", "Say it in romaji"], ["en-wr", "Write it in kana"], ["en-wk", "Write it in kanji"]],
+    ["Shown the romaji", [["ro-en", "Meaning", "mizu", "water"]], ""],
+    ["Shown the English", [["en-ro", "Say it in romaji", "water", "mizu"], ["en-wr", "Write it in kana", "water", "みず"], ["en-wk", "Write it in kanji", "water", MIZU]],
       "Write it in kana and Write it in kanji are drawn by hand on a pad, stroke by stroke. Only words with stroke data for every character."],
-    ["Verbs", [["jp-vf", "Polite forms"], ["jp-vn", "Plain forms"]],
-      "One card per verb, a different form each review, typed in romaji. Polite: たべません, たべました, たべて. Plain: たべない, たべた."]
+    ["Shown a verb", [["jp-vf", "Polite forms", NOMU, "nomimasu"], ["jp-vn", "Plain forms", NOMU, "nomanai"]],
+      "One card per verb, a different form each review, typed in romaji. Polite: 〜ません, 〜ました, 〜ませんでした, て-form. Plain: 〜ない, 〜た, 〜なかった."]
   ];
   function directionRowHtml(r, s) {
     var d = r[0];
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
+    var answer = d === "en-ro" && store.answerInKana() ? "みず" : r[3];
     return '<label class="set-row set-dir"><span class="set-label">' + esc(r[1]) + "</span>" +
+      '<span class="set-value set-ex"><span>' + r[2] + '</span><span class="set-ex-arrow">→</span><span>' + answer + "</span></span>" +
       '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
   }
   // Settings is one short screen, as iOS Settings is: a row per kind of

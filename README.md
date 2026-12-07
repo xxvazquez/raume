@@ -348,7 +348,8 @@ join my flashcards; **Hide row** keeps one out.
   | The English     | **Say it in romaji**, **Write it in kana**, **Write it in kanji** |
   | A verb (opt-in) | **Polite forms** (〜ません, 〜ました, 〜ませんでした, て-form), **Plain forms** (〜ない, 〜た, 〜なかった) |
 
-- Settings groups them by what the card shows, one switch each. The
+- Settings groups them by what the card shows, one switch each, and
+  every row shows one example (水 → water) of what it asks. The
   handwritten two and verb forms are off until I turn them on. In a review
   the field's placeholder says what to type, and a written card says
   **Write it in kana** or **in kanji** above the pad.

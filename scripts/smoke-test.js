@@ -7510,8 +7510,9 @@ async function main() {
   fcOpenPushed("settings");
   check("Settings card titles are sentence case, like the Help tab's", (() => {
     const titles = [...document.querySelectorAll("#fcPanelSettings .help-head")].map(h => h.textContent.trim());
-    // no title has a Title-Cased second word (acronyms like FSRS are fine)
-    return titles.length >= 3 && titles.every(t => !/ [A-Z][a-z]/.test(t));
+    // no title has a Title-Cased second word (acronyms like FSRS and the
+    // languages' names are fine)
+    return titles.length >= 3 && titles.every(t => !/ (?!English|Japanese)[A-Z][a-z]/.test(t));
   })());
   check("Settings is one short screen: Study (Card types, Answers), Scheduling (Word cards, Kana cards) and App, each row with its value pushing its own screen", (() => {
     const top = document.querySelector('#fcPanelSettings [data-settings-screen="settings"]');
@@ -7563,12 +7564,13 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 8 studyable directions are offered as a setting", dirChecks.length === 8);
-  check("Study directions read as iOS Settings: four groups by what the card shows, each row one line -- its name and a switch, no arrows, no subtitle", (() => {
+  check("Study directions read as iOS Settings: four groups by what the card shows, each row one line -- its name, one worked example (水 → water) and a switch", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
-    return ["Japanese word", "Romaji", "English meaning", "Verbs"].every((h, i) => heads[i] === h) && heads[4] !== "Pictures"
-      && rows.length === 8 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))
-      && !/→/.test(rows.map(r => r.textContent).join(""));
+    const ex = d => { const r = rows.find(x => x.querySelector('[data-direction="' + d + '"]')); return r && r.querySelector(".set-ex").textContent; };
+    return ["Shown the Japanese", "Shown the romaji", "Shown the English", "Shown a verb"].every((h, i) => heads[i] === h) && heads[4] !== "Pictures"
+      && rows.length === 8 && rows.every(r => r.children.length === 3 && r.querySelector(".set-ex ruby, .set-ex") && r.querySelector("input.set-switch.fc-dir-checkbox"))
+      && ex("jp-en") === "水みず→water" && ex("ro-en") === "mizu→water" && ex("en-wk") === "water→水みず" && ex("jp-vf") === "飲のむ→nomimasu";
   })());
   check("the four typed ones are on by default, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
