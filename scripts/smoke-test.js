@@ -6355,7 +6355,21 @@ async function main() {
       && document.querySelector("#fcPanelCrosswords .fc-xw-print-title").textContent === "Word search"
       && document.querySelectorAll("#fcPanelCrosswords [style]").length === 0;
   })());
-  check("each word search word has a reading field (no notes pad), kept across a re-render of the same puzzle and blank with a new one", (() => {
+  check("a word search is the English alone by default -- no field to write the Japanese, no notes pad; setup's Write the Japanese first switch, off, brings the fields", (() => {
+    if (document.querySelector("#fcPanelCrosswords .fc-ws-note") || document.getElementById("fcXwNotes") || xw.state.wsWrite) return false;
+    const puzzle = xw.state.puzzle;
+    xwSetup();
+    const sw = xwPanel().querySelector("#fcGsWsWrite");
+    if (!sw || sw.checked || !sw.closest(".set-row") || !/Write the Japanese first/.test(sw.closest(".set-row").textContent)) return false;
+    sw.checked = true;
+    sw.dispatchEvent(new window.Event("change", { bubbles: true }));
+    xwStart();
+    xw.state.puzzle = puzzle;
+    window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
+    return xw.state.wsWrite && /"wsWrite":true/.test(window.localStorage.getItem("raume-games-setup") || "")
+      && document.querySelectorAll("#fcPanelCrosswords .fc-ws-note").length === puzzle.placements.length;
+  })());
+  check("with it on, each word has its field, kept across a re-render of the same puzzle and blank with a new one", (() => {
     const field = () => document.querySelector('#fcPanelCrosswords .fc-ws-list li[data-i="0"] .fc-ws-note');
     if (document.getElementById("fcXwNotes") || !field()
       || document.querySelectorAll("#fcPanelCrosswords .fc-ws-note").length !== xw.state.puzzle.placements.length) return false;

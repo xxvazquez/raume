@@ -595,6 +595,7 @@ Clues that give the answer away are left out. Nothing is scheduled.
 | **Script**     | *Romaji* (*koohii*), *Japanese* (furigana over kanji; not in Crossword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Hiragana*. A word is never forced into a script it isn't written in |
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100)                                 |
 | **Layout**     | Crossword only: *Numbered* (clues in a list) or *Arrows* (each clue in a square before its answer) |
+| **Write the Japanese first** | Word search only: a switch, off by default                         |
 
 <details>
 <summary><b>Crossword</b></summary>
@@ -626,8 +627,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
 - Only the English is given; words run in all eight directions, and spare
   squares use the answers' own letters.
 - The words sit under the grid, A–Z, in as many columns as fit (up to three).
-- Beside each English word is a field for the reading I'm hunting for (kana
-  or romaji); it gives way to the answer once found. No **Notes** pad here.
+- With **Write the Japanese first** on, I write each word's Japanese (kana
+  or romaji) in a field beside it before hunting; the answer takes its place
+  once found. No **Notes** pad here.
 - Drag across a word, or tap its first and last letter. **Hint** reveals one.
 - Finding them all counts — unless every word was revealed.
 

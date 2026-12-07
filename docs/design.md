@@ -1840,8 +1840,10 @@ listed under the grid, rows led by the group's arrow, no numbers. Moving
 square to square focuses without the browser's scroll; the page moves only
 to bring a hidden square (and its clue line) back into view.
 
-A **word search**'s list rows carry the app's in-row text field (the one
-my own words are edited in) for the reading I'm hunting for, empty
+A **word search**'s list is the English alone; with setup's **Write the
+Japanese first** switch on (off by default, a switch row under the value
+rows), each row carries the app's in-row text field (the one my own words
+are edited in) for the word I'm hunting for, empty
 (no placeholder), the same width in every row however far the English
 wraps; hidden once the word is found, the answer
 taking its place, so

@@ -606,19 +606,20 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       rows + "</div>";
   }
   var TICK_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>';
-  function wordSearchListHtml(p, notes) {
+  function wordSearchListHtml(p, notes, write) {
     return '<div class="fc-xw-clues fc-ws-list"><div class="fc-xw-cluegroup"><h4 class="fc-xw-cluehead">Find the Japanese for</h4><ol class="fc-xw-cluerows">' +
       p.placements.map(function (pl, i) {
         // A word found in kanji also shows how it's read: 水（みず）.
         var entry = vocabIndex()[pl.id];
         var reading = entry ? String(entry.jpReading || "").replace(/^〜/, "").trim() : "";
         var shown = /[一-龯々]/.test(pl.answer) && reading ? pl.answer + "（" + reading + "）" : pl.answer;
-        // iOS list row: the English leading, then a field for the reading
-        // I'm hunting for (kana or romaji, typed before I look); once found,
-        // the Japanese takes the field's place, a checkmark after it.
-        return '<li data-i="' + i + '"><span class="fc-ws-clue">' + esc(pl.clue) +
-          '</span><input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '"' +
-          ' aria-label="My guess for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' +
+        // iOS list row: the English leading, then (Write the Japanese first)
+        // a field for the word I'm hunting for (kana or romaji, typed before
+        // I look); once found, the Japanese takes the field's place, a
+        // checkmark after it.
+        return '<li data-i="' + i + '"><span class="fc-ws-clue">' + esc(pl.clue) + "</span>" +
+          (write ? '<input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '"' +
+            ' aria-label="My guess for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' : "") +
           '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + esc(shown) + "</span>" +
           '<span class="fc-ws-tick">' + TICK_ICON + "</span></li>";
       }).join("") + "</ol></div></div>";
@@ -2746,7 +2747,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout", "wsWrite"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -2782,6 +2783,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (typeof saved.size === "number" && saved.size > 0) st.size = saved.size;
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
+    st.wsWrite = saved.wsWrite === true;
     st.layout = st.mode === "arroword" || (st.mode !== "crossword" && saved.layout === "arrows") ? "arrows" : "numbered";
     st.size = Math.min(st.size, sizeMax(st.mode));
     return st;
@@ -3199,6 +3201,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (sentences ? "" : '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
         '<span class="set-label">Words from</span><span class="fc-xw-menu-val">' + esc(sourceLabel()) + UPDOWN_ICON + "</span></button>") +
       picks.map(function (p) { return setupPickHtml(p[0], p[1], p[2]); }).join("") +
+      // A word search can ask for each word's Japanese before I hunt for it:
+      // recall first, then the search. Off, the list is the English alone.
+      (state.mode === "wordsearch" ? '<label class="set-row"><span class="set-label">Write the Japanese first</span>' +
+        '<input type="checkbox" switch class="set-switch" id="fcGsWsWrite"' + (state.wsWrite ? " checked" : "") + "></label>" : "") +
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
@@ -3227,6 +3233,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (again) again.focus({ preventScroll: true });
       });
     });
+    var wsWrite = document.getElementById("fcGsWsWrite");
+    if (wsWrite) wsWrite.addEventListener("change", function () { state.wsWrite = wsWrite.checked; saveSetup(); });
     document.getElementById("fcGsStart").addEventListener("click", function () {
       state.started = true;
       generate();
@@ -4263,7 +4271,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (wordsearch
         ? '<div class="fc-xw-puzzle print-target fc-xw-puzzle-ws">' + head +
           '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' + wordSearchGridHtml(p, romajiMode) + "</div></div>" +
-          '<div class="fc-xw-side">' + wordSearchListHtml(p, state.wsNotes) + "</div></div>"
+          '<div class="fc-xw-side">' + wordSearchListHtml(p, state.wsNotes, state.wsWrite) + "</div></div>"
         : '<div class="fc-xw-puzzle fc-xw-play print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + '" data-rows="' + p.rows + '" data-cols="' + p.cols + '">' + head +
           '<div class="fc-xw-main">' + clueLineHtml() +
           '<div class="fc-xw-gridwrap"><div class="fc-xw-grid">' + gridHtml(p, arroword, romajiMode) + "</div></div></div>" +
