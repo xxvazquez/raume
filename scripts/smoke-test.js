@@ -3517,7 +3517,14 @@ async function main() {
       const d = J.jpDate("2026-12-07"), html = page.querySelector(".jr-date-jp").innerHTML;
       const read = iso => J.jpDate(iso).map(x => x.kanji ? x.kanji + "(" + x.reading + ")" : x.text).join("");
       return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
-        && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt>/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby>.*?<\/ruby>/g, ""));
+        && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt[ >]/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby[^>]*>.*?<\/ruby>/g, ""));
+    })());
+    check("the Journal sets furigana as the tables do, a long reading running on over the kana after it (勉強 not 勉 強)", (() => {
+      const box = document.createElement("p");
+      box.innerHTML = J.jpHtml([{ kanji: "勉", reading: "べん" }, { kanji: "強", reading: "きょう" }, { text: "しました" }, { p: "か" }]);
+      const r = box.querySelectorAll(".jpword ruby.rb");
+      return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("rm-x")
+        && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
     })());
     check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
       && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);

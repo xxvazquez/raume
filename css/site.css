@@ -3256,7 +3256,7 @@ body.tpick-open { overflow: hidden; }
 }
 @media (hover: hover) { .section-menu-list .col-menu-item:hover, .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--accent-soft); color: var(--accent-strong); } }
 @media (hover: none) { .section-menu-list .col-menu-item:active, .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
-.section-menu-list .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
+.section-menu-list .menu-item-check { flex: 0 0 14px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
    choice with its count, an empty one greyed; the glyph fills in the tint
    while it narrows the list (Mail, Photos). */
@@ -3485,48 +3485,49 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    own height and given no width of its own, so it can't widen the box.
    Not an absolutely positioned <rt>: WebKit's ruby layout (iOS 27) stopped
    drawing those at all, and every reference table lost its furigana.
-   Practice's games set theirs the same way (crosswords.js rubyHtml); where
+   Practice's games and the Journal set theirs the same way (crosswords.js
+   rubyHtml, journal.js jpHtml); where
    a game's furigana is 10px, --rt-w says so (below). */
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb {
   --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .58em);
   display: inline-grid; line-height: 1;
   margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb rb { grid-area: 1 / 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rb rt.furigana {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rb { grid-area: 1 / 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rt.furigana {
   display: block; grid-area: 1 / 1; align-self: start; width: 0;
   transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-1 { --rt: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-2 { --rt: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-3 { --rt: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-4 { --rt: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-5 { --rt: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-6 { --rt: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-7 { --rt: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-8 { --rt: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-9 { --rt: 9; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-10 { --rt: 10; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-11 { --rt: 11; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rt-12 { --rt: 12; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-1 { --kb: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-2 { --kb: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-3 { --kb: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-4 { --kb: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-5 { --kb: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-6 { --kb: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-7 { --kb: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.kb-8 { --kb: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-0 { --rm: 0; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-1 { --rm: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-2 { --rm: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-3 { --rm: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-4 { --rm: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-5 { --rm: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-6 { --rm: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-7 { --rm: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-8 { --rm: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage) .jpword ruby.rm-x { --rm: 99; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-1 { --rt: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-2 { --rt: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-3 { --rt: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-4 { --rt: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-5 { --rt: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-6 { --rt: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-7 { --rt: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-8 { --rt: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-9 { --rt: 9; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-10 { --rt: 10; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-11 { --rt: 11; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-12 { --rt: 12; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-1 { --kb: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-2 { --kb: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-3 { --kb: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-4 { --kb: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-5 { --kb: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-6 { --kb: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-7 { --kb: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-8 { --kb: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-0 { --rm: 0; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-1 { --rm: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-2 { --rm: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-3 { --rm: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-4 { --rm: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-5 { --rm: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-6 { --rm: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-7 { --rm: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-8 { --rm: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-x { --rm: 99; }
 /* A game line has no tables' tall line-height to float the reading in,
    so each kanji box keeps the reading's height above it, as native ruby
    did: the line grows, and nothing above (a count, the line before) is
