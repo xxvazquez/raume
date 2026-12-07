@@ -578,7 +578,7 @@ and Help.
   decoration: each Dashboard card title leads with the list rows' 28px tile
   (`.fc-title-tile` — Card progress slate, Reviews this week blue, Due next 7
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
-  Missed today and Leeches clay, Words to review green); a stat's small
+  JLPT levels green steps, Missed today and Leeches clay, Words to review green); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
   flame orange, as Health does); a tiled row (`.set-row-tiled`: a setup
   screen's puzzle / game rows, the Dashboard's Stats row) leads with a 28px
@@ -1678,7 +1678,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   sheet built from the confirm sheet's parts (glass group over a solid Done;
   a centred card on a wide window): the medal at 88px, its name 17px
   semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
-- **Highlights** — one tiled 44px row in a white card under a list header,
+- **Highlights** — one tiled 44px row in a white card under a list header
+  (8px above and below its line, so a line wrapped on a phone isn't cramped),
   only for real news (this week's reviews up 15%+ on last week's, ten or
   more in each; else a new best Match pace this week); never "fewer", never
   an empty card;
@@ -1700,7 +1701,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `--fc-state-review` (New → Learning → graduated-to-review). The legend labels
   each, so colour never carries identity alone;
 - **Reviews this week** bars are a mid lavender tint; today's bar is the full
-  deep `--accent-strong` with its count and label the same colour and weight;
+  deep `--accent-strong` with its count and label the same colour and weight,
+  its label "Today" as in Due next 7 days and the Games chart;
 - **Due next 7 days** reuses the Reviews-this-week bar language (same
   lavender tint, deep `--accent-strong` for the first column) with its own
   `.fc-due-*` classes, and pairs beside it; Card progress spans the full width

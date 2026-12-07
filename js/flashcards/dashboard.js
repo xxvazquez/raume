@@ -249,6 +249,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Puzzles": ["teal", '<rect x="3" y="3" width="12" height="12" rx="1.5"/><path d="M3 9h12M9 3v12"/>'],
     "Games": ["purple", '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/>'],
     "Kanji": ["amber", "字"],
+    "JLPT levels": ["green", '<path d="M3 15h4v-4h4V7h4V3"/>'],
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
@@ -1053,7 +1054,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     for (var i = 6; i >= 0; i--) {
       var d = new Date(); d.setDate(d.getDate() - i);
       var key = localDateStr(d);
-      days.push({ date: key, label: d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2), count: counts[key] || 0 });
+      days.push({ date: key, label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2), count: counts[key] || 0 });
     }
     return days;
   }

@@ -7446,6 +7446,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-dash-head { margin: 4px 16px 6px; color: var(--muted); font: 400 var(--fs-small)/1.3 var(--font-ui); }
 .fc-dash-highlight { margin-bottom: 16px; }
 .fc-dash-highlight .set-row { cursor: default; }
+/* A line of news can run to two lines on a phone: room above and below it,
+   as an iOS row gives wrapped text (one line still sits at 44px). */
+.fc-done-news-row { padding-block: 8px; }
 
 /* "Missed today" -- a shortlist of words to revisit. Each row is one unit:
    the Japanese pair (strongest), one "romaji · english" supporting line, and
