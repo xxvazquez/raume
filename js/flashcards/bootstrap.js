@@ -72,7 +72,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // instead of being two more segments. Back returns to whichever of the
   // segments I came from.
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
-  // is pushed too, from its Stats row. Puzzle / Game stats (puzzle-stats.js,
+  // is pushed too, from Stats in its header. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
   // names which. Awards pushes from the Stats screen's Show all. A screen
   // pushed from another pushed screen goes back to it (backTab), as a
@@ -407,7 +407,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       backTab = null;
       render();
     });
-    el.querySelectorAll(".fc-tab, .fc-titlebar-btn").forEach(function (btn) {
+    el.querySelectorAll(".fc-tab, .fc-titlebar-actions .fc-titlebar-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (btn.dataset.tab === activeTab && window.RaumeStudy.shared.scrollToTopFirst()) return;
         activeTab = btn.dataset.tab;

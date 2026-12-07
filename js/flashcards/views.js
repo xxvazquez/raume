@@ -73,7 +73,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">Words each day</span><span class="help-desc">This week’s bars beside last week’s, and the last 30 days as squares: each word once a day.</span></li>' +
       '<li><span class="help-term">Missed today</span><span class="help-desc">Words I missed, most-missed first — tap one to practise it.</span></li>' +
       '<li><span class="help-term">Leeches</span><span class="help-desc">Words forgotten 8+ times after learning. Hide one, or Keep studying it.</span></li>' +
-      '<li><span class="help-term">Stats</span><span class="help-desc">Everything else: my progress, awards and every chart.</span></li>' +
+      '<li><span class="help-term">Stats</span><span class="help-desc">Beside My learning: everything else — my progress, awards and every chart.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Stats</h3>' +
       '<ul class="help-rows help-card">' +

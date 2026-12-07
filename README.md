@@ -493,6 +493,7 @@ Nothing is ever deleted: a hidden word keeps its FSRS state and history, and
 ### Dashboard
 
 My learning, in words rather than cards. A word in two tables counts once.
+**Stats**, beside the title, opens everything else.
 
 | Card                 | Shows                                                                          |
 | -------------------- | ------------------------------------------------------------------------------ |
@@ -505,7 +506,6 @@ My learning, in words rather than cards. A word in two tables counts once.
 | **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
 | **Leeches**          | Only when there are any: words forgotten 8+ times, each with *Hide* or *Keep*  |
-| **Stats ›**          | One row to everything else, with how many words I've mastered                  |
 
 The **Stats** screen:
 

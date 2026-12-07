@@ -4252,7 +4252,7 @@ async function main() {
   // returns to the segment I came from.
   check("the Flashcards sub-tabs are four segments -- Settings and Help moved to the title bar",
     [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games"
-    && [...document.querySelectorAll("#flashcardsPage .fc-titlebar-btn")].map(b => b.textContent).join("|") === "Settings|Help");
+    && [...document.querySelectorAll("#flashcardsPage .fc-titlebar-actions .fc-titlebar-btn")].map(b => b.textContent).join("|") === "Settings|Help");
   document.querySelector('.fc-tab[data-tab="kana"]').click();
   const kanaHash = window.location.hash;
   fcOpenPushed("settings");
@@ -4396,19 +4396,14 @@ async function main() {
   console.log("Flashcards: Dashboard with cards but no review history");
   {
     const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
-    check("the Dashboard is My learning: the word counts, Today's practice, the streak beside the week, the last 30 days, then one Stats row -- no journey, awards or Details", (() => {
-      const row = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
+    check("the Dashboard is My learning: Stats in its header, the word counts, Today's practice, the streak beside the week, the last 30 days -- no Stats row, journey, awards or Details", (() => {
+      const btn = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
       return !!home && home.querySelector(".fc-home-title").textContent === "My learning"
         && !!home.querySelector(".fc-home-today") && !!home.querySelector(".fc-home-split .fc-home-streak") && !!home.querySelector(".fc-home-split .fc-home-chart")
-        && !!home.querySelector(".fc-home-month") && !!row
-        && row.querySelector(".set-label").textContent.trim() === "Stats" && !!row.querySelector(".set-tile") && !!row.querySelector(".fc-xw-row-chev")
-        && /^\d+ (mastered|cards?)$/.test(row.querySelector(".set-value").textContent.trim())
+        && !!home.querySelector(".fc-home-month") && !!btn
+        && btn.closest(".fc-home-head") === home.querySelector(".fc-home-head") && btn.classList.contains("fc-titlebar-btn")
+        && btn.textContent.trim() === "Stats" && !!btn.querySelector("svg") && !dashPanel.querySelector(".fc-dash-links, .set-row-tiled")
         && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview, .fc-rings") && !/Details/.test(dash);
-    })());
-    check("the Stats row's mastered count is the Mastered card's own number", (() => {
-      const v = document.querySelector("#fcDashStats .set-value").textContent.trim();
-      const card = document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")[1].textContent.trim();
-      return /cards?$/.test(v) ? card === "0" : v === card + " mastered";
     })());
     check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1

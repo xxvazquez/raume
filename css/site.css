@@ -1754,8 +1754,8 @@ body.icon-picker-open { overflow: hidden; }
 .notes-toolbar > .notes-filter, .notes-toolbar > .notes-add { flex: none; }
 .notes-toolbar > .jr-menu { flex: none; }
 @media (max-width: 640px) { .notes-toolbar > .notes-search { order: 1; flex-basis: 100%; } }
-.notes-add { display: inline-flex; align-items: center; gap: 4px; }
-.notes-add svg { display: block; }
+.notes-add, .fc-home-stats { display: inline-flex; align-items: center; gap: 4px; }
+.notes-add svg, .fc-home-stats svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
 /* The reader's bar, as Notes': ‹ Notes leading; Quiz (a plain tinted word,
    on a soft capsule of the tint while it's on), the search glyph and ⋯
@@ -6468,9 +6468,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    that pushes the Stats screen -- an iOS Settings row: tile, label, a quiet
    value and a chevron. */
 .fc-dash-today { margin-bottom: 16px; }
-.fc-dash-links { margin-bottom: 16px; }
-.fc-dash-link { color: var(--ink); justify-content: space-between; gap: 12px; width: 100%; }
-.fc-dash-link .set-value { align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .fc-dash-stats > *:last-child, .fc-dash-progress > *:last-child {
   margin-bottom: 0;
 }
@@ -7286,9 +7283,10 @@ A header row (title, a grey line naming the tables, the table pop-up -- a
 white control on the ground, as Tables | Options), then three word counts,
 Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
-.fc-home > .fc-dash-today, .fc-home > .fc-dash-links { margin-bottom: 0; }
+.fc-home > .fc-dash-today { margin-bottom: 0; }
 .fc-home .fc-viz-card { grid-column: auto; min-width: 0; }
 .fc-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fc-home-head > .fc-home-stats { margin-left: auto; flex: none; }
 .fc-home-titles { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
 .cv-table-btn.fc-home-tables { width: auto; max-width: 52%; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }

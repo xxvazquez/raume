@@ -581,7 +581,7 @@ and Help.
   JLPT levels green steps, Missed today and Leeches clay, Words to review green); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
   flame orange, as Health does); a tiled row (`.set-row-tiled`: a setup
-  screen's puzzle / game rows, the Dashboard's Stats row) leads with a 28px
+  screen's puzzle / game rows) leads with a 28px
   `.set-tile`, its hairline inset to the text -- Settings' own rows carry
   none; and each puzzle /
   game style owns a hue on its Stats screen (crossword blue —
@@ -1574,9 +1574,10 @@ separated by inset hairlines (`--row-line`). The five sub-tabs are the shared se
 control (see "Controls library"), full width on a phone. The dashboard has to
 be scannable at a glance, so it holds only My learning (`.fc-home`, below),
 then — only when they have something — Missed today and Leeches
-(`.fc-dash-today`), and one iOS Settings row,
-**Stats ›** (`.fc-dash-links`: blue tile, the words-mastered count as its
-quiet value, a chevron). Everything else lives on the pushed **Stats**
+(`.fc-dash-today`). **Stats** is a plain tint word with the chart glyph in
+the My learning header (`.fc-home-stats`, a `.fc-titlebar-btn` with a 44pt
+hit area), before the tables filter, so it's on screen as soon as the
+Dashboard opens; the cards don't open it. Everything else lives on the pushed **Stats**
 screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
 Puzzles / Games **See stats** push one level deeper, their **‹** reading
 "Stats" and returning there (bootstrap.js `backTab`).

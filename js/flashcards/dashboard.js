@@ -117,13 +117,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       });
     }
   }
-  var STATS_ROW_TILE = ["blue", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'];
+  var STATS_GLYPH = '<path d="M4 15V10M9 15V4M14 15V7.5"/>';
   // The Dashboard is My learning: the chosen tables in words (Learned,
   // Mastered, Still to learn), Today's practice and Continue, the streak
   // beside the words practised each day, the last 30 days -- then only what
   // asks something of me today (words missed today, leeches waiting on
-  // Pause / Keep) and one Stats row to everything else (the journey,
-  // awards, charts and Words to review; renderStats below).
+  // Pause / Keep). Stats in the header leads to everything else (the
+  // journey, awards, charts and Words to review; renderStats below).
   function renderDashboard(panel, stats) {
     stopDashboardPoll();
     if (session) { renderReview(panel); return; }
@@ -140,6 +140,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-home">' +
       '<div class="fc-home-head"><div class="fc-home-titles"><h2 class="fc-home-title">My learning</h2>' +
       '<p class="fc-home-sub">' + esc(scopeLineText(scope)) + "</p></div>" +
+      // Stats sits in the header, on screen as soon as the Dashboard opens.
+      '<button type="button" class="fc-titlebar-btn fc-home-stats" id="fcDashStats">' + glyphHtml(STATS_GLYPH, 16) + "Stats</button>" +
       // Nothing to choose between with one table and one level.
       (tables > 1 || levels > 1 ? scopeButtonHtml(scope) : "") + "</div>" +
       '<div class="fc-home-words">' +
@@ -152,9 +154,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // Nothing missed today, no leeches: no card at all -- an empty card
       // saying so is a row of space for no news.
       (missed || sched.leechWords().length ? '<div class="fc-viz-grid fc-dash-today">' + missed + leechesHtml() + "</div>" : "") +
-      '<div class="help-card set-card fc-dash-links"><button type="button" class="set-row set-action set-row-tiled fc-dash-link" id="fcDashStats">' +
-      '<span class="set-label"><span class="set-tile" data-tile="' + STATS_ROW_TILE[0] + '">' + glyphHtml(STATS_ROW_TILE[1], 16) + "</span>Stats</span>" +
-      '<span class="set-value">' + esc(statsRowValue(stats, words)) + ROW_CHEVRON + "</span></button></div>" +
       "</div>";
     var btn = document.getElementById("fcStudyNow");
     if (btn) btn.addEventListener("click", startSession);
@@ -171,14 +170,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     lastReadyCount = readyToStudy(now).length;
     startDashboardPoll();
   }
-  // The Stats row's quiet value: what I've mastered, a real count -- the
-  // Mastered card's own number (words in the chosen tables), so the two
-  // never disagree.
-  function statsRowValue(stats, words) {
-    return words.mastered ? words.mastered + " mastered" : stats.total + " cards";
-  }
-  var ROW_CHEVRON = window.RaumeStudy.shared.chevron("right", "fc-xw-row-chev");
-  // The Stats screen (pushed from the Dashboard's Stats row): the journey
+  // The Stats screen (pushed from the Dashboard header's Stats): the journey
   // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
   // when there's news, then every chart and card, and Words to review.
   function renderStats(panel) {
