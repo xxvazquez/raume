@@ -1939,6 +1939,22 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-warn { margin: 10px 16px 0; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
 .jr-warn[hidden] { display: none; }
 .jr-hint { margin: 8px 16px 14px; font-size: var(--fs-small); color: var(--muted); }
+.we-save:disabled { opacity: .45; cursor: default; }
+/* Journal › Print: a block built only for paper (journal.js printRange),
+   set as a written note prints -- the logo, the title and dates, then a
+   day's Japanese date as a part heading, each question with its English
+   in grey, and what I wrote under it. */
+.jr-print { display: none; }
+@media print {
+  body.jr-printing #main > :not(.print-lockup, .jr-print) { display: none !important; }
+  body.jr-printing .jr-print { display: block; }
+  .jr-print .rw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .jr-print .rw h2 { margin-bottom: 0; }
+  .jr-print .rw h3 { margin: 16px 0 0; line-height: 1.9; }
+  .jr-print .rw .jr-print-en { display: block; min-height: 0; margin: 0 0 6px; font-size: var(--fs-small); color: var(--muted); }
+  .jr-print .rw .jr-print-ans { margin: 0 0 6px; }
+  .jr-print .rw .jr-print-ans .jr-print-en { margin: 0; }
+}
 .jr-text-row { align-items: flex-start; }
 .jr-text-row .ks-label { padding-top: 1px; }
 .jr-text { resize: none; min-height: 3.2em; line-height: 1.5; }

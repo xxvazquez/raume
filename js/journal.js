@@ -1097,13 +1097,22 @@ window.RaumeStudy.journal = (function () {
       items += '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="' + (i === n) + '" data-jr-count="' + i + '">' +
         '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + i + " question" + (i === 1 ? "" : "s") + "</span></button>";
     }
+    return menuHtml(printItemHtml() + '<p class="notes-menu-head" role="presentation">Questions a day</p>' + items);
+  }
+  function menuHtml(items) {
     return '<div class="section-menu notes-menu jr-menu"><button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Journal options">' + MENU_ICON + "</button>" +
-      '<div class="section-menu-list" role="menu" hidden><p class="notes-menu-head" role="presentation">Questions a day</p>' + items + "</div></div>";
+      '<div class="section-menu-list" role="menu" hidden>' + items + "</div></div>";
+  }
+  // Print…, on today's ⋯ and a past day's: the note menu's own row.
+  var PRINT_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>';
+  function printItemHtml() {
+    return '<button type="button" class="notes-menu-item" role="menuitem" data-jr-print><span class="menu-item-ic" aria-hidden="true">' + PRINT_ICON + '</span><span class="menu-item-tx">Print…</span></button>';
   }
   function pageHtml() {
     var d = dayOf(shownDay);
     if (pushed) {
-      return '<div class="notes-nav"><button type="button" class="fc-back" id="jrBack">' + BACK + "Journal</button></div>" +
+      return '<div class="notes-nav"><button type="button" class="fc-back" id="jrBack">' + BACK + "Journal</button>" +
+        '<div class="notes-tools">' + menuHtml(printItemHtml()) + "</div></div>" +
         '<div class="jr-entry">' + entryHtml(d) + "</div>";
     }
     return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + countHtml() + "</div>" +
@@ -1335,7 +1344,91 @@ window.RaumeStudy.journal = (function () {
     if (t.closest("[data-edit-save]")) { if (editing) saveEdit(); return; }
     if ((el = t.closest("[data-edit]"))) { openEditor(el.dataset.edit); return; }
     if ((el = t.closest("[data-delete]"))) { remove(el.dataset.delete); return; }
+    if (t.closest("[data-print-go]")) { printRange(); return; }
   }
+
+  // ---------------------------------------------------------------------
+  // Print: ⋯ › Print… -- the day on screen, or a run of days (From / To),
+  // on A4 the way a written note prints: the logo, a title over the dates,
+  // then each day with its questions and what I wrote under them.
+  // ---------------------------------------------------------------------
+  var UPDOWN = shared.chevron ? shared.chevron("updown", "fc-xw-updown") : "";
+  function shortDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+  function fullDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""; }
+  function writtenDays(from, to) {
+    var b = load();
+    return Object.keys(b.days).filter(function (k) {
+      return b.days[k].s.length && (!from || (k >= from && k <= to));
+    }).sort();
+  }
+  function printSpan() {
+    var v = function (k) { return sheet.el.querySelector('[data-jr-range="' + k + '"]').value; };
+    var a = v("from"), z = v("to");
+    return a <= z ? [a, z] : [z, a];
+  }
+  function openPrint() {
+    var days = writtenDays();
+    if (days.indexOf(shownDay) < 0) days.push(shownDay);
+    days.sort().reverse();
+    function pick(key, label) {
+      return '<label class="set-row set-pick"><span class="set-label">' + label + "</span>" +
+        '<span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(shortDate(shownDay)) + "</span>" + UPDOWN + "</span>" +
+        '<select class="fc-xw-pick-select" data-jr-range="' + key + '" aria-label="' + label + '">' + days.map(function (d) {
+          return '<option value="' + d + '"' + (d === shownDay ? " selected" : "") + ">" + esc(shortDate(d)) + "</option>";
+        }).join("") + "</select></label>";
+    }
+    var el = openSheet(topBar('<button type="button" class="we-cancel" data-close>Cancel</button>', "Print",
+      '<button type="button" class="we-save" data-print-go>Print</button>') +
+      '<div class="set-card">' + pick("from", "From") + pick("to", "To") + "</div>" +
+      '<p class="jr-hint" data-print-sum></p>', "jr-print-sheet");
+    el.addEventListener("change", printSummary);
+    printSummary();
+  }
+  function printSummary() {
+    if (!sheet) return;
+    Array.prototype.forEach.call(sheet.el.querySelectorAll("[data-jr-range]"), function (sel) {
+      sel.parentNode.querySelector(".set-pick-val").textContent = shortDate(sel.value);
+    });
+    var span = printSpan(), n = writtenDays(span[0], span[1]).length;
+    sheet.el.querySelector("[data-print-sum]").textContent = n ? n + " day" + (n === 1 ? "" : "s") + " with writing, on A4." : "Nothing written on these days yet.";
+    sheet.el.querySelector("[data-print-go]").disabled = !n;
+  }
+  function printRange() {
+    var span = printSpan(), days = writtenDays(span[0], span[1]);
+    if (!days.length) return;
+    closeSheet();
+    var main = document.getElementById("main") || document.body, old = document.querySelector(".jr-print");
+    if (old) old.remove();
+    var b = load(), box = document.createElement("div");
+    box.className = "jr-print";
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML = '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>Journal</h1></div>' +
+      '<p class="notes-reader-date">' + esc(days.length === 1 ? fullDate(days[0]) : shortDate(days[0]) + " – " + shortDate(days[days.length - 1])) + "</p>" +
+      '<article class="rw">' + days.map(function (day) {
+        var d = b.days[day], groups = [], byKey = {};
+        d.s.forEach(function (s) {
+          var k = groupKey(s);
+          if (!byKey[k]) { byKey[k] = { q: s.q ? savedQuestion(s) : null, s: [] }; groups.push(byKey[k]); }
+          byKey[k].s.push(s);
+        });
+        return '<h2 lang="ja">' + esc(jpDate(day)) + "</h2>" + (days.length > 1 ? '<p class="jr-print-en">' + esc(fullDate(day)) + "</p>" : "") +
+          groups.map(function (g) {
+            return (g.q && g.q.jp ? '<h3 lang="ja">' + jpHtml(J(g.q.jp)) + '</h3><p class="jr-print-en">' + esc(g.q.en) + "</p>" : "") +
+              g.s.map(function (s) {
+                return '<p class="jr-print-ans"><span lang="ja">' + jpHtml(s.jp) + "</span>" + (s.en ? '<span class="jr-print-en">' + esc(s.en) + "</span>" : "") + "</p>";
+              }).join("");
+          }).join("");
+      }).join("") + "</article>";
+    var lockup = main.querySelector(".print-lockup");
+    main.insertBefore(box, lockup ? lockup.nextSibling : main.firstChild);
+    document.body.classList.add("jr-printing");
+    window.print();
+  }
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("jr-printing");
+    var box = document.querySelector(".jr-print");
+    if (box) box.remove();
+  });
 
   // ---------------------------------------------------------------------
   // Wiring
@@ -1368,6 +1461,13 @@ window.RaumeStudy.journal = (function () {
       var t = e.target, el;
       if (!t.closest) return;
       if ((el = t.closest("[data-add]"))) { addWritten(el.dataset.add); return; }
+      if (t.closest("[data-jr-print]")) {
+        var menu = t.closest(".section-menu");
+        menu.querySelector(".section-menu-list").hidden = true;
+        menu.querySelector(".section-menu-btn").setAttribute("aria-expanded", "false");
+        openPrint();
+        return;
+      }
       if ((el = t.closest("[data-jr-count]"))) {
         try { localStorage.setItem(COUNT_KEY, el.dataset.jrCount); } catch (err) {}
         refresh();

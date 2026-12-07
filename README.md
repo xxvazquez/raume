@@ -304,6 +304,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | **Words in this entry** | Folded at the foot: each word with New / In Practice; **Add N new words to Practice** queues the new ones |
 | **Past days**           | Under today, by month: the date and the first sentence. Each opens as a pushed screen (‹ Journal), each answer under its question, and can still be changed |
 | **Saved as written**    | A sentence keeps its own Japanese, English, word notes and question, so an old entry never changes under me |
+| **Print**               | ⋯ › **Print…** on today or a past day: **From** and **To** pick the day on screen or a run of days, printed on A4 like a written note — each day's date, its questions and what I wrote under them |
 | **Offline and sync**    | Saved on the device as I write. Signed in, a changed day goes up a moment later, others come down when the Journal opens, and the later edit of a day wins |
 
 ### Around the app

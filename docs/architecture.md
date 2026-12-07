@@ -415,6 +415,12 @@ read again from the tables.
   sentence's joins and forms and its slips (an い-adjective + でした; 今日,
   きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
   (also returning each form's segments), い-adjectives through `statePast`.
+- **Print**: ⋯ › Print… (today's ⋯ and a past day's) opens a sheet of
+  From / To pop-up rows over the days with writing; `printRange` builds a
+  `.jr-print` block in `#main` (the title, then an `article.rw` per range:
+  a day's date as `h2`, each question as `h3`, the answers as `p`), so the
+  written note's print rules set it, adds `body.jr-printing` (print hides
+  everything else in `#main` but the logo) and clears both on `afterprint`.
 - **Drafts**: `raume-journal-drafts` (`{ "YYYY-MM-DD:question id": text }`,
   browser-local) holds what's in a field until it's added.
 - **Storage**: `localStorage` `raume-journal-v1:<user id | guest>`

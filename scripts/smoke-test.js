@@ -3603,8 +3603,9 @@ async function main() {
     window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
     J.reset();
     window.RaumeStudy.journal.render(page, { day: "2026-11-01" });
-    check("an old entry still opens: its sentences in their sections' order, one card each, no question over them", cards().length === 2
-      && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, .jr-menu"));
+    check("an old entry still opens: its sentences in their sections' order, one card each, no question over them; its ⋯ holds only Print", cards().length === 2
+      && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, [data-jr-count]")
+      && page.querySelectorAll(".notes-nav .jr-menu [role=menuitem], .notes-nav .jr-menu [role=menuitemradio]").length === 1 && !!page.querySelector(".notes-nav .jr-menu [data-jr-print]"));
     delete oldBook.days["2026-11-01"];
     window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
     J.reset();
@@ -3648,6 +3649,20 @@ async function main() {
       const head = page.querySelector(".jr-words-head");
       return !!head && head.getAttribute("aria-expanded") === "false" && page.querySelector("#jrWordsList").hidden
         && page.querySelector(".jr-entry").lastElementChild.classList.contains("jr-words") && /\d/.test(head.querySelector(".jr-words-count").textContent);
+    })());
+    check("⋯ › Print… opens From / To on the day shown; Print lays the written days out for paper, each question over what I wrote, and clears it after", (() => {
+      const item = page.querySelector(".notes-toolbar .jr-menu [data-jr-print]");
+      if (!item) return false;
+      item.click();
+      const sh = document.querySelector(".jr-print-sheet"), sels = sh ? [...sh.querySelectorAll("[data-jr-range]")] : [];
+      const ready = sels.length === 2 && sels[0].value === sels[1].value && !sh.querySelector("[data-print-go]").disabled
+        && /1 day/.test(sh.querySelector("[data-print-sum]").textContent);
+      sh.querySelector("[data-print-go]").click();
+      const box = document.querySelector("#main > .jr-print");
+      const laid = !!box && document.body.classList.contains("jr-printing") && !document.querySelector(".jr-print-sheet")
+        && !!box.querySelector(".rw h2") && !!box.querySelector(".rw h3 ruby") && box.querySelectorAll(".jr-print-ans").length > 0;
+      window.dispatchEvent(new window.Event("afterprint"));
+      return ready && laid && !document.querySelector(".jr-print") && !document.body.classList.contains("jr-printing");
     })());
     window.localStorage.removeItem("raume-journal-drafts");
 
