@@ -8078,11 +8078,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 /* Keyboard focus on a row is the row lit in the section tone, as iOS
    highlights a focused cell -- an inset ring was cut by the card's
    corners and broken by the hairline. */
-.fc-gs-mode:has(.fc-gs-radio:focus-visible), .fc-gs-pick:focus-visible,
-.fc-gs-stats:focus-visible { background: var(--section-soft); outline: 0; }
-.fc-gs-pick, .fc-gs-stats { appearance: none; border: 0; background: transparent; text-align: left; }
+.fc-gs-mode:has(.fc-gs-radio:focus-visible), .fc-gs-pick:focus-visible { background: var(--section-soft); outline: 0; }
+.fc-gs-pick { appearance: none; border: 0; background: transparent; text-align: left; }
 .fc-gs-pick[aria-expanded="true"] { background: var(--row-hover); }
-.fc-gs-stats { color: var(--ink); justify-content: space-between; }
 .fc-gs-words { position: relative; }
 /* Every row's menu drops from under its own row's trailing edge: row N
    of the 44px card (Words from is 0). */
@@ -8114,7 +8112,11 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why, .fc-gs-count { margin-top: 8px; }
-.fc-gs-go { display: flex; align-items: center; gap: 8px; margin: 24px 0; }
+.fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 24px 0; }
+/* Its words sit closer than a bar's, so Resume, New game, How to play and
+   Stats share one line at 375px. */
+.fc-gs-go > .fc-gs-start { margin-right: 6px; }
+.fc-gs-go > .done-btn { padding: 0 6px; }
 /* A kept game (crosswords.js savedGame): Resume, New game beside it, and
    one grey line under them saying how far it got. */
 .fc-gs-go:has(+ .fc-gs-saved) { margin-bottom: 6px; }
@@ -8136,7 +8138,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
 .fc-xw-actions-end { flex: none; }
 .fc-xw-menu-list { min-width: 250px; }
-.fc-xw-row-chev { flex: none; color: var(--faint); }
 /* A pop-up row's value: one line, as iOS's -- it takes the row's room
    beside its label and ends in "…" past that, never wrapping onto a
    second line. */

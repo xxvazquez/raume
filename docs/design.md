@@ -1769,7 +1769,10 @@ row of small white rounded buttons, and never as big as the action.
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
-no two styles in a tab share one; a game left part-way turns **Start** into
+no two styles in a tab share one; then the chosen style's own card of
+pop-up rows under its name, and one row: **Start** (the primary button)
+with **How to play** and **Stats** as tint words beside it (`.done-btn`,
+44pt tall, closer than a bar's so Resume's row fits 375px); a game left part-way turns **Start** into
 **Resume**, the quiet **New game** beside it and one grey line under them
 ("Unfinished game from 19:43 · 3 of 5 right so far");
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
@@ -1782,8 +1785,8 @@ in the tint (the bar-word button, `.done-btn` at weight 400; "Reveal a
 letter" / "Reveal a word" as Hint's title) — then ⋯. Games keep their own
 row (Hint, pause, count or clock; a wide window's white **New game**). A
 puzzle's ⋯: New puzzle, How to play, Reveal puzzle / Clear / Save as PDF,
-Stats. **How to play** (also a row above
-Stats on the setup screen) is the iOS sheet the confirmations use: one
+Stats. **How to play** (also a word beside
+Start on the setup screen) is the iOS sheet the confirmations use: one
 title line ("How to play Match"), then two or three steps packed close
 (10px apart), each a UI diagram in a 148px-wide `--group-ground` well as
 tall as its drawing beside a 15px title and one 13px muted line, Done

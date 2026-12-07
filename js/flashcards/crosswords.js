@@ -3423,7 +3423,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // number of tables ticked at once (Mail's mailbox picker, not a menu of
   // one); the row names what's picked. A search field over the list
   // narrows 30-odd tables to the one I'm after.
-  var ROW_CHEVRON = window.RaumeStudy.shared.chevron("right", "fc-xw-row-chev");
   function sourceLabel() {
     return state.source === "table" ? tablesSummary() : state.source === "tricky" ? "Tricky words" : "Flashcards";
   }
@@ -3524,8 +3523,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
     if (isGridMode()) picks.push(["layout", "Layout", optionLabel(LAYOUT_OPTS, state.layout), LAYOUT_OPTS]);
-    // Two columns on a wide window (the style; then Words, Start and
-    // Stats), one stacked column on a phone.
+    // One column: the styles, then this one's own options card under its
+    // name, then one row -- Start (or Resume) with How to play and Stats as
+    // words beside it.
+    var modeName = modeOpts().filter(function (o) { return o[0] === state.mode || (o[0] === "crossword" && state.mode === "arroword"); })[0];
     return '<div class="fc-gs"><div class="fc-gs-col">' +
       '<h3 class="help-head set-head">' + (games ? "Game" : "Puzzle") + "</h3>" +
       '<div class="help-card set-card fc-gs-modes" role="radiogroup" aria-label="' + (games ? "Game" : "Puzzle") + '">' +
@@ -3535,7 +3536,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
           modeTile(o[0]) + '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(o[1]) + '</span><span class="help-desc">' + esc(MODE_BLURBS[o[0]]) + "</span></span>" + CHECK_ICON + "</label>";
       }).join("") + "</div></div>" +
       // Sentences has no Words from: it plays the sentence tables.
-      '<div class="fc-gs-col"><h3 class="help-head set-head">' + (sentences ? "Sentences" : "Words") + "</h3>" +
+      '<div class="fc-gs-col"><h3 class="help-head set-head">' + esc(modeName ? modeName[1] : "Options") + "</h3>" +
       '<div class="fc-gs-words"><div class="help-card set-card">' +
       (sentences ? "" : '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
         '<span class="set-label">Words from</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(sourceLabel()) + "</span>" + UPDOWN_ICON + "</span></button>") +
@@ -3553,11 +3554,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<div class="fc-gs-go">' + (saved
         ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart" data-resume aria-describedby="fcGsSaved">Resume</button>' +
           '<button type="button" class="done-btn fc-gs-new" id="fcGsNew"' + (short ? " disabled" : "") + ">New game</button>"
-        : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button>") + "</div>" +
+        : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button>") +
+      '<button type="button" class="done-btn" id="fcGsHowto" aria-haspopup="dialog">How to play</button>' +
+      '<button type="button" class="done-btn" id="fcGsStats">Stats</button></div>' +
       (saved ? '<p class="set-foot fc-gs-saved" id="fcGsSaved">' + esc(savedLine(saved)) + "</p>" : "") +
-      '<div class="help-card set-card fc-gs-more">' +
-      '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsHowto" aria-haspopup="dialog"><span class="set-label">How to play</span>' + ROW_CHEVRON + "</button>" +
-      '<button type="button" class="set-row set-action fc-gs-stats" id="fcGsStats"><span class="set-label">Stats</span>' + ROW_CHEVRON + "</button></div>" +
       "</div></div>";
   }
   function renderSetup(panel) {

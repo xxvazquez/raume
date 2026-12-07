@@ -5952,6 +5952,12 @@ async function main() {
       && panel.querySelector('.fc-gs-opt[data-pick="script"][aria-checked="true"]').dataset.value === "hiragana"
       && !document.getElementById("fcGsStart").disabled && !!document.getElementById("fcGsStats");
   })());
+  check("the setup is one pattern: the styles, the chosen one's options under its name, then one row of Start with How to play and Stats as words -- no card of rows under it", (() => {
+    const panel = document.getElementById("fcPanelCrosswords");
+    const heads = [...panel.querySelectorAll(".help-head")].map(h => h.textContent).join("|");
+    const row = [...panel.querySelectorAll(".fc-gs-go > button")].map(b => b.id + (b.classList.contains("done-btn") ? ":word" : "")).join("|");
+    return heads === "Puzzle|Crossword" && row === "fcGsStart|fcGsHowto:word|fcGsStats:word" && !panel.querySelector(".fc-gs-go ~ .set-card");
+  })());
   check("Words from, Script and Word count are one kind of row -- the value and ⌃⌄ -- and Script / Word count open the same glass menu of checkmark rows: a tap picks and closes it, Escape closes it", (() => {
     const panel = document.getElementById("fcPanelCrosswords");
     const rows = [...panel.querySelectorAll(".fc-gs-words .fc-gs-pick")];

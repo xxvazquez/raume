@@ -573,8 +573,9 @@ first one's kana.
 Clues that give the answer away are left out. Nothing is scheduled.
 
 - The tab opens on a **setup screen**: the puzzle (each style on its own
-  pastel tile), the settings below, **Start**, **How to play** and
-  [Stats](#stats). Choices are remembered, and follow my account.
+  pastel tile), its settings under its name, then **Start** with **How to
+  play** and [Stats](#stats) beside it. Choices are remembered, and follow
+  my account.
 - **Start** is off, with the reason, until there are enough words. When the
   words can't make the puzzle or game, it says so and offers **Choose tables**
   and, where another deal could work, **Try again**.
