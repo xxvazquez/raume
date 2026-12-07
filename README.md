@@ -590,7 +590,7 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 | Setting        | Choices                                                                              |
 | -------------- | ------------------------------------------------------------------------------------ |
-| **Words from** | *Flashcards* (leaning toward words I'm still learning) or any number of tables       |
+| **Words from** | *Flashcards* (leaning toward words I'm still learning) or any number of tables; **Reset** clears them |
 | **JLPT level** | *All*, or one level or several (N5 + N4, *Not on the lists*). Puzzles and every game |
 | **Script**     | *Romaji* (*koohii*), *Japanese* (furigana over kanji; not in Crossword), *Hiragana* or *Katakana*. Games start on *Japanese*, Puzzles on *Hiragana*. A word is never forced into a script it isn't written in |
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100)                                 |

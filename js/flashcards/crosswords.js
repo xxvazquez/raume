@@ -3298,8 +3298,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function tablesSheetHtml() {
     return '<div class="fc-xw-scrim"' + (state.tablesOpen ? "" : " hidden") + "></div>" +
       '<div class="fc-xw-sheet" id="fcXwSheet" role="dialog" aria-label="Words from"' + (state.tablesOpen ? "" : " hidden") + ">" +
+      // Reset, beside Done: every ticked table cleared in one go, back to
+      // Flashcards (dimmed when that's already all there is).
       '<div class="fc-xw-sheet-head"><h4 class="fc-xw-sheet-title">Words from</h4>' +
-      '<button type="button" class="done-btn fc-xw-sheet-done" id="fcXwTablesDone">Done</button></div>' +
+      '<span class="fc-xw-sheet-acts"><button type="button" class="done-btn fc-xw-sheet-reset" id="fcXwTablesReset"' + (state.source === "flashcards" ? " disabled" : "") + ">Reset</button>" +
+      '<button type="button" class="done-btn fc-xw-sheet-done" id="fcXwTablesDone">Done</button></span></div>' +
       '<label class="fc-xw-search">' + SEARCH_ICON + '<input type="search" id="fcXwSearch" placeholder="Search" aria-label="Search tables" autocomplete="off"></label>' +
       tableChecklistHtml() + "</div>";
   }
@@ -4246,6 +4249,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     wireBoardKeys();
     var done = panel.querySelector("#fcXwTablesDone");
     if (done) done.addEventListener("click", function () { setTablesOpen(panel, false); });
+    var reset = panel.querySelector("#fcXwTablesReset");
+    if (reset) reset.addEventListener("click", function () {
+      state.source = "flashcards"; state.tables = [];
+      saveSetup();
+      generate();
+      rerender();
+      var f = currentPanel && currentPanel.querySelector('#fcXwTablePicker input[data-source="flashcards"]');
+      if (f) f.focus({ preventScroll: true });
+    });
     openPick = null;
     panel.querySelectorAll(".fc-gs-pick[data-pick]").forEach(function (row) {
       row.addEventListener("click", function () {

@@ -6301,6 +6301,16 @@ async function main() {
     const scrolled = document.getElementById("fcXwTablePicker").scrollTop === top;
     return narrowed && none && kept && cleared && scrolled;
   })());
+  check("the sheet's Reset clears every ticked table in one go -- back to Flashcards, the sheet still open and Reset dimmed until a table is ticked again", (() => {
+    xwTick(xwDefaultTable.id, true);
+    const ready = xw.state.tables.length === 2 && !document.getElementById("fcXwTablesReset").disabled;
+    document.getElementById("fcXwTablesReset").click();
+    const reset = xw.state.source === "flashcards" && !xw.state.tables.length && !document.getElementById("fcXwSheet").hidden
+      && document.querySelector('#fcXwTablePicker input[data-source="flashcards"]').checked && document.getElementById("fcXwTablesReset").disabled
+      && !document.querySelector("#fcXwTablePicker input[data-table-id]:checked");
+    xwTick(xwOtherTable.id, true);
+    return ready && reset && !document.getElementById("fcXwTablesReset").disabled;
+  })());
   document.getElementById("fcXwTablesDone").click();
   check("Done closes the sheet", document.getElementById("fcXwSheet").hidden && !xw.state.tablesOpen);
   xwStart();

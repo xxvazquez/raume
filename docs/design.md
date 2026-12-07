@@ -1789,7 +1789,9 @@ squares, the answer field, the section-tone ring for
 stay sharp, keep their shape at every width and follow the screens they
 show. **Words from** is one multi-select checklist (Mail's mailbox picker,
 not a menu of one): Flashcards ticked on top, then every table by category
-as checkmark rows under a "Words from" title and a Done button — each
+as checkmark rows under a "Words from" title with **Reset** (regular
+weight, dimmed while it's only Flashcards: clears every ticked table at
+once) and **Done** (bold) — each
 category a grey list header over a white card of 44pt rows, grouped as
 the Options sheet is — tick as
 many tables as I like; ticking one leaves Flashcards, ticking Flashcards
