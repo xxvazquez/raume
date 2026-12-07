@@ -18,6 +18,11 @@
     : choice;
   document.documentElement.setAttribute("data-theme", resolved);
   document.documentElement.setAttribute("data-theme-choice", choice);
+  // The wide window's sidebar, hidden on this device (interactions.js has
+  // the toggle) -- set here too, so it never shows for a frame first.
+  try {
+    if (window.localStorage && localStorage.getItem("raume-sidebar") === "hidden") document.documentElement.setAttribute("data-sidebar", "hidden");
+  } catch (e) {}
 })();
 
 // iOS Safari zooms the page whenever a text field under 16px gets focus,

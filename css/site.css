@@ -7878,6 +7878,8 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .site-nav-link[data-page="notes"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); }
   .site-nav-link[data-page="flashcards"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
 }
+/* The sidebar toggle shows only beside the sidebar (below). */
+.sidebar-toggle { display: none; }
 /* Desktop and iPad landscape: an iPadOS sidebar, anchored to the window's
    leading edge, nothing floating -- the logo on top, the four sections as
    44pt rows (glyph + name, the selected one on the neutral --tab-select
@@ -7971,7 +7973,6 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .sidebar-toggle,
   body:has(#notesPage:not([hidden]) .rw-editor) .sidebar-toggle { display: none; }
 }
-.sidebar-toggle { display: none; }
 /* An iPhone on its side (a window under 500px tall): the top bar and tabs
    scroll away with the page instead of pinning -- pinned, they and the
    search bar took a third of the height. The search bar still pins, at the
@@ -7984,6 +7985,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 }
 @media print {
   .app-frame { display: block; }
+  .sidebar-toggle { display: none; }
 }
 /* Practice, Customize and Help on a wide window: the shared --column-w,
    centred -- title bar, status, tabs and every panel on one pair of edges.

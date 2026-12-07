@@ -1051,7 +1051,7 @@ and Help.
 - **No sheet.** Past phone width there is no bordered white page any more:
   the `--group-ground` runs edge to edge like the phone, and the content keeps
   a centred 1180px column (`.app-frame > .app`). **≥900px (and taller than 500px) the masthead is an iPadOS
-  sidebar** (`--sidebar-w: 232px`), anchored to the window's leading edge on
+  sidebar** (`--sidebar-w: 208px`, iPadOS's compact width), anchored to the window's leading edge on
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
   (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
   selected one on the neutral `--tab-select` highlight in its section tint),
@@ -1060,7 +1060,13 @@ and Help.
   share the frame's first grid column, so the markup is the phone's; nothing
   sits above the pages, so the search bar pins at the very top
   (`--nav-h: 1px`). A study session, a puzzle or the note editor hides the
-  sidebar and the page takes the window. **641–899px** (iPad portrait) the tabs are the same white
+  sidebar and the page takes the window. It also hides on demand, as
+  iPadOS's does: the sidebar glyph (`#sidebarToggle`, a bare 44pt glyph
+  named by hover or a finger's hold) sits beside the logo, and with the
+  sidebar hidden the same glyph stays at the window's top-leading corner,
+  level with the page's first row in the ground beside the centred column;
+  `data-sidebar="hidden"` on `<html>`, set before first paint, remembered
+  on the device (`raume-sidebar`). **641–899px** (iPad portrait) the tabs are the same white
   floating rounded rectangle, centred on their own row under the masthead — iPadOS's
   top tab bar — pinned 6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
   tab bar. On a window under 500px tall (an iPhone on its side) the tabs

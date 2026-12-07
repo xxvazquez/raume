@@ -2977,6 +2977,25 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         b.setAttribute('aria-pressed', String(b.dataset.themeSet === choice));
       });
     }
+    // The wide window's sidebar hides and comes back, as iPadOS's does: one
+    // glyph, beside the logo while it shows and at the page's top-leading
+    // corner while it's hidden. Remembered on this device only.
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle) {
+      const syncSidebar = function () {
+        const hidden = document.documentElement.getAttribute('data-sidebar') === 'hidden';
+        sidebarToggle.setAttribute('aria-label', hidden ? 'Show sidebar' : 'Hide sidebar');
+        sidebarToggle.setAttribute('aria-expanded', String(!hidden));
+      };
+      syncSidebar();
+      sidebarToggle.addEventListener('click', function () {
+        const hide = document.documentElement.getAttribute('data-sidebar') !== 'hidden';
+        if (hide) document.documentElement.setAttribute('data-sidebar', 'hidden');
+        else document.documentElement.removeAttribute('data-sidebar');
+        try { if (hide) localStorage.setItem('raume-sidebar', 'hidden'); else localStorage.removeItem('raume-sidebar'); } catch (e) {}
+        syncSidebar();
+      });
+    }
     if (themeToggle) {
       applyThemeChoice(currentThemeChoice());
       themeToggle.addEventListener('click', function () {

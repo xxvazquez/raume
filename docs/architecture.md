@@ -547,6 +547,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
+`raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
 `raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in render.js); a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),

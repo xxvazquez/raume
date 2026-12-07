@@ -1399,6 +1399,14 @@ async function main() {
       && wide.some(x => x.selectorText === ".masthead" && x.style.flexDirection === "column" && x.style.gridColumn === "1")
       && wide.some(x => x.selectorText === ".app-frame > .app" && x.style.gridColumn === "2");
   })());
+  check("the sidebar glyph hides the sidebar and shows it again, remembered on the device", (() => {
+    const t = document.getElementById("sidebarToggle"), root = document.documentElement;
+    if (!t || t.getAttribute("aria-label") !== "Hide sidebar") return false;
+    t.click();
+    const hidden = root.getAttribute("data-sidebar") === "hidden" && t.getAttribute("aria-label") === "Show sidebar" && window.localStorage.getItem("raume-sidebar") === "hidden";
+    t.click();
+    return hidden && !root.hasAttribute("data-sidebar") && t.getAttribute("aria-label") === "Hide sidebar" && window.localStorage.getItem("raume-sidebar") === null;
+  })());
   check("each tab carries an icon (a CSS mask on ::before), so the JS-built nav markup is unchanged", (() => {
     const phone = allCssRules.find(r => r.media && /max-width:\s*640px/.test(r.media.mediaText)
       && [...r.cssRules].some(x => x.selectorText === ".site-nav-link::before"));
