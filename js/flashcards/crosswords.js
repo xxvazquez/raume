@@ -48,7 +48,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // fc-mt-paused), the way a player's button does.
   var PAUSE_ICON = '<svg class="pi-pause" viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3.5" width="3" height="11" rx="1"/><rect x="10.5" y="3.5" width="3" height="11" rx="1"/></svg>' +
     '<svg class="pi-play" viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.9v10.2a1 1 0 0 0 1.5.86l8.3-5.1a1 1 0 0 0 0-1.72L7 3.04a1 1 0 0 0-1.5.86z"/></svg>';
-  var HINT_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5a4.5 4.5 0 0 0-2.5 8.25c.4.28.6.7.6 1.15v.6h4v-.6c0-.45.2-.87.6-1.15A4.5 4.5 0 0 0 9 2.5Z"/><path d="M7 15h4M7.5 13.4h3"/></svg>';
   var RESET_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M14.5 3v4h-4"/></svg>';
   // Same ⋯ glyph as a reference table's overflow menu (js/vocab/render.js's
   // MENU_ICON) -- the menu itself reuses that one's markup, so the delegated
@@ -2500,7 +2499,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (!/^[ぁ-ゖァ-ヶー一-龯々]+$/.test(written)) written = reading;
       var key = chainKey(reading);
       if ((d.byKey[key] || []).some(function (o) { return o.written === written; })) return;
-      var w = { id: e.vocabId, answer: reading, written: written, clue: clue, head: head, tail: tail, key: key, speak: e.jpSpoken || e.jpReading };
+      var w = { id: e.vocabId, answer: reading, written: written, clue: clue, note: String(e.englishNote || "").trim(), head: head, tail: tail, key: key, speak: e.jpSpoken || e.jpReading };
       d.all.push(w);
       d.byId[w.id] = w;
       (d.byKey[key] = d.byKey[key] || []).push(w);
@@ -2562,6 +2561,34 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-wc-chip-en">' + esc(w.clue) + "</span></span>";
   }
   var SEND_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/></svg>';
+  // A row's meanings, one by one: its English split at the commas between
+  // them, never at one inside brackets ("one pair (of shoes, socks)").
+  function meaningList(english) {
+    var out = [], depth = 0, cur = "";
+    Array.from(String(english || "")).forEach(function (c) {
+      if (c === "(" || c === "（") depth++;
+      if (c === ")" || c === "）") depth = Math.max(0, depth - 1);
+      if ((c === "," || c === "，") && !depth) { out.push(cur); cur = ""; } else cur += c;
+    });
+    out.push(cur);
+    return out.map(function (m) { return m.trim(); }).filter(Boolean);
+  }
+  // H anywhere else on the game (not in a field or a menu): the one
+  // listener, for whichever chain is on screen.
+  var chainHintKeyWired = false;
+  function wireChainHintKey() {
+    if (chainHintKeyWired) return;
+    chainHintKeyWired = true;
+    document.addEventListener("keydown", function (e) {
+      var panel = currentPanel;
+      if ((e.key !== "h" && e.key !== "H") || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      if (!panel || !panel.isConnected || panel.closest("[hidden]") || !state || !state.started || state.mode !== "wordchain" || !activeGame || !activeGame.hint) return;
+      var f = document.activeElement;
+      if (f && (/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) || f.isContentEditable || (f.closest && f.closest(".section-menu, [role=dialog]")))) return;
+      e.preventDefault();
+      activeGame.hint();
+    });
+  }
   var WC_RULES = "A particle (は, から) is not a word here. A word ending in ー counts its kana before it (コーヒー → ひ), a final small ゃゅょ counts as its big kana (でんしゃ → や), and か is not が. In real しりとり a word ending in ん loses; here it carries on from the kana before it (きっさてん → て).";
   function wireTypedChain(boardEl, countEl, p) {
     var d = chainDictionary(), kr = window.RaumeStudy.kanaRomaji;
@@ -2577,12 +2604,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<button type="button" class="fc-wc-info" aria-label="Word chain rules" aria-expanded="false">' + INFO_ICON + "</button>" +
         '<p class="fc-xw-tip-pop fc-wc-rules" role="note" hidden>' + WC_RULES + "</p>" +
         '<p class="fc-ss-count">Starts with</p><p class="fc-wc-kana" lang="ja"></p></div>' +
-        '<form class="fc-wc-form" autocomplete="off"><input class="fc-wc-field" type="text" lang="ja" aria-label="The next word, in romaji or kana"' +
+        '<div class="fc-wc-entry"><form class="fc-wc-form" autocomplete="off"><input class="fc-wc-field" type="text" lang="ja" aria-label="The next word, in romaji or kana"' +
         ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
         '<span class="seg fc-wc-script" role="group" aria-label="Type in">' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="0" lang="ja" aria-label="Hiragana" aria-pressed="' + !kata + '">あ</button>' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="1" lang="ja" aria-label="Katakana" aria-pressed="' + kata + '">ア</button></span>' +
         '<button type="submit" class="fc-wc-go" aria-label="Answer">' + SEND_ICON + "</button></form>" +
+        '<button type="button" class="done-btn fc-xw-word fc-wc-hint" id="fcXwHint" title="A word that would work (H)">Hint</button></div>' +
         '<p class="fc-wc-msg" aria-live="polite"></p>';
       field = boardEl.querySelector(".fc-wc-field");
       msg = boardEl.querySelector(".fc-wc-msg");
@@ -2645,7 +2673,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // The card under the trail now shows the word and its English; the
       // line only says when it was a skip.
       say(skipped ? "Skipped" : "");
-      linkMissed = false; hinted = null;
+      linkMissed = false; hinted = null; hintStep = 0;
       field.value = "";
       var stuck = !(d.byHead[word.tail] || []).some(function (o) { return !used[o.key]; });
       if (at >= total || stuck) {
@@ -2666,18 +2694,32 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var mine = ok.filter(function (w) { return p.poolIds[w.id]; });
       return shuffle(mine.length ? mine : ok)[0] || null;
     }
-    // Hint in two steps, on the same button: first the English of a word
-    // that would work, then (tapped again) the word itself to type in.
+    // Hint in steps, on the same button: the English of a word that would
+    // work (its first meaning), then its other meanings and its grey note
+    // -- other ways into the same word, all from the row itself, a step
+    // only a row with more to say gets -- then the word itself to type in.
     // One help either way -- the link is already a miss.
+    var hintStep = 0;
     function hint() {
       if (locked || done || pausedAt !== null) return;
+      var more = hinted ? meaningList(hinted.clue).slice(1) : [];
       if (!hinted) {
         hinted = validWord();
         if (!hinted) return;
         help++;
         linkMissed = true;
-        hintHtml = '<span class="fc-wc-msg-hint">Hint: ' + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again shows the word</span>';
+        hintStep = 1;
+        var all = meaningList(hinted.clue), extra = all.length > 1 || hinted.note;
+        hintHtml = '<span class="fc-wc-msg-hint">Hint: ' + esc(all[0] || hinted.clue) + '</span> <span class="fc-wc-msg-more">· Hint again ' +
+          (extra ? "for more" : "shows the word") + "</span>";
+      } else if (hintStep === 1 && (more.length || hinted.note)) {
+        hintStep = 2;
+        hintHtml = '<span class="fc-wc-msg-hint">Hint: ' + esc(meaningList(hinted.clue)[0]) +
+          (more.length ? " · also " + esc(more.join(", ")) : "") + "</span>" +
+          (hinted.note ? ' <span class="fc-wc-msg-note">' + esc(hinted.note) + "</span>" : "") +
+          ' <span class="fc-wc-msg-more">· Hint again shows the word</span>';
       } else {
+        hintStep = 3;
         hintHtml = '<span class="fc-wc-msg-hint">Word: <span lang="ja">' + jpShownHtml(hinted.id, hinted.written) + "</span>" +
           " · " + esc(hinted.clue) + '</span> <span class="fc-wc-msg-more">— type it to go on</span>';
       }
@@ -2706,6 +2748,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (conv !== field.value) field.value = conv;
     });
     boardEl.addEventListener("click", function (e) {
+      if (e.target.closest(".fc-wc-hint")) { hint(); return; }
       var b = e.target.closest(".fc-wc-kana-btn");
       if (!b) return;
       kata = b.getAttribute("data-kata") === "1";
@@ -2748,8 +2791,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (!field || document.activeElement !== field) boardEl.classList.remove("fc-wc-typing");
       }, 300);
     });
-    // Keep the keyboard up while switching script.
-    boardEl.addEventListener("mousedown", function (e) { if (e.target.closest(".fc-wc-kana-btn")) e.preventDefault(); });
+    // Keep the keyboard up while switching script or taking a hint.
+    boardEl.addEventListener("mousedown", function (e) { if (e.target.closest(".fc-wc-kana-btn, .fc-wc-hint")) e.preventDefault(); });
+    // H for Hint from a keyboard -- a capital H while typing in the field,
+    // where a small h is romaji.
+    boardEl.addEventListener("keydown", function (e) {
+      if (e.key === "H" && !e.metaKey && !e.ctrlKey && !e.altKey && e.target === field && !e.isComposing) { e.preventDefault(); hint(); }
+    });
+    wireChainHintKey();
     boardEl.addEventListener("submit", function (e) { e.preventDefault(); answer(); field.focus({ preventScroll: true }); });
     boardEl.addEventListener("click", function (e) {
       var info = e.target.closest(".fc-wc-info"), pop = boardEl.querySelector(".fc-wc-rules");
@@ -2819,7 +2868,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       game++;
       hidePauseCard(boardEl);
       at = 0; trail = [p.start]; used = {}; used[p.start.key] = true; score = 0; missed = []; help = 0;
-      linkMissed = false; hinted = null; hintHtml = ""; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
+      linkMissed = false; hinted = null; hintStep = 0; hintHtml = ""; startedAt = Date.now(); pausedMs = 0; pausedAt = null; done = false; locked = false;
       prog.reset();
       var pb = document.getElementById("fcMtPause");
       if (pb) pb.disabled = false;
@@ -3941,8 +3990,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var actions = bare ? MENU_ACTIONS.filter(function (a) { return a[0] === "stats"; })
       : mt ? MENU_ACTIONS.filter(function (a) { return MT_MENU_LABELS[a[0]]; }) : MENU_ACTIONS;
     var newLabel = mt ? "New game" : "New puzzle";
-    // Word chain: a Hint (a word that would work, in English) beside ⏸,
-    // and Skip -- give up on this link -- first in ⋯.
+    // Word chain: Skip -- give up on this link -- first in ⋯ (its Hint
+    // sits beside the field, where I'm typing).
     var typed = !bare && state.mode === "wordchain";
     if (typed) actions = [["skip", "Skip this link", SKIP_ICON]].concat(actions);
     // A puzzle's bar: how many words have a letter in every square (a word
@@ -3964,7 +4013,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return '<div class="fc-xw-actions">' + titleMenuHtml() +
       '<div class="fc-xw-actions-end">' +
       (bare ? "" : '<button type="button" class="fc-btn fc-xw-new" id="fcXwNew">' + newLabel + "</button>" +
-        (typed ? '<button type="button" class="fc-btn fc-xw-hint" id="fcXwHint" title="A word that would work">' + HINT_ICON + "Hint</button>" : "") +
         '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>" +
         (ls ? '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
           : '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>')) +
@@ -4350,7 +4398,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var chain = wireTypedChain(panel.querySelector(".fc-wc"), document.getElementById("fcLsCount"), p);
       document.getElementById("fcMtPause").addEventListener("click", chain.pause);
-      bindMenu(panel, { reset: chain.restart, hint: chain.hint, skip: chain.skip });
+      bindMenu(panel, { reset: chain.restart, skip: chain.skip });
       return;
     }
     if (state.mode === "sentences") {
@@ -4586,7 +4634,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, meaningList: meaningList, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, splitReading: splitReading, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

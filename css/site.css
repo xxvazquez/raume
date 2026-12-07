@@ -6390,7 +6390,12 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 @media (hover: hover) { .fc-wc-info:hover { color: var(--section-strong); } }
 @media (hover: none) { .fc-wc-info:active { color: var(--section-strong); } }
 .fc-xw-tip-pop.fc-wc-rules { top: 44px; right: 8px; text-align: left; }
-.fc-wc-form { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 14px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
+/* The field, then Hint as a plain word in the tint beside it -- where I'm
+   typing, in thumb reach above a phone's keyboard, as a search field's
+   Cancel sits beside it. */
+.fc-wc-entry { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
+.fc-wc-entry .fc-wc-hint { flex: none; margin-right: -10px; }
+.fc-wc-form { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
 .fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
 .fc-wc-field {
   flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent;
@@ -6415,6 +6420,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-wc-msg-bad { color: var(--wrong-strong); }
 .fc-wc-msg-hint { color: var(--ink); }
 .fc-wc-msg-tip { display: block; color: var(--muted); }
+.fc-wc-msg-note { color: var(--muted); }
 /* Typing on a phone (crosswords.js): the toolbar row scrolls up under the
    compact title, and the board takes the room for that -- behind the
    keyboard, so it's never seen. */
@@ -6460,19 +6466,16 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* The question counter's number rolls up into place. */
 .fc-fb-num { display: inline-block; }
 .fc-fb-roll { animation: fc-fb-roll var(--dur-feedback) var(--ease-decel); }
-/* A phone's toolbar has Hint, pause, the count and ⋯ beside the game's
-   name: the gaps tighten, so the name reads in full instead of "W…". */
+/* A phone's toolbar has pause, the count and ⋯ beside the game's name:
+   the gaps tighten, so the name reads in full instead of "W…". */
 @media (max-width: 420px) {
   .fc-xw-actions, .fc-xw-actions-end { gap: 6px; }
-  .fc-xw-actions .fc-btn.fc-xw-hint { padding: 7px 12px; }
   .fc-xw-actions .fc-xw-title { font-size: 16px; }
   .fc-xw-actions .fc-ws-count { padding: 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
-  /* 44pt still, reaching over what doesn't act rather than a neighbour:
-     left into the free toolbar beside the name, or, with Hint beside it
-     (Word chain), right over the count. */
+  /* 44pt still, reaching left into the free toolbar beside the name
+     rather than over a neighbour. */
   .fc-xw-actions .fc-mt-pause-btn::after { left: -16px; right: 0; }
-  .fc-xw-actions .fc-xw-hint + .fc-mt-pause-btn::after { left: -3px; right: -13px; }
 }
 @keyframes fc-fb-wash { to { clip-path: ellipse(75% 75% at 50% 50%); } }
 @keyframes fc-fb-press { 35% { transform: scale(.95); } }
@@ -8107,7 +8110,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-title-chev { flex: none; color: var(--section-strong); }
 .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
 .fc-xw-actions-end { flex: none; }
-.fc-xw-hint svg { margin: 0 5px 0 -3px; }
 .fc-xw-menu-list { min-width: 250px; }
 .fc-xw-row-chev { flex: none; color: var(--faint); }
 .fc-xw-menu-val { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 150px; color: var(--muted); }

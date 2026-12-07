@@ -7122,6 +7122,8 @@ async function main() {
   })());
   check("a particle is never a しりとり word (は, から, だけ), but a one-kana noun is (手)", !wcDict.all.some(w => ["は", "から", "だけ", "も"].includes(w.written))
     && wcDict.all.some(w => w.written === "手"));
+  check("a Word chain hint's meanings come from the row's English, split at commas outside brackets", JSON.stringify(xw.meaningList("to eat, to have (a meal, food), meal")) === JSON.stringify(["to eat", "to have (a meal, food)", "meal"])
+    && wcDict.all.some(w => w.note) && wcDict.all.some(w => xw.meaningList(w.clue).length > 1));
   const wcEl = sel => document.querySelector("#fcPanelGames " + sel);
   const wcType = text => {
     const f = wcEl(".fc-wc-field");
@@ -7192,11 +7194,18 @@ async function main() {
       && !wcEl(".fc-wc-en") && wcMsg() === "" && wcEl(".fc-wc-kana").textContent === wcNext.tail
       && document.getElementById("fcLsCount").textContent === "2 / 3" && wcEl(".fc-wc-field").value === "";
   })());
-  check("Hint shows the English of a word that would work, tapped again the word itself, and a wrong try keeps it", (() => {
+  check("Hint sits beside the field (not in the toolbar): the first meaning of a word that would work, its other meanings and note when the row has them, then the word itself; a capital H in the field is Hint too; a wrong try keeps it", (() => {
+    const placed = !!wcEl(".fc-wc-entry #fcXwHint") && !document.querySelector("#fcPanelGames .fc-xw-actions #fcXwHint");
     document.getElementById("fcXwHint").click();
-    const first = /^Hint: .+ · Hint again shows the word$/.test(wcMsg());
+    const m1 = wcMsg(), more = / · Hint again for more$/.test(m1);
+    const first = /^Hint: [^,]+ · Hint again (for more|shows the word)$/.test(m1);
+    let mid = true;
+    if (more) {
+      wcEl(".fc-wc-field").dispatchEvent(new window.KeyboardEvent("keydown", { key: "H", bubbles: true, cancelable: true }));
+      mid = /^Hint: .+ · Hint again shows the word$/.test(wcMsg()) && wcMsg() !== m1;
+    }
     document.getElementById("fcXwHint").click();
-    const second = /^Word: .+ · .+ — type it to go on$/.test(wcMsg());
+    const second = placed && mid && /^Word: .+ · .+ — type it to go on$/.test(wcMsg());
     wcType("zzz");
     wcSubmit();
     const tip = wcEl(".fc-wc-msg-tip");

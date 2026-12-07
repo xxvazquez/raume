@@ -1928,8 +1928,8 @@ card with "Ended after 1 of 3 rounds" and a faint line saying what counts
 ("The 5 pairs I finished count in my stats; a best time needs the whole
 game.").
 
-**Word chain** keeps Listening's toolbar ("3 / 10", ⏸) plus a white Hint
-rounded rectangle before ⏸, and *Skip this link* first in ⋯. Typed, never tapped:
+**Word chain** keeps Listening's toolbar ("3 / 10", ⏸), with *Skip this
+link* first in ⋯. Typed, never tapped:
 the chain so far is a sideways-scrolling row of white chips
 (`--control-lift`, 14px corners) — the written form at 17px, kanji with
 their furigana, the kana it links on in `--section-strong`, semibold, on a
@@ -1941,6 +1941,10 @@ and a bare ⓘ in its corner opening
 the rules as a glass note. Then the field: a 44px white rounded button like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
+**Hint** sits beside it as a plain word in the tint (as a search field's
+Cancel does) -- in thumb reach above a phone's keyboard, by the field on
+iPad and desktop; its steps are the row's own English (first meaning,
+then the others and the grey note, then the word).
 One line under it (kept tall enough not to jump) says what went wrong in
 apricot, with the answer shake on the field, or shows a hint. Under the finish card, a "Your chain"
 list header and a white inset-grouped card in the tiled-row style (`.set-row-tiled`):

@@ -697,8 +697,11 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
 - Rules (also behind the ⓘ): a final ー doesn't count, a final small ゃゅょ
   counts as its big kana, and a word ending in ん carries on from the kana
   before it (きっさてん → て).
-- **Hint** shows one fitting word's English, then the word; ⋯ › *Skip* plays a
-  link for me. Only a link with no miss, hint or skip scores.
+- **Hint** sits beside the field (`H` from a keyboard, `⇧H` while typing):
+  one fitting word's first meaning, then its other meanings and grey note
+  when the row has them, then the word.
+- ⋯ › *Skip* plays a link for me. Only a link with no miss, hint or skip
+  scores.
 
 </details>
 
