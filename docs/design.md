@@ -499,7 +499,9 @@ reading, as Contacts lists phone numbers: a small grey *on’yomi* / *kun’yomi
 the 19px kana, okurigana lighter, its romaji grey beside it, and a tinted speaker
 trailing — the row plays on tap, the speaker is what says so), Writing (Strokes,
 Radical, with a grey line under the radical row when it's the kanji itself or
-only there for sorting), Example, and In my
+only there for sorting, then the other N5 kanji with that part as the session
+wrap-up's word tiles -- the kanji over its first meaning, a tap opens its
+sheet), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
 compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my flashcards.
 Under the title sits a small white 32px button (8px corners),

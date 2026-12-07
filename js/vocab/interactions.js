@@ -1008,6 +1008,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (speak && getComputedStyle(speak).display !== 'none') speak.click();
       return;
     }
+    // A kanji sharing the part opens its own tile's sheet, ‹ / › then
+    // stepping through that tile's table.
+    const rel = t.closest('#kanjiSheet .ks-rel-tile');
+    if (rel) {
+      const sec = document.querySelector('#vocabulary .table-section[data-table="' + rel.dataset.relTable + '"]');
+      if (sec) vocab.ensureRows(sec);
+      const relTile = sec && sec.querySelector('tr.kanji-tile[data-vocab-id="' + rel.dataset.relId + '"]');
+      if (relTile) { closeKanjiPop(); openKanjiSheet(relTile); }
+      return;
+    }
     const info = t.closest('#kanjiSheet .ks-info');
     if (info) { if (kanjiPopOwner === info) closeKanjiPop(); else openKanjiPop(info); return; }
     if (kanjiPop && !t.closest('.kanji-help-pop')) closeKanjiPop();

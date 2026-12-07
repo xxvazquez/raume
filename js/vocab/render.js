@@ -1088,8 +1088,29 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       val = '<span class="ks-rad" lang="ja">' + esc(rad.r) + '</span> <span lang="ja">' + esc(rad.name) + '</span> · ' + esc(rad.en);
       if (rad.sortOnly) sub = 'Just for sorting — no need to learn it.';
     }
+    var rel = key === 'radical' && !rad.sortOnly ? kanjiSharingPart(row) : [];
+    if (rel.length && !sub) sub = 'Other N5 kanji with it:';
     return '<div class="ks-row' + (sub ? ' ks-row-sub' : '') + '"><span class="ks-label">' + (key === 'strokes' ? 'Strokes' : 'Radical') +
-      '</span><span class="ks-val">' + val + '</span>' + (sub ? '<span class="ks-sub">' + sub + '</span>' : '') + '</div>';
+      '</span><span class="ks-val">' + val + '</span>' + (sub ? '<span class="ks-sub">' + sub + '</span>' : '') +
+      (rel.length ? '<span class="fc-done-tiles ks-rel">' + rel.map(function (k) {
+        var r = k.row;
+        return '<button type="button" class="fc-done-tile ks-rel-tile" data-rel-id="' + esc(r.id) + '" data-rel-table="' + esc(k.table) + '"><span class="ks-rel-char" lang="ja">' +
+          esc(r.jp[0].kanji) + '</span><span class="ks-rel-en">' + esc(firstMeaning(r.english)) + '</span></button>';
+      }).join('') + '</span>' : '') + '</div>';
+  }
+  // The other N5 kanji filed under the same part -- the way a teacher
+  // groups 語 言 話 読 on the board -- in table order. A radical that's
+  // only there for sorting (五 under 二) links nothing, and a hidden
+  // table's kanji stay out, since a tap opens the kanji's own tile.
+  function kanjiSharingPart(row) {
+    var out = [];
+    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      if (t.tableClass !== 'vocab-kanji' || !document.querySelector('#vocabulary .table-section[data-table="' + t.id + '"]')) return;
+      t.rows.forEach(function (r) {
+        if (r.id !== row.id && r.radical && !r.radical.sortOnly && r.radical.r === row.radical.r) out.push({ row: r, table: t.id });
+      });
+    });
+    return out;
   }
   // Stroke order, drawn one stroke at a time (css/site.css .so-*): the
   // kanji's outline faint underneath, each stroke drawn in order over it
