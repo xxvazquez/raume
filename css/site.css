@@ -5786,6 +5786,19 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-ws-cell:focus { outline: 0; }
 .fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
+/* Furigana over a kanji (setup's Furigana switch): the reading sits at the
+   top of its square and every letter steps down a little to make room, so
+   letters with and without a reading share one line and the squares and
+   found-word capsules keep their places. */
+.fc-ws-furigana .fc-ws-cell { position: relative; padding-top: 7px; container-type: inline-size; }
+.fc-ws-rt {
+  position: absolute; top: 1px; left: 0; right: 0; text-align: center; white-space: nowrap;
+  font: 400 var(--fs-furigana)/1 var(--font-jp); color: var(--furigana); pointer-events: none;
+}
+/* A three- or four-kana reading narrows to its square once the squares
+   shrink (a big grid on a phone), so it never runs into the next one's. */
+.fc-ws-rt-3 { font-size: min(var(--fs-furigana), 32cqw); }
+.fc-ws-rt-4 { font-size: min(var(--fs-furigana), 24cqw); }
 .fc-ws-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
 .fc-ws-count { color: var(--muted); font-size: var(--fs-nav); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }

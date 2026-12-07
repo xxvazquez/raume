@@ -592,18 +592,122 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return { placements: placements, rows: side, cols: side, letters: cells, overlaps: overlaps };
   }
 
+  // Furigana over a word search's kanji, one reading a square (the grid
+  // can't share one across squares, as the tables do). A compound's reading
+  // is mostly stored whole (紅茶 こうちゃ), so it's split by the readings its
+  // kanji have on their own elsewhere in raume (紅 こう, 茶 ちゃ), allowing
+  // for rendaku (か → が) and a small っ. A kanji with no reading of its own
+  // takes the piece that has an on-reading's shape (医者: い, しゃ), as does
+  // a known one none of whose readings fit (銀行: こう), but only a piece of
+  // two kana or more -- and the split must be the only one. The readings
+  // learnt that way feed the next round, until nothing changes. A word read
+  // as a whole (今日 きょう, 大人 おとな) or that won't split leaves its
+  // squares bare; a spare square's kanji takes the reading it has in a
+  // hidden word, so it never gives a word away.
+  var READ_WHOLE = ["今日", "昨日", "明日", "一昨日", "明後日", "今朝", "今年", "一昨年", "大人", "一人", "二人", "時計", "眼鏡", "果物",
+    "上手", "下手", "土産", "八百屋", "二十歳", "一日", "二日", "三日", "四日", "五日", "六日", "七日", "八日", "九日", "十日", "二十日", "七夕",
+    "長芋", "植木鉢"];
+  var VOICED = { か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご", さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ", た: "だ", ち: "ぢ", つ: "づ", て: "で", と: "ど", は: "ば", ひ: "び", ふ: "ぶ", へ: "べ", ほ: "ぼ" };
+  var HALF_VOICED = { は: "ぱ", ひ: "ぴ", ふ: "ぷ", へ: "ぺ", ほ: "ぽ" };
+  var ON_SHAPE = /^[^ぁぃぅぇぉゃゅょっんー][ゃゅょ]?[んういくきつちっー]?$/;
+  var kanjiReadings = null;
+  function splitWith(known, kanji, reading) {
+    var chars = Array.from(kanji), found = {}, count = 0;
+    function forms(r, i) {
+      var out = [r], h = r.charAt(0);
+      if (i > 0 && VOICED[h]) out.push(VOICED[h] + r.slice(1));
+      if (i > 0 && HALF_VOICED[h]) out.push(HALF_VOICED[h] + r.slice(1));
+      if (i < chars.length - 1) out.slice().forEach(function (v) { if (v.length > 1 && /[つくちき]$/.test(v)) out.push(v.slice(0, -1) + "っ"); });
+      return out;
+    }
+    function go(i, rest, acc) {
+      if (count > 1) return;
+      if (i === chars.length) { if (!rest && !found[acc.join("|")]) { found[acc.join("|")] = acc; count++; } return; }
+      var own = Object.keys(known[chars[i]] || {}), hit = false;
+      own.forEach(function (o) {
+        forms(o, i).forEach(function (v) { if (rest.indexOf(v) === 0) { hit = true; go(i + 1, rest.slice(v.length), acc.concat(v)); } });
+      });
+      if (hit) return;
+      for (var len = own.length ? 2 : 1; len <= Math.min(4, rest.length); len++) {
+        if (ON_SHAPE.test(rest.slice(0, len))) go(i + 1, rest.slice(len), acc.concat(rest.slice(0, len)));
+      }
+    }
+    go(0, reading, []);
+    return count === 1 ? found[Object.keys(found)[0]] : null;
+  }
+  function knownReadings() {
+    if (kanjiReadings) return kanjiReadings;
+    var known = {}, groups = [];
+    function add(k, r) { (known[k] = known[k] || {})[r] = true; }
+    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      (t.rows || []).forEach(function (r) {
+        [r.jp].concat((r.forms || []).map(function (f) { return f.jp; })).forEach(function (segs) {
+          (segs || []).forEach(function (g) {
+            if (!g.kanji || !g.reading) return;
+            if (Array.from(g.kanji).length === 1) add(g.kanji, g.reading);
+            else if (READ_WHOLE.indexOf(g.kanji) === -1) groups.push(g);
+          });
+        });
+      });
+    });
+    for (var round = 0, changed = true; changed && round < 6; round++) {
+      changed = false;
+      groups.forEach(function (g) {
+        var parts = splitWith(known, g.kanji, g.reading);
+        if (parts) Array.from(g.kanji).forEach(function (k, i) { if (!(known[k] && known[k][parts[i]])) { add(k, parts[i]); changed = true; } });
+      });
+    }
+    kanjiReadings = known;
+    return known;
+  }
+  function splitReading(kanji, reading) {
+    return READ_WHOLE.indexOf(kanji) === -1 ? splitWith(knownReadings(), kanji, reading) : null;
+  }
+  // Each character's reading in a word's written form (null for kana), from
+  // its row -- only while the row still spells it (an edited word has none).
+  function charReadings(id, answer) {
+    var row = rawRow(id), segs = row && (row.jp || (row.forms && row.forms[0] && row.forms[0].jp));
+    var n = Array.from(answer).length, out = new Array(n).fill(null), plain = "";
+    if (!Array.isArray(segs)) return out;
+    segs.forEach(function (g, i) {
+      var text = g.kanji || g.p || g.text || "";
+      if (i === 0) text = text.replace(/^〜/, "");
+      var at = Array.from(plain).length, parts = g.kanji && g.reading ? (Array.from(g.kanji).length === 1 ? [g.reading] : splitReading(g.kanji, g.reading)) : null;
+      if (parts) parts.forEach(function (r, k) { if (at + k < n) out[at + k] = r; });
+      plain += text;
+    });
+    return plain === answer ? out : new Array(n).fill(null);
+  }
+  function wordSearchReadings(p) {
+    var at = {}, inWord = {}, byKanji = {};
+    p.placements.forEach(function (pl) {
+      var rs = charReadings(pl.id, pl.answer);
+      Array.from(pl.answer).forEach(function (ch, i) {
+        var key = (pl.row + pl.dr * i) + ":" + (pl.col + pl.dc * i);
+        inWord[key] = true;
+        if (!rs[i]) return;
+        if (!at[key]) at[key] = rs[i];
+        if (!byKanji[ch]) byKanji[ch] = rs[i];
+      });
+    });
+    return function (r, c, ch) { var key = r + ":" + c; return inWord[key] ? at[key] || null : byKanji[ch] || null; };
+  }
+
   // Letters are plain text in rows, not inputs -- nothing is typed here. The
   // found-word capsules are lines in one SVG under the letters, drawn in
   // cell units (viewBox = the grid), so they need no inline style at all.
-  function wordSearchGridHtml(p, romajiMode) {
+  function wordSearchGridHtml(p, romajiMode, furigana) {
+    var readingAt = furigana && !romajiMode ? wordSearchReadings(p) : null;
     var rows = p.letters.map(function (row, r) {
       return '<div class="fc-ws-row" role="row">' + row.map(function (ch, c) {
-        return '<span class="fc-ws-cell" role="gridcell" tabindex="' + (r === 0 && c === 0 ? "0" : "-1") + '" data-r="' + r + '" data-c="' + c + '">' + esc(ch) + "</span>";
+        var rt = readingAt && readingAt(r, c, ch);
+        return '<span class="fc-ws-cell" role="gridcell" tabindex="' + (r === 0 && c === 0 ? "0" : "-1") + '" data-r="' + r + '" data-c="' + c + '">' +
+          esc(ch) + (rt ? '<span class="fc-ws-rt furigana' + (rt.length > 2 ? " fc-ws-rt-" + Math.min(rt.length, 4) : "") + '" aria-hidden="true">' + esc(rt) + "</span>" : "") + "</span>";
       }).join("") + "</div>";
     }).join("");
     // Past ten columns the letters step down a size, so a big grid still
     // reads as letters rather than a solid block.
-    return '<div class="fc-ws-grid' + (romajiMode ? " fc-ws-romaji" : "") + (p.cols > 10 ? " fc-ws-dense" : "") + '" role="grid" aria-label="Word search"' + (romajiMode ? "" : ' lang="ja"') + ">" +
+    return '<div class="fc-ws-grid' + (romajiMode ? " fc-ws-romaji" : "") + (p.cols > 10 ? " fc-ws-dense" : "") + (readingAt ? " fc-ws-furigana" : "") + '" role="grid" aria-label="Word search"' + (romajiMode ? "" : ' lang="ja"') + ">" +
       '<svg class="fc-ws-marks" viewBox="0 0 ' + p.cols + " " + p.rows + '" preserveAspectRatio="none" aria-hidden="true"></svg>' +
       rows + "</div>";
   }
@@ -611,10 +715,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function wordSearchListHtml(p, notes, write) {
     return '<div class="fc-xw-clues fc-ws-list"><div class="fc-xw-cluegroup"><h4 class="fc-xw-cluehead">Find the Japanese for</h4><ol class="fc-xw-cluerows">' +
       p.placements.map(function (pl, i) {
-        // A word found in kanji also shows how it's read: 水（みず）.
-        var entry = vocabIndex()[pl.id];
-        var reading = entry ? String(entry.jpReading || "").replace(/^〜/, "").trim() : "";
-        var shown = /[一-龯々]/.test(pl.answer) && reading ? pl.answer + "（" + reading + "）" : pl.answer;
+        // A word found in kanji shows how it's read, furigana over it.
         // iOS list row: the English leading, then (Write the Japanese first)
         // a field for the word I'm hunting for (kana or romaji, typed before
         // I look); once found, the Japanese takes the field's place, a
@@ -622,7 +723,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         return '<li data-i="' + i + '"><span class="fc-ws-clue">' + esc(pl.clue) + "</span>" +
           (write ? '<input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '"' +
             ' aria-label="My guess for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' : "") +
-          '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + esc(shown) + "</span>" +
+          '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + jpShownHtml(pl.id, pl.answer) + "</span>" +
           '<span class="fc-ws-tick">' + TICK_ICON + "</span></li>";
       }).join("") + "</ol></div></div>";
   }
@@ -2749,7 +2850,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout", "wsWrite"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout", "wsWrite", "wsFurigana"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -2786,6 +2887,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
     st.wsWrite = saved.wsWrite === true;
+    st.wsFurigana = saved.wsFurigana !== false;
     st.layout = st.mode === "arroword" || (st.mode !== "crossword" && saved.layout === "arrows") ? "arrows" : "numbered";
     st.size = Math.min(st.size, sizeMax(st.mode));
     return st;
@@ -3207,6 +3309,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // recall first, then the search. Off, the list is the English alone.
       (state.mode === "wordsearch" ? '<label class="set-row"><span class="set-label">Write the Japanese first</span>' +
         '<input type="checkbox" switch class="set-switch" id="fcGsWsWrite"' + (state.wsWrite ? " checked" : "") + "></label>" : "") +
+      // In Japanese, the grid's kanji carry furigana unless I turn it off.
+      (state.mode === "wordsearch" && playScript() === "native" ? '<label class="set-row"><span class="set-label">Furigana</span>' +
+        '<input type="checkbox" switch class="set-switch" id="fcGsWsFurigana"' + (state.wsFurigana ? " checked" : "") + "></label>" : "") +
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
@@ -3237,6 +3342,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     var wsWrite = document.getElementById("fcGsWsWrite");
     if (wsWrite) wsWrite.addEventListener("change", function () { state.wsWrite = wsWrite.checked; saveSetup(); });
+    var wsFurigana = document.getElementById("fcGsWsFurigana");
+    if (wsFurigana) wsFurigana.addEventListener("change", function () { state.wsFurigana = wsFurigana.checked; saveSetup(); });
     document.getElementById("fcGsStart").addEventListener("click", function () {
       state.started = true;
       generate();
@@ -4272,7 +4379,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (footnote ? '<p class="fc-xw-footnote">' + esc(footnote) + "</p>" : "") +
       (wordsearch
         ? '<div class="fc-xw-puzzle print-target fc-xw-puzzle-ws">' + head +
-          '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' + wordSearchGridHtml(p, romajiMode) + "</div></div>" +
+          '<div class="fc-xw-main"><div class="fc-xw-gridwrap">' + wordSearchGridHtml(p, romajiMode, state.wsFurigana) + "</div></div>" +
           '<div class="fc-xw-side">' + wordSearchListHtml(p, state.wsNotes, state.wsWrite) + "</div></div>"
         : '<div class="fc-xw-puzzle fc-xw-play print-target' + (arroword ? " fc-xw-puzzle-arroword" : "") + '" data-rows="' + p.rows + '" data-cols="' + p.cols + '">' + head +
           '<div class="fc-xw-main">' + clueLineHtml() +
@@ -4476,7 +4583,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
       buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, jpShownHtml: jpShownHtml, spokenWordHtml: spokenWordHtml, chainDictionary: chainDictionary, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
-      foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, MIN_WORDS: MIN_WORDS,
+      foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, splitReading: splitReading, MIN_WORDS: MIN_WORDS,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states
     }

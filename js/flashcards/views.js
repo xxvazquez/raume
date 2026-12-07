@@ -104,7 +104,7 @@ window.RaumeStudy.flashcards.views = (function () {
       '<li><span class="help-term">How to play</span><span class="help-desc">On the setup screen and in ⋯: each puzzle and game’s rules, step by step, with a diagram of each move.</span></li>' +
       '<li><span class="help-term">⋯ menu</span><span class="help-desc">New puzzle, How to play, Reveal, Clear, Save as PDF, Stats.</span></li>' +
       '<li><span class="help-term">Notes</span><span class="help-desc">On a wide window, a scratch pad beside the grid.</span></li>' +
-      '<li><span class="help-term">Word search</span><span class="help-desc">With Write the Japanese first on, type each word’s Japanese beside it before hunting. Drag across a word, or tap its first and last letter. Any direction, backwards too.</span></li>' +
+      '<li><span class="help-term">Word search</span><span class="help-desc">With Write the Japanese first on, type each word’s Japanese beside it before hunting. Drag across a word, or tap its first and last letter. Any direction, backwards too. In Japanese, furigana sits over the kanji unless Furigana is off.</span></li>' +
       '</ul>' +
       '<h3 class="help-head">Games</h3>' +
       '<ul class="help-rows help-card">' +

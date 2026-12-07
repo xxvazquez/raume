@@ -1853,7 +1853,13 @@ screen reader — (teal once all are found) and draws no cell lines — a lined 
 The letters sit on a white grid card (`.fc-xw-gridwrap`), 44px
 squares (a full touch target; 20px letters, 18px on a phone) shrinking with
 the row so a 40-word block fits a phone — past ten columns 38px squares and
-smaller letters — romaji set in capitals. The list sits under the grid at
+smaller letters — romaji set in capitals. In Japanese, setup's **Furigana**
+switch (on by default) puts each kanji's reading at the top of its square
+(`--fs-furigana`, `--furigana`), every letter stepped down 7px so all share
+one line; a three- or four-kana reading narrows to its square in a dense
+phone grid (`cqw`). A compound's stored reading is split kanji by kanji
+(`splitReading`); one read as a whole stays bare. A found word shows its
+kanji under furigana, as the tables set it. The list sits under the grid at
 every width (side by side, the long list left an empty stretch under the
 grid), its words A–Z in as many columns as fit, up to three, reading down
 each column (`fitWordList`: 200px a column, 300px while the rows carry the

@@ -596,6 +596,7 @@ Clues that give the answer away are left out. Nothing is scheduled.
 | **Word count** | 10–40; games up to 100 or *All* (Match stops at 100)                                 |
 | **Layout**     | Crossword only: *Numbered* (clues in a list) or *Arrows* (each clue in a square before its answer) |
 | **Write the Japanese first** | Word search only: a switch, off by default                         |
+| **Furigana**   | Word search in *Japanese* only: readings over the grid's kanji, on by default        |
 
 <details>
 <summary><b>Crossword</b></summary>
@@ -627,6 +628,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
 - Only the English is given; words run in all eight directions, and spare
   squares use the answers' own letters.
 - The words sit under the grid, A–Z, in as many columns as fit (up to three).
+- In *Japanese*, each kanji in the grid carries its reading (a compound's
+  split kanji by kanji; a word read as a whole, like 今日, stays bare), and a
+  found word shows its kanji under their furigana.
 - With **Write the Japanese first** on, I write each word's Japanese (kana
   or romaji) in a field beside it before hunting; the answer takes its place
   once found. No **Notes** pad here.

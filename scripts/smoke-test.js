@@ -6616,12 +6616,19 @@ async function main() {
   document.querySelector('.fc-tab[data-tab="crosswords"]').click();
   xwPick("script", "native");
   xwPick("mode", "wordsearch");
-  check("...and in a word search, leaving out one-kanji words, with a found word's reading shown beside its kanji", (() => {
+  check("...and in a word search, leaving out one-kanji words, a found word's kanji under their furigana (no brackets), and the grid's kanji read too -- 銀行 split into ぎん, こう; a word read whole (今日) left bare", (() => {
     const ps = xw.state.puzzle.placements;
     const kanjiItem = ps.findIndex(w => /[一-龯]/.test(w.answer));
-    const shown = kanjiItem === -1 ? "" : document.querySelector('#fcPanelCrosswords .fc-ws-list li[data-i="' + kanjiItem + '"] .fc-ws-answer').textContent;
+    const answer = kanjiItem === -1 ? null : document.querySelector('#fcPanelCrosswords .fc-ws-list li[data-i="' + kanjiItem + '"] .fc-ws-answer');
+    const grid = document.querySelector("#fcPanelCrosswords .fc-ws-grid");
+    const kanjiCells = [...grid.querySelectorAll(".fc-ws-cell")].filter(c => /[一-龯]/.test(c.firstChild ? c.firstChild.textContent : ""));
+    const split = xw.splitReading;
     return ps.every(w => w.answer === writtenOf(w.id) && w.answer.length >= 2)
-      && (kanjiItem === -1 || shown.includes("（"));
+      && (!answer || (!!answer.querySelector("ruby rt") && !answer.textContent.includes("（")))
+      && xw.state.wsFurigana && grid.classList.contains("fc-ws-furigana")
+      && (!kanjiCells.length || kanjiCells.some(c => c.querySelector(".fc-ws-rt")))
+      && (split("銀行", "ぎんこう") || []).join() === "ぎん,こう" && split("今日", "きょう") === null
+      && document.querySelectorAll("#fcPanelCrosswords [style]").length === 0;
   })());
   xwPick("mode", "crossword");
   check("back from Word search, Crossword keeps the layout I picked (Arrows)", xw.state.mode === "arroword" && xw.state.layout === "arrows");
