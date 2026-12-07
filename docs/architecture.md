@@ -924,8 +924,11 @@ Web Speech.
 - **Caching**: `sw.js` keeps prerendered clips in their own `raume-audio-v1`
   cache, separate from the per-deploy `raume-<sha>` cache — content-addressed
   filenames never change, so this cache survives a normal deploy instead of
-  being wiped and re-downloaded every time. Clips are cached lazily (on first
-  play), not precached at install, keeping the initial install small.
+  being wiped and re-downloaded every time. Clips are cached lazily, not
+  precached at install, keeping the initial install small: a review card
+  fetches its word's clip as it shows (`speech.preload`), so the answer's
+  sound starts the instant it reveals, and rating drops a clip that hasn't
+  started yet (`speech.dropPending`), so it never plays over the next card.
   A player asks for byte ranges, which the host answers with a 206 the
   Cache API won't store — so the worker fetches the whole file (no
   `Range`), caches that, and cuts the requested range from it (WebKit

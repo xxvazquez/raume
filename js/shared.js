@@ -268,12 +268,32 @@ window.RaumeStudy.shared = (function () {
       stopAll();
       if (!playPrerendered(text)) speakWebSpeech(text);
     }
+    // Fetches a clip ahead of the moment it plays (a review card's word while
+    // I answer), so the answer's sound starts the instant it shows instead of
+    // after a download -- on a weak signal that came in on the next card. The
+    // service worker keeps the fetched file, so speak() finds it there.
+    var preloaded = new Set();
+    function preload(text) {
+      if (!text || !audioManifest) return;
+      var h = hash(readNumbers(text));
+      if (!audioManifest.has(h) || preloaded.has(h)) return;
+      preloaded.add(h);
+      try { fetch("audio/" + h + ".mp3").catch(function () { preloaded.delete(h); }); } catch (e) { preloaded.delete(h); }
+    }
+    // Drops a clip that hasn't made a sound yet -- moving on to the next card
+    // never lets the last answer's word start late over it. One already
+    // playing finishes.
+    function dropPending() {
+      if (currentAudio && currentAudio.currentTime === 0 && !currentAudio.paused) { currentAudio.pause(); currentAudio = null; }
+    }
     return {
       hasJapaneseVoice: hasJapaneseVoice,
       onJapaneseVoiceReady: onJapaneseVoiceReady,
       loadAudioManifest: loadAudioManifest,
       readNumbers: readNumbers,
-      speak: speak
+      speak: speak,
+      preload: preload,
+      dropPending: dropPending
     };
   })();
   // Runs once at load: as soon as pronunciation is confirmed available from

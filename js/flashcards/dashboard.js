@@ -1896,7 +1896,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (session.checked) window.RaumeStudy.shared.cardTimer.stop(); else startCardTimer(shell, card);
     // The time to a right answer, from when the card first shows; a card
     // left in the background has none (the kana drill's rule).
-    if (!session.checked && session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; }
+    if (!session.checked && session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; speech.preload(entry.jpSpoken || entry.jpReading); }
     if (writing) {
       dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
       wireRatings(dyn);
@@ -2095,6 +2095,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // when any of its cards was.
     if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
     if (session.correct !== true) session.missed[card.vocabId] = true;
+    speech.dropPending();
     session.index++;
     session.checked = false;
     session.userAnswer = "";
