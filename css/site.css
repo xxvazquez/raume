@@ -1169,12 +1169,12 @@ body.selftest-mode .selftest-hint { display: block; }
    Grammar / Kanji, of the page title) above it -- chapter -> subsection
    -> rows -- without a box or a heavier heading. */
 .table-section {
-  margin: 0 0 20px;
+  margin: 0;
   scroll-margin-top: 124px;
   break-before: page;
   page-break-before: always;
 }
-.table-section:not(.collapsed) { margin-bottom: 30px; }
+.table-section:not(.collapsed) { margin-bottom: var(--list-gap); }
 #vocabulary .table-section { padding-left: 16px; }
 
 /* The reading column has a content-driven cap, centred in the sheet (an
@@ -1899,7 +1899,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* A slip in a sentence: the word "Check" with it, in the red pen. */
 .jr-check { margin-top: 2px; font-size: var(--fs-small); color: var(--wrong-strong); }
 /* Words in this entry: one quiet disclosure row, folded by default. */
-.jr-words { margin-top: 30px; }
+.jr-words { margin-top: var(--list-gap); }
 .jr-words-head {
   appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 0 var(--row-pad);
   display: flex; align-items: center; gap: 8px; cursor: pointer;
@@ -1915,7 +1915,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-word-st { margin-left: auto; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st.jr-new { color: var(--tint); font-weight: 500; }
 /* Past days: the notes list's rows, the first sentence under the date. */
-.jr-history { margin-top: 36px; }
+.jr-history { margin-top: var(--list-gap); }
 .jr-count { margin: 0 16px; font-size: var(--fs-small); color: var(--muted); }
 .jr-history .notes-card > li + li::before { left: 16px; }
 .jr-day {
@@ -1933,7 +1933,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   text-align: left; cursor: pointer; transition: background-color var(--dur-press) var(--ease-standard);
 }
 .jr-sheet button.ks-row:active { background-color: var(--row-press); }
-.jr-sheet .ks-card + .ks-card { margin-top: 20px; }
 .jr-preview { padding: 12px 16px 14px; }
 .jr-big { margin-top: 4px; padding: 12px 16px 14px; }
 .jr-big-top { display: flex; align-items: flex-start; gap: 10px; }
@@ -4536,7 +4535,7 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 .ks-group-head { margin: 0; padding: 14px 16px 6px; }
 .ks-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Two cards back to back (no group header between) keep the grouped-list gap. */
-.ks-card + .ks-card { margin-top: 20px; }
+.ks-card + .ks-card { margin-top: var(--list-gap); }
 .ks-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: var(--row-h); padding: 8px var(--row-pad); font-size: var(--fs-row); color: var(--ink);
@@ -5705,7 +5704,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    the text hangs from. */
 .fc-xw-clues {
   flex: 1 1 300px; min-width: 0;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--list-gap) 16px; align-items: start;
   /* Never stretched to a taller neighbour: each card stays its own height. */
   align-content: start;
 }
@@ -7024,7 +7023,7 @@ mark.fc-diff-co {
   .fc-done-stat { flex-direction: column; align-items: stretch; gap: 6px; }
   .fc-done-stat .set-tile { margin-right: 0; align-self: flex-start; }
 }
-.fc-done-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); }
+.fc-done-head { display: flex; align-items: center; gap: 8px; margin: var(--list-gap) 0 10px; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); }
 .fc-done-count { margin-left: auto; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
 /* A word longer than a tile spans two (fc-done-tile-2) or the whole row
    (fc-done-tile-row) rather than breaking inside itself; dense packing
@@ -8245,7 +8244,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
    ↓ list with Notes under it, each list scrolling on its own. */
 .fc-xw-play.fc-xw-tall .fc-xw-main { gap: 8px; }
 .fc-xw-play.fc-xw-tall .fc-xw-side {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 20px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: var(--list-gap);
   grid-template-rows: minmax(0, max-content) auto 1fr; margin-top: 20px;
 }
 .fc-xw-play.fc-xw-tall .fc-xw-clues { display: contents; }
@@ -8457,7 +8456,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-st-ro { color: var(--muted); font-size: var(--fs-small); }
 .fc-st-en { flex: 1 1 100%; color: var(--muted); font-size: var(--fs-small); }
 .fc-st-word .set-value { font-variant-numeric: tabular-nums; }
-.fc-st-reset-card { margin-top: 28px; }
+.fc-st-reset-card { margin-top: var(--list-gap); }
 .fc-st-reset { color: var(--wrong-strong); }
 .fc-st-best-title { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-st-best .set-label { min-width: 0; }

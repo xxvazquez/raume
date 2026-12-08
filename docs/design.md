@@ -518,7 +518,7 @@ centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
 cross, the kanji's faint outline when Outline is on), the stroke count under it
 in the list's grey ("Stroke 2 of 6 · 1 miss", the misses apricot), then an Outline
-switch row in its own card (20px gap, as any two back-to-back cards in the sheet)
+switch row in its own card (`--list-gap` above it, as any two back-to-back cards in the sheet)
 and Undo / Clear as white rounded buttons. Drawn ink is `--ink`; a right stroke becomes
 its clean KanjiVG line in its stroke-order colour (the animation's `--so-*`); a
 miss shakes the pad (none under reduced motion); three misses on a stroke draw it
