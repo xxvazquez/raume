@@ -2567,7 +2567,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   .page-notes .notes-flash, .page-notes .notes-loading,
   .rn .rn-chev, .rn .rn-fold-n, .rw .rw-say { display: none !important; }
   .notes-titlebar { position: static !important; padding: 0 !important; margin: 0 0 2px !important; background: none !important; }
-  .notes-titlebar h1 { font-size: 22px; }
+  .notes-titlebar h1 { font-size: var(--fs-page-title); }
   .notes-reader-date { margin: 0 0 14px; }
   .rn, .rw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .rn { padding-bottom: 0; }
@@ -4008,7 +4008,7 @@ body.hide-japanese .clk-rd, body.hide-japanese .clk-jp, body.hide-japanese .clk-
 }
 .min-pic { flex: none; width: 44px; height: 44px; margin-bottom: 6px; background-size: 100% 100%; background-repeat: no-repeat; }
 .min-rd { font-size: var(--fs-furigana); line-height: 1.25; color: var(--furigana); white-space: nowrap; }
-.min-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+.min-jp { font-size: var(--fs-jp); line-height: 1.25; white-space: nowrap; }
 .min-en { margin-top: 1px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); }
 .min-chg { font-weight: 600; color: var(--irregular-ink); }
 .min-ro { display: none; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); }
@@ -4068,7 +4068,7 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 50px;
   padding: 6px 2px; border-radius: inherit;
 }
-.ksd-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+.ksd-jp { font-size: var(--fs-jp); line-height: 1.25; white-space: nowrap; }
 /* Each column's sound in its hue, darkened toward ink so it reads as text
    on the grey tile; in dark the ink is light, so the hue goes plain. */
 :root { --ksd-k: 70%; }
@@ -4382,7 +4382,7 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
   padding: 8px 2px 7px; border-radius: inherit; text-align: center;
 }
 .day-rd { min-height: 13px; font-size: var(--fs-furigana); line-height: 13px; color: var(--furigana); white-space: nowrap; }
-.day-jp { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+.day-jp { font-size: var(--fs-jp); line-height: 1.25; white-space: nowrap; }
 td.day-r1 .day-jp { font-size: 18px; }
 .day-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
 /* The meaning wraps rather than clips: "every / night" on two lines. */
@@ -5538,7 +5538,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    each chevron is 44pt wide. */
 .fc-xw-current {
   display: flex; align-items: center; min-width: 0; height: 44px; flex: none;
-  color: var(--ink); font-size: 19px;
+  color: var(--ink); font-size: var(--game-prompt);
 }
 .fc-xw-current[hidden] { display: none; }
 .fc-xw-cur-main {
