@@ -1034,8 +1034,8 @@ and Help.
   is 8px (`--radius-icon-tile`), smaller ones scaled down with it.
 - **Swipe actions** (`shared.swipeRows`): one of my own
   words slides left on a touch screen to show its action, an 88px block on
-  the right edge in white text — red Delete, the section tone
-  for Add / Restore — exactly the row's own button. Past halfway it stays
+  the right edge in white text — Delete in wrong's apricot, the section
+  tone for Add / Restore, both darkened alike — exactly the row's own button. Past halfway it stays
   open (tap it, or anywhere else to close); past 60% it runs at once, as in
   Mail. A gesture from the left 24px is the system back swipe and one more
   vertical than sideways is a scroll — rows are `touch-action: pan-y`, so

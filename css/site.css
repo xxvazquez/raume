@@ -1998,7 +1998,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn ruby rt { font-size: var(--fs-furigana); color: var(--muted); font-weight: 400; }
 .rn b, .rn strong { font-weight: 600; }
 .rn-hl { color: var(--rn-strong); }
-.rn-ok { color: var(--right-strong, #2f7d4f); white-space: nowrap; }
+.rn-ok { color: var(--right-strong); white-space: nowrap; }
 .rn-x { color: var(--wrong-strong); white-space: nowrap; }
 /* A tip's examples (an older lesson note's): each its own lines under the
    rule, as everywhere in raume -- the Japanese at the reading size, its
@@ -8564,9 +8564,10 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   background: color-mix(in srgb, var(--section) 62%, #000); color: #fff;
   font: 500 var(--fs-small)/1.2 var(--font-ui);
 }
-/* Fixed, not the theme's state tones: those turn pale in dark mode, and
-   the label is white on the fill in both. */
-.swipe-destructive { background: #c4443a; }
+/* Delete is wrong's apricot, darkened the same way as the section tone
+   above: the theme's -strong tone turns pale in dark mode, and the label
+   is white on the fill in both. */
+.swipe-destructive { background: color-mix(in srgb, var(--wrong) 62%, #000); }
 @media (prefers-reduced-motion: reduce) { .swipe-settle { transition: none; } }
 
 /* A word's context menu (interactions.js openRowMenu), as iOS shows one:
