@@ -342,6 +342,8 @@ window.RaumeStudy.shared = (function () {
   // o: { className, html, replace (selector, default the host's first
   // class), bodyClass (on <body> while open), onClose }
   // -> { host, close, opener } -- set opener to send focus somewhere else.
+  // Sheets stack (a confirm over a picker): Escape closes only the top one.
+  var sheetStack = [];
   function openSheet(o) {
     var sel = o.replace || "." + o.className.split(" ")[0];
     var old = document.querySelector(sel);
@@ -357,6 +359,8 @@ window.RaumeStudy.shared = (function () {
       if (!open) return;
       open = false;
       document.removeEventListener("keydown", onKey);
+      var at = sheetStack.indexOf(s);
+      if (at >= 0) sheetStack.splice(at, 1);
       host.remove();
       replaced = replaced === true; // a click handler passes its event
       if (o.bodyClass && !replaced) document.body.classList.remove(o.bodyClass);
@@ -364,7 +368,8 @@ window.RaumeStudy.shared = (function () {
       if (!replaced && to && to.focus && document.contains(to)) to.focus({ preventScroll: true });
       if (o.onClose) o.onClose();
     };
-    function onKey(e) { if (e.key === "Escape") s.close(); }
+    function onKey(e) { if (e.key === "Escape" && sheetStack[sheetStack.length - 1] === s) s.close(); }
+    sheetStack.push(s);
     document.addEventListener("keydown", onKey);
     var scrim = host.querySelector(".ios-confirm-scrim, .tpick-scrim, .kanji-scrim");
     if (scrim) scrim.addEventListener("click", function () { s.close(); });

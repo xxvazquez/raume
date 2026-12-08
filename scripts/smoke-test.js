@@ -476,6 +476,17 @@ async function main() {
       && rows.find(r => r.querySelector(".kanji-char").textContent === "間").querySelector(".kanji-gloss").textContent === "between"
       && rows.every(r => r.querySelector(".kanji-gloss").textContent.length > 0);
   })());
+  check("a sheet opened over another (a confirm over a picker) is the only one Escape closes", (() => {
+    const sh = window.RaumeStudy.shared;
+    const under = sh.openSheet({ className: "smoke-under", html: "<p>under</p>" });
+    const over = sh.openSheet({ className: "smoke-over", html: "<p>over</p>" });
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const ok = !document.querySelector(".smoke-over") && !!document.querySelector(".smoke-under");
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const both = !document.querySelector(".smoke-under");
+    over.close(); under.close();
+    return ok && both;
+  })());
   check("tapping a kanji tile opens its sheet -- readings, strokes and radical, an example with furigana, the reader's words that use it folded away (not repeating the example), Add to flashcards -- and Escape closes it, back on the tile", (() => {
     const sheet = document.getElementById("kanjiSheet"), scrim = document.getElementById("kanjiScrim");
     const tile = [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === "新");
