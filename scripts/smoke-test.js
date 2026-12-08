@@ -1,5 +1,5 @@
 // A small browser-level smoke test: loads the real index.html/app.js/vocabulary.js
-// in jsdom and exercises the behaviors the static checks in validate-vocabulary.js
+// in jsdom and exercises the behaviours the static checks in validate-vocabulary.js
 // can't see -- rendering, category-page navigation, search, view-mode accessible
 // state, keyboard-operable toggles, and the print-selection class dance. Not a
 // substitute for opening the page; a tripwire for the regressions a text diff
@@ -1115,7 +1115,7 @@ async function main() {
       && usesToken(".fc-answer-form input", "field-line")
       && usesToken(".fc-auth-group", "paper");
   })());
-  check("all four rating buttons are tone-distinct (regression: Good and Easy used to share one color, Hard had none)", (() => {
+  check("all four rating buttons are tone-distinct (regression: Good and Easy used to share one colour, Hard had none)", (() => {
     const ratings = ["again", "hard", "good", "easy"];
     const styleFor = (sel) => { const r = allCssRules.find(x => x.selectorText === sel); return r && r.style; };
     // The tone lives on the rating's own label text now -- no key chip, no

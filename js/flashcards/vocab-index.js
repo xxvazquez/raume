@@ -2,7 +2,7 @@
 //
 // Turns RaumeStudy.data.vocabularyTables into a lookup keyed by each row's
 // permanent id: display markup, the study directions it supports, and the
-// normalized accepted answers for checking, plus the letter-level diff used
+// normalised accepted answers for checking, plus the letter-level diff used
 // to mark a wrong romaji answer against the closest accepted spelling. Pure
 // -- reads the dataset live, never copies content anywhere. This is what
 // scripts/smoke-test.js exercises through the flashcards test hooks.
@@ -365,7 +365,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
               });
             });
           }
-          // Un-normalized romaji, same order/length as romajiAnswers -- lets
+          // Un-normalised romaji, same order/length as romajiAnswers -- lets
           // the wrong-answer diff show "kaerimasu", not the folded form used
           // for matching.
           entry.romajiAnswerDisplays = entry.romajiUsable

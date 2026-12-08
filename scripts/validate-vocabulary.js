@@ -15,7 +15,7 @@ if (tableCount !== expectedTables || rowCount !== expectedRows) {
   process.exit(1);
 }
 if (!page.includes('role="status"') || !page.includes('aria-live="polite"')) { console.error("Accessibility validation failed: search results must use a live status region."); process.exit(1); }
-if (!page.includes('aria-label="Search vocabulary"') || !css.includes(":focus-visible")) { console.error("Accessibility validation failed: search labeling or focus styling is missing."); process.exit(1); }
+if (!page.includes('aria-label="Search vocabulary"') || !css.includes(":focus-visible")) { console.error("Accessibility validation failed: search labelling or focus styling is missing."); process.exit(1); }
 if (!/function\s+sortHeader/.test(fs.readFileSync("js/vocab/render.js", "utf8"))) { console.error("Accessibility validation failed: table headings must be rendered with sort controls."); process.exit(1); }
 console.log("Vocabulary and accessibility validation passed: " + rowCount + " rows across " + tableCount + " tables.");
 

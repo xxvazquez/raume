@@ -191,7 +191,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var settings = getCache().settings;
     // A couple of points under target is normal noise, not a real dip -- only
     // flag it once it's meaningfully below what Settings asks FSRS to aim for,
-    // so the tile isn't flickering color over nothing.
+    // so the tile isn't flickering colour over nothing.
     var retentionLow = !retentionPending && stats.estimatedRetention < settings.fsrs_request_retention - 0.02;
     var retentionTarget = Math.round(settings.fsrs_request_retention * 100);
     var foldReview = reviewInsights && !reviewInsights.wordsToReview.length;

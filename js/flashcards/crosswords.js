@@ -478,7 +478,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var p = k.split(","); normClue[(+p[0] - minR) + "," + (+p[1] - minC)] = clueCells[k];
     });
     placements.forEach(function (p) { p.row -= minR; p.col -= minC; });
-    // A clue cell knows its own word's start cell (post-normalization), so
+    // A clue cell knows its own word's start cell (post-normalisation), so
     // tapping it can jump straight to that word's first input.
     placements.forEach(function (p) {
       var dr = p.dir === "down" ? 1 : 0, dc = p.dir === "across" ? 1 : 0;
@@ -498,7 +498,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return { placements: placements, grid: normGrid, clueCells: normClue, numbers: numbers, rows: maxR - minR + 1, cols: maxC - minC + 1 };
   }
 
-  // Every cell key ("r,c") a normalized placement occupies, in order.
+  // Every cell key ("r,c") a normalised placement occupies, in order.
   function cellsForPlacement(pl) {
     var dr = pl.dir === "down" ? 1 : 0, dc = pl.dir === "across" ? 1 : 0, out = [];
     for (var i = 0; i < pl.answer.length; i++) out.push((pl.row + dr * i) + "," + (pl.col + dc * i));
