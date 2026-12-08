@@ -6,8 +6,6 @@ cooking or studying, and for printing clean A4 study sheets.
 
 **Live at [xxvazquez.github.io/raume](https://xxvazquez.github.io/raume/)**
 
-[![Support raume on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20raume-574d73?logo=ko-fi&logoColor=white)](https://ko-fi.com/raume)
-
 |               |                                                                                                     |
 | ------------- | --------------------------------------------------------------------------------------------------- |
 | **Reference** | Vocabulary and Kanji tables — furigana, search, audio, print                                        |
@@ -80,7 +78,7 @@ Sentences exercise.
 ### Finding words
 
 One search field for every section — Japanese, kana, romaji or English;
-<kbd>/</kbd> jumps to it.
+`/` jumps to it.
 
 - Results rank exact → starts with → ends with → contains, words before
   sentences, as one list under one set of column headers.
@@ -228,9 +226,11 @@ screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 ```
 
 Every kanji takes its own reading in `( )`, so each reading sits over its
-kanji. A word read only as a whole (今日, 大人) takes one in `[ ]`. Three columns pasted from a spreadsheet work too, and a fourth there names the class lessons a word was taught in (`3`, `2, 4`), which its table's filter can pick. My own words work
-everywhere — furigana, search, print, audio, every flashcard direction — and
-sync when signed in.
+kanji. A word read only as a whole (今日, 大人) takes one in `[ ]`. Three
+columns pasted from a spreadsheet work too, and a fourth there names the class
+lessons a word was taught in (`3`, `2, 4`), which its table's filter can pick.
+My own words work everywhere — furigana, search, print, audio, every flashcard
+direction — and sync when signed in.
 
 ### Class notes
 
@@ -325,8 +325,6 @@ on a screen with a back button) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
 **Sign out** — plus, on a phone, **Customise**, **Help** and
 **Appearance**. Sign out asks first if something hasn't synced.
-
-<sub>[↑ Contents](#contents)</sub>
 
 ---
 
@@ -647,8 +645,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
 
 ### Games
 
-**Match**, **Listening**, **Word chain** and **Sentences** — same setup screen and toolbar as Puzzles. Nothing is
-scheduled; every finished game goes to the Dashboard and [Stats](#stats).
+**Match**, **Listening**, **Word chain** and **Sentences** — same setup screen
+and toolbar as Puzzles. Nothing is scheduled; every finished game goes to the
+Dashboard and [Stats](#stats).
 
 - A right answer washes teal with a ✓, a wrong one apricot with a ✕. No
   sounds, points or confetti.
@@ -668,8 +667,8 @@ scheduled; every finished game goes to the Dashboard and [Stats](#stats).
   shakes and adds a second.
 - The progress line has a segment a pair, the rounds set apart. A chip by the
   clock says how far ahead or behind my best I am.
-- Rounds of up to 6 pairs, with a break between them; **⏸** pauses and **▶** resumes. Two words
-  that share a meaning (やさしい, かんたん) never meet in one round.
+- Rounds of up to 6 pairs, with a break between them; **⏸** pauses and **▶**
+  resumes. Two words that share a meaning (やさしい, かんたん) never meet in one round.
 - The end card: my time, pairs, misses, and a pace medal — **gold** under 2s a
   pair, **silver** under 3s, **bronze** under 4s — with my last ten games on
   the same words.
@@ -762,8 +761,6 @@ words. A sentence I edited sits out of Build and Verb form.
 
 Nothing here touches my flashcard schedule.
 
-<sub>[↑ Contents](#contents)</sub>
-
 ---
 
 ## Accounts and storage
@@ -807,8 +804,6 @@ sheet over the screen I'm on. Cancel leaves the guest cards as they were.
 
 Full storage model and schema: [`docs/architecture.md`](docs/architecture.md).
 
-<sub>[↑ Contents](#contents)</sub>
-
 ---
 
 ## Development
@@ -846,7 +841,7 @@ explanations (Help, ⓘ notes, these docs) — is under
 [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Either way you may use, study, share and
 adapt it for any noncommercial purpose; shared content needs credit and the
 same licence. The `raume` name, wordmark and logo are reserved — see
-[`NOTICE`](NOTICE).
+[`NOTICE`](NOTICE). **Support raume** on [Ko-fi](https://ko-fi.com/raume).
 
 Third-party parts keep their own licenses:
 
