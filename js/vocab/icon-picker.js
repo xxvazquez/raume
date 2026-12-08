@@ -121,13 +121,13 @@ window.RaumeStudy.iconPicker = (function () {
   function colorsHtml(o) {
     var sel = o.color || "";
     var auto = typeof o.autoColor === "function" ? o.autoColor() : "";
-    return '<span class="icon-picker-colors-label">Colour</span>' +
+    return '<span class="icon-picker-colors-label">Colour</span><span class="icon-picker-swatches">' +
       '<button type="button" class="swatch swatch-auto' + (sel ? "" : " selected") + '" data-color="" aria-pressed="' + (sel ? "false" : "true") +
         '" aria-label="Automatic colour"><span class="swatch-dot"' + (auto ? ' data-tile="' + auto + '"' : "") + '></span>Auto</button>' +
       icons.colors.map(function (c) {
         return '<button type="button" class="swatch' + (c.key === sel ? " selected" : "") + '" data-color="' + c.key + '" aria-pressed="' + (c.key === sel) +
           '" aria-label="' + c.label + '"><span class="swatch-dot" data-tile="' + c.key + '"></span></button>';
-      }).join("");
+      }).join("") + "</span>";
   }
 
   function open(currentValue, pick, openerEl, opts) {

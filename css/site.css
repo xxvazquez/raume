@@ -1662,10 +1662,13 @@ svg.si { stroke-width: 1.6; }
 }
 @media (hover: hover) { .icon-picker-close:hover { color: var(--ink); } }
 @media (hover: none) { .icon-picker-close:active { color: var(--ink); } }
-/* Tile colour row: an "Auto" pill then one dot per hue; applies at once. */
-.icon-picker-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--row-line); }
+/* Tile colour row: an "Auto" pill then one dot per hue; applies at once.
+   The swatches wrap in their own column, so a second line starts under
+   the first swatch, not under the label. */
+.icon-picker-colors { display: flex; align-items: flex-start; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--row-line); }
+.icon-picker-swatches { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .icon-picker-colors[hidden] { display: none; }
-.icon-picker-colors-label { margin-right: 4px; color: var(--muted); font: 400 var(--fs-small)/1 var(--font-ui); }
+.icon-picker-colors-label { margin-right: 4px; color: var(--muted); font: 400 var(--fs-small)/26px var(--font-ui); }
 .swatch {
   appearance: none; border: 0; background: transparent; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: var(--radius-chip);
@@ -1730,6 +1733,10 @@ body.icon-picker-open { overflow: hidden; }
   /* Clear of the sheet's rounder top corners. */
   .icon-picker-head { padding: 16px 16px 12px; }
   .icon-picker-body { padding: 8px 16px 12px; }
+  /* The colours and Upload line up with the icons, and Upload stays
+     clear of the home indicator. */
+  .icon-picker-colors { padding-inline: 16px; }
+  .icon-picker-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* --- Notes page (#notes, js/notes.js) ------------------------------ */
