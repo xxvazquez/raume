@@ -73,8 +73,7 @@ window.RaumeStudy.flashcards.store = (function () {
     "pi-ro": "Name the picture"
   };
   var RATING_NAMES = ["Again", "Hard", "Good", "Easy"];
-  // localStorage keys. Old "sakura-*" names (the app's former name) are moved
-  // across once by js/storage-migration.js before this module loads.
+  // localStorage keys.
   var CACHE_KEY = "raume-flashcards-cache-v1";
   var GUEST_CACHE_KEY = "raume-flashcards-guest-v1";
   var MODE_KEY = "raume-flashcards-mode";

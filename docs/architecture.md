@@ -588,10 +588,7 @@ it from never-marked — for a word that `k: 0` is also what overrides the
 automatic green (a word with no entry is Known once its jp-en flashcard is
 mature: in review, stability ≥ 21 days; `interactions.js refreshKnownRows`); signed in, each change is pushed best-effort as its own
 `stat_records` row and `fetchAllFromServer()` merges per kanji,
-newest change winning). Installs from
-before the `sakura` → `raume` rename are migrated once by
-[`js/storage-migration.js`](../js/storage-migration.js), the first `<head>`
-script — it moves each key across and drops the old name.
+newest change winning).
 
 Two more, both retry state for the account sync (see "Retrying a failed
 account push" below), browser-local, never synced themselves:
@@ -770,7 +767,6 @@ pending?** toggle resolves each one back to a word/kana character via
 index.html             page shell; the <script> block documents load order
 css/site.css            all styling + A4 print rules
 js/
-  storage-migration.js  moves old sakura- localStorage keys to raume- (<head>)
   theme-init.js         sets the theme in <head>, before first paint
   config.js             Supabase URL + anon key
   shared.js             cross-feature helpers (HTML escape, pronunciation playback, the iOS confirm sheet)

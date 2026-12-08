@@ -128,14 +128,6 @@ async function main() {
         getRegistration: () => Promise.resolve(undefined),
         addEventListener(type, f) { (swListeners[type] = swListeners[type] || []).push(f); }
       } });
-      // Seed a couple of old-prefix keys so the head migration
-      // (js/storage-migration.js) has something to move -- checked after load.
-      // Both are signed-in cache keys, never read in the guest-mode flow this
-      // test exercises, so seeding them perturbs nothing else.
-      try {
-        window.localStorage.setItem("sakura-flashcards-cache-v1", "{}");
-        window.localStorage.setItem("sakura-kana-cache-v1", "{}");
-      } catch (e) { /* no usable localStorage in this harness */ }
     }
   });
   const { window } = dom;
@@ -3871,19 +3863,6 @@ async function main() {
   check("no element relies on an inline style=\"\" attribute, even after rendering the new controls", document.querySelectorAll("[style]").length === 0);
 
   console.log("Flashcards: guest mode (no account, on-device only -- no network involved, fully testable here)");
-  // jsdom treats a bare file:// page as an opaque origin, where the spec
-  // says localStorage access itself must throw -- real browsers don't do
-  // this for file:// (and never for http/https, which is what the site
-  // actually runs as), so this is purely a sandbox artifact. The app
-  // already handles it (see getStoredMode/loadCache's own try/catch and
-  // the in-memory fallback that keeps guest mode working for the rest of
-  // this pageview regardless); this test mirrors that same defensiveness
-  // rather than asserting on window.localStorage directly.
-
-  check("the head migration moves old sakura- keys onto the raume- prefix", (() => {
-    return readLocalStorage("raume-flashcards-cache-v1") === "{}" && readLocalStorage("raume-kana-cache-v1") === "{}"
-      && readLocalStorage("sakura-flashcards-cache-v1") === null && readLocalStorage("sakura-kana-cache-v1") === null;
-  })());
 
   document.querySelector('#siteNav .site-nav-link[data-page="flashcards"]').click();
   let entryLayout = false;

@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>raume</title>
-<script src="js/storage-migration.js?v=__CACHEBUST__"></script>
 <script src="js/theme-init.js?v=__CACHEBUST__"></script>
 <link rel="stylesheet" href="css/site.css?v=__CACHEBUST__">
 <link rel="icon" href="favicon.png" sizes="48x48">
@@ -456,9 +455,8 @@
   .github/workflows/pages.yml) and matched exactly by the service worker's
   precache (sw.js), so a deploy re-downloads only the files that changed.
 
-  Two <head> scripts run first, before the first paint: js/storage-migration.js
-  (one-time rename of on-device localStorage keys from the old "sakura-" prefix),
-  then js/theme-init.js (puts the light/dark theme on <html data-theme>).
+  One <head> script runs first, before the first paint: js/theme-init.js (puts
+  the light/dark theme on <html data-theme>).
   Everything else loads here, `defer`: all of them download at once (a first
   visit after a deploy was 34 back-to-back round trips) yet still run in this
   order, after the page is parsed and before DOMContentLoaded.
