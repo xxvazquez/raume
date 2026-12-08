@@ -2458,7 +2458,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       section.classList.remove('page-hidden');
       section.classList.toggle('search-hidden', shown.size === 0);
       if (shown.size) expandSection(section);
-      // The row kept for a word names the tables of yours it stands for, under
+      // The row kept for a word names the tables of mine it stands for, under
       // its meaning: the repeat is gone from the results, not from raume.
       job.alsoRows.forEach(k => {
         if (k.row.section !== section) return;
