@@ -89,23 +89,32 @@ window.RaumeStudy.flashcards.views = (function () {
   // The app-icon badge (bootstrap.js S.appBadge) shows only where the
   // browser can show one. A per-device choice, so it isn't one of the
   // synced settings.
-  // Study directions as iOS Settings would put them: grouped by what the
-  // card shows, one plain line per row saying what I do, a switch. What
-  // needs saying waits behind its group's ⓘ, once. [header, [[direction, name]], ⓘ]
+  // Card types: each row draws the card itself with one example word, the
+  // way How to play draws a game (its chips and arrow) -- what I see → what
+  // I answer -- since names like "Type the meaning" left me guessing which
+  // side was which. Grouped by how I answer; what needs saying waits behind
+  // its group's ⓘ, once. [header, [[direction, from, to, name]], ⓘ]
+  var EX_JP = "<ruby>食<rt>た</rt></ruby>べる";
   var DIRECTION_GROUPS = [
-    ["Shown the Japanese", [["jp-en", "Type the meaning"], ["jp-ro", "Type the reading"]],
-      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress."],
-    ["Shown the romaji", [["ro-en", "Type the meaning"]], ""],
-    ["Shown the English", [["en-ro", "Say it in romaji"], ["en-wr", "Write it in kana"], ["en-wk", "Write it in kanji"]],
-      "Write it in kana and Write it in kanji are drawn by hand on a pad, stroke by stroke. Only words with stroke data for every character."],
-    ["Shown a verb", [["jp-vf", "Type a polite form"], ["jp-vn", "Type a plain form"]],
+    ["Typed", [["jp-en", EX_JP, "to eat"], ["jp-ro", EX_JP, "taberu"], ["ro-en", "taberu", "to eat"], ["en-ro", "to eat", "taberu"]],
+      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress. Answer in kana has English → romaji take たべる instead."],
+    ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
+      "Drawn on a pad, stroke by stroke. Only words with stroke data for every character."],
+    ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
       "One card per verb, a different form each review, typed in romaji. Polite: 〜ません, 〜ました, 〜ませんでした, て-form. Plain: 〜ない, 〜た, 〜なかった."]
   ];
+  // A side in Japanese carries lang="ja" (and its furigana); the rest is
+  // romaji or English.
+  function dirChip(t) {
+    var jp = /[\u3040-\u30ff\u4e00-\u9fff]/.test(t);
+    return '<span class="htp-chip"' + (jp ? ' lang="ja"' : "") + ">" + (jp ? t : esc(t)) + "</span>";
+  }
   function directionRowHtml(r, s) {
     var d = r[0];
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
-    return '<label class="set-row set-dir"><span class="set-label">' + esc(r[1]) + "</span>" +
-      '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '"' + (on ? " checked" : "") + "></label>";
+    return '<label class="set-row set-dir"><span class="htp-row set-dir-card">' + dirChip(r[1]) +
+      '<span class="htp-arrow" aria-hidden="true">→</span>' + dirChip(r[2]) + "</span>" +
+      '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '" aria-label="' + esc(DIRECTION_LABEL[d]) + '"' + (on ? " checked" : "") + "></label>";
   }
   // Settings is one short screen, as iOS Settings is: a row per kind of
   // setting with its current value, each pushing its own screen (bootstrap.js
@@ -145,7 +154,7 @@ window.RaumeStudy.flashcards.views = (function () {
         '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>') +
       screenHtml("set-answers", screen === "set-answers",
         setGroup("Typing", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()),
-          "Say it in romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard.") +
+          "English → romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard.") +
         setGroup("Timer", setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
           setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
           "A line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.")) +

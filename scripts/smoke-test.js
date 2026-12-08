@@ -7680,12 +7680,15 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 8 studyable directions are offered as a setting", dirChecks.length === 8);
-  check("Study directions read as iOS Settings: four groups by what the card shows, each row one line -- what I do and a switch, no arrows, no examples", (() => {
+  check("Card types draw each card with one example word -- How to play's chips, what I see → what I answer -- in three groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
-    return ["Shown the Japanese", "Shown the romaji", "Shown the English", "Shown a verb"].every((h, i) => heads[i] === h) && heads[4] !== "Pictures"
-      && rows.length === 8 && rows.every(r => r.children.length === 2 && r.querySelector("input.set-switch.fc-dir-checkbox"))
-      && rows[0].textContent.trim() === "Type the meaning" && !/→/.test(rows.map(r => r.textContent).join(""));
+    const sides = r => [...r.querySelectorAll(".set-dir-card > .htp-chip")].map(c => c.textContent);
+    const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
+    return ["Typed", "Written by hand", "Verb forms"].every((h, i) => heads[i] === h) && heads.length === 3
+      && rows.length === 8 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+      && jpEn.querySelector(".htp-chip ruby rt").textContent === "た" && sides(jpEn)[1] === "to eat"
+      && sides(enRo).join("|") === "to eat|taberu" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
   check("the four typed ones are on by default, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));

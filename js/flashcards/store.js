@@ -57,15 +57,14 @@ window.RaumeStudy.flashcards.store = (function () {
   function kanaSeconds() { return readSeconds("raume-kana-seconds"); }
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
-  // Each card's name in words -- what I do with it, as Settings and the
-  // review card's header read it. The card itself shows what it starts
-  // from, so the two Meaning cards (from the word, from its romaji) need
-  // nothing more.
+  // Each card's name in words: what it shows → what I answer, as the
+  // Leeches card and the sync list name it (Settings draws the same with an
+  // example word). A written card's name is also the line above its pad.
   var DIRECTION_LABEL = {
-    "jp-en": "Meaning",
-    "jp-ro": "Reading",
-    "ro-en": "Meaning",
-    "en-ro": "Say it in romaji",
+    "jp-en": "Japanese → English",
+    "jp-ro": "Japanese → romaji",
+    "ro-en": "Romaji → English",
+    "en-ro": "English → romaji",
     "en-wr": "Write it in kana",
     "en-wk": "Write it in kanji",
     "jp-vf": "Polite form",

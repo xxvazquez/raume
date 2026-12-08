@@ -339,21 +339,19 @@ join my flashcards; **Hide row** keeps one out.
 
 - Real **FSRS-6** scheduling via
   [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
-- Up to six cards per word, each named for what I do:
+- Up to six cards per word, each named for what I see and what I answer:
 
-  | From            | Cards                                                             |
-  | --------------- | ----------------------------------------------------------------- |
-  | The Japanese    | **Meaning** (type the English), **Reading** (type the romaji)     |
-  | Its romaji      | **Meaning**                                                       |
-  | The English     | **Say it in romaji**, **Write it in kana**, **Write it in kanji** |
-  | A verb (opt-in) | **Polite forms** (〜ません, 〜ました, 〜ませんでした, て-form), **Plain forms** (〜ない, 〜た, 〜なかった) |
+  | How I answer    | Cards                                                                     |
+  | --------------- | ------------------------------------------------------------------------- |
+  | Typed           | Japanese → English, Japanese → romaji, Romaji → English, English → romaji |
+  | Written by hand | English → kana, English → kanji (opt-in)                                  |
+  | Verb forms      | **Polite form** (〜ません, 〜ました, 〜ませんでした, て-form), **Plain form** (〜ない, 〜た, 〜なかった) (opt-in) |
 
-- Settings groups them by what the card shows (Shown the Japanese, Shown
-  the English…), one switch each, named for what I do. The
-  handwritten two and verb forms are off until I turn them on. In a review
+- **Card types** in Settings draws each one with an example word (食べる →
+  to eat, to eat → たべる), one switch each, grouped as above. In a review
   the field's placeholder says what to type, and a written card says
   **Write it in kana** or **in kanji** above the pad.
-- **Answer in kana** (Settings) has Say it in romaji take the
+- **Answer in kana** (Settings) has English → romaji take the
   reading in kana: romaji turns into kana as I type, or I use a Japanese
   keyboard. It counts when it spells the reading or sounds like it (こうひい
   for コーヒー).
@@ -426,13 +424,13 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - A word with two readings (四: *yon / shi*) takes either.
 - A noun + suru verb takes its optional を (`ryouri o shimasu`).
 - Not graded, just asked again: the right answer in the wrong language, or
-  on Say it in romaji another word with the same meaning (*easy*: やさしい /
+  on English → romaji another word with the same meaning (*easy*: やさしい /
   かんたん).
 - A typo in an English answer — one letter extra, missing, wrong or two
   swapped (*bannana*) on a meaning of five letters or more — gets "Check the
   spelling" and one more go; the same slip twice is graded. Not when the typo
   is a word itself (*horse* for *house*).
-- Meaning from the romaji accepts the meaning of any word spelled the same
+- Romaji → English accepts the meaning of any word spelled the same
   (*atsui*: 暑い / 熱い / 厚い) and lists the others under **Same sound**.
 
 </details>
@@ -442,10 +440,10 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 
 - The answer sits in a grey box under the prompt, never repeating it; under
   the box, ✓ or ✕ and what I typed (or "No answer").
-- Meaning (from the Japanese) puts the romaji right under the word — or a
+- Japanese → English puts the romaji right under the word — or a
   bare kanji's kana reading — and the English in the box.
 - Romaji and English prompts put the Japanese in the box, big with its
-  furigana. Say it in romaji opens the romaji on a tap of the word.
+  furigana. English → romaji opens the romaji on a tap of the word.
 - Same sound lists the other words a romaji prompt could mean, never the
   word itself.
 - Then the four ratings as tiles — Again, Hard, Good, Easy, each in its own
