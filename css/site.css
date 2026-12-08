@@ -17,14 +17,12 @@
 
 :root {
   /* -------------------------------------------------------------------
-     raume -- a calm, editorial Japanese reference. The palette is a small
-     set of muted, desaturated tones on a near-white ground: a dusty
-     lavender as the primary accent, a soft teal for progress / "done", a
-     muted apricot for attention, plus one muted slate-blue and mauve to round
-     out the four section identities. Nothing bright, nothing neon. What
-     changed from the old near-monochrome version is contrast and role --
-     deeper ink, visible card edges, and colour that now signals hierarchy
-     so headings and numbers read at a glance instead of blending in.
+     raume -- a calm, editorial Japanese reference. Mist: every hue comes
+     from the raume logo -- Fuji lavender as the primary accent, the wave
+     teal for right / done, the sun's apricot for wrong and attention, and
+     four section tones (denim, sand, sage, lilac) -- on a cool lavender-grey
+     ground with a violet-slate ink. Muted pastels, nothing bright, nothing
+     neon; colour signals hierarchy and state, never decoration.
      ------------------------------------------------------------------- */
   /* Text: four deliberate steps down, pitched dark so headings, numbers and
      the Japanese column read at a glance. The Japanese column sits at the
@@ -140,20 +138,20 @@
   --accent-dark: var(--accent-strong);
   --surface: #efeff4;
   /* The ground an open table's white card sits on (iOS "grouped" background). */
-  --group-ground: #f2f2f6;
+  --group-ground: var(--page-bg);
   /* Text-field fill + border, and the two structural line weights that want
      tuning per theme (see the dark block). */
   --field-fill: #efeff4;
   --field-line: var(--line-strong);
   --card-line: #dcdce6;
   /* Controls library (iOS 26): a segmented control is UIKit's -- a grey
-     capsule track (no border, no lift) with the selected segment raised on
+     rounded track (no border, no lift) with the selected segment raised on
      a white thumb, its label in ink, semibold. Neutral, not the section
      tone: the pale section wash it used to be blended into white and grey
      alike. A switch is a grey track that fills with the section tone
      (--switch-on, set on body below -- the section tones are only defined
      there). --tab-select is the selected tab's neutral pill (the phone tab
-     bar, the desktop nav capsule, a toolbar toggle that's on), its label
+     bar, the desktop nav bar, a toolbar toggle that's on), its label
      in the section tone. */
   --seg-track: rgba(118, 118, 128, .12);
   --seg-thumb: var(--paper);
@@ -245,7 +243,7 @@
   --irregular: var(--irregular-ink);
   /* Grammatical particles (は, を, から, …) -- their own blue, deliberately
      more saturated than any section accent so a marked particle reads as a
-     grammar cue, not decoration. Paired with bold in `.particle`. */
+     grammar cue, not decoration. Paired with 600 weight in `.particle`. */
   --particle: #2f6fb0;
 
   /* い/な-adjective badge colours -- deliberately as saturated as --particle
@@ -294,6 +292,7 @@
   --fs-list-head: var(--fs-small); /* the grey header over a list card */
   --fs-caption: calc(12px * var(--dt)); /* captions, chips, a value's small print */
   --fs-furigana: calc(11px * var(--dt)); /* furigana, readings under a word, the 11px floor */
+  --fs-tab-label: 10px; /* a label under a glyph: the phone tab bar, the tablet masthead (iOS's 10pt) */
   /* shared.js chevron("right") as a mask, for a chevron drawn in CSS:
      13px, background var(--faint), turned 90deg when open. */
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5 12 9l-5.5 5.5'/%3E%3C/svg%3E");
@@ -305,13 +304,9 @@
   --game-answer: 17px;
   --game-sentence: 22px; /* a whole sentence on a game's card */
   --game-note: var(--fs-small);
-  /* A card/section heading that sits directly above a text input -- every
-     text input is forced to 16px on a touch screen (the shared rule further
-     down) so iOS/WebKit doesn't zoom the page on focus, which left a
-     --fs-subhead (15px) heading reading smaller than the field under it.
-     Its own token, not a bump to --fs-subhead itself, since that also sizes
-     non-heading content (the flashcard review card's answer text) that has
-     nothing to do with this. */
+  /* One step above a row title: a sheet's title and Done, a table
+     screen's name, a Japanese line set larger than the rows around it. Its
+     own token, not a bump to --fs-subhead, which also sizes every list row. */
   --fs-card-heading: calc(17px * var(--dt));
 
   /* One sans family everywhere -- wordmark, titles, navigation, tables,
@@ -595,7 +590,7 @@ body {
 .masthead-cap { display: none; }
 @media (hover: none), (max-width: 640px) {
   .theme-toggle, .masthead-gear { flex-direction: column; gap: 3px; width: auto; min-width: 52px; height: 50px; border-radius: var(--radius-button-lg); }
-  .masthead-cap { display: block; font: 400 10px/1 var(--font-ui); letter-spacing: .01em; color: inherit; }
+  .masthead-cap { display: block; font: 400 var(--fs-tab-label)/1 var(--font-ui); letter-spacing: .01em; color: inherit; }
   .theme-toggle .masthead-cap { display: none; }
   :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .theme-toggle .theme-cap-system,
   :root[data-theme-choice="light"] .theme-toggle .theme-cap-light,
@@ -5033,7 +5028,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 
 /* --- Phone: the main nav becomes an iOS 26 tab bar ---------------------
    At phone width the same #siteNav (nothing added, nothing removed -- same
-   links, same taps) floats over the content as a Liquid Glass capsule:
+   links, same taps) floats over the content as a Liquid Glass bar:
    inset 12px from the sides, just above the home indicator, four
    icon-over-label tabs, the selected one on a rounded highlight in its
    section tone (the glass itself is in the Liquid Glass section below). The
@@ -5041,8 +5036,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
    so the JS-built markup is untouched. --nav-h drops to ~0 so the sticky
    toolbar sits at the top now that nothing is above it; body gets bottom
    padding so the last row scrolls clear of the bar (viewport-fit=cover in
-   the meta viewport). Screen titles step up to a large title. Desktop keeps
-   the top capsule nav. */
+   the meta viewport). Screen titles step up to a large title. Wider
+   windows keep the sidebar or the iPad portrait bar. */
 @media (max-width: 640px) {
   :root {
     /* The sticky search bar stops under the compact-title bar's height
@@ -5069,7 +5064,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     flex: 1 1 0; min-width: 0;
     flex-direction: column; justify-content: center; gap: 2px;
     padding: 4px 2px 3px; border-radius: var(--radius-button-sm); background: none;
-    font-size: 10px; letter-spacing: -.01em; color: var(--muted); /* iOS 26 tab labels are 10pt */
+    font-size: var(--fs-tab-label); letter-spacing: -.01em; color: var(--muted);
     white-space: nowrap;
   }
   .site-nav-link.active { font-weight: 400; }
@@ -6661,11 +6656,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 .fc-stat-info[aria-expanded="true"] { color: var(--section-strong, var(--accent-dark)); }
 .fc-dash-empty-puzzles { margin-top: 8px; }
-/* Buttons (iOS 26): the secondary button is a white capsule with accent
-   text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
+/* Buttons (iOS 26): the secondary button is a white rounded rectangle
+   with tint text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
    control as the search field, not a greyish tinted fill. .fc-btn-primary is
    the one filled button; an action inside a list row is plain text
-   (.list-action) so a long list isn't a wall of capsules. */
+   (.list-action) so a long list isn't a wall of buttons. */
 .fc-btn {
   /* The section's tint, like the filled primary beside it -- one tint per
      screen, never a lavender button next to a brown one. */
@@ -7746,9 +7741,8 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 /* ==========================================================================
    iOS 26 materials (Liquid Glass) -- CLAUDE.md › Design.
    Controls float above the content on translucent glass: the sticky search
-   bar, sheets, popovers and menus. (The phone tab bar deliberately stays the
-   traditional full-width, square bar -- see below.) Content surfaces (list cards, tables, the
-   review card) stay solid. backdrop-filter is paired with the -webkit-
+   bar, sheets, popovers, menus and the phone's floating tab bar. Content
+   surfaces (list cards, tables, the review card) stay solid. backdrop-filter is paired with the -webkit-
    prefix for iPhone Chrome/Safari (WebKit), and a browser without it gets
    a near-opaque fill instead (@supports), so text over glass stays legible
    everywhere. Glass is never used for print.
@@ -7807,7 +7801,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 @media (max-width: 640px) {
   .page-vocab .vocab-toolbar { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   /* The tab bar is iOS 26's (2026-10-08): a floating Liquid Glass
-     capsule -- translucent fill and blur so the content scrolling under it
+     bar with 12px corners -- translucent fill and blur so the content scrolling under it
      shows through, the bright top rim, a hairline edge, one soft shadow --
      and the selected tab on a rounded neutral highlight, its icon and label
      in the section tone. It has no position:fixed children, so the blur sits
@@ -7826,7 +7820,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 }
 
 /* Controls that sit on the grey ground (the search field, the Tables |
-   Options capsule, a segmented control's capsule): solid white, a 0.5px
+   Options control, a segmented control's track): solid white, a 0.5px
    hairline and a very soft lift -- crisp, not grey. */
 :root { --control-lift: 0 0 0 .5px rgba(24, 24, 40, .12), 0 1px 3px rgba(24, 24, 40, .07); }
 :root[data-theme="dark"] { --control-lift: 0 0 0 .5px rgba(255, 255, 255, .1), 0 1px 3px rgba(0, 0, 0, .4); }

@@ -103,9 +103,9 @@ and fixed glyphs keep their size, as iOS's do.
   segment and grammatical particles. One type scale (`--fs-*` tokens: `--fs-furigana` 11 (furigana and
   readings, the floor) · `--fs-micro` 11.5 · `--fs-caption` 12 · `--fs-small`
   13 · `--fs-english` 13.5 · `--fs-nav` 14 · `--fs-subhead` 15 · `--fs-card-heading`
-  17 (a card/section heading sitting directly above a text input, kept a
-  step above the field; `--fs-subhead` alone also sizes non-heading content like
-  the flashcard review card's answer text, so it can't just move) ·
+  17 (one step above a row title: a sheet's title and Done, a table screen's
+  name, a Japanese line set larger than the rows around it) · `--fs-tab-label`
+  10 (a label under a glyph: the phone tab bar and the tablet masthead) ·
   `--fs-section-title` 19 (also every **stat figure** -- a counted value
   with its label under or beside it: Stats tiles, journey, trends, the
   Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
@@ -1138,7 +1138,7 @@ and Help.
   label is the one place a section tone is spent on the chrome. The table
   index marks the table I'm in the same way. That is the layout from 641px up.
 - **On a phone (≤640px) the same `#siteNav` becomes an iOS 26 tab bar**: a
-  floating Liquid Glass rounded rectangle (`position: fixed`), 12px in from the sides (five tabs need the width; labels 10px) and
+  floating Liquid Glass rounded rectangle (`position: fixed`), 12px in from the sides (five tabs need the width; labels `--fs-tab-label`, 10px) and
   just above the home indicator (`--tabbar-gap`: the bottom safe-area inset less
   12px, at least 12px), 58px tall with 4px inside. Its glass is the system's —
   `--glass-blur`, the bright top rim, the hairline edge, the one soft shadow —
