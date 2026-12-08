@@ -51,6 +51,7 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | Hairline inset         | `--row-pad`, or `--row-inset` past a tile | 16px / 56px      |
 | Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
 | Between groups         | `--list-gap`                            | 22px               |
+| Between content cards  | `--card-gap`                            | 16px               |
 
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
@@ -63,7 +64,8 @@ list), is one selector list in `css/site.css` for its size, colour and
 spacing; a header inside a sheet, panel or card keeps only its own offset. A content card (a Dashboard or Stats
 card, a Customise form card, the Kana tab's study card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
-inset, so every left edge lines up. A study activity's one centred card
+inset, so every left edge lines up; content cards stand `--card-gap` apart
+(a Dashboard, Stats, a written note's parts). A study activity's one centred card
 -- the review card, its wrap-up, Listening's card, a game's finish, ended,
 round-break and pause card -- shares one inset of its own: 15px (20 under)
 on a phone, 24 / 22 between, 28 / 26 past 700px. Frames round a grid (the
@@ -513,7 +515,7 @@ sheet), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
 compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my flashcards.
 Under the title sits a small white 32px button (8px corners),
-**Write it** sits under Replay in the Writing card (same white rounded button). It
+**Write it** sits under Replay in the Writing card (the same plain tint word). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
@@ -538,7 +540,7 @@ rounded square, the kanji's outline in `--row-line`, each stroke drawn over it
 (0.55s, the next 0.7s later) with its number fading in — stroke and number in the
 same colour, cycling through the category-tile hues deepened 22% toward the ink
 (the stroke-order chart convention, so a number matches its stroke at a glance);
-a white secondary **Replay** rounded rectangle beside it; a faint *Stroke order from
+**Replay** beside it, a plain word in the tint (never a white button on the white card); a faint *Stroke order from
 KanjiVG* credit under the card. Reduced motion shows the finished, numbered
 drawing.
 
@@ -1660,7 +1662,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
 - **My learning** (`.fc-home`): the Dashboard's own cards (`.fc-viz-card`,
-  each titled with `.fc-viz-title` and the list rows' 28px tile), 16px apart, colour
+  each titled with `.fc-viz-title` and the list rows' 28px tile), `--card-gap` (16px) apart side by side and stacked, colour
   only in the tiles, numbers, ring and charts (a tinted card faded into the
   grey).
   A header row: "My learning" (`--fs-page-title`) over a grey line naming
