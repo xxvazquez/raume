@@ -53,10 +53,10 @@ window.RaumeStudy.notes = (function () {
   var flash = null;           // one-shot status line under the title
   var listScroll = 0;         // where the list was when a note opened
   var cameFromList = false;   // Back pops history rather than pushing #notes
-  var markFilter = "";
+  var markFilter = "";        // the Notes list's filter: "" (all) or a mark
   var listQuery = "";         // the Notes list's search
   var writing = null;         // the note open in the editor (note-editor.js), or null
-  var noteQuery = "";         // the open note's search (carried in from the list's)        // the Notes list's filter: "" (all) or a mark
+  var noteQuery = "";         // the open note's search (carried in from the list's)
 
   var DOC_ICON = '<svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 1.8h6l3 3v11.4h-9z"/><path d="M10.5 1.8v3h3M6.8 9h4.4M6.8 12h4.4"/></svg>';
   var PLUS_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11"/></svg>';

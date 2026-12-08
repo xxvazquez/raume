@@ -1317,7 +1317,7 @@ window.RaumeStudy.noteEditor = (function () {
     var pre = document.createRange();
     pre.selectNodeContents(bl);
     pre.setEnd(r.startContainer, r.startOffset);
-    var typed = pre.toString(), key = null, cut = typed.length;
+    var typed = pre.toString(), key = null;
     if (/^[ \u3000]$/.test(e.data)) {
       var mark = typed.slice(0, -1);
       SHORTCUTS.some(function (x) { if (x[0].test(mark)) { key = x[1]; return true; } return false; });
