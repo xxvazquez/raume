@@ -7317,7 +7317,8 @@ white control on the ground, as Tables | Options), then three word counts,
 Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
 .fc-home > .fc-dash-today { margin-bottom: 0; }
-.fc-home .fc-viz-card { grid-column: auto; min-width: 0; }
+.fc-home .fc-viz-card { min-width: 0; }
+.fc-home .fc-viz-card:not(.fc-viz-wide) { grid-column: auto; }
 .fc-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fc-home-head > .fc-home-stats { margin-left: auto; flex: none; }
 .fc-home-titles { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -7380,9 +7381,11 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-month .fc-viz-title { margin: 0; }
 .fc-home-month .fc-viz-title-note { margin-left: 0; }
 .fc-home-month { display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
-.fc-home-grid { display: grid; grid-template-columns: repeat(15, var(--day-sq)); gap: var(--day-gap); }
-/* All thirty on one row once it fits (30 squares + 29 gaps = 596px). */
-@container (min-width: 596px) { .fc-home-grid { grid-template-columns: repeat(30, var(--day-sq)); } }
+/* The squares keep their one size and spread across the card's width, so
+   the days run edge to edge. Thirty on one row once they fit with at
+   least 2px between (538px), else two rows of 15. */
+.fc-home-grid { display: grid; grid-template-columns: repeat(15, var(--day-sq)); justify-content: space-between; gap: var(--day-gap) 2px; }
+@container (min-width: 538px) { .fc-home-grid { grid-template-columns: repeat(30, var(--day-sq)); } }
 .fc-home-cell[data-level="1"] { background: color-mix(in srgb, var(--section) 28%, var(--paper)); }
 .fc-home-cell[data-level="2"] { background: color-mix(in srgb, var(--section) 52%, var(--paper)); }
 .fc-home-cell[data-level="3"] { background: color-mix(in srgb, var(--section) 76%, var(--paper)); }
