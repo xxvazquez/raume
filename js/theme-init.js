@@ -8,8 +8,6 @@
   "use strict";
   var choice;
   try {
-    // js/storage-migration.js (the <head> script before this one) has already
-    // moved this off the old "sakura-theme" name if it was there.
     choice = window.localStorage && localStorage.getItem("raume-theme");
   } catch (e) { choice = null; }
   if (choice !== "light" && choice !== "dark") choice = "system";

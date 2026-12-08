@@ -53,9 +53,9 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
-trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card,
-`.list-action` for a word that acts inside a row (the tint at the row's
-size, no capsule). Older lists keep their own class names but draw
+trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card.
+An action on a list's words is an action row (`.set-row.set-action`) in its
+own card under the list, never a word inside a row. Older lists keep their own class names but draw
 every value from the same tokens. A content card (a Dashboard or Stats
 card, a Customise form card, the Kana tab's study card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
@@ -1399,7 +1399,7 @@ and Help.
   again clears it), another band, then Rename / Lesson date / Replace / Delete
   (red). Name and date edits use the iOS alert with a field and a tinted,
   semibold confirm (`.ios-confirm-field`, `.ios-confirm-go`).
-- **Lesson notes** (`.rn`, made by `scripts/note_kit.py`) all have the
+- **Lesson notes** (`.rn`, the older class notes, still rendered) all have the
   same shape: sections in
   one order, each kind in its own tile hue and named in its grey subtitle
   (Grammar blue, Conversation teal, Vocabulary green, Practice orange, Watch

@@ -6659,8 +6659,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Buttons (iOS 26): the secondary button is a white rounded rectangle
    with tint text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
    control as the search field, not a greyish tinted fill. .fc-btn-primary is
-   the one filled button; an action inside a list row is plain text
-   (.list-action) so a long list isn't a wall of buttons. */
+   the one filled button; an action on a list's words is an action row in
+   its own card, never a button inside a row. */
 .fc-btn {
   /* The section's tint, like the filled primary beside it -- one tint per
      screen, never a lavender button next to a brown one. */
@@ -6725,17 +6725,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .done-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
-/* An action inside a list row: iOS's plain button -- the word in the
-   tint at the row's own size, no capsule, no box; the padding is its
-   finger-sized hit area, the negative margin keeps the row's rhythm. */
-.list-action {
-  appearance: none; border: 0; background: transparent; box-shadow: none; cursor: pointer;
-  min-height: var(--row-h); margin: calc((var(--row-tile) - var(--row-h)) / 2) -8px; padding: 0 8px;
-  color: var(--tint); font: 400 var(--fs-row)/1 var(--font-ui); white-space: nowrap;
-}
-@media (hover: hover) { .list-action:hover { background: transparent; opacity: .7; } }
-.list-action:active { background: transparent; opacity: .5; }
-.list-action:focus-visible { outline: 2px solid var(--section); outline-offset: -8px; border-radius: var(--radius-button-sm); }
 
 .fc-empty { padding: 24px 16px; color: var(--muted); text-align: center; }
 
