@@ -166,8 +166,15 @@ window.RaumeStudy.bugReports = (function () {
     var u = user(), c = client();
     if (!u || !c) return loadLocal().then(function (all) { return { data: all.filter(function (r) { return !r.uid; }), error: null }; });
     var server = flushPending().then(function () {
-      return timed(c.from("bug_reports").select(LIST_COLS).eq("user_id", u.id).order("created_at", { ascending: false }), "Loading reports");
-    }).then(function (res) { return res; }, function (e) { return { data: null, error: e }; });
+      // Paged: a plain select stops at 1000 rows. Pages come by id, so
+      // newest first is sorted here.
+      return timed(dataOps.fetchAllRows(function () {
+        return c.from("bug_reports").select(LIST_COLS).eq("user_id", u.id);
+      }), "Loading reports");
+    }).then(function (res) {
+      if (res.data) res.data.sort(function (a, b) { return a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0; });
+      return res;
+    }, function (e) { return { data: null, error: e }; });
     return server.then(function (res) {
       return loadLocal().then(function (all) {
         var waiting = all.filter(function (r) { return r.uid === u.id; }).map(function (r) {
