@@ -3035,8 +3035,11 @@ async function main() {
   }
   cvNs.setRemote(null);
   // Leaving a pushed screen steps back through history, which lands a tick later.
+  // Under load the history step can land well after a fixed wait: wait
+  // for the page to change (2 s at most), as the Match round check does.
+  const settled = async ok => { for (let t = 0; t < 100 && !ok(); t++) await new Promise(r => setTimeout(r, 20)); };
   gear.click();
-  await new Promise(r => setTimeout(r, 20));
+  await settled(() => document.getElementById("customizePage").hidden);
   check("clicking the gear again returns to the vocabulary view", document.getElementById("vocabPage").hidden === false && document.getElementById("customizePage").hidden === true);
 
   console.log("Help page (how this works)");
@@ -3089,11 +3092,11 @@ async function main() {
       && [...document.querySelectorAll('#siteNav .site-nav-link.active')].map(a => a.dataset.section).join() === "vocabulary");
   check("the help button reflects the active state", helpBtn.classList.contains("active"));
   document.querySelector("#helpPage > .utility-back").click();
-  await new Promise(r => setTimeout(r, 50));
+  await settled(() => document.getElementById("helpPage").hidden && document.body.dataset.activePage === "vocabulary");
   check("its ‹ back returns to the page it was opened from", document.getElementById("helpPage").hidden === true
     && document.getElementById("vocabPage").hidden === false && document.body.dataset.activePage === "vocabulary");
   window.location.hash = "#help";
-  await new Promise(r => setTimeout(r, 50));
+  await settled(() => !document.getElementById("helpPage").hidden);
   check("the #help hash routes to it", document.getElementById("helpPage").hidden === false && document.body.dataset.activePage === "help");
 
   console.log("Report a Problem (the account menu's row, Help's card)");
