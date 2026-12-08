@@ -299,6 +299,12 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         var jpReadingFn = window.RaumeStudy.vocab.jpReadingOf || function () { return ""; };
         var jpSpokenFn = window.RaumeStudy.vocab.jpSpokenOf || jpReadingFn;
         var speakBtnFn = window.RaumeStudy.vocab.speakButtonHtml || function () { return ""; };
+        // A sentence breaks between phrases as in the tables (render.js
+        // phraseSegments + phraseWrap), never inside a word.
+        var phraseHtml = function (r) {
+          var v = window.RaumeStudy.vocab;
+          return (r.tiles || r.pattern) && v.phraseSegments && v.phraseWrap ? v.phraseWrap(jpHtmlFn(v.phraseSegments(r))) : jpHtmlFn(r.jp);
+        };
         if (row.type === "verb-pair") {
           entry.jpHtml = row.forms.map(function (f) {
             return '<div class="verb-form"><span class="jpword">' + jpHtmlFn(f.jp) + "</span></div>";
@@ -371,7 +377,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
           entry.kanji = row.type === "kanji";
           entry.jpHtml = entry.kanji
             ? '<span class="jpword">' + String(row.jp[0].kanji).replace(/[&<>"]/g, "") + "</span>"
-            : '<span class="jpword">' + jpHtmlFn(row.jp) + "</span>";
+            : '<span class="jpword">' + phraseHtml(row) + "</span>";
           entry.jpInlineHtml = entry.jpHtml;
           entry.jpPlain = jpPlainOf(row.jp);
           entry.jpPromptHtml = entry.jpHtml + speakBtnFn(jpSpokenFn(row.jp));

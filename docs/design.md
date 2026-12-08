@@ -2121,8 +2121,11 @@ a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
 stat figure and a micro caption (the tile beside them, over them on a
 phone, where three across leave too little room for "12 days") — time (with the card count), the streak,
 words mastered when any were. **The words**: one tile each (Japanese with
-furigana at `--game-answer`, `--radius-tile`, all 78px tall) in an auto-fill
-grid under a 15px header carrying the verdict badge and a count: *To look at
+furigana at `--game-answer`, `--radius-tile`, at least 78px tall) in an auto-fill
+grid (84px columns, packed dense); a word never breaks inside itself: past
+four characters its tile spans two columns, past nine (a sentence) the whole
+row, where it breaks between phrases only, and a verb's two forms stack
+without the slash. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
 any of its cards was), then *Right* on `--group-ground`. A tap opens the
 romaji under the word; its line is always reserved (visibility, never

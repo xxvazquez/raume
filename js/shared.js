@@ -764,7 +764,11 @@ window.RaumeStudy.shared = (function () {
     var missed = items.filter(function (it) { return it.missed; }), right = items.filter(function (it) { return !it.missed; });
     var tiles = function (list) {
       return '<div class="fc-done-tiles">' + list.map(function (it) {
-        var cls = "fc-done-tile" + (it.missed ? " fc-done-tile-missed" : "");
+        // A tile holds about four characters at the answer size: a longer
+        // word takes two, a phrase or sentence the whole row.
+        var len = String(it.html).replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").split(" / ")
+          .reduce(function (m, f) { return Math.max(m, f.trim().length); }, 0);
+        var cls = "fc-done-tile" + (len > 9 ? " fc-done-tile-row" : len > 4 ? " fc-done-tile-2" : "") + (it.missed ? " fc-done-tile-missed" : "");
         var inner = '<span class="fc-done-jp" lang="ja">' + it.html + "</span>" +
           // The romaji's line is always there, only unseen until a tap, so
           // opening it never changes a tile's height or moves the page.
