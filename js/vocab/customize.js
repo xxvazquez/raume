@@ -56,10 +56,6 @@ window.RaumeStudy.customize = (function () {
   // A table's word search -- kept while I'm on that table's screen.
   var wordQuery = "";
 
-  // Which disclosures were open on the old one-page Customise; nothing
-  // reads it any more.
-  try { window.localStorage.removeItem("raume-customize-open-v1"); } catch (e) {}
-
   var SECTION_LABEL = { vocabulary: "Vocabulary", kanji: "Kanji" };
 
   function tc() { return window.RaumeStudy.tableCustom; }

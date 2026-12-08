@@ -3034,7 +3034,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // data-theme + data-theme-choice> before paint; this wires the toggle
     // (a 3-way cycle: System -> Light -> Dark -> System), keeps "system"
     // following the OS live, and persists the choice.
-    const THEME_KEY = 'raume-theme'; // see js/theme-init.js / js/storage-migration.js
+    const THEME_KEY = 'raume-theme'; // see js/theme-init.js
     const THEME_ORDER = ['system', 'light', 'dark'];
     const THEME_LABEL = { system: 'System', light: 'Light', dark: 'Dark' };
     const themeToggle = document.getElementById('themeToggle');

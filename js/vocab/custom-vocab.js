@@ -722,7 +722,6 @@ window.RaumeStudy.customVocab = (function () {
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,
     isSignedIn: isSignedIn,
     customTables: customTables, customRows: customRows,
-    DEFAULT_CATEGORY: DEFAULT_CATEGORY,
     sanitize: sanitize, GUEST_KEY: GUEST_KEY
   };
 })();
