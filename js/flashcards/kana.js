@@ -601,8 +601,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
       window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : "bad", wellHtml,
-        (session.timedOut ? "Time’s up" + (typedRaw ? " · " + window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim())) : "") : window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim()))) +
-        (session.correct && session.answerMs != null ? ' <span class="fc-stage-time">· ' + secondsLabel(session.answerMs) + "</span>" : "")) +
+        // A right kana was typed as the well shows it: only its time follows the ✓.
+        (session.timedOut ? "Time’s up" + (typedRaw ? " · " + window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim())) : "") : session.correct ? "" : window.RaumeStudy.shared.youWroteHtml(esc(typedRaw.trim()))) +
+        (session.correct && session.answerMs != null ? '<span class="fc-stage-time">' + secondsLabel(session.answerMs) + "</span>" : "")) +
       ratingRowHtml(session.correct === false) +
       "</div>";
 

@@ -1966,10 +1966,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         }).join("") + "</div>"
       : "";
     var verdictKind = session.correct ? "ok" : (cmp.near && !session.timedOut ? "almost" : "bad");
+    // Typed exactly the answer the well already shows ("peach" over
+    // "peach"): the ✓ says it, "You wrote" would only repeat it. On
+    // English → Romaji the romaji waits behind a tap, so it stays.
+    var fold = function (s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); };
+    var sameAsShown = session.correct && dir !== "en-ro" && !!typed &&
+      String(expected || "").split(/\s*,\s*/).concat(expected).some(function (a) { return fold(a) === fold(typed); });
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
       window.RaumeStudy.shared.answerStageHtml(verdictKind, wellHtml,
-        (session.timedOut ? "Time’s up" + (typedHtml ? " · " : "") : "") + (session.timedOut && !typedHtml ? "" : window.RaumeStudy.shared.youWroteHtml(typedHtml)),
+        (session.timedOut ? "Time’s up" + (typedHtml ? " · " : "") : "") + (session.timedOut && !typedHtml || sameAsShown ? "" : window.RaumeStudy.shared.youWroteHtml(typedHtml)),
         (cmp && cmp.note ? '<div class="fc-diff-note">' + cmp.note + "</div>" : "") + sameSoundHtml) +
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos

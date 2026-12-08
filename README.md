@@ -557,7 +557,7 @@ first one's kana.
 
 - Reading speed counts: a kana read on sight is learned, one worked out is
   still being learned. The time from the kana appearing to the check shows
-  after "You wrote", and picks the rating **Return** takes.
+  beside the tick, and picks the rating **Return** takes.
 - About a second plus typing time per romaji letter is **Easy**, up to about
   three seconds plus a little more per letter is **Good**, slower is
   **Hard**. A card left in the background has no time and stays on **Good**.

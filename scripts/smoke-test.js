@@ -5749,7 +5749,7 @@ async function main() {
     && document.querySelector("#fcPanelKana .fc-review-dynamic")?.getAttribute("aria-live") === "polite");
   check("a right kana read on sight shows its time and highlights Easy for Return", (() => {
     const p = document.getElementById("fcPanelKana"), picks = p.querySelectorAll(".fc-rating-pick");
-    return /^· \d+\.\d s$/.test(p.querySelector(".fc-stage-time")?.textContent || "")
+    return /^\d+\.\d s$/.test(p.querySelector(".fc-stage-time")?.textContent || "")
       && picks.length === 1 && picks[0].dataset.rating === "easy";
   })());
   check("reading speed sets the rating: fast Easy, steady Good, slow Hard, longer readings get more time", (() => {

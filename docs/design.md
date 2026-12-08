@@ -171,8 +171,9 @@ and fixed glyphs keep their size, as iOS's do.
   secondary). One shared builder (`shared.answerStageHtml`) draws it for
   word cards, kana and the writing pad. Under the well, centred, one line:
   the verdict icon (a check, a caution triangle for a one-letter near-miss,
-  or an ✕) in a 20px tinted circle, then "You wrote “…”" — never a word
-  for the verdict, never a pill or a filled block.
+  or an ✕) in a 20px tinted circle, then "You wrote “…”" — left out when
+  I typed exactly the answer the well shows (a right kana keeps only its
+  time) — never a word for the verdict, never a pill or a filled block.
   Nothing washes the card: when a check lands the icon's circle springs in
   and its mark draws itself, as a right pick does in the games. The answer field collapses out of the way once
   checked (opacity + height, never display/visibility, so it stays focused

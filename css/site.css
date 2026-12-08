@@ -6923,9 +6923,12 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
   display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;
   font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere;
 }
+/* A right answer typed as the well shows it leaves the line empty: the ✓
+   alone, centred. */
+.fc-stage-typed > span:empty { display: none; }
 .fc-stage-meaning { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
 .fc-review-dynamic { align-self: stretch; }
-/* A right kana's reading time, after "You wrote": why Return's rating moved. */
+/* A right kana's reading time, beside its ✓: why Return's rating moved. */
 .fc-stage-time { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 mark.fc-diff-you {
   background: transparent; color: var(--wrong-strong); text-decoration: underline;
