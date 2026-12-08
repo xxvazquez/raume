@@ -919,10 +919,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // -----------------------------------------------------------------------
   var MATCH_ROUND = 6;
   var MATCH_PENALTY_MS = 1000;
-  // Best times used to sit in their own key; they're read from the log now
-  // (it syncs, and Reset stats already clears it), so the old key goes.
-  // Safe to delete a few releases after 2026-10.
-  try { localStorage.removeItem("raume-match-best"); } catch (e) { /* ignore */ }
   function matchRounds(n) {
     var count = Math.ceil(n / MATCH_ROUND), sizes = [];
     for (var i = 0; i < count; i++) sizes.push(Math.floor(n / count) + (i < n % count ? 1 : 0));

@@ -6124,8 +6124,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   border-radius: 50%; border: 1.5px solid var(--faint); background: var(--paper); font-size: var(--fs-caption);
 }
 .htp-circle.htp-on { border-color: var(--section); box-shadow: none; }
-.htp-bucket { padding: 4px 8px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink); }
-.htp-bucket.htp-on { box-shadow: 0 0 0 2px var(--section); }
 @media (min-width: 641px) { .htp-host .ios-confirm-sheet { width: 400px; } }
 /* The small speaker under a game card's English (Sentences, Meaning). */
 .fc-kt-say {
@@ -6610,7 +6608,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    a thin sage bar under it -- the Known tiles' colour. */
 .fc-kj-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fc-kj-count { color: var(--muted); font-size: var(--fs-small); }
-.fc-kj-sub { display: block; margin-top: 2px; font-size: var(--fs-micro); color: var(--faint); }
 .fc-kj-count b { color: var(--ink); font-size: var(--fs-section-title); font-weight: 500; margin-right: 2px; }
 /* JLPT levels (dashboard.js jlptCardHtml): one line per level -- its name
    leading, "312 of 843 known" trailing -- over the same thin bar. */
@@ -6627,8 +6624,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-jlpt-name { font-size: var(--fs-subhead); color: var(--ink); }
 
 
-.fc-breakdown-bar-wrap { border-radius: 8px; overflow: hidden; background: var(--surface); }
-.fc-breakdown-bar { display: block; width: 100%; height: 16px; }
+/* The one bar: as thin and square-cornered as the Kana and Kanji bars. */
+.fc-breakdown-bar-wrap { border-radius: var(--bar-radius); overflow: hidden; background: var(--bar-track); }
+.fc-breakdown-bar { display: block; width: 100%; height: var(--bar-h); }
 /* Neutral slate, then teal filling in -- half-strength, then full (see
    --fc-state-* in :root) -- for the ordinal New -> Learning -> Review
    progression; the legend labels each step so the ramp never carries
@@ -6923,8 +6921,6 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-answer-jp[role="button"], .fc-prompt[role="button"] { cursor: pointer; }
 .fc-answer-romaji { font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage > :last-child { margin-bottom: 0; }
-/* The word's drawing heads the answer, on its usual picture ground. */
-.fc-stage-pic { width: min(36vw, 136px); border-radius: 20px; margin: 0 auto 14px; }
 .fc-stage-expected { font: 500 28px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
 /* A meaning's note ("before a noun") -- under the English prompt and under
    an English answer, quiet grey: context to read, not part of the answer. */
@@ -8079,7 +8075,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 @media (hover: hover) { .fc-gs-opt:hover { background: var(--row-hover-overlay); outline: 0; } }
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
-.fc-gs-why, .fc-gs-count { margin-top: 8px; }
+.fc-gs-why { margin-top: 8px; }
 .fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 24px 0; }
 /* Its words sit closer than a bar's, so Resume, New game, How to play and
    Stats share one line at 375px. */

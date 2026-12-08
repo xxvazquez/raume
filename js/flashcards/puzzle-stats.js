@@ -38,7 +38,6 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     var hit = MODES.puzzles.concat(MODES.games).filter(function (m) { return m[0] === mode; })[0];
     return hit ? hit[1] : mode;
   }
-  function kindOf(mode) { return runs().isGameMode(mode) ? "games" : "puzzles"; }
   function title() { return view.kind === "games" ? "Game stats" : "Puzzle stats"; }
 
   // Opens on a style: the one asked for, else the one I played last.
@@ -92,7 +91,6 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     }
     return { title: name || src, detail: (parts[3] === "arrows" ? "Arrows · " : "") + (SCRIPTS[parts[1]] || parts[1]) + " · " + parts[2] + (src === "sentences" ? " sentences" : " words") };
   }
-  function setupLabel(key) { var sp = setupParts(key); return sp.title + " · " + sp.detail; }
 
   // --- pieces ---
   function row(label, value, extraCls) {
