@@ -395,7 +395,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return true;
   }
   // New cards introduced today, across every session -- not just the one
-  // being built right now. Without this, "New cards per day" only capped a
+  // being built right now. Without this, "New words a day" only capped a
   // single queue build: study three short sessions in a day instead of one
   // and I'd get three times the configured new-card allowance. Same
   // {date, count} tracker as the Kana trainer (js/flashcards/kana.js

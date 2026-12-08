@@ -482,7 +482,7 @@ Customise open the same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions) and **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz, new a day), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |

@@ -7657,7 +7657,7 @@ async function main() {
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
       && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Answers|Word cards|Kana cards|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
-      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% · \d+ new a day$/.test(pushes[2].querySelector(".set-value").textContent);
+      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% recall$/.test(pushes[2].querySelector(".set-value").textContent);
   })());
   check("a Settings row pushes its screen under \u2039 Settings, and Back returns to the list", (() => {
     document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();

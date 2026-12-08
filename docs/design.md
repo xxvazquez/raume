@@ -789,9 +789,11 @@ and Help.
   row to one idea and one line of explanation, said once in all of Help;
   keys are `kbd` chips. Practice's Help opens it at Reviewing.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
-  level of three groups (Study: Card types, Answers; Scheduling: Word cards,
-  Kana cards; App: the Badge switch, Back up & restore), each › row showing
-  its value ("6 of 8", "90% · 10 new a day") and pushing its own screen
+  level of three groups (Study: Card types, Answers, New words a day, New
+  kana a day; Scheduling: Word cards, Kana cards; App: the Badge switch,
+  Back up & restore). What I change most sits on it; each › row shows its
+  value in plain words ("3 of 8", "Romaji · 15 seconds", "90% recall") and
+  pushes its own screen
   with "‹ Settings". Every screen has a 13px grey header
   over each white card of 44px rows (label left, value or control right); the
   card's explainer sits behind a small ⓘ after its header (`.set-info`, the

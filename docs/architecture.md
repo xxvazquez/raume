@@ -104,7 +104,7 @@ flowchart LR
   knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blob columns are gone (dropped 2026-12): those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
-  reviewed }`, the new cards met today (`count`, held to *New cards per day*,
+  reviewed }`, the new cards met today (`count`, held to *New words a day*,
   and their ids in `fresh`) and the cards already past new that were reviewed
   today (`reviewed`). It feeds the daily allowance and the Dashboard's Review
   and Learn rings ([`scheduling.js`](../js/flashcards/scheduling.js)

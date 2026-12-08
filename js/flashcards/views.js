@@ -128,7 +128,7 @@ window.RaumeStudy.flashcards.views = (function () {
   function screenHtml(name, shown, html) {
     return '<div class="set-screen" data-settings-screen="' + name + '"' + (shown ? "" : " hidden") + ">" + html + "</div>";
   }
-  function scheduleValue(retention, perDay) { return Math.round(retention * 100) + "% · " + perDay + " new a day"; }
+  function scheduleValue(retention) { return Math.round(retention * 100) + "% recall"; }
   function renderSettings(panel, tab) {
     var s = getCache().settings;
     var k = getKanaFsrs();
@@ -140,10 +140,14 @@ window.RaumeStudy.flashcards.views = (function () {
       (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");
     panel.innerHTML =
       screenHtml("settings", screen === "settings",
+        // What I change most sits here, its value in plain words; the
+        // FSRS knobs stay one push away under Scheduling.
         setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
-          pushRow("set-answers", "Answers", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() || store.kanaSeconds() ? "timed" : "no timer"))) +
-        setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention, s.queue_new_cards_per_day)) +
-          pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention, k.new_per_day)),
+          pushRow("set-answers", "Answers", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() ? store.cardSeconds() + " seconds" : "no timer")) +
+          setPick("fcNewPerDay", "New words a day", s.queue_new_cards_per_day, "perDay") +
+          setPick("fcKanaNewPerDay", "New kana a day", k.new_per_day, "perDay")) +
+        setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention)) +
+          pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention)),
           "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
         (appRows ? setGroup("App", appRows, badge && badge.supported
           ? "Badge: the number on raume’s icon, the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — iOS asks once, when I turn it on." : "") : "")) +
@@ -162,14 +166,12 @@ window.RaumeStudy.flashcards.views = (function () {
         setGroup("Schedule",
           setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
           setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
-          setPick("fcNewPerDay", "New cards per day", s.queue_new_cards_per_day, "perDay") +
           setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
           "FSRS-6 brings a card back when my recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.")) +
       screenHtml("set-kana", screen === "set-kana",
         setGroup("Schedule",
           setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
           setPick("fcKanaMaxInterval", "Maximum interval", k.fsrs_maximum_interval, "interval") +
-          setPick("fcKanaNewPerDay", "New kana per day", k.new_per_day, "perDay") +
           setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz),
           "Its own schedule, separate from word cards.")) +
       screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
