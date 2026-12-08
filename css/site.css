@@ -3617,7 +3617,7 @@ body.ja-voice-ready .jp-speak-btn {
   transform-origin: bottom center;
   z-index: 3;
   background: var(--tip-fill);
-  border-radius: 6px;
+  border-radius: var(--radius-chip);
   padding: 2px 7px;
   font-family: var(--font-ui);
   font-size: 10.5px;
@@ -3887,7 +3887,7 @@ body.hide-english .cal-num { visibility: hidden; }
 .ctr-q {
   grid-row: 1 / 3; grid-column: 3; align-self: center;
   display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 6px;
-  min-height: 44px; box-sizing: border-box; align-content: center; padding: 6px 12px; border-radius: 10px; background: var(--paper);
+  min-height: 44px; box-sizing: border-box; align-content: center; padding: 6px 12px; border-radius: var(--radius-button); background: var(--paper);
 }
 .ctr-q .ctr-jp { order: -1; }
 .ctr-q .ctr-ro { grid-column: 1 / -1; text-align: right; }
@@ -4298,7 +4298,7 @@ body.hide-english .opp-en { visibility: hidden; }
    44px line; おや sits at the far end of the parents' line. */
 .fam-hbtn {
   display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; min-height: 44px; padding: 14px 4px 6px;
-  border-radius: 10px; text-align: left;
+  border-radius: var(--radius-button); text-align: left;
 }
 .fam-gen { font-size: var(--fs-caption); color: var(--faint); }
 .fam-hw { font-size: var(--fs-subhead); color: var(--ink); }
