@@ -3876,7 +3876,7 @@ body.hide-english .cal-num { visibility: hidden; }
 .ctr-base { grid-row: 1; grid-column: 2; font-size: var(--fs-caption); line-height: 26px; color: var(--furigana); white-space: nowrap; }
 /* The meaning in ink, its note in grey after it, as in the list. */
 .ctr-en { grid-row: 2; grid-column: 1 / 3; min-width: 0; font-size: var(--fs-small); line-height: 18px; color: var(--ink); }
-.ctr-note { color: var(--muted); }
+.ctr-note { color: var(--note-ink); }
 .ctr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; padding: 0 8px 8px; }
 .ctr-n {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; min-height: 64px;
@@ -4193,7 +4193,7 @@ body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view=
 body.show-romaji .clk-btn:not(.shape-on) .shape-ans { display: none; }
 td.day-am .shape-ans, td.day-pm .shape-ans { flex-basis: 100%; max-width: max-content; width: auto; margin-top: 3px; padding: 2px 6px; }
 .shape-en { display: none; font-size: var(--fs-furigana); line-height: 1.3; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
-.shape-en-note { display: block; color: var(--faint); }
+.shape-en-note { display: block; color: var(--note-ink); }
 .shape-btn.shape-on .shape-en { display: block; }
 body.hide-english .shape-en { visibility: hidden; }
 body.hide-furigana .dir-rd,
@@ -4500,7 +4500,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::afte
 }
 .ks-title { flex: 1 1 auto; min-width: 0; }
 .ks-meaning { margin: 0; font: 600 20px/1.25 var(--font-ui); color: var(--ink); }
-.ks-note { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
+.ks-note { margin: 2px 0 0; font-size: var(--fs-small); color: var(--note-ink); }
 /* The sheet's speaker is its main "hear it" action: a round tinted 30px
    button beside the ✕, not the tables' faint row glyph. */
 body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
