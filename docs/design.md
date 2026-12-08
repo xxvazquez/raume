@@ -1219,8 +1219,9 @@ and Help.
   A regular adjective's or verb's `usageNote` (多い, 遊ぶ) keeps the plain
   rounded rectangle and just adds to its line.
 - **A meaning's note** (`enNote`: "before a noun", "polite") is part of the
-  meaning, so it stays visible: secondary grey (`.meaning-note`, 13px
-  `--muted`) right after the English on its line, an inline-block that drops
+  meaning, so it stays visible: tertiary grey (`.meaning-note`, 13px
+  `--note-ink`, `--faint` thinned towards the card, as are a meaning's brackets,
+  `.en-paren`) right after the English on its line, an inline-block that drops
   whole under the English only when it doesn't fit — a note on its own line
   made those rows taller than their neighbours. Never in brackets in the
   answer. Flashcards puts it under an English prompt (`.fc-prompt-note`)
