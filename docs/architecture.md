@@ -493,7 +493,9 @@ from a newer `version` are refused.
 flashcard cache (`raume-flashcards-guest-v1`), the guest Kana cache
 (`raume-kana-v1`), table customisations (`raume-table-custom`), the guest
 custom vocabulary (`raume-custom-vocab-guest-v1`), Known kanji
-(`raume-kanji-known`), word edits and finished puzzle games (`raume-puzzle-runs`). A backup
+(`raume-kanji-known`), word edits, finished puzzle games (`raume-puzzle-runs`) and
+the preferences an account syncs (`dataOps.SYNCED_PREFS`, hidden words among them,
+each kept as its own stored text). A backup
 made before those last ones existed doesn't mention them, and restoring it leaves
 the device's own untouched rather than clearing them. Built-in vocabulary is never
 included (cards reference it by `vocab_id`). `parseBackup()` re-runs every
