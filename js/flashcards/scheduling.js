@@ -672,6 +672,32 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return spaceByVocab(shuffle(ready.concat(fresh)))
       .map(function (card) { return card.id; });
   }
+  // A round of chosen words (a table's Study, a word from Missed today):
+  // the same rules as a session -- their ready cards and each word's next
+  // new direction, never all its directions at once -- without the daily
+  // new-card cap, since I picked these words. With nothing ready or new, a
+  // practice round, one card a word: its weakest studied card (the one due
+  // first), or its first new direction when none is studied yet.
+  function queueForWords(vocabIds, now) {
+    now = now || new Date();
+    var want = {}, index = vidx.getVocabIndex(), order = store.DIRECTIONS;
+    vocabIds.forEach(function (id) { want[id] = true; });
+    var cards = onePerWord(studyableCards().filter(function (card) { return want[card.vocabId]; }));
+    var ready = readyIn(cards, now), pick = ready.concat(introducible(cards, now, ready));
+    if (!pick.length) {
+      var best = {};
+      var better = function (a, b) {
+        if ((a.state === 0) !== (b.state === 0)) return b.state === 0;
+        return a.state === 0 ? order.indexOf(a.direction) < order.indexOf(b.direction) : new Date(a.due) < new Date(b.due);
+      };
+      cards.forEach(function (card) {
+        var wk = wordKeyOf(card, index);
+        if (!best[wk] || better(card, best[wk])) best[wk] = card;
+      });
+      pick = Object.keys(best).map(function (wk) { return best[wk]; });
+    }
+    return spaceByVocab(shuffle(pick)).map(function (card) { return card.id; });
+  }
   function computeStats(now) {
     var cards = onePerWord(studyableCards());
     var newCount = 0, learningCount = 0, reviewCount = 0, dueCount = 0;
@@ -709,7 +735,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     onePerWord: onePerWord, mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
     endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
-    readyToStudy: readyToStudy, buildQueue: buildQueue, introducibleCount: introducibleCount, computeStats: computeStats,
+    readyToStudy: readyToStudy, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
     mergeToday: mergeToday
   };

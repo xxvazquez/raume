@@ -3940,6 +3940,11 @@ async function main() {
   const kebabAddedIds = Object.keys(cacheAfterKebabAdd.cards);
   check("it adds the table's words with no thrown error and opens a round on Practice", kebabAddedIds.length > 0
     && document.getElementById("flashcardsPage").hidden === false && !!window.RaumeStudy.flashcards.dashboard.getSession());
+  check("...one new direction per word, not every direction at once", (() => {
+    const q = window.RaumeStudy.flashcards.dashboard.getSession().queue;
+    const words = new Set(q.map(id => cacheAfterKebabAdd.cards[id].vocabId));
+    return q.length > 0 && words.size === q.length && kebabAddedIds.length > q.length;
+  })());
   // Wipe those cards back out so the checks below start from a pristine deck.
   window.RaumeStudy.flashcards.dashboard.setSession(null);
   kebabAddedIds.forEach((id) => { delete cacheAfterKebabAdd.cards[id]; });

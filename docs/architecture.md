@@ -264,6 +264,10 @@ flowchart LR
   are never held, nor a review card `HOLD_OVERDUE_DAYS` (2) or more late.
   By `wordKey`, so twins count as one word. The Dashboard's counts and the
   badge read the same two functions, so they match what Study holds.
+  A round of chosen words (a table's Study, Missed today) is
+  `queueForWords`: the same two functions on those words' cards, without the
+  daily new-card cap; with nothing ready or new, a practice round of one
+  card a word (its started card due first, else its first new direction).
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,

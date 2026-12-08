@@ -19,7 +19,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   var getCache = store.getCache, localDateStr = store.localDateStr, dayBefore = store.dayBefore, isGuestMode = store.isGuestMode;
   var uuid = store.uuid, RATING_NAMES = store.RATING_NAMES, DIRECTION_LABEL = store.DIRECTION_LABEL;
-  var studyableCards = sched.studyableCards, buildQueue = sched.buildQueue, shuffle = sched.shuffle;
+  var studyableCards = sched.studyableCards, buildQueue = sched.buildQueue;
   var readyToStudy = sched.readyToStudy;
   var todayNewCount = sched.todayNewCount, bumpNewToday = sched.bumpNewToday;
   var previewRatings = sched.previewRatings, getScheduler = sched.getScheduler, applyRating = sched.applyRating, fsrsRowFields = sched.fsrsRowFields;
@@ -1558,27 +1558,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session = newSession(buildQueue(new Date()));
     rerender();
   }
-  // Practice one word now (from "Missed today") -- all of its active cards,
-  // regardless of whether they're due yet.
-  function startSessionForVocab(vocabId) {
-    var ids = studyableCards().filter(function (c) { return c.vocabId === vocabId; }).map(function (c) { return c.id; });
-    if (!ids.length) return;
-    window.RaumeStudy.flashcards.setActiveTab("dashboard");
-    session = newSession(shuffle(ids));
-    rerender();
-  }
-  // Study these N, from a table's screen: those words' cards that are due
-  // or new -- or, when none is, all of them, as a practice round.
+  // Practice one word now (from "Missed today"): its missed card, or its
+  // weakest one (scheduling.queueForWords).
+  function startSessionForVocab(vocabId) { startSessionForWords([vocabId]); }
+  // Study these N, from a table's screen: their ready cards and each one's
+  // next new direction -- or, when none is, a practice round
+  // (scheduling.queueForWords).
   function startSessionForWords(vocabIds) {
-    var want = {};
-    vocabIds.forEach(function (id) { want[id] = true; });
-    var now = new Date();
-    var cards = studyableCards().filter(function (c) { return want[c.vocabId]; });
-    var due = cards.filter(function (c) { return c.state === 0 || sched.isReady(c, now); });
-    var ids = (due.length ? due : cards).map(function (c) { return c.id; });
+    var ids = sched.queueForWords(vocabIds, new Date());
     if (!ids.length) return false;
     window.RaumeStudy.flashcards.setActiveTab("dashboard");
-    session = newSession(shuffle(ids));
+    session = newSession(ids);
     rerender();
     return true;
   }

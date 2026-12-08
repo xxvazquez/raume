@@ -370,6 +370,9 @@ join my flashcards; **Hide row** keeps one out.
   due or new directions wait until tomorrow (a card two days late never
   waits), so a recall a few minutes after its answer never counts.
 - A new word starts **JP → EN**; its other directions join one a day.
+- A table's **Study** and a word in **Missed today** follow the same rules for
+  just those words, past the day's new-card limit; with nothing due or new,
+  it's a practice round of each word's weakest card.
 - A word in two tables (a class table repeating one of raume's) has one
   schedule: reviewing either copy moves both, and a session asks it once.
 
