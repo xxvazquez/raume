@@ -1165,7 +1165,9 @@ fails, since it would silently read as ichidan in the UI.
 ## Deploying
 
 Pushing `main` triggers the GitHub Pages workflow
-(`.github/workflows/pages.yml`), which strips the stylesheet's comments
+(`.github/workflows/pages.yml`), which first runs the checks that need no
+install (`npm run validate` and `node scripts/sw-test.js`; a failure stops
+the deploy, so a broken push never goes live), then strips the stylesheet's comments
 (`node scripts/strip-css-comments.js` -- about half of `css/site.css`
 gzipped; the source keeps them), swaps the cache-busting token for each
 asset's content hash (`node scripts/stamp-asset-versions.js`), puts the commit

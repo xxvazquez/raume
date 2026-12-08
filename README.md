@@ -827,8 +827,9 @@ npm run generate:vocab-ids          # give new vocab rows their permanent ids
 The smoke test can't reach Supabase, so check the signed-in path by hand.
 
 **Deploying.** Pushing `main` publishes to GitHub Pages
-(`.github/workflows/pages.yml`). Each asset's URL carries a hash of its
-contents, so a returning visitor downloads only what changed.
+(`.github/workflows/pages.yml`) once the quick checks pass, so a broken
+push never goes live. Each asset's URL carries a hash of its contents, so a
+returning visitor downloads only what changed.
 
 | Doc                                                | Covers                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
