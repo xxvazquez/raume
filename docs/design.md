@@ -777,7 +777,7 @@ and Help.
   under the name, as iOS's navigation subtitle. Search, Expand all and Kanji tables still open tables in place, in
   their category's card.
 - **Help** is one screen for all of raume, as Apple's own guides are: the
-  search field (the `.search-box` look), then the five topics and Report a
+  search field (the `.search-box` look), then How do I… and the five topics and Report a
   Problem / About raume as two cards of tiled push rows (the one list). A
   topic pushes its own screen under "‹ Help": grey group headers over white
   cards of two-line rows — the term on its own line (15px ink), one short
@@ -787,7 +787,10 @@ and Help.
   empty state. About raume: Privacy as one row with the rest behind its ⓘ,
   Support raume and the licences as ↗ rows, the logo and the version. Keep a
   row to one idea and one line of explanation, said once in all of Help;
-  keys are `kbd` chips. Practice's Help opens it at Reviewing.
+  keys are `kbd` chips. Practice's Help opens it at Reviewing. How do I…
+  comes first: the things that are hard to find, each a question as I'd
+  ask it with the path as its line ("Filter › tick the lessons"), so the
+  search finds it in my own words.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
   level of three groups (Study: Card types, Answers, New words a day, New
   kana a day; Scheduling: Word cards, Kana cards; App: the Badge switch,

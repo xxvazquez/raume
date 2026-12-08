@@ -3048,11 +3048,11 @@ async function main() {
   check("the Help page starts hidden", document.getElementById("helpPage").hidden === true);
   helpBtn.click();
   check("clicking it reveals the Help page and hides the reference", document.getElementById("helpPage").hidden === false && document.getElementById("vocabPage").hidden === true);
-  check("Help is one search over five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
+  check("Help is one search over How do I… and five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
     const rows = [...document.querySelectorAll('#helpPage .help-menu .list-row')].map(r => r.textContent.trim());
     const topics = [...document.querySelectorAll("#helpPage .help-topic")];
-    return rows.join("|") === "Vocabulary and Kanji|Notes and Journal|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
-      && !!document.getElementById("helpSearch") && topics.length === 6 && topics.every(s => s.hidden)
+    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes and Journal|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
+      && !!document.getElementById("helpSearch") && topics.length === 7 && topics.every(s => s.hidden)
       && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
   check("no Help line is said twice, and every line is a term + one short line", (() => {

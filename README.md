@@ -313,7 +313,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | -------------------- | ----------------------------------------------------------------------------------- |
 | **Print**            | A4 under the raume logo: one table (its ⋯ › **Print**), the section or everything (Options). Folded tables still print |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
-| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet, the account menu on a phone): a search over every line, five topics, **Report a Problem** and **About raume** (privacy, **Support raume** on [Ko-fi](https://ko-fi.com/raume), the licences, the version). From Practice it opens at Reviewing |
+| **Help**             | **Help** in the sidebar (the **?** at the top on a tablet, the account menu on a phone): a search over every line, **How do I…** (where to find what I keep looking for), five topics, **Report a Problem** and **About raume** (privacy, **Support raume** on [Ko-fi](https://ko-fi.com/raume), the licences, the version). From Practice it opens at Reviewing |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
 | **Screen sizes**     | Phone: a tab bar at the bottom and a large title per screen. Tablet: captioned top icons. Desktop and iPad on its side: a sidebar with the sections, Help and Account, hidden or shown with the glyph beside the logo |
 | **Version**          | The deployed commit and its date, at the foot of Help › About raume                 |
