@@ -627,6 +627,13 @@ window.RaumeStudy.shared = (function () {
   // One checkmark for every chosen list row (a sheet's table, a kana group,
   // a puzzle or setting picked on a setup screen), trailing the row in the
   // tint.
+  // Filter: raume's one filter control -- the word, in the reference bar's
+  // white Options capsule, a dot while it narrows what's shown. Its menu
+  // (the items) is the caller's; the wrapper is a .section-menu.bar-capsule.
+  function filterButtonHtml(on) {
+    return '<button type="button" class="section-menu-btn options-btn" aria-haspopup="true" aria-expanded="false" aria-label="Filter">' +
+      'Filter<span class="options-dot"' + (on ? '' : ' hidden') + '></span></button>';
+  }
   var CHECK_GLYPH = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
   // Every focus mode's toolbar row (any study activity -- a review, a kana
   // drill, a game or a puzzle): ‹ and its name, what it's doing, then ⋯.
@@ -824,5 +831,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
 })();

@@ -64,7 +64,6 @@ window.RaumeStudy.notes = (function () {
   var SEARCH_ICON = '<svg class="search-icon" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   var SEARCH_GLYPH = '<svg viewBox="0 0 18 18" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
-  var FILTER_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12M5.5 9h7M8 13h2"/></svg>';
   var CHECK_ICON = window.RaumeStudy.shared.CHECK_GLYPH;
   var MENU_ICONS = {
     rename: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.3 3.7 14.3 5.7 6 14H4v-2z"/></svg>',
@@ -1942,9 +1941,9 @@ window.RaumeStudy.notes = (function () {
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
   }
-  // The list's one toolbar row: Lessons | Journal · Search all notes ·
-  // the filter by mark (a menu, as a Vocabulary table's screen filters
-  // its rows) · + Add. On a phone the search drops to a row of its own.
+  // The list's one toolbar row: Lessons | Journal · Search all notes and
+  // Filter by mark (the shared Filter, as on a Vocabulary table's screen)
+  // · + Add. On a phone the search and Filter drop to a row of their own.
   function toolbarHtml(parts) {
     return '<div class="notes-toolbar">' + segHtml() + parts.join("") + "</div>";
   }
@@ -1972,8 +1971,7 @@ window.RaumeStudy.notes = (function () {
     if (!marked) markFilter = "";
     var shown = markFilter ? notes.filter(function (n) { return n.source === markFilter; }) : notes;
     var filterHtml = marked
-      ? '<div class="section-menu notes-filter">' +
-        '<button type="button" class="section-menu-btn' + (markFilter ? " filter-on" : "") + '" aria-haspopup="true" aria-expanded="false" aria-label="Filter">' + FILTER_ICON + "</button>" +
+      ? '<div class="section-menu bar-capsule notes-filter">' + shared.filterButtonHtml(!!markFilter) +
         '<div class="section-menu-list" role="menu" hidden>' +
         [["", "All"]].concat(MARK_ORDER.map(function (k) { return [k, MARKS[k].label]; })).map(function (f) {
           var n = f[0] ? notes.filter(function (x) { return x.source === f[0]; }).length : notes.length;
@@ -1984,7 +1982,7 @@ window.RaumeStudy.notes = (function () {
     var searchHtml = '<label class="search-box notes-search' + (listQuery ? " has-value" : "") + '">' + SEARCH_ICON +
       '<input type="search" id="notesSearch" placeholder="Search all notes" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
       '<button type="button" class="clear-search" data-clear="notesSearch" aria-label="Clear search">×</button></label>';
-    head += toolbarHtml([searchHtml, filterHtml, addBtnHtml()]) + flashHtml();
+    head += toolbarHtml(['<div class="find-bar notes-list-find">' + searchHtml + filterHtml + "</div>", addBtnHtml()]) + flashHtml();
     // A filter with nothing in it keeps the toolbar in place; only the
     // list below it is empty, so nothing jumps.
     if (!shown.length) {

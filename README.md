@@ -119,7 +119,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Recent searches** | Tap the empty field for my last eight. **×** removes one, **Clear** all. Only searches I used that found something are kept, on this device |
 | **Tables**          | The list button in the pinned search bar: every table in the section, with counts, mine marked    |
 | **Topic headers**   | In Vocabulary, tap one to fold its tables away. Search still looks inside                         |
-| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, a search field, the filter, **⋯** and **Study** on one row (the search under it on a phone) and a progress bar under it once I've studied some of it. The search narrows just that table, matching like the main search; the filter picks **All**, **New** or **Tricky**, with their counts, and in a class table whose words carry their lessons, one lesson or several (**All lessons** for the lot). **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
+| **Opening a table** | A Vocabulary table opens as its own screen, with the name, its word count, a search field with **Filter** beside it, **⋯** and **Study** on one row (the search and **Filter** under it on a phone) and a progress bar under it once I've studied some of it. The search narrows just that table, matching like the main search; **Filter** picks **All**, **New** or **Tricky**, with their counts, and in a class table whose words carry their lessons, one lesson or several (**All lessons** for the lot). **‹ Vocabulary** goes back to the list where I left it. Kanji tables open in place |
 | **Back to top**     | Tap the section I'm on to scroll to the top; tap again to go to its start                         |
 | **URL**             | Follows the view (`#kanji`, `#table-15`, `#notes/journal`, `#practice/games`, `#practice/stats`…), so any view can be bookmarked and a reload lands back on it |
 
@@ -241,7 +241,7 @@ or on the public site). Needs an account.
 |                      |                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | **Add**              | **Write a note** (below), or pick where files are from (Class, Mine or none), then `.html` files up to 5 MB each |
-| **List**             | Newest lesson first, by month, under one row: **Lessons \| Journal**, the search, the filter and **Add**. A note's date is its lesson date, else the file's. The filter picks **All**, **Class** or **Mine** once any note is marked |
+| **List**             | Newest lesson first, by month, under one row: **Lessons \| Journal**, the search with **Filter** beside it, and **Add**. A note's date is its lesson date, else the file's. **Filter** picks **All**, **Class** or **Mine** once any note is marked |
 | **Lesson notes**     | Older notes drawn as raume screens: sections in order and colour, folding lists, tap the Japanese for romaji. **⋯** › **Convert to Written Note** makes one an ordinary note I can edit (asks first, can't be undone) |
 | **Reading bar**      | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** hide those lines |
 | **Edit**             | Every line becomes editable, with ⊖ to delete a row. **Done** saves, **Cancel** puts it back |

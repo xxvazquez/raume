@@ -1001,8 +1001,8 @@ body { --switch-on: var(--tint); }
    popover under the button on a wide screen, a bottom sheet with a scrim on a
    phone (same shape as the table index). It sits inside the sticky toolbar, so
    while open the toolbar is lifted above the tab bar (.options-open). */
-.vocab-bar { position: relative; display: flex; align-items: center; gap: 4px; max-width: 640px; }
-.vocab-bar .search-box { flex: 1 1 auto; max-width: none; min-width: 0; } /* may shrink below the input's intrinsic width, so the bar never overflows */
+.vocab-bar, .find-bar { position: relative; display: flex; align-items: center; gap: 4px; max-width: 640px; }
+:is(.vocab-bar, .find-bar) .search-box { flex: 1 1 auto; max-width: none; min-width: 0; } /* may shrink below the input's intrinsic width, so the bar never overflows */
 .options-btn {
   appearance: none;
   position: relative;
@@ -1427,7 +1427,7 @@ main.app:focus { outline: none; }
    card. A pushed screen has one bar on top, so the search bar and the
    phone's account button step out. */
 #vocabulary .tscreen-back, #vocabulary .tscreen, #vocabulary .tscreen-filter,
-#vocabulary .tscreen-sub, #vocabulary .tscreen-study, #vocabulary .tscreen-search { display: none; }
+#vocabulary .tscreen-sub, #vocabulary .tscreen-study, #vocabulary .tscreen-find { display: none; }
 @media screen {
   body.table-screen .vocab-toolbar,
   body.table-screen #screenTitle,
@@ -1452,22 +1452,22 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; margin: 0; min-width: 0; max-width: 40vw; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 1 / 3; min-width: 0; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 5; align-items: center; }
-  /* Search this table: the reference search's field in the row's free
-     width, held to a field's length, as Notes' search sits in its row. */
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-search {
-    display: flex; grid-area: 1 / 4; justify-self: end; max-width: 320px;
+  /* Search this table and Filter: the reference bar's field and capsule in
+     the row's free width, held to a field's length, as Notes' search sits
+     in its row. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
+    display: flex; grid-area: 1 / 4; justify-self: end; width: 100%; max-width: 400px;
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
   #vocabulary tbody tr.tsearch-out,
   #vocabulary tbody tr.lesson-out { display: none; }
-  body.table-screen #vocabulary .table-section.screen-open .tscreen-filter,
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 34px; padding: 7px 16px; margin-left: 4px; }
   /* A toolbar's glyphs are its actions: in the tint, as Notes' ⋯. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn { color: var(--tint); }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn.filter-on { background: var(--tint); color: var(--paper); }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
   /* A list row's whole-row hit area would cover the back button here:
      the title is a title on this screen, not a control. */
@@ -1758,10 +1758,11 @@ body.icon-picker-open { overflow: hidden; }
    row under the rest. */
 .notes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin: 0 0 14px; }
 .notes-toolbar > .jr-seg { flex: none; margin: 4px auto 4px 0; } /* 44pt, the row's height alone or wrapped */
-.notes-toolbar > .notes-search { flex: 1 1 200px; margin: 0; }
-.notes-toolbar > .notes-filter, .notes-toolbar > .notes-add { flex: none; }
+.notes-toolbar > .notes-list-find { flex: 1 1 200px; max-width: none; margin: 0; }
+.notes-list-find > .notes-search { margin: 0; }
+.notes-toolbar > .notes-add { flex: none; }
 .notes-toolbar > .jr-menu { flex: none; }
-@media (max-width: 640px) { .notes-toolbar > .notes-search { order: 1; flex-basis: 100%; } }
+@media (max-width: 640px) { .notes-toolbar > .notes-list-find { order: 1; flex-basis: 100%; } }
 .notes-add, .fc-home-stats { display: inline-flex; align-items: center; gap: 4px; }
 .notes-add svg, .fc-home-stats svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
@@ -3149,6 +3150,9 @@ body.tpick-open { overflow: hidden; }
   background: var(--accent-soft);
 }
 .section-menu { position: relative; flex: 0 0 auto; }
+/* Filter (shared.filterButtonHtml) opens a menu but is drawn as Options:
+   a word in the white capsule, never the glyph's circle or wash. */
+.section-menu-btn.options-btn, .section-menu-btn.options-btn[aria-expanded="true"] { width: auto; background: transparent; color: var(--tint); }
 /* A native context-menu proportion (~14px, matching the mobile table-index
    sheet's own radius below) instead of the small 5px controls use elsewhere
    -- this floats free of the page rather than sitting inline with them. */
@@ -3220,12 +3224,9 @@ body.tpick-open { overflow: hidden; }
 @media (hover: none) { .section-menu-list .col-menu-item:active, .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
 .section-menu-list .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
-   choice with its count, an empty one greyed; the glyph fills in the tint
-   while it narrows the list (Mail, Photos). */
+   choice with its count, an empty one greyed. */
 .section-menu-list .filter-menu-n { margin-left: auto; padding-left: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .section-menu-list .filter-menu-item:disabled { color: var(--faint); cursor: default; }
-.notes-filter .section-menu-btn { color: var(--tint); }
-.section-menu-btn.filter-on, .section-menu-btn.filter-on[aria-expanded="true"] { background: var(--tint); color: var(--paper); }
 .section-menu-list .menu-item-check svg { display: block; }
 .section-menu-list .col-menu-item[aria-checked="false"] .menu-item-check,
 .section-menu-list .filter-menu-item[aria-checked="false"] .menu-item-check,
@@ -8358,8 +8359,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
      word count, so the name keeps its width. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { grid-area: 1 / 3 / 2 / 4; align-self: end; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
-  /* The search takes its own row under the title, inside the glass bar. */
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-search {
+  /* The search and Filter take their own row under the title, inside the
+     glass bar. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
     grid-area: 3 / 1 / 4 / 4; justify-self: stretch; max-width: none; margin: 6px 0 4px;
   }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }

@@ -1918,7 +1918,7 @@ async function main() {
     s.querySelector('.tscreen-filter [data-sfilter="new"]').click();
     const hidden = s.dataset.stateFilter === "new" && window.getComputedStyle(row).display === "none"
       && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0
-      && s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on")
+      && !s.querySelector(".tscreen-filter .options-dot").hidden
       && /^New · /.test(s.querySelector(".tscreen-sub").textContent);
     s.querySelector('.tscreen-filter [data-sfilter="all"]').click();
     row.classList.remove("known-row");
@@ -1927,7 +1927,7 @@ async function main() {
   })());
   check("its search narrows only that table's rows, marks the hit, feeds Study, and a miss shows the empty state", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
-    const field = s.querySelector(":scope > .section-head > .tscreen-search input");
+    const field = s.querySelector(":scope > .section-head > .tscreen-find > .tscreen-search input");
     if (!field) return false;
     const rows = [...s.querySelectorAll("tbody tr[data-vocab-id]")];
     const shown = () => rows.filter(tr => window.getComputedStyle(tr).display !== "none");
@@ -1957,12 +1957,12 @@ async function main() {
     const group = !!s.querySelector(".tscreen-filter .lesson-menu-head") && items.join("|") === "All lessons=" + rows().length + "|Lesson 1=1|Lesson 2=1|Lesson 3=1";
     s.querySelector('.tscreen-filter [data-lesson="2"]').click();
     const one = shown().length === 1 && shown()[0].dataset.vocabId === made[1].id && window.RaumeStudy.vocab.screenStudyIds(s).join() === made[1].id
-      && /^Lesson 2 · 1 word/.test(s.querySelector(".tscreen-sub").textContent) && s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on")
+      && /^Lesson 2 · 1 word/.test(s.querySelector(".tscreen-sub").textContent) && !s.querySelector(".tscreen-filter .options-dot").hidden
       && s.querySelector('.tscreen-filter [data-lesson="2"]').getAttribute("aria-checked") === "true";
     s.querySelector('.tscreen-filter [data-lesson="1"]').click();
     const two = shown().length === 2 && /^Lessons 1, 2 · 2 words/.test(s.querySelector(".tscreen-sub").textContent);
     s.querySelector('.tscreen-filter [data-lesson="all"]').click();
-    const all = shown().length === rows().length && !s.querySelector(".tscreen-filter .section-menu-btn").classList.contains("filter-on");
+    const all = shown().length === rows().length && s.querySelector(".tscreen-filter .options-dot").hidden;
     cv.deleteRows(made.map(r => r.id));
     window.RaumeStudy.vocab.refreshTableScreen();
     const fresh = document.querySelector('.table-section[data-table="' + advId + '"]');

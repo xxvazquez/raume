@@ -593,8 +593,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function refreshTableScreen() {
     const section = screenSection;
     if (!section) return;
-    // One toolbar row: ‹ · the name with its word count · filter · ⋯ ·
-    // Study. The progress bar sits under it once anything is studied.
+    // One toolbar row: ‹ · the name with its word count · search and
+    // Filter · ⋯ · Study. The progress bar sits under it once anything is studied.
     let box = section.querySelector(':scope > .tscreen');
     const head = section.querySelector(':scope > .section-head');
     if (!box) {
@@ -610,13 +610,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       btn.type = 'button';
       btn.className = 'fc-btn fc-btn-primary fc-btn-block tscreen-study';
       head.querySelector(':scope > .controls').appendChild(btn);
-      // Search this table: the reference search's field, in the toolbar
-      // row's free width (its own row under it on a phone).
+      // Search this table and Filter: the reference bar's field and white
+      // capsule, in the toolbar row's free width (their own row under it on
+      // a phone).
+      const bar = document.createElement('div');
+      bar.className = 'find-bar tscreen-find';
       const find = document.createElement('label');
       find.className = 'search-box tscreen-search';
       find.innerHTML = SEARCH_GLYPH + '<input type="search" placeholder="Search this table" aria-label="Search this table" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
         '<button type="button" class="clear-search tscreen-search-clear" aria-label="Clear search">×</button>';
-      head.querySelector(':scope > .controls').before(find);
+      bar.appendChild(find);
+      const filter = head.querySelector(':scope > .controls > .tscreen-filter');
+      if (filter) bar.appendChild(filter);
+      head.querySelector(':scope > .controls').before(bar);
     }
     // The lessons I ticked stand in for the whole table; then the search
     // narrows the rows, while the filter, its counts and the bar still
@@ -647,10 +653,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       b.disabled = k !== 'all' && !n[k];
       b.lastChild.textContent = String(k === 'all' ? n.total : n[k]);
     });
-    // The filter's glyph fills while it narrows the list, and the line under
-    // the title says what I'm looking at.
-    const fb = section.querySelector('.tscreen-filter .section-menu-btn');
-    if (fb) fb.classList.toggle('filter-on', f !== 'all' || !!lessons.length);
+    // Filter's dot shows while it narrows the list, and the line under the
+    // title says what I'm looking at.
+    const fdot = section.querySelector('.tscreen-filter .options-dot');
+    if (fdot) fdot.hidden = f === 'all' && !lessons.length;
     let shown = f === 'all' ? n.total : n[f];
     if (found !== -1) shown = vocab.screenStudyIds(section).length;
     const words = shown + (shown === 1 ? ' word' : ' words');

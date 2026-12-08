@@ -737,6 +737,14 @@ and Help.
   `jpGroupedSegments` tags each ruby with class-set custom properties (`rt-N`
   reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
   arithmetic in em, so it holds at every table's size. Readings never touch.
+- **Filter is raume's one filter control** (`shared.filterButtonHtml`):
+  the word **Filter** in the reference bar's white capsule (`.bar-capsule`
+  + `.options-btn`, as **Tables | Options**), right after the search
+  field it narrows (`.find-bar`, sharing `.vocab-bar`'s rule), with
+  Options' dot while anything is picked. Its label never changes; the
+  grey line under the title says what shows. It opens a `.section-menu`
+  of `.filter-menu-item` rows, each with its count and a tick. Never a
+  bare filter glyph, and never a second look for a filter.
 - **A Vocabulary table is its own screen** (`body.table-screen`,
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
   and only that table shows, under one toolbar row: "‹ Vocabulary", the
@@ -745,10 +753,10 @@ and Help.
   **Search this table** -- the reference search's white field in the
   row's free width (140-320px; the name keeps its width first, the grey
   line gives way), its own full-width row under the title on a phone --
-  then trailing a filter
-  glyph (as in Mail and Photos) opening All / New / Tricky with their
-  counts and one tick (the glyph fills in the tint while a filter is on),
-  the table's ⋯, and **Study** -- the toolbar's glyphs in the tint. Under
+  with **Filter** beside it (raume's one filter control, below), then
+  trailing the table's ⋯ and **Study** -- the toolbar's glyphs in the
+  tint. Filter opens All / New / Tricky with their counts and one tick,
+  and a class table's lessons. Under
   the row, a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale
   teal on the `--progress-track` track, the rings' empty grey: this bar
@@ -1377,14 +1385,13 @@ and Help.
   document tile — or the note's mark: a wave on blue for my class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
   first, under one toolbar row: **Lessons | Journal** · Search all notes
-  (flexing) · the filter glyph · **Add** -- on a phone the search drops
-  to its own row under the rest. **Add** is the standard toolbar word
+  with **Filter** beside it (flexing) · **Add** -- on a phone the search
+  and Filter drop to their own row under the rest. **Add** is the standard toolbar word
   (`.fc-titlebar-btn`) with a plus, opening an iOS action sheet — "Where are they from?":
   Class / Mine (each with its glyph in its hue) / No mark, then
-  Cancel — before the file picker. Once any note is marked, the filter
-  glyph opens All / Class / Mine with their counts -- the same filter menu
-  as a Vocabulary table's screen (`.section-menu` + `.filter-menu-item`,
-  the glyph filled while on) -- and a search keeps to it. Signed out (or with no notes yet) it's iOS's empty-state view
+  Cancel — before the file picker. Once any note is marked, Filter
+  opens All / Class / Mine with their counts -- the same filter control
+  as a Vocabulary table's screen -- and a search keeps to it. Signed out (or with no notes yet) it's iOS's empty-state view
   straight on the ground: a large thin grey document glyph, a 20px title,
   one grey line and the filled tint button — no card. A puzzle or game
   whose words can't make one uses the same view (`.fc-empty`): title, grey
