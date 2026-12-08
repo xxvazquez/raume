@@ -3592,6 +3592,17 @@ async function main() {
       document.body.click();
       return ok && !document.querySelector(".nw-pop");
     })());
+    check("a question breaks like a teacher's board: between phrases, never inside a word, each new sentence on a line of its own", (() => {
+      const d = document.createElement("p");
+      return J.QUESTIONS.every(q => {
+        const segs = J.J(q.jp), plain = J.plainOf(segs);
+        d.innerHTML = J.phrasedHtml(segs);
+        d.querySelectorAll("rt").forEach(r => r.remove());
+        const phrases = [...d.querySelectorAll(".jp-phrase")].map(s => s.textContent);
+        return phrases.join("") === plain && phrases.every(t => t.length <= 16 && !/^[、。？！]/.test(t))
+          && d.querySelectorAll("br.jp-utt").length === (plain.match(/[。？！](?!$)/g) || []).length;
+      }) && page.querySelectorAll(".jr-q-jp .jp-phrase").length > cards().length;
+    })());
 
     // The bank: hundreds of N5 questions, standard spelling, every kanji read.
     const strokes = window.RaumeStudy.data.kanjiStrokes;

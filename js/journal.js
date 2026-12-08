@@ -63,12 +63,14 @@ window.RaumeStudy.journal = (function () {
   // kanji share one reading, and a long reading runs on over the kana after
   // it instead of spreading the word apart (勉強, 難しかった). A bare kanji or
   // an older note's unread text breaks the run and is drawn on its own.
-  function jpHtml(segs) {
+  // `closed`: more follows on the line (another phrase), so a long reading
+  // leaves room after its word instead of running on into the next one.
+  function jpHtml(segs, closed) {
     var out = "", run = [];
     function flush() {
       if (!run.length) return;
       var V = R.vocab;
-      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
+      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, closed ? { plain: true, endRoom: 0 } : { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
         : run.map(oneHtml).join("");
       run = [];
     }
@@ -1044,8 +1046,35 @@ window.RaumeStudy.journal = (function () {
   // A question's English starts covered, as in a note, so I read the
   // Japanese first; a tap shows it until the app is closed.
   var shownEnglish = {};
+  // A question wraps as a teacher writes it on the board (render.js
+  // phraseSegments): between phrases -- after a particle or 、 -- never
+  // inside a word, and each new sentence after 。？！ on a line of its own.
+  function phrasedHtml(segs) {
+    var out = [], cur = [];
+    function cut(sep) { if (cur.length) { out.push(cur, sep); cur = []; } }
+    segs.forEach(function (s, i) {
+      if (s.text) {
+        var parts = s.text.match(/[^、。？！]+[、。？！]*|[、。？！]+/g) || [s.text];
+        parts.forEach(function (t, k) {
+          cur.push(T(t));
+          if (k < parts.length - 1 || segs[i + 1]) {
+            if (/[。？！]$/.test(t)) cut("u");
+            else if (/、$/.test(t)) cut("w");
+          }
+        });
+      } else {
+        cur.push(s);
+        var next = segs[i + 1];
+        if (s.p && next && !next.p && !/^[、。？！]/.test(next.text || "")) cut("w");
+      }
+    });
+    if (cur.length) out.push(cur);
+    return out.map(function (x, i) {
+      return x === "u" ? '<br class="jp-utt">' : x === "w" ? "<wbr>" : '<span class="jp-phrase">' + jpHtml(tidy(x), out[i + 1] === "w") + "</span>";
+    }).join("");
+  }
   function questionHtml(q) {
-    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + jpHtml(J(q.jp)) + '</p><p class="jr-en' + (shownEnglish[q.id] ? "" : " jr-cover") + '" data-q="' + esc(q.id) + '">' + esc(q.en) + "</p></li>";
+    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + phrasedHtml(J(q.jp)) + '</p><p class="jr-en' + (shownEnglish[q.id] ? "" : " jr-cover") + '" data-q="' + esc(q.id) + '">' + esc(q.en) + "</p></li>";
   }
   function writeHtml(g) {
     var text = drafts()[draftKey(g.key)] || "";
@@ -1583,7 +1612,7 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
-      J: J, jpDate: jpDate, jpHtml: jpHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
+      J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
       resegment: resegment, editableText: editableText, statePast: statePast,
       romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
