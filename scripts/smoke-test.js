@@ -442,14 +442,21 @@ async function main() {
     const table = s.querySelector("table"), tbody = table.querySelector("tbody");
     const heads = () => [...tbody.querySelectorAll("tr.row-group-head")].filter(h => window.getComputedStyle(h).display !== "none").map(h => h.textContent);
     const firstId = () => tbody.querySelector("tr[data-vocab-id]").dataset.vocabId;
+    // The first u-verb A-Z by English, from the data -- a meaning edit can move it.
+    const english = id => window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).find(r => r.id === id).english;
+    const godan = window.RaumeStudy.vocab.tableRows(s.dataset.table).filter(r => r.verbClass === "godan");
+    const lead = godan[0].id;
     const grouped = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !s.querySelector(".sort-button.active")
-      && tbody.rows[0].matches(".row-group-head") && tbody.querySelector("tr.row-group-head:nth-child(1) + tr").dataset.vocabId === "v0734";
+      && tbody.rows[0].matches(".row-group-head") && tbody.querySelector("tr.row-group-head:nth-child(1) + tr").dataset.vocabId === lead
+      && godan.every((r, i) => !i || window.RaumeStudy.vocab.compareCellText(english(godan[i - 1].id), r.english, "asc") <= 0);
     const sort = s.querySelector('.sort-button[data-sort-col="1"]');
     sort.click();
-    const asc = heads().length === 0 && sort.dataset.sortDir === "asc" && firstId() !== "v0734";
+    // Sorted, the groups mix: the order is no longer the grouped one.
+    const ids = () => [...tbody.querySelectorAll("tr[data-vocab-id]")].map(r => r.dataset.vocabId).join();
+    const asc = heads().length === 0 && sort.dataset.sortDir === "asc" && ids() !== window.RaumeStudy.vocab.tableRows(s.dataset.table).map(r => r.id).join();
     sort.click();
     sort.click();
-    const back = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === "v0734";
+    const back = heads().join() === "u-verbs,ru-verbs,Irregular verbs" && !sort.classList.contains("active") && firstId() === lead;
     return grouped && asc && back;
   })());
   check("every Vocabulary category lists its tables A-Z by title", (() => {
