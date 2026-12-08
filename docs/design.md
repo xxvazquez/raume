@@ -44,6 +44,7 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | ---------------------- | --------------------------------------- | ------------------ |
 | Card corner            | `--radius-list`                         | 14px               |
 | Row height             | `--row-h`                               | 44px               |
+| Row with a second line | `--row-h-sub`                           | 56px               |
 | Leading / trailing     | `--row-pad`                             | 16px               |
 | Row title / subtitle   | `--fs-row` / `--fs-row-sub`             | 15px / 13px        |
 | Tile, gap to its title | `--row-tile` / `--row-gap`              | 28px / 12px        |
