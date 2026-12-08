@@ -4602,9 +4602,9 @@ async function main() {
       const val = tile && tile.querySelector(".fc-stat-value").textContent;
       return tile && tile.classList.contains("fc-stat-tile-pending") && val === "--";
     })());
-    check("the Stats screen's stat row keeps three plain tiles, no streak among them", (() => {
+    check("the Stats screen's stat row keeps four plain tiles, no streak among them", (() => {
       const tiles = [...document.querySelectorAll("#fcPanelOverview .fc-dash-stats .fc-stat-tile")];
-      return tiles.length === 3 && !tiles.some(t => /Day streak/.test(t.textContent)) && !tiles.some(t => t.classList.contains("fc-stat-attention"));
+      return tiles.length === 4 && !tiles.some(t => /Day streak/.test(t.textContent)) && !tiles.some(t => t.classList.contains("fc-stat-attention"));
     })());
     document.getElementById("fcBack").click();
     check("Back returns to the Dashboard", window.RaumeStudy.flashcards.getActiveTab() === "dashboard" && !!document.getElementById("fcDashStats"));
@@ -5455,12 +5455,12 @@ async function main() {
     F.render();
     const panel = document.getElementById("fcPanelOverview");
     const journey = panel.querySelector(".fc-dash-stats.fc-journey");
-    check("the journey card: Kana (of all 208 basic kana) / Kanji / Words and the three tiles -- no invented Level",
+    check("the journey card: Kana (of all 208 basic kana) / Kanji / Words and the four tiles -- no invented Level",
       !!journey && !journey.querySelector(".fc-journey-level") && !/Level/.test(journey.textContent)
       && [...journey.querySelectorAll(".fc-journey-lbl")].map(l => l.textContent).join("|") === "Kana practised|Kanji known|Words mastered"
       && /^26\/30$/.test(journey.querySelectorAll(".fc-journey-val")[2].textContent)
       && /\/208$/.test(journey.querySelectorAll(".fc-journey-val")[0].textContent)
-      && journey.querySelectorAll(".fc-stat-tile").length === 3);
+      && journey.querySelectorAll(".fc-stat-tile").length === 4);
     const kanaScripts = [...panel.querySelectorAll(".fc-dash-kana .fc-kana-script")];
     const kanaOf = s => Number((s.querySelector(".fc-kj-count").textContent.match(/of (\d+)/) || [])[1]);
     check("the Kana card splits the same 208 basic kana into Hiragana and Katakana, each with its bar, under what's to study now (not the Journey's total again)",
@@ -5589,6 +5589,23 @@ async function main() {
       info.click();
       return shown && note.hidden;
     })());
+    // Measured recall beside the forecast: the last 30 days' reviews of
+    // cards in review, from the same day totals as Trends.
+    const savedDays = c.reviewDays, dayKey = (n) => fcStore.localDateStr(new Date(Date.now() - n * 86400000));
+    const recallTile = () => [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")].find(t => /^Recall/.test(t.querySelector(".fc-stat-label").textContent));
+    c.reviewDays = { [dayKey(0)]: [12, 10, 9], [dayKey(5)]: [15, 10, 10], [dayKey(40)]: [99, 99, 0] };
+    window.RaumeStudy.flashcards.render();
+    const pend = recallTile();
+    check("Recall sits beside Retention as a fourth tile: \"--\" under 50 reviews, its count always, days past 30 left out",
+      !!pend && pend.classList.contains("fc-stat-tile-pending") && pend.querySelector(".fc-stat-value").textContent === "--"
+      && /Recall · 20 reviews/.test(pend.textContent) && document.querySelectorAll("#fcPanelOverview .fc-journey-stats .fc-stat-tile").length === 4);
+    c.reviewDays = { [dayKey(0)]: [40, 30, 29], [dayKey(29)]: [30, 30, 28] };
+    window.RaumeStudy.flashcards.render();
+    const shown = recallTile();
+    check("...a measured rate from 50, and well above target the ⓘ says the gaps could be longer",
+      !!shown && !shown.classList.contains("fc-stat-tile-pending") && shown.querySelector(".fc-stat-value").textContent === "95%"
+      && /Recall · 60 reviews/.test(shown.textContent) && /could be longer/.test(document.getElementById("fcRetentionNote").textContent));
+    c.reviewDays = savedDays;
     c.cards = saved.cards;
     fcStore.saveCache();
     window.RaumeStudy.flashcards.setActiveTab("dashboard");

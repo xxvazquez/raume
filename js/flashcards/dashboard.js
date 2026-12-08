@@ -197,14 +197,22 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var foldReview = reviewInsights && !reviewInsights.wordsToReview.length;
     var forecast = dueForecast(now);
     var jn = noteJourney(now, stats);
-    var tilesHtml = '<div class="fc-stats-grid fc-stats-grid-3 fc-journey-stats">' +
+    // Beside the forecast, what I really recalled (measuredRecall): "--"
+    // until there are enough reviews to mean something, the count always.
+    var recall = measuredRecall(now), recallPending = !recall || recall.n < RECALL_MIN;
+    var recallText = recallPending ? "--" : Math.round(recall.ok / recall.n * 100) + "%";
+    var recallHigh = !recallPending && Math.round(recall.ok / recall.n * 100) >= retentionTarget + 5;
+    var tilesHtml = '<div class="fc-stats-grid fc-journey-stats">' +
       statTile(stats.total, "Total cards") +
       statTile(stats.reviewsCompleted, "Reviews") +
-      statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, stats.estimatedRetention != null,
+      statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, true,
         retentionLow ? "below your " + retentionTarget + "% target" : "") +
+      statTile(recallText, "Recall · " + plural(recall ? recall.n : 0, "review"), null, recallPending) +
       "</div>" +
-      (stats.estimatedRetention == null ? "" : '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>FSRS’s forecast of how likely you are to recall your reviewed cards — not a measured pass rate.' +
-        (retentionLow ? " It’s below your " + retentionTarget + "% target (Settings › Desired retention)." : "") + "</p>");
+      '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>Retention is FSRS’s forecast of how likely you are to recall your reviewed cards. Recall is measured: of the last ' + RECALL_DAYS +
+        " days’ reviews of cards already in review, the share you remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
+        (retentionLow ? " The forecast is below your " + retentionTarget + "% target (Settings › Desired retention)." : "") +
+        (recallHigh ? " Recall is well above your " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
     panel.innerHTML =
       journeyHtml(jn.journey, now, tilesHtml) +
       awardsCardHtml(jn.journey, jn.vals) +
@@ -280,13 +288,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Games played": '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/>',
     "Puzzles solved": '<rect x="3" y="3" width="12" height="12" rx="1.5"/><path d="M3 9h12M9 3v12"/>',
     "This week": '<rect x="3" y="4" width="12" height="11" rx="1.8"/><path d="M3 7.5h12M6.5 2.5v3M11.5 2.5v3"/>',
-    "Retention": '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="3.4"/><circle cx="9" cy="9" r=".6" fill="currentColor"/>'
+    "Retention": '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="3.4"/><circle cx="9" cy="9" r=".6" fill="currentColor"/>',
+    "Recall": '<path d="M4 9.5l3.2 3.2L14 5.8"/>'
   };
   var INFO_GLYPH = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg>';
   // `info`: an ⓘ after the label that shows the tile's explainer
   // (#fcRetentionNote) -- hidden until asked for, never a standing footnote.
   var STAT_HUES = {
-    "Day streak": "orange", "Total cards": "blue", "Reviews": "green", "Retention": "indigo",
+    "Day streak": "orange", "Total cards": "blue", "Reviews": "green", "Retention": "indigo", "Recall": "teal",
     "Games played": "purple", "Puzzles solved": "teal", "This week": "amber"
   };
   // `below`: why a figure is flagged ("below my 90% target") -- a down
@@ -295,8 +304,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var BELOW_ARROW = '<svg class="fc-stat-below" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5v11M4.5 10l4.5 4.5 4.5-4.5"/></svg>';
   function statTile(value, label, variant, pending, info, below) {
     var cls = (variant ? " fc-stat-" + variant : "") + (pending ? " fc-stat-tile-pending" : "");
-    var glyph = STAT_GLYPH_PATHS[label]
-      ? '<svg class="fc-stat-glyph"' + (STAT_HUES[label] ? ' data-tile="' + STAT_HUES[label] + '"' : "") + ' viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + STAT_GLYPH_PATHS[label] + "</svg>"
+    var key = label.split(" · ")[0]; // "Recall · 120 reviews" wears Recall's glyph
+    var glyph = STAT_GLYPH_PATHS[key]
+      ? '<svg class="fc-stat-glyph"' + (STAT_HUES[key] ? ' data-tile="' + STAT_HUES[key] + '"' : "") + ' viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + STAT_GLYPH_PATHS[key] + "</svg>"
       : "";
     var infoBtn = info ? '<button type="button" class="fc-stat-info" aria-expanded="false" aria-controls="fcRetentionNote" aria-label="What is ' + esc(label) + '?">' + INFO_GLYPH + "</button>" : "";
     // The ⓘ rides on the label's last word, so a label that wraps keeps it
@@ -1214,6 +1224,23 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       { key: "days", name: "Study days a week", recent: week[0], year: week[1], dir: dir(week[0], week[1], week[1] * 0.05), fmt: function (x) { return (Math.round(x * 10) / 10).toLocaleString(); } }
     ];
     return { span: span, rows: rows };
+  }
+  // Measured recall, as Anki's true retention: of the last RECALL_DAYS
+  // days' reviews of cards already in review (a review log's state is the
+  // card's before the review), the share passed (Hard, Good or Easy). The
+  // same day totals as Trends, so nothing more is fetched. Held back under
+  // RECALL_MIN: at 50 reviews a 90% rate is still only good to about 8
+  // points either way. null while the signed-in history loads.
+  var RECALL_DAYS = 30, RECALL_MIN = 50;
+  function measuredRecall(now) {
+    var days = currentTrendDays();
+    if (!days) return null;
+    var out = { n: 0, ok: 0 };
+    for (var i = 0; i < RECALL_DAYS; i++) {
+      var v = days[localDateStr(dayAt(now, -i))];
+      if (v) { out.n += v[1]; out.ok += v[2]; }
+    }
+    return out;
   }
   function fmtRate(x) { return x < 10 ? (Math.round(x * 10) / 10).toLocaleString() : Math.round(x).toLocaleString(); }
   var TREND_TILES = { reviews: "blue", recall: "indigo", days: "green" };

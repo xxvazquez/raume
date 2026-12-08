@@ -514,7 +514,7 @@ The **Stats** screen:
 
 | Card           | Shows                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------- |
-| **Progress**   | Kana practised, Kanji known, Words mastered, cards, reviews and retention (FSRS's forecast; apricot with ↓ under my target) |
+| **Progress**   | Kana practised, Kanji known, Words mastered, cards, reviews, retention (FSRS's forecast; apricot with ↓ under my target) and recall (what I really remembered of cards in review, last 30 days; shown from 50 reviews) |
 | **Awards**     | The newest six and the nearest to go; **Show all** for the rest                       |
 | **Highlights** | One line, only when there's news                                                      |
 
