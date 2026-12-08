@@ -5614,7 +5614,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   margin: -1px 0 0 -1px; border: 1px solid transparent;
   position: relative; display: flex; align-items: center; justify-content: center;
 }
-.fc-xw-cell-letter, .fc-xw-cell-clue { background: var(--paper); border-color: var(--line-strong); }
+.fc-xw-cell-letter, .fc-xw-cell-clue { background: var(--xw-square, var(--paper)); border-color: var(--line-strong); }
 /* The clue number: 10px in the corner, as a printed crossword sets it --
    the 11px floor would crowd the letter in a 24px cell. */
 .fc-xw-num { position: absolute; top: 1px; left: 2px; font: 400 10px/1 var(--font-ui); color: var(--muted); pointer-events: none; }
@@ -5680,16 +5680,23 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    straight on the grey ground: white squares 1px apart over the hairline
    colour, blocks a grey a clear step darker than the ground, 8px outer
    corners. fitGrid() sizes the squares (--xw-cell) from the room the grid
-   has, the kana 0.44 of a square, the number 12px faint in its corner. */
+   has, the kana 0.44 of a square, the number 12px faint in its corner.
+   Three steps that never meet: white squares, the word I'm on a pale
+   lavender well above the blocks' grey (at the same lightness the word
+   vanished into them), the square I'm in a deeper lavender with its ring. */
 .fc-xw-play {
-  --xw-word: color-mix(in srgb, var(--accent) 34%, var(--paper));
-  --xw-here: color-mix(in srgb, var(--accent) 56%, var(--paper));
-  --xw-block: color-mix(in srgb, var(--ink) 13%, var(--group-ground));
+  --xw-word: color-mix(in srgb, var(--accent) 26%, var(--paper));
+  --xw-here: color-mix(in srgb, var(--accent) 46%, var(--paper));
+  --xw-block: color-mix(in srgb, var(--ink) 22%, var(--group-ground));
 }
+/* Dark keeps the same three steps apart: squares lifted off the card,
+   blocks near black, the word a lavender that reads at a glance (at the
+   card's own grey, squares and blocks both read as black). */
 :root[data-theme="dark"] .fc-xw-play {
-  --xw-word: color-mix(in srgb, var(--accent) 32%, var(--paper));
-  --xw-here: color-mix(in srgb, var(--accent) 50%, var(--paper));
-  --xw-block: color-mix(in srgb, #000 32%, var(--group-ground));
+  --xw-square: color-mix(in srgb, #fff 9%, var(--paper));
+  --xw-word: color-mix(in srgb, var(--accent) 42%, var(--paper));
+  --xw-here: color-mix(in srgb, var(--accent) 62%, var(--paper));
+  --xw-block: color-mix(in srgb, #000 55%, var(--group-ground));
 }
 @media screen {
   .fc-xw-play .fc-xw-gridwrap { padding: 0; background: none; border-radius: 0; display: flex; justify-content: center; align-items: flex-start; }
@@ -5744,6 +5751,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 .fc-ws-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fc-ws-found { stroke: var(--accent); stroke-opacity: .32; }
+/* On the dark card a third of the lavender read as grey: half shows it. */
+:root[data-theme="dark"] .fc-ws-found { stroke-opacity: .5; }
 .fc-ws-drag { stroke: var(--section); stroke-opacity: .38; }
 .fc-ws-row { display: flex; position: relative; }
 .fc-ws-cell {

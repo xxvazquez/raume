@@ -6205,7 +6205,7 @@ async function main() {
     const blob = pdf.pdfFromJpegs([{ bytes: new Uint8Array([255, 216, 255, 217]), width: 1680, height: 2376 }, { bytes: new Uint8Array([255, 216, 255, 217]), width: 2376, height: 1680 }]);
     return blob.type === "application/pdf" && blob.size > 400;
   })());
-  check("a crossword solved by hand goes to the Dashboard's log once and ends on the finish card (time, Solved, New puzzle + Stats, the clue bar and Check stood down); a revealed one does neither", (() => {
+  check("a crossword solved by hand goes to the Dashboard's log once and ends on the finish card (time, Solved, New puzzle + Stats, the clue bar and Check stood down); a revealed one ends on a Revealed card, Hint and Check stood down, and is never logged", (() => {
     const runs = window.RaumeStudy.flashcards.puzzleRuns;
     const before = runs.all().filter(r => r.mode === "crossword").length;
     // Same grid, a fresh attempt: a redraw keeps a puzzle in play, so the
@@ -6228,13 +6228,19 @@ async function main() {
     document.getElementById("fcXwReveal").click();
     document.getElementById("fcXwCheck").click();
     const last = after[after.length - 1];
+    const shown = document.querySelector("#fcPanelCrosswords .fc-xw-done");
     return after.length === before + 1 && last.help === 0 && last.n > 0 && cardOk
-      && !document.querySelector("#fcPanelCrosswords .fc-xw-done")
+      && !!shown && /^Revealed · \d+ words$/.test(shown.querySelector(".fc-mt-done-meta").textContent)
+      && document.getElementById("fcXwHint").disabled && document.getElementById("fcXwCheck").disabled
       && runs.all().filter(r => r.mode === "crossword").length === before + 1;
   })());
 
-  // Reveal left every square right (and so locked): start clean.
+  // Clear answers on a finished puzzle plays the same grid again: no card,
+  // every square empty, Hint and Check back.
   document.getElementById("fcXwReset").click();
+  check("Clear answers on a revealed crossword starts the same grid over, the card gone and Hint and Check back", !document.querySelector("#fcPanelCrosswords .fc-xw-done")
+    && [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input")].every(i => i.value === "" && xwAnswers[i.dataset.r + "," + i.dataset.c])
+    && !document.getElementById("fcXwHint").disabled && !document.getElementById("fcXwCheck").disabled);
   check("tapping a clue in the list tints it, spells it out in the clue bar, and typing then runs along that word's own direction", (() => {
     const li = document.querySelector('#fcPanelCrosswords .fc-xw-cluerows li[data-dir="down"]')
       || document.querySelector("#fcPanelCrosswords .fc-xw-cluerows li");
@@ -6544,8 +6550,9 @@ async function main() {
   document.getElementById("fcXwReveal").click();
   check("Reveal puzzle marks every word", wsCount() === xw.state.puzzle.placements.length + " / " + xw.state.puzzle.placements.length
     && document.getElementById("fcWsCount").classList.contains("fc-ws-count-done") && document.querySelectorAll("#fcPanelCrosswords .fc-ws-found").length === xw.state.puzzle.placements.length);
-  check("a revealed word search ends on no card; finding every word by hand ends on the finish card, Hint stood down", (() => {
-    const revealed = !document.querySelector("#fcPanelCrosswords .fc-xw-done");
+  check("a revealed word search ends on a Revealed card, never logged; finding every word by hand ends on the finish card, Hint stood down", (() => {
+    const shown = document.querySelector("#fcPanelCrosswords .fc-xw-done");
+    const revealed = !!shown && /^Revealed · \d+ words?$/.test(shown.querySelector(".fc-mt-done-meta").textContent) && document.getElementById("fcXwHint").disabled;
     xw.state.puzzle = Object.assign({}, xw.state.puzzle);
     window.RaumeStudy.flashcards.render();
     xw.state.puzzle.placements.forEach(pl => {
@@ -6713,7 +6720,7 @@ async function main() {
       const card = document.querySelector("#fcPanelGames .fc-mt-done").textContent;
       check("End game after finished rounds counts those rounds (pairs, time, fastest round) as an ended game -- never a best",
         last.ended === true && last.n === r0.length && last.splits.length === 1 && last.sizes.join() === String(r0.length)
-        && /Ended after 1 of/.test(card) && new RegExp("The " + r0.length + " pairs you finished count").test(card)
+        && /Ended after 1 of/.test(card) && new RegExp("The " + r0.length + " pairs I finished count").test(card)
         && JSON.stringify(pr.styleStats("match").bests.map(b => [b.setup, b.best.id])) === bestsBefore);
       document.getElementById("fcXwReset").click();
     }
@@ -7298,10 +7305,10 @@ async function main() {
     return wcMsg() === "Needs to start with " + wcStart.tail && wcEl(".fc-wc-form").classList.contains("fc-wc-shake")
       && document.querySelectorAll("#fcPanelGames .fc-wc-chip").length === 1;
   })());
-  check("a word that isn't in the vocabulary: \"Not one of your words\"", (() => {
+  check("a word that isn't in the vocabulary: \"Not one of my words\"", (() => {
     wcType(wcStart.tail + "ぬぬぬぬ");
     wcSubmit();
-    return wcMsg() === "Not one of your words";
+    return wcMsg() === "Not one of my words";
   })());
   // (Not one with ん before a vowel -- toRomaji writes きんえん as "kinen".)
   const wcNext = wcDict.byHead[wcStart.tail].find(o => o.key !== wcStart.key && o.written !== o.answer && !/[んン][あいうえおやゆよアイウエオヤユヨ]/.test(o.answer)

@@ -150,7 +150,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     }).join("");
     var end = xy[xy.length - 1];
     var svg = '<svg class="fc-st-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' +
-      esc((up ? "Accuracy" : mode === "match" ? "Seconds per pair" : "Seconds per word") + " over your last " + pts.length + " games") + '">' +
+      esc((up ? "Accuracy" : mode === "match" ? "Seconds per pair" : "Seconds per word") + " over my last " + pts.length + " games") + '">' +
       '<line class="fc-st-base" x1="0" y1="' + (H - 0.5) + '" x2="' + W + '" y2="' + (H - 0.5) + '"/>' +
       '<polyline points="' + xy.map(function (q) { return q.join(","); }).join(" ") + '"/>' +
       // The newest game's dot: a zero-length round-capped line, so it
@@ -158,8 +158,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       '<line class="fc-st-end-ring" x1="' + end[0] + '" y1="' + end[1] + '" x2="' + end[0] + '" y2="' + end[1] + '"/>' +
       '<line class="fc-st-end" x1="' + end[0] + '" y1="' + end[1] + '" x2="' + end[0] + '" y2="' + end[1] + '"/>' + dots + "</svg>";
     var change = st.change === null ? "" : '<p class="fc-st-change">' + (up
-      ? Math.round(st.change * 100) + " points more accurate than your first 10 games"
-      : Math.round(st.change * 100) + "% faster than your first 10 games") + "</p>";
+      ? Math.round(st.change * 100) + " points more accurate than my first 10 games"
+      : Math.round(st.change * 100) + "% faster than my first 10 games") + "</p>";
     return group("Last " + pts.length + " games",
       '<div class="fc-st-trend">' + svg +
       // Tap a point (there's no hover on a phone) and its date and value
@@ -199,7 +199,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     var list = runs().trickyWords(12).filter(function (t) { return index[t.id]; });
     var practise = practiseIds();
     if (!list.length) {
-      return group("Tricky words", '<p class="fc-st-note">Words you miss in two or more games collect here — across every puzzle and game.</p>');
+      return group("Tricky words", '<p class="fc-st-note">Words I miss in two or more games collect here — across every puzzle and game.</p>');
     }
     var rows = list.map(function (t) {
       var e = index[t.id];
@@ -208,7 +208,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       var romaji = String(e.romajiDisplay || "").split(" / ")[0];
       return '<div class="set-row fc-st-word"><span class="fc-st-word-main"><span class="fc-st-jp" lang="ja">' + jp + "</span>" +
         (romaji ? '<span class="fc-st-ro">' + esc(romaji) + "</span>" : "") +
-        '<span class="fc-st-en">' + esc(String(e.englishDisplay || "").split(" / ")[0]) + "</span></span>" +
+        '<span class="fc-st-en">' + window.RaumeStudy.shared.englishHtml(String(e.englishDisplay || "").split(" / ")[0]) + "</span></span>" +
         '<span class="set-value">' + t.count + "×</span></div>";
     }).join("");
     // The action is the card's last row, tint text -- iOS Settings' way.
@@ -259,7 +259,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     document.getElementById("fcStReset").addEventListener("click", function () {
       var name = modeName(view.mode), mode = view.mode;
       window.RaumeStudy.shared.confirmSheet({
-        message: "Every " + name + " game so far is cleared from your stats and bests, on every device. This can’t be undone.",
+        message: "Every " + name + " game so far is cleared from my stats and bests, on every device. This can’t be undone.",
         confirm: "Reset Stats",
         onConfirm: function () {
           runs().reset(mode);

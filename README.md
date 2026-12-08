@@ -586,8 +586,10 @@ Clues that give the answer away are left out. Nothing is scheduled.
   row — **‹** and the name, the count, **Hint**, **Check** and **⋯** (*New
   puzzle*, *How to play*, *Reveal*, *Clear*, *Save as PDF*, *Stats*).
 - Solving one ends on a finish card over the grid, as a game ends:
-  the time (*New best* when it beats my fastest without hints), the words and
-  hints, **New puzzle** and **Stats**. The solved grid stays under it.
+  the time (*New best* for my fastest without hints), the words and hints,
+  **New puzzle** and **Stats**. The solved grid stays under it.
+- *Reveal* ends it too, on a card that isn't counted; *Clear* then plays
+  the same grid again.
 
 | Setting        | Choices                                                                              |
 | -------------- | ------------------------------------------------------------------------------------ |

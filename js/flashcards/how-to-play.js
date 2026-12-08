@@ -50,7 +50,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     crossword: function () {
       return [
         [grid(["ねこ#", "#.#", ".#."], { "0:0": "on", "0:1": "on" }), "Tap a square or a clue", "Its word lights up and its clue shows."],
-        [row([field("neko"), ARROW, chip("ねこ")]), "Type the word", "Romaji turns into kana as you type. Tap a crossing square again to switch direction."],
+        [row([field("neko"), ARROW, chip("ねこ")]), "Type the word", "Romaji turns into kana as I type. Tap a crossing square again to switch direction."],
         [grid(["ねこ#", "#.#", ".#."], { "0:1": "ok" }), "Check", "Check marks wrong squares. Hint fills in one letter, in teal. A right square locks."]
       ];
     },
@@ -69,19 +69,19 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     match: function () {
       return [
         [row([col([chip("ねこ", "on"), chip("いぬ")]), col([en("dog"), en("cat", "on")])]), "Tap a word, then its meaning", "Either side first. A right pair clears."],
-        [row([chip("いぬ", "bad"), en("cat", "bad"), note("+1s", "bad")]), "Beat the clock", "A wrong pair adds a second to your time."]
+        [row([chip("いぬ", "bad"), en("cat", "bad"), note("+1s", "bad")]), "Beat the clock", "A wrong pair adds a second to my time."]
       ];
     },
     listening: function () {
       return [
-        [PLAY, "Tap the speaker to hear a word", "Play it again as often as you like."],
-        [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After you answer, every choice shows its Japanese. Tap one to hear it."]
+        [PLAY, "Tap the speaker to hear a word", "Play it again as often as I like."],
+        [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After I answer, every choice shows its Japanese. Tap one to hear it."]
       ];
     },
     wordchain: function () {
       return [
         [row([chip("さくら"), ARROW, chip("ら…", "on")]), "Start where it ended", "The next word begins with the last word’s final kana."],
-        [field("raigetsu"), "Type it", "Romaji or kana, one of your words. あ | ア picks hiragana or katakana. Hint shows one that would work."],
+        [field("raigetsu"), "Type it", "Romaji or kana, one of my words. あ | ア picks hiragana or katakana. Hint shows one that would work."],
         [row([chip("きっさてん"), ARROW, chip("て…", "on")]), "Ends in ん?", "Carry on from the kana before it. ー counts the kana before it too (コーヒー → ひ)."]
       ];
     },
@@ -102,7 +102,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       if (o.exercise === "meaning") {
         return [
           [row([chip("すしをたべます"), PLAY]), "Read the Japanese", "The speaker plays it."],
-          [col([en("I eat sushi.", "ok"), en("I drink water.")]), "Pick what it means", "Its romaji shows once you answer."]
+          [col([en("I eat sushi.", "ok"), en("I drink water.")]), "Pick what it means", "Its romaji shows once I answer."]
         ];
       }
       return [
