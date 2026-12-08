@@ -423,9 +423,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return (tc && tc.nameOf(id)) || (byId[id] ? byId[id].title : id);
     });
   }
-  function joinNames(names) {
-    return names.length <= 2 ? names.join(names.length === 2 && names.join("").length > 26 ? ", " : " and ") : plural(names.length, "table");
-  }
   var LIST_TILE_GLYPH = '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M6 12h12M6 17h8"/></svg>';
   var UPDOWN_GLYPH = window.RaumeStudy.shared.chevron("updown");
   function scopeButtonHtml(scope) {
@@ -1299,7 +1296,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Play (white) and See stats (plain) at the foot of each card -- See
   // stats only once there's something to see.
   function pzActionsHtml(kind, empty) {
-    return '<div class="fc-pz-actions"><button type="button" class="fc-btn fc-btn-block" data-dash-go="' + kind + '">' + (kind === "games" ? "Play a game" : "Play a puzzle") + "</button>" +
+    return '<div class="fc-pz-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="' + kind + '">' + (kind === "games" ? "Play a game" : "Play a puzzle") + "</button>" +
       (empty ? "" : '<button type="button" class="fc-pz-link" data-dash-go="stats-' + kind + '">See stats</button>') + "</div>";
   }
   // How many in the last seven days (today included).
@@ -1344,7 +1341,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var known = kj.known, total = kj.total;
     return '<div class="fc-viz-card fc-viz-wide fc-kanji-card">' + vizTitle("Kanji") +
       '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span>" +
-      '<button type="button" class="fc-btn fc-btn-block" data-dash-go="kanji">' + (known ? "Open Kanji" : "Mark kanji you know") + "</button></div>" +
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="kanji">' + (known ? "Open Kanji" : "Mark kanji you know") + "</button></div>" +
       progressBarHtml(known, total, known + " of " + total + " kanji known") + "</div>";
   }
   // --- Dashboard: JLPT levels ---
@@ -1425,7 +1422,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span>" +
       // Secondary even with kana to study: Study now is the screen's one
       // filled button.
-      '<button type="button" class="fc-btn fc-btn-block" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
       kanaStatsHtml(scripts, kana) + "</div>";
   }
   // Hiragana and Katakana practised, then reading speed: the Kana card's
