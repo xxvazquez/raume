@@ -369,12 +369,18 @@ window.RaumeStudy.customize = (function () {
     });
     (then || render)();
   }
+  // A form's action is the screen's one primary button, trailing its toolbar
+  // row (as a table's screen carries Study), never a row of its own under the
+  // form.
+  function primaryHtml(cls, label, row) {
+    return '<button type="button" class="fc-btn fc-btn-primary fc-btn-block ' + cls + '"' +
+      (row ? ' data-row="' + esc(row) + '"' : "") + ">" + esc(label) + "</button>";
+  }
   function newTableHtml() {
-    return chromeHtml("New table") +
+    return chromeHtml("New table", { trailing: primaryHtml("cv-new-btn", "Create table") }) +
       '<div class="cv-card">' +
       '<label class="cv-field"><span>Name</span><input type="text" class="cv-new-title" maxlength="60" autocomplete="off" placeholder="e.g. Restaurant phrases"></label>' +
-      categoryFieldHtml("cv-new-cat", "") +
-      '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-new-btn">Create table</button></div></div>';
+      categoryFieldHtml("cv-new-cat", "") + "</div>";
   }
 
   // A table's words: a search field, the words as one card of rows (each
@@ -415,12 +421,11 @@ window.RaumeStudy.customize = (function () {
   }
   function wordHtml(hit) {
     var differ = cvDiffer.indexOf(hit.row.id) !== -1 ? differOf(hit.row.id) : null;
-    return chromeHtml("Edit word") +
+    return chromeHtml("Edit word", { trailing: primaryHtml("cv-edit-save", "Save", hit.row.id) }) +
       '<div class="cv-card">' +
       '<label class="cv-field"><span>Word</span>' +
       '<input type="text" class="cv-edit-input cv-word-input" data-row="' + esc(hit.row.id) + '" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rowText(hit.row)) + '"></label>' +
-      (cvEditError ? '<div class="cv-preview cv-preview-bad">' + esc(cvEditError) + "</div>" : "") +
-      '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-edit-save" data-row="' + esc(hit.row.id) + '">Save</button></div></div>' +
+      (cvEditError ? '<div class="cv-preview cv-preview-bad">' + esc(cvEditError) + "</div>" : "") + "</div>" +
       (differ ? '<p class="list-foot cv-differ-foot">Doesn’t match raume’s tables: <span class="cv-differ-what">' + esc(differ.notes.join("; ")) + "</span></p>" : "") +
       '<div class="help-card set-card-actions cz-card">' +
       (differ && differ.notes.twin ? '<button type="button" class="set-row set-action cv-use-raume" data-row="' + esc(hit.row.id) + '">Use raume’s</button>' : "") +

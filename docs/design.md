@@ -1320,12 +1320,14 @@ and Help.
     small beside it, the English under, a ›; sentences wrap only between
     phrases), swipe left to delete; a table of my own adds its Category
     pop-up and **Delete table** in `--wrong` (asks first). A word opens
-    **Edit word**: one field in the line format I add with, Save, and
+    **Edit word**: one field in the line format I add with, **Save**, and
     **Delete word** in `--wrong` (at once, with Undo).
   - Forms (Add a word, Import a list, New table, Edit word) are one white
     `.cv-card` of label-over-field filled fields; the parsed-ruby preview and
     the import result sit on `--surface`, an error on `--wrong-soft`; the
-    buttons are tinted (`.cv-btn`) or plain (`.cv-file-btn`). A title's
+    buttons are tinted (`.cv-btn`) or plain (`.cv-file-btn`). New table's
+    **Create table** and Edit word's **Save** are the screen's one action,
+    toolbar size at the end of its back row, as a table's **Study**. A title's
     explanation (My words, the import format) is an `.info-panel` behind an
     `.info-btn` beside it.
 - **A written note** (`.rw-*`, `js/note-editor.js`): the title and date

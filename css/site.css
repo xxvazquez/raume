@@ -5531,7 +5531,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-xw-footnote { margin: 0 16px 14px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
 .fc-xw-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .fc-xw-actions-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.fc-xw-actions .fc-btn { min-height: 34px; padding: 7px 16px; }
+/* A toolbar's primary action (a puzzle's Check, a Customise form's Create
+   table or Save) is toolbar size. */
+.fc-xw-actions .fc-btn, .cz-nav .fc-btn-primary { min-height: 34px; padding: 7px 16px; }
 /* The clue I'm on, straight over the grid on the ground, no card: its
    number and arrow in the tint, the clue in ink on one line, ‹ › at its
    end -- 19px, a phone's 17. The clue is itself a button (to its word);
