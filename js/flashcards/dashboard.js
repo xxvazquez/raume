@@ -60,10 +60,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // New cards a session can introduce now: a new word's later directions
-  // wait until it's been seen, so this is fewer than stats.newCount.
+  // join one a day, so this is fewer than stats.newCount.
   function newInSessionCount(now) {
     var perDay = getCache().settings.queue_new_cards_per_day;
-    return Math.min(sched.introducibleCount(), Math.max(0, perDay - todayNewCount(now)));
+    return Math.min(sched.introducibleCount(now), Math.max(0, perDay - todayNewCount(now)));
   }
   // What Study now holds: cards ready to review plus the day's new ones --
   // the number beside the button, and the app-icon badge's word share.
@@ -372,7 +372,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       due[e.wordKey] = true; from[String(e.tableId)] = true;
     });
     var allowance = newInSessionCount(now), fresh = {};
-    sched.introducible(sched.scopedCards()).forEach(function (card) {
+    sched.introducible(sched.scopedCards(), now, ready).forEach(function (card) {
       var e = index[card.vocabId];
       if (!due[e.wordKey] && !fresh[e.wordKey]) fresh[e.wordKey] = String(e.tableId);
     });

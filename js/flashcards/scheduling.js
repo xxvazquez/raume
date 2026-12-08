@@ -372,9 +372,53 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     if (card.state === 1 || card.state === 3) return due <= t + LEARN_AHEAD_MS;
     return due <= endOfDay(now).getTime();
   }
-  function readyToStudy(now) {
-    return scopedCards().filter(function (card) { return isReady(card, now); });
+  // One direction of a word a day. Seeing 食べる -> "to eat" makes "to eat"
+  // -> taberu a few minutes later an echo, not a recall: a retrieval at a
+  // short lag strengthens memory less (Pyc & Rawson 2009), yet FSRS would
+  // log it as a full success and stretch the interval. So once any
+  // direction of a word has been reviewed today, its other review and new
+  // cards wait until tomorrow, as Anki buries siblings; with none reviewed
+  // yet, a session deals the word's most overdue direction only. A card on
+  // a learning step is the same card mid-lesson and always comes back. A
+  // held card loses a day at most: one two days overdue is never held.
+  // By word, so one word in two tables is one word here too.
+  var HOLD_OVERDUE_DAYS = 2;
+  function wordKeyOf(card, index) {
+    var e = index[card.vocabId];
+    return e ? e.wordKey : card.vocabId;
   }
+  // The words I've already reviewed today (any direction, any device --
+  // the account's log is merged into the day's tracker).
+  function touchedToday(now, index) {
+    var day = todayDay(now), cards = getCache().cards, out = {};
+    day.fresh.concat(day.reviewed).forEach(function (id) { if (cards[id]) out[wordKeyOf(cards[id], index)] = true; });
+    return out;
+  }
+  function overdueDays(card, now) {
+    var start = new Date(now); start.setHours(0, 0, 0, 0);
+    var due = new Date(card.due); due.setHours(0, 0, 0, 0);
+    return Math.round((start - due) / 86400000);
+  }
+  function holdSiblings(ready, now, index) {
+    var touched = touchedToday(now, index), out = [], best = {};
+    var heldBack = function (card) { return card.state === 2 && overdueDays(card, now) < HOLD_OVERDUE_DAYS; };
+    ready.forEach(function (card) {
+      if (heldBack(card)) return;
+      out.push(card);
+      touched[wordKeyOf(card, index)] = true;
+    });
+    ready.forEach(function (card) {
+      var wk = wordKeyOf(card, index);
+      if (!heldBack(card) || touched[wk]) return;
+      if (!best[wk] || new Date(card.due) < new Date(best[wk].due)) best[wk] = card;
+    });
+    Object.keys(best).forEach(function (wk) { out.push(best[wk]); });
+    return out;
+  }
+  function readyIn(cards, now) {
+    return holdSiblings(cards.filter(function (card) { return isReady(card, now); }), now, vidx.getVocabIndex());
+  }
+  function readyToStudy(now) { return readyIn(scopedCards(), now || new Date()); }
   // A card still on a learning step after its rating (Again, or Good on a
   // new card's first step) comes back later in the same session, as the
   // step intends, rather than waiting for the next one: a few cards on, so
@@ -448,32 +492,31 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // word afterwards (so the same word's other directions never land back
   // to back).
   // A new word is met Japanese -> English first: recognising it comes before
-  // producing it. Until a word has been studied in some direction, only its
-  // first one still in study (in DIRECTIONS order -- Japanese -> English
-  // unless that's switched off or paused) can be introduced; its other new
-  // cards wait until that one has been seen, then join like any other.
-  function introducible(cards) {
-    var order = store.DIRECTIONS, byWord = {};
+  // producing it. A word's new cards join one a day, in DIRECTIONS order
+  // (Japanese -> English unless that's switched off), and never on a day
+  // the word is already reviewed or has a card ready (holdSiblings above).
+  // `ready`: readyIn(cards, now), when the caller has it already.
+  function introducible(cards, now, ready) {
+    now = now || new Date();
+    var index = vidx.getVocabIndex(), order = store.DIRECTIONS;
+    var busy = touchedToday(now, index), first = {};
+    (ready || readyIn(cards, now)).forEach(function (card) { busy[wordKeyOf(card, index)] = true; });
     cards.forEach(function (card) {
-      var w = byWord[card.vocabId] || (byWord[card.vocabId] = { seen: false, first: null });
-      if (card.state !== 0) w.seen = true;
-      else if (!w.first || order.indexOf(card.direction) < order.indexOf(w.first.direction)) w.first = card;
+      if (card.state !== 0) return;
+      var wk = wordKeyOf(card, index);
+      if (busy[wk]) return;
+      if (!first[wk] || order.indexOf(card.direction) < order.indexOf(first[wk].direction)) first[wk] = card;
     });
-    return cards.filter(function (card) {
-      if (card.state !== 0) return false;
-      var w = byWord[card.vocabId];
-      return w.seen || w.first === card || w.first.direction === card.direction;
-    });
+    return Object.keys(first).map(function (wk) { return first[wk]; });
   }
   // How many new cards could be introduced right now (see introducible) --
   // what the Dashboard counts, so its numbers match what Study now holds.
-  function introducibleCount() { return introducible(scopedCards()).length; }
+  function introducibleCount(now) { return introducible(scopedCards(), now).length; }
   function buildQueue(now) {
-    var c = getCache();
+    var c = getCache(), cards = scopedCards(), ready = readyIn(cards, now);
     var allowance = Math.max(0, c.settings.queue_new_cards_per_day - todayNewCount(now));
-    var fresh = shuffle(introducible(scopedCards()))
-      .slice(0, allowance);
-    return spaceByVocab(shuffle(readyToStudy(now).concat(fresh)))
+    var fresh = shuffle(introducible(cards, now, ready)).slice(0, allowance);
+    return spaceByVocab(shuffle(ready.concat(fresh)))
       .map(function (card) { return card.id; });
   }
   function computeStats(now) {

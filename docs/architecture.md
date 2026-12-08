@@ -238,6 +238,15 @@ flowchart LR
   still reads everything. `studyScope()` drops a choice with nothing left in
   study, so a stale id reads as every table. The pick comes from
   Customise's table sheet, multi-select (`customize.openTablesSheet`).
+- **One direction of a word a day** (`scheduling.holdSiblings`, as Anki
+  buries siblings). `readyToStudy` and `introducible` leave out a word's
+  review and new cards once any of its cards is in today's tracker
+  (`day.fresh` / `day.reviewed`, merged with the account's log), and with
+  none reviewed yet deal only its most overdue ready card; new directions
+  join one a day in `DIRECTIONS` order. Learning-step cards (state 1 / 3)
+  are never held, nor a review card `HOLD_OVERDUE_DAYS` (2) or more late.
+  By `wordKey`, so twins count as one word. The Dashboard's counts and the
+  badge read the same two functions, so they match what Study holds.
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,

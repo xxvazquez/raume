@@ -363,7 +363,10 @@ join my flashcards; **Hide row** keeps one out.
 - A session mixes everything due today (plus learning steps due within 20
   minutes) with the day's new cards, shuffled, never the same word twice in a
   row. A review is ready all day on its due date.
-- A new word starts **JP → EN**; its other directions join once I've seen it.
+- One direction of a word a day: once I've reviewed it one way, its other
+  due or new directions wait until tomorrow (a card two days late never
+  waits), so a recall a few minutes after its answer never counts.
+- A new word starts **JP → EN**; its other directions join one a day.
 - A word in two tables (a class table repeating one of raume's) has one
   schedule: reviewing either copy moves both, and a session asks it once.
 

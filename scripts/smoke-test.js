@@ -5324,9 +5324,11 @@ async function main() {
     c.settings = Object.assign({}, c.settings, { queue_new_cards_per_day: 2 });
     c.day = null;
     c.cards = {};
+    const capIdx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex(), capKeys = {};
+    const capWords = Object.keys(capIdx).filter(v => !capKeys[capIdx[v].wordKey] && (capKeys[capIdx[v].wordKey] = true)).slice(0, 5);
     for (let i = 0; i < 5; i++) {
       const id = "dailycap-test-" + i;
-      c.cards[id] = { id, vocabId: "v0001", direction: "jp-en", active: true, state: 0, due: new Date().toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+      c.cards[id] = { id, vocabId: capWords[i], direction: "jp-en", active: true, state: 0, due: new Date().toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
     }
     fcStore.saveCache();
     const now = new Date();
@@ -5354,9 +5356,28 @@ async function main() {
     fcStore.saveCache();
     const introQ = fcSched.buildQueue(now);
     c.cards["intro-jp-en"].state = 1; c.cards["intro-jp-en"].due = farFuture;
-    const afterQ = fcSched.buildQueue(now);
-    check("a new word's first card is Japanese -> English; its other directions join once it's been seen",
-      introQ.length === 1 && introQ[0] === "intro-jp-en" && afterQ.length === 3 && afterQ.indexOf("intro-jp-en") === -1);
+    fcSched.bumpNewToday(now, "intro-jp-en");
+    const sameDayQ = fcSched.buildQueue(now);
+    const nextDayQ = fcSched.buildQueue(tomorrow);
+    check("a new word's first card is Japanese -> English; its other directions wait for another day, then join one a day",
+      introQ.length === 1 && introQ[0] === "intro-jp-en" && sameDayQ.length === 0 && nextDayQ.join() === "intro-jp-ro");
+    // A word's due directions never meet in one day: one is dealt (the
+    // most overdue), the rest wait for tomorrow once it's reviewed, and a
+    // card held two days comes back regardless.
+    c.day = null;
+    const ago = (d) => new Date(now.getTime() - d * 86400000).toISOString();
+    [["jp-en", 0], ["jp-ro", 1], ["ro-en", 0], ["en-ro", 0]].forEach(([d, late]) => {
+      Object.assign(c.cards["intro-" + d], { state: 2, due: ago(late), stability: 5, reps: 3, last_review: ago(late + 5) });
+    });
+    const dueQ = fcSched.buildQueue(now);
+    fcSched.markReviewedToday(now, dueQ[0]);
+    c.cards[dueQ[0]].due = farFuture;
+    const heldQ = fcSched.buildQueue(now), heldCounts = [fcSched.readyToStudy(now).length, fcSched.introducibleCount(now)];
+    c.cards["intro-ro-en"].due = ago(2);
+    const lateQ = fcSched.buildQueue(now);
+    check("a word's due directions: one a session (the most overdue), the rest held until tomorrow, a card two days late not held",
+      dueQ.join() === "intro-jp-ro" && heldQ.length === 0 && heldCounts.join() === "0,0"
+      && lateQ.join() === "intro-ro-en" && fcSched.readyToStudy(tomorrow).length === 1);
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
   }
