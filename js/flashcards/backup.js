@@ -6,7 +6,8 @@
 // data (or switching browsers) loses it. A guest file's `data` holds that
 // on-device data: the flashcard cache (cards, review history, settings), the
 // Kana trainer cache, table names/icons/order, the reader's own
-// custom words, the kanji they marked Known and their finished games.
+// custom words, the kanji they marked Known, their finished games and
+// the preferences an account would sync (hidden words, Answers, filters).
 // Restoring it REPLACES the on-device data with the file's contents.
 //
 // Signed in, the account is the only full copy (the local caches are cleared
@@ -89,6 +90,24 @@ window.RaumeStudy.flashcards.backup = (function () {
     var all = pr ? pr.all() : [];
     return all.length ? all : null;
   }
+  // The preferences an account syncs (dataOps SYNCED_PREFS), each key's
+  // raw stored text or null: hidden words above all -- without them a
+  // restore puts every hidden word back into study.
+  function prefKeys() { var ops = dataOps(); return ops && ops.SYNCED_PREFS ? ops.SYNCED_PREFS : []; }
+  function prefsSnapshot() {
+    var out = {};
+    prefKeys().forEach(function (k) {
+      try { out[k] = window.localStorage.getItem(k); } catch (e) { out[k] = null; }
+    });
+    return out;
+  }
+  // Only the known keys, each a string or null.
+  function sanitizePrefs(p) {
+    if (!isPlainObject(p)) return null;
+    var out = {};
+    prefKeys().forEach(function (k) { out[k] = typeof p[k] === "string" ? p[k] : null; });
+    return out;
+  }
 
   function buildBackup() {
     var cache = clone(store.getCache());
@@ -109,7 +128,8 @@ window.RaumeStudy.flashcards.backup = (function () {
         customVocab: readCustomVocab(),
         knownKanji: knownKanji(),
         wordEdits: wordEdits(),
-        puzzleRuns: puzzleRuns()
+        puzzleRuns: puzzleRuns(),
+        prefs: prefsSnapshot()
       }
     };
   }
@@ -268,7 +288,8 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (edits && !Object.keys(edits).length) edits = null;
     var runs = !("puzzleRuns" in d) ? undefined : pr ? pr.sanitize(d.puzzleRuns) : null;
     if (runs && !runs.length) runs = null;
-    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs };
+    var prefs = !("prefs" in d) ? undefined : sanitizePrefs(d.prefs);
+    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs, prefs: prefs };
     return { ok: true, kind: "device", backup: backup, summary: summarize(backup, raw.exportedAt) };
   }
 
@@ -337,11 +358,14 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (b.knownKanji !== undefined && window.RaumeStudy.knownKanji) plan.push([window.RaumeStudy.knownKanji.STORAGE_KEY, b.knownKanji]);
     if (b.wordEdits !== undefined && window.RaumeStudy.wordEdits) plan.push([window.RaumeStudy.wordEdits.STORAGE_KEY, b.wordEdits]);
     if (b.puzzleRuns !== undefined && window.RaumeStudy.flashcards.puzzleRuns) plan.push([window.RaumeStudy.flashcards.puzzleRuns.STORAGE_KEY, b.puzzleRuns]);
+    // Preferences are stored as their own text, not JSON-encoded again.
+    if (b.prefs !== undefined) prefKeys().forEach(function (k) { plan.push([k, b.prefs ? b.prefs[k] : null, true]); });
     var before = [];
     try {
       plan.forEach(function (step) { before.push([step[0], window.localStorage.getItem(step[0])]); });
       plan.forEach(function (step) {
-        if (step[1]) window.localStorage.setItem(step[0], JSON.stringify(step[1]));
+        if (step[2] && typeof step[1] === "string") window.localStorage.setItem(step[0], step[1]);
+        else if (step[1] && !step[2]) window.localStorage.setItem(step[0], JSON.stringify(step[1]));
         else window.localStorage.removeItem(step[0]);
       });
       return { ok: true };
