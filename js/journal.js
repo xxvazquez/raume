@@ -1615,7 +1615,7 @@ window.RaumeStudy.journal = (function () {
     __testHooks: {
       J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, groupsOf: groupsOf, sentenceFrom: sentenceFrom, splitSentences: splitSentences, refresh: refresh,
       resegment: resegment, editableText: editableText, statePast: statePast,
-      romajiOf: romajiOf, plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
+      plainOf: plainOf, readingOf: readingOf, mergedParts: mergedParts, unread: unread,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
     }
   };
