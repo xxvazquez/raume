@@ -982,11 +982,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<span class="kanji-readings furigana">' + readings + '</span></div></td>' +
       meaningCell(row.english, row.id, '', '', '<span class="kanji-gloss">' + esc(firstMeaning(row.english)) + '</span>') + '</tr>';
   }
-  var CHECK_ICON = '<svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l3.2 3L14 5.5"/></svg>';
   function knownButtonHtml(id) {
     var known = window.RaumeStudy.knownKanji && window.RaumeStudy.knownKanji.isKnown(id);
     return '<button type="button" class="ks-known" data-vocab-id="' + esc(id) + '" aria-pressed="' + !!known + '">' +
-      '<span class="ks-known-off">Mark as known</span><span class="ks-known-on">' + CHECK_ICON + 'Known</span></button>';
+      '<span class="ks-known-off">Mark as known</span><span class="ks-known-on">' + window.RaumeStudy.shared.CHECK_GLYPH + 'Known</span></button>';
   }
   vocab.knownButtonHtml = knownButtonHtml;
   function rawRow(vocabId) {
