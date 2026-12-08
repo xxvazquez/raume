@@ -56,7 +56,10 @@ New lists use the shared classes -- `.list-head` over a `.list` card of
 trailing it, `.list-chev` for a row that pushes, `.list-foot` under the card.
 An action on a list's words is an action row (`.set-row.set-action`) in its
 own card under the list, never a word inside a row. Older lists keep their own class names but draw
-every value from the same tokens. A content card (a Dashboard or Stats
+every value from the same tokens. Every group header, whatever its class
+(a Vocabulary category, a sheet's group, the Dashboard's Details, a clue
+list), is one selector list in `css/site.css` for its size, colour and
+spacing; a header inside a sheet, panel or card keeps only its own offset. A content card (a Dashboard or Stats
 card, a Customise form card, the Kana tab's study card) keeps
 `--radius-card` and pads its content with `--card-pad`, the rows' own
 inset, so every left edge lines up. A study activity's one centred card

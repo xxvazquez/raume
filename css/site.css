@@ -805,21 +805,32 @@ body {
   .tindex-menu[hidden] ~ .tindex-scrim { display: none; }
 }
 
+/* --- The one group header ----------------------------------------- */
+/* iOS's list-header voice over every group of rows: 13px regular
+   secondary grey, inset to line up with the row content, a list gap above
+   and a small gap to its card -- it labels the group, the rows are what I
+   read. A new header joins this list; one inside a sheet, panel or card
+   keeps only its own offset, in its own rule further down. */
+.list-head, .help-head, .notes-group-head, .tpick-cat, .cat-heading,
+.opt-head, .ks-group-head, .fc-dash-head, .fc-xw-cluehead,
+.fc-mt-history-head, .icon-picker-group-label, .jr-words-head,
+.cv-skip-head, .wp-sec-head {
+  margin: var(--list-gap) var(--row-pad) var(--list-head-gap);
+  font: 400 var(--fs-list-head)/1.3 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 /* --- Content-category heading (Vocabulary section only) ---------- */
-/* The chapter marker: the category name in the section colour over a thin
-   rule tinted the same, so a category reads as a level above the tables
-   beneath it. The table headings carry only a hairline, never this. */
+/* A category's name over its card of tables. The inset is padding, not
+   margin: folded, the header turns into a row of its own. */
 .cat-heading {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 30px 0 10px;
-  padding: 0 0 5px;
-  font-size: var(--fs-small);
-  font-weight: 500;
-  letter-spacing: .01em;
-  color: var(--section);
-  border-bottom: 1px solid color-mix(in srgb, var(--section) 34%, var(--line));
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 0 0 var(--row-pad);
 }
 .cat-heading:first-child { margin-top: 14px; }
 /* Count sits right after the name (a 12px gap), not flung to the far edge --
@@ -1054,8 +1065,8 @@ body { --switch-on: var(--tint); }
 .options-back[hidden], .opt-page[hidden] { display: none; }
 .options-done { display: none; }
 .vocab-toolbar.options-open, .vocab-toolbar.tindex-open, .vocab-toolbar.recents-open { z-index: 70; }
-/* iOS list header: 13px sentence-case secondary text, not tracked caps. */
-.opt-head { margin: 0; padding: 12px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
+/* Inside the Options sheet's group the header's inset is padding. */
+.opt-head { margin: 0; padding: 12px 16px 6px; }
 .opt-group:not(:has(.opt-head)) { padding-top: 12px; }
 /* On the rows is a reference, not a setting: folded until asked for, so
    the sheet stays short. Its header is the disclosure, chevron after the
@@ -1270,13 +1281,6 @@ body.selftest-mode .selftest-hint { display: block; }
   background: var(--paper); box-shadow: var(--control-lift);
 }
 .bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); }
-/* Category name is just a quiet label above its card -- no underline. */
-.page-vocab .cat-heading { border-bottom: 0; padding: 0 0 0 var(--row-pad); margin-bottom: var(--list-head-gap); }
-/* iOS / macOS list-header voice, the one group header everywhere (Help,
-   Settings, setups, Kana): 13px regular secondary grey, inset to
-   line up with the row content -- it labels the group, the rows are what I
-   read. */
-.page-vocab .cat-heading { font-size: var(--fs-list-head); font-weight: 400; letter-spacing: 0; color: var(--muted); }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1683,10 +1687,8 @@ svg.si { stroke-width: 1.6; }
 .swatch.selected { outline-color: var(--ink); color: var(--ink); }
 .icon-picker-body { flex: 1 1 auto; overflow: auto; padding: 8px 12px 12px; }
 .icon-picker-group[hidden] { display: none; }
-.icon-picker-group-label {
-  margin: 14px 0 8px; color: var(--muted);
-  font: 400 var(--fs-small)/1 var(--font-ui);
-}
+/* Flush with the glyph grid under it, not inset like a card's rows. */
+.icon-picker-group-label { margin: 14px 0 8px; }
 .icon-picker-group:first-child .icon-picker-group-label { margin-top: 2px; }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 2px; }
 .icon-cell {
@@ -1788,7 +1790,6 @@ body.icon-picker-open { overflow: hidden; }
 .notes-flash[hidden] { display: none; }
 .notes-flash-error { color: var(--wrong-strong); }
 .notes-loading { margin: 18px 16px; color: var(--muted); font-size: var(--fs-small); }
-.notes-group-head { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); }
 .notes-card { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .notes-card > li { position: relative; }
 .notes-card > li + li::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; border-top: 1px solid var(--row-line); }
@@ -1901,9 +1902,9 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-words { margin-top: 30px; }
 .jr-words-head {
   appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 0 var(--row-pad);
-  display: flex; align-items: center; gap: 8px; font: inherit; color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  margin: 0; /* a 44pt disclosure row: its padding is the inset */
 }
-.jr-words-title, .jr-words-count { font-size: var(--fs-small); }
 .jr-words-count { margin-left: auto; }
 .jr-chev { flex: none; color: var(--faint); transition: transform var(--dur-quick) var(--ease-standard); }
 .jr-words-head[aria-expanded="true"] .jr-chev { transform: rotate(90deg); }
@@ -2794,7 +2795,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
 }
-.tpick-cat { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted); }
 .tpick-list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-list); background: var(--paper); overflow: hidden; }
 .tpick-list li { position: relative; }
 .tpick-list li + li::before { content: ""; position: absolute; top: 0; left: var(--row-inset); right: 0; height: 1px; background: var(--row-line); }
@@ -2924,7 +2924,7 @@ body.tpick-open { overflow: hidden; }
   background: var(--surface); font-size: var(--fs-small); color: var(--ink);
 }
 .cv-import-result-bad { background: var(--wrong-soft); color: var(--wrong-strong); }
-.cv-skip-head { margin: 8px 0 4px; color: var(--muted); font-size: var(--fs-micro); }
+.cv-skip-head { margin: 8px 0 4px; } /* inside the import result box */
 .cv-skip-list { list-style: none; margin: 0; padding: 0; }
 .cv-skip-list li { padding: 3px 0; border-top: 1px solid var(--line); font-size: var(--fs-micro); }
 .cv-skip-reason { color: var(--wrong-strong); }
@@ -3040,7 +3040,6 @@ body.tpick-open { overflow: hidden; }
    card. Settings, Help, the setups, Dashboard links and every new list
    share these rules; older lists (Notes, sheets) draw the same
    thing from the same tokens. */
-.list-head, .help-head { margin: var(--list-gap) var(--row-pad) var(--list-head-gap); font: 400 var(--fs-list-head)/1.3 var(--font-ui); color: var(--muted); }
 .list-head:first-child, .help-head:first-child { margin-top: 4px; }
 .list, .help-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Settings rows (iOS Settings): 44px, label left, value or control right,
@@ -4533,7 +4532,8 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 .kanji-sheet.ks-from-prev > :not(.ks-grab):not(.ks-pager) { animation: ks-in-prev var(--dur-sheet) var(--ease-decel); }
 @keyframes ks-in-next { from { opacity: 0; transform: translateX(24px); } }
 @keyframes ks-in-prev { from { opacity: 0; transform: translateX(-24px); } }
-.ks-group-head { margin: 0; padding: 14px 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
+/* Inside the kanji sheet the header's inset is padding. */
+.ks-group-head { margin: 0; padding: 14px 16px 6px; }
 .ks-card { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 /* Two cards back to back (no group header between) keep the grouped-list gap. */
 .ks-card + .ks-card { margin-top: 20px; }
@@ -5003,7 +5003,6 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   /* Make room for the help / customize / theme controls on a narrow bar. */
   .masthead-right { gap: 8px; }
   .page { padding: 14px 16px 40px; }
-  .cat-heading { margin-top: 22px; }
   #vocabulary .table-section { padding-left: 10px; }
   /* Narrower screen: Japanese type steps down just enough that its longest
      entry (6-kana katakana like チャーシュー, ~96px) always holds ONE line
@@ -5389,7 +5388,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .done-btn.wp-done { flex: none; margin: -6px -6px 0 0; padding: 0 6px; min-width: 44px; }
 .wp-en { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; }
 .wp-sec { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--line); }
-.wp-sec-head { margin: 0 0 4px; font: 400 var(--fs-micro)/1.3 var(--font-ui); color: var(--faint); }
+.wp-sec-head { margin: 0 0 4px; } /* flush inside the word panel */
 .wp-line { margin: 0; font-size: var(--fs-small); line-height: 1.45; }
 .wp-line + .wp-line { margin-top: 3px; }
 .word-panel rt { font-size: var(--fs-furigana); color: var(--furigana); }
@@ -5710,7 +5709,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   /* Never stretched to a taller neighbour: each card stays its own height. */
   align-content: start;
 }
-.fc-xw-cluehead { margin: 0 16px 6px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
+.fc-xw-cluehead { margin-top: 0; } /* level with the grid's top */
 .fc-xw-cluerows { margin: 0; padding: 0; list-style: none; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .fc-xw-cluerows li { position: relative; display: flex; gap: 8px; min-height: var(--row-h); padding: 12px var(--row-pad); font-size: var(--fs-row); line-height: 1.35; color: var(--ink); cursor: pointer; }
 .fc-xw-cluerows li + li::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
@@ -5980,7 +5979,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-tier-name { font-size: var(--fs-nav); font-weight: 600; color: color-mix(in srgb, var(--tier) 72%, var(--ink)); }
 .fc-mt-tier-next { font-size: var(--fs-small); color: var(--muted); }
 .fc-mt-history { align-self: stretch; margin: 10px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
-.fc-mt-history-head { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; font-size: var(--fs-small); color: var(--muted); }
+.fc-mt-history-head { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; } /* inside the end card */
 .fc-mt-spark { display: block; width: 100%; height: auto; overflow: visible; }
 .fc-mt-spark polyline {
   fill: none; stroke: var(--section); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
@@ -7478,9 +7477,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-medal-what { margin: 6px 0 0; color: var(--ink); font-size: var(--fs-small); line-height: 1.4; }
 .fc-medal-when { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
-/* Highlights (one tiled row, only for real news) and the quiet "Details"
-   header over the charts: the iOS list-header voice. */
-.fc-dash-head { margin: 4px 16px 6px; color: var(--muted); font: 400 var(--fs-small)/1.3 var(--font-ui); }
+/* Highlights: one tiled row, only for real news. */
 .fc-dash-highlight { margin-bottom: 16px; }
 .fc-dash-highlight .set-row { cursor: default; }
 /* A line of news can run to two lines on a phone: room above and below it,
