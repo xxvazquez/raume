@@ -1204,6 +1204,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (!server) return "deleted";
     if (reviewLanded(server, entry.baseCard.reps, entry.resultCard)) return "done";
     var c = getCache();
+    // Another device reviewed it after this one: replayed on top, this
+    // older answer would read as a second review the same day and stretch
+    // the interval twice. Its log is kept; the card stays as the newer
+    // review left it.
+    if (server.last_review && new Date(server.last_review) >= new Date(entry.logFields.review)) {
+      if (c.cards[entry.cardId]) Object.assign(c.cards[entry.cardId], fsrsRowFields(server));
+      return "done";
+    }
     var scheduler = getScheduler(c.settings);
     var replayed = applyRating(scheduler, fsrsRowFields(server), new Date(entry.logFields.review), RATING_NAMES[entry.logFields.rating - 1]);
     var ok2 = await applyCardUpdateGuarded(entry.cardId, replayed.card, server.reps);
@@ -1581,6 +1589,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (serverRes.error) throw serverRes.error;
     var server = serverRes.data;
     if (reviewLanded(server, entry.baseReps, entry.resultCard)) return { done: true, cardId: row.id, card: entry.resultCard };
+    // A newer review from another device stands (syncOne, above).
+    if (server.last_review && new Date(server.last_review) >= new Date(log.review)) return { done: true, cardId: row.id, card: fsrsRowFields(server) };
     var replay = applyRating(getScheduler(kanaFsrs()), fsrsRowFields(server), new Date(log.review), RATING_NAMES[log.rating - 1]);
     var payload2 = fsrsRowFields(replay.card);
     payload2.updated_at = new Date().toISOString();

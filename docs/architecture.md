@@ -742,7 +742,9 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   the card moved on is replayed on the server's state -- unless the server's
   card already is this review (one rep past the base, this review's
   `last_review`): a request that timed out here can still have landed, and
-  replaying it would count the review twice.
+  replaying it would count the review twice. Nor is one replayed when the
+  server's `last_review` is as late or later (another device reviewed it
+  since): its log stays, the card keeps the newer review's schedule.
 - **Custom vocabulary** (`raume-custom-vocab-outbox-v1`) -- the same shape,
   applied to `js/vocab/custom-vocab.js`'s four remote writes: `*Queued`
   wrappers (`customVocabAddRowsQueued` etc.) try once immediately, and only
