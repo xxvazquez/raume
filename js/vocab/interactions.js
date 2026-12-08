@@ -2239,6 +2239,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
     let preSearch = null;
     let lastSearchRows = 0;
+    let lastQuery = '';
     function runSearch(typed) {
       const q = normQuery(input.value);
       // "n4" in the query, as a word of its own, is a level token ("n0":
@@ -2262,7 +2263,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // different page from the one I left and a long one to lay out.
         preSearch = {
           open: new Set(sections.filter(s => !s.classList.contains('collapsed'))),
-          expandAll: document.body.classList.contains('expand-all-mode')
+          expandAll: document.body.classList.contains('expand-all-mode'),
+          y: window.scrollY || 0
         };
       }
       const activeSection = document.body.dataset.activeSection || 'vocabulary';
@@ -2355,9 +2357,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // word tables: "beer" finds the word first, then sentences using it.
         sectionOrder.push({ section, rank: best === null ? Infinity : best, originalIndex, sentences: !!section.querySelector('table.vocab-sentences'), results, matches });
       });
+      // Results start at the top, best match first, as iOS lists them;
+      // clearing the search puts the page back where I was.
+      let backToY = -1;
       if (!q && preSearch) {
         document.body.classList.toggle('expand-all-mode', preSearch.expandAll);
         syncExpandAllBtn();
+        backToY = preSearch.y;
         preSearch = null;
       }
       // Nothing found gets iOS's empty state, centred where the tables were
@@ -2384,10 +2390,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         sectionOrder.sort((a, b) => (unmatched(a) - unmatched(b)) || (a.sentences - b.sentences) || a.rank - b.rank || a.originalIndex - b.originalIndex);
         placeInOrder(vocabHost, sectionOrder.map(s => s.section), children.filter(el => el.classList.contains('table-section')));
         showInTurn(sectionOrder, { gen, mq, alsoRows, budget: typed ? 10 : Infinity });
+        if (q !== lastQuery) window.scrollTo(0, 0);
       } else {
         placeInOrder(vocabHost, vocabOrder, children);
         searchShown();
+        if (backToY >= 0) window.scrollTo(0, backToY);
       }
+      lastQuery = q;
     }
     // Building a table never opened is most of a search's cost (one
     // letter opens ~45 of them, ~300 ms). Typed, the tables are built best
