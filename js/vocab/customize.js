@@ -299,7 +299,7 @@ window.RaumeStudy.customize = (function () {
       '<label class="cv-field"><span>Word</span>' +
       '<input type="text" class="cv-add-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="帰(かえ)る, kaeru, to return"></label>' +
       '<div class="cv-preview" hidden></div>' +
-      '<div class="cv-add-actions"><button type="button" class="cv-btn cv-add-btn">Add word</button>' +
+      '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-add-btn">Add word</button>' +
       '<span role="status" aria-live="polite">' + flashHtml("add") + "</span></div></div>";
   }
   function importHtml() {
@@ -311,8 +311,8 @@ window.RaumeStudy.customize = (function () {
       '<div class="cv-card">' + targetButton("import", "Into table") +
       '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,aubergine&#10;食(た)べ物(もの),tabemono,food&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
       '<div class="cv-add-actions">' +
-      '<label class="cv-file-btn">Choose a .csv / .txt file…<input type="file" class="cv-import-file" accept=".csv,.txt,text/csv,text/plain"></label>' +
-      '<button type="button" class="cv-btn cv-import-btn">Import</button></div>' + flashHtml("import") + "</div>" + differHtml();
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-import-btn">Import</button>' +
+      '<label class="cv-file-btn">Choose a .csv / .txt file…<input type="file" class="cv-import-file" accept=".csv,.txt,text/csv,text/plain"></label></div>' + flashHtml("import") + "</div>" + differHtml();
   }
   // The flagged words still differing, checked afresh on every render: one
   // fixed here or on its edit screen drops off the list.
@@ -378,7 +378,7 @@ window.RaumeStudy.customize = (function () {
       '<div class="cv-card">' +
       '<label class="cv-field"><span>Name</span><input type="text" class="cv-new-title" maxlength="60" autocomplete="off" placeholder="e.g. Restaurant phrases"></label>' +
       categoryFieldHtml("cv-new-cat", "") +
-      '<div class="cv-add-actions"><button type="button" class="cv-btn cv-new-btn">Create table</button></div></div>';
+      '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-new-btn">Create table</button></div></div>';
   }
 
   // A table's words: a search field, the words as one card of rows (each
@@ -422,7 +422,7 @@ window.RaumeStudy.customize = (function () {
       '<label class="cv-field"><span>Word</span>' +
       '<input type="text" class="cv-edit-input cv-word-input" data-row="' + esc(hit.row.id) + '" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rowText(hit.row)) + '"></label>' +
       (cvEditError ? '<div class="cv-preview cv-preview-bad">' + esc(cvEditError) + "</div>" : "") +
-      '<div class="cv-add-actions"><button type="button" class="cv-btn cv-edit-save" data-row="' + esc(hit.row.id) + '">Save</button></div></div>' +
+      '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-edit-save" data-row="' + esc(hit.row.id) + '">Save</button></div></div>' +
       (differ ? '<p class="list-foot cv-differ-foot">Doesn’t match raume’s tables: <span class="cv-differ-what">' + esc(differ.notes.join("; ")) + "</span></p>" : "") +
       '<div class="help-card set-card-actions cz-card">' +
       (differ && differ.notes.twin ? '<button type="button" class="set-row set-action cv-use-raume" data-row="' + esc(hit.row.id) + '">Use raume’s</button>' : "") +
