@@ -4698,9 +4698,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-finish-meta { margin: 4px 0 12px; font-size: var(--fs-small); color: var(--muted); }
 .kw-finish-actions, .kw-actions { display: flex; justify-content: center; gap: 10px; }
 .kw-actions { margin-top: 14px; }
-/* The pad's tools (Undo, Clear); a finish's Again and the pad's Show
-   answer are the quiet words, its Next kanji the shared primary. */
-.kw-actions :is(.kw-undo, .kw-clear, .fcw-undo) { min-height: 40px; padding: 8px 20px; }
 .kw-switch-row { cursor: pointer; }
 /* English -> Writing review cards (js/flashcards/write-card.js): in place
    of the answer field, a row of squares -- one per kana, filling in as each

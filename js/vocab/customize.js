@@ -398,7 +398,9 @@ window.RaumeStudy.customize = (function () {
         '<button type="button" class="cv-del-row" data-row="' + esc(r.id) + '" hidden>Delete</button></li>';
     }).join("") + "</ul>";
   }
-  var SEARCH_GLYPH = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6l3.4 3.4"/></svg>';
+  // The reference search's own magnifier (interactions.js), so every field
+  // draws the same glyph.
+  var SEARCH_GLYPH = '<svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   function wtableHtml(t) {
     return chromeHtml(titleOfTable(t)) +
       (myRows(t).length
