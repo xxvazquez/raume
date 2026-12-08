@@ -696,7 +696,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   // A table with view: "directions" (Directions & Position) shows each
   // position word as a picture -- a box and a dot where the word puts it,
-  // the pictures the lesson notes use (scripts/note_kit.py PICT) -- over
+  // the pictures the older lesson notes used -- over
   // its reading and kanji, in pairs that belong together (上 下, 中 外 ...),
   // and the four directions as a compass round a needle pointing north.
   // The pictures were CSS masks keyed by the word's romaji (.dir-ue ...),
