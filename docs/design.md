@@ -1694,13 +1694,14 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   never taller (`preserveAspectRatio="none"`, 88px on a phone);
 - **Row 4** — "Last 30 days" with a grey "N words" after it and the Fewer /
   More key at the trailing end of the same row (under the title only when the
-  card is too narrow for both): thirty day squares (15 a row, all 30 once the
-  card fits them), the track when nothing, then four steps of lilac up to the
+  card is too narrow for both): thirty day squares spread edge to edge across the
+  card (15 a row, all 30 once they fit with 2px between), the track when nothing, then four steps of lilac up to the
   busiest day;
 - **One day square** — a day drawn as a square is the same everywhere: one
   rule for the streak's week, the 30 days and the key, `--day-sq` 16px,
   `--day-gap` 4px, `--day-radius` 4px, never stretched to a column (15 a
-  row plus gaps fit a 375px phone). A new day grid uses it;
+  row plus gaps fit a 375px phone); a grid of them fills its card by
+  spreading the gaps, never by growing the squares. A new day grid uses it;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
