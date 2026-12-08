@@ -83,7 +83,7 @@ and 1.35 — the accessibility sizes stop at 1.35, as an iOS app's bars do, so
 the phone's table sizes, category headers, the review prompt and the
 reference rows' shared first-line geometry (`--row-top` / `--l1` /
 `--en-lh`) are `× var(--dt)`, so word, speaker, English and row icons stay on
-one line at any size; furigana (`.58em`) follows its word. `--dt` lives in a
+one line at any size; furigana (`.5em`, half the word as print sets ruby, 11px floor) follows its word. `--dt` lives in a
 constructed stylesheet (no `style` attribute), is re-read on returning to
 the app, is 1 everywhere else, and is pinned to 1 in print. Tab-bar labels
 and fixed glyphs keep their size, as iOS's do.
@@ -155,13 +155,14 @@ and fixed glyphs keep their size, as iOS's do.
   `--tint` hangs just under the row and drains leftward, linear, with no
   track (a track would read as a second progress bar) and no numbers; it's
   out of the flow, so it never moves the card, and it disappears once the
-  card is answered. On the card the prompt is the anchor — `--game-word`
-  (30px), the largest text on the card, with no direction label above it
+  card is answered. On the card the prompt is the anchor — Japanese at
+  `--game-word` (30px), English or romaji at `--game-prompt` (19px), the
+  largest text on the card, with no direction label above it
   at all; only a written card, which has no field, says "Write it in
   kana / kanji" in a grey line over the pad. The answer line ends in the
-  Check arrow — a 32px filled circle in the section tone (the small
-  controls' height),
-  Messages' send — and pads both sides by its width so the typed text stays
+  Check arrow — a 32px circle in the primary button's colours (pastel
+  section wash, arrow in the deep tint; the small controls' height),
+  Messages' send, the same button as Word chain's Answer — and pads both sides by its width so the typed text stays
   centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
@@ -172,7 +173,8 @@ and fixed glyphs keep their size, as iOS's do.
   — so it reads as the anchor from contrast, not sheer size. The answer is
   one grey well (`--group-ground`, `--radius-tile`, the rating tiles' fill)
   under the prompt, holding the word and never what the prompt already
-  shows: a Japanese prompt's answer (28px 500 `--ink`) with the English
+  shows: a Japanese prompt's answer (English or romaji at `--game-prompt`,
+  500 `--ink`, the size an English or romaji prompt takes too) with the English
   under it when that wasn't asked; a romaji or English prompt's Japanese at
   `--game-word` with its furigana, the English under it only on Romaji →
   English, and on English → Romaji its romaji on a tap of the word (15px
@@ -1804,8 +1806,8 @@ each style a tiled row as in Settings: a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
 no two styles in a tab share one; then the chosen style's own card of
 pop-up rows under its name, and one row: **Start** (the primary button)
-with **How to play** and **Stats** as tint words beside it (`.done-btn`,
-44pt tall, closer than a bar's so Resume's row fits 375px); a game left part-way turns **Start** into
+with **How to play** and **Stats** as tint words beside it (`.done-btn`, in
+the one weight and size of a word beside a screen's action, 44pt tall, closer than a bar's so Resume's row fits 375px); a game left part-way turns **Start** into
 **Resume**, the quiet **New game** beside it and one grey line under them
 ("Unfinished game from 19:43 · 3 of 5 right so far");
 **Start** puts the puzzle first, under one toolbar row, as an iOS game

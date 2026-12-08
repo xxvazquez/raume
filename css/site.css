@@ -3453,7 +3453,7 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    rubyHtml, journal.js jpHtml); where
    a game's furigana is 10px, --rt-w says so (below). */
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb {
-  --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .58em);
+  --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .5em);
   display: inline-grid; line-height: 1;
   margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
 }
@@ -3576,8 +3576,11 @@ body.ja-voice-ready .jp-speak-btn {
 @media (hover: hover) { .jp-speak-btn:hover { opacity: 1; } }
 @media (hover: none) { .jp-speak-btn:active { opacity: 1; } }
 /* Out of the line, so the word itself is what's centred on the card -- the
-   speaker hangs just after it instead of pushing it left. */
-.fc-review-card .jp-speak-btn { opacity: .55; position: absolute; font-size: inherit; margin-top: calc(.7em - 8.5px); }
+   speaker hangs just after it instead of pushing it left. It's set from the
+   prompt's foot, level with the word's last line: furigana grow the line
+   box upward, and set from the top it ran into the reading. */
+.fc-review-card .fc-prompt { position: relative; }
+.fc-review-card .jp-speak-btn { opacity: .55; position: absolute; font-size: inherit; bottom: calc(1.25em - .7em - 8.5px); }
 /* The glyph stays small beside the word; the tap area doesn't (44pt). */
 .fc-review-card .jp-speak-btn::after { content: ""; position: absolute; inset: -13px; }
 @media (hover: none) {
@@ -3585,13 +3588,13 @@ body.ja-voice-ready .jp-speak-btn {
 }
 
 /* Furigana: always visible, never behind hover/click/a setting. A clear
-   tier down (~0.58em, lighter), with an 11px floor -- small kana need the
+   tier down (half the word, as ruby is set in print, and lighter), with an 11px floor -- small kana need the
    extra pixels to stay readable, especially the ones a learner is here to
    read. Kept off the row height by a tight line-height; ruby-align:start
    keeps the kanji flush with the column. */
 .furigana {
   font-family: var(--font-jp);
-  font-size: max(11px, .58em);
+  font-size: max(11px, .5em);
   font-weight: 400;
   line-height: 1.1;
   color: var(--furigana);
@@ -4715,7 +4718,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .fcw-slot-now { box-shadow: inset 0 0 0 1.5px var(--section); }
 .fcw-pad-wrap { width: min(340px, 100%); }
 .fcw-pad { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.fc-stage-expected:lang(ja) { font-family: var(--font-jp); font-weight: 400; }
+.fc-stage-expected:lang(ja) { font-family: var(--font-jp); font-weight: 400; font-size: var(--game-word); }
 @media (prefers-reduced-motion: reduce) {
   .kw-pad-wrap.kw-miss { animation: none; }
   .kw-hint-stroke { animation: none; stroke-dashoffset: 0; }
@@ -6392,11 +6395,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-wc-kana-btn { padding: 0; position: relative; width: 44px; height: 32px; font: 400 var(--fs-subhead)/1 var(--font-ui); }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
 .fc-wc-kana-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
-.fc-wc-go {
-  appearance: none; border: 0; padding: 0; flex: none; display: flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: 50%; background: var(--section); color: #fff; cursor: pointer;
-}
-.fc-wc-go { position: relative; }
+.fc-wc-go { position: relative; flex: none; }
 .fc-wc-info::after, .fc-wc-go::after {
   content: ""; position: absolute; inset: min(0px, calc(50% - 22px)); /* 44pt hit area */
 }
@@ -6714,7 +6713,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 /* Every such word, games' and Sign in's alike: one quiet size and weight
    under the action, so it never reads as a second button beside it. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write, .fc-auth-link {
+.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write, .fc-auth-link, .fc-gs-go > .done-btn {
   color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
 }
 @media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write):hover { background: transparent; text-decoration: underline; } }
@@ -6850,20 +6849,24 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 }
 .fc-answer-form input:focus-visible { outline: none; border-color: var(--section); }
 /* The Check arrow (shared.js CHECK_BUTTON_HTML), Messages' send: a 32px
-   filled circle (the small controls' height) in the section tone at the
+   circle (the small controls' height) in the primary button's colours -- the
+   pastel section wash, the arrow in the deep tint -- at the
    line's trailing end, centred on the underline's text band. The field
    pads both sides by its width, so the typed text stays centred on the
    line. 44pt to the touch. */
 .fc-answer-form { position: relative; }
 .fc-answer-form input { padding-left: 40px; padding-right: 40px; }
-.fc-check-btn {
-  position: absolute; right: 0; top: calc(50% - 15.5px); width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+/* Word chain's Answer (.fc-wc-go) is the same button, placed in its own
+   field's row. */
+.fc-check-btn, .fc-wc-go {
+  appearance: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--section-strong); color: var(--paper); cursor: pointer;
+  background: var(--section-soft); color: var(--tint); cursor: pointer;
 }
+.fc-check-btn { position: absolute; right: 0; top: calc(50% - 15.5px); }
 .fc-check-btn::after { content: ""; position: absolute; inset: -6px; }
-.fc-check-btn:active { opacity: .7; }
-.fc-check-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-check-btn, .fc-wc-go):active { opacity: .7; }
+:is(.fc-check-btn, .fc-wc-go):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* Locked answer field -- checked, waiting for a rating. Kept in the DOM and
    focused (so a phone's on-screen keyboard doesn't drop between cards) but
    quietened: the rating row below is the live control now. */
@@ -6917,7 +6920,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-answer-jp[role="button"], .fc-prompt[role="button"] { cursor: pointer; }
 .fc-answer-romaji { font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage > :last-child { margin-bottom: 0; }
-.fc-stage-expected { font: 500 28px/1.25 var(--font-ui); letter-spacing: -.01em; color: var(--ink); margin-bottom: 4px; }
+.fc-stage-expected { font: 500 var(--game-prompt)/1.3 var(--font-ui); color: var(--ink); margin-bottom: 4px; }
 /* A meaning's note ("before a noun") -- under the English prompt and under
    an English answer, quiet grey: context to read, not part of the answer. */
 .fc-prompt-note { display: block; margin-top: 4px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); letter-spacing: 0; color: var(--note-ink); }
@@ -7060,16 +7063,12 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-done-tile-missed .fc-done-ro { color: var(--wrong-strong); }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 
-/* The prompt is the single thing I'm being tested on, alone on the card --
-   real presence (up from the 19px the size pass lower in this file leaves the
-   generic .fc-prompt at), and it stays on screen unchanged through the
-   checked/rating state too (nothing echoes it again below) -- 26px, not
-   sized up further, since a roomier window doesn't need a bigger word and it
-   read as oversized when it scaled up. Placed before the kana -kana / -romaji
-   rules so those, at equal specificity, still win for the Kana drill (their
-   own sizes -- unaffected). */
-/* The prompt is the one thing on the card -- the games' word size. */
+/* The prompt is the one thing on the card -- the games' word size. Placed
+   before the Kana drill's rules so those, at equal specificity, still win. */
 .fc-review-card .fc-prompt { font-size: calc(var(--game-word) * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
+/* English or romaji asked is read, not studied for its shape: the prompt
+   size, as the answer well sets it. Only the Japanese takes the word size. */
+.fc-review-card .fc-prompt:not([lang]) { font-size: calc(var(--game-prompt) * var(--dt)); line-height: 1.3; }
 
 /* Kana tab. The review card reuses every .fc-review-* / .fc-rating-* rule
    above; only the prompt glyph and the group picker need their own styling.

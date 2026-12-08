@@ -2711,7 +2711,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<span class="fc-wc-chip-w" lang="ja">' + chainWordHtml(w, first) + "</span>" +
       '<span class="fc-wc-chip-en">' + enHtml(w.clue) + "</span></span>";
   }
-  var SEND_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/></svg>';
   // A row's meanings, one by one: its English split at the commas between
   // them, never at one inside brackets ("one pair (of shoes, socks)").
   function meaningList(english) {
@@ -2760,7 +2759,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<span class="seg fc-wc-script" role="group" aria-label="Type in">' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="0" lang="ja" aria-label="Hiragana" aria-pressed="' + !kata + '">あ</button>' +
         '<button type="button" class="fc-wc-kana-btn" data-kata="1" lang="ja" aria-label="Katakana" aria-pressed="' + kata + '">ア</button></span>' +
-        '<button type="submit" class="fc-wc-go" aria-label="Answer">' + SEND_ICON + "</button></form>" +
+        '<button type="submit" class="fc-wc-go" aria-label="Answer">' + window.RaumeStudy.shared.SEND_ICON + "</button></form>" +
         '<button type="button" class="done-btn fc-xw-word fc-wc-hint" id="fcXwHint" title="A word that would work (H)">Hint</button></div>' +
         '<p class="fc-wc-msg" aria-live="polite"></p>';
       field = boardEl.querySelector(".fc-wc-field");
