@@ -7302,8 +7302,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .cv-table-btn.fc-home-tables { width: auto; max-width: 52%; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
 .fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); font-weight: 400; text-align: right; }
 .fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
-.fc-home-sub, .fc-home-label { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
-.fc-home-label { font-size: var(--fs-caption); }
+.fc-home-sub { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
 /* Row 1: Learned, Mastered, Still to learn -- side by side, each with a
    thin bar of its share in its own hue; on a phone, a row each (tile and
    name left, the number right, the bar under). */

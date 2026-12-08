@@ -896,7 +896,6 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // directly, so it doesn't need to know or care which mode is active.
   // -----------------------------------------------------------------------
   async function addVocabs(vocabIds) { return isGuestMode() ? addVocabsLocal(vocabIds) : addVocabsRemote(vocabIds); }
-  async function addVocab(vocabId) { return addVocabs([vocabId]); }
   async function saveFsrsSettings(patch) {
     Object.assign(getCache().settings, patch);
     saveCache();
@@ -1592,7 +1591,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     resetPassword: resetPassword, updatePassword: updatePassword, clearPasswordRecovery: clearPasswordRecovery,
     onAuthChange: onAuthChange, authState: authState,
     fetchAllFromServer: fetchAllFromServer, pushTwinCards: pushTwinCards, lineUpTwins: lineUpTwins,
-    addVocab: addVocab, addVocabs: addVocabs, seedGuestStarter: seedGuestStarter,
+    addVocabs: addVocabs, seedGuestStarter: seedGuestStarter,
     rejoinPaused: rejoinPaused, keepLeech: keepLeech,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,
     saveDirectionSettings: saveDirectionSettings, refreshData: refreshData,
