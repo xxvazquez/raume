@@ -1810,20 +1810,21 @@ body.icon-picker-open { overflow: hidden; }
 .notes-row-title { font: 400 var(--fs-row)/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
 .notes-row-sub { margin-top: 1px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 /* iOS's empty-state view (ContentUnavailableView): straight on the ground,
-   no card -- a large grey glyph, a title, one grey line, the action. Notes,
-   a search with no results and a puzzle or game with too few words
-   (.fc-empty) share it. */
-.notes-empty, .fc-empty {
+   no card -- a large grey glyph, a title, one grey line, the action. Every
+   empty state is this one rule, so each sits at the same height: Notes,
+   Help or a search with no results, a puzzle or game with too few words
+   and the Dashboard before anything is studied (.fc-empty), and a
+   picker's or list sheet's one grey line (.tpick-empty). */
+.notes-empty, .fc-empty, .tpick-empty {
   margin-top: 56px; padding: 0 24px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-.notes-empty .help-tile { width: 56px; height: 56px; background: none; color: var(--faint); }
-.notes-empty .help-tile svg { width: 48px; height: 48px; stroke-width: .9; }
+:is(.notes-empty, .fc-empty) .help-tile { width: 56px; height: 56px; background: none; color: var(--faint); }
+:is(.notes-empty, .fc-empty) .help-tile svg { width: 48px; height: 48px; stroke-width: .9; }
 .notes-empty-title, .fc-empty-title { margin: 10px 0 4px; font: 600 calc(20px * var(--dt))/1.3 var(--font-ui); color: var(--ink); }
 .notes-empty-sub, .fc-empty-sub { margin: 0 0 16px; max-width: 34em; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; text-wrap: pretty; }
-/* Its action is the screen's one large button (.fc-btn-primary), held to
-   a readable width in the centred column; a way out is a plain word under it. */
-.notes-empty .fc-btn-primary, .fc-empty .fc-btn-primary { max-width: 320px; }
+/* Its action is the screen's one button (.fc-btn-primary, as wide as its
+   word); a way out is a plain word under it. */
 /* A search that finds nothing (#searchEmpty) uses it too, where the tables were. */
 .search-empty[hidden], .help-no-hits[hidden] { display: none; }
 .fc-empty .fc-btn + .fc-btn { margin-top: 4px; }
@@ -2818,7 +2819,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .tpick-done { justify-self: end; }
 .tpick-all { margin-top: 14px; }
 .tpick-tile.tpick-level { align-items: center; justify-content: center; padding: 0; font: 600 var(--fs-caption)/1 var(--font-ui); }
-.tpick-empty { margin: 48px 16px; text-align: center; color: var(--muted); font-size: var(--fs-small); }
+.tpick-empty { margin-bottom: 48px; color: var(--muted); font-size: var(--fs-small); }
 body.tpick-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .tpick-sheet { animation: none; } }
 @media (min-width: 641px) {
@@ -2983,7 +2984,6 @@ body.tpick-open { overflow: hidden; }
    swaps the cards for its hits. */
 .help-search { max-width: none; margin: 4px 0 0; }
 .help-menu > .list, .help-rows.help-hits, .help-about > .help-more { margin-top: var(--list-gap); }
-.help-no-hits { margin-top: 40px; }
 /* A hit is the line as its topic has it, the topic named in grey on the
    term's line. */
 .help-hit { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
@@ -6665,7 +6665,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   display: inline-flex; align-items: center; vertical-align: middle; color: var(--faint); cursor: pointer;
 }
 .fc-stat-info[aria-expanded="true"] { color: var(--section-strong, var(--accent-dark)); }
-.fc-dash-empty-puzzles { margin-top: 8px; }
+/* Under the empty Dashboard (.fc-empty), the puzzles and games, which need
+   no flashcards, a group's gap below it. */
+.fc-dash-empty-puzzles { margin-top: var(--list-gap); }
 /* Buttons (iOS 26): the secondary button is a white rounded rectangle
    with tint text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
    control as the search field, not a greyish tinted fill. .fc-btn-primary is
@@ -6735,8 +6737,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .done-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
-
-.fc-empty { padding: 24px 16px; color: var(--muted); text-align: center; }
 
 /* Review flow */
 
@@ -7154,13 +7154,6 @@ button.fc-done-tile:active { opacity: .7; }
 }
 .fc-kgrid-k::before { content: ""; position: absolute; inset: 0; } /* the word rows' state ring, Vocabulary's rules */
 
-/* Dashboard before anything is added -- a single next step, not a wall of
-   zeroes. */
-.fc-dash-empty { text-align: center; padding: 32px 16px 20px; }
-.fc-dash-empty-glyph { display: block; margin: 0 auto 14px; color: var(--faint); opacity: .7; }
-.fc-dash-empty h3 { margin: 0 0 10px; font-size: var(--fs-section-title); color: var(--ink); font-weight: 500; }
-.fc-dash-empty p { margin: 0 auto 20px; max-width: 46ch; color: var(--muted); font-size: var(--fs-nav-sub); line-height: 1.55; }
-.fc-dash-empty .fc-cta-row { justify-content: center; }
 
 /* The Practice entry screen (signed out) and the password-recovery landing:
    one column -- the title, a line, the fields as an inset-grouped card, the

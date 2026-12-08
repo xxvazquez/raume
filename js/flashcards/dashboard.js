@@ -73,15 +73,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // user nothing. Show only what to do next: add some vocabulary.
   function renderEmptyDashboard(panel) {
     panel.innerHTML =
-      '<div class="fc-dash-empty">' +
-      // One large muted glyph for the empty state, iOS-style -- the only big
-      // icon on the Flashcards screens.
-      '<svg class="fc-dash-empty-glyph" viewBox="0 0 18 18" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + STAT_GLYPH_PATHS["Total cards"] + "</svg>" +
-      "<h3>No flashcards yet</h3>" +
-      "<p>Open a vocabulary table and tap Study: its words come here.</p>" +
-      '<div class="fc-cta-row fc-cta-row-primary">' +
+      // raume's one empty state (.fc-empty): a large grey glyph, a title,
+      // one grey line, the action.
+      '<div class="fc-empty fc-dash-empty">' +
+      '<span class="help-tile" aria-hidden="true"><svg viewBox="0 0 18 18" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">' + STAT_GLYPH_PATHS["Total cards"] + "</svg></span>" +
+      '<h3 class="fc-empty-title">No flashcards yet</h3>' +
+      '<p class="fc-empty-sub">Open a vocabulary table and tap Study: its words come here.</p>' +
       '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcEmptyBrowse">Browse vocabulary</button>' +
-      "</div></div>" +
+      "</div>" +
       // Puzzles work without flashcards (Tables as the source), so their
       // games still get their card.
       '<div class="fc-viz-grid fc-dash-empty-puzzles">' + kanaCardHtml(new Date()) + puzzlesCardHtml(new Date()) + gamesCardHtml(new Date()) + kanjiCardHtml() + "</div>";
