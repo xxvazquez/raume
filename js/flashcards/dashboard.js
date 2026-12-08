@@ -2019,7 +2019,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       esc(how + ". Answer: " + kana + "." + (showJp ? " " + context.label + ": " + context.value + "." : "")) + '">' +
       window.RaumeStudy.shared.answerStageHtml(kind,
         '<div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
-        (showJp ? '<div class="fc-stage-meaning" lang="ja">' + (context.html || esc(context.value)) + "</div>" : ""), how);
+        // One line: the meaning row stacks its children, and a verb's two
+        // forms (食べる / 食べます) are three of them.
+        (showJp ? '<div class="fc-stage-meaning" lang="ja"><span>' + (context.html || esc(context.value)) + "</span></div>" : ""), how);
   }
 
   // Move to the next card in place (keeping the answer field + its focus, so a
