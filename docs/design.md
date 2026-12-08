@@ -127,7 +127,9 @@ and fixed glyphs keep their size, as iOS's do.
   sentence at a glance, and colour alone wasn't enough against Japanese text;
   full bold (700) read too heavy, so it sits at the same weight as a title.
   It holds everywhere, with no exception -- tables, cards, games, the
-  Journal, written notes and print. A set phrase stored as plain text
+  Journal, written notes and print. Bold I type in a note is 600 too,
+  in written and older lesson notes alike, and so is the editor's **B**.
+  A set phrase stored as plain text
   (そうですか, いいですね, a class row) or my own writing (楽しかったよ,
   そうだね) still shows its closing か / ね / よ as a particle (`render.js`
   `finalParticles`).
