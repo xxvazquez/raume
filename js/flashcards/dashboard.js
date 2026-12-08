@@ -162,6 +162,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target)) btn.click(); });
     var pick = document.getElementById("fcDashTables");
     if (pick) pick.addEventListener("click", openScopeSheet);
+    var leechInfo = panel.querySelector('.fc-stat-info[aria-controls="fcLeechNote"]'), leechNote = document.getElementById("fcLeechNote");
+    if (leechInfo && leechNote) leechInfo.addEventListener("click", function () {
+      var open = leechInfo.getAttribute("aria-expanded") !== "true";
+      leechInfo.setAttribute("aria-expanded", String(open));
+      leechNote.hidden = !open;
+    });
     var go = document.getElementById("fcDashStats");
     if (go) go.addEventListener("click", function () {
       window.RaumeStudy.flashcards.setActiveTab("overview");
@@ -873,8 +879,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var idx = getVocabIndex();
     var rows = list.filter(function (w) { return idx[w.vocabId]; });
     if (!rows.length) return "";
-    return '<div class="fc-viz-card fc-viz-wide fc-leech-card">' + vizTitle("Leeches") +
-      '<p class="fc-note">Words that keep slipping out of memory. Hide takes one out of its table and your flashcards, progress kept; Show all in the table brings it back. Keep leaves it studied and stops flagging it for now.</p>' +
+    // What Hide and Keep do sits behind the title's ⓘ, never a standing paragraph.
+    return '<div class="fc-viz-card fc-viz-wide fc-leech-card">' + vizTitle("Leeches").replace("</h3>",
+        '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcLeechNote" aria-label="About Leeches">' + INFO_GLYPH + "</button></h3>") +
+      '<p class="fc-note" id="fcLeechNote" hidden>Words that keep slipping. Hide takes one out of its table and study, progress kept, until Show all in the table brings it back; Keep leaves it in study and stops flagging it for now.</p>' +
       '<ul class="fc-leech-list">' + rows.slice(0, LEECH_SHOWN).map(function (w) {
         var e = idx[w.vocabId];
         var what = e.englishFull;
@@ -883,8 +891,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           '<span class="fc-missed-gloss"><span class="fc-missed-ro">' + esc(e.romajiDisplay) + '</span><span class="fc-missed-sep"> · </span><span class="fc-missed-en">' + esc(what) + "</span></span>" +
           '<span class="fc-leech-meta">Forgotten ' + w.lapses + "× · " + esc(DIRECTION_LABEL[w.direction] || w.direction) + "</span></div>" +
           '<div class="fc-leech-actions">' +
-          '<button type="button" class="fc-btn" data-leech-hide="' + esc(w.vocabId) + '" aria-label="Hide ' + esc(what) + '" title="Out of its table and your flashcards — progress is kept">Hide</button>' +
-          '<button type="button" class="fc-btn" data-leech-keep="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" aria-label="Keep ' + esc(what) + ' in review" title="Keep studying it — stop flagging it for now">Keep</button>' +
+          '<button type="button" class="fc-btn" data-leech-hide="' + esc(w.vocabId) + '" aria-label="Hide ' + esc(what) + '">Hide</button>' +
+          '<button type="button" class="fc-btn" data-leech-keep="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" aria-label="Keep ' + esc(what) + ' in review">Keep</button>' +
           "</div></li>";
       }).join("") + "</ul>" +
       (rows.length > LEECH_SHOWN ? '<p class="fc-note">+ ' + (rows.length - LEECH_SHOWN) + " more — deal with these and the next ones appear.</p>" : "") +

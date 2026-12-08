@@ -6704,15 +6704,15 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Anything beside that one action (Stats, Restart, Try again, a game's
    Show answer) is a plain word in the tint, as Forgot password? is under
    Sign in -- never a second row of small capsules. 44pt to a finger. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry {
+.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry {
   min-height: 44px; padding: 0 16px; background: transparent; box-shadow: none;
 }
 /* Every such word, games' and Sign in's alike: one quiet size and weight
    under the action, so it never reads as a second button beside it. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .fc-auth-link {
+.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .fc-auth-link {
   color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
 }
-@media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry):hover { background: transparent; text-decoration: underline; } }
+@media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry):hover { background: transparent; text-decoration: underline; } }
 @media (hover: hover) { .fc-btn-primary:hover {
   background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
   color: var(--tint);
@@ -7551,8 +7551,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 }
 .fc-leech-list li:first-child { border-top: 0; }
 .fc-leech-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; flex: 1 1 260px; }
-.fc-leech-meta { flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
-.fc-leech-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.fc-leech-meta { order: 2; flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
+/* Hide and Keep are plain words; their 16px of padding sits outside the text column. */
+.fc-leech-actions { display: flex; flex: 0 0 auto; margin: 0 -16px; }
 
 /* Trends (Fitness): my last 90 days against my year. One 52px row per
    measure -- a round tile with the arrow (the measure's hue going up or
