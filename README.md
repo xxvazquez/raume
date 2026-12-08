@@ -311,7 +311,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 
 |                      |                                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------- |
-| **Print**            | A4 under the raume logo: one table (its printer icon; ⋯ › Print on a phone), the section or everything (Options). Folded tables still print |
+| **Print**            | A4 under the raume logo: one table (its ⋯ › **Print**), the section or everything (Options). Folded tables still print |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
 | **Help**             | **Help** in the sidebar (the **?** at the top on a tablet, the account menu on a phone): a search over every line, five topics, **Report a Problem** and **About raume** (privacy, **Support raume** on [Ko-fi](https://ko-fi.com/raume), the licences, the version). From Practice it opens at Reviewing |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
