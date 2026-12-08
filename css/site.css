@@ -186,10 +186,10 @@
   --radius-button-sm: 8px;
   --radius-chip: 6px;
   /* A day, drawn as a square: the streak's week and the last 30 days share
-     it. 15 a row plus their gaps fit a 375px phone's card. */
-  --day-sq: 16px;
-  --day-gap: 4px;
-  --day-radius: 4px;
+     it. 10 a row plus their gaps fit a 375px phone's card. */
+  --day-sq: 24px;
+  --day-gap: 6px;
+  --day-radius: var(--radius-chip);
   /* iOS 26 corner radii -- larger and concentric: a list card, a floating
      menu / popover, a bottom sheet's top edge. */
   --radius-card: 20px;
@@ -7352,13 +7352,13 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-figure { margin: 2px 0 0; display: flex; align-items: baseline; gap: 6px; }
 .fc-home-unit { color: var(--ink); font-size: var(--fs-subhead); }
 .fc-home-week, .fc-home-letters, .fc-home-legend, .fc-home-grid { list-style: none; margin: 0; padding: 0; }
-.fc-home-week { display: flex; gap: var(--day-gap); margin: 4px 0; }
-.fc-home-day { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fc-home-week { display: flex; gap: var(--day-gap); margin: 6px 0 4px; }
+.fc-home-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* One day square, wherever a day is drawn: never stretched to a column. */
 .fc-home-sq, .fc-home-cell { box-sizing: border-box; display: block; flex: none; width: var(--day-sq); height: var(--day-sq); border-radius: var(--day-radius); background: var(--bar-track); }
 .fc-home-day-done .fc-home-sq { background: var(--tile); }
 .fc-home-day-today .fc-home-sq { background: transparent; border: 1.5px solid var(--tile); }
-.fc-home-letter { font-size: var(--fs-furigana); line-height: 1; color: var(--muted); }
+.fc-home-letter { font-size: var(--fs-caption); line-height: 1; color: var(--muted); }
 /* The bars fill what the streak's column leaves, so neither half has a
    tail of empty card. */
 .fc-home-bars-wrap { flex: 1 1 0; min-height: 56px; margin-top: 4px; }
@@ -7367,10 +7367,12 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-bar-last { fill: color-mix(in srgb, var(--section) 32%, var(--paper)); }
 .fc-home-bar-this { fill: var(--section); }
 .fc-home-letters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: -2px; }
-.fc-home-letters li { text-align: center; font-size: var(--fs-furigana); color: var(--muted); }
+.fc-home-letters li { text-align: center; font-size: var(--fs-caption); color: var(--muted); }
 .fc-home-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: var(--fs-caption); }
 .fc-home-legend li { display: flex; align-items: center; gap: 6px; }
-.fc-home-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; }
+/* A key's swatch -- the week legend's and the 30 days' Fewer-More -- one size. */
+.fc-home-legend li::before { content: ""; }
+.fc-home-legend li::before, .fc-home-scale .fc-home-cell { width: 10px; height: 10px; border-radius: 3px; }
 .fc-home-key-last::before { background: color-mix(in srgb, var(--section) 32%, var(--paper)); }
 .fc-home-key-this::before { background: var(--section); }
 /* Row 4: the last 30 days, a square a day -- the track when nothing, then
@@ -7382,10 +7384,11 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-month .fc-viz-title-note { margin-left: 0; }
 .fc-home-month { display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
 /* The squares keep their one size and spread across the card's width, so
-   the days run edge to edge. Thirty on one row once they fit with at
-   least 2px between (538px), else two rows of 15. */
-.fc-home-grid { display: grid; grid-template-columns: repeat(15, var(--day-sq)); justify-content: space-between; gap: var(--day-gap) 2px; }
-@container (min-width: 538px) { .fc-home-grid { grid-template-columns: repeat(30, var(--day-sq)); } }
+   the days run edge to edge, never closer than the week's gap: three
+   rows of 10, two of 15 once they fit (444px), all thirty on one (894px). */
+.fc-home-grid { display: grid; grid-template-columns: repeat(10, var(--day-sq)); justify-content: space-between; gap: var(--day-gap); }
+@container (min-width: 444px) { .fc-home-grid { grid-template-columns: repeat(15, var(--day-sq)); } }
+@container (min-width: 894px) { .fc-home-grid { grid-template-columns: repeat(30, var(--day-sq)); } }
 .fc-home-cell[data-level="1"] { background: color-mix(in srgb, var(--section) 28%, var(--paper)); }
 .fc-home-cell[data-level="2"] { background: color-mix(in srgb, var(--section) 52%, var(--paper)); }
 .fc-home-cell[data-level="3"] { background: color-mix(in srgb, var(--section) 76%, var(--paper)); }
