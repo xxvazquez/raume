@@ -128,6 +128,17 @@ window.RaumeStudy.flashcards.views = (function () {
   function screenHtml(name, shown, html) {
     return '<div class="set-screen" data-settings-screen="' + name + '"' + (shown ? "" : " hidden") + ">" + html + "</div>";
   }
+  // Fit to my reviews, in words: what it does, and the first gaps it gives
+  // a new word now (FSRS's first stability per answer, in days).
+  function fitNote(s) {
+    var sched = window.RaumeStudy.flashcards.scheduling, own = sched.cleanFirstStabilities(s.fsrs_own_s0);
+    var w = own || sched.DEFAULT_W.slice(0, 4);
+    var days = function (x) { return x < 1 ? "under a day" : (Math.round(x * 10) / 10).toLocaleString() + (x === 1 ? " day" : " days"); };
+    return "Fit to my reviews sets how long a new word lasts after its first answer from my own reviews, once " + sched.FIT_MIN_CARDS +
+      " words have had a review a day or more later; the rest of the schedule stays FSRS’s. Off, or until then, FSRS’s defaults. " +
+      (own && s.fsrs_fit_own !== false ? "Mine now: " : "Now (FSRS’s defaults): ") +
+      "Again " + days(w[0]) + ", Hard " + days(w[1]) + ", Good " + days(w[2]) + ", Easy " + days(w[3]) + ".";
+  }
   function scheduleValue(retention) { return Math.round(retention * 100) + "% recall"; }
   function renderSettings(panel, tab) {
     var s = getCache().settings;
@@ -166,8 +177,10 @@ window.RaumeStudy.flashcards.views = (function () {
         setGroup("Schedule",
           setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
           setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
-          setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz),
-          "FSRS-6 brings a card back when my recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day.")) +
+          setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz) +
+          setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
+          "FSRS-6 brings a card back when my recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day. " +
+          fitNote(s))) +
       screenHtml("set-kana", screen === "set-kana",
         setGroup("Schedule",
           setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
@@ -220,7 +233,8 @@ window.RaumeStudy.flashcards.views = (function () {
         await saveFsrsSettings({
           fsrs_request_retention: retention,
           fsrs_maximum_interval: maxInterval,
-          fsrs_enable_fuzz: document.getElementById("fcFuzz").checked
+          fsrs_enable_fuzz: document.getElementById("fcFuzz").checked,
+          fsrs_fit_own: document.getElementById("fcFitOwn").checked
         });
         await saveQueueSettings({ queue_new_cards_per_day: newPerDay });
         // The Kana trainer's own knobs (saveKanaFsrs re-sanitises, so read it

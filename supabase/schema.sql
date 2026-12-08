@@ -63,9 +63,9 @@ create index if not exists review_logs_card_idx on public.review_logs (card_id, 
 create table if not exists public.flashcard_settings (
   user_id uuid primary key references auth.users (id) on delete cascade,
   schema_version integer not null default 1,
-  -- FSRS scheduling settings -- the only user-tunable FSRS knobs. The
-  -- trained weights ("w") are never stored or exposed here; they always
-  -- come from ts-fsrs's own generatorParameters() defaults.
+  -- FSRS scheduling settings -- the user-tunable FSRS knobs. The weights
+  -- ("w") are ts-fsrs's defaults, except the first four when Fit to my
+  -- reviews has a fit (fsrs_own_s0, appended below).
   fsrs_request_retention double precision not null default 0.9,
   fsrs_maximum_interval integer not null default 36500,
   fsrs_enable_fuzz boolean not null default true,
@@ -135,6 +135,14 @@ alter table public.flashcard_settings add column if not exists kana_prefs jsonb 
 alter table public.flashcard_settings add column if not exists kana_fsrs jsonb not null default '{}'::jsonb;
 -- Fuzz is on by default (it was off before 2026-11); existing rows keep their value.
 alter table public.flashcard_settings alter column fsrs_enable_fuzz set default true;
+
+-- Fit to my reviews (2026-12): word cards' first four FSRS-6 weights -- a
+-- new card's first stability in days after Again / Hard / Good / Easy --
+-- fitted from review_logs by the app (FSRS's own first optimizer step).
+-- null = not enough history yet: the defaults. fsrs_fit_own off = the
+-- defaults whatever the fit says.
+alter table public.flashcard_settings add column if not exists fsrs_fit_own boolean not null default true;
+alter table public.flashcard_settings add column if not exists fsrs_own_s0 double precision[];
 
 -- Tables paused as a unit before Pause was retired (2026-12). The app reads
 -- it once, brings those tables back into review and empties it; nothing adds

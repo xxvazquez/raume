@@ -7707,6 +7707,44 @@ async function main() {
     return ok && !document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
       && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings";
   })());
+  check("Fit to my reviews: too little history keeps the defaults; a fast learner's first gaps come out longer, and the switch decides", await (async () => {
+    const fcNs = window.RaumeStudy.flashcards, sc = fcNs.scheduling, W = sc.DEFAULT_W;
+    // Simulated: every card answered Good, then asked again 2-3 days later,
+    // remembered as a learner whose Good lasts 7 days would (deterministic).
+    const decay = W[20], factor = Math.pow(0.9, -1 / decay) - 1, recall = (t, s) => Math.pow(1 + factor * t / s, -decay);
+    const logs = n => {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const t = 2 + (i % 2), t0 = Date.UTC(2026, 0, 1) + i * 3600e3, card = "fit-" + i;
+        out.push({ card, rating: 3, state: 0, ts: t0 }, { card, rating: 3, state: 1, ts: t0 + 600e3 },
+          { card, rating: ((i * 0.6180339) % 1) < recall(t, 7) ? 3 : 1, state: 2, ts: t0 + t * 86400e3 });
+      }
+      return out;
+    };
+    const few = sc.fitFirstStabilities(logs(sc.FIT_MIN_CARDS - 1)), fit = sc.fitFirstStabilities(logs(600));
+    const base = { fsrs_request_retention: 0.9, fsrs_maximum_interval: 36500, fsrs_enable_fuzz: false };
+    const gap = settings => {
+      const S = sc.getScheduler(settings), F = window.FSRS;
+      let c = F.createEmptyCard(new Date("2026-01-01")), now = new Date(c.due);
+      c = S.next(c, now, F.Rating.Good).card; now = new Date(c.due);
+      c = S.next(c, now, F.Rating.Good).card;
+      return Math.round((new Date(c.due) - now) / 86400e3);
+    };
+    const own = Object.assign({ fsrs_own_s0: fit }, base);
+    // The switch on Settings › Word cards saves fsrs_fit_own.
+    document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();
+    const sw = document.getElementById("fcFitOwn"), was = fcNs.store.getCache().settings.fsrs_fit_own;
+    const shown = !!sw && sw.checked === (was !== false) && /Fit to my reviews sets how long a new word lasts/.test(sw.closest(".set-card").nextElementSibling.textContent);
+    sw.checked = false; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 50));
+    const off = fcNs.store.getCache().settings.fsrs_fit_own === false;
+    sw.checked = true; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 50));
+    document.getElementById("fcBack").click();
+    return few === null && Array.isArray(fit) && fit[2] > 5 && fit[2] < 9.5 && fit[0] <= fit[1] && fit[1] <= fit[2] && fit[2] <= fit[3]
+      && gap(base) === 2 && gap(own) > 4 && gap(Object.assign({ fsrs_fit_own: false }, own)) === 2
+      && shown && off && fcNs.store.getCache().settings.fsrs_fit_own === true;
+  })());
   check("Settings › App has a Badge switch, off by default, counting what Study now and Kana hold", await (async () => {
     const fcNs = window.RaumeStudy.flashcards, sw = document.getElementById("fcAppBadge");
     const now = new Date();

@@ -214,6 +214,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       fsrs_request_retention: settingsRow.fsrs_request_retention,
       fsrs_maximum_interval: settingsRow.fsrs_maximum_interval,
       fsrs_enable_fuzz: settingsRow.fsrs_enable_fuzz,
+      // A project without the latest schema.sql has neither column: on, no fit.
+      fsrs_fit_own: settingsRow.fsrs_fit_own !== false,
+      fsrs_own_s0: sched.cleanFirstStabilities(settingsRow.fsrs_own_s0),
       queue_new_cards_per_day: settingsRow.queue_new_cards_per_day,
       schema_version: settingsRow.schema_version,
       current_streak: settingsRow.current_streak || 0,
@@ -451,7 +454,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Lay queued changes over the account's row just read into the cache.
   function applyPendingSettings(c) {
     var p = c.pendingSettings || {};
-    ["fsrs_request_retention", "fsrs_maximum_interval", "fsrs_enable_fuzz", "queue_new_cards_per_day"].forEach(function (k) {
+    ["fsrs_request_retention", "fsrs_maximum_interval", "fsrs_enable_fuzz", "fsrs_fit_own", "fsrs_own_s0", "queue_new_cards_per_day"].forEach(function (k) {
       if (k in p) c.settings[k] = p[k];
     });
     Object.keys(DIRECTION_COLUMN).forEach(function (d) {
@@ -1002,6 +1005,41 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         return;
       }
     }
+  }
+  // Fit to my reviews (scheduling fitFirstStabilities), refitted by itself
+  // once a day per device from my whole review history: the account's
+  // review_logs plus the outbox signed in, the cache's reviewLogs as a guest
+  // (entries from before they carried a card id are left out). The fit is a
+  // synced setting, so every device schedules with the same one; it's
+  // written only when it changes. Kept up to date while switched off too, so
+  // switching it back on needs no wait.
+  var fitDay = null;
+  async function refitFirstStabilities() {
+    var today = localDateStr(new Date());
+    if (fitDay === today) return;
+    fitDay = today;
+    var c = getCache(), logs;
+    if (isGuestMode()) {
+      logs = (c.reviewLogs || []).filter(function (r) { return r.cardId && typeof r.state === "number"; })
+        .map(function (r) { return { card: r.cardId, rating: r.rating, state: r.state, ts: r.ts }; });
+    } else {
+      var user = currentUser(), client = getClient();
+      if (!configured() || !user) { fitDay = null; return; }
+      var res = await fetchAllRows(function () { return client.from("review_logs").select("card_id, rating, state, reviewed_at, client_review_id").eq("user_id", user.id); });
+      if (res.error) { fitDay = null; return; }
+      var synced = {};
+      logs = res.data.map(function (r) {
+        if (r.client_review_id) synced[r.client_review_id] = true;
+        return { card: r.card_id, rating: r.rating, state: r.state, ts: Date.parse(r.reviewed_at) };
+      });
+      (c.logsOutbox || []).forEach(function (e) {
+        if (!synced[e.clientReviewId]) logs.push({ card: e.cardId, rating: e.logFields.rating, state: e.logFields.state, ts: Date.parse(e.logFields.review) });
+      });
+    }
+    if (getCache() !== c) return; // signed in or out meanwhile
+    var fit = sched.fitFirstStabilities(logs);
+    if (JSON.stringify(fit) === JSON.stringify(c.settings.fsrs_own_s0 || null)) return;
+    await saveFsrsSettings({ fsrs_own_s0: fit });
   }
   // Line twins up (see scheduling lineUpTwins), saving and pushing what
   // changed. Signed in, only once the account's cards are loaded: lining up
@@ -1586,6 +1624,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
 
   return {
+    refitFirstStabilities: refitFirstStabilities,
     configured: configured, getClient: getClient, currentUser: currentUser,
     signUp: signUp, signIn: signIn, signOut: signOut, initAuth: initAuth,
     resetPassword: resetPassword, updatePassword: updatePassword, clearPasswordRecovery: clearPasswordRecovery,

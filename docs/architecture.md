@@ -99,7 +99,8 @@ flowchart LR
 - The schema is [`supabase/schema.sql`](../supabase/schema.sql) — eight tables
   (`flashcards`, `review_logs`, `flashcard_settings`, `kana_cards`,
   `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
-  `flashcard_settings` also holds the FSRS knobs, the streak counters,
+  `flashcard_settings` also holds the FSRS knobs (with `fsrs_fit_own` and
+  `fsrs_own_s0`, Fit to my reviews), the streak counters,
   `kana_prefs` (the Kana picker), `kana_fsrs` (the Kana trainer's separate FSRS
   knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blob columns are gone (dropped 2026-12): those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
@@ -238,6 +239,22 @@ flowchart LR
   still reads everything. `studyScope()` drops a choice with nothing left in
   study, so a stale id reads as every table. The pick comes from
   Customise's table sheet, multi-select (`customize.openTablesSheet`).
+- **Fit to my reviews** (`scheduling.fitFirstStabilities`): fsrs-rs's
+  FSRS-6 initialisation step (`parameter_initialization.rs`, outlier
+  buckets from `dataset.rs`) ported line for line, fitting `w[0..3]` -- a
+  new card's first stability after Again / Hard / Good / Easy -- from each
+  card's first review 0.5+ days after the one before; `w[4..20]` stay
+  ts-fsrs's defaults (6.0.1 ships no optimizer). It returns null (the
+  defaults) under fsrs-rs's 8 long-term reviews or raume's own
+  `FIT_MIN_CARDS` (150 cards with such a review; below that a simulated
+  learner's fit spread from half to nearly four times the truth).
+  `dataOps.refitFirstStabilities` reruns it once a day per device from all
+  of `review_logs` (`fetchAllRows`) plus the outbox, or the guest
+  `reviewLogs` entries that carry `cardId` and `state`, and saves a changed
+  fit as the synced setting `fsrs_own_s0`; `fsrs_fit_own` (Settings › Word
+  cards) switches it off. `getScheduler` uses the fit only for word cards;
+  kana keep the defaults. Only a card's first rating reads `w[0..3]`, so
+  existing cards and their history are untouched.
 - **One direction of a word a day** (`scheduling.holdSiblings`, as Anki
   buries siblings). `readyToStudy` and `introducible` leave out a word's
   review and new cards once any of its cards is in today's tracker
@@ -736,7 +753,8 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   700-word table's ids in one URL was refused.
 - **Settings** (`pendingSettings` in the flashcards cache: column -> value)
   -- every `flashcard_settings` write that has to land: the study settings,
-  directions, the streak, `paused_tables`, `kana_prefs`, `kana_fsrs`.
+  directions, the streak, `paused_tables`, `kana_prefs`, `kana_fsrs`, the
+  Fit to my reviews switch and fit.
   `pushSettings()` queues then tries; `syncSettings()` upserts the whole
   queue and clears only what landed (and wasn't changed again meanwhile). A
   batch the server rejects (a column an older schema lacks) is retried one

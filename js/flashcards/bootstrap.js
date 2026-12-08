@@ -355,6 +355,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     // (signed in, once the account's cards are here).
     if (isGuestMode() || initialSyncDone) {
       dataOps.lineUpTwins();
+      // Fit to my reviews: once a day, in the background.
+      dataOps.refitFirstStabilities().catch(function (e) { console.warn("Flashcards: couldn't refit the first stabilities", e); });
       // Words and tables paused before Pause was retired: back in review once.
       if (!store.getCache().pauseRetired) dataOps.rejoinPaused().then(function (n) { if (n) { invalidateInsights(); render(); } });
     }

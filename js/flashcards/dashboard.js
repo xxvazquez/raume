@@ -2108,6 +2108,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // was wrong (rating "Again" or a failed check both count as a miss).
       c.reviewLogs.push({
         date: localDateStr(now), ts: now.getTime(), vocabId: card.vocabId,
+        // The card and its state before the review, for Fit to my reviews.
+        cardId: cardId, state: base.state,
         rating: ratingNum, wrong: ratingNum === 1 || session.correct === false,
         ms: session.correct === true && session.answerMs != null ? session.answerMs : undefined
       });

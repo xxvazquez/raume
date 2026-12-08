@@ -16,13 +16,166 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   var RATING_NAMES = store.RATING_NAMES;
   var vidx = window.RaumeStudy.flashcards.vocabIndex;
 
+  // Word cards run on FSRS-6's default weights, except the first four --
+  // a new card's first stability after Again / Hard / Good / Easy -- when
+  // Fit to my reviews is on and a fit exists (fitFirstStabilities below).
+  // Kana settings have neither, so kana stay on the defaults.
   function getScheduler(settings) {
-    var params = window.FSRS.generatorParameters({
+    var opts = {
       request_retention: settings.fsrs_request_retention,
       maximum_interval: settings.fsrs_maximum_interval,
       enable_fuzz: settings.fsrs_enable_fuzz
+    };
+    var own = settings.fsrs_fit_own !== false && cleanFirstStabilities(settings.fsrs_own_s0);
+    if (own) opts.w = own.concat(DEFAULT_W.slice(4));
+    return window.FSRS.fsrs(window.FSRS.generatorParameters(opts));
+  }
+
+  // -----------------------------------------------------------------------
+  // Fit to my reviews: the first stage of the official FSRS-6 optimizer
+  // (fsrs-rs parameter_initialization.rs, "pretrain"), ported line for line.
+  // It fits only how long a new card lasts after its first answer -- w[0..3]
+  // -- from each card's first review a day or more later; the other 17
+  // weights need the full optimizer and stay the defaults. With little
+  // history the official rules keep it at the defaults: fewer than 8
+  // long-term reviews, or no first-review bucket left once the sparse ones
+  // are dropped, gives null (defaults). Each fitted value is also pulled
+  // towards its default (an |s - default| / 16 prior), so it moves away only
+  // as far as the reviews say.
+  // -----------------------------------------------------------------------
+  var DEFAULT_W = window.FSRS.default_w.slice();
+  var S_MIN = 0.001, INIT_S_MAX = 100; // ts-fsrs's bounds for w[0..3]
+  // raume's own guard, on top of fsrs-rs's 8 reviews: a fit is used only
+  // once 150 cards have had their first review a day or more later. Fitted
+  // from simulated learners, 50 such cards put a Good start anywhere from
+  // half to almost four times its true value (10th-90th percentile); from
+  // 150, within about 1.7 times. Fewer: the defaults.
+  var FIT_MIN_CARDS = 150;
+  function cleanFirstStabilities(v) {
+    if (!Array.isArray(v) || v.length !== 4 || !v.every(function (x) { return typeof x === "number" && isFinite(x); })) return null;
+    return v.map(function (x) { return Math.min(INIT_S_MAX, Math.max(S_MIN, x)); });
+  }
+  // FSRS-6's forgetting-curve slope and curvature in s (fsrs-rs
+  // loss_derivatives), the default decay w[20].
+  function lossDerivatives(data, s) {
+    var decay = DEFAULT_W[20], factor = Math.pow(0.9, -1 / decay) - 1, slope = 0, curvature = 0;
+    data.forEach(function (d) {
+      var c = d.t * factor, p = Math.pow(1 + c / s, -decay), b = decay * c / (s * (s + c)), a = (p - d.y) / (1 - p);
+      slope += d.n * a * b;
+      curvature += d.n * ((1 - d.y) * p * Math.pow(b / (1 - p), 2) - a * b * (1 / s + 1 / (s + c)));
     });
-    return window.FSRS.fsrs(params);
+    return [slope, curvature];
+  }
+  // Minimises the log loss + |s - default| / 16 on [S_MIN, INIT_S_MAX]:
+  // Newton steps kept inside a shrinking bracket (fsrs-rs initial_stability).
+  function initialStability(data, def) {
+    var slope0 = lossDerivatives(data, def)[0];
+    if (Math.abs(slope0) <= 1 / 16) return def;
+    var low = slope0 > 0 ? S_MIN : def, high = slope0 > 0 ? def : INIT_S_MAX, prior = slope0 > 0 ? -1 / 16 : 1 / 16;
+    var edge = slope0 > 0 ? low : high, edgeSlope = lossDerivatives(data, edge)[0] + prior;
+    if ((slope0 > 0 && edgeSlope >= 0) || (slope0 < 0 && edgeSlope <= 0)) return edge;
+    var s = def, f32 = Math.fround;
+    for (var i = 0; i < 80; i++) {
+      var dv = lossDerivatives(data, s), sl = dv[0] + prior;
+      if (sl > 0) high = s; else low = s;
+      if (f32(low) === f32(high)) break;
+      var newton = s - sl / dv[1];
+      var next = dv[1] > 0 && newton > low && newton < high ? newton : (low + high) / 2;
+      if (f32(next) === f32(s)) return next;
+      s = next;
+    }
+    return (low + high) / 2;
+  }
+  // Fills the ratings with no data from the ones that have some, and keeps
+  // Again <= Hard <= Good <= Easy (fsrs-rs smooth_and_fill).
+  function smoothAndFill(st, count) {
+    var changed = true;
+    while (changed) {
+      changed = false;
+      [[1, 2], [2, 3], [3, 4], [1, 3], [2, 4], [1, 4]].forEach(function (pr) {
+        var a = pr[0], b = pr[1];
+        if (st[a] != null && st[b] != null && st[a] > st[b]) {
+          if (count[a] > count[b]) st[b] = st[a]; else st[a] = st[b];
+          changed = true;
+        }
+      });
+    }
+    var w1 = 0.41, w2 = 0.54, r = [null, st[1], st[2], st[3], st[4]], has = [1, 2, 3, 4].filter(function (k) { return r[k] != null; });
+    var pw = Math.pow, k1 = w1 / (w1 + w2 - w1 * w2), k2 = w2 / (w1 + w2 - w1 * w2);
+    if (has.length === 1) {
+      var f = r[has[0]] / DEFAULT_W[has[0] - 1];
+      r = [null].concat(DEFAULT_W.slice(0, 4).map(function (x) { return x * f; }).sort(function (x, y) { return x - y; }));
+    } else if (has.length === 2) {
+      var key = has.join("");
+      if (key === "34") { r[2] = pw(r[3], 1 / (1 - w2)) * pw(r[4], 1 - 1 / (1 - w2)); r[1] = pw(r[2], 1 / w1) * pw(r[3], 1 - 1 / w1); }
+      else if (key === "24") { r[3] = pw(r[2], 1 - w2) * pw(r[4], w2); r[1] = pw(r[2], 1 / w1) * pw(r[3], 1 - 1 / w1); }
+      else if (key === "23") { r[4] = pw(r[2], 1 - 1 / w2) * pw(r[3], 1 / w2); r[1] = pw(r[2], 1 / w1) * pw(r[3], 1 - 1 / w1); }
+      else if (key === "14") { r[2] = pw(r[1], k1) * pw(r[4], 1 - k1); r[3] = pw(r[1], 1 - k2) * pw(r[4], k2); }
+      else if (key === "13") { r[2] = pw(r[1], w1) * pw(r[3], 1 - w1); r[4] = pw(r[2], 1 - 1 / w2) * pw(r[3], 1 / w2); }
+      else if (key === "12") { r[3] = pw(r[1], 1 - 1 / (1 - w1)) * pw(r[2], 1 / (1 - w1)); r[4] = pw(r[2], 1 - 1 / w2) * pw(r[3], 1 / w2); }
+    } else if (has.length === 3) {
+      if (r[1] == null) r[1] = pw(r[2], 1 / w1) * pw(r[3], 1 - 1 / w1);
+      else if (r[2] == null) r[2] = pw(r[1], w1) * pw(r[3], 1 - w1);
+      else if (r[3] == null) r[3] = pw(r[2], 1 - w2) * pw(r[4], w2);
+      else r[4] = pw(r[2], 1 - 1 / w2) * pw(r[3], 1 / w2);
+    }
+    return r.slice(1).map(function (x) { return Math.round(Math.min(INIT_S_MAX, Math.max(S_MIN, x)) * 10000) / 10000; });
+  }
+  // `logs`: every review I've logged, { card, rating, state, ts } (state is
+  // the card's before the review). A card counts from its first review as
+  // new; one whose history starts later is left out. Returns the four first
+  // stabilities in days, or null for "not enough history: the defaults".
+  function fitFirstStabilities(logs) {
+    var byCard = {}, DAY = 86400000;
+    logs.forEach(function (l) { if (l && l.card && l.rating >= 1 && l.rating <= 4 && isFinite(l.ts)) (byCard[l.card] = byCard[l.card] || []).push(l); });
+    var firsts = [], longTerm = [];   // longTerm: every review a day or more after the one before
+    Object.keys(byCard).forEach(function (id) {
+      var h = byCard[id].sort(function (a, b) { return a.ts - b.ts; });
+      if (h[0].state !== 0) return;
+      var first = null;
+      for (var i = 1; i < h.length; i++) {
+        var dt = (h[i].ts - h[i - 1].ts) / DAY;
+        if (dt < 0.5) continue;
+        if (!first) first = { card: id, rating: h[0].rating, t: Math.max(1, Math.round(dt)), recalled: h[i].rating > 1 };
+        longTerm.push({ card: id, passed: h[i].rating > 1 });
+      }
+      if (first) firsts.push(first);
+    });
+    // Sparse and very long first intervals are dropped (fsrs-rs
+    // outlier_bucket_decisions): per first answer, the least-used interval
+    // buckets until about 20 reviews (or 5%) are gone, then any bucket under
+    // 6 reviews or past 100 days (365 after Easy).
+    var buckets = {}, totals = {}, removedN = {}, dropped = {};
+    firsts.forEach(function (f) {
+      var k = f.rating + "|" + f.t;
+      (buckets[k] = buckets[k] || { rating: f.rating, t: f.t, n: 0 }).n++;
+      totals[f.rating] = (totals[f.rating] || 0) + 1;
+    });
+    Object.keys(buckets).map(function (k) { return buckets[k]; })
+      .sort(function (a, b) { return a.rating - b.rating || a.n - b.n || a.t - b.t; })
+      .forEach(function (b) {
+        var r = b.rating, drop;
+        if ((removedN[r] || 0) + b.n < Math.max(20, Math.floor(totals[r] / 20))) { removedN[r] = (removedN[r] || 0) + b.n; drop = true; }
+        else drop = b.n < 6 || b.t > (r !== 4 ? 100 : 365);
+        if (drop) dropped[r + "|" + b.t] = true;
+      });
+    var out = {}, kept = firsts.filter(function (f) { var d = dropped[f.rating + "|" + f.t]; if (d) out[f.card] = true; return !d; });
+    var items = longTerm.filter(function (l) { return !out[l.card]; });
+    if (items.length < 8 || kept.length < FIT_MIN_CARDS) return null;
+    var avg = items.filter(function (l) { return l.passed; }).length / items.length;
+    var groups = {}, count = {}, st = {};
+    kept.forEach(function (f) {
+      var g = groups[f.rating] = groups[f.rating] || {};
+      var d = g[f.t] = g[f.t] || { t: f.t, ok: 0, n: 0 };
+      d.n++; if (f.recalled) d.ok++;
+      count[f.rating] = (count[f.rating] || 0) + 1;
+    });
+    Object.keys(groups).forEach(function (r) {
+      // Laplace smoothing towards my average recall, as fsrs-rs does.
+      var data = Object.keys(groups[r]).map(function (t) { var d = groups[r][t]; return { t: d.t, n: d.n, y: (d.ok + avg) / (d.n + 1) }; });
+      st[r] = initialStability(data, DEFAULT_W[r - 1]);
+    });
+    return smoothAndFill(st, count);
   }
 
   function formatInterval(now, due) {
@@ -548,7 +701,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
 
   return {
-    getScheduler: getScheduler, previewRatings: previewRatings, applyRating: applyRating,
+    getScheduler: getScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards, leechWords: leechWords,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,

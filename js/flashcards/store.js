@@ -226,6 +226,10 @@ window.RaumeStudy.flashcards.store = (function () {
     return {
       fsrs_request_retention: 0.9, fsrs_maximum_interval: 36500, fsrs_enable_fuzz: true,
       queue_new_cards_per_day: 20, schema_version: 1,
+      // Fit to my reviews (scheduling getScheduler): on unless switched
+      // off; fsrs_own_s0 is the fit itself, four first stabilities in days,
+      // null until there's enough history.
+      fsrs_fit_own: true, fsrs_own_s0: null,
       current_streak: 0, longest_streak: 0, last_study_date: null,
       // Which directions actually get studied -- not an FSRS setting, and
       // independent of which cards exist: turning a direction off just

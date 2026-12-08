@@ -337,6 +337,11 @@ join my flashcards; **Hide row** keeps one out.
 
 - Real **FSRS-6** scheduling via
   [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
+- **Fit to my reviews** (Settings › Word cards, on by default): once 150
+  words have had a review a day or more after they were new, how long a new
+  word lasts after its first answer is fitted to my own reviews, refitted
+  daily (FSRS's own first optimizer step). Until then, or off, FSRS's
+  defaults; the rest of the schedule always is.
 - Up to six cards per word, each named for what I see and what I answer:
 
   | How I answer    | Cards                                                                     |
@@ -483,7 +488,7 @@ Customise open the same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions), **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (retention, max interval, fuzz, **Fit to my reviews**) and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
