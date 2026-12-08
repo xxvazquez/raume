@@ -304,7 +304,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     // The wrap-up's tiles: each kana once, missed when any of its cards was.
     if (!(unit.item.id in session.missed)) { session.words.push(unit.item); session.missed[unit.item.id] = false; }
     if (session.correct !== true) session.missed[unit.item.id] = true;
-    if (ratingName === "Again" && sched.isReady(card, now)) sched.requeueMissed(session.queue, session.index, unit);
+    if (sched.backInSession(card, now)) sched.requeueMissed(session.queue, session.index, unit);
     session.index++;
     session.checked = false;
     session.correct = null;

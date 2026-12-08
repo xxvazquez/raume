@@ -5136,6 +5136,17 @@ async function main() {
       && sched.isReady({ state: 3, due: new Date(morning.getTime() + 10 * 60000).toISOString() }, morning)
       && !sched.isReady({ state: 0, due: morning.toISOString() }, evening);
   })());
+  check("a new card rated Good stays in the session until it leaves its learning step -- the second Good sends it off for days", (() => {
+    const sched = window.RaumeStudy.flashcards.scheduling, store = window.RaumeStudy.flashcards.store;
+    const scheduler = sched.getScheduler(store.getCache().settings), now = new Date();
+    const blank = { state: 0, due: now.toISOString(), stability: 0, difficulty: 0, elapsed_days: 0,
+      scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+    const once = sched.applyRating(scheduler, blank, now, "Good").card;
+    const later = new Date(now.getTime() + 60000);
+    const twice = sched.applyRating(scheduler, once, later, "Good").card;
+    return sched.backInSession(once, now) && !sched.backInSession(twice, later)
+      && !sched.backInSession({ state: 2, due: now.toISOString() }, now);
+  })());
   check("rating advances in place -- the answer field survives to the next card, ratings + lock cleared", () =>
     document.getElementById("fcAnswerInput") === answerInput
     && document.querySelectorAll(".fc-rating-btn").length === 0
@@ -5261,7 +5272,8 @@ async function main() {
       document.querySelectorAll(".fc-rating-btn").length === 4 && dyn.querySelector(".fc-stage-expected").textContent === "みず"
       && /Written · 1 miss/.test(dyn.textContent) && !!dyn.querySelector(".fc-verdict-badge-almost")
       && /水/.test(dyn.querySelector(".fc-stage-meaning").textContent) && host.hidden);
-    document.querySelector('.fc-rating-btn[data-rating="good"]').click();
+    // Easy: a new card rated Good stays for its learning step's second look.
+    document.querySelector('.fc-rating-btn[data-rating="easy"]').click();
     check("rating it finishes the review like any card", !!document.querySelector(".fc-session-done") && Object.values(c.cards).find(x => x.vocabId === "v0015" && x.direction === "en-wr").reps === 1);
     document.getElementById("fcBackToDashboard").click();
     go.click();

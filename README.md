@@ -385,8 +385,9 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
   Japanese word opens it.
 - After a wrong answer, **Again / Hard** come first; Good / Easy are dimmed
   but still one tap away for a typo.
-- **Again** brings the card back a few cards later in the same session (Kana
-  too).
+- **Again** brings the card back a few cards later in the same session, and
+  so does a new card's first **Good**: it's met twice before it leaves for
+  days (Kana too).
 - The navigation hides during a session.
 - The wrap-up leads with the score ("7 / 9 words right") and a bar of one
   segment per word, then time, streak and words mastered, then each word as a

@@ -375,11 +375,17 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function readyToStudy(now) {
     return scopedCards().filter(function (card) { return isReady(card, now); });
   }
-  // A card rated Again comes back later in the same session, as its
-  // learning step intends, rather than waiting for the next one: a few
-  // cards on, so it isn't the very next prompt (or at the end, in a short
-  // queue).
+  // A card still on a learning step after its rating (Again, or Good on a
+  // new card's first step) comes back later in the same session, as the
+  // step intends, rather than waiting for the next one: a few cards on, so
+  // it isn't the very next prompt (or at the end, in a short queue). Only
+  // requeueing Again left a new word rated Good parked on its 10-minute
+  // step; it never graduated, came back at the head of every later session
+  // and was forgotten by then, so the same few words filled each session.
   var REQUEUE_GAP = 4;
+  function backInSession(card, now) {
+    return !!card && (card.state === 1 || card.state === 3) && isReady(card, now);
+  }
   function requeueMissed(queue, index, item) {
     queue.splice(Math.min(index + 1 + REQUEUE_GAP, queue.length), 0, item);
   }
@@ -501,7 +507,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     masteredVocab: masteredVocab, introducible: introducible,
     onePerWord: onePerWord, mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
-    endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed,
+    endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
     readyToStudy: readyToStudy, buildQueue: buildQueue, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
     mergeToday: mergeToday
