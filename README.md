@@ -301,7 +301,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | **Rarely the same**     | A question comes back only after the whole bank has gone round (76 days), and every device gets the same ones on the same day |
 | **What I write**        | Known words get their readings (さむい finds 寒い), particles after a known noun turn blue, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare, dotted underline |
 | **Tap a sentence**      | Romaji and English, then **Check** (a beginner's two commonest slips, ✕ / ✓: さむいでした → さむかったです), **Words** (dictionary form and what happened to it), **Particles** and **Grammar**. **Edit** changes the Japanese and adds my English, keeping every piece I didn't touch |
-| **Words in this entry** | Folded at the foot: each word with New / In Practice; **Add N new words to Practice** queues the new ones |
+| **Words in this entry** | Folded at the foot: each word with New / In Practice |
 | **Past days**           | Under today, by month: the date and the first sentence. Each opens as a pushed screen (‹ Journal), each answer under its question, and can still be changed |
 | **Saved as written**    | A sentence keeps its own Japanese, English, word notes and question, so an old entry never changes under me |
 | **Print**               | ⋯ › **Print…** on today or a past day: **From** and **To** pick the day on screen or a run of days, printed on A4 like a written note — each day's date, its questions and what I wrote under them |

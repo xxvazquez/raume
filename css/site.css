@@ -1912,9 +1912,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-word-en { flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st { margin-left: auto; font-size: var(--fs-small); color: var(--muted); }
 .jr-word-st.jr-new { color: var(--tint); font-weight: 500; }
-.jr-add-card { margin-top: var(--list-gap); }
-.jr-flash { margin: 10px 16px 0; text-align: center; font-size: var(--fs-small); color: var(--muted); }
-.jr-flash[hidden] { display: none; }
 /* Past days: the notes list's rows, the first sentence under the date. */
 .jr-history { margin-top: 36px; }
 .jr-count { margin: 0 16px; font-size: var(--fs-small); color: var(--muted); }

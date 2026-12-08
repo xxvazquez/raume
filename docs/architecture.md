@@ -214,7 +214,7 @@ flowchart LR
   `studyableCards()` skips them (queue, stats, leeches, the Dashboard) and the
   puzzle and game pools leave them out. The cards themselves are untouched, so
   **Show all** brings a word back exactly where it was. `views.addWords`
-  (a note's or the Journal's Practice) skips a hidden word too. Hiding a whole table
+  (a note's Add words to Practice) skips a hidden word too. Hiding a whole table
   (`hidden` in table customisations) is only about browsing; its words stay
   in study.
 - **Pause, retired (2026-12).** Words paused one by one (`active: false`) and

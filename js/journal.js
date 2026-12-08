@@ -19,7 +19,7 @@
 // format), its English and the word notes it was explained with. Nothing is
 // read again from the tables later, so an old entry reads exactly as it did
 // even after a table row changes. A word's vocab id is only a link (Words
-// in this entry, Add to Practice).
+// in this entry).
 //
 // Storage: this device first (localStorage, one record per day, per
 // account or the guest), so writing works offline. Signed in, each changed
@@ -1138,7 +1138,6 @@ window.RaumeStudy.journal = (function () {
   function wordsHtml(d) {
     var words = entryWords(d);
     if (!words.length) return "";
-    var fresh = words.filter(function (p) { return wordState(p.id) === "none"; });
     return '<section class="jr-words">' +
       '<button type="button" class="jr-words-head" aria-expanded="' + wordsOpen + '" aria-controls="jrWordsList">' +
       '<span class="jr-words-title">Words in this entry</span><span class="jr-words-count">' + words.length + "</span>" + chevron() + "</button>" +
@@ -1147,10 +1146,7 @@ window.RaumeStudy.journal = (function () {
         return '<li class="jr-word"><span class="jr-word-jp" lang="ja">' + jpHtml(p.base || p.jp) + "</span>" +
           '<span class="jr-word-en">' + esc(meaningOf({ english: p.en })) + "</span>" +
           '<span class="jr-word-st' + (st === "none" ? " jr-new" : "") + '">' + esc(STATE_LABEL[st] || "") + "</span></li>";
-      }).join("") + "</ul>" +
-      // The list's action: an action row in its own card, as every list's is.
-      (fresh.length ? '<div class="set-card-actions jr-add-card"><button type="button" class="set-row set-action" data-add-words><span>Add ' + fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " to Practice</span></button></div>" : "") +
-      '<p class="jr-flash" role="status" hidden></p></div></section>';
+      }).join("") + "</ul></div></section>";
   }
   function entryHtml(d) {
     var reading = d.s.map(function (s) { return readingOf(s.jp); }).join("");
@@ -1582,23 +1578,8 @@ window.RaumeStudy.journal = (function () {
         if (list) list.hidden = !wordsOpen;
         return;
       }
-      if ((el = t.closest("[data-add-words]"))) { addWords(el); return; }
     });
   }
-  function addWords(btn) {
-    var fresh = entryWords(dayOf(shownDay)).map(function (p) { return p.id; }).filter(function (id) { return wordState(id) === "none"; });
-    var line = hostEl.querySelector(".jr-flash");
-    btn.disabled = true;
-    Promise.resolve(fc.addWords ? fc.addWords(fresh) : 0).then(function (n) {
-      refresh();
-      var l = hostEl.querySelector(".jr-flash");
-      if (l) { l.hidden = false; l.textContent = n ? "Added " + n + " word" + (n === 1 ? "" : "s") + " to Practice. They come up in Study now." : "Couldn’t add them here."; }
-    }, function (err) {
-      btn.disabled = false;
-      if (line) { line.hidden = false; line.textContent = "Couldn’t add the words — " + ((err && err.message) || "check the connection."); }
-    });
-  }
-
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function () { book = null; bookKey = null; if (isShown()) refresh(); sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); });
   }
