@@ -1148,7 +1148,8 @@ window.RaumeStudy.journal = (function () {
           '<span class="jr-word-en">' + esc(meaningOf({ english: p.en })) + "</span>" +
           '<span class="jr-word-st' + (st === "none" ? " jr-new" : "") + '">' + esc(STATE_LABEL[st] || "") + "</span></li>";
       }).join("") + "</ul>" +
-      (fresh.length ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block jr-add-words" data-add-words>Add ' + fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " to Practice</button>" : "") +
+      // The list's action: an action row in its own card, as every list's is.
+      (fresh.length ? '<div class="set-card-actions jr-add-card"><button type="button" class="set-row set-action" data-add-words><span>Add ' + fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " to Practice</span></button></div>" : "") +
       '<p class="jr-flash" role="status" hidden></p></div></section>';
   }
   function entryHtml(d) {
