@@ -344,6 +344,13 @@ async function main() {
     })());
     touch("touchstart", 0);
     touch("touchmove", 80);
+    touch("touchcancel", null);
+    check("a pull the system cancels (touchcancel) snaps back, no refresh triggered", (() => {
+      const bar = document.querySelector(".pull-refresh");
+      return bar.className === "pull-refresh" && bar.textContent === "";
+    })());
+    touch("touchstart", 0);
+    touch("touchmove", 80);
     check("pulling past the threshold switches it to 'ready to release'", (() => {
       const bar = document.querySelector(".pull-refresh");
       return bar.classList.contains("pull-refresh-ready") && /release to refresh/i.test(bar.textContent);
@@ -4191,6 +4198,17 @@ async function main() {
     delete older.data.knownKanji; delete older.data.puzzleRuns;
     backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(older)).backup);
     check("...and a backup from before them leaves the device's own untouched", fakeMem["raume-kanji-known"] === "KEEP");
+    const withPrefs = JSON.parse(JSON.stringify(builtBackup));
+    withPrefs.data.prefs = { "raume-hidden-words": '{"v0001":1}', "raume-answer-kana": 5, "not-a-pref": "x" };
+    fakeMem["raume-jlpt-filter"] = "5"; fakeMem["raume-answer-kana"] = "1";
+    backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(withPrefs)).backup);
+    check("a backup carries the synced preferences (hidden words): its own written as they are, the rest cleared, junk ignored",
+      "raume-hidden-words" in builtBackup.data.prefs && fakeMem["raume-hidden-words"] === '{"v0001":1}'
+      && fakeMem["raume-jlpt-filter"] === undefined && fakeMem["raume-answer-kana"] === undefined && fakeMem["not-a-pref"] === undefined);
+    fakeMem["raume-jlpt-filter"] = "4";
+    delete older.data.prefs;
+    backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(older)).backup);
+    check("...and a backup from before them leaves the device's preferences alone", fakeMem["raume-jlpt-filter"] === "4");
   } finally {
     if (realStorage) Object.defineProperty(window, "localStorage", realStorage); else delete window.localStorage;
   }

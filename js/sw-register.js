@@ -1,9 +1,7 @@
-// Registers the service worker for offline support, self-updating and PWA
-// installability on Android/Chrome (and, at the bottom, asks for persistent storage).
-// Split out from app.js so the main app logic stays untouched by this. iOS Safari ignores service-worker-based install
-// prompts but still benefits from the offline caching once a page is
-// visited, and "Add to Home Screen" there is driven by the manifest +
-// apple-touch-icon/meta tags in index.html instead.
+// Registers the service worker (offline support and self-updating) and, at
+// the bottom, asks for persistent storage. The home-screen install itself is
+// driven by the manifest + apple-touch-icon/meta tags in index.html; the
+// worker makes that installed app open offline.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').then(watchForUpdates).catch(function () {

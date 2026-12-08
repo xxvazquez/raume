@@ -156,7 +156,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Every first-party asset (including both fonts) is same-origin and
+  // Every first-party asset (the font included) is same-origin and
   // precached above; the only cross-origin traffic left is the Supabase API
   // calls the account-sync path makes, which have to go straight to the
   // network regardless.

@@ -107,6 +107,13 @@ window.RaumeStudy = window.RaumeStudy || {};
     startY = null;
   }
 
+  // iOS cancels a touch when the system takes it over (a notification, the
+  // home gesture, a call): that's never a release, so the bar just goes away.
+  function onTouchCancel() {
+    if (state === "pulling" || state === "ready") setState("idle");
+    startY = null;
+  }
+
   function runRefresh() {
     setState("busy", "Refreshing…");
     // Best-effort: forces the browser to re-check sw.js right now instead of
@@ -125,4 +132,5 @@ window.RaumeStudy = window.RaumeStudy || {};
   document.addEventListener("touchstart", onTouchStart, { passive: true });
   document.addEventListener("touchmove", onTouchMove, { passive: false });
   document.addEventListener("touchend", onTouchEnd, { passive: true });
+  document.addEventListener("touchcancel", onTouchCancel, { passive: true });
 })();
