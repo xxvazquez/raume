@@ -1685,6 +1685,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **Row 3, one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
   stat figure), "Longest run: 15 days", this week as seven day squares
+  across the half in seven even columns, the bars' day columns,
   (practised filled orange, today outlined until practised, the rest the
   bar track), "24 of the last 30 days practised"; "Counts every table"
   trailing its title (`.fc-viz-title-note`) while tables are chosen. Right, "Words practised each

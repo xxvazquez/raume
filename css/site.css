@@ -7352,7 +7352,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home-figure { margin: 2px 0 0; display: flex; align-items: baseline; gap: 6px; }
 .fc-home-unit { color: var(--ink); font-size: var(--fs-subhead); }
 .fc-home-week, .fc-home-letters, .fc-home-legend, .fc-home-grid { list-style: none; margin: 0; padding: 0; }
-.fc-home-week { display: flex; gap: var(--day-gap); margin: 6px 0 4px; }
+/* The week spans its half in seven even columns, a square centred in
+   each, so its days line up with the bars' days under them. */
+.fc-home-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 6px 0 4px; }
 .fc-home-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* One day square, wherever a day is drawn: never stretched to a column. */
 .fc-home-sq, .fc-home-cell { box-sizing: border-box; display: block; flex: none; width: var(--day-sq); height: var(--day-sq); border-radius: var(--day-radius); background: var(--bar-track); }
