@@ -112,6 +112,12 @@ window.RaumeStudy.bugReports = (function () {
       else if (tab) parts.push(tab.textContent.trim());
       var game = document.querySelector("#flashcardsPage .fc-tabpanel:not([hidden]) .fc-xw-title-text");
       if (game) parts.push(game.textContent.trim());
+    } else if (page === "notes") {
+      // The Journal, or the note I have open.
+      var notesHost = document.querySelector(".notes-titlebar") && document.querySelector(".notes-titlebar").parentElement;
+      var note = notesHost && notesHost.querySelector(".fc-titlebar-pushed h1");
+      if (notesHost && notesHost.classList.contains("journal-on")) parts.push("Journal");
+      if (note && note.textContent.trim() !== parts[parts.length - 1]) parts.push(note.textContent.trim());
     }
     return parts.filter(Boolean).join(" › ");
   }
