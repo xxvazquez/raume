@@ -301,7 +301,7 @@ own saves are the exception, below).
   changed drops its stale text. Offline, the list comes from this copy.
   Signing out (or switching account) deletes the previous account's records.
 - **Lesson notes** — a file with `<meta name="raume-note">` and an
-  `article.rn` (made by `scripts/note_kit.py`) is drawn into the page itself
+  `article.rn` (the older lesson notes, made by a script now retired) is drawn into the page itself
   after an allowlist pass: text markup, ruby and simple SVG shapes only, and
   only `class`, `lang`, `data-tile` (a known tile hue), ARIA labels and SVG
   geometry and paint attributes (fill, stroke… with plain values only, never
@@ -370,8 +370,8 @@ own saves are the exception, below).
   goes through the editor's allowlist as it is. The result passes
   `noteEditor.cleanHtml` before it's saved.
 - **Lesson notes are no longer made.** New class notes are written in the
-  app; `scripts/note_kit.py` (which built `article.rn` notes from
-  `private-notes/*.py`) is kept only for the files already there.
+  app; the script that built `article.rn` notes is gone, and the ones
+  already saved still render.
 
 ### Journal
 
@@ -869,9 +869,9 @@ favicon.png             48px favicon (index.html links this, not the master icon
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
 brand/                  the raume logo kit, not served: logo.png (the master app icon, the mark on
                         white; source of the favicon + icons), every lockup and size in light/ and dark/
-scripts/                vocab validator, id + icon + audio generators, smoke + SW tests,
-                        note_kit.py (builds lesson notes for the Notes page)
-private-notes/          gitignored: my own lesson files and the notes they build
+scripts/                vocab validator, import checker, id + icon + launch-image + audio
+                        generators, the deploy's CSS-comment strip + asset stamping, smoke + SW tests
+private-notes/          gitignored: my own class files
 ```
 
 ## Pronunciation audio
