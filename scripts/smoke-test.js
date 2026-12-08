@@ -4219,6 +4219,17 @@ async function main() {
     delete older.data.knownKanji; delete older.data.puzzleRuns;
     backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(older)).backup);
     check("...and a backup from before them leaves the device's own untouched", fakeMem["raume-kanji-known"] === "KEEP");
+    const withPrefs = JSON.parse(JSON.stringify(builtBackup));
+    withPrefs.data.prefs = { "raume-hidden-words": '{"v0001":1}', "raume-answer-kana": 5, "not-a-pref": "x" };
+    fakeMem["raume-jlpt-filter"] = "5"; fakeMem["raume-answer-kana"] = "1";
+    backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(withPrefs)).backup);
+    check("a backup carries the synced preferences (hidden words): its own written as they are, the rest cleared, junk ignored",
+      "raume-hidden-words" in builtBackup.data.prefs && fakeMem["raume-hidden-words"] === '{"v0001":1}'
+      && fakeMem["raume-jlpt-filter"] === undefined && fakeMem["raume-answer-kana"] === undefined && fakeMem["not-a-pref"] === undefined);
+    fakeMem["raume-jlpt-filter"] = "4";
+    delete older.data.prefs;
+    backupApi.applyBackup(backupApi.parseBackup(JSON.stringify(older)).backup);
+    check("...and a backup from before them leaves the device's preferences alone", fakeMem["raume-jlpt-filter"] === "4");
   } finally {
     if (realStorage) Object.defineProperty(window, "localStorage", realStorage); else delete window.localStorage;
   }
