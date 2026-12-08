@@ -295,7 +295,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       table.rows.forEach(function (row) {
         if (!row.id) return;
         var entry = { vocabId: row.id, category: table.category || "", tableTitle: table.title, tableId: table.id, jlpt: Number(row.jlpt) || 0 };
-        var jpHtmlFn = window.RaumeStudy.vocab.jpSegmentsHtml || function () { return ""; };
+        // Furigana set as the tables set it: consecutive kanji share one
+        // reading (音楽 under おんがく, never 音 楽 prised apart).
+        var jpHtmlFn = window.RaumeStudy.vocab.jpGroupedHtml ? function (segs) { return window.RaumeStudy.vocab.jpGroupedHtml(segs, { plain: true }); }
+          : window.RaumeStudy.vocab.jpSegmentsHtml || function () { return ""; };
         var jpReadingFn = window.RaumeStudy.vocab.jpReadingOf || function () { return ""; };
         var jpSpokenFn = window.RaumeStudy.vocab.jpSpokenOf || jpReadingFn;
         var speakBtnFn = window.RaumeStudy.vocab.speakButtonHtml || function () { return ""; };

@@ -157,7 +157,7 @@ and fixed glyphs keep their size, as iOS's do.
   centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
-  furigana, and so does the Japanese a Romaji / English card reveals; Japanese → English cards also reveal the reading in small type
+  furigana, and so does the Japanese a Romaji / English card reveals, set as the tables set it (consecutive kanji share one reading: 音楽 never 音 楽); Japanese → English cards also reveal the reading in small type
   right under the word once checked, the romaji on a tap of the word (the other three directions already show
   the reading elsewhere, so repeating it there would just echo the answer).
   The prompt itself never moves once checked — nothing echoes it again below
