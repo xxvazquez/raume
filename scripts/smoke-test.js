@@ -3433,6 +3433,16 @@ async function main() {
       note.remove();
       return ok;
     })());
+    check("a word is never read out of the middle of a longer one (かった in うれしかった is not 買った), and a word whose kanji sit in an <rb> is linked once", (() => {
+      const box = document.createElement("p");
+      host.appendChild(box);
+      box.innerHTML = 'うれしかった。<span class="jpword"><ruby><rb>寿司</rb><rt>すし</rt></ruby></span>';
+      window.RaumeStudy.notes.linkWordsIn([box]);
+      const links = box.querySelectorAll(".nw");
+      const ok = links.length === 1 && !box.querySelector(".nw .nw") && !!links[0].querySelector("ruby") && !/かった/.test(links[0].textContent);
+      box.remove();
+      return ok;
+    })());
     check("every speaker reads a clock time, minutes and an age with the counter's own reading (7じ しちじ, 4じ よじ, 20ぷん にじゅっぷん, 18さい じゅうはっさい)", (() => {
       const box = document.createElement("article");
       box.className = "rn";

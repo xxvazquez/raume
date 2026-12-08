@@ -1426,8 +1426,10 @@ window.RaumeStudy.notes = (function () {
       var par = t.parentElement;
       if (!par || seen.has(par) || !HAS_JAPANESE.test(t.nodeValue)) continue;
       if (par.closest(LINK_SKIP_IN)) continue;
-      // Text inside a ruby's base belongs to the ruby's parent's line.
-      var line = par.tagName === "RUBY" ? par.parentElement : par;
+      // Text inside a ruby's base (bare or in an <rb>) belongs to the
+      // ruby's parent's line.
+      var ruby = par.closest("ruby");
+      var line = ruby ? ruby.parentElement : par;
       if (!line || seen.has(line) || line.closest(LINK_SKIP_IN)) continue;
       seen.add(par); seen.add(line);
       parents.push(line);
@@ -1440,18 +1442,19 @@ window.RaumeStudy.notes = (function () {
     // phrases (ごちそうさま でした is one expression). A particle may only
     // end a word (そうですか), never start or sit inside one (は｜し is not
     // はし); any other element in the line ends a word.
-    var units = [], cs = "", unitAt = [], first = [], last = [], isP = [];
+    var units = [], cs = "", unitAt = [], first = [], last = [], isP = [], spaced = [], gap = false;
     function push(u, text) {
       units.push(u);
       for (var k = 0; k < text.length; k++) {
-        unitAt.push(units.length - 1); first.push(k === 0); last.push(k === text.length - 1); isP.push(!!u.particle);
+        unitAt.push(units.length - 1); first.push(k === 0); last.push(k === text.length - 1); isP.push(!!u.particle); spaced.push(gap && k === 0);
       }
       cs += text;
+      gap = false;
     }
     Array.prototype.forEach.call(line.childNodes, function (n) {
       if (n.nodeType === 3) {
         for (var k = 0; k < n.nodeValue.length; k++) {
-          if (/\s/.test(n.nodeValue.charAt(k))) units.push({ node: n, at: k, space: true });
+          if (/\s/.test(n.nodeValue.charAt(k))) { units.push({ node: n, at: k, space: true }); gap = true; }
           else push({ node: n, at: k }, n.nodeValue.charAt(k));
         }
       } else if (n.nodeType === 1 && n.tagName === "RUBY") {
@@ -1475,6 +1478,10 @@ window.RaumeStudy.notes = (function () {
           // longer word or a name (たつ in たつおさん), unless a particle
           // follows (うちに).
           if (ids && len === 2 && KANA_ONLY.test(cs.substr(i, 2)) && /[\u3040-\u309f]/.test(cs.charAt(i + 2)) && LINK_PARTICLE_NEXT.indexOf(cs.charAt(i + 2)) === -1) ids = null;
+          // Kana straight after kana is the end of a longer word (\u304b\u3063\u305f
+          // in \u3046\u308c\u3057\u304b\u3063\u305f is not \u8cb7\u3063\u305f), unless a particle or a \u3066-form
+          // comes before it (\u3092\u304f\u3060\u3055\u3044, \u3066\u304f\u3060\u3055\u3044).
+          if (ids && KANA_ONLY.test(cs.substr(i, len)) && i && !isP[i - 1] && !spaced[i] && /[\u3040-\u309f]/.test(cs.charAt(i - 1)) && (LINK_PARTICLE_NEXT + "て").indexOf(cs.charAt(i - 1)) === -1) ids = null;
           for (var q = i; ids && q < i + len - 1; q++) if (isP[q]) ids = null;
           if (ids) { hit = ids; break; }
         }
