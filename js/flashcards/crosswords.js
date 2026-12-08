@@ -40,10 +40,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A grid with fewer crossing words than this isn't a puzzle -- below it
   // the tab says why instead of showing one.
   var MIN_WORDS = 6;
-  // Same printer glyph as the reference pages' print buttons (js/vocab/
-  // render.js's PRINT_ICON) -- print always reads as this icon in raume,
-  // never a bare text button.
-  var PRINT_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>';
   var EYE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 9S4.5 3.5 9 3.5 16.5 9 16.5 9 13.5 14.5 9 14.5 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg>';
   // Two bars: pause. A bare 32px glyph beside the clock, like ⋯.
   // Paused, the pause glyph becomes play (css/site.css, by the board's
@@ -1930,8 +1926,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return [{ text: reading }];
     }
     var choices = set.map(written);
-    var stem = window.RaumeStudy.vocab.formStemLength(choices.map(function (c) { return c.map(function (g) { return g.kanji || g.text || ""; }).join(""); }));
-    return { choices: choices, answer: set.indexOf(said), punct: own.punct, stem: stem };
+    var stemLen = window.RaumeStudy.vocab.formStemLength(choices.map(function (c) { return c.map(function (g) { return g.kanji || g.text || ""; }).join(""); }));
+    return { choices: choices, answer: set.indexOf(said), punct: own.punct, stem: stemLen };
   }
   var SENTENCE_MIN_TILES = 3;
   // The buttons' fixed order, and the ones a wrong choice is drawn from.
@@ -2080,7 +2076,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // the end, once. `placed`: the bank indexes on the line, in order.
     var queue, at, score, missed, retried, placed, locked;
     var total = p.questions.length, prog = progressLine([total]);
-    var V = window.RaumeStudy.vocab;
     var CAPTION_MAX = 3, captioned = false;
     var particles = state.exercise === "particles", verbform = state.exercise === "verbform", meaning = state.exercise === "meaning", exercise = state.exercise;
     // Particles: `filled` holds each blank's choice (null while empty).

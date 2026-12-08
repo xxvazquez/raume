@@ -125,7 +125,6 @@ window.RaumeStudy.customVocab = (function () {
   function persist() {
     try { window.localStorage.setItem(key(), JSON.stringify(load())); } catch (e) {}
   }
-  function snapshot() { return JSON.parse(JSON.stringify(load())); }
   function announce() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function onChange(fn) { if (typeof fn === "function") listeners.push(fn); }
 
@@ -711,7 +710,6 @@ window.RaumeStudy.customVocab = (function () {
 
   function customTables() { return load().tables.slice().sort(bySort); }
   function customRows() { return load().rows.slice().sort(bySort); }
-  function hasAny() { return !!(load().tables.length || load().rows.length); }
 
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,

@@ -1840,7 +1840,6 @@ window.RaumeStudy.notes = (function () {
     pickFiles(false, function (files) {
       var file = files[0], u = user(), c = client();
       if (!u || !c) return;
-      var uid = u.id;
       (isHtmlFile(file) ? readFile(file) : Promise.reject(new Error("“" + file.name + "” isn’t an HTML file"))).then(function (html) {
         var size = byteLength(html);
         if (size > MAX_BYTES) throw new Error("“" + file.name + "” is over 5 MB");
@@ -2240,9 +2239,9 @@ window.RaumeStudy.notes = (function () {
       if (hostEl.classList.contains("notes-editing") && t.closest(".rn-sec-btn, .rn-fold-head")) return;
       if (t.closest("#notesQuiz")) { setStudy("quiz", !study.quiz); return; }
       if (t.closest("#notesFindBtn")) {
-        var bar = hostEl.querySelector(".notes-findbar"), field = hostEl.querySelector("#notesFind");
+        var bar = hostEl.querySelector(".notes-findbar"), findField = hostEl.querySelector("#notesFind");
         if (bar) bar.hidden = false;
-        if (field) field.focus();
+        if (findField) findField.focus();
         return;
       }
       if (t.closest("#notesFindDone")) {

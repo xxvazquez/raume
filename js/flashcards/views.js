@@ -10,7 +10,7 @@ window.RaumeStudy.flashcards.views = (function () {
   "use strict";
 
   var fc = window.RaumeStudy.flashcards;
-  var store = fc.store, vidx = fc.vocabIndex, dataOps = fc.dataOps, dashboard = fc.dashboard, sched = fc.scheduling;
+  var store = fc.store, dataOps = fc.dataOps, dashboard = fc.dashboard;
   var esc = window.RaumeStudy.shared.escapeHtml;
 
   var getCache = store.getCache, hasActiveSession = store.hasActiveSession;

@@ -142,7 +142,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       var t = (p.value - lo) / span;
       return [Math.round((pad + i * step) * 10) / 10, Math.round((pad + (up ? 1 - t : t) * (H - pad * 2)) * 10) / 10];
     });
-    var bestV = up ? hi : lo, worstV = up ? lo : hi;
+    var bestV = up ? hi : lo;
     var dots = xy.map(function (q, i) {
       return '<circle class="fc-st-hit" data-i="' + i + '" cx="' + q[0] + '" cy="' + q[1] + '" r="9"><title>' + esc(dateText(pts[i].at) + " · " + measureText(mode, pts[i].value)) + "</title></circle>";
     }).join("");

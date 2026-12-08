@@ -162,7 +162,7 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
   // [{ title, items: [{ num, text }] }], laid side by side.
   function drawColumns(pages, page, groups) {
     var gap = 10 * MM, colW = (CONTENT_W - gap * (groups.length - 1)) / groups.length;
-    var ctx = page.ctx, headH = pt(9) * 2.2, rowGap = 1.1 * MM;
+    var headH = pt(9) * 2.2, rowGap = 1.1 * MM;
     var cols = groups.map(function (g, i) { return { g: g, x: MARGIN + i * (colW + gap), y: page.y, page: page, i: 0 }; });
     function head(col) {
       var c2 = col.page.ctx;
