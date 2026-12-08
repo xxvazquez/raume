@@ -5147,6 +5147,13 @@ async function main() {
     return sched.backInSession(once, now) && !sched.backInSession(twice, later)
       && !sched.backInSession({ state: 2, due: now.toISOString() }, now);
   })());
+  check("a card back in the session waits behind a few others, but the last card never repeats straight after itself", (() => {
+    const sched = window.RaumeStudy.flashcards.scheduling;
+    const long = ["a", "b", "c", "d", "e", "f", "g"], short = ["a", "b"], last = ["a", "b"];
+    return sched.requeueMissed(long, 0, "a") && long.indexOf("a", 1) === 5
+      && sched.requeueMissed(short, 0, "a") && short.join("") === "aba"
+      && !sched.requeueMissed(last, 1, "b") && last.join("") === "ab";
+  })());
   check("rating advances in place -- the answer field survives to the next card, ratings + lock cleared", () =>
     document.getElementById("fcAnswerInput") === answerInput
     && document.querySelectorAll(".fc-rating-btn").length === 0

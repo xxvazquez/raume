@@ -382,12 +382,17 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // requeueing Again left a new word rated Good parked on its 10-minute
   // step; it never graduated, came back at the head of every later session
   // and was forgotten by then, so the same few words filled each session.
+  // The session's last card has nothing to wait behind: asked again at
+  // once, it's only an echo of the answer just seen, so it waits for the
+  // next session instead (ready there, its step still minutes away).
   var REQUEUE_GAP = 4;
   function backInSession(card, now) {
     return !!card && (card.state === 1 || card.state === 3) && isReady(card, now);
   }
   function requeueMissed(queue, index, item) {
+    if (index + 1 >= queue.length) return false;
     queue.splice(Math.min(index + 1 + REQUEUE_GAP, queue.length), 0, item);
+    return true;
   }
   // New cards introduced today, across every session -- not just the one
   // being built right now. Without this, "New cards per day" only capped a

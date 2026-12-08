@@ -387,7 +387,8 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
   but still one tap away for a typo.
 - **Again** brings the card back a few cards later in the same session, and
   so does a new card's first **Good**: it's met twice before it leaves for
-  days (Kana too).
+  days (Kana too). The session's last card waits for the next session
+  rather than repeating at once.
 - The navigation hides during a session.
 - The wrap-up leads with the score ("7 / 9 words right") and a bar of one
   segment per word, then time, streak and words mastered, then each word as a
