@@ -11,7 +11,7 @@
 // out clears that copy.
 //
 // Showing a note, two ways:
-// - A lesson note (made with scripts/note_kit.py: <meta name="raume-note">,
+// - An older lesson note (<meta name="raume-note">,
 //   markup in rn-* classes, no styles or scripts of its own) is drawn by
 //   raume itself -- its cards, type, dark mode -- after an allowlist pass
 //   keeps only plain text markup and simple SVG. Its study controls (Quiz,
@@ -278,7 +278,7 @@ window.RaumeStudy.notes = (function () {
     var title = (doc.title || "").trim() || String(fileName || "Untitled").replace(/\.x?html?$/i, "");
     var date = metaContent(doc, "raume-note-date");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = isoDate(lastModified ? new Date(lastModified) : new Date());
-    // Lesson pages are named by their date, like the ones note_kit.py makes.
+    // Older lesson pages are named by their date.
     if (isKitOriginal(doc)) title = lessonName(date);
     return { title: title.slice(0, 200), date: date };
   }
@@ -299,7 +299,7 @@ window.RaumeStudy.notes = (function () {
     "ruby rt rp ul ol li table thead tbody tr th td svg g path rect circle ellipse line polyline polygon").split(" ");
   var KEEP_ATTRS = { "class": 1, "lang": 1, "data-tile": 1, "aria-hidden": 1, "aria-label": 1, "colspan": 1, "rowspan": 1 };
   var SVG_ATTRS = ("viewbox width height d x y cx cy r rx ry x1 y1 x2 y2 points transform").split(" ");
-  // A drawing's own colours (note_kit's pictures): plain values only, so a
+  // A drawing's own colours (an older lesson note's pictures): plain values only, so a
   // paint can never point at anything (no url(...)).
   var SVG_PAINT = ("fill stroke stroke-width stroke-linecap stroke-linejoin opacity fill-opacity stroke-opacity fill-rule").split(" ");
   var TILES = { blue: 1, green: 1, orange: 1, purple: 1, teal: 1, indigo: 1, amber: 1, clay: 1, slate: 1 };
@@ -322,7 +322,7 @@ window.RaumeStudy.notes = (function () {
   function isKitOriginal(doc) {
     return !doc.querySelector("article.rn") && !!doc.querySelector("main.page .st .jp") && !!doc.querySelector(".tb-group [data-pref]");
   }
-  // 2026-11-21 -> "Sat 21 Nov 2026" (scripts/note_kit.py lesson_name):
+  // 2026-11-21 -> "Sat 21 Nov 2026":
   // the name a lesson note is saved under.
   var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function lessonName(iso) {
@@ -733,7 +733,7 @@ window.RaumeStudy.notes = (function () {
   // (makeFolds), so the note opens as an outline.
   var CHEVRON = window.RaumeStudy.shared.chevron("right", "rn-chev");
   function glyph(d) { return '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
-  // A section's kind is its hue (note_kit.py KINDS): Grammar, Conversation,
+  // A section's kind is its hue: Grammar, Conversation,
   // Vocabulary, Practice, Watch out, Reference.
   var KIND_GLYPH = {
     blue: glyph('<path d="M3 14.5 7 3.5l4 11M4.4 10.5h5.2M12.5 9.5c0-1.4 1-2 2-2s1.5.5 1.5 1.5v5.5M16 11.5c-2.5 0-3.5.7-3.5 1.8 0 .9.6 1.4 1.5 1.4 1.2 0 2-.9 2-2.2"/>'),

@@ -1941,7 +1941,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-big-top .jr-jp { flex: 1 1 auto; font-size: 22px; }
 .jr-ro { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
 .jr-part-jp { font: 400 var(--fs-card-heading)/1.9 var(--font-jp); color: var(--ink); }
-.jr-part-note { color: var(--faint); }
+.jr-part-note { color: var(--note-ink); }
 .jr-sheet button.jr-act { color: var(--tint); }
 .jr-sheet button.jr-delete { color: var(--wrong-strong); }
 .jr-warn { margin: 10px 16px 0; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
@@ -1979,7 +1979,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .note-frame[hidden] { display: none; }
 .notes-file-input { display: none; }
 
-/* A lesson note (scripts/note_kit.py), on raume's grey ground like every
+/* An older lesson note, on raume's grey ground like every
    other screen: one white card per section -- a chunk, never a box per
    item -- under a header band in the soft hue of the section's kind
    (Grammar blue, Conversation teal, Vocabulary green, Practice orange,
@@ -2002,7 +2002,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-hl { color: var(--rn-strong); }
 .rn-ok { color: var(--right-strong, #2f7d4f); white-space: nowrap; }
 .rn-x { color: var(--wrong-strong); white-space: nowrap; }
-/* A tip's examples (note_kit tip(..., ex)): each its own lines under the
+/* A tip's examples (an older lesson note's): each its own lines under the
    rule, as everywhere in raume -- the Japanese at the reading size, its
    romaji, its English. */
 .rn-ex { margin-top: 6px; }
@@ -2134,7 +2134,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-lead { text-align: center; padding-top: 2px; }
 .rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
 .rn-lead.rn-em.rn-em-long { font-size: var(--fs-small); line-height: 26px; white-space: nowrap; }
-/* A row's frequency bars (note_kit BARS): a small diagram at
+/* A row's frequency bars (an older lesson note's): a small diagram at
    list-icon size, on the light well in dark. */
 .rn-lead.rn-pic { width: 30px; height: 30px; padding: 0; border-radius: var(--radius-icon-tile); background: var(--pic-ground); overflow: hidden; }
 .rn-lead.rn-pic svg { display: block; width: 100%; height: 100%; }
@@ -2604,7 +2604,7 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   .rn-qa .rn-r > .rn-st:nth-child(3) { grid-column: 2; }
   .rn-qa .rn-hdr { display: none; }
   .rn-qa .rn-hdr + .rn-r { border-top: 0; }
-  /* Pairs of short words (note_kit marks them rn-pairs) stay side by side,
+  /* Pairs of short words (an older lesson note's rn-pairs) stay side by side,
      header and all, as a table would on a phone -- only long sentences
      stack. Japanese wraps at its spaces, never mid-word. */
   .rn-qa.rn-pairs .rn-r { grid-template-columns: 30px 1fr 1fr; column-gap: 10px; }
