@@ -105,14 +105,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       weeklyActivityLoading = true;
       loadWeeklyActivity().catch(function () { return []; }).then(function (days) {
         if (!current()) return;
-        weeklyActivity = days; weeklyActivityLoading = false; rerender();
+        weeklyActivity = days; weeklyOwner = eventsOwner(); weeklyActivityLoading = false; rerender();
       });
     }
     if (reviewInsights === null && !reviewInsightsLoading) {
       reviewInsightsLoading = true;
       loadReviewInsights().catch(function () { return { events: null, insights: emptyInsights() }; }).then(function (r) {
         if (!current()) return;
-        reviewEvents = r.events; reviewInsights = r.insights; reviewInsightsLoading = false; rerender();
+        reviewEvents = r.events; eventsLoadedOwner = eventsOwner(); reviewInsights = r.insights; reviewInsightsLoading = false; rerender();
       });
     }
   }
@@ -222,8 +222,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Card progress") + stateBreakdownChart(stats) + "</div>" +
       // A chart with nothing in it is a card of "no news": it waits until
       // there's a review this week, or a card scheduled, to show.
-      (weeklyActivity && !weeklyActivity.some(function (d) { return d.count; }) ? ""
-        : '<div class="fc-viz-card">' + vizTitle("Reviews this week") + (weeklyActivity ? weeklyActivityChart(weeklyActivity) : '<p class="fc-note">Loading…</p>') + "</div>") +
+      (shownWeekly() && !shownWeekly().some(function (d) { return d.count; }) ? ""
+        : '<div class="fc-viz-card">' + vizTitle("Reviews this week") + (shownWeekly() ? weeklyActivityChart(shownWeekly()) : '<p class="fc-note">Loading…</p>') + "</div>") +
       (forecast.total || forecast.later ? '<div class="fc-viz-card">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
       trendsHtml(now) +
       kanaCardHtml(now) +
@@ -398,14 +398,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // My own pace: the average time to a right answer over my last 200 timed
   // reviews (answer_ms), a fixed 20 s until there are 20 of them.
   function secondsPerCard() {
-    var times = (reviewEvents || []).filter(function (e) { return e.ms != null; }).slice(-200);
+    var times = (shownEvents() || []).filter(function (e) { return e.ms != null; }).slice(-200);
     if (times.length < 20) return 20;
     return times.reduce(function (n, e) { return n + e.ms; }, 0) / times.length / 1000;
   }
   // The words practised each day in these tables, each word once a day.
   function wordsByDay(inScope) {
     var index = getVocabIndex(), days = {}, out = {};
-    (reviewEvents || []).forEach(function (e) {
+    (shownEvents() || []).forEach(function (e) {
       var en = e.vocabId && index[e.vocabId];
       if (!en || !inScope(en)) return;
       var d = localDateStr(new Date(e.ts));
@@ -418,7 +418,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // flashcard reviews, kana, a finished puzzle or game.
   function practisedDays(now) {
     var out = {};
-    (reviewEvents || []).forEach(function (e) { out[localDateStr(new Date(e.ts))] = true; });
+    (shownEvents() || []).forEach(function (e) { out[localDateStr(new Date(e.ts))] = true; });
     studyDaysBeyondReviews().forEach(function (d) { out[d] = true; });
     if (getCache().settings.last_study_date === localDateStr(now)) out[localDateStr(now)] = true;
     return out;
@@ -819,9 +819,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var news = null, day = 86400000;
     var start = new Date(now); start.setHours(0, 0, 0, 0);
     var weekFrom = start.getTime() - 6 * day, lastFrom = weekFrom - 7 * day;
-    if (reviewEvents) {
+    var events = shownEvents();
+    if (events) {
       var thisWk = 0, lastWk = 0;
-      reviewEvents.forEach(function (e) { if (e.ts >= weekFrom) thisWk++; else if (e.ts >= lastFrom) lastWk++; });
+      events.forEach(function (e) { if (e.ts >= weekFrom) thisWk++; else if (e.ts >= lastFrom) lastWk++; });
       if (thisWk >= 10 && lastWk >= 10 && thisWk >= lastWk * 1.15) {
         news = ["up", thisWk + " reviews this week — " + Math.round((thisWk / lastWk - 1) * 100) + "% more than last week"];
       }
@@ -1002,8 +1003,18 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // chart refreshed alongside the insights (sign-in, mode switch, a new
   // review, the outbox draining), so both are cleared together.
   var dashGen = 0;
+  // While a fresh read is on its way, the screen keeps drawing the last one
+  // (the same account's only): emptied, the streak's days and the week's
+  // chart blinked out and back after every review and sync.
+  // Each is tagged with whose it was when it landed.
+  var staleEvents = null, staleWeekly = null, eventsLoadedOwner = null, weeklyOwner = null, staleEventsOwner = null, staleWeeklyOwner = null;
+  function eventsOwner() { var u = currentUser(); return isGuestMode() ? "guest" : u ? u.id : ""; }
+  function shownEvents() { return reviewEvents || (staleEventsOwner === eventsOwner() ? staleEvents : null); }
+  function shownWeekly() { return weeklyActivity || (staleWeeklyOwner === eventsOwner() ? staleWeekly : null); }
   function invalidateInsights() {
     dashGen++;
+    if (reviewEvents) { staleEvents = reviewEvents; staleEventsOwner = eventsLoadedOwner; }
+    if (weeklyActivity) { staleWeekly = weeklyActivity; staleWeeklyOwner = weeklyOwner; }
     reviewInsights = null; reviewEvents = null; reviewInsightsLoading = false;
     weeklyActivity = null; weeklyActivityLoading = false;
   }
