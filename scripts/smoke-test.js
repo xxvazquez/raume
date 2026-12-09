@@ -3219,7 +3219,7 @@ async function main() {
     && document.querySelectorAll("#siteNav .site-nav-link.active").length === 1 && document.body.dataset.activePage === "notes");
   check("signed out, it explains notes are private to an account and offers Sign in -- no Add", (() => {
     const p = document.getElementById("notesPage");
-    return /private to your account/.test(p.textContent) && !!document.getElementById("notesSignIn") && !document.getElementById("notesAdd");
+    return /private to my account/.test(p.textContent) && !!document.getElementById("notesSignIn") && !document.getElementById("notesAdd");
   })());
   check("its Lessons | Journal sits in the list's one toolbar row, no filter or search without notes", (() => {
     const bar = document.querySelector("#notesPage .notes-toolbar");

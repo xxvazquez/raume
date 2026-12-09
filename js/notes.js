@@ -1980,7 +1980,7 @@ window.RaumeStudy.notes = (function () {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
       if (!ready) return head + toolbarHtml([]) + flashHtml();
       return head + toolbarHtml([]) + flashHtml() + emptyCard("Class notes",
-        "Sign in to keep class notes, private to your account, on every device.",
+        "Sign in to keep class notes, private to my account, on every device.",
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="notesSignIn">Sign in</button>');
     }
     if (!notes) return head + toolbarHtml([addBtnHtml()]) + flashHtml() + '<p class="notes-loading" role="status">Loading your notes…</p>';
