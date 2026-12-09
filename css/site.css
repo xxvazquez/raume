@@ -2541,6 +2541,9 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   -webkit-text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent); text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent);
   text-decoration-thickness: 1.5px; text-underline-offset: .3em;
 }
+/* Text holding both readings and these words spaces its lines wider, so a
+   line's readings clear the underline of the words on the line above. */
+.jr-q-jp, .rw :is(p, li, td, th):has(ruby):has(.nw) { line-height: 2.3; }
 .nw-on { background: var(--section-soft); }
 .nw:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
 .role-pop.nw-pop { width: min(300px, calc(100vw - 16px)); max-width: none; padding: 10px 14px 0; white-space: normal; }
