@@ -41,12 +41,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if(v in MONTHS) return [2,MONTHS[v]];
     return [3,v];
   }
+  // One collator for every comparison: localeCompare with options builds a
+  // new one per call, which made sorting every table at launch slow.
+  const COLLATOR=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function cmp(a,b,dir){
     const x=key(a),y=key(b);
     let c;
     if(x[0]!==y[0]) c=x[0]-y[0];
     else if(typeof x[1]==='number' && typeof y[1]==='number') c=x[1]-y[1];
-    else c=String(x[1]).localeCompare(String(y[1]),undefined,{numeric:true,sensitivity:'base'});
+    else c=COLLATOR.compare(String(x[1]),String(y[1]));
     return dir==='desc' ? -c : c;
   }
   // Shared with renderTable() (a separate IIFE below, run right after this one)

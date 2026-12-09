@@ -369,9 +369,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       window.scrollTo(0, y);
       requestAnimationFrame(function () { window.scrollTo(0, y); });
     }
-    else if (!opts.fromRoute || !/^#table-/.test(location.hash)) window.scrollTo({ top: 0 });
+    else if (painted && (!opts.fromRoute || !/^#table-/.test(location.hash))) window.scrollTo({ top: 0 });
   }
   vocab.showSection = showSection;
+  // Before the first paint the page is already at its top, and a scrollTo
+  // there would force the whole first layout early, only to redo it.
+  var painted = false; // var: read by showSection, which may run before this line
+  requestAnimationFrame(function () { painted = true; });
 
   // Folded Vocabulary categories: a header's chevron hides its whole group
   // of tables, and the choice stays across visits (this device only, like
@@ -2903,6 +2907,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const menu = document.getElementById('tindexMenu');
       closeSectionMenus();
       closeOptionsSheet();
+      syncTableIndexNow(pendingForceId);
       menu.hidden = false;
       document.querySelector('.tindex-trigger').setAttribute('aria-expanded', 'true');
       // Same lift as the Options sheet: the menu lives in the sticky bar, so
@@ -2955,7 +2960,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (t) t.focus({ preventScroll: true });
       }
     });
+    // The mark only shows in the open menu, so while it's closed the call
+    // just remembers its table and the menu works it out as it opens --
+    // reading every table's offsetTop on each scroll forced a layout.
+    let pendingForceId;
     vocab.syncTableIndexActive = function (forceId) {
+      const menu = document.getElementById('tindexMenu');
+      if (menu && menu.hidden) { pendingForceId = forceId; return; }
+      syncTableIndexNow(forceId);
+    };
+    function syncTableIndexNow(forceId) {
       const panel = document.querySelector('#tableIndex .tindex-panel:not(.page-hidden)');
       if (!panel) return;
       const visible = [...document.querySelectorAll('#vocabulary .table-section:not(.page-hidden):not(.search-hidden)')];
@@ -2966,7 +2980,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       panel.querySelectorAll('a[data-target]').forEach(function (a) {
         a.classList.toggle('current', !!current && a.dataset.target === current.dataset.table);
       });
-    };
+    }
     window.addEventListener('scroll', function () {
       if (document.getElementById('vocabPage').hidden) return;
       if (document.getElementById('tableSearch').value.trim()) return;
