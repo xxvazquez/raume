@@ -2187,7 +2187,7 @@ tile spans as many as it needs, measured against the real columns
 sentence breaks between phrases only; a verb shows its dictionary form
 alone. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
-any of its cards was), then *Right* on `--group-ground`. Tiles hold only the
+any of its cards was), then *Right* on `--right-soft` in `--right-strong`, the bar's colours. Tiles hold only the
 Japanese: no romaji, nothing to tap. Furigana is 10px, as on the games' word tiles (an
 agreed exception to the 11px floor), starting where its kanji start, set as a game's word tile sets it
 (`vocabIndex.wordTileHtml`), so a reading wider than the word counts in its

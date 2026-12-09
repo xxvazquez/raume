@@ -798,7 +798,7 @@ window.RaumeStudy.shared = (function () {
         var rts = html.match(/<rt[^>]*>[\s\S]*?<\/rt>/g) || [];
         var em = rts.reduce(function (m, rt) { return Math.max(m, rt.replace(/<[^>]+>/g, "").length * 10 / 17); },
           html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim().length);
-        return '<span class="fc-done-tile' + (it.missed ? " fc-done-tile-missed" : "") + '" data-em="' + Math.round(em * 100) / 100 + '">' +
+        return '<span class="fc-done-tile' + (it.missed ? " fc-done-tile-missed" : " fc-done-tile-right") + '" data-em="' + Math.round(em * 100) / 100 + '">' +
           '<span class="fc-done-jp" lang="ja">' + html + "</span></span>";
       }).join("") + "</div>";
     };

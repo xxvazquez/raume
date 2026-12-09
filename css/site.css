@@ -3795,7 +3795,8 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
 /* A small gap between the on and kun lines, so 四's four readings read as
    two groups rather than one grey block. */
 .kanji-on + .kanji-kun { margin-top: 3px; }
-.kanji-print-key { display: none; }
+.kanji-print-key, .kanji-print-count, .kanji-print-ex, .kanji-print-so { display: none; }
+.kanji-so-probe { position: fixed; left: -200px; top: 0; width: 109px; height: 109px; visibility: hidden; }
 .kanji-r { white-space: nowrap; }
 /* ・ is set full width -- its side bearings read as gaps around the dot
    ("なな ・ ななつ"); pull them in so the group reads as one list. */
@@ -5292,6 +5293,34 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      14px first-cell one above all) would push the character off its
      meaning. */
   :is(#vocabulary .table-section, html) .vocab.vocab-kanji tbody tr.kanji-tile td { padding-left: 0 !important; padding-right: 0 !important; }
+  /* A printed tile is a teacher's kanji handout in small: the character
+     drawn stroke by stroke with each stroke's number (printKanjiStrokes in
+     render.js), its readings, the stroke count, the meaning, then the
+     example word, read and translated. */
+  .vocab.vocab-kanji .kanji-stack.has-print-so .kanji-char { display: none !important; }
+  /* Each row of tiles as tall as its own tallest, not the whole grid's,
+     so no tile ends in an empty stretch; six across, so the stroke
+     order drawing fits inside its frame. */
+  html body:not(.is-searching) .vocab.vocab-kanji tbody { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .vocab.vocab-kanji .kanji-print-so { display: block; width: 76px; height: 76px; margin: 0 auto 4px; overflow: visible; }
+  .kp-s path { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  /* The numbers are what a stroke-order drawing is read by: ink, 8pt-ish
+     on paper, each on a white halo so a stroke running under it never
+     hides it. */
+  .kp-n text { font: 600 12.5px var(--font-ui); fill: currentColor; stroke: #fff; stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; }
+  .vocab.vocab-kanji .kanji-print-count { display: block; order: 1; margin-bottom: 2px; font-size: 9px; line-height: 1.3; color: var(--faint); }
+  .vocab.vocab-kanji .kanji-print-ex { display: block; margin-top: 5px; }
+  .vocab.vocab-kanji .kanji-print-ex-jp { display: block; font-size: 13px; line-height: 1.2; padding-top: 12px; color: var(--ink); }
+  /* A reading wider than its kanji centres over them, never spreading
+     the word apart (三 百). */
+  .vocab.vocab-kanji .kanji-print-ex-jp ruby { ruby-align: center; }
+  .vocab.vocab-kanji .kanji-print-ex-jp rt { font-size: 8.5px; ruby-align: center; transform: translateY(-2.5px); }
+  /* Known is a screen state: on paper every tile is the same. */
+  html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known { background: none; }
+  html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::after { display: none; }
+  .vocab.vocab-kanji .kanji-print-ex-en { display: block; margin-top: 2px; font-size: 9px; line-height: 1.3; color: var(--muted); }
+  body.selftest-mode .vocab tbody tr:not(.revealed) .kanji-print-ex * { color: transparent !important; }
+  body.hide-japanese .vocab .kanji-print-so { visibility: hidden; }
   .table-section:is(:not(.collapsed), .print-target) .kanji-print-key { display: block; margin: 0 0 8px; font-size: 10px; line-height: 1.35; color: var(--muted); }
   /* Paper has no kanji sheet to tap, so a tile carries its readings: on
      (katakana) and kun (hiragana, okurigana faint) in one small line under
@@ -5366,7 +5395,12 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   }
   body.print-only .table-section.print-target.print-whole { break-inside: avoid; page-break-inside: avoid; }
   #vocabulary .table-section.print-target > .section-head { break-inside: avoid; padding-bottom: calc(12px + 30mm) !important; margin-bottom: -30mm !important; }
+
   body.print-only .table-section.print-target .vocab { display: table !important; }
+  /* A kanji table is a grid of tiles, not a table: as a table Chrome kept
+     a long one whole and moved it to the next sheet, leaving its name
+     alone on the last one. As a block it breaks between rows of tiles. */
+  body.print-only .table-section.print-target .vocab.vocab-kanji { display: block !important; }
   body.print-only .table-section.print-target .controls,
   body.print-only .table-section.print-target .sort-button { display: none !important; }
 }
@@ -7169,6 +7203,7 @@ mark.fc-diff-co {
 button.fc-done-tile { cursor: pointer; }
 button.fc-done-tile:active { opacity: .7; }
 .fc-done-tile-missed { background: var(--wrong-soft); color: var(--wrong-strong); }
+.fc-done-tile-right { background: var(--right-soft); color: var(--right-strong); }
 /* Lines break between phrases only (vocab-index phraseWrap), never inside
    a word. A word and its reading centre together in the tile, as Match's. */
 .fc-done-jp { font: 400 var(--game-answer)/1.3 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
