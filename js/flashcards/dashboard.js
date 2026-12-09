@@ -112,7 +112,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       reviewInsightsLoading = true;
       loadReviewInsights().catch(function () { return { events: null, insights: emptyInsights() }; }).then(function (r) {
         if (!current()) return;
-        reviewEvents = r.events; eventsLoadedOwner = eventsOwner(); reviewInsights = r.insights; reviewInsightsLoading = false; rerender();
+        reviewEvents = r.events; eventsLoadedOwner = eventsOwner(); reviewInsights = r.insights; reviewInsightsLoading = false;
+        saveReviewDays(r.events);
+        rerender();
       });
     }
   }
@@ -417,8 +419,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Every day I practised anything (the streak's days, never filtered):
   // flashcard reviews, kana, a finished puzzle or game.
   function practisedDays(now) {
-    var out = {};
-    (shownEvents() || []).forEach(function (e) { out[localDateStr(new Date(e.ts))] = true; });
+    var out = {}, events = shownEvents();
+    if (events) events.forEach(function (e) { out[localDateStr(new Date(e.ts))] = true; });
+    else cachedReviewDays().forEach(function (d) { out[d] = true; });
     studyDaysBeyondReviews().forEach(function (d) { out[d] = true; });
     if (getCache().settings.last_study_date === localDateStr(now)) out[localDateStr(now)] = true;
     return out;
@@ -1011,6 +1014,22 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function eventsOwner() { var u = currentUser(); return isGuestMode() ? "guest" : u ? u.id : ""; }
   function shownEvents() { return reviewEvents || (staleEventsOwner === eventsOwner() ? staleEvents : null); }
   function shownWeekly() { return weeklyActivity || (staleWeeklyOwner === eventsOwner() ? staleWeekly : null); }
+  // The days I reviewed in the last five weeks, kept on the device per
+  // account, so the streak's first draw on opening the app is already right
+  // rather than filling a day in once the history lands.
+  var REVIEW_DAYS_KEY = "raume-review-days";
+  function cachedReviewDays() {
+    try {
+      var o = JSON.parse(localStorage.getItem(REVIEW_DAYS_KEY) || "null");
+      return o && o.owner === eventsOwner() && Array.isArray(o.days) ? o.days : [];
+    } catch (e) { return []; }
+  }
+  function saveReviewDays(events) {
+    if (!events) return;
+    var from = localDateStr(dayAt(new Date(), -35)), days = {};
+    events.forEach(function (e) { var d = localDateStr(new Date(e.ts)); if (d >= from) days[d] = true; });
+    try { localStorage.setItem(REVIEW_DAYS_KEY, JSON.stringify({ owner: eventsOwner(), days: Object.keys(days) })); } catch (e) { /* storage full: the history still draws once it lands */ }
+  }
   function invalidateInsights() {
     dashGen++;
     if (reviewEvents) { staleEvents = reviewEvents; staleEventsOwner = eventsLoadedOwner; }
