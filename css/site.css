@@ -3347,6 +3347,12 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
    divider before the next one.) */
 body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab tbody tr:not(:has(~ tr:not(.search-hidden))) td,
 body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.search-hidden))) { border-bottom: 0; }
+/* The same for a table's own search, its lesson filter, hidden words and
+   the JLPT filter: the last row showing is the card's foot. */
+body:not(.is-searching) .vocab tbody tr:not(:has(~ tr:not(.row-hidden):not(.tsearch-out):not(.lesson-out))) td,
+body:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.row-hidden):not(.tsearch-out):not(.lesson-out))),
+body[data-jlpt-filter]:not(.is-searching) .vocab tbody tr:not(:has(~ tr:not(.row-hidden):not(.tsearch-out):not(.lesson-out):not(.level-out))) td,
+body[data-jlpt-filter]:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.row-hidden):not(.tsearch-out):not(.lesson-out):not(.level-out))) { border-bottom: 0; }
 /* Hover: a very subtle wash of the live section tone -- no edge, no fill. */
 /* 14%, not less: a fainter wash is the grey of the ground around the card,
    so the hovered row seemed to drop out of it. */
