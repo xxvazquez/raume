@@ -524,9 +524,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // panel reads, and still reach a screen reader through their labels.
   // row.enNote is context for the meaning ("before a noun"), set apart under
   // it in small grey -- read, never typed as part of a flashcard answer.
-  function meaningCell(english, vocabId, badges, note, lead) {
+  function meaningCell(english, vocabId, badges, note, lead, tail) {
     return '<td><div class="meaning-cell">' + (lead || '') + '<span class="meaning-text">' + window.RaumeStudy.shared.englishHtml(english) +
-      (note ? ' <span class="meaning-note">' + esc(note) + '</span>' : '') + '</span>' +
+      (note ? ' <span class="meaning-note">' + esc(note) + '</span>' : '') + '</span>' + (tail || '') +
       (badges ? '<span class="row-badges">' + badges + '</span>' : '') + rowActions(vocabId, hasDetails(badges)) + '</div></td>';
   }
   // The particles a verb (or a な-adjective like 好き) takes -- row.particles is
@@ -980,10 +980,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var on = (row.on || []).map(piece).join(sep), kun = (row.kun || []).map(piece).join(sep);
     var readings = (on ? '<span class="kanji-on">' + on + '</span>' : '') + (kun ? '<span class="kanji-kun">' + kun + '</span>' : '');
     var known = window.RaumeStudy.knownKanji && window.RaumeStudy.knownKanji.isKnown(row.id);
+    // Paper has no sheet to tap, so a printed tile also carries what a
+    // teacher's kanji handout does: the example word, read and translated,
+    // under the meaning (stroke order and count are drawn in at print,
+    // printKanjiStrokes).
+    var example = row.example ? '<span class="kanji-print-ex"><span class="kanji-print-ex-jp" lang="ja">' + jpGroupedSegments(row.example.jp) +
+      '</span><span class="kanji-print-ex-en">' + esc(row.example.english) + '</span></span>' : '';
     return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + ' class="kanji-tile' + (known ? ' kanji-known' : '') + '" tabindex="0" aria-haspopup="dialog">' +
       '<td class="jp" lang="ja"><div class="kanji-stack"><span class="jpword kanji-char"' + romajiAttr(row.romaji) + '>' + esc(ch) + '</span>' +
       '<span class="kanji-readings furigana">' + readings + '</span></div></td>' +
-      meaningCell(row.english, row.id, '', '', '<span class="kanji-gloss">' + esc(firstMeaning(row.english)) + '</span>') + '</tr>';
+      meaningCell(row.english, row.id, '', '', '<span class="kanji-gloss">' + esc(firstMeaning(row.english)) + '</span>', example) + '</tr>';
   }
   function knownButtonHtml(id) {
     var known = window.RaumeStudy.knownKanji && window.RaumeStudy.knownKanji.isKnown(id);
@@ -1130,6 +1136,40 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<svg class="so-svg" viewBox="0 0 109 109" role="img" aria-label="' + esc('Stroke order, ' + k.p.length + ' strokes') + '">' +
       '<g class="so-guide">' + guide + '</g><g class="so-strokes">' + strokes + '</g><g class="so-nums">' + nums + '</g></svg>';
   }
+  // A printed tile draws its character as a teacher's handout does: every
+  // stroke in ink with its number where it starts, and the stroke count
+  // under the readings (KanjiVG's, so every kanji has one). Built only when printing
+  // (102 tiles of paths the screen never shows), once per tile.
+  function printKanjiStrokes() {
+    var data = window.RaumeStudy.data.kanjiStrokes;
+    var stacks = document.querySelectorAll('.vocab-kanji tr.kanji-tile .kanji-stack:not(.has-print-so)');
+    if (!data || !stacks.length) return;
+    // KanjiVG sits each glyph where a font would, often off-centre in its
+    // box (十 leans left, 一 rides high); a tile centres it on its own
+    // strokes, at the one scale every kanji shares. Measured in one
+    // off-screen SVG, since a print-only drawing has no box on screen.
+    var probe = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    probe.setAttribute('class', 'kanji-so-probe');
+    document.body.appendChild(probe);
+    stacks.forEach(function (stack) {
+      var charEl = stack.querySelector('.kanji-char'), k = charEl && data[charEl.textContent];
+      if (!k) return;
+      var paths = '', nums = '';
+      k.p.forEach(function (d, i) {
+        paths += '<path d="' + esc(d) + '"/>';
+        nums += '<text x="' + k.n[i][0] + '" y="' + k.n[i][1] + '">' + (i + 1) + '</text>';
+      });
+      probe.innerHTML = paths;
+      var b = probe.getBBox();
+      var x = b.width ? (b.x + b.width / 2 - 54.5).toFixed(1) : 0, y = b.height ? (b.y + b.height / 2 - 54.5).toFixed(1) : 0;
+      stack.insertAdjacentHTML('afterbegin', '<svg class="kanji-print-so" viewBox="' + x + ' ' + y + ' 109 109" aria-hidden="true"><g class="kp-s">' + paths + '</g><g class="kp-n">' + nums + '</g></svg>');
+      stack.insertAdjacentHTML('beforeend', '<span class="kanji-print-count">' + k.p.length + (k.p.length === 1 ? ' stroke' : ' strokes') + '</span>');
+      stack.classList.add('has-print-so');
+    });
+    probe.remove();
+  }
+  window.addEventListener('beforeprint', printKanjiStrokes);
+
   // The kanji detail sheet: the character and its meaning, then iOS-style
   // grouped cards -- its readings (one row each: on in katakana, kun in
   // hiragana with the okurigana lighter, romaji beside, a speaker), how it's

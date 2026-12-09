@@ -500,10 +500,16 @@ ordinary row: the character, its kana readings under it (a romaji match
 tints the reading it spells -- here the readings are text, not furigana), the romaji below those on a tap of the
 character -- the rest of the row opens the sheet -- and the English beside. On paper each tile
 is one rounded (10px) mid-grey hairline frame, with none of the word
-tables' cell rules inside it, and carries its readings (on in katakana, kun
-in hiragana, 10px muted) between the character and the meaning, every
-line centred on the tile -- paper has no kanji sheet to tap, so one 10px
-muted line under the table's title names which reading is which.
+tables' cell rules inside it, six to a row, each row as tall as its own
+tallest tile. Paper has no kanji sheet to tap, so a tile is a teacher's
+handout in small, every line centred: the character drawn from KanjiVG's
+strokes (72px, muted grey strokes, each stroke's number in 600-weight ink
+on a white halo, centred on its own strokes), its readings (on in
+katakana, kun in hiragana, 10px muted), the stroke count (9px faint), the
+meaning, then the example word (13px, its 8.5px furigana centred over
+the kanji with a clear gap) and its English (9px muted). One 10px muted
+line under the table's title names which reading is which. A Kanji table
+of up to 24 tiles prints whole, title and all, on one sheet.
 
 Tapping a tile opens the **kanji sheet** — an iOS sheet: a centred
 `--radius-sheet` card over a scrim on a wide screen, a bottom sheet with a grab

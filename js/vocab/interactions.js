@@ -35,11 +35,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (vocab.buildAllRows) vocab.buildAllRows(targets);
     // A table that fits on one A4 sheet prints whole (.print-whole); a longer
     // one runs on under its repeated header. Rows a sheet holds: ~15 word
-    // rows, 5 stacked sentences, 28 kanji tiles (four rows of seven).
+    // rows, 5 stacked sentences, 24 kanji tiles (four rows of six, each tile
+    // carrying its stroke order and example word).
     targets.forEach(s=>{
       const t = s.querySelector('.vocab');
       const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden):not(.level-out):not(.lesson-out):not(.tsearch-out)').length : 0;
-      const fits = !t ? true : t.classList.contains('vocab-sentences') ? n <= 5 : t.classList.contains('vocab-kanji') ? n <= 28 : n <= 14;
+      const fits = !t ? true : t.classList.contains('vocab-sentences') ? n <= 5 : t.classList.contains('vocab-kanji') ? n <= 24 : n <= 14;
       s.classList.toggle('print-whole', fits);
       s.classList.add('print-target');
     });
