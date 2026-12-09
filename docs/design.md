@@ -503,11 +503,14 @@ is one rounded (10px) mid-grey hairline frame, with none of the word
 tables' cell rules inside it, six to a row, each row as tall as its own
 tallest tile. Paper has no kanji sheet to tap, so a tile is a teacher's
 handout in small, every line centred: the character drawn from KanjiVG's
-strokes (72px, muted grey strokes, each stroke's number in 600-weight ink
-on a white halo, centred on its own strokes), its readings (on in
-katakana, kun in hiragana, 10px muted), the stroke count (9px faint), the
-meaning, then the example word (13px, its 8.5px furigana centred over
-the kanji with a clear gap) and its English (9px muted). One 10px muted
+strokes (72px, centred on its own strokes, whole strokes in ink; each
+stroke's number in 600-weight grey, moved from KanjiVG's spot to the
+nearest place clear of every line, so no number cuts or touches a
+stroke), its readings (on in katakana, kun in hiragana, 10px muted), the
+stroke count (9px faint), the meaning, then the example word (16px, each
+kanji with its own 8px furigana -- half its size, as Japanese print sets
+it -- so I can see which reading is which kanji's; a word read only as a
+whole, 二人, keeps one) and its English (9px muted). One 10px muted
 line under the table's title names which reading is which. A Kanji table
 of up to 24 tiles prints whole, title and all, on one sheet.
 

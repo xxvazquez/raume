@@ -984,7 +984,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // teacher's kanji handout does: the example word, read and translated,
     // under the meaning (stroke order and count are drawn in at print,
     // printKanjiStrokes).
-    var example = row.example ? '<span class="kanji-print-ex"><span class="kanji-print-ex-jp" lang="ja">' + jpGroupedSegments(row.example.jp) +
+    var example = row.example ? '<span class="kanji-print-ex"><span class="kanji-print-ex-jp" lang="ja">' + monoRubyHtml(row.example.jp) +
       '</span><span class="kanji-print-ex-en">' + esc(row.example.english) + '</span></span>' : '';
     return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + ' class="kanji-tile' + (known ? ' kanji-known' : '') + '" tabindex="0" aria-haspopup="dialog">' +
       '<td class="jp" lang="ja"><div class="kanji-stack"><span class="jpword kanji-char"' + romajiAttr(row.romaji) + '>' + esc(ch) + '</span>' +
@@ -1136,6 +1136,51 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<svg class="so-svg" viewBox="0 0 109 109" role="img" aria-label="' + esc('Stroke order, ' + k.p.length + ' strokes') + '">' +
       '<g class="so-guide">' + guide + '</g><g class="so-strokes">' + strokes + '</g><g class="so-nums">' + nums + '</g></svg>';
   }
+  // A teacher's handout reads each kanji of a word on its own -- きょ over
+  // 去, ねん over 年 -- so the printed example shows which reading belongs
+  // to which kanji (the tables' shared reading would hide it). A word read
+  // only as a whole (二人, ふたり) keeps one reading over all of it.
+  function monoRubyHtml(segments) {
+    return segments.map(function (seg) {
+      return seg.kanji ? '<ruby><rb>' + esc(seg.kanji) + '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>'
+        : esc(seg.text || seg.p || '');
+    }).join('');
+  }
+  // A stroke's number goes beside it, never on or touching a line: from
+  // KanjiVG's spot it moves out in widening rings to the nearest place
+  // whose box keeps clear of every stroke (sampled along each path), of the
+  // numbers already placed and of the drawing's edge.
+  var SO_FS = 11, SO_CLEAR = 3.2;
+  function placeStrokeNumbers(probe, k, vx, vy) {
+    var pts = [];
+    probe.querySelectorAll('path').forEach(function (el) {
+      var len = el.getTotalLength();
+      for (var t = 0; t <= len; t += 1.2) { var q = el.getPointAtLength(t); pts.push(q.x, q.y); }
+    });
+    var placed = [], out = '';
+    k.n.forEach(function (n, i) {
+      var digits = String(i + 1).length, hw = 0.31 * SO_FS * digits, hh = 0.37 * SO_FS;
+      var ox = n[0] + hw, oy = n[1] - hh, best = null;
+      for (var r = 0; r <= 24 && !best; r += 1.5) {
+        var steps = r ? 16 : 1;
+        for (var a = 0; a < steps && !best; a++) {
+          var cx = ox + r * Math.cos(a * Math.PI / 8), cy = oy + r * Math.sin(a * Math.PI / 8);
+          if (cx - hw < vx + 1 || cx + hw > vx + 108 || cy - hh < vy + 1 || cy + hh > vy + 108) continue;
+          var x0 = cx - hw - SO_CLEAR, x1 = cx + hw + SO_CLEAR, y0 = cy - hh - SO_CLEAR, y1 = cy + hh + SO_CLEAR, hit = false;
+          for (var j = 0; j < pts.length && !hit; j += 2) hit = pts[j] > x0 && pts[j] < x1 && pts[j + 1] > y0 && pts[j + 1] < y1;
+          for (var m = 0; m < placed.length && !hit; m++) {
+            var o = placed[m];
+            hit = Math.abs(o[0] - cx) < o[2] + hw + 1.5 && Math.abs(o[1] - cy) < o[3] + hh + 1.5;
+          }
+          if (!hit) best = [cx, cy];
+        }
+      }
+      best = best || [ox, oy];
+      placed.push([best[0], best[1], hw, hh]);
+      out += '<text x="' + best[0].toFixed(1) + '" y="' + best[1].toFixed(1) + '">' + (i + 1) + '</text>';
+    });
+    return out;
+  }
   // A printed tile draws its character as a teacher's handout does: every
   // stroke in ink with its number where it starts, and the stroke count
   // under the readings (KanjiVG's, so every kanji has one). Built only when printing
@@ -1154,14 +1199,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     stacks.forEach(function (stack) {
       var charEl = stack.querySelector('.kanji-char'), k = charEl && data[charEl.textContent];
       if (!k) return;
-      var paths = '', nums = '';
-      k.p.forEach(function (d, i) {
-        paths += '<path d="' + esc(d) + '"/>';
-        nums += '<text x="' + k.n[i][0] + '" y="' + k.n[i][1] + '">' + (i + 1) + '</text>';
-      });
+      var paths = k.p.map(function (d) { return '<path d="' + esc(d) + '"/>'; }).join('');
       probe.innerHTML = paths;
       var b = probe.getBBox();
-      var x = b.width ? (b.x + b.width / 2 - 54.5).toFixed(1) : 0, y = b.height ? (b.y + b.height / 2 - 54.5).toFixed(1) : 0;
+      var x = b.width ? +(b.x + b.width / 2 - 54.5).toFixed(1) : 0, y = b.height ? +(b.y + b.height / 2 - 54.5).toFixed(1) : 0;
+      var nums = placeStrokeNumbers(probe, k, x, y);
       stack.insertAdjacentHTML('afterbegin', '<svg class="kanji-print-so" viewBox="' + x + ' ' + y + ' 109 109" aria-hidden="true"><g class="kp-s">' + paths + '</g><g class="kp-n">' + nums + '</g></svg>');
       stack.insertAdjacentHTML('beforeend', '<span class="kanji-print-count">' + k.p.length + (k.p.length === 1 ? ' stroke' : ' strokes') + '</span>');
       stack.classList.add('has-print-so');
