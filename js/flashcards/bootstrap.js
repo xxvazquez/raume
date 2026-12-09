@@ -731,7 +731,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     var uid = currentUser() ? currentUser().id : null;
     if (uid !== syncedUserId) { syncedUserId = uid; initialSyncDone = false; lastInitialSyncAttempt = 0; lastKanaSyncAttempt = 0; }
   });
-  onAuthChange(function () { wireCustomVocabRemote(); invalidateInsights(); render(); refreshRowMarks(); updateAccountIndicator(); });
+  // A guest's first auth check finds what launch already drew (no
+  // account, the same deck): it only wires up, without drawing it all again.
+  var authShown = null;
+  function authShownKey() { return isGuestMode() && !authState.session ? "guest" : null; }
+  onAuthChange(function () {
+    var key = authShownKey(), same = key === "guest" && authShown === "guest";
+    authShown = key;
+    wireCustomVocabRemote();
+    if (!same) { invalidateInsights(); render(); refreshRowMarks(); }
+    updateAccountIndicator();
+  });
 
   // Vocabulary-page table icons: while signed in, a local pick is pushed to
   // the account (fetchAllFromServer pulls them back the other way on sign-in).
@@ -828,6 +838,10 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     script.src = link.getAttribute("href");
     script.onload = function () {
       vidx.resetIndex();
+      // Only written cards change with it: with both writing directions
+      // off, nothing on screen or in the badge does.
+      var dirs = store.getCache().settings.enabled_directions;
+      if (dirs["en-wr"] !== true && dirs["en-wk"] !== true) return;
       if (!dashboard.getSession()) render();
       updateAppBadge();
     };
@@ -844,6 +858,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     loadKanaCache();
     initAuth();
     render();
+    authShown = authShownKey();
     refreshRowMarks();
     updateAppBadge();
     requestAnimationFrame(function () { setTimeout(loadKanjiStrokes, 0); });

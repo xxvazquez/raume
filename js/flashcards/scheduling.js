@@ -263,9 +263,24 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return keys;
   }
   function isWordOut(entry, hidden) { return !!hidden[entry.wordKey]; }
+  // One Dashboard draw asks for these a dozen times over; with thousands of
+  // cards that was most of the draw. Kept until the task ends, a save, or
+  // a change to what it depends on (the deck, the index, the directions,
+  // the hidden words) -- whichever comes first.
+  var studyMemo = null;
+  store.onSave(function () { studyMemo = null; });
   function studyableCards() {
-    var enabled = getCache().settings.enabled_directions;
-    var index = vidx.getVocabIndex(), hidden = hiddenWordKeys(index);
+    var c = getCache(), index = vidx.getVocabIndex(), tc = window.RaumeStudy.tableCustom;
+    var key = JSON.stringify(c.settings.enabled_directions) + "|" + (tc && tc.hiddenWordIds ? tc.hiddenWordIds().join(",") : "");
+    if (studyMemo && studyMemo.cache === c && studyMemo.index === index && studyMemo.key === key) return studyMemo.cards.slice();
+    var cards = studyableCardsNow(c, index);
+    if (!studyMemo) Promise.resolve().then(function () { studyMemo = null; });
+    studyMemo = { cache: c, index: index, key: key, cards: cards };
+    return cards.slice();
+  }
+  function studyableCardsNow(c, index) {
+    var enabled = c.settings.enabled_directions;
+    var hidden = hiddenWordKeys(index);
     return activeCards().filter(function (card) {
       if (enabled[card.direction] === false) return false;
       // An opt-in direction (writing, verb forms) counts only when switched
