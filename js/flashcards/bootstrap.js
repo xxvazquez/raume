@@ -360,6 +360,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       // Words and tables paused before Pause was retired: back in review once.
       if (!store.getCache().pauseRetired) dataOps.rejoinPaused().then(function (n) { if (n) { invalidateInsights(); render(); } });
     }
+    // Practice out of sight (the app opened on Vocabulary, a sync landed
+    // meanwhile): the syncing above still runs, but the screen is drawn
+    // when Practice opens -- with a long history, drawing the Dashboard
+    // three times at launch was most of the app's start.
+    if (document.body.dataset.activePage !== "flashcards") { shellStale = true; return; }
+    shellStale = false;
     var stats = computeStats(new Date());
     var pushed = activeTab === "stats" ? S.puzzleStats.title() : PUSHED_TABS[activeTab];
     if (!pushed) { lastMainTab = activeTab; backTab = null; }
@@ -582,6 +588,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // Called back into by the view modules (dashboard.js, views.js).
   S.render = render;
+  // A render while Practice was hidden only noted it (renderShell); showing
+  // the page draws it. After the caller's own work, so a Study that starts
+  // a round as it opens Practice draws once, not twice.
+  var shellStale = false;
+  var showPage = window.RaumeStudy.vocab.showFlashcardsPage;
+  window.RaumeStudy.vocab.showFlashcardsPage = function (opts) {
+    showPage(opts);
+    if (shellStale) Promise.resolve().then(function () {
+      if (shellStale && document.body.dataset.activePage === "flashcards") render();
+    });
+  };
   // The account menu's Account row: a guest, or an account whose login ran
   // out, gets the Sign In sheet over the screen they're on (true: nothing
   // else to do) -- cards and queued changes stay as they are until a
