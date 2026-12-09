@@ -7339,6 +7339,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-today-note { grid-area: note; margin: 0 0 14px; font-size: var(--fs-caption); text-align: right; }
 .fc-today-figures { grid-area: fig; }
 .fc-home-today .fc-home-go { grid-area: go; margin-bottom: 12px; }
+/* A card's action ends where its bar and figures end: the button is only as
+   wide as its word, so it hugs the column's trailing edge (Kana's too). */
+.fc-home-go { justify-self: end; }
 .fc-home-today .fc-bar { grid-area: bar; }
 .fc-word-stat .fc-bar-fill, .fc-home-today .fc-bar-fill { fill: var(--tile); }
 .fc-home-today-go { cursor: pointer; }
