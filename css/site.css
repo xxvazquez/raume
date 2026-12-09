@@ -6848,8 +6848,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* The card is anchored near the top, not centred: centring re-centred it every
    time the verdict and ratings dropped in, so the prompt jumped upward under
    my thumb. Anchored, the prompt and the field never move; the answer just
-   grows downward. (The wrap-up screen stays centred.) */
-.fc-tabpanel:not([hidden]):has(> .fc-review-card) { justify-content: flex-start; padding-top: clamp(4px, 5svh, 48px); }
+   grows downward. (The wrap-up screen stays centred.) Its toolbar row starts
+   at the top, as a game's does: no padding above it. */
+.fc-tabpanel:not([hidden]):has(> .fc-review-card) { justify-content: flex-start; }
 /* A session's toolbar row (shared.js studyBarHtml) is the games' own
    (.fc-xw-actions), on the ground above the card and as wide as it. */
 .fc-tabpanel > .fc-study-bar { width: 100%; max-width: 560px; margin: 0 auto 8px; }
