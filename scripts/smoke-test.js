@@ -1067,7 +1067,8 @@ async function main() {
     return !!rule && !!tick;
   })());
   check("the review prompt is sized up from the generic .fc-prompt", (() => {
-    const rule = allCssRules.find(r => r.selectorText === ".fc-review-card .fc-prompt");
+    // The rule that sets its size (another rule for it only places the speaker).
+    const rule = allCssRules.find(r => r.selectorText === ".fc-review-card .fc-prompt" && r.style.fontSize);
     const root = allCssRules.find(r => r.selectorText === ":root");
     // Sizes scale with the iPhone's text size: calc(var(--game-word) * var(--dt)),
     // the token read from :root.
