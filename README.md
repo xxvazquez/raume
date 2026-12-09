@@ -248,7 +248,7 @@ or on the public site). Needs an account.
 | **Search all notes** | The field over the list searches every note (offline too), keeps to the filter and carries into the note I open |
 | **⋯ on a note**      | **Add words to Practice**, **Print**, **Mark as**, **Rename**, **Lesson date**, **Replace**, **Convert to Written Note**, **Delete** (asks first) |
 | **Linked words**     | A word that's in raume's tables has a dotted underline; tap it for its reading, meaning and speaker, and **Open in Vocabulary** for its row, lit for a moment, with **‹ Notes** back to the same place. Numbers, times, dates, particles and words I already know stay plain; a word also in a class table shows once, from raume's own |
-| **Print**            | The note alone on A4, or Save as PDF from the print sheet (on iPhone, Share › Print, then Save to Files). Every section and fold open, nothing covered, section colours kept, always light; rows and headings never split across pages |
+| **Print**            | The note alone on A4, or Save as PDF from the print sheet (on iPhone, Share › Print, then Save to Files). Every section and fold open, nothing covered, always light with no fills to save ink; rows and headings never split across pages, empty rows left out |
 | **Other HTML**       | Older lesson-kit pages are drawn the same way; anything else shows as written, in a sealed frame where nothing runs |
 | **Offline**          | Every note is also kept on the device; signing out removes that copy. An edit made offline goes up once I'm back; if another device changed the note meanwhile, mine arrives beside it as an "(offline copy)" note, so neither edit is lost |
 

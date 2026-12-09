@@ -2609,6 +2609,12 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
      their grey or tinted wash. */
   .rn .rn-sec-btn { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
   .rw :is(.rw-co, pre) { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
+  /* A written note's part cards are white on white paper, so their inset
+     only pushed the text in from the title: on paper every part starts on
+     the title's edge. Rows and lines left empty in the editor are dropped,
+     so they can't carry a table's header on to a sheet of its own. */
+  .rw-secs > .rw-sec { padding-left: 0; padding-right: 0; background: none; border-radius: 0; }
+  .rw tbody tr:not(:has(> td:not(:empty))), .rw p:has(> br:only-child) { display: none; }
   .rw .rw-tg > .rw-tg-b { display: block !important; }
   .rw .rw-tg-h::before { display: none !important; }
 }
