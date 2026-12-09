@@ -65,36 +65,31 @@
       <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5"/><path d="M9 13h.01"/></svg>
       <span class="masthead-cap" aria-hidden="true">Help</span>
     </button>
-    <button type="button" class="masthead-gear" id="customizeToggle" aria-label="Customise" title="Customise">
-      <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6.2M12.8 5H16M2 13h6.2M12.8 13H16M2 9h1.8M8.2 9H16"/><circle cx="10.5" cy="5" r="2.3"/><circle cx="10.5" cy="13" r="2.3"/><circle cx="6" cy="9" r="2.3"/></svg>
-      <span class="masthead-cap" aria-hidden="true">Customise</span>
-    </button>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Theme: System. Switch to Light." title="Theme: System">
       <svg class="theme-icon-system" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="14" height="9.5" rx="1.2"/><path d="M6.5 15.5h5M9 12.5v3"/></svg>
       <svg class="theme-icon-dark" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 10.2A5.8 5.8 0 0 1 7.8 3.5a5.8 5.8 0 1 0 6.7 6.7Z"/></svg>
       <svg class="theme-icon-light" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M14.3 3.7l-1.4 1.4M5.1 12.9l-1.4 1.4"/></svg>
       <span class="masthead-cap theme-cap-name" aria-hidden="true">Appearance</span>
-      <span class="masthead-cap theme-cap-system" aria-hidden="true">Auto</span>
+      <span class="masthead-cap theme-cap-system" aria-hidden="true">System</span>
       <span class="masthead-cap theme-cap-light" aria-hidden="true">Light</span>
       <span class="masthead-cap theme-cap-dark" aria-hidden="true">Dark</span>
     </button>
   </div>
   <!-- The account button opens this menu everywhere. On a phone it also
-       stands in for the Help / Customise / theme glyphs, so those rows
-       (data-phone-only) show only there -- and, on Practice, for its
-       Settings (data-practice-only), so every tab's masthead is the one
-       account button. -->
+       stands in for Help, so that row (data-phone-only) shows only there --
+       and, on Practice, for its Settings (data-practice-only), so every
+       tab's masthead is the one account button. Appearance lives here
+       wherever there's no sidebar to hold its own row (data-menu-appearance). -->
   <div class="account-menu" id="accountMenu" role="menu" aria-label="Account and settings" hidden>
     <div class="account-menu-who"><b id="accountMenuName">Guest</b><span id="accountMenuStatus">This device only · not backed up</span></div>
     <button type="button" class="account-menu-item" role="menuitem" data-menu-go="account">Account</button>
     <button type="button" class="account-menu-item" role="menuitem" data-menu-go="practice-settings" data-phone-only data-practice-only>Practice settings</button>
-    <button type="button" class="account-menu-item" role="menuitem" data-menu-go="customize" data-phone-only>Customise</button>
     <button type="button" class="account-menu-item" role="menuitem" data-menu-go="help" data-phone-only>Help</button>
     <button type="button" class="account-menu-item" role="menuitem" data-menu-go="report">Report a Problem</button>
     <a class="account-menu-item" role="menuitem" data-menu-go="support" href="https://ko-fi.com/raume" target="_blank" rel="noopener">Support raume<span aria-hidden="true">↗</span></a>
-    <div class="account-menu-sep" role="separator" data-phone-only></div>
-    <div class="account-menu-label" id="accountMenuAppearance" data-phone-only>Appearance</div>
-    <div class="seg account-menu-seg" role="group" aria-labelledby="accountMenuAppearance" data-phone-only>
+    <div class="account-menu-sep" role="separator" data-menu-appearance></div>
+    <div class="account-menu-label" id="accountMenuAppearance" data-menu-appearance>Appearance</div>
+    <div class="seg account-menu-seg" role="group" aria-labelledby="accountMenuAppearance" data-menu-appearance>
       <button type="button" data-theme-set="system" aria-pressed="false">System</button>
       <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
       <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
@@ -151,8 +146,9 @@
         </div>
         <div class="opt-group expand-bar">
           <div class="opt-list">
-            <button type="button" id="expandAllBtn" class="opt-row opt-action" aria-pressed="false">Expand all</button>
-            <button type="button" class="opt-row opt-push" data-push="print">Print<span class="opt-value"><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5"/></svg></span></button>
+            <button type="button" id="expandAllBtn" class="opt-row opt-action opt-browse" aria-pressed="false">Expand all</button>
+            <button type="button" class="opt-row opt-push opt-browse" data-push="print">Print<span class="opt-value"><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5"/></svg></span></button>
+            <button type="button" class="opt-row opt-push opt-customize" id="customizeBtn">Customise<span class="opt-value"><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5"/></svg></span></button>
           </div>
         </div>
         <details class="opt-group opt-fold-group">
@@ -247,8 +243,8 @@
       <li><span class="help-term">Study only new or tricky words</span><span class="help-desc">Open the table, Filter › New or Tricky, then Study.</span></li>
       <li><span class="help-term">Hide a word I don’t need</span><span class="help-desc">Hold its row › Hide row: it leaves the tables and my cards until Show all.</span></li>
       <li><span class="help-term">Fix a word’s meaning</span><span class="help-desc">Hold its row › Edit; Restore original puts raume’s back.</span></li>
-      <li><span class="help-term">Add my own words</span><span class="help-desc">Customise › My words › Add a word, or Import a list to paste many.</span></li>
-      <li><span class="help-term">Rename a table or change its icon</span><span class="help-desc">Customise › Vocabulary tables › the table: Name, Icon and colour.</span></li>
+      <li><span class="help-term">Add my own words</span><span class="help-desc">Options › Customise › My words › Add a word, or Import a list to paste many.</span></li>
+      <li><span class="help-term">Rename, recolour or reorder a table</span><span class="help-desc">Options › Customise › Vocabulary tables › the table: Name, Icon and colour; Edit to reorder.</span></li>
       <li><span class="help-term">Print a table</span><span class="help-desc">Open the table, ⋯ › Print; Options › Print for a whole section.</span></li>
       <li><span class="help-term">Print a sheet to write the Japanese</span><span class="help-desc">Options › turn Japanese off (or Cover answers for the English), then Print.</span></li>
     </ul>
@@ -300,9 +296,9 @@
       <li><span class="help-term">Known</span><span class="help-desc">Marked by hand, or after three weeks known in flashcards.</span></li>
       <li><span class="help-term">Red words</span><span class="help-desc">Exceptions: irregular verbs, 4, 7, 9.</span></li>
       <li><span class="help-term">Hide row</span><span class="help-desc">Out of its tables and my flashcards, progress kept. Show all brings it back.</span></li>
-      <li><span class="help-term">Hide table</span><span class="help-desc">Its ⋯ › Hide table; its switch in Customise brings it back. Its words stay in my flashcards.</span></li>
+      <li><span class="help-term">Hide table</span><span class="help-desc">Its ⋯ › Hide table; its switch in Options › Customise brings it back. Its words stay in my flashcards.</span></li>
       <li><span class="help-term">Undo</span><span class="help-desc">After hiding or deleting, at the bottom for a few seconds.</span></li>
-      <li><span class="help-term">Customise</span><span class="help-desc">The sliders icon (a phone: the account menu): rename, recolour and reorder tables, add my own words.</span></li>
+      <li><span class="help-term">Customise</span><span class="help-desc">At the foot of Options: rename, recolour and reorder tables, add my own words.</span></li>
       <li><span class="help-term">Import a list</span><span class="help-desc">One word a line, a reading after each kanji: <code>食(た)べ物(もの),tabemono,food</code>; a word read as a whole: <code>今日[きょう]</code>.</span></li>
       <li><span class="help-term">Icon names</span><span class="help-desc">Touch and hold an icon-only button.</span></li>
     </ul>

@@ -188,6 +188,7 @@ dot on it means something is off its default.
 | **Show polite**                   | Switches verbs to 〜ます. Only while the Verbs table is open                |
 | **Highlight progress**            | The rows' known, tricky and learning rings and the table rings, on or off together |
 | **Expand all · Print**            | Open every table; **Print** opens **This section** or **Whole reference**, as A4 |
+| **Customise**                     | Opens [Customise](#making-it-mine): names, icons, order, hidden tables, my words. Stays while I search, when Expand all and Print step out |
 | **On the rows**                   | Folded at the foot of the sheet: what the marks mean (Known, Tricky, Learning, Irregular), and the ⋯         |
 
 ### Making it mine
@@ -206,7 +207,7 @@ dot on it means something is off its default.
 | **Undo**            | Hiding or deleting shows **Undo** at the bottom for a few seconds                    |
 | **Icon names**      | Point at an icon-only button, or touch and hold it, to see its name                  |
 
-**Customise** (the sliders icon; on a phone, the account menu) is three
+**Customise** (at the foot of Options, on Vocabulary and Kanji) is three
 screens: **Vocabulary tables**, **Kanji tables** and **My words**.
 
 |                      |                                                                                      |
@@ -322,8 +323,8 @@ The **account button** (the person icon; its dot is **teal** when synced,
 **amber** when something is waiting; on a phone only at a section's top, not
 on a screen with a back button) opens one menu: who I'm signed in as,
 **Account** (or **Sign in**), **Report a Problem**, **Support raume** and
-**Sign out** — plus, on a phone, **Customise**, **Help** and
-**Appearance**. Sign out asks first if something hasn't synced.
+**Sign out** — plus **Appearance** (beside the sidebar it's a row of its own)
+and, on a phone, **Help**. Sign out asks first if something hasn't synced.
 
 ---
 
@@ -485,8 +486,8 @@ Four segments — **Dashboard**, **Kana**, **Puzzles**, **Games** —
 with **Settings** and **Help** beside them on an iPad in portrait. With the
 sidebar, **Practice settings** is in the account menu, as on a phone.
 Settings, Awards and Stats slide in as pushed screens; each **‹** names where
-it returns. Help is the app's one Help, opened at Reviewing; it and
-Customise open the same way from any page.
+it returns. Help is the app's one Help, opened at Reviewing; it opens the
+same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |

@@ -543,8 +543,8 @@ body {
 .logo-dark, :root[data-theme="dark"] .logo-light { display: none; }
 :root[data-theme="dark"] .logo-dark { display: block; }
 /* iOS bar-button glyphs: no box, no outline -- a bare 20px icon in secondary
-   grey inside a 40px tap target. The page a glyph opens (Customize, Help)
-   shows as the tinted one, the way a selected bar item does on iOS. */
+   grey inside a 40px tap target. The page a glyph opens (Help) shows as
+   the tinted one, the way a selected bar item does on iOS. */
 .theme-toggle, .masthead-gear {
   appearance: none;
   flex: 0 0 auto;
@@ -595,17 +595,16 @@ body {
 :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .theme-toggle .theme-icon-system { display: block; }
 :root[data-theme-choice="light"] .theme-toggle .theme-icon-light { display: block; }
 :root[data-theme-choice="dark"] .theme-toggle .theme-icon-dark { display: block; }
+/* Appearance is a row of the sidebar's foot (below); without the sidebar it
+   lives in the account menu, so the masthead keeps only Help and Account. */
+.masthead-right .theme-toggle { display: none; }
 /* Words under the glyphs wherever there's no hover to reveal a tooltip (a
-   phone, a tablet) -- a bare sliders or monitor glyph is guesswork on touch.
-   Same icon-over-caption shape as the tab bar; Theme names the mode it's in. */
+   phone, a tablet) -- a bare glyph is guesswork on touch. Same
+   icon-over-caption shape as the tab bar. */
 .masthead-cap { display: none; }
 @media (hover: none), (max-width: 640px) {
-  .theme-toggle, .masthead-gear { flex-direction: column; gap: 3px; width: auto; min-width: 52px; height: 50px; border-radius: var(--radius-button-lg); }
+  .masthead-gear { flex-direction: column; gap: 3px; width: auto; min-width: 52px; height: 50px; border-radius: var(--radius-button-lg); }
   .masthead-cap { display: block; font: 400 var(--fs-tab-label)/1 var(--font-ui); letter-spacing: .01em; color: inherit; }
-  .theme-toggle .masthead-cap { display: none; }
-  :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .theme-toggle .theme-cap-system,
-  :root[data-theme-choice="light"] .theme-toggle .theme-cap-light,
-  :root[data-theme-choice="dark"] .theme-toggle .theme-cap-dark { display: block; }
   .masthead-account-dot { top: 5px; right: calc(50% - 15px); }
 }
 
@@ -1020,7 +1019,7 @@ body { --switch-on: var(--tint); }
    popover under the button on a wide screen, a bottom sheet with a scrim on a
    phone (same shape as the table index). It sits inside the sticky toolbar, so
    while open the toolbar is lifted above the tab bar (.options-open). */
-.vocab-bar, .find-bar { position: relative; display: flex; align-items: center; gap: 4px; }
+.vocab-bar, .find-bar { position: relative; display: flex; align-items: center; gap: 8px; }
 :is(.vocab-bar, .find-bar) .search-box { flex: 1 1 auto; max-width: none; min-width: 0; } /* may shrink below the input's intrinsic width, so the bar never overflows */
 .options-btn {
   appearance: none;
@@ -1145,9 +1144,10 @@ body { --switch-on: var(--tint); }
    so the row rule stands down for it. */
 .level-empty { display: none !important; }
 body[data-jlpt-filter]:not(.is-searching) #vocabulary .vocab tbody tr.level-out { display: none; }
-.expand-bar.search-hidden { display: none; }
+/* A search hides Expand all and Print (.opt-browse); Customise is then
+   the card's first row, so it drops its hairline. */
+body.is-searching .opt-customize { background-image: none; }
 @media (max-width: 640px) {
-  .vocab-bar { gap: 8px; }
   .options-scrim:not([hidden]) {
     display: block; position: fixed; inset: 0; z-index: 59;
     background: color-mix(in srgb, var(--ink) 38%, transparent);
@@ -7981,7 +7981,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 /* Desktop and iPad landscape: an iPadOS sidebar, anchored to the window's
    leading edge, nothing floating -- the logo on top, the four sections as
    44pt rows (glyph + name, the selected one on the neutral --tab-select
-   highlight in its section tint), Customize, Help, Appearance and Account
+   highlight in its section tint), Help, Appearance and Account
    as the same rows at its foot. The masthead is the sidebar and #siteNav is
    laid into it (both in the first grid column), so the markup and the
    phone's tab bar are untouched. Nothing sits above the pages any more, so
@@ -7994,6 +7994,9 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
      Practice settings, as on a phone. */
   .fc-titlebar-actions { display: none; }
   .account-menu [data-phone-only][data-practice-only] { display: flex; }
+  /* Appearance is its own row here, so the account menu drops it. */
+  .masthead-right .theme-toggle { display: inline-flex; }
+  .account-menu [data-menu-appearance] { display: none; }
   .app-frame { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); align-items: start; }
   .masthead {
     grid-row: 1; grid-column: 1; position: sticky; top: 0; z-index: 49;
@@ -8443,7 +8446,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }
   /* The small title clears the back label and the trailing buttons. */
   body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }
-  .masthead .wordmark, #helpToggle, #customizeToggle, #themeToggle { display: none; }
+  .masthead .wordmark, #helpToggle { display: none; }
   .masthead-right { margin: 0; }
   .masthead .masthead-account {
     width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%;

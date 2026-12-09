@@ -950,12 +950,13 @@ and Help.
   - **Options sheet** (`.options-sheet`, opened by the sticky bar's `.options-btn`):
     an inset-grouped list on `--group-ground` — 13px sentence-case group headers
     (Show / Study), white `--radius-list` cards of 44px rows with inset hairlines, switches
-    at the trailing edge, plain tint-text action rows, and the folded On the rows
+    at the trailing edge, a card of Expand all (tint text), Print › and
+    Customise › (a search hides the first two), and the folded On the rows
     legend. A 320px popover under the button on a wide screen (no title,
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
     nav bar (**Options** centred, **Done** trailing in the tint) and scrim (same shape as the table index) that
     lifts the toolbar above the tab bar while open (`.options-open`). The sticky
-    bar is one row — the search field, then one shared glass bar
+    bar is one row — the search field, then, 8px on at every width, one shared glass bar
     (`.bar-capsule`, iOS 26's grouped bar buttons) holding **Tables** and
     **Options**, no rule between them — the **Jump to a table** button (`.tindex-trigger`: the
     word "Tables", never renamed as I scroll — an open table's title
@@ -1092,7 +1093,7 @@ and Help.
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
   (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
   selected one on the neutral `--tab-select` highlight in its section tint),
-  and Help, Customise, Appearance and Account as the same rows at its foot;
+  and Help, Appearance and Account as the same rows at its foot;
   the account menu opens just above the Account row. Masthead and `#siteNav`
   share the frame's first grid column, so the markup is the phone's; nothing
   sits above the pages, so the search bar pins at the very top
@@ -1112,11 +1113,12 @@ and Help.
   6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
   tab bar. On a window under 500px tall (an iPhone on its side) the tabs
   keep the one-row masthead and it scrolls away instead of pinning — pinned, they and the search bar
-  took a third of the height; the search bar still pins, at the very top. The four masthead controls — account, help,
-  customise, theme — are **bare 20px glyphs** in secondary grey inside 40px tap
+  took a third of the height; the search bar still pins, at the very top. The masthead
+  controls — Help and Account, nothing else — are **bare 20px glyphs** in secondary grey inside 40px tap
   targets: no box, no outline. On a tablet (`hover: none`) each glyph gets a 10px
-  caption under it — Account / Help / Customise / the current theme — since a
-  tooltip can't explain it there. **On a phone (≤640px) the masthead is App
+  caption under it — Help / Account — since a
+  tooltip can't explain it there. Appearance is in the account menu, and
+  Customise at the foot of the Options sheet, beside the tables it edits. **On a phone (≤640px) the masthead is App
   Store style**: no wordmark row, the large screen title is the top of every
   screen, and one 34px round white account button (`--control-lift`, the sync
   dot on its corner) sits at the title row's trailing edge (the masthead is
@@ -1128,14 +1130,15 @@ and Help.
   and opens the Sign In sheet over the current screen: the table sheet's
   Cancel · title head, one grey line, the form in a white card with a filled
   Sign in; guest mode ends only when a session lands) / Practice settings (on Practice only — its
-  title bar keeps no Settings / Help buttons on a phone or with the sidebar) / Customise /
+  title bar keeps no Settings / Help buttons on a phone or with the sidebar) /
   Help (at Reviewing while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
   and Appearance as a System / Light / Dark segmented control that applies at
   once, then — signed in — a separated **Sign out** row in the apricot
   `--wrong-strong`, iOS's destructive position at the bottom. Wider windows
-  open the same menu under the account glyph, minus the rows their own glyphs
-  already are (`data-phone-only`: Customise, Help, Appearance). Because
+  open the same menu under the account glyph, minus Help, which has its own
+  glyph there (`data-phone-only`); Appearance stays in it everywhere but
+  beside the sidebar, whose foot has an Appearance row (`data-menu-appearance`). Because
   the menu says who I am and holds Sign out, Practice has no "Signed in
   as…" line at any width. The button scrolls away with the title, as on iOS. **The rule app-wide: no
   unexplained icon-only control on touch.** The sticky bar's Tables / Options
@@ -1155,7 +1158,7 @@ and Help.
   moving straight on to the next glyph shows that one at once), and a finger
   holding it shows the same label above it, like the Large Content Viewer on
   an iOS tab bar — letting go then doesn't act. So every new icon-only
-  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Customise, Help) shows
+  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Help) shows
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
@@ -1509,7 +1512,8 @@ and Help.
   the English switch blur what they cover (5px, 55%), and a tap uncovers
   the whole item; reduced motion drops the fade. Non-lesson HTML is shown as its author made it,
   in a white rounded sheet (always light) sized to the note.
-- **Help and Customise** (the masthead's, reached from any page) open like a
+- **Help** (the masthead's, reached from any page) and **Customise** (Options ›
+  Customise, on Vocabulary and Kanji) open like a
   pushed screen: a "‹ Vocabulary" back (`.utility-back`, named for the page
   I came from) above the large title, that page's tab still lit in the nav,
   Back returning me where I was scrolled. Going from one to the other keeps

@@ -1,8 +1,8 @@
 // The Customise page (RaumeStudy.customize) -- how the tables look and my
 // own words, as iOS Settings lays such things out: one card of three rows
 // (Vocabulary tables, Kanji tables, My words), each a pushed screen with
-// "‹ back". Reached from the masthead (#customize); routing and show/hide
-// live in js/vocab/interactions.js.
+// "‹ back". Reached from Options › Customise (#customize); routing and
+// show/hide live in js/vocab/interactions.js.
 //
 // The tables screens write through RaumeStudy.tableCustom (name, icon,
 // colour, order, hidden), the same per-table store the table's ⋯ menu uses,

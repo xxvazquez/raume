@@ -284,8 +284,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         : (page !== 'flashcards' && page !== 'notes' && link.dataset.section === sectionName);
       link.classList.toggle('active', on);
     });
-    const gear = document.getElementById('customizeToggle');
-    if (gear) gear.classList.toggle('active', shown === 'customize');
     const help = document.getElementById('helpToggle');
     if (help) help.classList.toggle('active', shown === 'help');
   }
@@ -1491,7 +1489,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   };
 
   // The Customise page (rename / re-icon / reorder tables) -- a utility screen
-  // reached from the masthead gear, not a fourth nav item. js/vocab/customize.js
+  // reached from Options › Customise, not a nav item. js/vocab/customize.js
   // owns everything inside it.
   vocab.showCustomizePage = function (opts) {
     opts = opts || {};
@@ -2311,9 +2309,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (q) closeTableIndexMenu();
         else tableIndexEl.querySelectorAll('.tindex-panel').forEach(p => p.classList.toggle('page-hidden', p.dataset.section !== activeSection));
       }
-      // "Expand all" is meaningless with search results (already all open).
-      const expandBar = document.querySelector('.expand-bar');
-      if (expandBar) expandBar.classList.toggle('search-hidden', Boolean(q));
+      // Expand all and Print are meaningless with search results (already
+      // all open, and Print sets out whole tables); Customise stays.
+      document.querySelectorAll('.expand-bar .opt-browse').forEach(r => r.classList.toggle('search-hidden', Boolean(q)));
       if (q) document.body.classList.remove('expand-all-mode');
 
       // A word in raume's tables and again in a class table (which
@@ -2855,13 +2853,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (wordmark) {
       wordmark.addEventListener('click', function (event) { event.preventDefault(); showSection('vocabulary'); });
     }
-    const customizeToggle = document.getElementById('customizeToggle');
-    if (customizeToggle) {
-      customizeToggle.addEventListener('click', function () {
-        if (document.body.dataset.activePage === 'customize') vocab.leaveUtilityPage();
-        else vocab.showCustomizePage();
-      });
-    }
     const helpToggle = document.getElementById('helpToggle');
     if (helpToggle) {
       helpToggle.addEventListener('click', function () {
@@ -3023,7 +3014,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.getElementById('optionsDone').addEventListener('click', closeOptionsSheet);
       optionsSheet.addEventListener('click', function (event) {
         const push = event.target.closest('.opt-push');
-        if (push) {
+        if (push && push.id === 'customizeBtn') {
+          // Leaves the sheet for a pushed screen.
+          closeOptionsSheet();
+          vocab.showCustomizePage();
+        } else if (push) {
           showOptionsPage(push.dataset.push);
           const rows = optionRows();
           if (rows[0]) rows[0].focus({ preventScroll: true });
@@ -3157,7 +3152,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (go.dataset.menuGo === 'account') openAccount();
         // A menu row opens its screen (already there: stays), never closes it
         // the way the masthead glyph's second tap does.
-        else if (go.dataset.menuGo === 'customize') vocab.showCustomizePage();
         else if (go.dataset.menuGo === 'practice-settings') openPracticeScreen('settings');
         else if (go.dataset.menuGo === 'help') {
           // The one Help; from Practice, at Reviewing.

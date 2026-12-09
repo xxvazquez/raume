@@ -2014,8 +2014,8 @@ async function main() {
     && r.selectorText.includes(".page-customize:not([hidden]) > .cz-nav")
     && r.style.display === "none"));
   const acctMenu = document.getElementById("accountMenu");
-  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Customise / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
-    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Customise|Help|Report a Problem|Support raume"
+  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
+    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Help|Report a Problem|Support raume"
     && ![...acctMenu.querySelectorAll("[data-menu-go]:not([data-menu-go=support])")].some(b => /›/.test(b.textContent))
     && acctMenu.querySelector('[data-menu-go="signout"]').hidden
     && acctMenu.querySelector('a[href="https://ko-fi.com/raume"]').rel === "noopener"
@@ -2181,11 +2181,14 @@ async function main() {
     document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
     return ok;
   })());
-  check("a search hides the expand-all bar", (() => {
+  check("a search hides Expand all and Print but keeps Customise, which drops its hairline", (() => {
     const s = document.getElementById("tableSearch");
     s.value = "water";
     s.dispatchEvent(new window.Event("input", { bubbles: true }));
-    const hidden = document.querySelector(".expand-bar").classList.contains("search-hidden");
+    const hidden = document.getElementById("expandAllBtn").classList.contains("search-hidden")
+      && document.querySelector('.opt-push[data-push="print"]').classList.contains("search-hidden")
+      && !document.getElementById("customizeBtn").classList.contains("search-hidden")
+      && allCssRules.some(r => r.selectorText === "body.is-searching .opt-customize" && r.style.backgroundImage === "none");
     s.value = "";
     s.dispatchEvent(new window.Event("input", { bubbles: true }));
     return hidden;
@@ -2445,7 +2448,7 @@ async function main() {
 
   console.log("Customise page (tables, my words)");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-  const gear = document.getElementById("customizeToggle");
+  const openCustomize = () => window.RaumeStudy.vocab.showCustomizePage();
   // Customise is pushed screens: each › row has data-go, each screen "‹ back".
   const czq = s => document.querySelector("#customizePage " + s);
   const czGo = (go, id) => czq('[data-go="' + go + '"]' + (id != null ? '[data-id="' + id + '"]' : "")).click();
@@ -2454,12 +2457,17 @@ async function main() {
   // Open Customise afresh on its first screen, whatever is showing.
   const czOpen = () => {
     if (document.body.dataset.activePage === "customize") window.RaumeStudy.customize.open(document.getElementById("customizePage"));
-    else gear.click();
+    else openCustomize();
   };
-  check("the masthead has a Customise gear", !!gear);
+  check("Customise is no masthead glyph or account-menu row: Options › Customise reaches it, and Appearance leaves the masthead for the account menu unless the sidebar holds its row",
+    !document.getElementById("customizeToggle") && !document.querySelector('#accountMenu [data-menu-go="customize"]')
+      && !!document.querySelector("#optionsSheet .expand-bar #customizeBtn.opt-push")
+      && allCssRules.some(r => r.selectorText === ".masthead-right .theme-toggle" && r.style.display === "none")
+      && allCssRules.some(r => r.selectorText === ".account-menu [data-menu-appearance]" && r.style.display === "none" && /min-width: 900px/.test((r.parentRule && r.parentRule.media && r.parentRule.media.mediaText) || "")));
   check("the Customise page starts hidden", document.getElementById("customizePage").hidden === true);
-  gear.click();
-  check("clicking the gear reveals the Customise page", document.getElementById("customizePage").hidden === false);
+  document.getElementById("optionsBtn").click();
+  document.getElementById("customizeBtn").click();
+  check("Options › Customise closes the sheet and reveals the Customise page", document.getElementById("customizePage").hidden === false && document.getElementById("optionsSheet").hidden === true);
   check("...and hides the vocabulary view", document.getElementById("vocabPage").hidden === true);
   check("its own title is a real <h1>", czq(".cz-intro h1").textContent === "Customise");
   check("Customise opens like a pushed screen: \"‹ Vocabulary\" back, and the Vocabulary tab stays lit",
@@ -2659,7 +2667,7 @@ async function main() {
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     return found === 0;
   })());
-  document.getElementById("customizeToggle").click();
+  openCustomize();
   czGo("tables", "vocabulary");
   check("Customise lists it as hidden, its row saying so", (() => {
     const row = czq('.cz-row[data-table-id="' + hideId + '"]');
@@ -3057,9 +3065,9 @@ async function main() {
   // Under load the history step can land well after a fixed wait: wait
   // for the page to change (2 s at most), as the Match round check does.
   const settled = async ok => { for (let t = 0; t < 100 && !ok(); t++) await new Promise(r => setTimeout(r, 20)); };
-  gear.click();
+  window.RaumeStudy.vocab.leaveUtilityPage();
   await settled(() => document.getElementById("customizePage").hidden);
-  check("clicking the gear again returns to the vocabulary view", document.getElementById("vocabPage").hidden === false && document.getElementById("customizePage").hidden === true);
+  check("leaving Customise returns to the vocabulary view", document.getElementById("vocabPage").hidden === false && document.getElementById("customizePage").hidden === true);
 
   console.log("Help page (how this works)");
   const helpBtn = document.getElementById("helpToggle");
