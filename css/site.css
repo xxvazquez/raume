@@ -1302,13 +1302,15 @@ body.selftest-mode .selftest-hint { display: block; }
 }
 .cat-fold:focus-visible { outline: 2px solid var(--section); outline-offset: -6px; border-radius: 10px; }
 /* Skip to content: the first stop for a keyboard (an iPad's), out of sight
-   until focused -- then a capsule over the masthead. */
+   until focused -- then a button over the masthead. Its shadow comes only
+   with focus: hidden above the screen, the soft shadow still reached down
+   under the status bar as a grey smudge. */
 .skip-link {
   position: absolute; left: 12px; top: 8px; z-index: 1000; transform: translateY(-200%);
   padding: 10px 16px; border-radius: var(--radius-button); background: var(--paper); color: var(--ink);
-  font: 500 var(--fs-small)/1.2 var(--font-ui); text-decoration: none; box-shadow: var(--glass-shadow);
+  font: 500 var(--fs-small)/1.2 var(--font-ui); text-decoration: none;
 }
-.skip-link:focus-visible { transform: none; }
+.skip-link:focus-visible { transform: none; box-shadow: var(--glass-shadow); }
 main.app:focus { outline: none; }
 .cat-heading-name { min-width: 0; }
 .cat-fold-icon {
