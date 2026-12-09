@@ -269,7 +269,8 @@ or on the public site). Needs an account.
 - Undo (the bar, `⌘Z`, the iPad keyboard or a shake) takes back any change,
   a typed run of words at a time, blocks and tables too.
 - Deleting across a table, divider or picture takes the whole block;
-  Backspace after a divider or picture deletes it.
+  Backspace after a divider or picture deletes it. Tapping a divider picks
+  it (tinted), so its grip or Backspace deletes it.
 - Markdown at the start of a line: `#`, `##`, `###`, `-`, `1.`, `[]`, `>` or
   ` ``` ` and a space; `---` makes a divider.
 - Pictures (Photos, Files or pasted) are shrunk on the device; tapping one

@@ -342,7 +342,7 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
     // .nw: a word Notes links to Vocabulary while I read (notes.js linkWords).
     c.querySelectorAll(".rw-img-open, .nw, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
-    c.querySelectorAll(".rw-open, .rw-img-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on"); });
+    c.querySelectorAll(".rw-open, .rw-img-on, .rw-hr-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on", "rw-hr-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);
     fixTables(c);
@@ -871,7 +871,9 @@ window.RaumeStudy.noteEditor = (function () {
       var prev = bl.previousElementSibling;
       if (!solid(prev) || !atStart(r, bl)) return false;
       if (prev.classList.contains("rw-tbl")) {
-        // Into the table's last cell: a table always has a line after it.
+        // Into the table's last cell: a table always has a line after it,
+        // so an empty one goes only when something else follows.
+        if (!bl.textContent && !bl.querySelector("img") && bl.nextElementSibling) bl.remove();
         var cells = prev.querySelectorAll("td, th");
         if (cells.length) putCaret(cells[cells.length - 1], true);
         return true;
@@ -982,6 +984,9 @@ window.RaumeStudy.noteEditor = (function () {
     var live = liveRange(), r = inBody(live) ? live : null;
     var bl = r ? (r.startContainer === ed.body ? (ed.body.childNodes[r.startOffset] && ed.body.childNodes[r.startOffset].nodeType === 1 ? ed.body.childNodes[r.startOffset] : null) : blockAt(r.startContainer)) : null;
     if (bl !== ed.blk) ed.blkMenu.hidden = true;
+    // A picked divider takes the tint, as a picked picture does.
+    ed.body.querySelectorAll(".rw-hr-on").forEach(function (n) { if (n !== bl) n.classList.remove("rw-hr-on"); });
+    if (bl && bl.localName === "hr") bl.classList.add("rw-hr-on");
     ed.blk = bl;
     ed.blkTools.hidden = !bl;
     if (!bl) ed.blkMenu.hidden = true;
