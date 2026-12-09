@@ -1104,10 +1104,14 @@ and Help.
   level with the page's first row in the ground beside the centred column;
   `data-sidebar="hidden"` on `<html>`, set before first paint, remembered
   on the device (`raume-sidebar`). **641–899px** (iPad portrait) the tabs are the same white
-  floating rounded rectangle, centred on their own row under the masthead — iPadOS's
-  top tab bar — pinned 6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
+  floating rounded rectangle, centred in the window — iPadOS's top tab bar. From 800px
+  (an 11" iPad upright) they sit in the masthead's own row between the logo and the
+  glyphs, and the whole 62px row pins (`--nav-h: 62px`); their labels stay 14px at a
+  larger text size, as iOS's tab bar does, so the capsule never reaches the glyphs.
+  Narrower (iPad mini, split screen) they take their own row under the masthead, pinned
+  6px from the top on a ground band (`--nav-h: 54px`). The phone keeps its bottom
   tab bar. On a window under 500px tall (an iPhone on its side) the tabs
-  keep the iPad portrait row and they and the masthead scroll away instead of pinning — pinned, they and the search bar
+  keep the one-row masthead and it scrolls away instead of pinning — pinned, they and the search bar
   took a third of the height; the search bar still pins, at the very top. The four masthead controls — account, help,
   customise, theme — are **bare 20px glyphs** in secondary grey inside 40px tap
   targets: no box, no outline. On a tablet (`hover: none`) each glyph gets a 10px
