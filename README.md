@@ -491,7 +491,7 @@ same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (retention, max interval, fuzz, **Fit to my reviews**) and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (**Recall target**, **Longest gap**, **Spread out reviews**, **Fit to my reviews**) and **Kana cards** (the same three), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |

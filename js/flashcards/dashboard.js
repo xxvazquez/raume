@@ -207,13 +207,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       statTile(stats.total, "Total cards") +
       statTile(stats.reviewsCompleted, "Reviews") +
       statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, true,
-        retentionLow ? "below your " + retentionTarget + "% target" : "") +
+        retentionLow ? "below my " + retentionTarget + "% target" : "") +
       statTile(recallText, "Recall · " + plural(recall ? recall.n : 0, "review"), null, recallPending) +
       "</div>" +
-      '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>Retention is FSRS’s forecast of how likely you are to recall your reviewed cards. Recall is measured: of the last ' + RECALL_DAYS +
-        " days’ reviews of cards already in review, the share you remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
-        (retentionLow ? " The forecast is below your " + retentionTarget + "% target (Settings › Desired retention)." : "") +
-        (recallHigh ? " Recall is well above your " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
+      '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>Retention is FSRS’s forecast of how likely I am to recall my reviewed cards. Recall is measured: of the last ' + RECALL_DAYS +
+        " days’ reviews of cards already in review, the share I remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
+        (retentionLow ? " The forecast is below my " + retentionTarget + "% target (Settings › Word cards › Recall target)." : "") +
+        (recallHigh ? " Recall is well above my " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
     panel.innerHTML =
       journeyHtml(jn.journey, now, tilesHtml) +
       awardsCardHtml(jn.journey, jn.vals) +

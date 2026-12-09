@@ -175,17 +175,17 @@ window.RaumeStudy.flashcards.views = (function () {
           "A line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.")) +
       screenHtml("set-words", screen === "set-words",
         setGroup("Schedule",
-          setPick("fcRetention", "Desired retention", Math.round(s.fsrs_request_retention * 100), "retention") +
-          setPick("fcMaxInterval", "Maximum interval", s.fsrs_maximum_interval, "interval") +
-          setSwitch("fcFuzz", "Fuzz intervals", s.fsrs_enable_fuzz) +
+          setPick("fcRetention", "Recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
+          setPick("fcMaxInterval", "Longest gap", s.fsrs_maximum_interval, "interval") +
+          setSwitch("fcFuzz", "Spread out reviews", s.fsrs_enable_fuzz) +
           setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
-          "FSRS-6 brings a card back when my recall is expected to fall to this level — 90% is its default. Maximum interval caps how far ahead a card can go. Fuzz spreads out cards added on the same day. " +
+          "A card comes back when the chance I still remember it falls to this — 90% is the default; higher means more reviews. Longest gap is the furthest ahead a card can go. Spread out reviews moves each a day or so, so words learned together don’t all come back on one day. " +
           fitNote(s))) +
       screenHtml("set-kana", screen === "set-kana",
         setGroup("Schedule",
-          setPick("fcKanaRetention", "Desired retention", Math.round(k.fsrs_request_retention * 100), "retention") +
-          setPick("fcKanaMaxInterval", "Maximum interval", k.fsrs_maximum_interval, "interval") +
-          setSwitch("fcKanaFuzz", "Fuzz intervals", k.fsrs_enable_fuzz),
+          setPick("fcKanaRetention", "Recall target", Math.round(k.fsrs_request_retention * 100), "retention") +
+          setPick("fcKanaMaxInterval", "Longest gap", k.fsrs_maximum_interval, "interval") +
+          setSwitch("fcKanaFuzz", "Spread out reviews", k.fsrs_enable_fuzz),
           "Its own schedule, separate from word cards.")) +
       screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
       '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>';

@@ -1622,7 +1622,7 @@ its tables h2. The Kana group picker and the Settings
 study-directions block render as iOS Settings-style checkmark rows — the
 whole row is the tap target, the native checkbox is visually hidden (kept
 for accessibility), and a CSS tick fades in at the trailing edge on
-`:checked`. The lone standalone Fuzz setting is an on/off switch, not a
+`:checked`. The lone standalone Spread out reviews setting is an on/off switch, not a
 picker row: `appearance: none` plus a CSS track and thumb (see "Controls
 library" below).
 

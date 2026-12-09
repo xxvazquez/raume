@@ -1061,7 +1061,7 @@ async function main() {
     const tick = allCssRules.find(r => r.selectorText === ".fc-direction-check .tpick-check");
     return !!hidden && !!tick;
   })());
-  check("the Fuzz setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
+  check("the Spread out reviews setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
     const rule = allCssRules.find(r => r.selectorText === ".set-switch" && r.style.appearance === "none");
     const tick = allCssRules.find(r => r.selectorText === ".set-switch:checked::after");
     return !!rule && !!tick;
@@ -5615,8 +5615,8 @@ async function main() {
       const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")].find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
       const note = document.getElementById("fcRetentionNote");
       return !!tile && !!tile.querySelector(".fc-stat-value .fc-stat-below")
-        && /below your 90% target/.test(tile.querySelector(".fc-stat-value .visually-hidden")?.textContent || "")
-        && !!note && /below your 90% target/.test(note.textContent);
+        && /below my 90% target/.test(tile.querySelector(".fc-stat-value .visually-hidden")?.textContent || "")
+        && !!note && /below my 90% target/.test(note.textContent);
     })());
     check("what Retention means waits behind its ⓘ, shown only on tap", (() => {
       const info = document.querySelector("#fcPanelOverview .fc-stat-info");
