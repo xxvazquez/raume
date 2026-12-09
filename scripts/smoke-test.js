@@ -7081,15 +7081,23 @@ async function main() {
   check("a wrong order: each piece takes ✓ or ✕ where it stood, the line slides into the right order in place, only the romaji follows, Next waits -- and it comes back at the end", (() => {
     const rev = [...sbFirst.word.tiles.keys()].reverse();
     rev.forEach(sbTap);
+    // The line marks against, and slides into, the accepted order closest
+    // to what was placed -- not always the first one.
+    const tiles = sbFirst.word.tiles;
+    let near = null, nearHits = -1;
+    sbFirst.word.orders.forEach(o => {
+      const hits = rev.filter((t, k) => tiles[t] === tiles[o[k]]).length;
+      if (hits > nearHits) { near = o; nearHits = hits; }
+    });
     const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
     const pieces = [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")];
     const marks = pieces.every((t, k) => {
-      const ok = sbFirst.word.tiles[rev[k]] === sbFirst.word.tiles[k];
+      const ok = tiles[rev[k]] === tiles[near[k]];
       return t.classList.contains(ok ? "fc-sb-ok" : "fc-sb-off") && !!t.querySelector(".fc-fb-mark");
     });
     const ok = document.querySelector("#fcPanelGames .fc-sb-line").classList.contains("fc-sb-wrong")
       && pieces.length === sbFirst.word.tiles.length && marks && pieces.some(t => t.classList.contains("fc-sb-off"))
-      && sbSettled() === sbFirst.word.answer && !ans.querySelector(".fc-sb-answer-head, .fc-sb-whole")
+      && sbSettled() === near.map(i => tiles[i]).join("") && !ans.querySelector(".fc-sb-answer-head, .fc-sb-whole")
       && !ans.hidden && ans.textContent.includes(sbFirst.word.romaji) && !document.querySelector("#fcPanelGames .fc-ls-next").hidden
       && [...document.querySelectorAll("#fcPanelGames .fc-sb-bank .fc-sb-tile")].every(t => t.disabled);
     document.querySelector("#fcPanelGames .fc-ls-next").click();
