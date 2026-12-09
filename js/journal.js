@@ -502,7 +502,7 @@ window.RaumeStudy.journal = (function () {
       "people|家族(かぞく){は}何人(なんにん)です{か}。誰(だれ){が}います{か}。みんな、どこ{に}住(す)んでいます{か}。|How many people are in your family? Who are they? Where do they all live?",
       "people|今日(きょう)、何人(なんにん){と}話(はな)しました{か}。誰(だれ){と}、何(なに){を}話(はな)しました{か}。|How many people did you talk to today? Who, and what about?",
       "people|日本語(にほんご){の}クラス{に}学生(がくせい){が}何人(なんにん)います{か}。どんな人(ひと){が}います{か}。誰(だれ){と}よく話(はな)します{か}。|How many students are in your Japanese class? What are they like? Who do you often talk to?",
-      "time|何年(なんねん)日本語(にほんご){を}勉強(べんきょう)しています{か}。どこ{で}始(はじ)めました{か}。何(なに){が}一番(いちばん)上手(じょうず){に}なりました{か}。|How many years have you been studying Japanese? Where did you start? What has got most better?",
+      "time|何年(なんねん)日本語(にほんご){を}勉強(べんきょう)しています{か}。どこ{で}始(はじ)めました{か}。何(なに){が}一番(いちばん)上手(じょうず){に}なりました{か}。|How many years have you been studying Japanese? Where did you start? What have you got best at?",
       "free|一(いっ)か月(げつ){に}何回(なんかい)映画(えいが){を}見(み)ます{か}。どこ{で}見(み)ます{か}。誰(だれ){と}見(み)ます{か}。|How many films do you watch a month? Where? Who with?"
     ],
     compare: [
