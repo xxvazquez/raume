@@ -3770,7 +3770,7 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
 /* A small gap between the on and kun lines, so 四's four readings read as
    two groups rather than one grey block. */
 .kanji-on + .kanji-kun { margin-top: 3px; }
-.kanji-print-key, .kanji-print-count, .kanji-print-ex, .kanji-print-so { display: none; }
+.kanji-print-key { display: none; }
 .kanji-r { white-space: nowrap; }
 /* ・ is set full width -- its side bearings read as gaps around the dot
    ("なな ・ ななつ"); pull them in so the group reads as one list. */
@@ -5267,27 +5267,6 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      14px first-cell one above all) would push the character off its
      meaning. */
   :is(#vocabulary .table-section, html) .vocab.vocab-kanji tbody tr.kanji-tile td { padding-left: 0 !important; padding-right: 0 !important; }
-  /* A printed tile is a teacher's kanji handout in small: the character
-     drawn stroke by stroke with each stroke's number (printKanjiStrokes in
-     render.js), its readings, the stroke count, the meaning, then the
-     example word, read and translated. */
-  .vocab.vocab-kanji .kanji-stack.has-print-so .kanji-char { display: none !important; }
-  /* Each row of tiles as tall as its own tallest, not the whole grid's,
-     so no tile ends in an empty stretch. */
-  html body:not(.is-searching) .vocab.vocab-kanji tbody { grid-auto-rows: auto; }
-  .vocab.vocab-kanji .kanji-print-so { display: block; width: 80px; height: 80px; margin: -4px auto 0; }
-  .kp-s path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-  .kp-n { color: var(--muted); }
-  .kp-n text { font: 500 9.5px var(--font-ui); fill: currentColor; }
-  .vocab.vocab-kanji .kanji-print-count { display: block; order: 1; margin-bottom: 2px; font-size: 9px; line-height: 1.3; color: var(--faint); }
-  .vocab.vocab-kanji .kanji-print-ex { display: block; margin-top: 5px; }
-  .vocab.vocab-kanji .kanji-print-ex-jp { display: block; font-size: 13px; line-height: 1.2; padding-top: 9px; color: var(--ink); }
-  .vocab.vocab-kanji .kanji-print-ex-jp rt { font-size: 8.5px; }
-  /* Known is a screen state: on paper every tile is the same. */
-  html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known { background: none; }
-  html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::after { display: none; }
-  .vocab.vocab-kanji .kanji-print-ex-en { display: block; font-size: 9px; line-height: 1.3; color: var(--muted); }
-  body.selftest-mode .vocab tbody tr:not(.revealed) .kanji-print-ex * { color: transparent !important; }
   .table-section:is(:not(.collapsed), .print-target) .kanji-print-key { display: block; margin: 0 0 8px; font-size: 10px; line-height: 1.35; color: var(--muted); }
   /* Paper has no kanji sheet to tap, so a tile carries its readings: on
      (katakana) and kun (hiragana, okurigana faint) in one small line under
