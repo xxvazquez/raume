@@ -822,6 +822,17 @@ window.RaumeStudy.shared = (function () {
     var btn = form && form.querySelector(".fc-check-btn");
     if (btn) btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
   }
+  // That kept focus leaves the on-screen keyboard up after Check, and on
+  // an iPad in landscape it covers the answer and the ratings that just
+  // appeared under the field. Scroll the rating row up above it; with no
+  // keyboard (the visual viewport is the whole window) nothing moves.
+  function showAboveKeyboard(el) {
+    var vv = window.visualViewport;
+    if (!el || !vv || vv.height >= window.innerHeight - 1) return;
+    requestAnimationFrame(function () {
+      if (el.isConnected && el.getBoundingClientRect().bottom > vv.offsetTop + vv.height) el.scrollIntoView({ block: "end" });
+    });
+  }
 
   // Tapping the tab I'm already on scrolls back to the top, as in every
   // iOS app; only once I'm at the top does a second tap do the tab's
@@ -834,5 +845,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

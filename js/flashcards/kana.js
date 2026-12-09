@@ -614,6 +614,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     dyn.querySelectorAll(".fc-rating-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { rate(btn.dataset.rating); });
     });
+    window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
     return true;
   }
 

@@ -2046,6 +2046,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
       " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + ".");
     wireRatings(dyn);
+    window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
     return true;
   }
   function ratingRowHtml() {
