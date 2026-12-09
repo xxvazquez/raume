@@ -52,7 +52,7 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
 | Between groups         | `--list-gap`                            | 22px               |
 | Between content cards  | `--card-gap`                            | 16px               |
-| Focused row            | `--section-soft` fill                   | never a ring       |
+| Highlighted row        | `--row-hover` / `--row-press` fill      | hairlines beside it hidden |
 
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
@@ -987,12 +987,13 @@ and Help.
     tint) appears at the trailing edge -- the same tick in every sheet,
     setup and picker, and leading each ⋯ menu item. They sit in the Settings card
     model — the card has no side padding and clips its rows, so a row's hover /
-    press fill (`--row-hover` / `--row-press`: the live section's pastel
-    `--section-soft`, deepened toward `--section` on press -- a grey wash was
-    the ground's own colour, so a highlighted row didn't read as one; every
-    tappable list row, vocab rows included, and menu item shares the pair, the
-    menus their `-overlay` twins) runs edge
-    to edge and rounds with the card; 44px rows, hairlines inset 16px from the leading edge.
+    press fill (`--row-hover` / `--row-press`: the logo's lavender
+    `--accent-soft` in every section, deepened toward `--accent` on press -- a
+    grey wash blended into the ground, and a section wash clashed with a row's
+    tile (sage read khaki); every tappable list row, vocab rows included, and menu
+    item shares the pair, the menus their `-overlay` twins) runs edge
+    to edge and rounds with the card, and hides the hairlines it touches;
+    44px rows, hairlines inset 16px from the leading edge.
   - **Touch has no hover.** Every `:hover` rule sits behind
     `@media (hover: hover)` (a mouse or an iPad trackpad): iOS Safari leaves a
     tapped element stuck in `:hover` until the next tap, so a tapped row or

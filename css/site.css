@@ -424,16 +424,15 @@
 }
 
 /* Row highlight: every tappable row -- vocab tables, Settings, Help, game
-   setup, Notes, menus -- washes in the live section tone, so a highlighted
-   row never reads as the grey ground it sits on (a grey wash was the
-   ground's own colour). --row-hover / --row-press on solid cards, the
-   -overlay pair on glass. Declared on body, where the section rules below
-   set --section, so each page gets its own tone. */
+   setup, Notes, menus -- washes in the logo's lavender, the same in every
+   section. A grey wash blended into the grey ground, and a section wash
+   clashed with the row's own tile (sage under a blue tile read khaki).
+   --row-hover / --row-press on solid cards, the -overlay pair on glass. */
 body {
-  --row-hover: var(--section-soft);
-  --row-press: color-mix(in srgb, var(--section) 30%, var(--section-soft));
-  --row-hover-overlay: color-mix(in srgb, var(--section) 22%, transparent);
-  --row-press-overlay: color-mix(in srgb, var(--section) 32%, transparent);
+  --row-hover: var(--accent-soft);
+  --row-press: color-mix(in srgb, var(--accent) 25%, var(--accent-soft));
+  --row-hover-overlay: color-mix(in srgb, var(--accent) 22%, transparent);
+  --row-press-overlay: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 /* Which section's tone is live. */
 body[data-active-section="kanji"] {
@@ -3091,6 +3090,32 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .set-card-actions > .set-row + .set-row::before,
 .fc-kana-groups-row::before {
   content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line);
+}
+/* A highlighted row hides the hairlines it touches, as iOS does: an inset
+   line cutting into the wash read as a stray border. One rule for every
+   list, on hover (pointer) and press (touch). */
+@media (hover: hover) {
+  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):hover)::before,
+  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):hover) + li::before,
+  .list > li:has(> .list-row:is(button, a, label):hover) > .list-row::before,
+  .list > li:has(> .list-row:is(button, a, label):hover) + li > .list-row::before,
+  :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:hover::before,
+  :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:hover + .list-row::before,
+  :is(.set-card, .set-card-actions) > :is(button, a, label).set-row:hover::before,
+  :is(.set-card, .set-card-actions) > :is(button, a, label).set-row:hover + .set-row::before { opacity: 0; }
+  .opt-row:hover, .opt-row:hover + .opt-row, button.ks-row:hover + .ks-row { background-image: none; }
+}
+:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):active)::before,
+:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):active) + li::before,
+.list > li:has(> .list-row:is(button, a, label):active) > .list-row::before,
+.list > li:has(> .list-row:is(button, a, label):active) + li > .list-row::before,
+:is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:active::before,
+:is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:active + .list-row::before,
+:is(.set-card, .set-card-actions) > :is(button, a, label).set-row:active::before,
+:is(.set-card, .set-card-actions) > :is(button, a, label).set-row:active + .set-row::before { opacity: 0; }
+.opt-row:active + .opt-row, button.ks-row:active, button.ks-row:active + .ks-row { background-image: none; }
+@media (max-width: 560px) {
+  .fc-direction-check:active, .fc-direction-check:active + .fc-direction-check { border-top-color: transparent; }
 }
 /* A tiled row (iOS Settings): 28px tile, the label beside it, the hairline
    above the next tiled row inset to the text rather than the tile. */
@@ -5820,6 +5845,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    hairlines above and below it step aside instead of stopping short of it. */
 .fc-xw-cluerows li.fc-xw-clue-active::before, .fc-xw-cluerows li.fc-xw-clue-active + li::before { border-top-color: transparent; }
 @media (hover: hover) { .fc-xw-cluerows li:hover::before, .fc-xw-cluerows li:hover + li::before { border-top-color: transparent; } }
+.fc-xw-cluerows li:active::before, .fc-xw-cluerows li:active + li::before { border-top-color: transparent; }
 .fc-xw-cluerows li b { flex: none; width: 20px; text-align: left; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Word search: a white card of plain letters, no cell lines -- a lined grid
    would read as a crossword. Letters sit in 44px squares -- a full touch
@@ -5879,7 +5905,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    always there, so nothing shifts when it appears. */
 .fc-ws-list .fc-xw-cluerows li { cursor: default; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 10px 16px; }
 @media (hover: hover) { .fc-ws-list .fc-xw-cluerows li:hover { background: none; } .fc-ws-list .fc-xw-cluerows li:hover::before, .fc-ws-list .fc-xw-cluerows li:hover + li::before { border-top-color: var(--row-line); } }
-@media (hover: none) { .fc-ws-list .fc-xw-cluerows li:active { background: none; } }
+@media (hover: none) { .fc-ws-list .fc-xw-cluerows li:active { background: none; } .fc-ws-list .fc-xw-cluerows li:active::before, .fc-ws-list .fc-xw-cluerows li:active + li::before { border-top-color: var(--row-line); } }
 .fc-ws-clue { flex: 1 1 auto; min-width: 0; }
 /* The reading I'm hunting for, typed beside the English in the app's
    in-row field (the edit field's look, below), gone once the word is found
