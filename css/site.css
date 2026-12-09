@@ -2610,8 +2610,8 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   /* Paper takes no fill: an older note's section band and a written
      note's callout or code block print as a hairline frame instead of
      their grey or tinted wash. */
-  .rn .rn-sec-btn { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
-  .rw :is(.rw-co, pre) { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
+  .rn .rn-sec-btn { background: none !important; box-shadow: inset 0 0 0 .75pt #9e9e9e; }
+  .rw :is(.rw-co, pre) { background: none !important; box-shadow: inset 0 0 0 .75pt #9e9e9e; }
   /* A written note's part cards are white on white paper, so their inset
      only pushed the text in from the title: on paper every part starts on
      the title's edge. Rows and lines left empty in the editor are dropped,
@@ -5203,21 +5203,23 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      as writing lines on a Cover-answers sheet), the column labels in the
      quiet list-header voice. Lighter inside than out, so the frame reads
      as the edge and the grid recedes. */
+  /* Rules are a step darker than the screen's hairlines (#9e9e9e frame,
+     #c4c4c4 inside): paler, an office printer dropped them. */
   /* The frame is drawn on the edge cells, not the table box, so a table
      split across sheets closes at the foot of the first (its last row's
      rule) and reopens under the repeated header on the next -- a box
      border would run open down the blank space a moved row leaves. */
   #vocabulary .table-section:not(.collapsed) .vocab,
   .vocab { margin: 0 !important; width: 100% !important; border: 0 !important; border-radius: 0 !important; overflow: visible; }
-  .vocab th, .vocab td { border: 0 !important; border-bottom: .5pt solid #dcdcdc !important; }
+  .vocab th, .vocab td { border: 0 !important; border-bottom: .5pt solid #c4c4c4 !important; }
   /* The screen's inset row lines are a border-image; it would paint over
      these rules (and blank the first column's left edge). */
   .vocab td, .vocab.vocab-sentences tr { border-image: none !important; }
-  .vocab :is(th, td):not(:first-child) { border-left: .5pt solid #dcdcdc !important; }
-  .vocab th { border-top: .75pt solid #bdbdbd !important; }
-  .vocab :is(th, td):first-child { border-left: .75pt solid #bdbdbd !important; }
-  .vocab :is(th, td):last-child { border-right: .75pt solid #bdbdbd !important; }
-  .vocab tbody tr:last-child td { border-bottom: .75pt solid #bdbdbd !important; }
+  .vocab :is(th, td):not(:first-child) { border-left: .5pt solid #c4c4c4 !important; }
+  .vocab th { border-top: .75pt solid #9e9e9e !important; }
+  .vocab :is(th, td):first-child { border-left: .75pt solid #9e9e9e !important; }
+  .vocab :is(th, td):last-child { border-right: .75pt solid #9e9e9e !important; }
+  .vocab tbody tr:last-child td { border-bottom: .75pt solid #9e9e9e !important; }
   .vocab th:first-child { border-top-left-radius: 10px; }
   .vocab th:last-child { border-top-right-radius: 10px; }
   .vocab tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
@@ -5229,7 +5231,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      frame (its screen fill is white on paper), none of the word tables'
      cell rules inside it. */
   .vocab.vocab-kanji tbody tr.kanji-tile td { border: 0 !important; border-radius: 0 !important; }
-  .vocab.vocab-kanji tbody tr.kanji-tile { border: .75pt solid #bdbdbd; border-radius: 10px; }
+  .vocab.vocab-kanji tbody tr.kanji-tile { border: .75pt solid #9e9e9e; border-radius: 10px; }
   /* Paper has no kanji sheet to tap, so a tile carries its readings: on
      (katakana) and kun (hiragana, okurigana faint) in one small line under
      the character, above the meaning. */
@@ -5268,13 +5270,13 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      bottom with the same rounded corners as a word table. */
   .vocab.vocab-sentences td { border: 0 !important; border-radius: 0 !important; }
   .vocab.vocab-sentences tbody tr {
-    border: 0 !important; border-left: .75pt solid #bdbdbd !important; border-right: .75pt solid #bdbdbd !important;
-    border-top: .5pt solid #dcdcdc !important;
+    border: 0 !important; border-left: .75pt solid #9e9e9e !important; border-right: .75pt solid #9e9e9e !important;
+    border-top: .5pt solid #c4c4c4 !important;
   }
   /* The rule sits over each sentence, not under it, so one carried on to
      a new sheet still starts under a line. */
-  .vocab.vocab-sentences tbody tr:first-child { border-top: .75pt solid #bdbdbd !important; border-radius: 10px 10px 0 0; }
-  .vocab.vocab-sentences tbody tr:last-child { border-bottom: .75pt solid #bdbdbd !important; border-radius: 0 0 10px 10px; }
+  .vocab.vocab-sentences tbody tr:first-child { border-top: .75pt solid #9e9e9e !important; border-radius: 10px 10px 0 0; }
+  .vocab.vocab-sentences tbody tr:last-child { border-bottom: .75pt solid #9e9e9e !important; border-radius: 0 0 10px 10px; }
   .vocab.vocab-sentences tbody tr:only-child { border-radius: 10px; }
   /* A white glyph on an unprinted tile would vanish. */
   #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
@@ -7673,6 +7675,10 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   body.print-only #fcPanelDashboard > *:not(#fcWordsToReview) { display: none !important; }
   body.print-only #fcWordsToReview > *:not(.print-target) { display: none !important; }
   body.print-only #fcWordsToReview { margin: 0 !important; }
+  /* Practice's column and its side insets are the screen's: on paper the
+     table takes the sheet's width, as a reference table does. */
+  body.print-only #flashcardsPage { padding-left: 0 !important; padding-right: 0 !important; }
+  body.print-only :is(#fcPanelDashboard, #fcWordsToReview) { width: auto !important; max-width: none !important; }
   /* Printing a puzzle from the Crosswords tab: strip its controls, leaving
      just the grid (+ clue list, in crossword mode). */
   body.print-only #fcPanelCrosswords > *:not(.print-target) { display: none !important; }
