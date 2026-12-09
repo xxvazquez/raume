@@ -7936,6 +7936,26 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
     clip-path: inset(-6px -100vmax -8px -100vmax);
   }
 }
+/* Wide enough (an 11" iPad upright, an iPhone on its side), the sections
+   come up into the masthead's row, centred in the window between the logo
+   and the glyphs, as iPadOS sets its tab bar in the top bar -- one row
+   instead of two. The whole row pins. The labels keep 14px at a larger
+   text size, as iOS's tab bar does, so the capsule never grows into the
+   glyphs; narrower windows (iPad mini, split screen) keep the two rows. */
+@media (min-width: 800px) and (max-width: 899px), (min-width: 900px) and (max-height: 500px) {
+  :root { --nav-h: 62px; }
+  .masthead {
+    position: sticky; top: 0; z-index: 49;
+    height: 62px; padding-top: 0; padding-bottom: 0;
+    background: var(--group-ground);
+  }
+  .site-nav {
+    height: 42px; max-width: calc(100% - 460px);
+    margin: -52px auto 10px; top: 10px;
+    box-shadow: var(--control-lift); clip-path: none;
+  }
+  .site-nav-link { font-size: min(var(--fs-nav), 14px); }
+}
 /* The section glyphs: the phone tab bar's, and the desktop sidebar's.
    CSS masks on ::before (data: SVGs, allowed by the CSP's img-src), so the
    JS-built links are untouched. */
@@ -8457,7 +8477,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .account-menu-item:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .account-menu-item:hover { background: var(--row-hover-overlay); outline: 0; } }
 @media (hover: none) { .account-menu-item:active { background: var(--row-hover-overlay); outline: 0; } }
-.account-menu-sep { height: 1px; margin: 4px 8px; background: var(--row-line); }
+.account-menu-sep { height: 1px; margin: 4px 0; background: var(--row-line); }
 .account-menu-label { padding: 6px 12px 4px; color: var(--muted); font-size: var(--fs-small); }
 .account-menu-seg { margin: 0 6px 6px; }
 
