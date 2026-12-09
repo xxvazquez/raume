@@ -839,6 +839,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   S.__testHooks = {
     normalizeAnswer: vidx.normalizeAnswer, checkAnswer: vidx.checkAnswer, otherLanguageHint: vidx.otherLanguageHint, otherWordHint: vidx.otherWordHint,
     spellingHint: vidx.spellingHint, getVocabIndex: vidx.getVocabIndex, directionsForEntry: vidx.directionsForEntry,
-    isRomajiUsable: vidx.isRomajiUsable, promptFor: vidx.promptFor
+    promptFor: vidx.promptFor
   };
 })();

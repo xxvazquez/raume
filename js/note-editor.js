@@ -1544,7 +1544,7 @@ window.RaumeStudy.noteEditor = (function () {
     showWritten: showWritten,
     fileHtml: fileHtml,
     cleanHtml: function (html) { return clean(html).innerHTML; },
-    __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, shrink: shrink, BLOCKS: BLOCKS, fromClipboard: fromClipboard,
+    __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, fromClipboard: fromClipboard,
       setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret, record: record, blockTools: blockTools }
   };
 })();

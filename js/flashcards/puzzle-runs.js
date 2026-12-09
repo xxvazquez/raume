@@ -301,7 +301,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
 
   return {
     record: record, all: all, live: live, reset: reset, summary: summary,
-    styleStats: styleStats, styleOf: styleOf, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, GAME_MODES: GAME_MODES, sanitize: function (arr) { return capped(clean(arr)); },
+    styleStats: styleStats, styleOf: styleOf, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, sanitize: function (arr) { return capped(clean(arr)); },
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY, MAX: MAX
   };

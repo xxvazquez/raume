@@ -732,9 +732,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     studyableCards: studyableCards, leechWords: leechWords,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
     masteredVocab: masteredVocab, introducible: introducible,
-    onePerWord: onePerWord, mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
+    mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
-    endOfDay: endOfDay, isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
+    isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
     readyToStudy: readyToStudy, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
     mergeToday: mergeToday

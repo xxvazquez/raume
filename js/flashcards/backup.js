@@ -536,7 +536,6 @@ window.RaumeStudy.flashcards.backup = (function () {
   }
 
   return {
-    FORMAT: FORMAT, VERSION: VERSION,
     available: available, mode: mode, buildBackup: buildBackup, fileName: fileName, downloadBackup: downloadBackup,
     parseBackup: parseBackup, applyBackup: applyBackup,
     saveText: saveText, needsShareTap: needsShareTap, lastBackupAt: lastBackupAt,

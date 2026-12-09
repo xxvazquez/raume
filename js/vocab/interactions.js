@@ -209,7 +209,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const btn = document.getElementById('optionsBtn');
     if (btn) btn.setAttribute('aria-label', changed ? 'Options (some changed)' : 'Options');
   }
-  vocab.updateOptionsDot = updateOptionsDot;
 
   /* The four main study areas. Vocabulary / Kanji each render a set
      of table-sections (Vocabulary keeps its content-category sub-headings);
@@ -411,7 +410,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     } catch (e) {}
     applyCategoryFolds();
   }
-  vocab.applyCategoryFolds = applyCategoryFolds;
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('#vocabulary .cat-fold');
     if (!b) return;
@@ -843,7 +841,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (e) return !!e.k;
     return !!(mastered || masteredVocab(activeFlashcards()))[id];
   }
-  vocab.isWordKnown = function (id) { return wordKnown(id); };
   // For counting many words at once (Dashboard › JLPT levels): the cards
   // are read once, not once per word.
   vocab.knownWordTest = function () {
@@ -1218,7 +1215,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const first = el.querySelector('.row-menu-item');
     if (first) first.focus({ preventScroll: true });
   }
-  vocab.openRowMenu = openRowMenu;
   (function () {
     let hold = null, swallowClick = false;
     function cancelHold() { if (hold) { clearTimeout(hold.timer); hold = null; } }
@@ -1362,7 +1358,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const first = sheet.querySelector('.we-input');
     if (first) first.focus({ preventScroll: true });
   }
-  vocab.openWordEdit = openWordEdit;
   function weError(sheet, text) {
     const p = sheet.querySelector('.we-error');
     if (p) { p.textContent = text; p.hidden = false; }
@@ -1716,7 +1711,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (h === 'kanji') { showSection(h, { fromRoute: true }); return; }
     showSection('vocabulary', { fromRoute: true });
   }
-  vocab.routeFromHash = routeFromHash;
   window.addEventListener('popstate', routeFromHash);
 
   /* iOS navigation on a phone: once the screen's large title has scrolled

@@ -143,5 +143,5 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
     done.focus({ preventScroll: true });
   }
 
-  return { open: open, steps: steps, sheetHtml: sheetHtml, NAMES: NAMES };
+  return { open: open, steps: steps, sheetHtml: sheetHtml };
 })();

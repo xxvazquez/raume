@@ -987,7 +987,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<button type="button" class="ks-known" data-vocab-id="' + esc(id) + '" aria-pressed="' + !!known + '">' +
       '<span class="ks-known-off">Mark as known</span><span class="ks-known-on">' + window.RaumeStudy.shared.CHECK_GLYPH + 'Known</span></button>';
   }
-  vocab.knownButtonHtml = knownButtonHtml;
   function rawRow(vocabId) {
     var tables = window.RaumeStudy.data.vocabularyTables || [];
     for (var i = 0; i < tables.length; i++) {
@@ -1128,7 +1127,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return '<svg class="so-svg" viewBox="0 0 109 109" role="img" aria-label="' + esc('Stroke order, ' + k.p.length + ' strokes') + '">' +
       '<g class="so-guide">' + guide + '</g><g class="so-strokes">' + strokes + '</g><g class="so-nums">' + nums + '</g></svg>';
   }
-  vocab.kanjiStrokesHtml = kanjiStrokesHtml;
   // The kanji detail sheet: the character and its meaning, then iOS-style
   // grouped cards -- its readings (one row each: on in katakana, kun in
   // hiragana with the okurigana lighter, romaji beside, a speaker), how it's
@@ -1764,7 +1762,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var tc = window.RaumeStudy.tableCustom;
     return !!(tc && tc.isHidden && tc.isHidden(id));
   }
-  vocab.isUserHidden = isUserHidden;
   function reflowLayout() {
     if (!host || !vocabularyTables) return;
     var bySection = { vocabulary: [], kanji: [] };

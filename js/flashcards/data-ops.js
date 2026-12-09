@@ -1657,7 +1657,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     fetchKanaFromServer: fetchKanaFromServer, saveKanaPrefsRemote: saveKanaPrefsRemote,
     getKanaFsrs: getKanaFsrs, saveKanaFsrs: saveKanaFsrs,
     syncKanaOutbox: syncKanaOutbox, kanaPendingCount: kanaPendingCount, syncSettings: syncSettings,
-    syncPrefs: syncPrefs, syncPrefsIfChanged: syncPrefsIfChanged, SYNCED_PREFS: SYNCED_PREFS,
+    SYNCED_PREFS: SYNCED_PREFS,
     mergePrefs: mergePrefs, notePrefChanges: notePrefChanges, buildKanaTimes: buildKanaTimes
   };
 })();

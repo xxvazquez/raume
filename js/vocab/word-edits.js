@@ -194,7 +194,7 @@ window.RaumeStudy.wordEdits = (function () {
   function setRemotePush(fn) { remotePush = fn; }
 
   return {
-    applyToDataset: applyToDataset, isEdited: isEdited, original: original,
+    applyToDataset: applyToDataset, isEdited: isEdited,
     save: save, reset: reset, getAll: getAll, sanitize: clean,
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY
