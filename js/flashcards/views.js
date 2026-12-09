@@ -79,12 +79,21 @@ window.RaumeStudy.flashcards.views = (function () {
   // retention ⓘ, same look) instead of standing under the card.
   var INFO_GLYPH = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg>';
   var setFootN = 0;
+  // A note is one sentence, or a list of [setting, what it does] drawn as
+  // Help draws its rows -- the name on its own line, a short grey line
+  // under it -- so a screen of settings never explains itself in one block.
+  function footHtml(foot) {
+    if (typeof foot === "string") return foot;
+    return foot.map(function (f) {
+      return '<span class="set-foot-item"><span class="set-foot-term">' + f[0] + "</span>" + f[1] + "</span>";
+    }).join("");
+  }
   function setGroup(head, rowsHtml, foot) {
     var id = "fcSetFoot" + (++setFootN);
     return '<h3 class="help-head set-head">' + head +
       (foot ? '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="' + id + '" aria-label="About ' + head + '">' + INFO_GLYPH + "</button>" : "") +
       '</h3><div class="help-card set-card">' + rowsHtml + "</div>" +
-      (foot ? '<p class="set-foot" id="' + id + '" hidden>' + foot + "</p>" : "");
+      (foot ? '<p class="set-foot" id="' + id + '" hidden>' + footHtml(foot) + "</p>" : "");
   }
   // The app-icon badge (bootstrap.js S.appBadge) shows only where the
   // browser can show one. A per-device choice, so it isn't one of the
@@ -97,11 +106,12 @@ window.RaumeStudy.flashcards.views = (function () {
   var EX_JP = "<ruby>食<rt>た</rt></ruby>べる";
   var DIRECTION_GROUPS = [
     ["Typed", [["jp-en", EX_JP, "to eat"], ["jp-ro", EX_JP, "taberu"], ["ro-en", "taberu", "to eat"], ["en-ro", "to eat", "taberu"]],
-      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress. Type readings in kana (Typing & timer) has to eat → taberu take たべる instead."],
+      [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
+        ["In kana", "Type readings in kana (Typing & timer) has to eat → taberu take たべる."]]],
     ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
-      "Drawn on a pad, stroke by stroke. Only words with stroke data for every character."],
+      [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
     ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
-      "One card per verb, a different form each review, typed in romaji. Polite: 〜ません, 〜ました, 〜ませんでした, て-form. Plain: 〜ない, 〜た, 〜なかった."]
+      [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
   ];
   // A side in Japanese carries lang="ja" (and its furigana); the rest is
   // romaji or English.
@@ -134,11 +144,15 @@ window.RaumeStudy.flashcards.views = (function () {
     var sched = window.RaumeStudy.flashcards.scheduling, own = sched.cleanFirstStabilities(s.fsrs_own_s0);
     var w = own || sched.DEFAULT_W.slice(0, 4);
     var days = function (x) { return x < 1 ? "under a day" : (Math.round(x * 10) / 10).toLocaleString() + (x === 1 ? " day" : " days"); };
-    return "Fit to my reviews sets how long a new word lasts after its first answer from my own reviews, once " + sched.FIT_MIN_CARDS +
-      " words have had a review a day or more later; the rest of the schedule stays FSRS’s. Off, or until then, FSRS’s defaults. " +
-      (own && s.fsrs_fit_own !== false ? "Mine now: " : "Now (FSRS’s defaults): ") +
-      "Again " + days(w[0]) + ", Hard " + days(w[1]) + ", Good " + days(w[2]) + ", Easy " + days(w[3]) + ".";
+    return [["Fit to my reviews", "Sets a new word’s first gaps from my own reviews, once " + sched.FIT_MIN_CARDS +
+      " words have had a review a day or more later. Off, or until then, FSRS’s defaults."],
+      [own && s.fsrs_fit_own !== false ? "First gaps now (mine)" : "First gaps now (FSRS’s defaults)",
+        "Again " + days(w[0]) + " · Hard " + days(w[1]) + " · Good " + days(w[2]) + " · Easy " + days(w[3])]];
   }
+  var SCHEDULE_FOOT = [
+    ["Recall target", "A card comes back when the chance I still remember it falls to this. 90% is the default; higher means more reviews."],
+    ["Longest gap", "The furthest ahead a card can go."],
+    ["Spread out reviews", "Moves each review a day or so, so words learned together don’t all come back on one day."]];
   function scheduleValue(retention) { return Math.round(retention * 100) + "% recall"; }
   function renderSettings(panel, tab) {
     var s = getCache().settings;
@@ -161,7 +175,8 @@ window.RaumeStudy.flashcards.views = (function () {
           pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention)),
           "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
         (appRows ? setGroup("App", appRows, badge && badge.supported
-          ? "Badge: the number on raume’s icon, the cards Study now and Kana hold. It recounts whenever raume is open. On iPhone it needs notifications allowed — iOS asks once, when I turn it on." : "") : "")) +
+          ? [["Badge", "The number on raume’s icon: the cards Study now and Kana hold, recounted whenever raume is open."],
+            ["On iPhone", "Needs notifications allowed; iOS asks once, when I turn it on."]] : "") : "")) +
       screenHtml("set-cards", screen === "set-cards",
         DIRECTION_GROUPS.map(function (g) {
           return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
@@ -169,24 +184,25 @@ window.RaumeStudy.flashcards.views = (function () {
         '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>') +
       screenHtml("set-answers", screen === "set-answers",
         setGroup("Typing", setSwitch("fcAnswerKana", "Type readings in kana", store.answerInKana()),
-          "Cards that ask for a word’s reading (to eat → taberu) take it in kana instead: たべる. Romaji I type turns into kana as I go, or I can use a Japanese keyboard.") +
+          [["Type readings in kana", "Cards that ask for a reading take kana: to eat → たべる, not taberu."],
+            ["Typing", "Romaji turns into kana as I type, or I use a Japanese keyboard."]]) +
         setGroup("Timer", setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
           setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
-          "A line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.")) +
+          [["Time per card", "A line under the toolbar runs down; at the end the answer shows and counts as a miss."],
+            ["Written by hand", "Three times as long."], ["In the background", "The clock waits."]])) +
       screenHtml("set-words", screen === "set-words",
         setGroup("Schedule",
           setPick("fcRetention", "Recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
           setPick("fcMaxInterval", "Longest gap", s.fsrs_maximum_interval, "interval") +
           setSwitch("fcFuzz", "Spread out reviews", s.fsrs_enable_fuzz) +
           setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
-          "A card comes back when the chance I still remember it falls to this — 90% is the default; higher means more reviews. Longest gap is the furthest ahead a card can go. Spread out reviews moves each a day or so, so words learned together don’t all come back on one day. " +
-          fitNote(s))) +
+          SCHEDULE_FOOT.concat(fitNote(s)))) +
       screenHtml("set-kana", screen === "set-kana",
         setGroup("Schedule",
           setPick("fcKanaRetention", "Recall target", Math.round(k.fsrs_request_retention * 100), "retention") +
           setPick("fcKanaMaxInterval", "Longest gap", k.fsrs_maximum_interval, "interval") +
           setSwitch("fcKanaFuzz", "Spread out reviews", k.fsrs_enable_fuzz),
-          "Its own schedule, separate from word cards.")) +
+          [["Kana", "Their own schedule, apart from word cards."]].concat(SCHEDULE_FOOT))) +
       screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
       '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>';
     panel.querySelectorAll("[data-settings-push]").forEach(function (btn) {

@@ -3140,6 +3140,11 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .list-chev, .set-chev { flex: none; color: var(--faint); }
 .list-foot, .set-foot { margin: 6px var(--row-pad) 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .set-foot[hidden] { display: none; }
+/* A note as a list: each setting's name on its own line in ink, its grey
+   line under it, a small gap between -- Help's rows, read under a card. */
+.set-foot-item { display: block; }
+.set-foot-item + .set-foot-item { margin-top: 8px; }
+.set-foot-term { display: block; color: var(--ink); font-weight: 500; }
 .set-head { display: flex; align-items: center; gap: 2px; }
 /* The save is silent, as on iOS -- this only speaks to a screen reader. */
 .set-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }

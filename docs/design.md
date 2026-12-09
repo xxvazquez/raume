@@ -812,7 +812,9 @@ and Help.
   with "‹ Settings". Every screen has a 13px grey header
   over each white card of 44px rows (label left, value or control right); the
   card's explainer sits behind a small ⓘ after its header (`.set-info`, the
-  Dashboard's retention ⓘ) and shows as a grey footnote only when tapped. Numbers are plain right-aligned values
+  Dashboard's retention ⓘ) and shows as a grey footnote only when tapped:
+  one line per setting, its name in ink over a short grey line, as Help's
+  rows read -- never one block of text. Numbers are plain right-aligned values
   I tap to edit (no grey box), on/off is the one switch (`.set-switch`, 42×26),
   Back up & restore is two tint-text action rows. Card types (study
   directions) are grouped by how I answer (Typed / Written by hand / Verb

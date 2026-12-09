@@ -7780,7 +7780,7 @@ async function main() {
     // The switch on Settings › Word cards saves fsrs_fit_own.
     document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();
     const sw = document.getElementById("fcFitOwn"), was = fcNs.store.getCache().settings.fsrs_fit_own;
-    const shown = !!sw && sw.checked === (was !== false) && /Fit to my reviews sets how long a new word lasts/.test(sw.closest(".set-card").nextElementSibling.textContent);
+    const shown = !!sw && sw.checked === (was !== false) && /Fit to my reviewsSets a new word’s first gaps/.test(sw.closest(".set-card").nextElementSibling.textContent);
     sw.checked = false; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
     await new Promise(r => setTimeout(r, 50));
     const off = fcNs.store.getCache().settings.fsrs_fit_own === false;
