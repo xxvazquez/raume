@@ -38,7 +38,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // rows, 5 stacked sentences, 28 kanji tiles (four rows of seven).
     targets.forEach(s=>{
       const t = s.querySelector('.vocab');
-      const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden)').length : 0;
+      const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden):not(.level-out):not(.lesson-out):not(.tsearch-out)').length : 0;
       const fits = !t ? true : t.classList.contains('vocab-sentences') ? n <= 5 : t.classList.contains('vocab-kanji') ? n <= 28 : n <= 14;
       s.classList.toggle('print-whole', fits);
       s.classList.add('print-target');

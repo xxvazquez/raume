@@ -4995,8 +4995,8 @@ body.hide-furigana .vocab .furigana {
 body.selftest-mode .vocab tbody td:nth-child(2) { color: transparent !important; cursor: pointer; }
 /* A meaning's grey note sets its own colour, so it covers too -- "casual"
    alone under a covered sentence gave the register away, on screen and on
-   a printed sheet. */
-body.selftest-mode .vocab tbody tr:not(.revealed) td:nth-child(2) * { color: transparent !important; }
+   a printed sheet. Only the meaning's text: the row's ⓘ stays. */
+body.selftest-mode .vocab tbody tr:not(.revealed) td:nth-child(2) .meaning-text * { color: transparent !important; }
 body.selftest-mode .vocab tbody td:nth-child(2) mark.search-hit { color: transparent !important; background: transparent !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) { color: var(--ink-2) !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { color: var(--hl-ink) !important; background: var(--hl) !important; }
