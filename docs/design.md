@@ -1373,8 +1373,10 @@ and Help.
   deepened toward ink (plain in dark). Writing is a focus mode: the tab
   bar steps out and the title becomes the first field (22px, grey
   placeholder). One glass bar bar of 44pt glyphs (+, Aa, to-do,
-  picture, undo, redo, hide keyboard) rides the keyboard on a phone and
-  sits under the top bar on iPad; + and Aa open a white menu card from it
+  picture, undo, redo, hide keyboard -- only where an on-screen keyboard
+  can show) rides the keyboard on a phone and sits under the back row on
+  iPad and desktop, the back row with Done pinned above it while writing,
+  so Done is always in reach; + and Aa open a white menu card from it
   (blocks as 44pt rows with a 30px grey glyph tile; Aa a segmented row of
   B / I / U / S / code / link with the iOS thumb, then highlight and text
   swatches). "/" opens the same block list, filtered as I type (only
