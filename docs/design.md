@@ -501,8 +501,9 @@ tints the reading it spells -- here the readings are text, not furigana), the ro
 character -- the rest of the row opens the sheet -- and the English beside. On paper each tile
 is one rounded (10px) mid-grey hairline frame, with none of the word
 tables' cell rules inside it, and carries its readings (on in katakana, kun
-in hiragana, 10px muted) between the character and the meaning -- paper has
-no kanji sheet to tap.
+in hiragana, 10px muted) between the character and the meaning, every
+line centred on the tile -- paper has no kanji sheet to tap, so one 10px
+muted line under the table's title names which reading is which.
 
 Tapping a tile opens the **kanji sheet** — an iOS sheet: a centred
 `--radius-sheet` card over a scrim on a wide screen, a bottom sheet with a grab

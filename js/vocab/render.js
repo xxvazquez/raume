@@ -1323,6 +1323,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '</button></' + hTag + '>' +
       (controls.addTable && o.section === 'vocabulary' ? tableRingHtml(o.id) : '') +
       '<div class="controls">' + ctrlParts.join('') + '</div></div>' + viewSeg +
+      // Paper has no kanji sheet to name the two readings on a tile, so a
+      // printed Kanji table says once, under its title, which is which.
+      (o.tableClass === 'vocab-kanji' ? '<p class="kanji-print-key">On’yomi in katakana, as read in compounds · kun’yomi in hiragana, as read on its own</p>' : '') +
       // aria-labelledby the visible title so a screen reader announces the table
       // by name ("Cooking Ingredients, table") instead of a bare "table".
       '<table class="vocab' + (o.tableClass ? ' ' + o.tableClass : '') + '" id="vocab-' + o.id + '" aria-labelledby="secttl-' + o.id + '"><thead><tr>' +

@@ -1364,7 +1364,7 @@ main.app:focus { outline: none; }
 #vocabulary .table-section.collapsed,
 #vocabulary .table-section:not(.collapsed) { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
 #vocabulary .table-section .section-menu-btn,
-#vocabulary .table-section .print-one { border-color: transparent; background: none; }
+#vocabulary .table-section .print-one:not(.print-menu-item) { border-color: transparent; background: none; }
 #vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-radius: var(--radius-list) var(--radius-list) 0 0; --card-top-r: var(--radius-list); }
 #vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-list) var(--radius-list); }
 #vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-list); --card-top-r: var(--radius-list); }
@@ -3212,7 +3212,8 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .section-menu-list .print-scope,
 .section-menu-list .fc-xw-menu-item,
 .section-menu-list .notes-menu-item,
-.section-menu-list .hide-table-btn {
+.section-menu-list .hide-table-btn,
+.section-menu-list .table-study-btn {
   appearance: none;
   border: 0;
   background: transparent;
@@ -3235,10 +3236,10 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .section-menu-list > * + * { border-top: 1px solid var(--row-line); }
 .section-menu-list .menu-item-ic { flex: 0 0 auto; display: flex; color: var(--muted); }
 .section-menu-list .menu-item-ic svg { display: block; }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic { color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic { color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover, .section-menu-list .table-study-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active, .section-menu-list .table-study-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic, .section-menu-list .table-study-btn:hover .menu-item-ic { color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic, .section-menu-list .table-study-btn:active .menu-item-ic { color: var(--accent-strong); } }
 .section-menu-list .print-menu-item { display: none; }
 /* Column checkmarks (Words to review's ⋯ menu): an iOS menu's multi-select
    group -- the tick leads, a blank slot keeps the labels aligned when a
@@ -3757,6 +3758,7 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
 /* A small gap between the on and kun lines, so 四's four readings read as
    two groups rather than one grey block. */
 .kanji-on + .kanji-kun { margin-top: 3px; }
+.kanji-print-key { display: none; }
 .kanji-r { white-space: nowrap; }
 /* ・ is set full width -- its side bearings read as gaps around the dot
    ("なな ・ ななつ"); pull them in so the group reads as one list. */
@@ -5249,6 +5251,11 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      cell rules inside it. */
   .vocab.vocab-kanji tbody tr.kanji-tile td { border: 0 !important; border-radius: 0 !important; }
   .vocab.vocab-kanji tbody tr.kanji-tile { border: .75pt solid #9e9e9e; border-radius: 10px; }
+  /* A tile's cells share one centre: the word tables' side insets (the
+     14px first-cell one above all) would push the character off its
+     meaning. */
+  :is(#vocabulary .table-section, html) .vocab.vocab-kanji tbody tr.kanji-tile td { padding-left: 0 !important; padding-right: 0 !important; }
+  .table-section:is(:not(.collapsed), .print-target) .kanji-print-key { display: block; margin: 0 0 8px; font-size: 10px; line-height: 1.35; color: var(--muted); }
   /* Paper has no kanji sheet to tap, so a tile carries its readings: on
      (katakana) and kun (hiragana, okurigana faint) in one small line under
      the character, above the meaning. */
