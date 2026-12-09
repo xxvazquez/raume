@@ -8196,9 +8196,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-menu-val > .set-pick-val { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :is(.fc-gs-pick, .set-pick) > .set-label { flex: none; }
 .fc-xw-menu-val .fc-xw-updown { flex: none; color: var(--faint); }
-/* New puzzle is its own button on a wide window, the menu's first item on
-   a phone. */
-.section-menu-list .fc-xw-menu-new { display: none; }
 /* "Several tables…": the checklist as a glass popover under the toolbar
    (the reference pages' Options pattern); on a phone, a bottom sheet. */
 .fc-xw-sheet {
@@ -8350,8 +8347,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-notes-pad:focus { outline: 0; }
 @media (max-width: 640px) {
-  #fcXwNew { display: none; }
-  .section-menu-list .fc-xw-menu-new { display: flex; }
   .fc-xw-actions .fc-btn { padding: 7px 14px; }
   .fc-xw-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(12, 14, 20, .28); }
   .fc-xw-sheet {

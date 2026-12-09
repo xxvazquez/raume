@@ -1823,7 +1823,7 @@ only what I use mid-play — a puzzle's faint tabular count ("2 / 10" words
 filled, a word search's found), then **Hint** and **Check** as plain words
 in the tint (the bar-word button, `.done-btn` at weight 400; "Reveal a
 letter" / "Reveal a word" as Hint's title) — then ⋯. Games keep their own
-row (Hint, pause, count or clock; a wide window's white **New game**). A
+row (Hint, pause, count or clock), **New game** in ⋯ at every size. A
 puzzle's ⋯: New puzzle, How to play, Reveal puzzle / Clear / Save as PDF,
 Stats. **How to play** (also a word beside
 Start on the setup screen) is the iOS sheet the confirmations use: one

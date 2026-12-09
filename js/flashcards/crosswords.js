@@ -4184,7 +4184,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (typed) actions = [["skip", "Skip this link", SKIP_ICON]].concat(actions);
     // A puzzle's bar: how many words have a letter in every square (a word
     // search's: found), then Hint and Check as plain words in the tint --
-    // New puzzle is in ⋯ at every size.
+    // New puzzle (a game's New game) is in ⋯ at every size.
     if (!bare && !mt) {
       return '<div class="fc-xw-actions">' + titleMenuHtml() +
         '<div class="fc-xw-actions-end">' +
@@ -4200,14 +4200,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     return '<div class="fc-xw-actions">' + titleMenuHtml() +
       '<div class="fc-xw-actions-end">' +
-      (bare ? "" : '<button type="button" class="fc-btn fc-xw-new" id="fcXwNew">' + newLabel + "</button>" +
-        '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>" +
+      (bare ? "" : '<button type="button" class="fc-mt-pause-btn" id="fcMtPause" aria-label="Pause">' + PAUSE_ICON + "</button>" +
         (ls ? '<span class="fc-ws-count" id="fcLsCount" aria-label="Question"></span>'
           : '<span class="fc-mt-split" id="fcMtSplit" aria-live="polite" hidden></span><span class="fc-ws-count fc-mt-clock" id="fcMtClock" role="timer" aria-label="Time"></span>')) +
       '<div class="section-menu fc-xw-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
-      (bare ? "" : menuItemHtml(["newMenu", "", NEW_ICON], newLabel).replace('class="fc-xw-menu-item"', 'class="fc-xw-menu-item fc-xw-menu-new"')) +
+      (bare ? "" : menuItemHtml(["newMenu", "", NEW_ICON], newLabel)) +
       actions.map(function (a) { return menuItemHtml(a, labels[a[0]] || a[1]); }).join("") +
       "</div></div>" +
       "</div></div>";
@@ -4572,7 +4571,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (state.mode === "listening") {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls"></div>';
       bindControls(panel);
-      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var board = panel.querySelector(".fc-ls");
       // No sound at all -- say so plainly rather than show a silent game.
       if (!canSpeak()) {
@@ -4592,7 +4590,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (state.mode === "wordchain") {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-wc"></div>';
       bindControls(panel);
-      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var chain = wireTypedChain(panel.querySelector(".fc-wc"), document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", chain.pause);
       bindMenu(panel, { reset: chain.restart, skip: chain.skip });
@@ -4601,7 +4598,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (state.mode === "sentences") {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-sb"></div>';
       bindControls(panel);
-      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var build = wireSentences(panel.querySelector(".fc-sb"), document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", build.pause);
       bindMenu(panel, { reset: build.restart });
@@ -4610,7 +4606,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (state.mode === "match") {
       panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-mt-game"><div class="fc-mt"></div></div>';
       bindControls(panel);
-      document.getElementById("fcXwNew").addEventListener("click", function () { generate(); rerender(); });
       var game = wireMatch(panel.querySelector(".fc-mt"), document.getElementById("fcMtClock"), p, romajiMode, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", game.pause);
       bindMenu(panel, { reset: game.restart });
