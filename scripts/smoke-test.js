@@ -3330,6 +3330,11 @@ async function main() {
     ne.__testHooks.putCaret(ted.children[2]);
     key("Backspace");
     check("...Backspace at the start of a line deletes the divider before it", ted.innerHTML === "<p>a</p><p>b</p>");
+    ted.innerHTML = "<p>a</p><hr>";
+    const lastHr = ted.querySelector("hr");
+    lastHr.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    key("Backspace");
+    check("...a tapped divider goes with Backspace, the last one too", !ted.querySelector("hr") && ted.firstElementChild.textContent === "a");
     ted.innerHTML = '<p>alpha</p><div class="rw-tbl"><table><tbody><tr><td>x</td></tr></tbody></table></div><p>beta</p>';
     ne.__testHooks.record();
     const across = document.createRange();
@@ -3346,11 +3351,11 @@ async function main() {
     ne.__testHooks.putCaret(ted.children[0]);
     ne.__testHooks.blockTools();
     const btools = tbox.querySelector(".rw-blk-tools"), bmenu = tbox.querySelector(".rw-blk-menu");
-    check("blocks: the + and grip show beside the line the caret is in", !!btools && !btools.hidden && !!btools.querySelector(".rw-blk-add[aria-label]") && !!btools.querySelector(".rw-blk-grip[aria-label]"));
+    check("blocks: the grip shows beside the line the caret is in", !!btools && !btools.hidden && !btools.querySelector(".rw-blk-add") && !!btools.querySelector(".rw-blk-grip[aria-label]"));
     btools.querySelector(".rw-blk-grip").click();
     const bitems = Array.from(bmenu.querySelectorAll("[data-blk]"));
-    check("...tapping the grip opens Move up (off on the first line), Move down, Turn into and Delete", !bmenu.hidden
-      && bitems.map(b => b.textContent).join("|") === "Move up|Move down|Turn into…|Delete" && bitems[0].disabled && !bitems[1].disabled);
+    check("...tapping the grip opens Add below, Move up (off on the first line), Move down, Turn into and Delete", !bmenu.hidden
+      && bitems.map(b => b.textContent).join("|") === "Add below|Move up|Move down|Turn into…|Delete" && bitems[1].disabled && !bitems[2].disabled);
     bmenu.querySelector('[data-blk="down"]').click();
     check("...Move down moves it one line", Array.from(ted.children).map(n => n.textContent).join(",") === "two,one,three" && bmenu.hidden);
     key("ArrowDown", { metaKey: true, shiftKey: true });
@@ -3359,8 +3364,9 @@ async function main() {
     check("...and a move is one undo step", Array.from(ted.children).map(n => n.textContent).join(",") === "two,one,three");
     ne.__testHooks.putCaret(ted.children[0]);
     ne.__testHooks.blockTools();
-    btools.querySelector(".rw-blk-add").click();
-    check("...+ opens an empty line under the block, with the block list", ted.children[1].localName === "p" && !ted.children[1].textContent
+    btools.querySelector(".rw-blk-grip").click();
+    bmenu.querySelector('[data-blk="add"]').click();
+    check("...Add below opens an empty line under the block, with the block list", ted.children[1].localName === "p" && !ted.children[1].textContent
       && !tbox.querySelector(".rw-panel").hidden && !!tbox.querySelector(".rw-panel [data-block]"));
     ne.__testHooks.putCaret(ted.children[0]);
     ne.__testHooks.blockTools();

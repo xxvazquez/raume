@@ -2375,16 +2375,15 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .rw-tbl-menu .rw-block-item:disabled, .rw-blk-menu .rw-block-item:disabled { color: var(--faint); cursor: default; background: none; }
 .rw-tbl-menu .rw-tbl-del, .rw-blk-menu .rw-tbl-del { color: var(--wrong); }
-/* Writing: a gutter on the sheet's leading edge holds the + and grip of
-   the block the caret is in; dragging the grip dims the block and a tint
-   line shows where it lands. */
-.rw-edit { padding-left: 42px; }
+/* Writing: the sheet's own leading margin holds the grip of the block the
+   caret is in, so the text keeps the edge it has when read; dragging the
+   grip dims the block and a tint line shows where it lands. */
 .rw-blk-tools { position: absolute; z-index: 5; display: flex; height: 32px; }
 .rw-blk-tools button {
-  position: relative; width: 19px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  position: relative; width: var(--row-pad); height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; color: var(--faint);
 }
-.rw-blk-tools button::before { content: ""; position: absolute; inset: -6px 0; }
+.rw-blk-tools button::before { content: ""; position: absolute; inset: -6px 0 -6px -14px; }
 .rw-blk-grip { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 @media (hover: hover) { .rw-blk-tools button:hover { color: var(--tint); } }
 @media (hover: none) { .rw-blk-tools button:active { color: var(--tint); } }

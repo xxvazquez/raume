@@ -505,8 +505,9 @@ window.RaumeStudy.noteEditor = (function () {
     if (h && h.firstChild) ed.body.appendChild(document.importNode(fragOf(h), true));
     else ed.body.innerHTML = "<p><br></p>";
     wrapTables(ed.body, true);
-    // A table can't be the last thing: there's always a line after it.
-    if (ed.body.lastElementChild && ed.body.lastElementChild.classList.contains("rw-tbl")) ed.body.insertAdjacentHTML("beforeend", "<p><br></p>");
+    // A table, divider or picture can't be the last thing: there's always
+    // a line after it to type on (and to backspace it away from).
+    lineAfterSolid();
     cmd("styleWithCSS", false);
     cmd("defaultParagraphSeparator", "p");
     wireEditor();
@@ -828,6 +829,16 @@ window.RaumeStudy.noteEditor = (function () {
   function removeAround(back) {
     var r = liveRange();
     if (!inBody(r)) return false;
+    if (!r.collapsed && r.startContainer === ed.body && r.endContainer === ed.body && r.endOffset === r.startOffset + 1 && solid(ed.body.childNodes[r.startOffset])) {
+      // A tapped divider or picture (picked whole) goes, the caret on the
+      // line that took its place.
+      var picked = ed.body.childNodes[r.startOffset], next = picked.nextElementSibling, prev = picked.previousElementSibling;
+      picked.remove();
+      lineAfterSolid();
+      var to = next && !solid(next) ? next : prev && !solid(prev) ? prev : ed.body.lastElementChild;
+      putCaret(firstLine(to), to === prev);
+      return true;
+    }
     if (!r.collapsed) {
       var sb = blockAt(r.startContainer), eb = blockAt(r.endContainer);
       if (!sb || !eb || sb === eb) return false;
@@ -849,7 +860,7 @@ window.RaumeStudy.noteEditor = (function () {
       var line = keepS && sb.isConnected ? sb : keepE && eb.isConnected ? eb : null;
       if (!line) { line = document.createElement("p"); ed.body.insertBefore(line, after); }
       if (!line.textContent && !line.querySelector("br, img")) line.appendChild(document.createElement("br"));
-      lineAfterTable();
+      lineAfterSolid();
       if (at && sb.isConnected) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(at); remember(); }
       else putCaret(line, line === sb);
       return true;
@@ -874,10 +885,10 @@ window.RaumeStudy.noteEditor = (function () {
     next.remove();
     return true;
   }
-  // A table can't be the last thing in the note.
-  function lineAfterTable() {
+  // A table, divider or picture can't be the last thing in the note.
+  function lineAfterSolid() {
     var last = ed.body.lastElementChild;
-    if (!last || last.classList.contains("rw-tbl")) ed.body.insertAdjacentHTML("beforeend", "<p><br></p>");
+    if (!last || solid(last)) ed.body.insertAdjacentHTML("beforeend", "<p><br></p>");
   }
   function atEnd(r, el) {
     var post = document.createRange();
@@ -938,8 +949,9 @@ window.RaumeStudy.noteEditor = (function () {
 
   // ---- a block's + and grip ----
   // Beside the block the caret is in (never on every line: there's no
-  // hover on a finger): + opens a new line under it with the block list,
-  // the grip opens Move up / Move down / Turn into / Delete, and holding
+  // hover on a finger), in the sheet's own margin so the text keeps the
+  // reading edge: the grip opens Add below (a new line under it with the
+  // block list) / Move up / Move down / Turn into / Delete, and holding
   // the grip drags the block to wherever it's dropped. A finger resting on
   // the grip is the start of a drag, so it never pops its name (data-no-tip,
   // as on the writing pads).
@@ -949,14 +961,12 @@ window.RaumeStudy.noteEditor = (function () {
     if (!ed.blkTools) {
       ed.root.insertAdjacentHTML("beforeend",
         '<div class="rw-blk-tools" hidden>' +
-        '<button type="button" class="rw-blk-add" aria-label="Add a block below">' + G('<path d="M9 4v10M4 9h10"/>', 16) + "</button>" +
         '<button type="button" class="rw-blk-grip" aria-label="Move or change this block" aria-haspopup="menu" data-no-tip>' + ICON.grip + "</button></div>" +
         '<div class="rw-blk-menu" role="menu" hidden></div><div class="rw-drop" hidden></div>');
       ed.blkTools = ed.root.querySelector(".rw-blk-tools");
       ed.blkMenu = ed.root.querySelector(".rw-blk-menu");
       ed.drop = ed.root.querySelector(".rw-drop");
       [ed.blkTools, ed.blkMenu].forEach(function (el) { el.addEventListener("mousedown", function (e) { e.preventDefault(); }); });
-      ed.blkTools.querySelector(".rw-blk-add").addEventListener("click", addBelow);
       var grip = ed.blkTools.querySelector(".rw-blk-grip");
       grip.addEventListener("pointerdown", gripDown);
       grip.addEventListener("click", function (e) {
@@ -984,7 +994,7 @@ window.RaumeStudy.noteEditor = (function () {
     var root = ed.root.getBoundingClientRect(), body = ed.body.getBoundingClientRect(), b = ed.blk.getBoundingClientRect();
     var lh = parseFloat(getComputedStyle(ed.blk).lineHeight) || 24;
     var top = Math.round(b.top - root.top + Math.min(b.height, lh) / 2 - 16);
-    var left = Math.round(body.left - root.left + 2);
+    var left = Math.round(body.left - root.left);
     var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
     var menuH = ed.blkMenu.hidden ? 0 : ed.blkMenu.offsetHeight || 180;
     var menuTop = root.top + top + 36 + menuH > bottom ? top - menuH - 4 : top + 36;
@@ -995,7 +1005,7 @@ window.RaumeStudy.noteEditor = (function () {
     var item = function (k, label, off, cls) {
       return '<button type="button" class="rw-block-item' + (cls ? " " + cls : "") + '" role="menuitem" data-blk="' + k + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
     };
-    ed.blkMenu.innerHTML = item("up", "Move up", !bl.previousElementSibling) + item("down", "Move down", !bl.nextElementSibling) +
+    ed.blkMenu.innerHTML = item("add", "Add below") + item("up", "Move up", !bl.previousElementSibling) + item("down", "Move down", !bl.nextElementSibling) +
       item("turn", "Turn into…", solid(bl)) + item("delete", "Delete", false, "rw-tbl-del");
     ed.blkMenu.hidden = false;
   }
@@ -1003,13 +1013,14 @@ window.RaumeStudy.noteEditor = (function () {
     var bl = ed.blk;
     ed.blkMenu.hidden = true;
     if (!bl || !bl.isConnected) return;
+    if (k === "add") { addBelow(); return; }
     if (k === "up" || k === "down") { moveBlock(bl, k === "up" ? bl.previousElementSibling : bl.nextElementSibling && bl.nextElementSibling.nextElementSibling); return; }
     if (k === "turn") { putCaret(firstLine(bl), true); togglePanel("blocks"); return; }
     if (k === "delete") {
       var next = bl.nextElementSibling || bl.previousElementSibling;
       bl.remove();
       if (!next) { next = document.createElement("p"); next.innerHTML = "<br>"; ed.body.appendChild(next); }
-      lineAfterTable();
+      lineAfterSolid();
       putCaret(firstLine(next));
       changed();
       blockTools();
@@ -1023,7 +1034,7 @@ window.RaumeStudy.noteEditor = (function () {
   function moveBlock(bl, before) {
     if (before === bl || (before && before === bl.nextElementSibling)) return;
     ed.body.insertBefore(bl, before);
-    lineAfterTable();
+    lineAfterSolid();
     if (solid(bl) && !bl.classList.contains("rw-tbl")) pickSolid(bl);
     else putCaret(firstLine(bl), true);
     changed();

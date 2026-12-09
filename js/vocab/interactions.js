@@ -1743,7 +1743,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (!queued) return;
       queued = false;
       // A table's screen keeps its name in its own pinned toolbar row.
-      const h1 = !phone.matches ? null : [...document.querySelectorAll('main .page:not([hidden]) h1')].find(h => h.getClientRects().length && !h.classList.contains('visually-hidden'));
+      // A note being written swaps its h1 for the title field.
+      const h1 = !phone.matches ? null : [...document.querySelectorAll('main .page:not([hidden]) :is(h1, .rw-title)')].find(h => h.getClientRects().length && !h.classList.contains('visually-hidden'));
       const collapsed = !!h1 && h1.getBoundingClientRect().bottom <= bar.offsetHeight;
       if (collapsed) {
         const text = h1.textContent.trim();

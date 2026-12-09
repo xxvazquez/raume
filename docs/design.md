@@ -1354,8 +1354,8 @@ and Help.
   callouts and code on the grey ground colour inside the sheet with the
   tile radius, pictures with `--radius-field` (10px) or square (`.rw-sq`,
   chosen from a glass Rounded | Square | delete rounded rectangle over a tapped
-  picture's corner while writing; writing also gives the sheet a 42px
-  leading gutter holding the + and grip of the block the caret is in,
+  picture's corner while writing; writing puts the grip of the block the caret is in
+  in the sheet's own leading margin, so the text keeps its reading edge,
   in `--faint`, `--tint` on press, the grip's menu the table ⋯'s list,
   a drag dimming the block to 0.35 over a 3px `--tint` drop line),
   quotes a 3px grey rule,

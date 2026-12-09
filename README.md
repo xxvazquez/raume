@@ -262,10 +262,9 @@ or on the public site). Needs an account.
   **Aa** (bold, italic, underline, strikethrough, code, link, highlight, text
   colour), a to-do list, a picture and undo / redo. **/** opens the block
   list, narrowing as I type.
-- Beside the line I'm on, **+** opens a new line under it with the block
-  list and the grip moves it: hold and drag it anywhere, or tap it for
-  **Move up**, **Move down**, **Turn into** and **Delete** (`⇧⌘↑` / `⇧⌘↓`
-  too).
+- Beside the line I'm on, a grip moves it: hold and drag it anywhere, or
+  tap it for **Add below** (a new line with the block list), **Move up**,
+  **Move down**, **Turn into** and **Delete** (`⇧⌘↑` / `⇧⌘↓` too).
 - Undo (the bar, `⌘Z`, the iPad keyboard or a shake) takes back any change,
   a typed run of words at a time, blocks and tables too.
 - Deleting across a table, divider or picture takes the whole block;
