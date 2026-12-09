@@ -833,6 +833,13 @@ window.RaumeStudy.shared = (function () {
       if (el.isConnected && el.getBoundingClientRect().bottom > vv.offsetTop + vv.height) el.scrollIntoView({ block: "end" });
     });
   }
+  // A card's field is focused by code, not a tap, so Safari doesn't
+  // scroll it clear of the keyboard as it rises: a kana card's big prompt
+  // left the field under it. Lift the field, or once checked the ratings.
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () {
+    var field = document.activeElement, card = field && field.closest && field.closest(".fc-review-card");
+    if (card && field.matches(".fc-answer-form input")) showAboveKeyboard(card.querySelector(".fc-rating-row") || field.form || field);
+  });
 
   // Tapping the tab I'm already on scrolls back to the top, as in every
   // iOS app; only once I'm at the top does a second tap do the tab's
