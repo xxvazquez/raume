@@ -83,10 +83,14 @@ window.RaumeStudy.customVocab = (function () {
     var tc = window.RaumeStudy.tableCustom;
     return tc && tc.categoryName ? tc.categoryName(name) : name;
   }
+  // Ids go into attributes and selectors unescaped (data-table="…",
+  // href="#table-…"), so one read back from storage, the account or a
+  // restored file must be a plain id: raume's own ("fruit", "ct-<uuid>").
+  var SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
   function sanitize(obj) {
     if (!obj || typeof obj !== "object") return blank();
     var tables = (Array.isArray(obj.tables) ? obj.tables : []).filter(function (t) {
-      return t && typeof t.id === "string" && typeof t.title === "string";
+      return t && typeof t.id === "string" && SAFE_ID.test(t.id) && typeof t.title === "string";
     }).map(function (t) {
       return {
         id: t.id,
@@ -96,7 +100,7 @@ window.RaumeStudy.customVocab = (function () {
       };
     });
     var rows = (Array.isArray(obj.rows) ? obj.rows : []).filter(function (r) {
-      return r && typeof r.id === "string" && typeof r.tableId === "string" &&
+      return r && typeof r.id === "string" && SAFE_ID.test(r.id) && typeof r.tableId === "string" && SAFE_ID.test(r.tableId) &&
         Array.isArray(r.jp) && typeof r.romaji === "string" && typeof r.english === "string";
     }).map(function (r) {
       var row = { id: r.id, tableId: r.tableId, jp: cleanSegments(r.jp), romaji: String(r.romaji), english: String(r.english), sort: Number(r.sort) || 0 };

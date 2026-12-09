@@ -2681,6 +2681,17 @@ async function main() {
   console.log("Custom vocabulary (your own rows / tables)");
   const cvNs = window.RaumeStudy.customVocab;
   check("RaumeStudy.customVocab is published", !!cvNs && typeof cvNs.parseFurigana === "function");
+  (() => {
+    const bad = 'x" data-x="1';
+    const s = cvNs.sanitize({
+      tables: [{ id: "ct-ok", title: "Mine" }, { id: bad, title: "Bad" }],
+      rows: [{ id: "cv-ok", tableId: "ct-ok", jp: [{ text: "ねこ" }], romaji: "neko", english: "cat" },
+        { id: bad, tableId: "ct-ok", jp: [{ text: "いぬ" }], romaji: "inu", english: "dog" },
+        { id: "cv-two", tableId: bad, jp: [{ text: "とり" }], romaji: "tori", english: "bird" }]
+    });
+    check("custom words read back keep only plain ids (they go into attributes unescaped)",
+      s.tables.length === 1 && s.tables[0].id === "ct-ok" && s.rows.length === 1 && s.rows[0].id === "cv-ok");
+  })();
   {
     const seg = s => { const r = cvNs.parseFurigana(s); return r.error ? "ERR" : r.segments; };
     const kaeru = seg("帰(かえ)る");
