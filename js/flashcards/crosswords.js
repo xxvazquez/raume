@@ -77,12 +77,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A word's own segments (a verb's dictionary form), its leading 〜 off --
   // only while they still spell `text` (an edited word keeps the index's).
   function wordRubyHtml(id, text) {
-    var row = rawRow(id), segs = row && (row.jp || (row.forms && row.forms[0] && row.forms[0].jp));
-    if (!Array.isArray(segs)) return null;
-    segs = segs.map(function (g, i) { return i === 0 && g.text && g.text.charAt(0) === "〜" ? { text: g.text.slice(1) } : g; })
-      .filter(function (g) { return g.wbr || g.kanji || g.p || g.text; });
-    var plain = segs.map(function (g) { return g.kanji || g.p || g.text || ""; }).join("");
-    return plain === text ? '<span class="jpword">' + rubyHtml(segs) + "</span>" : null;
+    var html = S.vocabIndex.wordTileHtml(id);
+    return html && html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "") === text ? html : null;
   }
   function jpShownHtml(id, text) {
     var e = vocabIndex()[id];

@@ -7129,9 +7129,9 @@ button.fc-done-tile:active { opacity: .7; }
    with furigana and one without sit on the same baseline. */
 .fc-done-jp { font: 400 var(--game-answer)/2 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 .fc-done-jp > .jpword { display: block; }
-/* A reading wider than its kanji (くだもの over 果物) runs on past them,
-   centred, rather than prising a small tile's word apart. */
-.fc-done-jp ruby { ruby-position: over; ruby-align: center; }
+/* That tall line already holds the reading, as a table row's does: the
+   games' own room above each kanji would drop it below a word in kana. */
+.fc-done-jp .jpword ruby.rb { padding-top: 0; }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 
 /* The prompt is the one thing on the card -- the games' word size. Placed
