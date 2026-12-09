@@ -354,7 +354,7 @@ join my flashcards; **Hide row** keeps one out.
   to eat, to eat → たべる), one switch each, grouped as above. In a review
   the field's placeholder says what to type, and a written card says
   **Write it in kana** or **in kanji** above the pad.
-- **Answer in kana** (Settings) has English → romaji take the
+- **Type readings in kana** (Settings) has English → romaji take the
   reading in kana: romaji turns into kana as I type, or I use a Japanese
   keyboard. It counts when it spells the reading or sounds like it (こうひい
   for コーヒー).
@@ -491,7 +491,7 @@ same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions), **Answers** (**Answer in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (retention, max interval, fuzz, **Fit to my reviews**) and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (retention, max interval, fuzz, **Fit to my reviews**) and **Kana cards** (retention, max interval, fuzz), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
@@ -800,7 +800,7 @@ sheet over the screen I'm on. Cancel leaves the guest cards as they were.
   or *signed out* with **Sign in**; **What's pending?** lists what hasn't
   reached my account.
 - **Everything follows the account** — every review with its answer time,
-  stats, streak, awards and settings, plus preferences (Answer in kana, Time
+  stats, streak, awards and settings, plus preferences (Type readings in kana, Time
   per card, the Dashboard's tables, Options, a game's setup), the newer
   change winning each one. Only the theme, the icon badge, recent searches
   and drafts stay on the device.

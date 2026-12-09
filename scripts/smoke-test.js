@@ -4989,7 +4989,7 @@ async function main() {
       && !vi.checkAnswer(idx.v0173, "jp-en", "twelve")
       && (!kore || vi.checkAnswer(kore, "jp-en", "this one"));
   })());
-  check("Answer in kana: English → Romaji takes the reading in kana, typed straight or turned from romaji, and reveals it in kana; Japanese → Romaji stays romaji", (() => {
+  check("Type readings in kana: English → Romaji takes the reading in kana, typed straight or turned from romaji, and reveals it in kana; Japanese → Romaji stays romaji", (() => {
     const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex;
     const entries = Object.values(vi.getVocabIndex());
     const coffee = entries.find(e => e.jpReading === "コーヒー");
@@ -7733,13 +7733,13 @@ async function main() {
     // languages' names are fine)
     return titles.length >= 3 && titles.every(t => !/ (?!English|Japanese)[A-Z][a-z]/.test(t));
   })());
-  check("Settings is one short screen: Study (Card types, Answers), Scheduling (Word cards, Kana cards) and App, each row with its value pushing its own screen", (() => {
+  check("Settings is one short screen: Study (Card types, Typing & timer), Scheduling (Word cards, Kana cards) and App, each row with its value pushing its own screen", (() => {
     const top = document.querySelector('#fcPanelSettings [data-settings-screen="settings"]');
     const shown = [...document.querySelectorAll("#fcPanelSettings [data-settings-screen]")].filter(s => !s.hidden);
     const heads = [...top.querySelectorAll(".set-head")].map(h => h.textContent.trim());
     const pushes = [...top.querySelectorAll("[data-settings-push]")];
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
-      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Answers|Word cards|Kana cards|Back up & restore"
+      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Word cards|Kana cards|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
       && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% recall$/.test(pushes[2].querySelector(".set-value").textContent);
   })());
@@ -7857,7 +7857,7 @@ async function main() {
       && document.getElementById("fcKanaRetention").value === "90"
       && document.getElementById("fcKanaNewPerDay").value === "15";
   })());
-  check("Settings › Answers has Time per card and Time per kana pop-ups (Off, 10-30 seconds), saved on this device", (() => {
+  check("Settings › Typing & timer has Time per card and Time per kana pop-ups (Off, 10-30 seconds), saved on this device", (() => {
     const card = document.getElementById("fcCardSeconds"), kanaSel = document.getElementById("fcKanaSeconds");
     if (!card || !kanaSel) return false;
     const opts = [...card.options].map(o => o.textContent).join("|");

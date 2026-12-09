@@ -97,7 +97,7 @@ window.RaumeStudy.flashcards.views = (function () {
   var EX_JP = "<ruby>食<rt>た</rt></ruby>べる";
   var DIRECTION_GROUPS = [
     ["Typed", [["jp-en", EX_JP, "to eat"], ["jp-ro", EX_JP, "taberu"], ["ro-en", "taberu", "to eat"], ["en-ro", "to eat", "taberu"]],
-      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress. Answer in kana has English → romaji take たべる instead."],
+      "Study now only deals the cards switched on here. Switching one off keeps its cards and progress. Type readings in kana (Typing & timer) has to eat → taberu take たべる instead."],
     ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
       "Drawn on a pad, stroke by stroke. Only words with stroke data for every character."],
     ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
@@ -154,7 +154,7 @@ window.RaumeStudy.flashcards.views = (function () {
         // What I change most sits here, its value in plain words; the
         // FSRS knobs stay one push away under Scheduling.
         setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
-          pushRow("set-answers", "Answers", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() ? store.cardSeconds() + " seconds" : "no timer")) +
+          pushRow("set-answers", "Typing & timer", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() ? store.cardSeconds() + " seconds" : "no timer")) +
           setPick("fcNewPerDay", "New words a day", s.queue_new_cards_per_day, "perDay") +
           setPick("fcKanaNewPerDay", "New kana a day", k.new_per_day, "perDay")) +
         setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention)) +
@@ -168,8 +168,8 @@ window.RaumeStudy.flashcards.views = (function () {
         }).join("") +
         '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>') +
       screenHtml("set-answers", screen === "set-answers",
-        setGroup("Typing", setSwitch("fcAnswerKana", "Answer in kana", store.answerInKana()),
-          "English → romaji cards take the reading in kana, typed in romaji that turns into kana as I go, or on a Japanese keyboard.") +
+        setGroup("Typing", setSwitch("fcAnswerKana", "Type readings in kana", store.answerInKana()),
+          "Cards that ask for a word’s reading (to eat → taberu) take it in kana instead: たべる. Romaji I type turns into kana as I go, or I can use a Japanese keyboard.") +
         setGroup("Timer", setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
           setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
           "A line under the toolbar runs down, and at the end the answer shows and counts as a miss. Cards written by hand get three times as long. It waits while raume is in the background.")) +

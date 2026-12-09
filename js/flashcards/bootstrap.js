@@ -80,7 +80,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards" };
   // Settings' own screens, pushed from its rows (views.js renderSettings),
   // drawn in the Settings panel and kept at its address.
-  var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Answers", "set-words": "Word cards", "set-kana": "Kana cards", "set-backup": "Back up &amp; restore" };
+  var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Typing &amp; timer", "set-words": "Word cards", "set-kana": "Kana cards", "set-backup": "Back up &amp; restore" };
   Object.keys(SETTINGS_SCREENS).forEach(function (t) { PUSHED_TABS[t] = SETTINGS_SCREENS[t]; });
   function isSettingsTab(t) { return t === "settings" || !!SETTINGS_SCREENS[t]; }
   var lastMainTab = "dashboard", backTab = null;

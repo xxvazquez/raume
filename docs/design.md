@@ -152,7 +152,7 @@ and fixed glyphs keep their size, as iOS's do.
   (`shared.studyBarHtml`): "‹ Review" / "‹ Kana" (ends the session), the
   count "1 / 14" in `--muted`, ⋯ with End session and Help (Help at
   Reviewing; its ‹ Practice returns to the same card), on the ground above the card and as wide as
-  it. With Settings › Answers › Time per card (or per kana) on, a 2px line in
+  it. With Settings › Typing & timer › Time per card (or per kana) on, a 2px line in
   `--tint` hangs just under the row and drains leftward, linear, with no
   track (a track would read as a second progress bar) and no numbers; it's
   out of the flow, so it never moves the card, and it disappears once the
@@ -804,7 +804,7 @@ and Help.
   ask it with the path as its line ("Filter › tick the lessons"), so the
   search finds it in my own words.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
-  level of three groups (Study: Card types, Answers, New words a day, New
+  level of three groups (Study: Card types, Typing & timer, New words a day, New
   kana a day; Scheduling: Word cards, Kana cards; App: the Badge switch,
   Back up & restore). What I change most sits on it; each › row shows its
   value in plain words ("3 of 8", "Romaji · 15 seconds", "90% recall") and
