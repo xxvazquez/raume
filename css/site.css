@@ -339,6 +339,9 @@
   /* Segmented control + tab selection, UIKit's dark values: a lighter grey
      track and a grey (not white) thumb a step above it. */
   --seg-track: rgba(118, 118, 128, .24);
+  /* 8% of the ink vanished on a dark card (1.2:1): bars, rings' tracks,
+     day squares and locked medals all read as empty space. */
+  --bar-track: color-mix(in srgb, var(--ink) 15%, var(--paper));
   --seg-thumb: color-mix(in srgb, #fff 28%, var(--paper));
   --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, .24);
   --tab-select: color-mix(in srgb, var(--ink) 14%, transparent);
@@ -902,7 +905,9 @@ body {
   color: var(--ink);
   font: 400 var(--fs-english)/1 var(--font-ui);
 }
-.search-box input::placeholder { color: var(--faint); }
+/* Every field's placeholder, one tertiary grey -- a field without a rule
+   fell back to the browser's own grey, faint on a dark card. */
+::placeholder { color: var(--faint); opacity: 1; }
 /* A narrow field ends the placeholder in "…" rather than slicing a letter. */
 .search-box input { text-overflow: ellipsis; }
 /* .clear-search is the only clear affordance -- suppress the browser's native
@@ -2731,8 +2736,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cv-edit-input:focus, .fc-ws-note:focus, .jr-field:focus {
   outline: 2px solid var(--section); outline-offset: 1px;
 }
-.cv-field input::placeholder, .cv-import-text::placeholder, .icon-picker-search::placeholder,
-.cv-edit-input::placeholder, .fc-ws-note::placeholder, .jr-field::placeholder { color: var(--faint); }
 /* Table / Into table: a pop-up row in the field's fill -- the table's tile,
    its name, ⌃⌄ -- opening the searchable table sheet (.tpick below). Drawn
    at the fields' height; the hit area grows to 44px past it. */
@@ -2793,7 +2796,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   background: transparent; color: var(--ink); font: 400 var(--fs-english)/1.2 var(--font-ui);
 }
 .tpick-search:focus { outline: none; }
-.tpick-search::placeholder { color: var(--faint); }
 .tpick-body {
   flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
@@ -2844,7 +2846,6 @@ body.tpick-open { overflow: hidden; }
 }
 .br-input:focus { outline: none; }
 .br-card:focus-within { outline: 2px solid var(--section); outline-offset: 1px; }
-.br-input::placeholder { color: var(--faint); }
 .br-body { min-height: 120px; }
 .br-rows { margin-top: var(--list-gap); }
 .br-rows li { display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 var(--row-pad); font: 400 var(--fs-row)/1.3 var(--font-ui); color: var(--ink); }
@@ -4795,7 +4796,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   -webkit-appearance: none; appearance: none; background: transparent; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--ink);
 }
 .we-input[lang="ja"] { font-family: var(--font-jp); }
-.we-input::placeholder { color: var(--muted); opacity: .55; }
 .we-row:focus-within { background-color: color-mix(in srgb, var(--section) 7%, var(--paper)); }
 /* The site-wide :focus-visible ring would box the field (Safari draws it on
    a tapped text field): an iOS form shows focus by its caret and the row's
@@ -7193,7 +7193,6 @@ button.fc-done-tile:active { opacity: .7; }
   flex: 1 1 auto; min-width: 0; height: 44px; border: 0; padding: 0; outline: 0;
   font-size: var(--fs-row); color: var(--ink); background: transparent;
 }
-.fc-auth-field input::placeholder { color: var(--faint); }
 /* A quiet text link under the action -- a way out, not a second call to
    action. Its padding is the 44pt tap target. */
 .fc-auth-link {
@@ -8267,7 +8266,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
   border: 0; border-radius: var(--radius-card); background: var(--paper); color: var(--ink);
   font: 400 var(--fs-nav)/1.5 var(--font-ui); resize: none; caret-color: var(--section);
 }
-.fc-xw-notes-pad::placeholder { color: var(--faint); }
 .fc-xw-notes-pad:focus { outline: 0; }
 @media (max-width: 640px) {
   #fcXwNew { display: none; }
