@@ -6897,8 +6897,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-verdict-badge-ok { background: var(--right-soft); color: var(--right-strong); }
 .fc-verdict-badge-almost { background: var(--fc-hard-soft); color: var(--fc-hard-strong); }
 .fc-verdict-badge-bad { background: var(--wrong-soft); color: var(--wrong-strong); }
-/* Time's up: neutral, the well's grey -- the clock ran out, nothing was wrong. */
-.fc-verdict-badge-time { background: var(--group-ground); color: var(--muted); }
+/* Time's up: neutral, the bars' grey track (a step lighter than the card in
+   dark, not the black well) -- the clock ran out, nothing was wrong. */
+.fc-verdict-badge-time { background: var(--bar-track); color: var(--muted); }
 /* When a check lands the verdict mark answers, not the card: its circle
    springs in and the ✓ / ✕ draws itself, as a right pick does in the
    games. A wash over the whole card blended the white into the grey
