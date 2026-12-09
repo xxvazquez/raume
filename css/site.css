@@ -1838,7 +1838,10 @@ body.icon-picker-open { overflow: hidden; }
 .fc-empty .fc-btn + .fc-btn { margin-top: 4px; }
 /* Under the title, one grey line: where the note is from (its mark) and
    the lesson date when the title isn't it. */
-.notes-reader-date { margin: -2px 0 18px; color: var(--muted); font-size: var(--fs-small); }
+/* One centred flex line, so the mark's glyph and name sit level with the
+   date (inline, the mark's box rode on its glyph's foot); pre-wrap keeps
+   the spaces round the dot. */
+.notes-reader-date { display: flex; align-items: center; flex-wrap: wrap; white-space: pre-wrap; margin: -2px 0 18px; color: var(--muted); font-size: var(--fs-small); }
 .notes-reader-date:empty { display: none; }
 /* Search this note, dropped in under the bar by its glyph: the field, Done. */
 .notes-findbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
