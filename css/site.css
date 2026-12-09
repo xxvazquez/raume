@@ -6655,9 +6655,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-week-col-today .fc-week-label, .fc-due-col-today .fc-due-label { color: var(--accent-strong); font-weight: 500; }
 
 .fc-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-/* The dashboard's primary action, sitting right under the due / next-review
-   summary -- a little room below it before the slower stat tiles begin. */
-.fc-cta-row-primary { margin-bottom: 18px; }
 /* A one-sentence system note, not prose -- it spans the dashboard content
    width and stays on one line at normal desktop widths rather than wrapping
    into a narrow block. (Genuine explanatory prose still gets a reading-width
@@ -7421,9 +7418,6 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-home-bars-wrap { flex: none; height: 88px; }
   .fc-home-tables { max-width: 46%; }
 }
-/* Three stat tiles (Total cards, Reviews, Retention) in one even row. */
-@media (max-width: 619.98px) { .fc-stats-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 620px) { .fc-stats-grid-3 .fc-stat-tile { grid-column: span 4; } }
 
 /* The N5 journey (dashboard.js journeyHtml) takes the stats card: Kana /
    Kanji / Words as three equal columns -- tabular value, "/total" muted, the
