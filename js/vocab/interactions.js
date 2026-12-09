@@ -17,7 +17,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   //   scope: 'all' | 'section' | a table id
   function printScope(scope){
     document.body.classList.add('print-only');
-    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target'));
+    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target', 'print-whole'));
     let targets;
     if (scope === 'all') {
       targets = document.querySelectorAll('#vocabulary .table-section');
@@ -33,12 +33,21 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     // A table never opened has no rows yet (render.js ensureRows).
     if (vocab.buildAllRows) vocab.buildAllRows(targets);
-    targets.forEach(s=>s.classList.add('print-target'));
+    // A table that fits on one A4 sheet prints whole (.print-whole); a longer
+    // one runs on under its repeated header. Rows a sheet holds: ~15 word
+    // rows, 5 stacked sentences, 28 kanji tiles (four rows of seven).
+    targets.forEach(s=>{
+      const t = s.querySelector('.vocab');
+      const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden)').length : 0;
+      const fits = !t ? true : t.classList.contains('vocab-sentences') ? n <= 5 : t.classList.contains('vocab-kanji') ? n <= 28 : n <= 14;
+      s.classList.toggle('print-whole', fits);
+      s.classList.add('print-target');
+    });
     window.print();
   }
   window.addEventListener('afterprint',()=>{
     document.body.classList.remove('print-only');
-    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target'));
+    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target', 'print-whole'));
   });
 
   // Once I've opened/closed tables in a section (or used Expand all), that

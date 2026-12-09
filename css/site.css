@@ -1965,10 +1965,13 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   body.jr-printing .jr-print { display: block; }
   .jr-print .rw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .jr-print .rw h2 { margin-bottom: 0; }
-  .jr-print .rw h3 { margin: 16px 0 0; line-height: 1.9; }
+  /* Each question keeps clear of the answer above it, and every answer
+     line has room over it for its readings, so furigana never touches the
+     English line before it. */
+  .jr-print .rw h3 { margin: 22px 0 0; line-height: 1.9; }
   .jr-print .rw .jr-print-en { display: block; min-height: 0; margin: 0 0 6px; font-size: var(--fs-small); color: var(--muted); }
-  .jr-print .rw .jr-print-ans { margin: 0 0 6px; }
-  .jr-print .rw .jr-print-ans .jr-print-en { margin: 0; }
+  .jr-print .rw .jr-print-ans { margin: 0 0 6px; line-height: 2; }
+  .jr-print .rw .jr-print-ans .jr-print-en { margin: 0; line-height: 1.4; }
 }
 .jr-text-row { align-items: flex-start; }
 .jr-text-row .ks-label { padding-top: 1px; }
@@ -2601,6 +2604,11 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   .rn :is(.rn-lrow, .rn-r, .rn-tile, .rn-st, .rn-ex, .rn-tip, .rn-formula),
   .rw :is(p, li, blockquote, tr, img, figure, pre) { break-inside: avoid; }
   .rw-read { padding: 0; margin: 0; border-radius: 0; background: none; }
+  /* Paper takes no fill: an older note's section band and a written
+     note's callout or code block print as a hairline frame instead of
+     their grey or tinted wash. */
+  .rn .rn-sec-btn { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
+  .rw :is(.rw-co, pre) { background: none !important; box-shadow: inset 0 0 0 .75pt #bdbdbd; }
   .rw .rw-tg > .rw-tg-b { display: block !important; }
   .rw .rw-tg-h::before { display: none !important; }
 }
@@ -4985,6 +4993,10 @@ body.hide-furigana .vocab .furigana {
    alongside the column toggles: if English is already hidden there, this
    simply has nothing to do. */
 body.selftest-mode .vocab tbody td:nth-child(2) { color: transparent !important; cursor: pointer; }
+/* A meaning's grey note sets its own colour, so it covers too -- "casual"
+   alone under a covered sentence gave the register away, on screen and on
+   a printed sheet. */
+body.selftest-mode .vocab tbody tr:not(.revealed) td:nth-child(2) * { color: transparent !important; }
 body.selftest-mode .vocab tbody td:nth-child(2) mark.search-hit { color: transparent !important; background: transparent !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) { color: var(--ink-2) !important; }
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { color: var(--hl-ink) !important; background: var(--hl) !important; }
@@ -5220,14 +5232,35 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      crowds the rule over it. Sentence tables stack, so they just pad. */
   html .vocab:not(.vocab-sentences) { --row-top: 17px; --row-bottom: 8px; }
   .vocab td { padding-left: 14px !important; padding-right: 14px !important; }
-  .vocab.vocab-sentences td { padding-top: 8px !important; padding-bottom: 8px !important; }
+  /* A stacked sentence keeps clear of its rules: room over the Japanese
+     for its readings, a short step to the English, room under it. */
+  .vocab.vocab-sentences td { padding-top: 4px !important; padding-bottom: 4px !important; }
+  .vocab.vocab-sentences td:first-child { padding-top: 14px !important; }
+  .vocab.vocab-sentences td:last-child { padding-bottom: 14px !important; }
   #vocabulary .table-section:not(.collapsed) .vocab :is(th, td):first-child,
   .vocab :is(th, td):first-child { padding-left: 14px !important; }
   /* Drop the row actions in print. */
   .sort-button, .row-info-btn, .jp-speak-btn { display: none !important; }
   .vocab.vocab-kanji .meaning-cell { display: block !important; }
-  .vocab.vocab-kanji .meaning-text { display: inline !important; }
+  /* Every meaning prints, a step smaller than on screen, whole words only:
+     at the English size "understand" broke its last letter onto a line. */
+  .vocab.vocab-kanji .meaning-text { display: inline !important; font-size: var(--fs-caption); line-height: 1.35; overflow-wrap: normal; word-break: normal; }
   .kanji-gloss { display: none !important; }
+  /* A sentence table stacks each row (Japanese, its English under it), so
+     the cell rules above drew a box round the English alone and left the
+     Japanese open. On paper the row is the unit: one frame down both
+     sides, a light rule between sentences, the frame closing top and
+     bottom with the same rounded corners as a word table. */
+  .vocab.vocab-sentences td { border: 0 !important; border-radius: 0 !important; }
+  .vocab.vocab-sentences tbody tr {
+    border: 0 !important; border-left: .75pt solid #bdbdbd !important; border-right: .75pt solid #bdbdbd !important;
+    border-top: .5pt solid #dcdcdc !important;
+  }
+  /* The rule sits over each sentence, not under it, so one carried on to
+     a new sheet still starts under a line. */
+  .vocab.vocab-sentences tbody tr:first-child { border-top: .75pt solid #bdbdbd !important; border-radius: 10px 10px 0 0; }
+  .vocab.vocab-sentences tbody tr:last-child { border-bottom: .75pt solid #bdbdbd !important; border-radius: 0 0 10px 10px; }
+  .vocab.vocab-sentences tbody tr:only-child { border-radius: 10px; }
   /* A white glyph on an unprinted tile would vanish. */
   #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
     width: 16px; height: 16px; padding: 0;
@@ -5239,16 +5272,22 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      romaji correctly stays hidden. */
 
   body.print-only .table-section:not(.print-target) { display: none !important; }
-  /* One or many targets (a table, a whole section, the whole reference): let
-     them flow down the page, each avoiding an internal break where it fits,
-     rather than forcing one table per sheet. A collapsed table still prints
-     its rows once it's a target. */
+  /* One or many targets (a table, a whole section, the whole reference):
+     they flow down the page, a long table running on to the next sheet
+     under its repeated header. Only a table short enough for one sheet
+     (.print-whole, set by printScope) stays in one piece: a whole-table
+     avoid on a long one moved it to a fresh sheet first, leaving the
+     sheet before it blank or holding two rows. A table's name keeps its
+     first rows with it (an invisible 30mm tail, as a note's headings),
+     so it never ends a sheet alone. A collapsed table still prints its
+     rows once it's a target. */
   body.print-only .table-section.print-target {
     display: block !important;
     break-before: auto !important;
     page-break-before: auto !important;
-    break-inside: avoid;
   }
+  body.print-only .table-section.print-target.print-whole { break-inside: avoid; page-break-inside: avoid; }
+  #vocabulary .table-section.print-target > .section-head { break-inside: avoid; padding-bottom: calc(12px + 30mm) !important; margin-bottom: -30mm !important; }
   body.print-only .table-section.print-target .vocab { display: table !important; }
   body.print-only .table-section.print-target .controls,
   body.print-only .table-section.print-target .sort-button { display: none !important; }

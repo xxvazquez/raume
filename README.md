@@ -311,7 +311,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 
 |                      |                                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------- |
-| **Print**            | A4 under the raume logo: one table (its ⋯ › **Print**), the section or everything (Options). Folded tables still print |
+| **Print**            | A4 under the raume logo: one table (its ⋯ › **Print**), the section or everything (Options). Folded tables still print; a long one runs on under its header, never splitting a row. **Japanese** or **English** off, or **Cover answers**, leaves that column blank to write in. No fills, to save ink |
 | **Theme**            | System, Light or Dark, applied before the first paint                               |
 | **Help**             | **Help** in the sidebar (the **?** at the top on a tablet, the account menu on a phone): a search over every line, **How do I…** (where to find what I keep looking for), five topics, **Report a Problem** and **About raume** (privacy, **Support raume** on [Ko-fi](https://ko-fi.com/raume), the licences, the version). From Practice it opens at Reviewing |
 | **Text size**        | Follows the iPhone / iPad text size, up to about a third larger; print keeps its own |
@@ -628,7 +628,9 @@ Clues that give the answer away are left out. Nothing is scheduled.
   **Check** marks wrong squares and says over the grid how many are wrong
   and left.
 - **Save as PDF**: an A4 worksheet with an Answers page, the raume logo in
-  its header (on a phone, the share sheet).
+  its header (on a phone, the share sheet). Printed like a puzzle book:
+  only the squares a word uses, no fills but a faint grey on an arroword's
+  clue squares; the key rings each word search word.
 - A solve goes to the Dashboard and Stats; *Reveal* doesn't count. Both
   layouts share Crossword's Stats, each with its own bests.
 

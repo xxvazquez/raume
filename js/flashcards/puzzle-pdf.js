@@ -22,10 +22,28 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
     CONTENT_W = PAGE_W - 2 * MARGIN; BOTTOM = PAGE_H - MARGIN;
   }
   setOrientation(false);
-  // Largest square per style: an arroword square holds its clue, so it gets
-  // the most room.
-  var MAX_CELL = { crossword: 10, arroword: 13, wordsearch: 12 };
-  var INK = "#16181d", MUTED = "#6b7280", FAINT = "#9aa1ab", LINE = "#8f96a0", CLUE_FILL = "#eef0f3";
+  // Largest square per style: a crossword's room for a kana written by
+  // hand, an arroword's for its clue too.
+  var MAX_CELL = { crossword: 12, arroword: 13, wordsearch: 12 };
+  // Paper takes almost no ink, as a bought puzzle book prints: only the
+  // squares a word uses are drawn, no blocks; an arroword's clue squares
+  // get the faintest grey so they stand apart from squares to write in; the
+  // answer key rings words in a line.
+  var INK = "#16181d", MUTED = "#6b7280", FAINT = "#9aa1ab", LINE = "#8f96a0", CLUE_FILL = "#f2f3f5";
+  // The answer rings: the logo's wave teal (--right).
+  var FOUND = "#5e9ea0";
+  // A word search's frame corners: raume's 8px on a 40px square, never past
+  // 2.5mm -- rounded, never a capsule.
+  function cornerFor(s) { return Math.min(2.5 * MM, s * 0.2); }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
   function pt(n) { return n * 0.3528 * MM; } // points -> canvas px
 
   function fontFamily() {
@@ -56,7 +74,7 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
       var lh = 7 * MM, lw = lh * LOCKUP.naturalWidth / LOCKUP.naturalHeight;
       ctx.drawImage(LOCKUP, PAGE_W - MARGIN - lw, page.y, lw, lh);
     }
-    font(ctx, "700", 20);
+    font(ctx, "600", 20);
     ctx.fillStyle = INK;
     ctx.fillText(title, MARGIN, page.y + pt(20) * 0.8);
     page.y += pt(20) * 1.1;
@@ -123,8 +141,9 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
     ctx.textAlign = "left";
   }
 
-  // The crossword / arroword grid, `withAnswers` for the key. Squares share
-  // one hairline (every edge drawn once), so the grid can't drift apart.
+  // The crossword / arroword grid, `withAnswers` for the key: only the
+  // squares a word uses, every edge one shared hairline, so the grid can't
+  // drift apart.
   function drawGrid(page, p, arroword, withAnswers, maxH) {
     var ctx = page.ctx;
     var s = Math.min(MAX_CELL[arroword ? "arroword" : "crossword"] * MM, CONTENT_W / p.cols, maxH / p.rows);
@@ -133,8 +152,6 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
       for (var c = 0; c < p.cols; c++) {
         var k = r + "," + c, x = x0 + c * s, y = y0 + r * s;
         if (p.grid[k] !== undefined) {
-          ctx.fillStyle = "#fff";
-          ctx.fillRect(x, y, s, s);
           if (!arroword && p.numbers[k]) {
             font(ctx, "400", Math.min(6, s / MM * 0.7));
             ctx.fillStyle = MUTED;
@@ -151,7 +168,7 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
           clueSquare(ctx, x, y, s, p.clueCells[k]);
         } else continue;
         ctx.strokeStyle = LINE;
-        ctx.lineWidth = Math.max(1.5, 0.25 * MM);
+        ctx.lineWidth = Math.max(2, 0.25 * MM);
         ctx.strokeRect(x, y, s, s);
       }
     }
@@ -202,22 +219,30 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
     return cols.reduce(function (last, col) { return pages.indexOf(col.page) > pages.indexOf(last) ? col.page : last; }, page);
   }
 
-  // Word search letters (no lines), `found` capsules drawn under them for
-  // the key.
+  // Word search letters (no lines inside) in one rounded frame, `found`
+  // capsules drawn under them for the key.
   function drawWordSearch(page, p, withAnswers, maxH) {
     var ctx = page.ctx;
-    var s = Math.min(MAX_CELL.wordsearch * MM, CONTENT_W / p.cols, maxH / p.rows);
-    var x0 = MARGIN + (CONTENT_W - s * p.cols) / 2, y0 = page.y;
+    var pad = 2.5 * MM;
+    var s = Math.min(MAX_CELL.wordsearch * MM, (CONTENT_W - 2 * pad) / p.cols, (maxH - 2 * pad) / p.rows);
+    var x0 = MARGIN + (CONTENT_W - s * p.cols) / 2, y0 = page.y + pad;
+    roundRect(ctx, x0 - pad, y0 - pad, s * p.cols + 2 * pad, s * p.rows + 2 * pad, cornerFor(s) + pad / 2);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = Math.max(2, 0.25 * MM);
+    ctx.stroke();
     if (withAnswers) {
-      ctx.strokeStyle = "rgba(95, 129, 117, .28)";
-      ctx.lineCap = "round";
-      ctx.lineWidth = s * 0.74;
+      // Each word ringed as a pen would: a capsule's outline, no fill.
+      var rad = s * 0.37;
+      ctx.strokeStyle = FOUND;
+      ctx.lineWidth = Math.max(2, 0.3 * MM);
       p.placements.forEach(function (pl) {
-        var n = pl.length - 1;
-        ctx.beginPath();
-        ctx.moveTo(x0 + (pl.col + 0.5) * s, y0 + (pl.row + 0.5) * s);
-        ctx.lineTo(x0 + (pl.col + pl.dc * n + 0.5) * s, y0 + (pl.row + pl.dr * n + 0.5) * s);
+        var n = pl.length - 1, len = Math.hypot(pl.dc * n, pl.dr * n) * s;
+        ctx.save();
+        ctx.translate(x0 + (pl.col + 0.5) * s, y0 + (pl.row + 0.5) * s);
+        ctx.rotate(Math.atan2(pl.dr, pl.dc));
+        roundRect(ctx, -rad, -rad, len + 2 * rad, 2 * rad, rad);
         ctx.stroke();
+        ctx.restore();
       });
     }
     font(ctx, "400", Math.min(16, s / MM * 1.45));
@@ -227,7 +252,7 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
       for (var c = 0; c < p.cols; c++) ctx.fillText(p.letters[r][c], x0 + (c + 0.5) * s, y0 + r * s + s * 0.68);
     }
     ctx.textAlign = "left";
-    page.y = y0 + s * p.rows + 9 * MM;
+    page.y = y0 + s * p.rows + pad + 9 * MM;
   }
 
   // One list as two side-by-side columns (the second without its own title).

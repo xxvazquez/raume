@@ -2119,15 +2119,17 @@ trailing, never as rows inside the result card; a word missed twice is listed on
 
 Saved as a PDF (`js/flashcards/puzzle-pdf.js`), a puzzle is a worksheet drawn
 on A4 canvases at ~200 dpi — never the browser's print engine, which laid the
-grid out differently per browser: a 20pt bold title (the style), one grey line
-under it (source · N words · script), the grid centred with every edge one
-shared hairline (squares up to 10mm for a crossword, 13mm for an arroword —
+grid out differently per browser: a 20pt 600 title (the style), one grey line
+under it (source · N words · script), the grid centred as a bought puzzle
+book prints it — only the squares a word uses, no blocks, every edge one
+shared hairline, no fill but the faintest grey on an arroword's clue squares
+(squares up to 12mm for a crossword, room to write a kana; 13mm for an arroword —
 its clue text shrinks 5.5→3.6pt to fit whole words in up to three lines, never
-breaking a word — 12mm for a word search's letters), then Across and Down as
+breaking a word — 12mm for a word search's letters, in one rounded frame), then Across and Down as
 two plain columns — a rule under each heading, no cards, no row rules, a grey
 tabular number column — flowing onto more pages as needed. Portrait unless
 landscape buys clearly bigger squares. The last page is **Answers**: the
-filled grid, or the letter block with each word ringed in teal and the words
+filled grid, or the letter block with each word ringed in a teal outline (no fill) and the words
 with their answers. The browser-print rules (`body.print-only`) still cover
 the reference tables. A printed reference table is an iOS inset-grouped card drawn
 in line on white paper: the table's name at 15px with its glyph in grey,
@@ -2138,6 +2140,12 @@ table. Rows keep the screen's shared first line (the word and the English
 on one line, furigana or not) with a little more room above for the
 reading; the frame is drawn on the edge cells, so a table split across
 sheets closes at the foot of one and reopens under the repeated header.
+Only a table that fits one sheet is kept whole; a longer one starts where
+the last ended, and a table's name keeps its first rows with it. A sentence
+table frames each stacked row down both sides, a light rule over each
+sentence. Paper never takes a fill, to save ink: every wash, band and
+callout prints as white with a hairline. A column switched off or Cover
+answers prints that column blank, a sheet to write the answers on.
 
 **The session wrap-up** (`shared.sessionSummaryHtml`, for word sessions and
 Kana alike) is the session's own words, not a dashboard: the review card's
