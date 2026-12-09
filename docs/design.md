@@ -2181,14 +2181,15 @@ packed dense); a word never breaks inside itself: wider than a column, its
 tile spans as many as it needs, measured against the real columns
 (`shared.fitSummaryTiles`, again on resize), the whole row at most, where a
 sentence breaks between phrases only; a verb shows its dictionary form
-alone, the word centred, its line tall enough to hold the furigana so words
-with and without a reading share a baseline. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
+alone. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
 any of its cards was), then *Right* on `--group-ground`. Tiles hold only the
 Japanese: no romaji, nothing to tap. Furigana is the tables' own: 11px,
 starting where its kanji start, set as a game's word tile sets it
 (`vocabIndex.wordTileHtml`), so a reading wider than the word counts in its
-width and the two centre together; plain kana, no tap-for-romaji. One tinted button under the
+width; a word ending on its kanji (郵便局, 五) centres its reading over
+them, and each tile centres its word and reading together, as Match's do;
+plain kana, no tap-for-romaji. One tinted button under the
 tiles: Keep going when more cards came ready, else Play a game while the Play
 ring is open; with neither, Done alone. No rings here (they live on the
 Dashboard), no sound, no confetti. The score takes focus so the outcome is

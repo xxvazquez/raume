@@ -7125,13 +7125,16 @@ button.fc-done-tile { cursor: pointer; }
 button.fc-done-tile:active { opacity: .7; }
 .fc-done-tile-missed { background: var(--wrong-soft); color: var(--wrong-strong); }
 /* Lines break between phrases only (vocab-index phraseWrap), never inside
-   a word. The line is tall enough to hold a reading inside it, so a word
-   with furigana and one without sit on the same baseline. */
-.fc-done-jp { font: 400 var(--game-answer)/2 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+   a word. A word and its reading centre together in the tile, as Match's. */
+.fc-done-jp { font: 400 var(--game-answer)/1.3 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 .fc-done-jp > .jpword { display: block; }
-/* That tall line already holds the reading, as a table row's does: the
-   games' own room above each kanji would drop it below a word in kana. */
-.fc-done-jp .jpword ruby.rb { padding-top: 0; }
+/* A word that ends on its kanji (郵便局, 五) has nothing for a longer
+   reading to run on over, so on a tile the reading centres over them and
+   the word centres with it, instead of starting at the kanji and pulling
+   the word to the left. The panel's id outranks the shared rule's
+   #customizePage. */
+#fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 { margin-right: 0; }
+#fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 rt.furigana { width: auto; justify-self: center; }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 
 /* The prompt is the one thing on the card -- the games' word size. Placed
