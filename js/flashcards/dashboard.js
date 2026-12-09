@@ -1981,7 +1981,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + esc(h.englishFull) + "</span>";
         }).join("") + "</div>"
       : "";
-    var verdictKind = session.correct ? "ok" : (cmp.near && !session.timedOut ? "almost" : "bad");
+    var verdictKind = session.correct ? "ok" : session.timedOut ? "time" : cmp.near ? "almost" : "bad";
     // Typed exactly the answer the well already shows ("peach" over
     // "peach"): the ✓ says it, "You wrote" would only repeat it. On
     // English → Romaji the romaji waits behind a tap, so it stays.
@@ -2040,7 +2040,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       : w.hints ? "Written with " + w.hints + (w.hints === 1 ? " hint" : " hints")
       : w.misses ? "Written · " + w.misses + (w.misses === 1 ? " miss" : " misses")
       : "Written cleanly";
-    var kind = !session.correct ? "bad" : (w.misses ? "almost" : "ok");
+    var kind = session.timedOut ? "time" : !session.correct ? "bad" : (w.misses ? "almost" : "ok");
     var showJp = context.value !== kana;
     return '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1" aria-label="' +
       esc(how + ". Answer: " + kana + "." + (showJp ? " " + context.label + ": " + context.value + "." : "")) + '">' +

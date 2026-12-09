@@ -740,6 +740,8 @@ window.RaumeStudy.shared = (function () {
   var VERDICT_ICONS = {
     ok: '<svg width="10" height="10" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="100" d="M4 9.5l3.2 3.2L14 5.8"/></svg>',
     bad: '<svg width="9" height="9" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path pathLength="100" d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>',
+    // Time's up isn't a wrong answer: a clock, never the ✕.
+    time: '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="100" d="M9 2.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13Z"/><path pathLength="100" d="M9 5.5V9l2.4 1.6"/></svg>',
     almost: '<svg width="11" height="11" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="100" d="M9 2.5L16 15.5H2z"/><path pathLength="100" d="M9 7.2v3.4"/><path pathLength="100" d="M9 13.1v.1"/></svg>'
   };
   function answerStageHtml(kind, wellHtml, lineHtml, afterHtml) {
