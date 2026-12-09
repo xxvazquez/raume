@@ -1422,6 +1422,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     notifySyncStateChange(); syncOutbox(); syncKanaOutbox(); syncCvOutbox(); syncTableCustomIfDirty(); syncWordEditsIfDirty(); syncSettings(); syncPrefsIfChanged();
   });
   window.addEventListener("offline", function () { notifySyncStateChange(); });
+  // Back on screen with something still queued: the home-screen app can sit
+  // in the background for days, and a queue that stopped on a weak signal
+  // (the phone never went offline) gets no "online" event to restart it.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && navigator.onLine !== false && !isGuestMode() && configured() && currentUser() && totalPending() > 0) syncNow();
+  });
 
   // -----------------------------------------------------------------------
   // Kana trainer sync -- the Kana tab's parallel of everything above, one

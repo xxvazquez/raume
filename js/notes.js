@@ -160,7 +160,7 @@ window.RaumeStudy.notes = (function () {
           var rec = Object.assign({}, row, { key: keyOf(uid, row.id), uid: uid });
           if (old && old.html != null && old.updated_at === row.updated_at) rec.html = old.html;
           // A change written offline wins until it reaches the account.
-          if (old && old.pending) { rec.html = old.html; rec.title = old.title; rec.pending = true; }
+          if (old && old.pending) { rec.html = old.html; rec.title = old.title; rec.pending = true; rec.baseAt = old.baseAt; }
           s.put(rec);
         });
         have.forEach(function (n) { if (!keep[n.id]) s.delete(n.key); });
@@ -1730,7 +1730,12 @@ window.RaumeStudy.notes = (function () {
       return devicePut(uid, Object.assign({}, res.data, { html: html }));
     }).catch(function () {
       say("Saved on this device — it goes to your account when you’re back online.");
-      return devicePut(uid, Object.assign({}, note, { html: html, pending: true }));
+      // baseAt: the account's version this edit was made on, so the send
+      // can tell whether another device changed the note meanwhile.
+      return deviceGet(uid, note.id).then(function (old) {
+        var base = old && old.pending ? old.baseAt : note.updated_at;
+        return devicePut(uid, Object.assign({}, note, { html: html, pending: true, baseAt: base }));
+      });
     });
   }
   // Changes written offline, sent up now.
@@ -1741,15 +1746,34 @@ window.RaumeStudy.notes = (function () {
     deviceList(uid).then(function (have) {
       have.filter(function (r) { return r.pending && r.html != null; }).reduce(function (chain, r) {
         return chain.then(function () {
-          return timed(c.from("notes").update({ title: r.title, html: r.html, size: byteLength(r.html), updated_at: new Date().toISOString() }).eq("id", r.id).select(META()).single(), "Saving the note")
+          var q = c.from("notes").update({ title: r.title, html: r.html, size: byteLength(r.html), updated_at: new Date().toISOString() }).eq("id", r.id);
+          if (r.baseAt) q = q.eq("updated_at", r.baseAt);
+          return timed(q.select(META()), "Saving the note")
             .then(function (res) {
               if (res.error) throw res.error;
+              var saved = res.data && res.data[0];
+              if (!saved) return keepBoth(uid, c, r);
               var n = findNote(r.id);
-              if (n) Object.assign(n, res.data);
-              return devicePut(uid, Object.assign({}, res.data, { html: r.html }));
+              if (n) Object.assign(n, saved);
+              return devicePut(uid, Object.assign({}, saved, { html: r.html }));
             });
         }).catch(function () { /* still offline: next time */ });
       }, Promise.resolve());
+    });
+  }
+  // The note changed on another device while this one was offline: neither
+  // edit overwrites the other. The account's stays as it is, and this
+  // device's goes up beside it as a note of its own.
+  function keepBoth(uid, c, r) {
+    var row = { title: (r.title + " (offline copy)").slice(0, 200), note_date: r.note_date, html: r.html, size: byteLength(r.html) };
+    if (r.source && !sourceMissing) row.source = r.source;
+    return timed(c.from("notes").insert(row).select(META()).single(), "Adding a note").then(function (res) {
+      if (res.error) throw res.error;
+      if (!user() || user().id !== uid) return;
+      notes = (notes || []).concat([res.data]);
+      return devicePut(uid, Object.assign({}, res.data, { html: r.html }))
+        .then(function () { return devicePut(uid, Object.assign({}, r, { html: null, pending: false, baseAt: null })); })
+        .then(function () { rerender(); });
     });
   }
   function upload(files, source) {
