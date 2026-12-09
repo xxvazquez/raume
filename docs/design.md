@@ -52,6 +52,7 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
 | Between groups         | `--list-gap`                            | 22px               |
 | Between content cards  | `--card-gap`                            | 16px               |
+| Focused row            | `--section-soft` fill                   | never a ring       |
 
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch

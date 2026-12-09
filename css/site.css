@@ -1814,7 +1814,6 @@ body.icon-picker-open { overflow: hidden; }
 }
 @media (hover: hover) { .notes-row:hover { background: var(--row-hover); } }
 .notes-row:active { background: var(--row-press); }
-.notes-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .notes-row .set-tile svg { display: block; }
 .notes-row-tx { display: flex; flex-direction: column; min-width: 0; }
 .notes-row-title { font: 400 var(--fs-row)/1.3 var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
@@ -1886,7 +1885,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   transition: background-color var(--dur-press) var(--ease-standard);
 }
 .jr-sent:active { background-color: var(--row-press); }
-.jr-sent:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
 .jr-jp { margin: 0; font: 400 var(--fs-jp)/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
 .jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
@@ -2831,7 +2829,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   font: 400 var(--fs-row)/1.3 var(--font-ui);
 }
 .tpick-row:active { background: var(--row-press-overlay); }
-.tpick-row:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .tpick-tile {
   flex: 0 0 auto; display: flex; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
   border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
@@ -2902,7 +2899,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-tick svg { position: relative; }
 .br-tick[aria-pressed="true"] { color: #fff; }
 .br-tick[aria-pressed="true"]::before { background: var(--tint); box-shadow: none; }
-.br-tick:focus-visible, .br-item-open:focus-visible { outline: 2px solid var(--section); outline-offset: -3px; }
+.br-tick:focus-visible { outline: 2px solid var(--section); outline-offset: -3px; }
 .br-item-open {
   flex: 1 1 auto; min-width: 0; appearance: none; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 0; text-align: left; color: var(--ink);
@@ -2969,7 +2966,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 }
 @media (hover: hover) { .cv-owned-open:hover { background: var(--row-hover); } }
 @media (hover: none) { .cv-owned-open:active { background: var(--row-hover); } }
-.cv-owned-open:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .cv-owned-open .set-chev { grid-area: chev; }
 .cv-owned-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; }
 /* Wrap between phrases, not inside one: my own sentences are often typed
@@ -3022,7 +3018,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 /* About's Privacy line: a row that only reads. */
 .help-static { margin: 0; cursor: default; }
 @media (hover: hover) { .help-out:hover { background: var(--row-hover); } }
-.help-report:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .page-help .help-foot a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 /* 44pt to a finger without spacing the sentence out. The pad hangs below
    the link (only plain text and the logo there) and reaches just 6px up,
@@ -3101,7 +3096,16 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .set-pick { position: relative; cursor: pointer; }
 @media (hover: hover) { .set-pick:hover { background: var(--row-hover); } }
 @media (hover: none) { .set-pick:active { background: var(--row-hover); } }
-.set-pick:has(.set-pick-select:focus-visible) { box-shadow: inset 0 0 0 2px var(--section); }
+/* Focus on a list row (keyboard, or a click on a pop-up row's select) is
+   the row lit in the section tone, as iOS highlights a focused cell --
+   never a ring, which drew a square box inside the card's rounded
+   corners and broke the hairlines. Every list row joins this one rule. */
+.set-pick:has(.set-pick-select:focus-visible), .set-push:focus-visible,
+.fc-gs-mode:has(.fc-gs-radio:focus-visible), .fc-gs-pick:focus-visible,
+.tpick-row:focus-visible, .notes-row:focus-visible, .jr-sent:focus-visible,
+.cv-owned-open:focus-visible, .help-report:focus-visible, .br-item-open:focus-visible {
+  background: var(--section-soft); outline: 0;
+}
 /* The app's one switch (Settings, Options, a kanji's Write it): iOS's
    shape at 42 x 26, a size that sits quietly in a 44px row (51 x 31 read
    as oversized), a round-ended track and a round knob -- the one control
@@ -3133,7 +3137,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .set-push > :first-child { flex: 1 1 auto; min-width: 0; }
 @media (hover: hover) { .set-push:hover { background: var(--row-hover); } }
 @media (hover: none) { .set-push:active { background: var(--row-hover); } }
-.set-push:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
 .list-chev, .set-chev { flex: none; color: var(--faint); }
 .list-foot, .set-foot { margin: 6px var(--row-pad) 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .set-foot[hidden] { display: none; }
@@ -8133,10 +8136,6 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-gs-check { flex: none; display: flex; color: var(--tint); visibility: hidden; }
 .fc-gs-radio:checked ~ .fc-gs-check { visibility: visible; }
 @media (hover: hover) { .fc-gs-mode:hover, .fc-gs-pick:hover { background: var(--row-hover); } }
-/* Keyboard focus on a row is the row lit in the section tone, as iOS
-   highlights a focused cell -- an inset ring was cut by the card's
-   corners and broken by the hairline. */
-.fc-gs-mode:has(.fc-gs-radio:focus-visible), .fc-gs-pick:focus-visible { background: var(--section-soft); outline: 0; }
 .fc-gs-pick { appearance: none; border: 0; background: transparent; text-align: left; }
 .fc-gs-pick[aria-expanded="true"] { background: var(--row-hover); }
 .fc-gs-words { position: relative; }
