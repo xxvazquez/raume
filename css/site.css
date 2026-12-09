@@ -6237,7 +6237,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-sb-tile ruby { ruby-position: over; }
-.fc-sb-tile rt, .fc-sb-whole rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
+.fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sb-tile:active { transform: scale(.95); }
 .fc-sb-tile:disabled { opacity: .3; cursor: default; }
 .fc-sb-tile:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
@@ -7131,9 +7131,11 @@ button.fc-done-tile:active { opacity: .7; }
 /* A word that ends on its kanji (郵便局, 五) has nothing for a longer
    reading to run on over, so on a tile the reading centres over them and
    the word centres with it, instead of starting at the kanji and pulling
-   the word to the left. The panel's id outranks the shared rule's
-   #customizePage. */
-#fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 { margin-right: 0; }
+   the word to the left; it overhangs both sides equally, never widening
+   the word (no gap in その後). Furigana at 10px, as on the games' word
+   tiles. The panel's id outranks the shared rule's #customizePage. */
+#fcPanelDashboard .fc-done-jp .jpword ruby.rb { --rt-w: 10px; }
+#fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 { margin: 0 min(0px, calc((var(--kb) * 1em - var(--rt) * var(--rt-w)) / 2)); }
 #fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 rt.furigana { width: auto; justify-self: center; }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 

@@ -2184,11 +2184,11 @@ sentence breaks between phrases only; a verb shows its dictionary form
 alone. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
 any of its cards was), then *Right* on `--group-ground`. Tiles hold only the
-Japanese: no romaji, nothing to tap. Furigana is the tables' own: 11px,
-starting where its kanji start, set as a game's word tile sets it
+Japanese: no romaji, nothing to tap. Furigana is 10px, as on the games' word tiles (an
+agreed exception to the 11px floor), starting where its kanji start, set as a game's word tile sets it
 (`vocabIndex.wordTileHtml`), so a reading wider than the word counts in its
 width; a word ending on its kanji (郵便局, 五) centres its reading over
-them, and each tile centres its word and reading together, as Match's do;
+them, overhanging both sides equally without widening the word (agreed), and each tile centres its word and reading together, as Match's do;
 plain kana, no tap-for-romaji. One tinted button under the
 tiles: Keep going when more cards came ready, else Play a game while the Play
 ring is open; with neither, Done alone. No rings here (they live on the

@@ -794,9 +794,9 @@ window.RaumeStudy.shared = (function () {
         // tile, and the row beside it, twice as tall as the rest.
         var html = String(it.html).split('<span class="fc-jp-slash">')[0];
         // How wide the word runs, in characters at the answer size: its
-        // text, or a longer reading over it (furigana is 11 / 17 of it).
+        // text, or a longer reading over it (furigana is 10 / 17 of it).
         var rts = html.match(/<rt[^>]*>[\s\S]*?<\/rt>/g) || [];
-        var em = rts.reduce(function (m, rt) { return Math.max(m, rt.replace(/<[^>]+>/g, "").length * 11 / 17); },
+        var em = rts.reduce(function (m, rt) { return Math.max(m, rt.replace(/<[^>]+>/g, "").length * 10 / 17); },
           html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim().length);
         return '<span class="fc-done-tile' + (it.missed ? " fc-done-tile-missed" : "") + '" data-em="' + Math.round(em * 100) / 100 + '">' +
           '<span class="fc-done-jp" lang="ja">' + html + "</span></span>";

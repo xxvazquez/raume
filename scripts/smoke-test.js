@@ -5224,7 +5224,7 @@ async function main() {
       { html: '<span class="jpword">オレンジジュース</span>' },
       { html: '<span class="jpword"><span class="jp-phrase">すみません、</span><wbr><span class="jp-phrase">わかりません。</span></span>' }] });
     const t = [...box.querySelectorAll(".fc-done-tile")].map(e => e.getAttribute("data-em"));
-    return t.join("|") === "1.29|4|8|13"
+    return t.join("|") === "1.18|4|8|13"
       && !/勉強します|fc-jp-slash/.test(box.innerHTML)
       && allCssRules.some(r => r.selectorText === ".fc-done-jp" && r.style.wordBreak === "keep-all");
   })());
