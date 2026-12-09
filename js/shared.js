@@ -344,11 +344,25 @@ window.RaumeStudy.shared = (function () {
   // -> { host, close, opener } -- set opener to send focus somewhere else.
   // Sheets stack (a confirm over a picker): Escape closes only the top one.
   var sheetStack = [];
+  // The keyboard leaves after the sheet does, and iOS may move the page
+  // again as it goes, so the page is put back now and once it has settled.
+  function restoreScroll(y) {
+    function put() { if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }
+    put();
+    var vv = window.visualViewport;
+    if (vv) {
+      var done = function () { vv.removeEventListener("resize", done); put(); };
+      vv.addEventListener("resize", done);
+      setTimeout(function () { vv.removeEventListener("resize", done); }, 1000);
+    }
+  }
   function openSheet(o) {
     var sel = o.replace || "." + o.className.split(" ")[0];
     var old = document.querySelector(sel);
     if (old) { if (old.closeSheet) old.closeSheet(true); else old.remove(); }
-    var s = { opener: document.activeElement };
+    // Where the page was: typing in a sheet's field makes iOS scroll the
+    // page to show it, and closing the sheet must put the page back.
+    var s = { opener: document.activeElement, scrollY: window.scrollY };
     var host = s.host = document.createElement("div");
     host.className = o.className;
     host.innerHTML = o.html;
@@ -366,6 +380,7 @@ window.RaumeStudy.shared = (function () {
       if (o.bodyClass && !replaced) document.body.classList.remove(o.bodyClass);
       var to = s.opener;
       if (!replaced && to && to.focus && document.contains(to)) to.focus({ preventScroll: true });
+      if (!replaced) restoreScroll(s.scrollY);
       if (o.onClose) o.onClose();
     };
     function onKey(e) { if (e.key === "Escape" && sheetStack[sheetStack.length - 1] === s) s.close(); }
