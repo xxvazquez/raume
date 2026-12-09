@@ -1046,7 +1046,9 @@ and Help.
   picked or filled by touch in a set -- game tiles and their slots, the
   rating buttons, the Kanji grid -- is 14px (`--radius-tile`); a text field
   or field-styled pop-up row is 10px (`--radius-field`); a 28-30px glyph tile
-  is 8px (`--radius-icon-tile`), smaller ones scaled down with it.
+  is 8px (`--radius-icon-tile`), smaller ones scaled down with it. A word
+  on a tile (Match, the wrap-up) is `--word-tile-h` (52px) tall, and tiles
+  in a grid sit `--tile-gap` (10px) apart.
 - **Swipe actions** (`shared.swipeRows`): one of my own
   words slides left on a touch screen to show its action, an 88px block on
   the right edge in white text — Delete in wrong's apricot, the section
@@ -2173,10 +2175,12 @@ a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
 stat figure and a micro caption (the tile beside them, over them on a
 phone, where three across leave too little room for "12 days") — time (with the card count), the streak,
 words mastered when any were. **The words**: one tile each (Japanese with
-furigana at `--game-answer`, `--radius-tile`, at least 78px tall) in an auto-fill
-grid (84px columns, packed dense); a word never breaks inside itself: past
-four characters its tile spans two columns, past nine (a sentence) the whole
-row, where it breaks between phrases only; a verb shows its dictionary form
+furigana at `--game-answer`, `--radius-tile`, Match's word-tile height
+`--word-tile-h`, `--tile-gap` apart) in an auto-fill grid (84px columns,
+packed dense); a word never breaks inside itself: wider than a column, its
+tile spans as many as it needs, measured against the real columns
+(`shared.fitSummaryTiles`, again on resize), the whole row at most, where a
+sentence breaks between phrases only; a verb shows its dictionary form
 alone, the word centred, its line tall enough to hold the furigana so words
 with and without a reading share a baseline. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when

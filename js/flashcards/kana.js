@@ -643,6 +643,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       items: items.map(function (it) { return { html: esc(it.kana), missed: session.missed[it.id] }; }),
       primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcKanaMore">Keep going</button>' : ""
     });
+    window.RaumeStudy.shared.fitSummaryTiles(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");

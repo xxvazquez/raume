@@ -5216,15 +5216,15 @@ async function main() {
       && done.querySelectorAll(".fc-done-bar i").length === tiles.length
       && /\d+ min/.test(done.querySelector(".fc-done-stats").textContent);
   })());
-  check("a wrap-up tile widens for a long word instead of breaking it: four characters one tile, a verb by its dictionary form alone, a long word two, a sentence the row", (() => {
+  check("a wrap-up tile knows its word's width for fitting it to the columns: its text, or a longer reading; a verb by its dictionary form alone", (() => {
     const box = document.createElement("div");
     box.innerHTML = window.RaumeStudy.shared.sessionSummaryHtml({ doneId: "x", noun: "words", items: [
       { html: '<span class="jpword"><ruby>桃<rt>もも</rt></ruby></span>' },
       { html: '<span class="jpword">勉強する</span><span class="fc-jp-slash"> / </span><span class="jpword">勉強します</span>' },
       { html: '<span class="jpword">オレンジジュース</span>' },
       { html: '<span class="jpword"><span class="jp-phrase">すみません、</span><wbr><span class="jp-phrase">わかりません。</span></span>' }] });
-    const t = [...box.querySelectorAll(".fc-done-tile")].map(e => e.className.replace("fc-done-tile ", "").trim());
-    return t.join("|") === "fc-done-tile|fc-done-tile|fc-done-tile-2|fc-done-tile-row"
+    const t = [...box.querySelectorAll(".fc-done-tile")].map(e => e.getAttribute("data-em"));
+    return t.join("|") === "1.29|4|8|13"
       && !/勉強します|fc-jp-slash/.test(box.innerHTML)
       && allCssRules.some(r => r.selectorText === ".fc-done-jp" && r.style.wordBreak === "keep-all");
   })());

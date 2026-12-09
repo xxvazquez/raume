@@ -1727,6 +1727,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       }),
       primaryHtml: primary
     });
+    window.RaumeStudy.shared.fitSummaryTiles(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");

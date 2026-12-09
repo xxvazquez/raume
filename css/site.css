@@ -224,6 +224,8 @@
      and their slots, the rating buttons, the Kanji grid); a text field or a
      field-styled pop-up row; a 28-30px glyph tile (smaller ones scale down). */
   --radius-tile: 14px;
+  --word-tile-h: 52px; /* a word on a tile at the answer size: Match, the wrap-up */
+  --tile-gap: 10px; /* between tiles in a grid: Match, the wrap-up, the Kanji grid */
   --radius-field: 10px;
   --radius-icon-tile: 8px;
   /* Motion: one ramp. A press, a toggle (chevron, switch), a fade, a sheet
@@ -3777,7 +3779,7 @@ body:not(.is-searching) .vocab.vocab-kanji thead { display: none; }
 body:not(.is-searching) .table-section.collapsed .vocab.vocab-kanji { display: none; }
 body:not(.is-searching) .vocab.vocab-kanji tbody {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-rows: 1fr; /* every tile one size */
-  gap: 10px; padding: 12px 16px 16px; /* on the title row's 16px edge, the tile icon's column */
+  gap: var(--tile-gap); padding: 12px 16px 16px; /* on the title row's 16px edge, the tile icon's column */
 }
 /* Four across on a phone, as Photos -- three left each tile oversized. */
 @media (max-width: 640px) {
@@ -5893,7 +5895,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* The two columns are one grid, filled column by column (data-rows = the
    round's pairs), so a two-line English tile makes its whole row taller
    and every tile stays level with its neighbour. */
-.fc-mt-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; gap: 10px; }
+.fc-mt-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; gap: var(--tile-gap); }
 .fc-mt-cols[data-rows="1"] { grid-template-rows: repeat(1, auto); }
 .fc-mt-cols[data-rows="2"] { grid-template-rows: repeat(2, auto); }
 .fc-mt-cols[data-rows="3"] { grid-template-rows: repeat(3, auto); }
@@ -5903,7 +5905,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-col { display: contents; }
 .fc-mt-tile {
   appearance: none; border: 0; margin: 0; cursor: pointer;
-  min-height: 52px; padding: 10px 14px; border-radius: var(--radius-tile);
+  min-height: var(--word-tile-h); padding: 10px 14px; border-radius: var(--radius-tile);
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 14px/1.3 var(--font-ui); text-align: left; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -7105,16 +7107,17 @@ mark.fc-diff-co {
 }
 .fc-done-head { display: flex; align-items: center; gap: 8px; margin: var(--list-gap) 0 10px; font: 500 var(--fs-subhead)/1.2 var(--font-ui); color: var(--ink); }
 .fc-done-count { margin-left: auto; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
-/* A word longer than a tile spans two (fc-done-tile-2) or the whole row
-   (fc-done-tile-row) rather than breaking inside itself; dense packing
-   keeps the grid without holes. */
-.fc-done-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-flow: row dense; gap: 8px; }
+/* A word wider than a column spans what it needs (shared.fitSummaryTiles:
+   two, three or the whole row) rather than breaking inside itself; dense
+   packing keeps the grid without holes. */
+.fc-done-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-flow: row dense; gap: var(--tile-gap); }
 .fc-done-tile-2 { grid-column: span 2; }
+.fc-done-tile-3 { grid-column: span 3; }
 .fc-done-tile-row { grid-column: 1 / -1; }
-/* Every tile the same height whatever it holds, the word centred in it. */
+/* A word tile, as Match's: one height, the word centred in it. */
 .fc-done-tile {
   appearance: none; border: 0; margin: 0; font: inherit; color: var(--ink);
-  min-height: 78px; padding: 8px 4px 6px; border-radius: var(--radius-tile); background: var(--group-ground);
+  min-height: var(--word-tile-h); padding: 6px; border-radius: var(--radius-tile); background: var(--group-ground);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   -webkit-tap-highlight-color: transparent; transition: opacity var(--dur-press) var(--ease-standard);
 }

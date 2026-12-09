@@ -793,11 +793,13 @@ window.RaumeStudy.shared = (function () {
         // A verb shows its dictionary form only: two forms stacked made its
         // tile, and the row beside it, twice as tall as the rest.
         var html = String(it.html).split('<span class="fc-jp-slash">')[0];
-        // A tile holds about four characters at the answer size: a longer
-        // word takes two, a phrase or sentence the whole row.
-        var len = html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim().length;
-        var cls = "fc-done-tile" + (len > 9 ? " fc-done-tile-row" : len > 4 ? " fc-done-tile-2" : "") + (it.missed ? " fc-done-tile-missed" : "");
-        return '<span class="' + cls + '"><span class="fc-done-jp" lang="ja">' + html + "</span></span>";
+        // How wide the word runs, in characters at the answer size: its
+        // text, or a longer reading over it (furigana is 11 / 17 of it).
+        var rts = html.match(/<rt[^>]*>[\s\S]*?<\/rt>/g) || [];
+        var em = rts.reduce(function (m, rt) { return Math.max(m, rt.replace(/<[^>]+>/g, "").length * 11 / 17); },
+          html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim().length);
+        return '<span class="fc-done-tile' + (it.missed ? " fc-done-tile-missed" : "") + '" data-em="' + Math.round(em * 100) / 100 + '">' +
+          '<span class="fc-done-jp" lang="ja">' + html + "</span></span>";
       }).join("") + "</div>";
     };
     var group = function (kind, name, list) {
@@ -824,6 +826,26 @@ window.RaumeStudy.shared = (function () {
       group("bad", "To look at again", missed) + group("ok", "Right", right) +
       (o.primaryHtml ? '<div class="fc-cta-row">' + o.primaryHtml + "</div>" : "") + "</div>";
   }
+  // A word wider than one column spans as many as it needs, the whole row
+  // at most (a sentence then breaks between phrases), so a word never
+  // breaks inside itself and no tile is wider than its word asks. Measured
+  // against the grid's real columns, so it holds at every width.
+  function fitSummaryTiles(root) {
+    (root || document).querySelectorAll(".fc-done-tiles").forEach(function (grid) {
+      var gs = getComputedStyle(grid), cols = gs.gridTemplateColumns.split(" ").length, gap = parseFloat(gs.columnGap) || 0;
+      var colW = (grid.clientWidth - gap * (cols - 1)) / cols, first = grid.firstElementChild;
+      if (!first || !(colW > 0)) return;
+      var ts = getComputedStyle(first), pad = parseFloat(ts.paddingLeft) + parseFloat(ts.paddingRight);
+      var fs = parseFloat(getComputedStyle(first.firstElementChild).fontSize);
+      grid.querySelectorAll(".fc-done-tile").forEach(function (t) {
+        var span = Math.min(cols, Math.ceil((+t.getAttribute("data-em") * fs + pad + gap) / (colW + gap)));
+        t.classList.toggle("fc-done-tile-2", span === 2 && cols > 2);
+        t.classList.toggle("fc-done-tile-3", span === 3 && cols > 3);
+        t.classList.toggle("fc-done-tile-row", span > 1 && span >= Math.min(cols, 4));
+      });
+    });
+  }
+  window.addEventListener("resize", function () { if (document.querySelector(".fc-done-tiles")) fitSummaryTiles(document); });
   function keepFieldFocus(form) {
     var btn = form && form.querySelector(".fc-check-btn");
     if (btn) btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
@@ -858,5 +880,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();
