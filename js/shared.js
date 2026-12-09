@@ -774,8 +774,9 @@ window.RaumeStudy.shared = (function () {
   // counts under it, and a bar of one segment per word (right teal, missed
   // apricot) -- then a grey strip of stat cells (time, streak, mastered),
   // then the words themselves as tiles, missed first, each group headed by
-  // its ✓ / ✕ mark and count. A tap on a tile opens its romaji under it.
-  // `items`: [{ html, romaji, missed }]; `stats`: [{ tile, glyph, value,
+  // its ✓ / ✕ mark and count. A tile is the word alone (a verb by its
+  // dictionary form), nothing to tap.
+  // `items`: [{ html, missed }]; `stats`: [{ tile, glyph, value,
   // label }]; `noun` what the score counts; `primaryHtml` the one button.
   var SUMMARY_GLYPHS = {
     time: '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.4 1.6"/>',
@@ -789,17 +790,14 @@ window.RaumeStudy.shared = (function () {
     var missed = items.filter(function (it) { return it.missed; }), right = items.filter(function (it) { return !it.missed; });
     var tiles = function (list) {
       return '<div class="fc-done-tiles">' + list.map(function (it) {
+        // A verb shows its dictionary form only: two forms stacked made its
+        // tile, and the row beside it, twice as tall as the rest.
+        var html = String(it.html).split('<span class="fc-jp-slash">')[0];
         // A tile holds about four characters at the answer size: a longer
         // word takes two, a phrase or sentence the whole row.
-        var len = String(it.html).replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").split(" / ")
-          .reduce(function (m, f) { return Math.max(m, f.trim().length); }, 0);
+        var len = html.replace(/<rt[^>]*>[\s\S]*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim().length;
         var cls = "fc-done-tile" + (len > 9 ? " fc-done-tile-row" : len > 4 ? " fc-done-tile-2" : "") + (it.missed ? " fc-done-tile-missed" : "");
-        var inner = '<span class="fc-done-jp" lang="ja">' + it.html + "</span>" +
-          // The romaji's line is always there, only unseen until a tap, so
-          // opening it never changes a tile's height or moves the page.
-          '<span class="fc-done-ro">' + escapeHtml(it.romaji || "") + "</span>";
-        return it.romaji ? '<button type="button" class="' + cls + '" aria-expanded="false">' + inner + "</button>"
-          : '<span class="' + cls + '">' + inner + "</span>";
+        return '<span class="' + cls + '"><span class="fc-done-jp" lang="ja">' + html + "</span></span>";
       }).join("") + "</div>";
     };
     var group = function (kind, name, list) {
@@ -825,13 +823,6 @@ window.RaumeStudy.shared = (function () {
       (stats ? '<div class="fc-done-stats">' + stats + "</div>" : "") +
       group("bad", "To look at again", missed) + group("ok", "Right", right) +
       (o.primaryHtml ? '<div class="fc-cta-row">' + o.primaryHtml + "</div>" : "") + "</div>";
-  }
-  function wireSessionSummary(root) {
-    root.querySelectorAll("button.fc-done-tile").forEach(function (tile) {
-      tile.addEventListener("click", function () {
-        tile.setAttribute("aria-expanded", String(tile.getAttribute("aria-expanded") !== "true"));
-      });
-    });
   }
   function keepFieldFocus(form) {
     var btn = form && form.querySelector(".fc-check-btn");
@@ -867,5 +858,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, wireSessionSummary: wireSessionSummary, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

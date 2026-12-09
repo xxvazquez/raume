@@ -2176,12 +2176,12 @@ words mastered when any were. **The words**: one tile each (Japanese with
 furigana at `--game-answer`, `--radius-tile`, at least 78px tall) in an auto-fill
 grid (84px columns, packed dense); a word never breaks inside itself: past
 four characters its tile spans two columns, past nine (a sentence) the whole
-row, where it breaks between phrases only, and a verb's two forms stack
-without the slash. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
+row, where it breaks between phrases only; a verb shows its dictionary form
+alone, the word centred, its line tall enough to hold the furigana so words
+with and without a reading share a baseline. The grid sits under a 15px header carrying the verdict badge and a count: *To look at
 again* first, on `--wrong-soft` in `--wrong-strong` (a word is missed when
-any of its cards was), then *Right* on `--group-ground`. A tap opens the
-romaji under the word; its line is always reserved (visibility, never
-display), so a tile never grows and nothing moves. A reading wider than its
+any of its cards was), then *Right* on `--group-ground`. Tiles hold only the
+Japanese: no romaji, nothing to tap. A reading wider than its
 kanji runs on centred rather than spreading them. One tinted button under the
 tiles: Keep going when more cards came ready, else Play a game while the Play
 ring is open; with neither, Done alone. No rings here (they live on the

@@ -7111,28 +7111,24 @@ mark.fc-diff-co {
 .fc-done-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-flow: row dense; gap: 8px; }
 .fc-done-tile-2 { grid-column: span 2; }
 .fc-done-tile-row { grid-column: 1 / -1; }
-/* Every tile the same height whatever it holds: room for a reading over the
-   word and for the romaji under it, so a tap never moves anything. */
+/* Every tile the same height whatever it holds, the word centred in it. */
 .fc-done-tile {
   appearance: none; border: 0; margin: 0; font: inherit; color: var(--ink);
   min-height: 78px; padding: 8px 4px 6px; border-radius: var(--radius-tile); background: var(--group-ground);
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   -webkit-tap-highlight-color: transparent; transition: opacity var(--dur-press) var(--ease-standard);
 }
 button.fc-done-tile { cursor: pointer; }
 button.fc-done-tile:active { opacity: .7; }
 .fc-done-tile-missed { background: var(--wrong-soft); color: var(--wrong-strong); }
 /* Lines break between phrases only (vocab-index phraseWrap), never inside
-   a word; a verb's two forms stack, one a line, without the slash. */
-.fc-done-jp { font: 400 var(--game-answer)/1.3 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+   a word. The line is tall enough to hold a reading inside it, so a word
+   with furigana and one without sit on the same baseline. */
+.fc-done-jp { font: 400 var(--game-answer)/2 var(--font-jp); word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 .fc-done-jp > .jpword { display: block; }
-.fc-done-jp > .fc-jp-slash { display: none; }
 /* A reading wider than its kanji (くだもの over 果物) runs on past them,
    centred, rather than prising a small tile's word apart. */
 .fc-done-jp ruby { ruby-position: over; ruby-align: center; }
-.fc-done-ro { min-height: 1.4em; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); visibility: hidden; }
-.fc-done-tile[aria-expanded="true"] .fc-done-ro { visibility: visible; }
-.fc-done-tile-missed .fc-done-ro { color: var(--wrong-strong); }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
 
 /* The prompt is the one thing on the card -- the games' word size. Placed

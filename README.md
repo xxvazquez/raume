@@ -401,7 +401,7 @@ card → type answer, Return or ↑ → verdict + answer (audio plays) → Retur
 - The navigation hides during a session.
 - The wrap-up leads with the score ("7 / 9 words right") and a bar of one
   segment per word, then time, streak and words mastered, then each word as a
-  tile, the missed ones first in apricot. Tap a tile for its romaji.
+  tile, the missed ones first in apricot; a verb by its dictionary form.
 - **Keep going** or **Play a game** under the tiles; **Done** at the top right.
   Kana ends the same way.
 

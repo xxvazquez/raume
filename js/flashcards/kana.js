@@ -630,7 +630,7 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   // The wrap-up: the same card as a word session's (shared.sessionSummaryHtml)
   // -- the kana I got right out of those I studied, each kana a tile, the
-  // missed ones first, its romaji on a tap.
+  // missed ones first.
   function renderDone(panel) {
     var reviewed = session.reviewedCount, items = session.words || [];
     var moreReady = buildQueue(new Date()).some(function (u) { return !session.seen[cardKey(u.item, u.dir)]; });
@@ -640,10 +640,9 @@ window.RaumeStudy.flashcards.kana = (function () {
       sub: session.done && reviewed ? "Ended early" : "",
       stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }]
         .concat(session.times.length ? [{ tile: "teal", glyph: "speed", value: secondsLabel(median(session.times)), label: "a kana" }] : []) : [],
-      items: items.map(function (it) { return { html: esc(it.kana), romaji: it.romaji, missed: session.missed[it.id] }; }),
+      items: items.map(function (it) { return { html: esc(it.kana), missed: session.missed[it.id] }; }),
       primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcKanaMore">Keep going</button>' : ""
     });
-    window.RaumeStudy.shared.wireSessionSummary(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");

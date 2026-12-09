@@ -1723,11 +1723,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       stats: stats,
       items: words.map(function (vid) {
         var e = index[vid];
-        return { html: e.jpInlineHtml || esc(e.jpPlain), romaji: e.romajiUsable ? e.romajiDisplay : "", missed: session.missed[vid] };
+        return { html: e.jpInlineHtml || esc(e.jpPlain), missed: session.missed[vid] };
       }),
       primaryHtml: primary
     });
-    window.RaumeStudy.shared.wireSessionSummary(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");

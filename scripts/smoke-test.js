@@ -5216,7 +5216,7 @@ async function main() {
       && done.querySelectorAll(".fc-done-bar i").length === tiles.length
       && /\d+ min/.test(done.querySelector(".fc-done-stats").textContent);
   })());
-  check("a wrap-up tile widens for a long word instead of breaking it: four characters one tile, a verb pair or long word two, a sentence the row", (() => {
+  check("a wrap-up tile widens for a long word instead of breaking it: four characters one tile, a verb by its dictionary form alone, a long word two, a sentence the row", (() => {
     const box = document.createElement("div");
     box.innerHTML = window.RaumeStudy.shared.sessionSummaryHtml({ doneId: "x", noun: "words", items: [
       { html: '<span class="jpword"><ruby>桃<rt>もも</rt></ruby></span>' },
@@ -5224,19 +5224,13 @@ async function main() {
       { html: '<span class="jpword">オレンジジュース</span>' },
       { html: '<span class="jpword"><span class="jp-phrase">すみません、</span><wbr><span class="jp-phrase">わかりません。</span></span>' }] });
     const t = [...box.querySelectorAll(".fc-done-tile")].map(e => e.className.replace("fc-done-tile ", "").trim());
-    return t.join("|") === "fc-done-tile|fc-done-tile-2|fc-done-tile-2|fc-done-tile-row"
+    return t.join("|") === "fc-done-tile|fc-done-tile|fc-done-tile-2|fc-done-tile-row"
+      && !/勉強します|fc-jp-slash/.test(box.innerHTML)
       && allCssRules.some(r => r.selectorText === ".fc-done-jp" && r.style.wordBreak === "keep-all");
   })());
-  check("a tile opens its romaji on a tap, and closes it again, without changing its height", (() => {
-    const tile = document.querySelector(".fc-session-done button.fc-done-tile");
-    if (!tile) return true;
-    const ro = tile.querySelector(".fc-done-ro");
-    const rule = allCssRules.find(r => r.selectorText === ".fc-done-ro");
-    if (!ro.textContent.trim() || !rule || rule.style.visibility !== "hidden" || tile.getAttribute("aria-expanded") !== "false") return false;
-    tile.click();
-    const open = tile.getAttribute("aria-expanded") === "true";
-    tile.click();
-    return open && tile.getAttribute("aria-expanded") === "false";
+  check("a wrap-up tile is the word alone: no romaji, nothing to tap", (() => {
+    const done = document.querySelector(".fc-session-done");
+    return !done.querySelector("button.fc-done-tile, .fc-done-ro");
   })());
   check("the wrap-up has Done at its top right and Keep going (cards left) as its one button, no ring, no inline styles", (() => {
     const done = document.querySelector(".fc-session-done");
