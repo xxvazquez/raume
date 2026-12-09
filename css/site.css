@@ -5144,6 +5144,9 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     body.title-collapsed .compact-title { background: var(--group-ground); }
   }
+  /* Under the bar the large title steps out: blurred through the glass, its
+     bold letters read as a grey smudge at the top-left of the screen. */
+  body.title-collapsed main .page:not([hidden]) h1 { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .compact-title { transition: none; } }
   body .screen-title, body .page-flashcards h1, body .cz-intro h1, body .page-help h1, body .page-notes .notes-titlebar h1 {
     font-size: var(--fs-large-title); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
