@@ -126,7 +126,7 @@ One search field for every section — Japanese, kana, romaji or English;
 |                     |                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Columns**         | **Japanese** (with furigana) and **English**. Tap a word for its **romaji**, or turn on Options › Show › **Romaji** for every row. Context for a meaning ("before a noun") follows the English in grey |
-| **Furigana**        | Always shown. Words are spelled as a native writes them (怖い, 猫, 勉強), in kana only where Japanese is (りんご, きれい). Consecutive kanji share one reading (三十三歳 → さんじゅうさんさい), and each reading starts where its kanji start |
+| **Furigana**        | On every kanji, unless Options › Show › **Furigana** is off. Words are spelled as a native writes them (怖い, 猫, 勉強), in kana only where Japanese is (りんご, きれい). Consecutive kanji share one reading (三十三歳 → さんじゅうさんさい), and each reading starts where its kanji start |
 | **Katakana**        | Hover or tap any katakana to see its romaji                                             |
 | **Particles**       | Blue and semibold everywhere; tap one for how it's read (は is "wa")                     |
 | **Speaker**         | A recorded native voice; my own words use the device's voice. A particle on its own is said as one: は "wa", へ "e" (歯, tooth, stays "ha") |

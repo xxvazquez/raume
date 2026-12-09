@@ -151,7 +151,7 @@ and fixed glyphs keep their size, as iOS's do.
   (`shared.studyBarHtml`): "‹ Review" / "‹ Kana" (ends the session), the
   count "1 / 14" in `--muted`, ⋯ with End session and Help (Help at
   Reviewing; its ‹ Practice returns to the same card), on the ground above the card and as wide as
-  it. With Settings › Time per card (or per kana) on, a 2px line in
+  it. With Settings › Answers › Time per card (or per kana) on, a 2px line in
   `--tint` hangs just under the row and drains leftward, linear, with no
   track (a track would read as a second progress bar) and no numbers; it's
   out of the flow, so it never moves the card, and it disappears once the
@@ -1330,7 +1330,7 @@ and Help.
   - Forms (Add a word, Import a list, New table, Edit word) are one white
     `.cv-card` of label-over-field filled fields; the parsed-ruby preview and
     the import result sit on `--surface`, an error on `--wrong-soft`; the
-    buttons are tinted (`.cv-btn`) or plain (`.cv-file-btn`). New table's
+    buttons are the primary button (`.fc-btn-primary`) or plain (`.cv-file-btn`). New table's
     **Create table** and Edit word's **Save** are the screen's one action,
     toolbar size at the end of its back row, as a table's **Study**. A title's
     explanation (My words, the import format) is an `.info-panel` behind an
@@ -1454,7 +1454,7 @@ and Help.
   its partner in the next column. No drawings: an emoji leads a row where
   it helps the eye (greetings, Q&A drills, objects, places), otherwise a
   glyph, a label or nothing; the one drawn lead is the always-to-never
-  frequency meter (`BARS`). A right / wrong example
+  frequency meter. A right / wrong example
   (✓ / ✗) is its own 16px Japanese line under the explanation. Two-column lists of short
   pairs (Polite | Casual, Word | Not, Wrong | Right) stay side by side
   with their header on a phone too, as a table would, instead of
