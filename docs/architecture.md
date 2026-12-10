@@ -828,7 +828,7 @@ js/
     puzzle-pdf.js        Puzzles' Save as PDF: A4 canvases packed into a hand-written PDF
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
-    dashboard.js         the Dashboard tab (today's work), its pushed Stats screen (journey, awards, charts) and Awards screen + the review session
+    dashboard.js         the Dashboard tab (today's work), its pushed Stats screen (journey, awards, charts), Awards and Learned / Mastered word lists + the review session
     views.js             the Settings screens + a table's Study
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab

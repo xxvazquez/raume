@@ -5464,6 +5464,20 @@ async function main() {
       && !!document.getElementById("fcStudyNow") && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
+    {
+      const open = k => { document.querySelector('#fcPanelDashboard [data-word-list="' + k + '"]').click();
+        return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
+      const cards = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
+      const learned = open("learned"), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
+      const line = document.querySelector(".fc-wordlist-head").textContent, hash = window.location.hash;
+      const rings = learned.filter(r => r.classList.contains("known-row")).length;
+      document.getElementById("fcBack").click();
+      const mastered = open("mastered").map(r => r.dataset.vocabId);
+      document.getElementById("fcBack").click();
+      check("Learned and Mastered open their words in raume's table, each word once; Still to learn opens nothing",
+        cards === "BUTTON>,BUTTON>,DIV" && title === "Learned" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
+        && hash === "#practice/learned" && mastered.join() === singles[0] && F.getActiveTab() === "dashboard", [cards, title, learned.length, rings, line, hash, mastered].join(" | "));
+    }
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
     F.render();
     check("nothing due: All done, more tomorrow, the same figures and bar, and no Continue",

@@ -510,8 +510,8 @@ My learning, in words rather than cards. A word in two tables counts once.
 | Card                 | Shows                                                                          |
 | -------------------- | ------------------------------------------------------------------------------ |
 | **Tables**           | The pop-up by the title: every table, or the tables and JLPT levels I tick. Every number below and **Continue** follow it |
-| **Learned**          | Words studied at least once, of all the words in those tables                  |
-| **Mastered**         | Words whose meaning I'll likely still recall in three weeks                    |
+| **Learned**          | Words studied at least once, of all the words in those tables; tap for the words, as a table |
+| **Mastered**         | Words whose meaning I'll likely still recall in three weeks; tap for the words |
 | **Still to learn**   | Words not studied yet                                                          |
 | **Today's practice** | Words practised today of the day's words, with a bar like the counts above and **Continue** (the whole card works) |
 | **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |

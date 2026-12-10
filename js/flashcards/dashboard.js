@@ -168,10 +168,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       leechInfo.setAttribute("aria-expanded", String(open));
       leechNote.hidden = !open;
     });
-    var go = document.getElementById("fcDashStats");
-    if (go) go.addEventListener("click", function () {
-      window.RaumeStudy.flashcards.setActiveTab("overview");
-      rerender();
+    function push(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
+    document.getElementById("fcDashStats").addEventListener("click", function () { push("overview"); });
+    panel.querySelectorAll("[data-word-list]").forEach(function (card) {
+      card.addEventListener("click", function () { push(card.dataset.wordList); });
     });
     lastReadyCount = readyToStudy(now).length;
     startDashboardPoll();
@@ -271,12 +271,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   };
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table").
-  function vizTitle(name, extra) {
+  function vizTitle(name, extra, chev) {
     var t = TITLE_TILES[name];
     var mark = !t ? "" : t[1].charAt(0) === "<"
       ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
       : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
-    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(name) +
+    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(name) + (chev || "") +
       (extra ? '<span class="fc-viz-title-note">' + esc(extra) + "</span>" : "") + "</h3>";
   }
   // A small glyph before each stat's label, as iOS Health marks its
@@ -349,23 +349,32 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // A word is learned, or mastered, wherever it was studied: its copies in
   // other tables count too.
   function wordCounts() {
+    var l = wordLists();
+    return { total: l.total, learned: l.learned.length, mastered: l.mastered.length };
+  }
+  // The words behind the counts, one vocab id each: of a word's copies in
+  // the chosen tables, the furthest along, so its ring says what its list
+  // does.
+  function wordLists() {
     var index = getVocabIndex(), sentences = sentenceTables();
     var all = studyableCards(), mastered = sched.masteredVocab(all);
-    var studied = {}, masteredKey = {}, words = {};
+    var studied = {}, studiedId = {}, masteredKey = {}, words = {};
     all.forEach(function (c) {
       var k = index[c.vocabId].wordKey;
-      if (c.state !== 0) studied[k] = true;
+      if (c.state !== 0) studied[k] = studiedId[c.vocabId] = true;
       if (mastered[c.vocabId]) masteredKey[k] = true;
     });
+    function along(id) { return mastered[id] ? 2 : studiedId[id] ? 1 : 0; }
     sched.scopedCards().forEach(function (c) {
-      var e = index[c.vocabId];
-      if (!e.kanji && !sentences[String(e.tableId)]) words[e.wordKey] = true;
+      var e = index[c.vocabId], k = e.wordKey;
+      if (e.kanji || sentences[String(e.tableId)]) return;
+      if (!words[k] || along(c.vocabId) > along(words[k])) words[k] = c.vocabId;
     });
-    var out = { total: 0, learned: 0, mastered: 0 };
+    var out = { total: 0, learned: [], mastered: [] };
     Object.keys(words).forEach(function (k) {
       out.total++;
-      if (studied[k]) out.learned++;
-      if (masteredKey[k]) out.mastered++;
+      if (studied[k]) out.learned.push(words[k]);
+      if (masteredKey[k]) out.mastered.push(words[k]);
     });
     return out;
   }
@@ -444,11 +453,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<button type="button" class="cv-table-btn fc-home-tables" id="fcDashTables" aria-haspopup="dialog" aria-label="' + esc("Tables: " + label) + '">' +
       tile + '<span class="cv-table-name">' + esc(label) + '</span><span class="cv-table-chev">' + UPDOWN_GLYPH + "</span></button>";
   }
+  function scopeText(scope) {
+    return !scope.length ? "All my tables" : scope.length < 3 ? scopeNames(scope).join(", ") : plural(scope.length, "table");
+  }
   function scopeLineText(scope) {
-    var names = scopeNames(scope);
-    if (!scope.length) return "All my tables · each word counted once";
-    if (scope.length === 1) return names[0] + " only";
-    return (scope.length === 2 ? names.join(", ") : plural(scope.length, "table")) + " · each word counted once";
+    return scopeText(scope) + (scope.length === 1 ? " only" : " · each word counted once");
   }
   function openScopeSheet() {
     var cz = window.RaumeStudy.customize;
@@ -464,12 +473,34 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Row 1: a word count -- tile and name, the number in its hue, "of 480
-  // words" and a thin bar of its share.
+  // words" and a thin bar of its share. Learned and Mastered open the words
+  // they count (renderWordList): the whole card is the button, a chevron by
+  // its name says so, and at 0 there's nothing to open.
   var WORD_STATS = [["learned", "Learned"], ["mastered", "Mastered"], ["left", "Still to learn"]];
   function wordStatHtml(k, n, total) {
-    return '<div class="fc-viz-card fc-word-stat" data-tile="' + TITLE_TILES[k[1]][0] + '">' + vizTitle(k[1]) +
+    var opens = n > 0 && k[0] !== "left", tag = opens ? "button" : "div";
+    return "<" + tag + (opens ? ' type="button" data-word-list="' + k[0] + '"' : "") +
+      ' class="fc-viz-card fc-word-stat" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
+      vizTitle(k[1], "", opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
-      progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</div>";
+      progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</" + tag + ">";
+  }
+  // The Learned and Mastered screens (pushed from their cards): every word
+  // the count holds, in raume's own table, A-Z. One line over it: the tables
+  // it follows, how many words, and Print, which prints it as any table.
+  function renderWordList(panel, which) {
+    if (!panel) return;
+    var ids = wordLists()[which], V = window.RaumeStudy.vocab;
+    var rows = ids.map(getRawVocabRow).filter(Boolean);
+    var name = WORD_STATS.filter(function (k) { return k[0] === which; })[0][1];
+    if (!rows.length) { panel.innerHTML = '<p class="fc-note">No words here yet.</p>'; return; }
+    panel.innerHTML = '<div class="fc-wordlist-head"><p class="fc-home-sub">' + esc(plural(rows.length, "word") + " · " + scopeText(sched.studyScope())) + "</p>" +
+      '<button type="button" class="done-btn fc-plain" id="fcWordsPrint">Print</button></div>' +
+      '<div id="fcWordList">' + V.buildVocabSection({ id: "words-" + which, title: name + " words", rows: rows, controls: { print: true } }) + "</div>";
+    var host = document.getElementById("fcWordList");
+    V.refreshKnownRows(host);
+    if (V.applyColVisibility) V.applyColVisibility();
+    document.getElementById("fcWordsPrint").addEventListener("click", function () { host.querySelector(".print-one").click(); });
   }
   // Row 2: Today's practice -- the words practised today, of practised +
   // still due, trailing the title, and under them the bar of that share
@@ -2230,7 +2261,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   });
 
   return {
-    renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards,
+    renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords,
     vizTitle: vizTitle, progressBarHtml: progressBarHtml

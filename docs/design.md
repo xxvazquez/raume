@@ -1721,7 +1721,11 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
   the card title with its tile, the number (a stat figure) in a deep shade of
-  its hue with grey "of 480 words" beside it, a thin bar of its share in its hue. On a
+  its hue with grey "of 480 words" beside it, a thin bar of its share in its hue.
+  Learned and Mastered are buttons with a chevron by the name (none at 0):
+  each pushes its words (`renderWordList`), a grey line ("354 words · All my
+  tables") with **Print** trailing, then raume's own table, A–Z, rings
+  included, its header only on paper. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
 - **Row 2, Today's practice** — two rows at every width: a purple title

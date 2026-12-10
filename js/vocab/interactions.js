@@ -922,7 +922,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       vocab.setTableRing(sec, p && p.total ? p : null);
     });
   }
-  vocab.refreshKnownRows = function () { refreshKnownRows(); };
+  vocab.refreshKnownRows = function (root) { refreshKnownRows(root); };
   if (vocab.onRowsBuilt) vocab.onRowsBuilt(function (section) { refreshKnownRows(section); });
   document.addEventListener('DOMContentLoaded', function () {
     refreshKnownRows();

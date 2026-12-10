@@ -56,11 +56,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
     return null;
   }
-  // Settings and the Dashboard's Stats have their own address too
+  // Settings and the Dashboard's Stats, Learned and Mastered have their own
+  // address too
   // (#practice/settings), so a reload stays on them; Back from one reached
   // that way goes to the Dashboard. Awards keeps Stats' address, and a
   // puzzle's Stats its segment's -- both need the screen they came from.
-  var PUSHED_SLUGS = { settings: "settings", overview: "stats" };
+  var PUSHED_SLUGS = { settings: "settings", overview: "stats", learned: "learned", mastered: "mastered" };
   function pushedFromSlug(slug) {
     for (var t in PUSHED_SLUGS) if (PUSHED_SLUGS[t] === slug) return t;
     return null;
@@ -74,15 +75,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
   // is pushed too, from Stats in its header. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
-  // names which. Awards pushes from the Stats screen's Show all. A screen
+  // names which. Awards pushes from the Stats screen's Show all; Learned
+  // and Mastered (renderWordList) from their Dashboard cards. A screen
   // pushed from another pushed screen goes back to it (backTab), as a
   // second level does in iOS; one level deep is as far as it goes.
-  var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards" };
+  var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards", learned: "Learned", mastered: "Mastered" };
   // Settings' own screens, pushed from its rows (views.js renderSettings),
   // drawn in the Settings panel and kept at its address.
   var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Typing &amp; timer", "set-words": "Word cards", "set-kana": "Kana cards", "set-backup": "Back up &amp; restore" };
   Object.keys(SETTINGS_SCREENS).forEach(function (t) { PUSHED_TABS[t] = SETTINGS_SCREENS[t]; });
   function isSettingsTab(t) { return t === "settings" || !!SETTINGS_SCREENS[t]; }
+  function isWordsTab(t) { return t === "learned" || t === "mastered"; }
   var lastMainTab = "dashboard", backTab = null;
 
   function root() { return document.getElementById("flashcardsPage"); }
@@ -411,7 +414,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-tabpanel"' + (isSettingsTab(activeTab) ? "" : " hidden") + ' id="fcPanelSettings"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "overview" ? "" : " hidden") + ' id="fcPanelOverview"></div>' +
       '<div class="fc-tabpanel"' + (activeTab === "stats" ? "" : " hidden") + ' id="fcPanelStats"></div>' +
-      '<div class="fc-tabpanel"' + (activeTab === "awards" ? "" : " hidden") + ' id="fcPanelAwards"></div>';
+      '<div class="fc-tabpanel"' + (activeTab === "awards" ? "" : " hidden") + ' id="fcPanelAwards"></div>' +
+      '<div class="fc-tabpanel"' + (isWordsTab(activeTab) ? "" : " hidden") + ' id="fcPanelWords"></div>';
 
     var back = document.getElementById("fcBack");
     if (back) back.addEventListener("click", function () {
@@ -438,6 +442,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     else if (activeTab === "overview") dashboard.renderStats(document.getElementById("fcPanelOverview"));
     else if (activeTab === "stats") S.puzzleStats.render(document.getElementById("fcPanelStats"));
     else if (activeTab === "awards") dashboard.renderAwards(document.getElementById("fcPanelAwards"));
+    else if (isWordsTab(activeTab)) dashboard.renderWordList(document.getElementById("fcPanelWords"), activeTab);
     else renderSettings(document.getElementById("fcPanelSettings"), activeTab);
 
     updateSyncChip();

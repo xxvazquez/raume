@@ -4948,31 +4948,31 @@ button .particle[data-r], button .kr { cursor: inherit; }
    first cell (a conic fill cut to a ring by a mask, the dot an ::after),
    centred on the word's first line, in a fixed inset so every word starts
    at the same place. */
-/* The same ring, one rule: word rows, the Options sheet's Row colours
-   legend and the Kana tab's chart (there, at chart size round its kana,
-   with no dot -- the kana fills the middle) share its four fills and its
-   2.5px band. */
+/* The same ring, one rule: word rows (Learned's and Mastered's too), the
+   Options sheet's Row colours legend and the Kana tab's chart (there, at
+   chart size round its kana, with no dot -- the kana fills the middle)
+   share its four fills and its 2.5px band. */
 .fc-kgrid-k::before, .opt-swatch-known::before, .opt-swatch-tricky::before, .opt-swatch-learning::before,
-body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
+body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
   border-radius: 50%; pointer-events: none; background: var(--ring-fill);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 }
 @media screen {
-  #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile), .fc-kgrid-k { --ring-fill: conic-gradient(var(--progress-track) 0 0); }
-  #vocabulary tbody tr[data-vocab-id].known-row, .fc-kgrid-known, .opt-swatch-known { --ring-fill: conic-gradient(var(--right) 0 0); }
-  #vocabulary tbody tr[data-vocab-id].learning-row, .fc-kgrid-learning, .opt-swatch-learning { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
-  #vocabulary tbody tr[data-vocab-id].tricky-row, .fc-kgrid-tricky, .opt-swatch-tricky { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
-  body:not(.no-progress-hl) #vocabulary .vocab tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child,
-  body:not(.no-progress-hl) #vocabulary .vocab.vocab-sentences tbody tr[data-vocab-id] > td,
-  body:not(.no-progress-hl) #vocabulary .vocab:not(.vocab-kanji) thead th:first-child { padding-left: 36px; }
-  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child { position: relative; }
-  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before,
-  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
+  :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile), .fc-kgrid-k { --ring-fill: conic-gradient(var(--progress-track) 0 0); }
+  :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row, .fc-kgrid-known, .opt-swatch-known { --ring-fill: conic-gradient(var(--right) 0 0); }
+  :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].learning-row, .fc-kgrid-learning, .opt-swatch-learning { --ring-fill: conic-gradient(var(--right) 0 50%, var(--progress-track) 0); }
+  :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].tricky-row, .fc-kgrid-tricky, .opt-swatch-tricky { --ring-fill: repeating-conic-gradient(var(--fc-hard) 0 50deg, transparent 0 72deg); }
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) .vocab tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child,
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) .vocab.vocab-sentences tbody tr[data-vocab-id] > td,
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) .vocab:not(.vocab-kanji) thead th:first-child { padding-left: 36px; }
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child { position: relative; }
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before,
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
     content: ""; position: absolute; left: 14px; top: calc(var(--row-top) + (var(--l1) - 12px) / 2);
     width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
   }
-  body:not(.no-progress-hl) #vocabulary tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
     left: 18px; width: 4px; height: 4px; margin-top: 4px; background: var(--right);
   }
 }
@@ -7449,6 +7449,19 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
 .fc-word-figures { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+/* Learned and Mastered are buttons: they open their words, as the chevron by
+   the name says. */
+button.fc-word-stat { appearance: none; border: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.fc-word-stat .list-chev { margin-left: -6px; }
+@media (hover: hover) { button.fc-word-stat:hover .list-chev { color: var(--tint); } }
+button.fc-word-stat:active { opacity: .7; }
+button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+/* The words behind them (dashboard.js renderWordList): one grey line with
+   Print, then raume's table on its white card. The screen's title names it,
+   so the table's own header only prints. */
+.fc-wordlist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -6px 6px 0; }
+#fcWordList { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
+@media screen { #fcWordList .section-head { display: none; } }
 /* Row 2: Today's practice -- two rows: the title with the count trailing,
    then the bar with Continue at its end (or, nothing due, the grey note).
    The whole card is a bigger target for Continue. */
@@ -7718,7 +7731,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 #fcWordsToReview .section-title-text { font-size: var(--fs-subhead); font-weight: 500; }
 #fcWordsToReview .section-toggle-icon { width: 20px; height: 20px; }
 
-/* Printing the Words to Review table from the Dashboard: strip the Flashcards
+/* Printing Words to review, or Learned / Mastered: strip the Flashcards
    chrome so only that one table (title + grid) reaches the page, matching how
    a vocabulary-page table prints. */
 @media print {
@@ -7726,13 +7739,13 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   body.print-only #flashcardsPage > .fc-back,
   body.print-only #flashcardsPage > .fc-sync-chip,
   body.print-only #flashcardsPage > .fc-tabs { display: none !important; }
-  body.print-only #fcPanelDashboard > *:not(#fcWordsToReview) { display: none !important; }
+  body.print-only :is(#fcPanelOverview > *:not(#fcWordsToReview), .fc-wordlist-head) { display: none !important; }
   body.print-only #fcWordsToReview > *:not(.print-target) { display: none !important; }
-  body.print-only #fcWordsToReview { margin: 0 !important; }
+  body.print-only :is(#fcWordsToReview, #fcWordList) { margin: 0 !important; border-radius: 0 !important; overflow: visible !important; }
   /* Practice's column and its side insets are the screen's: on paper the
      table takes the sheet's width, as a reference table does. */
   body.print-only #flashcardsPage { padding-left: 0 !important; padding-right: 0 !important; }
-  body.print-only :is(#fcPanelDashboard, #fcWordsToReview) { width: auto !important; max-width: none !important; }
+  body.print-only :is(#fcPanelOverview, #fcPanelWords, #fcWordsToReview, #fcWordList) { width: auto !important; max-width: none !important; }
 }
 
 /* --- Touch targets and iOS text-size hygiene ---------------------------------
