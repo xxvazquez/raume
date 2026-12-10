@@ -3474,6 +3474,9 @@ body[data-jlpt-filter]:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:h
 body.is-searching #vocabulary .table-section:not(.search-hidden):not(.user-hidden) ~ .table-section .vocab thead { display: none; }
 body.is-searching #vocabulary .vocab .sort-button { display: none; }
 .vocab.vocab-sentences, .vocab.vocab-sentences tbody { display: block; }
+/* The first line's place and height, as a word row has them, so the state
+   ring centres on it (its own em: the line is 1.9 of the sentence's size). */
+.vocab.vocab-sentences { --row-top: 20px; --l1: 1.9em; }
 .vocab.vocab-sentences tr { display: block; border-bottom: 1px solid var(--row-line); }
 .vocab.vocab-sentences tbody tr:last-child { border-bottom: 0; }
 .vocab.vocab-sentences td,
@@ -3484,7 +3487,7 @@ body.is-searching #vocabulary .vocab .sort-button { display: none; }
    furigana -- which rises above the first line -- sits ~14px under the
    row's hairline, matching the space under the English. */
 .vocab.vocab-sentences td.jp {
-  padding: 20px 14px 2px 14px;
+  padding: var(--row-top) 14px 2px 14px;
   /* 17px, not 16: at 16 a reading like わたし is wider than 私は, so the
      no-touching-readings rule pushed gaps into sentences (私 は, 私 の). */
   white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-card-heading);
