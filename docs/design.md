@@ -1024,11 +1024,9 @@ and Help.
   - The Kana tab is one column at every width, capped at the Practice
     column as Settings is: the study card, Progress, Practised, Reading
     speed. The study card is built from Today's practice's parts -- the
-    Kana tile and title, the grey note (about how long, timed from my
-    reading speed, or why there's nothing to study), the count at the stat
-    size with "kana to study" beside it and **Study now** trailing (gone, as
-    Continue is, when there's nothing to study), laid out as Today's
-    practice is at each width -- and a **Groups** row at its foot (value: the groups
+    Kana tile and title, the count at the stat size with "kana to
+    study" beside it and **Study now** trailing (gone, as Continue is, when
+    there's nothing to study, and a grey note trailing the title says why) -- and a **Groups** row at its foot (value: the groups
     by name while they fit, a count past that) opening the Groups sheet:
     the Tables sheet's rows and tick under Hiragana and Katakana headers,
     the count as each row's value, opened at the first ticked row. Each group row is a subtitle row: its name, and
@@ -1714,19 +1712,16 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
   the card title with its tile, the number (a stat figure) in a deep shade of
-  its hue, grey "of 480 words", a thin bar of its share in its hue. On a
+  its hue with grey "of 480 words" beside it, a thin bar of its share in its hue. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
-- **Row 2, Today's practice** — built as a fourth word count, with
-  the same parts and sizes as Learned / Mastered / Still to learn: a purple
-  title tile with a sun glyph, the title's grey note trailing it ("8 to go ·
-  about 3 min"), the number practised over "of 14 practised", and the bar
-  of that same share in the tile hue; **Continue** (the global tinted
-  primary) beside the number. The whole card is a bigger target for
-  Continue. On a phone it's a word-count row: the number trailing the
-  title, the bar under, then the note with Continue. Not started reads
-  "0 of 14" on an empty bar; nothing due: "All done · more tomorrow", the
-  same figures and bar, no button;
+- **Row 2, Today's practice** — two rows at every width: a purple title
+  tile with a sun glyph and the title, the number practised with "of 14
+  practised" trailing; then the bar of that same share in the tile hue with
+  **Continue** (the global tinted primary) at its end. The whole card is a
+  bigger target for Continue. Nothing due: "All done · more tomorrow" in
+  grey takes Continue's place. No time estimate, here or on the Kana card:
+  a guess that misses is worse than none;
 - **Row 3, one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
   stat figure), "Longest run: 15 days", this week as seven day squares

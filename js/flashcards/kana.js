@@ -440,20 +440,16 @@ window.RaumeStudy.flashcards.kana = (function () {
     var queued = buildQueue(new Date()).length, canStudy = queued > 0;
     var dash = S.dashboard;
     var bar = dash && dash.progressBarHtml ? dash.progressBarHtml : function () { return ""; };
-    // The grey note, always there as on Today's practice: roughly how long
-    // the kana to study take (my typical reading time plus the rating), or
-    // why there's nothing to study.
-    var sp = canStudy && speed(), secs = (sp ? sp.ms / 1000 : 5) + 3;
-    var note = canStudy ? "About " + Math.max(1, Math.round(queued * secs / 60)) + " min" :
-      !selected.length ? "Choose a group to study" : "All done · more tomorrow";
+    // With nothing to study, a grey note says why.
+    var note = canStudy ? "" : !selected.length ? "Choose a group to study" : "All done · more tomorrow";
 
     // The study card, built from Today's practice's parts: the Kana title
-    // tile, the note, the count with Study now beside it, then the Groups
+    // tile, the count with Study now beside it, then the Groups
     // row that sets what it holds.
     panel.innerHTML =
       '<div class="fc-viz-card fc-kana-now" data-tile="orange">' +
       (dash && dash.vizTitle ? dash.vizTitle("Kana") : "") +
-      '<p class="fc-home-sub fc-today-note" id="fcKanaSummary">' + esc(note) + "</p>" +
+      (note ? '<p class="fc-home-sub fc-today-note" id="fcKanaSummary">' + esc(note) + "</p>" : "") +
       '<div class="fc-word-figures fc-kana-figures"><span class="fc-home-num">' + queued + '</span><span class="fc-home-sub">kana to study</span></div>' +
       // Like Continue, Study now shows only with kana to study.
       (canStudy ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart">Study now</button>' : "") +

@@ -397,13 +397,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return { stillDue: stillDue, practised: practised, total: stillDue + practised,
       cards: ready.length + allowance, from: Object.keys(from) };
   }
-  // My own pace: the average time to a right answer over my last 200 timed
-  // reviews (answer_ms), a fixed 20 s until there are 20 of them.
-  function secondsPerCard() {
-    var times = (shownEvents() || []).filter(function (e) { return e.ms != null; }).slice(-200);
-    if (times.length < 20) return 20;
-    return times.reduce(function (n, e) { return n + e.ms; }, 0) / times.length / 1000;
-  }
   // The words practised each day in these tables, each word once a day.
   function wordsByDay(inScope) {
     var index = getVocabIndex(), days = {}, out = {};
@@ -479,24 +472,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</div>";
   }
-  // Row 2: Today's practice, built as a fourth word count -- the words
-  // practised today, of practised + still due, its bar in the same share,
-  // what's left and roughly how long in the grey note, and Continue beside
-  // the number. On a phone it's a word-count row (number trailing the
-  // title, the bar under), the note and Continue on a line of their own.
+  // Row 2: Today's practice -- the words practised today, of practised +
+  // still due, trailing the title, and under them the bar of that share
+  // with Continue at its end. Nothing due, the grey note takes its place.
   function todayCardHtml(now, t) {
-    var note;
-    if (t.stillDue) {
-      var mins = Math.max(1, Math.round(t.cards * secondsPerCard() / 60));
-      note = t.stillDue + " to go · about " + mins + " min";
-    } else {
-      note = t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow";
-    }
     return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '" data-tile="' + TITLE_TILES["Today’s practice"][0] + '">' +
-      vizTitle("Today’s practice") + '<p class="fc-home-sub fc-today-note">' + esc(note) + "</p>" +
-      '<div class="fc-word-figures fc-today-figures"><span class="fc-home-num">' + t.practised + '</span><span class="fc-home-sub">of ' + t.total + " practised</span></div>" +
-      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">Continue</button>' : "") +
-      progressBarHtml(t.practised, t.total, t.practised + " of " + t.total + " practised today") + "</div>";
+      '<div class="fc-today-row">' + vizTitle("Today’s practice") +
+      '<div class="fc-word-figures fc-today-figures"><span class="fc-home-num">' + t.practised + '</span><span class="fc-home-sub">of ' + t.total + " practised</span></div></div>" +
+      '<div class="fc-today-row">' + progressBarHtml(t.practised, t.total, t.practised + " of " + t.total + " practised today") +
+      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">Continue</button>' :
+        '<p class="fc-home-sub fc-today-note">' + (t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow") + "</p>") +
+      "</div></div>";
   }
   // Row 3, left: the streak -- days in a row, my longest run, this week as
   // seven squares (today outlined until I've practised), and the last 30
@@ -1054,8 +1040,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       out.push({
         vocabId: card ? card.vocabId : null,
         wrong: e.logFields.rating === 1,
-        ts: Date.parse(e.logFields.review) || Date.now(),
-        ms: e.answerMs != null ? e.answerMs : null
+        ts: Date.parse(e.logFields.review) || Date.now()
       });
       return out;
     }, []);
@@ -1103,8 +1088,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         return {
           vocabId: r.vocabId || null,
           wrong: r.wrong === true || r.rating === 1,
-          ts: typeof r.ts === "number" ? r.ts : (Date.parse(r.date + "T12:00:00") || Date.now()),
-          ms: typeof r.ms === "number" ? r.ms : null
+          ts: typeof r.ts === "number" ? r.ts : (Date.parse(r.date + "T12:00:00") || Date.now())
         };
       });
     }
@@ -1113,19 +1097,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     try {
       var client = getClient(), user = currentUser();
       var since = new Date(); since.setDate(since.getDate() - 120);
-      // answer_ms too (my pace, for Today's practice's minutes) -- read
-      // without it on a database that hasn't added the column yet.
-      var read = function (cols) {
-        return dataOps.fetchAllRows(function () { return client.from("review_logs").select(cols).eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
-      };
-      var res = await read("card_id, rating, reviewed_at, client_review_id, answer_ms");
-      if (res.error) res = await read("card_id, rating, reviewed_at, client_review_id");
+      var res = await dataOps.fetchAllRows(function () {
+        return client.from("review_logs").select("card_id, rating, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString());
+      });
       if (res.error) throw res.error;
       var cards = getCache().cards;
       events = res.data.map(function (row) {
         if (row.client_review_id) synced[row.client_review_id] = true;
         var card = cards[row.card_id];
-        return { vocabId: card ? card.vocabId : null, wrong: row.rating === 1, ts: new Date(row.reviewed_at).getTime(), ms: row.answer_ms != null ? row.answer_ms : null };
+        return { vocabId: card ? card.vocabId : null, wrong: row.rating === 1, ts: new Date(row.reviewed_at).getTime() };
       });
     } catch (e) {
       // Offline or a transient failure -- fall back to just the local outbox

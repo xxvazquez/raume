@@ -7205,16 +7205,16 @@ button.fc-done-tile:active { opacity: .7; }
   .fc-answer-form input { height: 50px; }
 }
 /* The Kana tab (kana.js renderOverview), one column: the study card --
-   Today's practice's parts and layout: the Kana tile, the grey note, the
-   count with Study now beside it (on a phone the count trails the title,
-   the note and Study now share a line) -- with a Groups row at its foot
+   Today's practice's parts: the Kana tile, the count with Study now beside
+   it (with nothing to study, a grey note trails the title) -- with a Groups
+   row at its foot
    opening the Groups sheet; then Progress (its ⓘ
    holds the ring legend), the chart, and Practised and Reading speed as
    lists. */
 .fc-kana-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "groups groups"; align-items: center; column-gap: 12px; padding-bottom: 0; overflow: hidden; }
 .fc-kana-now .fc-viz-title { grid-area: title; }
-.fc-kana-now .fc-today-note { grid-area: note; }
-.fc-kana-now .fc-kana-figures { grid-area: fig; flex-direction: row; align-items: baseline; gap: 6px; margin: 0; }
+.fc-kana-now .fc-today-note { grid-area: note; margin-bottom: 14px; }
+.fc-kana-now .fc-kana-figures { grid-area: fig; margin: 0; }
 .fc-kana-now .fc-home-go { grid-area: go; }
 .fc-kana-groups-row { grid-area: groups; width: auto; margin: 14px calc(-1 * var(--row-pad)) 0; }
 .fc-kana-groups-row .list-value { display: block; margin-left: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7417,20 +7417,19 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
    thin bar of its share in its own hue; on a phone, a row each (tile and
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
-.fc-word-figures { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
-/* Row 2: Today's practice -- a fourth word count: the title with its
-   grey note (what's left, about how long) trailing, the number over "of 14
-   practised" with Continue beside it, the bar under. The whole card is a
-   bigger target for Continue. */
-.fc-home-today { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "bar bar"; align-items: center; column-gap: 12px; }
-.fc-home-today .fc-viz-title { grid-area: title; }
-.fc-today-note { grid-area: note; margin: 0 0 14px; font-size: var(--fs-caption); text-align: right; }
-.fc-today-figures { grid-area: fig; }
-.fc-home-today .fc-home-go { grid-area: go; margin-bottom: 12px; }
+.fc-word-figures { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+/* Row 2: Today's practice -- two rows: the title with the count trailing,
+   then the bar with Continue at its end (or, nothing due, the grey note).
+   The whole card is a bigger target for Continue. */
+.fc-home-today { display: flex; flex-direction: column; gap: 10px; }
+.fc-today-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fc-today-row > * { margin: 0; }
+.fc-today-row .fc-bar { flex: 1; width: auto; min-width: 0; }
+.fc-today-row .fc-home-go { flex: none; }
+.fc-today-note { margin: 0; font-size: var(--fs-caption); text-align: right; }
 /* A card's action ends where its bar and figures end: the button is only as
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }
-.fc-home-today .fc-bar { grid-area: bar; }
 .fc-word-stat .fc-bar-fill, .fc-home-today .fc-bar-fill { fill: var(--tile); }
 .fc-home-today-go { cursor: pointer; }
 /* Row 3: one card split down the middle -- the streak, the bars. */
@@ -7492,18 +7491,8 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .fc-home-words .fc-word-stat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--row-gap); border-radius: 0; background: none; }
   .fc-home-words .fc-viz-title, .fc-home-words .fc-word-figures { margin: 0; }
   .fc-home-words .fc-word-stat + .fc-word-stat { background: linear-gradient(var(--row-line), var(--row-line)) no-repeat var(--row-pad) 0 / calc(100% - var(--row-pad)) 1px; }
-  .fc-home-words .fc-word-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
+  .fc-home-words .fc-word-figures { justify-content: flex-end; }
   .fc-home-words .fc-bar { grid-column: 1 / -1; }
-  /* Today's practice as a word-count row: the number trailing the title,
-     the bar under, then the note with Continue. */
-  .fc-home-today { grid-template-areas: "title fig" "bar bar" "note go"; row-gap: 10px; column-gap: 10px; }
-  .fc-home-today .fc-viz-title, .fc-today-figures, .fc-home-today .fc-home-go { margin: 0; }
-  .fc-today-figures { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 6px; }
-  .fc-today-note { margin: 0; font-size: var(--fs-small); text-align: left; }
-  .fc-kana-now { grid-template-areas: "title fig" "note go" "groups groups"; row-gap: 10px; column-gap: 10px; }
-  .fc-kana-now .fc-viz-title, .fc-kana-now .fc-home-go { margin: 0; }
-  .fc-kana-now .fc-kana-figures { justify-content: flex-end; }
-  .fc-kana-groups-row { margin-top: 4px; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }

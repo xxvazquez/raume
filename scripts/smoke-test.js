@@ -4578,11 +4578,11 @@ async function main() {
         && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
     })());
-    check("Today's practice is a fourth word count: practised of the day's words, a bar of the same share, what's left and about how long", (() => {
+    check("Today's practice is a fourth word count: practised of the day's words, a bar of the same share, no guess at the minutes", (() => {
       const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("svg.fc-bar[role=img]");
       return !!bar && /^\d+ of \d+ practised today$/.test(bar.getAttribute("aria-label")) && !card.querySelector(".fc-home-ring")
         && /^\d+of \d+ practised$/.test(card.querySelector(".fc-today-figures").textContent)
-        && /^\d+ to go · about \d+ min$/.test(card.querySelector(".fc-today-note").textContent)
+        && !card.querySelector(".fc-today-note") && !/ min/.test(card.textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
     check("...and a tap anywhere on it is Continue", (() => {
@@ -4590,7 +4590,7 @@ async function main() {
       // Caught on the way down, so no session starts here.
       let hit = false; const h = e => { if (e.target === btn) { hit = true; e.stopPropagation(); } };
       dashPanel.addEventListener("click", h, true);
-      card.querySelector(".fc-today-note").click();
+      card.querySelector(".fc-today-figures").click();
       dashPanel.removeEventListener("click", h, true);
       return hit && card.classList.contains("fc-home-today-go");
     })());
@@ -5457,7 +5457,7 @@ async function main() {
     const label = (document.querySelector("#fcPanelDashboard .fc-home-today svg.fc-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
     const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
     check("Today's practice counts words: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
-      && /^5 to go/.test(document.querySelector("#fcPanelDashboard .fc-today-note").textContent) && c.cards.r1b.due === far);
+      && !!document.getElementById("fcStudyNow") && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
@@ -5811,8 +5811,8 @@ async function main() {
   check("the Groups row names the groups ticked", document.getElementById("fcKanaGroupsValue").textContent === "Hiragana dakuten");
   kanaSheetCb("hira-dakuten").click();
   kanaSheetCb("hira-gojuon").click();
-  check("re-selecting a group brings Study now back, the note timing it", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
-    && /^About \d+ min$/.test(document.getElementById("fcKanaSummary").textContent));
+  check("re-selecting a group brings Study now back, the note gone", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
+    && !document.getElementById("fcKanaSummary"));
   document.querySelector(".fc-kana-sheet .tpick-done").click();
   check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));

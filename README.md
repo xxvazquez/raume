@@ -513,7 +513,7 @@ My learning, in words rather than cards. A word in two tables counts once.
 | **Learned**          | Words studied at least once, of all the words in those tables                  |
 | **Mastered**         | Words whose meaning I'll likely still recall in three weeks                    |
 | **Still to learn**   | Words not studied yet                                                          |
-| **Today's practice** | Words practised today of the day's words, with a bar like the counts above, what's left, about how long, and **Continue** (the whole card works) |
+| **Today's practice** | Words practised today of the day's words, with a bar like the counts above and **Continue** (the whole card works) |
 | **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |
 | **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
@@ -546,8 +546,8 @@ Under **Details**:
 
 ### Kana trainer
 
-The tab opens on its study card: how many kana to study now and about how
-long, **Study now**, and a **Groups** row naming what the drill holds.
+The tab opens on its study card: how many kana to study now, **Study now**,
+and a **Groups** row naming what the drill holds.
 
 - **Groups** opens a sheet of checkmark rows, each with a few of its kana
   under its name: **gojūon, dakuten, handakuten, yōon, sokuon** for each

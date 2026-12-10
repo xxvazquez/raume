@@ -309,8 +309,7 @@ flowchart LR
   cards; Today's practice from `readyToStudy`, the day's new-word allowance
   and today's tracker (`fresh` / `reviewed`), by word; the charts from the
   review events (`review_logs`, 120 days, plus the outbox; guest
-  `reviewLogs`), each word once a day; the minutes from my average
-  `answer_ms` over the last 200 timed reviews (20 s until there are 20).
+  `reviewLogs`), each word once a day.
 
 ### Class notes
 
