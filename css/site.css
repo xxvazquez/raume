@@ -54,9 +54,9 @@
      I act on: active tabs, progress fills, focus, key interactive edges;
      also the generic accent where nothing section-specific applies. Primary
      buttons use `-strong` so white text on the fill clears AA. */
-  --accent: #9080b8;
-  --accent-strong: #63558a;
-  --accent-soft: #e4def0;
+  --accent: var(--sec-flashcards);
+  --accent-strong: var(--sec-flashcards-strong);
+  --accent-soft: var(--sec-flashcards-soft);
 
   /* Per-section identity. Four soft, muted hues that sit together as one
      family, spread wide enough to read as genuinely different places:
@@ -78,8 +78,8 @@
      checkmarks, a switch that's on, the row speaker. One per section, the
      deep shade of its soft tone, so it stays in the family; each clears
      4.5:1 on the card and the grouped ground. */
-  --tint-vocabulary: #4a5a82; --tint-kanji: #835a3d;
-  --tint-notes: #555e3e; --tint-flashcards: #63558a;
+  --tint-vocabulary: var(--sec-vocabulary-strong); --tint-kanji: var(--sec-kanji-strong);
+  --tint-notes: var(--sec-notes-strong); --tint-flashcards: var(--sec-flashcards-strong);
   --tint: var(--tint-vocabulary);
 
 
@@ -105,9 +105,8 @@
   /* Attention -- the apricot again, kept as one warm family: cards due,
      words missed, retention slipping, the sync chip. Warm enough to pull
      the eye, soft enough it never reads as an alarm. */
-  --warn: #e0956a;
-  --warn-soft: #f8dbc6;
-  --warn-strong: #94512d;
+  --warn-soft: var(--wrong-soft);
+  --warn-strong: var(--wrong-strong);
 
   /* The rating row's Hard button needs a fourth hue distinct from Again
      (apricot), Good (teal) and Easy (lavender): a muted honey, also Tricky's. */
@@ -121,7 +120,7 @@
      alone. The legend labels each, so colour never carries identity alone. */
   --fc-state-new: #a0a2b6;
   --fc-state-learning: color-mix(in srgb, var(--fc-state-review) 50%, var(--paper));
-  --fc-state-review: #5e9ea0;
+  --fc-state-review: var(--right);
 
   /* Search-match highlight -- a pastel butter yellow, the highlighter
      colour iOS finds with (Safari, Books, Notes). The one hue not from the
@@ -246,33 +245,14 @@
   --ease-spring: cubic-bezier(.3, 1.5, .5, 1); /* one small overshoot */
   /* List-row separators: iOS's opaque separator weight -- the softer
      --line read as barely there between rows. */
-  --row-line: #d0d5dc;
+  --row-line: #d4d4dc;
   /* The empty part of every progress mark (rings, bars): a lavender-grey
      from the wordmark's ink, not the cool hairline grey. */
   --progress-track: color-mix(in srgb, var(--ink) 15%, var(--page-bg));
-  --irregular: var(--irregular-ink);
   /* Grammatical particles (は, を, から, …) -- their own blue, deliberately
      more saturated than any section accent so a marked particle reads as a
      grammar cue, not decoration. Paired with 600 weight in `.particle`. */
   --particle: #2f6fb0;
-
-  /* い/な-adjective badge colours -- deliberately as saturated as --particle
-     above, not as muted as --accent-strong (that one is
-     tuned for buttons and large fills; a small badge needs more contrast
-     from plain --ink to actually read as "coloured" rather than "black" at
-     a glance). Purple/green, same split as the accent pair. */
-  --adj-i-ink: #6b4fa0;
-  --adj-na-ink: #2e7d52;
-
-  /* 五段/一段 verb-group badge colours -- same job as the adjective pair
-     above (a small badge needs real saturation to read as "coloured"), kept
-     in their own hue family (teal / terracotta) so a verb badge never reads
-     as an adjective badge at a glance, even though the two never appear on
-     the same row. The 変格 (irregular: する/来る) class reuses --irregular-ink
-     -- it's the same "this one's an exception" red the app already uses
-     for an irregular row's text (Numbers' 4/7/9, the irregular verbs). */
-  --verb-godan-ink: #3d7a76;
-  --verb-ichidan-ink: #96562f;
 
   --radius-icon: 4px;
 
@@ -360,15 +340,7 @@
   --line: #363744;
   --line-strong: #4a4b5a;
 
-  --accent: #a798cc;
-  --accent-strong: #cdc2e6;
-  --accent-soft: #332d45;
-
   --particle: #7db4e6;
-  --adj-i-ink: #b39ddb;
-  --adj-na-ink: #7fc79a;
-  --verb-godan-ink: #7fc4bd;
-  --verb-ichidan-ink: #d99b6c;
 
   --sec-vocabulary: #8fa0c6;   --sec-vocabulary-soft: #272f44;   --sec-vocabulary-strong: #bcc7e2;
   --sec-kanji:      #cfa98a;   --sec-kanji-soft:      #3e3128;   --sec-kanji-strong:      #e8c8ae;
@@ -377,8 +349,6 @@
   --section: var(--sec-vocabulary);
   --section-soft: var(--sec-vocabulary-soft);
   --section-strong: var(--sec-vocabulary-strong);
-  --tint-vocabulary: #bcc7e2; --tint-kanji: #e8c8ae;
-  --tint-notes: #ccd3b6; --tint-flashcards: #cdc2e6;
   --tint: var(--tint-vocabulary);
 
   --irregular-ink: #ec8379;
@@ -390,16 +360,11 @@
   --right-soft: #203233;
   --right-strong: #a6d0d1;
 
-  --warn: #dc9a72;
-  --warn-soft: #3d2c22;
-  --warn-strong: #f0c4a6;
-
   --fc-hard: #cbab74;
   --fc-hard-soft: #332c1e;
   --fc-hard-strong: #ddc498;
 
   --fc-state-new: #6e7085;
-  --fc-state-review: #6aa6a8;
 
   --hl: #514822;
   --hl-ink: #f3e4ad;
@@ -418,9 +383,9 @@
   --field-fill: #14141b;
   --field-line: #4f5063;
   /* Hairline under the pull-to-refresh bar; cards themselves have no outline. */
-  --card-line: #39414d;
+  --card-line: #3e3f4d;
   /* Table row rules had nearly vanished; give them a hair more. */
-  --row-line: #3b434e;
+  --row-line: #40414e;
 }
 
 /* Row highlight: every tappable row -- vocab tables, Settings, Help, game
@@ -1536,7 +1501,7 @@ main.app:focus { outline: none; }
   --tile-k: 100%;
   /* 52% keeps every hue's glyph at 4.5:1 on its fill (clay is the
      lowest) -- the あ / 字 tiles are 13px text, not a line drawing. */
-  --tile-fill: 30%; --tile-glyph: 52%; --tile-deep: #1d2330;
+  --tile-fill: 30%; --tile-glyph: 52%; --tile-deep: #212230;
 }
 :root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }
 [data-tile="green"] { --tile: var(--tile-green); }   [data-tile="orange"] { --tile: var(--tile-orange); }
@@ -5438,13 +5403,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 /* ---------------------------------------------------------------------
    Flashcards -- additive feature, same visual language as the rest of the
    app. It picks up the lavender --section tone (set by
-   body[data-active-page="flashcards"]); the only extra palette is one
-   "danger" red for the single genuinely destructive action: permanently
-   deleting learning history.
+   body[data-active-page="flashcards"]) and adds no colour of its own.
    --------------------------------------------------------------------- */
-:root {
-  --danger: #b3261e;
-}
 
 /* Row-action icons (hide) sit in their own cluster pinned to the
    Meaning cell's right edge -- not flowing inline after the text, so a
@@ -5584,36 +5544,6 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
    control -- so it's excluded from the shared selector there. */
 .role-pop .adj-badge, .role-pop .verb-badge, .role-pop .particle-chip { cursor: default; margin: 0 6px 0 0; }
 .role-pop .adj-badge::before, .role-pop .verb-badge::before, .role-pop .particle-chip::before { content: none; }
-.adj-badge-i { color: var(--adj-i-ink); background: color-mix(in srgb, var(--adj-i-ink) 14%, var(--paper)); }
-.adj-badge-na { color: var(--adj-na-ink); background: color-mix(in srgb, var(--adj-na-ink) 14%, var(--paper)); }
-.adj-badge-i[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); }
-@media (hover: hover) { .adj-badge-i:hover { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
-@media (hover: none) { .adj-badge-i:active { background: color-mix(in srgb, var(--adj-i-ink) 24%, var(--paper)); } }
-.adj-badge-na[aria-expanded="true"] { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); }
-@media (hover: hover) { .adj-badge-na:hover { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
-@media (hover: none) { .adj-badge-na:active { background: color-mix(in srgb, var(--adj-na-ink) 24%, var(--paper)); } }
-/* 五段/一段/変格 verb-group badge, the same treatment as the adjective badge
-   above: filled for the plain case, outlined (.verb-badge-irr) for the
-   handful of verbs worth a second look -- 切る/帰る (godan despite looking
-   ichidan) and 来る (its kanji reading itself changes, 来る/来ます). */
-.verb-badge-godan { color: var(--verb-godan-ink); background: color-mix(in srgb, var(--verb-godan-ink) 14%, var(--paper)); }
-.verb-badge-ichidan { color: var(--verb-ichidan-ink); background: color-mix(in srgb, var(--verb-ichidan-ink) 14%, var(--paper)); }
-.verb-badge-irregular { color: var(--irregular-ink); background: color-mix(in srgb, var(--irregular-ink) 14%, var(--paper)); }
-.verb-badge-godan[aria-expanded="true"] { background: color-mix(in srgb, var(--verb-godan-ink) 24%, var(--paper)); }
-@media (hover: hover) { .verb-badge-godan:hover { background: color-mix(in srgb, var(--verb-godan-ink) 24%, var(--paper)); } }
-@media (hover: none) { .verb-badge-godan:active { background: color-mix(in srgb, var(--verb-godan-ink) 24%, var(--paper)); } }
-.verb-badge-ichidan[aria-expanded="true"] { background: color-mix(in srgb, var(--verb-ichidan-ink) 24%, var(--paper)); }
-@media (hover: hover) { .verb-badge-ichidan:hover { background: color-mix(in srgb, var(--verb-ichidan-ink) 24%, var(--paper)); } }
-@media (hover: none) { .verb-badge-ichidan:active { background: color-mix(in srgb, var(--verb-ichidan-ink) 24%, var(--paper)); } }
-.verb-badge-irregular[aria-expanded="true"] { background: color-mix(in srgb, var(--irregular-ink) 24%, var(--paper)); }
-@media (hover: hover) { .verb-badge-irregular:hover { background: color-mix(in srgb, var(--irregular-ink) 24%, var(--paper)); } }
-@media (hover: none) { .verb-badge-irregular:active { background: color-mix(in srgb, var(--irregular-ink) 24%, var(--paper)); } }
-/* Outlined (irregular) badges have no fill to darken on hover -- wash in a
-   little of their own ink instead, over the two colour rules above. */
-.adj-badge-irr, .verb-badge-irr { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
-.adj-badge-irr[aria-expanded="true"], .verb-badge-irr[aria-expanded="true"] { background: color-mix(in srgb, currentColor 14%, transparent); }
-@media (hover: hover) { .adj-badge-irr:hover, .verb-badge-irr:hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
-@media (hover: none) { .adj-badge-irr:active, .verb-badge-irr:active { background: color-mix(in srgb, currentColor 14%, transparent); } }
 
 /* Visually hidden but still announced by assistive tech -- colour alone is
    never the only signal (used for the adjective-type note above). */
@@ -6215,7 +6145,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    never a dark grey, where black lines would vanish. In light there is no
    well. */
 :root { --pic-ground: transparent; }
-:root[data-theme="dark"] { --pic-ground: #c3c7cf; }
+:root[data-theme="dark"] { --pic-ground: #c5c6cf; }
 /* How to play (js/flashcards/how-to-play.js): the iOS sheet the
    confirmations use, holding a list of steps -- a small drawing in a
    fixed-width well (as wide as the widest drawing, its height the
@@ -7360,7 +7290,7 @@ button.fc-done-tile:active { opacity: .7; }
 }
 @media (hover: hover) { .fc-auth-link:hover { text-decoration: underline; } }
 @media (hover: none) { .fc-auth-link:active { text-decoration: underline; } }
-.fc-auth-error { color: var(--danger); font-size: var(--fs-small); margin-bottom: 10px; }
+.fc-auth-error { color: var(--wrong-strong); font-size: var(--fs-small); margin-bottom: 10px; }
 .fc-auth-switch { margin-top: 4px; text-align: center; font-size: var(--fs-small); color: var(--muted); }
 .fc-auth-switch button { appearance: none; border: 0; background: transparent; color: var(--tint); font: inherit; font-weight: 500; padding: 14px 0; cursor: pointer; }
 /* The guest's Sign In sheet (bootstrap.js openSignInSheet): one grey line,
@@ -7783,70 +7713,6 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
      table takes the sheet's width, as a reference table does. */
   body.print-only #flashcardsPage { padding-left: 0 !important; padding-right: 0 !important; }
   body.print-only :is(#fcPanelDashboard, #fcWordsToReview) { width: auto !important; max-width: none !important; }
-  /* Printing a puzzle from the Crosswords tab: strip its controls, leaving
-     just the grid (+ clue list, in crossword mode). */
-  body.print-only #fcPanelCrosswords > *:not(.print-target) { display: none !important; }
-  body.print-only #fcPanelCrosswords { margin: 0 !important; }
-  body.print-only .fc-xw-gridwrap { overflow: visible; }
-  /* A focused cell or its word-highlight is an on-screen affordance only --
-     never on paper. Whatever was typed still prints (the input's live
-     value), just without the interaction chrome around it. */
-  body.print-only .fc-xw-cell-active-word,
-  body.print-only .fc-xw-cell:has(.fc-xw-cell-input:focus) { background: #fff !important; box-shadow: none !important; border-color: #999 !important; }
-  body.print-only .fc-xw-cell-letter, body.print-only .fc-xw-cell-clue { border-color: #999 !important; }
-  /* The sheet: a title and one quiet line of what it is, the grid centred
-     across the page (9mm squares, smaller only when a big grid needs it to
-     fit), then Across and Down side by side as plain two-column lists --
-     no cards, no row rules, just a tabular number column the clue hangs
-     from, the way a well-set worksheet reads. */
-  body.print-only .fc-xw-puzzle { display: block; }
-  body.print-only .fc-xw-side { display: block; }
-  body.print-only .fc-xw-notes { display: none !important; }
-  body.print-only .fc-xw-puzzle-arroword > .fc-xw-side { display: none !important; }
-  body.print-only .fc-xw-cluetext-short { display: none !important; }
-  body.print-only .fc-xw-gridwrap { padding: 0; margin: 0 0 9mm; background: none; border-radius: 0; }
-  body.print-only .fc-xw-grid { margin: 0 auto; }
-  /* Squares are sized as if empty (contain: size): a clue's text runs
-     bigger on paper than on screen, and a cell that grew to hold it pushed
-     the rest of its row off the grid lines. Content-free, a cell has no
-     intrinsic width, so it's given the 9mm outright (still shrinking to fit
-     a wide grid). */
-  body.print-only .fc-xw-cell { flex-basis: 9mm; width: 9mm; min-width: 4.5mm; contain: size; }
-  body.print-only .fc-xw-cell-input { font-size: 12pt; }
-  body.print-only .fc-xw-num { font-size: 6pt; top: .4mm; left: .6mm; color: #555 !important; }
-  body.print-only .fc-xw-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; max-width: none; }
-  body.print-only .fc-xw-cluehead { margin: 0 0 2mm; padding-bottom: 1.5mm; border-bottom: .5pt solid #bbb; font: 600 9pt/1.2 var(--font-ui); color: #111 !important; }
-  body.print-only .fc-xw-cluerows { background: none !important; border-radius: 0; overflow: visible; }
-  body.print-only .fc-xw-cluerows li { padding: 1.1mm 0; gap: 2.5mm; font-size: 9.5pt; line-height: 1.3; color: #111 !important; }
-  body.print-only .fc-xw-cluerows li + li::before { display: none; }
-  body.print-only .fc-xw-cluerows li b { width: 5mm; color: #777 !important; }
-  body.print-only .fc-xw-cluerows li.fc-xw-clue-active { background: none; }
-  /* Check/Reveal's right/wrong colours are tuned per theme for screen
-     contrast (dark mode's pastel wrong/right read poorly against forced-
-     white paper) -- pin them to the light-theme values so a printed sheet
-     is legible whatever theme it was on. */
-  body.print-only .fc-xw-cell-correct { background: #e3ece8 !important; }
-  body.print-only .fc-xw-cell-correct .fc-xw-cell-input { color: #456056 !important; }
-  body.print-only .fc-xw-cell-wrong { background: #f6e5e2 !important; }
-  body.print-only .fc-xw-cell-wrong .fc-xw-cell-input { color: #9c5248 !important; }
-  /* Same "don't split a row across a page break" rule the vocabulary
-     tables print with (css/site.css's .vocab tr) -- the grid stays one
-     block, and a clue never gets cut between its number and its text. */
-  body.print-only .fc-xw-grid, body.print-only .fc-xw-row { break-inside: avoid; page-break-inside: avoid; }
-  body.print-only .fc-xw-cluerows li { break-inside: avoid; page-break-inside: avoid; }
-  body.print-only .fc-xw-print-head { display: block; margin: 0 0 8mm; }
-  body.print-only .fc-xw-print-title { margin: 0; font: 700 20pt/1.15 var(--font-ui); letter-spacing: -.01em; color: #111 !important; }
-  body.print-only .fc-xw-print-meta { margin: 1.5mm 0 0; font: 400 9.5pt/1.3 var(--font-ui); color: #777 !important; }
-  /* A word search prints as a plain letter block (8mm squares) with the
-     clue list in two columns under it; found words keep their capsule. */
-  body.print-only .fc-ws-grid { padding: 0; background: none !important; break-inside: avoid; page-break-inside: avoid; }
-  body.print-only .fc-ws-marks { inset: 0; width: 100%; height: 100%; }
-  body.print-only .fc-ws-cell { flex-basis: 8mm; width: 8mm; font-size: 13pt; color: #111 !important; }
-  body.print-only .fc-ws-anchor { background: none !important; }
-  body.print-only .fc-ws-list .fc-xw-cluerows { columns: 2; column-gap: 10mm; }
-  body.print-only .fc-ws-list { display: block; }
-  body.print-only .fc-ws-tick { width: 5mm; }
-  body.print-only .fc-ws-note { display: none; }
 }
 
 /* --- Touch targets and iOS text-size hygiene ---------------------------------
@@ -8868,14 +8734,14 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
    controls and glass a real line instead of a whisper. */
 @media (prefers-contrast: more) {
   :root {
-    --line: #b4bcc7; --line-strong: #8a95a3;
-    --muted: #3d4652; --faint: #4a5361; --romaji: #444f5c; --furigana: #47525f;
+    --line: #babac7; --line-strong: #9192a3;
+    --muted: #434452; --faint: #505161; --romaji: #4b4c5c; --furigana: #4e4f5f;
     --glass-edge: rgba(24, 24, 40, .24);
     --control-lift: 0 0 0 1px rgba(24, 24, 40, .38), 0 1px 3px rgba(24, 24, 40, .07);
   }
   :root[data-theme="dark"] {
-    --line: #5b606a; --line-strong: #7a808b; --row-line: #5b636f; --field-line: #808a98;
-    --muted: #c3ccd6; --faint: #b0bac6; --romaji: #bec8d4; --furigana: #b6c1cd;
+    --line: #5e5f6a; --line-strong: #7d7f8b; --row-line: #60616f; --field-line: #868898;
+    --muted: #c9cad6; --faint: #b6b8c6; --romaji: #c4c6d4; --furigana: #bdbecd;
     --glass-edge: rgba(255, 255, 255, .24);
     --control-lift: 0 0 0 1px rgba(255, 255, 255, .32), 0 1px 3px rgba(0, 0, 0, .4);
   }

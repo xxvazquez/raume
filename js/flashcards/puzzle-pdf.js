@@ -28,8 +28,9 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
   // Paper takes almost no ink, as a bought puzzle book prints: only the
   // squares a word uses are drawn, no blocks; an arroword's clue squares
   // get the faintest grey so they stand apart from squares to write in; the
-  // answer key rings words in a line.
-  var INK = "#16181d", MUTED = "#6b7280", FAINT = "#9aa1ab", LINE = "#8f96a0", CLUE_FILL = "#f2f3f5";
+  // answer key rings words in a line. The greys are the printed page's own
+  // (site.css, print).
+  var INK = "#1b1b1b", MUTED = "#666666", FAINT = "#9a9a9a", LINE = "#9a9a9a", CLUE_FILL = "#f2f3f5";
   // The answer rings: the logo's wave teal (--right).
   var FOUND = "#5e9ea0";
   // A word search's frame corners: raume's 8px on a 40px square, never past
@@ -186,7 +187,7 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
       font(c2, "600", 9);
       c2.fillStyle = INK;
       c2.fillText(col.g.title, col.x, col.y + pt(9));
-      c2.fillStyle = "#c4c9d0";
+      c2.fillStyle = "#cfcfcf";
       c2.fillRect(col.x, col.y + pt(9) * 1.55, colW, Math.max(1, 0.18 * MM));
       col.y += headH;
     }

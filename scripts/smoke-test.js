@@ -759,12 +759,11 @@ async function main() {
     return label(help) === "Open Help" && !help.hasAttribute("title") && label(help) === "Open Help"
       && label(speak) === "Play pronunciation" && label(worded) === "";
   })());
-  check("い-adj and な-adj are capsule badges in two different, distinctly-saturated tokens (no edge bar, not tinted text)", (() => {
-    const iRule = allCssRules.find(r => r.selectorText === ".adj-badge-i");
-    const naRule = allCssRules.find(r => r.selectorText === ".adj-badge-na");
-    const bar = allCssRules.find(r => r.selectorText === ".vocab td.jp.adj-i" && r.style.boxShadow);
-    return !!iRule && /var\(--adj-i-ink\)/.test(iRule.style.color)
-      && !!naRule && /var\(--adj-na-ink\)/.test(naRule.style.color) && !bar;
+  check("grammar badges are data for the word's panel, never painted: no colour of their own", !allCssRules.some(r => /\.(adj|verb)-badge-(i|na|godan|ichidan|irregular)\b/.test(r.selectorText || "") && r.style.color)
+    && allCssRules.some(r => r.selectorText === ".meaning-cell .row-badges" && r.style.display === "none"));
+  check("an error under a form is the deep apricot, light and dark, as every other error is", (() => {
+    const r = allCssRules.find(x => x.selectorText === ".fc-auth-error");
+    return !!r && /var\(--wrong-strong\)/.test(r.style.color);
   })());
   check("each adjective row has one badge in its English cell (not the Japanese cell's text); a plain row's badge is a static span (the pill + legend already say い/な-adjective, so a popover repeating that is redundant), only an irregular one is a clickable button carrying its reason in data-role, not a permanent footnote", (() => {
     const adjSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
@@ -781,14 +780,6 @@ async function main() {
       && kirei.classList.contains("irregular-row") === false && kirei.cells[0].classList.contains("adj-na")
       && !!ii && ii.cells[0].classList.contains("adj-i") && !!ii.cells[1].querySelector(".adj-badge-irr")
       && plain.every(r => r.cells[1].querySelector(".adj-badge").tagName === "SPAN" && r.cells[1].querySelector(".adj-badge").dataset.role === undefined);
-  })());
-  check("五段/一段/変格 are capsule badges in three distinct tokens (godan/ichidan dedicated, irregular reuses --irregular-ink)", (() => {
-    const godanRule = allCssRules.find(r => r.selectorText === ".verb-badge-godan");
-    const ichidanRule = allCssRules.find(r => r.selectorText === ".verb-badge-ichidan");
-    const irrRule = allCssRules.find(r => r.selectorText === ".verb-badge-irregular");
-    return !!godanRule && /var\(--verb-godan-ink\)/.test(godanRule.style.color)
-      && !!ichidanRule && /var\(--verb-ichidan-ink\)/.test(ichidanRule.style.color)
-      && !!irrRule && /var\(--irregular-ink\)/.test(irrRule.style.color);
   })());
   check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the seven exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]

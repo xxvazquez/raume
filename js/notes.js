@@ -819,11 +819,11 @@ window.RaumeStudy.notes = (function () {
   // the way a list row leads -- a 30px picture or glyph in the same column
   // -- so a section's text starts on one edge; its word stays for VoiceOver.
   var LEAD_PIC = {
-    tip: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14v-6M24 25l-4-4M76 25l4-4M16 46h-6M84 46h6" stroke="#e3b53a" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M50 20c-15 0-26 11-26 25 0 9 4 15 9 20 3 3 5 7 5 11h24c0-4 2-8 5-11 5-5 9-11 9-20 0-14-11-25-26-25Z" fill="#f0c94b"/>' +
+    tip: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14v-6M24 25l-4-4M76 25l4-4M16 46h-6M84 46h6" stroke="#d4a35b" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M50 20c-15 0-26 11-26 25 0 9 4 15 9 20 3 3 5 7 5 11h24c0-4 2-8 5-11 5-5 9-11 9-20 0-14-11-25-26-25Z" fill="#d4a35b"/>' +
       '<path d="M38 40c1-5 5-9 10-10" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<rect x="38" y="78" width="24" height="7" rx="3" fill="#a39d92"/><rect x="41" y="86" width="18" height="6" rx="3" fill="#8b857b"/></svg>',
-    warn: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 18c3-5 9-5 12 0l32 56c3 5 0 11-6 11H18c-6 0-9-6-6-11Z" fill="#ee8a35"/>' +
+      '<rect x="38" y="78" width="24" height="7" rx="3" fill="#a0a2b6"/><rect x="41" y="86" width="18" height="6" rx="3" fill="#8c8ea6"/></svg>',
+    warn: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 18c3-5 9-5 12 0l32 56c3 5 0 11-6 11H18c-6 0-9-6-6-11Z" fill="#e0956a"/>' +
       '<path d="M50 38v22" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="72" r="4.5" fill="#fff"/></svg>'
   };
   function lrow(label, kind, nodes, lead) {

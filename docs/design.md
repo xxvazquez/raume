@@ -214,12 +214,17 @@ and fixed glyphs keep their size, as iOS's do.
 
 The **Mist** palette: soft, muted tones that sit together as one family —
 nothing bright, nothing neon, never a childish rainbow. Every hue comes from the
-logo's own family -- Fuji lavender, the coral sun, the sage cloud, the
+logo's own family -- Fuji lavender, the apricot sun, the sage cloud, the
 wordmark's violet-slate ink -- so the app and the mark read as one. A pale lavender-grey ground
 (`#F2F2F6`), white cards, a soft violet-slate ink (`#3D3F4D`), a pale teal for
 right (`#DCECED`, text `#2F6A6C`; the logo's wave) and a pale sun-apricot for wrong (`#F8DBC6`,
 text `#94512D`) -- off the green-red axis on purpose, since even a pastel traffic light read as a form error: pastel fills, text in a deep shade of the same hue. Colour
-signals meaning rather than decorating. No true red except the one destructive-delete `--danger`.
+signals meaning rather than decorating. The one red is an irregular reading's
+(`--irregular-ink`); an error or a delete is the deep apricot. Every grey is
+the ink's violet-slate, never a blue-grey, in Increase Contrast too. Each
+colour has one value: a token that means the same thing points at the other
+(the table), and nothing outside the tokens carries a hue of its own. Paper is
+the exception, plain neutral greys for print and Save as PDF.
 Gradients are out. Shadows are kept to three jobs: the soft float shadow under
 glass menus and sheets (`--glass-shadow`), the very soft lift under white
 controls on the ground (`--control-lift`, with a 0.5px hairline) and the switch
@@ -235,18 +240,24 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#F2F2F6` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
 | `#FFFFFF` | `--paper` | the sheet, cards, table surface |
 | `#E0E0E8` / `#CBCBD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
-| `#D0D5DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
+| `#D4D4DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
 | `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark and the same blue in print |
-| `#6B4FA0` / `#2E7D52` | `--adj-i-ink` / `--adj-na-ink` | **い/な-adjective badge** — purple / green, saturated like `--particle` rather than muted like `--accent-strong` (needs to read as coloured at a glance on a small rounded rectangle). `#B39DDB` / `#7FC79A` in dark |
+| `#7689B2` / `#C09878` / `#98A282` / `#9080B8` | `--sec-*` | the four sections (below), each with `-soft` and `-strong`; `--tint-*` is the `-strong`, `--accent` the flashcards one |
+| `#5E9EA0` / `#DCECED` / `#2F6A6C` | `--right` / `-soft` / `-strong` | right, done, known (`--fc-state-review`) |
+| `#E0956A` / `#F8DBC6` / `#94512D` | `--wrong` / `-soft` / `-strong` | wrong, an error, a delete; `--warn-soft` / `--warn-strong` are the same |
+| `#D4A35B` / `#F0E9DA` / `#6F5628` | `--fc-hard` / `-soft` / `-strong` | Hard and Tricky |
+| `#B8392F` | `--irregular-ink` | irregular readings and rows — the only red. `#EC8379` in dark |
+| `#FBEEB0` | `--hl` | the search highlight, the one hue not from the logo |
+| `#8F9A72` `#BC8755` `#7093BE` `#8487C0` `#9A82BC` `#5E9EA0` `#B08F4C` `#D88A7A` `#8C8EA6` | `--tile-*` | green, orange, blue, indigo, purple, teal, amber, clay, slate: icon tiles, note colours, strokes |
 
 Functional roles, each one job — all muted:
 
 - **wave teal** (`--right` / `-soft` / `-strong`) — right answer, and everywhere
   "done / on schedule / progressing": a known word's ring, the
   Reviews-completed stat rule, a cleared queue;
-- **sun apricot** (`--warn` / `-soft` / `-strong`, the same values as `--wrong`) — one
+- **sun apricot** (`--wrong`, its `-soft` / `-strong` also named `--warn-*`) — one
   warm attention family: cards due, words missed, retention slipping, the sync
   chip, **and** a wrong answer in review. Warm enough to pull the eye,
   desaturated enough it never reads as an alarm;
@@ -1254,16 +1265,11 @@ and Help.
   current direction is full strength in the section tone, the other a ghost,
   and both ghosted on an unsorted column, as in iOS Files. Its tap area is
   padded out with negative margins so it stays generous without growing the row.
-- **Grammar badges** are one rounded rectangle vocabulary, never painted on the row
-  and never legended; the word's panel shows and names them in words (see *Grammar notes* above). **い / な** (`.adj-badge`) are purple /
-  green (`--adj-i-ink` / `--adj-na-ink`, as saturated as `--particle` so a small
-  rounded rectangle reads as coloured); a verb's group (`.verb-badge`) is **五段** teal,
-  **一段** terracotta or **変格** (`--irregular-ink`), its reading in parentheses
-  and its English name (u-verb / ru-verb / irregular verb) beside it; a particle
-  the word takes (`.particle-chip`) is the particle blue, semibold. An exception — a
-  な-adjective ending in い, いい / かっこいい, 切る / 帰る, 来る — gets the
-  **outlined** rounded rectangle (`-irr`, a 1.5px ring, no fill) and its reason on the
-  line (`adjNote` / `verbNote`, else `VERB_CLASS_META.irregular.genericNote`).
+- **Grammar badges** (`.adj-badge`, `.verb-badge`, `.particle-chip`) are data in
+  the row, never painted and with no colour of their own; the word's panel
+  names them in words (see *Grammar notes* above), an exception -- a
+  な-adjective ending in い, いい / かっこいい, 切る / 帰る, 来る -- with its reason
+  (`adjNote` / `verbNote`, else `VERB_CLASS_META.irregular.genericNote`).
   A regular adjective's or verb's `usageNote` (多い, 遊ぶ) keeps the plain
   rounded rectangle and just adds to its line.
 - **A meaning's note** (`enNote`: "before a noun", "polite") is part of the
