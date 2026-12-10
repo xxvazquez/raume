@@ -92,6 +92,16 @@ window.RaumeStudy.noteEditor = (function () {
     });
     return root;
   }
+  // A converted lesson's particles are saved as bold blue text (notes.js
+  // inl); they're drawn in the particle colour, as everywhere else. The
+  // class is only drawn, never saved -- it isn't in the allowlist.
+  var PARTICLE = /^(は|が|を|に|へ|で|と|も|の|や|か|ね|よ|から|まで|より|だけ|など|には|では|とは|にも|でも)$/;
+  function markParticles(root) {
+    root.querySelectorAll('b > .rw-c[data-c="blue"]').forEach(function (s) {
+      if (PARTICLE.test(s.textContent.trim())) s.classList.add("particle");
+    });
+    return root;
+  }
   // A written note's blocks, cleaned, from its whole HTML.
   function clean(html) {
     var doc = parse(html);
@@ -282,7 +292,7 @@ window.RaumeStudy.noteEditor = (function () {
   }
   function showWritten(html, into, opts) {
     opts = opts || {};
-    var box = clean(html);
+    var box = markParticles(clean(html));
     var body = document.createElement("div");
     body.className = "rw rw-read";
     body.setAttribute("lang", "ja");
@@ -480,7 +490,7 @@ window.RaumeStudy.noteEditor = (function () {
 
   function open(host, o) {
     close(false);
-    var h = o.html ? clean(o.html) : null;
+    var h = o.html ? markParticles(clean(o.html)) : null;
     host.innerHTML =
       '<div class="rw-editor">' +
       '<div class="rw-bar" role="toolbar" aria-label="Formatting">' +

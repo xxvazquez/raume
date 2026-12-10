@@ -709,7 +709,7 @@ async function main() {
     // headword), or the speak button silently never renders for those rows.
     return btns.length === forms && btns.every(b => b.dataset.jpSpeak && !/[一-龯]/.test(b.dataset.jpSpeak));
   }));
-  console.log("Particles (blue + bold, everywhere)");
+  console.log("Particles (lavender + semibold, everywhere)");
   const particleCells = (() => {
     const t = [...document.querySelectorAll(".table-section")]
       .find(s => s.querySelector(".section-title-text").textContent === "Particles");
@@ -991,11 +991,11 @@ async function main() {
     const plain = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => !r.querySelector(".row-badges"));
     return !!plain && !plain.querySelector(".row-info-btn");
   })());
-  check("the particle chip is the app's particle blue", (() => {
+  check("the particle chip is the app's particle colour", (() => {
     const chip = allCssRules.find(r => r.selectorText === ".particle-chip");
     return !!chip && /var\(--particle\)/.test(chip.style.color);
   })());
-  check("the .particle rule is blue (var(--particle)) and semibold", (() => {
+  check("the .particle rule is var(--particle) and semibold", (() => {
     const r = allCssRules.find(x => x.selectorText === ".particle");
     return !!r && /var\(--particle\)/.test(r.style.color) && String(r.style.fontWeight) === "600";
   })());
@@ -3286,11 +3286,15 @@ async function main() {
       '</section></article></body></html>';
     const conv = window.RaumeStudy.notes.__testHooks.writtenHtml(lesson, "Thu 26 Nov 2026");
     const cdoc = new window.DOMParser().parseFromString(conv.html, "text/html");
-    check("a lesson note converts to a written one: named by its topic, sections as headings, rows as a table, particles blue, tips with their examples",
+    check("a lesson note converts to a written one: named by its topic, sections as headings, rows as a table, particles marked, tips with their examples",
       ne.isWritten(cdoc) && conv.title === "に or で" && !cdoc.querySelector("article h1") && cdoc.querySelector("article h2").textContent === "Particles"
       && cdoc.querySelectorAll("tbody tr").length === 2 && cdoc.querySelector("th").textContent === "Japanese"
       && !!cdoc.querySelector('td b span.rw-c[data-c="blue"]') && !/kissaten|Grammar|Thu 26/.test(cdoc.body.innerHTML)
       && /tēburu/.test(cdoc.querySelector("li ul li").textContent) && !cdoc.querySelector("[class^=rn], [class*=' rn']"));
+    const drawnSpot = document.createElement("div");
+    document.createElement("div").appendChild(drawnSpot);
+    const drawnNote = ne.showWritten(conv.html, drawnSpot);
+    check("...its particles drawn in the particle colour, which is never saved into the note", !!drawnNote.querySelector("b > .rw-c.particle") && !/particle/.test(ne.cleanHtml(drawnNote.innerHTML)));
     check("...and a written note isn't converted again", window.RaumeStudy.notes.__testHooks.writtenHtml(conv.html, "x") === null);
     trd.remove();
     const fc = ne.__testHooks.fromClipboard;
@@ -7067,7 +7071,7 @@ async function main() {
   const sbQ = () => document.querySelector("#fcPanelGames .fc-sb-clue").textContent;
   const sbCur = () => xw.state.puzzle.questions.find(q => q.word.clue === sbQ());
   const sbTap = i => document.querySelector('#fcPanelGames .fc-sb-bank .fc-sb-tile[data-t="' + i + '"]').click();
-  check("a Sentences question: the English, an empty line, the sentence's own pieces (furigana on kanji, particles blue), a counter", (() => {
+  check("a Sentences question: the English, an empty line, the sentence's own pieces (furigana on kanji, particles marked), a counter", (() => {
     const q = sbCur();
     const bank = [...document.querySelectorAll("#fcPanelGames .fc-sb-bank .fc-sb-tile")];
     const kanjiTile = q.word.segs.findIndex(s => s.some(x => x.kanji)), pTile = q.word.segs.findIndex(s => s.some(x => x.p));
@@ -8151,7 +8155,7 @@ async function main() {
     return prompt.lang === "ja" && /class="jp-speak-btn" data-jp-speak="[^"]+"/.test(prompt.html);
   })());
   const particleEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "topic, contrast");
-  check("a particle entry's flashcard prompt carries the blue/bold .particle span", () =>
+  check("a particle entry's flashcard prompt carries the .particle span", () =>
     !!particleEntry && /<span class="particle"[^>]*>は<\/span>/.test(fc.promptFor(particleEntry, "jp-en").html));
   check("a lone particle は is spoken \"wa\" (prompt, reveal and table row) while 歯 (は, tooth) stays \"ha\"", (() => {
     const tooth = Object.values(vocabIndex).find(e => e.vocabId === "v0867");

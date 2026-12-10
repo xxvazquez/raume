@@ -249,10 +249,10 @@
   /* The empty part of every progress mark (rings, bars): a lavender-grey
      from the wordmark's ink, not the cool hairline grey. */
   --progress-track: color-mix(in srgb, var(--ink) 15%, var(--page-bg));
-  /* Grammatical particles (は, を, から, …) -- their own blue, deliberately
-     more saturated than any section accent so a marked particle reads as a
+  /* Grammatical particles (は, を, から, …) -- the logo's Fuji lavender,
+     brighter than any section tint so a marked particle reads as a
      grammar cue, not decoration. Paired with 600 weight in `.particle`. */
-  --particle: #2f6fb0;
+  --particle: #7d68b3;
 
   --radius-icon: 4px;
 
@@ -340,7 +340,7 @@
   --line: #363744;
   --line-strong: #4a4b5a;
 
-  --particle: #7db4e6;
+  --particle: #b3a3dc;
 
   --sec-vocabulary: #8fa0c6;   --sec-vocabulary-soft: #272f44;   --sec-vocabulary-strong: #bcc7e2;
   --sec-kanji:      #cfa98a;   --sec-kanji-soft:      #3e3128;   --sec-kanji-strong:      #e8c8ae;
@@ -2362,6 +2362,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
 .rw .rw-c { color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
 :root[data-theme="dark"] .rw .rw-c { color: var(--tile); }
+.rw .rw-c.particle, :root[data-theme="dark"] .rw .rw-c.particle { color: var(--particle); }
 :is(.rw, .rw-format) [data-c="amber"] { --tile: var(--tile-amber); }
 :is(.rw, .rw-format) [data-c="green"] { --tile: var(--tile-green); }
 :is(.rw, .rw-format) [data-c="blue"] { --tile: var(--tile-blue); }
@@ -4863,7 +4864,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   }
 }
 
-/* Particles ({ p: … } segments) -- blue and semibold everywhere they appear:
+/* Particles ({ p: … } segments) -- lavender and semibold everywhere they appear:
    the Particles reference table, any sentence, and flashcard prompts. A
    deliberate exception to the "hierarchy by size/space/colour, not weight"
    rule -- a particle is the one place weight earns its keep as a grammar
@@ -5192,7 +5193,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     --ink: #1b1b1b; --ink-2: #333; --muted: #444; --romaji: #555; --faint: #666; --furigana: #767676;
     --line: #cfcfcf; --line-strong: #9a9a9a;
     --section: #555; --section-strong: #444;
-    --particle: #2f6fb0;
+    --particle: #7d68b3;
   }
   .masthead, .site-nav, .compact-title, .screen-title, .vocab-toolbar, .cat-heading, .table-index { display: none !important; }
   .app-frame { max-width: none; margin: 0; border: 0; border-radius: 0; }
@@ -5455,7 +5456,7 @@ span.adj-badge { cursor: default; }
 /* Hit area padded out past the 20px capsule with an invisible ::before, since
    it's a small target on a phone. */
 button.adj-badge::before, .verb-badge::before, .particle-chip::before { content: ""; position: absolute; inset: -9px -3px; }
-/* The particles a word takes: the same capsule in the app's particle blue,
+/* The particles a word takes: the same capsule in the particle lavender,
    semibold (see .particle), so a chip reads as "particle" wherever it
    appears. */
 .particle-chip { color: var(--particle); background: color-mix(in srgb, var(--particle) 12%, var(--paper)); font-weight: 600; }

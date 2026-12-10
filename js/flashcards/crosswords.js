@@ -1796,7 +1796,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Sentences -- build a sentence. The English on top; under it the line
   // I build, and a bank of the sentence's own pieces (row.tiles in
   // data/vocabulary.js), shuffled, each with its furigana and its particles
-  // blue. Tap pieces in order; tap a placed one to send it back. The last
+  // lavender. Tap pieces in order; tap a placed one to send it back. The last
   // piece placed checks the order: each piece takes a ✓ where it stands
   // right or a ✕ where it doesn't, then a wrong line slides into the right
   // order in place; its romaji and ▶ follow, and Next waits -- a sentence

@@ -1286,7 +1286,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   function segPlain(jp) { return (jp || []).map(s => s.kanji || s.text || s.p || '').join(''); }
   // A typed edit comes back as plain text and kanji; the word's particles
-  // (blue, bold) are found again where they were -- the same particle with
+  // (lavender, semibold) are found again where they were -- the same particle with
   // the same character beside it, the nearest to its old place -- so fixing
   // one word in a sentence doesn't strip the sentence's grammar colour.
   function keepParticles(before, after) {

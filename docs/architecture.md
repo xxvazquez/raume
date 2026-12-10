@@ -395,7 +395,7 @@ own saves are the exception, below).
   under the list's own header, the English under its line), tips → `ul`
   (examples a nested list, keeping their romaji), `.rn-formula` → `ul`, kind cards →
   `div.rw-co`, a one-row list a paragraph; a lead glyph or particle is
-  bold, an emoji plain; particles → bold `span.rw-c[data-c=blue]`, `.rn-x` / `.rn-ok`
+  bold, an emoji plain; particles → bold `span.rw-c[data-c=blue]` (drawn in `--particle`: `markParticles`), `.rn-x` / `.rn-ok`
   → clay / green, a frequency-meter lead → `●●●○○`. Romaji elsewhere goes. Other HTML
   goes through the editor's allowlist as it is. The result passes
   `noteEditor.cleanHtml` before it's saved.
@@ -421,7 +421,7 @@ read again from the tables.
 
 - **Questions**: `BANK`, by N5 pattern (`past`, `habit`, `adjPast`,
   `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
-  written as `漢字(よみ)` with each particle as `{は}` (drawn bold blue), in
+  written as `漢字(よみ)` with each particle as `{は}` (drawn semibold lavender), in
   standard spelling; each opens a small story (two or three questions:
   what and then what, where, who with, how it was, why), so the answer
   takes three sentences or more, never one fact or a yes or no; an id is

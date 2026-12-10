@@ -14,7 +14,7 @@ consistency, simplicity, precision) in five rules every screen keeps:
    mode: the activity and one toolbar row, navigation chrome out of the way.
 3. **Colour has three jobs.** The section tint for where I am and what I
    can act on; `--right` / `--wrong` for right and wrong, always with
-   ✓ / ✕; `--particle` blue for grammar. Everything else is neutral.
+   ✓ / ✕; `--particle` lavender for grammar. Everything else is neutral.
 4. **One type ramp, one motion vocabulary.** The `--fs-*` / `--game-*`
    tokens, the `--dur-*` / `--ease-*` motion ramp; motion only to explain a
    change of state.
@@ -130,7 +130,7 @@ and fixed glyphs keep their size, as iOS's do.
   remain only where a token would be wrong: the prompt and kana glyphs on the
   review card, the verdict badge (a test reads its declared size) and tiny
   chips. The sole exception is a **particle** (`.particle`,
-  600 + `--particle` blue): a grammar signal that needs to jump out of a
+  600 + `--particle` lavender): a grammar signal that needs to jump out of a
   sentence at a glance, and colour alone wasn't enough against Japanese text;
   full bold (700) read too heavy, so it sits at the same weight as a title.
   It holds everywhere, with no exception -- tables, cards, games, the
@@ -243,7 +243,7 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#D4D4DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
-| `#2F6FB0` | `--particle` | **grammatical particles** (は, を, から, …) — a saturated blue, more vivid than any section accent, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#7DB4E6` in dark and the same blue in print |
+| `#7D68B3` | `--particle` | **grammatical particles** (は, を, から, …) — the logo's Fuji lavender, brighter than any section tint, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#B3A3DC` in dark and the same lavender in print |
 | `#7689B2` / `#C09878` / `#98A282` / `#9080B8` | `--sec-*` | the four sections (below), each with `-soft` and `-strong`; `--tint-*` is the `-strong`, `--accent` the flashcards one |
 | `#5E9EA0` / `#DCECED` / `#2F6A6C` | `--right` / `-soft` / `-strong` | right, done, known (`--fc-state-review`) |
 | `#E0956A` / `#F8DBC6` / `#94512D` | `--wrong` / `-soft` / `-strong` | wrong, an error, a delete; `--warn-soft` / `--warn-strong` are the same |
@@ -1410,7 +1410,7 @@ and Help.
   page: the date in Japanese (17px, 600) over the English one in grey, the
   section-tinted round speaker beside it; then one white card per question,
   `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
-  with furigana, particles semibold blue, English in grey, no label; its
+  with furigana, particles semibold lavender, English in grey, no label; its
   words linked with the notes' dotted underline and popover), my
   sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
@@ -1526,7 +1526,7 @@ and Help.
   rounded rectangle (the reference search's) drops in under the bar from the glyph,
   with Done beside it; the list's sits above the list; searching leaves only matching rows, opening
   what they're in. Every
-  Japanese item is Japanese with furigana (particles semibold blue,
+  Japanese item is Japanese with furigana (particles semibold lavender,
   `.particle`, as everywhere in raume) and the reference tables' speaker
   button, then English, in the tables' own type — `--font-jp` at `--fs-jp`
   (16px; 15px on a phone), `--fs-english` (12.5px on a phone); as in the
@@ -2068,7 +2068,7 @@ flex order per place, `--dur-push` on `--ease-decel`); the ✕ stays on what
 I had wrong. Show answer marks what I placed and pops the rest in at
 their places, in teal. The bank below is
 Match's white tiles sized to their words (44px tall, `--radius-tile`, the
-Japanese at 19px with 10px furigana, particles blue), a used piece dimmed in
+Japanese at 19px with 10px furigana, particles lavender), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer rises in under the bank: the line already
 reads as the sentence in Build, Particles and Verb form, so only its
@@ -2078,11 +2078,11 @@ blue (puzzles' blue never shares the Game stats screen). Its **Particles**
 exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana
 wide: a 1.5px outline while empty (the next one the same ring in the
-tint -- every circle one thickness), my choice inside in particle blue once
+tint -- every circle one thickness), my choice inside in particle lavender once
 filled; marked, every circle fills teal with
 the right particle, a wrong pick in front of it at .7em, apricot and struck
 through (in the line, so it never meets the furigana of the line below). Six
-choices under the card are the bank's rounded chips, particle blue, always in
+choices under the card are the bank's rounded chips, particle lavender, always in
 one order (は が を に で へ と も の から まで より か), semibold like every
 particle in raume. Answered, what each particle does there is captioned
 under its circle (`.fc-sp-role`, `--fs-micro` grey, centred) in a sentence
@@ -2092,7 +2092,7 @@ furigana below, and answering moves nothing. When two captions would meet
 or one would pass the line's edge -- or past three blanks -- a dt/dd grid
 under the romaji and ▶ names them instead, one row per particle (`.fc-ss-why`,
 the same pattern as a word panel's Particles section: the particle semibold
-blue in the `dt`, what it does in grey beside it in the `dd` -- 2026-12-07,
+lavender in the `dt`, what it does in grey beside it in the `dd` -- 2026-12-07,
 replacing a run-on line joined by "·" that read as one long sentence).
 **Verb form** draws the
 verb's blank as that circle made long — a rounded rectangle a few kana wide — and
@@ -2315,7 +2315,7 @@ light logic doesn't carry over:
   little (`--row-line`) so they don't vanish;
 - every accent hue is lightened but kept muted so it carries against the dark
   without turning neon — the five section tones, the lavender/teal accents,
-  the particle blue, apricot and ochre all re-pitched in the
+  the particle lavender, apricot and ochre all re-pitched in the
   `:root[data-theme="dark"]` block;
 - `--furigana` drops a clear step below `--romaji` again (it collapses to one
   tone otherwise), still clearing AA over `--paper`.

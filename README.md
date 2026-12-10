@@ -128,7 +128,7 @@ One search field for every section — Japanese, kana, romaji or English;
 | **Columns**         | **Japanese** (with furigana) and **English**. Tap a word for its **romaji**, or turn on Options › Show › **Romaji** for every row. Context for a meaning ("before a noun") follows the English in grey |
 | **Furigana**        | On every kanji, unless Options › Show › **Furigana** is off. Words are spelled as a native writes them (怖い, 猫, 勉強), in kana only where Japanese is (りんご, きれい). Consecutive kanji share one reading (三十三歳 → さんじゅうさんさい), and each reading starts where its kanji start |
 | **Katakana**        | Hover or tap any katakana to see its romaji                                             |
-| **Particles**       | Blue and semibold everywhere; tap one for how it's read (は is "wa")                     |
+| **Particles**       | Lavender and semibold everywhere; tap one for how it's read (は is "wa")                 |
 | **Speaker**         | A recorded native voice; my own words use the device's voice. A particle on its own is said as one: は "wa", へ "e" (歯, tooth, stays "ha") |
 | **Sorting**         | The English header sorts A–Z / Z–A. Tables taught as a sequence (counting, days, こそあど, particles, family…) open in that order |
 | **Verb groups**     | **Verbs** lists u-verbs, ru-verbs and irregular verbs under their own headers, each A–Z. Sorting by English sets the headers aside; a third tap brings them back |
@@ -302,7 +302,7 @@ in Japanese, the way a teacher sets a diary. Works signed out too.
 | **Questions**           | Asked in Japanese with their readings, the form of the answer already in them. Each opens a small story, two or three questions (何時に起きましたか。起きてから、何をしましたか。), so an answer takes three sentences or more. Their English stays blurred until I tap it, so I read the Japanese first; my own sentences' English shows only when I tap one. A bank of 380, N5 grammar and words only, each practising one pattern; a day's questions spread across patterns and topics. Their words are linked as a note's are: tap one for its reading, meaning and speaker, and **Open in Vocabulary** (**‹ Notes** comes back to the Journal) |
 | **How many**            | ⋯ at the end of the **Lessons \| Journal** row picks 1 to 5 questions a day (3 at first), synced across my devices. Lowering it never hides a question I've answered |
 | **Rarely the same**     | A question comes back only after the whole bank has gone round (76 days), and every device gets the same ones on the same day |
-| **What I write**        | Known words get their readings (さむい finds 寒い), particles after a known noun turn blue, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare, dotted underline |
+| **What I write**        | Known words get their readings (さむい finds 寒い), particles after a known noun turn lavender, **漢字(かんじ)** sets a reading by hand. A kanji with no reading stays bare, dotted underline |
 | **Tap a sentence**      | Romaji and English, then **Check** (a beginner's two commonest slips, ✕ / ✓: さむいでした → さむかったです), **Words** (dictionary form and what happened to it), **Particles** and **Grammar**. **Edit** changes the Japanese and adds my English, keeping every piece I didn't touch |
 | **Words in this entry** | Folded at the foot: each word with New / In Practice |
 | **Past days**           | Under today, by month: the date and the first sentence. Each opens as a pushed screen (‹ Journal), each answer under its question, and can still be changed |
@@ -734,7 +734,7 @@ Practises the Everyday Sentences table. **Register** picks *Polite*, *Casual*
 or both; **Exercise** picks how:
 
 - *Build* — see the English, tap the Japanese pieces into order (three or
-  more). Pieces carry their furigana, particles are blue. Each piece then
+  more). Pieces carry their furigana, particles are lavender. Each piece then
   takes a ✓ or ✕ where it stands, and a wrong line slides into the right
   order in place. Another natural order counts too, with the table's order
   shown under it.

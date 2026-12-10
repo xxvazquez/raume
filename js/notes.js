@@ -421,7 +421,8 @@ window.RaumeStudy.notes = (function () {
   // same lesson in the editor's own blocks, so every part of it can be
   // changed. Sections become headings; every list and word list a table
   // (Japanese | English, or the list's own columns); tips a bulleted list;
-  // explainer cards callouts; formulas a list. Particles keep their blue,
+  // explainer cards callouts; formulas a list. Particles stay marked
+  // (bold blue in the file, drawn in the particle colour),
   // ✓ / ✗ their colours, a frequency meter becomes ●●●○○. Romaji goes --
   // furigana and kana carry the reading -- except beside a tip's examples,
   // which are often about the sound (テーブル tēburu). A section's
