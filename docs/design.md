@@ -1219,6 +1219,14 @@ and Help.
   (the meta viewport carries `viewport-fit=cover`), and a
   running study session hides the bar and gives the space back like the rest of the
   chrome. The table-index sheet (`z-index` 60) and its scrim (59) cover the bar.
+- **The status bar** (Home Screen app). The page starts under the clock, and
+  iOS lays a soft blur ~30px into it unless something solid is fixed at the
+  top edge, which fogged the large title. `.status-ground`, a thin strip in
+  the ground's colour, is that something: iOS paints the status bar with it.
+  It reads a strip's colour once, so a sheet swaps in a second strip
+  (`.status-dim`) in the dimmed ground and a theme change swaps in new ones.
+  Every sheet dims with the one `--scrim`; a new scrim joins the `:has()`
+  list beside the strip.
 - **Large screen titles, and every screen's `<h1>`** — every screen names itself
   with a real `<h1>` now (Flashcards, Customise, Help — named as the menu names it — and the
   reference pages' `<h2 class="screen-title" id="screenTitle">` promoted to

@@ -227,6 +227,9 @@
   --tile-gap: 10px; /* between tiles in a grid: Match, the wrap-up, the Kanji grid */
   --radius-field: 10px;
   --radius-icon-tile: 8px;
+  /* What a sheet dims the page with, in light and dark alike (mixed from
+     the ink it lightened a dark page). */
+  --scrim: rgba(12, 14, 20, .32);
   /* Motion: one ramp. A press, a toggle (chevron, switch), a fade, a sheet
      or toast rising, an answer's feedback (rise, shake, roll), a slower
      wash or pop, a pushed screen. Drawn sequences (stroke order, rings, the
@@ -455,6 +458,32 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* The status bar's ground in the Home Screen app. The page starts under the
+   clock there, and unless something solid is fixed at its top edge iOS lays
+   a soft blur that reaches ~30px down: the large title's top and the account
+   button looked fogged. This strip, the ground's own colour, is what iOS
+   looks for -- it paints the status bar in it and drops the blur. It has to
+   be a real element that takes taps: iOS skips a ::before or a strip with
+   pointer-events: none.
+   A sheet dims the whole screen, the clock with it, but iOS reads a strip's
+   colour once and keeps it: while something is up a second strip takes over
+   (.status-dim), above it, in the ground as that scrim leaves it. */
+.status-ground { display: none; }
+@media screen and (display-mode: standalone) {
+  .status-ground {
+    display: var(--dim-off, block); position: fixed; top: 0; left: 0; right: 0; z-index: 45;
+    height: max(6px, env(safe-area-inset-top, 0px)); background-color: var(--group-ground);
+  }
+  .status-dim { display: var(--dim-on, none); z-index: 210; background-color: color-mix(in srgb, rgb(12, 14, 20) var(--dim, 0%), var(--group-ground)); }
+  body:has(:is(.tpick-scrim, .ios-confirm-scrim, .kanji-scrim):not([hidden]), .wp-scrim, .icon-picker-root:not([hidden])) { --dim: 32%; --dim-on: block; --dim-off: none; }
+  body:has(.row-menu) { --dim: 18%; --dim-on: block; --dim-off: none; }
+  body:has(.rw-viewer) { --dim: 94%; --dim-on: block; --dim-off: none; }
+}
+/* Options, Tables and a setup's Words from are sheets only on a phone. */
+@media screen and (display-mode: standalone) and (max-width: 640px) {
+  body:has(.options-scrim:not([hidden]), .tindex-menu:not([hidden]), .fc-xw-scrim:not([hidden])) { --dim: 32%; --dim-on: block; --dim-off: none; }
 }
 
 /* Global pull-to-refresh bar (js/pull-refresh.js) -- fixed at the very top
@@ -771,7 +800,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: 59;
-    background: color-mix(in srgb, var(--ink) 38%, transparent);
+    background: var(--scrim);
   }
   .tindex-menu[hidden] ~ .tindex-scrim { display: none; }
 }
@@ -1116,7 +1145,7 @@ body.is-searching .opt-customize { background-image: none; }
 @media (max-width: 640px) {
   .options-scrim:not([hidden]) {
     display: block; position: fixed; inset: 0; z-index: 59;
-    background: color-mix(in srgb, var(--ink) 38%, transparent);
+    background: var(--scrim);
   }
   .options-sheet {
     position: fixed; inset: auto 0 0 0;
@@ -1617,7 +1646,7 @@ svg.si { stroke-width: 1.6; }
 .icon-picker-root[hidden] { display: none; }
 .icon-picker-scrim {
   position: fixed; inset: 0; z-index: 90;
-  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  background: var(--scrim);
 }
 .icon-picker {
   position: fixed; z-index: 91;
@@ -2763,7 +2792,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
    white search capsule on the ground, then Recent and each category as an
    inset-grouped card of 44px rows (tile, name, ✓ on the current table). */
 .tpick { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; justify-content: flex-end; }
-.tpick-scrim { position: absolute; inset: 0; background: rgba(12, 14, 20, .32); }
+.tpick-scrim { position: absolute; inset: 0; background: var(--scrim); }
 .tpick-sheet {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   height: calc(100vh - 44px);
@@ -4530,7 +4559,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::afte
 .kanji-scrim[hidden], .kanji-sheet[hidden] { display: none; }
 .kanji-scrim {
   position: fixed; inset: 0; z-index: 90;
-  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  background: var(--scrim);
 }
 .kanji-sheet {
   position: fixed; z-index: 91; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -5489,7 +5518,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 }
 .wp-scrim {
   position: fixed; inset: 0; z-index: 90;
-  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  background: var(--scrim);
 }
 .word-panel.wp-sheet {
   position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
@@ -8300,7 +8329,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-notes-pad:focus { outline: 0; }
 @media (max-width: 640px) {
   .fc-xw-actions .fc-btn { padding: 7px 14px; }
-  .fc-xw-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(12, 14, 20, .28); }
+  .fc-xw-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }
   .fc-xw-sheet {
     position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto;
     max-height: 80vh; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
@@ -8491,7 +8520,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
    under it; a centred alert of the same parts on a wide window. The page
    dims behind. */
 .ios-confirm { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; justify-content: flex-end; }
-.ios-confirm-scrim { position: absolute; inset: 0; background: rgba(12, 14, 20, .32); }
+.ios-confirm-scrim { position: absolute; inset: 0; background: var(--scrim); }
 .ios-confirm-sheet {
   position: relative; display: flex; flex-direction: column; gap: 8px;
   padding: 0 8px calc(8px + env(safe-area-inset-bottom)); animation: ios-sheet-up var(--dur-sheet) var(--ease-out);

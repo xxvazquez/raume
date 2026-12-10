@@ -3067,6 +3067,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const resolved = choice === 'system' ? (darkMedia && darkMedia.matches ? 'dark' : 'light') : choice;
       document.documentElement.setAttribute('data-theme', resolved);
       document.documentElement.setAttribute('data-theme-choice', choice);
+      // iOS reads a status-bar strip's colour once (.status-ground), so a
+      // new theme needs new strips, or the clock keeps the old one behind it.
+      document.querySelectorAll('.status-ground').forEach(function (el) { el.replaceWith(el.cloneNode()); });
       if (themeToggle) {
         const next = THEME_ORDER[(THEME_ORDER.indexOf(choice) + 1) % THEME_ORDER.length];
         themeToggle.setAttribute('aria-label', 'Theme: ' + THEME_LABEL[choice] + '. Switch to ' + THEME_LABEL[next] + '.');
