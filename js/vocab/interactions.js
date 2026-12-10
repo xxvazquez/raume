@@ -3075,10 +3075,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         themeToggle.setAttribute('aria-label', 'Theme: ' + THEME_LABEL[choice] + '. Switch to ' + THEME_LABEL[next] + '.');
         themeToggle.title = 'Theme: ' + THEME_LABEL[choice];
       }
-      // The status-bar tint follows the masthead (--paper) -- set on every
-      // theme-color meta so an explicit Light / Dark wins over the OS setting.
+      // The status-bar tint follows the masthead (--paper, the palette's own
+      // in light) -- set on every theme-color meta so an explicit Light /
+      // Dark wins over the OS setting.
+      const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
       document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-        meta.setAttribute('content', resolved === 'dark' ? '#24252d' : '#ffffff');
+        meta.setAttribute('content', paper || (resolved === 'dark' ? '#24252d' : '#ffffff'));
       });
       try {
         if (choice === 'system') localStorage.removeItem(THEME_KEY);
@@ -3088,6 +3090,37 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         b.setAttribute('aria-pressed', String(b.dataset.themeSet === choice));
       });
     }
+    // The palette (Settings › Palette, views.js): the light mode's colours,
+    // each set of values under its data-palette in css/site.css. Mist is the
+    // default, kept as no key at all. A synced preference, so it follows me
+    // to another device.
+    const PALETTE_KEY = 'raume-palette'; // see js/theme-init.js
+    const PALETTES = [
+      ['mist', 'Mist', 'Lavender grey'], ['washi', 'Washi', 'Cream paper'], ['sakura', 'Sakura', 'Blossom pink'],
+      ['matcha', 'Matcha', 'Tea green'], ['indigo', 'Indigo', 'Clear blue'], ['sumi', 'Sumi', 'Ink grey']
+    ];
+    function knownPalette(id) { return PALETTES.some(function (p) { return p[0] === id; }) ? id : 'mist'; }
+    function currentPalette() { return knownPalette(document.documentElement.getAttribute('data-palette')); }
+    function showPalette(id) {
+      if (id === 'mist') document.documentElement.removeAttribute('data-palette');
+      else document.documentElement.setAttribute('data-palette', id);
+      applyThemeChoice(currentThemeChoice()); // the status bar takes the new ground
+    }
+    vocab.palette = {
+      list: PALETTES,
+      get: currentPalette,
+      set: function (id) {
+        id = knownPalette(id);
+        try { if (id === 'mist') localStorage.removeItem(PALETTE_KEY); else localStorage.setItem(PALETTE_KEY, id); } catch (e) {}
+        showPalette(id);
+      }
+    };
+    // Picked on another device (data-ops.js syncPrefs).
+    document.addEventListener('raume:prefs-applied', function () {
+      let id = null;
+      try { id = localStorage.getItem(PALETTE_KEY); } catch (e) { return; }
+      if (knownPalette(id) !== currentPalette()) showPalette(knownPalette(id));
+    });
     // The wide window's sidebar hides and comes back, as iPadOS's does: one
     // glyph, beside the logo while it shows and at the page's top-leading
     // corner while it's hidden. Remembered on this device only.

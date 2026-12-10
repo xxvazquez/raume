@@ -135,6 +135,22 @@ window.RaumeStudy.flashcards.views = (function () {
     return '<button type="button" class="set-row set-push" data-settings-push="' + tab + '"><span>' + esc(label) + "</span>" +
       '<span class="set-value">' + esc(value) + "</span>" + CHEVRON + "</button>";
   }
+  // Palette: a row each, as a setup screen lists its games -- the tile is the
+  // palette's four section colours, a tick on the one in use.
+  function paletteGroupHtml() {
+    var pal = window.RaumeStudy.vocab.palette, now = pal.get();
+    return setGroup("Light mode", pal.list.map(function (p) {
+      return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcPalette" value="' + p[0] + '"' + (p[0] === now ? " checked" : "") + ">" +
+        '<span class="list-tile pal-swatch" data-palette="' + p[0] + '" aria-hidden="true"></span>' +
+        '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(p[1]) + '</span><span class="help-desc">' + esc(p[2]) + "</span></span>" +
+        '<span class="fc-gs-check">' + window.RaumeStudy.shared.CHECK_GLYPH + "</span></label>";
+    }).join(""), [["In dark mode", "Dark looks the same whichever palette is picked."],
+      ["On paper", "Printed pages keep their own plain colours."]]);
+  }
+  function paletteName() {
+    var pal = window.RaumeStudy.vocab.palette, now = pal.get();
+    return pal.list.filter(function (p) { return p[0] === now; })[0][1];
+  }
   function screenHtml(name, shown, html) {
     return '<div class="set-screen" data-settings-screen="' + name + '"' + (shown ? "" : " hidden") + ">" + html + "</div>";
   }
@@ -161,7 +177,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var rows = [].concat.apply([], DIRECTION_GROUPS.map(function (g) { return g[1]; }));
     var on = rows.filter(function (r) { var d = r[0]; return store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false; }).length;
     var badge = window.RaumeStudy.flashcards.appBadge, backup = window.RaumeStudy.flashcards.backup;
-    var appRows = (badge && badge.supported ? setSwitch("fcAppBadge", "Badge on the app icon", badge.isOn()) : "") +
+    var appRows = pushRow("set-palette", "Palette", paletteName()) + (badge && badge.supported ? setSwitch("fcAppBadge", "Badge on the app icon", badge.isOn()) : "") +
       (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");
     panel.innerHTML =
       screenHtml("settings", screen === "settings",
@@ -174,9 +190,9 @@ window.RaumeStudy.flashcards.views = (function () {
         setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention)) +
           pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention)),
           "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
-        (appRows ? setGroup("App", appRows, badge && badge.supported
+        setGroup("App", appRows, badge && badge.supported
           ? [["Badge", "The number on raume’s icon: the cards Study now and Kana hold, recounted whenever raume is open."],
-            ["On iPhone", "Needs notifications allowed; iOS asks once, when I turn it on."]] : "") : "")) +
+            ["On iPhone", "Needs notifications allowed; iOS asks once, when I turn it on."]] : "")) +
       screenHtml("set-cards", screen === "set-cards",
         DIRECTION_GROUPS.map(function (g) {
           return setGroup(g[0], g[1].map(function (r) { return directionRowHtml(r, s); }).join(""), g[2]);
@@ -203,6 +219,7 @@ window.RaumeStudy.flashcards.views = (function () {
           setPick("fcKanaMaxInterval", "Longest gap", k.fsrs_maximum_interval, "interval") +
           setSwitch("fcKanaFuzz", "Spread out reviews", k.fsrs_enable_fuzz),
           [["Kana", "Their own schedule, apart from word cards."]].concat(SCHEDULE_FOOT))) +
+      screenHtml("set-palette", screen === "set-palette", paletteGroupHtml()) +
       screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
       '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>';
     panel.querySelectorAll("[data-settings-push]").forEach(function (btn) {
@@ -272,6 +289,11 @@ window.RaumeStudy.flashcards.views = (function () {
     panel.addEventListener("change", function (e) {
       if (!e.target.closest(".set-card")) return;
       var target = e.target;
+      if (target.name === "fcPalette") {
+        window.RaumeStudy.vocab.palette.set(target.value);
+        panel.querySelector('[data-settings-push="set-palette"] .set-value').textContent = paletteName();
+        return;
+      }
       if (target.id === "fcAppBadge") {
         var wanted = target.checked;
         window.RaumeStudy.flashcards.appBadge.setOn(wanted).then(function (on) {

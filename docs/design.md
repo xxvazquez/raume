@@ -282,6 +282,31 @@ Functional roles, each one job — all muted:
   look): a large grey magnifier, **No Results for “…”**, one grey line on
   what else to try; the count line stays empty.
 
+### Palettes
+
+Mist is the default and the one the logo comes from. Settings › Palette offers
+five more for light mode; dark has the one palette, and print keeps its plain
+greys.
+
+| Palette | Ground / card | Vocabulary, Kanji, Notes, Practice | Right / wrong |
+|---|---|---|---|
+| Mist | `#F2F2F6` / `#FFFFFF` | denim, sand, sage, lilac | teal / apricot |
+| Washi | `#F7F2E9` / `#FFFDF8` | dusty blue, persimmon, moss, straw | dusty blue / persimmon |
+| Sakura | `#F7F0F3` / `#FFFFFF` | rose, wheat, sage, blossom pink | wisteria / apricot |
+| Matcha | `#F0F4ED` / `#FFFFFF` | tea green, roasted tea, slate blue, azuki | matcha / roasted tea |
+| Indigo | `#EFF3F9` / `#FFFFFF` | sky, linen, celadon, indigo | asagi blue / vermilion |
+| Sumi | `#F2F2F3` / `#FFFFFF` | the same four hues, nearly grey | cool grey / warm grey |
+
+Each is one block of token values under `[data-palette]` in `css/site.css`
+(the neutrals, the four sections, right / wrong and the tile hues), at Mist's
+own lightness, so contrast holds; nothing else in the stylesheet knows about
+palettes. Right and wrong are each palette's own pair, always one cool and one
+warm and never green against red, with ✓ / ✕ as ever; where this file says
+teal or apricot for them, that's Mist's pair. Particles, Hard's honey, the irregular red and the search highlight
+are the same in all six. The five give the primary button a stronger wash
+(`--btn-fill`, `--btn-ink`) than Mist's `-soft`: at that paleness their
+blue, rose and green read alike. A new colour token gets a value in each block.
+
 ### Per-section tone
 
 Four soft, muted hues that sit together as one family (Mist), spread wide

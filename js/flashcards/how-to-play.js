@@ -51,7 +51,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       return [
         [grid(["ねこ#", "#.#", ".#."], { "0:0": "on", "0:1": "on" }), "Tap a square or a clue", "Its word lights up and its clue shows."],
         [row([field("neko"), ARROW, chip("ねこ")]), "Type the word", "Romaji turns into kana as I type. Tap a crossing square again to switch direction."],
-        [grid(["ねこ#", "#.#", ".#."], { "0:1": "ok" }), "Check", "Check marks wrong squares. Hint fills in one letter, in teal. A right square locks."]
+        [grid(["ねこ#", "#.#", ".#."], { "0:1": "ok" }), "Check", "Check marks wrong squares. Hint fills in one letter. A right square locks."]
       ];
     },
     arroword: function () {

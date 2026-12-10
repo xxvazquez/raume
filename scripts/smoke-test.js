@@ -7758,7 +7758,7 @@ async function main() {
     const heads = [...top.querySelectorAll(".set-head")].map(h => h.textContent.trim());
     const pushes = [...top.querySelectorAll("[data-settings-push]")];
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
-      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Word cards|Kana cards|Back up & restore"
+      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Word cards|Kana cards|Palette|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
       && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% recall$/.test(pushes[2].querySelector(".set-value").textContent);
   })());
@@ -7771,6 +7771,50 @@ async function main() {
     document.getElementById("fcBack").click();
     return ok && !document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
       && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings";
+  })());
+  check("Settings \u203a Palette lists Mist and five more with their colours; a pick applies at once, is kept as a synced preference, and Mist is no key at all", (() => {
+    const html = document.documentElement, sheet = () => document.querySelector('#fcPanelSettings [data-settings-screen="set-palette"]');
+    const value = () => document.querySelector('#fcPanelSettings [data-settings-push="set-palette"] .set-value').textContent;
+    document.querySelector('#fcPanelSettings [data-settings-push="set-palette"]').click();
+    const radios = [...sheet().querySelectorAll('input[name="fcPalette"]')];
+    const pick = id => { const r = radios.find(x => x.value === id); r.checked = true; r.dispatchEvent(new window.Event("change", { bubbles: true })); };
+    const start = radios.map(r => r.value).join() === "mist,washi,sakura,matcha,indigo,sumi" && radios[0].checked && value() === "Mist" && !html.hasAttribute("data-palette");
+    pick("washi");
+    const washi = html.getAttribute("data-palette") === "washi" && window.localStorage.getItem("raume-palette") === "washi" && value() === "Washi";
+    // Another device's pick arrives; then one this version doesn't know.
+    window.localStorage.setItem("raume-palette", "matcha");
+    document.dispatchEvent(new window.CustomEvent("raume:prefs-applied"));
+    const synced = html.getAttribute("data-palette") === "matcha";
+    window.localStorage.setItem("raume-palette", "neon");
+    document.dispatchEvent(new window.CustomEvent("raume:prefs-applied"));
+    const unknown = !html.hasAttribute("data-palette");
+    window.RaumeStudy.vocab.palette.set("mist");
+    const mist = window.localStorage.getItem("raume-palette") === null;
+    document.getElementById("fcBack").click();
+    return start && washi && synced && unknown && mist && window.RaumeStudy.flashcards.dataOps.SYNCED_PREFS.includes("raume-palette");
+  })());
+  check("a preference an update adds is stamped oldest on a device that has never seen it, so another device's pick wins; a pick made here after that is newest", (() => {
+    const ops = window.RaumeStudy.flashcards.dataOps, KEY = "raume-prefs-meta", before = window.localStorage.getItem(KEY);
+    ops.notePrefChanges();
+    const meta = JSON.parse(window.localStorage.getItem(KEY));
+    delete meta.seen["raume-palette"]; delete meta.t["raume-palette"];
+    window.localStorage.setItem(KEY, JSON.stringify(meta));
+    const m = ops.notePrefChanges();
+    const taken = ops.mergePrefs(m, { "raume-palette": { v: "washi", t: 5 } }).apply.some(a => a.k === "raume-palette" && a.v === "washi");
+    window.RaumeStudy.vocab.palette.set("sakura");
+    const mine = ops.notePrefChanges().t["raume-palette"] > 5;
+    window.RaumeStudy.vocab.palette.set("mist");
+    if (before === null) window.localStorage.removeItem(KEY); else window.localStorage.setItem(KEY, before);
+    return m.t["raume-palette"] === 0 && taken && mine;
+  })());
+  check("every palette gives a value to the same tokens, all of them Mist's too, and Mist's swatch matches its sections", (() => {
+    const names = r => [...r.style].filter(n => n.startsWith("--")).sort();
+    const blocks = ["washi", "sakura", "matcha", "indigo", "sumi"].map(p => allCssRules.find(r => (r.selectorText || "").includes('.pal-swatch[data-palette="' + p + '"]')));
+    const roots = allCssRules.filter(r => r.selectorText === ":root" && !(r.parentRule && r.parentRule.media));
+    const mist = n => roots.map(r => r.style.getPropertyValue(n).trim()).find(Boolean);
+    const swatch = allCssRules.find(r => r.selectorText === '.pal-swatch[data-palette="mist"]');
+    return blocks.every(Boolean) && names(blocks[0]).length > 35 && blocks.every(b => names(b).join() === names(blocks[0]).join())
+      && names(blocks[0]).every(mist) && names(swatch).length === 4 && names(swatch).every(n => swatch.style.getPropertyValue(n).trim() === mist(n));
   })());
   check("Fit to my reviews: too little history keeps the defaults; a fast learner's first gaps come out longer, and the switch decides", await (async () => {
     const fcNs = window.RaumeStudy.flashcards, sc = fcNs.scheduling, W = sc.DEFAULT_W;

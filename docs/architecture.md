@@ -580,6 +580,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
 `raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
+`raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html data-palette>` from it before first paint, `vocab.palette` in interactions.js changes it),
 `raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in render.js); a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
 `raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
 `raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
@@ -703,13 +704,14 @@ skipped, nothing else stops):
   `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
   `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
-  `raume-notes-study`, `raume-hidden-words`). Each screen still reads and writes its own key;
+  `raume-notes-study`, `raume-hidden-words`, `raume-palette`). Each screen still reads and writes its own key;
   `notePrefChanges` compares every key with the last value seen
   (`raume-prefs-meta`: `seen`, `t` per key, `dirty`, `user`) and stamps a
   change with the time. `flashcard_settings.prefs` holds
   `{ key: { v, t } }`; on every account read the newer `t` wins key by key,
   and this device pushes back what it has newer. Values a device had before
-  its first sync get `t: 1`, so the account's win. Checked every 30 s, on
+  its first sync, or before an update added the key, get `t: 1` (`0` when
+  unset), so the account's win. Checked every 30 s, on
   going to the background, on reconnect and **Sync now**; an applied value
   fires `raume:prefs-applied`: Practice redraws, and the reference page
   re-applies whichever Options differ (Show polite / romaji, Highlight
@@ -799,7 +801,7 @@ pending?** toggle resolves each one back to a word/kana character via
 index.html             page shell; the <script> block documents load order
 css/site.css            all styling + A4 print rules
 js/
-  theme-init.js         sets the theme in <head>, before first paint
+  theme-init.js         sets the theme and palette in <head>, before first paint
   config.js             Supabase URL + anon key
   shared.js             cross-feature helpers (HTML escape, pronunciation playback, the iOS confirm sheet)
   sw-register.js        service-worker registration + persistent-storage request

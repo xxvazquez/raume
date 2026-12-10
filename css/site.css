@@ -1539,6 +1539,93 @@ main.app:focus { outline: none; }
      lowest) -- the あ / 字 tiles are 13px text, not a line drawing. */
   --tile-fill: 30%; --tile-glyph: 52%; --tile-deep: #212230;
 }
+/* The other palettes (Settings › Palette; Mist is :root's own values). Each
+   gives every hue a value of its own in light -- dark has the one palette,
+   and paper never takes one. Right and wrong are the palette's own pair too,
+   one cool and one warm, never a green against a red. <html data-palette> is set before first
+   paint by js/theme-init.js; a swatch on the Palette screen takes the same
+   values. :where() keeps them no stronger than :root, so Increase Contrast
+   below still wins. */
+@media screen {
+  /* Washi -- cream paper: dusty blue, persimmon, moss, straw; right the blue, wrong the persimmon. */
+  :root:where([data-theme="light"][data-palette="washi"]), .pal-swatch[data-palette="washi"] {
+    --ink: #473f32; --ink-2: #514839; --muted: #635a4b; --romaji: #685c4a; --faint: #72695a; --furigana: #6e5f47;
+    --page-bg: #f7f2e9; --paper: #fffdf8; --line: #e5e0d9; --line-strong: #d3cbc0; --row-line: #d9d4cd; --card-line: #e2dcd3;
+    --surface: #f2efeb; --field-fill: #f2efeb; --fc-state-new: #aea290;
+    --sec-vocabulary: #7b98b2; --sec-vocabulary-soft: #dae5ee; --sec-vocabulary-strong: #45617a;
+    --sec-kanji: #bd8669; --sec-kanji-soft: #f3ded4; --sec-kanji-strong: #844f33;
+    --sec-notes: #8b9b77; --sec-notes-soft: #e0e6d9; --sec-notes-strong: #556441;
+    --sec-flashcards: #ad9055; --sec-flashcards-soft: #ece2cf; --sec-flashcards-strong: #765918;
+    --right: #6c97b6; --right-soft: #cce2f2; --right-strong: #315771;
+    --wrong: #e2936f; --wrong-soft: #f4d3c4; --wrong-strong: #884524;
+    --tile-green: #8e9a79; --tile-orange: #ba8764; --tile-blue: #7294b6; --tile-indigo: #768dba; --tile-purple: #818cbe;
+    --tile-teal: #6a9aa9; --tile-amber: #ac9059; --tile-clay: #d08f7b; --tile-slate: #8790a3;
+  }
+  /* Sakura -- a faint blush: rose, wheat, sage, blossom pink; right wisteria, wrong apricot. */
+  :root:where([data-theme="light"][data-palette="sakura"]), .pal-swatch[data-palette="sakura"] {
+    --ink: #493c42; --ink-2: #54444b; --muted: #66565d; --romaji: #6b5760; --faint: #75656c; --furigana: #725964;
+    --page-bg: #f7f0f3; --paper: #ffffff; --line: #e6dee2; --line-strong: #d5c8ce; --row-line: #dad2d6; --card-line: #e4dade;
+    --surface: #f3eef0; --field-fill: #f3eef0; --fc-state-new: #b19da6;
+    --sec-vocabulary: #c17e90; --sec-vocabulary-soft: #f5dce2; --sec-vocabulary-strong: #86485a;
+    --sec-kanji: #ac9063; --sec-kanji-soft: #ece2d2; --sec-kanji-strong: #75592b;
+    --sec-notes: #869c82; --sec-notes-soft: #dee6dc; --sec-notes-strong: #50654c;
+    --sec-flashcards: #be7ca8; --sec-flashcards-soft: #f3dbea; --sec-flashcards-strong: #844570;
+    --right: #9788ba; --right-soft: #e1daf5; --right-strong: #584a75;
+    --wrong: #da9a5f; --wrong-soft: #f0d5bf; --wrong-strong: #824b0b;
+    --tile-green: #899b78; --tile-orange: #ba8859; --tile-blue: #848dbd; --tile-indigo: #8c85bb; --tile-purple: #9783bb;
+    --tile-teal: #6a9e8b; --tile-amber: #b18e51; --tile-clay: #d28f6e; --tile-slate: #8f8da4;
+  }
+  /* Matcha -- pale tea: tea green, roasted tea, slate blue, azuki; right the matcha, wrong the roasted tea. */
+  :root:where([data-theme="light"][data-palette="matcha"]), .pal-swatch[data-palette="matcha"] {
+    --ink: #3d4238; --ink-2: #454c40; --muted: #575e52; --romaji: #596152; --faint: #666d61; --furigana: #5b6552;
+    --page-bg: #f0f4ed; --paper: #ffffff; --line: #dfe2dc; --line-strong: #c9cec5; --row-line: #d3d6d0; --card-line: #dbdfd7;
+    --surface: #eef0ed; --field-fill: #eef0ed; --fc-state-new: #9fa798;
+    --sec-vocabulary: #879e6c; --sec-vocabulary-soft: #dee7d5; --sec-vocabulary-strong: #516635;
+    --sec-kanji: #b48b68; --sec-kanji-soft: #efe0d4; --sec-kanji-strong: #7c5431;
+    --sec-notes: #779aaf; --sec-notes-soft: #d9e5ed; --sec-notes-strong: #406377;
+    --sec-flashcards: #be8288; --sec-flashcards-soft: #f3dddf; --sec-flashcards-strong: #844b52;
+    --right: #7d9d69; --right-soft: #d4e5ca; --right-strong: #415c2f;
+    --wrong: #d09e75; --wrong-soft: #ebd6c6; --wrong-strong: #7a4f2b;
+    --tile-green: #8d9a77; --tile-orange: #b9885d; --tile-blue: #6d95b7; --tile-indigo: #708fbc; --tile-purple: #7b8dc1;
+    --tile-teal: #669ba9; --tile-amber: #b48c57; --tile-clay: #d48b88; --tile-slate: #8491a4;
+  }
+  /* Indigo -- a cool pale blue: sky, linen, celadon, indigo; right a pale asagi blue, wrong vermilion. */
+  :root:where([data-theme="light"][data-palette="indigo"]), .pal-swatch[data-palette="indigo"] {
+    --ink: #344153; --ink-2: #3c4a5f; --muted: #4e5c71; --romaji: #4d5f79; --faint: #5d6b80; --furigana: #4c6283;
+    --page-bg: #eff3f9; --paper: #ffffff; --line: #dae2ec; --line-strong: #c2cdde; --row-line: #ced6e0; --card-line: #d5deeb;
+    --surface: #ecf0f7; --field-fill: #ecf0f7; --fc-state-new: #93a5bf;
+    --sec-vocabulary: #629cc4; --sec-vocabulary-soft: #d3e6f5; --sec-vocabulary-strong: #27648b;
+    --sec-kanji: #a7916a; --sec-kanji-soft: #eae2d5; --sec-kanji-strong: #705b33;
+    --sec-notes: #819d86; --sec-notes-soft: #dde6de; --sec-notes-strong: #4b6650;
+    --sec-flashcards: #7a90db; --sec-flashcards-soft: #d9e3fe; --sec-flashcards-strong: #4658a1;
+    --right: #509eb3; --right-soft: #c2e6f1; --right-strong: #095d6f;
+    --wrong: #e88e7c; --wrong-soft: #f7d1c8; --wrong-strong: #8c4032;
+    --tile-green: #849d78; --tile-orange: #b88a4c; --tile-blue: #6895bf; --tile-indigo: #7e88c3; --tile-purple: #8b86c5;
+    --tile-teal: #5b9da8; --tile-amber: #b28e47; --tile-clay: #da8978; --tile-slate: #8a8fa7;
+  }
+  /* Sumi -- ink greys, a hint of each hue; right a cool grey, wrong a warm one. */
+  :root:where([data-theme="light"][data-palette="sumi"]), .pal-swatch[data-palette="sumi"] {
+    --ink: #3f4042; --ink-2: #48494b; --muted: #5a5b5d; --romaji: #5d5e60; --faint: #696a6c; --furigana: #606164;
+    --page-bg: #f2f2f3; --paper: #ffffff; --line: #e0e1e2; --line-strong: #ccccce; --row-line: #d4d5d6; --card-line: #ddddde;
+    --surface: #efeff0; --field-fill: #efeff0; --fc-state-new: #a3a4a6;
+    --sec-vocabulary: #8996a6; --sec-vocabulary-soft: #dfe4e9; --sec-vocabulary-strong: #535f6f;
+    --sec-kanji: #a29182; --sec-kanji-soft: #e8e2dc; --sec-kanji-strong: #6b5b4c;
+    --sec-notes: #919787; --sec-notes-soft: #e2e4de; --sec-notes-strong: #5b6152;
+    --sec-flashcards: #9990a1; --sec-flashcards-soft: #e5e2e8; --sec-flashcards-strong: #635a6a;
+    --right: #8393a5; --right-soft: #d7e0e9; --right-strong: #465463;
+    --wrong: #c6a08c; --wrong-soft: #e7d7ce; --wrong-strong: #725240;
+    --tile-green: #919787; --tile-orange: #a48f7c; --tile-blue: #8492a3; --tile-indigo: #848da3; --tile-purple: #958aa1;
+    --tile-teal: #81959d; --tile-amber: #a2917b; --tile-clay: #b89a8f; --tile-slate: #8c9099;
+  }
+  .pal-swatch[data-palette="mist"] { --sec-vocabulary: #7689b2; --sec-kanji: #c09878; --sec-notes: #98a282; --sec-flashcards: #9080b8; }
+  /* Their one button is a step stronger than Mist's: at Mist's paleness a
+     blue, a rose and a green wash read alike. */
+  :root:where([data-theme="light"][data-palette]) body {
+    --btn-fill: color-mix(in srgb, var(--section) 42%, var(--paper));
+    --btn-press: color-mix(in srgb, var(--section) 54%, var(--paper));
+    --btn-ink: color-mix(in srgb, var(--section-strong) 82%, #000);
+  }
+}
 :root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }
 [data-tile="green"] { --tile: var(--tile-green); }   [data-tile="orange"] { --tile: var(--tile-orange); }
 [data-tile="blue"] { --tile: var(--tile-blue); }     [data-tile="indigo"] { --tile: var(--tile-indigo); }
@@ -3131,6 +3218,9 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 :is(.set-row-tiled, .list-row-tiled) .set-label { display: inline-flex; align-items: center; }
 /* A tile straight in a row takes the row's own gap, not a second one. */
 :is(.list-row, .set-row) > :is(.list-tile, .set-tile) { margin-right: 0; }
+/* A palette's tile on the Palette screen: its four section colours, a
+   quarter each. */
+.list-tile.pal-swatch { background: conic-gradient(var(--sec-kanji) 25%, var(--sec-flashcards) 0 50%, var(--sec-notes) 0 75%, var(--sec-vocabulary) 0); }
 .list > .list-row-tiled + .list-row-tiled::before,
 .list > li + li > .list-row-tiled::before,
 .set-card > .set-row-tiled + .set-row-tiled::before { left: var(--row-inset); }
@@ -6821,7 +6911,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    its word in the section's deep tint. No shadow: the fill alone sets it
    apart from the white buttons around it. */
 .fc-btn-primary {
-  background: var(--section-soft); color: var(--tint);
+  background: var(--btn-fill, var(--section-soft)); color: var(--btn-ink, var(--tint));
   font-weight: 500; box-shadow: none;
 }
 /* A screen's one action (Sign in, Continue, a setup's Start, a Dashboard
@@ -6848,12 +6938,12 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 @media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write):hover { background: transparent; text-decoration: underline; } }
 @media (hover: hover) { .fc-btn-primary:hover {
-  background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
-  color: var(--tint);
+  background: var(--btn-press, color-mix(in srgb, var(--section) 22%, var(--section-soft)));
+  color: var(--btn-ink, var(--tint));
 } }
 @media (hover: none) { .fc-btn-primary:active {
-  background: color-mix(in srgb, var(--section) 22%, var(--section-soft));
-  color: var(--tint);
+  background: var(--btn-press, color-mix(in srgb, var(--section) 22%, var(--section-soft)));
+  color: var(--btn-ink, var(--tint));
 } }
 /* A sheet's or a bar's Done: one plain word in the tint, bold, at body
    size -- the size of every bar word and ‹ back beside it -- 44pt to a finger. Every Done is this button; a screen only places

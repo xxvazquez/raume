@@ -16,6 +16,12 @@
     : choice;
   document.documentElement.setAttribute("data-theme", resolved);
   document.documentElement.setAttribute("data-theme-choice", choice);
+  // The palette (Settings › Palette); none stored, or one css/site.css has
+  // no values for, is Mist.
+  try {
+    var palette = window.localStorage && localStorage.getItem("raume-palette");
+    if (palette && /^[a-z]+$/.test(palette)) document.documentElement.setAttribute("data-palette", palette);
+  } catch (e) {}
   // The wide window's sidebar, hidden on this device (interactions.js has
   // the toggle) -- set here too, so it never shows for a frame first.
   try {

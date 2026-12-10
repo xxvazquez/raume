@@ -502,7 +502,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     "raume-answer-kana", "raume-card-seconds", "raume-kana-seconds", "raume-dashboard-tables",
     "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji",
     "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study", "raume-hidden-words",
-    "raume-journal-count"
+    "raume-journal-count", "raume-palette"
   ];
   var PREFS_META_KEY = "raume-prefs-meta";
   function readPrefRaw(k) { try { return localStorage.getItem(k); } catch (e) { return undefined; } }
@@ -514,16 +514,19 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function savePrefsMeta(m) { try { localStorage.setItem(PREFS_META_KEY, JSON.stringify(m)); } catch (e) {} }
   // Stamp whatever changed since the last look. Values a device already
   // had before it first synced (or for another account) get the oldest
-  // stamp, so the account's own choices win over them.
+  // stamp, so the account's own choices win over them -- and so does a
+  // preference an update just added, or each device updating later would
+  // put its "not set" over the choice already made on another.
   function notePrefChanges() {
     var m = prefsMeta(), user = currentUser(), uid = user ? user.id : null;
     var fresh = !m.init || (uid && m.user !== uid), changed = fresh;
     SYNCED_PREFS.forEach(function (k) {
       var v = readPrefRaw(k);
       if (v === undefined) return;
-      if (fresh) {
+      if (fresh || !(k in m.seen)) {
         m.seen[k] = v;
         m.t[k] = v === null ? 0 : 1;
+        changed = true;
         if (v !== null) m.dirty = true;
       } else if (m.seen[k] !== v) {
         m.seen[k] = v;

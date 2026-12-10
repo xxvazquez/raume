@@ -494,7 +494,7 @@ same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (**Recall target**, **Longest gap**, **Spread out reviews**, **Fit to my reviews**) and **Kana cards** (the same three), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (**Recall target**, **Longest gap**, **Spread out reviews**, **Fit to my reviews**) and **Kana cards** (the same three), **Palette** (the light mode's colours: Mist, Washi, Sakura, Matcha, Indigo or Sumi, each with its own right and wrong; the teal and apricot named here are Mist's), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
@@ -804,8 +804,8 @@ sheet over the screen I'm on. Cancel leaves the guest cards as they were.
   reached my account.
 - **Everything follows the account** — every review with its answer time,
   stats, streak, awards and settings, plus preferences (Type readings in kana, Time
-  per card, the Dashboard's tables, Options, a game's setup), the newer
-  change winning each one. Only the theme, the icon badge, recent searches
+  per card, the Dashboard's tables, Options, a game's setup, the palette), the newer
+  change winning each one. Only light / dark, the icon badge, recent searches
   and drafts stay on the device.
 - **Nothing is hard-deleted**, except my own words and tables.
 - **Updates itself** — coming back to the app picks up a new deploy and
