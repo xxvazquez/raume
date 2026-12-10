@@ -3764,21 +3764,24 @@ body.ja-voice-ready .jp-speak-btn {
      take the English line's height. Centred line boxes still leave Latin
      lowercase reading low beside kana (its x-height sits under the kana's
      middle), so the English text alone rises a tenth of an em.
-   Everything that can add height -- the romaji caption under the word, a
-   wrapped English line -- sits below that line and grows the row downward
-   without moving it. */
+   The romaji caption sits below that line and grows the row downward
+   without moving it. A meaning that wraps grows the row too: there the
+   Japanese cell (ring, word, speaker) and the row's icon centre on the
+   whole meaning, as an iOS row does -- left on its first line they sat
+   high, over an empty half-row. */
 .vocab:not(.vocab-sentences) {
   --row-top: calc(13px * var(--dt)); --l1: calc(28px * var(--dt)); --en-lh: calc(18px * var(--dt)); --row-bottom: 5px;
 }
 .vocab:not(.vocab-sentences) td {
   vertical-align: top; padding-top: var(--row-top); padding-bottom: var(--row-bottom);
 }
+.vocab:not(.vocab-sentences) td.jp { vertical-align: middle; }
 .vocab:not(.vocab-sentences) td:nth-child(2) {
   padding-top: calc(var(--row-top) + (var(--l1) - var(--en-lh)) / 2);
   padding-bottom: calc(var(--row-bottom) + (var(--l1) - var(--en-lh)) / 2);
 }
 .vocab:not(.vocab-sentences) .meaning-text { line-height: var(--en-lh); position: relative; top: -.1em; }
-.vocab:not(.vocab-sentences) .row-actions { height: var(--en-lh); }
+.vocab:not(.vocab-sentences) .row-actions { height: var(--en-lh); align-self: center; }
 .vocab:not(.vocab-sentences) .jp-line { align-items: flex-start; }
 .vocab:not(.vocab-sentences) .jpword { line-height: var(--l1); }
 .vocab:not(.vocab-sentences) .jpword::after { margin-top: -3px; }
@@ -4955,7 +4958,7 @@ button .particle[data-r], button .kr { cursor: inherit; }
 /* Each word row leads with a small ring of its state, the table ring at
    word size: a full teal ring with a dot known, half a teal ring
    learning, a broken honey ring tricky, the empty track new. Drawn on the
-   first cell (a conic fill cut to a ring by a mask, the dot an ::after),
+   first cell (a conic fill cut to a ring by a mask, the dot left in it),
    centred on the word's first line, in a fixed inset so every word starts
    at the same place. */
 /* The same ring, one rule: word rows (Learned's and Mastered's too), the
@@ -4977,13 +4980,15 @@ body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:
   body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) .vocab.vocab-sentences tbody tr[data-vocab-id] > td,
   body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) .vocab:not(.vocab-kanji) thead th:first-child { padding-left: 36px; }
   body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child { position: relative; }
-  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before,
-  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
-    content: ""; position: absolute; left: 14px; top: calc(var(--row-top) + (var(--l1) - 12px) / 2);
-    width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
+  /* No top: it starts where the cell's content does, so it moves with the
+     word when the cell centres on a wrapped meaning. */
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id]:not(.kanji-tile) > td:first-child::before {
+    content: ""; position: absolute; left: 14px; margin-top: calc((var(--l1) - 12px) / 2);
+    width: 12px; height: 12px;
   }
-  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::after {
-    left: 18px; width: 4px; height: 4px; margin-top: 4px; background: var(--right);
+  body:not(.no-progress-hl) :is(#vocabulary, #fcWordList) tbody tr[data-vocab-id].known-row:not(.kanji-tile) > td:first-child::before {
+    -webkit-mask: radial-gradient(farthest-side, #000 2px, transparent 2.5px, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, #000 2px, transparent 2.5px, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   }
 }
 

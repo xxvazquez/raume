@@ -707,7 +707,7 @@ and Help.
   (`--page-bg` under `--paper`), as on iOS.
 - **Word state rings** (`--ring-fill`): every word row leads with a 12px
   ring, the table ring at word size (a conic fill masked to a 2.5px ring on
-  `td:first-child::before`, 14px in, centred on the first line; the word
+  `td:first-child::before`, 14px in, centred on the word's first line; the word
   starts at 36px): a full `--right` ring with a 4px dot known
   (`tr.known-row`), half a teal ring learning (`tr.learning-row`, reviewed
   at least once), a broken `--fc-hard` honey ring tricky
@@ -1321,8 +1321,9 @@ and Help.
   `--l1` line box with the speaker exactly that tall, and the English (on
   its own `--en-lh`) is pushed down by half the difference so its first
   line (with its note) and the row icons centre on the same line. The romaji
-  caption and a wrapped English line sit *below* that line and grow
-  the row downward without moving it. Checked by measuring every row
+  caption sits *below* that line and grows the row downward without moving
+  it. When the English wraps, the Japanese cell (ring, word, speaker) and the
+  ⓘ centre on the whole meaning, as an iOS row does. Checked by measuring every row
   (speaker, word and English first-line centres within 0.5px) at 375 /
   760 / 1200px, romaji shown and not.
 - **The Customise page** is iOS Settings: one white card of three › rows
