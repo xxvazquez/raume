@@ -1667,9 +1667,10 @@ separated by inset hairlines (`--row-line`). The five sub-tabs are the shared se
 control (see "Controls library"), full width on a phone. The dashboard has to
 be scannable at a glance, so it holds only My learning (`.fc-home`, below),
 then — only when they have something — Missed today and Leeches
-(`.fc-dash-today`). **Stats** is a plain tint word with the chart glyph in
-the My learning header (`.fc-home-stats`, a `.fc-titlebar-btn` with a 44pt
-hit area), before the tables filter, so it's on screen as soon as the
+(`.fc-dash-today`). **Stats** is a plain tint word in
+the My learning header (`.done-btn.fc-plain`, the one look of Stats, How to
+play and Print wherever they stand: 500 `--fs-small`, 44pt), before the
+tables filter, so it's on screen as soon as the
 Dashboard opens; the cards don't open it. Everything else lives on the pushed **Stats**
 screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
 Puzzles / Games **See stats** push one level deeper, their **‹** reading
@@ -1844,7 +1845,7 @@ each style a tiled row as in Settings: a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
 no two styles in a tab share one; then the chosen style's own card of
 pop-up rows under its name, and one row: **Start** (the primary button)
-with **How to play** and **Stats** as tint words beside it (`.done-btn`, in
+with **How to play** and **Stats** as tint words beside it (`.done-btn.fc-plain`, in
 the one weight and size of a word beside a screen's action, 44pt tall, closer than a bar's so Resume's row fits 375px); a game left part-way turns **Start** into
 **Resume**, the quiet **New game** beside it and one grey line under them
 ("Unfinished game from 19:43 · 3 of 5 right so far");

@@ -118,7 +118,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       });
     }
   }
-  var STATS_GLYPH = '<path d="M4 15V10M9 15V4M14 15V7.5"/>';
   // The Dashboard is My learning: the chosen tables in words (Learned,
   // Mastered, Still to learn), Today's practice and Continue, the streak
   // beside the words practised each day, the last 30 days -- then only what
@@ -142,7 +141,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-home-head"><div class="fc-home-titles"><h2 class="fc-home-title">My learning</h2>' +
       '<p class="fc-home-sub">' + esc(scopeLineText(scope)) + "</p></div>" +
       // Stats sits in the header, on screen as soon as the Dashboard opens.
-      '<button type="button" class="fc-titlebar-btn fc-home-stats" id="fcDashStats">' + glyphHtml(STATS_GLYPH, 16) + "Stats</button>" +
+      '<button type="button" class="done-btn fc-plain" id="fcDashStats">Stats</button>' +
       // Nothing to choose between with one table and one level.
       (tables > 1 || levels > 1 ? scopeButtonHtml(scope) : "") + "</div>" +
       '<div class="fc-home-words">' +

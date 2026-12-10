@@ -4567,8 +4567,8 @@ async function main() {
       return !!home && home.querySelector(".fc-home-title").textContent === "My learning"
         && !!home.querySelector(".fc-home-today") && !!home.querySelector(".fc-home-split .fc-home-streak") && !!home.querySelector(".fc-home-split .fc-home-chart")
         && !!home.querySelector(".fc-home-month") && !!btn
-        && btn.closest(".fc-home-head") === home.querySelector(".fc-home-head") && btn.classList.contains("fc-titlebar-btn")
-        && btn.textContent.trim() === "Stats" && !!btn.querySelector("svg") && !dashPanel.querySelector(".fc-dash-links, .set-row-tiled")
+        && btn.closest(".fc-home-head") === home.querySelector(".fc-home-head") && btn.classList.contains("fc-plain")
+        && btn.textContent.trim() === "Stats" && !btn.querySelector("svg") && !dashPanel.querySelector(".fc-dash-links, .set-row-tiled")
         && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview, .fc-rings") && !/Details/.test(dash);
     })());
     check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));

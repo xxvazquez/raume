@@ -1770,8 +1770,8 @@ body.icon-picker-open { overflow: hidden; }
 .notes-toolbar > .notes-add { flex: none; }
 .notes-toolbar > .jr-menu { flex: none; }
 @media (max-width: 640px) { .notes-toolbar > .notes-list-find { order: 1; flex-basis: 100%; } }
-.notes-add, .fc-home-stats { display: inline-flex; align-items: center; gap: 4px; }
-.notes-add svg, .fc-home-stats svg { display: block; }
+.notes-add { display: inline-flex; align-items: center; gap: 4px; }
+.notes-add svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
 /* The reader's bar, as Notes': ‹ Notes leading; Quiz (a plain tinted word,
    on a soft capsule of the tint while it's on), the search glyph and ⋯
@@ -6826,8 +6826,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   min-height: 44px; padding: 0 16px; background: transparent; box-shadow: none;
 }
 /* Every such word, games' and Sign in's alike: one quiet size and weight
-   under the action, so it never reads as a second button beside it. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write, .fc-auth-link, .fc-gs-go > .done-btn {
+   under the action, so it never reads as a second button beside it. Stats,
+   How to play and Print, wherever they stand, are .fc-plain. */
+.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write, .fc-auth-link, .done-btn.fc-plain {
   color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
 }
 @media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write):hover { background: transparent; text-decoration: underline; } }
@@ -7436,7 +7437,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 .fc-home .fc-viz-card { min-width: 0; }
 .fc-home .fc-viz-card:not(.fc-viz-wide) { grid-column: auto; }
 .fc-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fc-home-head > .fc-home-stats { margin-left: auto; flex: none; }
+.fc-home-head > .fc-plain { margin-left: auto; }
 .fc-home-titles { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
 .cv-table-btn.fc-home-tables { width: auto; max-width: 52%; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
@@ -8148,7 +8149,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
 /* Its words sit closer than a bar's, so Resume, New game, How to play and
    Stats share one line at 375px. */
 .fc-gs-go > .fc-gs-start { margin-right: 6px; }
-.fc-gs-go > .done-btn { padding: 0 6px; }
+.done-btn.fc-plain { flex: none; padding: 0 6px; }
 /* A kept game (crosswords.js savedGame): Resume, New game beside it, and
    one grey line under them saying how far it got. */
 .fc-gs-go:has(+ .fc-gs-saved) { margin-bottom: 6px; }

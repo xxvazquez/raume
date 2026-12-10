@@ -3541,10 +3541,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
       '<div class="fc-gs-go">' + (saved
         ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart" data-resume aria-describedby="fcGsSaved">Resume</button>' +
-          '<button type="button" class="done-btn fc-gs-new" id="fcGsNew"' + (short ? " disabled" : "") + ">New game</button>"
+          '<button type="button" class="done-btn fc-plain" id="fcGsNew"' + (short ? " disabled" : "") + ">New game</button>"
         : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button>") +
-      '<button type="button" class="done-btn" id="fcGsHowto" aria-haspopup="dialog">How to play</button>' +
-      '<button type="button" class="done-btn" id="fcGsStats">Stats</button></div>' +
+      '<button type="button" class="done-btn fc-plain" id="fcGsHowto" aria-haspopup="dialog">How to play</button>' +
+      '<button type="button" class="done-btn fc-plain" id="fcGsStats">Stats</button></div>' +
       (saved ? '<p class="set-foot fc-gs-saved" id="fcGsSaved">' + esc(savedLine(saved)) + "</p>" : "") +
       "</div></div>";
   }
