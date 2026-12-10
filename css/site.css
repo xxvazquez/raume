@@ -2414,11 +2414,12 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
 .rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #fff; }
 
-/* Writing: the note's title becomes the first field, and the page's own
-   chrome steps out (the tab bar too -- the keyboard bar takes its place). */
+/* Writing: the note's title becomes the first field. On a phone the tab
+   bar steps out, the keyboard bar in its place; wider, the sidebar or top
+   tabs stay, so Edit and Done never move the page sideways. */
 .notes-writing :is(.notes-titlebar, .notes-reader-date, .notes-findbar, #notesFindNone) { display: none; }
-body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
 @media (max-width: 640px) {
+  body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   body:has(#notesPage:not([hidden]) .rw-editor) { padding-bottom: 96px; }
   body:has(#notesPage:not([hidden]) .rw-editor)::after { display: none; }
 }
@@ -2446,11 +2447,12 @@ body:has(#notesPage:not([hidden]) .rw-editor) .site-nav { display: none; }
   box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow);
 }
 @media (min-width: 768px) { .rw-bar-row { justify-content: flex-start; } .rw-bar-kbd { margin-left: auto; } }
-/* Writing keeps Cancel and Done in reach: the back row pins at the top as
-   it does on a phone, the bar right under it. Hide keyboard only where
-   there is an on-screen keyboard to hide. */
+/* Edit, Cancel and Done stay in reach: a note's back row pins at the top
+   as it does on a phone, reading or writing, the bar right under it. Hide
+   keyboard only where there is an on-screen keyboard to hide. */
 @media (min-width: 641px) {
-  .notes-writing .notes-nav { position: sticky; top: var(--nav-h); z-index: 56; background: var(--page-bg); }
+  .notes-nav { position: sticky; top: var(--nav-h); z-index: 47; background: var(--page-bg); }
+  .notes-writing .notes-nav { z-index: 56; }
 }
 @media (min-width: 768px) { .notes-writing .rw-bar { top: calc(var(--nav-h) + 44px); } }
 @media (hover: hover) and (pointer: fine) { .rw-bar .rw-bar-kbd { display: none; } }
@@ -8144,13 +8146,10 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   .site-nav-link.active::before { color: var(--tint); }
   .site-nav-link::after { content: none; }
   .app-frame > .app { grid-row: 1; grid-column: 2; }
-  /* A study session, a puzzle or the note editor is a focus mode: the
-     sidebar steps out and the page takes the whole window. */
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame,
-  body:has(#notesPage:not([hidden]) .rw-editor) .app-frame { grid-template-columns: minmax(0, 1fr); }
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame > .app,
-  body:has(#notesPage:not([hidden]) .rw-editor) .app-frame > .app { grid-column: 1; }
-  body:has(#notesPage:not([hidden]) .rw-editor) .masthead { display: none; }
+  /* A study session or a puzzle is a focus mode: the sidebar steps out and
+     the page takes the whole window. */
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame { grid-template-columns: minmax(0, 1fr); }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame > .app { grid-column: 1; }
   /* The sidebar toggle: one glyph, at the sidebar's top trailing corner
      beside the logo, and -- with the sidebar hidden -- at the window's
      top-leading corner, in the ground beside the page's first row (the
@@ -8169,8 +8168,7 @@ Today's practice, the streak beside the week's bars, and the last 30 days. */
   :root[data-sidebar="hidden"] .app-frame { grid-template-columns: minmax(0, 1fr); }
   :root[data-sidebar="hidden"] .app-frame > .app { grid-column: 1; }
   :root[data-sidebar="hidden"] .masthead, :root[data-sidebar="hidden"] .site-nav { display: none; }
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .sidebar-toggle,
-  body:has(#notesPage:not([hidden]) .rw-editor) .sidebar-toggle { display: none; }
+  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .sidebar-toggle { display: none; }
 }
 /* An iPhone on its side (a window under 500px tall): the top bar and tabs
    scroll away with the page instead of pinning -- pinned, they and the

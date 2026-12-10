@@ -1687,9 +1687,37 @@ window.RaumeStudy.notes = (function () {
     });
   }
   var writeNext = null; // the note to open straight into the editor
+  // Edit and Done keep my place: the first line in view under the pinned
+  // rows, found again by its order in the note (reading and writing draw
+  // the same lines) and scrolled back to the same height. At the top there's
+  // nothing to keep.
+  var PLACES = "p, h1, h2, h3, li, pre, tr, .rw-tg-h";
+  var keptPlace = null; // the place to put back once the note is drawn again
+  function placeNow(root) {
+    if (!root || !((window.scrollY || 0) > 0)) return null;
+    var pinned = Math.max.apply(null, Array.prototype.map.call(hostEl.querySelectorAll(".notes-nav, .rw-bar"), function (el) {
+      var r = el.getBoundingClientRect();
+      return r.top < window.innerHeight / 2 ? r.bottom : 0;
+    }).concat([0]));
+    // Reading, the room the formatting bar is about to take too.
+    if (!hostEl.querySelector(".rw-bar")) pinned += 60;
+    var els = root.querySelectorAll(PLACES);
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.height && r.top >= pinned) return { at: i, top: r.top };
+    }
+    return null;
+  }
+  function keepPlace(root, place) {
+    var el = place && root && root.querySelectorAll(PLACES)[place.at];
+    if (!el) return null;
+    window.scrollBy({ top: el.getBoundingClientRect().top - place.top, behavior: "instant" });
+    return el;
+  }
   function startWriting(note, rec) {
     var status = hostEl.querySelector(".rw-read, #notesReaderStatus");
     if (!status || !writer) return;
+    var place = placeNow(hostEl.querySelector(".rw-read"));
     writing = note;
     hostEl.classList.add("notes-writing");
     hostEl.querySelectorAll("#notesEdit, #notesFindBtn, .notes-menu").forEach(function (el) { el.hidden = true; });
@@ -1704,10 +1732,13 @@ window.RaumeStudy.notes = (function () {
       ask: fieldSheet,
       say: function (text) { say(text); }
     });
+    var line = keepPlace(box.querySelector(".rw-edit"), place);
+    if (line) writer.caretAt(line);
   }
   function finishWriting() {
     if (!writing) return Promise.resolve();
     writing = null;
+    keptPlace = placeNow(hostEl && hostEl.querySelector(".rw-edit"));
     return writer.close(true).then(function () {
       if (hostEl) hostEl.classList.remove("notes-writing");
       rerender();
@@ -2146,6 +2177,8 @@ window.RaumeStudy.notes = (function () {
         if (writeNext === want) { writeNext = null; startWriting(note, rec); return; }
         writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)); } });
         linkWords(hostEl.querySelector(".rw-read"));
+        keepPlace(hostEl.querySelector(".rw-read"), keptPlace);
+        keptPlace = null;
         return;
       }
       if (isKitOriginal(doc)) fromKit(doc);
@@ -2187,6 +2220,7 @@ window.RaumeStudy.notes = (function () {
     var wasNote = openId;
     if (writing) { writing = null; host.classList.remove("notes-writing"); writer.close(true); }
     openId = opts.noteId || null;
+    if (!opts.keepScroll) keptPlace = null;
     // #notes/journal and #notes/journal-<day>: the Journal draws the page.
     var jday = journalDay(openId), journal = window.RaumeStudy.journal;
     if (jday != null && journal) {

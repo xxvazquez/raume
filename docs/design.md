@@ -1380,13 +1380,15 @@ and Help.
   quotes a 3px grey rule,
   to-dos a 20px ring filled with the section tint (✓ cut from paper),
   highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
-  deepened toward ink (plain in dark). Writing is a focus mode: the tab
-  bar steps out and the title becomes the first field (22px, grey
+  deepened toward ink (plain in dark). Writing keeps the page where it
+  was: the sidebar (or top tabs) stays, only a phone's tab bar steps out for
+  the keyboard bar, and Edit and Done keep the line I was on at the same
+  height. The title becomes the first field (22px, grey
   placeholder). One glass bar bar of 44pt glyphs (+, Aa, to-do,
   picture, undo, redo, hide keyboard -- only where an on-screen keyboard
   can show) rides the keyboard on a phone and sits under the back row on
-  iPad and desktop, the back row with Done pinned above it while writing,
-  so Done is always in reach; + and Aa open a white menu card from it
+  iPad and desktop. The back row stays pinned, reading or writing, so Edit
+  and Done are always in reach; + and Aa open a white menu card from it
   (blocks as 44pt rows with a 30px grey glyph tile; Aa a segmented row of
   B / I / U / S / code / link with the iOS thumb, then highlight and text
   swatches). "/" opens the same block list, filtered as I type (only

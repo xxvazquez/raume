@@ -276,11 +276,13 @@ or on the public site). Needs an account.
 - Pictures (Photos, Files or pasted) are shrunk on the device; tapping one
   chooses **Rounded** or **Square** corners, or deletes it.
 - **Tables** start with a header row. Tab or Return moves to the next cell
-  (past the last, a new row); Shift-Return breaks a line in a cell; **⋯** adds
-  or deletes a row, a column or the table. A table copied from a note, a web
-  page, Numbers or a spreadsheet pastes as a table.
-- It saves as I write; **Done** closes it, **Edit** reopens it. Offline,
-  changes wait on the device.
+  (past the last, a new row); Shift-Return breaks a line in a cell; Backspace
+  in an empty row deletes it; **⋯** adds or deletes a row, a column or the
+  table. A table copied from a note, a web page, Numbers or a spreadsheet
+  pastes as a table.
+- It saves as I write; **Done** closes it, **Edit** reopens it, both always
+  in reach at the top and keeping my place in the note. Offline, changes wait
+  on the device.
 - Reading it adds furigana on words raume knows and a speaker on each
   Japanese line; to-dos tick, toggles open and wide tables scroll sideways.
 - Each part (a large heading) reads as its own card. A Japanese | English

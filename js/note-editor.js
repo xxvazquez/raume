@@ -766,7 +766,7 @@ window.RaumeStudy.noteEditor = (function () {
       if (e.key === "Enter") { e.preventDefault(); cmd("insertLineBreak"); changed(); return; }
       if (e.key === "Backspace" || e.key === "Delete") {
         var rc = liveRange();
-        if (rc && rc.collapsed && !cell.textContent) { e.preventDefault(); return; }
+        if (rc && rc.collapsed && !cell.textContent) { e.preventDefault(); dropEmptyRow(cell, e.key === "Backspace"); return; }
       }
     }
     var mod = e.metaKey || e.ctrlKey;
@@ -871,6 +871,10 @@ window.RaumeStudy.noteEditor = (function () {
       var prev = bl.previousElementSibling;
       if (!solid(prev) || !atStart(r, bl)) return false;
       if (prev.classList.contains("rw-tbl")) {
+        // An empty last row reads as a stray line under the table: it goes
+        // first, the caret staying on its line.
+        var rows = prev.querySelector("table").tBodies[0].rows, lastRow = rows[rows.length - 1];
+        if (rows.length > 1 && rowEmpty(lastRow)) { lastRow.remove(); putCaret(bl); return true; }
         // Into the table's last cell: a table always has a line after it,
         // so an empty one goes only when something else follows.
         if (!bl.textContent && !bl.querySelector("img") && bl.nextElementSibling) bl.remove();
@@ -1245,6 +1249,22 @@ window.RaumeStudy.noteEditor = (function () {
     changed();
     return tr;
   }
+  function rowEmpty(row) { return !row.textContent.trim(); }
+  // Backspace or Delete in a row with nothing in it takes the row out, and
+  // in a table with nothing in it the table; a header, or the only row
+  // under one, stays.
+  function dropEmptyRow(cell, back) {
+    var row = cell.parentElement, table = row.closest("table");
+    if (!table.textContent.trim()) { ed.tblCell = cell; tableAction("deltable"); return; }
+    if (!rowEmpty(row) || row.parentElement.localName === "thead" || table.tBodies[0].rows.length < 2) return;
+    var above = table.rows[row.rowIndex - 1], below = table.rows[row.rowIndex + 1];
+    row.remove();
+    if (back || !below) putCaret(above.cells[above.cells.length - 1], true);
+    else putCaret(below.cells[0]);
+    changed();
+    tableTools();
+    blockTools();
+  }
   var tblSheet = null;
   function tableTools() {
     if (!ed) return;
@@ -1560,6 +1580,7 @@ window.RaumeStudy.noteEditor = (function () {
     showWritten: showWritten,
     fileHtml: fileHtml,
     cleanHtml: function (html) { return clean(html).innerHTML; },
+    caretAt: function (el) { if (ed) putCaret(firstLine(el)); },
     __testHooks: { clean: function (html) { return clean(html).innerHTML; }, serialize: serialize, fromClipboard: fromClipboard,
       setBlock: setBlock, tableAction: tableAction, tableTools: tableTools, cellStep: cellStep, putCaret: putCaret, record: record, blockTools: blockTools }
   };

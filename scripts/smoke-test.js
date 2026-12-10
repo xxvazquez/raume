@@ -3333,6 +3333,22 @@ async function main() {
     check("...⌘Z brings the table back (the editor's own undo, which Safari allows)", !!ted.querySelector(".rw-tbl > table"));
     key("z", { metaKey: true, shiftKey: true });
     check("...and ⇧⌘Z takes it away again", !ted.querySelector("table"));
+    const rowsOf = r => '<div class="rw-tbl"><table><thead><tr><th>a</th><th>b</th></tr></thead><tbody>' + r + "</tbody></table></div><p><br></p>";
+    const noRow = "<tr><td><br></td><td><br></td></tr>";
+    ted.innerHTML = rowsOf("<tr><td>x</td><td>y</td></tr>" + noRow + noRow);
+    ne.__testHooks.record();
+    ne.__testHooks.putCaret(ted.querySelector("tr:last-child td"));
+    key("Backspace");
+    check("...Backspace in an empty row takes the row out, the caret in the row above", ted.querySelectorAll("tbody tr").length === 2
+      && ted.querySelectorAll("tbody tr")[1].contains(window.getSelection().getRangeAt(0).startContainer));
+    ne.__testHooks.putCaret(ted.lastElementChild);
+    key("Backspace");
+    check("...and from the line under the table, an empty last row", ted.querySelectorAll("tbody tr").length === 1 && /y/.test(ted.textContent) && ted.lastElementChild.localName === "p");
+    ted.innerHTML = rowsOf(noRow);
+    ne.__testHooks.record();
+    ne.__testHooks.putCaret(ted.querySelector("td"));
+    key("Backspace");
+    check("...but the only row under a header stays", ted.querySelectorAll("tbody tr").length === 1);
     ted.innerHTML = "<p>a</p><hr><p>b</p>";
     ne.__testHooks.record();
     ne.__testHooks.putCaret(ted.children[2]);
