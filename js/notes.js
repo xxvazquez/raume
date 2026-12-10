@@ -1996,7 +1996,7 @@ window.RaumeStudy.notes = (function () {
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
   }
-  // The list's one toolbar row: Lessons | Journal · Search all notes and
+  // The list's one toolbar row: Lessons | Journal · Search and
   // Filter by mark (the shared Filter, as on a Vocabulary table's screen)
   // · + Add. On a phone the search and Filter drop to a row of their own.
   function toolbarHtml(parts) {
@@ -2035,7 +2035,7 @@ window.RaumeStudy.notes = (function () {
         }).join("") + "</div></div>"
       : "";
     var searchHtml = '<label class="search-box notes-search' + (listQuery ? " has-value" : "") + '">' + SEARCH_ICON +
-      '<input type="search" id="notesSearch" placeholder="Search all notes" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
+      '<input type="search" id="notesSearch" placeholder="Search" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
       '<button type="button" class="clear-search" data-clear="notesSearch" aria-label="Clear search">×</button></label>';
     head += toolbarHtml(['<div class="find-bar notes-list-find">' + searchHtml + filterHtml + "</div>", addBtnHtml()]) + flashHtml();
     // A filter with nothing in it keeps the toolbar in place; only the
@@ -2161,7 +2161,7 @@ window.RaumeStudy.notes = (function () {
       flashHtml() +
       // Search this note: dropped in under the bar by its glyph, Done puts it away.
       '<div class="notes-findbar" hidden><label class="search-box notes-find">' + SEARCH_ICON +
-      '<input type="search" id="notesFind" placeholder="Search this note" aria-label="Search this note" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
+      '<input type="search" id="notesFind" placeholder="Search" aria-label="Search this note" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
       '<button type="button" class="clear-search" data-clear="notesFind" aria-label="Clear search">×</button></label>' +
       '<button type="button" class="done-btn notes-find-done" id="notesFindDone">Done</button></div>' +
       '<p class="notes-filter-empty" id="notesFindNone" hidden>Nothing in this note matches.</p>' +

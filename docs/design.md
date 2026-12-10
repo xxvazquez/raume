@@ -683,9 +683,10 @@ and Help.
   very soft lift (`--control-lift`), styled exactly like the Tables | Options
   rounded rectangle beside it — never grey, never translucent glass (glass read grey
   over the grey ground). Every search shares it: the reference bar's, Notes'
-  and a note's own Search this note. Segmented controls: UIKit's grey track (`--seg-track`)
+  and a note's own. Segmented controls: UIKit's grey track (`--seg-track`)
   with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13.5px everywhere, just under the 14px
-  rows it searches; the placeholder ends in "…" when the field is narrow. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
+  rows it searches; the placeholder is always just "Search", since the screen
+  already says what's searched. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
   a glass menu exactly the field's width (the whole bar's on a phone, where the
   field is narrow), a 13px grey "Recent" header with a plain tinted **Clear**,
   then 44px rows — faint magnifier, the query, a 44pt **×** — on inset
@@ -780,12 +781,13 @@ and Help.
   bare filter glyph, and never a second look for a filter.
 - **A Vocabulary table is its own screen** (`body.table-screen`,
   interactions.js `openTableScreen`): tapping a table's row pushes `#table-N`
-  and only that table shows, under one toolbar row: "‹ Vocabulary", the
-  name (`--fs-card-heading`, 600) with a grey line beside it saying what
-  shows ("18 words · all new", "New · 12 words", "3 found"), then
-  **Search this table** -- the reference search's white field in the
-  row's free width (140-320px; the name keeps its width first, the grey
-  line gives way), its own full-width row under the title on a phone --
+  and only that table shows, under one toolbar row: "‹" alone (the name
+  needs the room, as iOS drops a long back title), the name
+  (`--fs-card-heading`, 600) over a grey line saying what shows ("18 words
+  · all new", "New · 12 words", "3 found"), as iOS's navigation subtitle,
+  then **Search** -- the reference search's white field in the row's free
+  width (up to 400px with Filter; the name keeps its width first), its
+  own full-width row under the title on a phone --
   with **Filter** beside it (raume's one filter control, below), then
   trailing the table's ⋯ and **Study** -- the toolbar's glyphs in the
   tint. Filter opens All / New / Tricky with their counts and one tick,
@@ -805,9 +807,7 @@ and Help.
   white card on the ground; Japanese steps up to 17px, English to 14px.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
-  list. On a phone the row pins in the top bar on glass, "‹" alone (the
-  name needs the room, as iOS drops a long back title) and the count
-  under the name, as iOS's navigation subtitle. Search, Expand all and Kanji tables still open tables in place, in
+  list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables still open tables in place, in
   their category's card.
 - **Help** is one screen for all of raume, as Apple's own guides are: the
   search field (the `.search-box` look), then How do I… and the five topics and Report a
@@ -1441,7 +1441,7 @@ and Help.
   like Help: a month list header over a white card of 44px rows (indigo
   document tile — or the note's mark: a wave on blue for my class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
-  first, under one toolbar row: **Lessons | Journal** · Search all notes
+  first, under one toolbar row: **Lessons | Journal** · Search
   with **Filter** beside it (flexing) · **Add** -- on a phone the search
   and Filter drop to their own row under the rest. **Add** is the standard toolbar word
   (`.fc-titlebar-btn`) with a plus, opening an iOS action sheet — "Where are they from?":

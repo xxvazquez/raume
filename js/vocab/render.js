@@ -1389,7 +1389,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<div class="section-head">' +
       // A Vocabulary table's own screen leads with its way back
       // (interactions.js openTableScreen); hidden in the list.
-      (controls.addTable && o.section === 'vocabulary' ? '<button type="button" class="fc-back tscreen-back">' + BACK_ICON + '<span class="tscreen-back-label">Vocabulary</span></button>' : '') +
+      (controls.addTable && o.section === 'vocabulary' ? '<button type="button" class="fc-back tscreen-back" aria-label="Vocabulary">' + BACK_ICON + '</button>' : '') +
       // Decorative only -- not a control. Changing it lives in the table's
       // "Table options" menu (the Choose icon… item above) instead of an
       // always-visible button here, so it doesn't leak an editing action

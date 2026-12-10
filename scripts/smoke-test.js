@@ -1907,7 +1907,7 @@ async function main() {
       && window.getComputedStyle(s.querySelector(".tscreen-filter")).display !== "none"
       && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
-  check("its title isn't a tap target there, so nothing covers ‹ Vocabulary", allCssRules.some(r =>
+  check("its title isn't a tap target there, so nothing covers ‹", allCssRules.some(r =>
     r.selectorText === "body.table-screen #vocabulary .table-section.screen-open .section-toggle::after" && r.style.content === "none"));
   check("its New filter hides known rows, and All brings them back", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');

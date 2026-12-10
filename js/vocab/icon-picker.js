@@ -43,7 +43,7 @@ window.RaumeStudy.iconPicker = (function () {
       '<div class="icon-picker-scrim" data-close></div>' +
       '<div class="icon-picker" role="dialog" aria-modal="true" aria-label="Choose an icon">' +
         '<div class="icon-picker-head">' +
-          '<input type="search" class="icon-picker-search" placeholder="Search icons" aria-label="Search icons" autocomplete="off">' +
+          '<input type="search" class="icon-picker-search" placeholder="Search" aria-label="Search icons" autocomplete="off">' +
           '<button type="button" class="icon-picker-close" data-close aria-label="Close">' + CLOSE + "</button>" +
         "</div>" +
         '<div class="icon-picker-colors" hidden></div>' +

@@ -519,7 +519,7 @@ window.RaumeStudy.customize = (function () {
       '<div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
       '<h2 class="tpick-title" id="tpickTitle">' + (kind === "import" ? "Import into" : "Add to") + "</h2><span></span></div>" +
       '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
-      '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>' +
+      '<input type="search" class="tpick-search" placeholder="Search" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>' +
       '<div class="tpick-body">' + pickerBodyHtml("", selected) + "</div></div>" });
     var root = s.host, close = s.close;
     var body = root.querySelector(".tpick-body");
@@ -611,7 +611,7 @@ window.RaumeStudy.customize = (function () {
       '<h2 class="tpick-title" id="tpickTitle">' + esc(opts.title || "Tables") + "</h2>" +
       '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
       '<label class="tpick-search-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
-      '<input type="search" class="tpick-search" placeholder="Search tables" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>' +
+      '<input type="search" class="tpick-search" placeholder="Search" aria-label="Search tables" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>' +
       '<div class="tpick-body">' + bodyHtml("") + "</div></div>" });
     var root = s.host, close = s.close;
     var body = root.querySelector(".tpick-body");

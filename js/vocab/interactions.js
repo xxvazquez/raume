@@ -453,7 +453,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
 
   // A Vocabulary table is its own pushed screen (#table-N): only that table
-  // shows, under "‹ Vocabulary" and its ⋯, with a progress bar once anything
+  // shows, under its ‹ and ⋯, with a progress bar once anything
   // is studied, then the All / New / Tricky filter (each with its count) and
   // Study over its rows. The search bar and account button step out. The list
   // of tables stays a list -- nothing unfolds inside it. Kanji tables are
@@ -627,7 +627,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       bar.className = 'find-bar tscreen-find';
       const find = document.createElement('label');
       find.className = 'search-box tscreen-search';
-      find.innerHTML = SEARCH_GLYPH + '<input type="search" placeholder="Search this table" aria-label="Search this table" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
+      find.innerHTML = SEARCH_GLYPH + '<input type="search" placeholder="Search" aria-label="Search this table" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
         '<button type="button" class="clear-search tscreen-search-clear" aria-label="Clear search">×</button>';
       bar.appendChild(find);
       const filter = head.querySelector(':scope > .controls > .tscreen-filter');
@@ -1627,9 +1627,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     noteOrigin = origin;
     let back = document.getElementById('noteBack');
     if (screenSection) {
-      // A table's screen has its own back; it reads "Notes" while it leads there.
-      const sb = screenSection.querySelector('.tscreen-back-label');
-      if (sb) sb.textContent = origin ? 'Notes' : 'Vocabulary';
+      // A table's screen has its own back; it's named Notes while it leads there.
+      const sb = screenSection.querySelector('.tscreen-back');
+      if (sb) sb.setAttribute('aria-label', origin ? 'Notes' : 'Vocabulary');
       if (back) back.hidden = true;
       return;
     }

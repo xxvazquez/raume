@@ -1428,10 +1428,9 @@ main.app:focus { outline: none; }
   border-image: linear-gradient(to right, transparent 16px, var(--row-line) 16px) 1;
 }
 /* A Vocabulary table's own screen (interactions.js openTableScreen): the
-   list steps out and only the table shows, under one toolbar row --
-   "‹ Vocabulary" · the name with a grey "18 words · all new" beside it
-   (under it on a phone, as iOS's navigation subtitle) · the All / New /
-   Tricky filter menu (Mail, Photos) · ⋯ · Study. A thin progress bar
+   list steps out and only the table shows, under one toolbar row -- ‹
+   alone · the name over a grey "18 words · all new", as iOS's navigation
+   subtitle · Search with Filter beside it · ⋯ · Study. A thin progress bar
    under the row once anything is studied, then the rows as one white
    card. A pushed screen has one bar on top, so the search bar and the
    phone's account button step out. */
@@ -1444,8 +1443,8 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open.cat-folded { display: block; }
   body.table-screen #vocabulary .table-section.screen-open { background: none; padding: 0; box-shadow: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head {
-    position: static; display: grid; grid-template-columns: auto max-content minmax(0, max-content) minmax(140px, 1fr) auto;
-    align-items: center; column-gap: 12px; min-height: 44px;
+    position: static; display: grid; grid-template-columns: auto minmax(0, max-content) minmax(200px, 1fr) auto;
+    align-items: center; align-content: center; column-gap: 12px; row-gap: 0; min-height: 44px;
     margin: 0 0 10px; padding: 0; background: none; box-shadow: none;
   }
   body.table-screen #vocabulary .table-section.screen-open > .section-head::before,
@@ -1454,18 +1453,26 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .table-ring,
   body.table-screen #vocabulary .table-section.screen-open .section-toggle-icon { display: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back {
-    display: inline-flex; grid-area: 1 / 1; min-height: 44px; margin: 0 0 0 -5px;
+    display: inline-flex; grid-area: 1 / 1 / 3 / 2; min-height: 44px; margin: 0 0 0 -5px;
   }
-  /* The name keeps its width before the count and the search give way;
-     only a very long name of my own ends in "…". */
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; margin: 0; min-width: 0; max-width: 40vw; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 1 / 3; min-width: 0; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 5; align-items: center; }
+  /* The name keeps its width before the search gives way; only a very
+     long name of my own ends in "…". */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; margin: 0; min-width: 0; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 2 / 2; align-self: start; min-width: 0; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 4 / 3 / 5; align-items: center; }
+  /* "1 row hidden · Show all" drops under the buttons, level with the
+     word count, so the name and the search keep their width. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { position: relative; grid-row: 1 / 2; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
   /* Search this table and Filter: the reference bar's field and capsule in
      the row's free width, held to a field's length, as Notes' search sits
      in its row. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
-    display: flex; grid-area: 1 / 4; justify-self: end; width: 100%; max-width: 400px;
+    display: flex; grid-area: 1 / 3 / 3 / 4; justify-self: end; width: 100%; max-width: 400px;
+  }
+  /* ...level with the buttons while rows are hidden. */
+  @media (min-width: 641px) {
+    body.table-screen #vocabulary .table-section.screen-open > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) > .tscreen-find { grid-row: 1 / 2; }
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
@@ -8406,12 +8413,11 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
     min-height: 44px; margin-top: -16px;
   }
-  /* A table's screen keeps its one toolbar row in the bar: ‹ alone (the
-     name needs the room, as iOS drops a long back title), the name over
-     its word count, filter · ⋯ · Study -- on glass once rows pass under. */
+  /* A table's screen keeps its one toolbar row in the bar, on glass once
+     rows pass under. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
-    grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px;
     margin-top: -16px; padding: 4px 0;
   }
   body.table-screen #vocabulary .table-section.screen-open > .section-head::before {
@@ -8423,15 +8429,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     body.table-screen #vocabulary .table-section.screen-open > .section-head::before { background: var(--group-ground); }
   }
-  body.table-screen #vocabulary .tscreen-back-label { display: none; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back { grid-area: 1 / 1 / 3 / 2; padding-right: 6px; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; max-width: none; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { grid-area: 2 / 2; align-self: start; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back { padding-right: 6px; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 3 / 3 / 4; gap: 4px; }
-  /* "1 row hidden · Show all" drops under the buttons, level with the
-     word count, so the name keeps its width. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { grid-area: 1 / 3 / 2 / 4; align-self: end; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
   /* The search and Filter take their own row under the title, inside the
      glass bar. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
