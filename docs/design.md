@@ -816,7 +816,8 @@ and Help.
   (`--fs-card-heading`, 600) over a grey line saying what shows ("18 words
   · all new", "New · 12 words", "3 found"), as iOS's navigation subtitle,
   then **Search** -- the reference search's white field in the row's free
-  width (up to 400px with Filter; the name keeps its width first), its
+  width (up to 400px with Filter; the name keeps its width first, and the
+  grey line never sets it, so the field holds still as I type), its
   own full-width row under the title on a phone --
   with **Filter** beside it (raume's one filter control, below), then
   trailing the table's ⋯ and **Study** -- the toolbar's glyphs in the

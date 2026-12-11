@@ -1461,11 +1461,13 @@ main.app:focus { outline: none; }
   /* The name keeps its width before the search gives way; only a very
      long name of my own ends in "…". */
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; margin: 0; min-width: 0; }
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 2 / 2; align-self: start; min-width: 0; }
+  /* The line under the name changes as I type or filter, so it never sets
+     the column's width: the search would jump. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 2 / 2; align-self: start; width: 0; min-width: 100%; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 4 / 3 / 5; align-items: center; }
-  /* "1 row hidden · Show all" drops under the buttons, level with the
-     word count, so the name and the search keep their width. */
-  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { position: relative; grid-row: 1 / 2; }
+  /* "1 row hidden · Show all" drops under the buttons, so the name and the
+     search keep their width. */
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { position: relative; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
   /* Search this table and Filter: the reference bar's field and capsule in
      the row's free width, held to a field's length, as Notes' search sits
@@ -1473,9 +1475,12 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
     display: flex; grid-area: 1 / 3 / 3 / 4; justify-self: end; width: 100%; max-width: 400px;
   }
-  /* ...level with the buttons while rows are hidden. */
   @media (min-width: 641px) {
-    body.table-screen #vocabulary .table-section.screen-open > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) > .tscreen-find { grid-row: 1 / 2; }
+    /* Room for the longest line under a short name ("Lessons 1, 2 · New · 12 words"). */
+    body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { min-width: 190px; }
+    body.table-screen #vocabulary .table-section.screen-open > .section-head .section-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Room under the buttons for that line; the toolbar itself stays put. */
+    body.table-screen #vocabulary .table-section.screen-open > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) { padding-bottom: 12px; }
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
@@ -1759,9 +1764,6 @@ svg.si { stroke-width: 1.6; }
   overflow: hidden;
 }
 .icon-picker-head { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--row-line); }
-.icon-picker-search {
-  flex: 1 1 auto; min-width: 0;
-}
 .icon-picker-close {
   flex: 0 0 auto; appearance: none; border: 0; background: transparent;
   color: var(--faint); cursor: pointer; padding: 4px; border-radius: var(--radius-chip);
@@ -2828,9 +2830,9 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cv-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .cv-field > span { font-size: var(--fs-micro); color: var(--muted); }
 /* The other field: filled, on a white card, sheet or menu -- a form's
-   fields, the icon search, and (compact) the field inside a row: a
+   fields, and (compact) the field inside a row: a
    table's Name, a word search's reading, a word's edit, the Journal's. */
-.cv-field input, .cv-field select, .cv-import-text, .icon-picker-search,
+.cv-field input, .cv-field select, .cv-import-text,
 .cv-edit-input, .fc-ws-note, .jr-field {
   -webkit-appearance: none; appearance: none; border: 0; border-radius: var(--radius-field);
   background: var(--field-fill); color: var(--ink);
@@ -2842,7 +2844,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   display: block; margin-bottom: 10px; resize: vertical; min-height: 84px;
   font-family: var(--font-mono);
 }
-.cv-field input:focus, .cv-field select:focus, .cv-import-text:focus, .icon-picker-search:focus,
+.cv-field input:focus, .cv-field select:focus, .cv-import-text:focus,
 .cv-edit-input:focus, .fc-ws-note:focus, .jr-field:focus {
   outline: 2px solid var(--section); outline-offset: 1px;
 }
@@ -2896,11 +2898,13 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   min-height: 36px;
 }
 .tpick-search-glyph { display: flex; }
-.tpick-search {
+.tpick-search, .icon-picker-search {
   flex: 1 1 auto; min-width: 0; appearance: none; -webkit-appearance: none; border: 0; padding: 8px 0;
   background: transparent; color: var(--ink); font: 400 var(--fs-english)/1.2 var(--font-ui);
 }
-.tpick-search:focus { outline: none; }
+.tpick-search:focus, .icon-picker-search:focus { outline: none; }
+/* The icon picker's sheet is white: the same field, filled. */
+.tpick-search-field.icon-picker-field { flex: 1 1 auto; min-width: 0; margin: 0; background: var(--field-fill); box-shadow: none; }
 .tpick-body {
   flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));

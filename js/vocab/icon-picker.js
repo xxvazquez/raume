@@ -17,6 +17,7 @@ window.RaumeStudy.iconPicker = (function () {
   var icons = window.RaumeStudy.icons;
   var esc = window.RaumeStudy.shared.escapeHtml;
   var CLOSE = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+  var SEARCH_GLYPH = '<svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>';
   var MAX_UPLOAD_BYTES = 512 * 1024; // 512 KB source cap; downscaled to 64px anyway
 
   var host = null, onPick = null, opener = null, onColor = null;
@@ -43,7 +44,8 @@ window.RaumeStudy.iconPicker = (function () {
       '<div class="icon-picker-scrim" data-close></div>' +
       '<div class="icon-picker" role="dialog" aria-modal="true" aria-label="Choose an icon">' +
         '<div class="icon-picker-head">' +
-          '<input type="search" class="icon-picker-search" placeholder="Search" aria-label="Search icons" autocomplete="off">' +
+          '<label class="tpick-search-field icon-picker-field"><span class="tpick-search-glyph">' + SEARCH_GLYPH + "</span>" +
+          '<input type="search" class="icon-picker-search" placeholder="Search" aria-label="Search icons" autocomplete="off"></label>' +
           '<button type="button" class="icon-picker-close" data-close aria-label="Close">' + CLOSE + "</button>" +
         "</div>" +
         '<div class="icon-picker-colors" hidden></div>' +
