@@ -16,8 +16,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // .print-target and lets @media print hide the rest.
   //   scope: 'all' | 'section' | a table id
   function printScope(scope){
-    document.body.classList.add('print-only');
-    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target', 'print-whole'));
     let targets;
     if (scope === 'all') {
       targets = document.querySelectorAll('#vocabulary .table-section');
@@ -27,10 +25,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     } else {
       targets = document.querySelectorAll('.table-section[data-table="' + scope + '"]');
     }
-    if (!targets.length) {
-      document.body.classList.remove('print-only');
-      return;
-    }
+    if (!targets.length) return;
+    markForPrint(targets);
+    window.print();
+  }
+  function markForPrint(targets){
+    document.body.classList.add('print-only');
+    document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target', 'print-whole'));
     // A table never opened has no rows yet (render.js ensureRows).
     if (vocab.buildAllRows) vocab.buildAllRows(targets);
     // A table that fits on one A4 sheet prints whole (.print-whole); a longer
@@ -39,15 +40,26 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // carrying its stroke order and example word).
     targets.forEach(s=>{
       const t = s.querySelector('.vocab');
-      const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden):not(.level-out):not(.lesson-out):not(.tsearch-out)').length : 0;
+      const n = t ? t.querySelectorAll('tbody tr:not(.row-hidden):not(.level-out):not(.lesson-out):not(.tsearch-out):not(.search-hidden)').length : 0;
       const fits = !t ? true : t.classList.contains('vocab-sentences') ? n <= 5 : t.classList.contains('vocab-kanji') ? n <= 24 : n <= 14;
       s.classList.toggle('print-whole', fits);
       s.classList.add('print-target');
     });
-    window.print();
   }
+  // The browser's own Print (Cmd+P) prints what's on screen: the open table
+  // or tables, or a search's results, exactly as Print does. With every
+  // table closed it's the list of their names.
+  window.addEventListener('beforeprint',()=>{
+    const body = document.body, page = body.dataset.activePage;
+    if (body.classList.contains('print-only') || (page !== 'vocabulary' && page !== 'kanji')) return;
+    const shown = [...document.querySelectorAll('#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden)')];
+    const asList = !body.classList.contains('is-searching') && !body.classList.contains('table-screen');
+    const open = shown.filter(s=>!s.classList.contains('collapsed') && !(asList && s.classList.contains('cat-folded')));
+    if (open.length) markForPrint(open);
+    else if (asList) body.classList.add('print-list');
+  });
   window.addEventListener('afterprint',()=>{
-    document.body.classList.remove('print-only');
+    document.body.classList.remove('print-only', 'print-list');
     document.querySelectorAll('.table-section').forEach(s=>s.classList.remove('print-target', 'print-whole'));
   });
 

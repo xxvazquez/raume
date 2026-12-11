@@ -5299,6 +5299,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     margin: 0 !important; padding: 0 0 12px !important; background: none !important;
   }
   #vocabulary .table-section > .section-head::after { display: none !important; }
+  /* Nor the line an open table is framed by: the gap parts them on paper. */
+  #vocabulary .table-section > .section-head { box-shadow: none !important; }
   /* Always print light, whatever the on-screen theme. */
   :root, :root[data-theme="dark"] {
     --paper: #fff; --page-bg: #fff; --group-ground: #fff;
@@ -5460,6 +5462,35 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      caption line, not a floating popover, so a row pinned open
      (.jp-romaji-on) just prints in place as-is, and an un-clicked row's
      romaji correctly stays hidden. */
+
+  /* The list of tables, none open (Cmd+P): each category's name over its
+     tables' names, one line each, no sheet of its own for any of them. */
+  body.print-list #vocabulary .table-section {
+    margin: 0 !important; padding: 3px 0 !important; border-bottom: .75pt solid #c4c4c4 !important;
+    break-before: auto !important; page-break-before: auto !important; break-inside: avoid;
+  }
+  body.print-list #vocabulary .table-section > .section-head { padding: 0 !important; min-height: 0 !important; }
+  body.print-list #vocabulary .table-section .section-title { font-size: var(--fs-small); line-height: 18px; }
+  body.print-list #vocabulary .table-section .section-title-text { font-size: var(--fs-small); font-weight: 400; }
+  body.print-list #vocabulary .table-section .section-toggle { display: flex !important; align-items: center; min-height: 0; }
+  body.print-list #vocabulary .cat-heading:not(.page-hidden) {
+    display: block !important; max-width: none; margin: 14px 0 0 !important; padding: 0 0 4px !important;
+    background: none !important; box-shadow: none !important; break-after: avoid;
+  }
+  body.print-list .cat-heading :is(.cat-fold-icon, .cat-heading-count) { display: none !important; }
+  body.print-list .cat-heading .cat-fold { min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+
+  /* A search's results: no highlight (a fill is ink), and every word table
+     under its own labels, which close its frame at the top. */
+  .vocab .search-hit { padding: 0 !important; background: none !important; color: inherit !important; }
+  body.is-searching #vocabulary .vocab:not(.vocab-kanji, .vocab-sentences) thead { display: table-header-group !important; }
+  /* Searched or filtered, the first and last rows that show close the
+     frame, not the table's own first and last. */
+  .vocab:not(.vocab-kanji, .vocab-sentences) tbody tr:nth-last-child(1 of :not(.search-hidden, .tsearch-out, .lesson-out, .row-hidden)) td { border-bottom: .75pt solid #9e9e9e !important; }
+  .vocab:not(.vocab-kanji, .vocab-sentences) tbody tr:nth-last-child(1 of :not(.search-hidden, .tsearch-out, .lesson-out, .row-hidden)) td:first-child { border-bottom-left-radius: 10px; }
+  .vocab:not(.vocab-kanji, .vocab-sentences) tbody tr:nth-last-child(1 of :not(.search-hidden, .tsearch-out, .lesson-out, .row-hidden)) td:last-child { border-bottom-right-radius: 10px; }
+  .vocab.vocab-sentences tbody tr:nth-child(1 of :not(.search-hidden, .tsearch-out, .lesson-out, .row-hidden)) { border-top: .75pt solid #9e9e9e !important; border-top-left-radius: 10px; border-top-right-radius: 10px; }
+  .vocab.vocab-sentences tbody tr:nth-last-child(1 of :not(.search-hidden, .tsearch-out, .lesson-out, .row-hidden)) { border-bottom: .75pt solid #9e9e9e !important; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
 
   body.print-only .table-section:not(.print-target) { display: none !important; }
   /* One or many targets (a table, a whole section, the whole reference):

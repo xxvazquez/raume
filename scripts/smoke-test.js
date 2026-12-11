@@ -2437,6 +2437,26 @@ async function main() {
   check("\"Whole reference\" prints every table on the page", document.body.classList.contains("print-only") &&
     [...document.querySelectorAll('#vocabulary .table-section')].every(s => s.classList.contains("print-target")));
   window.dispatchEvent(new window.Event("afterprint"));
+  check("Cmd+P with every table closed prints the list of names; with one open, that table alone", (() => {
+    const before = () => window.dispatchEvent(new window.Event("beforeprint")), after = () => window.dispatchEvent(new window.Event("afterprint"));
+    const body = document.body, shown = [...document.querySelectorAll('.table-section[data-section="kanji"]')];
+    const was = shown.map(s => s.classList.contains("collapsed"));
+    // jsdom can't measure the stroke drawings a print builds: mark them built.
+    const stacks = [...document.querySelectorAll(".kanji-stack:not(.has-print-so)")];
+    stacks.forEach(s => s.classList.add("has-print-so"));
+    shown.forEach(s => s.classList.add("collapsed"));
+    before();
+    const list = body.classList.contains("print-list") && !body.classList.contains("print-only");
+    after();
+    shown[1].classList.remove("collapsed");
+    before();
+    const one = body.classList.contains("print-only") && !body.classList.contains("print-list")
+      && [...document.querySelectorAll(".print-target")].join() === [shown[1]].join() && shown[1].classList.contains("print-target");
+    after();
+    stacks.forEach(s => s.classList.remove("has-print-so"));
+    shown.forEach((s, i) => s.classList.toggle("collapsed", was[i]));
+    return list && one && !body.matches(".print-list, .print-only");
+  })());
   check("no checkbox table-selection UI came back", !document.querySelector(".print-all, .print-selected, .table-pick"));
 
   console.log("Customise page (tables, my words)");

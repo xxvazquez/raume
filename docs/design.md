@@ -2228,6 +2228,10 @@ table. Rows keep the screen's shared first line (the word and the English
 on one line, furigana or not) with a little more room above for the
 reading; the frame is drawn on the edge cells, so a table split across
 sheets closes at the foot of one and reopens under the repeated header.
+The browser's own Print (Cmd+P) takes the same rules (`beforeprint`): the
+open tables or a search's results as the targets, with no highlight; with
+every table closed, `body.print-list` prints their names, a 13px line each
+under its category.
 Only a table that fits one sheet is kept whole; a longer one starts where
 the last ended, and a table's name keeps its first rows with it. A sentence
 table frames each stacked row down both sides, a light rule over each
