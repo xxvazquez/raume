@@ -35,6 +35,7 @@ const UNVERSIONED = [
   'icons/logo-horizontal-dark.png',
   'icons/logo-vertical.png',
   'icons/logo-vertical-dark.png',
+  'icons/logo-print.svg',
   'fonts/InterVariable.woff2',
   'notes-frame.html',
 ];
@@ -103,6 +104,7 @@ const ALWAYS_FETCH = [
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/logo-horizontal.png', 'icons/logo-horizontal-dark.png',
   'icons/logo-vertical.png', 'icons/logo-vertical-dark.png',
+  'icons/logo-print.svg',
 ];
 
 self.addEventListener('install', (event) => {

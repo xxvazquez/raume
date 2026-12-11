@@ -1014,7 +1014,9 @@ Installable and offline-capable once visited.
 - The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
   bar) and `icons/logo-vertical.png` (the foot of Help's About raume), each with a
   `-dark` copy whose letters are near white (#fbfcfe; light: #282b35); CSS shows the one
-  for the resolved theme. They are precached bare, like the app icons.
+  for the resolved theme. `icons/logo-print.svg` is the lockup redrawn in pale
+  greys for paper (printed pages and the puzzle PDF); it has no copy in `brand/`.
+  They are precached bare, like the app icons.
   `brand/` holds the full logo kit (vertical, horizontal, app icon, mark,
   every size, light and dark) as the source for any new use.
 

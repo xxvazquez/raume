@@ -65,10 +65,10 @@ window.RaumeStudy.flashcards.puzzlePdf = (function () {
     return page;
   }
 
-  // The raume lockup at the header's trailing edge, so a printed puzzle says
+  // The raume lockup, in its pale print greys, at the header's trailing edge, so a printed puzzle says
   // where it came from; loaded ahead, skipped if it isn't ready yet.
   var LOCKUP = new Image();
-  LOCKUP.src = "icons/logo-horizontal.png";
+  LOCKUP.src = "icons/logo-print.svg";
   function header(page, title, meta) {
     var ctx = page.ctx;
     if (LOCKUP.complete && LOCKUP.naturalWidth) {
