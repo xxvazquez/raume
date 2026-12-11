@@ -151,6 +151,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // The fields are one inset-grouped card of 44pt rows, label left -- the
   // same shape as a Settings group.
   var EMAIL_ROW = '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required placeholder="name@example.com" autocomplete="email"></div>';
+  // Resetting a password is a step in from Sign in, so its way back is the
+  // ‹ every pushed screen has: over the logo here, in Cancel's place in the sheet.
+  var AUTH_BACK_HTML = '<button type="button" class="fc-back" id="fcAuthBack">' + BACK_ICON + "Sign in</button>";
   function authFormHtml() {
     if (authMode === "reset") {
       // Email only -- resetPasswordForEmail doesn't need (and Supabase never
@@ -160,7 +163,6 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
         '<div class="fc-auth-group">' + EMAIL_ROW + "</div>" +
         '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">Send reset link</button>' +
-        '<div class="fc-auth-switch"><button type="button" id="fcAuthBack">Back to sign in</button></div>' +
         "</form>";
     }
     return '<form class="fc-auth" id="fcAuthForm">' +
@@ -243,11 +245,13 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     if (!authSheet) return;
     var title = authMode === "signup" ? "Sign Up" : authMode === "reset" ? "Reset Password" : "Sign In";
     var sheet = authSheet.querySelector(".fc-auth-sheet");
-    sheet.innerHTML = '<div class="tpick-head"><button type="button" class="tpick-cancel" id="fcAuthCancel">Cancel</button>' +
+    sheet.innerHTML = '<div class="tpick-head">' +
+      (authMode === "reset" ? AUTH_BACK_HTML : '<button type="button" class="tpick-cancel" id="fcAuthCancel">Cancel</button>') +
       '<h2 class="tpick-title" id="fcAuthTitle">' + title + "</h2><span></span></div>" +
       '<div class="tpick-body">' + LOCKUP_HTML + '<p class="fc-auth-lede">My cards, reviews and settings sync to my account, on every device I sign in on.</p>' +
       authFormHtml() + "</div>";
-    document.getElementById("fcAuthCancel").addEventListener("click", closeAuthSheet);
+    var cancelBtn = document.getElementById("fcAuthCancel");
+    if (cancelBtn) cancelBtn.addEventListener("click", closeAuthSheet);
     bindAuthForm(true);
     if (!("ontouchstart" in window)) document.getElementById("fcEmail").focus({ preventScroll: true });
   }
@@ -297,16 +301,17 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   }
 
   // Signing in is the usual way in, so it leads: the form, then guest mode as
-  // a quiet link at the foot. Without an account service set up, guest mode
+  // a white button at the foot. Without an account service set up, guest mode
   // is the only way in and takes the filled button.
   function renderEntryChoice(el) {
     var ok = configured();
-    el.innerHTML = '<div class="fc-entry"><h1 class="visually-hidden">Practice</h1>' + LOCKUP_HTML +
+    el.innerHTML = '<div class="fc-entry"><h1 class="visually-hidden">Practice</h1>' +
+      (ok && authMode === "reset" ? AUTH_BACK_HTML : "") + LOCKUP_HTML +
       (ok
         ? '<p class="fc-lede">Sign in to keep my cards and reviews in sync.</p>' + authFormHtml()
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +
       '<div class="fc-entry-guest">' +
-      '<button type="button" class="' + (ok ? "fc-auth-link" : "fc-btn fc-btn-primary fc-btn-block") + '" id="fcUseGuest">Use without an account</button>' +
+      '<button type="button" class="' + (ok ? "fc-btn" : "fc-btn fc-btn-primary fc-btn-block") + '" id="fcUseGuest">Use without an account</button>' +
       '<p class="fc-note">Saved on this device only</p></div>' +
       "</div>";
     document.getElementById("fcUseGuest").addEventListener("click", function () {

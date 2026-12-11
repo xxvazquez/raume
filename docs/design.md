@@ -1891,8 +1891,9 @@ card's background from the legend's midline). The sync chip is a tinted rounded 
 with no outline, and the sign-in fields are one borderless white card. Signed
 out, Practice is one centred column: the raume logo (no "Practice" title over
 it -- two names stacked), a grey line, the fields, **Sign in** as the primary
-button across the form, then **Use without an account** as a quiet link -- the
-column centred under the nav wider, as an iPad sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
+button across the form, then **Forgot password?** as a link and **Use
+without an account** as a white button; a password reset leads with ‹ Sign in --
+the column centred under the nav wider, as an iPad sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
 always the same primary button: iOS's tinted style -- the section's pastel
 wash (`--section-soft`) with its word in the deep tint, 40px, body type, as
 wide as its word. Never a bar across the screen: a big button only takes
@@ -1902,9 +1903,8 @@ New puzzle / Resume / Next round, a game's Next, an empty state's action. A
 solved puzzle's finish card is the games' one, standing over the solved
 grid.
 Anything beside it (Stats, Restart, End game, Try again, Show answer, the
-writing pad's too) is a quiet word in the tint, the same rule as **Forgot
-password?** under Sign in: `--fs-small`, 500, 44px tall -- never a second
-row of small white rounded buttons, and never as big as the action.
+writing pad's too) is the white button (Controls, above), 40px in the
+action's row: the action stands out by its pastel wash, not by its size.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
 each style a tiled row as in Settings: a deep glyph on a pastel of the

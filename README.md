@@ -781,7 +781,7 @@ Nothing here touches my flashcard schedule.
 ## Accounts and storage
 
 Signed out, Practice opens on **Sign in** under the raume logo, with **Use
-without an account** as a link at the foot for guest mode; the two modes
+without an account** at the foot for guest mode; the two modes
 never mix. As a guest, **Sign in** (account menu, or the Notes page) opens a
 sheet over the screen I'm on. Cancel leaves the guest cards as they were.
 

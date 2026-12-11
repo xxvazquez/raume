@@ -6983,7 +6983,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-auth .fc-btn-block { width: 100%; }
 #fcRecoveryCancel { display: flex; margin: 12px auto 0; }
 .fc-btn.br-danger { color: var(--wrong-strong); }
-/* Forgot password? and its like: a link under the form, not an action. */
+/* Forgot password?: a link under the form, not an action. */
 .fc-auth-link { color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui); }
 @media (hover: hover) { .fc-btn-primary:hover {
   background: var(--btn-press, color-mix(in srgb, var(--section) 22%, var(--section-soft)));
@@ -7420,11 +7420,10 @@ button.fc-done-tile:active { opacity: .7; }
 
 /* The Practice entry screen (signed out) and the password-recovery landing:
    one column -- the title, a line, the fields as an inset-grouped card, the
-   filled action, then quiet links. On a phone it's the screen, its large
+   filled action, then Forgot password? and the guest's white button. On a phone it's the screen, its large
    title leading; once the window is wider than the column, it's a sign-in
    screen centred on one axis with its links, as an iPad sign-in is -- a
-   lead-aligned 400px column would leave the other half empty. The guest
-   link sits 8px under Forgot password: their tap padding already parts them. */
+   lead-aligned 400px column would leave the other half empty. */
 .fc-entry { max-width: 400px; }
 /* The logo heads it (sign-in and a new password alike), so no "Practice" title above (the masthead and tab
    already say where I am); the line under the logo centres on its axis. */
@@ -7432,7 +7431,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-entry-guest { margin-top: 8px; text-align: center; }
 @media (min-width: 481px) { .fc-entry { margin: 24px auto 0; } }
 .fc-entry-guest .fc-note { margin: 0; }
-.fc-entry-guest .fc-btn { width: 100%; min-height: 44px; margin-bottom: 8px; }
+.fc-entry-guest .fc-btn { margin-bottom: 8px; }
 
 /* Sign-in form (entry screen and the guest's Sign In sheet) */
 .fc-auth { max-width: 380px; margin: 40px auto 0; }

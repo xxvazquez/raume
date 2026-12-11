@@ -3956,10 +3956,16 @@ async function main() {
     window.RaumeStudy.flashcards.render();
     const off = !document.getElementById("fcAuthSwitch") && !!document.getElementById("fcEmail");
     // With an account service, signing in leads: the fields as one grouped
-    // card, Sign in the filled button, guest mode a quiet link at the foot.
+    // card, Sign in the filled button, guest mode a white button at the foot.
     entryLayout = !!document.querySelector(".fc-entry .fc-auth-group #fcEmail")
       && document.querySelector('#fcAuthForm button[type="submit"]').classList.contains("fc-btn-primary")
-      && document.getElementById("fcUseGuest").classList.contains("fc-auth-link");
+      && document.getElementById("fcUseGuest").matches(".fc-btn:not(.fc-btn-primary)");
+    // Forgot password? steps in, and its ‹ Sign in steps back out.
+    document.getElementById("fcForgotPassword").click();
+    const reset = document.querySelector(".fc-entry .fc-back#fcAuthBack");
+    entryLayout = entryLayout && !!reset && !document.getElementById("fcPassword");
+    if (reset) reset.click();
+    entryLayout = entryLayout && !!document.getElementById("fcPassword") && !document.getElementById("fcAuthBack");
     cfg.allowSignups = true;
     window.RaumeStudy.flashcards.render();
     const on = !!document.getElementById("fcAuthSwitch");
@@ -3967,7 +3973,7 @@ async function main() {
     window.RaumeStudy.flashcards.render();
     return off && on;
   })());
-  check("signed out with an account service, the entry screen leads with Sign in and keeps guest mode as a link", entryLayout);
+  check("signed out with an account service, the entry screen leads with Sign in and keeps guest mode as a white button, and a password reset has its way back", entryLayout);
   const guestBtn = document.getElementById("fcUseGuest");
   check("a \"Continue without an account\" option is offered alongside signing in", !!guestBtn);
   // Unconfigured (as this page is), guest mode is the only way in, so its
