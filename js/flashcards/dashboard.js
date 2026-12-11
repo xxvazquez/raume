@@ -209,9 +209,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-viz-grid">' +
       '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Card progress") + stateBreakdownChart(stats) + "</div>" +
       // A chart with nothing in it is a card of "no news": it waits until
-      // there's a review this week, or a card scheduled, to show.
+      // there's a review in the last week, or a card scheduled, to show.
       (!weekShown ? ""
-        : '<div class="fc-viz-card">' + vizTitle("Reviews this week") + (shownWeekly() ? weeklyActivityChart(shownWeekly()) : '<p class="fc-note">Loading…</p>') + "</div>") +
+        : '<div class="fc-viz-card">' + vizTitle("Reviews last 7 days") + (shownWeekly() ? weeklyActivityChart(shownWeekly()) : '<p class="fc-note">Loading…</p>') + "</div>") +
       // Alone on its row, the forecast takes the whole of it.
       (forecast.total || forecast.later ? '<div class="fc-viz-card' + (weekShown ? "" : " fc-viz-wide") + '">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
       kanaCardHtml(now) +
@@ -237,7 +237,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // their categories. Kana and Kanji wear a character, not a drawing.
   var TITLE_TILES = {
     "Card progress": ["slate", '<rect x="5.5" y="3" width="10" height="12.5" rx="1.8"/><path d="M3 5.5v9.2c0 1 .8 1.8 1.8 1.8h7.7"/>'],
-    "Reviews this week": ["blue", '<path d="M4 15V9M9 15V4M14 15v-4"/>'],
+    "Reviews last 7 days": ["blue", '<path d="M4 15V9M9 15V4M14 15v-4"/>'],
     "Due next 7 days": ["indigo", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "Kana": ["orange", "あ"],
     "Puzzles": ["teal", '<rect x="3" y="3" width="12" height="12" rx="1.5"/><path d="M3 9h12M9 3v12"/>'],
@@ -569,7 +569,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function ringHtml(r) {
     var V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom, t = r.table, p = r.p, studied = p.total - p["new"];
     var name = r.lesson ? "Lesson " + r.lesson : r.lesson === 0 ? "No lesson" : V.tableTitle(t.id, t.title);
-    var sub = p.due ? p.due + " today" : studied ? studied + " of " + p.total : p.total + " new";
+    var sub = p.due ? p.due + " due today" : studied ? studied + " of " + p.total : p.total + " new";
     // Nothing to open: a table left out of the reference, or the words of no
     // lesson, which Filter can't pick out.
     var opens = r.lesson !== 0 && !(tc && tc.isHidden(t.id)), tag = opens ? "button" : "div";
@@ -937,9 +937,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           '<span class="fc-journey-of">/' + c[3] + '</span></span><span class="fc-journey-lbl">' + c[1] + "</span></button>";
       }).join("") + "</div>" + tilesHtml + "</div>";
   }
-  // One Highlights row, only for real news: this week's reviews up 15% or
-  // more on last week's (at least ten in each), else a new best Match pace
-  // this week. Never a "fewer" line; nothing to say, no card.
+  // One Highlights row, only for real news: the last 7 days' reviews up 15% or
+  // more on the 7 before (at least ten in each), else a new best Match pace
+  // in them. Never a "fewer" line; nothing to say, no card.
   function highlightHtml(now) {
     var news = null, day = 86400000;
     var start = new Date(now); start.setHours(0, 0, 0, 0);
@@ -949,7 +949,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       var thisWk = 0, lastWk = 0;
       events.forEach(function (e) { if (e.ts >= weekFrom) thisWk++; else if (e.ts >= lastFrom) lastWk++; });
       if (thisWk >= 10 && lastWk >= 10 && thisWk >= lastWk * 1.15) {
-        news = ["up", thisWk + " reviews this week — " + Math.round((thisWk / lastWk - 1) * 100) + "% more than last week"];
+        news = ["up", thisWk + " reviews in the last 7 days — " + Math.round((thisWk / lastWk - 1) * 100) + "% more than the 7 before"];
       }
     }
     if (!news && fc.puzzleRuns) {
@@ -1299,7 +1299,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // A week with no reviews at all: one line instead of an empty chart --
     // seven flat baselines under a tall blank space read as broken.
     var noneYet = days.every(function (d) { return !d.count; });
-    if (noneYet) return '<p class="fc-note fc-week-none">' + esc(noneText || "No reviews yet this week.") + "</p>";
+    if (noneYet) return '<p class="fc-note fc-week-none">' + esc(noneText || "No reviews in the last 7 days.") + "</p>";
     return '<div class="fc-week-chart" role="img" aria-label="' + esc(ariaLabel || "Reviews per day over the last 7 days") + '">' + cols + "</div>";
   }
 
@@ -1343,7 +1343,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var head = '<div class="fc-viz-card fc-viz-wide fc-puzzles-card">' + vizTitle("Puzzles");
     // Nothing solved yet: one line and the way in, not a card of zeroes.
     if (!sum.total) return head + '<div class="fc-pz-empty"><p class="fc-note">No puzzles solved yet.</p>' + pzActionsHtml("puzzles", true) + "</div></div>";
-    return head + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "This week") + "</div>" +
+    return head + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "Last 7 days") + "</div>" +
       '<h4 class="fc-pz-sub">Recent puzzles</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul>" +
       pzActionsHtml("puzzles") + "</div>";
   }
@@ -1358,10 +1358,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // Two figures that hold for every game; each game's own measure
     // (accuracy, pace, fastest round) lives in its Stats. No streak of its
     // own: a finished game counts toward the one study streak up top.
-    var tiles = statTile(sum.total, "Games played") + statTile(weekCount(sum), "This week");
+    var tiles = statTile(sum.total, "Games played") + statTile(weekCount(sum), "Last 7 days");
     return head + '<div class="fc-stats-grid fc-pz-stats">' + tiles + "</div>" +
-      '<h4 class="fc-pz-sub">Games this week</h4>' +
-      weeklyActivityChart(sum.days, "Games per day over the last 7 days", "No games yet this week.") +
+      '<h4 class="fc-pz-sub">Games last 7 days</h4>' +
+      weeklyActivityChart(sum.days, "Games per day over the last 7 days", "No games in the last 7 days.") +
       '<h4 class="fc-pz-sub">Recent games</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul>" +
       pzActionsHtml("games") + "</div>";
   }

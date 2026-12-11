@@ -4493,9 +4493,9 @@ async function main() {
     const legend = document.querySelector("#fcPanelOverview .fc-breakdown-legend");
     return legend && /New/.test(legend.textContent) && /Learning/.test(legend.textContent) && /Review/.test(legend.textContent);
   })());
-  check("reviews this week: with no reviews there's no card at all; otherwise today's column (only) is marked", (() => {
+  check("reviews in the last 7 days: with no reviews there's no card at all; otherwise today's column (only) is marked", (() => {
     const cols = document.querySelectorAll("#fcPanelOverview .fc-week-col");
-    const card = [...document.querySelectorAll("#fcPanelOverview .fc-viz-card")].find(c => /Reviews this week/.test(c.textContent));
+    const card = [...document.querySelectorAll("#fcPanelOverview .fc-viz-card")].find(c => /Reviews last 7 days/.test(c.textContent));
     if (!card) return cols.length === 0;
     if (cols.length !== 7) return false;
     return cols[6].classList.contains("fc-week-col-today")
@@ -4539,7 +4539,7 @@ async function main() {
     check("each ring: the table's icon in its Vocabulary ring, its name, and one grey line", (() => {
       const rings = [...dashPanel.querySelectorAll(".fc-trings .fc-tring")];
       return rings.length > 0 && rings.every(r => r.querySelector(".table-ring[role=img] svg .ring-track") && r.querySelector(".list-tile[data-tile] svg")
-        && r.querySelector(".fc-tring-name").textContent && /^(\d+ today|\d+ of \d+|\d+ new)$/.test(r.querySelector(".fc-tring-sub").textContent));
+        && r.querySelector(".fc-tring-name").textContent && /^(\d+ due today|\d+ of \d+|\d+ new)$/.test(r.querySelector(".fc-tring-sub").textContent));
     })());
     check("with nothing missed today there's no card for it -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
@@ -4620,7 +4620,7 @@ async function main() {
     check("the Stats row pushes the Stats screen, its ‹ reading Practice", window.RaumeStudy.flashcards.getActiveTab() === "overview"
       && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
       && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
-    check("a zero-review week shows no Reviews this week card, not a bare axis", !/Reviews this week/.test(statsText));
+    check("a zero-review week shows no Reviews last 7 days card, not a bare axis", !/Reviews last 7 days/.test(statsText));
     check("Retention's pending value is a grey \"--\", as iOS shows a missing figure", (() => {
       const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")]
         .find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
@@ -5444,7 +5444,7 @@ async function main() {
     F.setActiveTab("dashboard");
     F.render();
     const label = (document.querySelector("#fcPanelDashboard .fc-home-today .fc-done-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
-    const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) today/.exec(e.textContent) || [])[1], 10) || 0), 0);
+    const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) due today/.exec(e.textContent) || [])[1], 10) || 0), 0);
     const goes = !!document.getElementById("fcStudyNow");
     fcStats();
     const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat .fc-home-num")].map(n => +n.textContent);
@@ -7693,12 +7693,12 @@ async function main() {
       && !!g.querySelector('[data-dash-go="games"]') && !!g.querySelector('[data-dash-go="stats-games"]')
       && /Games played/.test(g.textContent) && !/Games played/.test(p.textContent);
   })());
-  check("the cards show two figures that hold for every game (count, this week) and recent rows that say each fact once -- the game's name, the date under it, the result trailing", (() => {
+  check("the cards show two figures that hold for every game (count, last 7 days) and recent rows that say each fact once -- the game's name, the date under it, the result trailing", (() => {
     const g = document.querySelector("#fcPanelOverview .fc-games-card");
     const labels = [...g.querySelectorAll(".fc-stat-label")].map(l => l.textContent);
     const row = g.querySelector(".fc-pz-row");
     const name = row.querySelector(".fc-pz-what").firstChild.textContent;
-    return labels.join("|") === "Games played|This week" && /^(Match|Listening|Word chain|Sentences)$/.test(name)
+    return labels.join("|") === "Games played|Last 7 days" && /^(Match|Listening|Word chain|Sentences)$/.test(name)
       && /^(\d+ \/ \d+|\d+:\d\d\.\d)$/.test(row.querySelector(".fc-pz-how").textContent)
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());

@@ -648,7 +648,7 @@ and Help.
   are raume's iOS-style accent family elsewhere** (2026-09-28: iOS
   uses colour with purpose, raume read too white), always as identity, never
   decoration: each Dashboard card title leads with the list rows' 28px tile
-  (`.fc-title-tile` — Card progress slate, Reviews this week blue, Due next 7
+  (`.fc-title-tile` — Card progress slate, Reviews last 7 days blue, Due next 7
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
   JLPT levels green steps, Missed today clay); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
@@ -1736,13 +1736,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Retention, in one even row; each label one line), Awards, a Highlights row when
   there's news, and then, under a quiet "Details" list header (13px muted,
   `.fc-dash-head`), one `.fc-viz-card` each for
-  Card progress, Reviews this week and Due next 7 days (each only once it
+  Card progress, Reviews last 7 days and Due next 7 days (each only once it
   has something to chart — an empty chart is no news), Kana (the Kanji card's
   layout: "25 of 208 practised" (every basic kana) with "35 to study now" under it, a white Study kana
   — Open Kana when nothing is due; Study now stays the screen's one filled
   button — and the teal bar), Puzzles and Games (full
   width, always there, one card each: two stat cells that hold for every game —
-  solved / played and how many this week (no streak of their own — a
+  solved / played and how many in the last 7 days (no streak of their own — a
   finished one counts toward the one streak; each game's own measure is in its
   Stats) — Games' week as the Reviews-this-week bars, then the last three as
   44px subtitle cells: the game's name, the date and whatever the result
@@ -1777,7 +1777,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **The rings** (`.fc-trings`) — a ring a table, in Vocabulary's order: the
   ring its row wears (`vocab.ringInner`, same colours) at `--ring-lg` 70px
   round a 48px `.list-tile` with the table's glyph and hue, its name
-  (500, `--fs-small`) and one grey line: "14 today", else "32 of 36"
+  (500, `--fs-small`) and one grey line: "14 due today", else "32 of 36"
   studied, else "36 new". A word in two tables or lessons counts in both
   rings; with a JLPT level chosen a ring holds only that level's words. Three across on a phone; wider, one row up to
   six, then four across. The class table chosen alone gives a ring a
@@ -1846,8 +1846,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
 - **Highlights** — one tiled 44px row in a white card under a list header
   (8px above and below its line, so a line wrapped on a phone isn't cramped),
-  only for real news (this week's reviews up 15%+ on last week's, ten or
-  more in each; else a new best Match pace this week); never "fewer", never
+  only for real news (the last 7 days' reviews up 15%+ on the 7 before, ten
+  or more in each; else a new best Match pace in them); never "fewer", never
   an empty card;
 - **stat tiles** — a plain figure over a caption, no edge rule; each caption
   leads with a 12px `--faint` glyph (flame, cards, check, target), as iOS
@@ -1866,7 +1866,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `--fc-state-new`, half-strength teal `--fc-state-learning`, teal
   `--fc-state-review` (New → Learning → graduated-to-review). The legend labels
   each, so colour never carries identity alone;
-- **Reviews this week** bars are a mid lavender tint; today's bar is the full
+- **Reviews last 7 days** bars are a mid lavender tint; today's bar is the full
   deep `--accent-strong` with its count and label the same colour and weight,
   its label "Today" as in Due next 7 days and the Games chart;
 - **Due next 7 days** reuses the Reviews-this-week bar language (same

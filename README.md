@@ -244,9 +244,9 @@ or on the public site). Needs an account.
 | **Add**              | **Write a note** (below), or pick where files are from (Class, Mine or none), then `.html` files up to 5 MB each |
 | **List**             | Newest lesson first, by month, under one row: **Lessons \| Journal**, the search with **Filter** beside it, and **Add**. A note's date is its lesson date, else the file's. **Filter** picks **All**, **Class** or **Mine** once any note is marked |
 | **Lesson notes**     | Older notes drawn as raume screens: sections in order and colour, folding lists, tap the Japanese for romaji. **⋯** › **Convert to Written Note** makes one an ordinary note I can edit (asks first, can't be undone) |
-| **Reading bar**      | **Quiz** covers the Japanese I should produce; the search glyph searches the note; **⋯** › **English** / **Furigana** hide those lines |
+| **Reading bar**      | **Quiz** hides the Japanese answers until I tap them; the search glyph searches the note; **⋯** › **English** / **Furigana** hide those lines |
 | **Edit**             | Every line becomes editable, with ⊖ to delete a row. **Done** saves, **Cancel** puts it back |
-| **Search**           | The field over the list searches every note (offline too), keeps to the filter and carries into the note I open |
+| **Search**           | Searches every note the filter shows (offline too); open a result and the search stays on inside it |
 | **⋯ on a note**      | **Print**, **Mark as**, **Rename**, **Lesson date**, **Replace**, **Convert to Written Note**, **Delete** (asks first) |
 | **Print**            | The note alone on A4, or Save as PDF from the print sheet (on iPhone, Share › Print, then Save to Files). Every section and fold open, nothing covered, always light with no fills to save ink; rows and headings never split across pages, empty rows left out |
 | **Other HTML**       | Older lesson-kit pages are drawn the same way; anything else shows as written, in a sealed frame where nothing runs |
@@ -515,8 +515,8 @@ opens everything else.
 | -------------------- | ------------------------------------------------------------------------------ |
 | **Tables**           | The pop-up at the top: every table, or the tables and JLPT levels I tick. Today's words, the rings and **Continue** follow it |
 | **Today's words**    | Practised of the day's words, a segment each, with **Continue** (the whole card works) |
-| **Rings**            | A ring per table: known, tricky and learning, and how many words are left today; tap one to open it. My class table alone has a ring per lesson. Past nine tables, **Today** shows the ones with words today, **All** the rest |
-| **Streak**           | Days in a row I studied anything, whatever tables are chosen, and this week as squares |
+| **Rings**            | A ring per table: clockwise from the top, words known, tricky and learning, the rest new. Under it, its words due today, new ones included; tap one to open it. My class table alone has a ring per lesson. Past nine tables, **Today** shows the ones with words today, **All** the rest |
+| **Streak**           | Days in a row with a review, kana, or a finished puzzle or game, whatever tables are chosen, and this week as squares |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
 
 The **Stats** screen:
@@ -534,7 +534,7 @@ I earned before it was retired stays on the shelf, marked *Retired*.
 
 Under **Details**:
 
-- Card progress, reviews this week, due in the next 7 days.
+- Card progress, reviews in the last 7 days, due in the next 7.
 - **Kana** — how many to study now, Hiragana and Katakana practised, and my
   reading speed with the kana still slow.
 - **Puzzles** and **Games** — results, this week, the last three,
