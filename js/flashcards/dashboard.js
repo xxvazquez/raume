@@ -527,7 +527,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // larger, with how many of its words are still to practise today; my class
   // table alone, a ring a lesson. Tables keep Vocabulary's own order, so each
   // has its place. Past RINGS_MAX tables, Today | All: today's alone, or
-  // every one.
+  // every one. A word in two tables, or two lessons, is to do in both rings,
+  // so they can add up to more than the day's words.
   var RINGS_MAX = 9, ringsAll = false;
   function orderedStudyTables() {
     var V = window.RaumeStudy.vocab, has = {}, by = { vocabulary: {}, kanji: {} }, out = [];
@@ -544,20 +545,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   function tableRings(scope, today) {
     var V = window.RaumeStudy.vocab, index = getVocabIndex(), state = V.wordStateTest();
-    var inTables = {}, levels = false, due = {}, done = {};
+    var inTables = {}, levels = false, due = today.due, done = today.done;
     scope.forEach(function (id) { if (sched.scopeLevel(id) == null) inTables[id] = true; else levels = true; });
     var tables = orderedStudyTables();
     if (levels) sched.scopedCards().forEach(function (c) { inTables[String(index[c.vocabId].tableId)] = true; });
     if (scope.length) tables = tables.filter(function (t) { return inTables[String(t.id)]; });
-    Object.keys(today.due).forEach(function (k) { due[today.due[k]] = true; });
-    Object.keys(today.done).forEach(function (k) { done[today.done[k]] = true; });
+    // With levels chosen, a ring holds the chosen words, not the whole table.
+    var inScope = sched.scopeTest(scope);
     function ring(t, rows, lesson) {
       var p = { total: 0, known: 0, tricky: 0, learning: 0, "new": 0, due: 0, today: false };
       rows.forEach(function (r) {
-        if (!r.id) return;
+        var e = index[r.id];
+        if (!e || !inScope(e)) return;
         p.total++; p[state(r.id)]++;
-        if (due[r.id]) p.due++;
-        if (due[r.id] || done[r.id]) p.today = true;
+        if (due[e.wordKey]) p.due++;
+        if (due[e.wordKey] || done[e.wordKey]) p.today = true;
       });
       return { table: t, lesson: lesson, p: p };
     }

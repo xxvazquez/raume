@@ -4771,6 +4771,11 @@ async function main() {
     check("...and N4 words builds Continue from N4 words alone", sched.studyScope().join() === "jlpt:4"
       && /N4 words/.test(document.getElementById("fcDashTables").textContent)
       && lvQueue.length > 0 && lvQueue.every(id => idx[lvCards[id].vocabId].jlpt === 4));
+    check("...and each ring holds its table's N4 words, not the whole table", (() => {
+      const rings = [...document.querySelectorAll("#fcPanelDashboard [data-ring-table]")];
+      return rings.length > 0 && rings.every(r => +/of (\d+) known/.exec(r.querySelector(".table-ring").getAttribute("aria-label"))[1]
+        === Object.values(idx).filter(e => String(e.tableId) === r.dataset.ringTable && e.jlpt === 4).length);
+    })());
     check("the streak counts every table, and says so while tables are chosen", onStats(p => /Counts every table/.test(p.querySelector(".fc-home-streak").textContent)));
     st.setDashTables([]);
     window.localStorage.setItem("raume-flashcards-study-from", "jlpt:5,4");
@@ -5495,7 +5500,7 @@ async function main() {
     const goes = !!document.getElementById("fcStudyNow");
     fcStats();
     const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat .fc-home-num")].map(n => +n.textContent);
-    check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
+    check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", /^2 of 7 practised today(, \d missed)?$/.test(label) // the deck's earlier reviews are shuffled: one may have been a miss
       && ringsDue === 5 && goes && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
       && document.querySelector("#fcPanelOverview .fc-word-stat .fc-home-sub").textContent === "of 7 words");

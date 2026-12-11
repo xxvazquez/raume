@@ -1762,7 +1762,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   ring its row wears (`vocab.ringInner`, same colours) at `--ring-lg` 70px
   round a 48px `.list-tile` with the table's glyph and hue, its name
   (500, `--fs-small`) and one grey line: "14 today", else "32 of 36"
-  studied, else "36 new". Three across on a phone; wider, one row up to
+  studied, else "36 new". A word in two tables or lessons counts in both
+  rings; with a JLPT level chosen a ring holds only that level's words. Three across on a phone; wider, one row up to
   six, then four across. The class table chosen alone gives a ring a
   lesson, the number in the tile. A tap opens the table (that lesson
   ticked), ‹ back to Practice. Past nine tables a Today | All `.seg`

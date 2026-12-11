@@ -1684,7 +1684,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       })();
     };
     if (location.hash === '#table-' + from.table) {
-      const once = function () { window.removeEventListener('popstate', once); restore(); };
+      // A frame on, past the browser's own scroll restoration.
+      const once = function () { window.removeEventListener('popstate', once); requestAnimationFrame(restore); };
       window.addEventListener('popstate', once);
       history.back();
     } else {
