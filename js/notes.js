@@ -71,7 +71,6 @@ window.RaumeStudy.notes = (function () {
     replace: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a6 6 0 0 1 10.3-4.2L15 6.5M15 2.8v3.7h-3.7M15 9a6 6 0 0 1-10.3 4.2L3 11.5M3 15.2v-3.7h3.7"/></svg>',
     convert: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.2H4.5V1.8h6l3 3v3"/><path d="M10.5 1.8v3h3"/><path d="M14.4 10.4l1.6 1.6-4.3 4.3H10.1v-1.6z"/></svg>',
     print: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V2.5h8V6"/><rect x="2.5" y="6" width="13" height="7" rx="1.2"/><path d="M5 11.5h8V15.5H5Z"/></svg>',
-    practice: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
     delete: '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3.3h4V5M4.6 5l.8 10h7.2l.8-10M7.6 8v4.5M10.4 8v4.5"/></svg>'
   };
 
@@ -709,7 +708,6 @@ window.RaumeStudy.notes = (function () {
     labelRows(body);
     tipGlyphs(body);
     into.replaceWith(body);
-    linkWords(body);
     body.addEventListener("click", onLessonClick);
     body.addEventListener("keydown", function (e) {
       if (body.classList.contains("rn-editing")) {
@@ -961,8 +959,6 @@ window.RaumeStudy.notes = (function () {
     var bar = hostEl.querySelector(".notes-findbar");
     if (bar) bar.hidden = true;
     setRomaji(null);
-    closeWordPop();
-    unlinkWords(body);
     body.querySelectorAll(".rn-sec").forEach(function (sec) { setSec(sec, true); });
     body.querySelectorAll(".rn-fold").forEach(function (f) { setFold(f, true); });
     editables(body).forEach(function (el) {
@@ -1304,67 +1300,17 @@ window.RaumeStudy.notes = (function () {
   }
   function isHtmlFile(file) { return /\.x?html?$/i.test(file.name) || /html/.test(file.type || ""); }
   // ---------------------------------------------------------------------
-  // A lesson note's words, into Practice
-  // ---------------------------------------------------------------------
-  // Flashcards only ever point at a word raume has, so a note's words are
-  // matched to raume's own rows: by how the word is written (行く, あかるい),
-  // or -- for a line in kana -- by its reading when exactly one raume word
-  // reads that way. A pair line (あかるい ↔ くらい) gives both words.
-  // Sentences match nothing and are left out; kanji and sentence tables too.
-  var wordMap = null;
-  function normWord(s) { return String(s || "").replace(/[〜~\s。．.!！?？]/g, ""); }
-  function buildWordMap() {
-    var byForm = {}, byReading = {};
-    (window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
-      t.rows.forEach(function (row) {
-        if (!row.id) return;
-        var jps = row.type === "verb-pair" ? (row.forms || []).map(function (f) { return f.jp; }) : [row.jp];
-        jps.forEach(function (jp) {
-          if (!jp) return;
-          // A counter (〜人 にん) matches only when no plain word is written
-          // the same: 人 alone is ひと, "person".
-          var counter = /^[〜~]/.test(jp.map(function (g) { return g.text || ""; }).join(""));
-          var form = normWord(jp.map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""));
-          var reading = normWord(jp.map(function (g) { return g.kanji ? g.reading : (g.text || g.p || ""); }).join(""));
-          if (form && (!byForm[form] || (byForm[form].counter && !counter))) byForm[form] = { id: row.id, counter: counter };
-          if (reading && !counter) (byReading[reading] = byReading[reading] || {})[row.id] = true;
-        });
-      });
-    });
-    return { byForm: byForm, byReading: byReading };
-  }
-  var PAIR_SPLIT = /[、,↔⇔→←⇒⟷⟶/／・|]+/;
-  function noteWordIds() { return wordIdsIn(hostEl && hostEl.querySelector(".rn")); }
-  function wordIdsIn(body) {
-    if (!body) return [];
-    wordMap = buildWordMap(); // fresh each time: my own words may have synced in since
-    var seen = {}, ids = [];
-    body.querySelectorAll(".rn-jp").forEach(function (el) {
-      var shown = shownText(el).split(PAIR_SPLIT), spoken = spokenText(el).split(PAIR_SPLIT);
-      shown.forEach(function (piece, i) {
-        var form = normWord(piece), reading = normWord(spoken.length === shown.length ? spoken[i] : "");
-        var id = wordMap.byForm[form] && wordMap.byForm[form].id;
-        if (!id && reading && wordMap.byReading[reading]) {
-          var hits = Object.keys(wordMap.byReading[reading]);
-          if (hits.length === 1) id = hits[0];
-        }
-        if (id && !seen[id]) { seen[id] = true; ids.push(id); }
-      });
-    });
-    return ids;
-  }
-  // ---------------------------------------------------------------------
-  // Words in a note that raume's tables have: a dotted underline, and a tap
-  // opens the word (reading, meaning, speaker) with Open in Vocabulary.
-  // Matched as the note is drawn, longest word first, never stored in the
-  // note. Left plain: numbers, counters, clock times and dates (Numbers &
+  // Words in the Journal's questions that raume's tables have: a dotted
+  // underline, and a tap opens the word (reading, meaning, speaker) with
+  // Open in Vocabulary. A note itself stays plain: its words are never
+  // underlined or tappable. Matched longest word first. Left plain: numbers, counters, clock times and dates (Numbers &
   // Counting, Days of the Month, Hours, Minutes), particles, one-kana
   // words, and words I already know (the tables' Known).
   // ---------------------------------------------------------------------
+  function normWord(s) { return String(s || "").replace(/[〜~\s。．.!！?？]/g, ""); }
   var LINK_SKIP_CATEGORY = "Numbers & Counting";
   var LINK_SKIP_TABLES = { 9: true, 26: true, 30: true, 31: true }; // Particles, Days of the Month, Hours, Minutes
-  var LINK_SKIP_IN = "rt, rp, a, button, code, pre, input, textarea, .nw, .rn-ro, .rn-en, .rn-ex-ro, .rn-ex-en, .rn-lrow-l, .rn-sec-head, .rn-fold-head, .rw-tg-h, [contenteditable='true'], [contenteditable='plaintext-only']";
+  var LINK_SKIP_IN = "rt, rp, a, button, code, pre, input, textarea, .nw, .rw-tg-h";
   var HAS_JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
   var KANA_ONLY = /^[\u3040-\u30ff]+$/;
   var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";
@@ -1411,7 +1357,7 @@ window.RaumeStudy.notes = (function () {
     });
     return { map: map, longest: longest, tables: tables };
   }
-  // Underlines the words of `root` (a drawn lesson or written note). Each
+  // Underlines the words of `root` (a Journal question). Each
   // element's own text and ruby are read as one line, so a word split by
   // its furigana (<ruby>高<rt>たか</rt></ruby>い) still matches; a word never
   // spans two elements.
@@ -1438,7 +1384,7 @@ window.RaumeStudy.notes = (function () {
   }
   function linkLine(line, idx, known) {
     // The line as units -- one per character of its own text, one per
-    // ruby -- read without its spaces, since a lesson note spaces its
+    // ruby -- read without its spaces, since a text may space its
     // phrases (ごちそうさま でした is one expression). A particle may only
     // end a word (そうですか), never start or sit inside one (は｜し is not
     // はし); any other element in the line ends a word.
@@ -1507,12 +1453,6 @@ window.RaumeStudy.notes = (function () {
       try { range.surroundContents(span); } catch (e) { /* a stray element in the way: left plain */ }
     }
   }
-  // Undoes linkWords (before editing: the note's own HTML never gets them).
-  function unlinkWords(root) {
-    if (!root) return;
-    root.querySelectorAll(".nw").forEach(function (w) { w.replaceWith.apply(w, Array.prototype.slice.call(w.childNodes)); });
-    root.normalize();
-  }
   // The word's popover: the tables' popover (.role-pop) under the word
   // (over it when there's no room), one entry per row it could be.
   var wordPop = null, wordPopOwner = null;
@@ -1573,7 +1513,7 @@ window.RaumeStudy.notes = (function () {
   document.addEventListener("click", function (e) {
     var w = e.target && e.target.closest && e.target.closest(".nw");
     if (w && hostEl && hostEl.contains(w)) {
-      // Not the line's own tap (romaji, uncover): the word answers it.
+      // Not the line's own tap: the word answers it.
       e.stopPropagation();
       openWordPop(w);
       return;
@@ -1588,44 +1528,6 @@ window.RaumeStudy.notes = (function () {
   document.addEventListener("scroll", function () { closeWordPop(); }, { passive: true, capture: true });
   window.addEventListener("resize", function () { closeWordPop(); });
 
-  function wordLabel(id) {
-    var row = fc.vocabIndex && fc.vocabIndex.getRawVocabRow ? fc.vocabIndex.getRawVocabRow(id) : null;
-    var jp = row ? (row.type === "verb-pair" ? row.forms[0].jp : row.jp) : null;
-    return jp ? jp.map(function (g) { return g.kanji || g.text || g.p || ""; }).join("") : "";
-  }
-  function practiceSheet() {
-    var ids = noteWordIds();
-    var state = fc.vocabState || function () { return "none"; };
-    var fresh = ids.filter(function (id) { return state(id) === "none"; });
-    var had = ids.length - fresh.length;
-    var names = fresh.slice(0, 8).map(wordLabel).filter(Boolean).join("、") + (fresh.length > 8 ? " and " + (fresh.length - 8) + " more" : "");
-    var message = !ids.length ? "None of this note’s words are in raume’s tables yet."
-      : !fresh.length ? "All " + ids.length + " of this note’s words that raume has are already in Practice."
-      : fresh.length + " new word" + (fresh.length === 1 ? "" : "s") + " from this note: " + names + "." +
-        (had ? " " + had + " more " + (had === 1 ? "is" : "are") + " already in Practice." : "");
-    var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
-      '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesPracticeTitle">' +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
-      '<p class="ios-confirm-title" id="notesPracticeTitle">Add words to Practice</p><p lang="ja">' + esc(message) + "</p></div>" +
-      (fresh.length ? '<button type="button" class="ios-confirm-go" id="notesPracticeGo">Add ' + fresh.length + " Word" + (fresh.length === 1 ? "" : "s") + "</button>" : "") +
-      "</div>" +
-      '<button type="button" class="ios-confirm-cancel">' + (fresh.length ? "Cancel" : "OK") + "</button></div>" });
-    var host = s.host, close = s.close;
-    host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
-    var go = host.querySelector("#notesPracticeGo");
-    if (go) go.addEventListener("click", function () {
-      go.disabled = true;
-      go.textContent = "Adding…";
-      Promise.resolve(fc.addWords ? fc.addWords(fresh) : 0).then(function (n) {
-        close();
-        say(n ? "Added " + n + " word" + (n === 1 ? "" : "s") + " to Practice." : "Sign in to Practice to add words.", !n);
-      }, function (err) {
-        close();
-        say("Couldn’t add the words — " + problem(err), true);
-      });
-    });
-    (go || host.querySelector(".ios-confirm-cancel")).focus({ preventScroll: true });
-  }
   // A one-line status under the note's title, without redrawing the note.
   function say(text, error) {
     var line = hostEl && hostEl.querySelector(".notes-flash");
@@ -2148,7 +2050,7 @@ window.RaumeStudy.notes = (function () {
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Note options">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list" role="menu" hidden>' +
       checkItem("english", "English") + checkItem("furigana", "Furigana") +
-      menuItem("practice", "Add words to Practice", false, true) + menuItem("print", "Print") +
+      menuItem("print", "Print") +
       '<p class="notes-menu-head" role="presentation">Mark as</p>' +
       MARK_ORDER.map(function (k) { return markItem(k, note); }).join("") +
       menuItem("rename", "Rename") + menuItem("date", "Lesson date") + menuItem("replace", "Replace with a new file") + menuItem("convert", "Convert to Written Note", false, true) + menuItem("delete", "Delete", true) +
@@ -2177,7 +2079,6 @@ window.RaumeStudy.notes = (function () {
         hostEl.querySelector("#notesEdit").hidden = false;
         if (writeNext === want) { writeNext = null; startWriting(note, rec); return; }
         writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)); } });
-        linkWords(hostEl.querySelector(".rw-read"));
         keepPlace(hostEl.querySelector(".rw-read"), keptPlace);
         keptPlace = null;
         return;
@@ -2333,7 +2234,7 @@ window.RaumeStudy.notes = (function () {
         closeMenu(el);
         var note = findNote(openId);
         if (!note) return;
-        ({ rename: rename, date: redate, replace: replace, convert: convert, delete: remove, practice: practiceSheet, print: printNote })[el.dataset.noteAction](note);
+        ({ rename: rename, date: redate, replace: replace, convert: convert, delete: remove, print: printNote })[el.dataset.noteAction](note);
       }
     });
   }
@@ -2365,7 +2266,7 @@ window.RaumeStudy.notes = (function () {
     },
     __testHooks: {
       writtenHtml: writtenHtml,
-      cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote, wordIdsIn: wordIdsIn,
+      cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.
       showLessonHtml: function (html, into) { hostEl = hostEl || into.parentElement; showLesson(parse(html), into); }

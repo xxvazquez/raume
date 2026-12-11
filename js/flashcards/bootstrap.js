@@ -635,8 +635,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       onConfirm: function () { signOut(); }
     });
   };
-  // For js/notes.js: add a lesson note's words, and ask where a word stands.
-  S.addWords = views.addWords;
+  // For js/journal.js: where a word stands.
   S.vocabState = views.vocabState;
   // A pushed screen opened from another pushed screen remembers it for
   // Back; anything else starts from a main tab.
