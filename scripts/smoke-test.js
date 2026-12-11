@@ -505,7 +505,7 @@ async function main() {
     tile.querySelector(".kanji-char").click();
     const opened = !sheet.hidden && !scrim.hidden && sheet.querySelector(".ks-char").textContent === "新"
       && sheet.querySelector(".ks-meaning").textContent === "new" && /シン/.test(sheet.textContent) && /あたらしい/.test(sheet.textContent)
-      && !!sheet.querySelector(".ks-example ruby rt") && sheet.querySelectorAll(".ks-words .ks-example").length >= 1 && !sheet.querySelector(".ks-words").open
+      && [...sheet.querySelectorAll(".ks-mono ruby")].map(r => r.textContent).join("|") === "新しん|幹かん|線せん" && sheet.querySelectorAll(".ks-words .ks-example").length >= 1 && !sheet.querySelector(".ks-words").open
       && /Strokes13/.test(sheet.textContent.replace(/\s/g, "")) && /斤おのづくり/.test(sheet.textContent.replace(/\s/g, ""))
       && [...sheet.querySelectorAll(".ks-words .ks-example-en")].some(e => e.textContent === "new")
       && ![...sheet.querySelectorAll(".ks-words .ks-example-jp")].some(e => e.textContent.includes("新幹線"))

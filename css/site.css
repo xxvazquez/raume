@@ -4755,6 +4755,10 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
   font-size: var(--fs-section-title); line-height: 1.3; color: var(--ink);
 }
 .ks-example-jp rt, .htp-chip rt { font-size: var(--fs-furigana); color: var(--furigana); }
+/* Each kanji's own reading, centred over it (monoRubyHtml), with a sliver
+   of room each side so two wide ones never run together (ちゅう ごく). */
+.ks-mono ruby { ruby-position: over; ruby-align: center; }
+.ks-mono rt { padding: 0 1.5px; ruby-align: center; }
 .ks-example-en { color: var(--muted); }
 /* Each card's ⓘ sits on its header, like the Settings cards': quiet until
    opened, then in the tint. It opens a small popover with the card's

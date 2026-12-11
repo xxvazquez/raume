@@ -590,8 +590,10 @@ beside it.
 
 **Mark as known**; pressed, it reads "✓ Known" in the state teal
 (`--right-soft` wash, `--right-strong` ink), and the kanji's tile takes the
-same wash, teal character and meaning, and a small check badge in its corner. Example words use the reference tables'
-print-style furigana.
+same wash, teal character and meaning, and a small check badge in its corner. The example
+word reads kanji by kanji, as on paper: each kanji its own 11px reading centred
+over it, 3px between two that meet (a word read only as a whole, 二人, keeps
+one). The words from my tables keep the tables' print-style furigana.
 
 Writing opens with the **stroke-order drawing**: a 156px `--group-ground`
 rounded square, the kanji's outline in `--row-line`, each stroke drawn over it

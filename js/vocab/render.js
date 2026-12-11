@@ -1137,9 +1137,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       '<g class="so-guide">' + guide + '</g><g class="so-strokes">' + strokes + '</g><g class="so-nums">' + nums + '</g></svg>';
   }
   // A teacher's handout reads each kanji of a word on its own -- きょ over
-  // 去, ねん over 年 -- so the printed example shows which reading belongs
-  // to which kanji (the tables' shared reading would hide it). A word read
-  // only as a whole (二人, ふたり) keeps one reading over all of it.
+  // 去, ねん over 年 -- so a kanji's example word, printed and in its sheet,
+  // shows which reading belongs to which kanji (the tables' shared reading
+  // would hide it). A word read only as a whole (二人, ふたり) keeps one
+  // reading over all of it.
   function monoRubyHtml(segments) {
     return segments.map(function (seg) {
       return seg.kanji ? '<ruby><rb>' + esc(seg.kanji) + '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>'
@@ -1222,8 +1223,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var row = rawRow(vocabId);
     if (!row || row.type !== 'kanji') return '';
     var ch = row.jp[0].kanji;
-    var wordRowHtml = function (jp, english) {
-      return '<div class="ks-row ks-example"><span class="jpword ks-example-jp" lang="ja">' + jpGroupedSegments(jp) +
+    // The example reads kanji by kanji, as on paper (monoRubyHtml); the
+    // words from my tables keep the tables' shared readings.
+    var wordRowHtml = function (jp, english, mono) {
+      return '<div class="ks-row ks-example"><span class="' + (mono ? 'ks-example-jp ks-mono' : 'jpword ks-example-jp') + '" lang="ja">' + (mono ? monoRubyHtml(jp) : jpGroupedSegments(jp)) +
         '</span><span class="ks-example-en">' + esc(english) + '</span></div>';
     };
     var drawing = kanjiStrokesHtml(ch);
@@ -1238,7 +1241,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           '<a href="http://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a></p>' : '')
       : '';
     var example = row.example
-      ? '<h3 class="ks-group-head">Example</h3><div class="ks-card">' + wordRowHtml(row.example.jp, row.example.english) + '</div>'
+      ? '<h3 class="ks-group-head">Example</h3><div class="ks-card">' + wordRowHtml(row.example.jp, row.example.english, true) + '</div>'
       : '';
     var words = wordsWithKanji(ch, row.example ? jpPlain(row.example.jp) : '');
     var wordsHtml = words.length
