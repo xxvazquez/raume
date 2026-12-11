@@ -2061,10 +2061,11 @@ async function main() {
   })());
   check("the large title and the account button aren't hidden by a search", !allCssRules.some(r => r.selectorText
     && /body\.is-searching (\.masthead|\.screen-title|\.compact-title)\b/.test(r.selectorText) && r.style.display === "none"));
-  check("results are one list: column headers once, over the first result table, with no sort control", (() => {
-    const hide = allCssRules.find(r => r.selectorText === "body.is-searching #vocabulary .table-section:not(.search-hidden):not(.user-hidden) ~ .table-section .vocab thead");
-    const sort = allCssRules.find(r => r.selectorText === "body.is-searching #vocabulary .vocab .sort-button");
-    return !!hide && hide.style.display === "none" && !!sort && sort.style.display === "none";
+  check("a result table shows no column labels, and an open table's title is a band in its tile's hue, plain on paper", (() => {
+    const hide = allCssRules.find(r => r.selectorText === "body.is-searching #vocabulary .vocab thead");
+    const head = allCssRules.find(r => r.selectorText === "#vocabulary .table-section:not(.collapsed) > .section-head" && r.style.background);
+    const paper = allCssRules.some(r => r.selectorText === ".section-head" && r.style.background === "none" && r.style.getPropertyPriority("background") === "important");
+    return !!hide && hide.style.display === "none" && !!head && /--tile.*--band-fill/.test(head.style.background) && paper;
   })());
   input.value = "";
   input.dispatchEvent(new window.Event("input", { bubbles: true }));

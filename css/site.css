@@ -215,6 +215,7 @@
   --row-gap: 12px;
   --row-inset: calc(var(--row-pad) + var(--row-tile) + var(--row-gap));
   --list-head-gap: 6px;
+  --band-fill: 20%; /* a card's header band: its tile's hue on white (an open table, a lesson note's section) */
   --list-gap: 22px;
   /* A content card (a chart, a stat, the Dashboard's cards) pads its
      content to the list rows' own inset, so every left edge lines up. */
@@ -1348,22 +1349,20 @@ main.app:focus { outline: none; }
 }
 #vocabulary .section-head::before { display: none; }
 
-/* Every table is a row of one grouped white card, open or closed -- iOS's
-   inline disclosure. Opening a table never moves anything above it: the
-   row keeps its exact size and place, its chevron turns, and the table
-   unfolds inside the same card directly beneath it; only what's below moves
-   down. (An open table once broke out into its own card with a gap above
-   it, which made the page jump -- tried again 2026-12-03, same result.)
-   The per-table menu / print stay reachable on the row as bare glyphs. A row is grouped
-   with its neighbours only while both are on screen -- the other sections'
-   tables sit in the DOM too (page-hidden). */
-#vocabulary .table-section.collapsed,
-#vocabulary .table-section:not(.collapsed) { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
+/* Closed tables are the rows of a grouped white card. An open one -- in a
+   search, under Expand all, a Kanji table -- carries a header band in its
+   own tile's hue over its white rows, and closes the card: the next table
+   starts a new one. The title keeps its exact size and place as it opens;
+   only what's below moves. The per-table menu / print stay reachable on the
+   row as bare glyphs. A row is grouped with its neighbours only while both
+   are on screen -- the other sections' tables sit in the DOM too
+   (page-hidden). */
+#vocabulary .table-section { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
+#vocabulary .table-section:not(.collapsed) { margin-bottom: 12px; border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
 #vocabulary .table-section .section-menu-btn,
 #vocabulary .table-section .print-one:not(.print-menu-item) { border-color: transparent; background: none; }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-radius: var(--radius-list) var(--radius-list) 0 0; --card-top-r: var(--radius-list); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: 0 0 var(--radius-list) var(--radius-list); }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-radius: var(--radius-list); --card-top-r: var(--radius-list); }
+#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-top-left-radius: var(--radius-list); border-top-right-radius: var(--radius-list); --card-top-r: var(--radius-list); }
+#vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
 /* Row: icon tile, title, chevron, actions -- the hairline is inset to start
    under the title, as in an iOS list; the last closed row in a card has
    none. */
@@ -1381,21 +1380,20 @@ main.app:focus { outline: none; }
    from anywhere. --vocab-toolbar-h is the search bar's fixed height. */
 #vocabulary .table-section:not(.collapsed) > .section-head {
   position: sticky; top: calc(var(--nav-h) - 1px + var(--vocab-toolbar-h)); z-index: 40;
-  /* It spans the card's full width (over its 16px side padding), so rows
-     scrolling under the pinned title don't peek out beside it -- and takes
-     the card's own top corners, so a table opened first in its card keeps
-     them round. */
+  /* The band spans the card's full width (over its 16px side padding),
+     solid, so rows scrolling under the pinned title don't show. */
   margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 38px; --chev-right: 16px;
-  border-top-left-radius: inherit; border-top-right-radius: inherit;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--tile, var(--section)) var(--band-fill), var(--paper));
 }
-/* The column labels sit right under the title, so no hairline between
-   them; the labels' own hairline divides the head from the rows. */
+/* On the band the tile is white, its glyph in the hue, and the name a
+   label (500). */
+#vocabulary .table-section:not(.collapsed):not(.screen-open) > .section-head > .section-icon:not(.section-icon-empty) { background: var(--paper); }
+#vocabulary .table-section:not(.collapsed) > .section-head .section-title-text { font-weight: 500; }
 #vocabulary .table-section:not(.collapsed) > .section-head::after { display: none; }
-/* Pinned, the title's round corners sit over its own table's white rows,
-   so they'd read square: paint the ground back into the two corners
-   (--card-top-r is 0 for a table that isn't first in its card). */
-#vocabulary .table-section:not(.collapsed) > .section-head::before {
+/* Pinned, the band's round corners sit over its own table's rows, so
+   they'd read square: paint the ground into the two corners (--card-top-r
+   is 0 for a table under a closed one, in the same card). */
+#vocabulary .table-section:not(.collapsed):not(.screen-open) > .section-head::before {
   display: block; content: ""; position: absolute; top: 0; left: 0; right: 0;
   width: auto; min-height: 0; height: var(--card-top-r, 0px); border-radius: 0; pointer-events: none;
   background:
@@ -1403,19 +1401,15 @@ main.app:focus { outline: none; }
     radial-gradient(circle at 0 100%, transparent calc(var(--card-top-r, 0px) - 0.5px), var(--page-bg) var(--card-top-r, 0px)) top right / var(--card-top-r, 0px) var(--card-top-r, 0px) no-repeat;
 }
 #vocabulary .table-section.menu-open:not(.collapsed) > .section-head { z-index: 44; }
+/* The ⋯ button that comes with it is taller than the tile: it overlaps the
+   row's padding instead of growing the row. */
+#vocabulary .table-section:not(.collapsed):not(.screen-open) > .section-head > .controls { margin-top: -2px; margin-bottom: -2px; }
 /* Open or closed, the row's title is the same size -- growing it on open
    would move the row I just tapped. */
 #vocabulary .table-section .section-title-text { font-size: var(--fs-row); font-weight: 400; }
-#vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) .section-head::after { display: none; }
-/* An open table is framed by full-width lines inside the one card -- above
-   its title, after its last row -- where every other line is inset: a
-   boundary, as iOS draws one, so open reads apart from closed without a
-   gap that moves the page or a tint that says "selected". */
-#vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):has(+ .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty)) .section-head::after { display: none; }
-#vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) > .section-head { box-shadow: inset 0 1px 0 var(--row-line); }
-#vocabulary .table-section:not(.collapsed):not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) { box-shadow: inset 0 1px 0 var(--row-line); }
-/* The table itself runs to the card's edges, flat -- the card is its frame. */
-#vocabulary .table-section:not(.collapsed) .vocab { margin: 0 -16px; width: calc(100% + 32px); background: transparent; border-radius: 0; }
+#vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) .section-head::after { display: none; }
+/* The table itself runs to the card's edges and takes its foot's corners. */
+#vocabulary .table-section:not(.collapsed) .vocab { margin: 0 -16px; width: calc(100% + 32px); background: transparent; border-radius: 0 0 var(--radius-list) var(--radius-list); }
 #vocabulary .table-section:not(.collapsed) .vocab th:first-child,
 #vocabulary .table-section:not(.collapsed) .vocab td:first-child { padding-left: 16px; }
 #vocabulary .table-section:not(.collapsed) .vocab th:last-child,
@@ -2130,7 +2124,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-sec-head { margin: 0; font: inherit; }
 .rn-sec-btn {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%;
-  min-height: 64px; padding: 12px 16px; border: 0; background: color-mix(in srgb, var(--rn) 20%, var(--paper)); cursor: pointer; text-align: left;
+  min-height: 64px; padding: 12px 16px; border: 0; background: color-mix(in srgb, var(--rn) var(--band-fill), var(--paper)); cursor: pointer; text-align: left;
   color: color-mix(in srgb, var(--rn) 45%, var(--ink));
 }
 .rn-sec-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
@@ -3465,12 +3459,10 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
 .vocab th:first-child, .vocab td:first-child { padding-left: 14px; }
 .vocab th:last-child, .vocab td:last-child { padding-right: 0; }
 .vocab tbody tr:last-child td { border-bottom: 0; }
-/* Searching hides the rows that don't match, so the last row showing may not
-   be the table's last row -- in the last table showing, its hairline would
-   run across the card's rounded foot. (Between tables it stays: it's the
-   divider before the next one.) */
-body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab tbody tr:not(:has(~ tr:not(.search-hidden))) td,
-body.is-searching .table-section:not(:has(~ .table-section:not(.search-hidden):not(.page-hidden))) .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.search-hidden))) { border-bottom: 0; }
+/* Searching hides the rows that don't match, so the last row showing may
+   not be the table's last: it has no hairline across the card's foot. */
+body.is-searching .vocab tbody tr:not(:has(~ tr:not(.search-hidden))) td,
+body.is-searching .vocab.vocab-sentences tbody tr:not(:has(~ tr:not(.search-hidden))) { border-bottom: 0; }
 /* The same for a table's own search, its lesson filter, hidden words and
    the JLPT filter: the last row showing is the card's foot. */
 body:not(.is-searching) .vocab tbody tr:not(:has(~ tr:not(.row-hidden):not(.tsearch-out):not(.lesson-out))) td,
@@ -3547,12 +3539,9 @@ body[data-jlpt-filter]:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:h
    No column headers -- there's nothing to sort, sentences keep their
    authored order. */
 .vocab.vocab-sentences thead { display: none; }
-/* Search results read as one list: the column headers head it once, over
-   the first result table, and every column is the same width in every
-   table, so they line up with all the rows under them. Ranked by match,
-   the results have no sort to change -- the headers are plain labels. */
-body.is-searching #vocabulary .table-section:not(.search-hidden):not(.user-hidden) ~ .table-section .vocab thead { display: none; }
-body.is-searching #vocabulary .vocab .sort-button { display: none; }
+/* Search results are cards of a row or two, ranked by match: no column
+   labels and nothing to sort. */
+body.is-searching #vocabulary .vocab thead { display: none; }
 .vocab.vocab-sentences, .vocab.vocab-sentences tbody { display: block; }
 /* The first line's place and height, as a word row has them, so the state
    ring centres on it (its own em: the line is 1.9 of the sentence's size). */
@@ -5168,7 +5157,6 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   /* Make room for the help / customize / theme controls on a narrow bar. */
   .masthead-right { gap: 8px; }
   .page { padding: 14px 16px 40px; }
-  #vocabulary .table-section { padding-left: 10px; }
   /* Narrower screen: Japanese type steps down just enough that its longest
      entry (6-kana katakana like チャーシュー, ~96px) always holds ONE line
      in the column's 36% share; Meaning steps down too (English phrases
@@ -5327,7 +5315,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   }
   .page-vocab { background: none; }
   .table-section .controls { display: none !important; }
-  .section-head { display: block !important; padding: 0 0 8px !important; margin: 0 !important; border: 0 !important; }
+  .section-head { display: block !important; padding: 0 0 8px !important; margin: 0 !important; border: 0 !important; background: none !important; }
   .section-head::before { display: none !important; }
   .section-toggle { display: block !important; cursor: auto; }
   .section-toggle-icon { display: none !important; }

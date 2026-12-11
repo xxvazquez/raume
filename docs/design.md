@@ -841,8 +841,8 @@ and Help.
   white card on the ground; Japanese steps up to 17px, English to 14px.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
-  list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables still open tables in place, in
-  their category's card.
+  list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables
+  still open tables in place, each under its own header band (below).
 - **Help** is one screen for all of raume, as Apple's own guides are: the
   search field (the `.search-box` look), then How do I… and the five topics and Report a
   Problem / About raume as two cards of tiled push rows (the one list). A
@@ -1295,9 +1295,15 @@ and Help.
   stays there as the title scrolls up, as iOS's navigation bar does. The
   bar is `aria-hidden` (the `<h1>` stays the heading), fades in (just appears with reduced motion),
   and works the same while searching.
-- **Search results are one list**: the column headers show once, over the
-  first result table (every table's columns are the same widths), as plain
-  labels -- results are ranked by match, so there's no sort to change.
+- **A table open in place has a header band** -- in a search, under Expand
+  all, a Kanji table: its title row is filled with the table's own tile hue
+  at `--band-fill` (20%) on white, as a lesson note's section is, the tile
+  white on it and the name 500; its rows are white right under it. Closed
+  tables stay plain white rows, so a header never reads as a word. An open
+  table closes its card, and the next starts a new one 12px below. The title
+  row keeps its size and place as it opens, and the band pins under the
+  search bar. On paper there is no band. Search results show no column
+  labels: they're ranked by match, so there's nothing to sort.
 - **Table column headers** (`.vocab th`) are the list's header row in the iOS
   voice: 13px sentence-case regular-weight tertiary text (`--faint`;
   "Japanese", "English" — never a tracked ALL-CAPS micro-label) in a compact
