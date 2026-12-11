@@ -1968,8 +1968,8 @@ ink on white, right or not (a right one locks); a letter Hint or Reveal gave
 is `--right-soft` with teal kana; a wrong one after Check `--wrong-soft` with
 an apricot ✕ in the corner. The **clue list** is one white inset list of 44px
 rows: the → / ↓ in an 18px gutter on its group's first row (never a row or
-the words Across / Down), the number, the clue on one line (ellipsis), and a
-lavender dot once every square of the word has a letter (the row goes faint
+the words Across / Down), the number, the clue in full (a long one takes a
+second line), and a lavender dot once every square of the word has a letter (the row goes faint
 too); a full-width line starts the ↓ group; the clue I'm on wears the word's
 wash, its number in the tint, and scrolls into view inside the list.
 **Layouts**: landscape (iPad, a desktop window, which takes the whole width

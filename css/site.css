@@ -6652,7 +6652,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* The field, then Hint as a white button beside it -- where I'm
    typing, in thumb reach above a phone's keyboard, as a search field's
    Cancel sits beside it. */
-.fc-wc-entry { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
+.fc-wc-entry { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .fc-wc-entry .fc-wc-hint { flex: none; }
 .fc-wc-form { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
 .fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
@@ -8270,6 +8270,8 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 .fc-xw-title-back { flex: none; margin-left: -5px; color: var(--section-strong); }
 .fc-xw-actions, .fc-xw-current { max-width: none; }
 .fc-xw-actions { margin-bottom: 14px; }
+/* A word game's bar is as wide as the game under it. */
+.fc-xw-actions:has(~ :is(.fc-mt-game, .fc-ls)) { max-width: 640px; margin-inline: auto; }
 .fc-xw-title {
   position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; min-height: 44px;
   color: var(--ink); font: 500 17px/1.2 var(--font-ui); cursor: pointer;
@@ -8369,9 +8371,9 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
   .fc-xw-play .fc-xw-clues { flex: 0 1 auto; min-height: 132px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 }
 /* The clue list: one white inset list of 44px rows -- the → / ↓ in a
-   narrow gutter on its group's first row, the number, the clue on one line
-   (ellipsis), then a dot once the word has a letter in every square. The
-   ↓ group starts under a full-width line. The clue I'm on wears the word's
+   narrow gutter on its group's first row, the number, the clue in full (a
+   long one takes a second line), then a dot once the word has a letter in
+   every square. The ↓ group starts under a full-width line. The clue I'm on wears the word's
    wash, its number in the tint; a filled word's row goes grey. */
 .fc-xw-play .fc-xw-clues { display: block; background: var(--paper); border-radius: var(--radius-list); }
 .fc-xw-play .fc-xw-cluerows { border-radius: 0; background: none; overflow: visible; }
@@ -8387,7 +8389,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-play .fc-xw-cl-arrow { color: var(--faint); }
 .fc-xw-play .fc-xw-cluerows li b { width: auto; color: var(--faint); font-size: var(--fs-small); }
-.fc-xw-cl-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-xw-cl-text { min-width: 0; padding: 5px 0; overflow-wrap: anywhere; }
 .fc-xw-cl-dot { width: 7px; height: 7px; border-radius: 50%; }
 .fc-xw-play .fc-xw-cluerows li.fc-xw-clue-active { background: var(--xw-word); }
 .fc-xw-play .fc-xw-cluerows li.fc-xw-clue-active b { color: var(--tint); font-weight: 500; }
@@ -8404,7 +8406,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-play.fc-xw-wide .fc-xw-main { gap: 10px; min-height: 0; }
 .fc-xw-play.fc-xw-wide .fc-xw-side { margin-top: 0; padding-top: 54px; }
-.fc-xw-play.fc-xw-puzzle-arroword.fc-xw-wide .fc-xw-side { padding-top: 0; }
+.fc-xw-play.fc-xw-wide:is(.fc-xw-puzzle-arroword, :has(.fc-xw-current[hidden])) .fc-xw-side { padding-top: 0; }
 /* Portrait iPad: the grid centred, then two columns -- the → list | the
    ↓ list with Notes under it, each list scrolling on its own. */
 .fc-xw-play.fc-xw-tall .fc-xw-main { gap: 8px; }
