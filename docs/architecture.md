@@ -952,7 +952,7 @@ Web Speech.
      not commit anything itself — commit `audio/` normally afterward.
 - **Licensing**: VOICEVOX's character voice libraries require a credit line
   naming the voice wherever the audio is used. **Once a voice is chosen,
-  update the credit in `README.md`'s License section** to
+  update the credit in `README.md`'s Licence section** to
   `VOICEVOX:<character name>` for that specific voice.
 - **Caching**: `sw.js` keeps prerendered clips in their own `raume-audio-v1`
   cache, separate from the per-deploy `raume-<sha>` cache — content-addressed
