@@ -5395,12 +5395,14 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      these rules (and blank the first column's left edge). */
   .vocab td, .vocab.vocab-sentences tr { border-image: none !important; }
   .vocab :is(th, td):not(:first-child) { border-left: .5pt solid #c4c4c4 !important; }
-  .vocab th { border-top: .75pt solid #9e9e9e !important; }
+  /* The column labels only: a group's row (u-verbs) is a th too, and drew a
+     second rounded frame under them. */
+  .vocab thead th { border-top: .75pt solid #9e9e9e !important; }
   .vocab :is(th, td):first-child { border-left: .75pt solid #9e9e9e !important; }
   .vocab :is(th, td):last-child { border-right: .75pt solid #9e9e9e !important; }
   .vocab tbody tr:last-child td { border-bottom: .75pt solid #9e9e9e !important; }
-  .vocab th:first-child { border-top-left-radius: 10px; }
-  .vocab th:last-child { border-top-right-radius: 10px; }
+  .vocab thead th:first-child { border-top-left-radius: 10px; }
+  .vocab thead th:last-child { border-top-right-radius: 10px; }
   .vocab tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
   .vocab tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
   /* An irregular row prints its red text; forced so a "save ink" setting
@@ -5415,6 +5417,14 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      14px first-cell one above all) would push the character off its
      meaning. */
   :is(#vocabulary .table-section, html) .vocab.vocab-kanji tbody tr.kanji-tile td { padding-left: 0 !important; padding-right: 0 !important; }
+  /* Found by a search, a kanji is a row instead: framed like a word
+     table's, the character in the Japanese column. */
+  body.is-searching .vocab.vocab-kanji tbody tr.kanji-tile td { border-block: .75pt solid #9e9e9e !important; }
+  body.is-searching .vocab.vocab-kanji tbody tr.kanji-tile td:first-child { border-left: .75pt solid #9e9e9e !important; border-radius: 10px 0 0 10px !important; }
+  body.is-searching .vocab.vocab-kanji tbody tr.kanji-tile td:last-child { border-right: .75pt solid #9e9e9e !important; border-radius: 0 10px 10px 0 !important; }
+  body.is-searching :is(#vocabulary .table-section, html) .vocab.vocab-kanji tbody tr.kanji-tile td { padding-inline: 14px !important; }
+  body.is-searching .vocab.vocab-kanji { border-collapse: separate !important; border-spacing: 0 6px !important; }
+  body.is-searching .vocab.vocab-kanji .kanji-print-so { margin-left: 0; }
   /* A printed tile is a teacher's kanji handout in small: the character
      drawn stroke by stroke with each stroke's number (printKanjiStrokes in
      render.js), its readings, the stroke count, the meaning, then the
@@ -5423,7 +5433,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   /* Each row of tiles as tall as its own tallest, not the whole grid's,
      so no tile ends in an empty stretch; six across, so the stroke
      order drawing fits inside its frame. */
-  html body:not(.is-searching) .vocab.vocab-kanji tbody { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; padding-top: 4px; }
+  html body:not(.is-searching) .vocab.vocab-kanji tbody { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; padding: 4px 0 0; }
   html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile { padding-top: 8px; padding-bottom: 8px; }
   .vocab.vocab-kanji .kanji-print-so { display: block; width: 72px; height: 72px; margin: 0 auto 3px; overflow: visible; }
   /* The kanji itself comes first: whole strokes in ink, and each number
@@ -5486,10 +5496,11 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   .vocab.vocab-sentences td { border: 0 !important; border-radius: 0 !important; }
   .vocab.vocab-sentences tbody tr {
     border: 0 !important; border-left: .75pt solid #9e9e9e !important; border-right: .75pt solid #9e9e9e !important;
-    border-top: .5pt solid #c4c4c4 !important;
+    border-top: .5pt solid #c4c4c4 !important; border-bottom: .5pt solid #c4c4c4 !important;
   }
-  /* The rule sits over each sentence, not under it, so one carried on to
-     a new sheet still starts under a line. */
+  /* A rule over and under each sentence, the two drawn as one: a sheet's
+     last sentence closes the frame, and the next sheet's first opens it. */
+  .vocab.vocab-sentences tbody tr + tr { margin-top: -1px; } /* what a .5pt rule takes */
   .vocab.vocab-sentences tbody tr:first-child { border-top: .75pt solid #9e9e9e !important; border-radius: 10px 10px 0 0; }
   .vocab.vocab-sentences tbody tr:last-child { border-bottom: .75pt solid #9e9e9e !important; border-radius: 0 0 10px 10px; }
   .vocab.vocab-sentences tbody tr:only-child { border-radius: 10px; }
@@ -5554,7 +5565,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   /* A kanji table is a grid of tiles, not a table: as a table Chrome kept
      a long one whole and moved it to the next sheet, leaving its name
      alone on the last one. As a block it breaks between rows of tiles. */
-  body.print-only .table-section.print-target .vocab.vocab-kanji { display: block !important; }
+  body.print-only:not(.is-searching) .table-section.print-target .vocab.vocab-kanji { display: block !important; }
   body.print-only .table-section.print-target .controls,
   body.print-only .table-section.print-target .sort-button { display: none !important; }
 }
