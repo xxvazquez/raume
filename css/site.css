@@ -564,7 +564,7 @@ body {
   color: var(--muted);
   cursor: pointer;
 }
-.theme-toggle svg, .masthead-gear svg { width: 20px; height: 20px; }
+.theme-toggle svg, .masthead-gear svg { flex: none; width: 20px; height: 20px; }
 @media (hover: hover) { .theme-toggle:hover, .masthead-gear:hover { color: var(--ink); } }
 @media (hover: none) { .theme-toggle:active, .masthead-gear:active { color: var(--ink); } }
 .masthead-gear.active { color: var(--accent-strong); }
@@ -908,6 +908,8 @@ body {
   color: var(--ink);
   font: 400 var(--fs-english)/1 var(--font-ui);
 }
+/* A field types in raume's face: browsers give theirs Arial otherwise. */
+input, textarea, select { font-family: inherit; }
 /* Every field's placeholder, one tertiary grey -- a field without a rule
    fell back to the browser's own grey, faint on a dark card. */
 ::placeholder { color: var(--faint); opacity: 1; }
@@ -2660,9 +2662,11 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* A word in a Journal question that's in raume's tables (notes.js
    linkWords): a quiet dotted underline in the Notes tint, and a tap opens it
    in the tables' popover -- the word, its reading and meaning, a speaker,
-   and Open in Vocabulary, which shows its row lit for a moment (.row-found). */
-.nw {
-  cursor: pointer; border-radius: 4px;
+   and Open in Vocabulary, which shows its row lit for a moment (.row-found).
+   A ruby is its own box, which a parent's underline doesn't reach, so the
+   kanji under a reading draws the word's line itself. */
+.nw { cursor: pointer; border-radius: 4px; }
+.nw, .nw ruby.rb rb {
   -webkit-text-decoration-line: underline; text-decoration-line: underline;
   -webkit-text-decoration-style: dotted; text-decoration-style: dotted;
   -webkit-text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent); text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent);
@@ -7183,6 +7187,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-stage-note { margin: -2px 0 6px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--note-ink); }
 /* A verb card's form to type is the question, not a note: it keeps the darker grey. */
 .fc-prompt-note.fc-vf-ask { color: var(--muted); }
+.fc-stage-homophones { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .fc-answer-label { font: 400 var(--fs-caption)/1.2 var(--font-ui); color: var(--faint); }
 /* The verdict line under the well, centred on the card's one axis: the mark,
    then what I typed (never struck through) in secondary grey at full
@@ -7194,7 +7199,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 /* A right answer typed as the well shows it leaves the line empty: the ✓
    alone, centred. */
 .fc-stage-typed > span:empty { display: none; }
-.fc-stage-meaning { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
+/* One running line: a flex column set each bracket on its own row
+   ("(Japanese)" over "pear"). */
+.fc-stage-meaning { text-align: center; margin-top: 10px; font-size: var(--fs-subhead); color: var(--ink-2); }
 .fc-review-dynamic { align-self: stretch; }
 /* A right kana's reading time, beside its ✓: why Return's rating moved. */
 .fc-stage-time { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -8118,7 +8125,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
   .masthead-right .theme-toggle .theme-cap-name { display: block; }
   .masthead-right .theme-toggle .theme-cap-system,
   .masthead-right .theme-toggle .theme-cap-light,
-  .masthead-right .theme-toggle .theme-cap-dark { margin-left: auto; color: var(--muted); }
+  .masthead-right .theme-toggle .theme-cap-dark { margin-left: auto; font-size: var(--fs-caption); letter-spacing: 0; color: var(--muted); }
   .masthead-right .masthead-gear.active { background: var(--tab-select); }
   .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
   .masthead-account-dot { top: 10px; right: auto; left: 22px; }
