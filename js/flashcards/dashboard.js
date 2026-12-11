@@ -188,8 +188,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var recallText = recallPending ? "--" : Math.round(recall.ok / recall.n * 100) + "%";
     var recallHigh = !recallPending && Math.round(recall.ok / recall.n * 100) >= retentionTarget + 5;
     var tilesHtml = '<div class="fc-stats-grid fc-journey-stats">' +
-      statTile(stats.total, "Total cards") +
-      statTile(stats.reviewsCompleted, "Reviews") +
+      statTile(stats.total.toLocaleString(), "Total cards") +
+      statTile(stats.reviewsCompleted.toLocaleString(), "Reviews") +
       statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, true,
         retentionLow ? "below my " + retentionTarget + "% target" : "") +
       statTile(recallText, "Recall · " + plural(recall ? recall.n : 0, "review"), null, recallPending) +
@@ -198,6 +198,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         " days’ reviews of cards already in review, the share I remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
         (retentionLow ? " The forecast is below my " + retentionTarget + "% target (Settings › Word recall target)." : "") +
         (recallHigh ? " Recall is well above my " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
+    var weekShown = !shownWeekly() || shownWeekly().some(function (d) { return d.count; });
     panel.innerHTML =
       journeyHtml(jn.journey, now, tilesHtml) +
       awardsCardHtml(jn.journey, jn.vals) +
@@ -209,9 +210,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Card progress") + stateBreakdownChart(stats) + "</div>" +
       // A chart with nothing in it is a card of "no news": it waits until
       // there's a review this week, or a card scheduled, to show.
-      (shownWeekly() && !shownWeekly().some(function (d) { return d.count; }) ? ""
+      (!weekShown ? ""
         : '<div class="fc-viz-card">' + vizTitle("Reviews this week") + (shownWeekly() ? weeklyActivityChart(shownWeekly()) : '<p class="fc-note">Loading…</p>') + "</div>") +
-      (forecast.total || forecast.later ? '<div class="fc-viz-card">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
+      // Alone on its row, the forecast takes the whole of it.
+      (forecast.total || forecast.later ? '<div class="fc-viz-card' + (weekShown ? "" : " fc-viz-wide") + '">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
       kanaCardHtml(now) +
       puzzlesCardHtml(now) +
       gamesCardHtml(now) +

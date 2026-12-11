@@ -157,7 +157,7 @@ window.RaumeStudy.customize = (function () {
     if (under.v === "wtable") { var t = findTable(under.id); return t ? titleOfTable(t) : "Back"; }
     return BACK_LABEL[under.v] || "Back";
   }
-  var BACK_ICON = shared.chevron("left");
+  var BACK_ICON = shared.BACK_ICON;
   function chromeHtml(title, opts) {
     opts = opts || {};
     var back = stack.length === 1
@@ -269,7 +269,7 @@ window.RaumeStudy.customize = (function () {
             return '<li><button type="button" class="tpick-row" data-go="wtable" data-id="' + esc(String(t.id)) + '">' + tableTileHtml(t) +
               '<span class="tpick-name">' + esc(titleOfTable(t)) + '</span><span class="set-value">' + countLabel(myRows(t).length, "word", "words") + "</span>" + CHEV + "</button></li>";
           }).join("") + "</ul>"
-        : '<p class="cv-empty">None yet.</p>');
+        : '<div class="help-card set-card"><p class="fc-st-note">None yet.</p></div>');
   }
 
   // Table / Into table: a pop-up row (the table's tile, its name, ⌃⌄)
@@ -392,7 +392,7 @@ window.RaumeStudy.customize = (function () {
       return !q || segmentsToText(r.jp).toLowerCase().indexOf(q) !== -1 ||
         r.romaji.toLowerCase().indexOf(q) !== -1 || r.english.toLowerCase().indexOf(q) !== -1;
     });
-    if (!rows.length) return '<p class="cv-empty">' + (q ? "No matches." : "No words in this table yet.") + "</p>";
+    if (!rows.length) return '<div class="help-card set-card"><p class="fc-st-note">' + (q ? "No matches." : "No words in this table yet.") + "</p></div>";
     return '<ul class="help-card cv-owned-list">' + rows.map(function (r) {
       return '<li class="cv-owned-row">' +
         '<button type="button" class="cv-owned-open" data-go="word" data-id="' + esc(r.id) + '">' +

@@ -225,10 +225,13 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       }).join("") + "</select></label>" +
       (st.played
         ? heroHtml(st) + overviewHtml(st) + trendHtml(st) + bestsHtml(st)
-        : '<p class="fc-st-empty">No ' + esc(modeName(view.mode)) + (view.kind === "games" ? " games" : " puzzles solved") + " yet.</p>") +
+        : '<div class="help-card set-card"><p class="fc-st-note">No ' + esc(modeName(view.mode)) + (view.kind === "games" ? " games" : " puzzles solved") + " yet.</p></div>") +
       trickyHtml() +
-      '<div class="help-card set-card fc-st-reset-card"><button type="button" class="set-row set-action fc-st-reset" id="fcStReset">Reset ' +
-      esc(modeName(view.mode)) + " stats</button></div>";
+      // Nothing played, nothing to reset.
+      (st.played
+        ? '<div class="help-card set-card fc-st-reset-card"><button type="button" class="set-row set-action fc-st-reset" id="fcStReset">Reset ' +
+          esc(modeName(view.mode)) + " stats</button></div>"
+        : "");
 
     document.getElementById("fcStMode").addEventListener("change", function () {
       view.mode = this.value; view.open = null; render(panel);
@@ -247,7 +250,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       S.setActiveTab(view.kind === "games" ? "games" : "crosswords");
       S.render({ top: true });
     });
-    document.getElementById("fcStReset").addEventListener("click", function () {
+    var reset = document.getElementById("fcStReset");
+    if (reset) reset.addEventListener("click", function () {
       var name = modeName(view.mode), mode = view.mode;
       window.RaumeStudy.shared.confirmSheet({
         message: "Every " + name + " game so far is cleared from my stats and bests, on every device. This can’t be undone.",
