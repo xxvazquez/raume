@@ -156,7 +156,7 @@ alter table public.flashcard_settings add column if not exists paused_tables jso
 -- restored; newest change per word wins on merge.
 alter table public.flashcard_settings add column if not exists word_edits jsonb not null default '{}'::jsonb;
 
--- Stats as rows: leech Keeps, Known kanji, finished games and the N5
+-- Stats as rows: Known kanji, finished games and the N5
 -- journey (words ever mastered, awards earned) -- each entry is one row here,
 -- written on its own, so two devices saving close together can never drop
 -- each other's entries the way rewriting a whole blob could. The four old
@@ -166,7 +166,7 @@ alter table public.flashcard_settings add column if not exists word_edits jsonb 
 --   kind 'mastered' key = vocab id         value = "2026-10-01" (written once)
 --   kind 'award'    key = award id         value = "2026-10-01" (written once)
 --   kind 'kanji'    key = vocab id         value = { "k": 1 | 0, "t": <ms> } (newest wins)
---   kind 'keep'     key = vocab id         value = lapse count when kept (highest wins)
+--   kind 'keep'     retired; still allowed so any old rows pass the check
 create table if not exists public.stat_records (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,

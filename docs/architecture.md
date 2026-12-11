@@ -213,7 +213,7 @@ flowchart LR
   `raume-hidden-words` (a synced preference). `scheduling.hiddenWordKeys()`
   turns them into `wordKey`s, so both copies of a word in two tables go --
   both rows hide, and Show all in either table brings both back;
-  `studyableCards()` skips them (queue, stats, leeches, the Dashboard) and the
+  `studyableCards()` skips them (queue, stats, the Dashboard) and the
   puzzle and game pools leave them out. The cards themselves are untouched, so
   **Show all** brings a word back exactly where it was. `views.addWords`
   (a table's Study) skips a hidden word too. Hiding a whole table
@@ -304,7 +304,7 @@ flowchart LR
   fails is redone by the next line-up, since the copy is derived from the
   reviewed card, which syncs through the outbox. `scopedCards` and
   `computeStats` keep one card per word and direction (`onePerWord`, one
-  copy's cards first), and `leechWords` one per word.
+  copy's cards first).
 - **Dashboard numbers** come from data already kept: word counts from the
   cards; today's words (`todayPractice`) from `readyToStudy`, the day's
   new-word allowance and today's tracker (`fresh` / `reviewed`), by word;
@@ -635,19 +635,6 @@ customisations is stale). Plus the parked caches above. `sw-register.js` asks
 for persistent storage (`navigator.storage.persist()`) so the browser doesn't
 clear any of it under storage pressure.
 
-**Leeches.** The detector is `scheduling.leechWords()`: per word, the worst
-studyable card's `lapses` against `LEECH_LAPSES` (8, Anki's default), re-flagging a
-kept word after `LEECH_RETRIGGER` (4) more lapses. **Hide** on the Leeches card is
-the row's Hide row (`tableCustom.setWordsHidden`). **Keep** is `{ vocabId: lapses }` in
-`getCache().leechKept` (`store.getLeechKept` / `keepLeech`) — in guest mode the
-record itself, so a backup carries it; signed in each Keep is a
-`stat_records` row (`dataOps.keepLeech`): local first, and `fetchAllFromServer()`
-merges both sides (`store.mergeLeechKept`, the higher lapse count per word winning)
-and pushes back whatever the account is missing. The push is **best-effort** (see
-"Stats as rows") and heals on the next fetch. Nothing about a card is ever touched by it. The
-first version's device-local `raume-flashcards-leech-kept-v1` key is folded into the
-cache once and removed.
-
 **The N5 journey.** `getCache().journey` is `{ mastered: { vocabId: day },
 awards: { awardId: day } }` — every word ever mastered (every studyable card's
 stability ≥ 21 days) and every award earned, with the local day it happened.
@@ -668,19 +655,19 @@ account lacks (`dataOps.saveJourneyRemote`, best-effort).
 
 ### Stats as rows
 
-Leech Keeps, the journey, Known kanji and finished puzzles and games are
+The journey, Known kanji and finished puzzles and games are
 records, so each entry is its own row of `stat_records` (`kind`, `key`,
 `value`; unique per account, kind and key), never part of a blob a save
 rewrites -- two devices saving close together can't drop each other's
 entries. Kinds: `run` (a game, by its id), `mastered` / `award` (the day; the
-earlier wins in a merge, the first written stays on the account), `kanji` (`{ k, t }`, newest wins), `keep` (lapse count,
-highest wins) -- `dataOps` `statWins`. `run`, `mastered` and `award` are
+earlier wins in a merge, the first written stays on the account), `kanji` (`{ k, t }`, newest wins) -- `dataOps` `statWins`. `keep` is retired (the old Leeches card):
+any rows left are ignored. `run`, `mastered` and `award` are
 written once (`ignoreDuplicates`); the others replace an older row.
 
 - `fetchAllFromServer()` reads the rows (`readStats`, paged), remembers them
   as `statSeen`, hands each store its part, then pushes everything this
   device holds that the account lacks.
-- Each change (`saveLeechKeptRemote`, `saveJourneyRemote`,
+- Each change (`saveJourneyRemote`,
   `saveKnownKanjiRemote`, `savePuzzleRunsRemote`) goes through `pushStats`,
   which diffs against `statSeen` and sends only new or newer rows, one push
   at a time. Nothing is sent before this sign-in's first fetch (it couldn't
@@ -777,7 +764,7 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   `fetchKanaFromServer()` lay the queue over the row they read
   (`applyPendingSettings`), so an offline change isn't undone by a refresh;
   for the streak the later study day wins, carrying on the account's run
-  when that ended the same day or the day before. Leech Keeps, the journey, Known
+  when that ended the same day or the day before. The journey, Known
   kanji and puzzle runs don't need it -- the fetch merges both sides.
 - **Word edits** (`raume-word-edits-dirty-v1`) -- the same dirty flag:
   `saveWordEditsRemoteQueued()` pushes the whole current object, one push at

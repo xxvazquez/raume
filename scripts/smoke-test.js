@@ -4431,9 +4431,9 @@ async function main() {
         && stat("kanji", "v0500").value.t === 200 && stat("mastered", "v0001").value === "2026-11-05" && !stat("keep", "v0009")
         && !setB.journey);
       check("the sync's stat diff sends only what the account lacks or holds older (stat rows, not blobs)", (() => {
-        const st = ops.stats, have = { "run\ng1": {}, "kanji\nv0500": { k: 1, t: 200 }, "keep\nv0003": 4 };
-        const ahead = st.ahead(have, st.rows({ runs: [stat("run", "g1").value], known: { v0500: { k: 0, t: 300 }, v0600: { k: 1, t: 50 } }, kept: { v0003: 2, v0004: 1 } }));
-        return ahead.map(r => r.kind + ":" + r.key).sort().join() === "kanji:v0500,kanji:v0600,keep:v0004";
+        const st = ops.stats, have = { "run\ng1": {}, "kanji\nv0500": { k: 1, t: 200 } };
+        const ahead = st.ahead(have, st.rows({ runs: [stat("run", "g1").value], known: { v0500: { k: 0, t: 300 }, v0600: { k: 1, t: 50 } } }));
+        return ahead.map(r => r.kind + ":" + r.key).sort().join() === "kanji:v0500,kanji:v0600";
       })());
       const snapshot = JSON.stringify(dbB);
       await backupApi.restoreAccount(parsedAcc.backup);
@@ -4527,71 +4527,6 @@ async function main() {
   })());
 
   fcDashboard();
-  console.log("Flashcards: Leeches (words that keep lapsing)");
-  {
-    const fcNs = window.RaumeStudy.flashcards;
-    const sched = fcNs.scheduling;
-    const leechCard = () => [...document.querySelectorAll("#fcPanelDashboard .fc-leech-card")][0];
-    const word = sched.studyableCards()[0];
-    const wordCards = () => Object.values(fcNs.store.getCache().cards).filter(c => c.vocabId === word.vocabId);
-    const saved = wordCards().map(c => ({ c, lapses: c.lapses, active: c.active }));
-    const restore = () => {
-      saved.forEach(s => { s.c.lapses = s.lapses; s.c.active = s.active; });
-      fcNs.store.unkeepLeech(word.vocabId);
-      window.RaumeStudy.tableCustom.setWordsHidden([word.vocabId], false);
-      fcNs.store.saveCache();
-      fcNs.render();
-    };
-    try {
-      check("no leech card while nothing has lapsed much", sched.leechWords().length === 0 && !leechCard());
-      word.lapses = sched.LEECH_LAPSES - 1;
-      check("one lapse under the threshold is not a leech", sched.leechWords().length === 0);
-      word.lapses = sched.LEECH_LAPSES;
-      fcNs.render();
-      const flagged = sched.leechWords();
-      check("a card at the threshold flags its word, with that card's count", flagged.length === 1 && flagged[0].vocabId === word.vocabId && flagged[0].lapses === sched.LEECH_LAPSES);
-      check("the Leeches card lists it with the count, and its row opens Keep and Hide on a sheet", (() => {
-        const card = leechCard();
-        const row = card && card.querySelector('[data-leech="' + word.vocabId + '"]');
-        if (!row || row.querySelector(".fc-word-line-n").textContent !== "8×") return false;
-        row.click();
-        const sheet = document.querySelector(".ios-confirm-sheet");
-        return !!sheet && /Forgotten 8×/.test(sheet.textContent)
-          && document.getElementById("iosConfirmGo").textContent === "Keep" && document.getElementById("iosConfirmOther").textContent === "Hide";
-      })());
-      document.getElementById("iosConfirmGo").click();
-      await flush();
-      check("Keep clears the flag but changes nothing about the word", sched.leechWords().length === 0 && !leechCard() && word.active === true && word.lapses === sched.LEECH_LAPSES);
-      check("Keep is recorded in the cache itself (so it syncs to the account and is in a backup), at the word's lapse count", fcNs.store.getCache().leechKept[word.vocabId] === sched.LEECH_LAPSES);
-      check("merging kept-maps takes the higher lapse count per word and drops junk", (() => {
-        const m = fcNs.store.mergeLeechKept({ a: 9, b: 12, bad: "x" }, { a: 13, b: 8, c: -1, e: 10 });
-        return JSON.stringify(Object.keys(m).sort().map(k => [k, m[k]])) === JSON.stringify([["a", 13], ["b", 12], ["e", 10]]);
-      })());
-      check("a kept word survives the cache validator (a reload / restore), and junk in that field is cleaned", (() => {
-        const raw = JSON.parse(JSON.stringify(fcNs.store.getCache()));
-        const ok = fcNs.store.validateCache(raw);
-        raw.leechKept = { keep: 9, junk: "nope" };
-        const cleaned = fcNs.store.validateCache(raw);
-        return !!ok && ok.leechKept[word.vocabId] === sched.LEECH_LAPSES && !!cleaned && cleaned.leechKept.keep === 9 && !("junk" in cleaned.leechKept);
-      })());
-      word.lapses = sched.LEECH_LAPSES + 3;
-      check("a kept word stays quiet through a few more lapses...", sched.leechWords().length === 0);
-      word.lapses = sched.LEECH_LAPSES + 4;
-      check("...and is flagged again after another four", sched.leechWords().length === 1);
-      fcNs.render();
-      document.querySelector("[data-leech]").click();
-      document.getElementById("iosConfirmOther").click();
-      await flush();
-      check("Hide takes the word out of study but keeps its cards and lapse history, and offers Undo", window.RaumeStudy.tableCustom.isWordHidden(word.vocabId)
-        && wordCards().every(c => c.active === true) && word.lapses === sched.LEECH_LAPSES + 4
-        && /Word hidden/.test((document.querySelector(".undo-toast") || {}).textContent || ""));
-      check("a hidden word is no longer a leech and the card is gone", sched.leechWords().length === 0 && !leechCard());
-    } finally {
-      restore();
-    }
-    await flush(); // Hide invalidated the cached insights -- let them reload before the next section reads the dashboard
-  }
-
   console.log("Flashcards: Dashboard with cards but no review history");
   {
     const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
@@ -4606,7 +4541,7 @@ async function main() {
       return rings.length > 0 && rings.every(r => r.querySelector(".table-ring[role=img] svg .ring-track") && r.querySelector(".list-tile[data-tile] svg")
         && r.querySelector(".fc-tring-name").textContent && /^(\d+ today|\d+ of \d+|\d+ new)$/.test(r.querySelector(".fc-tring-sub").textContent));
     })());
-    check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
+    check("with nothing missed today there's no card for it -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
       && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary") && document.getElementById("fcStudyNow").textContent === "Continue");
     check("today's words: practised of the day's, a segment a word, no guess at the minutes", (() => {

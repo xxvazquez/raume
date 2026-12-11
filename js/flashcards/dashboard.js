@@ -120,9 +120,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   // The Dashboard: the table pop-up and Stats over today's words with
   // Continue, a ring for each table (or each lesson of my class table), the
-  // streak -- then only what asks something of me today (words missed
-  // today, leeches waiting on Hide / Keep). The word counts, the charts and
-  // everything else are on Stats (renderStats below).
+  // streak -- then the words missed today, if any. The word counts, the
+  // charts and everything else are on Stats (renderStats below).
   function renderDashboard(panel, stats) {
     stopDashboardPoll();
     if (session) { renderReview(panel); return; }
@@ -144,9 +143,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       todayCardHtml(now, today) +
       ringsHtml(scope, today) +
       runHtml(now, practisedDays(now)) +
-      // Nothing missed today, no leeches: no card at all -- an empty card
+      // Nothing missed today: no card at all -- an empty card
       // saying so is a row of space for no news.
-      (missed || sched.leechWords().length ? '<div class="fc-viz-grid fc-dash-today">' + missed + leechesHtml() + "</div>" : "") +
+      (missed ? '<div class="fc-viz-grid fc-dash-today">' + missed + "</div>" : "") +
       "</div>";
     var btn = document.getElementById("fcStudyNow");
     if (btn) btn.addEventListener("click", startSession);
@@ -155,12 +154,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target)) btn.click(); });
     var pick = document.getElementById("fcDashTables");
     if (pick) pick.addEventListener("click", openScopeSheet);
-    var leechInfo = panel.querySelector('.fc-stat-info[aria-controls="fcLeechNote"]'), leechNote = document.getElementById("fcLeechNote");
-    if (leechInfo && leechNote) leechInfo.addEventListener("click", function () {
-      var open = leechInfo.getAttribute("aria-expanded") !== "true";
-      leechInfo.setAttribute("aria-expanded", String(open));
-      leechNote.hidden = !open;
-    });
     document.getElementById("fcDashStats").addEventListener("click", function () { pushScreen("overview"); });
     bindRings(panel);
     lastReadyCount = readyToStudy(now).length;
@@ -256,7 +249,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "JLPT levels": ["green", '<path d="M3 15h4v-4h4V7h4V3"/>'],
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
-    "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
     "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
     "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
@@ -1009,31 +1001,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       rerender(); // a push: lands at the top (bootstrap.js render)
     }
   });
-
-  // Leeches -- words that keep lapsing (see scheduling.leechWords). Shown only
-  // when there are any, so a healthy deck never sees an empty card. Two
-  // outcomes per word, behind its row: Hide (the row's Hide row -- out of the table and my
-  // flashcards, progress kept, Show all brings it back) or Keep (stop
-  // flagging it for now).
-  var LEECH_SHOWN = 5;
-  function leechesHtml() {
-    var list = sched.leechWords();
-    if (!list.length) return "";
-    var idx = getVocabIndex();
-    var rows = list.filter(function (w) { return idx[w.vocabId]; });
-    if (!rows.length) return "";
-    // What Hide and Keep do sits behind the title's ⓘ, never a standing paragraph.
-    return '<div class="fc-viz-card fc-viz-wide fc-leech-card">' + vizTitle("Leeches").replace("</h3>",
-        '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcLeechNote" aria-label="About Leeches">' + INFO_GLYPH + "</button></h3>") +
-      '<p class="fc-note" id="fcLeechNote" hidden>Words that keep slipping. Hide takes one out of its table and study, progress kept, until Show all in the table brings it back; Keep leaves it in study and stops flagging it for now.</p>' +
-      '<ul class="fc-missed-list">' + rows.slice(0, LEECH_SHOWN).map(function (w) {
-        // Keep and Hide are behind the row, on an action sheet (the [data-leech] click).
-        return '<li><button type="button" class="fc-word-line" data-leech="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" data-direction="' + esc(w.direction) + '" aria-haspopup="dialog">' +
-          vidx.wordLineHtml(idx[w.vocabId], w.lapses) + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button></li>";
-      }).join("") + "</ul>" +
-      (rows.length > LEECH_SHOWN ? '<p class="fc-note">+ ' + (rows.length - LEECH_SHOWN) + " more — deal with these and the next ones appear.</p>" : "") +
-      "</div>";
-  }
 
   // "Missed today" -- a calm shortlist of words to revisit. One line per word:
   // the Japanese, its meaning and a compact "N×" badge (the title says today).
@@ -2327,37 +2294,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Leaving the app mid-card voids its time, as in the kana drill.
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && session && !session.checked) session.timeVoid = true;
-  });
-
-  // A leech's row opens its two choices on an action sheet: Keep it in study,
-  // or Hide it (nothing deleted; the hidden-words list redraws Practice).
-  document.addEventListener("click", function (event) {
-    var row = event.target.closest && event.target.closest("[data-leech]");
-    if (!row) return;
-    var id = row.dataset.leech, lapses = Number(row.dataset.lapses) || 0, e = getVocabIndex()[id];
-    if (!e) return;
-    window.RaumeStudy.shared.confirmSheet({
-      title: String(e.jpPlain).split(" / ")[0] + " · " + e.englishFull,
-      message: "Forgotten " + lapses + "×, " + (DIRECTION_LABEL[row.dataset.direction] || row.dataset.direction) + ". Keep stops flagging it for now; Hide takes it out of study, progress kept.",
-      confirm: "Keep", safe: true,
-      onConfirm: async function () {
-        try {
-          await dataOps.keepLeech(id, lapses);
-          rerender();
-        } catch (err) {
-          window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", err);
-        }
-      },
-      other: { confirm: "Hide", onConfirm: function () {
-        var tc = window.RaumeStudy.tableCustom;
-        if (!tc) return;
-        tc.setWordsHidden([id], true);
-        window.RaumeStudy.shared.undoToast({
-          message: "Word hidden",
-          onUndo: function () { tc.setWordsHidden([id], false); }
-        });
-      } }
-    });
   });
 
   // Practice a word straight from the Dashboard's "Missed today" list.

@@ -463,32 +463,6 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     Object.keys(index).forEach(function (id) { if (!out[id] && byKey[index[id].wordKey]) out[id] = true; });
     return out;
   }
-  // Leeches: words I keep forgetting. A card "lapses" each time a card I'd
-  // already learned is rated Again, so a high count means the word isn't
-  // sticking however often it's shown. Per word (pausing is per word), by its
-  // worst studied direction. 8 lapses is Anki's default; after the reader
-  // chooses "Keep" the word stays quiet until it lapses another
-  // LEECH_RETRIGGER times (half the threshold, as Anki does).
-  var LEECH_LAPSES = 8;
-  var LEECH_RETRIGGER = 4;
-  function leechWords() {
-    var kept = store.getLeechKept();
-    var worst = {};
-    // One word in two tables is one leech (twins share their lapses).
-    var index = vidx.getVocabIndex(), byWord = {};
-    studyableCards().forEach(function (card) {
-      var lapses = card.lapses || 0;
-      var e = index[card.vocabId], wk = e ? e.wordKey : card.vocabId;
-      if (byWord[wk] && byWord[wk] !== card.vocabId) return;
-      byWord[wk] = card.vocabId;
-      var w = worst[card.vocabId];
-      if (!w || lapses > w.lapses) worst[card.vocabId] = { vocabId: card.vocabId, direction: card.direction, lapses: lapses };
-    });
-    return Object.keys(worst).map(function (id) { return worst[id]; }).filter(function (w) {
-      if (w.lapses < LEECH_LAPSES) return false;
-      return typeof kept[w.vocabId] !== "number" || w.lapses >= kept[w.vocabId] + LEECH_RETRIGGER;
-    }).sort(function (a, b) { return b.lapses - a.lapses; });
-  }
   function shuffle(arr) {
     for (var i = arr.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -744,11 +718,11 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   return {
     getScheduler: getScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
-    studyableCards: studyableCards, leechWords: leechWords,
+    studyableCards: studyableCards,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
     masteredVocab: masteredVocab, introducible: introducible,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
-    LEECH_LAPSES: LEECH_LAPSES, shuffle: shuffle, spaceByVocab: spaceByVocab,
+    shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
     readyToStudy: readyToStudy, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,

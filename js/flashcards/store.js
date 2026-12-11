@@ -58,8 +58,7 @@ window.RaumeStudy.flashcards.store = (function () {
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
   // Each card's name in words: what it shows → what I answer, as the
-  // Leeches card and the sync list name it (Settings draws the same with an
-  // example word). A written card's name is also the line above its pad.
+  // sync list names it (Settings draws the same with an example word). A written card's name is also the line above its pad.
   var DIRECTION_LABEL = {
     "jp-en": "Japanese → English",
     "jp-ro": "Japanese → romaji",
@@ -115,65 +114,6 @@ window.RaumeStudy.flashcards.store = (function () {
   });
   function isGuestMode() { return !currentSession && getStoredMode() === "guest"; }
   function hasActiveSession() { return isGuestMode() || !!currentSession; }
-
-  // Leeches the reader chose to "Keep" (see scheduling.leechWords): vocabId ->
-  // the word's lapse count at that moment. Part of the cache -- in guest mode
-  // the record itself (so a backup carries it), signed in mirrored to
-  // the account's stat_records by data-ops so a Keep follows the account.
-  // It is only a "stop flagging this" mark and never touches a card.
-  var LEGACY_LEECH_KEPT_KEY = "raume-flashcards-leech-kept-v1";
-  function cleanLeechKept(raw) {
-    var out = {};
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
-    Object.keys(raw).forEach(function (id) {
-      var n = Number(raw[id]);
-      if (isFinite(n) && n >= 0) out[id] = Math.floor(n);
-    });
-    return out;
-  }
-  // Union of two kept-maps, the higher lapse count per word winning (the later
-  // Keep -- a word is re-flagged N lapses after the count it was kept at).
-  function mergeLeechKept(a, b) {
-    var out = Object.assign({}, cleanLeechKept(a));
-    var other = cleanLeechKept(b);
-    Object.keys(other).forEach(function (id) { if (!(id in out) || other[id] > out[id]) out[id] = other[id]; });
-    return out;
-  }
-  // The first version kept this in its own device-local localStorage key --
-  // fold whatever is there into the cache once, then drop the old key.
-  var legacyLeechChecked = false;
-  function migrateLegacyLeechKept() {
-    if (legacyLeechChecked) return;
-    legacyLeechChecked = true;
-    try {
-      var raw = localStorage.getItem(LEGACY_LEECH_KEPT_KEY);
-      if (raw === null) return;
-      var c = getCache();
-      c.leechKept = mergeLeechKept(c.leechKept, JSON.parse(raw));
-      saveCache();
-      localStorage.removeItem(LEGACY_LEECH_KEPT_KEY);
-    } catch (e) {}
-  }
-  function getLeechKept() {
-    migrateLegacyLeechKept();
-    return Object.assign({}, getCache().leechKept);
-  }
-  function keepLeech(vocabId, lapses) {
-    var c = getCache();
-    var next = Object.assign({}, c.leechKept);
-    next[vocabId] = Math.max(0, Math.floor(Number(lapses) || 0));
-    c.leechKept = next;
-    saveCache();
-    return Object.assign({}, next);
-  }
-  function unkeepLeech(vocabId) {
-    var c = getCache();
-    var next = Object.assign({}, c.leechKept);
-    delete next[vocabId];
-    c.leechKept = next;
-    saveCache();
-    return Object.assign({}, next);
-  }
 
   // The N5 journey (dashboard.js): every word ever mastered and every award
   // earned, each id -> the day it happened ("YYYY-MM-DD"). Kept so a word
@@ -240,7 +180,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyCache(userId) {
-    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], leechKept: {}, journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false };
+    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false };
   }
   function isValidCardRecord(c) {
     return c && typeof c.id === "string" && typeof c.vocabId === "string" && DIRECTIONS.indexOf(c.direction) !== -1 &&
@@ -289,9 +229,6 @@ window.RaumeStudy.flashcards.store = (function () {
       // data-ops rejoinPaused, which brings them back into review and
       // empties the list. Pause is gone; nothing adds to it any more.
       pausedTables: Array.isArray(raw.pausedTables) ? raw.pausedTables.filter(function (t) { return typeof t === "string"; }) : [],
-      // Leeches marked "Keep" -- vocabId -> lapse count at the time. Synced via
-      // stat_records (see js/flashcards/data-ops.js).
-      leechKept: cleanLeechKept(raw.leechKept),
       // Words ever mastered and awards earned -- see cleanJourney. Synced via
       // stat_records.
       journey: cleanJourney(raw.journey),
@@ -587,8 +524,6 @@ window.RaumeStudy.flashcards.store = (function () {
     setStoredMode: setStoredMode,
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayBefore: dayBefore,
-    getLeechKept: getLeechKept, keepLeech: keepLeech, unkeepLeech: unkeepLeech,
-    mergeLeechKept: mergeLeechKept, cleanLeechKept: cleanLeechKept,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
     loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,

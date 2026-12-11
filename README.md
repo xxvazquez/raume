@@ -518,7 +518,6 @@ opens everything else.
 | **Rings**            | A ring per table: known, tricky and learning, and how many words are left today; tap one to open it. My class table alone has a ring per lesson. Past nine tables, **Today** shows the ones with words today, **All** the rest |
 | **Streak**           | Days in a row I studied anything, whatever tables are chosen, and this week as squares |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
-| **Leeches**          | Only when there are any: words forgotten 8+ times; tap one to *Keep* or *Hide*  |
 
 The **Stats** screen:
 

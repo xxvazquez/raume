@@ -6782,7 +6782,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   background: var(--paper); border-radius: var(--radius-card); padding: var(--card-pad); margin-bottom: var(--card-gap);
 }
 .fc-dash-progress { margin-bottom: var(--card-gap); }
-/* Today's asks (Missed today, Leeches) under the streak, then the one row
+/* Today's asks (Missed today) under the streak, then the one row
    that pushes the Stats screen -- an iOS Settings row: tile, label, a quiet
    value and a chevron. */
 .fc-dash-today { margin-bottom: var(--card-gap); }
@@ -7781,14 +7781,14 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 .fc-done-news-row { padding-block: 8px; }
 
 /* A word on one line of a short list (vocab-index wordLineHtml): Missed
-   today, Leeches, and the Stats' Tricky words. The word, its meaning from a
+   today and the Stats' Tricky words. The word, its meaning from a
    shared column as a table has it, and an apricot count. Word, meaning and
    count centre on one line; the 16px over it holds the furigana, so reading
    and word together sit in the middle of the row. The whole row is the tap
    target. */
 .fc-missed-list { margin: 0; padding: 0; list-style: none; }
 .fc-word-line {
-  display: grid; grid-template-columns: 42% minmax(0, 1fr) auto auto; align-items: center; gap: 0;
+  display: grid; grid-template-columns: 42% minmax(0, 1fr) auto; align-items: center; gap: 0;
   width: 100%; min-height: var(--row-h); padding: 16px 0 8px; box-sizing: border-box;
   text-align: left; color: var(--ink);
 }
@@ -7806,7 +7806,6 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 .fc-word-line-long { grid-column: 1 / 3; }
 .fc-word-line-long + .fc-word-line-en { grid-area: 2 / 1 / 3 / 3; margin-top: 4px; }
 .fc-word-line-long ~ .fc-word-line-n { grid-area: 1 / 3 / 3 / 4; }
-.fc-word-line-long ~ .list-chev { grid-area: 1 / 4 / 3 / 5; }
 /* Romaji (muted italic) · English (legible ink). */
 .fc-word-line-en { min-width: 0; font: 400 var(--fs-small)/1.4 var(--font-ui); }
 .fc-word-line-ro { color: var(--muted); font-style: italic; }
@@ -7816,10 +7815,9 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
   background: var(--warn-soft); color: var(--warn-strong);
   font: 400 var(--fs-micro)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.fc-word-line .list-chev { margin-left: 8px; }
 /* A phone's line holds the word and its meaning; the furigana reads it. */
 @media (max-width: 560px) {
-  .fc-word-line { grid-template-columns: 48% minmax(0, 1fr) auto auto; }
+  .fc-word-line { grid-template-columns: 48% minmax(0, 1fr) auto; }
   .fc-word-line-ro { display: none; }
 }
 .fc-jp-slash { color: var(--faint); padding: 0 2px; }

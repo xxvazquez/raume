@@ -499,14 +499,14 @@ window.RaumeStudy.flashcards.backup = (function () {
     ok(await client.from("flashcard_settings").update(patch).eq("user_id", uid));
     return true;
   }
-  // Stats (finished games, the journey, Known kanji, leech Keeps): the
+  // Stats (finished games, the journey, Known kanji): the
   // file's rows -- and, from a file made before they were rows, the blobs
   // in its settings -- each added if the account lacks it, or replacing an
   // older value by the same rule a sync uses. Resolves how many were written.
   async function mergeStats(client, uid, a) {
     var st = dataOps().stats, s = a.settings || {};
     var rows = st.rows(st.parts(a.statRecords || []))
-      .concat(st.rows({ runs: s.puzzle_runs || [], journey: s.journey, known: s.known_kanji || {}, kept: s.leech_kept }));
+      .concat(st.rows({ runs: s.puzzle_runs || [], journey: s.journey, known: s.known_kanji || {} }));
     if (!rows.length) return 0;
     var res = await dataOps().fetchAllRows(function () { return client.from("stat_records").select("id,kind,key,value").eq("user_id", uid); });
     if (res.error) { if (st.missingTable(res.error)) return 0; throw res.error; }

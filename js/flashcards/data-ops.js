@@ -243,11 +243,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     (c.pausedTables || []).forEach(function (t) { mergedPaused[t] = true; });
     remotePaused.forEach(function (t) { mergedPaused[t] = true; });
     c.pausedTables = Object.keys(mergedPaused);
-    // Leeches marked "Keep" (the higher lapse count per word wins) and the
-    // N5 journey (words ever mastered, awards earned; the earlier day wins):
+    // The N5 journey (words ever mastered, awards earned; the earlier day wins):
     // union with what this device had. Whatever the account is missing goes
     // back up at the end, with the other stats (pushStats).
-    c.leechKept = store.mergeLeechKept(c.leechKept, stats.kept);
     c.journey = store.mergeJourney(c.journey, stats.journey);
     c.userId = user.id;
     c.lastSyncedAt = new Date().toISOString();
@@ -616,7 +614,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     return saveFsrsSettingsRemote({ table_custom: obj || {} });
   }
   // -----------------------------------------------------------------------
-  // Stats as rows. Leech Keeps, the N5 journey, Known kanji and finished
+  // Stats as rows. The N5 journey, Known kanji and finished
   // puzzles and games are records, not settings: each entry is one row of
   // stat_records (kind, key, value), written on its own, so two devices
   // saving close together never drop each other's entries the way
@@ -642,10 +640,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function statWins(kind, a, b) {
     if (kind === "mastered" || kind === "award") return a < b; // the earlier day
     if (kind === "kanji") return a.t > b.t; // the newer mark
-    if (kind === "keep") return a > b; // the higher lapse count
     return false; // a game is written once
   }
-  // { runs, journey, known, kept } (any of them) -> rows, each through the
+  // { runs, journey, known } (any of them) -> rows, each through the
   // validator its own store loads with.
   function statRows(part) {
     var rows = [], kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
@@ -653,17 +650,15 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (part.runs && pr) pr.sanitize(part.runs).forEach(function (r) { rows.push({ kind: "run", key: r.id, value: r }); });
     if (part.journey) { var j = store.cleanJourney(part.journey); add("mastered", j.mastered); add("award", j.awards); }
     if (part.known && kk) add("kanji", kk.sanitize(part.known));
-    if (part.kept) add("keep", store.cleanLeechKept(part.kept));
     return rows;
   }
   function statParts(rows) {
-    var p = { runs: [], journey: { mastered: {}, awards: {} }, known: {}, kept: {} };
+    var p = { runs: [], journey: { mastered: {}, awards: {} }, known: {} };
     rows.forEach(function (r) {
       if (r.kind === "run") p.runs.push(r.value);
       else if (r.kind === "mastered") p.journey.mastered[r.key] = r.value;
       else if (r.kind === "award") p.journey.awards[r.key] = r.value;
       else if (r.kind === "kanji") p.known[r.key] = r.value;
-      else if (r.kind === "keep") p.kept[r.key] = r.value;
     });
     return p;
   }
@@ -692,7 +687,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (newer.length) { res = await client.from(STAT_TABLE).upsert(newer, { onConflict: "user_id,kind,key" }); if (res.error) throw res.error; }
     }
   }
-  // fetchAllFromServer: the account's rows, merged per kind -> { runs, journey, known, kept }.
+  // fetchAllFromServer: the account's rows, merged per kind -> { runs, journey, known }.
   async function readStats(client, user) {
     var res = await fetchAllRows(function () { return client.from(STAT_TABLE).select("id,kind,key,value").eq("user_id", user.id); });
     if (res.error && !missingTable(res.error)) throw res.error;
@@ -710,7 +705,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Everything this device holds, for the push at the end of a fetch.
   function localStats() {
     var c = getCache(), kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
-    return { kept: c.leechKept || {}, journey: c.journey, known: kk ? kk.getAll() : null, runs: pr ? pr.all() : null };
+    return { journey: c.journey, known: kk ? kk.getAll() : null, runs: pr ? pr.all() : null };
   }
   // Sends only what the account lacks (or holds older), one at a time.
   function pushStats(part) {
@@ -726,15 +721,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     });
     return statChain;
   }
-  function saveLeechKeptRemote(obj) { return pushStats({ kept: obj || {} }); }
   function saveJourneyRemote(journey) { return pushStats({ journey: journey || {} }); }
   function saveKnownKanjiRemote(obj) { return pushStats({ known: obj || {} }); }
   function savePuzzleRunsRemote(arr) { return pushStats({ runs: arr || [] }); }
-  // Keep a leech (see scheduling.leechWords): local first, then the account.
-  async function keepLeech(vocabId, lapses) {
-    var kept = store.keepLeech(vocabId, lapses);
-    if (!isGuestMode()) await saveLeechKeptRemote(kept);
-  }
   // Pause is retired: a word or table paused before then comes back into
   // review once, its FSRS state and history untouched. Overdue reviews
   // among them are spread over the next days, 20 a day, so they never land
@@ -1650,7 +1639,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     onAuthChange: onAuthChange, authState: authState,
     fetchAllFromServer: fetchAllFromServer, pushTwinCards: pushTwinCards, lineUpTwins: lineUpTwins,
     addVocabs: addVocabs, seedGuestStarter: seedGuestStarter,
-    rejoinPaused: rejoinPaused, keepLeech: keepLeech,
+    rejoinPaused: rejoinPaused,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,
     saveDirectionSettings: saveDirectionSettings, refreshData: refreshData,
     saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveJourneyRemote: saveJourneyRemote,

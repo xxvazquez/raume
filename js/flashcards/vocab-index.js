@@ -838,8 +838,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return rawRowById[vocabId] || null;
   }
 
-  // A word on one line of a short list (Missed today, Leeches, the Stats'
-  // Tricky words): the word, its meaning from a shared column, how many times
+  // A word on one line of a short list (Missed today, the Stats' Tricky
+  // words): the word, its meaning from a shared column, how many times
   // it was missed. A verb shows its dictionary form only, as on the wrap-up's
   // tiles; one too long for its column (a sentence) stacks, as the sentence
   // tables do.

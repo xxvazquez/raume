@@ -648,7 +648,7 @@ and Help.
   decoration: each Dashboard card title leads with the list rows' 28px tile
   (`.fc-title-tile` — Card progress slate, Reviews this week blue, Due next 7
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
-  JLPT levels green steps, Missed today and Leeches clay, Words to review green); a stat's small
+  JLPT levels green steps, Missed today clay, Words to review green); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
   flame orange, as Health does); a tiled row (`.set-row-tiled`: a setup
   screen's puzzle / game rows) leads with a 28px
@@ -1719,7 +1719,7 @@ ground — no border, no shadow, no coloured edge bar**, and rows inside a card 
 separated by inset hairlines (`--row-line`). The five sub-tabs are the shared segmented
 control (see "Controls library"), full width on a phone. The dashboard has to
 be scannable at a glance, so it holds only today's words, a ring a table and
-the streak (`.fc-home`, below), then — only when they have something — Missed today and Leeches
+the streak (`.fc-home`, below), then — only when there is something — Missed today
 (`.fc-dash-today`). **Stats** is a white button in
 the Dashboard's header (`.done-btn.fc-plain`, the one look of Stats, How to
 play and Print wherever they stand), across from
@@ -1874,14 +1874,11 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `.fc-due-*` classes, and pairs beside it; Card progress spans the full width
   above the pair. Nothing due → a single line instead of seven flat baselines;
 - **A word on one line** (`.fc-word-line`, `vocab-index.js` `wordLineHtml`): the
-  one row of Missed today, Leeches and the Stats' Tricky words. The word (a verb's
+  one row of Missed today and the Stats' Tricky words. The word (a verb's
   dictionary form) at `--fs-jp` with 10px furigana, its romaji · meaning from 42%
   (48%, no romaji, on a phone) and an apricot "N×", all centred on one line, with
   the furigana's room over it so the pair sits in the middle of the row. A
   sentence stacks, its meaning under it.
-- **Leeches** (`.fc-leech-card`, only when there is one) are the same rows with a
-  chevron: a tap opens an action sheet with the direction, **Keep** and **Hide**,
-  never buttons in the row.
 - **Words to review** is the standard vocabulary table in its own card
   (`#fcWordsToReview:has(> .table-section)`), with the segmented column toggle in
   its header.
