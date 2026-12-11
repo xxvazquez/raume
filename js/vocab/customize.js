@@ -421,12 +421,13 @@ window.RaumeStudy.customize = (function () {
   }
   function wordHtml(hit) {
     var differ = cvDiffer.indexOf(hit.row.id) !== -1 ? differOf(hit.row.id) : null;
+    var missing = !!differ && /^not in /.test(differ.notes[0]); // the whole message, not a difference
     return chromeHtml("Edit word", { trailing: primaryHtml("cv-edit-save", "Save", hit.row.id) }) +
       '<div class="cv-card">' +
       '<label class="cv-field"><span>Word</span>' +
       '<input type="text" class="cv-edit-input cv-word-input" data-row="' + esc(hit.row.id) + '" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rowText(hit.row)) + '"></label>' +
       (cvEditError ? '<div class="cv-preview cv-preview-bad">' + esc(cvEditError) + "</div>" : "") + "</div>" +
-      (differ ? '<p class="list-foot cv-differ-foot">Doesn’t match raume’s tables: <span class="cv-differ-what">' + esc(differ.notes.join("; ")) + "</span></p>" : "") +
+      (differ ? '<p class="list-foot cv-differ-foot">' + (missing ? "" : "Doesn’t match raume’s tables: ") + '<span class="cv-differ-what">' + esc(missing ? "Not in raume’s tables" : differ.notes.join("; ")) + "</span></p>" : "") +
       '<div class="help-card set-card-actions cz-card">' +
       (differ && differ.notes.twin ? '<button type="button" class="set-row set-action cv-use-raume" data-row="' + esc(hit.row.id) + '">Use raume’s</button>' : "") +
       '<button type="button" class="set-row set-action cz-danger cv-del-word" data-row="' + esc(hit.row.id) + '">Delete word</button></div>';

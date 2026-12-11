@@ -2827,9 +2827,11 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .info-panel[hidden] { display: none; }
 .info-panel > :last-child { margin-bottom: 0; }
 /* The back row with Edit / Done at its trailing edge, as iOS's navigation
-   bar holds them. */
-.cz-nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+   bar holds them. As tall as a back row without a button, so the title
+   under it never moves from one screen to the next. */
+.cz-nav { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 2px; }
 .cz-nav .fc-back { margin-bottom: 0; }
+.cz-nav > :not(.fc-back) { margin-block: -2px; }
 /* Cards on one screen stand apart as Settings' groups do. */
 .cz-card { margin-top: var(--list-gap); }
 /* A section's tables: the reference's categories as grey group headers
@@ -5585,6 +5587,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   min-height: 32px;
 }
 .fc-back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 2px -5px; }
+.page > .fc-back:not([hidden]) { display: flex; width: fit-content; } /* inline, it sat on a text line a little taller than itself */
 @media (hover: hover) { .fc-back:hover { opacity: .7; } }
 .fc-back:active { opacity: .5; }
 .page-flashcards h1 {
@@ -8516,7 +8519,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
      scrolls up into it. */
   .page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
-    min-height: 44px; margin-top: -16px;
+    min-height: 44px; margin-block: -16px 0;
   }
   /* A table's screen keeps its one toolbar row in the bar, on glass once
      rows pass under. */
