@@ -1133,7 +1133,8 @@ and Help.
   fades out over its last 10px with a mask (the search band on the
   reference pages; the small phone title or the iPad portrait masthead elsewhere —
   stacked bars meet flush, and the mask sits on the blur layer, never over
-  the pinned table title below). On a phone a `body::after` veil behind the
+  the pinned table title below); the phone's small title bar is 10px taller for
+  it, so the fade starts under its buttons. On a phone a `body::after` veil behind the
   floating tab bar blurs (6px) and washes the rows passing under it toward
   the ground, strongest at the bottom edge; no taps, gone during a review
   (the tab bar is too) and in print. Reduce Transparency removes both.

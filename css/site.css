@@ -1859,7 +1859,10 @@ body.icon-picker-open { overflow: hidden; }
    phone. */
 .notes-nav { display: flex; align-items: center; min-height: 44px; }
 .notes-nav .fc-back { margin-bottom: 0; }
-.notes-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin: 0 -10px 0 auto; }
+.notes-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin: 0 0 0 auto; }
+/* Only the bare ⋯ hangs out, so its dots (not its hit area) meet the edge;
+   a white button (Edit, Done) ends on the edge itself. */
+.notes-tools .notes-menu { margin-right: -10px; }
 .notes-tools .notes-quiz.notes-quiz[aria-pressed="true"] { background: var(--section-soft); box-shadow: none; font-weight: 600; }
 .notes-tool {
   appearance: none; border: 0; background: none; cursor: pointer; width: 44px; height: 44px;
@@ -8878,7 +8881,11 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
 }
+/* The small title bar holds a pushed screen's buttons, nearly as tall as
+   the bar: its fade starts under the bar, so no row shows through behind
+   ‹ back, Done or ⋯. */
 @media (max-width: 640px) {
+  body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title { height: calc(var(--compact-h) + 10px); padding-bottom: 10px; }
   body::after {
     content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49;
     height: calc(var(--tabbar-h) + var(--tabbar-gap) + 28px);
