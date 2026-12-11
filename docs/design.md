@@ -104,6 +104,10 @@ and fixed glyphs keep their size, as iOS's do.
 - **Japanese** (any `[lang="ja"]`) uses the system's Japanese face through
   `--font-jp` — Noto on Android, Hiragino on Apple, Yu Gothic / Meiryo on
   Windows — never Inter's fallback, so kanji keep Japanese glyph shapes.
+  `--font-ui` names the same faces right after Inter, so Japanese typed in a
+  field or sitting in an interface line matches the tables. Never
+  `-apple-system` between them: its Japanese is narrower on iPhone and lighter
+  on a Mac.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
   genuinely active or labelled state, 600 for titles, the selected
@@ -1927,7 +1931,7 @@ blocks (and an arroword's clue squares) a grey a clear step darker than the
 ground, 8px outer corners. `fitGrid()` sizes the squares from the room the
 grid really has, never past it (96px at most, 22px before it scrolls
 sideways), into one constructed sheet (no inline style): kana 0.44 of a
-square in the Japanese face at 400 (the reference tables' Hiragino W3, never
+square in the Japanese face at 400 (the reference tables' Hiragino, never
 a heavy fallback), the number 12px faint in its top-left corner (10px, then
 8px in small squares, the kana stepping down and right clear of it).
 States, each distinct: the word I'm in a clear lavender wash (`--xw-word`,

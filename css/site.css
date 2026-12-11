@@ -1,6 +1,6 @@
 /* Inter -- self-hosted variable font (fonts/InterVariable.woff2, SIL OFL, see
    fonts/Inter.LICENSE.txt). One local file, all weights, no external runtime
-   dependency. Latin / UI text only; Japanese keeps its Noto stack. */
+   dependency. Latin / UI text only; Japanese keeps --font-jp. */
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -302,13 +302,20 @@
      own token, not a bump to --fs-subhead, which also sizes every list row. */
   --fs-card-heading: calc(17px * var(--dt));
 
-  /* One sans family everywhere -- wordmark, titles, navigation, tables,
-     controls. No serif. Japanese keeps its own stack, --font-jp below. */
-  --font-ui: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Open Sans", sans-serif;
-  /* Japanese text everywhere (any [lang="ja"]): a Japanese face on every
-     platform -- Noto on Android, Hiragino on Apple, Yu Gothic / Meiryo on
-     Windows -- so kanji never fall back to Chinese glyph shapes. */
+  /* Japanese text everywhere: a Japanese face on every platform -- Noto on
+     Android, Hiragino on Apple, Yu Gothic / Meiryo on Windows -- so kanji
+     never fall back to Chinese glyph shapes. Its own name, so --font-ui
+     below can end on the same faces. */
   --font-jp: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  /* One sans family everywhere -- wordmark, titles, navigation, tables,
+     controls. No serif. Inter has no Japanese, so --font-jp comes straight
+     after it: a word typed in a search field is the same face as the row it
+     finds. Never -apple-system in between -- its own Japanese is set
+     narrower on iPhone and lighter on a Mac. Helvetica Neue and Segoe UI
+     hold no Japanese; they only draw the Latin until Inter has loaded. */
+  --font-ui: "Inter", "Helvetica Neue", "Segoe UI", var(--font-jp);
+  /* Code and the import box, whose lines are half Japanese. */
+  --font-mono: Menlo, Consolas, var(--font-jp);
 }
 
 /* -------------------------------------------------------------------
@@ -2373,7 +2380,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .rw .rw-todo > li.rw-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 .rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
-.rw pre, .rw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.rw pre, .rw code { font-family: var(--font-mono); }
 .rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; }
 .rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: var(--radius-icon); }
 .rw pre code { padding: 0; background: none; font-size: inherit; }
@@ -2853,7 +2860,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cv-field input, .cv-field select, .cv-import-text { width: 100%; }
 .cv-import-text {
   display: block; margin-bottom: 10px; resize: vertical; min-height: 84px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 .cv-field input:focus, .cv-field select:focus, .cv-import-text:focus, .icon-picker-search:focus,
 .cv-edit-input:focus, .fc-ws-note:focus, .jr-field:focus {
@@ -3054,7 +3061,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .cv-skip-list { list-style: none; margin: 0; padding: 0; }
 .cv-skip-list li { padding: 3px 0; border-top: 1px solid var(--line); font-size: var(--fs-micro); }
 .cv-skip-reason { color: var(--wrong-strong); }
-.cv-skip-raw { color: var(--faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cv-skip-raw { color: var(--faint); font-family: var(--font-mono); }
 .cv-empty { margin: 0 16px; color: var(--faint); font-size: var(--fs-small); }
 /* A table's words: one card of rows -- the
    Japanese in ink with its romaji small beside it (wrapping under it only
@@ -3154,7 +3161,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .help-rows kbd, .page-help kbd {
   display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: var(--radius-icon);
   background: color-mix(in srgb, var(--ink) 7%, var(--paper)); color: var(--ink);
-  font: 500 var(--fs-caption)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center;
+  font: 500 var(--fs-caption)/1.5 var(--font-mono); text-align: center;
 }
 .help-rows code { font-size: var(--fs-caption); }
 /* The one list (tokens in :root): .list-head over a .list card of
