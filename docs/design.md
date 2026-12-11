@@ -569,7 +569,7 @@ sheet), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
 compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my flashcards.
 Under the title sits a small white 32px button (8px corners),
-**Write it** sits under Replay in the Writing card (the same plain tint word). It
+**Write it** sits under Replay in the Writing card (the same button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
@@ -594,7 +594,7 @@ rounded square, the kanji's outline in `--row-line`, each stroke drawn over it
 (0.55s, the next 0.7s later) with its number fading in — stroke and number in the
 same colour, cycling through the category-tile hues deepened 22% toward the ink
 (the stroke-order chart convention, so a number matches its stroke at a glance);
-**Replay** beside it, a plain word in the tint (never a white button on the white card); a faint *Stroke order from
+**Replay** beside it, the white button in its on-a-card fill; a faint *Stroke order from
 KanjiVG* credit under the card. Reduced motion shows the finished, numbered
 drawing.
 
@@ -717,7 +717,7 @@ and Help.
   rows it searches; the placeholder is always just "Search", since the screen
   already says what's searched. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
   a glass menu exactly the field's width (the whole bar's on a phone, where the
-  field is narrow), a 13px grey "Recent" header with a plain tinted **Clear**,
+  field is narrow), a 13px grey "Recent" header with a **Clear** button,
   then 44px rows — faint magnifier, the query, a 44pt **×** — on inset
   hairlines. A dropdown at every width: a bottom sheet would sit under the
   phone keyboard. The glyph comes from a default per shipped table, or — for a table of my own —
@@ -944,20 +944,25 @@ and Help.
     column shows.
   - **Buttons** (all rounded rectangles, never pills): *primary* (`.fc-btn-primary`, the
     tinted style: `--section-soft` wash, deep-tint word, no shadow; one per
-    screen), *white* secondary (`.fc-btn`, tint text on `--control-lift`,
-    no border — never a grey tint), and *plain* (the Options sheet's **Expand
-    all** / **Print…** rows and its trigger: tint text, no box, dim on hover/press
-    instead of an underline). A screen's one action, primary or a Dashboard
+    screen), and *white* for every other action (one rule in `css/site.css`:
+    `.fc-btn`, `.done-btn`, `.fc-titlebar-btn`, `.tpick-cancel` and the rest
+    of its list): Stats, How to play, Print, Hint, Check, Show answer, Edit,
+    Add, a sheet's Cancel, Done and Send. White on the ground or glass with
+    `--control-lift`, the word in the tint at 500 `--fs-small`, 10px corners,
+    36px (40px in the primary's row, `--word-h`), 44pt to a finger. On a
+    white card it takes the fields' fill with no lift: the card sets
+    `--word-fill` / `--word-lift`, since white on white barely shows. Never a
+    bare word in the tint -- it didn't read as a button. What stays a word is
+    a link: ‹ back (its chevron says so), Forgot password?, Show all inside a
+    sentence. A screen's one action, primary or a Dashboard
     card's white one, adds `.fc-btn-block` (40px, body type, as wide as its
     word); only a toolbar steps it down to the toolbar's size. No selector
     list sizes a button by hand.
-  - **Done** (`.done-btn`): every sheet's or bar's Done is one plain word in
-    the tint, semibold, body size, 44pt hit area; a screen only places it.
-    An Edit that turns into Done (Customise) swaps onto it while editing.
-    The confirm sheet's own Done row (`.ios-confirm-cancel`) is the one other.
-  - **Bar words**: every ‹ back, a bar's plain words (Settings, Help, Edit,
-    Cancel) and Done share the body size, as a sheet's Cancel does -- one
-    size for every word in a bar or a sheet's head.
+  - **Done** (`.done-btn`): every sheet's or bar's Done is the white button; a
+    screen only places it. An Edit that turns into Done (Customise) swaps
+    onto it while editing. The confirm sheet's own Done row
+    (`.ios-confirm-cancel`) is the one other. A form's Save keeps the
+    primary's pastel, at the white button's size.
   - **Table picker** (`.cv-table-btn` → `.tpick`, Customise › Add a word /
     Import a list): a choice among up to a few hundred tables is never a native
     picker wheel (it can't be searched). It's a pop-up row in the field fill —
@@ -1548,11 +1553,11 @@ and Help.
   12% larger, the part that changes on a soft chip of the section's hue —
   the hue that marks it in the examples.
   Japanese breaks at its spaces, never inside a word. The bar is
-  Notes': "‹ Notes" leading; Quiz (a plain tinted word, on the neutral
-  `--tab-select` pill while on), a 44pt search glyph and ⋯ trailing
+  Notes': "‹ Notes" leading; Quiz (a white button, in the
+  `--section-soft` wash while on), a 44pt search glyph and ⋯ trailing
   (clear of the phone's account button). Under the title one grey line
   holds the mark and, when the title isn't it, the date. **Edit** (a
-  plain tinted word before Quiz, lesson notes only) is iOS's edit mode: the
+  white button before Quiz, lesson notes only) is iOS's edit mode: the
   bar trades Edit / Quiz / search / ⋯ and "‹ Notes" for Cancel and a bold
   Done; every section and list opens; each line of text — Japanese,
   romaji (shown), English, tip text, the topic — becomes a plain-text field
@@ -1697,9 +1702,9 @@ separated by inset hairlines (`--row-line`). The five sub-tabs are the shared se
 control (see "Controls library"), full width on a phone. The dashboard has to
 be scannable at a glance, so it holds only My learning (`.fc-home`, below),
 then — only when they have something — Missed today and Leeches
-(`.fc-dash-today`). **Stats** is a plain tint word in
+(`.fc-dash-today`). **Stats** is a white button in
 the My learning header (`.done-btn.fc-plain`, the one look of Stats, How to
-play and Print wherever they stand: 500 `--fs-small`, 44pt), before the
+play and Print wherever they stand), before the
 tables filter, so it's on screen as soon as the
 Dashboard opens; the cards don't open it. Everything else lives on the pushed **Stats**
 screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
@@ -1723,7 +1728,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   44px subtitle cells: the game's name, the date and whatever the result
   doesn't already say ("10 pairs · 2 misses") on the grey line, the result
   right in tabular figures ("9 / 10", "0:21.4") — each fact once; at the foot a white Play a
-  puzzle / Play a game and a plain tint-text See stats; with nothing played yet,
+  puzzle / Play a game and a white See stats; with nothing played yet,
   one line and those two buttons), Kanji ("12 of 102 known" beside a white button,
   a thin 6px sage bar under it — the Known tiles' colour). Trends has no
   card until there are 120 days to compare — a card saying "not yet" was a
@@ -1803,7 +1808,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   under it at 11px, two lines at most; a locked one's progress ("38/50", or
   "Not yet") under that. Six on the Dashboard — newest earned first, then
   the nearest to go — three a row on a phone, six on a wide window; **Show
-  all** (plain tint text) pushes the Awards screen ("‹ Practice"): "7 of 27
+  all** (the white button) pushes the Awards screen ("‹ Practice"): "7 of 27
   earned", then a list header and one white card per kind. A retired award
   (First game, First puzzle) is gone unless earned; earned, it keeps its
   filled medal with "Retired" where a locked one's progress goes, stays off
@@ -1879,8 +1884,8 @@ each style a tiled row as in Settings: a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
 no two styles in a tab share one; then the chosen style's own card of
 pop-up rows under its name, and one row: **Start** (the primary button)
-with **How to play** and **Stats** as tint words beside it (`.done-btn.fc-plain`, in
-the one weight and size of a word beside a screen's action, 44pt tall, closer than a bar's so Resume's row fits 375px); a game left part-way turns **Start** into
+with **How to play** and **Stats** as white buttons beside it (`.done-btn.fc-plain`, 40px like Start, tighter
+while Resume's row holds four so it fits 375px); a game left part-way turns **Start** into
 **Resume**, the quiet **New game** beside it and one grey line under them
 ("Unfinished game from 19:43 · 3 of 5 right so far");
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
@@ -1888,8 +1893,8 @@ screen -- a focus mode like a review: the masthead, the Practice title bar and
 tabs and the phone's tab bar hide while `#fcXwBack` is on screen (`:has()`, no
 JS flag): **‹ and the name** leading (back to setup), and trailing
 only what I use mid-play — a puzzle's faint tabular count ("2 / 10" words
-filled, a word search's found), then **Hint** and **Check** as plain words
-in the tint (the bar-word button, `.done-btn` at weight 400; "Reveal a
+filled, a word search's found), then **Hint** and **Check** as white
+buttons (`.done-btn`; "Reveal a
 letter" / "Reveal a word" as Hint's title) — then ⋯. Games keep their own
 row (Hint, pause, count or clock), **New game** in ⋯ at every size. A
 puzzle's ⋯: New puzzle, How to play, Reveal puzzle / Clear / Save as PDF,
@@ -2064,8 +2069,7 @@ and a bare ⓘ in its corner opening
 the rules as a glass note. Then the field: a 44px white rounded button like the
 search field (15px text, a section ring on focus) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
-**Hint** sits beside it as a plain word in the tint (as a search field's
-Cancel does) -- in thumb reach above a phone's keyboard, by the field on
+**Hint** sits beside it as a white button -- in thumb reach above a phone's keyboard, by the field on
 iPad and desktop; its steps are the row's own English (first meaning,
 then the others and the grey note, then the word).
 One line under it (kept tall enough not to jump) says what went wrong in
@@ -2225,7 +2229,7 @@ white card, lead-aligned, in three layers -- 560px like the card on a
 phone or narrow window, Practice's whole
 `--column-w` (760px) from 900px up so the word grid reflows into
 more columns instead of making me scroll. **The score**: Done at its top
-right (a plain word in the tint); "7 / 9" at `--game-word`
+right (the button every sheet's Done is); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
 cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
@@ -2323,7 +2327,7 @@ finished game's card puts a plain Stats under Play again.
 The sub-tabs are four segments (Dashboard / Kana / Puzzles / Games; Library
 was the fifth until a table's Study took over adding words, 2026-12) — an
 iOS segmented control holds five at most and still reads at a glance. Settings and Help
-are plain tint-text buttons at the title's trailing edge (an iOS navigation
+are white buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control (Help is raume's
 one Help, opened at Reviewing). A pushed screen

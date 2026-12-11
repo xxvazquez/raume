@@ -1658,7 +1658,9 @@ async function main() {
       && /\.fc-btn/.test(r.selectorText) && r.selectorText.split(",").length > 2);
     return bad.length === 0 && sizeRules.length === 0
       && allCssRules.some(r => r.selectorText === ".fc-btn-block" && r.style.minHeight === "40px")
-      && allCssRules.some(r => r.selectorText === ".done-btn" && r.style.minHeight === "44px");
+      // Every other action is the one white button: one rule, 44pt to a finger.
+      && allCssRules.some(r => /^\.fc-btn, \.done-btn, \.fc-titlebar-btn, \.tpick-cancel/.test(r.selectorText || "") && /--word-fill/.test(r.style.cssText) && /--word-lift/.test(r.style.cssText))
+      && allCssRules.some(r => /\.done-btn::after/.test(r.selectorText || ""));
   })());
   check("clicking the Japanese word reveals its romaji (touch path) and toggles the pinned state", (() => {
     const jpword = saltRow.querySelector('td.jp .jpword[data-romaji]');

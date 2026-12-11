@@ -4179,7 +4179,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var typed = !bare && state.mode === "wordchain";
     if (typed) actions = [["skip", "Skip this link", SKIP_ICON]].concat(actions);
     // A puzzle's bar: how many words have a letter in every square (a word
-    // search's: found), then Hint and Check as plain words in the tint --
+    // search's: found), then Hint and Check as white buttons --
     // New puzzle (a game's New game) is in ⋯ at every size.
     if (!bare && !mt) {
       return '<div class="fc-xw-actions">' + titleMenuHtml() +

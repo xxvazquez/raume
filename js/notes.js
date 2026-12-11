@@ -2135,7 +2135,7 @@ window.RaumeStudy.notes = (function () {
         '<p class="notes-loading" role="status">' + (notes ? "This note isn’t in your account any more." : "Loading…") + "</p>";
     }
     // As in Notes, the bar holds the note's actions: back on the left; Quiz
-    // (the study action I take mid-note, a plain tinted word that shows
+    // (the study action I take mid-note, a white button that shows
     // when it's on), Search this note and ⋯ trailing. Quiz and Search show
     // only for a lesson note (showLesson unhides them).
     return '<div class="notes-nav">' + head + '<div class="notes-tools">' +

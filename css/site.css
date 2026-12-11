@@ -950,10 +950,6 @@ body {
 .search-recents[hidden] { display: none; }
 .recents-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 16px; }
 .recents-title { margin: 0; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
-.recents-clear {
-  min-height: 44px; padding: 0 12px; border: 0; background: transparent;
-  font: 400 var(--fs-small)/1 var(--font-ui); color: var(--tint); cursor: pointer;
-}
 .recents-list { margin: 0; padding: 0; list-style: none; }
 .recents-row { position: relative; display: flex; align-items: center; }
 .recents-row + .recents-row::before {
@@ -1163,8 +1159,7 @@ body.is-searching .opt-customize { background-image: none; }
   .options-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 2px; }
   .options-sheet-head { display: grid; }
   .options-done {
-    display: block; grid-column: 3; justify-self: end; appearance: none; border: 0; background: none; cursor: pointer;
-    min-height: 44px; padding: 0 2px; color: var(--tint); font: 600 var(--fs-card-heading)/1 var(--font-ui);
+    display: block; grid-column: 3; justify-self: end;
   }
 }
 .search-count { color: var(--faint); font-size: var(--fs-micro); }
@@ -1290,7 +1285,7 @@ body.selftest-mode .selftest-hint { display: block; }
   height: 36px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift);
 }
-.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); }
+.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); font-weight: 500; }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1815,12 +1810,6 @@ svg.si { stroke-width: 1.6; }
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 12px; border-top: 1px solid var(--line);
 }
-.icon-picker-upload {
-  font: 500 var(--fs-small)/1 var(--font-ui); color: var(--tint);
-  cursor: pointer;
-}
-@media (hover: hover) { .icon-picker-upload:hover { text-decoration: underline; } }
-@media (hover: none) { .icon-picker-upload:active { text-decoration: underline; } }
 .icon-picker-remove {
   appearance: none; border: 0; background: transparent;
   font: 400 var(--fs-small)/1 var(--font-ui); color: var(--faint); cursor: pointer;
@@ -1874,15 +1863,14 @@ body.icon-picker-open { overflow: hidden; }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; }
 .notes-add svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
-/* The reader's bar, as Notes': ‹ Notes leading; Quiz (a plain tinted word,
+/* The reader's bar, as Notes': ‹ Notes leading; Quiz (a white button,
    on a soft capsule of the tint while it's on), the search glyph and ⋯
    trailing -- clear of the account button that holds the top corner on a
    phone. */
 .notes-nav { display: flex; align-items: center; min-height: 44px; }
 .notes-nav .fc-back { margin-bottom: 0; }
-.notes-tools { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin: 0 -10px 0 auto; }
-.notes-quiz { min-height: 44px; padding: 0 10px; border-radius: var(--radius-button); }
-.notes-quiz[aria-pressed="true"] { min-height: 30px; margin: 7px 2px; background: var(--tab-select); color: var(--section-strong); font-weight: 600; }
+.notes-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin: 0 -10px 0 auto; }
+.notes-quiz[aria-pressed="true"] { background: var(--section-soft); box-shadow: none; font-weight: 600; }
 .notes-tool {
   appearance: none; border: 0; background: none; cursor: pointer; width: 44px; height: 44px;
   display: inline-flex; align-items: center; justify-content: center; color: var(--tint);
@@ -1929,10 +1917,10 @@ body.icon-picker-open { overflow: hidden; }
 .notes-empty-title, .fc-empty-title { margin: 10px 0 4px; font: 600 calc(20px * var(--dt))/1.3 var(--font-ui); color: var(--ink); }
 .notes-empty-sub, .fc-empty-sub { margin: 0 0 16px; max-width: 34em; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; text-wrap: pretty; }
 /* Its action is the screen's one button (.fc-btn-primary, as wide as its
-   word); a way out is a plain word under it. */
+   word); a way out is a white button under it. */
 /* A search that finds nothing (#searchEmpty) uses it too, where the tables were. */
 .search-empty[hidden], .help-no-hits[hidden] { display: none; }
-.fc-empty .fc-btn + .fc-btn { margin-top: 4px; }
+.fc-empty .fc-btn + .fc-btn { margin-top: 8px; }
 /* Under the title, one grey line: where the note is from (its mark) and
    the lesson date when the title isn't it. */
 /* One centred flex line, so the mark's glyph and name sit level with the
@@ -1944,7 +1932,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-findbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
 .notes-findbar[hidden] { display: none; }
 .notes-findbar .notes-find { margin: 0; flex: 1 1 auto; }
-.notes-find-done { flex: none; margin-right: -10px; }
+.notes-find-done { flex: none; }
 
 /* Search all notes (the list) and Search this note (the reader): the
    reference search capsule, full width, above what it filters. */
@@ -2341,7 +2329,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .notes-editing .notes-editing-btn[hidden] { display: inline-flex; }
 .notes-editing :is(#notesEdit, #notesQuiz, #notesFindBtn, .notes-menu) { display: none; }
 .notes-editing #notesBack { visibility: hidden; }
-.notes-tools :is(.notes-editing-btn, .notes-edit-btn) { min-height: 44px; padding: 0 10px; }
 
 /* A note written in raume (js/note-editor.js): the same blocks read and
    edited. Text is the reading size; headings step down the ramp from the
@@ -2508,7 +2495,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   background: rgba(10, 10, 14, .94); padding: calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));
 }
 .rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
-.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); color: #fff; }
+.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 
 /* Writing: the note's title becomes the first field. On a phone the tab
    bar steps out, the keyboard bar in its place; wider, the sidebar or top
@@ -2797,10 +2784,9 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .info-panel[hidden] { display: none; }
 .info-panel > :last-child { margin-bottom: 0; }
 /* The back row with Edit / Done at its trailing edge, as iOS's navigation
-   bar holds them; Done is the bolder word. */
+   bar holds them. */
 .cz-nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .cz-nav .fc-back { margin-bottom: 0; }
-.cz-nav .cz-edit { min-height: 44px; padding: 0 10px; margin-right: -10px; }
 /* Cards on one screen stand apart as Settings' groups do. */
 .cz-card { margin-top: var(--list-gap); }
 /* A section's tables: the reference's categories as grey group headers
@@ -2906,13 +2892,8 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tpick-sheet { background: var(--page-bg); } }
 .tpick-sheet:focus { outline: none; }
-.tpick-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 8px 4px; }
-.tpick-cancel {
-  justify-self: start; appearance: none; border: 0; background: transparent; cursor: pointer;
-  min-height: 44px; padding: 0 10px; border-radius: var(--radius-button);
-  color: var(--tint); font: 400 var(--fs-body)/1 var(--font-ui);
-}
-.tpick-cancel:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
+.tpick-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 12px 8px; }
+.tpick-cancel { justify-self: start; }
 .tpick-title { margin: 0; font: 600 var(--fs-body)/1.2 var(--font-ui); color: var(--ink); }
 /* Inside, the same as the reference search (.search-box): 13px in, the
    faint glyph 8px from the text, the text at its size. */
@@ -2965,8 +2946,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
    Send sits trailing in the header, semibold, dimmed until there's text. */
 .br-sheet { outline: none; }
 .br .tpick-head { grid-template-columns: 1fr auto 1fr; }
-.br-send { justify-self: end; font-weight: 600; }
-.br-send:disabled { color: var(--faint); cursor: default; }
+.br-send { justify-self: end; }
 .br-back { display: inline-flex; align-items: center; gap: 5px; }
 .br-card { padding: 0; }
 .br-input {
@@ -3042,12 +3022,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
    grey bar under an empty field. */
 .cv-preview[hidden] { display: none; }
 .cv-add-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.cv-file-btn {
-  position: relative; flex: 0 0 auto; font: 400 var(--fs-small)/1 var(--font-ui); color: var(--tint);
-  border: 0; border-radius: var(--radius-button); padding: 8px 12px; cursor: pointer;
-}
-@media (hover: hover) { .cv-file-btn:hover { background: var(--accent-soft); } }
-@media (hover: none) { .cv-file-btn:active { background: var(--accent-soft); } }
+.cv-file-btn { flex: 0 0 auto; }
 .cv-file-btn input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .cv-add-msg { font-size: var(--fs-small); }
 .cv-add-msg-ok { color: var(--right-strong); }
@@ -4849,11 +4824,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   .so-strokes path { animation: none; stroke-dashoffset: 0; opacity: 1; }
   .so-nums text { animation: none; opacity: 1; }
 }
-.ks-so-actions { display: flex; flex-direction: column; align-items: flex-start; }
-/* Replay and Write it: plain words in the tint, as every word beside the
-   drawing or under an action is -- never white buttons on the white card. */
-.ks-replay, .ks-write { appearance: none; border: 0; cursor: pointer; }
-:is(.ks-replay, .ks-write):active { opacity: .7; }
+.ks-so-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 /* Write it (js/vocab/kanji-write.js): the sheet as a pushed view -- ‹ Back,
    the title, ✕ -- then one card holding the square pad (KanjiVG's 109 grid,
    a faint centre cross, the Outline to trace when on), the stroke count under
@@ -4965,12 +4936,12 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   padding: 0 0 4px;
 }
 .we-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); text-align: center; }
-.we-cancel, .we-save {
-  appearance: none; border: 0; border-radius: var(--radius-button-sm);
-  min-height: 34px; padding: 7px 16px; font: 400 var(--fs-subhead)/1.2 var(--font-ui); cursor: pointer;
+.we-save {
+  appearance: none; border: 0; border-radius: var(--radius-button);
+  min-height: 36px; padding: 0 14px; font: 500 var(--fs-small)/1 var(--font-ui); cursor: pointer;
 }
-.we-cancel { justify-self: start; background: var(--paper); color: var(--ink); box-shadow: var(--control-lift); }
-.we-save { justify-self: end; background: var(--section-soft); color: var(--tint); font-weight: 600; }
+.we-cancel { justify-self: start; }
+.we-save { justify-self: end; background: var(--section-soft); color: var(--tint); }
 .we-cancel:active, .we-save:active { opacity: .6; }
 .we-cancel:focus-visible, .we-save:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .we-row { justify-content: flex-start; cursor: text; }
@@ -5518,22 +5489,22 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 }
 
 /* --- Flashcards page title ------------------------------------- */
-/* Title with Settings / Help as plain tint-text buttons at its trailing
+/* Title with Settings / Help as white buttons at its trailing
    edge -- an iOS navigation bar's right-hand items. Either one opens as a
    pushed screen: a "‹ Flashcards" back button above its own title. */
 .fc-titlebar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.fc-titlebar-actions { display: flex; gap: 18px; flex: 0 0 auto; }
+.fc-titlebar-actions { display: flex; gap: 8px; flex: 0 0 auto; }
 /* On a phone the masthead is one account button on every tab, Practice
    included: Settings and Help are in its menu there. */
 @media (max-width: 640px) { .fc-titlebar-actions { display: none; } }
-.fc-titlebar-btn, .fc-back {
+.fc-back {
   appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
   color: var(--tint); font: 400 var(--fs-body)/1.4 var(--font-ui);
   min-height: 32px;
 }
 .fc-back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 2px -5px; }
-@media (hover: hover) { .fc-titlebar-btn:hover, .fc-back:hover { opacity: .7; } }
-.fc-titlebar-btn:active, .fc-back:active { opacity: .5; }
+@media (hover: hover) { .fc-back:hover { opacity: .7; } }
+.fc-back:active { opacity: .5; }
 .page-flashcards h1 {
   margin: 0 0 4px;
   font-size: var(--fs-page-title);
@@ -5647,7 +5618,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 }
 .wp-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
 .wp-romaji:not([hidden]) + .wp-type::before { content: " · "; }
-.done-btn.wp-done { flex: none; margin: -6px -6px 0 0; padding: 0 6px; min-width: 44px; }
+.wp-done { flex: none; }
 .wp-en { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; }
 .wp-sec { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--line); }
 .wp-sec-head { margin: 0 0 4px; } /* flush inside the word panel */
@@ -6150,7 +6121,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .fc-mt-stat-val { color: var(--ink); }
 .fc-mt-stat-lbl { font-size: var(--fs-micro); color: var(--muted); }
-.fc-mt-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: 100%; }
+.fc-mt-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 /* Pause: a bare glyph beside the clock (like ⋯); the card covers the
    board -- its tiles hidden, not dimmed, so a stopped clock isn't study
    time -- and a round break is the same card between rounds. */
@@ -6537,6 +6508,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    nothing I'm tapping moves, and no card holds empty room for it. */
 .fc-next-stack { flex-direction: column; align-items: center; gap: 10px; }
 .fc-next-stack .fc-sb-answer[hidden] { display: none; }
+/* Clear of the white tiles above it, so it never reads as one more tile. */
+.fc-sb-reveal { margin-top: 14px; }
 /* A note under an answer (Sentences' Particles: what each particle does):
    small and grey, rising in. */
 /* Each marked particle on its own row (particle | what it does), the same
@@ -6607,11 +6580,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 @media (hover: hover) { .fc-wc-info:hover { color: var(--section-strong); } }
 @media (hover: none) { .fc-wc-info:active { color: var(--section-strong); } }
 .fc-xw-tip-pop.fc-wc-rules { top: 44px; right: 8px; text-align: left; }
-/* The field, then Hint as a plain word in the tint beside it -- where I'm
+/* The field, then Hint as a white button beside it -- where I'm
    typing, in thumb reach above a phone's keyboard, as a search field's
    Cancel sits beside it. */
 .fc-wc-entry { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
-.fc-wc-entry .fc-wc-hint { flex: none; margin-right: -10px; }
+.fc-wc-entry .fc-wc-hint { flex: none; }
 .fc-wc-form { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
 .fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
 .fc-wc-field {
@@ -6683,7 +6656,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 @media (max-width: 420px) {
   .fc-xw-actions, .fc-xw-actions-end { gap: 6px; }
   .fc-xw-actions .fc-xw-title { font-size: 16px; }
-  .fc-xw-actions .fc-ws-count { padding: 0; }
+  .fc-xw-actions .fc-ws-count { padding: 0 4px 0 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
   /* 44pt still, reaching left into the free toolbar beside the name
      rather than over a neighbour. */
@@ -6806,16 +6779,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Puzzles and Games (dashboard.js puzzlesCardHtml / gamesCardHtml): stat
    cells, the week's games as the Reviews-this-week bars (Games), then the
    last few as hairline rows -- what left, the result right, tabular -- and
-   Play (white) + See stats (plain tint text) at the foot. */
+   Play (white) + See stats at the foot. */
 .fc-pz-stats { margin-bottom: var(--card-gap); }
 .fc-pz-actions { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
 .fc-pz-empty .fc-pz-actions { margin-top: 0; }
-.fc-pz-link {
-  appearance: none; border: 0; background: none; padding: 8px 2px; cursor: pointer;
-  color: var(--tint); font: 400 var(--fs-nav)/1 var(--font-ui); white-space: nowrap;
-}
-@media (hover: hover) { .fc-pz-link:hover { opacity: .7; } }
-@media (hover: none) { .fc-pz-link:active { opacity: .7; } }
 .fc-pz-sub { margin: 14px 0 8px; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
 .fc-pz-list { list-style: none; margin: 0; padding: 0; }
 .fc-pz-row {
@@ -6898,22 +6865,35 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Under the empty Dashboard (.fc-empty), the puzzles and games, which need
    no flashcards, a group's gap below it. */
 .fc-dash-empty-puzzles { margin-top: var(--list-gap); }
-/* Buttons (iOS 26): the secondary button is a white rounded rectangle
-   with tint text, a 0.5px hairline and a soft lift (--control-lift) -- the same crisp
-   control as the search field, not a greyish tinted fill. .fc-btn-primary is
-   the one filled button; an action on a list's words is an action row in
-   its own card, never a button inside a row. */
-.fc-btn {
-  /* The section's tint, like the filled primary beside it -- one tint per
-     screen, never a lavender button next to a brown one. */
-  appearance: none; border: 0; background: var(--paper); color: var(--tint); box-shadow: var(--control-lift);
-  font: 500 var(--fs-small)/1 var(--font-ui);
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 32px; padding: 7px 14px; border-radius: var(--radius-button-sm); cursor: pointer; white-space: nowrap;
+/* The white button: every action that isn't the screen's one primary --
+   Stats, How to play, Print, Hint, Check, Show answer, Edit, a sheet's Cancel
+   and Done. The same control as the search field and Tables | Options: white
+   on the ground or glass, its word in the section's tint, a 0.5px hairline
+   and a soft lift. On a white card it takes the fields' fill instead, set by
+   the card (below) -- white on white barely showed. 36pt, or 40 beside the
+   primary (--word-h); ::after gives a finger 44. A new action joins this
+   list; a screen only places it. An action on a list's words is an action
+   row in its own card, never a button inside a row. */
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel,
+.ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload {
+  appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
+  align-items: center; justify-content: center;
+  min-height: var(--word-h, 36px); padding: 0 14px; border-radius: var(--radius-button);
+  background: var(--word-fill, var(--paper)); box-shadow: var(--word-lift, var(--control-lift));
+  color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
 }
-@media (hover: hover) { .fc-btn:hover { background: var(--row-hover); } }
-.fc-btn:active { opacity: .7; }
-.fc-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
+/* The white cards these stand on. */
+.fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker {
+  --word-fill: var(--field-fill); --word-lift: none;
+}
+/* In one row with the primary, its height. */
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty { --word-h: 40px; }
+@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
+:is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write, .fc-pz-link):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
    its word in the section's deep tint. No shadow: the fill alone sets it
    apart from the white buttons around it. */
@@ -6931,19 +6911,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
 .fc-auth .fc-btn-block { width: 100%; }
-/* Anything beside that one action (Stats, Restart, Try again, a game's
-   Show answer) is a plain word in the tint, as Forgot password? is under
-   Sign in -- never a second row of small capsules. 44pt to a finger. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write {
-  min-height: 44px; padding: 0 16px; background: transparent; box-shadow: none;
-}
-/* Every such word, games' and Sign in's alike: one quiet size and weight
-   under the action, so it never reads as a second button beside it. Stats,
-   How to play and Print, wherever they stand, are .fc-plain. */
-.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write, .fc-auth-link, .done-btn.fc-plain {
-  color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
-}
-@media (hover: hover) { :is(.fc-mt-done-actions .fc-btn:not(.fc-btn-primary), .fc-empty .fc-btn:not(.fc-btn-primary), .fc-kt-reveal, .kw-actions .fc-btn, .fc-leech-actions .fc-btn, .kw-finish-actions .kw-again:not(.fc-btn-primary), #fcLsRetry, .ks-replay, .ks-write):hover { background: transparent; text-decoration: underline; } }
+/* Forgot password? and its like: a link under the form, not an action. */
+.fc-auth-link { color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui); }
 @media (hover: hover) { .fc-btn-primary:hover {
   background: var(--btn-press, color-mix(in srgb, var(--section) 22%, var(--section-soft)));
   color: var(--btn-ink, var(--tint));
@@ -6952,20 +6921,6 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   background: var(--btn-press, color-mix(in srgb, var(--section) 22%, var(--section-soft)));
   color: var(--btn-ink, var(--tint));
 } }
-/* A sheet's or a bar's Done: one plain word in the tint, bold, at body
-   size -- the size of every bar word and ‹ back beside it -- 44pt to a finger. Every Done is this button; a screen only places
-   it (the bottom sheet's Done row stays the confirm sheet's own). */
-.done-btn {
-  appearance: none; border: 0; background: none; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 10px; border-radius: var(--radius-button);
-  font: 600 var(--fs-body)/1 var(--font-ui); color: var(--tint);
-}
-.done-btn[hidden] { display: none; }
-@media (hover: hover) { .done-btn:hover { opacity: .7; } }
-.done-btn:active { opacity: .5; }
-.done-btn:disabled { opacity: .45; cursor: default; }
-.done-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
 .fc-note { color: var(--muted); font-size: var(--fs-small); }
 
 
@@ -7232,9 +7187,6 @@ mark.fc-diff-co {
    reflow into more columns instead of rows to scroll through. */
 @media (min-width: 900px) { .fc-session-done { max-width: var(--column-w); } }
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
-/* Done as every sheet's Done (the word panel's, Words from's): a plain word
-   in the tint at 600, 44pt to a finger. */
-.fc-done-top .done-btn { padding: 0 0 0 14px; margin: -4px 0; }
 .fc-session-done-title { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-session-done-title-empty { font-size: var(--fs-section-title); }
 .fc-done-of { color: var(--faint); font-weight: 500; }
@@ -7571,7 +7523,7 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 /* The words behind them (dashboard.js renderWordList): one grey line with
    Print, then raume's table on its white card. The screen's title names it,
    so the table's own header only prints. */
-.fc-wordlist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -6px 6px 0; }
+.fc-wordlist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #fcWordList { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 @media screen { #fcWordList .section-head { display: none; } }
 /* Row 2: Today's practice -- two rows: the title with the count trailing,
@@ -7800,8 +7752,7 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-leech-list li:first-child { border-top: 0; }
 .fc-leech-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; flex: 1 1 260px; }
 .fc-leech-meta { order: 2; flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
-/* Hide and Keep are plain words; their 16px of padding sits outside the text column. */
-.fc-leech-actions { display: flex; flex: 0 0 auto; margin: 0 -16px; }
+.fc-leech-actions { display: flex; flex: 0 0 auto; gap: 8px; }
 
 /* Trends (Fitness): my last 90 days against my year. One 52px row per
    measure -- a round tile with the arrow (the measure's hue going up or
@@ -7894,11 +7845,13 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-info-btn,
 .print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
+.done-btn, .tpick-cancel, .options-done, .we-cancel, .we-save, .recents-clear, .cv-file-btn, .icon-picker-upload,
 .fc-stat-info, .info-btn, .kw-back, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-info-btn::after,
 .print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after,
+.done-btn::after, .tpick-cancel::after, .options-done::after, .we-cancel::after, .we-save::after, .recents-clear::after, .cv-file-btn::after, .icon-picker-upload::after,
 .info-btn::after, .kw-back::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
@@ -8270,11 +8223,13 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why { margin-top: 8px; }
-.fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 24px 0; }
-/* Its words sit closer than a bar's, so Resume, New game, How to play and
-   Stats share one line at 375px. */
-.fc-gs-go > .fc-gs-start { margin-right: 6px; }
-.done-btn.fc-plain { flex: none; padding: 0 6px; }
+.fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0; }
+.fc-plain { flex: none; }
+/* Resume, New game, How to play and Stats share one line at 375px. */
+@media (max-width: 400px) {
+  .fc-gs-go:has(#fcGsNew) { gap: 6px; }
+  .fc-gs-go:has(#fcGsNew) > button { padding: 0 10px; }
+}
 /* A kept game (crosswords.js savedGame): Resume, New game beside it, and
    one grey line under them saying how far it got. */
 .fc-gs-go:has(+ .fc-gs-saved) { margin-bottom: 6px; }
@@ -8316,10 +8271,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-sheet[hidden], .fc-xw-scrim[hidden] { display: none; }
 .fc-xw-sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 6px; }
 .fc-xw-sheet-title { margin: 0; font: 600 var(--fs-body)/1.3 var(--font-ui); color: var(--ink); }
-.fc-xw-sheet-acts { display: flex; align-items: center; margin: -10px -8px -10px 0; }
-/* Reset is the lesser word beside Done: regular weight, as iOS sets a
-   bar's secondary action. */
-.fc-xw-sheet-acts .fc-xw-sheet-reset { font-weight: 400; }
+.fc-xw-sheet-acts { display: flex; align-items: center; gap: 8px; }
 /* Words from: the title row and search stay put; only the list scrolls. */
 #fcXwSheet { display: flex; flex-direction: column; overflow: hidden; }
 #fcXwSheet[hidden] { display: none; }
