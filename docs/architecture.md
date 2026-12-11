@@ -252,10 +252,15 @@ flowchart LR
   `dataOps.refitFirstStabilities` reruns it once a day per device from all
   of `review_logs` (`fetchAllRows`) plus the outbox, or the guest
   `reviewLogs` entries that carry `cardId` and `state`, and saves a changed
-  fit as the synced setting `fsrs_own_s0`; `fsrs_fit_own` (Settings › Word
-  cards) switches it off. `getScheduler` uses the fit only for word cards;
+  fit as the synced setting `fsrs_own_s0`; `fsrs_fit_own` (Settings › Fit to
+  my reviews) switches it off. `getScheduler` uses the fit only for word cards;
   kana keep the defaults. Only a card's first rating reads `w[0..3]`, so
   existing cards and their history are untouched.
+- **Scheduling settings with no row**: Settings offers the recall targets
+  only, but `getScheduler` still reads the longest gap
+  (`fsrs_maximum_interval`) and the day's spread (`fsrs_enable_fuzz`), for
+  words and in `kana_fsrs` alike. They load, sync, back up and restore as
+  saved, and a Settings save leaves them as they are.
 - **One direction of a word a day** (`scheduling.holdSiblings`, as Anki
   buries siblings). `readyToStudy` and `introducible` leave out a word's
   review and new cards once any of its cards is in today's tracker
@@ -643,8 +648,8 @@ session wrap-up; the level is `floor(mastered / 25) + 1`, so a word forgotten
 later never drops one, and an award noted once is never re-celebrated. Award
 values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
 `puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back;
-tables known from the table rings' `vocab.tableProgress`; recall held from the
-Trends' day totals, 90%+ of 100+ reviews of review cards over 30 days; kanji
+tables known from the table rings' `vocab.tableProgress`; recall held from Stats'
+day totals (`dayTotals`), 90%+ of 100+ reviews of review cards over 30 days; kanji
 written from the N5 kanji in words whose `en-wk` card is learnt). A retired id
 (`RETIRED_AWARDS`) is never added again but stays in the journey and on the
 Awards screen once earned.

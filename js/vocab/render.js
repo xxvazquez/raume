@@ -1310,19 +1310,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var t = section && tableById[section.dataset.table];
     return rowsHtmlFor([row], viewOf(t));
   };
-  // Column-visibility items for a table's ⋯ menu -- the same set as the
-  // reference Options sheet's switches (index.html). An iOS segmented control is
-  // single-select, so these multi-select toggles are checkmark menu items
-  // instead. The click handler is delegated on document (js/vocab/
-  // interactions.js), so this works wherever the markup lands; it drives the
-  // global `body.hide-*` state, so a column hidden here stays hidden on the
-  // reference pages too. No Romaji item -- there's no Romaji column left to
-  // hide (it's an on-demand reveal on the word itself instead, see jpCell).
   var CHECK_ICON = window.RaumeStudy.shared.CHECK_GLYPH;
-  var COL_MENU_ITEMS = [['japanese', 'Japanese'], ['furigana', 'Furigana'], ['english', 'English']].map(function (c) {
-    return '<button type="button" class="col-menu-item" role="menuitemcheckbox" aria-checked="true" data-col="' + c[0] + '">' +
-      '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + c[1] + '</span></button>';
-  });
   // Shared table-section markup -- every vocabulary table on the page goes
   // through here so it's structurally identical: same columns, sort controls,
   // print button, furigana markup, and every feature that keys off
@@ -1336,11 +1324,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // narrow screens the full title takes priority, so print folds into the
     // menu there too (the .print-menu-item copy, CSS-toggled by width) and the
     // standalone icon is hidden.
-    var menuItems = controls.viewMode ? COL_MENU_ITEMS.slice() : [];
+    var menuItems = [];
     // Choose icon lives in the menu, not as its own always-visible button on
     // the header, so normal browsing stays clean -- only a table I can
     // actually customise (controls.addTable, i.e. a real table, never a
-    // synthetic one like Flashcards' Words to review) gets it. Reuses
+    // synthetic one like Stats' Learned list) gets it. Reuses
     // .section-icon-btn so the existing delegated click handler
     // (interactions.js) needs no logic change to open the picker from here.
     if (controls.addTable) menuItems.push('<button type="button" class="section-icon-btn" role="menuitem" data-icon-for="' + o.id + '">' + menuItemHtml(CHOOSE_ICON_ICON, 'Choose icon…') + '</button>');
@@ -1398,7 +1386,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // always-visible button here, so it doesn't leak an editing action
       // into normal browsing. Only rendered for a real table (same
       // controls.addTable gate as the menu item) -- a synthetic table like
-      // Flashcards' Words to review has nothing to persist an icon against.
+      // Stats' Learned list has nothing to persist an icon against.
       (controls.addTable ? tableIconSlot(o.id) : '') +
       // Under a Vocabulary category heading (an h2) a table's title is an
       // h3; Kanji has no category headings, so its are h2.
@@ -1558,19 +1546,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     };
   };
   // Build a standard vocabulary table section from an arbitrary set of rows
-  // (raw data/vocabulary.js row objects). Flashcards' "Words to Review" uses it
-  // so that list is a real, sortable, printable table rather than a bespoke
-  // component. `presort:false` keeps the caller's order (e.g. most-missed
-  // first) and starts every sort control neutral.
+  // (raw data/vocabulary.js row objects). Stats' Learned and Mastered
+  // use it so those lists are real, sortable, printable tables rather than
+  // a bespoke component.
   vocab.buildVocabSection = function (config) {
     var rows = (config.rows || []).filter(Boolean);
-    var ordered = config.presort === false ? rows : rows.slice().sort(byEnglish);
+    var ordered = rows.slice().sort(byEnglish);
     return sectionMarkup({
       id: config.id, title: config.title, category: config.category || '', tableClass: config.tableClass,
       rowsHtml: rowsHtmlFor(ordered),
       controls: config.controls || { print: true },
-      sectionClass: config.sectionClass || '',
-      defaultSort: config.presort !== false
+      sectionClass: config.sectionClass || ''
     });
   };
 

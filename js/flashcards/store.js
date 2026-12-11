@@ -207,7 +207,7 @@ window.RaumeStudy.flashcards.store = (function () {
       // vocab id, the rating and whether the typed answer was wrong. Capped so
       // it can't grow forever; older {date}-only entries are still valid.
       reviewLogs: Array.isArray(raw.reviewLogs) ? raw.reviewLogs.filter(function (e) { return e && typeof e.date === "string"; }).slice(-1000) : [],
-      // Guest mode's day-by-day totals for the Dashboard's Trends, kept for a
+      // Guest mode's day-by-day totals for Stats' measured recall, kept for a
       // year and a bit (reviewLogs above is capped by count, which a busy
       // learner fills in weeks): { "2026-10-16": [reviews, of cards already
       // in review, of those remembered] }. An older cache starts from its

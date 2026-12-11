@@ -2,7 +2,7 @@
 // (RaumeStudy.flashcards.dashboard).
 //
 // Renders the Dashboard (today's words, a ring per table, the streak, "Missed
-// today") and its Stats screen (word counts, charts, "Words to Review"), derives the
+// today") and its Stats screen (word counts, charts), derives the
 // review-history insights those cards need, and runs the review session flow
 // (queue -> prompt -> check -> rate) that "Study now" and "Missed today" start.
 // Session state, the insight caches and the two are one cluster because they
@@ -93,8 +93,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Kick off the two slow reads both screens draw from (the week's reviews
-  // for the streak and charts, the review insights for Missed today and
-  // Words to review); each rerenders once it lands.
+  // for the streak and charts, the review insights for Missed today); each
+  // rerenders once it lands.
   // A read that lands after invalidateInsights() has started a newer one
   // (the first sync finishing, a review) is dropped: it was made from the
   // older cache, and landing last it would overwrite the fresh result.
@@ -164,7 +164,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
   // when there's news, the words of the Dashboard's tables (Learned,
   // Mastered, Still to learn, the streak beside the words practised each
-  // day, the last 30 days), then every chart and card, and Words to review.
+  // day, the last 30 days), then every chart and card.
   function renderStats(panel) {
     if (!panel) return;
     var now = new Date(), stats = sched.computeStats(now);
@@ -180,7 +180,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // so the tile isn't flickering colour over nothing.
     var retentionLow = !retentionPending && stats.estimatedRetention < settings.fsrs_request_retention - 0.02;
     var retentionTarget = Math.round(settings.fsrs_request_retention * 100);
-    var foldReview = reviewInsights && !reviewInsights.wordsToReview.length;
     var forecast = dueForecast(now);
     var jn = noteJourney(now, stats);
     // Beside the forecast, what I really recalled (measuredRecall): "--"
@@ -197,7 +196,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       "</div>" +
       '<p class="fc-note fc-retention-note" id="fcRetentionNote" hidden>Retention is FSRS’s forecast of how likely I am to recall my reviewed cards. Recall is measured: of the last ' + RECALL_DAYS +
         " days’ reviews of cards already in review, the share I remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
-        (retentionLow ? " The forecast is below my " + retentionTarget + "% target (Settings › Word cards › Recall target)." : "") +
+        (retentionLow ? " The forecast is below my " + retentionTarget + "% target (Settings › Word recall target)." : "") +
         (recallHigh ? " Recall is well above my " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
     panel.innerHTML =
       journeyHtml(jn.journey, now, tilesHtml) +
@@ -213,15 +212,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (shownWeekly() && !shownWeekly().some(function (d) { return d.count; }) ? ""
         : '<div class="fc-viz-card">' + vizTitle("Reviews this week") + (shownWeekly() ? weeklyActivityChart(shownWeekly()) : '<p class="fc-note">Loading…</p>') + "</div>") +
       (forecast.total || forecast.later ? '<div class="fc-viz-card">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
-      trendsHtml(now) +
       kanaCardHtml(now) +
       puzzlesCardHtml(now) +
       gamesCardHtml(now) +
       kanjiCardHtml() +
       jlptCardHtml() +
       "</div>" +
-      "</div>" +
-      (foldReview ? "" : '<div id="fcWordsToReview"></div>');
+      "</div>";
     bindDashGo(panel);
     panel.querySelectorAll("[data-word-list]").forEach(function (card) {
       card.addEventListener("click", function () { pushScreen(card.dataset.wordList); });
@@ -232,7 +229,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       info.setAttribute("aria-expanded", String(open));
       note.hidden = !open;
     });
-    renderWordsToReview();
   }
   // Each card's title leads with an iOS-style tile -- a white glyph on its
   // own hue (the table rows' --tile palette), as Health and Settings mark
@@ -240,7 +236,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var TITLE_TILES = {
     "Card progress": ["slate", '<rect x="5.5" y="3" width="10" height="12.5" rx="1.8"/><path d="M3 5.5v9.2c0 1 .8 1.8 1.8 1.8h7.7"/>'],
     "Reviews this week": ["blue", '<path d="M4 15V9M9 15V4M14 15v-4"/>'],
-    "Trends": ["green", '<path d="M2.5 13.5 7 9l3 3 5.5-6.5"/><path d="M11.5 5.5h4v4"/>'],
     "Due next 7 days": ["indigo", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "Kana": ["orange", "あ"],
     "Puzzles": ["teal", '<rect x="3" y="3" width="12" height="12" rx="1.5"/><path d="M3 9h12M9 3v12"/>'],
@@ -255,7 +250,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Streak": ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
     "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
-    "Words to review": ["green", '<path d="M6.5 5h8M6.5 9h8M6.5 13h8"/><circle cx="3.5" cy="5" r=".5" fill="currentColor"/><circle cx="3.5" cy="9" r=".5" fill="currentColor"/><circle cx="3.5" cy="13" r=".5" fill="currentColor"/>']
   };
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table"). `text`: the words to show instead of the card's own name.
@@ -308,7 +302,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<div class="fc-stat-tile' + cls + '"><span class="fc-stat-value">' + valueHtml + '</span><span class="fc-stat-label">' + glyph + '<span class="fc-stat-label-text">' + text + "</span></span></div>";
   }
 
-  // --- Dashboard: Today's progress, Next review, Missed today, Words to Review ---
+  // --- Dashboard: Today's progress, Next review, Missed today ---
 
   // The one progress bar (Today, Kana, Kanji): a 6px teal fill on a faint
   // track, its corners clipped by the svg's --bar-radius (rx on a stretched
@@ -818,10 +812,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return Object.keys(p).filter(function (id) { return p[id].total > 0 && p[id].known === p[id].total; }).length;
   }
   // Recall held: of the reviews of cards already in review over the last 30
-  // days (the Trends' day totals), 90% or more remembered, from 100 or more.
+  // days (the day totals), 90% or more remembered, from 100 or more.
   // Read only once they're loaded -- never a fetch just for this.
   function recallHeld(now) {
-    var days = isGuestMode() ? getCache().reviewDays : trendDaysKey === trendKey() ? trendDays : null;
+    var days = isGuestMode() ? getCache().reviewDays : dayTotalsKey === totalsKey() ? dayTotals : null;
     if (!days) return false;
     var rv = 0, ok = 0;
     for (var i = 0; i < 30; i++) {
@@ -1018,33 +1012,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }).join("") + "</ul>";
   }
 
-  // "Words to Review" is one of the standard vocabulary table sections
-  // (RaumeStudy.vocab.buildVocabSection) filled with the entries missed most
-  // often -- so it sorts, prints, and (via viewMode) hides columns exactly
-  // like every other table. The column toggles drive the same global
-  // body.hide-* state the reference pages use. Scoped CSS on #fcWordsToReview
-  // keeps its header quiet so it reads as a dashboard card, not a full
-  // vocabulary-page section.
-  function renderWordsToReview() {
-    var host = document.getElementById("fcWordsToReview");
-    if (!host) return;
-    if (!reviewInsights) { host.innerHTML = '<p class="fc-note">Loading…</p>'; return; }
-    var rows = reviewInsights.wordsToReview.map(function (m) { return getRawVocabRow(m.vocabId); }).filter(Boolean);
-    if (!rows.length || !window.RaumeStudy.vocab.buildVocabSection) {
-      host.innerHTML = '<div class="fc-viz-card">' + vizTitle("Words to review") +
-        '<p class="fc-note">Nothing stands out yet — words you miss more than once collect here so you can drill and print them.</p></div>';
-      return;
-    }
-    host.innerHTML = window.RaumeStudy.vocab.buildVocabSection({
-      id: "wtr", title: "Words to review", rows: rows, presort: false,
-      controls: { print: true, viewMode: true }
-    });
-    window.RaumeStudy.flashcards.refreshRowMarks();
-    // Sync the just-drawn column checkmarks (and this table's cell aria-hidden)
-    // to whatever columns are currently hidden globally.
-    if (window.RaumeStudy.vocab.applyColVisibility) window.RaumeStudy.vocab.applyColVisibility();
-  }
-
   // Card-state breakdown -- a single stacked bar (New/Learning/Review) as a
   // light-to-dark slate ramp (see --fc-state-* / .fc-seg-* in site.css):
   // an ordinal progression, so a sequential ramp reads better than three
@@ -1074,8 +1041,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var weeklyActivityLoading = false;
 
   // -----------------------------------------------------------------------
-  // Review insights (Dashboard): reviewed-today count, "Words to Review"
-  // (missed repeatedly, over time) and "Missed today" (missed today).
+  // Review insights (Dashboard): reviewed-today count and "Missed today".
   // All derived from actual review history -- the guest cache's reviewLogs
   // or Supabase's review_logs -- never estimated. `reviewEvents` caches the
   // raw per-review list so the two derived views recompute cheaply (e.g.
@@ -1084,7 +1050,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var reviewInsights = null;
   var reviewInsightsLoading = false;
   var reviewEvents = null; // [{ vocabId, wrong, ts }]
-  function emptyInsights() { return { reviewedToday: 0, wordsToReview: [], recentMistakes: [] }; }
+  function emptyInsights() { return { reviewedToday: 0, recentMistakes: [] }; }
   // Drops every cached derived-history view. Callers always want the weekly
   // chart refreshed alongside the insights (sign-in, mode switch, a new
   // review, the outbox draining), so both are cleared together.
@@ -1149,35 +1115,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var reviewedToday = 0;
     events.forEach(function (e) {
       if (!e.vocabId) return;
-      var a = agg[e.vocabId] || (agg[e.vocabId] = { reviews: 0, mistakes: 0, todayMistakes: 0, lastMistakeTs: 0 });
+      var a = agg[e.vocabId] || (agg[e.vocabId] = { todayMistakes: 0, lastMistakeTs: 0 });
       var isToday = localDateStr(new Date(e.ts)) === todayStr;
-      a.reviews++;
       if (isToday) reviewedToday++;
       if (e.wrong) {
-        a.mistakes++;
         if (e.ts > a.lastMistakeTs) a.lastMistakeTs = e.ts;
         if (isToday) a.todayMistakes++;
       }
     });
-    var activeVocab = {};
-    Object.keys(getCache().cards).forEach(function (id) {
-      var c = getCache().cards[id];
-      if (c.active) activeVocab[c.vocabId] = true;
-    });
-    // Words to Review: missed at least twice (not a one-off slip) and still
-    // being studied. Ranked by mistake count, then by miss rate.
-    var wordsToReview = Object.keys(agg)
-      .filter(function (v) { return agg[v].mistakes >= 2 && activeVocab[v]; })
-      .map(function (v) { return { vocabId: v, mistakes: agg[v].mistakes, reviews: agg[v].reviews }; })
-      .sort(function (a, b) { return b.mistakes - a.mistakes || (b.mistakes / b.reviews) - (a.mistakes / a.reviews); })
-      .slice(0, 20);
     // Missed today: whatever was missed today, most-missed first.
     var recentMistakes = Object.keys(agg)
       .filter(function (v) { return agg[v].todayMistakes >= 1; })
       .map(function (v) { return { vocabId: v, count: agg[v].todayMistakes, lastTs: agg[v].lastMistakeTs }; })
       .sort(function (a, b) { return b.count - a.count || b.lastTs - a.lastTs; })
       .slice(0, 6);
-    return { reviewedToday: reviewedToday, wordsToReview: wordsToReview, recentMistakes: recentMistakes };
+    return { reviewedToday: reviewedToday, recentMistakes: recentMistakes };
   }
   async function fetchReviewEvents() {
     if (isGuestMode()) {
@@ -1254,23 +1206,18 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // -----------------------------------------------------------------------
-  // Trends, as in Fitness: my last 90 days against my year (or all the
-  // time since I started, if that's shorter), one row per measure with an
-  // arrow -- reviews a day, recall (of cards already in review, how many
-  // I remembered), and study days a week. Real counts from the review
-  // history only: nothing appears until there are 120 days of it to
-  // compare, and recall waits for enough reviews to mean something.
-  // Day totals are { date: [reviews, of cards in review, remembered] } --
-  // guest mode keeps them in the cache (store.noteReviewDay); signed in,
-  // they're counted from a year of review_logs, fetched once a day.
+  // Day totals for measured recall (and the recall awards): { date:
+  // [reviews, of cards in review, remembered] } over the last RECALL_DAYS.
+  // Guest mode keeps them in the cache (store.noteReviewDay); signed in,
+  // they're counted from review_logs, fetched once a day.
   // -----------------------------------------------------------------------
-  var TREND_RECENT = 90, TREND_LONG = 365, TREND_MIN_DAYS = 120, TREND_MIN_RECALL = 30;
-  var trendDays = null, trendDaysKey = null, trendLoading = false; // trendDays false = couldn't load
-  function trendKey() {
+  var RECALL_DAYS = 30, RECALL_MIN = 50;
+  var dayTotals = null, dayTotalsKey = null, dayTotalsLoading = false; // dayTotals false = couldn't load
+  function totalsKey() {
     var user = currentUser();
     return (user ? user.id : "") + "|" + localDateStr(new Date());
   }
-  async function loadTrendDays() {
+  async function loadDayTotals() {
     var days = {};
     var add = function (ts, state, rating) {
       var v = days[localDateStr(new Date(ts))] || (days[localDateStr(new Date(ts))] = [0, 0, 0]);
@@ -1278,7 +1225,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (state === 2) { v[1]++; if (rating > 1) v[2]++; }
     };
     var client = getClient(), user = currentUser();
-    var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (TREND_LONG - 1));
+    var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (RECALL_DAYS - 1));
     var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("rating, state, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
     if (res.error) throw res.error;
     var synced = {};
@@ -1291,55 +1238,25 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
     return days;
   }
-  // Guest: straight from the cache. Signed in: the fetched year, or null
-  // while it loads (the card says so, then fills in).
-  function currentTrendDays() {
+  // Guest: straight from the cache. Signed in: the fetched days, or null
+  // while they load (the tile reads "--", then fills in).
+  function currentDayTotals() {
     if (isGuestMode()) return getCache().reviewDays || {};
-    var key = trendKey();
-    if (trendDaysKey !== key && !trendLoading) {
-      trendLoading = true;
-      loadTrendDays().then(function (d) { trendDays = d; }, function () { trendDays = false; })
-        .then(function () { trendDaysKey = key; trendLoading = false; rerender(); });
+    var key = totalsKey();
+    if (dayTotalsKey !== key && !dayTotalsLoading) {
+      dayTotalsLoading = true;
+      loadDayTotals().then(function (d) { dayTotals = d; }, function () { dayTotals = false; })
+        .then(function () { dayTotalsKey = key; dayTotalsLoading = false; rerender(); });
     }
-    return trendDaysKey === key ? trendDays : null;
-  }
-  function computeTrends(days, now) {
-    var dates = Object.keys(days).filter(function (d) { return days[d][0] > 0; }).sort();
-    var today = localDateStr(now);
-    var dayMs = 86400000;
-    var span = dates.length ? Math.round((Date.parse(today + "T12:00:00") - Date.parse(dates[0] + "T12:00:00")) / dayMs) + 1 : 0;
-    if (span < TREND_MIN_DAYS) return { span: span };
-    function tally(len) {
-      var t = { len: len, n: 0, rv: 0, ok: 0, studied: 0 };
-      for (var i = 0; i < len; i++) {
-        var d = new Date(now); d.setDate(d.getDate() - i);
-        var v = days[localDateStr(d)];
-        if (v && v[0]) { t.n += v[0]; t.rv += v[1]; t.ok += v[2]; t.studied++; }
-      }
-      return t;
-    }
-    var r = tally(TREND_RECENT), l = tally(Math.min(TREND_LONG, span));
-    // Within 5% (2 points for recall) reads as steady, not a flicker of an arrow.
-    function dir(a, b, eps) { return Math.abs(a - b) <= eps ? "steady" : a > b ? "up" : "down"; }
-    var perDay = [r.n / r.len, l.n / l.len], week = [r.studied / r.len * 7, l.studied / l.len * 7];
-    var rows = [
-      { key: "reviews", name: "Reviews a day", recent: perDay[0], year: perDay[1], dir: dir(perDay[0], perDay[1], perDay[1] * 0.05), fmt: fmtRate },
-      r.rv >= TREND_MIN_RECALL && l.rv >= TREND_MIN_RECALL
-        ? { key: "recall", name: "Recall", recent: r.ok / r.rv * 100, year: l.ok / l.rv * 100, dir: dir(r.ok / r.rv * 100, l.ok / l.rv * 100, 2), fmt: function (x) { return Math.round(x) + "%"; } }
-        : { key: "recall", name: "Recall", none: true },
-      { key: "days", name: "Study days a week", recent: week[0], year: week[1], dir: dir(week[0], week[1], week[1] * 0.05), fmt: function (x) { return (Math.round(x * 10) / 10).toLocaleString(); } }
-    ];
-    return { span: span, rows: rows };
+    return dayTotalsKey === key ? dayTotals : null;
   }
   // Measured recall, as Anki's true retention: of the last RECALL_DAYS
   // days' reviews of cards already in review (a review log's state is the
   // card's before the review), the share passed (Hard, Good or Easy). The
-  // same day totals as Trends, so nothing more is fetched. Held back under
-  // RECALL_MIN: at 50 reviews a 90% rate is still only good to about 8
+  // same day totals as above. Held back under RECALL_MIN: at 50 reviews a 90% rate is still only good to about 8
   // points either way. null while the signed-in history loads.
-  var RECALL_DAYS = 30, RECALL_MIN = 50;
   function measuredRecall(now) {
-    var days = currentTrendDays();
+    var days = currentDayTotals();
     if (!days) return null;
     var out = { n: 0, ok: 0 };
     for (var i = 0; i < RECALL_DAYS; i++) {
@@ -1347,36 +1264,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (v) { out.n += v[1]; out.ok += v[2]; }
     }
     return out;
-  }
-  function fmtRate(x) { return x < 10 ? (Math.round(x * 10) / 10).toLocaleString() : Math.round(x).toLocaleString(); }
-  var TREND_TILES = { reviews: "blue", recall: "indigo", days: "green" };
-  var TREND_ARROWS = {
-    up: '<path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/>',
-    down: '<path d="M9 3.5v11M4.5 10 9 14.5 13.5 10"/>',
-    steady: '<path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/>'
-  };
-  var TREND_WORDS = { up: "Up from", down: "Down from", steady: "Steady at" };
-  // No card until there's something to compare (history unreachable, still
-  // loading, or under TREND_MIN_DAYS): a card that only says "not yet" is a
-  // row of space for no news.
-  function trendsHtml(now) {
-    var days = currentTrendDays();
-    if (!days) return "";
-    var t = computeTrends(days, now);
-    if (!t.rows) return "";
-    var body = '<ul class="fc-trends">' + t.rows.map(function (row) {
-      // Down is grey, as in Fitness -- and the arrow and words say it too.
-      var tile = row.none ? "slate" : row.dir === "down" ? "slate" : TREND_TILES[row.key];
-      var arrow = row.none ? '<path d="M5 9h8"/>' : TREND_ARROWS[row.dir];
-      var sub = row.none ? "Not enough reviews yet"
-        : TREND_WORDS[row.dir] + " " + row.fmt(row.year) + " over the year";
-      return '<li class="fc-trend" data-trend="' + row.key + '" data-dir="' + (row.none ? "none" : row.dir) + '">' +
-        '<span class="fc-trend-tile" data-tile="' + tile + '"><svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + "</svg></span>" +
-        '<span class="fc-trend-tx"><span class="fc-trend-name">' + esc(row.name) + '</span><span class="fc-trend-sub">' + esc(sub) + "</span></span>" +
-        '<span class="fc-trend-val">' + (row.none ? "--" : esc(row.fmt(row.recent))) + "</span></li>";
-    }).join("") + "</ul>";
-    return '<div class="fc-viz-card fc-viz-wide fc-trends-card">' +
-      '<div class="fc-trends-head">' + vizTitle("Trends") + '<span class="fc-trends-span">Last 90 days</span></div>' + body + "</div>";
   }
   // Labels are plain HTML, not SVG <text> -- an SVG scales *everything*
   // inside it, text included, to fill its container (that's what stretched
@@ -2189,7 +2076,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var base = fsrsRowFields(card);
     var baseReps = card.reps; // captured before mutation -- the sync guard's version number
     var wasNew = card.state === 0; // captured before mutation -- see bumpNewToday below
-    var wasReview = card.state === 2; // likewise -- Trends' recall counts only cards already in review
+    var wasReview = card.state === 2; // likewise -- measured recall counts only cards already in review
     var result = applyRating(scheduler, base, now, ratingName);
     Object.assign(card, result.card);
     // The same word in another table (same direction) takes this result too.

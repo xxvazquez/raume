@@ -119,7 +119,7 @@ and fixed glyphs keep their size, as iOS's do.
   name, a Japanese line set larger than the rows around it) · `--fs-tab-label`
   10 (a label under a glyph: the phone tab bar and the tablet masthead) ·
   `--fs-section-title` 19 (also every **stat figure** -- a counted value
-  with its label under or beside it: Stats tiles, journey, trends, the
+  with its label under or beside it: Stats tiles, journey, the
   Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
   ring, the wrap-up -- at 500 in
   tabular figures, one shared rule, each place keeping its own colour; a
@@ -648,7 +648,7 @@ and Help.
   decoration: each Dashboard card title leads with the list rows' 28px tile
   (`.fc-title-tile` — Card progress slate, Reviews this week blue, Due next 7
   days indigo, Kana orange あ, Puzzles teal, Games purple, Kanji amber 字,
-  JLPT levels green steps, Missed today clay, Words to review green); a stat's small
+  JLPT levels green steps, Missed today clay); a stat's small
   label glyph takes its hue (`.fc-stat-glyph[data-tile]` — the streak's
   flame orange, as Health does); a tiled row (`.set-row-tiled`: a setup
   screen's puzzle / game rows) leads with a 28px
@@ -737,7 +737,7 @@ and Help.
   group reads as something to open, not a caption with nothing under it.
   The fold is remembered; search and print
   ignore it. Scoped to `#vocabulary` /
-  `.page-vocab` (Flashcards' *Words to review* already sits in a card) and
+  `.page-vocab` (Stats' word lists already sit in a card) and
   flattened for print. In dark the ground is *darker* than the card
   (`--page-bg` under `--paper`), as on iOS.
 - **Word state rings** (`--ring-fill`): every word row leads with a 12px
@@ -862,9 +862,10 @@ and Help.
   search finds it in my own words.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
   level of three groups (Study: Card types, Typing & timer, New words a day, New
-  kana a day; Scheduling: Word cards, Kana cards; App: the Badge switch,
+  kana a day; Scheduling: Word recall target, Kana recall target, Fit to my
+  reviews; App: the Badge switch,
   Back up & restore). What I change most sits on it; each › row shows its
-  value in plain words ("3 of 8", "Romaji · 15 seconds", "90% recall") and
+  value in plain words ("3 of 8", "Romaji · 15 seconds") and
   pushes its own screen
   with "‹ Settings". Every screen has a 13px grey header
   over each white card of 44px rows (label left, value or control right); the
@@ -935,9 +936,9 @@ and Help.
     Neutral, not the section tone: the pale section wash it used to be
     (2026-09-27) blended into the white and grey around it (2026-11-25). Single-select only — never several segments raised at once. A
     multi-select on/off set is switches (the reference Options sheet's Japanese /
-    Furigana / English) or checkmark items in a ⋯ menu (the dashboard's Words to
-    review: `.col-menu-item`, `role="menuitemcheckbox"`, tick leading, a ground
-    band setting the group off from Print).
+    Furigana / English) or checkmark items in a menu (Filter's lessons:
+    `.filter-menu-item`, `role="menuitemcheckbox"`, tick leading, a ground
+    band setting the group off from the rest).
   - **Switch** — one component everywhere (`.set-switch`: Settings, the
     Options sheet's Japanese / Furigana / Romaji / English, Cover answers,
     Show polite, Highlight progress, a kanji's Write it outline): an
@@ -1706,7 +1707,7 @@ its tables h2. The Kana group picker and the Settings
 study-directions block render as iOS Settings-style checkmark rows — the
 whole row is the tap target, the native checkbox is visually hidden (kept
 for accessibility), and a CSS tick fades in at the trailing edge on
-`:checked`. The lone standalone Spread out reviews setting is an on/off switch, not a
+`:checked`. The standalone Fit to my reviews setting is an on/off switch, not a
 picker row: `appearance: none` plus a CSS track and thumb (see "Controls
 library" below).
 
@@ -1747,16 +1748,13 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   right in tabular figures ("9 / 10", "0:21.4") — each fact once; at the foot a white Play a
   puzzle / Play a game and a white See stats; with nothing played yet,
   one line and those two buttons), Kanji ("12 of 102 known" beside a white button,
-  a thin 6px sage bar under it — the Known tiles' colour). Trends has no
-  card until there are 120 days to compare — a card saying "not yet" was a
-  row of space for no news.
+  a thin 6px sage bar under it — the Known tiles' colour).
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
   word counts, a session's bar, Kana and Kanji alike — and every card's
-  one action is Continue's size (40px rounded rectangle)
-  — and Words to review (only when there are any). The two small charts still pair
-  side by side on a wide window;
+  one action is Continue's size (40px rounded rectangle). The two small
+  charts still pair side by side on a wide window;
 - **The Dashboard** (`.fc-home`): its own cards (`.fc-viz-card`),
   `--card-gap` (16px) apart, colour only in the tiles, numbers, rings and
   charts (a tinted card faded into the grey). A header row: the table
@@ -1824,8 +1822,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   Kana practised, Kanji known, Words mastered — each a tabular figure with
   "/total" in `--faint` and an 11.5px grey label, the whole column a way in
   (Kana tab / Kanji section / Vocabulary); a hairline, then the three stat
-  tiles (Retention reads a grey "--" until FSRS can forecast, as does a
-  Trends row without enough reviews). No
+  tiles (Retention reads a grey "--" until FSRS can forecast, as does
+  Recall under 50 reviews). No
   levels: a "Level N" made up from words mastered was invented points, and
   the Words column and word awards already count the real thing.
 - **Awards** (`.fc-dash-awards`), Fitness's medals: a 44px round face in the
@@ -1879,9 +1877,6 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   (48%, no romaji, on a phone) and an apricot "N×", all centred on one line, with
   the furigana's room over it so the pair sits in the middle of the row. A
   sentence stacks, its meaning under it.
-- **Words to review** is the standard vocabulary table in its own card
-  (`#fcWordsToReview:has(> .table-section)`), with the segmented column toggle in
-  its header.
 
 Secondary buttons everywhere (`.fc-btn`)
 are white rounded buttons with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s

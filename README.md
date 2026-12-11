@@ -344,7 +344,7 @@ join my flashcards; **Hide row** keeps one out.
 
 - Real **FSRS-6** scheduling via
   [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
-- **Fit to my reviews** (Settings › Word cards, on by default): once 150
+- **Fit to my reviews** (in Settings, on by default): once 150
   words have had a review a day or more after they were new, how long a new
   word lasts after its first answer is fitted to my own reviews, refitted
   daily (FSRS's own first optimizer step). Until then, or off, FSRS's
@@ -498,7 +498,7 @@ same way from any page.
 
 | Screen                  | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
-| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, the FSRS schedule for **Word cards** (**Recall target**, **Longest gap**, **Spread out reviews**, **Fit to my reviews**) and **Kana cards** (the same three), **Palette** (the light mode's colours: Mist, Washi, Sakura, Matcha, Indigo or Sumi, each with its own right and wrong; the teal and apricot named here are Mist's), **Badge** and **Back up & restore**; each › opens its own screen. Changes save as I make them |
+| **Settings**            | One short list: **Card types** (study directions), **Typing & timer** (**Type readings in kana**, **Time per card**, **Time per kana**), **New words a day** and **New kana a day**, **Word recall target** and **Kana recall target** (how many reviews for how much remembered), **Fit to my reviews**, **Palette** (the light mode's colours: Mist, Washi, Sakura, Matcha, Indigo or Sumi, each with its own right and wrong; the teal and apricot named here are Mist's), **Badge** and **Back up & restore**; a › opens its own screen. Changes save as I make them |
 | **Stats** (Dashboard)   | Everything on the Dashboard that isn't today's work — from **Stats** in its header |
 | **Awards**              | Every award by kind — from the Stats screen's **Show all**                      |
 | **Puzzle / Game stats** | Per puzzle or game style — see [Stats](#stats)                                  |
@@ -535,15 +535,12 @@ I earned before it was retired stays on the shelf, marked *Retired*.
 Under **Details**:
 
 - Card progress, reviews this week, due in the next 7 days.
-- **Trends** — the last 90 days against my year: reviews a day, recall, study
-  days a week. Shows once there are 120 days of history.
 - **Kana** — how many to study now, Hiragana and Katakana practised, and my
   reading speed with the kana still slow.
 - **Puzzles** and **Games** — results, this week, the last three,
   **See stats**.
 - **Kanji** and **JLPT levels** — each level's words and how many are Known
   (each word once, sentences left out).
-- **Words to review**.
 
 ### Kana trainer
 

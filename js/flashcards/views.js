@@ -45,7 +45,6 @@ window.RaumeStudy.flashcards.views = (function () {
   var UPDOWN = window.RaumeStudy.shared.chevron("updown", "fc-xw-updown");
   var PICK_STEPS = {
     retention: [70, 75, 80, 85, 88, 90, 92, 95, 97, 99],
-    interval: [30, 90, 180, 365, 730, 1825, 3650, 36500],
     perDay: [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200],
     seconds: [0, 10, 15, 20, 30]
   };
@@ -53,12 +52,7 @@ window.RaumeStudy.flashcards.views = (function () {
     v = Number(v);
     if (kind === "retention") return v + "%";
     if (kind === "seconds") return v ? v + " seconds" : "Off";
-    if (kind !== "interval") return String(v);
-    if (v >= 36500) return "No limit";
-    if (v % 365 === 0) return v / 365 + (v === 365 ? " year" : " years");
-    if (v === 30) return "1 month";
-    if (v % 30 === 0 || v === 180 || v === 90) return Math.round(v / 30) + " months";
-    return v + " days";
+    return String(v);
   }
   function setPick(id, label, value, kind) {
     var steps = PICK_STEPS[kind].slice();
@@ -165,11 +159,13 @@ window.RaumeStudy.flashcards.views = (function () {
       [own && s.fsrs_fit_own !== false ? "First gaps now (mine)" : "First gaps now (FSRS’s defaults)",
         "Again " + days(w[0]) + " · Hard " + days(w[1]) + " · Good " + days(w[2]) + " · Easy " + days(w[3])]];
   }
-  var SCHEDULE_FOOT = [
-    ["Recall target", "A card comes back when the chance I still remember it falls to this. 90% is the default; higher means more reviews."],
-    ["Longest gap", "The furthest ahead a card can go."],
-    ["Spread out reviews", "Moves each review a day or so, so words learned together don’t all come back on one day."]];
-  function scheduleValue(retention) { return Math.round(retention * 100) + "% recall"; }
+  // The two recall targets are the one scheduling choice worth offering: how
+  // many reviews for how much remembered. The longest gap and the day's
+  // spread stay saved settings the scheduler reads, with no row of their own.
+  function scheduleNote(s) {
+    return [["Recall target", "A card comes back when the chance I still remember it falls to this. 90% is the default; higher means more reviews."],
+      ["Words and kana", "Each on its own FSRS-6 schedule."]].concat(fitNote(s));
+  }
   function renderSettings(panel, tab) {
     var s = getCache().settings;
     var k = getKanaFsrs();
@@ -181,15 +177,15 @@ window.RaumeStudy.flashcards.views = (function () {
       (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");
     panel.innerHTML =
       screenHtml("settings", screen === "settings",
-        // What I change most sits here, its value in plain words; the
-        // FSRS knobs stay one push away under Scheduling.
+        // What I change most sits here, its value in plain words.
         setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
           pushRow("set-answers", "Typing & timer", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() ? store.cardSeconds() + " seconds" : "no timer")) +
           setPick("fcNewPerDay", "New words a day", s.queue_new_cards_per_day, "perDay") +
           setPick("fcKanaNewPerDay", "New kana a day", k.new_per_day, "perDay")) +
-        setGroup("Scheduling", pushRow("set-words", "Word cards", scheduleValue(s.fsrs_request_retention)) +
-          pushRow("set-kana", "Kana cards", scheduleValue(k.fsrs_request_retention)),
-          "When each card comes back: FSRS-6, one schedule for word cards and its own for kana.") +
+        setGroup("Scheduling", setPick("fcRetention", "Word recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
+          setPick("fcKanaRetention", "Kana recall target", Math.round(k.fsrs_request_retention * 100), "retention") +
+          setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
+          scheduleNote(s)) +
         setGroup("App", appRows, badge && badge.supported
           ? [["Badge", "The number on raume’s icon: the cards Study now and Kana hold, recounted whenever raume is open."],
             ["On iPhone", "Needs notifications allowed; iOS asks once, when I turn it on."]] : "")) +
@@ -206,19 +202,6 @@ window.RaumeStudy.flashcards.views = (function () {
           setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
           [["Time per card", "A line under the toolbar runs down; at the end the answer shows and counts as a miss."],
             ["Written by hand", "Three times as long."], ["In the background", "The clock waits."]])) +
-      screenHtml("set-words", screen === "set-words",
-        setGroup("Schedule",
-          setPick("fcRetention", "Recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
-          setPick("fcMaxInterval", "Longest gap", s.fsrs_maximum_interval, "interval") +
-          setSwitch("fcFuzz", "Spread out reviews", s.fsrs_enable_fuzz) +
-          setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
-          SCHEDULE_FOOT.concat(fitNote(s)))) +
-      screenHtml("set-kana", screen === "set-kana",
-        setGroup("Schedule",
-          setPick("fcKanaRetention", "Recall target", Math.round(k.fsrs_request_retention * 100), "retention") +
-          setPick("fcKanaMaxInterval", "Longest gap", k.fsrs_maximum_interval, "interval") +
-          setSwitch("fcKanaFuzz", "Spread out reviews", k.fsrs_enable_fuzz),
-          [["Kana", "Their own schedule, apart from word cards."]].concat(SCHEDULE_FOOT))) +
       screenHtml("set-palette", screen === "set-palette", paletteGroupHtml()) +
       screenHtml("set-backup", screen === "set-backup", backupSectionHtml()) +
       '<p class="set-status" id="fcSettingsSaved" role="status" aria-live="polite"></p>';
@@ -259,14 +242,11 @@ window.RaumeStudy.flashcards.views = (function () {
       document.getElementById("fcDirError").hidden = true;
 
       var retention = Math.min(0.99, Math.max(0.7, Number(document.getElementById("fcRetention").value) / 100));
-      var maxInterval = Math.min(36500, Math.max(1, Number(document.getElementById("fcMaxInterval").value)));
       var newPerDay = Math.max(0, Number(document.getElementById("fcNewPerDay").value));
       try {
         await saveDirectionSettings(enabledMap);
         await saveFsrsSettings({
           fsrs_request_retention: retention,
-          fsrs_maximum_interval: maxInterval,
-          fsrs_enable_fuzz: document.getElementById("fcFuzz").checked,
           fsrs_fit_own: document.getElementById("fcFitOwn").checked
         });
         await saveQueueSettings({ queue_new_cards_per_day: newPerDay });
@@ -274,8 +254,6 @@ window.RaumeStudy.flashcards.views = (function () {
         // back for the clamped values).
         await saveKanaFsrs({
           fsrs_request_retention: Number(document.getElementById("fcKanaRetention").value) / 100,
-          fsrs_maximum_interval: Number(document.getElementById("fcKanaMaxInterval").value),
-          fsrs_enable_fuzz: document.getElementById("fcKanaFuzz").checked,
           new_per_day: Number(document.getElementById("fcKanaNewPerDay").value)
         });
         var note = document.getElementById("fcSettingsSaved");
@@ -483,11 +461,6 @@ window.RaumeStudy.flashcards.views = (function () {
       btn.disabled = false;
     }
   });
-
-  // Kept on the namespace root too, so dashboard.js (which redraws the
-  // "Words to Review" table) can refresh the row marks without importing
-  // this whole module.
-  window.RaumeStudy.flashcards.refreshRowMarks = refreshRowMarks;
 
   // Adds a batch of words from outside Practice (a lesson note's words,
   // js/notes.js) and refreshes everything that shows them.

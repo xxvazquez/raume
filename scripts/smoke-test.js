@@ -1052,7 +1052,7 @@ async function main() {
     const tick = allCssRules.find(r => r.selectorText === ".fc-direction-check .tpick-check");
     return !!hidden && !!tick;
   })());
-  check("the Spread out reviews setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
+  check("the Fit to my reviews setting is a restyled (appearance:none) iOS switch, not a checkmark row", (() => {
     const rule = allCssRules.find(r => r.selectorText === ".set-switch" && r.style.appearance === "none");
     const tick = allCssRules.find(r => r.selectorText === ".set-switch:checked::after");
     return !!rule && !!tick;
@@ -4534,7 +4534,7 @@ async function main() {
       const btn = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
       return !!home && [...home.children].map(e => e.className.split(" ").pop()).filter(x => x !== "fc-trings-seg").join("|") === "fc-home-head|fc-home-today-go|fc-viz-card|fc-home-run"
         && !!btn && btn.closest(".fc-home-head") === home.firstElementChild && btn.classList.contains("fc-plain") && btn.textContent.trim() === "Stats"
-        && !dashPanel.querySelector(".fc-home-words, .fc-home-split, .fc-home-month, .fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview") && !/Details/.test(dash);
+        && !dashPanel.querySelector(".fc-home-words, .fc-home-split, .fc-home-month, .fc-dash-stats, .fc-dash-awards") && !/Details/.test(dash);
     })());
     check("each ring: the table's icon in its Vocabulary ring, its name, and one grey line", (() => {
       const rings = [...dashPanel.querySelectorAll(".fc-trings .fc-tring")];
@@ -4620,8 +4620,6 @@ async function main() {
       && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
       && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
     check("a zero-review week shows no Reviews this week card, not a bare axis", !/Reviews this week/.test(statsText));
-    check("'Words to Review' stays away until there's history", !document.getElementById("fcWordsToReview") && !/Words to review/.test(statsText));
-    check("Trends has no card until there are 120 days to compare", !document.querySelector("#fcPanelOverview .fc-trends-card") && !/Trends/.test(statsText));
     check("Retention's pending value is a grey \"--\", as iOS shows a missing figure", (() => {
       const tile = [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")]
         .find(t => /^Retention/.test(t.querySelector(".fc-stat-label").textContent));
@@ -5657,7 +5655,7 @@ async function main() {
       return shown && note.hidden;
     })());
     // Measured recall beside the forecast: the last 30 days' reviews of
-    // cards in review, from the same day totals as Trends.
+    // cards in review, from the day totals.
     const savedDays = c.reviewDays, dayKey = (n) => fcStore.localDateStr(new Date(Date.now() - n * 86400000));
     const recallTile = () => [...document.querySelectorAll("#fcPanelOverview .fc-stat-tile")].find(t => /^Recall/.test(t.querySelector(".fc-stat-label").textContent));
     c.reviewDays = { [dayKey(0)]: [12, 10, 9], [dayKey(5)]: [15, 10, 10], [dayKey(40)]: [99, 99, 0] };
@@ -7709,31 +7707,20 @@ async function main() {
     return typeof window.RaumeStudy.shared.swipeRows === "function"
       && !!pan && pan.style.touchAction === "pan-y" && !!action && action.style.position === "absolute";
   })());
-  console.log("Flashcards: Trends");
+  console.log("Flashcards: day totals");
   await (async () => {
     const fcNs = window.RaumeStudy.flashcards, c = fcNs.store.getCache();
     const saved = JSON.stringify(c.reviewDays || {});
     const today = fcNs.store.localDateStr(new Date());
-    check("each guest review adds to today's Trends totals", (c.reviewDays[today] || [0])[0] > 0);
-    const dash = () => { fcStats(); return document.querySelector("#fcPanelOverview .fc-trends-card"); };
-    c.reviewDays = { [today]: [5, 0, 0] };
-    fcNs.render(); await flush();
-    check("with under 120 days of history there's no Trends card -- nothing to compare yet", !dash());
-    // 200 days: the last 90 busier (20 a day, every day) than before (10, every other day).
-    c.reviewDays = {};
+    check("each guest review adds to today's totals", (c.reviewDays[today] || [0])[0] > 0);
+    // However long the history, Stats shows no Trends and no Words to review.
     for (let i = 0; i < 200; i++) {
       const d = new Date(); d.setDate(d.getDate() - i);
-      if (i < 90) c.reviewDays[fcNs.store.localDateStr(d)] = [20, 10, 9];
-      else if (i % 2 === 0) c.reviewDays[fcNs.store.localDateStr(d)] = [10, 10, 6];
+      c.reviewDays[fcNs.store.localDateStr(d)] = [20, 10, 9];
     }
-    fcNs.render(); await flush();
-    check("with enough history: reviews a day, recall and study days a week, each up with its year figure in words", (() => {
-      const rows = [...dash().querySelectorAll(".fc-trend")];
-      const by = k => rows.find(r => r.dataset.trend === k);
-      return rows.length === 3 && ["reviews", "recall", "days"].every(k => by(k) && by(k).dataset.dir === "up")
-        && by("reviews").querySelector(".fc-trend-val").textContent === "20" && /^Up from \d/.test(by("reviews").querySelector(".fc-trend-sub").textContent)
-        && by("recall").querySelector(".fc-trend-val").textContent === "90%";
-    })());
+    fcStats(); await flush();
+    const stats = document.getElementById("fcPanelOverview").textContent;
+    check("Stats measures recall from them, and has no Trends or Words to review", /90%Recall · 300 reviews/.test(stats.replace(/\s+/g, " ").replace(/ ?Recall/g, "Recall")) && !/Trends|Words to review/i.test(stats));
     c.reviewDays = JSON.parse(saved);
     fcNs.render(); await flush();
     fcDashboard();
@@ -7762,22 +7749,24 @@ async function main() {
     // languages' names are fine)
     return titles.length >= 3 && titles.every(t => !/ (?!English|Japanese)[A-Z][a-z]/.test(t));
   })());
-  check("Settings is one short screen: Study (Card types, Typing & timer), Scheduling (Word cards, Kana cards) and App, each row with its value pushing its own screen", (() => {
+  check("Settings is one short screen: Study (Card types, Typing & timer), Scheduling (a recall target each for words and kana, Fit to my reviews) and App, each \u203a row with its value pushing its own screen", (() => {
     const top = document.querySelector('#fcPanelSettings [data-settings-screen="settings"]');
     const shown = [...document.querySelectorAll("#fcPanelSettings [data-settings-screen]")].filter(s => !s.hidden);
     const heads = [...top.querySelectorAll(".set-head")].map(h => h.textContent.trim());
     const pushes = [...top.querySelectorAll("[data-settings-push]")];
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
-      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Word cards|Kana cards|Palette|Back up & restore"
+      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Palette|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
-      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent) && /^\d+% recall$/.test(pushes[2].querySelector(".set-value").textContent);
+      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent)
+      && [...top.querySelectorAll(".set-card")[1].querySelectorAll(".set-label")].map(l => l.textContent).join("|") === "Word recall target|Kana recall target|Fit to my reviews"
+      && !/Longest gap|Spread out/.test(document.getElementById("fcPanelSettings").textContent);
   })());
   check("a Settings row pushes its screen under \u2039 Settings, and Back returns to the list", (() => {
-    document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();
-    const screen = document.querySelector('#fcPanelSettings [data-settings-screen="set-words"]');
+    document.querySelector('#fcPanelSettings [data-settings-push="set-answers"]').click();
+    const screen = document.querySelector('#fcPanelSettings [data-settings-screen="set-answers"]');
     const ok = !screen.hidden && document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
-      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Word cards"
-      && /Settings/.test(document.getElementById("fcBack").textContent) && !!screen.querySelector("#fcRetention");
+      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Typing & timer"
+      && /Settings/.test(document.getElementById("fcBack").textContent) && !!screen.querySelector("#fcCardSeconds");
     document.getElementById("fcBack").click();
     return ok && !document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
       && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Settings";
@@ -7850,8 +7839,7 @@ async function main() {
       return Math.round((new Date(c.due) - now) / 86400e3);
     };
     const own = Object.assign({ fsrs_own_s0: fit }, base);
-    // The switch on Settings › Word cards saves fsrs_fit_own.
-    document.querySelector('#fcPanelSettings [data-settings-push="set-words"]').click();
+    // The switch in Settings › Scheduling saves fsrs_fit_own.
     const sw = document.getElementById("fcFitOwn"), was = fcNs.store.getCache().settings.fsrs_fit_own;
     const shown = !!sw && sw.checked === (was !== false) && /Fit to my reviewsSets a new word’s first gaps/.test(sw.closest(".set-card").nextElementSibling.textContent);
     sw.checked = false; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -7859,7 +7847,6 @@ async function main() {
     const off = fcNs.store.getCache().settings.fsrs_fit_own === false;
     sw.checked = true; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
     await new Promise(r => setTimeout(r, 50));
-    document.getElementById("fcBack").click();
     return few === null && Array.isArray(fit) && fit[2] > 5 && fit[2] < 9.5 && fit[0] <= fit[1] && fit[1] <= fit[2] && fit[2] <= fit[3]
       && gap(base) === 2 && gap(own) > 4 && gap(Object.assign({ fsrs_fit_own: false }, own)) === 2
       && shown && off && fcNs.store.getCache().settings.fsrs_fit_own === true;
@@ -7925,8 +7912,8 @@ async function main() {
 
   // The Kana trainer's own FSRS knobs, in the same tab.
   fcOpenPushed("settings");
-  check("Settings also exposes the Kana trainer's own FSRS knobs, defaulting to 90%", (() => {
-    return ["fcKanaRetention", "fcKanaMaxInterval", "fcKanaFuzz", "fcKanaNewPerDay"].every(id => !!document.getElementById(id))
+  check("Settings has the Kana trainer's own recall target and new-a-day, defaulting to 90% and 15", (() => {
+    return ["fcKanaRetention", "fcKanaNewPerDay"].every(id => !!document.getElementById(id))
       && document.getElementById("fcKanaRetention").value === "90"
       && document.getElementById("fcKanaNewPerDay").value === "15";
   })());
@@ -7977,24 +7964,40 @@ async function main() {
     return t.a.join() === "600,700,500" && t.b.join() === "400";
   })());
   check("Settings numbers are pop-up rows (value + ⌃⌄ over a native picker), not bare typed fields", (() => {
-    const sel = document.getElementById("fcKanaMaxInterval");
+    const sel = document.getElementById("fcKanaRetention");
     const row = sel && sel.closest(".set-pick");
     return sel.tagName === "SELECT" && !!row && !!row.querySelector(".fc-xw-updown")
       && !document.querySelector("#fcPanelSettings input[type=number]")
-      && row.querySelector(".set-pick-val").textContent === "No limit";
+      && row.querySelector(".set-pick-val").textContent === "90%";
   })());
+  // A longest gap and a spread saved earlier have no row: a save must carry
+  // them through, words and kana, and the scheduler must still read them.
+  const schedNs = window.RaumeStudy.flashcards, wordSet = schedNs.store.getCache().settings;
+  const keptSched = { max: wordSet.fsrs_maximum_interval, fuzz: wordSet.fsrs_enable_fuzz };
+  Object.assign(wordSet, { fsrs_maximum_interval: 730, fsrs_enable_fuzz: false });
+  await schedNs.dataOps.saveKanaFsrs({ fsrs_maximum_interval: 365, fsrs_enable_fuzz: false });
+  document.getElementById("fcRetention").value = "92";
   document.getElementById("fcKanaRetention").value = "85";
   document.getElementById("fcKanaNewPerDay").value = "5";
-  document.getElementById("fcKanaMaxInterval").value = "365";
-  fcChange(document.getElementById("fcKanaMaxInterval"));
+  fcChange(document.getElementById("fcKanaRetention"));
   await flush();
-  check("picking a value updates the row's shown value", document.getElementById("fcKanaMaxInterval").closest(".set-pick").querySelector(".set-pick-val").textContent === "1 year");
+  check("picking a value updates the row's shown value", document.getElementById("fcKanaRetention").closest(".set-pick").querySelector(".set-pick-val").textContent === "85%");
   check("the kana knobs persist to the kana cache, independent of the vocab knobs", (() => {
     const f = (JSON.parse(readLocalStorage("raume-kana-v1") || "{}").fsrs) || {};
-    return f.fsrs_request_retention === 0.85 && f.new_per_day === 5 && f.fsrs_maximum_interval === 365;
+    return f.fsrs_request_retention === 0.85 && f.new_per_day === 5;
   })());
+  check("a Settings save leaves the saved longest gap and spread as they were, and the scheduler still reads them", (() => {
+    const w = schedNs.store.getCache().settings, k = schedNs.dataOps.getKanaFsrs();
+    const p = s => schedNs.scheduling.getScheduler(s).parameters;
+    return w.fsrs_request_retention === 0.92 && w.fsrs_maximum_interval === 730 && w.fsrs_enable_fuzz === false
+      && k.fsrs_maximum_interval === 365 && k.fsrs_enable_fuzz === false
+      && p(w).maximum_interval === 730 && p(w).enable_fuzz === false && p(w).request_retention === 0.92
+      && p(k).maximum_interval === 365 && p(k).enable_fuzz === false;
+  })());
+  Object.assign(wordSet, { fsrs_maximum_interval: keptSched.max, fsrs_enable_fuzz: keptSched.fuzz });
+  await schedNs.dataOps.saveKanaFsrs({ fsrs_maximum_interval: 36500, fsrs_enable_fuzz: true });
   fcOpenPushed("settings");
-  check("the saved kana values come back in the pickers", document.getElementById("fcKanaMaxInterval").value === "365");
+  check("the saved kana values come back in the pickers", document.getElementById("fcKanaRetention").value === "85");
   check("the Kana queue honours the new per-day cap", (() => {
     kh.setGroup("hira-gojuon", true);
     const q = kh.buildQueue(new Date());
@@ -8002,7 +8005,7 @@ async function main() {
   })());
   document.getElementById("fcKanaRetention").value = "90";
   document.getElementById("fcKanaNewPerDay").value = "15";
-  document.getElementById("fcKanaMaxInterval").value = "36500";
+  document.getElementById("fcRetention").value = "90";
   fcChange(document.getElementById("fcKanaNewPerDay")); // restore defaults for later checks
   await flush();
 
@@ -8011,31 +8014,11 @@ async function main() {
     const text = document.getElementById("helpPage").textContent;
     return !document.getElementById("fcPanelHelp") && !/Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
   })());
-  check("Words to Review renders no icon-choosing UI -- it's a synthetic table, nothing to persist an icon against", (() => {
-    const host = document.getElementById("fcWordsToReview");
-    return !host || (!host.querySelector(".section-icon") && !host.querySelector(".section-icon-btn"));
-  })());
-  check("Words to Review opts into the column-visibility toggles so you can quiz off it", (() => {
-    const sampleRow = window.RaumeStudy.data.vocabularyTables[0].rows.find(r => r.id);
-    const withToggles = window.RaumeStudy.vocab.buildVocabSection({
-      id: "wtr", title: "Words to review", rows: [sampleRow], presort: false,
-      controls: { print: true, viewMode: true }
-    });
-    const without = window.RaumeStudy.vocab.buildVocabSection({
-      id: "wtr", title: "Words to review", rows: [sampleRow], presort: false, controls: { print: true }
-    });
-    const wrap = document.createElement("div");
-    wrap.innerHTML = withToggles;
-    const cols = [...wrap.querySelectorAll(".section-menu-list .col-menu-item[role=menuitemcheckbox]")].map(b => b.dataset.col);
-    return typeof window.RaumeStudy.vocab.applyColVisibility === "function"
-      && !/col-menu-item/.test(without)
-      && ["japanese", "furigana", "english"].every(k => cols.includes(k))
-      && wrap.querySelector(".col-menu-item .menu-item-check svg path").getAttribute("d") === "M3 8.5l3.2 3.2L13 4.8";
-  })());
-  check("Words to Review's column items are ⋯ menu checkmarks, never a multi-select segmented control", (() => {
-    const host = document.getElementById("fcWordsToReview");
-    return !document.querySelector(".view-mode")
-      && (!host || !host.querySelector(".col-menu-item") || [...host.querySelectorAll(".col-menu-item")].every(b => b.hasAttribute("aria-checked")));
+  check("a word list's table (Stats' Learned, Mastered) has Print and nothing to customise", (() => {
+    const row = window.RaumeStudy.data.vocabularyTables[0].rows.find(r => r.id), wrap = document.createElement("div");
+    wrap.innerHTML = window.RaumeStudy.vocab.buildVocabSection({ id: "words-learned", title: "Learned words", rows: [row], controls: { print: true } });
+    return !!wrap.querySelector(".print-one") && !wrap.querySelector(".section-icon, .section-icon-btn, .section-menu")
+      && typeof window.RaumeStudy.vocab.applyColVisibility === "function";
   })());
 
   check("the Practice screen carries no \"Signed in as\" status line -- the account menu says it", !document.querySelector(".fc-signed-in-as"));

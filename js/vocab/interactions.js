@@ -2706,12 +2706,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // / the furigana, not the header (still meaningful on its own); the
     // sort control disables regardless, since sorting by hidden content
     // isn't useful even though the header's still visible -- and reflects
-    // each control's state (a ⋯ menu checkmark or an Options switch: on =
-    // showing).
+    // each Options switch's state (on = showing).
     function applyColVisibility() {
-      document.querySelectorAll('.col-menu-item').forEach(b => {
-        b.setAttribute('aria-checked', String(!isHidden(b.dataset.col)));
-      });
       document.querySelectorAll('.opt-switch input[data-col]').forEach(b => {
         b.checked = !isHidden(b.dataset.col);
       });
@@ -2739,8 +2735,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (table && Object.keys(COL_INDEX).concat('furigana').some(isHidden)) applyColAria(table);
     });
     // Exposed so synthetic tables rendered outside this page (the Flashcards
-    // dashboard's "Words to review") can sync their freshly-drawn ⋯ menu
-    // checkmarks -- and their cells' aria-hidden -- to the current column state.
+    // Stats' Learned and Mastered lists) can sync their cells' aria-hidden to
+    // the current column state.
     vocab.applyColVisibility = applyColVisibility;
     function toggleColumn(key) {
       const cls = 'hide-' + key;
@@ -2752,10 +2748,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       applyColVisibility();
       if (document.body.dataset.activePage !== 'flashcards') runSearch();
     }
-    document.addEventListener('click', function (event) {
-      const button = event.target.closest && event.target.closest('.col-menu-item');
-      if (button && button.dataset.col) toggleColumn(button.dataset.col);
-    });
     document.addEventListener('change', function (event) {
       const sw = event.target;
       if (sw.matches && sw.matches('.opt-switch input[data-col]')) toggleColumn(sw.dataset.col);
