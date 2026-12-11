@@ -1310,7 +1310,7 @@ window.RaumeStudy.notes = (function () {
   function normWord(s) { return String(s || "").replace(/[〜~\s。．.!！?？]/g, ""); }
   var LINK_SKIP_CATEGORY = "Numbers & Counting";
   var LINK_SKIP_TABLES = { 9: true, 26: true, 30: true, 31: true }; // Particles, Days of the Month, Hours, Minutes
-  var LINK_SKIP_IN = "rt, rp, a, button, code, pre, input, textarea, .nw, .rw-tg-h";
+  var LINK_SKIP_IN = "rt, rp, a, button, code, pre, input, textarea, .nw";
   var HAS_JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
   var KANA_ONLY = /^[\u3040-\u30ff]+$/;
   var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";

@@ -1627,9 +1627,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   });
 
-  // A word tapped in a note (notes.js linkWords): its table opens with the
-  // row brought into view and lit for a moment, under a "‹ Notes" that
-  // takes me back to the note where I left it -- a pushed screen, as Help
+  // A word tapped in a Journal question (notes.js linkWords): its table opens
+  // with the row brought into view and lit for a moment, under a "‹ Notes"
+  // that takes me back to the Journal where I left it -- a pushed screen, as Help
   // is. Going anywhere else from here (a tab, another page) drops it. A
   // table opened from the Dashboard's rings goes back to Practice the same way.
   var noteOrigin = null; // var, not let: showSection can run before this line does

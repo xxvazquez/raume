@@ -1252,7 +1252,7 @@ window.RaumeStudy.journal = (function () {
     while (f.scrollHeight > f.clientHeight + 1 && f.rows < 12) f.rows++;
   }
   // After each draw: the fields fit what I wrote, and the questions' words
-  // are underlined as a note's are (Notes' own linkWords and popover; my
+  // are underlined, a tap opening each (notes.js linkWords and popover; my
   // own sentences stay plain).
   function drawn() {
     fitFields();

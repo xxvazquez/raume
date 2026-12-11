@@ -3454,29 +3454,29 @@ async function main() {
       try { btn.click(); } finally { speech.speak = orig; }
       return said === "まちです" && btn.getAttribute("aria-label") === "Play 町です";
     })());
-    check("a note's words that raume has are underlined -- across its spaces -- but never a particle, a clock time or a name's first kana", (() => {
-      const spot3 = document.createElement("p");
-      host.appendChild(spot3);
-      nh.showLessonHtml('<html><head><meta name="raume-note" content="1"></head><body><article class="rn"><section class="rn-sec" data-tile="blue">' +
-        '<h2 class="rn-sec-head">Day</h2><div class="rn-st"><div class="rn-jp">わたしは 7じに おきます。しごとに いきます。ごちそうさま でした。たつおさん</div></div></section></article></body></html>', spot3);
-      const words = [...host.querySelectorAll(".rn")[1].querySelectorAll(".nw")].map(w => w.textContent.replace(/\s+/g, ""));
+    check("a note's own words stay plain, none underlined or tappable", !!rn && !rn.querySelector(".nw"));
+    check("a Journal question's words that raume has are underlined -- across its spaces -- but never a particle, a clock time or a name's first kana", (() => {
+      const box = document.createElement("p");
+      host.appendChild(box);
+      box.textContent = "わたしは 7じに おきます。しごとに いきます。ごちそうさま でした。たつおさん";
+      window.RaumeStudy.notes.linkWordsIn([box]);
+      const words = [...box.querySelectorAll(".nw")].map(w => w.textContent.replace(/\s+/g, ""));
       const ok = ["わたし", "おきます", "しごと", "いきます", "ごちそうさまでした"].every(w => words.includes(w))
         && !words.some(w => /^[はに]$|じ|たつ/.test(w));
-      const w = [...host.querySelectorAll(".rn")[1].querySelectorAll(".nw")].find(x => x.textContent === "しごと");
+      const w = [...box.querySelectorAll(".nw")].find(x => x.textContent === "しごと");
       w.click();
       const pop = document.querySelector(".nw-pop");
       const opens = !!pop && /しごと|仕事/.test(pop.textContent) && !!pop.querySelector(".nw-open[data-open][data-table]");
       document.body.click();
       const closed = !document.querySelector(".nw-pop");
-      host.querySelectorAll(".rn")[1].remove();
+      box.remove();
       return ok && opens && closed;
     })());
     check("a marked particle may end a linked word (そうですか) but never starts or sits inside one (は｜し is not はし)", (() => {
-      const spot4 = document.createElement("p");
-      host.appendChild(spot4);
-      nh.showLessonHtml('<html><head><meta name="raume-note" content="1"></head><body><article class="rn"><section class="rn-sec" data-tile="blue">' +
-        '<h2 class="rn-sec-head">Day</h2><div class="rn-st"><div class="rn-jp">そうです<span class="particle">か</span>。わたし<span class="particle">は</span>しごと</div></div></section></article></body></html>', spot4);
-      const note = host.querySelectorAll(".rn")[1];
+      const note = document.createElement("p");
+      host.appendChild(note);
+      note.innerHTML = 'そうです<span class="particle">か</span>。わたし<span class="particle">は</span>しごと';
+      window.RaumeStudy.notes.linkWordsIn([note]);
       const words = [...note.querySelectorAll(".nw")].map(w => w.textContent.replace(/\s+/g, ""));
       const ok = words.includes("そうですか") && words.includes("しごと") && !words.some(w => /はし/.test(w)) && !!note.querySelector(".nw .particle");
       note.remove();

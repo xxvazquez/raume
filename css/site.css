@@ -2623,10 +2623,10 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 @media (prefers-reduced-motion: reduce) {
   .rn-st .rn-jp, .rn-no-english .rn-en, .rn-quiz .rn-jp { transition: none; }
 }
-/* A word in a note that's in raume's tables (notes.js linkWords): a quiet
-   dotted underline in the Notes tint, and a tap opens it in the tables'
-   popover -- the word, its reading and meaning, a speaker, and Open in
-   Vocabulary, which shows its row lit for a moment (.row-found). */
+/* A word in a Journal question that's in raume's tables (notes.js
+   linkWords): a quiet dotted underline in the Notes tint, and a tap opens it
+   in the tables' popover -- the word, its reading and meaning, a speaker,
+   and Open in Vocabulary, which shows its row lit for a moment (.row-found). */
 .nw {
   cursor: pointer; border-radius: 4px;
   -webkit-text-decoration-line: underline; text-decoration-line: underline;
@@ -2634,9 +2634,9 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   -webkit-text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent); text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent);
   text-decoration-thickness: 1.5px; text-underline-offset: .3em;
 }
-/* Text holding both readings and these words spaces its lines wider, so a
-   line's readings clear the underline of the words on the line above. */
-.jr-q-jp, .rw :is(p, li, td, th):has(ruby):has(.nw) { line-height: 2.3; }
+/* The question's lines are spaced wider, so a line's readings clear the
+   underline of the words on the line above. */
+.jr-q-jp { line-height: 2.3; }
 .nw-on { background: var(--section-soft); }
 .nw:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
 .role-pop.nw-pop { width: min(300px, calc(100vw - 16px)); max-width: none; padding: 10px 14px 0; white-space: normal; }
