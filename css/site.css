@@ -184,6 +184,7 @@
   --radius-button: 10px;
   --radius-button-sm: 8px;
   --radius-chip: 6px;
+  --ring-lg: 70px; /* a table's ring on the Dashboard */
   /* A day, drawn as a square: the streak's week and the last 30 days share
      it. 10 a row plus their gaps fit a 375px phone's card. */
   --day-sq: 24px;
@@ -7187,7 +7188,7 @@ mark.fc-diff-co {
    reflow into more columns instead of rows to scroll through. */
 @media (min-width: 900px) { .fc-session-done { max-width: var(--column-w); } }
 .fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
-.fc-session-done-title { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-session-done-title, .fc-today-num { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-session-done-title-empty { font-size: var(--fs-section-title); }
 .fc-done-of { color: var(--faint); font-weight: 500; }
 /* Focus lands on the score so the outcome is read -- not a ring round it. */
@@ -7198,6 +7199,7 @@ mark.fc-diff-co {
 .fc-done-bar i { flex: 1; min-width: 4px; border-radius: var(--bar-radius); }
 .fc-done-seg-right { background: var(--right); }
 .fc-done-seg-missed { background: var(--wrong); }
+.fc-done-seg-left { background: var(--progress-track); }
 .fc-session-done-stats { margin: 10px 0 0; font-size: var(--fs-small); color: var(--muted); }
 .fc-done-stats {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px;
@@ -7300,7 +7302,7 @@ button.fc-done-tile:active { opacity: .7; }
   .fc-answer-form input { height: 50px; }
 }
 /* The Kana tab (kana.js renderOverview), one column: the study card --
-   Today's practice's parts: the Kana tile, the count with Study now beside
+   the Dashboard cards' parts: the Kana tile, the count with Study now beside
    it (with nothing to study, a grey note trails the title) -- with a Groups
    row at its foot
    opening the Groups sheet; then Progress (its ⓘ
@@ -7490,25 +7492,25 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-bar-track { fill: var(--bar-track); }
 .fc-bar-fill { fill: var(--bar-fill); }
 
-/* The Dashboard, My learning (dashboard.js renderDashboard): the
+/* The Dashboard (dashboard.js renderDashboard): the
 Dashboard's own white cards (.fc-viz-card, .fc-viz-title with its tile),
 16px apart, colour only in the tiles, the numbers, the ring and the charts.
-A header row (title, a grey line naming the tables, the table pop-up -- a
-white control on the ground, as Tables | Options), then three word counts,
-Today's practice, the streak beside the week's bars, and the last 30 days. */
+A header row (the table pop-up -- a white control on the ground, as Tables |
+Options -- and Stats), then today's words, a ring a table, and the streak.
+Stats' Words group uses the same cards: three word counts, the streak beside
+the week's bars, and the last 30 days. */
 .fc-home { display: flex; flex-direction: column; gap: var(--card-gap); margin-bottom: var(--card-gap); }
 .fc-home > .fc-dash-today { margin-bottom: 0; }
 .fc-home .fc-viz-card { min-width: 0; }
 .fc-home .fc-viz-card:not(.fc-viz-wide) { grid-column: auto; }
 .fc-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fc-home-head > .fc-plain { margin-left: auto; }
-.fc-home-titles { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
-.cv-table-btn.fc-home-tables { width: auto; max-width: 52%; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
+.cv-table-btn.fc-home-tables { width: auto; max-width: none; min-width: 0; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
 .fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); font-weight: 400; text-align: right; }
 .fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
 .fc-home-sub { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
-/* Row 1: Learned, Mastered, Still to learn -- side by side, each with a
+/* Stats, Words: Learned, Mastered, Still to learn -- side by side, each with a
    thin bar of its share in its own hue; on a phone, a row each (tile and
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
@@ -7526,21 +7528,53 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-wordlist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #fcWordList { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 @media screen { #fcWordList .section-head { display: none; } }
-/* Row 2: Today's practice -- two rows: the title with the count trailing,
-   then the bar with Continue at its end (or, nothing due, the grey note).
-   The whole card is a bigger target for Continue. */
-.fc-home-today { display: flex; flex-direction: column; gap: 10px; }
+/* Today's words: practised of the day's with Continue beside them (or,
+   nothing due, the grey note), the wrap-up's bar under both. The whole card
+   is a bigger target for Continue. */
+.fc-home-today { display: flex; flex-direction: column; gap: 14px; }
 .fc-today-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.fc-today-row > * { margin: 0; }
-.fc-today-row .fc-bar { flex: 1; width: auto; min-width: 0; }
+.fc-today-row .fc-home-sub { margin-top: 2px; }
 .fc-today-row .fc-home-go { flex: none; }
+.fc-home-today .fc-done-bar { margin: 0; }
+.fc-home-today .fc-done-bar i { min-width: 0; }
+.fc-home-today rect.fc-done-seg-right { fill: var(--right); }
+.fc-home-today rect.fc-done-seg-missed { fill: var(--wrong); }
 .fc-today-note { margin: 0; font-size: var(--fs-caption); text-align: right; }
 /* A card's action ends where its bar and figures end: the button is only as
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }
-.fc-word-stat .fc-bar-fill, .fc-home-today .fc-bar-fill { fill: var(--tile); }
+.fc-word-stat .fc-bar-fill { fill: var(--tile); }
 .fc-home-today-go { cursor: pointer; }
-/* Row 3: one card split down the middle -- the streak, the bars. */
+/* The rings (dashboard.js ringsHtml): each table's icon, or a lesson's
+   number, inside the ring its Vocabulary row wears -- the same drawing and
+   colours at --ring-lg. The drawing leaves air round its circle, so it runs
+   past the face by that much. Three across on a phone; wider, one row up
+   to six, then four across. */
+.fc-trings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 20px 8px; }
+.fc-tring {
+  appearance: none; border: 0; margin: 0; padding: 0; background: none; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: var(--ink);
+  border-radius: var(--radius-button);
+}
+button.fc-tring { cursor: pointer; transition: opacity var(--dur-press) var(--ease-standard); }
+button.fc-tring:active { opacity: .7; }
+button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.fc-tring-face { position: relative; display: grid; place-items: center; width: var(--ring-lg); height: var(--ring-lg); margin-bottom: 6px; }
+.fc-tring-face .table-ring, .fc-tring-face .table-ring svg { position: absolute; inset: calc(var(--ring-lg) * -.1); display: block; }
+.fc-tring-face .table-ring svg { inset: 0; width: 100%; height: 100%; }
+.fc-tring-face .table-ring circle { stroke-width: 1.7; }
+.fc-tring-face .list-tile { width: 48px; height: 48px; margin: 0; border-radius: 50%; }
+.fc-tring-icon { width: 24px; height: 24px; }
+.fc-tring-n { font: 500 var(--fs-page-title)/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.fc-tring-name { font: 500 var(--fs-small)/1.25 var(--font-ui); }
+.fc-tring-sub { font: 400 var(--fs-caption)/1.3 var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (min-width: 641px) { .fc-trings-many { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* The Dashboard's streak: the days in a row, then the week's squares, which
+   close up a little before a long run would wrap. */
+.fc-home-run { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fc-home-run .fc-viz-title { flex: none; margin: 0; white-space: nowrap; }
+.fc-home-run .fc-home-week { display: flex; justify-content: space-between; flex: 0 1 calc(7 * var(--day-sq) + 6 * var(--day-gap)); margin: 0; }
+/* One card split down the middle -- the streak, the bars. */
 .fc-home-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
 .fc-home-half { display: flex; flex-direction: column; gap: 8px; padding: var(--card-pad); min-width: 0; }
 .fc-home-half .fc-viz-title { margin-bottom: 6px; }
@@ -7573,7 +7607,7 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-home-legend li::before, .fc-home-scale .fc-home-cell { width: 10px; height: 10px; border-radius: 3px; }
 .fc-home-key-last::before { background: color-mix(in srgb, var(--section) 32%, var(--paper)); }
 .fc-home-key-this::before { background: var(--section); }
-/* Row 4: the last 30 days, a square a day -- the track when nothing, then
+/* The last 30 days, a square a day -- the track when nothing, then
    four steps of the section's lilac up to the busiest day. */
 /* The title, its total and the Fewer-More scale share one row; the scale
    drops under the title only when the card is too narrow for both. */
@@ -7604,7 +7638,6 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }
-  .fc-home-tables { max-width: 46%; }
 }
 
 /* The N5 journey (dashboard.js journeyHtml) takes the stats card: Kana /

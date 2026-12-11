@@ -4564,30 +4564,25 @@ async function main() {
   console.log("Flashcards: Dashboard with cards but no review history");
   {
     const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
-    check("the Dashboard is My learning: Stats in its header, the word counts, Today's practice, the streak beside the week, the last 30 days -- no Stats row, journey, awards or Details", (() => {
+    check("the Dashboard: the table pop-up and Stats, today's words, a ring a table, the streak -- the counts, charts and awards are on Stats", (() => {
       const btn = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
-      return !!home && home.querySelector(".fc-home-title").textContent === "My learning"
-        && !!home.querySelector(".fc-home-today") && !!home.querySelector(".fc-home-split .fc-home-streak") && !!home.querySelector(".fc-home-split .fc-home-chart")
-        && !!home.querySelector(".fc-home-month") && !!btn
-        && btn.closest(".fc-home-head") === home.querySelector(".fc-home-head") && btn.classList.contains("fc-plain")
-        && btn.textContent.trim() === "Stats" && !btn.querySelector("svg") && !dashPanel.querySelector(".fc-dash-links, .set-row-tiled")
-        && !dashPanel.querySelector(".fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview, .fc-rings") && !/Details/.test(dash);
+      return !!home && [...home.children].map(e => e.className.split(" ").pop()).filter(x => x !== "fc-trings-seg").join("|") === "fc-home-head|fc-home-today-go|fc-viz-card|fc-home-run"
+        && !!btn && btn.closest(".fc-home-head") === home.firstElementChild && btn.classList.contains("fc-plain") && btn.textContent.trim() === "Stats"
+        && !dashPanel.querySelector(".fc-home-words, .fc-home-split, .fc-home-month, .fc-dash-stats, .fc-dash-awards, .fc-trends-card, #fcWordsToReview") && !/Details/.test(dash);
+    })());
+    check("each ring: the table's icon in its Vocabulary ring, its name, and one grey line", (() => {
+      const rings = [...dashPanel.querySelectorAll(".fc-trings .fc-tring")];
+      return rings.length > 0 && rings.every(r => r.querySelector(".table-ring[role=img] svg .ring-track") && r.querySelector(".list-tile[data-tile] svg")
+        && r.querySelector(".fc-tring-name").textContent && /^(\d+ today|\d+ of \d+|\d+ new)$/.test(r.querySelector(".fc-tring-sub").textContent));
     })());
     check("with nothing missed today and no leeches there's no card for them -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
       && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary") && document.getElementById("fcStudyNow").textContent === "Continue");
-    check("three word counts -- Learned, Mastered, Still to learn -- of one total, Learned + Still to learn making it", (() => {
-      const cards = [...dashPanel.querySelectorAll(".fc-home-words .fc-word-stat")];
-      const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
-      const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
-      return cards.map(c => c.querySelector(".fc-viz-title").textContent).join("|") === "Learned|Mastered|Still to learn"
-        && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
-        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
-    })());
-    check("Today's practice is a fourth word count: practised of the day's words, a bar of the same share, no guess at the minutes", (() => {
-      const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("svg.fc-bar[role=img]");
-      return !!bar && /^\d+ of \d+ practised today$/.test(bar.getAttribute("aria-label")) && !card.querySelector(".fc-home-ring")
-        && /^\d+of \d+ practised$/.test(card.querySelector(".fc-today-figures").textContent)
+    check("today's words: practised of the day's, a segment a word, no guess at the minutes", (() => {
+      const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("[role=img]");
+      const m = bar && /^(\d+) of (\d+) practised today/.exec(bar.getAttribute("aria-label"));
+      return !!m && card.querySelector(".fc-today-num").textContent === m[1] + " / " + m[2]
+        && (+m[2] > 44 ? bar.matches("svg.fc-bar") : bar.querySelectorAll("i").length === +m[2] && bar.querySelectorAll(".fc-done-seg-left").length === m[2] - m[1])
         && !card.querySelector(".fc-today-note") && !/ min/.test(card.textContent)
         && document.querySelectorAll("#fcPanelDashboard [style]").length === 0;
     })());
@@ -4596,31 +4591,19 @@ async function main() {
       // Caught on the way down, so no session starts here.
       let hit = false; const h = e => { if (e.target === btn) { hit = true; e.stopPropagation(); } };
       dashPanel.addEventListener("click", h, true);
-      card.querySelector(".fc-today-figures").click();
+      card.querySelector(".fc-today-num").click();
       dashPanel.removeEventListener("click", h, true);
       return hit && card.classList.contains("fc-home-today-go");
+    })());
+    check("the streak in one row: the days, then this week as seven squares", (() => {
+      const r = dashPanel.querySelector(".fc-home-run");
+      return !!r && /^\d+ days?$/.test(r.querySelector(".fc-viz-title").textContent) && r.querySelectorAll(".fc-home-day .fc-home-sq[aria-label]").length === 7;
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
       return st.localDateStr(st.dayBefore(new Date(2026, 2, 9, 0, 30))) === "2026-03-08"
         && st.localDateStr(st.dayBefore(new Date(2026, 2, 30, 0, 30))) === "2026-03-29"
         && st.localDateStr(st.dayBefore(new Date(2026, 0, 1, 12))) === "2025-12-31";
-    })());
-    check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
-      const s = dashPanel.querySelector(".fc-home-streak");
-      return !!s && /^\d+$/.test(s.querySelector(".fc-home-num").textContent) && /days? in a row/.test(s.textContent)
-        && /Longest run: \d+ days?/.test(s.textContent) && s.querySelectorAll(".fc-home-day").length === 7
-        && /\d+ of the last 30 days practised/.test(s.textContent) && !s.querySelector(".fc-viz-title-note");
-    })());
-    check("words practised each day: this week beside last, one image, a legend carrying both weeks' totals", (() => {
-      const c = dashPanel.querySelector(".fc-home-chart");
-      return !!c && !!c.querySelector("svg.fc-home-bars[role=img]") && c.querySelectorAll(".fc-home-letters li").length === 7
-        && /^Last week \d+\|This week \d+$/.test([...c.querySelectorAll(".fc-home-legend li")].map(l => l.textContent).join("|"));
-    })());
-    check("the last 30 days: thirty squares in steps, a Fewer / More key on the title's row", (() => {
-      const m = dashPanel.querySelector(".fc-home-month");
-      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words?$/.test(m.querySelector(".fc-viz-title").textContent)
-        && /Fewer.*More/.test(m.querySelector(".fc-home-month-head > .fc-home-scale").textContent);
     })());
     check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {
       const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));
@@ -4641,6 +4624,32 @@ async function main() {
     })());
     document.getElementById("fcDashStats").click();
     const statsText = document.getElementById("fcPanelOverview").textContent;
+    const statsPanel = document.getElementById("fcPanelOverview");
+    check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
+    check("three word counts -- Learned, Mastered, Still to learn -- of one total, Learned + Still to learn making it", (() => {
+      const cards = [...statsPanel.querySelectorAll(".fc-home-words .fc-word-stat")];
+      const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
+      const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
+      return cards.map(c => c.querySelector(".fc-viz-title").textContent).join("|") === "Learned|Mastered|Still to learn"
+        && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
+        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
+    })());
+    check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
+      const s = statsPanel.querySelector(".fc-home-streak");
+      return !!s && /^\d+$/.test(s.querySelector(".fc-home-num").textContent) && /days? in a row/.test(s.textContent)
+        && /Longest run: \d+ days?/.test(s.textContent) && s.querySelectorAll(".fc-home-day").length === 7
+        && /\d+ of the last 30 days practised/.test(s.textContent) && !s.querySelector(".fc-viz-title-note");
+    })());
+    check("words practised each day: this week beside last, one image, a legend carrying both weeks' totals", (() => {
+      const c = statsPanel.querySelector(".fc-home-chart");
+      return !!c && !!c.querySelector("svg.fc-home-bars[role=img]") && c.querySelectorAll(".fc-home-letters li").length === 7
+        && /^Last week \d+\|This week \d+$/.test([...c.querySelectorAll(".fc-home-legend li")].map(l => l.textContent).join("|"));
+    })());
+    check("the last 30 days: thirty squares in steps, a Fewer / More key on the title's row", (() => {
+      const m = statsPanel.querySelector(".fc-home-month");
+      return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words?$/.test(m.querySelector(".fc-viz-title").textContent)
+        && /Fewer.*More/.test(m.querySelector(".fc-home-month-head > .fc-home-scale").textContent);
+    })());
     check("the Stats row pushes the Stats screen, its ‹ reading Practice", window.RaumeStudy.flashcards.getActiveTab() === "overview"
       && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
       && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
@@ -4682,7 +4691,11 @@ async function main() {
     await fcNs.dataOps.addVocabs(pair.concat(othersOf(tA, 2), othersOf(tB, 2), ["v0001", "v0708"]));
     fcNs.render();
     await flush();
-    const total = () => parseInt(document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent.slice(3), 10);
+    // Stats' word counts, for the tables the Dashboard's pop-up chose.
+    const onStats = read => { fcStats(); const v = read(document.getElementById("fcPanelOverview")); fcDashboard(); return v; };
+    const total = () => onStats(p => parseInt(p.querySelector(".fc-word-stat .fc-home-sub").textContent.slice(3), 10));
+    const wordsHead = () => onStats(p => p.querySelector(".fc-dash-head").textContent);
+    const ringTables = () => [...document.querySelectorAll("#fcPanelDashboard [data-ring-table]")].map(r => r.dataset.ringTable);
     const sentences = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").map(t => String(t.id)));
     const counted = e => !e.kanji && !sentences.has(String(e.tableId));
     const keysIn = scope => {
@@ -4693,9 +4706,9 @@ async function main() {
     const openSheet = () => { document.getElementById("fcDashTables").click(); return document.querySelector(".tpick"); };
     const tick = id => document.querySelector('.tpick .tpick-row[data-id="' + id + '"]').click();
     const done = async () => { document.querySelector(".tpick .tpick-done").click(); await flush(); };
-    check("the pop-up reads All tables, the line under the title All my tables, each word counted once", st.dashTables().length === 0
+    check("the pop-up reads All tables, Stats' words All my tables", st.dashTables().length === 0
       && /All tables/.test(document.getElementById("fcDashTables").textContent)
-      && document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent === "All my tables · each word counted once");
+      && wordsHead() === "Words · All my tables");
     let sheet = openSheet();
     check("it opens the table sheet: All tables ticked on top, a row per table with cards, Done", !!sheet && !!sheet.querySelector(".tpick-done")
       && sheet.querySelector('.tpick-row[data-id=""]').getAttribute("aria-pressed") === "true"
@@ -4704,16 +4717,16 @@ async function main() {
     await done();
     const nameA = window.RaumeStudy.tableCustom.nameOf(tA) || idx[pair[0]].tableTitle;
     const queue = sched.buildQueue(new Date()), cards = st.getCache().cards;
-    check("one table: kept, named on the pop-up and as \"… only\", Continue studies it alone", st.dashTables().join() === tA
+    check("one table: kept, named on the pop-up and over Stats' words, its ring alone, Continue studies it alone", st.dashTables().join() === tA
       && document.getElementById("fcDashTables").textContent.indexOf(nameA) !== -1
-      && document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent === nameA + " only"
+      && wordsHead() === "Words · " + nameA && ringTables().join() === tA
       && queue.length > 0 && queue.every(id => String(idx[cards[id].vocabId].tableId) === tA));
     const nA = total();
     check("...and the word counts are that table's words", nA === Object.keys(keysIn([tA])).length);
     sheet = openSheet(); tick(tB); await done();
     const nB = Object.keys(keysIn([tB])).length;
     check("two tables sharing a word count it once", st.dashTables().length === 2 && total() === nA + nB - 1
-      && / · each word counted once$/.test(document.querySelector("#fcPanelDashboard .fc-home-titles .fc-home-sub").textContent)
+      && ringTables().sort().join() === [tA, tB].map(String).sort().join()
       && /2 tables/.test(document.getElementById("fcDashTables").textContent));
     check("a table I share a word with marks it mastered in both, studied or not", (() => {
       const m = sched.masteredVocab([{ vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 }]);
@@ -4741,7 +4754,7 @@ async function main() {
     check("...and N4 words builds Continue from N4 words alone", sched.studyScope().join() === "jlpt:4"
       && /N4 words/.test(document.getElementById("fcDashTables").textContent)
       && lvQueue.length > 0 && lvQueue.every(id => idx[lvCards[id].vocabId].jlpt === 4));
-    check("the streak counts every table, and says so while tables are chosen", /Counts every table/.test(document.querySelector("#fcPanelDashboard .fc-home-streak").textContent));
+    check("the streak counts every table, and says so while tables are chosen", onStats(p => /Counts every table/.test(p.querySelector(".fc-home-streak").textContent)));
     st.setDashTables([]);
     window.localStorage.setItem("raume-flashcards-study-from", "jlpt:5,4");
     window.localStorage.removeItem("raume-dashboard-tables");
@@ -5255,14 +5268,14 @@ async function main() {
   document.getElementById("fcBackToDashboard").click();
   check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector("#fcPanelDashboard .fc-home"));
   await flush(); // the dashboard's async insight + weekly-activity loads
-  check("a review just done shows on the dashboard's week and the Stats screen's weekly bar", (() => {
+  check("a review just done shows on Stats' week beside last and the Stats screen's weekly bar", (() => {
     // Regression guard for the offline-history merge refactor: the review
     // computation (loadReviewInsights / loadWeeklyActivity) must still count a
     // review the moment it lands. Guest here; the signed-in outbox path adds to
     // the same computation and needs live verification.
-    const line = document.querySelector("#fcPanelDashboard .fc-home-key-this").textContent;
-    const thisWeek = parseInt((/This week (\d+)/.exec(line) || [])[1], 10) || 0;
     fcStats();
+    const line = document.querySelector("#fcPanelOverview .fc-home-key-this").textContent;
+    const thisWeek = parseInt((/This week (\d+)/.exec(line) || [])[1], 10) || 0;
     const cols = document.querySelectorAll("#fcPanelOverview .fc-week-col");
     const todayCount = parseInt((cols[cols.length - 1].querySelector(".fc-week-count") || {}).textContent, 10) || 0;
     fcDashboard();
@@ -5460,16 +5473,19 @@ async function main() {
     fcStore.setDashTables([]);
     F.setActiveTab("dashboard");
     F.render();
-    const label = (document.querySelector("#fcPanelDashboard .fc-home-today svg.fc-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
-    const nums = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat .fc-home-num")].map(n => +n.textContent);
-    check("Today's practice counts words: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
-      && !!document.getElementById("fcStudyNow") && c.cards.r1b.due === far);
+    const label = (document.querySelector("#fcPanelDashboard .fc-home-today .fc-done-bar") || { getAttribute: () => "" }).getAttribute("aria-label");
+    const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) today/.exec(e.textContent) || [])[1], 10) || 0), 0);
+    const goes = !!document.getElementById("fcStudyNow");
+    fcStats();
+    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat .fc-home-num")].map(n => +n.textContent);
+    check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", label === "2 of 7 practised today"
+      && ringsDue === 5 && goes && c.cards.r1b.due === far);
     check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
-      && document.querySelector("#fcPanelDashboard .fc-word-stat .fc-home-sub").textContent === "of 7 words");
+      && document.querySelector("#fcPanelOverview .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     {
-      const open = k => { document.querySelector('#fcPanelDashboard [data-word-list="' + k + '"]').click();
+      const open = k => { document.querySelector('#fcPanelOverview [data-word-list="' + k + '"]').click();
         return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
-      const cards = [...document.querySelectorAll("#fcPanelDashboard .fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
+      const cards = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
       const learned = open("learned"), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
       const line = document.querySelector(".fc-wordlist-head").textContent, hash = window.location.hash;
       const rings = learned.filter(r => r.classList.contains("known-row")).length;
@@ -5478,13 +5494,34 @@ async function main() {
       document.getElementById("fcBack").click();
       check("Learned and Mastered open their words in raume's table, each word once; Still to learn opens nothing",
         cards === "BUTTON>,BUTTON>,DIV" && title === "Learned" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
-        && hash === "#practice/learned" && mastered.join() === singles[0] && F.getActiveTab() === "dashboard", [cards, title, learned.length, rings, line, hash, mastered].join(" | "));
+        && hash === "#practice/learned" && mastered.join() === singles[0] && F.getActiveTab() === "overview", [cards, title, learned.length, rings, line, hash, mastered].join(" | "));
+    }
+    fcDashboard();
+    {
+      // One table alone whose words have lessons: a ring a lesson, opening
+      // the table with that lesson ticked; ‹ comes back here.
+      const id = String(idx[singles[0]].tableId), t = window.RaumeStudy.data.vocabularyTables.find(x => String(x.id) === id);
+      const had = t.rows.map(r => r.lessons);
+      t.rows.forEach((r, i) => { r.lessons = [i % 2 ? 4 : 2]; });
+      fcStore.setDashTables([id]);
+      F.render();
+      const rings = [...document.querySelectorAll("#fcPanelDashboard .fc-tring")], names = rings.map(r => r.querySelector(".fc-tring-name").textContent).join();
+      rings[1].click();
+      const sec = document.querySelector('#vocabulary .table-section[data-table="' + id + '"]');
+      const open = sec.classList.contains("screen-open") && sec.dataset.lessons === "4", back = sec.querySelector(".tscreen-back");
+      const says = back.getAttribute("aria-label");
+      back.click();
+      for (let i = 0; i < 40 && document.body.dataset.activePage !== "flashcards"; i++) await new Promise(r => setTimeout(r, 25));
+      check("my class table alone: a ring a lesson, opening that lesson's words, ‹ back to Practice", names === "Lesson 2,Lesson 4" && open && says === "Practice"
+        && document.body.dataset.activePage === "flashcards" && F.getActiveTab() === "dashboard", [names, open, says, document.body.dataset.activePage].join(" | "));
+      t.rows.forEach((r, i) => { if (had[i]) r.lessons = had[i]; else delete r.lessons; });
+      fcStore.setDashTables([]);
     }
     Object.keys(c.cards).forEach(id => { c.cards[id].state = 2; c.cards[id].due = far; });
     F.render();
     check("nothing due: All done, more tomorrow, the same figures and bar, and no Continue",
       document.querySelector("#fcPanelDashboard .fc-today-note").textContent === "All done · more tomorrow"
-      && !!document.querySelector("#fcPanelDashboard .fc-today-figures") && !document.getElementById("fcStudyNow")
+      && !!document.querySelector("#fcPanelDashboard .fc-today-num") && !document.getElementById("fcStudyNow")
       && !document.querySelector("#fcPanelDashboard .fc-home-today-go"));
     idx[twin[1]].wordKey = twinKey;
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;

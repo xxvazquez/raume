@@ -1,8 +1,8 @@
 // Flashcards -- Dashboard tab + the study session it launches
 // (RaumeStudy.flashcards.dashboard).
 //
-// Renders the Dashboard (next-review summary, stat tiles, card-progress and
-// weekly-activity and due-forecast charts, "Missed today", "Words to Review"), derives the
+// Renders the Dashboard (today's words, a ring per table, the streak, "Missed
+// today") and its Stats screen (word counts, charts, "Words to Review"), derives the
 // review-history insights those cards need, and runs the review session flow
 // (queue -> prompt -> check -> rate) that "Study now" and "Missed today" start.
 // Session state, the insight caches and the two are one cluster because they
@@ -118,12 +118,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       });
     }
   }
-  // The Dashboard is My learning: the chosen tables in words (Learned,
-  // Mastered, Still to learn), Today's practice and Continue, the streak
-  // beside the words practised each day, the last 30 days -- then only what
-  // asks something of me today (words missed today, leeches waiting on
-  // Pause / Keep). Stats in the header leads to everything else (the
-  // journey, awards, charts and Words to review; renderStats below).
+  // The Dashboard: the table pop-up and Stats over today's words with
+  // Continue, a ring for each table (or each lesson of my class table), the
+  // streak -- then only what asks something of me today (words missed
+  // today, leeches waiting on Hide / Keep). The word counts, the charts and
+  // everything else are on Stats (renderStats below).
   function renderDashboard(panel, stats) {
     stopDashboardPoll();
     if (session) { renderReview(panel); return; }
@@ -131,33 +130,27 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var now = new Date();
     loadDashData();
     noteJourney(now, stats); // dates words mastered and awards earned today
-    var scope = sched.studyScope(), inScope = sched.scopeTest(scope);
-    var words = wordCounts(), today = todayPractice(now), counts = wordsByDay(inScope);
+    var scope = sched.studyScope();
+    var today = todayPractice(now);
     var missed = reviewInsights && reviewInsights.recentMistakes.length
       ? '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Missed today") + missedTodayHtml() + "</div>" : "";
     var tables = sched.studyTables().length, levels = sched.studyLevels().length;
     panel.innerHTML =
       '<div class="fc-home">' +
-      '<div class="fc-home-head"><div class="fc-home-titles"><h2 class="fc-home-title">My learning</h2>' +
-      '<p class="fc-home-sub">' + esc(scopeLineText(scope)) + "</p></div>" +
-      // Stats sits in the header, on screen as soon as the Dashboard opens.
-      '<button type="button" class="done-btn fc-plain" id="fcDashStats">Stats</button>' +
-      // Nothing to choose between with one table and one level.
-      (tables > 1 || levels > 1 ? scopeButtonHtml(scope) : "") + "</div>" +
-      '<div class="fc-home-words">' +
-      wordStatHtml(WORD_STATS[0], words.learned, words.total) +
-      wordStatHtml(WORD_STATS[1], words.mastered, words.total) +
-      wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
+      // Nothing to choose between with one table and one level: its name.
+      '<div class="fc-home-head">' + (tables > 1 || levels > 1 ? scopeButtonHtml(scope)
+        : '<h2 class="fc-home-title">' + esc(scopeNames([sched.studyTables()[0].id])[0]) + "</h2>") +
+      '<button type="button" class="done-btn fc-plain" id="fcDashStats">Stats</button></div>' +
       todayCardHtml(now, today) +
-      '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
-      monthHtml(now, counts) +
+      ringsHtml(scope, today) +
+      runHtml(now, practisedDays(now)) +
       // Nothing missed today, no leeches: no card at all -- an empty card
       // saying so is a row of space for no news.
       (missed || sched.leechWords().length ? '<div class="fc-viz-grid fc-dash-today">' + missed + leechesHtml() + "</div>" : "") +
       "</div>";
     var btn = document.getElementById("fcStudyNow");
     if (btn) btn.addEventListener("click", startSession);
-    // The whole Today's practice card is a bigger target for Continue.
+    // The whole card of today's words is a bigger target for Continue.
     var todayCard = btn && btn.closest(".fc-home-today");
     if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target)) btn.click(); });
     var pick = document.getElementById("fcDashTables");
@@ -168,17 +161,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       leechInfo.setAttribute("aria-expanded", String(open));
       leechNote.hidden = !open;
     });
-    function push(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
-    document.getElementById("fcDashStats").addEventListener("click", function () { push("overview"); });
-    panel.querySelectorAll("[data-word-list]").forEach(function (card) {
-      card.addEventListener("click", function () { push(card.dataset.wordList); });
-    });
+    document.getElementById("fcDashStats").addEventListener("click", function () { pushScreen("overview"); });
+    bindRings(panel);
     lastReadyCount = readyToStudy(now).length;
     startDashboardPoll();
   }
+  function pushScreen(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
   // The Stats screen (pushed from the Dashboard header's Stats): the journey
   // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
-  // when there's news, then every chart and card, and Words to review.
+  // when there's news, the words of the Dashboard's tables (Learned,
+  // Mastered, Still to learn, the streak beside the words practised each
+  // day, the last 30 days), then every chart and card, and Words to review.
   function renderStats(panel) {
     if (!panel) return;
     var now = new Date(), stats = sched.computeStats(now);
@@ -217,6 +210,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       journeyHtml(jn.journey, now, tilesHtml) +
       awardsCardHtml(jn.journey, jn.vals) +
       highlightHtml(now) +
+      wordsHtml(now) +
       '<h3 class="fc-dash-head">Details</h3>' +
       '<div class="fc-dash-progress">' +
       '<div class="fc-viz-grid">' +
@@ -236,6 +230,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       "</div>" +
       (foldReview ? "" : '<div id="fcWordsToReview"></div>');
     bindDashGo(panel);
+    panel.querySelectorAll("[data-word-list]").forEach(function (card) {
+      card.addEventListener("click", function () { pushScreen(card.dataset.wordList); });
+    });
     var info = panel.querySelector(".fc-stat-info"), note = document.getElementById("fcRetentionNote");
     if (info && note) info.addEventListener("click", function () {
       var open = info.getAttribute("aria-expanded") !== "true";
@@ -260,7 +257,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Leeches": ["clay", '<path d="M9 3.2 15.8 15H2.2Z"/><path d="M9 7.6v3.2"/><circle cx="9" cy="12.9" r=".4" fill="currentColor"/>'],
-    "Today’s practice": ["purple", '<circle cx="9" cy="9" r="3"/><path d="M9 2.5v1.3M9 14.2v1.3M2.5 9h1.3M14.2 9h1.3M4.4 4.4l.9.9M12.7 12.7l.9.9M4.4 13.6l.9-.9M12.7 5.3l.9-.9"/>'],
     "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
     "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
@@ -270,13 +266,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Words to review": ["green", '<path d="M6.5 5h8M6.5 9h8M6.5 13h8"/><circle cx="3.5" cy="5" r=".5" fill="currentColor"/><circle cx="3.5" cy="9" r=".5" fill="currentColor"/><circle cx="3.5" cy="13" r=".5" fill="currentColor"/>']
   };
   // `extra`: trailing words on the title row (the streak's "Counts every
-  // table").
-  function vizTitle(name, extra, chev) {
+  // table"). `text`: the words to show instead of the card's own name.
+  function vizTitle(name, extra, chev, text) {
     var t = TITLE_TILES[name];
     var mark = !t ? "" : t[1].charAt(0) === "<"
       ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
       : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
-    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(name) + (chev || "") +
+    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(text || name) + (chev || "") +
       (extra ? '<span class="fc-viz-title-note">' + esc(extra) + "</span>" : "") + "</h3>";
   }
   // A small glyph before each stat's label, as iOS Health marks its
@@ -331,14 +327,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<rect class="fc-bar-track" x="0" y="0" width="100" height="6"></rect>' +
       (pct > 0 ? '<rect class="fc-bar-fill" x="0" y="0" width="' + Math.max(pct, 3) + '" height="6"></rect>' : "") + "</svg>";
   }
-  // --- Dashboard: My learning ---------------------------------------------
+  // --- Dashboard: today's words, the rings, and Stats' word counts --------
   // Words, not cards, from the tables the pop-up chose (all of them by
-  // default): Learned, Mastered and Still to learn; Today's practice -- due
-  // today and practised today, by word -- with Continue; the streak beside
-  // the words practised each day, this week against last; the last 30 days
-  // as squares. One word in two tables is one word in every count
-  // (vocab-index.js wordKey). Kanji rows (Mark as known counts those) and
-  // Sentences stay out of the three word counts.
+  // default). One word in two tables is one word in every count
+  // (vocab-index.js wordKey); a ring is its table's, so a shared word shows
+  // in both. Kanji rows (Mark as known counts those) and Sentences stay out
+  // of Stats' three word counts.
   function sentenceTables() {
     var out = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
@@ -380,30 +374,34 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   // Today's practice, by word: still due (cards ready now, plus the new
   // words today's allowance still deals) and practised today (in these
-  // tables, and not due again). `cards`: what Continue holds; `from`: the
-  // tables the due words come from.
+  // tables, and not due again). `cards`: what Continue holds; `due` and
+  // `done`: a vocab id for each word.
   function todayPractice(now) {
     var index = getVocabIndex(), c = getCache(), inScope = sched.scopeTest();
-    var due = {}, from = {};
-    var ready = readyToStudy(now);
-    ready.forEach(function (card) {
-      var e = index[card.vocabId];
-      due[e.wordKey] = true; from[String(e.tableId)] = true;
-    });
+    var due = {}, ready = readyToStudy(now);
+    ready.forEach(function (card) { due[index[card.vocabId].wordKey] = card.vocabId; });
     var allowance = newInSessionCount(now), fresh = {};
     sched.introducible(sched.scopedCards(), now, ready).forEach(function (card) {
       var e = index[card.vocabId];
-      if (!due[e.wordKey] && !fresh[e.wordKey]) fresh[e.wordKey] = String(e.tableId);
+      if (!due[e.wordKey] && !fresh[e.wordKey]) fresh[e.wordKey] = card.vocabId;
     });
-    Object.keys(fresh).slice(0, allowance).forEach(function (k) { due[k] = true; from[fresh[k]] = true; });
+    Object.keys(fresh).slice(0, allowance).forEach(function (k) { due[k] = fresh[k]; });
     var done = {}, day = sched.todayDay(now);
     day.fresh.concat(day.reviewed).forEach(function (id) {
       var card = c.cards[id], e = card && index[card.vocabId];
-      if (e && inScope(e) && !due[e.wordKey]) done[e.wordKey] = true;
+      if (e && inScope(e) && !due[e.wordKey]) done[e.wordKey] = card.vocabId;
     });
-    var stillDue = Object.keys(due).length, practised = Object.keys(done).length;
-    return { stillDue: stillDue, practised: practised, total: stillDue + practised,
-      cards: ready.length + allowance, from: Object.keys(from) };
+    return { due: due, done: done, practised: Object.keys(done).length,
+      total: Object.keys(due).length + Object.keys(done).length, cards: ready.length + allowance };
+  }
+  // The words I've missed today, by word.
+  function missedWords(now) {
+    var index = getVocabIndex(), start = new Date(now), out = {};
+    start.setHours(0, 0, 0, 0);
+    (shownEvents() || []).forEach(function (e) {
+      if (e.wrong && e.ts >= start.getTime() && index[e.vocabId]) out[index[e.vocabId].wordKey] = true;
+    });
+    return out;
   }
   // The words practised each day in these tables, each word once a day.
   function wordsByDay(inScope) {
@@ -431,7 +429,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function weekStartDate(now) { var d = dayAt(now, 0); d.setDate(d.getDate() - ((d.getDay() - weekStart() + 7) % 7)); return d; }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
 
-  // What the pop-up and the line under the title call the chosen tables.
+  // What the pop-up and Stats' Words header call the chosen tables.
   function scopeNames(scope) {
     var tc = window.RaumeStudy.tableCustom, cz = window.RaumeStudy.customize;
     var byId = {};
@@ -456,9 +454,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function scopeText(scope) {
     return !scope.length ? "All my tables" : scope.length < 3 ? scopeNames(scope).join(", ") : plural(scope.length, "table");
   }
-  function scopeLineText(scope) {
-    return scopeText(scope) + (scope.length === 1 ? " only" : " · each word counted once");
-  }
   function openScopeSheet() {
     var cz = window.RaumeStudy.customize;
     if (!cz || !cz.openTablesSheet) return;
@@ -472,7 +467,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
   }
 
-  // Row 1: a word count -- tile and name, the number in its hue, "of 480
+  // Stats, Words: a word count -- tile and name, the number in its hue, "of 480
   // words" and a thin bar of its share. Learned and Mastered open the words
   // they count (renderWordList): the whole card is the button, a chevron by
   // its name says so, and at 0 there's nothing to open.
@@ -502,40 +497,157 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (V.applyColVisibility) V.applyColVisibility();
     document.getElementById("fcWordsPrint").addEventListener("click", function () { host.querySelector(".print-one").click(); });
   }
-  // Row 2: Today's practice -- the words practised today, of practised +
-  // still due, trailing the title, and under them the bar of that share
-  // with Continue at its end. Nothing due, the grey note takes its place.
+  // Today's words: practised of the day's, Continue beside them, and the
+  // wrap-up's bar under both -- a segment a word, missed then right, the
+  // rest still to come. More words than segments fit (TODAY_SEGMENTS at
+  // 375px): one bar with the same shares. Nothing due, the grey note takes
+  // Continue's place.
+  var TODAY_SEGMENTS = 44;
   function todayCardHtml(now, t) {
-    return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '" data-tile="' + TITLE_TILES["Today’s practice"][0] + '">' +
-      '<div class="fc-today-row">' + vizTitle("Today’s practice") +
-      '<div class="fc-word-figures fc-today-figures"><span class="fc-home-num">' + t.practised + '</span><span class="fc-home-sub">of ' + t.total + " practised</span></div></div>" +
-      '<div class="fc-today-row">' + progressBarHtml(t.practised, t.total, t.practised + " of " + t.total + " practised today") +
+    var missed = missedWords(now), bad = Object.keys(t.done).filter(function (k) { return missed[k]; }).length;
+    var label = t.practised + " of " + t.total + " practised today" + (bad ? ", " + bad + " missed" : "");
+    var segs = [], bar = "";
+    for (var i = 0; i < t.total && t.total <= TODAY_SEGMENTS; i++) {
+      segs.push('<i class="' + (i < bad ? "fc-done-seg-missed" : i < t.practised ? "fc-done-seg-right" : "fc-done-seg-left") + '"></i>');
+    }
+    if (segs.length) bar = '<div class="fc-done-bar" role="img" aria-label="' + esc(label) + '">' + segs.join("") + "</div>";
+    else if (t.total) {
+      var part = function (cls, from, n) { return n ? '<rect class="' + cls + '" x="' + (from / t.total * 100) + '" y="0" width="' + (n / t.total * 100) + '" height="6"></rect>' : ""; };
+      bar = '<svg class="fc-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '"><rect class="fc-bar-track" x="0" y="0" width="100" height="6"></rect>' +
+        part("fc-done-seg-missed", 0, bad) + part("fc-done-seg-right", bad, t.practised - bad) + "</svg>";
+    }
+    return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '">' +
+      '<div class="fc-today-row"><div><p class="fc-today-num">' + t.practised + (t.total ? '<span class="fc-done-of"> / ' + t.total + "</span>" : "") +
+      '</p><p class="fc-home-sub">' + (t.total === 1 ? "word" : "words") + " today</p></div>" +
       (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">Continue</button>' :
         '<p class="fc-home-sub fc-today-note">' + (t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow") + "</p>") +
-      "</div></div>";
+      "</div>" + bar + "</div>";
   }
-  // Row 3, left: the streak -- days in a row, my longest run, this week as
-  // seven squares (today outlined until I've practised), and the last 30
-  // days. Every table counts: a day is a day.
-  function streakHtml(now, days, filtered) {
-    var settings = getCache().settings, streak = liveStreak(now), best = Math.max(settings.longest_streak || 0, streak);
-    var todayStr = localDateStr(now), start = weekStartDate(now), squares = [], last30 = 0;
+  // The rings: each table its icon inside the ring its Vocabulary row wears,
+  // larger, with how many of its words are still to practise today; my class
+  // table alone, a ring a lesson. Tables keep Vocabulary's own order, so each
+  // has its place. Past RINGS_MAX tables, Today | All: today's alone, or
+  // every one.
+  var RINGS_MAX = 9, ringsAll = false;
+  function orderedStudyTables() {
+    var V = window.RaumeStudy.vocab, has = {}, by = { vocabulary: {}, kanji: {} }, out = [];
+    sched.studyTables().forEach(function (t) { has[t.id] = true; });
+    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      if (!has[String(t.id)]) return;
+      var g = by[V.sectionOf(t.category)], c = t.category || "Tables";
+      (g[c] = g[c] || []).push(t);
+    });
+    Object.keys(by).forEach(function (sec) {
+      V.orderedCategoryNames(Object.keys(by[sec]), sec).forEach(function (c) { out = out.concat(V.orderTables(c, by[sec][c])); });
+    });
+    return out;
+  }
+  function tableRings(scope, today) {
+    var V = window.RaumeStudy.vocab, index = getVocabIndex(), state = V.wordStateTest();
+    var inTables = {}, levels = false, due = {}, done = {};
+    scope.forEach(function (id) { if (sched.scopeLevel(id) == null) inTables[id] = true; else levels = true; });
+    var tables = orderedStudyTables();
+    if (levels) sched.scopedCards().forEach(function (c) { inTables[String(index[c.vocabId].tableId)] = true; });
+    if (scope.length) tables = tables.filter(function (t) { return inTables[String(t.id)]; });
+    Object.keys(today.due).forEach(function (k) { due[today.due[k]] = true; });
+    Object.keys(today.done).forEach(function (k) { done[today.done[k]] = true; });
+    function ring(t, rows, lesson) {
+      var p = { total: 0, known: 0, tricky: 0, learning: 0, "new": 0, due: 0, today: false };
+      rows.forEach(function (r) {
+        if (!r.id) return;
+        p.total++; p[state(r.id)]++;
+        if (due[r.id]) p.due++;
+        if (due[r.id] || done[r.id]) p.today = true;
+      });
+      return { table: t, lesson: lesson, p: p };
+    }
+    var one = tables.length === 1 && !levels ? tables[0] : null, lessons = {}, rest = [];
+    if (one) one.rows.forEach(function (r) {
+      if (!r.lessons || !r.lessons.length) { rest.push(r); return; }
+      r.lessons.forEach(function (n) { (lessons[n] = lessons[n] || []).push(r); });
+    });
+    var nums = Object.keys(lessons).map(Number).sort(function (a, b) { return a - b; });
+    if (!nums.length) return tables.map(function (t) { return ring(t, t.rows, null); });
+    // Words of no lesson get a ring once there's something to show in it.
+    var other = ring(one, rest, 0), inPlay = other.p.today || other.p["new"] < other.p.total;
+    return nums.map(function (n) { return ring(one, lessons[n], n); }).concat(inPlay ? [other] : []);
+  }
+  function ringHtml(r) {
+    var V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom, t = r.table, p = r.p, studied = p.total - p["new"];
+    var name = r.lesson ? "Lesson " + r.lesson : r.lesson === 0 ? "No lesson" : V.tableTitle(t.id, t.title);
+    var sub = p.due ? p.due + " today" : studied ? studied + " of " + p.total : p.total + " new";
+    // Nothing to open: a table left out of the reference, or the words of no
+    // lesson, which Filter can't pick out.
+    var opens = r.lesson !== 0 && !(tc && tc.isHidden(t.id)), tag = opens ? "button" : "div";
+    return "<li><" + tag + (opens ? ' type="button" data-ring-table="' + esc(String(t.id)) + '"' + (r.lesson ? ' data-ring-lesson="' + r.lesson + '"' : "") : "") + ' class="fc-tring">' +
+      '<span class="fc-tring-face"><span class="table-ring" role="img" aria-label="' + esc(p.known + " of " + p.total + " known, " + p.tricky + " tricky, " + p.learning + " learning") + '">' + V.ringInner(p) + "</span>" +
+      '<span class="list-tile" data-tile="' + esc(V.tableTile(t.id, t.category)) + '" aria-hidden="true">' +
+      (r.lesson ? '<span class="fc-tring-n">' + r.lesson + "</span>" : '<span class="fc-tring-icon">' + (V.tableIconValue(t.id) ? V.tableIconGlyph(t.id) : LIST_TILE_GLYPH) + "</span>") + "</span></span>" +
+      '<span class="fc-tring-name">' + esc(name) + '</span><span class="fc-tring-sub">' + sub + "</span></" + tag + "></li>";
+  }
+  function ringsHtml(scope, today) {
+    var rings = tableRings(scope, today), now = rings.filter(function (r) { return r.p.today; });
+    var split = rings.length > RINGS_MAX && now.length && now.length < rings.length;
+    var shown = split && !ringsAll ? now : rings;
+    return (split ? '<div class="seg fc-trings-seg" role="group" aria-label="Tables shown">' + [["today", "Today"], ["all", "All"]].map(function (o) {
+      return '<button type="button" data-rings="' + o[0] + '" aria-pressed="' + ((o[0] === "all") === ringsAll) + '">' + o[1] + "</button>";
+    }).join("") + "</div>" : "") +
+      '<div class="fc-viz-card"><ul class="fc-trings' + (shown.length > 6 ? " fc-trings-many" : "") + '">' + shown.map(ringHtml).join("") + "</ul></div>";
+  }
+  function bindRings(panel) {
+    panel.querySelectorAll("[data-rings]").forEach(function (b) {
+      b.addEventListener("click", function () { ringsAll = b.dataset.rings === "all"; rerender(); });
+    });
+    panel.querySelectorAll("[data-ring-table]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        window.RaumeStudy.vocab.openTableFromPractice(b.dataset.ringTable, b.dataset.ringLesson ? [Number(b.dataset.ringLesson)] : null);
+      });
+    });
+  }
+  // Stats, Words: the counts, the streak beside the week and the last 30
+  // days, for the tables the Dashboard's pop-up chose, named in the header.
+  function wordsHtml(now) {
+    var scope = sched.studyScope(), words = wordCounts(), counts = wordsByDay(sched.scopeTest(scope));
+    if (!words.total) return "";
+    return '<h3 class="fc-dash-head">Words · ' + esc(scopeText(scope)) + '</h3><div class="fc-home">' +
+      '<div class="fc-home-words">' +
+      wordStatHtml(WORD_STATS[0], words.learned, words.total) +
+      wordStatHtml(WORD_STATS[1], words.mastered, words.total) +
+      wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
+      '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
+      monthHtml(now, counts) + "</div>";
+  }
+  // This week as seven day squares, today outlined until I've practised.
+  function weekSquaresHtml(now, days, letters) {
+    var todayStr = localDateStr(now), start = weekStartDate(now), squares = [];
     for (var i = 0; i < 7; i++) {
       var d = new Date(start); d.setDate(start.getDate() + i);
       var key = localDateStr(d);
       var state = key > todayStr ? "future" : days[key] ? "done" : key === todayStr ? "today" : "missed";
       squares.push('<li class="fc-home-day fc-home-day-' + state + '"><span class="fc-home-sq" role="img" aria-label="' +
         esc(d.toLocaleDateString(undefined, { weekday: "long" }) + ": " + (state === "done" ? "practised" : state === "future" ? "still to come" : state === "today" ? "not yet" : "not practised")) + '"></span>' +
-        '<span class="fc-home-letter" aria-hidden="true">' + esc(d.toLocaleDateString(undefined, { weekday: "narrow" })) + "</span></li>");
+        (letters ? '<span class="fc-home-letter" aria-hidden="true">' + esc(d.toLocaleDateString(undefined, { weekday: "narrow" })) + "</span>" : "") + "</li>");
     }
+    return '<ol class="fc-home-week" aria-label="This week">' + squares.join("") + "</ol>";
+  }
+  // The Dashboard's streak: one row, the days in a row and this week. Every
+  // table counts; its longest run and the last 30 days are on Stats.
+  function runHtml(now, days) {
+    return '<div class="fc-viz-card fc-home-run" data-tile="orange">' + vizTitle("Streak", "", "", plural(liveStreak(now), "day")) + weekSquaresHtml(now, days) + "</div>";
+  }
+  // Stats, Words, left half: the streak -- days in a row, my longest run,
+  // this week's squares and the last 30 days. Every table counts: a day is
+  // a day.
+  function streakHtml(now, days, filtered) {
+    var settings = getCache().settings, streak = liveStreak(now), best = Math.max(settings.longest_streak || 0, streak), last30 = 0;
     for (var j = 0; j < 30; j++) if (days[localDateStr(dayAt(now, -j))]) last30++;
     return '<div class="fc-home-half fc-home-streak" data-tile="orange">' + vizTitle("Streak", filtered ? "Counts every table" : "") +
       '<p class="fc-home-figure"><span class="fc-home-num">' + streak + '</span><span class="fc-home-unit">' + (streak === 1 ? "day" : "days") + " in a row</span></p>" +
       '<p class="fc-home-sub">Longest run: ' + plural(best, "day") + "</p>" +
-      '<ol class="fc-home-week" aria-label="This week">' + squares.join("") + "</ol>" +
+      weekSquaresHtml(now, days, true) +
       '<p class="fc-home-sub">' + last30 + " of the last 30 days practised</p></div>";
   }
-  // Row 3, right: words practised each day, last week's bar beside this
+  // Right half: words practised each day, last week's bar beside this
   // week's -- the same days, the same count. The bars stretch to the
   // height the streak beside them takes, never taller; the legend carries
   // each week's total.
@@ -566,7 +678,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<ol class="fc-home-letters" aria-hidden="true">' + cols.map(function (c) { return "<li>" + esc(c.letter) + "</li>"; }).join("") + "</ol>" +
       '<ul class="fc-home-legend"><li class="fc-home-key-last">Last week ' + sums[0] + '</li><li class="fc-home-key-this">This week ' + sums[1] + "</li></ul></div>";
   }
-  // Row 4: the last 30 days, a square a day in four steps of lilac; the
+  // Under them: the last 30 days, a square a day in four steps of lilac; the
   // scale shares the title's row.
   function monthHtml(now, counts) {
     var max = 0, total = 0, cells = [];

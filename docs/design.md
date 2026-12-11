@@ -1057,7 +1057,7 @@ and Help.
     (`-webkit-tap-highlight-color: transparent` on `html`).
   - The Kana tab is one column at every width, capped at the Practice
     column as Settings is: the study card, Progress, Practised, Reading
-    speed. The study card is built from Today's practice's parts -- the
+    speed. The study card is built from the Dashboard cards' parts -- the
     Kana tile and title, the count at the stat size with "kana to
     study" beside it and **Study now** trailing (gone, as Continue is, when
     there's nothing to study, and a grey note trailing the title says why) -- and a **Groups** row at its foot (value: the groups
@@ -1700,13 +1700,12 @@ on the grey ground (`.page-flashcards` → `--group-ground`, the same as
 ground — no border, no shadow, no coloured edge bar**, and rows inside a card are
 separated by inset hairlines (`--row-line`). The five sub-tabs are the shared segmented
 control (see "Controls library"), full width on a phone. The dashboard has to
-be scannable at a glance, so it holds only My learning (`.fc-home`, below),
-then — only when they have something — Missed today and Leeches
+be scannable at a glance, so it holds only today's words, a ring a table and
+the streak (`.fc-home`, below), then — only when they have something — Missed today and Leeches
 (`.fc-dash-today`). **Stats** is a white button in
-the My learning header (`.done-btn.fc-plain`, the one look of Stats, How to
-play and Print wherever they stand), before the
-tables filter, so it's on screen as soon as the
-Dashboard opens; the cards don't open it. Everything else lives on the pushed **Stats**
+the Dashboard's header (`.done-btn.fc-plain`, the one look of Stats, How to
+play and Print wherever they stand), across from
+the tables pop-up, so it's on screen as soon as the Dashboard opens. Everything else lives on the pushed **Stats**
 screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
 Puzzles / Games **See stats** push one level deeper, their **‹** reading
 "Stats" and returning there (bootstrap.js `backTab`).
@@ -1740,20 +1739,36 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   one action is Continue's size (40px rounded rectangle)
   — and Words to review (only when there are any). The two small charts still pair
   side by side on a wide window;
-- **My learning** (`.fc-home`): the Dashboard's own cards (`.fc-viz-card`,
-  each titled with `.fc-viz-title` and the list rows' 28px tile), `--card-gap` (16px) apart side by side and stacked, colour
-  only in the tiles, numbers, ring and charts (a tinted card faded into the
-  grey).
-  A header row: "My learning" (`--fs-page-title`) over a grey line naming
-  the tables ("All my tables · each word counted once", one table's name, two
-  names, or "4 tables · …"); trailing, the table pop-up — Customise's
-  `.cv-table-btn` (the table's tile or a list glyph, its name or "3
-  tables", ⌃⌄), white on `--control-lift` because it sits on the ground
-  (it shares `.bar-capsule`'s rule, as Tables | Options), opening the table
-  sheet, multi-select (All tables,
-  JLPT level, Recent, each category; a ✓ per row, Done). It steps out when
-  there's nothing to choose between;
-- **Row 1, three equal cards** — Learned (blue tile), Mastered (teal, the
+- **The Dashboard** (`.fc-home`): its own cards (`.fc-viz-card`),
+  `--card-gap` (16px) apart, colour only in the tiles, numbers, rings and
+  charts (a tinted card faded into the grey). A header row: the table
+  pop-up leading — Customise's `.cv-table-btn` (the table's tile or a list
+  glyph, its name or "3 tables", ⌃⌄), white on `--control-lift` because it
+  sits on the ground (it shares `.bar-capsule`'s rule, as Tables | Options),
+  opening the table sheet, multi-select (All tables, JLPT level, Recent,
+  each category; a ✓ per row, Done) — and **Stats** trailing. With one
+  table and nothing to choose between, the table's name stands there;
+- **Today's words** — the wrap-up's figure and bar: "14 / 41"
+  (`--game-word`) over a grey "words today", **Continue** (the global tinted
+  primary) beside it, then `.fc-done-bar`, a segment a word, missed
+  `--wrong`, right `--right`, still to come `--progress-track`. Past 44
+  words, the most that fit at 375px, one `.fc-bar` with the same shares.
+  The whole card is a bigger target for Continue. Nothing due: "All done ·
+  more tomorrow" in grey takes its place. No time estimate, here or on the
+  Kana card: a guess that misses is worse than none;
+- **The rings** (`.fc-trings`) — a ring a table, in Vocabulary's order: the
+  ring its row wears (`vocab.ringInner`, same colours) at `--ring-lg` 70px
+  round a 48px `.list-tile` with the table's glyph and hue, its name
+  (500, `--fs-small`) and one grey line: "14 today", else "32 of 36"
+  studied, else "36 new". Three across on a phone; wider, one row up to
+  six, then four across. The class table chosen alone gives a ring a
+  lesson, the number in the tile. A tap opens the table (that lesson
+  ticked), ‹ back to Practice. Past nine tables a Today | All `.seg`
+  stands over the card: the tables with words today, or every one;
+- **The streak** — one row: the flame tile and "7 days", then this week's
+  seven day squares, today outlined until practised;
+- **Stats, Words** — under a "Words · All my tables" header naming the
+  Dashboard's tables, three equal cards: Learned (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
   the card title with its tile, the number (a stat figure) in a deep shade of
   its hue with grey "of 480 words" beside it, a thin bar of its share in its hue.
@@ -1763,14 +1778,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   included, its header only on paper. On a
   phone one white card of three rows (tile + name left, number and "of …"
   right, bar under);
-- **Row 2, Today's practice** — two rows at every width: a purple title
-  tile with a sun glyph and the title, the number practised with "of 14
-  practised" trailing; then the bar of that same share in the tile hue with
-  **Continue** (the global tinted primary) at its end. The whole card is a
-  bigger target for Continue. Nothing due: "All done · more tomorrow" in
-  grey takes Continue's place. No time estimate, here or on the Kana card:
-  a guess that misses is worse than none;
-- **Row 3, one card split down the middle** (a hairline; stacked on a
+- **...then one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
   stat figure), "Longest run: 15 days", this week as seven day squares
   across the half in seven even columns, the bars' day columns,
@@ -1781,7 +1789,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   day letters under, the legend carrying each week's total ("Last week
   268 · This week 373"). The bars stretch to the height the streak takes,
   never taller (`preserveAspectRatio="none"`, 88px on a phone);
-- **Row 4** — "Last 30 days" with a grey "N words" after it and the Fewer /
+- **...and** "Last 30 days" with a grey "N words" after it and the Fewer /
   More key at the trailing end of the same row (under the title only when the
   card is too narrow for both): thirty day squares spread edge to edge across the
   card (10 a row on a phone, 15 once they fit, all 30 once they fit with

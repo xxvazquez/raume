@@ -1443,6 +1443,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       ringArc('ring-known', 0, k) + ringArc('ring-tricky', k, t) + ringArc('ring-learning', k + t, l) +
       '</g></svg>';
   }
+  vocab.ringInner = ringInner; // the Dashboard's rings, the same drawing larger
   function tableRingHtml(id) {
     var p = vocab.tableProgress[String(id)];
     return p && p.total ? '<span class="table-ring" role="img" data-key="' + [p.total, p.known, p.tricky, p.learning].join() +

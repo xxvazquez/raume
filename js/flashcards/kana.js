@@ -443,7 +443,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     // With nothing to study, a grey note says why.
     var note = canStudy ? "" : !selected.length ? "Choose a group to study" : "All done · more tomorrow";
 
-    // The study card, built from Today's practice's parts: the Kana title
+    // The study card, built from the Dashboard cards' parts: the Kana title
     // tile, the count with Study now beside it, then the Groups
     // row that sets what it holds.
     panel.innerHTML =

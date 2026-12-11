@@ -473,7 +473,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     section.classList.add('screen-open');
     section.dataset.stateFilter = 'all';
-    section.dataset.lessons = '';
+    section.dataset.lessons = (opts.lessons || []).join(' ');
     expandSection(section);
     refreshTableScreen();
     updatePoliteVisibility();
@@ -898,6 +898,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     return out;
   }
+  function stateIn(id, mastered, tricky, studied) {
+    return wordKnown(id, mastered) ? 'known' : tricky[id] ? 'tricky' : studied[id] ? 'learning' : 'new';
+  }
+  // The same test for the Dashboard's rings: the cards are read once, then
+  // any number of words asked.
+  vocab.wordStateTest = function () {
+    const cards = activeFlashcards();
+    const mastered = masteredVocab(cards), tricky = trickyVocab(cards), studied = studiedVocab(cards);
+    return function (id) { return stateIn(id, mastered, tricky, studied); };
+  };
   function refreshTableRings(cards, mastered, tricky, studied) {
     const root = document.getElementById('vocabulary');
     if (!root || !vocab.setTableRing) return;
@@ -908,9 +918,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       (t.rows || []).forEach(function (r) {
         if (!r || !r.id) return;
         p.total++;
-        if (wordKnown(r.id, mastered)) p.known++;
-        else if (tricky[r.id]) p.tricky++;
-        else if (studied[r.id]) p.learning++;
+        const st = stateIn(r.id, mastered, tricky, studied);
+        if (st !== 'new') p[st]++;
       });
       // A table with nothing studied or marked yet gets no ring, rather
       // than an empty one saying "0 of 18 known" about words never added.
@@ -1621,7 +1630,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // A word tapped in a note (notes.js linkWords): its table opens with the
   // row brought into view and lit for a moment, under a "‹ Notes" that
   // takes me back to the note where I left it -- a pushed screen, as Help
-  // is. Going anywhere else from here (a tab, another page) drops it.
+  // is. Going anywhere else from here (a tab, another page) drops it. A
+  // table opened from the Dashboard's rings goes back to Practice the same way.
   var noteOrigin = null; // var, not let: showSection can run before this line does
   function setNoteBack(origin) {
     noteOrigin = origin;
@@ -1629,7 +1639,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (screenSection) {
       // A table's screen has its own back; it's named Notes while it leads there.
       const sb = screenSection.querySelector('.tscreen-back');
-      if (sb) sb.setAttribute('aria-label', origin ? 'Notes' : 'Vocabulary');
+      if (sb) sb.setAttribute('aria-label', origin ? origin.name || 'Notes' : 'Vocabulary');
       if (back) back.hidden = true;
       return;
     }
@@ -1639,13 +1649,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       back.type = 'button';
       back.id = 'noteBack';
       back.className = 'fc-back note-back';
-      back.innerHTML = UTILITY_BACK_ICON + 'Notes';
       // Leading the sticky search bar, so it stays in reach at the row.
       const bar = document.querySelector('#vocabPage .vocab-bar');
       if (!bar) return;
       bar.insertBefore(back, bar.firstChild);
       back.addEventListener('click', leaveForNote);
     }
+    back.innerHTML = UTILITY_BACK_ICON + (origin.name || 'Notes');
     back.hidden = false;
   }
   function leaveForNote() {
@@ -1684,6 +1694,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     void row.offsetWidth; // restart the fade if it's the same row again
     row.classList.add('row-found');
     setTimeout(function () { row.classList.remove('row-found'); }, 2000);
+  };
+
+  // A ring tapped on the Dashboard: its table, or one lesson of my class
+  // table, with ‹ leading back to Practice where I left it.
+  vocab.openTableFromPractice = function (tableId, lessons) {
+    const origin = { hash: (location.hash || '').replace(/^#/, '') || 'practice', y: window.scrollY || 0, table: String(tableId), name: 'Practice' };
+    goToTable(tableId, { lessons: lessons });
+    setNoteBack(origin);
   };
 
   // "Show polite" only does anything to verb tables (only the Verbs table has

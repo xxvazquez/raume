@@ -504,18 +504,15 @@ Nothing is ever deleted: a hidden word keeps its FSRS state and history, and
 
 ### Dashboard
 
-My learning, in words rather than cards. A word in two tables counts once.
-**Stats**, beside the title, opens everything else.
+Today's words, in words rather than cards, and a ring for each table. **Stats**
+opens everything else.
 
 | Card                 | Shows                                                                          |
 | -------------------- | ------------------------------------------------------------------------------ |
-| **Tables**           | The pop-up by the title: every table, or the tables and JLPT levels I tick. Every number below and **Continue** follow it |
-| **Learned**          | Words studied at least once, of all the words in those tables; tap for the words, as a table |
-| **Mastered**         | Words whose meaning I'll likely still recall in three weeks; tap for the words |
-| **Still to learn**   | Words not studied yet                                                          |
-| **Today's practice** | Words practised today of the day's words, with a bar like the counts above and **Continue** (the whole card works) |
-| **Streak**           | Days in a row I studied anything, whatever tables are chosen; this week as squares, my longest run |
-| **Words each day**   | This week's bars beside last week's, then the last 30 days as squares          |
+| **Tables**           | The pop-up at the top: every table, or the tables and JLPT levels I tick. Today's words, the rings and **Continue** follow it |
+| **Today's words**    | Practised of the day's words, a segment each, with **Continue** (the whole card works) |
+| **Rings**            | A ring per table: known, tricky and learning, and how many words are left today; tap one to open it. My class table alone has a ring per lesson. Past nine tables, **Today** shows the ones with words today, **All** the rest |
+| **Streak**           | Days in a row I studied anything, whatever tables are chosen, and this week as squares |
 | **Missed today**     | Only when I've missed a word today; tap one to practise it                     |
 | **Leeches**          | Only when there are any: words forgotten 8+ times, each with *Hide* or *Keep*  |
 
@@ -526,6 +523,7 @@ The **Stats** screen:
 | **Progress**   | Kana practised, Kanji known, Words mastered, cards, reviews, retention (FSRS's forecast; apricot with ↓ under my target) and recall (what I really remembered of cards in review, last 30 days; shown from 50 reviews) |
 | **Awards**     | The newest six and the nearest to go; **Show all** for the rest                       |
 | **Highlights** | One line, only when there's news                                                      |
+| **Words**      | For the Dashboard's tables, each word once: **Learned** (studied at least once) and **Mastered** (likely still recalled in three weeks), each opening its words; **Still to learn**; the streak with my longest run; words practised each day beside last week's; the last 30 days |
 
 Awards mark real learning: streaks, reviews, recall held for a month, words
 and whole tables known, kana, kanji known and written, puzzles and games. One

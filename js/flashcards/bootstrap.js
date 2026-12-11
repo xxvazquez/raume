@@ -75,8 +75,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
   // is pushed too, from Stats in its header. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
-  // names which. Awards pushes from the Stats screen's Show all; Learned
-  // and Mastered (renderWordList) from their Dashboard cards. A screen
+  // names which. Awards pushes from the Stats screen's Show all, Learned
+  // and Mastered (renderWordList) from its word counts. A screen
   // pushed from another pushed screen goes back to it (backTab), as a
   // second level does in iOS; one level deep is as far as it goes.
   var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards", learned: "Learned", mastered: "Mastered" };
