@@ -1286,7 +1286,7 @@ body.selftest-mode .selftest-hint { display: block; }
   height: 36px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift);
 }
-.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); font-weight: 500; }
+.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); font-size: var(--fs-small); font-weight: 500; }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1484,7 +1484,7 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
-  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 34px; padding: 7px 16px; margin-left: 4px; }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; }
   /* A toolbar's glyphs are its actions: in the tint, as Notes' ⋯. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn { color: var(--tint); }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
@@ -1811,13 +1811,6 @@ svg.si { stroke-width: 1.6; }
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 12px; border-top: 1px solid var(--line);
 }
-.icon-picker-remove {
-  appearance: none; border: 0; background: transparent;
-  font: 400 var(--fs-small)/1 var(--font-ui); color: var(--faint); cursor: pointer;
-}
-@media (hover: hover) { .icon-picker-remove:hover { color: var(--wrong); } }
-@media (hover: none) { .icon-picker-remove:active { color: var(--wrong); } }
-.icon-picker-remove[hidden] { display: none; }
 body.icon-picker-open { overflow: hidden; }
 @media (max-width: 560px) {
   .icon-picker {
@@ -1865,13 +1858,13 @@ body.icon-picker-open { overflow: hidden; }
 .notes-add svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
 /* The reader's bar, as Notes': ‹ Notes leading; Quiz (a white button,
-   on a soft capsule of the tint while it's on), the search glyph and ⋯
+   in the tint's soft wash while it's on), the search glyph and ⋯
    trailing -- clear of the account button that holds the top corner on a
    phone. */
 .notes-nav { display: flex; align-items: center; min-height: 44px; }
 .notes-nav .fc-back { margin-bottom: 0; }
 .notes-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin: 0 -10px 0 auto; }
-.notes-quiz[aria-pressed="true"] { background: var(--section-soft); box-shadow: none; font-weight: 600; }
+.notes-tools .notes-quiz.notes-quiz[aria-pressed="true"] { background: var(--section-soft); box-shadow: none; font-weight: 600; }
 .notes-tool {
   appearance: none; border: 0; background: none; cursor: pointer; width: 44px; height: 44px;
   display: inline-flex; align-items: center; justify-content: center; color: var(--tint);
@@ -2971,10 +2964,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-chev { flex: none; display: flex; color: var(--faint); }
 .br-shot-row { padding: 8px 16px !important; }
 .br-thumb { width: 40px; height: 56px; object-fit: cover; border-radius: 6px; background: var(--surface); }
-.br-link {
-  appearance: none; border: 0; background: transparent; cursor: pointer; min-height: 44px; padding: 0 2px;
-  font: 400 var(--fs-row)/1 var(--font-ui);
-}
 .br-note { margin: 10px 16px 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .br-note:empty { display: none; }
 .br-msg { text-align: center; }
@@ -3008,7 +2997,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 12px; box-shadow: var(--control-lift); }
 @media (hover: hover) {
   .br-item-open:hover { background: var(--row-hover); }
-  .br-link:hover { opacity: .8; }
 }
 .cv-add-input[lang], .cv-add-input { font-variant-numeric: normal; }
 .cv-preview {
@@ -5740,9 +5728,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-xw-footnote { margin: 0 16px 14px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
 .fc-xw-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .fc-xw-actions-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; }
-/* A toolbar's primary action (a puzzle's Check, a Customise form's Create
-   table or Save) is toolbar size. */
-.fc-xw-actions .fc-btn, .cz-nav .fc-btn-primary { min-height: 34px; padding: 7px 16px; }
+/* A toolbar's primary action (a Customise form's Create table or Save) is
+   the white buttons' height beside it. */
+.fc-xw-actions .fc-btn-primary, .cz-nav .fc-btn-primary { min-height: 36px; padding: 0 16px; }
 /* The clue I'm on, straight over the grid on the ground, no card: its
    number and arrow in the tint, the clue in ink on one line, ‹ › at its
    end -- 19px, a phone's 17. The clue is itself a button (to its word);
@@ -6788,7 +6776,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    last few as hairline rows -- what left, the result right, tabular -- and
    Play (white) + See stats at the foot. */
 .fc-pz-stats { margin-bottom: var(--card-gap); }
-.fc-pz-actions { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.fc-pz-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .fc-pz-empty .fc-pz-actions { margin-top: 0; }
 .fc-pz-sub { margin: 14px 0 8px; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
 .fc-pz-list { list-style: none; margin: 0; padding: 0; }
@@ -6892,11 +6880,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
 /* The white cards these stand on. */
-.fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker {
+.fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker, .br-shot-row, .undo-toast {
   --word-fill: var(--field-fill); --word-lift: none;
 }
 /* In one row with the primary, its height. */
-.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty { --word-h: 40px; }
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions { --word-h: 40px; }
 @media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
@@ -6918,6 +6906,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   width: fit-content; min-height: 40px; padding: 0 18px; font-size: var(--fs-body); border-radius: var(--radius-button);
 }
 .fc-auth .fc-btn-block { width: 100%; }
+#fcRecoveryCancel { display: flex; margin: 12px auto 0; }
+.fc-btn.br-danger { color: var(--wrong-strong); }
 /* Forgot password? and its like: a link under the form, not an action. */
 .fc-auth-link { color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui); }
 @media (hover: hover) { .fc-btn-primary:hover {
@@ -8445,7 +8435,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-notes-pad:focus { outline: 0; }
 @media (max-width: 640px) {
-  .fc-xw-actions .fc-btn { padding: 7px 14px; }
   .fc-xw-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }
   .fc-xw-sheet {
     position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto;
@@ -8664,15 +8653,15 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 
 /* Undo (shared.js undoToast -- Hide row, Hide table, deleting one of
    my own words): a glass capsule centred near the bottom, as in Mail --
-   what happened on the left, a tinted Undo on the right. On a phone it
+   what happened on the left, the white Undo on the right. On a phone it
    floats just above the tab bar. Rises in; reduced motion just shows it. */
 .undo-toast {
   position: fixed; z-index: 190; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 12px;
   width: max-content; max-width: calc(100vw - 32px);
   padding: 0 4px 0 18px; min-height: 44px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-list);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
@@ -8680,13 +8669,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   animation: undo-toast-in var(--dur-fade) var(--ease-out);
 }
 .undo-toast-msg { min-width: 0; padding: 8px 0; }
-.undo-toast-btn {
-  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-button);
-  background: transparent; cursor: pointer;
-  font: 600 var(--fs-nav)/1 var(--font-ui); color: var(--section-strong);
-}
-.undo-toast-btn:active { background: var(--section-soft); }
-.undo-toast-btn:disabled { opacity: .5; cursor: default; }
+.undo-toast-btn { flex: 0 0 auto; }
 .undo-toast:not(:has(.undo-toast-btn)) { padding-right: 18px; }
 @keyframes undo-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .undo-toast { animation: none; } }

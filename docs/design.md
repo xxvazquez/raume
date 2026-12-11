@@ -827,7 +827,7 @@ and Help.
   teal on the `--progress-track` track, the rings' empty grey: this bar
   sits on the grey ground, where the cards' `--bar-track` would vanish).
   **Study**, the screen's one action, is the primary tinted button at a
-  toolbar's size (34px, a game's Check). No large title, no rows of
+  toolbar's size (36px, the white buttons' height). No large title, no rows of
   their own for the count or Study: the rows start right under it. A
   pushed screen has one bar on top: the search bar and the phone's account
   button step out until Back. The table's search matches as the reference
@@ -2323,7 +2323,7 @@ What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
 centred near the bottom (just above the tab bar on a phone), what happened
 on the left ("Row hidden", "Table hidden", "Word hidden",
-"Word deleted"), a semibold tinted **Undo** on the right with a 44pt target.
+"Word deleted"), the white **Undo** button on the right.
 Six seconds, held while pointed at or focused; a new one replaces the last;
 `role="status"` announces it without moving focus; it rises in, or just
 appears with reduced motion. Personal-best rows are

@@ -412,7 +412,7 @@ window.RaumeStudy.shared = (function () {
     el.className = "undo-toast";
     el.setAttribute("role", "status");
     el.innerHTML = '<span class="undo-toast-msg">' + escapeHtml(o.message) + "</span>" +
-      '<button type="button" class="undo-toast-btn">Undo</button>';
+      '<button type="button" class="fc-btn undo-toast-btn">Undo</button>';
     document.body.appendChild(el);
     var held = false;
     function close() { clearTimeout(undoTimer); if (el.isConnected) el.remove(); }

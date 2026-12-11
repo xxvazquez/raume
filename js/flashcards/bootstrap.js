@@ -274,7 +274,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<div class="fc-auth-group"><div class="fc-auth-field"><label for="fcNewPassword">New</label><input id="fcNewPassword" type="password" required placeholder="Password" autocomplete="new-password" minlength="6"></div></div>' +
       '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">Set new password</button>' +
       "</form>" +
-      '<button type="button" class="fc-auth-link" id="fcRecoveryCancel">Cancel</button>' +
+      '<button type="button" class="fc-btn" id="fcRecoveryCancel">Cancel</button>' +
       "</div>";
     document.getElementById("fcRecoveryForm").addEventListener("submit", async function (event) {
       event.preventDefault();

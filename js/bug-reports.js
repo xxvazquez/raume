@@ -373,7 +373,7 @@ window.RaumeStudy.bugReports = (function () {
       '<ul class="tpick-list br-rows">' +
       (draft.screenshot
         ? '<li class="br-shot-row"><img class="br-thumb" src="' + esc(draft.screenshot) + '" alt="The screenshot to send">' +
-          '<span class="br-row-main">Screenshot</span><button type="button" class="br-link br-danger" data-act="unshot">Remove</button></li>'
+          '<span class="br-row-main">Screenshot</span><button type="button" class="fc-btn br-danger" data-act="unshot">Remove</button></li>'
         : '<li><label class="tpick-row br-action">' + '<span class="br-glyph">' + PHOTO_ICON + "</span>Add Screenshot" +
           '<input type="file" accept="image/*" class="visually-hidden br-file"></label></li>') +
       "</ul>" +

@@ -50,7 +50,7 @@ window.RaumeStudy.iconPicker = (function () {
         '<div class="icon-picker-body"></div>' +
         '<div class="icon-picker-foot">' +
           '<label class="icon-picker-upload"><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="icon-picker-file" hidden><span>Upload image…</span></label>' +
-          '<button type="button" class="icon-picker-remove" data-remove>Reset icon</button>' +
+          '<button type="button" class="fc-btn icon-picker-remove" data-remove>Reset icon</button>' +
         "</div>" +
       "</div>";
     document.body.appendChild(host);
