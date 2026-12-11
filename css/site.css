@@ -2150,19 +2150,10 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rn-jp, .rn-fj { word-break: keep-all; overflow-wrap: anywhere; }
 .rn-jp { font-family: var(--font-jp); font-size: var(--fs-jp); line-height: 1.75; font-weight: 400; }
 /* As in the reference tables: tap the Japanese for its romaji (a caption
-   under it; tap again or another word to close), and the speaker beside it
-   plays it (notes.js showLesson adds the reference tables' speaker button). */
-/* As in the reference tables (.jp-line): the speaker sits at the trailing
-   edge of the Japanese's first line, so speakers line up down a list and
-   one never ends up alone on a wrapped line. */
-.rn-jl { display: flex; align-items: baseline; gap: 8px; width: 100%; box-sizing: border-box; }
-.rn-jl .rn-jp { flex: 0 1 auto; min-width: 0; }
-.rn .rn-jl .jp-speak-btn { flex: none; position: relative; margin-left: auto; }
-.rn-jl .jp-speak-btn::after { content: ""; position: absolute; inset: -13px -10px; }
-.rn-st .rn-jp:has(+ .rn-ro:not(:empty)), .rn-jl:has(+ .rn-ro:not(:empty)) .rn-jp { cursor: pointer; }
+   under it; tap again or another word to close). */
+.rn-st .rn-jp:has(+ .rn-ro:not(:empty)) { cursor: pointer; }
 .rn-st .rn-jp { border-radius: var(--radius-chip); transition: background-color var(--dur-fade); }
 .rn-st .rn-jp:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
-.rn-st .rn-jp.rn-speaking { background: var(--rn-soft); }
 .rn-ro { font-size: var(--fs-romaji); color: var(--romaji, var(--muted)); font-style: italic; line-height: 1.3; }
 .rn-st .rn-ro { display: none; }
 .rn-st.rn-ro-on .rn-ro:not(:empty) { display: block; }
@@ -2411,10 +2402,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw table.rw-je td:first-child { font-size: var(--fs-jp); }
 .rw table.rw-je td + td { font-size: var(--fs-english); color: var(--muted); }
 .rw .rw-gl { font-size: var(--fs-english); color: var(--muted); }
-/* A word list's speaker keeps one trailing column, never wrapping onto
-   a line of its own after a long sentence. */
-.rw-read table.rw-je td:first-child { position: relative; padding-right: 34px; }
-.rw-read table.rw-je td:first-child > .rw-say { position: absolute; top: 9px; right: 0; margin: 0; }
 @media (max-width: 640px) {
   .rw table.rw-je, .rw table.rw-je tbody, .rw table.rw-je tr, .rw table.rw-je td { display: block; }
   .rw table.rw-je thead { display: none; }
@@ -2423,7 +2410,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rw table.rw-je tbody tr:last-child { border-bottom: 0; }
   .rw table.rw-je td { min-width: 0; padding: 0; border: 0; }
   .rw table.rw-je td + td { margin-top: 2px; }
-  .rw-read table.rw-je td:first-child > .rw-say { top: 0; }
   .rw table.rw-stack, .rw table.rw-stack tbody, .rw table.rw-stack tr, .rw table.rw-stack td { display: block; }
   .rw table.rw-stack thead { display: none; }
   .rw table.rw-stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -2433,7 +2419,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rw table.rw-stack td + td { margin-top: 8px; }
   .rw table.rw-stack td[data-h]::before { content: attr(data-h); display: block; font-size: var(--fs-micro); color: var(--muted); line-height: 1.4; }
 }
-.rw-read td .rw-say, .rw-read th .rw-say { margin-left: 4px; }
 /* Writing: the ⋯ sits over the table's top corner while the caret is in
    it, its menu a ⋯ menu's list of 44px rows. */
 .rw-edit .rw-tbl { padding-top: 2px; }
@@ -2476,7 +2461,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 :is(.rw, .rw-format) [data-c="purple"] { --tile: var(--tile-purple); }
 :is(.rw, .rw-format) [data-c="clay"] { --tile: var(--tile-clay); }
 .rw-read ruby rt { font-size: 10px; color: var(--furigana); font-weight: 400; }
-.rw-read .rw-say { margin-left: 6px; }
 .rw-empty { color: var(--faint); }
 
 /* The full-screen picture: black, Done top right, tap anywhere to close. */
@@ -2594,7 +2578,6 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .rn-editing [contenteditable]:focus { background: var(--rn-soft); box-shadow: inset 0 -2px 0 var(--rn); }
 .rn-editing .rn-st .rn-ro:not(:empty) { display: block; }
-.rn-editing .jp-speak-btn { visibility: hidden; }
 .rn-editing .rn-st .rn-jp, .rn-editing .rn-st .rn-ro, .rn-editing .rn-en { filter: none !important; opacity: 1 !important; }
 .rn-editing :is(.rn-lrow, .rn-tile, .rn-r) { position: relative; padding-right: 36px; }
 .rn-del {
@@ -2670,7 +2653,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 @media print {
   .page-notes .notes-nav, .page-notes .notes-findbar, .page-notes .notes-filter-empty,
   .page-notes .notes-flash, .page-notes .notes-loading,
-  .rn .rn-chev, .rn .rn-fold-n, .rw .rw-say { display: none !important; }
+  .rn .rn-chev, .rn .rn-fold-n { display: none !important; }
   .notes-titlebar { position: static !important; padding: 0 !important; margin: 0 0 2px !important; background: none !important; }
   .notes-titlebar h1 { font-size: var(--fs-page-title); }
   .notes-reader-date { margin: 0 0 14px; }

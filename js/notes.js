@@ -349,7 +349,7 @@ window.RaumeStudy.notes = (function () {
     var top = main.querySelector(".top");
     if (top) {
       top.className = "rn-top";
-      top.querySelectorAll(".howto").forEach(function (el) { el.remove(); }); // the speaker glyphs say it now
+      top.querySelectorAll(".howto").forEach(function (el) { el.remove(); }); // Help says it
       var eb = top.querySelector(".eyebrow"); if (eb) eb.className = "rn-eyebrow";
       var desc = top.querySelector(".desc"); if (desc) desc.className = "rn-desc";
     }
@@ -590,7 +590,7 @@ window.RaumeStudy.notes = (function () {
     if (el.classList.contains("rn-jp")) return body.classList.contains("rn-quiz") && !!st && st.classList.contains("rn-ans");
     return false;
   }
-  // The speaker plays its line; a covered item uncovers on a tap; tapping
+  // A covered item uncovers on a tap; tapping
   // the Japanese opens its romaji under it, as in the reference tables --
   // one at a time, closed by tapping it again or anywhere else.
   var romajiOpen = null;
@@ -612,10 +612,6 @@ window.RaumeStudy.notes = (function () {
       if (del) del.parentElement.classList.add("rn-deleted");
       return;
     }
-    var btn = e.target.closest(".rn-jl .jp-speak-btn");
-    // Stopped here: the reference tables' document-wide speaker handler
-    // would otherwise also fire for this shared class, with no text.
-    if (btn) { e.stopPropagation(); speak(btn.parentNode.querySelector(".rn-jp")); return; }
     var st = e.target.closest(".rn-st");
     if (st && !st.classList.contains("rn-shown")) {
       var covered = Array.prototype.some.call(st.querySelectorAll(".rn-jp, .rn-en"), hidden);
@@ -624,35 +620,11 @@ window.RaumeStudy.notes = (function () {
     var jp = e.target.closest(".rn-st .rn-jp");
     setRomaji(jp && jp.hasAttribute("aria-expanded") ? st : null);
   }
-  // What a Japanese line says: each kanji as its furigana reading, as the
-  // reference tables' speakers do -- a voice reading the bare kanji can
-  // pick the wrong reading (上 alone as "jō").
-  function spokenText(el) {
-    var clone = el.cloneNode(true);
-    clone.querySelectorAll("ruby").forEach(function (ruby) {
-      var reading = Array.prototype.map.call(ruby.querySelectorAll("rt"), function (rt) { return rt.textContent; }).join("");
-      if (!reading) { ruby.querySelectorAll("rp").forEach(function (n) { n.remove(); }); reading = ruby.textContent; }
-      ruby.replaceWith(document.createTextNode(reading));
-    });
-    // A pair's arrow or slash (あかるい ↔ くらい) is a pause, not a word --
-    // the voice otherwise reads the symbol's name between the two.
-    return clone.textContent.replace(/[●Ｘ]/g, "")
-      .replace(/\s*[↔⇔→←⇒⟷⟶/／・|]+\s*/g, "、")
-      .replace(/\s+/g, " ").replace(/^、+|、+$/g, "").trim();
-  }
-  // What it shows: the line without its furigana.
+  // What a line shows, without its furigana.
   function shownText(el) {
     var clone = el.cloneNode(true);
     clone.querySelectorAll("rt, rp").forEach(function (n) { n.remove(); });
     return clone.textContent.replace(/\s+/g, " ").trim();
-  }
-  function speak(el) {
-    var text = spokenText(el);
-    if (!text || text === "—" || !shared.speech) return;
-    hostEl.querySelectorAll(".rn-speaking").forEach(function (n) { n.classList.remove("rn-speaking"); });
-    el.classList.add("rn-speaking");
-    setTimeout(function () { el.classList.remove("rn-speaking"); }, 1200);
-    shared.speech.speak(text);
   }
   // Editing a lesson note changes its own HTML: every piece of text I can
   // edit, and every row I can delete, is numbered (data-eid) in the parsed
@@ -669,21 +641,15 @@ window.RaumeStudy.notes = (function () {
     var body = document.createElement("div");
     body.className = "rn";
     Array.prototype.slice.call(root.childNodes).forEach(function (n) { body.appendChild(document.importNode(n, true)); });
-    // Each Japanese line gets the reference tables' speaker beside it, and
-    // opens its romaji on a tap when it has one.
+    // Each Japanese line opens its romaji on a tap when it has one.
     romajiOpen = null;
     body.querySelectorAll(".rn-st .rn-jp").forEach(function (jp) {
       jp.setAttribute("lang", "ja");
       // No Japanese (a form that doesn't exist, its English saying so):
-      // nothing to play, so no speaker and no empty line.
+      // no empty line.
       var said = shownText(jp);
       if (!said || /^[—–-]+$/.test(said)) { jp.closest(".rn-st").classList.add("rn-st-none"); jp.remove(); return; }
-      var line = document.createElement("div");
-      line.className = "rn-jl";
-      jp.parentNode.insertBefore(line, jp);
-      line.appendChild(jp);
-      line.insertAdjacentHTML("beforeend", '<button type="button" class="jp-speak-btn" aria-label="' + esc("Play " + shownText(jp)) + '">' + SPEAKER_ICON + "</button>");
-      var ro = line.nextElementSibling;
+      var ro = jp.nextElementSibling;
       if (ro && ro.classList.contains("rn-ro") && ro.textContent.trim()) {
         jp.setAttribute("role", "button");
         jp.setAttribute("tabindex", "0");
@@ -979,7 +945,7 @@ window.RaumeStudy.notes = (function () {
     var c = el.cloneNode(true);
     c.querySelectorAll(".rn-pair").forEach(function (p) { p.replaceWith(document.createTextNode(p.textContent)); });
     c.querySelectorAll("[contenteditable], [data-eid]").forEach(function (n) { n.removeAttribute("contenteditable"); n.removeAttribute("data-eid"); });
-    c.querySelectorAll(".rn-del, .jp-speak-btn").forEach(function (n) { n.remove(); });
+    c.querySelectorAll(".rn-del").forEach(function (n) { n.remove(); });
     c.querySelectorAll(".rn-exs").forEach(function (g) { g.replaceWith.apply(g, Array.prototype.slice.call(g.childNodes)); });
     return c.innerHTML.replace(/<br\s*\/?>/gi, " ").replace(/\u00a0/g, " ");
   }

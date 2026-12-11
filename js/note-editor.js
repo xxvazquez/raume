@@ -15,8 +15,7 @@
 // the CSP forbids it), and both saving and reading pass it through one
 // allowlist (clean), so a pasted or older file can never bring in more.
 // Reading it adds what the typed text can't carry: furigana on words
-// raume knows (the Journal's word map) and a speaker on each block with
-// Japanese in it.
+// raume knows (the Journal's word map).
 window.RaumeStudy = window.RaumeStudy || {};
 window.RaumeStudy.noteEditor = (function () {
   "use strict";
@@ -213,7 +212,6 @@ window.RaumeStudy.noteEditor = (function () {
   // ---------------------------------------------------------------------
   var KANA_KANJI = /[ぁ-ゖ㐀-鿿豈-﫿々〆ヶ]/;
   var JAPANESE = /[぀-ヿ㐀-鿿豈-﫿々〆ヶ]/;
-  var SPEAKER_ICON = '<svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   // Furigana over the kanji of words raume knows, set in the text nodes of
   // `el` (not inside code). A kanji nobody gave a reading to stays bare.
   function addFurigana(el) {
@@ -321,19 +319,6 @@ window.RaumeStudy.noteEditor = (function () {
     sectionCards(body);
     addFurigana(body);
     body.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
-    // One speaker per line of Japanese, at its end -- not on headings or a
-    // table's header, which name what's under them.
-    body.querySelectorAll("p, li, blockquote > p, .rw-tg-h, td").forEach(function (b) {
-      if (b.closest("pre") || b.querySelector("p, li") || !JAPANESE.test(b.textContent)) return;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "jp-speak-btn rw-say";
-      btn.setAttribute("aria-label", "Play audio");
-      btn.innerHTML = SPEAKER_ICON;
-      // After the Japanese, not after its English gloss.
-      var gl = b.querySelector(":scope > .rw-gl");
-      if (gl) gl.previousSibling.before(btn); else b.appendChild(btn);
-    });
     body.querySelectorAll("figure.rw-img img").forEach(function (img) {
       var b = document.createElement("button");
       b.type = "button";
@@ -344,7 +329,6 @@ window.RaumeStudy.noteEditor = (function () {
     });
     body.addEventListener("click", function (e) {
       var t = e.target, el;
-      if ((el = t.closest(".rw-say"))) { say(el.parentElement); return; }
       if ((el = t.closest(".rw-img-open"))) { viewImage(el.querySelector("img")); return; }
       if ((el = t.closest(".rw-tg-h"))) { el.parentElement.classList.toggle("rw-open"); el.setAttribute("aria-expanded", String(el.parentElement.classList.contains("rw-open"))); return; }
       if ((el = t.closest(".rw-todo > li")) && e.offsetX < 30 && opts.onTick) {
@@ -357,12 +341,12 @@ window.RaumeStudy.noteEditor = (function () {
     return body;
   }
   // The note's own markup back out of what's drawn (reading or editing):
-  // furigana, speakers and the editor's helpers left behind.
+  // furigana and the editor's helpers left behind.
   function serialize(root) {
     var c = root.cloneNode(true);
     c.querySelectorAll("rt").forEach(function (n) { n.remove(); });
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
-    c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
+    c.querySelectorAll(".rw-empty").forEach(function (n) { n.remove(); });
     c.querySelectorAll(".rw-img-open, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
     c.querySelectorAll(".rw-open, .rw-img-on, .rw-hr-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on", "rw-hr-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
@@ -370,16 +354,6 @@ window.RaumeStudy.noteEditor = (function () {
     fixTables(c);
     c.normalize();
     return c.innerHTML;
-  }
-  function say(block) {
-    var c = block.cloneNode(true);
-    c.querySelectorAll("ruby").forEach(function (r) {
-      var rt = r.querySelector("rt");
-      r.replaceWith(document.createTextNode(rt ? rt.textContent : r.textContent));
-    });
-    c.querySelectorAll(".rw-say").forEach(function (n) { n.remove(); });
-    var text = Array.prototype.filter.call(c.textContent, function (ch) { return JAPANESE.test(ch) || /[、。！？ー〜]/.test(ch); }).join("");
-    if (text && shared.speech) shared.speech.speak(text);
   }
   function viewImage(img) {
     var s = shared.openSheet({ className: "rw-viewer", html: '<button type="button" class="done-btn rw-viewer-done">Done</button>' });

@@ -3267,12 +3267,12 @@ async function main() {
     host.appendChild(spot);
     const ticks = [];
     const rd = ne.showWritten(file, spot, { onTick: b => ticks.push(b) });
-    check("reading it: furigana on words raume knows, a speaker on each block with Japanese, toggles closed", !!rd.querySelector("ruby rt")
-      && rd.querySelectorAll(".rw-say").length === 2 && !rd.querySelector(".rw-tg.rw-open") && !host.querySelector("[style]") && !window.__ran);
+    check("reading it: furigana on words raume knows, no speakers, toggles closed", !!rd.querySelector("ruby rt")
+      && !rd.querySelector(".jp-speak-btn") && !rd.querySelector(".rw-tg.rw-open") && !host.querySelector("[style]") && !window.__ran);
     rd.querySelector(".rw-tg-h").click();
     check("...a toggle opens on a tap", !!rd.querySelector(".rw-tg.rw-open"));
     const out = ne.__testHooks.serialize(rd);
-    check("...and saves back as written: no furigana, speakers or open state", !/<rt|<ruby|rw-say|rw-open/.test(out) && /今日は高い/.test(out));
+    check("...and saves back as written: no furigana or open state", !/<rt|<ruby|rw-open/.test(out) && /今日は高い/.test(out));
     rd.remove();
     const box = document.createElement("div");
     host.appendChild(box);
@@ -3295,9 +3295,8 @@ async function main() {
     const tspot = document.createElement("p");
     host.appendChild(tspot);
     const trd = ne.showWritten(tfile, tspot);
-    check("...read in a sideways-scrolling holder, with furigana, and no speaker on the header row", !!trd.querySelector(".rw-tbl > table th ruby rt")
-      && trd.querySelectorAll("th .rw-say, td .rw-say").length === 0);
-    check("...and saved without its holder", !/rw-tbl|rw-say/.test(ne.__testHooks.serialize(trd)) && /<table><thead>/.test(ne.__testHooks.serialize(trd)));
+    check("...read in a sideways-scrolling holder, with furigana", !!trd.querySelector(".rw-tbl > table th ruby rt"));
+    check("...and saved without its holder", !/rw-tbl/.test(ne.__testHooks.serialize(trd)) && /<table><thead>/.test(ne.__testHooks.serialize(trd)));
     // A lesson note converted to a written one (⋯ › Convert to Written Note).
     const lesson = '<!doctype html><html><head><meta name="raume-note" content="lesson"></head><body><article class="rn">' +
       '<header class="rn-top"><p class="rn-eyebrow">Thu 26 Nov 2026</p><h1>に or で</h1><p class="rn-desc">Where things happen.</p></header>' +
@@ -3466,15 +3465,7 @@ async function main() {
       && !window.__ran && /link text/.test(rn.textContent));
     check("...keeping its classes, tile hue and simple drawings with their own colours, but no paint that points anywhere", !!rn && !!rn.querySelector('.rn-sec[data-tile="blue"]') && !!rn.querySelector('svg circle.pk-dot[cx][fill="#d0584e"][stroke-width]')
       && !rn.querySelector("svg path[stroke]"));
-    check("each Japanese line has the tables' speaker beside it, labelled with what it plays", !!rn
-      && /^Play /.test(rn.querySelector(".rn-jl .jp-speak-btn").getAttribute("aria-label")) && !rn.querySelector(".rn-jp[aria-label]"));
-    check("...saying each kanji by its furigana, labelled without it", (() => {
-      const btn = rn && rn.querySelector(".rn-jl .jp-speak-btn"), speech = window.RaumeStudy.shared.speech, orig = speech.speak;
-      let said = null;
-      speech.speak = t => { said = t; };
-      try { btn.click(); } finally { speech.speak = orig; }
-      return said === "まちです" && btn.getAttribute("aria-label") === "Play 町です";
-    })());
+    check("a note has no speakers", !!rn && !!rn.querySelector(".rn-jp") && !rn.querySelector(".jp-speak-btn"));
     check("a note's own words stay plain, none underlined or tappable", !!rn && !rn.querySelector(".nw"));
     check("a Journal question's words that raume has are underlined -- across its spaces -- but never a particle, a clock time or a name's first kana", (() => {
       const box = document.createElement("p");

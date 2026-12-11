@@ -843,7 +843,7 @@ js/
   journal.js            Notes › Journal: my day in Japanese (today's questions,
                         my sentences saved as written; localStorage + journal_entries)
   note-editor.js        Notes › Write a note: the editor (blocks, bar, "/" menu, pictures)
-                        and reading a written note (allowlist, furigana, speakers)
+                        and reading a written note (allowlist, furigana)
   notes.js              the Notes page: the reader's class notes (Supabase + IndexedDB),
                         lesson notes drawn natively, any other HTML in the sealed frame
   bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),

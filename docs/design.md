@@ -1424,8 +1424,8 @@ and Help.
   text 15px; headings in three steps -- `--fs-page-title` with a hairline
   under it, `--fs-section-title` (a part's name), `--fs-subhead` -- all
   600 in ink. A Japanese -> English table reads as a word list: Japanese
-  at `--fs-jp`, English `--fs-english` grey, the speaker in a fixed
-  trailing column; on a phone its rows stack (English under the
+  at `--fs-jp`, English `--fs-english` grey; notes
+  carry no speakers; on a phone its rows stack (English under the
   Japanese, no header), and so does a table with sentences on both sides,
   each half under its header's name on the first row. A cell's English
   line under its Japanese is grey too (`.rw-gl`);
@@ -1544,11 +1544,9 @@ and Help.
   pairs (Polite | Casual, Word | Not, Wrong | Right) stay side by side
   with their header on a phone too, as a table would, instead of
   stacking into one tall column; only sentence lists stack. A form
-  that doesn't exist (no Japanese, or a bare dash) gets no speaker: just
-  its English, grey italic, saying so. Every speaker sits at the trailing
-  edge of its Japanese's first line, as in the reference tables, so they
-  line up down a list and never end up alone on a wrapped line (in a word
-  list the English keeps a fixed 40% so the speakers align there too).
+  that doesn't exist (no Japanese, or a bare dash) shows just
+  its English, grey italic, saying so. In a word list the English keeps a
+  fixed 40%, so it lines up down the list.
   English is one size everywhere in a note (12.5px on a phone). One folding rule: whatever has a
   heading of its own inside a section (a word list, a page of practice, a
   dialogue) folds under it — a 15px semibold heading with a grey count and
@@ -1574,15 +1572,14 @@ and Help.
   romaji (shown), English, tip text, the topic — becomes a plain-text field
   marked by a soft underline in the section's hue (a soft fill while
   focused; Return leaves the line); each row gets a red ⊖ at its trailing
-  edge that removes it; speakers, Quiz covers and folding step aside. Done
+  edge that removes it; Quiz covers and folding step aside. Done
   writes the changes back into the note's own HTML (each editable element
   numbered before drawing) and saves it. A note's search
   rounded rectangle (the reference search's) drops in under the bar from the glyph,
   with Done beside it; the list's sits above the list; searching leaves only matching rows, opening
   what they're in. Every
   Japanese item is Japanese with furigana (particles semibold lavender,
-  `.particle`, as everywhere in raume) and the reference tables' speaker
-  button, then English, in the tables' own type — `--font-jp` at `--fs-jp`
+  `.particle`, as everywhere in raume), then English, in the tables' own type — `--font-jp` at `--fs-jp`
   (16px; 15px on a phone), `--fs-english` (12.5px on a phone); as in the
   tables, tapping the Japanese opens its romaji (italic, `--romaji`) as a
   caption under it, one at a time. Colour is only the section's tile hue
