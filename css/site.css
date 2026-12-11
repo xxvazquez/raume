@@ -3507,6 +3507,10 @@ body[data-jlpt-filter]:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:h
 }
 
 [lang="ja"] { font-family: var(--font-jp); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* Marked Japanese as a whole but half English -- a note as I read it, the
+   word panel's notes, a kanji's note: --font-ui keeps the English in Inter
+   and draws the Japanese in the tables' own face. */
+:is(.rw, .notes-row-sub, .ios-confirm-msg p, .wp-line, .wp-particles, .wp-forms, .ks-note)[lang="ja"] { font-family: var(--font-ui); }
 
 /* Japanese: the primary column. The eye finds it first because it is the
    darkest text on the row (--ink) and one size up -- not because it is bold.

@@ -107,7 +107,8 @@ and fixed glyphs keep their size, as iOS's do.
   `--font-ui` names the same faces right after Inter, so Japanese typed in a
   field or sitting in an interface line matches the tables. Never
   `-apple-system` between them: its Japanese is narrower on iPhone and lighter
-  on a Mac.
+  on a Mac. Text that mixes the two (a note as I read it, the word panel's
+  notes) uses `--font-ui` too, so its English stays in Inter.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
   genuinely active or labelled state, 600 for titles, the selected
