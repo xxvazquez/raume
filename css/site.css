@@ -1205,6 +1205,10 @@ body.selftest-mode .selftest-hint { display: block; }
    Practice, Customize, Help), so switching tabs never moves the content's
    edges. */
 :root { --column-w: 760px; }
+/* #vocabulary is also the section's address: opening or reloading there, the
+   browser scrolls to this list and hid the title and half the search bar.
+   The margin takes it past the top, so the page opens at its start. */
+#vocabulary { scroll-margin-top: 100vh; }
 .page-vocab { --reading-w: var(--column-w); }
 .table-index,
 .page-vocab .vocab-toolbar,
@@ -5291,8 +5295,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   .compact-title {
     position: fixed; top: 0; left: 0; right: 0; z-index: 46;
     height: var(--compact-h); padding: env(safe-area-inset-top, 0px) 64px 0;
-    display: flex; align-items: center; justify-content: center;
-    font: 600 var(--fs-subhead)/1.2 var(--font-ui);
+    display: block; text-align: center; /* not flex: its text would never end in … */
+    font: 600 var(--fs-subhead)/44px var(--font-ui);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
     background: transparent; color: transparent;
