@@ -1358,7 +1358,8 @@ and Help.
   line (with its note) and the row icons centre on the same line. The romaji
   caption sits *below* that line and grows the row downward without moving
   it. When the English wraps, the Japanese cell (ring, word, speaker) and the
-  ⓘ centre on the whole meaning, as an iOS row does. Checked by measuring every row
+  ⓘ centre on the whole meaning, as an iOS row does; a search result's "also
+  in" line is a note, not meaning, so its row stays on the first line. Checked by measuring every row
   (speaker, word and English first-line centres within 0.5px) at 375 /
   760 / 1200px, romaji shown and not.
 - **The Customise page** is iOS Settings: one white card of three › rows

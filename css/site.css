@@ -5544,8 +5544,10 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 .meaning-note { display: inline-block; max-width: 100%; color: var(--note-ink); font-size: var(--fs-small); letter-spacing: .005em; }
 /* Search only: the tables of mine a result's word is also in (their own
    rows are left out of the results). A line of its own under the meaning,
-   the row icons staying on the first line. */
+   not part of it, so the word and the row icons stay on the first line. */
 .meaning-cell.has-also { flex-wrap: wrap; }
+.vocab:not(.vocab-sentences) tr:has(.has-also) > td.jp { vertical-align: top; }
+.vocab:not(.vocab-sentences) .has-also > .row-actions { align-self: flex-start; }
 .meaning-cell.has-also .meaning-text { flex-basis: 0; }
 .search-also { flex: 0 0 100%; order: 9; color: var(--muted); font-size: var(--fs-small); letter-spacing: .005em; }
 body:not(.is-searching) .search-also { display: none; }
