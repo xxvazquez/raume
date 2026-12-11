@@ -8,5 +8,9 @@ docs/design/IOS_DESIGN_AUDIT.md
 # My own class files and notes -- private, never committed.
 private-notes/
 
+# Dated screenshots of the app, to compare over time -- some show my own
+# notes, so they stay on this machine.
+snapshots/
+
 # Retired illustrations (drawings, mascots), kept on this machine only.
 private-illustrations/
