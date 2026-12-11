@@ -1873,12 +1873,15 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   lavender tint, deep `--accent-strong` for the first column) with its own
   `.fc-due-*` classes, and pairs beside it; Card progress spans the full width
   above the pair. Nothing due → a single line instead of seven flat baselines;
-- **Missed today** rows are hairline-separated with an apricot "N× today" badge —
-  the badge alone carries the attention tone.
-- **Leeches** (`.fc-leech-card`, only when there is one) is a full-width card of
-  hairline-separated rows — word, gloss and a muted "Forgotten N× · direction"
-  line on the left, tinted **Hide** / **Keep** buttons on the right (under the
-  word on a phone).
+- **A word on one line** (`.fc-word-line`, `vocab-index.js` `wordLineHtml`): the
+  one row of Missed today, Leeches and the Stats' Tricky words. The word (a verb's
+  dictionary form) at `--fs-jp` with 10px furigana, its romaji · meaning from 42%
+  (48%, no romaji, on a phone) and an apricot "N×", all centred on one line, with
+  the furigana's room over it so the pair sits in the middle of the row. A
+  sentence stacks, its meaning under it.
+- **Leeches** (`.fc-leech-card`, only when there is one) are the same rows with a
+  chevron: a tap opens an action sheet with the direction, **Keep** and **Hide**,
+  never buttons in the row.
 - **Words to review** is the standard vocabulary table in its own card
   (`#fcWordsToReview:has(> .table-section)`), with the segmented column toggle in
   its header.
@@ -2312,8 +2315,7 @@ three big figures (the style's measure — best per pair / word, or accuracy —
 played, day streak) split by hairlines; then grey-headed white cards of
 44px rows (Overview; Personal bests, each row a disclosure with a trailing
 chevron that turns, a quiet "N games" under the setup, its history opening
-inline; Tricky words in a word list's voice — Japanese with small romaji
-beside it, English under, "3×" right — with Practise these as the card's
+inline; Tricky words as the Dashboard's one-line word rows — with Practise these as the card's
 last row in tint text, iOS Settings' action row), and Reset as a lone
 apricot-text row in its own card at the foot. Reset asks first with an iOS
 **action sheet** (`.ios-confirm`, `confirmSheet`): up from the bottom on a

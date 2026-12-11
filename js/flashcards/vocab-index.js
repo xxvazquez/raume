@@ -838,7 +838,23 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return rawRowById[vocabId] || null;
   }
 
+  // A word on one line of a short list (Missed today, Leeches, the Stats'
+  // Tricky words): the word, its meaning from a shared column, how many times
+  // it was missed. A verb shows its dictionary form only, as on the wrap-up's
+  // tiles; one too long for its column (a sentence) stacks, as the sentence
+  // tables do.
+  function wordLineHtml(entry, count) {
+    var sh = window.RaumeStudy.shared;
+    var first = function (s) { return String(s || "").split(" / ")[0]; };
+    var jp = String(entry.jpInlineHtml || sh.escapeHtml(entry.jpReading || entry.jpPlain)).split('<span class="fc-jp-slash">')[0];
+    return '<span class="fc-word-line-jp' + (first(entry.jpPlain).length > 8 ? " fc-word-line-long" : "") + '" lang="ja">' + jp + "</span>" +
+      '<span class="fc-word-line-en">' +
+      (entry.romajiDisplay ? '<span class="fc-word-line-ro">' + sh.escapeHtml(first(entry.romajiDisplay)) + " · </span>" : "") +
+      sh.englishHtml(entry.englishFull || entry.englishDisplay) + "</span>" +
+      '<span class="fc-word-line-n">' + count + "×</span>";
+  }
   return {
+    wordLineHtml: wordLineHtml,
     formsFor: formsFor, getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
     isKanaTarget: isKanaTarget, typedKana: typedKana,

@@ -200,14 +200,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       return group("Tricky words", '<p class="fc-st-note">Words I miss in two or more games collect here — across every puzzle and game.</p>');
     }
     var rows = list.map(function (t) {
-      var e = index[t.id];
-      // Kanji with their furigana, as everywhere.
-      var jp = e.jpInlineHtml || esc(String(e.jpReading || "").replace(/^〜/, ""));
-      var romaji = String(e.romajiDisplay || "").split(" / ")[0];
-      return '<div class="set-row fc-st-word"><span class="fc-st-word-main"><span class="fc-st-jp" lang="ja">' + jp + "</span>" +
-        (romaji ? '<span class="fc-st-ro">' + esc(romaji) + "</span>" : "") +
-        '<span class="fc-st-en">' + window.RaumeStudy.shared.englishHtml(String(e.englishDisplay || "").split(" / ")[0]) + "</span></span>" +
-        '<span class="set-value">' + t.count + "×</span></div>";
+      return '<div class="set-row fc-word-line">' + S.vocabIndex.wordLineHtml(index[t.id], t.count) + "</div>";
     }).join("");
     // The action is the card's last row, tint text -- iOS Settings' way.
     return group("Tricky words", rows +

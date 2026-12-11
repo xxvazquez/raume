@@ -1012,7 +1012,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
 
   // Leeches -- words that keep lapsing (see scheduling.leechWords). Shown only
   // when there are any, so a healthy deck never sees an empty card. Two
-  // outcomes per word: Hide (the row's Hide row -- out of the table and my
+  // outcomes per word, behind its row: Hide (the row's Hide row -- out of the table and my
   // flashcards, progress kept, Show all brings it back) or Keep (stop
   // flagging it for now).
   var LEECH_SHOWN = 5;
@@ -1026,26 +1026,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<div class="fc-viz-card fc-viz-wide fc-leech-card">' + vizTitle("Leeches").replace("</h3>",
         '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcLeechNote" aria-label="About Leeches">' + INFO_GLYPH + "</button></h3>") +
       '<p class="fc-note" id="fcLeechNote" hidden>Words that keep slipping. Hide takes one out of its table and study, progress kept, until Show all in the table brings it back; Keep leaves it in study and stops flagging it for now.</p>' +
-      '<ul class="fc-leech-list">' + rows.slice(0, LEECH_SHOWN).map(function (w) {
-        var e = idx[w.vocabId];
-        var what = e.englishFull;
-        return '<li class="fc-leech-row">' +
-          '<div class="fc-leech-word"><span class="fc-missed-jp" lang="ja">' + e.jpInlineHtml + "</span>" +
-          '<span class="fc-missed-gloss"><span class="fc-missed-ro">' + esc(e.romajiDisplay) + '</span><span class="fc-missed-sep"> · </span><span class="fc-missed-en">' + esc(what) + "</span></span>" +
-          '<span class="fc-leech-meta">Forgotten ' + w.lapses + "× · " + esc(DIRECTION_LABEL[w.direction] || w.direction) + "</span></div>" +
-          '<div class="fc-leech-actions">' +
-          '<button type="button" class="fc-btn" data-leech-hide="' + esc(w.vocabId) + '" aria-label="Hide ' + esc(what) + '">Hide</button>' +
-          '<button type="button" class="fc-btn" data-leech-keep="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" aria-label="Keep ' + esc(what) + ' in review">Keep</button>' +
-          "</div></li>";
+      '<ul class="fc-missed-list">' + rows.slice(0, LEECH_SHOWN).map(function (w) {
+        // Keep and Hide are behind the row, on an action sheet (the [data-leech] click).
+        return '<li><button type="button" class="fc-word-line" data-leech="' + esc(w.vocabId) + '" data-lapses="' + w.lapses + '" data-direction="' + esc(w.direction) + '" aria-haspopup="dialog">' +
+          vidx.wordLineHtml(idx[w.vocabId], w.lapses) + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button></li>";
       }).join("") + "</ul>" +
       (rows.length > LEECH_SHOWN ? '<p class="fc-note">+ ' + (rows.length - LEECH_SHOWN) + " more — deal with these and the next ones appear.</p>" : "") +
       "</div>";
   }
 
-  // "Missed today" -- a calm shortlist of words to revisit. One row per word:
-  // the Japanese pair (strongest), a single supporting "romaji · english" line,
-  // and a compact "N× today" badge. The whole row is the control (tap to
-  // practice that word now); no per-row buttons.
+  // "Missed today" -- a calm shortlist of words to revisit. One line per word:
+  // the Japanese, its meaning and a compact "N×" badge (the title says today).
+  // The whole row is the control (tap to practise that word now); no per-row
+  // buttons.
   function missedTodayHtml() {
     if (!reviewInsights) return '<p class="fc-note">Loading…</p>';
     var list = reviewInsights.recentMistakes;
@@ -1053,15 +1046,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<ul class="fc-missed-list">' + list.map(function (m) {
       var e = idx[m.vocabId];
       if (!e) return "";
-      return '<li><button type="button" class="fc-missed-row" data-review-vocab="' + esc(m.vocabId) + '" title="Practice this word now">' +
-        '<span class="fc-missed-jp" lang="ja">' + e.jpInlineHtml + "</span>" +
-        '<span class="fc-missed-gloss">' +
-        '<span class="fc-missed-ro">' + esc(e.romajiDisplay) + "</span>" +
-        '<span class="fc-missed-sep"> · </span>' +
-        '<span class="fc-missed-en">' + esc(e.englishFull) + "</span>" +
-        "</span>" +
-        '<span class="fc-missed-badge">' + m.count + "× today</span>" +
-        "</button></li>";
+      return '<li><button type="button" class="fc-word-line" data-review-vocab="' + esc(m.vocabId) + '" title="Practice this word now">' +
+        vidx.wordLineHtml(e, m.count) + "</button></li>";
     }).join("") + "</ul>";
   }
 
@@ -2343,28 +2329,35 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (document.hidden && session && !session.checked) session.timeVoid = true;
   });
 
-  // Leeches card: Hide a word (nothing deleted; the hidden-words list
-  // redraws Practice) or Keep it.
-  document.addEventListener("click", async function (event) {
-    var hide = event.target.closest && event.target.closest("[data-leech-hide]");
-    var keep = event.target.closest && event.target.closest("[data-leech-keep]");
-    if (!hide && !keep) return;
-    if (hide) {
-      var tc = window.RaumeStudy.tableCustom, leechId = hide.dataset.leechHide;
-      if (!tc) return;
-      tc.setWordsHidden([leechId], true);
-      window.RaumeStudy.shared.undoToast({
-        message: "Word hidden",
-        onUndo: function () { tc.setWordsHidden([leechId], false); }
-      });
-      return;
-    }
-    try {
-      await dataOps.keepLeech(keep.dataset.leechKeep, Number(keep.dataset.lapses) || 0);
-      rerender();
-    } catch (e) {
-      window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", e);
-    }
+  // A leech's row opens its two choices on an action sheet: Keep it in study,
+  // or Hide it (nothing deleted; the hidden-words list redraws Practice).
+  document.addEventListener("click", function (event) {
+    var row = event.target.closest && event.target.closest("[data-leech]");
+    if (!row) return;
+    var id = row.dataset.leech, lapses = Number(row.dataset.lapses) || 0, e = getVocabIndex()[id];
+    if (!e) return;
+    window.RaumeStudy.shared.confirmSheet({
+      title: String(e.jpPlain).split(" / ")[0] + " · " + e.englishFull,
+      message: "Forgotten " + lapses + "×, " + (DIRECTION_LABEL[row.dataset.direction] || row.dataset.direction) + ". Keep stops flagging it for now; Hide takes it out of study, progress kept.",
+      confirm: "Keep", safe: true,
+      onConfirm: async function () {
+        try {
+          await dataOps.keepLeech(id, lapses);
+          rerender();
+        } catch (err) {
+          window.RaumeStudy.shared.failNotice("Couldn’t update flashcards", err);
+        }
+      },
+      other: { confirm: "Hide", onConfirm: function () {
+        var tc = window.RaumeStudy.tableCustom;
+        if (!tc) return;
+        tc.setWordsHidden([id], true);
+        window.RaumeStudy.shared.undoToast({
+          message: "Word hidden",
+          onUndo: function () { tc.setWordsHidden([id], false); }
+        });
+      } }
+    });
   });
 
   // Practice a word straight from the Dashboard's "Missed today" list.

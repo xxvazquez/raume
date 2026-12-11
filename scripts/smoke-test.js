@@ -4550,12 +4550,16 @@ async function main() {
       fcNs.render();
       const flagged = sched.leechWords();
       check("a card at the threshold flags its word, with that card's count", flagged.length === 1 && flagged[0].vocabId === word.vocabId && flagged[0].lapses === sched.LEECH_LAPSES);
-      check("the Leeches card lists it with the count and offers Hide and Keep", (() => {
+      check("the Leeches card lists it with the count, and its row opens Keep and Hide on a sheet", (() => {
         const card = leechCard();
-        return !!card && /Forgotten 8×/.test(card.textContent)
-          && !!card.querySelector('[data-leech-hide="' + word.vocabId + '"]') && !!card.querySelector('[data-leech-keep="' + word.vocabId + '"]');
+        const row = card && card.querySelector('[data-leech="' + word.vocabId + '"]');
+        if (!row || row.querySelector(".fc-word-line-n").textContent !== "8×") return false;
+        row.click();
+        const sheet = document.querySelector(".ios-confirm-sheet");
+        return !!sheet && /Forgotten 8×/.test(sheet.textContent)
+          && document.getElementById("iosConfirmGo").textContent === "Keep" && document.getElementById("iosConfirmOther").textContent === "Hide";
       })());
-      document.querySelector("[data-leech-keep]").click();
+      document.getElementById("iosConfirmGo").click();
       await flush();
       check("Keep clears the flag but changes nothing about the word", sched.leechWords().length === 0 && !leechCard() && word.active === true && word.lapses === sched.LEECH_LAPSES);
       check("Keep is recorded in the cache itself (so it syncs to the account and is in a backup), at the word's lapse count", fcNs.store.getCache().leechKept[word.vocabId] === sched.LEECH_LAPSES);
@@ -4575,7 +4579,8 @@ async function main() {
       word.lapses = sched.LEECH_LAPSES + 4;
       check("...and is flagged again after another four", sched.leechWords().length === 1);
       fcNs.render();
-      document.querySelector("[data-leech-hide]").click();
+      document.querySelector("[data-leech]").click();
+      document.getElementById("iosConfirmOther").click();
       await flush();
       check("Hide takes the word out of study but keeps its cards and lapse history, and offers Undo", window.RaumeStudy.tableCustom.isWordHidden(word.vocabId)
         && wordCards().every(c => c.active === true) && word.lapses === sched.LEECH_LAPSES + 4
@@ -7647,7 +7652,7 @@ async function main() {
       && panel.querySelector(".fc-st-best-title").textContent === "Flashcards"
       && /^Japanese · \d+ words · \d+ games?$/.test(panel.querySelector(".fc-st-best .fc-st-count").textContent)
       && hist >= 1 && document.querySelector("#fcPanelStats .fc-st-best").getAttribute("aria-expanded") === "true"
-      && panel.querySelectorAll(".fc-st-word").length >= 1
+      && panel.querySelectorAll(".fc-word-line").length >= 1
       && document.querySelectorAll("#fcPanelStats [style]").length === 0;
   })());
   // Six missed words (not sentences), so Match's Tricky words offers Practise these.

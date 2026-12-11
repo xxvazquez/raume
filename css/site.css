@@ -6434,7 +6434,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-sb-tile ruby { ruby-position: over; }
-.fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
+.fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt, .fc-word-line-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sb-tile:active { transform: scale(.95); }
 .fc-sb-tile:disabled { opacity: .3; cursor: default; }
 .fc-sb-tile:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
@@ -7317,7 +7317,7 @@ button.fc-done-tile:active { opacity: .7; }
    the word to the left; it overhangs both sides equally, never widening
    the word (no gap in その後). Furigana at 10px, as on the games' word
    tiles. The panel's id outranks the shared rule's #customizePage. */
-#fcPanelDashboard .fc-done-jp .jpword ruby.rb { --rt-w: 10px; }
+#fcPanelDashboard .fc-done-jp .jpword ruby.rb, #flashcardsPage .fc-word-line-jp .jpword ruby.rb { --rt-w: 10px; }
 #fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 { margin: 0 min(0px, calc((var(--kb) * 1em - var(--rt) * var(--rt-w)) / 2)); }
 #fcPanelDashboard .fc-done-jp .jpword ruby.rb.rm-0 rt.furigana { width: auto; justify-self: center; }
 .fc-session-done .fc-cta-row { justify-content: center; margin-top: 22px; }
@@ -7780,38 +7780,47 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
    as an iOS row gives wrapped text (one line still sits at 44px). */
 .fc-done-news-row { padding-block: 8px; }
 
-/* "Missed today" -- a shortlist of words to revisit. Each row is one unit:
-   the Japanese pair (strongest), one "romaji · english" supporting line, and
-   a small "N× today" badge. The whole row is the tap target; the apricot
-   badge alone marks it as "worth a look". */
+/* A word on one line of a short list (vocab-index wordLineHtml): Missed
+   today, Leeches, and the Stats' Tricky words. The word, its meaning from a
+   shared column as a table has it, and an apricot count. Word, meaning and
+   count centre on one line; the 16px over it holds the furigana, so reading
+   and word together sit in the middle of the row. The whole row is the tap
+   target. */
 .fc-missed-list { margin: 0; padding: 0; list-style: none; }
-/* The three parts sit next to each other and hug their content (no flexible
-   middle column that would open a void before the badge); a long row just
-   wraps. */
-.fc-missed-row {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 14px;
-  appearance: none; border: 0; background: transparent;
-  border-top: 1px solid var(--row-line);
-  padding: 10px 0;
-  border-radius: 0;
-  text-align: left; cursor: pointer; color: var(--ink);
+.fc-word-line {
+  display: grid; grid-template-columns: 42% minmax(0, 1fr) auto auto; align-items: center; gap: 0;
+  width: 100%; min-height: var(--row-h); padding: 16px 0 8px; box-sizing: border-box;
+  text-align: left; color: var(--ink);
 }
-.fc-missed-list li:first-child .fc-missed-row { border-top: 0; }
-.fc-missed-row:focus-visible { background: var(--surface); }
-@media (hover: hover) { .fc-missed-row:hover { background: var(--surface); } }
-@media (hover: none) { .fc-missed-row:active { background: var(--surface); } }
-/* Japanese pair -- the anchor: full size, one line, plain/polite split by a
-   quiet slash. */
-.fc-missed-jp {
-  flex: 0 1 auto;
-  min-width: 0;
-  font-family: var(--font-jp);
-  font-size: var(--fs-nav);
-  color: var(--ink);
+button.fc-word-line { appearance: none; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.set-row.fc-word-line { padding-inline: var(--row-pad); cursor: default; }
+.fc-missed-list li + li { border-top: 1px solid var(--row-line); }
+.fc-word-line:focus-visible { background: var(--surface); }
+@media (hover: hover) { button.fc-word-line:hover { background: var(--surface); } }
+@media (hover: none) { button.fc-word-line:active { background: var(--surface); } }
+/* Every list's Japanese size, its furigana 10px as on today's words (above). */
+.fc-word-line-jp { min-width: 0; padding-right: 12px; font: 400 var(--fs-jp)/22px var(--font-jp); }
+#flashcardsPage .fc-word-line-jp:not(.fc-word-line-long) ruby.rb { padding-top: 0; }
+/* A sentence takes the line, its meaning under it. */
+.fc-word-line:has(.fc-word-line-long) { padding-block: 9px; }
+.fc-word-line-long { grid-column: 1 / 3; }
+.fc-word-line-long + .fc-word-line-en { grid-area: 2 / 1 / 3 / 3; margin-top: 4px; }
+.fc-word-line-long ~ .fc-word-line-n { grid-area: 1 / 3 / 3 / 4; }
+.fc-word-line-long ~ .list-chev { grid-area: 1 / 4 / 3 / 5; }
+/* Romaji (muted italic) · English (legible ink). */
+.fc-word-line-en { min-width: 0; font: 400 var(--fs-small)/1.4 var(--font-ui); }
+.fc-word-line-ro { color: var(--muted); font-style: italic; }
+/* The miss count -- the apricot attention tone. */
+.fc-word-line-n {
+  margin-left: 12px; padding: 2px 8px; border-radius: var(--radius-chip);
+  background: var(--warn-soft); color: var(--warn-strong);
+  font: 400 var(--fs-micro)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.fc-word-line .list-chev { margin-left: 8px; }
+/* A phone's line holds the word and its meaning; the furigana reads it. */
+@media (max-width: 560px) {
+  .fc-word-line { grid-template-columns: 48% minmax(0, 1fr) auto auto; }
+  .fc-word-line-ro { display: none; }
 }
 .fc-jp-slash { color: var(--faint); padding: 0 2px; }
 /* A verb pair's two forms (勉強する / 勉強します): each form wraps as a whole,
@@ -7821,43 +7830,6 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
    form's furigana. */
 .fc-jp-form { display: inline-block; white-space: nowrap; }
 .fc-review-card .fc-jp-form .jp-speak-btn { position: static; margin-top: 0; vertical-align: middle; }
-/* One supporting line: romaji (muted italic) · English (legible ink). */
-.fc-missed-gloss { flex: 0 1 auto; min-width: 0; font-size: var(--fs-small); line-height: 1.4; }
-.fc-missed-ro { color: var(--muted); font-style: italic; }
-.fc-missed-sep { color: var(--faint); }
-.fc-missed-en { color: var(--ink); }
-/* The miss count -- the apricot attention tone. */
-.fc-missed-badge {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  font-size: var(--fs-micro);
-  color: var(--warn-strong);
-  background: var(--warn-soft);
-  padding: 2px 8px;
-  border-radius: var(--radius-chip);
-}
-@media (max-width: 560px) {
-  /* Japanese pair + badge on the top line (badge pushed to the right edge),
-     the romaji · english gloss full-width beneath -- the JP pair still never
-     gets its own narrow column. `order` moves the gloss after the badge
-     without reordering the DOM. */
-  .fc-missed-row { gap: 4px 10px; }
-  .fc-missed-badge { margin-left: auto; }
-  .fc-missed-gloss { flex-basis: 100%; order: 1; }
-}
-
-/* Leeches: one row per word -- the word and its meta on the left, Hide / Keep
-   on the right (stacked under the word on a phone). Plain hairlines between
-   rows, no edge bar. */
-.fc-leech-list { margin: 8px 0 0; padding: 0; list-style: none; }
-.fc-leech-row {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-  padding: 12px 0; border-top: 1px solid var(--row-line);
-}
-.fc-leech-list li:first-child { border-top: 0; }
-.fc-leech-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; flex: 1 1 260px; }
-.fc-leech-meta { order: 2; flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
-.fc-leech-actions { display: flex; flex: 0 0 auto; gap: 8px; }
 
 /* Trends (Fitness): my last 90 days against my year. One 52px row per
    measure -- a round tile with the arrow (the measure's hue going up or
@@ -8677,12 +8649,6 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-st-count { color: var(--faint); font-size: var(--fs-micro); }
 .fc-st-history { list-style: none; margin: 0; padding: 0 16px 8px 28px; }
 .fc-st-history li { display: flex; justify-content: space-between; padding: 5px 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.fc-st-word { cursor: default; }
-.fc-st-word-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 8px 0; min-width: 0; }
-.fc-st-jp { font-size: var(--fs-jp); color: var(--ink); }
-.fc-st-ro { color: var(--muted); font-size: var(--fs-small); }
-.fc-st-en { flex: 1 1 100%; color: var(--muted); font-size: var(--fs-small); }
-.fc-st-word .set-value { font-variant-numeric: tabular-nums; }
 .fc-st-reset-card { margin-top: var(--list-gap); }
 .fc-st-reset { color: var(--wrong-strong); }
 .fc-st-best-title { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
