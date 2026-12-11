@@ -1555,21 +1555,21 @@ main.app:focus { outline: none; }
    values. :where() keeps them no stronger than :root, so Increase Contrast
    below still wins. */
 @media screen {
-  /* Washi -- cream paper: dusty blue, persimmon, moss, straw; right the blue, wrong the persimmon. */
+  /* Washi -- cream paper: dusty blue, persimmon, straw, moss; right the blue, wrong the persimmon. */
   :root:where([data-theme="light"][data-palette="washi"]), .pal-swatch[data-palette="washi"] {
     --ink: #473f32; --ink-2: #514839; --muted: #635a4b; --romaji: #685c4a; --faint: #72695a; --furigana: #6e5f47;
     --page-bg: #f7f2e9; --paper: #fffdf8; --line: #e5e0d9; --line-strong: #d3cbc0; --row-line: #d9d4cd; --card-line: #e2dcd3;
     --surface: #f2efeb; --field-fill: #f2efeb; --fc-state-new: #aea290;
     --sec-vocabulary: #7b98b2; --sec-vocabulary-soft: #dae5ee; --sec-vocabulary-strong: #45617a;
     --sec-kanji: #bd8669; --sec-kanji-soft: #f3ded4; --sec-kanji-strong: #844f33;
-    --sec-notes: #8b9b77; --sec-notes-soft: #e0e6d9; --sec-notes-strong: #556441;
-    --sec-flashcards: #ad9055; --sec-flashcards-soft: #ece2cf; --sec-flashcards-strong: #765918;
+    --sec-notes: #a99162; --sec-notes-soft: #ebe2d2; --sec-notes-strong: #715a2a;
+    --sec-flashcards: #839f6e; --sec-flashcards-soft: #dde7d6; --sec-flashcards-strong: #4e6738;
     --right: #6c97b6; --right-soft: #cce2f2; --right-strong: #315771;
-    --wrong: #e2936f; --wrong-soft: #f4d3c4; --wrong-strong: #884524;
-    --tile-green: #8e9a79; --tile-orange: #ba8764; --tile-blue: #7294b6; --tile-indigo: #768dba; --tile-purple: #818cbe;
+    --wrong: #e2936f; --wrong-soft: #f8d6c7; --wrong-strong: #884524;
+    --tile-green: #8c9a7a; --tile-orange: #ba8764; --tile-blue: #7294b6; --tile-indigo: #768dba; --tile-purple: #818cbe;
     --tile-teal: #6a9aa9; --tile-amber: #ac9059; --tile-clay: #d08f7b; --tile-slate: #8790a3;
   }
-  /* Sakura -- a faint blush: rose, wheat, sage, blossom pink; right wisteria, wrong apricot. */
+  /* Sakura -- a faint blush: rose, wheat, sage, blossom pink; right periwinkle, wrong peach. */
   :root:where([data-theme="light"][data-palette="sakura"]), .pal-swatch[data-palette="sakura"] {
     --ink: #493c42; --ink-2: #54444b; --muted: #66565d; --romaji: #6b5760; --faint: #75656c; --furigana: #725964;
     --page-bg: #f7f0f3; --paper: #ffffff; --line: #e6dee2; --line-strong: #d5c8ce; --row-line: #dad2d6; --card-line: #e4dade;
@@ -1578,10 +1578,10 @@ main.app:focus { outline: none; }
     --sec-kanji: #ac9063; --sec-kanji-soft: #ece2d2; --sec-kanji-strong: #75592b;
     --sec-notes: #869c82; --sec-notes-soft: #dee6dc; --sec-notes-strong: #50654c;
     --sec-flashcards: #be7ca8; --sec-flashcards-soft: #f3dbea; --sec-flashcards-strong: #844570;
-    --right: #9788ba; --right-soft: #e1daf5; --right-strong: #584a75;
-    --wrong: #da9a5f; --wrong-soft: #f0d5bf; --wrong-strong: #824b0b;
-    --tile-green: #899b78; --tile-orange: #ba8859; --tile-blue: #848dbd; --tile-indigo: #8c85bb; --tile-purple: #9783bb;
-    --tile-teal: #6a9e8b; --tile-amber: #b18e51; --tile-clay: #d28f6e; --tile-slate: #8f8da4;
+    --right: #7f8ec6; --right-soft: #d4defb; --right-strong: #44507f;
+    --wrong: #e1937a; --wrong-soft: #f7d5cb; --wrong-strong: #874430;
+    --tile-green: #899b78; --tile-orange: #b68a55; --tile-blue: #7990bd; --tile-indigo: #8089be; --tile-purple: #8c87c0;
+    --tile-teal: #6a9e8b; --tile-amber: #b18e51; --tile-clay: #d58c79; --tile-slate: #8a8fa5;
   }
   /* Matcha -- pale tea: tea green, roasted tea, slate blue, azuki; right the matcha, wrong the roasted tea. */
   :root:where([data-theme="light"][data-palette="matcha"]), .pal-swatch[data-palette="matcha"] {
@@ -1591,11 +1591,11 @@ main.app:focus { outline: none; }
     --sec-vocabulary: #879e6c; --sec-vocabulary-soft: #dee7d5; --sec-vocabulary-strong: #516635;
     --sec-kanji: #b48b68; --sec-kanji-soft: #efe0d4; --sec-kanji-strong: #7c5431;
     --sec-notes: #779aaf; --sec-notes-soft: #d9e5ed; --sec-notes-strong: #406377;
-    --sec-flashcards: #be8288; --sec-flashcards-soft: #f3dddf; --sec-flashcards-strong: #844b52;
+    --sec-flashcards: #bb809a; --sec-flashcards-soft: #f2dce5; --sec-flashcards-strong: #824a63;
     --right: #7d9d69; --right-soft: #d4e5ca; --right-strong: #415c2f;
-    --wrong: #d09e75; --wrong-soft: #ebd6c6; --wrong-strong: #7a4f2b;
-    --tile-green: #8d9a77; --tile-orange: #b9885d; --tile-blue: #6d95b7; --tile-indigo: #708fbc; --tile-purple: #7b8dc1;
-    --tile-teal: #669ba9; --tile-amber: #b48c57; --tile-clay: #d48b88; --tile-slate: #8491a4;
+    --wrong: #d19c83; --wrong-soft: #efd9ce; --wrong-strong: #7b4d38;
+    --tile-green: #8d9a77; --tile-orange: #b9885d; --tile-blue: #6d95b7; --tile-indigo: #708fbc; --tile-purple: #aa7ea8;
+    --tile-teal: #669ba9; --tile-amber: #b48c57; --tile-clay: #d28e78; --tile-slate: #8491a4;
   }
   /* Indigo -- a cool pale blue: sky, linen, celadon, indigo; right a pale asagi blue, wrong vermilion. */
   :root:where([data-theme="light"][data-palette="indigo"]), .pal-swatch[data-palette="indigo"] {
@@ -1607,7 +1607,7 @@ main.app:focus { outline: none; }
     --sec-notes: #819d86; --sec-notes-soft: #dde6de; --sec-notes-strong: #4b6650;
     --sec-flashcards: #7a90db; --sec-flashcards-soft: #d9e3fe; --sec-flashcards-strong: #4658a1;
     --right: #509eb3; --right-soft: #c2e6f1; --right-strong: #095d6f;
-    --wrong: #e88e7c; --wrong-soft: #f7d1c8; --wrong-strong: #8c4032;
+    --wrong: #e88e7c; --wrong-soft: #fad4cc; --wrong-strong: #8c4032;
     --tile-green: #849d78; --tile-orange: #b88a4c; --tile-blue: #6895bf; --tile-indigo: #7e88c3; --tile-purple: #8b86c5;
     --tile-teal: #5b9da8; --tile-amber: #b28e47; --tile-clay: #da8978; --tile-slate: #8a8fa7;
   }
@@ -1619,11 +1619,11 @@ main.app:focus { outline: none; }
     --sec-vocabulary: #8996a6; --sec-vocabulary-soft: #dfe4e9; --sec-vocabulary-strong: #535f6f;
     --sec-kanji: #a29182; --sec-kanji-soft: #e8e2dc; --sec-kanji-strong: #6b5b4c;
     --sec-notes: #919787; --sec-notes-soft: #e2e4de; --sec-notes-strong: #5b6152;
-    --sec-flashcards: #9990a1; --sec-flashcards-soft: #e5e2e8; --sec-flashcards-strong: #635a6a;
-    --right: #8393a5; --right-soft: #d7e0e9; --right-strong: #465463;
-    --wrong: #c6a08c; --wrong-soft: #e7d7ce; --wrong-strong: #725240;
-    --tile-green: #919787; --tile-orange: #a48f7c; --tile-blue: #8492a3; --tile-indigo: #848da3; --tile-purple: #958aa1;
-    --tile-teal: #81959d; --tile-amber: #a2917b; --tile-clay: #b89a8f; --tile-slate: #8c9099;
+    --sec-flashcards: #9e8ea3; --sec-flashcards-soft: #e7e1e8; --sec-flashcards-strong: #67586c;
+    --right: #7c95aa; --right-soft: #d3e0ec; --right-strong: #405568;
+    --wrong: #cd9d87; --wrong-soft: #edd9d0; --wrong-strong: #774f3c;
+    --tile-green: #919787; --tile-orange: #a48f7c; --tile-blue: #8492a3; --tile-indigo: #848da3; --tile-purple: #968aa0;
+    --tile-teal: #80959d; --tile-amber: #a2917b; --tile-clay: #b89a8f; --tile-slate: #8c9099;
   }
   .pal-swatch[data-palette="mist"] { --sec-vocabulary: #7689b2; --sec-kanji: #c09878; --sec-notes: #98a282; --sec-flashcards: #9080b8; }
   /* Their one button is a step stronger than Mist's: at Mist's paleness a
@@ -4942,7 +4942,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   min-height: 36px; padding: 0 14px; font: 500 var(--fs-small)/1 var(--font-ui); cursor: pointer;
 }
 .we-cancel { justify-self: start; }
-.we-save { justify-self: end; background: var(--section-soft); color: var(--tint); }
+.we-save { justify-self: end; background: var(--btn-fill, var(--section-soft)); color: var(--btn-ink, var(--tint)); }
 .we-cancel:active, .we-save:active { opacity: .6; }
 .we-cancel:focus-visible, .we-save:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .we-row { justify-content: flex-start; cursor: text; }
@@ -7079,7 +7079,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-check-btn, .fc-wc-go {
   appearance: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--section-soft); color: var(--tint); cursor: pointer;
+  background: var(--btn-fill, var(--section-soft)); color: var(--btn-ink, var(--tint)); cursor: pointer;
 }
 .fc-check-btn { position: absolute; right: 0; top: calc(50% - 15.5px); }
 .fc-check-btn::after { content: ""; position: absolute; inset: -6px; }
