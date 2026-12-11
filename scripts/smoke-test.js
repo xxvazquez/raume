@@ -3297,6 +3297,10 @@ async function main() {
     document.createElement("div").appendChild(drawnSpot);
     const drawnNote = ne.showWritten(conv.html, drawnSpot);
     check("...its particles drawn in the particle colour, which is never saved into the note", !!drawnNote.querySelector("b > .rw-c.particle") && !/particle/.test(ne.cleanHtml(drawnNote.innerHTML)));
+    const leadFile = ne.fileHtml("Leads", "<p><b>に · へ</b> うちに</p><p><b>に</b> じかん</p><p><b>にほん</b></p>");
+    const leads = ne.showWritten(leadFile, document.createElement("div").appendChild(document.createElement("div")));
+    check("...and a bold particle leading a line too, に · へ as two, never a whole word", Array.from(leads.querySelectorAll("b .particle")).map(x => x.textContent).join() === "に,へ,に"
+      && !/particle/.test(ne.cleanHtml(leads.innerHTML)));
     check("...and a written note isn't converted again", window.RaumeStudy.notes.__testHooks.writtenHtml(conv.html, "x") === null);
     trd.remove();
     const fc = ne.__testHooks.fromClipboard;

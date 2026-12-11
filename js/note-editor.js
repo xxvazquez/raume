@@ -100,6 +100,19 @@ window.RaumeStudy.noteEditor = (function () {
     root.querySelectorAll('b > .rw-c[data-c="blue"]').forEach(function (s) {
       if (PARTICLE.test(s.textContent.trim())) s.classList.add("particle");
     });
+    // A bold particle on its own (に, or に · へ), leading its example's line.
+    root.querySelectorAll("b, strong").forEach(function (b) {
+      var parts = b.children.length ? [] : b.textContent.split(/(\s*·\s*)/);
+      if (!parts.length || !parts.every(function (t, i) { return i % 2 || PARTICLE.test(t.trim()); })) return;
+      b.textContent = "";
+      parts.forEach(function (t, i) {
+        if (i % 2) { b.appendChild(b.ownerDocument.createTextNode(t)); return; }
+        var p = b.ownerDocument.createElement("span");
+        p.className = "particle";
+        p.textContent = t;
+        b.appendChild(p);
+      });
+    });
     return root;
   }
   // A written note's blocks, cleaned, from its whole HTML.
@@ -350,8 +363,7 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll("rt").forEach(function (n) { n.remove(); });
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     c.querySelectorAll(".rw-say, .rw-empty").forEach(function (n) { n.remove(); });
-    // .nw: a word Notes links to Vocabulary while I read (notes.js linkWords).
-    c.querySelectorAll(".rw-img-open, .nw, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
+    c.querySelectorAll(".rw-img-open, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
     c.querySelectorAll(".rw-open, .rw-img-on, .rw-hr-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on", "rw-hr-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);

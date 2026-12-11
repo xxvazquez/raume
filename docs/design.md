@@ -2107,7 +2107,7 @@ revealed word), `--game-prompt` 19px for an English prompt
 (Match's romaji too), `--game-sentence` 22px for a whole sentence on the card
 (Particles, Meaning), `--game-note` 13px for a note or the romaji. A Japanese
 word is 400 in every game, as in the tables and the word's panel; only a
-particle is 600. **The answer appears where the question was**:
+particle, and the kana that links two words in Word chain, is 600. **The answer appears where the question was**:
 Particles' circles and Verb form's rounded rectangle fill with the right form, all in the right answer's teal, popping in
 left to right (`.fc-ans-in`, 60ms apart; none under Reduce Motion); my
 wrong pick stays beside it in apricot, as a teacher's red pen leaves the
