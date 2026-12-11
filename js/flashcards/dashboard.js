@@ -17,7 +17,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   var speech = window.RaumeStudy.shared.speech;
 
-  var getCache = store.getCache, localDateStr = store.localDateStr, dayBefore = store.dayBefore, isGuestMode = store.isGuestMode;
+  var getCache = store.getCache, localDateStr = store.localDateStr, isGuestMode = store.isGuestMode;
   var uuid = store.uuid, RATING_NAMES = store.RATING_NAMES, DIRECTION_LABEL = store.DIRECTION_LABEL;
   var studyableCards = sched.studyableCards, buildQueue = sched.buildQueue;
   var readyToStudy = sched.readyToStudy;
@@ -410,7 +410,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (events) events.forEach(function (e) { out[localDateStr(new Date(e.ts))] = true; });
     else cachedReviewDays().forEach(function (d) { out[d] = true; });
     studyDaysBeyondReviews().forEach(function (d) { out[d] = true; });
-    if (getCache().settings.last_study_date === localDateStr(now)) out[localDateStr(now)] = true;
+    // The streak's own days, whatever else is known of them: a kana card
+    // remembers only its latest review, so an earlier kana-only day would
+    // drop out of the squares while the streak still counted it.
+    var last = getCache().settings.last_study_date;
+    for (var i = 0, n = liveStreak(now); i < n; i++) out[localDateStr(dayAt(new Date(last + "T12:00:00"), -i))] = true;
     return out;
   }
   function dayAt(now, offset) { var d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
@@ -702,8 +706,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // not the number it reached.
   function liveStreak(now) {
     var s = getCache().settings, last = s.last_study_date;
-    var yesterday = localDateStr(dayBefore(now));
-    return last === localDateStr(now) || last === yesterday ? (s.current_streak || 0) : 0;
+    var since = last ? store.dayNumber(localDateStr(now)) - store.dayNumber(last) : NaN;
+    return since >= -1 && since <= 1 ? (s.current_streak || 0) : 0;
   }
   // Days with a finished puzzle or game, or a kana review (each kana card's
   // latest -- its history lives on the account) -- the study days the

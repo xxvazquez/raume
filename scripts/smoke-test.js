@@ -4567,9 +4567,10 @@ async function main() {
     })());
     check("the streak's yesterday is the calendar day before, even just after a clock change (not now minus 24 hours)", (() => {
       const st = window.RaumeStudy.flashcards.store;
-      return st.localDateStr(st.dayBefore(new Date(2026, 2, 9, 0, 30))) === "2026-03-08"
-        && st.localDateStr(st.dayBefore(new Date(2026, 2, 30, 0, 30))) === "2026-03-29"
-        && st.localDateStr(st.dayBefore(new Date(2026, 0, 1, 12))) === "2025-12-31";
+      const since = (to, from) => st.dayNumber(st.localDateStr(to)) - st.dayNumber(from);
+      return since(new Date(2026, 2, 9, 0, 30), "2026-03-08") === 1
+        && since(new Date(2026, 2, 30, 0, 30), "2026-03-29") === 1
+        && since(new Date(2026, 0, 1, 12), "2025-12-31") === 1;
     })());
     check("the dashboard is capped, not run to the full sheet -- Practice sits in the one shared column every page uses", (() => {
       const root = allCssRules.find(r => r.selectorText === ":root" && r.style.getPropertyValue("--column-w"));
@@ -5722,6 +5723,58 @@ async function main() {
     fcStore.setSession({ user: { id: "user-a" } });
     fcStore.resetCacheForUser("user-a");
     const nothingLeft = fcStore.getCache().logsOutbox.length === 0 && Object.keys(fcStore.getCache().cards).length === 0;
+    // The streak across devices, and across midnight.
+    {
+      const ops = window.RaumeStudy.flashcards.dataOps, day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+      const run = (last, current, longest) => ({ last_study_date: last === null ? null : fcStore.localDateStr(day(last)), current_streak: current, longest_streak: longest });
+      const join = (a, b) => { const x = ops.joinStreaks(a, b), y = ops.joinStreaks(b, a); return JSON.stringify(x) === JSON.stringify(y) ? x.current_streak + "/" + x.longest_streak : "order matters"; };
+      check("two devices' streaks join: an old one never lowers either number, touching or overlapping runs are one, runs apart keep the later", () =>
+        join(run(-1, 7, 12), run(0, 1, 5)) === "8/12" && join(run(0, 3, 3), run(-3, 10, 10)) === "13/13" && join(run(0, 4, 4), run(0, 9, 9)) === "9/9"
+        && join(run(0, 1, 1), run(-5, 6, 6)) === "1/6" && join(run(0, 2, 2), run(null, 0, 0)) === "2/2" && join(run(400, 3, 3), run(0, 2, 2)) === "2/3");
+      const record = (last, current) => { Object.assign(fcStore.getCache().settings, run(last, current, 9)); ops.recordStudyActivity(day(0)); const s = fcStore.getCache().settings; return s.current_streak + " " + (s.last_study_date === fcStore.localDateStr(day(0))); };
+      check("a study day counts once: the next day adds one, a missed day starts again, a day west of the date line changes nothing", () =>
+        record(0, 4) === "4 true" && record(-1, 4) === "5 true" && record(-2, 4) === "1 true" && record(1, 4) === "4 false");
+      // The push itself, against an account another device moved on.
+      const cfg = window.RaumeStudy.config, lib = window.supabase;
+      const account = Object.assign({ user_id: "user-a" }, run(-1, 7, 12)), sent = [];
+      let down = false;
+      const gone = { error: { message: "offline" }, data: null };
+      window.RaumeStudy.config = { url: "https://example.test", anonKey: "x" };
+      let auth = null;
+      window.supabase = { createClient: () => ({ auth: { getSession: () => new Promise(() => {}), onAuthStateChange: cb => { auth = cb; } }, from: table => {
+        // Only the settings row answers; every other read comes back an error.
+        const q = { then: (ok, bad) => Promise.resolve(gone).then(ok, bad) };
+        ["select", "eq", "gte", "in", "order", "range", "single", "insert", "update", "delete"].forEach(m => { q[m] = () => q; });
+        const settings = table === "flashcard_settings";
+        q.maybeSingle = async () => down || !settings ? gone : { data: Object.assign({}, account), error: null };
+        q.upsert = patch => settings && !down ? (sent.push(patch), Object.assign(account, patch), Promise.resolve({ error: null })) : q;
+        return q;
+      } }) };
+      const warn = window.console.warn, error = window.console.error;
+      try {
+        fcStore.getCache().pendingSettings = {}; fcStore.saveCache(); // what the days above queued
+        ops.initAuth();
+        window.console.warn = window.console.error = () => {}; // the account's other tables aren't there to read
+        auth("SIGNED_IN", { user: { id: "user-a" } });
+        await flush(); await flush();
+        const c2 = fcStore.getCache();
+        Object.assign(c2.settings, run(-6, 5, 5)); c2.pendingSettings = {};
+        down = true;
+        ops.recordStudyActivity(day(0));
+        await flush(); await flush();
+        const waited = sent.length === 0 && c2.pendingSettings.current_streak === 1 && account.longest_streak === 12;
+        down = false;
+        ops.syncNow();
+        for (let t = 0; t < 50 && Object.keys(c2.pendingSettings).length; t++) await new Promise(r => setTimeout(r, 20));
+        check("a device that slept joins the account's streak instead of overwriting it; unread, its streak waits in the queue",
+          waited && account.current_streak === 8 && account.longest_streak === 12 && c2.settings.current_streak === 8 && Object.keys(c2.pendingSettings).length === 0);
+      } finally {
+        Object.assign(fcStore.getCache().settings, run(null, 0, 0)); fcStore.getCache().pendingSettings = {}; fcStore.saveCache();
+        auth("SIGNED_OUT", null);
+        window.console.warn = warn; window.console.error = error;
+        window.RaumeStudy.config = cfg; window.supabase = lib;
+      }
+    }
     check("the same account coming back keeps its cards and offline outbox", kept);
     check("signing out leaves the guest record alone", guestSafe);
     check("another account starts empty, without the signed-out account's queue", otherEmpty);

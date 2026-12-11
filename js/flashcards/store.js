@@ -151,13 +151,9 @@ window.RaumeStudy.flashcards.store = (function () {
   function localDateStr(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  // The calendar day before `d`. Not `d - 24h`: the day after clocks go
-  // forward is 23 hours long, so just after midnight that lands two days back.
-  function dayBefore(d) {
-    var y = new Date(d.getTime());
-    y.setDate(y.getDate() - 1);
-    return y;
-  }
+  // A local date ("2026-12-11") as a count of days, to subtract two of them.
+  // Never two clock times 24h apart: the day clocks go forward has 23.
+  function dayNumber(dateStr) { return Date.parse(dateStr + "T00:00:00Z") / 864e5; }
 
   // -----------------------------------------------------------------------
   // Local cache -- versioned, validated, disposable. Never authoritative.
@@ -523,7 +519,7 @@ window.RaumeStudy.flashcards.store = (function () {
     cardSeconds: cardSeconds, setCardSeconds: setCardSeconds, kanaSeconds: kanaSeconds, setKanaSeconds: setKanaSeconds,
     setStoredMode: setStoredMode,
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
-    uuid: uuid, localDateStr: localDateStr, dayBefore: dayBefore,
+    uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
     loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,

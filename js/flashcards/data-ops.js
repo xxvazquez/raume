@@ -16,7 +16,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var vidx = window.RaumeStudy.flashcards.vocabIndex;
   var getCache = store.getCache, saveCache = store.saveCache, resetCacheForUser = store.resetCacheForUser;
   var resetKanaCacheForUser = store.resetKanaCacheForUser;
-  var isGuestMode = store.isGuestMode, uuid = store.uuid, localDateStr = store.localDateStr, dayBefore = store.dayBefore;
+  var isGuestMode = store.isGuestMode, uuid = store.uuid, localDateStr = store.localDateStr, dayNumber = store.dayNumber;
   var RATING_NAMES = store.RATING_NAMES;
   var getVocabIndex = vidx.getVocabIndex, directionsForEntry = vidx.directionsForEntry;
   var fsrsRowFields = sched.fsrsRowFields, getScheduler = sched.getScheduler, applyRating = sched.applyRating;
@@ -412,6 +412,27 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       var keys = Object.keys(sent);
       if (!keys.length) return;
       var landed = [];
+      // This device may have been asleep while another one studied: join the
+      // account's streak before writing over it. Unread, the streak waits in
+      // the queue and the rest still goes.
+      if ("last_study_date" in sent) {
+        try {
+          var row = await withTimeout(getClient().from("flashcard_settings").select("current_streak,longest_streak,last_study_date").eq("user_id", user.id).maybeSingle(), "streak read");
+          if (row.error) throw row.error;
+          if (getCache() !== c) return; // signed out meanwhile: it's parked
+          var streak = joinStreaks(row.data || {}, c.pendingSettings);
+          Object.assign(c.settings, streak);
+          Object.assign(c.pendingSettings, streak);
+          Object.assign(sent, streak);
+          saveCache();
+        } catch (e) {
+          syncErrored = true;
+          console.warn("Flashcards: couldn't read the account's streak, will retry", e);
+          ["current_streak", "longest_streak", "last_study_date"].forEach(function (k) { delete sent[k]; });
+          keys = Object.keys(sent);
+          if (!keys.length) { notifySyncStateChange(); return; }
+        }
+      }
       try {
         await withTimeout(upsertSettings(user, sent), "settings sync");
         landed = keys;
@@ -460,28 +481,30 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     });
     if (Array.isArray(p.paused_tables)) c.pausedTables = p.paused_tables.map(String);
     // The streak is the one place the account can be ahead: another device
-    // studied on a later day. The later day wins; an older queued one is
-    // dropped rather than pushed over it.
+    // studied since. The two are joined, never one laid over the other.
     if ("last_study_date" in p) {
-      var s = c.settings;
-      if (!s.last_study_date || (p.last_study_date && p.last_study_date >= s.last_study_date)) {
-        // This device's count only knew its own days: when the account's
-        // run reaches the queued day (same day, or the day before), carry
-        // that run on rather than restarting it.
-        var current = p.current_streak || 0, d = String(p.last_study_date).split("-");
-        var dayPrior = localDateStr(dayBefore(new Date(Number(d[0]), Number(d[1]) - 1, Number(d[2]))));
-        if (s.last_study_date === p.last_study_date) current = Math.max(current, s.current_streak || 0);
-        else if (s.last_study_date === dayPrior) current = Math.max(current, (s.current_streak || 0) + 1);
-        s.longest_streak = Math.max(s.longest_streak || 0, p.longest_streak || 0, current);
-        s.current_streak = current;
-        s.last_study_date = p.last_study_date;
-        c.pendingSettings = Object.assign({}, p, { current_streak: current, longest_streak: s.longest_streak });
-      } else {
-        var trimmed = Object.assign({}, p);
-        delete trimmed.current_streak; delete trimmed.longest_streak; delete trimmed.last_study_date;
-        c.pendingSettings = trimmed;
-      }
+      var joined = joinStreaks(c.settings, p);
+      Object.assign(c.settings, joined);
+      c.pendingSettings = Object.assign({}, p, joined);
     }
+  }
+  // Two devices' streaks as one: each is a run of days ending on its last
+  // study day, and runs that touch or overlap count as a single one. Apart,
+  // the later run stands. The longest run is never lost. A last day past
+  // tomorrow came from a wrong clock, so it doesn't count.
+  function joinStreaks(a, b) {
+    var limit = dayNumber(localDateStr(new Date())) + 1;
+    var runs = [a, b].map(function (s) {
+      var end = s.last_study_date ? dayNumber(s.last_study_date) : NaN;
+      return { date: s.last_study_date, end: end, start: end - Math.max(1, s.current_streak || 0) + 1 };
+    }).filter(function (r) { return r.end <= limit; }).sort(function (x, y) { return y.end - x.end; });
+    var last = runs[0], before = runs[1];
+    var start = before && before.end >= last.start - 1 ? Math.min(last.start, before.start) : last && last.start;
+    var current = last ? last.end - start + 1 : 0;
+    return {
+      current_streak: current, last_study_date: last ? last.date : null,
+      longest_streak: Math.max(a.longest_streak || 0, b.longest_streak || 0, current)
+    };
   }
 
   // -----------------------------------------------------------------------
@@ -928,9 +951,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function recordStudyActivity(now) {
     var s = getCache().settings;
     var today = localDateStr(now);
-    if (s.last_study_date === today) return; // already counted today
-    var yesterday = localDateStr(dayBefore(now));
-    s.current_streak = s.last_study_date === yesterday ? s.current_streak + 1 : 1;
+    var since = s.last_study_date ? dayNumber(today) - dayNumber(s.last_study_date) : NaN;
+    // Already counted today -- or "tomorrow", after flying west (or on a
+    // device in a later time zone): the same run, not a new one.
+    if (since === 0 || since === -1) return;
+    s.current_streak = since === 1 ? s.current_streak + 1 : 1;
     s.longest_streak = Math.max(s.longest_streak, s.current_streak);
     s.last_study_date = today;
     saveCache();
@@ -1649,7 +1674,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     customVocabAddRowsQueued: customVocabAddRowsQueued, customVocabDeleteRowsQueued: customVocabDeleteRowsQueued,
     customVocabAddTableQueued: customVocabAddTableQueued, customVocabDeleteTableQueued: customVocabDeleteTableQueued,
     syncCvOutbox: syncCvOutbox,
-    recordStudyActivity: recordStudyActivity, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
+    recordStudyActivity: recordStudyActivity, joinStreaks: joinStreaks, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
     fetchAllRows: fetchAllRows,
     onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
     fetchKanaFromServer: fetchKanaFromServer, saveKanaPrefsRemote: saveKanaPrefsRemote,

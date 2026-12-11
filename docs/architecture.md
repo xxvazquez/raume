@@ -768,8 +768,11 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   sign-in say, keeps it queued. `fetchAllFromServer()` /
   `fetchKanaFromServer()` lay the queue over the row they read
   (`applyPendingSettings`), so an offline change isn't undone by a refresh;
-  for the streak the later study day wins, carrying on the account's run
-  when that ended the same day or the day before. The journey, Known
+  for the streak the two runs are joined (`joinStreaks`: touching or
+  overlapping days count as one run, the longest run always kept).
+  `syncSettings()` joins them too, reading the account's row before it
+  writes a streak, so a device that slept while another studied can't put
+  its old one back. The journey, Known
   kanji and puzzle runs don't need it -- the fetch merges both sides.
 - **Word edits** (`raume-word-edits-dirty-v1`) -- the same dirty flag:
   `saveWordEditsRemoteQueued()` pushes the whole current object, one push at
