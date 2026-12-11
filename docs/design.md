@@ -1438,8 +1438,15 @@ and Help.
   a drag dimming the block to 0.35 over a 3px `--tint` drop line),
   quotes a 3px grey rule,
   to-dos a 20px ring filled with the section tint (✓ cut from paper),
-  highlights a 26% tile wash (yellow is `--hl`), text colours the tile hue
-  deepened toward ink (plain in dark). Writing keeps the page where it
+  note colours the chosen palette's own (`--nc`: its four sections; its
+  warm one only in older notes), numbered in their labels, never named: highlights a 38% wash,
+  text the `-strong` shade, a row's colour (`data-bg`) the `-soft` one a
+  little lighter, so a highlight still shows on it -- with chip
+  corners, reaching 8px past the text each side so the text keeps its edge;
+  a list item's takes in its bullet, a table row's its hairline; on paper a
+  hairline frame. The table of contents is the note's headings as 44px rows
+  in the tint under a 13px grey "Contents", 18px in per level; left off
+  paper. Writing keeps the page where it
   was: the sidebar (or top tabs) stays, only a phone's tab bar steps out for
   the keyboard bar, and Edit and Done keep the line I was on at the same
   height. The title becomes the first field (22px, grey

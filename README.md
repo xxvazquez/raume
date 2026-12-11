@@ -257,7 +257,8 @@ or on the public site). Needs an account.
 
 - What I see while writing is the finished note: text, three headings,
   bulleted / numbered / to-do lists, toggles, quotes, callouts, code, tables,
-  dividers and pictures.
+  dividers, pictures and a **Table of contents**: the note's headings, each
+  jumping to its part, always up to date.
 - A bar above the keyboard (under the top bar on iPad) holds **+** (blocks),
   **Aa** (bold, italic, underline, strikethrough, code, link, highlight, text
   colour), a to-do list, a picture and undo / redo. **/** opens the block
@@ -265,6 +266,10 @@ or on the public site). Needs an account.
 - Beside the line I'm on, a grip moves it: hold and drag it anywhere, or
   tap it for **Add below** (a new line with the block list), **Move up**,
   **Move down**, **Turn into** and **Delete** (`⇧⌘↑` / `⇧⌘↓` too).
+- **Row colour**, in the grip's menu and in **Aa**, gives a row a pastel
+  background: a line, a heading, one list item or one table row, or every row
+  I've selected. It prints as a thin frame. These, the highlights and the
+  text colours are the four colours of the palette I've chosen.
 - Undo (the bar, `⌘Z`, the iPad keyboard or a shake) takes back any change,
   a typed run of words at a time, blocks and tables too.
 - Deleting across a table, divider or picture takes the whole block;

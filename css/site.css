@@ -2387,8 +2387,8 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* Tables: hairline rows on the sheet, like the reference tables -- no box
    around them; the header row in the list-header voice. A wide table
    scrolls sideways in its holder rather than squeezing its columns. */
-.rw .rw-tbl { margin: 4px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.rw table { width: 100%; border-collapse: collapse; }
+.rw .rw-tbl { margin: 4px -8px 14px; padding: 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.rw table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .rw th, .rw td { min-width: 72px; padding: 9px 14px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 /* A cell's Japanese wraps only after its punctuation (もう少し安いの、/ ある？),
    never inside a word; a column too narrow for it widens and the table scrolls. */
@@ -2419,6 +2419,8 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rw table.rw-stack td + td { margin-top: 8px; }
   .rw table.rw-stack td[data-h]::before { content: attr(data-h); display: block; font-size: var(--fs-micro); color: var(--muted); line-height: 1.4; }
 }
+/* A row left empty while writing takes no space when read (nor on paper). */
+.rw-read tbody tr:not(:has(> td:not(:empty))) { display: none; }
 /* Writing: the ⋯ sits over the table's top corner while the caret is in
    it, its menu a ⋯ menu's list of 44px rows. */
 .rw-edit .rw-tbl { padding-top: 2px; }
@@ -2438,6 +2440,10 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* Writing: the sheet's own leading margin holds the grip of the block the
    caret is in, so the text keeps the edge it has when read; dragging the
    grip dims the block and a tint line shows where it lands. */
+/* The grip's menu ends in the row's colours: a hairline, the label over them. */
+.rw-blk-menu { width: 224px; }
+.rw-blk-menu .rw-sw-row { flex-wrap: wrap; margin-top: 4px; padding: 10px 14px; border-top: 1px solid var(--row-line); }
+.rw-blk-menu .rw-sw-label { flex: 1 0 100%; }
 .rw-blk-tools { position: absolute; z-index: 5; display: flex; height: 32px; }
 .rw-blk-tools button {
   position: relative; width: var(--row-pad); height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -2450,16 +2456,60 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-dragging, .rw-dragging * { -webkit-user-select: none; user-select: none; cursor: grabbing; }
 .rw-edit .rw-lifted { opacity: 0.35; transition: opacity var(--dur-quick) var(--ease-out); }
 .rw-drop { position: absolute; z-index: 6; height: 3px; border-radius: 2px; background: var(--tint); pointer-events: none; }
-.rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--tile) 26%, var(--paper)); }
-.rw mark.rw-hl[data-c="amber"] { background: var(--hl); }
-.rw .rw-c { color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
-:root[data-theme="dark"] .rw .rw-c { color: var(--tile); }
-.rw .rw-c.particle, :root[data-theme="dark"] .rw .rw-c.particle { color: var(--particle); }
-:is(.rw, .rw-format) [data-c="amber"] { --tile: var(--tile-amber); }
-:is(.rw, .rw-format) [data-c="green"] { --tile: var(--tile-green); }
-:is(.rw, .rw-format) [data-c="blue"] { --tile: var(--tile-blue); }
-:is(.rw, .rw-format) [data-c="purple"] { --tile: var(--tile-purple); }
-:is(.rw, .rw-format) [data-c="clay"] { --tile: var(--tile-clay); }
+/* A note's colours are the chosen palette's own four sections, so they
+   change with it (the saved names are only names); clay, its warm one, only
+   in older notes. */
+:is(.rw, .rw-format, .rw-blk-menu) :is([data-c="amber"], [data-bg="amber"]) { --nc: var(--sec-kanji); --nc-soft: var(--sec-kanji-soft); --nc-strong: var(--sec-kanji-strong); }
+:is(.rw, .rw-format, .rw-blk-menu) :is([data-c="green"], [data-bg="green"]) { --nc: var(--sec-notes); --nc-soft: var(--sec-notes-soft); --nc-strong: var(--sec-notes-strong); }
+:is(.rw, .rw-format, .rw-blk-menu) :is([data-c="blue"], [data-bg="blue"]) { --nc: var(--sec-vocabulary); --nc-soft: var(--sec-vocabulary-soft); --nc-strong: var(--sec-vocabulary-strong); }
+:is(.rw, .rw-format, .rw-blk-menu) :is([data-c="purple"], [data-bg="purple"]) { --nc: var(--sec-flashcards); --nc-soft: var(--sec-flashcards-soft); --nc-strong: var(--sec-flashcards-strong); }
+:is(.rw, .rw-format, .rw-blk-menu) :is([data-c="clay"], [data-bg="clay"]) { --nc: var(--wrong); --nc-soft: var(--wrong-soft); --nc-strong: var(--wrong-strong); }
+.rw mark.rw-hl { color: inherit; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--nc) 38%, var(--paper)); }
+.rw .rw-c { color: var(--nc-strong); }
+.rw .rw-c.particle { color: var(--particle); }
+/* A row's colour (data-bg, Aa or the grip's menu): a pastel wash with the
+   chip's corners, lighter than a highlight so one still shows on it. The
+   text keeps its edge; the wash reaches 8px past it each side (a shadow
+   copy, so it's under a list's bullet too and moves nothing). */
+.rw [data-bg] {
+  --row-wash: color-mix(in srgb, var(--nc-soft) 75%, var(--paper)); --row-reach: 8px;
+  background: var(--row-wash); border-radius: var(--radius-chip);
+  box-shadow: calc(0px - var(--row-reach)) 0 0 var(--row-wash), 8px 0 0 var(--row-wash);
+}
+.rw :is(p, h1, h2, h3)[data-bg] { padding-top: 4px; padding-bottom: 4px; }
+.rw p[data-bg] { margin-top: -4px; margin-bottom: 8px; }
+.rw > p[data-bg] + p[data-bg] { margin-top: -6px; }
+.rw :is(ul, ol):not(.rw-todo) > li[data-bg] { --row-reach: 32px; }
+/* Room over a first line with furigana, so the reading stays on the wash. */
+.rw-read [data-bg]:not(tr):has(ruby) { padding-top: 9px; }
+.rw :is(.rw-co, pre, blockquote)[data-bg] { box-shadow: none; }
+/* A table's row: its cells carry the wash, hairline included. */
+.rw tr[data-bg] { background: none; box-shadow: none; }
+.rw tr[data-bg] > * { background: var(--row-wash); border-bottom-color: transparent; box-shadow: -1px 0 0 var(--row-wash); /* no seam between cells */ }
+.rw tr[data-bg] > :first-child { border-radius: var(--radius-chip) 0 0 var(--radius-chip); box-shadow: -8px 0 0 var(--row-wash); }
+.rw tr[data-bg] > :last-child { border-radius: 0 var(--radius-chip) var(--radius-chip) 0; box-shadow: -1px 0 0 var(--row-wash), 8px 0 0 var(--row-wash); }
+/* A word list's rows stack on a phone, so there the row itself is washed. */
+@media (max-width: 640px) {
+  .rw table:is(.rw-je, .rw-stack) tr[data-bg] { background: var(--row-wash); border-radius: var(--radius-chip); border-bottom-color: transparent; box-shadow: -8px 0 0 var(--row-wash), 8px 0 0 var(--row-wash); }
+  .rw table:is(.rw-je, .rw-stack) tbody tr[data-bg]:first-child { padding-top: 10px; }
+  .rw table:is(.rw-je, .rw-stack) tr[data-bg] > * { background: none; box-shadow: none; border-radius: 0; }
+}
+/* The table of contents: the note's headings as rows that jump to them. */
+.rw .rw-toc { margin: 0 0 12px; }
+.rw-toc-h { display: block; font-size: var(--fs-list-head); color: var(--muted); }
+.rw-toc-none { display: block; padding: 10px 0; color: var(--faint); }
+.rw-toc-i {
+  appearance: none; display: flex; align-items: center; width: 100%; min-height: var(--row-h); padding: 6px 0; border: 0; background: none; cursor: pointer;
+  text-align: left; font: 400 var(--fs-row)/1.5 var(--font-ui); color: var(--tint);
+}
+.rw-toc-i + .rw-toc-i { border-top: 1px solid var(--row-line); }
+.rw-toc-1 { padding-left: 18px; }
+.rw-toc-2 { padding-left: 36px; }
+.rw-toc-i > span :is(b, strong) { font-weight: inherit; }
+@media (hover: hover) { .rw-read .rw-toc-i:hover { opacity: .75; } }
+@media (hover: none) { .rw-read .rw-toc-i:active { opacity: .6; } }
+.rw-edit .rw-toc, .rw-edit .rw-toc-i { cursor: default; }
+.rw-edit .rw-toc.rw-toc-on { outline: 2px solid var(--tint); outline-offset: 4px; border-radius: var(--radius-chip); }
 .rw-read ruby rt { font-size: 10px; color: var(--furigana); font-weight: 400; }
 .rw-empty { color: var(--faint); }
 
@@ -2564,14 +2614,14 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .rw-sw-label { flex: 1 1 auto; font-size: var(--fs-small); color: var(--muted); }
 .rw-sw {
   flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
-  background: color-mix(in srgb, var(--tile) 26%, var(--paper));
+  background: color-mix(in srgb, var(--nc) 38%, var(--paper));
   display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--font-ui);
 }
-.rw-sw[data-c="amber"]:not(.rw-sw-text) { background: var(--hl); }
+.rw-sw[data-bg][aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--tint); }
 .rw-sw-none { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
-.rw-sw-text { background: var(--group-ground); color: color-mix(in srgb, var(--tile) 72%, var(--ink)); }
+.rw-sw[data-bg]:not(.rw-sw-none) { background: var(--nc-soft); }
+.rw-sw-text { background: var(--group-ground); color: var(--nc-strong); }
 .rw-sw-none.rw-sw-text { background: var(--group-ground); box-shadow: none; color: var(--ink); }
-:root[data-theme="dark"] .rw-sw-text:not(.rw-sw-none) { color: var(--tile); }
 .rn-editing [contenteditable] {
   outline: none; border-radius: var(--radius-chip); cursor: text; -webkit-user-select: text; user-select: text;
   box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--rn) 35%, var(--paper));
@@ -2680,6 +2730,15 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rn :is(.rn-lrow, .rn-r, .rn-tile, .rn-st, .rn-ex, .rn-tip, .rn-formula),
   .rw :is(p, li, blockquote, tr, img, figure, pre) { break-inside: avoid; }
   .rw-read { padding: 0; margin: 0; border-radius: 0; background: none; }
+  /* A coloured row keeps its mark as a hairline frame; the table of
+     contents has nowhere to jump on paper. */
+  .rw :is([data-bg], tr[data-bg] > *) { background: none !important; box-shadow: none !important; }
+  .rw [data-bg] { outline: .75pt solid #9e9e9e; outline-offset: -1px; }
+  .rw :is(p, h1, h2, h3)[data-bg] { padding-left: 8px; padding-right: 8px; }
+  .rw :is(p, li)[data-bg] { margin-top: 5px; margin-bottom: 5px; }
+  .rw ul:not(.rw-todo) > li[data-bg], .rw ol > li[data-bg] { padding-left: 6px; }
+  .rw tr[data-bg] > :first-child { padding-left: 8px; }
+  .rw .rw-toc { display: none; }
   /* Paper takes no fill: an older note's section band and a written
      note's callout or code block print as a hairline frame instead of
      their grey or tinted wash. */

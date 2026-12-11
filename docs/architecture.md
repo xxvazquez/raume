@@ -351,7 +351,10 @@ own saves are the exception, below).
   with `li.rw-done`, `div.rw-tg` toggles, `blockquote`, `div.rw-co`
   callouts, `pre`, `hr`, `table` (a `thead` row of `th`, a `tbody` of `td`, no attributes; cells hold only inline text and `br`, every row the same width -- `fixTables` makes any table so, pasted or saved), `figure.rw-img` (`.rw-sq` for square corners) with a JPEG data URL ≤ 1600px) and
   inline `b i u s code a`, `mark.rw-hl` / `span.rw-c` with `data-c` (a tile
-  hue). One allowlist (`clean`) runs on load, on save, on reading and on a paste holding a table (`text/html`, or tab-separated lines); a drawn table sits in a `div.rw-tbl` holder that is never saved. The
+  hue). A row's colour is `data-bg` (the same hues) on a `p`, heading, `li`,
+  `tr`, `blockquote`, `pre` or callout. `div.rw-toc` is the table of contents,
+  saved empty and filled from the headings whenever the note is drawn or
+  changed (`fillToc`). One allowlist (`clean`) runs on load, on save, on reading and on a paste holding a table (`text/html`, or tab-separated lines); a drawn table sits in a `div.rw-tbl` holder that is never saved. The
   editor is one `contenteditable` driven by `execCommand` (native IME);
   colours and inline code wrap the DOM directly. Undo is the editor's own
   (`record` / `history`): Safari refuses `execCommand("undo")` from a

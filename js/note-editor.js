@@ -34,11 +34,20 @@ window.RaumeStudy.noteEditor = (function () {
   // Every class a written note may carry.
   var CLASSES = {
     "rw-todo": 1, "rw-done": 1, "rw-tg": 1, "rw-tg-h": 1, "rw-tg-b": 1, "rw-open": 1, "rw-co": 1, "rw-img": 1, "rw-sq": 1,
-    "rw-hl": 1, "rw-c": 1, "rw-tbl": 1
+    "rw-hl": 1, "rw-c": 1, "rw-tbl": 1, "rw-toc": 1
   };
-  // Colours come from raume's tile hues only.
+  // What can take a row colour (data-bg, one of HUES): a line, a heading,
+  // a list item, a table's row, a quote, a callout or code.
+  var ROW = /^(p|h1|h2|h3|li|tr|blockquote|pre|div)$/;
+  // Colours come from the chosen palette only (--nc in css/site.css).
   var HUES = ["amber", "green", "blue", "purple", "clay"];
-  var HUE_NAMES = { amber: "Yellow", green: "Green", blue: "Blue", purple: "Purple", clay: "Red" };
+  // Offered while writing: the palette's four sections. "clay" (its warm
+  // colour, too near the Kanji one in some palettes) only shows where an
+  // older note has it.
+  var PICKS = ["blue", "amber", "green", "purple"];
+  // Numbered, not named: each is one of the palette's own, so it changes
+  // with the palette.
+  function hueName(h) { return "colour " + (PICKS.indexOf(h) + 1); }
   var IMG_SRC = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
 
   function parse(html) { return new DOMParser().parseFromString(String(html || ""), "text/html"); }
@@ -78,6 +87,9 @@ window.RaumeStudy.noteEditor = (function () {
         keep.alt = "";
       }
       if ((tag === "mark" || tag === "span") && HUES.indexOf(n.getAttribute("data-c")) !== -1) keep["data-c"] = n.getAttribute("data-c");
+      if (ROW.test(tag) && HUES.indexOf(n.getAttribute("data-bg")) !== -1) keep["data-bg"] = n.getAttribute("data-bg");
+      // A table of contents is saved empty: it's drawn from the headings.
+      if (n.classList.contains("rw-toc")) n.textContent = "";
       Array.prototype.slice.call(n.attributes).forEach(function (a) { n.removeAttribute(a.name); });
       Object.keys(keep).forEach(function (k) { if (keep[k] !== "") n.setAttribute(k, keep[k]); });
       // A colour span that lost its colour is only its text.
@@ -164,6 +176,7 @@ window.RaumeStudy.noteEditor = (function () {
       var nt = doc.createElement("table"), head = doc.createElement("thead"), bodyEl = doc.createElement("tbody");
       rows.forEach(function (r, i) {
         var tr = doc.createElement("tr"), tag = i === 0 ? "th" : "td";
+        if (r.getAttribute("data-bg")) tr.setAttribute("data-bg", r.getAttribute("data-bg"));
         var cells = Array.prototype.slice.call(r.querySelectorAll("th, td"));
         for (var k = 0; k < cols; k++) {
           var c = doc.createElement(tag);
@@ -301,6 +314,48 @@ window.RaumeStudy.noteEditor = (function () {
       br.after(gl);
     });
   }
+  // The table of contents (.rw-toc): the note's headings, each a row that
+  // jumps to it, stepped in by level. Drawn only -- the note keeps just the
+  // empty block, so it always matches the headings as they stand.
+  function tocHeads(root) {
+    return Array.prototype.filter.call(root.querySelectorAll("h1, h2, h3"), function (h) { return h.textContent.trim(); });
+  }
+  function fillToc(root) {
+    var boxes = root.querySelectorAll(".rw-toc");
+    if (!boxes.length) return;
+    var heads = tocHeads(root), level = function (h) { return +h.localName.charAt(1); };
+    var top = heads.length ? Math.min.apply(null, heads.map(level)) : 1;
+    var draw = document.createElement("div");
+    draw.innerHTML = '<span class="rw-toc-h">Contents</span>' + (heads.length ? "" : '<span class="rw-toc-none">Headings show here.</span>');
+    heads.forEach(function (h, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rw-toc-i rw-toc-" + (level(h) - top);
+      b.setAttribute("data-i", i);
+      var tx = document.createElement("span");
+      Array.prototype.forEach.call(h.childNodes, function (n) { tx.appendChild(n.cloneNode(true)); });
+      b.appendChild(tx);
+      draw.appendChild(b);
+    });
+    boxes.forEach(function (box) {
+      box.contentEditable = "false";
+      if (box.innerHTML !== draw.innerHTML) box.innerHTML = draw.innerHTML;
+    });
+  }
+  // To the heading, opening the toggle it's folded in, clear of the
+  // pinned row over the note.
+  function tocJump(root, i) {
+    var h = tocHeads(root)[i];
+    if (!h) return;
+    for (var t = h.closest(".rw-tg"); t; t = t.parentElement.closest(".rw-tg")) {
+      t.classList.add("rw-open");
+      var th = t.querySelector(".rw-tg-h");
+      if (th) th.setAttribute("aria-expanded", "true");
+    }
+    var nav = document.querySelector("#notesPage .notes-nav"), clear = nav ? Math.max(0, nav.getBoundingClientRect().height + (parseFloat(getComputedStyle(nav).top) || 0)) : 0;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - clear - 16), behavior: still ? "auto" : "smooth" });
+  }
   function showWritten(html, into, opts) {
     opts = opts || {};
     var box = markParticles(clean(html));
@@ -319,6 +374,7 @@ window.RaumeStudy.noteEditor = (function () {
     sectionCards(body);
     addFurigana(body);
     body.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
+    fillToc(body);
     body.querySelectorAll("figure.rw-img img").forEach(function (img) {
       var b = document.createElement("button");
       b.type = "button";
@@ -329,6 +385,7 @@ window.RaumeStudy.noteEditor = (function () {
     });
     body.addEventListener("click", function (e) {
       var t = e.target, el;
+      if ((el = t.closest(".rw-toc-i"))) { tocJump(body, +el.dataset.i); return; }
       if ((el = t.closest(".rw-img-open"))) { viewImage(el.querySelector("img")); return; }
       if ((el = t.closest(".rw-tg-h"))) { el.parentElement.classList.toggle("rw-open"); el.setAttribute("aria-expanded", String(el.parentElement.classList.contains("rw-open"))); return; }
       if ((el = t.closest(".rw-todo > li")) && e.offsetX < 30 && opts.onTick) {
@@ -348,7 +405,7 @@ window.RaumeStudy.noteEditor = (function () {
     c.querySelectorAll("ruby").forEach(function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     c.querySelectorAll(".rw-empty").forEach(function (n) { n.remove(); });
     c.querySelectorAll(".rw-img-open, .rw-sec").forEach(function (b) { b.replaceWith.apply(b, Array.prototype.slice.call(b.childNodes)); });
-    c.querySelectorAll(".rw-open, .rw-img-on, .rw-hr-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on", "rw-hr-on"); });
+    c.querySelectorAll(".rw-open, .rw-img-on, .rw-hr-on, .rw-toc-on").forEach(function (n) { n.classList.remove("rw-open", "rw-img-on", "rw-hr-on", "rw-toc-on"); });
     c.querySelectorAll(".rw-pic-tools").forEach(function (n) { n.remove(); });
     cleanTree(c);
     fixTables(c);
@@ -420,6 +477,7 @@ window.RaumeStudy.noteEditor = (function () {
     callout: G('<rect x="2" y="3" width="14" height="12" rx="3"/><path d="M5.5 7.3h.01M8 7.3h5M5.5 10.7h7"/>'),
     code: G('<path d="m6 5-4 4 4 4M12 5l4 4-4 4"/>'),
     hr: G('<path d="M2.5 9h13"/>'),
+    toc: G('<path d="M2.5 4.5h13M5.5 9h10M5.5 13.5h10"/>'),
     table: G('<rect x="2.5" y="3" width="13" height="12" rx="2.5"/><path d="M2.5 7.2h13M2.5 11.1h13M9 3v12"/>'),
     grip: G('<circle cx="6.5" cy="4.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.5" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/>'),
     more: G('<circle cx="4" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1.1" fill="currentColor" stroke="none"/>'),
@@ -439,6 +497,7 @@ window.RaumeStudy.noteEditor = (function () {
     { key: "quote", label: "Quote", words: "quote" },
     { key: "callout", label: "Callout", words: "callout tip note" },
     { key: "table", label: "Table", words: "table grid columns rows" },
+    { key: "toc", label: "Table of contents", words: "table toc contents outline index" },
     { key: "code", label: "Code", words: "code" },
     { key: "hr", label: "Divider", words: "divider line rule separator" },
     { key: "photo", label: "Picture", words: "picture photo image screenshot" }
@@ -501,6 +560,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (h && h.firstChild) ed.body.appendChild(document.importNode(fragOf(h), true));
     else ed.body.innerHTML = "<p><br></p>";
     wrapTables(ed.body, true);
+    fillToc(ed.body);
     // A table, divider or picture can't be the last thing: there's always
     // a line after it to type on (and to backspace it away from).
     lineAfterSolid();
@@ -530,6 +590,7 @@ window.RaumeStudy.noteEditor = (function () {
   function changed(typing) {
     if (!ed) return;
     ed.dirty = true;
+    fillToc(ed.body);
     clearTimeout(ed.timer);
     ed.timer = setTimeout(flush, 1500);
     if (typing) { clearTimeout(ed.histTimer); ed.histTimer = setTimeout(record, 500); }
@@ -730,11 +791,12 @@ window.RaumeStudy.noteEditor = (function () {
       if (btn) { e.preventDefault(); picAction(btn); return; }
       var fig = t.closest && t.closest("figure.rw-img");
       picTools(fig);
-      if (fig || t.localName === "hr") pickSolid(fig || t);
+      var toc = t.closest && t.closest(".rw-toc");
+      if (fig || toc || t.localName === "hr") pickSolid(fig || toc || t);
       var li = t.closest && t.closest(".rw-todo > li");
       if (li && e.offsetX < 30) { li.classList.toggle("rw-done"); changed(); }
     });
-    ed.body.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".rw-pic-tools")) e.preventDefault(); });
+    ed.body.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".rw-pic-tools, .rw-toc")) e.preventDefault(); });
     // Tapping the bar must leave the caret (and the keyboard) where it was.
     ed.bar.addEventListener("mousedown", function (e) { if (!e.target.closest("input")) e.preventDefault(); });
     ed.bar.addEventListener("click", onBar);
@@ -821,7 +883,7 @@ window.RaumeStudy.noteEditor = (function () {
   // dividers, pictures -- which WebKit leaves in place (a selection
   // reaching into a table only empties cells; Backspace after a divider
   // can do nothing). True when it was handled here.
-  function solid(el) { return !!el && (el.localName === "hr" || el.localName === "figure" || el.classList.contains("rw-tbl")); }
+  function solid(el) { return !!el && (el.localName === "hr" || el.localName === "figure" || el.classList.contains("rw-tbl") || el.classList.contains("rw-toc")); }
   function removeAround(back) {
     var r = liveRange();
     if (!inBody(r)) return false;
@@ -978,15 +1040,17 @@ window.RaumeStudy.noteEditor = (function () {
         if (ed.blkMenu.hidden) blockMenu(); else ed.blkMenu.hidden = true;
         placeBlockTools();
       });
-      ed.blkMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-blk]"); if (b && !b.disabled) blockAction(b.dataset.blk); });
+      ed.blkMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-blk], [data-bg]"); if (!b || b.disabled) return; if (b.dataset.blk) blockAction(b.dataset.blk); else { ed.blkMenu.hidden = true; colourRows(b.dataset.bg); } });
     }
     if (ed.dragging) return;
     var live = liveRange(), r = inBody(live) ? live : null;
     var bl = r ? (r.startContainer === ed.body ? (ed.body.childNodes[r.startOffset] && ed.body.childNodes[r.startOffset].nodeType === 1 ? ed.body.childNodes[r.startOffset] : null) : blockAt(r.startContainer)) : null;
     if (bl !== ed.blk) ed.blkMenu.hidden = true;
-    // A picked divider takes the tint, as a picked picture does.
-    ed.body.querySelectorAll(".rw-hr-on").forEach(function (n) { if (n !== bl) n.classList.remove("rw-hr-on"); });
+    // A picked divider or table of contents takes the tint, as a picked
+    // picture does.
+    ed.body.querySelectorAll(".rw-hr-on, .rw-toc-on").forEach(function (n) { if (n !== bl) n.classList.remove("rw-hr-on", "rw-toc-on"); });
     if (bl && bl.localName === "hr") bl.classList.add("rw-hr-on");
+    if (bl && bl.classList.contains("rw-toc")) bl.classList.add("rw-toc-on");
     ed.blk = bl;
     ed.blkTools.hidden = !bl;
     if (!bl) ed.blkMenu.hidden = true;
@@ -1011,7 +1075,7 @@ window.RaumeStudy.noteEditor = (function () {
       return '<button type="button" class="rw-block-item' + (cls ? " " + cls : "") + '" role="menuitem" data-blk="' + k + '"' + (off ? " disabled" : "") + ">" + label + "</button>";
     };
     ed.blkMenu.innerHTML = item("add", "Add below") + item("up", "Move up", !bl.previousElementSibling) + item("down", "Move down", !bl.nextElementSibling) +
-      item("turn", "Turn into…", solid(bl)) + item("delete", "Delete", false, "rw-tbl-del");
+      item("turn", "Turn into…", solid(bl)) + item("delete", "Delete", false, "rw-tbl-del") + (rowsNow().length ? rowColours("Row colour") : "");
     ed.blkMenu.hidden = false;
   }
   function blockAction(k) {
@@ -1031,6 +1095,44 @@ window.RaumeStudy.noteEditor = (function () {
       blockTools();
       tableTools();
     }
+  }
+  // ---- a row's colour ----
+  // The rows the caret or selection is in: a list item, a table's row, a
+  // line inside a toggle, else the whole block (a divider, picture or
+  // table of contents has none).
+  function rowsNow() {
+    var live = liveRange(), r = inBody(live) ? live : ed.range;
+    if (!r) return [];
+    if (r.collapsed) { var one = rowAt(r.startContainer); return one ? [one] : []; }
+    var rows = [], walker = document.createTreeWalker(ed.body, 4), n;
+    while ((n = walker.nextNode())) {
+      if (!r.intersectsNode(n) || !n.nodeValue.trim()) continue;
+      // A selection ending right before a line (or starting right after
+      // one) only touches it.
+      if ((n === r.endContainer && r.endOffset === 0) || (n === r.startContainer && r.startOffset === n.nodeValue.length)) continue;
+      var row = rowAt(n);
+      if (row && rows.indexOf(row) === -1) rows.push(row);
+    }
+    return rows;
+  }
+  function rowAt(node) {
+    var el = node.nodeType === 1 ? node : node.parentElement, bl = blockAt(node);
+    if (!bl || !el) return null;
+    var row = el.closest("li, tr") || el.closest(".rw-tg-h, .rw-tg-b > *") || bl;
+    return row === bl && solid(bl) ? null : row;
+  }
+  function rowColours(label) {
+    var rows = rowsNow(), on = rows.length ? rows[0].getAttribute("data-bg") || "" : null;
+    var sw = function (h, label) { return '<button type="button" class="rw-sw' + (h ? "" : " rw-sw-none") + '" data-bg="' + h + '"' + (h ? ' data-c="' + h + '"' : "") + ' aria-label="' + label + '" aria-pressed="' + (on === h) + '"></button>'; };
+    return '<div class="rw-swatches rw-sw-row" role="group" aria-label="Row colour"><span class="rw-sw-label">' + (label || "Row") + "</span>" + sw("", "No row colour") +
+      PICKS.map(function (h) { return sw(h, "Row " + hueName(h)); }).join("") + "</div>";
+  }
+  function colourRows(hue) {
+    var rows = rowsNow();
+    if (!rows.length) { hint("Tap a line first."); return; }
+    rows.forEach(function (n) { if (hue) n.setAttribute("data-bg", hue); else n.removeAttribute("data-bg"); });
+    changed();
+    blockTools();
   }
   // Where the caret goes in a block: its first line of text, a table's
   // first cell, or the block itself.
@@ -1144,7 +1246,12 @@ window.RaumeStudy.noteEditor = (function () {
     if (b.dataset.block) { var bk = b.dataset.block; dropSlash(); hidePanel(); restore(); if (bk === "photo") pickPictures(); else setBlock(bk); return; }
     if (b.dataset.inline) { restore(); inline(b.dataset.inline); markBar(); return; }
     if (b.dataset.hl != null) { restore(); colour("mark", b.dataset.hl); return; }
-    if (b.dataset.fg != null) { restore(); colour("span", b.dataset.fg); }
+    if (b.dataset.fg != null) { restore(); colour("span", b.dataset.fg); return; }
+    if (b.dataset.bg != null) {
+      restore();
+      colourRows(b.dataset.bg);
+      ed.panel.querySelectorAll("[data-bg]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    }
   }
   function togglePanel(kind) {
     if (ed.panelKind === kind) { hidePanel(); return; }
@@ -1180,11 +1287,11 @@ window.RaumeStudy.noteEditor = (function () {
       }).join("") + "</div>" +
       '<div class="rw-swatches" role="group" aria-label="Highlight"><span class="rw-sw-label">Highlight</span>' +
       '<button type="button" class="rw-sw rw-sw-none" data-hl="" aria-label="No highlight"></button>' +
-      HUES.map(function (h) { return '<button type="button" class="rw-sw" data-hl="' + h + '" data-c="' + h + '" aria-label="' + HUE_NAMES[h] + ' highlight"></button>'; }).join("") + "</div>" +
+      PICKS.map(function (h) { return '<button type="button" class="rw-sw" data-hl="' + h + '" data-c="' + h + '" aria-label="' + 'Highlight ' + hueName(h) + '"></button>'; }).join("") + "</div>" +
       '<div class="rw-swatches" role="group" aria-label="Text colour"><span class="rw-sw-label">Text</span>' +
       '<button type="button" class="rw-sw rw-sw-none rw-sw-text" data-fg="" aria-label="Default text colour">A</button>' +
-      HUES.map(function (h) { return '<button type="button" class="rw-sw rw-sw-text" data-fg="' + h + '" data-c="' + h + '" aria-label="' + HUE_NAMES[h] + ' text">A</button>'; }).join("") + "</div>" +
-      "</div>";
+      PICKS.map(function (h) { return '<button type="button" class="rw-sw rw-sw-text" data-fg="' + h + '" data-c="' + h + '" aria-label="' + 'Text ' + hueName(h) + '">A</button>'; }).join("") + "</div>" +
+      rowColours() + "</div>";
   }
 
   // ---- a picture's choices ----
@@ -1285,7 +1392,7 @@ window.RaumeStudy.noteEditor = (function () {
     if (tblSheet === null) tblSheet = newSheet();
     if (!tblSheet) return;
     var root = ed.root.getBoundingClientRect(), w = ed.tblCell.closest(".rw-tbl").getBoundingClientRect();
-    var top = Math.round(w.top - root.top - 16), right = Math.round(root.right - w.right - 6);
+    var top = Math.round(w.top - root.top - 16), right = Math.round(root.right - w.right + 2);
     // The menu opens under the ⋯, or over it when the keyboard and bar
     // leave no room below.
     var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
@@ -1420,7 +1527,7 @@ window.RaumeStudy.noteEditor = (function () {
       putCaret(after);
       r = liveRange();
     }
-    var bl = blockAt(r.startContainer);
+    var bl = blockAt(r.startContainer), was = rowAt(r.startContainer), bg = was && was.getAttribute("data-bg");
     if (/^(p|h1|h2|h3)$/.test(key) || key === "quote" || key === "code") {
       // Out of a list first, so a heading doesn't land inside an <li>.
       if (closestIn("li")) cmd(closestIn("ol") ? "insertOrderedList" : "insertUnorderedList");
@@ -1443,6 +1550,10 @@ window.RaumeStudy.noteEditor = (function () {
       }
     } else if (key === "hr") {
       insertAfter(bl, "<hr>");
+    } else if (key === "toc") {
+      // No empty line left between it and what follows.
+      var spare = insertAfter(bl, '<div class="rw-toc"></div>').nextElementSibling, below = spare.nextElementSibling;
+      if (below && !spare.textContent) { spare.remove(); if (solid(below)) pickSolid(below); else putCaret(firstLine(below)); }
     } else if (key === "table") {
       var made = insertAfter(bl, "<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td></td><td></td></tr><tr><td></td><td></td></tr></tbody></table>");
       wrapTables(ed.body, true);
@@ -1452,6 +1563,11 @@ window.RaumeStudy.noteEditor = (function () {
       wrapBlock(bl, '<div class="rw-co"><p>💡&nbsp;' + (bl && bl.localName === "p" ? bl.innerHTML.replace(/^<br>$/, "") : "") + "</p></div>", true);
     } else if (key === "toggle") {
       wrapBlock(bl, '<div class="rw-tg rw-open"><p class="rw-tg-h">' + (bl && bl.localName === "p" && bl.textContent ? bl.innerHTML : "<br>") + '</p><div class="rw-tg-b"><p><br></p></div></div>', true);
+    }
+    // A coloured line keeps its colour as another kind of line.
+    if (bg && /^(p|h1|h2|h3|quote|code|ul|ol|todo)$/.test(key)) {
+      var now = liveRange(), row = inBody(now) && rowAt(now.startContainer);
+      if (row) row.setAttribute("data-bg", bg);
     }
     changed();
   }

@@ -3418,6 +3418,17 @@ async function main() {
     btools.querySelector(".rw-blk-grip").click();
     bmenu.querySelector('[data-blk="delete"]').click();
     check("...and Delete takes the block out", !/two/.test(ted.textContent) && /one/.test(ted.textContent));
+    ted.innerHTML = "<ul><li>a</li><li>b</li></ul><p>c</p>";
+    ne.__testHooks.putCaret(ted.querySelectorAll("li")[1]);
+    ne.__testHooks.blockTools();
+    btools.querySelector(".rw-blk-grip").click();
+    bmenu.querySelector('[data-bg="green"]').click();
+    check("...Row colour colours the list item I'm in, not the list", ted.querySelectorAll("li")[1].getAttribute("data-bg") === "green" && ted.querySelectorAll("[data-bg]").length === 1 && bmenu.hidden);
+    const colourFile = ne.fileHtml("Rows", '<div class="rw-toc">old</div><h2>One</h2><p data-bg="blue">x</p><p data-bg="pink">y</p><h3>Two</h3><table><tr><th>a</th></tr><tr data-bg="clay"><td>b</td></tr></table>');
+    const colourRead = ne.showWritten(colourFile, tbox.appendChild(document.createElement("div")));
+    check("row colours keep only raume's hues, a table row's too, and the table of contents lists the headings", colourRead.querySelectorAll("[data-bg]").length === 2 && !!colourRead.querySelector('tr[data-bg="clay"]')
+      && Array.from(colourRead.querySelectorAll(".rw-toc-i")).map(b => b.textContent).join() === "One,Two");
+    check("...which is saved empty", /<div class="rw-toc"><\/div>/.test(ne.__testHooks.serialize(colourRead)));
     th2.close();
     tbox.remove();
   })();
