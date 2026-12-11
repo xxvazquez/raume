@@ -835,7 +835,8 @@ The smoke test can't reach Supabase, so check the signed-in path by hand.
 **Deploying.** Pushing `main` publishes to GitHub Pages
 (`.github/workflows/pages.yml`) once the quick checks pass, so a broken
 push never goes live. Each asset's URL carries a hash of its contents, so a
-returning visitor downloads only what changed.
+returning visitor downloads only what changed. The smoke test runs beside it
+(`.github/workflows/tests.yml`) and never holds up a deploy.
 
 | Doc                                                | Covers                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------- |

@@ -1,0 +1,30 @@
+name: Tests
+
+# The whole page driven in jsdom (npm test), on every push. On its own, apart
+# from pages.yml, because it needs an npm install: a broken package or a slow
+# registry turns this red but never holds up a deploy. The quick checks that
+# must stop a bad deploy run in pages.yml.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm test

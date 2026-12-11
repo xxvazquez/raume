@@ -1192,6 +1192,11 @@ js/ vendor/`, copied into `_site/`. A new top-level file the app loads has
 to join that list.
 Bump `version` for a release worth naming; the build number moves by itself. Set the repo's Pages source to "GitHub Actions" once.
 
+`.github/workflows/tests.yml` runs `npm test` on every push that changes
+more than Markdown, beside the deploy rather than in front of it: it needs
+an `npm install` with no lockfile, so a broken package could otherwise stop
+a good deploy. A failure there doesn't take the push down; fix it next.
+
 `.github/workflows/generate-audio.yml` is separate and manual-only
 (`workflow_dispatch`, not triggered by push) — see "Pronunciation audio"
 above. It never runs as part of a deploy.
