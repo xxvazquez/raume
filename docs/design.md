@@ -1451,7 +1451,7 @@ and Help.
   corners, reaching 8px past the text each side so the text keeps its edge;
   a list item's takes in its bullet, a table row's fills its cells inside
   the grid's rules; on paper a
-  hairline frame. The table of contents is the note's headings as 44px rows
+  hairline frame (a table row only its grid). The table of contents is the note's headings as 44px rows
   in the tint under a 13px grey "Contents", 18px in per level; left off
   paper. Writing keeps the page where it
   was: the sidebar (or top tabs) stays, only a phone's tab bar steps out for

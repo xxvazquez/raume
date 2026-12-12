@@ -2746,6 +2746,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rw :is(p, li)[data-bg] { margin-top: 5px; margin-bottom: 5px; }
   .rw ul:not(.rw-todo) > li[data-bg], .rw ol > li[data-bg] { padding-left: 6px; }
   .rw th { background: none !important; }
+  .rw tr[data-bg] { outline: 0; } /* the grid already frames it */
   .rw .rw-toc { display: none; }
   /* Paper takes no fill: an older note's section band and a written
      note's callout or code block print as a hairline frame instead of
