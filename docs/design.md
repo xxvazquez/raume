@@ -883,7 +883,7 @@ and Help.
   puts it ("Japanese to English", "Word without furigana to romaji"), and
   a switch. No arrows; example words, chips and a grey line under each
   were all tried and dropped. What needs explaining (Study now's rule, the
-  pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
+  pad, the listening cards) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
   leave its field, a switch at once — with no Save button; the last
   direction can't be switched off.
 - **Grammar notes** — a row's badges (い / な, 五段 / 一段 / 変格, particle

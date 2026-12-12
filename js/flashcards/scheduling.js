@@ -289,7 +289,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var hidden = hiddenWordKeys(index);
     return activeCards().filter(function (card) {
       if (enabled[card.direction] === false) return false;
-      // An opt-in direction (writing, verb forms) counts only when switched
+      // An opt-in direction (writing, listening) counts only when switched
       // on -- settings saved before it existed don't mention it at all.
       if (store.isOptInDirection(card.direction) && enabled[card.direction] !== true) return false;
       // A card whose word left the dataset (a removed table, or a custom
@@ -298,7 +298,6 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // A written card whose word can no longer be written that way (its
       // reading changed) has nothing to ask either.
       if (entry && store.isWriteDirection(card.direction) && !vidx.writeCharsFor(entry, card.direction)) return false;
-      if (entry && store.isVerbFormDirection(card.direction) && !vidx.formsFor(entry, card.direction)) return false;
       // ...nor a sentence card whose row can no longer be cut into its pieces.
       if (entry && card.direction === "en-sb" && !entry.buildable) return false;
       // ...nor a Kanji -> reading card while one of its kanji isn't marked
@@ -306,11 +305,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       if (entry && card.direction === "jk-ro" && !vidx.readingReady(entry)) return false;
       // ...nor a listening card without its word's recording.
       if (entry && store.isListenDirection(card.direction) && !vidx.listenReady(entry, card.direction)) return false;
-      // ...nor a Picture → Romaji card: the drawings are retired, its cards
-      // and history stay but are never dealt. Nor a card that doesn't test
-      // recall (a vocabulary word's Japanese -> romaji): kept, never dealt.
-      if (card.direction === "pi-ro") return false;
-      return !!entry && testsRecall(card, entry) && !isWordOut(entry, hidden);
+      // ...nor a retired card (store.isRetiredDirection): kept, never dealt.
+      if (store.isRetiredDirection(card.direction)) return false;
+      return !!entry && !isWordOut(entry, hidden);
     });
   }
   // A vocabulary word's Japanese -> romaji prompt carries its furigana, so

@@ -98,9 +98,8 @@ window.RaumeStudy.flashcards.views = (function () {
   // it, and what needs saying waits behind its group's ⓘ, once.
   // [header, [direction], ⓘ]
   var DIRECTION_GROUPS = [
-    ["Typed", ["jp-en", "en-ro", "jp-ro", "jk-ro", "ro-en"],
+    ["Typed", ["jp-en", "en-ro", "jk-ro", "ro-en"],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
-        ["Kanji to romaji", "A Kanji table’s kanji alone. A word’s furigana already shows its reading."],
         ["Word without furigana to romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
         ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
     ["Written by hand", ["en-wr", "en-wk"],
@@ -108,8 +107,6 @@ window.RaumeStudy.flashcards.views = (function () {
     ["Sentences", ["en-sb"],
       [["From pieces", "An English sentence; I tap its Japanese pieces, kanji and kana with furigana, in order, then Check. A few spare ones don’t belong."],
         ["Which rows", "Rows of the Sentences table I study."]]],
-    ["Verb forms", ["jp-vf", "jp-vn"],
-      [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]],
     ["Listening", ["au-en", "au-ro"],
       [["Sound only", "The word plays; nothing written shows until I answer. Tap the speaker to hear it again."],
         ["Which rows", "Words with their own recording; for romaji, rows of the Sentences table."]]]

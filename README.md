@@ -287,11 +287,9 @@ to seven cards, named for what I see and what I answer:
 | Reading kanji   | Word without furigana to romaji (off at first)                           |
 | Written by hand | English to kana, English to kanji (off at first)                         |
 | Sentences       | English to Japanese sentence, built from its pieces (off at first)       |
-| Verb forms      | Verb to polite form, Verb to plain form (off at first)                   |
 | Listening       | Sound to English, or Sound to romaji for a sentence (off at first)       |
 
-- A kanji has two cards: its meaning and Kanji to romaji, a reading from the
-  bare character. A word gets no such card: its furigana shows it.
+- A kanji has one card: the bare character to its meaning.
 - **Word without furigana to romaji** is a word's reading card: the word
   bare, its English under it. It deals only while every kanji in it is marked
   known.

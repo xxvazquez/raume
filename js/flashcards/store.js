@@ -14,14 +14,8 @@ window.RaumeStudy.flashcards.store = (function () {
   // en-wr / en-wk: English -> the word handwritten on a pad
   // (js/flashcards/write-card.js), in kana or as it's written with its
   // kanji -- each off until switched on in Settings.
-  // jp-vf / jp-vn: a verb -> one of its forms in romaji, a different one each
-  // review -- jp-vf its polite set and て-form (ません, ました, ませんでした,
-  // 行って), jp-vn its plain set (ない, た, なかった). Two cards, not one, so
-  // the newer plain forms keep their own schedule. Verbs only, off until
-  // switched on.
   // The order is the order a word's new cards join, one a day: meaning,
-  // then saying it (English -> romaji), then the rest. jp-ro is dealt only
-  // for Kanji table rows (scheduling.testsRecall).
+  // then saying it (English -> romaji), then the rest.
   // en-sb: English -> the sentence, built from its own tiles and a few
   // wrong ones (js/flashcards/sentence-card.js) -- only for a Sentences row
   // whose tiles still spell it; off until switched on, and never needed for
@@ -35,14 +29,18 @@ window.RaumeStudy.flashcards.store = (function () {
   // sentence in romaji (au-ro, dictation, Sentences rows as en-sb). Only
   // for a row with its own recording (vocab-index.js listenReady); off
   // until switched on, never needed for mastered.
-  // pi-ro: Picture -> Romaji, retired with the drawings. It stays a known
-  // direction so its saved cards and history load; no word offers it.
+  // Retired: pi-ro (Picture -> Romaji, with the drawings), jp-ro (Kanji ->
+  // romaji, any one of a kanji's readings) and jp-vf / jp-vn (Verb -> its
+  // polite / plain form). They stay known directions so their saved cards
+  // and history load; no word offers them and none is dealt.
   var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "au-en", "au-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   function isListenDirection(d) { return d === "au-en" || d === "au-ro"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
-  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || isListenDirection(d) || d === "en-sb" || d === "jk-ro" || d === "pi-ro"; }
+  function isOptInDirection(d) { return isWriteDirection(d) || isListenDirection(d) || d === "en-sb" || d === "jk-ro"; }
+  var RETIRED = { "jp-ro": true, "jp-vf": true, "jp-vn": true, "pi-ro": true };
+  function isRetiredDirection(d) { return RETIRED[d] === true; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
   // instead. Kept in localStorage and synced with the account's other
   // preferences (data-ops.js syncPrefs); in memory too, for when
@@ -73,7 +71,6 @@ window.RaumeStudy.flashcards.store = (function () {
   function setCardSeconds(v) { writeSeconds("raume-card-seconds", v); }
   function kanaSeconds() { return readSeconds("raume-kana-seconds"); }
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
-  function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
   // Each card's name in words: what it shows to what I answer, as the
   // sync list names it (Settings names its row with it). A written or sentence card's instruction above its pad or pieces is vocab-index.js askLabelFor.
   var DIRECTION_LABEL = {
@@ -536,7 +533,7 @@ window.RaumeStudy.flashcards.store = (function () {
   }
 
   return {
-    DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isListenDirection: isListenDirection, isOptInDirection: isOptInDirection, isVerbFormDirection: isVerbFormDirection, RATING_NAMES: RATING_NAMES,
+    DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isListenDirection: isListenDirection, isOptInDirection: isOptInDirection, isRetiredDirection: isRetiredDirection, RATING_NAMES: RATING_NAMES,
     answerInKana: answerInKana, setAnswerInKana: setAnswerInKana,
     cardSeconds: cardSeconds, setCardSeconds: setCardSeconds, kanaSeconds: kanaSeconds, setKanaSeconds: setKanaSeconds,
     setStoredMode: setStoredMode,

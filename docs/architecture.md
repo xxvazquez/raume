@@ -177,27 +177,16 @@ flowchart LR
   history on the content itself to keep).
 - Each vocab entry maps to up to seven independently scheduled cards (jp-en,
   en-ro, ro-en, en-sb (a sentence), jk-ro (Word without furigana to romaji), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
-  join), plus two for a verb: **jp-vf** (Verb →
-  polite form) and **jp-vn** (Verb to plain form), never Japanese-to-type. Each
-  is one card per verb, and each review asks the form `card.reps` picks from
-  its set -- jp-vf from `entry.verbForms` (〜ません / 〜ました / 〜ませんでした /
-  て-form), jp-vn from `entry.plainForms` (〜ない / 〜た / 〜なかった), both
-  worked out from the polite form -- shown and checked as a jp-ro card by
-  `vocab-index.js` `cardView` (a derived entry whose romaji answers, reading
-  and written form are that form's). Two cards so the plain set keeps its own
-  schedule. Off by default like the writing ones (`store.isOptInDirection`);
-  their columns are `enabled_jp_vf` / `enabled_jp_vn` and their cards need the
-  widened direction check in
-  `supabase/schema.sql`. **pi-ro** (Name the picture) is retired with
-  the drawings: still a known direction (`store.DIRECTIONS`, column
-  `enabled_pi_ro`) so saved cards and their history load, but no word
-  offers it and `scheduling.js` never deals one. **jp-ro** is made only for a
-  Kanji table row (the bare kanji, a real reading test): a word's prompt
-  carries furigana, so its romaji would be copied. `scheduling.testsRecall`
-  is false for a vocabulary jp-ro card; such cards stay saved with their
-  history but are never dealt or counted, and their logs are left out of
-  `fitFirstStabilities` and the Recall tile. Rows whose romaji is still kana
-  get jp-en only. **en-wr** / **en-wk** (English → Japanese (kana) / (kanji))
+  join); a Kanji table row gets jp-en only. Four directions are retired
+  (`store.isRetiredDirection`): **pi-ro** (Name the picture, with the
+  drawings), **jp-ro** (Kanji to romaji), **jp-vf** / **jp-vn** (Verb to
+  polite / plain form). Each stays a known direction (`store.DIRECTIONS`, its
+  `enabled_*` column and the direction check in `supabase/schema.sql`) so saved
+  cards and their history load, but no word offers one and `scheduling.js`
+  never deals one. `scheduling.testsRecall` is still false for an old
+  vocabulary jp-ro card (its furigana gave the romaji away), so those logs stay
+  out of `fitFirstStabilities` and the Recall tile. Rows whose romaji is still
+  kana get jp-en only. **en-wr** / **en-wk** (English → Japanese (kana) / (kanji))
   ask for the word handwritten on a pad (`js/flashcards/write-card.js`), judged
   stroke by stroke with `kanjiWrite.judge` against `data/kana-strokes.js` and
   `data/kanji-strokes.js`. `vocab-index.js` `writeCharsOf` gives what each asks
@@ -1168,7 +1157,7 @@ okurigana: `"み.る"`) the N5 readings, `strokes`, its `radical` (`{ r, name, e
 the radical, its Japanese name in hiragana, an English gloss; `sortOnly: true` when
 it's only the dictionary's filing slot, like 乙 in 九), and an optional `example`
 word (`{ jp, english }`) that contains it. `validate` checks all of that and that
-no kanji appears twice. In Flashcards a kanji gets only jp-en and jp-ro, prompted by
+no kanji appears twice. In Flashcards a kanji gets only jp-en, prompted by
 the bare character (`vocab-index.js` `entry.kanji`); Puzzles skips the kanji
 tables. The sheet's *Words with* list is computed, not stored
 (`render.js` `wordsWithKanji`); its stroke-order drawing reads

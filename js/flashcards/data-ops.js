@@ -855,7 +855,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // fetch): a word that already has one is left alone.
   async function ensureWritingCards() {
     var c = getCache();
-    var dirs = ["en-wr", "en-wk", "en-sb", "jk-ro", "au-en", "au-ro", "jp-vf", "jp-vn", "pi-ro"].filter(function (d) { return c.settings.enabled_directions[d] === true; });
+    var dirs = ["en-wr", "en-wk", "en-sb", "jk-ro", "au-en", "au-ro"].filter(function (d) { return c.settings.enabled_directions[d] === true; });
     if (!dirs.length) return;
     // A listening card needs to know which words have a recording.
     if (dirs.some(store.isListenDirection)) await window.RaumeStudy.shared.speech.audioReady();

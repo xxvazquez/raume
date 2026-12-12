@@ -1849,8 +1849,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var cur = session && currentReviewCard();
     if (!shell || !cur) return false;
     var card = cur.card, entry = cur.entry;
-    // A Verb → form card is shown and checked as a romaji card for the
-    // form this review asks (vocab-index.js cardView); its label stays its own.
+    // A Kanji -> reading card shows its word bare (vocab-index.js cardView).
     var view = vidx.cardView(entry, card), dir = view.direction;
     entry = view.entry;
     var prompt = promptFor(entry, dir);
@@ -1999,8 +1998,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var answerHtml = cmp ? cmp.correctHtml : window.RaumeStudy.shared.englishHtml(expected);
     var englishNote = entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
     // The well holds the word, never what's already on screen as the prompt.
-    // A Japanese prompt (jp-en, jp-ro, a verb form) gets the answer it asked
-    // for, plus the English when that wasn't it. A romaji or English prompt
+    // A Japanese prompt (jp-en) gets the answer it asked for. A romaji or English prompt
     // gets the Japanese itself, big with its furigana: the English under it
     // only when it isn't the prompt (ro-en), and on en-ro the romaji opens
     // on a tap of the word, as a lesson note's line opens it.
@@ -2017,9 +2015,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wellHtml = '<div class="fc-answer-jp fc-answer-sentence" lang="ja">' + (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
         '<div class="fc-stage-meaning">' + answerHtml + "</div>" +
         '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(entry.englishDisplay) + "</div>" + englishNote;
-    } else if (dir === "jp-ro") {
-      wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
-        (context.value ? '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(context.value) + "</div>" : "");
     } else {
       var romaji = dir === "au-en" ? esc(entry.romajiDisplay || "") : dir !== "en-ro" ? "" : vidx.isKanaTarget(dir) ? esc(entry.romajiDisplay || "") : answerHtml;
       wellHtml = '<div class="fc-answer-jp" lang="ja"' + (romaji ? ' role="button" tabindex="0" aria-expanded="false"' : "") + ">" +

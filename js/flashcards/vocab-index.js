@@ -11,8 +11,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 window.RaumeStudy.flashcards.vocabIndex = (function () {
   "use strict";
 
-  var DIRECTIONS = window.RaumeStudy.flashcards.store.DIRECTIONS;
-  var isWriteDirection = window.RaumeStudy.flashcards.store.isWriteDirection;
+  var store = window.RaumeStudy.flashcards.store;
+  var DIRECTIONS = store.DIRECTIONS;
+  var isWriteDirection = store.isWriteDirection;
 
   var JAPANESE_SCRIPT = /[ぁ-ゖァ-ヺ一-鿏々〆ヵヶ]/;
 
@@ -168,8 +169,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return direction === "en-wk" ? entry.writeKanjiChars : direction === "en-wr" ? entry.writeChars : null;
   }
 
-  // A verb's forms for the Verb → form cards (jp-vf / jp-vn), each as the review
-  // card needs it: written with furigana, its kana reading (what plays), and
+  // A verb's forms (the Journal's and notes' verb rows, the Sentences game's
+  // Verb form), each written with furigana, its kana reading (what plays), and
   // its romaji. All come from the polite form -- swap the ます, or turn the
   // stem into the て-form by the verb's group -- so the kanji keep their
   // reading as written (来ます -> 来(き)て). The same rules as the forms in a
@@ -260,33 +261,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       return { label: VF_LABELS[i], html: jpHtmlFn(p[0]), plain: jpPlainOf(p[0]), reading: p[1], romaji: p[2], jp: p[0] };
     });
   }
-  // A verb's seven forms split between its two cards: jp-vf asks the polite
-  // set and the て-form, jp-vn the plain set.
-  function formsFor(entry, direction) {
-    if (!entry) return null;
-    return direction === "jp-vf" ? entry.verbForms : direction === "jp-vn" ? entry.plainForms : null;
-  }
-  // What a Verb → form card shows and accepts this review: the verb's
-  // dictionary form asking for one form -- a different one each time it
-  // comes up (its review count picks it) -- checked as a romaji card. Any
-  // other card is itself.
+  // What a card shows and accepts this review: a Kanji -> reading card shows
+  // its word bare; any other card is itself.
   function cardView(entry, card) {
     if (card && card.direction === "jk-ro" && entry.readPlain) return { entry: readingView(entry), direction: "jk-ro" };
-    var forms = card && formsFor(entry, card.direction);
-    if (!forms) return { entry: entry, direction: card ? card.direction : "" };
-    var f = forms[(card.reps || 0) % forms.length];
-    var view = Object.create(entry);
-    var plainForm = String(entry.jpPromptHtml).split('<span class="fc-jp-slash">')[0];
-    view.jpPromptHtml = plainForm + '<span class="fc-prompt-note fc-vf-ask" lang="en">→ ' + f.label + "</span>";
-    view.askLabel = "Type its " + f.label + " in romaji";
-    view.romajiDisplay = f.romaji;
-    view.romajiAnswerDisplays = [f.romaji];
-    view.romajiAnswers = window.RaumeStudy.kanaRomaji.romajiSpellings(f.romaji).map(function (v) { return normalizeAnswer(v, true); });
-    view.jpReading = f.reading;
-    view.jpPlain = f.plain;
-    view.jpInlineHtml = '<span class="jpword">' + f.html + "</span>";
-    view.formLabel = f.label;
-    return { entry: view, direction: "jp-ro" };
+    return { entry: entry, direction: card ? card.direction : "" };
   }
 
   // Kanji -> reading: the prompt is the word bare -- no furigana, no
@@ -394,11 +373,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
             ? row.forms.map(function (f) { return f.romaji; })
             : [];
           var allForms = entry.romajiUsable ? verbFormsOf(row, jpHtmlFn, jpReadingFn) : null;
-          entry.verbForms = allForms ? allForms.slice(0, 3).concat(allForms.slice(6)) : null;
           entry.plainForms = allForms ? allForms.slice(3, 6) : null;
         } else {
-          // A kanji row's prompt is the bare character: furigana over it
-          // would hand a jp-ro card its answer.
+          // A kanji row's prompt is the bare character, as the Kanji tables
+          // draw it.
           entry.kanji = row.type === "kanji";
           entry.jpHtml = entry.kanji
             ? '<span class="jpword">' + String(row.jp[0].kanji).replace(/[&<>"]/g, "") + "</span>"
@@ -563,13 +541,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // (js/vocab/custom-vocab.js merges its rows straight into
   // RaumeStudy.data.vocabularyTables, which this index is built from).
   function resetIndex() { vocabIndex = null; rawRowById = null; englishOwners = null; }
-  // A kanji is studied from the character: its meaning and its readings.
-  // Romaji or English -> kanji would be a vocabulary card, and "san" alone
-  // can't say which kanji it means.
+  // A kanji is studied from the character, for its meaning. Romaji or
+  // English -> kanji would be a vocabulary card, and "san" alone can't say
+  // which kanji it means.
   // The written directions only for a word that can be written that way
-  // (writeCharsOf). Japanese -> romaji only for a Kanji table row: a word's
-  // prompt carries its furigana, so its romaji would only be copied
-  // (scheduling.testsRecall).
+  // (writeCharsOf).
   // A Kanji -> reading card deals only while every kanji in its word is
   // marked Known (knownKanji, read live -- un-marking one sits the card out).
   function readingReady(entry) {
@@ -589,11 +565,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return window.RaumeStudy.shared.speech.hasClip(entry.jpSpoken || entry.jpReading) === true;
   }
   function directionsForEntry(entry) {
-    if (entry.kanji) return entry.romajiUsable ? ["jp-en", "jp-ro"] : ["jp-en"];
-    if (!entry.romajiUsable) return ["jp-en"];
+    if (entry.kanji || !entry.romajiUsable) return ["jp-en"];
     return DIRECTIONS.filter(function (d) {
-      if (d === "jp-vf" || d === "jp-vn") return !!formsFor(entry, d);
-      if (d === "pi-ro" || d === "jp-ro") return false;
+      if (store.isRetiredDirection(d)) return false;
       if (d === "en-sb") return !!entry.buildable;
       if (d === "jk-ro") return !!(entry.readKanji && entry.readKanji.length);
       if (d === "au-en" || d === "au-ro") return listenReady(entry, d);
@@ -627,7 +601,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // reading in kana. Romaji typed into it turns into kana as I go
   // (kanaRomaji.toKana, as a Japanese keyboard does), or a Japanese keyboard
   // types kana straight in, and so does Word without furigana to romaji (its
-  // prompt has none). Kanji to romaji stays romaji.
+  // prompt has none).
   function isKanaTarget(direction) {
     return (direction === "en-ro" || direction === "jk-ro") && window.RaumeStudy.flashcards.store.answerInKana();
   }
@@ -943,7 +917,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   }
   return {
     wordLineHtml: wordLineHtml,
-    formsFor: formsFor, getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
+    getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
     isKanaTarget: isKanaTarget, typedKana: typedKana, readingReady: readingReady, listenReady: listenReady,
     expectedDisplayFor: expectedDisplayFor, contextDisplayFor: contextDisplayFor, checkAnswer: checkAnswer,
