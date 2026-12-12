@@ -113,9 +113,11 @@ alter table public.flashcard_settings add column if not exists enabled_jp_vf boo
 alter table public.flashcard_settings add column if not exists enabled_jp_vn boolean not null default false;
 -- pi-ro: a word's drawing -> the word in romaji. Off until switched on.
 alter table public.flashcard_settings add column if not exists enabled_pi_ro boolean not null default false;
+-- en-sb: English -> the sentence, built from its tiles. Off until switched on.
+alter table public.flashcard_settings add column if not exists enabled_en_sb boolean not null default false;
 alter table public.flashcards drop constraint if exists flashcards_direction_check;
 alter table public.flashcards add constraint flashcards_direction_check
-  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'jp-vf', 'jp-vn', 'pi-ro'));
+  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'en-sb', 'jp-vf', 'jp-vn', 'pi-ro'));
 
 -- Per-table personalisation for the vocabulary page (the icon I pick for a
 -- table header, keyed by the table's permanent id). Not a flashcards concept

@@ -28,7 +28,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var contextDisplayFor = vidx.contextDisplayFor, homophonesOf = vidx.homophonesOf;
   var checkAnswer = vidx.checkAnswer, otherLanguageHint = vidx.otherLanguageHint, otherWordHint = vidx.otherWordHint, getRawVocabRow = vidx.getRawVocabRow;
   var answerCompareHtml = vidx.answerCompareHtml;
-  var writeCard = fc.writeCard;
+  var writeCard = fc.writeCard, sentenceCard = fc.sentenceCard;
   var getClient = dataOps.getClient, currentUser = dataOps.currentUser;
   var recordStudyActivity = dataOps.recordStudyActivity, syncOutbox = dataOps.syncOutbox;
 
@@ -1588,6 +1588,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var card = getCache().cards[session.queue[session.index]];
     var entry = card && getVocabIndex()[card.vocabId];
     var input = document.getElementById("fcAnswerInput");
+    if (card && card.direction === "en-sb") { sentenceCard.submit(); return; } // Check on the board
     if (!card || !entry || !input || store.isWriteDirection(card.direction)) return; // writing checks itself
     session.write = null;
     session.userAnswer = input.value;
@@ -1724,6 +1725,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var card = getCache().cards[session.queue[session.index]];
     var entry = card && getVocabIndex()[card.vocabId];
     if (card && store.isWriteDirection(card.direction) && entry && !vidx.writeCharsFor(entry, card.direction)) return null;
+    if (card && card.direction === "en-sb" && entry && !entry.buildable) return null;
     return card && card.active && entry ? { card: card, entry: entry } : null;
   }
   // A written card (English -> Japanese, kana or kanji) checks itself: the pad (write-card.js) calls
@@ -1748,6 +1750,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
     if (!syncReviewCard()) rerender();
   }
+  // A sentence card (English -> sentence) checks on its board
+  // (sentence-card.js): right when the pieces read as the sentence, or as
+  // another order a native speaker would say; Show answer is a miss.
+  function buildDone(result) {
+    var cur = session && !session.checked && currentReviewCard();
+    if (!cur || cur.card.direction !== "en-sb") return;
+    noteAnswerMs();
+    session.build = result;
+    session.userAnswer = "";
+    session.correct = result.right;
+    session.checked = true;
+    session.preview = previewRatings(getScheduler(getCache().settings), cur.card, new Date());
+    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
+    if (!syncReviewCard()) rerender();
+  }
   // Settings › Time per card ran out: the card shows its answer as a
   // miss, Again picked, whatever was typed so far as "You wrote".
   function timeUp() {
@@ -1755,6 +1772,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!cur) return;
     session.timedOut = true;
     if (store.isWriteDirection(cur.card.direction)) { writeDone({ misses: 0, hints: 0, revealed: true }); return; }
+    if (cur.card.direction === "en-sb") { sentenceCard.giveUp(); return; }
     var input = document.getElementById("fcAnswerInput");
     session.userAnswer = input ? input.value : "";
     session.correct = false;
@@ -1765,7 +1783,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!syncReviewCard()) rerender();
   }
   function startCardTimer(shell, card) {
-    var secs = store.cardSeconds() * (store.isWriteDirection(card.direction) ? 3 : 1);
+    var secs = store.cardSeconds() * (store.isWriteDirection(card.direction) || card.direction === "en-sb" ? 3 : 1);
     window.RaumeStudy.shared.cardTimer.start(shell.parentNode.querySelector(".fc-card-timer"), writeKey(card), secs * 1000, timeUp);
   }
   function renderReview(panel) {
@@ -1788,6 +1806,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // write (in kana / in kanji).
       '<p class="fc-review-ask" hidden></p>' +
       '<div class="fc-write-host" hidden></div>' +
+      // English -> sentence: the line I build and the bank of pieces
+      // (sentence-card.js), also in place of the field.
+      '<div class="fc-build-host" hidden></div>' +
       // One quiet answer line is the whole "answering" screen: Enter (or a
       // phone keyboard's return) checks, and so does the arrow at its end.
       // The placeholder alone (English / Romaji) says what to type -- no
@@ -1838,7 +1859,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
     shell.dataset.direction = card.direction;
     var ask = shell.querySelector(".fc-review-ask");
-    ask.hidden = !store.isWriteDirection(card.direction);
+    ask.hidden = !store.isWriteDirection(card.direction) && card.direction !== "en-sb";
     ask.textContent = ask.hidden ? "" : DIRECTION_LABEL[card.direction];
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
@@ -1902,9 +1923,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // A writing card has no field: hide it (dropping a phone keyboard) and
     // put the pad there instead -- until checked, when the answer below says
     // it all (the squares would only repeat it).
-    var writing = store.isWriteDirection(dir);
-    var writeHost = shell.querySelector(".fc-write-host");
-    if (form) form.hidden = writing;
+    var writing = store.isWriteDirection(dir), building = dir === "en-sb";
+    var writeHost = shell.querySelector(".fc-write-host"), buildHost = shell.querySelector(".fc-build-host");
+    if (form) form.hidden = writing || building;
     if (writeHost) {
       writeHost.hidden = !writing || session.checked;
       if (writing) {
@@ -1914,6 +1935,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         writeHost.innerHTML = "";
       }
     }
+    // A sentence card keeps its line once checked: my pieces, marked.
+    if (buildHost) {
+      buildHost.hidden = !building;
+      if (building) {
+        if (document.activeElement === input) input.blur();
+        sentenceCard.mount(buildHost, writeKey(card), window.RaumeStudy.vocab.rawRow(card.vocabId), buildDone);
+      } else {
+        buildHost.innerHTML = "";
+      }
+    }
     if (session.checked) window.RaumeStudy.shared.cardTimer.stop(); else startCardTimer(shell, card);
     // The time to a right answer, from when the card first shows; a card
     // left in the background has none (the kana drill's rule).
@@ -1921,6 +1952,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (writing) {
       dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
       wireRatings(dyn);
+      return true;
+    }
+    if (building) {
+      dyn.innerHTML = session.checked ? buildVerdictHtml(entry) + ratingRowHtml() + "</div>" : "";
+      wireRomajiTap(dyn);
+      wireRatings(dyn);
+      if (session.checked) window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
       return true;
     }
 
@@ -1997,16 +2035,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // so Good / Easy sit at reduced opacity -- still one click away (typos
       // happen), just not the default read.
       ratingRowHtml() + "</div>";
-    var jpTap = dyn.querySelector('.fc-answer-jp[role="button"]');
-    if (jpTap) {
-      var toggleRomaji = function () {
-        var line = dyn.querySelector(".fc-answer-romaji");
-        line.hidden = !line.hidden;
-        jpTap.setAttribute("aria-expanded", String(!line.hidden));
-      };
-      jpTap.addEventListener("click", toggleRomaji);
-      jpTap.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRomaji(); } });
-    }
+    wireRomajiTap(dyn);
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
     if (resultEl) resultEl.setAttribute("aria-label",
@@ -2018,6 +2047,33 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     wireRatings(dyn);
     window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
     return true;
+  }
+  // The Japanese in the answer opens its romaji on a tap, as a lesson
+  // note's line does.
+  function wireRomajiTap(dyn) {
+    var jpTap = dyn.querySelector('.fc-answer-jp[role="button"]');
+    if (!jpTap) return;
+    var toggleRomaji = function () {
+      var line = dyn.querySelector(".fc-answer-romaji");
+      line.hidden = !line.hidden;
+      jpTap.setAttribute("aria-expanded", String(!line.hidden));
+    };
+    jpTap.addEventListener("click", toggleRomaji);
+    jpTap.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRomaji(); } });
+  }
+  // A built sentence's reveal: the sentence as written, big with its
+  // furigana (its romaji on a tap), and how the build went -- my line
+  // above it keeps my pieces, each marked.
+  function buildVerdictHtml(entry) {
+    var b = session.build || { right: false, revealed: true };
+    var how = session.timedOut ? "Time’s up" : b.revealed ? "Not built"
+      : !b.right ? "Not quite" : b.reordered ? "Right, in another order" : "Built right";
+    var kind = session.timedOut ? "time" : b.right ? "ok" : "bad";
+    return '<div class="fc-review-verdict ' + (b.right ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1" aria-label="' +
+      esc(how + ". Answer: " + entry.jpPlain + ", " + entry.romajiDisplay + ".") + '">' +
+      window.RaumeStudy.shared.answerStageHtml(kind,
+        '<div class="fc-answer-jp fc-answer-sentence" lang="ja" role="button" tabindex="0" aria-expanded="false">' + (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
+        '<div class="fc-answer-romaji" hidden>' + esc(entry.romajiDisplay || "") + "</div>", esc(how));
   }
   // The rating a checked card suggests, highlighted and taken by Return: a
   // miss, a hint, Show answer or the timer -> Again; a word written with any
@@ -2143,6 +2199,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.hint = "";
     session.spellHinted = false;
     session.write = null;
+    session.build = null;
     session.timedOut = false;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.

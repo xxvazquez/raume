@@ -255,6 +255,7 @@
     <ul class="help-rows help-card">
       <li><span class="help-term">See the words I’ve learned</span><span class="help-desc">Practice › Dashboard › Stats › Learned, or Mastered for the ones that stuck.</span></li>
       <li><span class="help-term">Choose what cards ask me</span><span class="help-desc">Practice › Settings › Card types: a switch for each kind of card.</span></li>
+      <li><span class="help-term">Practise one grammar point</span><span class="help-desc">Open Everyday Sentences › Filter › tick the point, then Study.</span></li>
       <li><span class="help-term">Make the schedule fit me</span><span class="help-desc">Practice › Settings › Fit to my reviews. It takes effect once 150 cards have been reviewed again on a later day.</span></li>
       <li><span class="help-term">Get fewer reviews, or remember more</span><span class="help-desc">Practice › Settings › Word recall target, or Kana recall target: higher means more reviews.</span></li>
       <li><span class="help-term">Get fewer new words a day</span><span class="help-desc">Practice › Settings › New words a day; New kana a day for kana.</span></li>
@@ -363,13 +364,14 @@
       <li><span class="help-term">Typo</span><span class="help-desc">One letter off in the English (bannana) gets one more go.</span></li>
       <li><span class="help-term">Asked again</span><span class="help-desc">The right answer in the wrong language, or another word with the same meaning, isn’t marked.</span></li>
       <li><span class="help-term">Same sound</span><span class="help-desc">Romaji like atsui takes any of its words’ meanings.</span></li>
+      <li><span class="help-term">Sentence cards</span><span class="help-desc">Tap the pieces in order, then Check. A few don’t belong; another natural order counts.</span></li>
       <li><span class="help-term">Kanji cards</span><span class="help-desc">The meaning, or any one reading: yama or san.</span></li>
     </ul>
     <h2 class="help-head">Settings</h2>
     <ul class="help-rows help-card">
-      <li><span class="help-term">Card types</span><span class="help-desc">What I see, then what I answer: 食べる → to eat. Turning one off keeps its progress. Writing and verb forms start off.</span></li>
+      <li><span class="help-term">Card types</span><span class="help-desc">What I see, then what I answer: 食べる → to eat. Turning one off keeps its progress. Writing, sentences and verb forms start off.</span></li>
       <li><span class="help-term">Type readings in kana</span><span class="help-desc">to eat → taberu takes たべる: romaji I type turns into kana.</span></li>
-      <li><span class="help-term">Time per card</span><span class="help-desc">A line under the toolbar runs down, then the answer shows as a miss. Written cards get three times as long.</span></li>
+      <li><span class="help-term">Time per card</span><span class="help-desc">A line under the toolbar runs down, then the answer shows as a miss. Written and sentence cards get three times as long.</span></li>
       <li><span class="help-term">New words a day</span><span class="help-desc">How many words I meet for the first time each day; New kana a day beside it.</span></li>
       <li><span class="help-term">Writing</span><span class="help-desc">Stroke by stroke, in order; a hint or Show answer counts as a miss. A resting palm is ignored once the Pencil draws.</span></li>
       <li><span class="help-term">Badge</span><span class="help-desc">Puts the number of cards to study on raume’s icon.</span></li>
@@ -526,6 +528,7 @@
        backup.js      .backup      backup & restore: guest data or the whole account (a JSON file)
        puzzle-runs.js .puzzleRuns  finished Match / Listening games, for the Dashboard's Puzzles card
        write-card.js  .writeCard   written cards' pad (a word written stroke by stroke; reads .kanjiWrite's judge)
+       sentence-card.js .sentenceCard a sentence's pieces: Build's orders and verb forms, the English -> sentence card's board
        dashboard.js   .dashboard   Dashboard tab, review-history insights, review session flow
        views.js       .views       Settings / Help screens + a table's Study
        kana-data.js   .kanaData    built-in hiragana/katakana tables + practice groups (data only)
@@ -571,6 +574,7 @@
 <script defer src="js/flashcards/backup.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/puzzle-runs.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/write-card.js?v=__CACHEBUST__"></script>
+<script defer src="js/flashcards/sentence-card.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/dashboard.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/views.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/kana-data.js?v=__CACHEBUST__"></script>

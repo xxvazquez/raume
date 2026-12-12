@@ -410,6 +410,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         entry.englishNote = row.enNote || "";
         entry.englishFull = row.english + (row.enNote ? " (" + row.enNote + ")" : "");
         var sentence = table.tableClass === "vocab-sentences" || /[?!]|\.(\s|$)/.test(row.english);
+        // A Sentences row whose pieces still spell it (an edited sentence's
+        // no longer do) can be built from them: English -> sentence (en-sb).
+        entry.buildable = table.tableClass === "vocab-sentences" && Array.isArray(row.tiles) && row.tiles.length >= 3 &&
+          row.tiles.join("") === jpPlainOf(row.jp);
         entry.englishAnswers = splitAlternatives(row.english).reduce(function (all, a) {
           var list = englishAnswerVariants(a);
           if (row.enNote) list.push(normalizeAnswer(a + " " + row.enNote, false));
@@ -523,6 +527,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return DIRECTIONS.filter(function (d) {
       if (d === "jp-vf" || d === "jp-vn") return !!formsFor(entry, d);
       if (d === "pi-ro" || d === "jp-ro") return false;
+      if (d === "en-sb") return !!entry.buildable;
       return !isWriteDirection(d) || !!writeCharsFor(entry, d);
     });
   }
@@ -530,12 +535,13 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   function promptFor(entry, direction) {
     if (direction === "jp-en" || direction === "jp-ro") return { html: entry.jpPromptHtml, lang: "ja" };
     if (direction === "ro-en") return { text: entry.romajiDisplay };
-    return { text: entry.englishDisplay, note: entry.englishNote }; // en-ro, en-wr, en-wk
+    return { text: entry.englishDisplay, note: entry.englishNote }; // en-ro, en-sb, en-wr, en-wk
   }
   function askLabelFor(direction, entry) {
     if (entry && entry.askLabel) return entry.askLabel;
     if (direction === "en-wr") return "Write it in kana";
     if (direction === "en-wk") return "Write it with its kanji";
+    if (direction === "en-sb") return "Build the sentence";
     return direction === "jp-en" || direction === "ro-en" ? "Type the English meaning" : "Type the romaji reading";
   }
   // Same "which language" cue as the label above the prompt, but repeated

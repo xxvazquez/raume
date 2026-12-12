@@ -176,7 +176,7 @@ flowchart LR
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
 - Each vocab entry maps to up to five independently scheduled cards (jp-en,
-  en-ro, ro-en, en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  en-ro, ro-en, en-sb (a sentence), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
   join), plus two for a verb: **jp-vf** (Verb →
   polite form) and **jp-vn** (Verb → plain form), never Japanese-to-type. Each
   is one card per verb, and each review asks the form `card.reps` picks from
@@ -211,8 +211,19 @@ flowchart LR
   switched on and after each sign-in fetch. Remotely the written rows go up in
   their own upsert, so a project whose `flashcards_direction_check` predates it
   still adds the word; switching it on there reports that `schema.sql` needs
-  re-running. A card is never deleted: FSRS state and full history are kept
-  forever.
+  re-running. **en-sb** (English → sentence, "Build the sentence") is for a
+  Sentences row whose tiles still spell it (`entry.buildable`, at least three
+  pieces): the English, then its tiles and up to three decoys
+  (`sentence-card.js` `decoys`: the main verb in its opposite form, particles
+  swapped by a fixed map that never touches は / が, に / へ or a blank's
+  `alt`) to tap in order, then Check. Right is the sentence or one of its
+  `orders`, the same `answers` the Sentences game's Build checks; the board
+  stays on the card once checked, each piece marked against the nearest
+  right order. Off by default (`enabled_en_sb`), sent up with the other
+  opt-in cards, never part of `masteredVocab`. Each Sentences row also
+  carries one `grammar` key from `data.grammarPoints` (validated), which
+  the table screen's Filter lists in place of a class table's lessons.
+  A card is never deleted: FSRS state and full history are kept forever.
 - **Study is the one way in, Hide row the one way out.** A table's Study
   (`views.js`) adds the words shown with `addWords` and starts a round. Hide
   row keeps a word out: `tableCustom` hidden words, a list of vocab ids in
@@ -839,6 +850,7 @@ js/
     puzzle-pdf.js        Puzzles' Save as PDF: A4 canvases packed into a hand-written PDF
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
+    sentence-card.js     a sentence's pieces, right orders and verb forms (Build, Verb form) + the en-sb card's board
     dashboard.js         the Dashboard tab (today's words, the rings, the streak), its pushed Stats screen (journey, awards, word counts, charts), Awards and Learned / Mastered word lists + the review session
     views.js             the Settings screens + a table's Study
     kana-data.js         built-in kana tables + practice groups

@@ -84,7 +84,7 @@ and 1.35 — the accessibility sizes stop at 1.35, as an iOS app's bars do, so
 the phone's table sizes, category headers, the review prompt and the
 reference rows' shared first-line geometry (`--row-top` / `--l1` /
 `--en-lh`) are `× var(--dt)`, so word, speaker, English and row icons stay on
-one line at any size; furigana (`.5em`, half the word as print sets ruby, 11px floor) follows its word. `--dt` lives in a
+one line at any size; furigana (`.5em`, half the word as print sets ruby, 10px floor) follows its word. `--dt` lives in a
 constructed stylesheet (no `style` attribute), is re-read on returning to
 the app, is 1 everywhere else, and is pinned to 1 in print. Tab-bar labels
 and fixed glyphs keep their size, as iOS's do.
@@ -174,7 +174,7 @@ and fixed glyphs keep their size, as iOS's do.
   centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
-  furigana, and so does the Japanese a Romaji / English card reveals, set as the tables set it (consecutive kanji share one reading: 音楽 never 音 楽); Japanese → English cards also reveal the reading in small type
+  furigana, and so does the Japanese a Romaji / English card reveals, set as the tables set it (the W3C's Japanese layout: each word's reading centred over it); Japanese → English cards also reveal the reading in small type
   right under the word once checked, the romaji on a tap of the word (the other three directions already show
   the reading elsewhere, so repeating it there would just echo the answer).
   The prompt itself never moves once checked — nothing echoes it again below
@@ -243,7 +243,7 @@ the ground is *darker* than the card). All CSS custom properties in
 |---|---|---|
 | `#3D3F4D` | `--ink` | primary text — a soft violet-slate (the wordmark's hue) for headings, numbers, Japanese (~10:1, clears AAA) |
 | `#585A6A` / `#676979` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
-| `#5A5C70` / `#5C5F78` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has an 11px floor |
+| `#5A5C70` / `#5C5F78` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has a 10px floor |
 | `#F2F2F6` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
 | `#FFFFFF` | `--paper` | the sheet, cards, table surface |
 | `#E0E0E8` / `#CBCBD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
@@ -1491,7 +1491,7 @@ and Help.
   tables' popover, as wide as it needs: the word and speaker, the meaning,
   romaji only on a tap of the word, then its table as a table row (tile,
   name, ›); a note's own words are never linked), my
-  sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
+  sentences — Japanese at `--fs-jp` with 10px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
   and last the field: raume's in-row field (`.cv-edit-input`, 13px,
@@ -2118,9 +2118,9 @@ hue, named for VoiceOver), the word at 17px with furigana over its romaji,
 the English trailing at 15px grey, hairlines inset to the text. Its Stats hue is slate.
 
 **Game furigana is set like the tables'** (2026-12-02, crosswords.js
-`rubyHtml`): kanji in a row share one reading, and a reading runs on over
-the kana after it instead of pushing a gap into the word (温める, never
-温 める). Unlike a table's tall line, a game line gives each reading its
+`rubyHtml`): the W3C's Japanese layout -- each word's reading centred over
+it, hanging over kana by up to half a character and never past the tile.
+Unlike a table's tall line, a game line gives each reading its
 height above the kanji, so nothing above it is ever written over.
 
 **A game card holds only what's on screen** (2026-12-02): whatever an
@@ -2154,13 +2154,19 @@ flex order per place, `--dur-push` on `--ease-decel`); the ✕ stays on what
 I had wrong. Show answer marks what I placed and pops the rest in at
 their places, in teal. The bank below is
 Match's white tiles sized to their words (44px tall, `--radius-tile`, the
-Japanese at 19px with 10px furigana, particles lavender), a used piece dimmed in
+Japanese at 17px (`--game-answer`: the pieces are the answer) with 10px
+furigana, particles lavender; every piece's word centred in the tile on one
+line across the bank, a reading in the room above it), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer rises in under the bank: the line already
 reads as the sentence in Build, Particles and Verb form, so only its
 romaji and ▶ follow (and "Also right, as written" with the table's order
 when another natural order was right). Its Stats hue is
-blue (puzzles' blue never shares the Game stats screen). Its **Particles**
+blue (puzzles' blue never shares the Game stats screen). The English →
+sentence review card uses the same well and bank inside the review card,
+with Show answer · Check under them in place of the answer field; once
+checked only my marked line stays, and the answer well shows the sentence
+at 19px (the game's sentence size, not a word's 30px), its romaji on a tap. Its **Particles**
 exercise sets the sentence at 22px with each particle a **circle** to fill —
 how a Japanese worksheet marks one (2026-11-26), never [ ＿ ] — a kana
 wide: a 1.5px outline while empty (the next one the same ring in the

@@ -27,8 +27,8 @@ Help, inside the app, covers the same features tap by tap.
     [Around the app](#around-the-app)
 - [Practice](#practice)
   - [How cards work](#how-cards-work) · [Reviewing](#reviewing) ·
-    [Writing cards](#writing-cards) · [Dashboard](#dashboard) ·
-    [Settings](#settings) · [Kana trainer](#kana-trainer) ·
+    [Writing cards](#writing-cards) · [Sentence cards](#sentence-cards) ·
+    [Dashboard](#dashboard) · [Settings](#settings) · [Kana trainer](#kana-trainer) ·
     [Puzzles](#puzzles) · [Games](#games) · [Stats](#stats)
 - [Accounts and storage](#accounts-and-storage)
 - [Development](#development)
@@ -102,7 +102,8 @@ A Vocabulary table opens as its own screen: its name and word count, a search
 of just that table, **Filter**, **⋯** and **Study**. Kanji tables open in
 place.
 
-- **Filter** picks **All**, **New** or **Tricky**, or a class table's lessons.
+- **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
+  the Sentences table's grammar points.
 - Every kanji carries its furigana. Words are spelled as a native writes them
   (怖い, 猫), in kana only where Japanese is (りんご).
 - Tap a word for its romaji, a katakana for that sound, a particle for how
@@ -273,6 +274,7 @@ to six cards, named for what I see and what I answer:
 | --------------- | --------------------------------------------------------------------- |
 | Typed           | Japanese → English, English → romaji, Romaji → English (off at first) |
 | Written by hand | English → kana, English → kanji (off at first)                        |
+| Sentences       | English → sentence, built from its pieces (off at first)              |
 | Verb forms      | Polite form, Plain form: two extra cards per verb (off at first)      |
 
 - A kanji has two cards: its meaning and Japanese → romaji, a reading from the
@@ -346,6 +348,18 @@ order, with a pen, a finger or a mouse.
 - Once an Apple Pencil has drawn, touches are ignored, so a resting palm
   doesn't count.
 - Counters (〜) and words with two readings have no writing card.
+
+### Sentence cards
+
+A row of the Sentences table I study can also ask for the whole sentence:
+the English, then its pieces to tap in order.
+
+- The pieces come shuffled with a few that don't belong: another particle, the
+  verb in its opposite form. Nothing is marked until **Check**.
+- The sentence as written or another natural order counts. A mistake marks each
+  piece ✓ / ✕ and shows the sentence; **Show answer** means **Again**.
+- **Filter** › a grammar point, then **Study**, reviews just those sentences on
+  their usual schedule.
 
 ### Dashboard
 

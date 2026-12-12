@@ -105,6 +105,8 @@ window.RaumeStudy.flashcards.views = (function () {
         ["In kana", "Type readings in kana (Typing & timer) has to eat → taberu take たべる."]]],
     ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
       [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
+    ["Sentences", [["en-sb", "I eat bread.", 'パン<span class="particle">を</span>' + EX_JP.replace("る", "ます")]],
+      [["From pieces", "Tap the sentence’s pieces in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
     ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
       [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
   ];

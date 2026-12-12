@@ -5389,6 +5389,70 @@ async function main() {
     await flush();
   }
 
+  console.log("Flashcards: English -> sentence cards build the sentence from its pieces");
+  {
+    const fcx = window.RaumeStudy.flashcards, c = fcx.store.getCache();
+    const saved = { settings: JSON.parse(JSON.stringify(c.settings)), cards: JSON.parse(JSON.stringify(c.cards)), reviewLogs: c.reviewLogs.slice(), day: c.day };
+    const idx = fcx.vocabIndex.getVocabIndex(), sent = idx.v1125;
+    check("a sentence with its pieces intact offers English -> sentence; a word never does", fcx.vocabIndex.directionsForEntry(sent).indexOf("en-sb") !== -1
+      && fcx.vocabIndex.directionsForEntry(idx.v0015).indexOf("en-sb") === -1 && saved.settings.enabled_directions["en-sb"] === false);
+    const row = window.RaumeStudy.vocab.rawRow("v1125"), segs = fcx.sentenceCard.tileSegments(row);
+    const plainOf = list => list.map(g => g.kanji || g.text || g.p || "").join("");
+    const decoys = fcx.sentenceCard.decoys(row, segs).map(plainOf);
+    check("its spare pieces are the verb's opposite form and a swapped particle, never one of its own", decoys.indexOf("飲みません。") !== -1
+      && decoys.indexOf("に") !== -1 && decoys.every(d => row.tiles.indexOf(d) === -1));
+    await fcx.dataOps.addVocabs(["v0015"]);
+    const queueKey = () => fcx.scheduling.buildQueue(new Date()).slice().sort().join(","); // dealt shuffled
+    const before = queueKey();
+    await fcx.dataOps.saveDirectionSettings(Object.assign({}, c.settings.enabled_directions, { "en-sb": true }));
+    check("switching it on leaves a word-only deck's queue as it was", queueKey() === before
+      && !Object.values(c.cards).some(x => x.direction === "en-sb"));
+    await fcx.dataOps.addVocabs(["v1125"]);
+    await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "en-sb": true });
+    check("a sentence in study gets its card", Object.values(c.cards).filter(x => x.vocabId === "v1125" && x.direction === "en-sb").length === 1);
+    const go = document.createElement("button");
+    go.dataset.reviewVocab = "v1125";
+    document.body.appendChild(go);
+    go.click();
+    const host = document.querySelector(".fc-build-host");
+    const tileText = b => { const k = b.querySelector(".jpword").cloneNode(true); k.querySelectorAll("rt").forEach(r => r.remove()); return k.textContent; };
+    const tap = t => [...document.querySelectorAll(".fc-build-host .fc-sb-bank .fc-sb-tile")].find(b => tileText(b) === t && !b.disabled).click();
+    check("the card shows the English and the pieces, no Japanese in the prompt and no field", !!host && !host.hidden
+      && document.getElementById("fcAnswerForm").hidden && document.querySelector(".fc-prompt").textContent === "I drink coffee every day."
+      && !/[ぁ-んァ-ン一-鿏]/.test(document.querySelector(".fc-prompt").textContent)
+      && host.querySelectorAll(".fc-sb-bank .fc-sb-tile").length === row.tiles.length + decoys.length
+      && [...host.querySelectorAll(".fc-sb-bank-row")].map(r => r.querySelectorAll(".particle").length === r.children.length).join() === "false,true"
+      && document.querySelector(".fc-review-ask").textContent === "Build the sentence" && host.querySelector(".fc-sc-check").disabled);
+    tap("毎日、"); tap("コーヒー"); tap("に"); tap("飲みます。");
+    check("nothing is marked while I build", !host.querySelector(".fc-sb-ok, .fc-sb-off") && document.querySelectorAll(".fc-rating-btn").length === 0);
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    const dyn = document.querySelector(".fc-review-dynamic");
+    check("Return checks: the wrong particle is marked, the sentence shows, Again is the pick", host.querySelectorAll(".fc-sb-off").length === 1
+      && tileText(host.querySelector(".fc-sb-off")) === "に" && /Not quite/.test(dyn.textContent)
+      && /コーヒー/.test(dyn.querySelector(".fc-answer-sentence").textContent) && host.querySelector(".fc-sb-bank").hidden
+      && !!dyn.querySelector('.fc-rating-pick[data-rating="again"]'));
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    const card = () => Object.values(c.cards).find(x => x.vocabId === "v1125" && x.direction === "en-sb");
+    check("...and rates it like any card", !!document.querySelector(".fc-session-done") && card().reps === 1
+      && c.reviewLogs[c.reviewLogs.length - 1].rating === 1);
+    document.getElementById("fcBackToDashboard").click();
+    go.click();
+    const h2 = document.querySelector(".fc-build-host");
+    tap("毎日、"); tap("コーヒー"); tap("を"); tap("飲みます。");
+    h2.querySelector(".fc-sc-check").click();
+    check("a right build rates Good", /Built right/.test(document.querySelector(".fc-review-dynamic").textContent)
+      && h2.querySelectorAll(".fc-sb-ok").length === 4 && !!document.querySelector('.fc-rating-pick[data-rating="good"]'));
+    document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
+    if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
+    const other = window.RaumeStudy.vocab.rawRow("v1107");
+    check("another natural order counts as right", fcx.sentenceCard.answers(other).indexOf([2, 3, 0, 1, 4, 5, 6].map(i => other.tiles[i]).join("")) !== -1);
+    go.remove();
+    c.settings = saved.settings; c.cards = saved.cards; c.reviewLogs = saved.reviewLogs; c.day = saved.day;
+    fcx.store.saveCache();
+    window.RaumeStudy.flashcards.render();
+    await flush();
+  }
+
   console.log("Flashcards: the daily new-card allowance holds across sessions, not just one queue build");
   {
     // The regression this guards: buildQueue used to hand out up to
@@ -7868,7 +7932,7 @@ async function main() {
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
       && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Palette|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
-      && /^\d of 8$/.test(pushes[0].querySelector(".set-value").textContent)
+      && /^\d of 9$/.test(pushes[0].querySelector(".set-value").textContent)
       && [...top.querySelectorAll(".set-card")[1].querySelectorAll(".set-label")].map(l => l.textContent).join("|") === "Word recall target|Kana recall target|Fit to my reviews"
       && !/Longest gap|Spread out/.test(document.getElementById("fcPanelSettings").textContent);
   })());
@@ -8003,18 +8067,18 @@ async function main() {
       && document.querySelectorAll("#fcPanelSettings .set-info").length >= 3 && shown && foot.hidden;
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
-  check("all 8 studyable directions are offered as a setting", dirChecks.length === 8);
-  check("Card types draw each card with one example word -- How to play's chips, what I see → what I answer -- in three groups by how I answer, a named switch each", (() => {
+  check("all 9 studyable directions are offered as a setting", dirChecks.length === 9);
+  check("Card types draw each card with one example word -- How to play's chips, what I see → what I answer -- in four groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     const sides = r => [...r.querySelectorAll(".set-dir-card > .htp-chip")].map(c => c.textContent);
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
-    return ["Typed", "Written by hand", "Verb forms"].every((h, i) => heads[i] === h) && heads.length === 3
-      && rows.length === 8 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+    return ["Typed", "Written by hand", "Sentences", "Verb forms"].every((h, i) => heads[i] === h) && heads.length === 4
+      && rows.length === 9 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
       && jpEn.querySelector(".htp-chip ruby rt").textContent === "た" && sides(jpEn)[1] === "to eat"
       && sides(enRo).join("|") === "to eat|taberu" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
-  check("three typed ones are on by default; Romaji → English, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
+  check("three typed ones are on by default; Romaji → English, the two written ones, sentences and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }

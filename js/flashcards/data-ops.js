@@ -231,6 +231,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         "ro-en": settingsRow.enabled_ro_en !== false, "en-ro": settingsRow.enabled_en_ro !== false,
         // The written ones start off -- only an explicit on counts.
         "en-wr": settingsRow.enabled_en_wr === true, "en-wk": settingsRow.enabled_en_wk === true,
+        "en-sb": settingsRow.enabled_en_sb === true,
         "jp-vf": settingsRow.enabled_jp_vf === true, "jp-vn": settingsRow.enabled_jp_vn === true,
         "pi-ro": settingsRow.enabled_pi_ro === true
       }
@@ -469,7 +470,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     }).catch(function (e) { console.warn("Flashcards: settings sync failed", e); });
     return settingsChain;
   }
-  var DIRECTION_COLUMN = { "jp-en": "enabled_jp_en", "jp-ro": "enabled_jp_ro", "ro-en": "enabled_ro_en", "en-ro": "enabled_en_ro", "en-wr": "enabled_en_wr", "en-wk": "enabled_en_wk", "jp-vf": "enabled_jp_vf", "jp-vn": "enabled_jp_vn", "pi-ro": "enabled_pi_ro" };
+  var DIRECTION_COLUMN = { "jp-en": "enabled_jp_en", "jp-ro": "enabled_jp_ro", "ro-en": "enabled_ro_en", "en-ro": "enabled_en_ro", "en-wr": "enabled_en_wr", "en-wk": "enabled_en_wk", "en-sb": "enabled_en_sb", "jp-vf": "enabled_jp_vf", "jp-vn": "enabled_jp_vn", "pi-ro": "enabled_pi_ro" };
   // Lay queued changes over the account's row just read into the cache.
   function applyPendingSettings(c) {
     var p = c.pendingSettings || {};
@@ -853,7 +854,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // fetch): a word that already has one is left alone.
   async function ensureWritingCards() {
     var c = getCache();
-    var dirs = ["en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"].filter(function (d) { return c.settings.enabled_directions[d] === true; });
+    var dirs = ["en-wr", "en-wk", "en-sb", "jp-vf", "jp-vn", "pi-ro"].filter(function (d) { return c.settings.enabled_directions[d] === true; });
     if (!dirs.length) return;
     var index = getVocabIndex(), has = {}, inStudy = {};
     Object.keys(c.cards).forEach(function (id) {
@@ -934,6 +935,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         enabled_jp_en: enabledMap["jp-en"], enabled_jp_ro: enabledMap["jp-ro"],
         enabled_ro_en: enabledMap["ro-en"], enabled_en_ro: enabledMap["en-ro"],
         enabled_en_wr: enabledMap["en-wr"] === true, enabled_en_wk: enabledMap["en-wk"] === true,
+        enabled_en_sb: enabledMap["en-sb"] === true,
         enabled_jp_vf: enabledMap["jp-vf"] === true, enabled_jp_vn: enabledMap["jp-vn"] === true,
         enabled_pi_ro: enabledMap["pi-ro"] === true
       });

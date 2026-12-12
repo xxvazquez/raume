@@ -4936,8 +4936,12 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
    same square pad as Write it (no outline: it's the test), the kana count
    and misses under it, then Undo / Show answer. A little larger than the
    kanji sheet's pad, since a tablet and pen are what it's for. */
-.fc-answer-form[hidden], .fc-write-host[hidden] { display: none; }
-.fc-write-host { align-self: stretch; margin: 0 0 18px; }
+.fc-answer-form[hidden], .fc-write-host[hidden], .fc-build-host[hidden] { display: none; }
+.fc-write-host, .fc-build-host { align-self: stretch; margin: 0 0 18px; }
+/* English -> sentence (js/flashcards/sentence-card.js): the Sentences
+   game's line and bank of pieces in place of the field, Show answer and
+   Check under them. Once checked, only my line stays, each piece marked. */
+.fc-build-host .fc-sb-line[hidden], .fc-build-host .fc-sb-bank[hidden], .fc-sc-actions[hidden] { display: none; }
 .fcw-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 14px; }
 .fcw-slot {
   display: inline-flex; align-items: center; justify-content: center;
@@ -6451,7 +6455,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    line I build under it -- a ground-grey well that holds the placed
    pieces and wraps like text -- and the bank of pieces below, white
    capsules sized to their words, furigana over the kanji, particles
-   in their blue. The line keeps the whole sentence's height from the deal
+   in their blue. Every piece's word sits on one line across the bank,
+   centred in its tile, a reading in the room above it. The line keeps the whole sentence's height from the deal
    (an unseen copy shares its grid cell), so the bank never moves. On the
    last piece each one takes a ✓ in teal or a ✕ in apricot, a wrong line
    shakes, and the pieces slide into the right order where they stand
@@ -6471,15 +6476,27 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sb-row:has(> .fc-sb-line-empty) { align-content: center; }
 .fc-sb-line-empty { align-self: center; color: var(--muted); font-size: var(--game-note); }
 .fc-sb-wrong { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
-.fc-sb-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
+.fc-sb-bank { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 520px; margin: 14px auto 0; }
+/* Words on one row, particles on the row under them (sentence-card.js
+   bankHtml). */
+.fc-sb-bank-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .fc-sb-tile {
-  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 4px 12px 6px; border-radius: var(--radius-tile);
+  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 1px 12px 11px; border-radius: var(--radius-tile);
   display: inline-flex; align-items: flex-end; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
-  font: 400 var(--game-prompt)/1.2 var(--font-jp); cursor: pointer;
+  font: 400 var(--game-answer)/1.2 var(--font-jp); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
 }
 .fc-sb-tile ruby { ruby-position: over; }
+/* A piece is a word on its own tile, so it centres as one: a reading over
+   a word that ends on its kanji (電車, 東京駅) centres over them with the
+   word under it, as the wrap-up's tiles set theirs, and closing punctuation
+   (か。) takes half a width instead of an empty half-square on the right.
+   The page's id outranks the shared furigana rule's #customizePage. */
+.fc-sb-tile { font-feature-settings: "halt"; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 { margin-right: 0; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 rb { justify-self: center; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 rt.furigana { width: auto; justify-self: center; }
 .fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt, .fc-word-line-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sb-tile:active { transform: scale(.95); }
 .fc-sb-tile:disabled { opacity: .3; cursor: default; }
@@ -7004,7 +7021,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   --word-fill: var(--field-fill); --word-lift: none;
 }
 /* In one row with the primary, its height. */
-.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions { --word-h: 40px; }
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions, .fc-sc-actions { --word-h: 40px; }
 @media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
@@ -7221,6 +7238,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    the prompt; a tap opens its romaji under it (en-ro). */
 .fc-answer-jp { font: 400 var(--game-word)/1.3 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
 .fc-answer-jp[role="button"], .fc-prompt[role="button"] { cursor: pointer; }
+/* A whole sentence in the answer (English -> sentence) at the Sentences
+   game's sentence size, not a lone word's. */
+.fc-answer-jp.fc-answer-sentence { font-size: var(--game-prompt); line-height: 1.6; }
 .fc-answer-romaji { font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: anywhere; }
 .fc-stage > :last-child { margin-bottom: 0; }
 .fc-stage-expected { font: 500 var(--game-prompt)/1.3 var(--font-ui); color: var(--ink); margin-bottom: 4px; }

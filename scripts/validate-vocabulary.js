@@ -369,6 +369,27 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   console.log("Main verb validation passed: " + marked + " sentences mark their verb.");
 }
 
+// Every sentence carries one grammar point from the known list (the
+// Sentences table's Filter and its Study), and every point has a sentence.
+{
+  const points = (sandbox.window.RaumeStudy.data.grammarPoints || []).map(g => g.id);
+  if (new Set(points).size !== points.length) { console.error("Grammar validation failed: a point is listed twice."); process.exit(1); }
+  const used = new Set();
+  let n = 0;
+  tableList.forEach(t => t.rows.forEach(row => {
+    if (t.tableClass !== "vocab-sentences") {
+      if (row.grammar) { console.error("Grammar validation failed: " + row.id + " is not a sentence."); process.exit(1); }
+      return;
+    }
+    if (!points.includes(row.grammar)) { console.error("Grammar validation failed: " + row.id + " has no known grammar point."); process.exit(1); }
+    used.add(row.grammar);
+    n++;
+  }));
+  const idle = points.filter(p => !used.has(p));
+  if (idle.length) { console.error("Grammar validation failed: no sentence for " + idle.join(", ") + "."); process.exit(1); }
+  console.log("Grammar validation passed: " + n + " sentences under " + points.length + " points.");
+}
+
 // A row's infoNote is Japanese with English after it, so every kanji in it
 // needs its furigana ({足|た}りる); and an enNote stays English.
 {

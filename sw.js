@@ -72,6 +72,7 @@ const VERSIONED = [
   'js/flashcards/backup.js',
   'js/flashcards/puzzle-runs.js',
   'js/flashcards/write-card.js',
+  'js/flashcards/sentence-card.js',
   'js/flashcards/dashboard.js',
   'js/flashcards/views.js',
   'js/flashcards/kana-data.js',

@@ -548,23 +548,45 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // as if those lessons were the whole table: the state counts, bar, search
   // and Study then describe just them. Lesson numbers come from the rows
   // themselves, so a lesson appears in the menu once a word has it.
+  // The Sentences table narrows the same way by grammar point (each row's
+  // `grammar`, listed in data/vocabulary.js grammarPoints), so Study can
+  // review just one point's sentences.
+  function grammarPoints() { return (window.RaumeStudy.data && window.RaumeStudy.data.grammarPoints) || []; }
   function tableLessons(section) {
     const id = section.dataset.table, map = {};
     const t = ((window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables) || []).find(function (x) { return String(x.id) === id; });
-    (t ? t.rows : []).forEach(function (r) { if (r.lessons && r.lessons.length) map[r.id] = r.lessons; });
-    return map;
+    const grammar = !!t && t.tableClass === 'vocab-sentences';
+    (t ? t.rows : []).forEach(function (r) {
+      if (grammar) { if (r.grammar) map[r.id] = [r.grammar]; }
+      else if (r.lessons && r.lessons.length) map[r.id] = r.lessons.map(String);
+    });
+    return { map: map, grammar: grammar };
   }
   function pickedLessons(section) {
-    return (section.dataset.lessons || '').split(' ').filter(Boolean).map(Number);
+    return (section.dataset.lessons || '').split(' ').filter(Boolean);
   }
-  function lessonLabel(list) {
+  // Lessons in number order, grammar points in the order a class meets them.
+  function lessonOrder(a, b) {
+    const ids = grammarPoints().map(function (g) { return g.id; });
+    return ids.indexOf(a) !== -1 || ids.indexOf(b) !== -1 ? ids.indexOf(a) - ids.indexOf(b) : Number(a) - Number(b);
+  }
+  // A grammar point's label, its {は} drawn as a particle.
+  function pointLabelHtml(id) {
+    const g = grammarPoints().find(function (x) { return x.id === id; });
+    return window.RaumeStudy.shared.escapeHtml(g ? g.label : id).replace(/\{([^}]+)\}/g, '<span class="particle" lang="ja">$1</span>');
+  }
+  function lessonLabel(list, grammar) {
+    if (grammar) {
+      const g = list.length === 1 && grammarPoints().find(function (x) { return x.id === list[0]; });
+      return g ? g.label.replace(/[{}]/g, '') : list.length + ' grammar points';
+    }
     return (list.length === 1 ? 'Lesson ' : 'Lessons ') + list.join(', ');
   }
   // Marks the rows outside the ticked lessons and fills the menu's Lessons
   // group (hidden while no word has a lesson). Counts are each lesson's
   // whole share of the table.
   function applyLessonFilter(section) {
-    const map = tableLessons(section);
+    const kind = tableLessons(section), map = kind.map;
     const rows = [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out)')];
     const count = {};
     rows.forEach(function (tr) {
@@ -579,14 +601,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     const list = section.querySelector('.tscreen-filter .section-menu-list');
     if (!list) return picked;
-    const nums = Object.keys(count).map(Number).sort(function (a, b) { return a - b; });
+    const nums = Object.keys(count).sort(lessonOrder);
     // The same lessons as last time: ticks and counts change in place, so
     // the item just tapped stays in the menu (rebuilt, it would read as a
     // tap outside and close it).
     if (list.dataset.lessonSig === nums.join(' ') && nums.length) {
       list.querySelectorAll('[data-lesson]').forEach(function (b) {
         const k = b.dataset.lesson;
-        b.setAttribute('aria-checked', String(k === 'all' ? !picked.length : picked.indexOf(Number(k)) !== -1));
+        b.setAttribute('aria-checked', String(k === 'all' ? !picked.length : picked.indexOf(k) !== -1));
         b.lastChild.textContent = String(k === 'all' ? rows.length : count[k]);
       });
       return picked;
@@ -599,9 +621,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return '<button type="button" class="filter-menu-item" role="menuitemcheckbox" aria-checked="' + on + '" data-lesson="' + key + '">' +
         '<span class="menu-item-check">' + (check ? check.innerHTML : '') + '</span><span class="menu-item-tx">' + label + '</span><span class="filter-menu-n">' + n + '</span></button>';
     };
-    list.insertAdjacentHTML('beforeend', '<p class="lesson-menu-head" role="presentation">Lessons</p>' +
-      item('all', 'All lessons', rows.length, !picked.length) +
-      nums.map(function (k) { return item(k, 'Lesson ' + k, count[k], picked.indexOf(k) !== -1); }).join(''));
+    list.insertAdjacentHTML('beforeend', '<p class="lesson-menu-head" role="presentation">' + (kind.grammar ? 'Grammar' : 'Lessons') + '</p>' +
+      item('all', kind.grammar ? 'All grammar' : 'All lessons', rows.length, !picked.length) +
+      nums.map(function (k) { return item(k, kind.grammar ? pointLabelHtml(k) : 'Lesson ' + k, count[k], picked.indexOf(k) !== -1); }).join(''));
     return picked;
   }
   // The words Study practises: the rows the filter and the search show.
@@ -682,7 +704,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     let shown = f === 'all' ? n.total : n[f];
     if (found !== -1) shown = vocab.screenStudyIds(section).length;
     const words = shown + (shown === 1 ? ' word' : ' words');
-    const lead = lessons.length ? lessonLabel(lessons) + ' · ' : '';
+    const lead = lessons.length ? lessonLabel(lessons, tableLessons(section).grammar) + ' · ' : '';
     head.querySelector('.tscreen-sub').textContent = lead + (found !== -1 ? (f === 'all' ? '' : names[f] + ' · ') + shown + ' found'
       : f === 'all' ? words + (n.new === n.total ? ' · all new' : '') : names[f] + ' · ' + words);
     // Nothing found: the reference search's empty state, where the rows were.
@@ -739,9 +761,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const k = t.dataset.lesson;
     let picked = pickedLessons(screenSection);
     if (k === 'all') picked = [];
-    else if (picked.indexOf(Number(k)) !== -1) picked = picked.filter(function (n) { return n !== Number(k); });
-    else picked.push(Number(k));
-    screenSection.dataset.lessons = picked.sort(function (a, b) { return a - b; }).join(' ');
+    else if (picked.indexOf(k) !== -1) picked = picked.filter(function (n) { return n !== k; });
+    else picked.push(k);
+    screenSection.dataset.lessons = picked.sort(lessonOrder).join(' ');
     refreshTableScreen();
   });
 
@@ -3615,8 +3637,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     // A form with its furigana: 漢字(よみ) where verbForms marked a reading,
     // otherwise the reading the row itself gives that kanji -- set like the
-    // tables' (render.js jpGroupedSegments), the reading running on over the
-    // kana after it instead of spreading the kanji apart.
+    // tables' (render.js jpGroupedSegments, the W3C's Japanese layout rules).
     // stem: how many written characters lead the form before its ending
     // (vocab.formStemLength); the rest is drawn in the tint.
     function formHtml(text, readings, stem) {
@@ -3635,7 +3656,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         at += p.kanji.length;
         if (!p.reading) return escapeHtml(p.kanji);
         const next = parts[i + 1], room = next && next.kana ? (parts[i + 2] ? Math.min(8, next.kana.length) : 'x') : (next ? 0 : 'x');
-        return '<ruby class="rb rt-' + Math.min(12, p.reading.length) + ' kb-' + Math.min(8, p.kanji.length) + ' rm-' + room + '"><rb class="jpmain">' +
+        const before = !i ? 'x' : parts[i - 1].kana ? Math.min(8, parts[i - 1].kana.length) : 0;
+        return '<ruby class="rb rt-' + Math.min(12, p.reading.length) + ' kb-' + Math.min(8, p.kanji.length) + ' lm-' + before + ' rm-' + room + '"><rb class="jpmain">' +
           escapeHtml(p.kanji) + '</rb><rt class="furigana">' + escapeHtml(p.reading) + '</rt></ruby>';
       }).join('') + '</span>';
     }

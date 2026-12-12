@@ -66,9 +66,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // A verb's row holds both forms ("帰る / 帰ります"): a game plays the
   // first, so only its ruby is taken.
   function firstForm(plain) { return String(plain || "").split(" / ")[0].replace(/^〜/, "").trim(); }
-  // Furigana set as the tables set it (render.js jpGroupedHtml): kanji in a
-  // row share one reading, and a reading runs on over the kana after it
-  // rather than pushing a gap into the word (温める, never 温 める). A game's
+  // Furigana set as the tables set it (render.js jpGroupedHtml, the W3C's
+  // Japanese layout rules): each word's reading centred over it. A game's
   // Japanese ends at its tile, blank or card edge, so no room past the end.
   function rubyHtml(segs) {
     var V = window.RaumeStudy.vocab;
@@ -1880,50 +1879,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return { choices: choices, answer: choices.indexOf(row.english) };
   }
   var VERB_GRID_LABELS = ["present", "present negative", "past", "past negative"];
-  var CLOSING_PUNCT = /[。、！？!?…]+$/;
-  function segReading(segs) { return segs.map(function (s) { return s.reading || s.text || s.p || s.kanji || ""; }).join(""); }
-  // The sentence's verb tiles as one run of segments, its closing
-  // punctuation split off (it stays in the sentence, after the blank).
-  function verbSegments(s) {
-    var mv = s.mainVerb, segs = [].concat.apply([], s.segs.slice(mv.tile, mv.tile + (mv.span || 1)));
-    var last = segs[segs.length - 1], punct = "";
-    if (last && last.text && CLOSING_PUNCT.test(last.text)) {
-      punct = last.text.match(CLOSING_PUNCT)[0];
-      var rest = last.text.slice(0, -punct.length);
-      segs = segs.slice(0, -1).concat(rest ? [{ text: rest }] : []);
-    }
-    return { segs: segs, punct: punct };
-  }
-  // The four forms in the sentence's set, each written the way the sentence
-  // writes its verb: its kanji where it has them (来 taking こ in 来ない), the
-  // rest in kana. null when the sentence's form is in none of the sets.
-  function verbGrid(s) {
-    var verb = window.RaumeStudy.vocab.rawRow(s.mainVerb.id), entry = vocabIndex()[s.mainVerb.id];
-    if (!verb || !entry || !entry.plainForms) return null;
-    var stem = segReading(verb.forms[1].jp).replace(/ます$/, ""), dict = segReading(verb.forms[0].jp);
-    var plain = entry.plainForms.map(function (f) { return f.reading; });
-    var sets = [
-      [stem + "ます", stem + "ません", stem + "ました", stem + "ませんでした"],
-      [dict, plain[0], plain[1], plain[2]],
-      [stem + "たい", stem + "たくない", stem + "たかった", stem + "たくなかった"]
-    ];
-    var own = verbSegments(s), said = segReading(own.segs);
-    var set = sets.filter(function (x) { return x.indexOf(said) !== -1; })[0];
-    if (!set) return null;
-    var lastKanji = -1;
-    own.segs.forEach(function (g, i) { if (g.kanji) lastKanji = i; });
-    var lead = own.segs.slice(0, lastKanji + 1), leadReading = segReading(lead);
-    function written(reading) {
-      if (!lead.length) return [{ text: reading }];
-      if (reading.indexOf(leadReading) === 0) return lead.concat(reading.length > leadReading.length ? [{ text: reading.slice(leadReading.length) }] : []);
-      // One kanji whose own reading moves with the form: 来(き)ます, 来(こ)ない.
-      if (lead.length === 1 && lead[0].reading.length === 1) return [{ kanji: lead[0].kanji, reading: reading.charAt(0) }, { text: reading.slice(1) }];
-      return [{ text: reading }];
-    }
-    var choices = set.map(written);
-    var stemLen = window.RaumeStudy.vocab.formStemLength(choices.map(function (c) { return c.map(function (g) { return g.kanji || g.text || ""; }).join(""); }));
-    return { choices: choices, answer: set.indexOf(said), punct: own.punct, stem: stemLen };
-  }
+  // A sentence's pieces, its right orders and its verb's other forms are
+  // shared with the English -> sentence review card (sentence-card.js).
+  var SC = S.sentenceCard;
+  var verbGrid = SC.verbGrid, tileSegments = SC.tileSegments, buildOrders = SC.orders, buildAnswers = SC.answers;
   var SENTENCE_MIN_TILES = 3;
   // The buttons' fixed order, and the ones a wrong choice is drawn from.
   var PARTICLE_ORDER = ["は", "が", "を", "に", "で", "へ", "と", "も", "の", "から", "まで", "より", "か"];
@@ -1963,36 +1922,6 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       out.push(i);
     });
     return out;
-  }
-  // A tile's own segments: the row's jp cut where its tiles are (no kanji
-  // run ever straddles a cut), so each piece keeps its reading and particle.
-  function tileSegments(row) {
-    var out = [], segs = row.jp.slice(), cur = [];
-    row.tiles.forEach(function (tile) {
-      var need = tile.length;
-      cur = [];
-      while (need > 0 && segs.length) {
-        var s = segs[0], text = s.kanji || s.text || s.p || "";
-        if (text.length <= need) { cur.push(s); segs.shift(); need -= text.length; }
-        else if (s.kanji) return; // a reading can't be split -- unreachable for valid data
-        else {
-          var head = {}; head[s.p ? "p" : "text"] = text.slice(0, need);
-          var tail = {}; tail[s.p ? "p" : "text"] = text.slice(need);
-          cur.push(head); segs[0] = tail; need = 0;
-        }
-      }
-      out.push(cur);
-    });
-    return out.length === row.tiles.length ? out : null;
-  }
-  // Build's right answers: the sentence as written, and each other order of
-  // its pieces a native speaker would say too (the row's `orders`, checked
-  // by hand -- 日本語を 毎日 一時間 as well as 毎日 一時間 日本語を).
-  function buildOrders(row) {
-    return [row.tiles.map(function (t, i) { return i; })].concat(row.orders || []);
-  }
-  function buildAnswers(row) {
-    return buildOrders(row).map(function (o) { return o.map(function (i) { return row.tiles[i]; }).join(""); });
   }
   function sentencePool() {
     var tricky = {};
@@ -2286,44 +2215,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-sb-line" aria-label="My sentence"><div class="fc-sb-ghost" aria-hidden="true">' +
         cur.word.tiles.map(function (t, i) { return '<span class="fc-sb-tile fc-sb-ghost-tile" lang="ja"><span class="jpword">' + rubyHtml(cur.word.segs[i]) + "</span></span>"; }).join("") +
         '</div><div class="fc-sb-row"><span class="fc-sb-line-empty">Tap the pieces in order</span></div></div></div>' +
-        '<div class="fc-sb-bank">' + cur.order.map(function (i) { return tileHtml(cur, i); }).join("") + "</div>" +
+        SC.bankHtml(cur.word.segs, cur.order, function (i) { return tileHtml(cur, i); }) +
         '<div class="fc-ls-next-row fc-next-stack">' + answerSlotHtml(cur) + '<button type="button" class="fc-btn fc-kt-reveal fc-sb-reveal">Show answer</button>' +
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
       reserveLines();
     }
-    // The line keeps the whole sentence's height from the start: an unseen
-    // copy of it, in the right order, shares the line's grid cell, so the
-    // bank never drops under my finger when what I build wraps. A wrong
-    // order can wrap onto more lines than the right one, so the most lines
-    // any order of these pieces can take is worked out once and held too.
-    function reserveLines() {
-      var ghost = boardEl.querySelector(".fc-sb-ghost"), tiles = [].slice.call(ghost.children);
-      var room = ghost.clientWidth, gap = parseFloat(getComputedStyle(ghost).columnGap) || 0;
-      if (!room) return;
-      var widths = tiles.map(function (t) { return t.getBoundingClientRect().width; }), full = (1 << widths.length) - 1, memo = {};
-      function next(x, w) { return x && x + gap + w > room ? -w : x ? x + gap + w : w; }
-      // The lines after these: `x` is how far the current line has run.
-      function most(mask, x) {
-        if (mask === full) return 0;
-        var key = mask + ":" + x;
-        if (key in memo) return memo[key];
-        var best = 0;
-        for (var i = 0; i < widths.length; i++) {
-          if (mask & (1 << i)) continue;
-          var nx = next(x, widths[i]), r = (nx < 0 ? 1 : 0) + most(mask | (1 << i), Math.abs(nx));
-          if (r > best) best = r;
-        }
-        return (memo[key] = best);
-      }
-      var asWritten = 1, x = 0;
-      widths.forEach(function (w) { x = next(x, w); if (x < 0) { asWritten++; x = -x; } });
-      var tall = tiles.reduce(function (a, b) { return b.offsetHeight > a.offsetHeight ? b : a; });
-      for (var extra = 1 + most(0, 0) - asWritten; extra > 0; extra--) {
-        var pad = tall.cloneNode(true);
-        pad.classList.add("fc-sb-ghost-pad");
-        ghost.appendChild(pad);
-      }
-    }
+    // The line keeps the whole sentence's height from the start, wrapped
+    // as any order of the pieces could (sentence-card.js reserveLines).
+    function reserveLines() { SC.reserveLines(boardEl.querySelector(".fc-sb-ghost")); }
     function drawLine() {
       var cur = q(), line = boardEl.querySelector(".fc-sb-row");
       line.innerHTML = placed.length
