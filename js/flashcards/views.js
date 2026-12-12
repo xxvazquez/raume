@@ -100,8 +100,8 @@ window.RaumeStudy.flashcards.views = (function () {
   var DIRECTION_GROUPS = [
     ["Typed", ["jp-en", "en-ro", "jp-ro", "jk-ro", "ro-en"],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
-        ["Kanji → romaji", "A Kanji table’s kanji alone. A word’s furigana already shows its reading."],
-        ["Word without furigana → romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
+        ["Kanji to romaji", "A Kanji table’s kanji alone. A word’s furigana already shows its reading."],
+        ["Word without furigana to romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
         ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
     ["Written by hand", ["en-wr", "en-wk"],
       [["On a pad", "The meaning shows; I draw the word stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],

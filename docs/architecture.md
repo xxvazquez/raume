@@ -176,9 +176,9 @@ flowchart LR
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
 - Each vocab entry maps to up to seven independently scheduled cards (jp-en,
-  en-ro, ro-en, en-sb (a sentence), jk-ro (Word without furigana → romaji), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  en-ro, ro-en, en-sb (a sentence), jk-ro (Word without furigana to romaji), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
   join), plus two for a verb: **jp-vf** (Verb →
-  polite form) and **jp-vn** (Verb → plain form), never Japanese-to-type. Each
+  polite form) and **jp-vn** (Verb to plain form), never Japanese-to-type. Each
   is one card per verb, and each review asks the form `card.reps` picks from
   its set -- jp-vf from `entry.verbForms` (〜ません / 〜ました / 〜ませんでした /
   て-form), jp-vn from `entry.plainForms` (〜ない / 〜た / 〜なかった), both
@@ -211,7 +211,7 @@ flowchart LR
   switched on and after each sign-in fetch. Remotely the written rows go up in
   their own upsert, so a project whose `flashcards_direction_check` predates it
   still adds the word; switching it on there reports that `schema.sql` needs
-  re-running. **en-sb** (English → sentence, "Build the sentence") is for a
+  re-running. **en-sb** (English to Japanese sentence, "Build the sentence") is for a
   Sentences row whose tiles still spell it (`entry.buildable`, at least three
   pieces): the English, then its tiles and up to three decoys
   (`sentence-card.js` `decoys`: the main verb in its opposite form, particles
@@ -223,7 +223,7 @@ flowchart LR
   opt-in cards, never part of `masteredVocab`. Each Sentences row also
   carries one `grammar` key from `data.grammarPoints` (validated), which
   the table screen's Filter lists in place of a class table's lessons.
-  **jk-ro** (Word without furigana → romaji) is a word's reading card: the written form
+  **jk-ro** (Word without furigana to romaji) is a word's reading card: the written form
   bare (no furigana, no speaker) with its English under it, the reading
   typed in romaji or kana and checked as a romaji card; a verb asks its
   dictionary form (`cardView` → `readingView`). Offered for a word that
@@ -233,7 +233,7 @@ flowchart LR
   clears `studyableCards`' memo), so un-marking one sits it out, history
   kept. Checked, the prompt takes its furigana back (`jpRevealHtml`). Off
   by default (`enabled_jk_ro`), never part of `masteredVocab`.
-  **au-en** / **au-ro** (Sound → English / Sound → romaji) are listen-first
+  **au-en** / **au-ro** (Sound to English / Sound to romaji) are listen-first
   cards: the prompt is Listening's speaker alone (`promptFor` → `{ listen:
   true }`), the field's label names no word, and the first card of a
   session waits for a tap (iOS plays sound only from one) while later ones

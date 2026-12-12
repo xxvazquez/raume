@@ -270,18 +270,18 @@ Real **FSRS-6** scheduling, via
 [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs). Each word has up
 to seven cards, named for what I see and what I answer:
 
-| How I answer    | Cards                                                                 |
-| --------------- | --------------------------------------------------------------------- |
-| Typed           | Japanese → English, English → romaji, Romaji → English (off at first) |
-| Reading kanji   | Word without furigana → romaji (off at first)                         |
-| Written by hand | English → kana, English → kanji (off at first)                        |
-| Sentences       | English → sentence, built from its pieces (off at first)              |
-| Verb forms      | Verb → polite form, Verb → plain form (off at first)                  |
-| Listening       | Sound → English, or Sound → romaji for a sentence (off at first)      |
+| How I answer    | Cards                                                                    |
+| --------------- | ------------------------------------------------------------------------ |
+| Typed           | Japanese to English, English to romaji, Romaji to English (off at first) |
+| Reading kanji   | Word without furigana to romaji (off at first)                           |
+| Written by hand | English to kana, English to kanji (off at first)                         |
+| Sentences       | English to Japanese sentence, built from its pieces (off at first)       |
+| Verb forms      | Verb to polite form, Verb to plain form (off at first)                   |
+| Listening       | Sound to English, or Sound to romaji for a sentence (off at first)       |
 
-- A kanji has two cards: its meaning and Kanji → romaji, a reading from the
+- A kanji has two cards: its meaning and Kanji to romaji, a reading from the
   bare character. A word gets no such card: its furigana shows it.
-- **Word without furigana → romaji** is a word's reading card: the word
+- **Word without furigana to romaji** is a word's reading card: the word
   bare, its English under it. It deals only while every kanji in it is marked
   known.
 - **Listening** cards play the word and show nothing written until I answer;
@@ -289,10 +289,10 @@ to seven cards, named for what I see and what I answer:
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.
-- A new word starts with Japanese → English, then English → romaji; its other
+- A new word starts with Japanese to English, then English to romaji; its other
   cards join one a day after that.
 - A word is mastered when I can recognise and say it: both those cards hold
-  for three weeks (just the first while English → romaji is off).
+  for three weeks (just the first while English to romaji is off).
 - **One direction of a word a day**: the others wait for tomorrow, unless one is
   two days late.
 - **Study** and **Missed today** follow the same rules for just those words,
@@ -337,7 +337,7 @@ English:
   spelling don't matter.
 - A one-letter typo in a meaning of five letters or more gets one more go,
   unless it spells another word (*horse* for *house*).
-- Romaji → English takes the meaning of any word that sounds the same, and lists
+- Romaji to English takes the meaning of any word that sounds the same, and lists
   the others under **Same sound**.
 
 Asked again, not graded: the right answer in the wrong language, or another
@@ -347,7 +347,7 @@ word with the same meaning (やさしい / かんたん).
 
 ### Writing cards
 
-English → kana and English → kanji are written on a pad, stroke by stroke in
+English to kana and English to kanji are written on a pad, stroke by stroke in
 order, with a pen, a finger or a mouse.
 
 - Strokes are checked as in Kanji's **Write it**, with no outline. A word written

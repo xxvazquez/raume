@@ -74,21 +74,21 @@ window.RaumeStudy.flashcards.store = (function () {
   function kanaSeconds() { return readSeconds("raume-kana-seconds"); }
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
-  // Each card's name in words: what it shows → what I answer, as the
-  // sync list names it (Settings names its row with it). A written card's name is also the line above its pad.
+  // Each card's name in words: what it shows to what I answer, as the
+  // sync list names it (Settings names its row with it). A written or sentence card's instruction above its pad or pieces is vocab-index.js askLabelFor.
   var DIRECTION_LABEL = {
-    "jp-en": "Japanese → English",
-    "jp-ro": "Kanji → romaji",
-    "ro-en": "Romaji → English",
-    "en-ro": "English → romaji",
-    "en-wr": "Write it in kana",
-    "en-wk": "Write it in kanji",
-    "en-sb": "Build the sentence",
-    "jk-ro": "Word without furigana → romaji",
-    "au-en": "Sound → English",
-    "au-ro": "Sound → romaji",
-    "jp-vf": "Verb → polite form",
-    "jp-vn": "Verb → plain form",
+    "jp-en": "Japanese to English",
+    "jp-ro": "Kanji to romaji",
+    "ro-en": "Romaji to English",
+    "en-ro": "English to romaji",
+    "en-wr": "English to kana",
+    "en-wk": "English to kanji",
+    "en-sb": "English to Japanese sentence",
+    "jk-ro": "Word without furigana to romaji",
+    "au-en": "Sound to English",
+    "au-ro": "Sound to romaji",
+    "jp-vf": "Verb to polite form",
+    "jp-vn": "Verb to plain form",
     "pi-ro": "Name the picture"
   };
   var RATING_NAMES = ["Again", "Hard", "Good", "Easy"];

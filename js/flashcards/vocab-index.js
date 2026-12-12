@@ -616,7 +616,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (direction === "au-ro") return "Listen, then type it in romaji";
     if (entry && entry.askLabel) return entry.askLabel;
     if (direction === "en-wr") return "Write it in kana";
-    if (direction === "en-wk") return "Write it with its kanji";
+    if (direction === "en-wk") return "Write it in kanji";
     if (direction === "en-sb") return "Build the sentence";
     return asksEnglish(direction) ? "Type the English meaning" : "Type the romaji reading";
   }
@@ -626,8 +626,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // Answer in kana (store.answerInKana): an English → Romaji card takes the
   // reading in kana. Romaji typed into it turns into kana as I go
   // (kanaRomaji.toKana, as a Japanese keyboard does), or a Japanese keyboard
-  // types kana straight in, and so does Word without furigana → romaji (its
-  // prompt has none). Kanji → romaji stays romaji.
+  // types kana straight in, and so does Word without furigana to romaji (its
+  // prompt has none). Kanji to romaji stays romaji.
   function isKanaTarget(direction) {
     return (direction === "en-ro" || direction === "jk-ro") && window.RaumeStudy.flashcards.store.answerInKana();
   }

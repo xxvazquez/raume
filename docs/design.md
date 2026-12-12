@@ -174,7 +174,7 @@ and fixed glyphs keep their size, as iOS's do.
   centred. The answer field's own
   placeholder (English…/Romaji…) already says what to type, so a second label
   saying the same thing was redundant. A kanji prompt always carries
-  furigana, and so does the Japanese a Romaji / English card reveals, set as the tables set it (the W3C's Japanese layout: each word's reading centred over it); Japanese → English cards also reveal the reading in small type
+  furigana, and so does the Japanese a Romaji / English card reveals, set as the tables set it (the W3C's Japanese layout: each word's reading centred over it); Japanese to English cards also reveal the reading in small type
   right under the word once checked, the romaji on a tap of the word (the other three directions already show
   the reading elsewhere, so repeating it there would just echo the answer).
   The prompt itself never moves once checked — nothing echoes it again below
@@ -198,7 +198,7 @@ and fixed glyphs keep their size, as iOS's do.
   checked (opacity + height, never display/visibility, so it stays focused
   and a phone's on-screen keyboard doesn't close); what I typed is that
   verdict line, never struck through, which was hard to read (a one-letter
-  romaji slip gets the same letter-level marks as the answer above it). Once checked, a tap of a Japanese → English
+  romaji slip gets the same letter-level marks as the answer above it). Once checked, a tap of a Japanese to English
   word opens its romaji right under it (15px secondary; a bare kanji card
   shows its kana reading there unasked), never further down the answer. The card no longer names the word's
   table (noise while studying). The ratings are four equal tiles (`--radius-tile`, 52px tall) on
@@ -879,9 +879,10 @@ and Help.
   Back up & restore is two tint-text action rows. Card types (study
   directions) are grouped by how I answer (Typed / Written by hand / Verb
   forms); each row (`.set-dir`) is a plain 44px row: the card's name,
-  what I see → what I answer ("Word without furigana → romaji"), and a
-  switch. Example words, chips and a grey line under each were all tried
-  and dropped: the name carries it. What needs explaining (Study now's rule, the
+  every one the same shape, what I see "to" what I answer, as a textbook
+  puts it ("Japanese to English", "Word without furigana to romaji"), and
+  a switch. No arrows; example words, chips and a grey line under each
+  were all tried and dropped. What needs explaining (Study now's rule, the
   pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
   leave its field, a switch at once — with no Save button; the last
   direction can't be switched off.

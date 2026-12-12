@@ -2800,7 +2800,7 @@ async function main() {
       && /^cv-/.test(made.id) && vegTable.rows.some(r => r.id === made.id && r.__custom));
     const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
     const entry = idx[made.id];
-    check("...the flashcards index picks it up with the typed directions and kana writing, but no Kanji → romaji (its furigana gives it away)", !!entry
+    check("...the flashcards index picks it up with the typed directions and kana writing, but no Kanji to romaji (its furigana gives it away)", !!entry
       && ["jp-en", "en-ro", "ro-en", "en-wr"].every(d => window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf(d) !== -1)
       && window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf("jp-ro") === -1);
     check("...answer checking accepts the romaji and the English", !!entry
@@ -4725,7 +4725,7 @@ async function main() {
       const m = sched.masteredVocab([{ vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 }]);
       return m[pair[0]] === true && m[pair[1]] === true;
     })());
-    check("mastered needs English → romaji mature too while it's on; switched off, the meaning alone; a switched-off or furigana-copy card changes nothing", (() => {
+    check("mastered needs English to romaji mature too while it's on; switched off, the meaning alone; a switched-off or furigana-copy card changes nothing", (() => {
       const dirs = st.getCache().settings.enabled_directions, was = dirs["en-ro"];
       const card = (d, st) => ({ vocabId: pair[0], direction: d, active: true, state: st ? 2 : 0, stability: st || 0 });
       const young = [card("jp-en", 30), card("en-ro", 0)], both = [card("jp-en", 30), card("en-ro", 25)];
@@ -5314,7 +5314,7 @@ async function main() {
       && Object.values(idx).filter(e => !e.kanji && /[一-鿏々]/.test(e.jpPlain)).every(e => [...e.jpPlain].every(ch => !/[一-鿏々]/.test(ch) || !!window.RaumeStudy.data.kanjiStrokes[ch])));
     await fcx.dataOps.addVocabs(["v0015"]);
     Object.keys(c.cards).forEach(id => { if (c.cards[id].direction === "en-wr" && c.cards[id].vocabId === "v0015") delete c.cards[id]; });
-    check("Romaji → English starts off in a new deck; the other typed ones on", (() => {
+    check("Romaji to English starts off in a new deck; the other typed ones on", (() => {
       const d = fcx.store.defaultSettings().enabled_directions;
       return d["ro-en"] === false && d["jp-en"] === true && d["en-ro"] === true && d["jp-ro"] === true;
     })());
@@ -8192,10 +8192,10 @@ async function main() {
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Verb forms", "Listening"].every((h, i) => heads[i] === h) && heads.length === 5
       && rows.length === 12 && rows.every(r => name(r) && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
-      && name(jpEn) === "Japanese → English"
-      && name(enRo) === "English → romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
+      && name(jpEn) === "Japanese to English"
+      && name(enRo) === "English to romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English to romaji";
   })());
-  check("three typed ones are on by default; Romaji → English, Word without furigana → romaji, the two written ones, sentences, verb forms and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^au-(en|ro)$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
+  check("three typed ones are on by default; Romaji to English, Word without furigana to romaji, the two written ones, sentences, verb forms and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^au-(en|ro)$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
@@ -8478,13 +8478,13 @@ async function main() {
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
   const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "zero, 0" && e.jpPlain === "零");
   check("the Numbers table now carries real romaji (not kana), so the row is romaji-usable", !!numberEntry && numberEntry.romajiUsable === true);
-  check("...so the typed directions are offered for it, English → romaji second, no Kanji → romaji", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "en-ro", "ro-en"]));
-  check("a verb offers Verb → polite form (jp-vf) and Verb → plain form (jp-vn); a noun neither", (() => {
+  check("...so the typed directions are offered for it, English to romaji second, no Kanji to romaji", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "en-ro", "ro-en"]));
+  check("a verb offers Verb to polite form (jp-vf) and Verb to plain form (jp-vn); a noun neither", (() => {
     const dirs = fc.directionsForEntry(Object.values(vocabIndex).find(e => e.romajiDisplay === "iku / ikimasu"));
     const labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
     return dirs.indexOf("jp-vf") !== -1 && dirs.indexOf("jp-vn") !== -1
       && fc.directionsForEntry(beerEntry).indexOf("jp-vf") === -1 && fc.directionsForEntry(beerEntry).indexOf("jp-vn") === -1
-      && labels["jp-vf"] === "Verb → polite form" && labels["jp-vn"] === "Verb → plain form";
+      && labels["jp-vf"] === "Verb to polite form" && labels["jp-vn"] === "Verb to plain form";
   })());
   check("each Verb → form card asks a different form of its own set each review, checked as romaji (行く: polite past negative, then 行って; plain: 行かない, 行った)", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;

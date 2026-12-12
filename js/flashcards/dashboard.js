@@ -1861,7 +1861,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     shell.dataset.direction = card.direction;
     var ask = shell.querySelector(".fc-review-ask");
     ask.hidden = !store.isWriteDirection(card.direction) && card.direction !== "en-sb";
-    ask.textContent = ask.hidden ? "" : DIRECTION_LABEL[card.direction];
+    ask.textContent = ask.hidden ? "" : askLabelFor(card.direction, entry);
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
     var promptEl = shell.querySelector(".fc-prompt");
