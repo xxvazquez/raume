@@ -99,7 +99,7 @@ window.RaumeStudy.flashcards.views = (function () {
   // [header, [direction], ⓘ]
   var DIRECTION_GROUPS = [
     ["Typed", ["jp-en", "en-ro", "jk-ro", "ro-en"],
-      [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
+      [["On", "Start and Continue deal only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
         ["Word without furigana to romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
         ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
     ["Written by hand", ["en-wr", "en-wk"],
@@ -183,7 +183,7 @@ window.RaumeStudy.flashcards.views = (function () {
           setSwitch("fcFitOwn", "Fit to my reviews", s.fsrs_fit_own !== false),
           scheduleNote(s)) +
         setGroup("App", appRows, badge && badge.supported
-          ? [["Badge", "The number on raume’s icon: the cards Study now and Kana hold, recounted whenever raume is open."],
+          ? [["Badge", "The number on raume’s icon: the cards today’s words and Kana hold, recounted whenever raume is open."],
             ["On iPhone", "Needs notifications allowed; iOS asks once, when I turn it on."]] : "")) +
       screenHtml("set-cards", screen === "set-cards",
         DIRECTION_GROUPS.map(function (g) {

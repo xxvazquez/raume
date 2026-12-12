@@ -494,6 +494,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // 375px): one bar with the same shares. Nothing due, the grey note takes
   // Continue's place.
   var TODAY_SEGMENTS = 44;
+  // A study card's one button: Start until I've practised that day, then
+  // Continue -- one rule for today's words and Kana.
+  function goLabel(started) { return started ? "Continue" : "Start"; }
   function todayCardHtml(now, t) {
     var missed = missedWords(now), bad = Object.keys(t.done).filter(function (k) { return missed[k]; }).length;
     var label = t.practised + " of " + t.total + " practised today" + (bad ? ", " + bad + " missed" : "");
@@ -510,7 +513,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '">' +
       '<div class="fc-today-row"><div><p class="fc-today-num">' + t.practised + (t.total ? '<span class="fc-done-of"> / ' + t.total + "</span>" : "") +
       '</p><p class="fc-home-sub">' + (t.total === 1 ? "word" : "words") + " today</p></div>" +
-      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">Continue</button>' :
+      (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">' + goLabel(t.practised > 0) + "</button>" :
         '<p class="fc-home-sub fc-today-note">' + (t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow") + "</p>") +
       "</div>" + bar + "</div>";
   }
@@ -2304,6 +2307,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords,
-    vizTitle: vizTitle, progressBarHtml: progressBarHtml
+    vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel
   };
 })();

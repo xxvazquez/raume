@@ -386,7 +386,7 @@ Today's work, counted in words rather than cards.
 | Part              | Shows                                                           |
 | ----------------- | --------------------------------------------------------------- |
 | **Tables**        | Which tables and JLPT levels the Dashboard follows              |
-| **Today's words** | How many of the day's words are practised, with **Continue**    |
+| **Today's words** | The day's words practised, with **Start**, then **Continue**    |
 | **Rings**         | One per table (or per class lesson), with its words due today   |
 | **Streak**        | Days in a row with a review, kana, or a finished puzzle or game |
 | **Missed today**  | The words I missed today; tap one to practise it                |
@@ -418,7 +418,7 @@ Changes save as I make them.
 
 ### Kana trainer
 
-See a kana, type its reading. **Study now** starts the drill, with its own
+See a kana, type its reading. **Start** begins the drill, with its own
 schedule apart from words.
 
 - **Groups** picks what it holds: gojūon, dakuten, handakuten, yōon and sokuon

@@ -85,6 +85,10 @@ window.RaumeStudy.flashcards.kana = (function () {
       scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null
     };
   }
+  function kanaStudiedToday(now) {
+    var cards = load().cards, today = localDateStr(now);
+    return Object.keys(cards).some(function (k) { return cards[k].last_review && localDateStr(new Date(cards[k].last_review)) === today; });
+  }
   function todayNew(s, now) {
     return s.day && s.day.date === localDateStr(now) ? s.day.count : 0;
   }
@@ -444,15 +448,17 @@ window.RaumeStudy.flashcards.kana = (function () {
     var note = canStudy ? "" : !selected.length ? "Choose a group to study" : "All done · more tomorrow";
 
     // The study card, built from the Dashboard cards' parts: the Kana title
-    // tile, the count with Study now beside it, then the Groups
+    // tile, the count with Start beside it, then the Groups
     // row that sets what it holds.
     panel.innerHTML =
       '<div class="fc-viz-card fc-kana-now" data-tile="orange">' +
       (dash && dash.vizTitle ? dash.vizTitle("Kana") : "") +
       (note ? '<p class="fc-home-sub fc-today-note" id="fcKanaSummary">' + esc(note) + "</p>" : "") +
       '<div class="fc-word-figures fc-kana-figures"><span class="fc-home-num">' + queued + '</span><span class="fc-home-sub">kana to study</span></div>' +
-      // Like Continue, Study now shows only with kana to study.
-      (canStudy ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart">Study now</button>' : "") +
+      // As on today's words: Start, or Continue once a kana's been reviewed
+      // today, and only with kana to study.
+      (canStudy ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart">' +
+        esc(dash && dash.goLabel ? dash.goLabel(kanaStudiedToday(new Date())) : "Start") + "</button>" : "") +
       '<button type="button" class="list-row set-push fc-kana-groups-row" id="fcKanaGroups" aria-haspopup="dialog"><span>Groups</span>' +
       '<span class="list-value" id="fcKanaGroupsValue">' + esc(groupsValue(selected)) + "</span>" + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button>" +
       "</div>" +

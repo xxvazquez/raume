@@ -4614,7 +4614,8 @@ async function main() {
     })());
     check("with nothing missed today there's no card for it -- no empty card", !dashPanel.querySelector(".fc-dash-today") && !/Missed today/.test(dash));
     check("Continue is the Dashboard's one filled button", document.querySelectorAll("#fcPanelDashboard .fc-btn-primary").length === 1
-      && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary") && document.getElementById("fcStudyNow").textContent === "Continue");
+      && !!document.querySelector("#fcPanelDashboard .fc-home-today #fcStudyNow.fc-btn-primary")
+      && document.getElementById("fcStudyNow").textContent === (/^0\b/.test(document.querySelector("#fcPanelDashboard .fc-today-num").textContent) ? "Start" : "Continue"));
     check("today's words: practised of the day's, a segment a word, no guess at the minutes", (() => {
       const card = dashPanel.querySelector(".fc-home-today"), bar = card && card.querySelector("[role=img]");
       const m = bar && /^(\d+) of (\d+) practised today/.exec(bar.getAttribute("aria-label"));
@@ -6136,9 +6137,9 @@ async function main() {
     && window.RaumeStudy.flashcards.kana.scriptProgress("katakana").total === 104);
 
   document.querySelector('.fc-tab[data-tab="kana"]').click();
-  check("the Kana tab opens on its study card: the count, Study now and a Groups row naming the group",
+  check("the Kana tab opens on its study card: the count, Start (or Continue) and a Groups row naming the group",
     !!document.querySelector("#fcPanelKana .fc-kana-now .fc-viz-title") && /^\d+$/.test(document.querySelector("#fcPanelKana .fc-kana-now .fc-home-num").textContent)
-    && !!document.getElementById("fcKanaStart") && document.getElementById("fcKanaGroupsValue").textContent === "Hiragana gojūon"
+    && /^(Start|Continue)$/.test((document.getElementById("fcKanaStart") || {}).textContent) && document.getElementById("fcKanaGroupsValue").textContent === "Hiragana gojūon"
     && !document.querySelector("#fcPanelKana .tpick-row"));
   const kanaSheetCb = g => document.querySelector('.fc-kana-sheet .tpick-row[data-group="' + g + '"]');
   const kanaOn = g => kanaSheetCb(g).getAttribute("aria-pressed") === "true";
@@ -6173,13 +6174,13 @@ async function main() {
   }
   // A tick re-renders the card behind the sheet, which stays open.
   kanaSheetCb("hira-gojuon").click();
-  check("clearing every group hides Study now and says why", !document.getElementById("fcKanaStart")
+  check("clearing every group hides Start and says why", !document.getElementById("fcKanaStart")
     && /choose a group/i.test(document.getElementById("fcKanaSummary").textContent) && document.getElementById("fcKanaGroupsValue").textContent === "None");
   kanaSheetCb("hira-dakuten").click();
   check("the Groups row names the groups ticked", document.getElementById("fcKanaGroupsValue").textContent === "Hiragana dakuten");
   kanaSheetCb("hira-dakuten").click();
   kanaSheetCb("hira-gojuon").click();
-  check("re-selecting a group brings Study now back, the note gone", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
+  check("re-selecting a group brings Start back, the note gone", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
     && !document.getElementById("fcKanaSummary"));
   document.querySelector(".fc-kana-sheet .tpick-done").click();
   check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));

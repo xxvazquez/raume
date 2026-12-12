@@ -1070,7 +1070,7 @@ and Help.
     column as Settings is: the study card, Progress, Practised, Reading
     speed. The study card is built from the Dashboard cards' parts -- the
     Kana tile and title, the count at the stat size with "kana to
-    study" beside it and **Study now** trailing (gone, as Continue is, when
+    study" beside it and **Start** trailing (gone, as on today's words, when
     there's nothing to study, and a grey note trailing the title says why) -- and a **Groups** row at its foot (value: the groups
     by name while they fit, a count past that) opening the Groups sheet:
     the Tables sheet's rows and tick under Hiragana and Katakana headers,
@@ -1794,8 +1794,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   each category; a ✓ per row, Done) — and **Stats** trailing. With one
   table and nothing to choose between, the table's name stands there;
 - **Today's words** — the wrap-up's figure and bar: "14 / 41"
-  (`--game-word`) over a grey "words today", **Continue** (the global tinted
-  primary) beside it, then `.fc-done-bar`, a segment a word, missed
+  (`--game-word`) over a grey "words today", **Start** (the global tinted
+  primary; **Continue** once I've practised that day, Kana too) beside it, then `.fc-done-bar`, a segment a word, missed
   `--wrong`, right `--right`, still to come `--progress-track`. Past 44
   words, the most that fit at 375px, one `.fc-bar` with the same shares.
   The whole card is a bigger target for Continue. Nothing due: "All done ·
