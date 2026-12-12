@@ -210,7 +210,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // may hang over the kana beside it by up to half a character, never over
   // another kanji or its reading, and what it can't hang becomes space
   // beside the kanji, so two readings never touch (一番 好き, not いちばんす
-  // over 一番好). Each ruby is tagged with its counts as classes (no inline
+  // over 一番好). A word written a reading per kanji (教(きょう)科(か)書(しょ),
+  // a class row or a typed answer) is a jukugo: each kanji keeps its own
+  // reading while every one fits in two kana, so I can see which kanji
+  // reads what; a longer one (きょう) would push the word apart, so the
+  // whole run takes one reading centred over it, JLReq's group ruby. A
+  // word read whole (一番) never joins its neighbour. Each ruby is tagged with its counts as classes (no inline
   // style under the CSP) -- rt-N (reading length), kb-N (kanji count), lm-N
   // / rm-N (plain kana before / after it, rm-x = free room to the end) --
   // and css/site.css does the arithmetic in em, at every size.
@@ -223,7 +228,29 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var RT_MAX = 12, KB_MAX = 8, RM_MAX = 8;
   function jpGroupedSegments(segments, opts) {
     opts = opts || {};
-    var groups = segments.map(function (seg) { return seg.kanji && !seg.wbr ? { kanji: seg.kanji, reading: seg.reading } : seg; });
+    var groups = [];
+    segments.forEach(function (seg, i) {
+      if (!seg.kanji || seg.wbr) { groups.push(seg); return; }
+      var g = { kanji: seg.kanji, reading: seg.reading };
+      var prev = groups[groups.length - 1], before = segments[i - 1];
+      if (prev && prev.jukugo && seg.kanji.length === 1 && seg.reading) {
+        prev.kanji += g.kanji; prev.reading += g.reading; prev.parts.push(g);
+        return;
+      }
+      var next = segments[i + 1];
+      if (seg.kanji.length === 1 && seg.reading && next && next.kanji && !next.wbr && next.kanji.length === 1 && next.reading
+          && !(before && before.kanji && !before.wbr && before.kanji.length === 1 && before.reading)) {
+        g = { kanji: g.kanji, reading: g.reading, jukugo: true, parts: [g] };
+      }
+      groups.push(g);
+    });
+    // A jukugo whose readings all fit (two kana at most) goes back to one
+    // ruby per kanji, each reading over its own kanji.
+    groups = groups.reduce(function (out, g) {
+      if (g.jukugo && g.parts.every(function (x) { return x.reading.length <= 2; })) return out.concat(g.parts);
+      out.push(g.jukugo ? { kanji: g.kanji, reading: g.reading } : g);
+      return out;
+    }, []);
     function kana(g) { return g.wbr ? 0 : String(g.text || g.p || '').length; }
     function roomAfter(i) {
       var chars = 0;

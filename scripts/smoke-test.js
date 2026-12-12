@@ -3644,19 +3644,21 @@ async function main() {
       return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
         && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt[ >]/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby[^>]*>.*?<\/ruby>/g, ""));
     })());
-    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, tagged with the kana beside it (勉 強 apart, 一番 好き never under いちばんす)", (() => {
+    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, a jukugo per kanji while its readings fit (友 達), one reading when one would push it apart (勉強), 一番 好き never under いちばんす", (() => {
       const box = document.createElement("p");
       box.innerHTML = J.jpHtml([{ kanji: "勉", reading: "べん" }, { kanji: "強", reading: "きょう" }, { text: "しました" }, { p: "か" }]);
       const r = box.querySelectorAll(".jpword ruby.rb");
       const two = document.createElement("p");
       two.innerHTML = J.jpHtml(J.J("一番(いちばん)好(す)きです{か}。"));
       const css = /ruby\.rb rt\.furigana \{\s*display: flex; justify-content: center; justify-self: center;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8"));
-      return r.length === 2 && r[0].classList.contains("lm-x") && r[0].classList.contains("rm-0") && r[1].classList.contains("lm-0") && r[1].classList.contains("rm-x")
+      const juku = (t) => { const p = document.createElement("p"); p.innerHTML = window.RaumeStudy.vocab.jpGroupedHtml(window.RaumeStudy.customVocab.parseFurigana(t).segments, { plain: true }); return [...p.querySelectorAll("ruby rb")].map(x => x.textContent).join(); };
+      return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("lm-x") && r[0].classList.contains("rm-x")
+        && juku("友(とも)達(だち)") === "友,達" && juku("教(きょう)科(か)書(しょ)") === "教科書"
         && [...two.querySelectorAll("ruby rb")].map(x => x.textContent).join() === "一番,好" && two.querySelector("ruby").classList.contains("rm-0")
         && css && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
     })());
-    check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
-      && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);
+    check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split('<rt class="furigana">').length === 3
+      && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split('<rt class="furigana">').length === 3);
     check("each sentence of a question sits over its own English, covered so the Japanese is read first; a tap shows that line", (() => {
       const lines = [...page.querySelectorAll(".jr-q .jr-q-line")], en = page.querySelector(".jr-q .jr-en");
       const paired = lines.length > cards().length && lines.every(l => l.children.length === 2 && l.firstElementChild.matches(".jr-q-jp") && l.lastElementChild.matches(".jr-en.jr-cover"))
