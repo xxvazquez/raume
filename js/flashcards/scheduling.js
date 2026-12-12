@@ -295,6 +295,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // reading changed) has nothing to ask either.
       if (entry && store.isWriteDirection(card.direction) && !vidx.writeCharsFor(entry, card.direction)) return false;
       if (entry && store.isVerbFormDirection(card.direction) && !vidx.formsFor(entry, card.direction)) return false;
+      // ...nor a sentence card whose row can no longer be cut into its pieces.
+      if (entry && card.direction === "en-sb" && !entry.buildable) return false;
       // ...nor a Picture → Romaji card: the drawings are retired, its cards
       // and history stay but are never dealt. Nor a card that doesn't test
       // recall (a vocabulary word's Japanese -> romaji): kept, never dealt.
