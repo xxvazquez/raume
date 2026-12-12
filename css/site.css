@@ -610,6 +610,9 @@ body {
    phone, a tablet) -- a bare glyph is guesswork on touch. Same
    icon-over-caption shape as the tab bar. */
 .masthead-cap { display: none; }
+/* The theme row's name and value share a line only in the sidebar; elsewhere
+   their wrapper is invisible. */
+.theme-caps { display: contents; }
 @media (hover: none), (max-width: 640px) {
   .masthead-gear { flex-direction: column; gap: 3px; width: auto; min-width: 52px; height: 50px; border-radius: var(--radius-button-lg); }
   .masthead-cap { display: block; font: 400 var(--fs-tab-label)/1 var(--font-ui); letter-spacing: .01em; color: inherit; }
@@ -8180,10 +8183,11 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
   :root[data-theme-choice="light"] .masthead-right .theme-toggle .theme-cap-light,
   :root[data-theme-choice="dark"] .masthead-right .theme-toggle .theme-cap-dark { display: block; }
   /* The theme row reads as a Settings row: "Appearance", its value trailing in grey. */
+  .masthead-right .theme-toggle .theme-caps { display: flex; flex: 1; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
   .masthead-right .theme-toggle .theme-cap-name { display: block; }
   .masthead-right .theme-toggle .theme-cap-system,
   .masthead-right .theme-toggle .theme-cap-light,
-  .masthead-right .theme-toggle .theme-cap-dark { margin-left: auto; font-size: var(--fs-caption); letter-spacing: 0; color: var(--muted); }
+  .masthead-right .theme-toggle .theme-cap-dark { font-size: var(--fs-caption); letter-spacing: 0; color: var(--muted); }
   .masthead-right .masthead-gear.active { background: var(--tab-select); }
   .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
   .masthead-account-dot { top: 10px; right: auto; left: 22px; }
