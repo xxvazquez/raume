@@ -1978,7 +1978,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .jr-sent:active { background-color: var(--row-press); }
 .jr-jp { margin: 0; font: 400 var(--fs-jp)/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
-.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
+.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
@@ -1986,7 +1986,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-q { padding: 10px 16px 12px; }
 .jr-q-line + .jr-q-line { margin-top: 6px; }
 .jr-q-jp { margin: 0; font: 400 var(--fs-jp)/1.9 var(--font-jp); color: var(--ink); }
-.jr-q-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
+.jr-q-jp rt { color: var(--furigana); }
 /* The field: raume's in-row field (.cv-edit-input), growing with what
    I write (rows, set as I type); Add at its trailing edge, as tall. */
 .jr-write { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 8px 16px; }
@@ -2117,7 +2117,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
    tile hue (--rn), so it follows light and dark like everything else. */
 .rn { --rn: var(--tile-blue); --rn-strong: color-mix(in srgb, var(--rn) 80%, var(--ink)); --rn-soft: color-mix(in srgb, var(--rn) 14%, var(--paper)); color: var(--ink); padding-bottom: 30px; }
 .rn [data-tile] { --rn: var(--tile); --rn-soft: color-mix(in srgb, var(--tile) 14%, var(--paper)); --rn-strong: color-mix(in srgb, var(--tile) 80%, var(--ink)); }
-.rn ruby rt { font-size: var(--fs-furigana); color: var(--muted); font-weight: 400; }
+.rn ruby rt { font-size: max(10px, .5em); color: var(--muted); font-weight: 400; }
 .rn b, .rn strong, .rw b, .rw strong { font-weight: 600; }
 .rn-hl { color: var(--rn-strong); }
 .rn-ok { color: var(--right-strong); white-space: nowrap; }
@@ -2704,7 +2704,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .nw-word { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .nw-jp { font-family: var(--font-jp); font-size: 20px; line-height: 1.35; border-radius: var(--radius-chip); }
 .nw-jp[role="button"] { cursor: pointer; }
-.nw-jp rt { font-size: var(--fs-furigana); color: var(--furigana, var(--muted)); }
+.nw-jp rt { color: var(--furigana, var(--muted)); }
 .nw-say {
   display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin: -6px -14px -6px auto;
   padding: 0; border: 0; background: none; color: var(--tint); cursor: pointer;
@@ -3658,32 +3658,36 @@ body.is-searching #vocabulary .vocab thead { display: none; }
   padding: 0 14px 14px 14px; color: var(--ink-2); font-size: var(--fs-nav); line-height: 1.4;
 }
 .vocab.vocab-sentences .jp-line { align-items: first baseline; }
-/* Furigana in every reference table (word, verb and sentence rows): the
-   reading starts where its kanji start (never to their left) and floats above
-   without widening them -- the ruby box is exactly the kanji -- running on to
-   the right over the plain kana that follow, up to 3px short of the next
-   reading. Only what's left becomes space after the kanji, so there's no gap
-   pushed into the word (料理 する, 弟　と) and two readings never meet.
-   js/vocab/render.js jpGroupedSegments groups consecutive kanji under one
-   reading and tags each ruby with its counts; the arithmetic is here, in em,
-   so it holds at every table's size: reading width - kanji width - room.
-   The kanji sheet's example words (js/vocab/render.js kanjiSheetHtml) and
-   Customize's word lists are set the same way.
+/* Furigana everywhere (tables, the kanji sheet, Customise, games, the
+   Journal, print) is set by the W3C's Requirements for Japanese Text
+   Layout, as books are: each word's reading centred over its kanji, half
+   their size (10px at the least); a longer reading hangs over the kana
+   beside it by up to half a character, never over another kanji, and what
+   it can't hang becomes space beside the kanji, so two readings never
+   touch. js/vocab/render.js jpGroupedSegments tags each ruby with its
+   counts; the arithmetic is here, in em, at every size.
    The kanji and the reading share one grid cell, the reading lifted by its
-   own height and given no width of its own, so it can't widen the box.
+   own height and given no width of its own (a zero-width flex box centres
+   it, overflowing both sides equally), so it can't widen the box -- the
+   margins do that, only where they must.
    Not an absolutely positioned <rt>: WebKit's ruby layout (iOS 27) stopped
    drawing those at all, and every reference table lost its furigana.
-   Practice's games and the Journal set theirs the same way (crosswords.js
-   rubyHtml, journal.js jpHtml); where
-   a game's furigana is 10px, --rt-w says so (below). */
+   Where a game's furigana is 10px, --rt-w says so (below). */
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb {
-  --rt: 1; --kb: 1; --rm: 0; --rt-w: max(11px, .5em);
+  --rt: 1; --kb: 1; --lm: 0; --rm: 0; --rt-w: max(10px, .5em);
+  /* How far the reading reaches past its kanji on each side, and how much
+     of that a kana beside it may take (half a character, so two readings
+     sharing one kana never meet). */
+  --rt-over: max(0px, calc((var(--rt) * var(--rt-w) - var(--kb) * 1em) / 2));
+  --rt-hang: min(var(--rt-w), .5em);
   display: inline-grid; line-height: 1;
-  margin-right: max(0px, calc(var(--rt) * var(--rt-w) - var(--kb) * 1em - max(0px, var(--rm) * 1em - 3px)));
+  margin-left: max(0px, calc(var(--rt-over) - min(var(--lm), 1) * var(--rt-hang)));
+  margin-right: max(0px, calc(var(--rt-over) - min(var(--rm), 1) * var(--rt-hang)));
 }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb[class*=" lm-"]:not(.lm-0) { --lm: 1; }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rb { grid-area: 1 / 1; }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rt.furigana {
-  display: block; grid-area: 1 / 1; align-self: start; width: 0;
+  display: flex; justify-content: center; justify-self: center; grid-area: 1 / 1; align-self: start; width: 0;
   transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-1 { --rt: 1; }
@@ -3812,17 +3816,16 @@ body.ja-voice-ready .jp-speak-btn {
 }
 
 /* Furigana: always visible, never behind hover/click/a setting. A clear
-   tier down (half the word, as ruby is set in print, and lighter), with an 11px floor -- small kana need the
-   extra pixels to stay readable, especially the ones a learner is here to
-   read. Kept off the row height by a tight line-height; ruby-align:start
-   keeps the kanji flush with the column. */
+   tier down (half the word, as ruby is set in print, and lighter), with a
+   10px floor -- small kana need the pixels to stay readable. Kept off the
+   row height by a tight line-height; centred over its kanji (JLReq). */
 .furigana {
   font-family: var(--font-jp);
-  font-size: max(11px, .5em);
+  font-size: max(10px, .5em);
   font-weight: 400;
   line-height: 1.1;
   color: var(--furigana);
-  ruby-align: start;
+  ruby-align: center;
 }
 
 /* Interactive reading layer: hover (desktop) or tap (touch -> .kr-on) a

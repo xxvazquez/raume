@@ -3644,17 +3644,16 @@ async function main() {
       return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
         && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt[ >]/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby[^>]*>.*?<\/ruby>/g, ""));
     })());
-    check("the Journal sets furigana as the tables do, a long reading running on over the kana after it (勉強 not 勉 強)", (() => {
+    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, tagged with the kana beside it (勉 強 apart, 一番 好き never under いちばんす)", (() => {
       const box = document.createElement("p");
       box.innerHTML = J.jpHtml([{ kanji: "勉", reading: "べん" }, { kanji: "強", reading: "きょう" }, { text: "しました" }, { p: "か" }]);
       const r = box.querySelectorAll(".jpword ruby.rb");
-      return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("rm-x")
-        && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
-    })());
-    check("two words in a row in a question keep a reading each: 一番 好き, never いちばんす over 一番好", (() => {
-      const box = document.createElement("p");
-      box.innerHTML = J.jpHtml(J.J("一番(いちばん)好(す)きです{か}。"));
-      return [...box.querySelectorAll("ruby rb")].map(r => r.textContent).join() === "一番,好" && box.querySelectorAll(".jpword").length === 2;
+      const two = document.createElement("p");
+      two.innerHTML = J.jpHtml(J.J("一番(いちばん)好(す)きです{か}。"));
+      const css = /ruby\.rb rt\.furigana \{\s*display: flex; justify-content: center; justify-self: center;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8"));
+      return r.length === 2 && r[0].classList.contains("lm-x") && r[0].classList.contains("rm-0") && r[1].classList.contains("lm-0") && r[1].classList.contains("rm-x")
+        && [...two.querySelectorAll("ruby rb")].map(x => x.textContent).join() === "一番,好" && two.querySelector("ruby").classList.contains("rm-0")
+        && css && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
     })());
     check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
       && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);

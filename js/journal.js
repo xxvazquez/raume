@@ -59,31 +59,29 @@ window.RaumeStudy.journal = (function () {
     });
     return out;
   }
-  // Furigana set as the tables set it (render.js jpGroupedHtml): consecutive
-  // kanji share one reading, and a long reading runs on over the kana after
-  // it instead of spreading the word apart (勉強, 難しかった). A bare kanji or
-  // an older note's unread text breaks the run and is drawn on its own.
+  // Furigana set as the tables set it (render.js jpGroupedHtml, the W3C's
+  // Japanese layout rules): each word's reading centred over it. A bare
+  // kanji or an older note's unread text breaks the run and is drawn on
+  // its own.
   // `closed`: more follows on the line (another phrase), so a long reading
-  // leaves room after its word instead of running on into the next one.
-  // A question's kanji are whole words (`word`), so two in a row are two
-  // words: 一番 好き keep a reading each, never いちばんす over 一番好, and
-  // each word stays its own for the underline that opens it.
-  function jpHtml(segs, closed) {
-    var out = "", run = [];
-    function flush(shut) {
+  // leaves room after its word instead of hanging into the next one.
+  // `lead`: what comes just before a phrase on its line -- true, kana (a
+  // reading may hang over them); false, a kanji (it may not); left out,
+  // the line's start, with room to hang into.
+  function jpHtml(segs, closed, lead) {
+    var out = "", run = [], first = true;
+    function flush() {
       if (!run.length) return;
-      var V = R.vocab;
-      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, closed || shut ? { plain: true, endRoom: 0 } : { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
+      var V = R.vocab, o = closed ? { plain: true, endRoom: 0 } : { plain: true };
+      o.startRoom = first && lead != null ? (lead ? 1 : 0) : first ? 'x' : 0;
+      first = false;
+      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, o).replace(/ data-r="[^"]*"/g, "") + "</span>"
         : run.map(oneHtml).join("");
       run = [];
     }
     (segs || []).forEach(function (s) {
-      if ((s.kanji && !s.reading) || /[㐀-鿿]/.test(s.text || "")) { flush(); out += oneHtml(s); }
-      else {
-        var prev = run[run.length - 1];
-        if (s.word && prev && prev.kanji) flush(true);
-        run.push(s);
-      }
+      if ((s.kanji && !s.reading) || /[㐀-鿿]/.test(s.text || "")) { flush(); first = false; out += oneHtml(s); }
+      else run.push(s);
     });
     flush();
     return out;
@@ -622,7 +620,7 @@ window.RaumeStudy.journal = (function () {
     BRACKETED.lastIndex = 0;
     while ((m = BRACKETED.exec(str))) {
       if (m.index > last) out.push(T(str.slice(last, m.index)));
-      out.push(m[3] ? P(m[3]) : { kanji: m[1], reading: m[2], word: true });
+      out.push(m[3] ? P(m[3]) : { kanji: m[1], reading: m[2] });
       last = m.index + m[0].length;
     }
     if (last < str.length) out.push(T(str.slice(last)));
@@ -1077,7 +1075,8 @@ window.RaumeStudy.journal = (function () {
     });
     if (cur.length) out.push(cur);
     return out.map(function (x, i) {
-      return x === "u" ? '<br class="jp-utt">' : x === "w" ? "<wbr>" : '<span class="jp-phrase">' + jpHtml(tidy(x), out[i + 1] === "w") + "</span>";
+      var prev = out[i - 1] === "w" && out[i - 2], last = prev && prev[prev.length - 1];
+      return x === "u" ? '<br class="jp-utt">' : x === "w" ? "<wbr>" : '<span class="jp-phrase">' + jpHtml(tidy(x), out[i + 1] === "w", last ? !last.kanji : undefined) + "</span>";
     }).join("");
   }
   // Each sentence of a question sits over its own English, as my sentences

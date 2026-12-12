@@ -203,43 +203,48 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return out.filter(function (x) { return x.p || x.text; });
   }
   vocab.finalParticles = finalParticles;
-  // Reference furigana is set the way printed Japanese does, in word and
-  // sentence tables alike: consecutive kanji share one reading (三十三歳 over
-  // さんじゅうさんさい, not four squeezed ones), and the reading starts exactly
-  // where its kanji start -- never left of them -- without widening them
-  // (css/site.css): a longer reading runs on to the right over the next kana
-  // instead of pushing a gap into the word (料理 する, 弟　と). It may run over
-  // every plain kana up to the next kanji's reading, less a 3px gap, so two
-  // readings never meet; only what's left becomes space after the kanji.
-  // The counts go to CSS as custom properties set by classes (no inline style
-  // under the CSP) -- rt-N (reading length), kb-N (kanji count), rm-N (plain
-  // kana after it, rm-x = to the end) -- and CSS does the arithmetic in em,
-  // so it holds at every table's font size.
-  // The games set their furigana the same way (vocab.jpGroupedHtml), with
-  // `opts`: plain -- kana without the reading layer; endRoom -- the room after
-  // the last kana (a game tile or a blank ends there; a table cell doesn't).
+  // Furigana follows the W3C's Requirements for Japanese Text Layout (JLReq,
+  // after JIS X 4051), as printed books set it, in every table, game and
+  // note alike: each segment is its own ruby (a word read whole, or one
+  // kanji), its reading centred over it; a reading longer than its kanji
+  // may hang over the kana beside it by up to half a character, never over
+  // another kanji or its reading, and what it can't hang becomes space
+  // beside the kanji, so two readings never touch (一番 好き, not いちばんす
+  // over 一番好). Each ruby is tagged with its counts as classes (no inline
+  // style under the CSP) -- rt-N (reading length), kb-N (kanji count), lm-N
+  // / rm-N (plain kana before / after it, rm-x = free room to the end) --
+  // and css/site.css does the arithmetic in em, at every size.
+  // `opts`: plain -- kana without the reading layer; endRoom -- the room
+  // after the last kana (a game tile or a blank ends there; a table cell
+  // doesn't); startRoom -- the room before the first kana, as endRoom (it
+  // follows endRoom when not given; 'x' frees it). With neither, a word starting its cell
+  // may hang its reading into the space before it, so a column of words
+  // keeps one leading edge.
   var RT_MAX = 12, KB_MAX = 8, RM_MAX = 8;
   function jpGroupedSegments(segments, opts) {
     opts = opts || {};
-    var groups = [];
-    segments.forEach(function (seg) {
-      var last = groups[groups.length - 1];
-      if (seg.wbr) { groups.push(seg); return; }
-      if (seg.kanji && last && last.kanji) { last.kanji += seg.kanji; last.reading += seg.reading; }
-      else groups.push(seg.kanji ? { kanji: seg.kanji, reading: seg.reading } : seg);
-    });
+    var groups = segments.map(function (seg) { return seg.kanji && !seg.wbr ? { kanji: seg.kanji, reading: seg.reading } : seg; });
+    function kana(g) { return g.wbr ? 0 : String(g.text || g.p || '').length; }
     function roomAfter(i) {
       var chars = 0;
       for (var j = i + 1; j < groups.length; j++) {
         if (groups[j].kanji) return String(Math.min(RM_MAX, chars));
-        chars += String(groups[j].text || groups[j].p || '').length;
+        chars += kana(groups[j]);
       }
       return opts.endRoom == null ? 'x' : String(Math.min(RM_MAX, chars + opts.endRoom));
+    }
+    function roomBefore(i) {
+      var chars = 0;
+      for (var j = i - 1; j >= 0 && !groups[j].kanji; j--) chars += kana(groups[j]);
+      if (j >= 0) return String(Math.min(RM_MAX, chars));
+      var start = opts.startRoom != null ? opts.startRoom : opts.endRoom;
+      return start == null || start === 'x' ? 'x' : String(Math.min(RM_MAX, chars + start));
     }
     return groups.map(function (seg, i) {
       if (seg.wbr) return seg.utt ? '<wbr data-u>' : '<wbr>';
       if (!seg.kanji) return jpSegments([seg], !opts.plain);
-      var cls = 'rb rt-' + Math.min(RT_MAX, seg.reading.length) + ' kb-' + Math.min(KB_MAX, seg.kanji.length) + ' rm-' + roomAfter(i);
+      var cls = 'rb rt-' + Math.min(RT_MAX, seg.reading.length) + ' kb-' + Math.min(KB_MAX, seg.kanji.length) +
+        ' lm-' + roomBefore(i) + ' rm-' + roomAfter(i);
       return '<ruby class="' + cls + '"><rb class="jpmain">' + esc(seg.kanji) +
         '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>';
     }).join('');
