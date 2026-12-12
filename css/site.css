@@ -1496,7 +1496,7 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
-  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; font-size: var(--fs-small); }
   /* A toolbar's glyphs are its actions: in the tint, as Notes' ⋯. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn { color: var(--tint); }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
