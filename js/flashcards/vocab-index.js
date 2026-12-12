@@ -626,9 +626,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // Answer in kana (store.answerInKana): an English → Romaji card takes the
   // reading in kana. Romaji typed into it turns into kana as I go
   // (kanaRomaji.toKana, as a Japanese keyboard does), or a Japanese keyboard
-  // types kana straight in, and so does Kanji → reading (its prompt has no
-  // furigana). Japanese → Romaji stays romaji: its prompt already shows the
-  // kana.
+  // types kana straight in, and so does Word without furigana → romaji (its
+  // prompt has none). Kanji → romaji stays romaji.
   function isKanaTarget(direction) {
     return (direction === "en-ro" || direction === "jk-ro") && window.RaumeStudy.flashcards.store.answerInKana();
   }

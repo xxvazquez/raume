@@ -75,20 +75,20 @@ window.RaumeStudy.flashcards.store = (function () {
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
   // Each card's name in words: what it shows → what I answer, as the
-  // sync list names it (Settings shows it over a line of what I see and do). A written card's name is also the line above its pad.
+  // sync list names it (Settings names its row with it). A written card's name is also the line above its pad.
   var DIRECTION_LABEL = {
     "jp-en": "Japanese → English",
-    "jp-ro": "Japanese → romaji",
+    "jp-ro": "Kanji → romaji",
     "ro-en": "Romaji → English",
     "en-ro": "English → romaji",
     "en-wr": "Write it in kana",
     "en-wk": "Write it in kanji",
     "en-sb": "Build the sentence",
-    "jk-ro": "Kanji → reading",
+    "jk-ro": "Word without furigana → romaji",
     "au-en": "Sound → English",
     "au-ro": "Sound → romaji",
-    "jp-vf": "Polite form",
-    "jp-vn": "Plain form",
+    "jp-vf": "Verb → polite form",
+    "jp-vn": "Verb → plain form",
     "pi-ro": "Name the picture"
   };
   var RATING_NAMES = ["Again", "Hard", "Good", "Easy"];

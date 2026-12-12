@@ -878,10 +878,10 @@ and Help.
   I tap to edit (no grey box), on/off is the one switch (`.set-switch`, 42×26),
   Back up & restore is two tint-text action rows. Card types (study
   directions) are grouped by how I answer (Typed / Written by hand / Verb
-  forms); each row (`.set-dir`) is the card's name over one grey line
-  of what I see and do ("See a word, type its meaning"), and a switch.
-  Example words and named chips both left me guessing which card was
-  which. What needs explaining (Study now's rule, the
+  forms); each row (`.set-dir`) is a plain 44px row: the card's name,
+  what I see → what I answer ("Word without furigana → romaji"), and a
+  switch. Example words, chips and a grey line under each were all tried
+  and dropped: the name carries it. What needs explaining (Study now's rule, the
   pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
   leave its field, a switch at once — with no Save button; the last
   direction can't be switched off.

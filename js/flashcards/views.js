@@ -92,35 +92,31 @@ window.RaumeStudy.flashcards.views = (function () {
   // The app-icon badge (bootstrap.js S.appBadge) shows only where the
   // browser can show one. A per-device choice, so it isn't one of the
   // synced settings.
-  // Card types: an iOS Settings row per card -- its name, as the review card
-  // and Help name it, over one grey line saying in words what I see and
-  // what I do -- and its switch. Example words (食べる → to eat) and named
-  // chips both left me guessing which card was which. Grouped by how I
-  // answer; what needs saying waits behind its group's ⓘ, once.
-  // [header, [[direction, what I see and do]], ⓘ]
+  // Card types: an iOS Settings row per card, its name (what I see → what I
+  // answer, as the sync list names it) and its switch. Example words, chips
+  // and a grey line under each all came and went: the name alone carries
+  // it, and what needs saying waits behind its group's ⓘ, once.
+  // [header, [direction], ⓘ]
   var DIRECTION_GROUPS = [
-    ["Typed", [["jp-en", "See a word, type its meaning"], ["en-ro", "See the meaning, type it in romaji"],
-      ["jp-ro", "See a kanji, type its reading"], ["jk-ro", "See kanji only, type the reading"],
-      ["ro-en", "See the romaji, type its meaning"]],
+    ["Typed", ["jp-en", "en-ro", "jp-ro", "jk-ro", "ro-en"],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
-        ["Japanese → romaji", "Kanji tables only: a word’s furigana already shows its reading."],
-        ["Kanji → reading", "Only once every kanji in the word is marked known. Its English shows under it."],
+        ["Kanji → romaji", "A Kanji table’s kanji alone. A word’s furigana already shows its reading."],
+        ["Word without furigana → romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
         ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
-    ["Written by hand", [["en-wr", "See the meaning, write it in kana"], ["en-wk", "See the meaning, write it in kanji"]],
-      [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
-    ["Sentences", [["en-sb", "See English, tap the Japanese pieces"]],
-      [["From pieces", "Tapped in order: kanji and kana with furigana, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
-    ["Verb forms", [["jp-vf", "See a verb, type a polite form"], ["jp-vn", "See a verb, type a plain form"]],
+    ["Written by hand", ["en-wr", "en-wk"],
+      [["On a pad", "The meaning shows; I draw the word stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
+    ["Sentences", ["en-sb"],
+      [["From pieces", "An English sentence; I tap its Japanese pieces, kanji and kana with furigana, in order, then Check. A few spare ones don’t belong."],
+        ["Which rows", "Rows of the Sentences table I study."]]],
+    ["Verb forms", ["jp-vf", "jp-vn"],
       [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]],
-    ["Listening", [["au-en", "Hear a word, type its meaning"], ["au-ro", "Hear a sentence, type its romaji"]],
+    ["Listening", ["au-en", "au-ro"],
       [["Sound only", "The word plays; nothing written shows until I answer. Tap the speaker to hear it again."],
         ["Which rows", "Words with their own recording; for romaji, rows of the Sentences table."]]]
   ];
-  function directionRowHtml(r, s) {
-    var d = r[0];
+  function directionRowHtml(d, s) {
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
-    return '<label class="set-row set-dir"><span class="set-dir-text"><span class="set-dir-name">' + esc(DIRECTION_LABEL[d]) + "</span>" +
-      '<span class="set-dir-desc">' + esc(r[1]) + "</span></span>" +
+    return '<label class="set-row set-dir"><span>' + esc(DIRECTION_LABEL[d]) + "</span>" +
       '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '" aria-label="' + esc(DIRECTION_LABEL[d]) + '"' + (on ? " checked" : "") + "></label>";
   }
   // Settings is one short screen, as iOS Settings is: a row per kind of
@@ -174,7 +170,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var k = getKanaFsrs();
     var screen = tab && tab !== "settings" ? tab : "settings";
     var rows = [].concat.apply([], DIRECTION_GROUPS.map(function (g) { return g[1]; }));
-    var on = rows.filter(function (r) { var d = r[0]; return store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false; }).length;
+    var on = rows.filter(function (d) { return store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false; }).length;
     var badge = window.RaumeStudy.flashcards.appBadge, backup = window.RaumeStudy.flashcards.backup;
     var appRows = pushRow("set-palette", "Palette", paletteName()) + (badge && badge.supported ? setSwitch("fcAppBadge", "Badge on the app icon", badge.isOn()) : "") +
       (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");

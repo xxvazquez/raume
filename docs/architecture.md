@@ -176,7 +176,7 @@ flowchart LR
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
 - Each vocab entry maps to up to seven independently scheduled cards (jp-en,
-  en-ro, ro-en, en-sb (a sentence), jk-ro (Kanji → reading), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  en-ro, ro-en, en-sb (a sentence), jk-ro (Word without furigana → romaji), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
   join), plus two for a verb: **jp-vf** (Verb →
   polite form) and **jp-vn** (Verb → plain form), never Japanese-to-type. Each
   is one card per verb, and each review asks the form `card.reps` picks from
@@ -223,7 +223,7 @@ flowchart LR
   opt-in cards, never part of `masteredVocab`. Each Sentences row also
   carries one `grammar` key from `data.grammarPoints` (validated), which
   the table screen's Filter lists in place of a class table's lessons.
-  **jk-ro** (Kanji → reading) is a word's reading card: the written form
+  **jk-ro** (Word without furigana → romaji) is a word's reading card: the written form
   bare (no furigana, no speaker) with its English under it, the reading
   typed in romaji or kana and checked as a romaji card; a verb asks its
   dictionary form (`cardView` → `readingView`). Offered for a word that

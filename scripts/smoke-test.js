@@ -2800,7 +2800,7 @@ async function main() {
       && /^cv-/.test(made.id) && vegTable.rows.some(r => r.id === made.id && r.__custom));
     const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
     const entry = idx[made.id];
-    check("...the flashcards index picks it up with the typed directions and kana writing, but no Japanese → romaji (its furigana gives it away)", !!entry
+    check("...the flashcards index picks it up with the typed directions and kana writing, but no Kanji → romaji (its furigana gives it away)", !!entry
       && ["jp-en", "en-ro", "ro-en", "en-wr"].every(d => window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf(d) !== -1)
       && window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf("jp-ro") === -1);
     check("...answer checking accepts the romaji and the English", !!entry
@@ -8185,17 +8185,17 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 12 studyable directions are offered as a setting", dirChecks.length === 12);
-  check("Card types name each card over a line of what I see and do -- in five groups by how I answer, a named switch each", (() => {
+  check("Card types name each card on one row, what I see → what I answer -- in five groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
-    const name = r => r.querySelector(".set-dir-name").textContent;
+    const name = r => r.querySelector("span").textContent;
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Verb forms", "Listening"].every((h, i) => heads[i] === h) && heads.length === 5
-      && rows.length === 12 && rows.every(r => name(r) && r.querySelector(".set-dir-desc").textContent && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+      && rows.length === 12 && rows.every(r => name(r) && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
       && name(jpEn) === "Japanese → English"
       && name(enRo) === "English → romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
-  check("three typed ones are on by default; Romaji → English, Kanji → reading, the two written ones, sentences, verb forms and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^au-(en|ro)$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
+  check("three typed ones are on by default; Romaji → English, Word without furigana → romaji, the two written ones, sentences, verb forms and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^au-(en|ro)$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
@@ -8478,13 +8478,13 @@ async function main() {
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
   const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "zero, 0" && e.jpPlain === "零");
   check("the Numbers table now carries real romaji (not kana), so the row is romaji-usable", !!numberEntry && numberEntry.romajiUsable === true);
-  check("...so the typed directions are offered for it, English → romaji second, no Japanese → romaji", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "en-ro", "ro-en"]));
+  check("...so the typed directions are offered for it, English → romaji second, no Kanji → romaji", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "en-ro", "ro-en"]));
   check("a verb offers Verb → polite form (jp-vf) and Verb → plain form (jp-vn); a noun neither", (() => {
     const dirs = fc.directionsForEntry(Object.values(vocabIndex).find(e => e.romajiDisplay === "iku / ikimasu"));
     const labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
     return dirs.indexOf("jp-vf") !== -1 && dirs.indexOf("jp-vn") !== -1
       && fc.directionsForEntry(beerEntry).indexOf("jp-vf") === -1 && fc.directionsForEntry(beerEntry).indexOf("jp-vn") === -1
-      && labels["jp-vf"] === "Polite form" && labels["jp-vn"] === "Plain form";
+      && labels["jp-vf"] === "Verb → polite form" && labels["jp-vn"] === "Verb → plain form";
   })());
   check("each Verb → form card asks a different form of its own set each review, checked as romaji (行く: polite past negative, then 行って; plain: 行かない, 行った)", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
