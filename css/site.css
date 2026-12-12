@@ -1984,6 +1984,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
 /* The question: the teacher's line at the top of its card. */
 .jr-q { padding: 10px 16px 12px; }
+.jr-q-line + .jr-q-line { margin-top: 6px; }
 .jr-q-jp { margin: 0; font: 400 var(--fs-jp)/1.9 var(--font-jp); color: var(--ink); }
 .jr-q-jp rt { font-size: var(--fs-furigana); color: var(--furigana); }
 /* The field: raume's in-row field (.cv-edit-input), growing with what

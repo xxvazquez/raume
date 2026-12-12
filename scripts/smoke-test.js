@@ -3653,11 +3653,12 @@ async function main() {
     })());
     check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
       && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);
-    check("a question's English starts covered, so the Japanese is read first; a tap shows it", (() => {
-      const en = page.querySelector(".jr-q .jr-en");
-      const covered = !!en && en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === cards().length;
+    check("each sentence of a question sits over its own English, covered so the Japanese is read first; a tap shows that line", (() => {
+      const lines = [...page.querySelectorAll(".jr-q .jr-q-line")], en = page.querySelector(".jr-q .jr-en");
+      const paired = lines.length > cards().length && lines.every(l => l.children.length === 2 && l.firstElementChild.matches(".jr-q-jp") && l.lastElementChild.matches(".jr-en.jr-cover"))
+        && !page.querySelector(".jr-q-jp .jp-utt");
       en.click();
-      return covered && !en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === cards().length - 1;
+      return paired && !en.classList.contains("jr-cover") && page.querySelectorAll(".jr-q .jr-en.jr-cover").length === lines.length - 1;
     })());
     check("questions a day is raume's ⋯ menu at the toolbar row's end: a header over five ticked rows, 3 to start", (() => {
       const m = page.querySelector(".notes-toolbar > .section-menu.jr-menu");

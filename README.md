@@ -231,8 +231,9 @@ a diary. It works signed out too.
 - Each day asks 1 to 5 questions (3 at first), from a bank of 380 that keeps to
   N5 grammar and words. One comes back only after the whole bank has gone
   round.
-- A question's English stays blurred until I tap it. Its dotted words open
-  their meaning, speaker and table; the romaji is a tap on the word.
+- Each sentence of a question sits over its own English, blurred until I tap
+  that line. Its dotted words open their meaning, speaker and table; the
+  romaji is a tap on the word.
 - What I write gets its readings on words raume knows; `漢字(かんじ)` sets one
   by hand.
 - Tap a sentence for its romaji, English, words, particles and grammar.

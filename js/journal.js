@@ -1044,7 +1044,7 @@ window.RaumeStudy.journal = (function () {
       "</button></li>";
   }
   // A question's English starts covered, as in a note, so I read the
-  // Japanese first; a tap shows it until the app is closed.
+  // Japanese first; a tap shows that line until the app is closed.
   var shownEnglish = {};
   // A question wraps as a teacher writes it on the board (render.js
   // phraseSegments): between phrases -- after a particle or 、 -- never
@@ -1073,8 +1073,17 @@ window.RaumeStudy.journal = (function () {
       return x === "u" ? '<br class="jp-utt">' : x === "w" ? "<wbr>" : '<span class="jp-phrase">' + jpHtml(tidy(x), out[i + 1] === "w") + "</span>";
     }).join("");
   }
+  // Each sentence of a question sits over its own English, as my sentences
+  // do, each line covered on its own (the bank's Japanese and English
+  // always have as many sentences; if not, the English stays one block).
   function questionHtml(q) {
-    return '<li class="jr-q"><p class="jr-q-jp" lang="ja">' + phrasedHtml(J(q.jp)) + '</p><p class="jr-en' + (shownEnglish[q.id] ? "" : " jr-cover") + '" data-q="' + esc(q.id) + '">' + esc(q.en) + "</p></li>";
+    var jp = phrasedHtml(J(q.jp)).split('<br class="jp-utt">');
+    var en = q.en.replace(/([.?!])\s+/g, "$1\n").split("\n");
+    if (jp.length !== en.length) { jp = [jp.join('<br class="jp-utt">')]; en = [q.en]; }
+    return '<li class="jr-q">' + jp.map(function (line, i) {
+      var key = q.id + ":" + i;
+      return '<div class="jr-q-line"><p class="jr-q-jp" lang="ja">' + line + '</p><p class="jr-en' + (shownEnglish[key] ? "" : " jr-cover") + '" data-q="' + esc(key) + '">' + esc(en[i]) + "</p></div>";
+    }).join("") + "</li>";
   }
   function writeHtml(g) {
     var text = drafts()[draftKey(g.key)] || "";

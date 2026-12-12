@@ -1484,8 +1484,9 @@ and Help.
   furigana clearing the card's top by the row's 12px) over the English one
   in 13px grey, the section-tinted round speaker at its end; then one
   white card per question,
-  `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
-  with furigana, particles semibold lavender, English in grey, no label; its
+  `--list-gap` apart: the question at the top, each sentence over its own
+  English (the Japanese at `--fs-jp` with furigana, particles semibold
+  lavender, the English in grey and blurred line by line, no label; its
   words in raume's tables under a dotted underline, a tap opening the
   tables' popover, as wide as it needs: the word and speaker, the meaning,
   romaji only on a tap of the word, then its table as a table row (tile,
