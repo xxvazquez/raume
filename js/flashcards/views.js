@@ -97,7 +97,10 @@ window.RaumeStudy.flashcards.views = (function () {
   // I answer -- since names like "Type the meaning" left me guessing which
   // side was which. Grouped by how I answer; what needs saying waits behind
   // its group's ⓘ, once. [header, [[direction, from, to, name]], ⓘ]
-  var EX_JP = "<ruby>食<rt>た</rt></ruby>べる";
+  // Its Japanese is set as every word in raume is (render.js), furigana and all.
+  var TA = { kanji: "食", reading: "た" };
+  function exJp(segs) { return '<span class="jpword">' + window.RaumeStudy.vocab.jpGroupedHtml(segs, { endRoom: 0 }) + "</span>"; }
+  var EX_JP = exJp([TA, { text: "べる" }]);
   var DIRECTION_GROUPS = [
     ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", "山", "yama"], ["jk-ro", "今日", "kyō"], ["ro-en", "taberu", "to eat"]],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
@@ -106,7 +109,7 @@ window.RaumeStudy.flashcards.views = (function () {
         ["In kana", "Type readings in kana (Typing & timer) has to eat → taberu take たべる."]]],
     ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
       [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
-    ["Sentences", [["en-sb", "I eat bread.", 'パン<span class="particle">を</span>' + EX_JP.replace("る", "ます")]],
+    ["Sentences", [["en-sb", "I eat bread.", exJp([{ text: "パン" }, { p: "を" }, TA, { text: "べます" }])]],
       [["From pieces", "Tap the sentence’s pieces in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
     ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
       [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
