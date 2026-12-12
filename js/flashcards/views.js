@@ -106,8 +106,8 @@ window.RaumeStudy.flashcards.views = (function () {
         ["In kana", "Type readings in kana (Typing & timer) has Romaji answers take kana."]]],
     ["Written by hand", [["en-wr", "English", "Kana"], ["en-wk", "English", "Kanji and kana"]],
       [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
-    ["Sentences", [["en-sb", "English", "Sentence pieces"]],
-      [["From pieces", "Tap the sentence’s pieces in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
+    ["Sentences", [["en-sb", "English", "Kanji and kana"]],
+      [["From pieces", "Tap its Japanese pieces, kanji and kana with furigana, in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
     ["Verb forms", [["jp-vf", "Verb", "Polite form"], ["jp-vn", "Verb", "Plain form"]],
       [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
   ];
