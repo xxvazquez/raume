@@ -2007,17 +2007,24 @@ async function main() {
     && r.selectorText.includes(".page-customize:not([hidden]) > .cz-nav")
     && r.style.display === "none"));
   const acctMenu = document.getElementById("accountMenu");
-  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Help / Report a Problem / Support raume + an Appearance switch", !!acctMenu && acctMenu.hidden
-    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only])")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Help|Report a Problem|Support raume"
+  check("the account menu starts hidden and lists Sign in (a guest; Account once signed in) / Help / Report a Problem / Support raume + an Appearance row", !!acctMenu && acctMenu.hidden
+    && [...acctMenu.querySelectorAll(".account-menu-item:not([hidden]):not([data-practice-only]):not([data-menu-appearance]):not(.account-menu-choice)")].map(b => b.textContent.replace(/[›↗]/, "").trim()).join("|") === "Sign in|Help|Report a Problem|Support raume"
     && ![...acctMenu.querySelectorAll("[data-menu-go]:not([data-menu-go=support])")].some(b => /›/.test(b.textContent))
     && acctMenu.querySelector('[data-menu-go="signout"]').hidden
     && acctMenu.querySelector('a[href="https://ko-fi.com/raume"]').rel === "noopener"
     && acctMenu.querySelectorAll("[data-theme-set]").length === 3);
   window.RaumeStudy.vocab.toggleAccountMenu();
   check("opening it marks the account button expanded", !acctMenu.hidden && document.getElementById("accountToggle").getAttribute("aria-expanded") === "true");
+  const themeRow = acctMenu.querySelector("[data-theme-open]"), themeList = document.getElementById("accountMenuThemes");
+  check("Appearance is one row with its value, its choices folded", !!themeRow && themeList.hidden && !acctMenu.querySelector(".seg")
+    && themeRow.querySelector("[data-theme-value]").textContent === "System" && themeRow.getAttribute("aria-expanded") === "false");
+  themeRow.click();
+  check("tapping it opens ticked System / Light / Dark rows, System ticked", !themeList.hidden && themeRow.getAttribute("aria-expanded") === "true"
+    && [...themeList.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + ":" + b.getAttribute("aria-checked")).join("|") === "System:true|Light:false|Dark:false");
   acctMenu.querySelector('[data-theme-set="dark"]').click();
-  check("Appearance applies at once, marks its choice, and leaves the menu open", themeChoice() === "dark" && !acctMenu.hidden
-    && acctMenu.querySelector('[data-theme-set="dark"]').getAttribute("aria-pressed") === "true");
+  check("a pick applies at once, ticks it, shows it as the row's value, folds the choices and leaves the menu open", themeChoice() === "dark" && !acctMenu.hidden
+    && acctMenu.querySelector('[data-theme-set="dark"]').getAttribute("aria-checked") === "true"
+    && themeRow.querySelector("[data-theme-value]").textContent === "Dark" && themeList.hidden);
   acctMenu.querySelector('[data-theme-set="system"]').click();
   acctMenu.querySelector('[data-menu-go="help"]').click();
   check("a page item opens that page and closes the menu", acctMenu.hidden && document.body.dataset.activePage === "help");

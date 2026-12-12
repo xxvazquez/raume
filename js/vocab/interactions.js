@@ -3135,8 +3135,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         else localStorage.setItem(THEME_KEY, choice);
       } catch (e) {}
       document.querySelectorAll('#accountMenu [data-theme-set]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.dataset.themeSet === choice));
+        b.setAttribute('aria-checked', String(b.dataset.themeSet === choice));
       });
+      const themeValue = document.querySelector('#accountMenu [data-theme-value]');
+      if (themeValue) themeValue.textContent = THEME_LABEL[choice];
     }
     // The palette (Settings › Palette, views.js): the light mode's colours,
     // each set of values under its data-palette in css/site.css. Mist is the
@@ -3198,13 +3200,22 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // state (filled in by js/flashcards/bootstrap.js), Account, Support and
     // Sign out -- plus, on a phone, Customise / Help (the pages the
     // wider masthead's glyphs open), Practice settings while on Practice
-    // (its title bar keeps no buttons there), and Appearance as a System / Light /
-    // Dark switch that applies at once and leaves the menu open. Closes on
-    // an outside tap or Escape.
+    // (its title bar keeps no buttons there), and Appearance as one row with
+    // its value, opening ticked System / Light / Dark rows under it, as an
+    // iOS menu's inline submenu does; a pick applies at once and folds them
+    // away, leaving the menu open. Closes on an outside tap or Escape.
     const accountMenu = document.getElementById('accountMenu');
+    function setThemeChoices(open) {
+      const row = accountMenu && accountMenu.querySelector('[data-theme-open]');
+      const list = document.getElementById('accountMenuThemes');
+      if (!row || !list) return;
+      row.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+    }
     function setAccountMenu(open) {
       if (!accountMenu) return;
       accountMenu.hidden = !open;
+      setThemeChoices(false);
       if (accountToggle) accountToggle.setAttribute('aria-expanded', String(open));
       if (open) { const first = accountMenu.querySelector('.account-menu-item'); if (first) first.focus({ preventScroll: true }); }
     }
@@ -3230,7 +3241,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (themeToggle) applyThemeChoice(currentThemeChoice()); // sync the switch's pressed state
       accountMenu.addEventListener('click', function (e) {
         const set = e.target.closest('[data-theme-set]');
-        if (set) { applyThemeChoice(set.dataset.themeSet); return; }
+        if (set) { applyThemeChoice(set.dataset.themeSet); setThemeChoices(false); return; }
+        const themeRow = e.target.closest('[data-theme-open]');
+        if (themeRow) { setThemeChoices(themeRow.getAttribute('aria-expanded') !== 'true'); return; }
         const go = e.target.closest('[data-menu-go]');
         if (!go) return;
         setAccountMenu(false);

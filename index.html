@@ -90,11 +90,11 @@
     <button type="button" class="account-menu-item" role="menuitem" data-menu-go="report">Report a Problem</button>
     <a class="account-menu-item" role="menuitem" data-menu-go="support" href="https://ko-fi.com/raume" target="_blank" rel="noopener">Support raume<span class="out-glyph" aria-hidden="true"></span></a>
     <div class="account-menu-sep" role="separator" data-menu-appearance></div>
-    <div class="account-menu-label" id="accountMenuAppearance" data-menu-appearance>Appearance</div>
-    <div class="seg account-menu-seg" role="group" aria-labelledby="accountMenuAppearance" data-menu-appearance>
-      <button type="button" data-theme-set="system" aria-pressed="false">System</button>
-      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
-      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    <button type="button" class="account-menu-item account-menu-appearance" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenuThemes" data-menu-appearance data-theme-open>Appearance<span class="account-menu-value"><span data-theme-value>System</span><span class="account-menu-chev" aria-hidden="true"></span></span></button>
+    <div class="account-menu-choices" id="accountMenuThemes" role="group" aria-label="Appearance" data-menu-appearance hidden>
+      <button type="button" class="account-menu-item account-menu-choice" role="menuitemradio" aria-checked="false" data-theme-set="system"><span class="menu-item-check"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span>System</button>
+      <button type="button" class="account-menu-item account-menu-choice" role="menuitemradio" aria-checked="false" data-theme-set="light"><span class="menu-item-check"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span>Light</button>
+      <button type="button" class="account-menu-item account-menu-choice" role="menuitemradio" aria-checked="false" data-theme-set="dark"><span class="menu-item-check"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span>Dark</button>
     </div>
     <div class="account-menu-sep" role="separator" data-signed-in-only hidden></div>
     <button type="button" class="account-menu-item account-menu-signout" role="menuitem" data-menu-go="signout" data-signed-in-only hidden>Sign out</button>

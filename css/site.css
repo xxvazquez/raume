@@ -998,7 +998,7 @@ body { --switch-on: var(--tint); }
 /* Segmented control (iOS 26): one shared .seg -- a grey track, segments of
    equal width, the selected one raised on a white thumb, labels in ink.
    Single-select only: the Practice tabs, Notes / Journal
-   and the Notes filter, My Reports, Appearance, a word chain's あ | ア, the
+   and the Notes filter, My Reports, a word chain's あ | ア, the
    shape views. Multi-select on/off sets are switches or checkmark menu
    items, never this (the note editor's B / I / U row is a format bar).
    Each use adds only its own margins and width; :where() keeps the
@@ -3440,12 +3440,12 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 }
 @media (hover: hover) { .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--accent-soft); color: var(--accent-strong); } }
 @media (hover: none) { .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
-.section-menu-list .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
+.section-menu-list .menu-item-check, .account-menu .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
    choice with its count, an empty one greyed. */
 .section-menu-list .filter-menu-n { margin-left: auto; padding-left: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .section-menu-list .filter-menu-item:disabled { color: var(--faint); cursor: default; }
-.section-menu-list .menu-item-check svg { display: block; }
+.section-menu-list .menu-item-check svg, .account-menu .menu-item-check svg { display: block; }
 .section-menu-list .filter-menu-item[aria-checked="false"] .menu-item-check,
 .section-menu-list .notes-check-item[aria-checked="false"] .menu-item-check,
 .section-menu-list .notes-mark-item[aria-checked="false"] .menu-item-check { visibility: hidden; }
@@ -8626,8 +8626,19 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (hover: hover) { .account-menu-item:hover { background: var(--row-hover-overlay); outline: 0; } }
 @media (hover: none) { .account-menu-item:active { background: var(--row-hover-overlay); outline: 0; } }
 .account-menu-sep { height: 1px; margin: 4px 0; background: var(--row-line); }
-.account-menu-label { padding: 6px 12px 4px; color: var(--muted); font-size: var(--fs-small); }
-.account-menu-seg { margin: 0 6px 6px; }
+/* Appearance: one row, its value in grey with a chevron that turns down as
+   the ticked System / Light / Dark rows open under it (an iOS menu's
+   inline submenu); the tick leads, as in every ticked menu. */
+.account-menu .account-menu-value { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); }
+.account-menu .account-menu-value span { color: inherit; }
+.account-menu-chev {
+  width: 13px; height: 13px; background: currentColor;
+  -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
+  transition: transform var(--dur-quick) var(--ease-standard);
+}
+.account-menu-appearance[aria-expanded="true"] .account-menu-chev { transform: rotate(90deg); }
+.account-menu-choice { justify-content: flex-start; gap: 8px; padding-left: 20px; }
+.account-menu-choice[aria-checked="false"] .menu-item-check { visibility: hidden; }
 
 /* --- Stats (Puzzles / Games) -------------------------------------------
    A pushed screen in the Settings model: a segmented control for the

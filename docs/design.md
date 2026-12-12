@@ -927,7 +927,7 @@ and Help.
     turns it 90deg; nothing draws its own.
   - **Segmented control** — one shared `.seg` class, so a change lands
     everywhere at once (the Flashcards tabs, Notes /
-    Journal and the Notes filter, My Reports, the Appearance picker, Word
+    Journal and the Notes filter, My Reports, Word
     chain's あ | ア, the shape views); each use adds only its margins and
     width. Segments are equal width, 32px tall, labels in ink at 400.
     UIKit's own — a grey rounded rectangle track
@@ -1205,8 +1205,10 @@ and Help.
   title bar keeps no Settings / Help buttons on a phone or with the sidebar) /
   Help (at Reviewing while on Practice) — plain rows, no › chevrons
   (an iOS menu marks only submenus),
-  and Appearance as a System / Light / Dark segmented control that applies at
-  once, then — signed in — a separated **Sign out** row in the apricot
+  and Appearance as one row with its value in grey and a chevron, opening
+  ticked System / Light / Dark rows under it (an iOS menu's inline submenu;
+  a segmented control sat too heavy among plain rows) -- a pick applies at
+  once and folds them, then — signed in — a separated **Sign out** row in the apricot
   `--wrong-strong`, iOS's destructive position at the bottom. Wider windows
   open the same menu under the account glyph, minus Help, which has its own
   glyph there (`data-phone-only`); Appearance stays in it everywhere but
