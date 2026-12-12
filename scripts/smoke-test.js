@@ -8119,15 +8119,15 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 10 studyable directions are offered as a setting", dirChecks.length === 10);
-  check("Card types draw each card with one example word -- How to play's chips, what I see → what I answer -- in four groups by how I answer, a named switch each", (() => {
+  check("Card types draw each card as How to play's chips, what I see → what I answer, each side named -- in four groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     const sides = r => [...r.querySelectorAll(".set-dir-card > .htp-chip")].map(c => c.textContent);
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Verb forms"].every((h, i) => heads[i] === h) && heads.length === 4
       && rows.length === 10 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
-      && jpEn.querySelector(".htp-chip ruby rt").textContent === "た" && sides(jpEn)[1] === "to eat"
-      && sides(enRo).join("|") === "to eat|taberu" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
+      && sides(jpEn).join("|") === "Japanese|English"
+      && sides(enRo).join("|") === "English|Romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
   check("three typed ones are on by default; Romaji → English, Kanji → reading, the two written ones, sentences and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));

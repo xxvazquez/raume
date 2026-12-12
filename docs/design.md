@@ -879,8 +879,8 @@ and Help.
   Back up & restore is two tint-text action rows. Card types (study
   directions) are grouped by how I answer (Typed / Written by hand / Verb
   forms); each row (`.set-dir`) draws the card itself with How to play's
-  chips and arrow -- one example word, what I see → what I answer (食べる →
-  to eat) -- and a switch. Plain names ("Type the meaning", "Shown the
+  chips and arrow -- what I see → what I answer, each side named by what it
+  is (Japanese → English, English → Kana) -- and a switch. Plain names ("Type the meaning", "Shown the
   romaji") left me guessing which side was which (2026-12-08). What needs explaining (Study now's rule, the
   pad, the verb forms) sits once behind its group header's ⓘ. Changes save as I make them — a number when I
   leave its field, a switch at once — with no Save button; the last

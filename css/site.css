@@ -6414,15 +6414,14 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: none; }
 .htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 .htp-arrow { color: var(--faint); font-size: var(--fs-caption); }
-/* Settings › Card types draws each card with the same chips, leading;
-   at a list row's size (Japanese at the word size, so its 10px furigana
-   reads as a reading), every chip as tall as one with furigana and its
-   content centred in it (word and reading together), and as wide as the
-   widest word's, so the arrows and answers line up in columns (a
-   sentence's chip grows past it). Both scale with the phone's text size. */
+/* Settings › Card types draws each card with the same chips, leading:
+   each side's name centred in a 32px chip, every chip in a column as wide
+   as that column's widest name, so the chips, arrows and answers line up.
+   Widths scale with the phone's text size. */
 .set-dir-card { justify-content: flex-start; align-items: center; padding: 6px 0; }
-.set-dir-card .htp-chip { box-sizing: border-box; height: calc(36px * var(--dt)); min-width: calc(72px * var(--dt)); padding: 3px 8px; font-size: var(--fs-row); line-height: 1.2; }
-.set-dir-card .htp-chip[lang="ja"] { font-size: var(--fs-jp); }
+.set-dir-card .htp-chip { box-sizing: border-box; height: calc(32px * var(--dt)); padding: 3px 8px; font-size: var(--fs-small); line-height: 1.2; }
+.set-dir-card .htp-chip:first-child { min-width: calc(84px * var(--dt)); }
+.set-dir-card .htp-chip:last-child { min-width: calc(118px * var(--dt)); }
 .htp-note { font-size: var(--fs-caption); color: var(--muted); }
 .htp-note-bad { color: var(--wrong-strong); }
 .htp-grid { display: inline-flex; flex-direction: column; gap: 2px; }

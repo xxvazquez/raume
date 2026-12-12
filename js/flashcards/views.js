@@ -92,26 +92,23 @@ window.RaumeStudy.flashcards.views = (function () {
   // The app-icon badge (bootstrap.js S.appBadge) shows only where the
   // browser can show one. A per-device choice, so it isn't one of the
   // synced settings.
-  // Card types: each row draws the card itself with one example word, the
-  // way How to play draws a game (its chips and arrow) -- what I see → what
-  // I answer -- since names like "Type the meaning" left me guessing which
-  // side was which. Grouped by how I answer; what needs saying waits behind
-  // its group's ⓘ, once. [header, [[direction, from, to, name]], ⓘ]
-  // Its Japanese is set as every word in raume is (render.js), furigana and all.
-  var TA = { kanji: "食", reading: "た" };
-  function exJp(segs) { return '<span class="jpword">' + window.RaumeStudy.vocab.jpGroupedHtml(segs, { endRoom: 0 }) + "</span>"; }
-  var EX_JP = exJp([TA, { text: "べる" }]);
+  // Card types: each row draws the card as How to play draws a game (its
+  // chips and arrow) -- what I see → what I answer, each side named by what
+  // it is (Japanese, English, Kana, Kanji and kana) -- since names like "Type
+  // the meaning" left me guessing which side was which, and example words
+  // made two cards look alike. Grouped by how I answer; what needs saying
+  // waits behind its group's ⓘ, once. [header, [[direction, from, to]], ⓘ]
   var DIRECTION_GROUPS = [
-    ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", exJp([{ kanji: "山", reading: "やま" }]), "yama"], ["jk-ro", exJp([{ kanji: "今日", reading: "きょう" }]), "kyō"], ["ro-en", "taberu", "to eat"]],
+    ["Typed", [["jp-en", "Japanese", "English"], ["en-ro", "English", "Romaji"], ["jp-ro", "Kanji", "Romaji"], ["jk-ro", "Kanji word", "Romaji"], ["ro-en", "Romaji", "English"]],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
-        ["Japanese → romaji", "Kanji tables only: a word’s furigana already shows its reading."],
-        ["Kanji → reading", "A word without its furigana, once every kanji in it is marked known. Its English shows under it."],
-        ["In kana", "Type readings in kana (Typing & timer) has to eat → taberu take たべる."]]],
-    ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
+        ["Kanji", "A Kanji table’s own kanji, bare. A word’s furigana already shows its reading."],
+        ["Kanji word", "A word without its furigana, once every kanji in it is marked known. Its English shows under it."],
+        ["In kana", "Type readings in kana (Typing & timer) has Romaji answers take kana."]]],
+    ["Written by hand", [["en-wr", "English", "Kana"], ["en-wk", "English", "Kanji and kana"]],
       [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
-    ["Sentences", [["en-sb", "I eat bread.", exJp([{ text: "パン" }, { p: "を" }, TA, { text: "べます" }])]],
+    ["Sentences", [["en-sb", "English", "Sentence pieces"]],
       [["From pieces", "Tap the sentence’s pieces in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
-    ["Verb forms", [["jp-vf", EX_JP, "tabemasen"], ["jp-vn", EX_JP, "tabenai"]],
+    ["Verb forms", [["jp-vf", "Verb", "Polite form"], ["jp-vn", "Verb", "Plain form"]],
       [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
   ];
   // A side in Japanese carries lang="ja" (and its furigana); the rest is
