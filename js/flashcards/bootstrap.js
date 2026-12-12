@@ -150,7 +150,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   var authNotice = ""; // a non-error confirmation, e.g. "check your email" -- quiet, not red
   // The fields are one inset-grouped card of 44pt rows, label left -- the
   // same shape as a Settings group.
-  var EMAIL_ROW = '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required placeholder="name@example.com" autocomplete="email"></div>';
+  var EMAIL_ROW = '<div class="fc-auth-field"><label for="fcEmail">Email</label><input id="fcEmail" type="email" required autocomplete="email"></div>';
   // Resetting a password is a step in from Sign in, so its way back is the
   // ‹ every pushed screen has: over the logo here, in Cancel's place in the sheet.
   var AUTH_BACK_HTML = '<button type="button" class="fc-back" id="fcAuthBack">' + BACK_ICON + "Sign in</button>";
@@ -169,7 +169,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       (authError ? '<div class="fc-auth-error">' + esc(authError) + "</div>" : "") +
       (authNotice ? '<p class="fc-note">' + esc(authNotice) + "</p>" : "") +
       '<div class="fc-auth-group">' + EMAIL_ROW +
-      '<div class="fc-auth-field"><label for="fcPassword">Password</label><input id="fcPassword" type="password" required placeholder="Required" autocomplete="' + (authMode === "signup" ? "new-password" : "current-password") + '" minlength="6"></div></div>' +
+      '<div class="fc-auth-field"><label for="fcPassword">Password</label><input id="fcPassword" type="password" required autocomplete="' + (authMode === "signup" ? "new-password" : "current-password") + '" minlength="6"></div></div>' +
       '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">' + (authMode === "signup" ? "Sign up" : "Sign in") + "</button>" +
       (authMode === "signin" ? '<button type="button" class="fc-auth-link" id="fcForgotPassword">Forgot password?</button>' : "") +
       // Only offered while the project accepts new accounts (config.allowSignups).
@@ -258,7 +258,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   function openSignInSheet() {
     closeAuthSheet();
     authMode = "signin"; authError = ""; authNotice = "";
-    authHandle = window.RaumeStudy.shared.openSheet({ className: "tpick fc-auth", replace: ".tpick.fc-auth", bodyClass: "tpick-open",
+    authHandle = window.RaumeStudy.shared.openSheet({ className: "tpick fc-auth account-tone", replace: ".tpick.fc-auth", bodyClass: "tpick-open",
       html: '<div class="tpick-scrim"></div><div class="tpick-sheet fc-auth-sheet" role="dialog" aria-modal="true" aria-labelledby="fcAuthTitle" tabindex="-1"></div>',
       onClose: function () { authSheet = authHandle = null; authMode = "signin"; authError = ""; authNotice = ""; } });
     authSheet = authHandle.host;
@@ -275,7 +275,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       '<p class="fc-lede">Choose a new password to finish signing in.</p>' +
       '<form class="fc-auth" id="fcRecoveryForm">' +
       (recoveryError ? '<div class="fc-auth-error">' + esc(recoveryError) + "</div>" : "") +
-      '<div class="fc-auth-group"><div class="fc-auth-field"><label for="fcNewPassword">New</label><input id="fcNewPassword" type="password" required placeholder="Password" autocomplete="new-password" minlength="6"></div></div>' +
+      '<div class="fc-auth-group"><div class="fc-auth-field"><label for="fcNewPassword">Password</label><input id="fcNewPassword" type="password" required autocomplete="new-password" minlength="6"></div></div>' +
       '<button type="submit" class="fc-btn fc-btn-primary fc-btn-block">Set new password</button>' +
       "</form>" +
       '<button type="button" class="fc-btn" id="fcRecoveryCancel">Cancel</button>' +

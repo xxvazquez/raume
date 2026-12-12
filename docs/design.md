@@ -1911,7 +1911,10 @@ are white rounded buttons with accent text on `--control-lift` — never a grey 
 sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
 card's background from the legend's midline). The sync chip is a tinted rounded rectangle
-with no outline, and the sign-in fields are one borderless white card. Signed
+with no outline, and the sign-in fields are one borderless white card, labelled on
+the left with no placeholder text (the label already names the field). Signing in
+belongs to no section, so every Sign in (the sheet, Notes' button) wears
+Practice's colour (`.account-tone`) wherever it opens. Signed
 out, Practice is one centred column: the raume logo (no "Practice" title over
 it -- two names stacked), a grey line, the fields, **Sign in** as the primary
 button across the form, then **Forgot password?** as a link and **Use

@@ -422,7 +422,9 @@ body[data-active-page="notes"] {
   --tint: var(--tint-notes);
   --section: var(--sec-notes); --section-soft: var(--sec-notes-soft); --section-strong: var(--sec-notes-strong);
 }
-body[data-active-page="flashcards"] {
+/* Signing in belongs to no section: the sign-in sheet and every Sign in button
+   (.account-tone) wear Practice's colour, the logo's Fuji, wherever they are. */
+body[data-active-page="flashcards"], .account-tone {
   --tint: var(--tint-flashcards);
   --section: var(--sec-flashcards); --section-soft: var(--sec-flashcards-soft); --section-strong: var(--sec-flashcards-strong);
 }
@@ -1630,7 +1632,8 @@ main.app:focus { outline: none; }
   .pal-swatch[data-palette="mist"] { --sec-vocabulary: #7689b2; --sec-kanji: #c09878; --sec-notes: #98a282; --sec-flashcards: #9080b8; }
   /* Their one button is a step stronger than Mist's: at Mist's paleness a
      blue, a rose and a green wash read alike. */
-  :root:where([data-theme="light"][data-palette]) body {
+  :root:where([data-theme="light"][data-palette]) body,
+  :root:where([data-theme="light"][data-palette]) .account-tone {
     --btn-fill: color-mix(in srgb, var(--section) 42%, var(--paper));
     --btn-press: color-mix(in srgb, var(--section) 54%, var(--paper));
     --btn-ink: color-mix(in srgb, var(--section-strong) 82%, #000);
@@ -7494,7 +7497,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-entry-guest .fc-btn { margin-bottom: 8px; }
 
 /* Sign-in form (entry screen and the guest's Sign In sheet) */
-.fc-auth { max-width: 380px; margin: 40px auto 0; }
+.fc-auth:not(.tpick) { max-width: 380px; margin: 40px auto 0; }
 .fc-entry .fc-auth, .fc-auth-sheet .fc-auth { max-width: none; margin: 0; }
 /* The fields: one white card of 44pt rows, label left and the field filling
    the rest, an inset hairline between -- a Settings group, not boxed fields. */
