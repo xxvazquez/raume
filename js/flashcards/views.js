@@ -102,7 +102,7 @@ window.RaumeStudy.flashcards.views = (function () {
   function exJp(segs) { return '<span class="jpword">' + window.RaumeStudy.vocab.jpGroupedHtml(segs, { endRoom: 0 }) + "</span>"; }
   var EX_JP = exJp([TA, { text: "べる" }]);
   var DIRECTION_GROUPS = [
-    ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", "山", "yama"], ["jk-ro", "今日", "kyō"], ["ro-en", "taberu", "to eat"]],
+    ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", exJp([{ kanji: "山", reading: "やま" }]), "yama"], ["jk-ro", exJp([{ kanji: "今日", reading: "きょう" }]), "kyō"], ["ro-en", "taberu", "to eat"]],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
         ["Japanese → romaji", "Kanji tables only: a word’s furigana already shows its reading."],
         ["Kanji → reading", "A word without its furigana, once every kanji in it is marked known. Its English shows under it."],
