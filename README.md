@@ -10,7 +10,7 @@ cooking or studying, and for printing clean A4 study sheets.
 | ------------- | ---------------------------------------------------------------- |
 | **Reference** | Vocabulary and Kanji tables: furigana, search, audio, print      |
 | **Practice**  | FSRS-6 flashcards, a kana drill, puzzles and games               |
-| **Notes**     | My own class notes, private to my account, and my Journal        |
+| **Notes**     | My own class notes, private to my account, my Journal and links  |
 | **Storage**   | Guest (this browser only) or a Supabase account that syncs       |
 | **Stack**     | Plain HTML, CSS and `<script>` tags: no framework, no build step |
 
@@ -23,7 +23,7 @@ Help, inside the app, covers the same features tap by tap.
   - [Sections](#sections) · [Finding words](#finding-words) ·
     [Reading the tables](#reading-the-tables) · [Kanji](#kanji) ·
     [Options](#options) · [Making it mine](#making-it-mine) ·
-    [Class notes](#class-notes) · [Journal](#journal) ·
+    [Class notes](#class-notes) · [Journal](#journal) · [Links](#links) ·
     [Around the app](#around-the-app)
 - [Practice](#practice)
   - [How cards work](#how-cards-work) · [Reviewing](#reviewing) ·
@@ -55,7 +55,7 @@ python3 -m http.server
 | -------------- | ---------------------------------------------- |
 | **Vocabulary** | The landing page: words by topic, then by kind |
 | **Kanji**      | The 102 N5 kanji in seven themes               |
-| **Notes**      | My class notes and my Journal                  |
+| **Notes**      | My class notes, my Journal and my links        |
 | **Practice**   | Flashcards, the Kana drill, Puzzles and Games  |
 
 Vocabulary holds:
@@ -242,6 +242,16 @@ a diary. It works signed out too.
 - Past days sit under today and can still be changed. **⋯** › **Print…**
   prints **To Write In**, the day's questions over lines to answer on by hand,
   or **What I Wrote**, a day or a run of days.
+
+### Links
+
+Notes › **Links**: the sites I learn from, a tap away. They sync like my
+settings and work signed out too.
+
+- **+ Add** takes an address, and a name and a group if I want them. Each
+  group has its own header and colour.
+- A tap opens the site; ↗ marks a row that leaves raume.
+- **Edit Links** under the list: tap a link to change it, or **Delete Link**.
 
 ### Around the app
 

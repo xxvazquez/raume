@@ -1193,10 +1193,14 @@ window.RaumeStudy.journal = (function () {
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
-  function segHtml() {
-    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
-      '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="lessons">Lessons</button>' +
-      '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="journal">Journal</button></div>';
+  // Lessons | Journal | Links: the Notes page's one segmented control, drawn
+  // here for the Journal and by notes.js for the other two.
+  function segHtml(on) {
+    on = on || "journal";
+    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Lessons, Journal or Links">' +
+      [["lessons", "Lessons"], ["journal", "Journal"], ["links", "Links"]].map(function (t) {
+        return '<button type="button" class="fc-tab' + (t[0] === on ? " active" : "") + '" role="tab" aria-selected="' + (t[0] === on) + '" data-notes-seg="' + t[0] + '">' + t[1] + "</button>";
+      }).join("") + "</div>";
   }
   // How many questions a day: the toolbar's ⋯ menu, raume's own (a grey
   // header over ticked rows, as a note's Mark as), synced like my other
@@ -1661,6 +1665,7 @@ window.RaumeStudy.journal = (function () {
   return {
     render: render,
     leave: leave,
+    segHtml: segHtml,
     // Typed Japanese read the Journal's way: raume's words with their
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },

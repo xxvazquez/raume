@@ -1478,8 +1478,20 @@ and Help.
   is in one, a 32px glass ⋯ sits over its top corner and opens a white
   menu card of 44pt rows (Add row / column, Delete row / column greyed
   when they can't, Delete table in `--wrong`).
-- **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal**,
-  the app's segmented control, in the same toolbar row as on Lessons. The entry is the
+- **Notes › Links** (`#notes/links`, `notes.js` `linksHtml`): the Lessons
+  list's own parts -- **+ Add** beside the segmented control, grey group
+  headers over white cards of `.notes-row`s (a globe tile in the group's
+  hue, ungrouped links first without a header, the name over the address
+  in grey, the address alone when it has no name). A row leaving raume
+  draws `--arrow-out` in its chevron's box (`.notes-row-out`), as Help's
+  ↗ rows (`.help-out`) and the account menu's Support raume
+  (`.out-glyph`) do. **Edit Links** is an action row in its own card
+  under the list; while editing, rows take chevrons and open the
+  `fieldSheet` alert (Address, Name, Group, Delete Link) and **Done**
+  replaces **+ Add**.
+- **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal | Links**,
+  the app's segmented control (`journal.segHtml`, drawn for all three), in
+  the same toolbar row as on Lessons. The entry is the
   page: the date as its own white card, a row led by the row tile at
   44px with the day's number, the date in Japanese (17px, 600, the 11px
   furigana clearing the card's top by the row's 12px) over the English one
@@ -1623,7 +1635,7 @@ and Help.
 - **The masthead Help page** (`.page-help`) is a short menu of four disclosure
   rows in one white card (see the type-scale note above) — no rules between
   bullets, no ALL-CAPS headings, nothing open until tapped. Under it, a
-  one-row card for the Ko-fi support link (amber tile, trailing ↗ since it
+  one-row card for the Ko-fi support link (amber tile, trailing ↗ -- `--arrow-out` -- since it
   leaves the site), its name alone like the topics above — no standing
   footnote, never a banner
   or a prompt elsewhere in the app. Footnotes are iOS section footers:

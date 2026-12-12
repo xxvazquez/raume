@@ -3093,7 +3093,7 @@ async function main() {
   check("Help is one search over How do I… and five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
     const rows = [...document.querySelectorAll('#helpPage .help-menu .list-row')].map(r => r.textContent.trim());
     const topics = [...document.querySelectorAll("#helpPage .help-topic")];
-    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes and Journal|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
+    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes, Journal and Links|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
       && !!document.getElementById("helpSearch") && topics.length === 7 && topics.every(s => s.hidden)
       && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
@@ -3616,6 +3616,37 @@ async function main() {
       const a = [...plain.querySelectorAll("a")];
       return a[0].target === "_blank" && /noopener/.test(a[0].rel) && a[1].target === "_self" && !a[2].hasAttribute("href") && !a[3].hasAttribute("href");
     })());
+  })();
+
+  console.log("Notes › Links (the sites I learn from)");
+  await (async () => {
+    const tick = () => new Promise(r => setTimeout(r, 0));
+    window.localStorage.setItem("raume-links", JSON.stringify([
+      { url: "https://japanesereadingpractice.com/jlpt/n5", name: "Japanese Reading Practice", group: "Reading" },
+      { url: "https://jisho.org/", name: "", group: "" }
+    ]));
+    window.location.hash = "#notes/links";
+    await tick();
+    const page = document.getElementById("notesPage");
+    const links = () => [...page.querySelectorAll("#notesGroups .notes-row")];
+    check("Links is #notes/links: Lessons | Journal | Links with + Add, links without a group first, then each group under its header", !!page.querySelector('[data-notes-seg="links"].active')
+      && page.querySelectorAll("[data-notes-seg]").length === 3 && !!page.querySelector("#linksAdd")
+      && [...page.querySelectorAll("#notesGroups .notes-group-head")].map(h => h.textContent).join() === "Reading"
+      && links().map(a => a.querySelector(".notes-row-title").textContent).join() === "jisho.org,Japanese Reading Practice");
+    check("a link leaves raume: a real link in a new tab, the outward arrow in the chevron's place, the address once when it has no name", links().every(a => a.matches("a.notes-row-out[target=_blank]") && /noopener/.test(a.rel))
+      && !links()[0].querySelector(".notes-row-sub") && links()[1].querySelector(".notes-row-sub").textContent === "japanesereadingpractice.com"
+      && /\.notes-row-out::after \{ -webkit-mask-image: var\(--arrow-out\)/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8")));
+    page.querySelector(".set-action#linksEdit").click();
+    await tick();
+    check("Edit Links (an action row under the list) turns each link into a row that edits, Done in + Add's place", links().every(b => b.matches("button[data-link-edit]"))
+      && !!page.querySelector(".done-btn#linksEdit") && !page.querySelector("#linksAdd") && !page.querySelector(".set-action#linksEdit"));
+    page.querySelector(".done-btn#linksEdit").click();
+    await tick();
+    const N = window.RaumeStudy.notes.__testHooks;
+    check("an address may skip https://; anything that isn't a web address is refused", N.linkUrl("jisho.org") === "https://jisho.org/"
+      && N.linkUrl("http://a.jp/x") === "http://a.jp/x" && N.linkUrl("javascript:alert(1)") === null && N.linkUrl("hello") === null
+      && window.RaumeStudy.flashcards.dataOps.SYNCED_PREFS.includes("raume-links") && page.querySelectorAll("[style]").length === 0);
+    window.localStorage.removeItem("raume-links");
   })();
 
   console.log("Notes › Journal (my day in Japanese)");

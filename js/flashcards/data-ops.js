@@ -525,7 +525,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     "raume-answer-kana", "raume-card-seconds", "raume-kana-seconds", "raume-dashboard-tables",
     "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji",
     "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study", "raume-hidden-words",
-    "raume-journal-count", "raume-palette"
+    "raume-journal-count", "raume-palette", "raume-links"
   ];
   var PREFS_META_KEY = "raume-prefs-meta";
   function readPrefRaw(k) { try { return localStorage.getItem(k); } catch (e) { return undefined; } }

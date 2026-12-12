@@ -1228,23 +1228,35 @@ window.RaumeStudy.notes = (function () {
       '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
       '<p class="ios-confirm-title" id="notesFieldTitle">' + esc(o.title) + "</p>" +
       (o.message ? "<p>" + esc(o.message) + "</p>" : "") +
-      '<input class="ios-confirm-field" id="notesField" type="' + (o.type || "text") + '" autocomplete="off" required aria-label="' + esc(o.label) + '">' +
+      // One field (named by the title) or several, each named in its
+      // field as an iOS alert's are.
+      (o.fields || [o]).map(function (f, i) {
+        // An address types as text (inputmode url): "jisho.org" is fine here.
+        return '<input class="ios-confirm-field" id="notesField' + (i || "") + '" type="' + (f.type === "url" ? "text" : f.type || "text") + '" autocomplete="off"' +
+          (f.optional ? "" : " required") + (o.fields ? ' placeholder="' + esc(f.label) + '"' : "") +
+          (f.type === "url" ? ' inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"' : "") + ' aria-label="' + esc(f.label) + '">';
+      }).join("") +
       "</div>" +
-      '<button type="submit" class="ios-confirm-go">' + esc(o.confirm) + "</button></div>" +
+      '<button type="submit" class="ios-confirm-go">' + esc(o.confirm) + "</button>" +
+      (o.destroy ? '<button type="button" class="ios-confirm-destroy" data-field-destroy>' + esc(o.destroy.label) + "</button>" : "") + "</div>" +
       '<button type="button" class="ios-confirm-cancel">Cancel</button></form>' });
     var host = s.host, close = s.close;
-    var field = host.querySelector("#notesField");
-    field.value = o.value || "";
+    var fields = Array.prototype.slice.call(host.querySelectorAll(".ios-confirm-field"));
+    (o.fields || [o]).forEach(function (f, i) { fields[i].value = f.value || ""; });
     host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
+    fields.forEach(function (f) { f.addEventListener("input", function () { f.setCustomValidity(""); }); });
+    if (o.destroy) host.querySelector("[data-field-destroy]").addEventListener("click", function () { close(); o.destroy.onConfirm(); });
     host.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var v = field.value.trim();
-      if (!v) return;
+      var vs = fields.map(function (f) { return f.value.trim(); });
+      if (fields.some(function (f, i) { return f.required && !vs[i]; })) return;
+      if (o.check && !o.check(vs, fields)) return;
       close();
-      o.onConfirm(v);
+      if (o.fields) o.onConfirm(vs); else o.onConfirm(vs[0]);
     });
+    var field = fields[0];
     field.focus({ preventScroll: true });
-    if (field.select && field.type === "text") field.select();
+    if (field.select && field.type === "text" && field.value) field.select();
   }
 
   // ---------------------------------------------------------------------
@@ -1865,9 +1877,9 @@ window.RaumeStudy.notes = (function () {
     if (!flash) return '<p class="notes-flash" role="status" hidden></p>';
     return '<p class="notes-flash' + (flash.error ? " notes-flash-error" : "") + '" role="status">' + esc(flash.text) + "</p>";
   }
-  function emptyCard(title, sub, button) {
+  function emptyCard(title, sub, button, icon) {
     return '<div class="notes-empty">' +
-      '<span class="help-tile" data-tile="indigo" aria-hidden="true">' + DOC_ICON + "</span>" +
+      '<span class="help-tile" data-tile="indigo" aria-hidden="true">' + (icon || DOC_ICON) + "</span>" +
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
   }
@@ -1939,13 +1951,12 @@ window.RaumeStudy.notes = (function () {
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
-  // Lessons | Journal: my class notes, or my diary (js/journal.js), which
-  // works signed out too.
-  function segHtml() {
-    if (!window.RaumeStudy.journal) return "";
-    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Notes or Journal">' +
-      '<button type="button" class="fc-tab active" role="tab" aria-selected="true" data-notes-seg="lessons">Lessons</button>' +
-      '<button type="button" class="fc-tab" role="tab" aria-selected="false" data-notes-seg="journal">Journal</button></div>';
+  // Lessons | Journal | Links: my class notes, my diary (js/journal.js, which
+  // draws the control) or the sites I learn from. The last two work signed
+  // out too.
+  function segHtml(on) {
+    var journal = window.RaumeStudy.journal;
+    return journal && journal.segHtml ? journal.segHtml(on || "lessons") : "";
   }
   function journalDay(id) {
     if (id === "journal") return "";
@@ -2106,6 +2117,14 @@ window.RaumeStudy.notes = (function () {
       return;
     }
     if (journal) journal.leave(host);
+    host.classList.remove("notes-reading", "notes-editing", "notes-writing");
+    if (openId === "links") {
+      shownId = null;
+      host.innerHTML = '<div class="notes-wrap">' + linksHtml() + "</div>";
+      if (!wired) { wire(host); wired = true; }
+      return;
+    }
+    linksEditing = false;
     var u = user();
     if (u && listFor !== u.id) { notes = null; listFor = null; }
     if (u && !notes && !loading) loadList();
@@ -2128,6 +2147,110 @@ window.RaumeStudy.notes = (function () {
     if (!wired) { wire(host); wired = true; }
   }
 
+  // ---------------------------------------------------------------------
+  // Links (#notes/links): the sites I learn from, kept as a synced
+  // preference (raume-links), so they're on every device and signed out too.
+  // ---------------------------------------------------------------------
+  var LINKS_KEY = "raume-links", linksEditing = false;
+  // A group's tile hue, in the order the groups first appear.
+  var LINK_HUES = ["indigo", "teal", "amber", "purple", "green", "clay", "blue", "orange", "slate"];
+  var GLOBE_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10Z"/></svg>';
+  function readLinks() {
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem(LINKS_KEY) || "[]"); } catch (e) {}
+    return Array.isArray(a) ? a.filter(function (l) { return l && typeof l.url === "string" && /^https?:\/\//i.test(l.url); }) : [];
+  }
+  function saveLinks(list) {
+    try {
+      if (list.length) localStorage.setItem(LINKS_KEY, JSON.stringify(list));
+      else localStorage.removeItem(LINKS_KEY);
+    } catch (e) {}
+    if (!list.length) linksEditing = false;
+    rerender();
+  }
+  // What I typed as an address: https:// when it has no scheme; null when
+  // it isn't a web address at all.
+  function linkUrl(v) {
+    v = String(v || "").trim();
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = "https://" + v;
+    try {
+      var u = new URL(v);
+      return /^https?:$/.test(u.protocol) && /\./.test(u.hostname) ? u.href : null;
+    } catch (e) { return null; }
+  }
+  function linkHost(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; }
+  }
+  function linksHtml() {
+    var links = readLinks();
+    // + Add beside the control, as on Lessons; while editing, Done there.
+    var tools = linksEditing
+      ? '<button type="button" class="done-btn" id="linksEdit">Done</button>'
+      : '<button type="button" class="fc-titlebar-btn notes-add" id="linksAdd" aria-label="Add a link">' + PLUS_ICON + "Add</button>";
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div>' +
+      '<div class="notes-toolbar">' + segHtml("links") + tools + "</div>";
+    if (!links.length) {
+      return head + emptyCard("No links yet", "The sites I learn from, a tap away on every device.",
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-links-add>Add a link</button>', GLOBE_ICON);
+    }
+    // Ungrouped links first, in a card without a header; then each group
+    // in the order it first appears.
+    var groups = [], byGroup = {};
+    links.forEach(function (l, i) {
+      var g = String(l.group || "").trim();
+      if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+      byGroup[g].push(i);
+    });
+    groups.sort(function (a, b) { return a ? (b ? 0 : 1) : -1; });
+    return head + '<div id="notesGroups">' + groups.map(function (g, gi) {
+      var hue = LINK_HUES[gi % LINK_HUES.length];
+      return (g ? '<h2 class="help-head notes-group-head">' + esc(g) + "</h2>" : "") +
+        '<ul class="notes-card"' + (g ? ' aria-label="' + esc(g) + '"' : "") + ">" + byGroup[g].map(function (i) {
+          // A link with no name of its own is named by its address, once.
+          var l = links[i];
+          var inner = '<span class="set-tile" data-tile="' + hue + '" aria-hidden="true">' + GLOBE_ICON + "</span>" +
+            '<span class="notes-row-tx"><span class="notes-row-title">' + esc(l.name || linkHost(l.url)) + "</span>" +
+            (l.name ? '<span class="notes-row-sub">' + esc(linkHost(l.url)) + "</span>" : "") + "</span>";
+          // Editing, a row opens its sheet (a chevron); otherwise it leaves
+          // raume for the site (an outward arrow in the chevron's place).
+          return "<li>" + (linksEditing
+            ? '<button type="button" class="notes-row" data-link-edit="' + i + '">' + inner + "</button>"
+            : '<a class="notes-row notes-row-out" data-link-open href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>") + "</li>";
+        }).join("") + "</ul>";
+    }).join("") + "</div>" +
+      // Editing the list is an action on it: an action row in its own card
+      // under it.
+      (linksEditing ? "" : '<div class="help-card set-card links-edit-card"><button type="button" class="set-row set-action" id="linksEdit">Edit Links</button></div>');
+  }
+  // Add a link (i -1) or edit one: name, address, group. The name may stay
+  // empty (the row shows the site's address); so may the group.
+  function editLink(i) {
+    var links = readLinks(), l = links[i];
+    fieldSheet({
+      title: l ? "Edit link" : "Add a link",
+      fields: [
+        { label: "Address", type: "url", value: l ? l.url : "" },
+        { label: "Name", value: l ? l.name : "", optional: true },
+        { label: "Group", value: l ? l.group : "", optional: true }
+      ],
+      confirm: l ? "Save" : "Add",
+      check: function (vs, fields) {
+        var ok = !!linkUrl(vs[0]);
+        fields[0].setCustomValidity(ok ? "" : "Type a web address, like jisho.org");
+        if (!ok) fields[0].reportValidity();
+        return ok;
+      },
+      destroy: l ? { label: "Delete Link", onConfirm: function () { links.splice(i, 1); saveLinks(links); } } : null,
+      onConfirm: function (vs) {
+        var rec = { url: linkUrl(vs[0]), name: vs[1].slice(0, 120), group: vs[2].slice(0, 60) };
+        if (l) links[i] = rec; else links.push(rec);
+        saveLinks(links);
+      }
+    });
+  }
+  document.addEventListener("raume:prefs-applied", function () { if (openId === "links") rerender(); });
+
   var wired = false;
   function closeMenu(from) {
     var list = from.closest(".section-menu-list");
@@ -2144,6 +2267,10 @@ window.RaumeStudy.notes = (function () {
     host.addEventListener("click", function (e) {
       var t = e.target, el;
       if (!t || !t.closest) return;
+      if ((el = t.closest("[data-link-edit]"))) { editLink(+el.dataset.linkEdit); return; }
+      if (t.closest("[data-link-open]")) return; // a real link: the browser opens it
+      if (t.closest("#linksAdd, [data-links-add]")) { editLink(-1); return; }
+      if (t.closest("#linksEdit")) { linksEditing = !linksEditing; rerender(); return; }
       if ((el = t.closest(".notes-row"))) { noteQuery = el.dataset.find ? listQuery : ""; openNote(el.dataset.note); return; }
       if ((el = t.closest(".rn-fold-head"))) { setFold(el.parentElement, el.getAttribute("aria-expanded") !== "true"); return; }
       if ((el = t.closest(".rn-sec-btn"))) { setSec(el.closest(".rn-sec"), el.getAttribute("aria-expanded") !== "true"); return; }
@@ -2153,7 +2280,8 @@ window.RaumeStudy.notes = (function () {
         return;
       }
       if ((el = t.closest("[data-notes-seg]"))) {
-        if (vocab().showNotesPage) vocab().showNotesPage(el.dataset.notesSeg === "journal" ? { noteId: "journal" } : {});
+        var to = el.dataset.notesSeg;
+        if (vocab().showNotesPage) vocab().showNotesPage(to === "lessons" ? {} : { noteId: to });
         return;
       }
       if (host.classList.contains("journal-on")) return;
@@ -2238,7 +2366,7 @@ window.RaumeStudy.notes = (function () {
       Array.prototype.forEach.call(els, function (el) { linkWords(el, idx); });
     },
     __testHooks: {
-      writtenHtml: writtenHtml,
+      writtenHtml: writtenHtml, linkUrl: linkUrl,
       cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.
