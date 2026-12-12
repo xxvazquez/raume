@@ -161,7 +161,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   // Better is always up: less time per pair / word, or more of them right.
   function trendHtml(st) {
     var pts = st.trend, mode = st.mode;
-    if (pts.length < 2) return group("Last 30 " + unit(2), '<p class="fc-st-note">Play one more to see a trend.</p>');
+    if (pts.length < 2) return group("Last 30 " + unit(2), '<p class="fc-st-note">' + (isQuiz() ? "One more round to see a trend." : "Play one more to see a trend.") + "</p>");
     var vals = pts.map(function (p) { return p.value; });
     var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals), span = hi - lo || 1;
     var W = 300, H = 88, pad = 8, step = (W - pad * 2) / (pts.length - 1);

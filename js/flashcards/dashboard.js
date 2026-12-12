@@ -1704,6 +1704,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // nothing scheduled, so no news of either.
   function renderSessionDone(panel) {
     var reviewed = session.reviewedCount, quiz = !!session.quiz;
+    // A round that ran out of questions is logged here too, should its last
+    // ones have been skipped (logQuizRound runs once).
+    if (quiz && !session.done) logQuizRound(false);
     var now = new Date();
     var dueAfter = quiz ? 0 : todayPractice(now).stillDue, before = session.before || { due: dueAfter, streak: 0, mastered: {} };
     var playedToday = quiz || (fc.puzzleRuns ? fc.puzzleRuns.all() : []).some(function (r) {
@@ -1789,7 +1792,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function afterCheck(card) {
     if (!session.quiz) { session.preview = previewRatings(getScheduler(getCache().settings), card, new Date()); return; }
     session.preview = null;
-    session.quizAnswer = fc.quiz.record(card.vocabId, card.direction, session.correct === true).id;
+    var id = session.queue[session.index];
+    session.quizAnswer = fc.quiz.record(card.vocabId, card.direction, session.correct === true,
+      !!session.quiz.retried[id] && session.queue.indexOf(id) !== session.index).id;
   }
   function writeDone(result) {
     var cur = session && !session.checked && currentReviewCard();

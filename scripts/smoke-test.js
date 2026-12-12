@@ -8115,7 +8115,8 @@ async function main() {
       answer(q.direction === "jp-en" ? e.englishFull.split(",")[0].replace(/\(.*?\)/g, "").trim() : e.romaji);
       const r = lastRun();
       check("a finished round is logged once: first tries, the missed word, its setup", !!document.querySelector(".fc-session-done") && !r.ended && r.n === 1 && r.right === 0
-        && r.setup === "tables:3||jp-en" && r.missed.join() === String(q.vocabId) && F.puzzleRuns.live("quiz").length === 2, JSON.stringify(r));
+        && r.setup === "tables:3||jp-en" && r.missed.join() === String(q.vocabId) && F.puzzleRuns.live("quiz").length === 2
+        && F.quiz.all().slice(-2).map(a => (a.t || 0) + ":" + a.r).join() === "0:0,1:1", JSON.stringify(r));
       check("...and stays out of the puzzles' and games' numbers and Tricky words", F.puzzleRuns.summary(new Date()).total === gamesBefore
         && JSON.stringify(F.puzzleRuns.trickyWords(50, 1)) === trickyBefore && F.puzzleRuns.trickyWords(50, 1, "quiz").some(t => t.id === String(q.vocabId)));
       [...document.querySelectorAll(".fc-session-done button")].find(b => b.textContent.trim() === "Done").click();

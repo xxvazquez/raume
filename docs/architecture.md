@@ -659,7 +659,8 @@ reset marker — a record only goes by being beaten or reset;
 signed in, each game is pushed best-effort as its own `stat_records` row
 and merged back on sign-in by id), `raume-quiz-answers` — every Quiz answer
 ([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of
-`{ id, at, v, d, r }` (vocab id, card type, 1 right / 0 wrong), saved as it's
+`{ id, at, v, d, r, t }` (vocab id, card type, 1 right / 0 wrong, `t: 1` on a
+missed question's second go, which By card type leaves out), saved as it's
 checked; it feeds Earlier answers and By card type and never touches a card or
 FSRS (answers before Quiz's latest reset marker in `raume-puzzle-runs` don't
 count). Each round is also a `raume-puzzle-runs` record, mode `quiz` (`n`

@@ -39,10 +39,12 @@ window.RaumeStudy.flashcards.quiz = (function () {
   }
   function all() { return load().slice(); }
   // One answer, saved the moment it's checked: stopping part-way loses
-  // nothing.
-  function record(vocabId, direction, right) {
+  // nothing. `again`: a missed question's second go in the same round
+  // (t: 1) -- the word's history shows it, a score never counts it.
+  function record(vocabId, direction, right, again) {
     var a = { id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10), at: new Date().toISOString(),
       v: String(vocabId), d: direction, r: right ? 1 : 0 };
+    if (again) a.t = 1;
     load().push(a);
     persist();
     return a;
@@ -125,9 +127,10 @@ window.RaumeStudy.flashcards.quiz = (function () {
     var rows = typeRowsHtml(counted(vocabId, skipId), function (right, n) { return right + " of " + n; });
     return rows ? '<h3 class="list-head">Earlier answers</h3><div class="list">' + rows + "</div>" : "";
   }
-  // Quiz stats: By card type's rows (% right) and how many words were asked.
+  // Quiz stats: By card type's rows (% right of first tries, as the
+  // rounds score) and how many words were asked.
   function statsByType() {
-    return typeRowsHtml(counted(), function (right, n) { return Math.round(right / n * 100) + "%"; });
+    return typeRowsHtml(counted().filter(function (a) { return !a.t; }), function (right, n) { return Math.round(right / n * 100) + "%"; });
   }
   function wordsAsked() {
     var seen = {};
