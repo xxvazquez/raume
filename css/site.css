@@ -824,7 +824,7 @@ body {
    keeps only its own offset, in its own rule further down. */
 .list-head, .help-head, .notes-group-head, .tpick-cat, .cat-heading,
 .opt-head, .ks-group-head, .fc-dash-head, .fc-xw-cluehead,
-.fc-mt-history-head, .icon-picker-group-label, .jr-words-head,
+.fc-mt-history-head, .icon-picker-group-label,
 .cv-skip-head, .wp-sec-head {
   margin: var(--list-gap) var(--row-pad) var(--list-head-gap);
   font: 400 var(--fs-list-head)/1.3 var(--font-ui);
@@ -1966,12 +1966,12 @@ a.notes-row { text-decoration: none; }
 .jr-date > div { flex: 1 1 auto; min-width: 0; padding-top: calc(var(--fs-furigana) - 4px); }
 .jr-date-jp { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-jp); color: var(--ink); }
 .jr-date-en { margin: 0; font-size: var(--fs-row-sub); color: var(--muted); }
-body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn {
+body.ja-voice-ready .jr-big-top .jp-speak-btn {
   flex: none; width: 30px; height: 30px; margin: 0; padding: 0; position: relative;
   align-items: center; justify-content: center; border-radius: 50%; opacity: 1;
   background: color-mix(in srgb, var(--section) 14%, transparent); color: var(--section-strong);
 }
-body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: ""; position: absolute; inset: -7px; }
+body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: absolute; inset: -7px; }
 .jr-entry > .jr-card { margin-top: var(--list-gap); }
 .jr-card, .jr-date { list-style: none; margin: 0; padding: 0; background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
 .jr-card > li { position: relative; }
@@ -1983,7 +1983,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 .jr-sent:active { background-color: var(--row-press); }
 .jr-jp { margin: 0; font: 400 var(--fs-jp)/1.95 var(--font-jp); color: var(--ink); overflow-wrap: anywhere; }
-.jr-jp rt, .jr-word-jp rt, .jr-part-jp rt { color: var(--furigana); }
+.jr-jp rt, .jr-part-jp rt { color: var(--furigana); }
 .jr-en { margin: 0; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 /* A kanji with no reading yet: a dotted line under it, until I give it one. */
 .jr-noread { text-decoration: underline dotted var(--faint); text-underline-offset: 4px; }
@@ -2010,23 +2010,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 .jr-send svg { display: block; }
 /* A slip in a sentence: the word "Check" with it, in the red pen. */
 .jr-check { margin-top: 2px; font-size: var(--fs-small); color: var(--wrong-strong); }
-/* Words in this entry: one quiet disclosure row, folded by default. */
-.jr-words { margin-top: var(--list-gap); }
-.jr-words-head {
-  appearance: none; border: 0; background: transparent; width: 100%; min-height: var(--row-h); padding: 0 var(--row-pad);
-  display: flex; align-items: center; gap: 8px; cursor: pointer;
-  margin: 0; /* a 44pt disclosure row: its padding is the inset */
-}
-.jr-words-count { margin-left: auto; }
-.jr-chev { flex: none; color: var(--faint); transition: transform var(--dur-quick) var(--ease-standard); }
-.jr-words-head[aria-expanded="true"] .jr-chev { transform: rotate(90deg); }
-#jrWordsList[hidden] { display: none; }
-.jr-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: var(--row-h); padding: 8px var(--row-pad); box-sizing: border-box; }
-.jr-word-jp { font: 400 var(--fs-jp)/1.9 var(--font-jp); color: var(--ink); }
-.jr-word-en { flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
-.jr-word-st { margin-left: auto; font-size: var(--fs-small); color: var(--muted); }
-.jr-word-st.jr-new { color: var(--tint); font-weight: 500; }
-/* Past days: the notes list's rows, the first sentence under the date. */
+/* Past days: the notes list's rows, one date each. */
 .jr-history { margin-top: var(--list-gap); }
 .jr-count { margin: 0 16px; font-size: var(--fs-small); color: var(--muted); }
 .jr-history .notes-card > li + li::before { left: 16px; }
@@ -2036,9 +2020,10 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 }
 @media (hover: hover) { .jr-day:hover { background: var(--row-hover); } }
 .jr-day:active { background: var(--row-press); }
-.jr-day-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.jr-day-title { font: 400 var(--fs-subhead)/1.3 var(--font-ui); }
-.jr-day-sub { margin-top: 1px; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jr-day-title { flex: 1 1 auto; min-width: 0; font: 400 var(--fs-row)/1.3 var(--font-ui); }
+.jr-chev { flex: none; color: var(--faint); }
+/* ‹ › on a past day: the kanji sheet's step chevrons, beside its ⋯. */
+.jr-steps { display: flex; gap: 4px; }
 /* The sheets: the kanji sheet's cards. Rows that act are buttons. */
 .jr-sheet button.ks-row {
   appearance: none; border: 0; width: 100%; background-color: transparent; font: inherit; color: var(--ink);

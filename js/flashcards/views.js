@@ -477,6 +477,6 @@ window.RaumeStudy.flashcards.views = (function () {
   }
   return {
     renderSettings: renderSettings,
-    refreshRowMarks: refreshRowMarks, addWords: addWords, vocabState: vocabState
+    refreshRowMarks: refreshRowMarks, addWords: addWords
   };
 })();

@@ -3830,7 +3830,22 @@ async function main() {
     check("an old entry still opens: its sentences in their sections' order, one card each, no question over them; its ⋯ holds only Print", cards().length === 2
       && cards()[0].querySelectorAll(".jr-sent").length === 2 && cards()[1].querySelectorAll(".jr-sent").length === 1 && !page.querySelector(".jr-q, [data-jr-count]")
       && page.querySelectorAll(".notes-nav .jr-menu [role=menuitem], .notes-nav .jr-menu [role=menuitemradio]").length === 1 && !!page.querySelector(".notes-nav .jr-menu [data-jr-print]"));
+    oldBook.days["2026-11-05"] = { day: "2026-11-05", s: [Object.assign({ id: "o4", how: "own", en: "" }, J.sentenceFrom("本を読みました"))], at: null, server: null, dirty: false, rev: 0 };
+    window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
+    J.reset();
+    window.RaumeStudy.journal.render(page, { day: "2026-11-01" });
+    check("a past day steps ‹ › through the days I wrote: ‹ off on the oldest, › to the next one in place", (() => {
+      const steps = page.querySelectorAll(".notes-nav .jr-steps .ks-step");
+      if (steps.length !== 2 || !steps[0].disabled || steps[1].disabled) return false;
+      steps[1].click();
+      return /journal-2026-11-05$/.test(window.location.hash) && /5 November/.test(page.querySelector(".jr-date-en").textContent)
+        && !page.querySelector(".notes-nav .jr-steps .ks-step").disabled;
+    })());
+    window.RaumeStudy.journal.render(page, {});
+    check("past days list one date a row, nothing under it", page.querySelectorAll(".jr-history .jr-day").length >= 2
+      && [...page.querySelectorAll(".jr-history .jr-day")].every(b => b.children.length === 2 && b.querySelector(".jr-day-title") && !b.querySelector("[lang=ja]")));
     delete oldBook.days["2026-11-01"];
+    delete oldBook.days["2026-11-05"];
     window.localStorage.setItem(J.storeKey(), JSON.stringify(oldBook));
     J.reset();
     window.RaumeStudy.journal.render(page, {});
@@ -3869,11 +3884,8 @@ async function main() {
     document.querySelector(".jr-sent-sheet [data-close]").click();
     okiru.english = was;
     check("an old entry never changes with the tables: a row's new English doesn't reach a saved sentence or its notes", !/CHANGED/.test(kept) && /to wake up/.test(kept));
-    check("Words in this entry sits folded at the foot, with its count", (() => {
-      const head = page.querySelector(".jr-words-head");
-      return !!head && head.getAttribute("aria-expanded") === "false" && page.querySelector("#jrWordsList").hidden
-        && page.querySelector(".jr-entry").lastElementChild.classList.contains("jr-words") && /\d/.test(head.querySelector(".jr-words-count").textContent);
-    })());
+    check("an entry ends on its sentences: no speaker by the date, no word list", !page.querySelector(".jr-date .jp-speak-btn") && !page.querySelector(".jr-words")
+      && page.querySelector(".jr-entry").lastElementChild.classList.contains("jr-card"));
     check("⋯ › Print… starts on To Write In: today's questions, each sentence over its English, then ruled lines to answer on, never split across sheets", (() => {
       const item = page.querySelector(".notes-toolbar .jr-menu [data-jr-print]");
       if (!item) return false;

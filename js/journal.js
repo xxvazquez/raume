@@ -18,8 +18,7 @@
 // Saved as written: each sentence keeps its final Japanese (raume's segment
 // format), its English and the word notes it was explained with. Nothing is
 // read again from the tables later, so an old entry reads exactly as it did
-// even after a table row changes. A word's vocab id is only a link (Words
-// in this entry).
+// even after a table row changes. A word's vocab id is only a link.
 //
 // Storage: this device first (localStorage, one record per day, per
 // account or the guest), so writing works offline. Signed in, each changed
@@ -137,7 +136,6 @@ window.RaumeStudy.journal = (function () {
       .replace(/\s+([.,?!])/g, "$1").replace(/\s+/g, " ").trim();
     return out.charAt(0).toUpperCase() + out.slice(1);
   }
-  function meaningOf(r) { return String(r && r.english || "").split(",")[0].trim(); }
 
   // ---------------------------------------------------------------------
   // Conjugation
@@ -1023,7 +1021,7 @@ window.RaumeStudy.journal = (function () {
   // ---------------------------------------------------------------------
   // The page
   // ---------------------------------------------------------------------
-  var hostEl = null, shownDay = null, wordsOpen = false, pushed = false;
+  var hostEl = null, shownDay = null, pushed = false;
   var BACK = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
   var SEND = shared.SEND_ICON;
   function chevron() { return shared.chevron ? shared.chevron("right", "jr-chev") : "›"; }
@@ -1141,44 +1139,38 @@ window.RaumeStudy.journal = (function () {
     return '<ul class="jr-card" data-group="' + esc(g.key) + '">' + (g.q && g.q.jp ? questionHtml(g.q) : "") +
       g.s.map(sentenceHtml).join("") + writeHtml(g) + "</ul>";
   }
-  function entryWords(d) {
-    var seen = {}, out = [];
-    d.s.forEach(function (s) {
-      (s.parts || []).forEach(function (p) {
-        if (!p.id || p.t === "particle" || seen[p.id] || !row(p.id)) return;
-        seen[p.id] = 1;
-        out.push(p);
-      });
-    });
-    return out;
-  }
-  function wordState(id) { return fc.vocabState ? fc.vocabState(id) : "none"; }
-  var STATE_LABEL = { none: "New", active: "In Practice" };
-  function wordsHtml(d) {
-    var words = entryWords(d);
-    if (!words.length) return "";
-    return '<section class="jr-words">' +
-      '<button type="button" class="jr-words-head" aria-expanded="' + wordsOpen + '" aria-controls="jrWordsList">' +
-      '<span class="jr-words-title">Words in this entry</span><span class="jr-words-count">' + words.length + "</span>" + chevron() + "</button>" +
-      '<div id="jrWordsList"' + (wordsOpen ? "" : " hidden") + '><ul class="jr-card jr-word-list">' + words.map(function (p) {
-        var st = wordState(p.id);
-        return '<li class="jr-word"><span class="jr-word-jp" lang="ja">' + jpHtml(p.base || p.jp) + "</span>" +
-          '<span class="jr-word-en">' + esc(meaningOf({ english: p.en })) + "</span>" +
-          '<span class="jr-word-st' + (st === "none" ? " jr-new" : "") + '">' + esc(STATE_LABEL[st] || "") + "</span></li>";
-      }).join("") + "</ul></div></section>";
-  }
   // The day heads the entry as its own card: the row tile with the day's
   // number, the date in Japanese over the English.
   function entryHtml(d) {
-    var reading = d.s.map(function (s) { return readingOf(s.jp); }).join("");
     return '<div class="jr-date"><span class="list-tile jr-date-tile" aria-hidden="true">' + Number(d.day.slice(8)) + "</span>" +
       '<div><p class="jr-date-jp" lang="ja">' + jpHtml(jpDate(d.day)) + "</p>" +
-      '<p class="jr-date-en">' + esc(longDate(d.day)) + "</p></div>" + (reading ? speaker(reading) : "") + "</div>" +
-      groupsOf(d).map(groupHtml).join("") + wordsHtml(d);
+      '<p class="jr-date-en">' + esc(longDate(d.day)) + "</p></div></div>" +
+      groupsOf(d).map(groupHtml).join("");
+  }
+  // The days I wrote, oldest first, today left out (it's the Journal's
+  // own page).
+  function pastDays() {
+    var b = load(), today = isoToday();
+    return Object.keys(b.days).filter(function (k) { return k !== today && b.days[k].s.length; }).sort();
+  }
+  // ‹ › on a past day: the day I wrote before it and after it; past the
+  // newest, › goes on to today.
+  function stepsHtml() {
+    var days = pastDays(), i = days.indexOf(shownDay);
+    var prev = i > 0 ? days[i - 1] : i < 0 ? days.filter(function (k) { return k < shownDay; }).pop() : null;
+    var chev = shared.chevron;
+    return '<div class="jr-steps">' +
+      '<button type="button" class="ks-step" data-jr-step="' + (prev || "") + '" aria-label="Previous day"' + (prev ? "" : " disabled") + ">" + chev("left") + "</button>" +
+      '<button type="button" class="ks-step" data-jr-step="next" aria-label="Next day">' + chev("right") + "</button></div>";
+  }
+  function nextDay() {
+    var days = pastDays();
+    for (var i = 0; i < days.length; i++) if (days[i] > shownDay) return days[i];
+    return null;
   }
   function historyHtml() {
-    var b = load(), today = isoToday();
-    var days = Object.keys(b.days).filter(function (k) { return k !== today && b.days[k].s.length; }).sort().reverse();
+    var b = load();
+    var days = pastDays().reverse();
     if (!days.length) return "";
     var months = [], by = {};
     days.forEach(function (k) { var m = k.slice(0, 7); if (!by[m]) { by[m] = []; months.push(m); } by[m].push(k); });
@@ -1186,10 +1178,8 @@ window.RaumeStudy.journal = (function () {
     return '<div class="jr-history"><p class="jr-count">' + total + " entr" + (total === 1 ? "y" : "ies") + "</p>" + months.map(function (m) {
       return '<h2 class="help-head notes-group-head">' + esc(monthLabel(m + "-01")) + "</h2>" +
         '<ul class="notes-card">' + by[m].map(function (k) {
-          var first = b.days[k].s[0];
-          return '<li><button type="button" class="jr-day" data-day="' + k + '"><span class="jr-day-tx">' +
-            '<span class="jr-day-title">' + esc(longDate(k)) + "</span>" +
-            '<span class="jr-day-sub" lang="ja">' + jpHtml(first.jp) + "</span></span>" + chevron() + "</button></li>";
+          return '<li><button type="button" class="jr-day" data-day="' + k + '">' +
+            '<span class="jr-day-title">' + esc(longDate(k)) + "</span>" + chevron() + "</button></li>";
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
@@ -1228,7 +1218,7 @@ window.RaumeStudy.journal = (function () {
     var d = dayOf(shownDay);
     if (pushed) {
       return '<div class="notes-nav"><button type="button" class="fc-back" id="jrBack">' + BACK + "Journal</button>" +
-        '<div class="notes-tools">' + menuHtml(printItemHtml()) + "</div></div>" +
+        '<div class="notes-tools">' + stepsHtml() + menuHtml(printItemHtml()) + "</div></div>" +
         '<div class="jr-entry">' + entryHtml(d) + "</div>";
     }
     return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + countHtml() + "</div>" +
@@ -1239,10 +1229,8 @@ window.RaumeStudy.journal = (function () {
   function render(host, opts) {
     opts = opts || {};
     hostEl = host;
-    var wasDay = shownDay;
     pushed = !!opts.day;
     shownDay = opts.day || isoToday();
-    if (wasDay !== shownDay) wordsOpen = false;
     load();
     host.classList.add("journal-on");
     host.classList.toggle("notes-reading", pushed);
@@ -1641,19 +1629,21 @@ window.RaumeStudy.journal = (function () {
       }
       if ((el = t.closest(".jr-sent"))) { openSentence(el.dataset.sent); return; }
       if ((el = t.closest(".jr-day"))) { fromList = true; if (R.vocab && R.vocab.showNotesPage) R.vocab.showNotesPage({ noteId: "journal-" + el.dataset.day }); return; }
-      if (t.closest("#jrBack")) {
-        if (fromList) { fromList = false; history.back(); }
-        else if (R.vocab && R.vocab.showNotesPage) R.vocab.showNotesPage({ noteId: "journal" });
-        return;
-      }
-      if ((el = t.closest(".jr-words-head"))) {
-        wordsOpen = !wordsOpen;
-        el.setAttribute("aria-expanded", String(wordsOpen));
-        var list = host.querySelector("#jrWordsList");
-        if (list) list.hidden = !wordsOpen;
+      if (t.closest("#jrBack")) { backToList(); return; }
+      // A step swaps the day in place, so Back still returns to the list.
+      if ((el = t.closest("[data-jr-step]"))) {
+        var to = el.dataset.jrStep === "next" ? nextDay() : el.dataset.jrStep;
+        if (!to) { backToList(); return; }
+        try { history.replaceState(null, "", "#notes/journal-" + to); } catch (err) { /* the page still changes */ }
+        if (R.notes) R.notes.render(host, { noteId: "journal-" + to });
+        window.scrollTo({ top: 0 });
         return;
       }
     });
+  }
+  function backToList() {
+    if (fromList) { fromList = false; history.back(); }
+    else if (R.vocab && R.vocab.showNotesPage) R.vocab.showNotesPage({ noteId: "journal" });
   }
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function () { book = null; bookKey = null; if (isShown()) refresh(); sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); });
