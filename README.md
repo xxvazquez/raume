@@ -232,7 +232,7 @@ a diary. It works signed out too.
   N5 grammar and words. One comes back only after the whole bank has gone
   round.
 - A question's English stays blurred until I tap it. Its dotted words open
-  their reading, meaning and speaker.
+  their meaning, speaker and table; the romaji is a tap on the word.
 - What I write gets its readings on words raume knows; `漢字(かんじ)` sets one
   by hand.
 - Tap a sentence for its romaji, English, words, particles and grammar.

@@ -1484,7 +1484,9 @@ and Help.
   `--list-gap` apart: the question at the top (the Japanese at `--fs-jp`
   with furigana, particles semibold lavender, English in grey, no label; its
   words in raume's tables under a dotted underline, a tap opening the
-  tables' popover; a note's own words are never linked), my
+  tables' popover, as wide as it needs: the word and speaker, the meaning,
+  romaji only on a tap of the word, then its table as a table row (tile,
+  name, ›); a note's own words are never linked), my
   sentences — Japanese at `--fs-jp` with 11px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —

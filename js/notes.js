@@ -1442,12 +1442,17 @@ window.RaumeStudy.notes = (function () {
       var form = row.type === "verb-pair" ? row.forms[0] : row;
       var name = (tc && tc.nameOf && tc.nameOf(t.id)) || t.title;
       var jp = v.jpGroupedHtml ? v.jpGroupedHtml(form.jp) : esc(segsPlain(form.jp));
+      var cz = window.RaumeStudy.customize;
+      var tile = cz && cz.tableTileHtml ? cz.tableTileHtml(t) : "";
+      // The Japanese, its speaker, the meaning; the romaji only on a tap of
+      // the Japanese (as in the tables); then the table it lives in, a row
+      // like every table row (its tile, its name, ›), which opens it.
       return '<div class="nw-entry">' +
-        '<div class="nw-word"><span class="nw-jp" lang="ja">' + jp + "</span>" +
+        '<div class="nw-word"><span class="nw-jp" lang="ja"' + (form.romaji ? ' role="button" tabindex="0"' : "") + ">" + jp + "</span>" +
         '<button type="button" class="nw-say" data-say="' + esc(v.jpSpokenOf ? v.jpSpokenOf(form.jp) : segsReading(form.jp)) + '" aria-label="Play ' + esc(segsPlain(form.jp)) + '">' + SPEAKER_ICON + "</button></div>" +
         (form.romaji ? '<div class="nw-ro">' + esc(form.romaji) + "</div>" : "") +
         '<div class="nw-en">' + esc(row.english || "") + (row.enNote ? ' <span class="nw-note">' + esc(row.enNote) + "</span>" : "") + "</div>" +
-        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '"><span class="nw-open-label">Open in Vocabulary</span><span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
+        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '" aria-label="Open in Vocabulary, ' + esc(name) + '">' + tile + '<span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
     }).join("");
     if (!html) return;
     wordPop = document.createElement("div");
@@ -1467,6 +1472,8 @@ window.RaumeStudy.notes = (function () {
     w.classList.add("nw-on");
     wordPopOwner = w;
     wordPop.addEventListener("click", function (e) {
+      var jpTap = e.target.closest(".nw-jp[role=button]");
+      if (jpTap) { e.stopPropagation(); jpTap.closest(".nw-entry").classList.toggle("nw-ro-on"); return; }
       var say = e.target.closest(".nw-say");
       if (say) { e.stopPropagation(); if (shared.speech) shared.speech.speak(say.dataset.say); return; }
       var open = e.target.closest(".nw-open");
