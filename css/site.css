@@ -2692,6 +2692,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   text-align: left; cursor: pointer;
 }
 .nw-open:active { opacity: .55; }
+.nw-open-label { flex: none; white-space: nowrap; }
 .nw-table { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--faint); }
 .nw-open .rn-chev { color: var(--faint); }
 .vocab-bar > .note-back { flex: none; min-height: 44px; margin: -6px 2px -6px -5px; white-space: nowrap; }

@@ -1447,7 +1447,7 @@ window.RaumeStudy.notes = (function () {
         '<button type="button" class="nw-say" data-say="' + esc(v.jpSpokenOf ? v.jpSpokenOf(form.jp) : segsReading(form.jp)) + '" aria-label="Play ' + esc(segsPlain(form.jp)) + '">' + SPEAKER_ICON + "</button></div>" +
         (form.romaji ? '<div class="nw-ro">' + esc(form.romaji) + "</div>" : "") +
         '<div class="nw-en">' + esc(row.english || "") + (row.enNote ? ' <span class="nw-note">' + esc(row.enNote) + "</span>" : "") + "</div>" +
-        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '">Open in Vocabulary<span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
+        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '"><span class="nw-open-label">Open in Vocabulary</span><span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
     }).join("");
     if (!html) return;
     wordPop = document.createElement("div");
