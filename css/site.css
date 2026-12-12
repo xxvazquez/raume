@@ -1990,17 +1990,19 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* The field: raume's in-row field (.cv-edit-input), growing with what
    I write (rows, set as I type); Add at its trailing edge, as tall. */
 .jr-write { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 8px 16px; }
-.jr-field { flex: 1 1 0; width: 0; min-width: 0; min-height: 28px; margin: 0; box-sizing: border-box; resize: none; }
+.jr-field { flex: 1 1 0; width: 0; min-width: 0; min-height: 32px; margin: 0; box-sizing: border-box; resize: none; }
+/* As tall as the arrow beside it, so it takes the group's full padding
+   across and centres its one line down. */
+.jr-write > .jr-field { padding: calc((32px - 1.3em) / 2) 9px; }
 .jr-send {
-  appearance: none; border: 0; position: relative; flex: none; height: 28px; cursor: pointer;
+  position: relative; flex: none;
   transition: opacity var(--dur-press) var(--ease-standard);
 }
 .jr-send::after { content: ""; position: absolute; inset: -8px; }
-.jr-send { width: 28px; border-radius: 50%; background: var(--tint); color: var(--paper); display: grid; place-items: center; }
+/* Add is the answer arrow of a review card and Word chain (.fc-check-btn
+   below), grey while there's nothing to add. */
 .jr-send:disabled { background: var(--group-ground); color: var(--faint); cursor: default; }
 .jr-send svg { display: block; }
-.jr-send:not(:disabled):active { opacity: .6; }
-.jr-send:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button); }
 /* A slip in a sentence: the word "Check" with it, in the red pen. */
 .jr-check { margin-top: 2px; font-size: var(--fs-small); color: var(--wrong-strong); }
 /* Words in this entry: one quiet disclosure row, folded by default. */
@@ -7142,17 +7144,17 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    line. 44pt to the touch. */
 .fc-answer-form { position: relative; }
 .fc-answer-form input { padding-left: 40px; padding-right: 40px; }
-/* Word chain's Answer (.fc-wc-go) is the same button, placed in its own
-   field's row. */
-.fc-check-btn, .fc-wc-go {
+/* Word chain's Answer (.fc-wc-go) and the Journal's Add (.jr-send) are the
+   same button, placed in their own field's row. */
+.fc-check-btn, .fc-wc-go, .jr-send {
   appearance: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--btn-fill, var(--section-soft)); color: var(--btn-ink, var(--tint)); cursor: pointer;
 }
 .fc-check-btn { position: absolute; right: 0; top: calc(50% - 15.5px); }
 .fc-check-btn::after { content: ""; position: absolute; inset: -6px; }
-:is(.fc-check-btn, .fc-wc-go):active { opacity: .7; }
-:is(.fc-check-btn, .fc-wc-go):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-check-btn, .fc-wc-go, .jr-send):not(:disabled):active { opacity: .7; }
+:is(.fc-check-btn, .fc-wc-go, .jr-send):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* Locked answer field -- checked, waiting for a rating. Kept in the DOM and
    focused (so a phone's on-screen keyboard doesn't drop between cards) but
    quietened: the rating row below is the live control now. */

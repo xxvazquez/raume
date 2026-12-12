@@ -1027,7 +1027,7 @@ window.RaumeStudy.journal = (function () {
   // ---------------------------------------------------------------------
   var hostEl = null, shownDay = null, wordsOpen = false, pushed = false;
   var BACK = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
-  var SEND = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8"/></svg>';
+  var SEND = shared.SEND_ICON;
   function chevron() { return shared.chevron ? shared.chevron("right", "jr-chev") : "›"; }
   function speaker(reading) { return R.vocab && R.vocab.speakButtonHtml ? R.vocab.speakButtonHtml(reading) : ""; }
 
