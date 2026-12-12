@@ -1148,9 +1148,12 @@ window.RaumeStudy.journal = (function () {
           '<span class="jr-word-st' + (st === "none" ? " jr-new" : "") + '">' + esc(STATE_LABEL[st] || "") + "</span></li>";
       }).join("") + "</ul></div></section>";
   }
+  // The day heads the entry as its own card: the row tile with the day's
+  // number, the date in Japanese over the English.
   function entryHtml(d) {
     var reading = d.s.map(function (s) { return readingOf(s.jp); }).join("");
-    return '<div class="jr-date"><div><p class="jr-date-jp" lang="ja">' + jpHtml(jpDate(d.day)) + "</p>" +
+    return '<div class="jr-date"><span class="list-tile jr-date-tile" aria-hidden="true">' + Number(d.day.slice(8)) + "</span>" +
+      '<div><p class="jr-date-jp" lang="ja">' + jpHtml(jpDate(d.day)) + "</p>" +
       '<p class="jr-date-en">' + esc(longDate(d.day)) + "</p></div>" + (reading ? speaker(reading) : "") + "</div>" +
       groupsOf(d).map(groupHtml).join("") + wordsHtml(d);
   }
