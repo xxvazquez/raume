@@ -16,7 +16,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var vidx = window.RaumeStudy.flashcards.vocabIndex;
   var getCache = store.getCache, saveCache = store.saveCache, resetCacheForUser = store.resetCacheForUser;
   var resetKanaCacheForUser = store.resetKanaCacheForUser;
-  var isGuestMode = store.isGuestMode, uuid = store.uuid, localDateStr = store.localDateStr, dayNumber = store.dayNumber;
+  var isGuestMode = store.isGuestMode, uuid = store.uuid, localDateStr = store.studyDateStr, dayNumber = store.dayNumber;
   var RATING_NAMES = store.RATING_NAMES;
   var getVocabIndex = vidx.getVocabIndex, directionsForEntry = vidx.directionsForEntry;
   var fsrsRowFields = sched.fsrsRowFields, getScheduler = sched.getScheduler, applyRating = sched.applyRating;
@@ -168,8 +168,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // state before the rating, so 0 = a new card introduced). Only an extra:
   // a failure leaves this device's own tally as it was.
   async function mergeTodayFromServer(client, user) {
-    var now = new Date(), midnight = new Date(now);
-    midnight.setHours(0, 0, 0, 0);
+    var now = new Date(), midnight = store.studyDayStart(now);
     var res = await fetchAllRows(function () {
       return client.from("review_logs").select("id,card_id,state").eq("user_id", user.id).gte("reviewed_at", midnight.toISOString());
     });

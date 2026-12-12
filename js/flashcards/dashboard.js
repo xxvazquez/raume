@@ -17,7 +17,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   var speech = window.RaumeStudy.shared.speech;
 
-  var getCache = store.getCache, localDateStr = store.localDateStr, isGuestMode = store.isGuestMode;
+  var getCache = store.getCache, localDateStr = store.studyDateStr, isGuestMode = store.isGuestMode;
   var uuid = store.uuid, RATING_NAMES = store.RATING_NAMES, DIRECTION_LABEL = store.DIRECTION_LABEL;
   var studyableCards = sched.studyableCards, buildQueue = sched.buildQueue;
   var readyToStudy = sched.readyToStudy;
@@ -384,8 +384,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   // The words I've missed today, by word.
   function missedWords(now) {
-    var index = getVocabIndex(), start = new Date(now), out = {};
-    start.setHours(0, 0, 0, 0);
+    var index = getVocabIndex(), start = store.studyDayStart(now), out = {};
     (shownEvents() || []).forEach(function (e) {
       if (e.wrong && e.ts >= start.getTime() && index[e.vocabId]) out[index[e.vocabId].wordKey] = true;
     });
@@ -417,7 +416,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     for (var i = 0, n = liveStreak(now); i < n; i++) out[localDateStr(dayAt(new Date(last + "T12:00:00"), -i))] = true;
     return out;
   }
-  function dayAt(now, offset) { var d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
+  function dayAt(now, offset) { var d = store.studyDate(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
   function weekStartDate(now) { var d = dayAt(now, 0); d.setDate(d.getDate() - ((d.getDay() - weekStart() + 7) % 7)); return d; }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
 
@@ -942,7 +941,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // in them. Never a "fewer" line; nothing to say, no card.
   function highlightHtml(now) {
     var news = null, day = 86400000;
-    var start = new Date(now); start.setHours(0, 0, 0, 0);
+    var start = store.studyDayStart(now);
     var weekFrom = start.getTime() - 6 * day, lastFrom = weekFrom - 7 * day;
     var events = shownEvents();
     if (events) {
@@ -1192,7 +1191,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var synced = {};
     try {
       var client = getClient(), user = currentUser();
-      var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 6);
+      var since = store.studyDayStart(); since.setDate(since.getDate() - 6);
       var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
       if (res.error) throw res.error;
       res.data.forEach(function (row) {
@@ -1231,7 +1230,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (state === 2) { v[1]++; if (rating > 1) v[2]++; }
     };
     var client = getClient(), user = currentUser();
-    var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (RECALL_DAYS - 1));
+    var since = store.studyDayStart(); since.setDate(since.getDate() - (RECALL_DAYS - 1));
     var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("card_id, rating, state, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
     if (res.error) throw res.error;
     var synced = {}, recalls = sched.logTestsRecall();
@@ -1506,7 +1505,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // tiles. New cards (state 0) have no schedule yet and aren't counted.
   // Overdue cards fold into "Today" -- that's when they're next asked for.
   function dueForecast(now) {
-    var start = new Date(now); start.setHours(0, 0, 0, 0);
+    var start = store.studyDayStart(now);
     var days = [];
     for (var i = 0; i < 7; i++) {
       var d = new Date(start); d.setDate(d.getDate() + i);
@@ -1515,9 +1514,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var later = 0, total = 0;
     studyableCards().forEach(function (card) {
       if (card.state === 0) return;
-      var due = new Date(card.due);
-      if (isNaN(due.getTime())) return;
-      due.setHours(0, 0, 0, 0);
+      if (isNaN(new Date(card.due).getTime())) return;
+      var due = store.studyDayStart(card.due);
       var diff = Math.round((due.getTime() - start.getTime()) / 86400000);
       if (diff < 7) { days[Math.max(0, diff)].count++; total++; }
       else later++;

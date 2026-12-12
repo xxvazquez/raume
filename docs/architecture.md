@@ -289,6 +289,13 @@ flowchart LR
   (`fsrs_maximum_interval`) and the day's spread (`fsrs_enable_fuzz`), for
   words and in `kana_fsrs` alike. They load, sync, back up and restore as
   saved, and a Settings save leaves them as they are.
+- **The study day runs 4am to 4am** (as Anki's). Every "today" in Practice
+  goes through `store.studyDate` / `studyDateStr` / `studyDayStart` (the
+  time less 4h): the day tracker and new-card allowance, `isReady`'s end of
+  day, holds, the streak, Missed today, the week and 30 days, Recall's window,
+  kana and the puzzle and game days. `store.localDateStr` stays the calendar
+  date, for file names. Dashboard, scheduling, kana and data-ops alias it as
+  `localDateStr`.
 - **One direction of a word a day** (`scheduling.holdSiblings`, as Anki
   buries siblings). `readyToStudy` and `introducible` leave out a word's
   review and new cards once any of its cards is in today's tracker

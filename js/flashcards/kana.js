@@ -30,7 +30,7 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   var getScheduler = sched.getScheduler, previewRatings = sched.previewRatings;
   var applyRating = sched.applyRating, shuffle = sched.shuffle;
-  var RATING_NAMES = store.RATING_NAMES, localDateStr = store.localDateStr, uuid = store.uuid;
+  var RATING_NAMES = store.RATING_NAMES, localDateStr = store.studyDateStr, uuid = store.uuid;
 
   // FSRS knobs live in the kana cache's `fsrs` blob -- tuned in the Settings
   // tab, synced via the kana_fsrs column, independent of the vocab cards'

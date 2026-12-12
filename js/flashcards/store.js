@@ -169,6 +169,19 @@ window.RaumeStudy.flashcards.store = (function () {
   function localDateStr(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
+  // The study day starts at 4am, not midnight, as Anki's does: a session
+  // that runs past midnight still counts as that evening's, so its held
+  // directions, new-card allowance, streak and "today" don't turn over
+  // mid-session. Every "today" in Practice goes through these three.
+  // studyDate: a Date whose calendar day is the study day of `t`.
+  var DAY_START_H = 4;
+  function studyDate(t) {
+    var ms = t == null ? Date.now() : t instanceof Date ? t.getTime() : new Date(t).getTime();
+    return new Date(ms - DAY_START_H * 3600000);
+  }
+  function studyDateStr(t) { return localDateStr(studyDate(t)); }
+  // When the study day holding `t` began (4am, local).
+  function studyDayStart(t) { var d = studyDate(t); d.setHours(DAY_START_H, 0, 0, 0); return d; }
   // A local date ("2026-12-11") as a count of days, to subtract two of them.
   // Never two clock times 24h apart: the day clocks go forward has 23.
   function dayNumber(dateStr) { return Date.parse(dateStr + "T00:00:00Z") / 864e5; }
@@ -538,7 +551,7 @@ window.RaumeStudy.flashcards.store = (function () {
     cardSeconds: cardSeconds, setCardSeconds: setCardSeconds, kanaSeconds: kanaSeconds, setKanaSeconds: setKanaSeconds,
     setStoredMode: setStoredMode,
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
-    uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber,
+    uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber, studyDate: studyDate, studyDateStr: studyDateStr, studyDayStart: studyDayStart,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
     defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,

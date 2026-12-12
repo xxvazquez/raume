@@ -28,6 +28,8 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   "use strict";
 
   var KEY = "raume-puzzle-runs";
+  // Days are study days, 4am to 4am, as the rest of Practice counts them.
+  var studyDate = window.RaumeStudy.flashcards.store.studyDate;
   var MAX = 500;
   var MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences", "crossword", "arroword", "wordsearch"];
   var cache = null;
@@ -155,7 +157,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // ("puzzles" / "games") for one card's share of it.
   function summary(now, kind) {
     var runs = live().filter(function (r) { return !kind || (kind === "games") === isGameMode(r.mode); });
-    var today = new Date(now || Date.now());
+    var today = studyDate(now);
     today.setHours(0, 0, 0, 0);
     var days = [], dayIndex = {};
     for (var i = 6; i >= 0; i--) {
@@ -165,7 +167,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     }
     var ls = { games: 0, right: 0, asked: 0 }, mt = { games: 0, pairs: 0, ms: 0, bestPace: null, misses: 0 }, solved = 0;
     runs.forEach(function (r) {
-      var idx = dayIndex[new Date(r.at).toDateString()];
+      var idx = dayIndex[studyDate(r.at).toDateString()];
       if (idx !== undefined) days[idx].count++;
       if (r.mode === "listening") { ls.games++; ls.right += r.right || 0; ls.asked += r.n; }
       else if (isGameMode(r.mode) && r.mode !== "match") { /* a game, counted in total only */ }
@@ -192,7 +194,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // yesterday -- today isn't over), and the longest ever.
   function streaks(runs, now) {
     var days = {};
-    runs.forEach(function (r) { days[dayKey(new Date(r.at))] = true; });
+    runs.forEach(function (r) { days[dayKey(studyDate(r.at))] = true; });
     var sorted = Object.keys(days).map(function (k) { var p = k.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); })
       .sort(function (a, b) { return a - b; });
     var longest = 0, runLen = 0, prev = null;
@@ -201,7 +203,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
       if (runLen > longest) longest = runLen;
       prev = d;
     });
-    var day = new Date(now || Date.now()); day.setHours(0, 0, 0, 0);
+    var day = studyDate(now); day.setHours(0, 0, 0, 0);
     if (!days[dayKey(day)]) day.setDate(day.getDate() - 1);
     var current = 0;
     while (days[dayKey(day)]) { current++; day.setDate(day.getDate() - 1); }

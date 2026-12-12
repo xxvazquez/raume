@@ -5649,7 +5649,14 @@ async function main() {
     check("a second session the same day offers zero more new cards once the allowance is used",
       fcSched.buildQueue(now).length === 0);
     const tomorrow = new Date(now.getTime() + 86400000);
-    check("the allowance resets on a new calendar day", fcSched.buildQueue(tomorrow).length === 2);
+    check("the allowance resets on a new study day", fcSched.buildQueue(tomorrow).length === 2);
+    check("the study day runs 4am to 4am: 1.30am is still the evening before, a review due that evening waits until 4am", (() => {
+      const at = (d, h, m) => new Date(2026, 11, d, h, m || 0);
+      const card = { state: 2, due: at(13, 21).toISOString() };
+      return fcStore.studyDateStr(at(13, 1, 30)) === "2026-12-12" && fcStore.studyDateStr(at(13, 4)) === "2026-12-13"
+        && fcStore.studyDayStart(at(13, 1, 30)).getTime() === at(12, 4).getTime()
+        && !fcSched.isReady(card, at(13, 1, 30)) && fcSched.isReady(card, at(13, 4, 30)) && fcSched.isReady(card, at(14, 3, 59));
+    })());
     // A new word is introduced Japanese -> English first; its other
     // directions wait until it has been seen once.
     c.day = null;

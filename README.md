@@ -304,6 +304,8 @@ to seven cards, named for what I see and what I answer:
   for three weeks (just the first while English to romaji is off).
 - **One direction of a word a day**: the others wait for tomorrow, unless one is
   two days late.
+- A day runs from 4am to 4am, so a session past midnight still counts as that
+  evening's: for held words, new cards, what's due and the streak.
 - **Study** and **Missed today** follow the same rules for just those words,
   past the day's new-card limit. With nothing due, they give a practice round.
 - A word in two tables has one schedule, and a session asks it once.

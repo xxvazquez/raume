@@ -12,7 +12,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   "use strict";
 
   var store = window.RaumeStudy.flashcards.store;
-  var getCache = store.getCache, localDateStr = store.localDateStr;
+  var getCache = store.getCache, localDateStr = store.studyDateStr;
   var RATING_NAMES = store.RATING_NAMES;
   var vidx = window.RaumeStudy.flashcards.vocabIndex;
 
@@ -535,8 +535,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // counts as due today.
   var LEARN_AHEAD_MS = 20 * 60 * 1000;
   function endOfDay(now) {
-    var d = new Date(now || new Date()); d.setHours(23, 59, 59, 999);
-    return d;
+    var d = store.studyDayStart(now); d.setDate(d.getDate() + 1);
+    return new Date(d.getTime() - 1);
   }
   function isReady(card, now) {
     if (!card || card.state === 0) return false;
@@ -567,8 +567,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return out;
   }
   function overdueDays(card, now) {
-    var start = new Date(now); start.setHours(0, 0, 0, 0);
-    var due = new Date(card.due); due.setHours(0, 0, 0, 0);
+    var start = store.studyDayStart(now), due = store.studyDayStart(card.due);
     return Math.round((start - due) / 86400000);
   }
   function holdSiblings(ready, now, index) {
