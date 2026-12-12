@@ -1,8 +1,10 @@
 // Every finished game (Match, Listening, Word chain, Sentences, and the
-// retired Pictures, Kana tiles, Odd one out and Speed sort) and every
-// crossword, arroword and word search solved -- for the Dashboard's Puzzles
-// and Games cards (counts, day streaks, games per day) and the Stats
-// screen. Practice only -- nothing here touches FSRS. One record per game:
+// retired Pictures, Kana tiles, Odd one out and Speed sort), every
+// crossword, arroword and word search solved and every Quiz round -- for
+// the Dashboard's Puzzles and Games cards (counts, day streaks, games per
+// day) and the Stats screens. A Quiz round ("quiz": n questions, right on
+// their first try, missed words) counts only in Quiz stats, never in a
+// puzzle or game number. Practice only -- nothing here touches FSRS. One record per game:
 //   { id, at: ISO time, mode: "match" | "listening" | "pictures" | "kanatiles" | "oddone" | "speedsort" | "wordchain" | "sentences" |
 //     "crossword" | "arroword" | "wordsearch", n: pairs / questions / words, ms: time
 //     taken, miss: wrong pairs (Match), right: correct answers (Listening),
@@ -31,7 +33,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // Days are study days, 4am to 4am, as the rest of Practice counts them.
   var studyDate = window.RaumeStudy.flashcards.store.studyDate;
   var MAX = 500;
-  var MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences", "crossword", "arroword", "wordsearch"];
+  var MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences", "crossword", "arroword", "wordsearch", "quiz"];
   var cache = null;
   var listeners = [];
   var remotePush = null;
@@ -99,6 +101,14 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     });
   }
 
+  // When a style's stats were last reset ("" never) -- Quiz's Earlier
+  // answers start after it too.
+  function resetAt(mode) {
+    var at = "";
+    load().forEach(function (r) { if (r.reset && styleOf(r.mode) === mode && r.at > at) at = r.at; });
+    return at;
+  }
+
   function newId() {
     return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   }
@@ -156,7 +166,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // The Dashboard's numbers, off the whole local log -- or `kind`
   // ("puzzles" / "games") for one card's share of it.
   function summary(now, kind) {
-    var runs = live().filter(function (r) { return !kind || (kind === "games") === isGameMode(r.mode); });
+    var runs = live().filter(function (r) { return r.mode !== "quiz" && (!kind || (kind === "games") === isGameMode(r.mode)); });
     var today = studyDate(now);
     today.setHours(0, 0, 0, 0);
     var days = [], dayIndex = {};
@@ -187,7 +197,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // --- Stats (js/flashcards/puzzle-stats.js) ---
   var GAME_MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences"];
   // Games scored right / asked (the rest are timed).
-  function isScored(mode) { return mode === "listening" || mode === "pictures" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences"; }
+  function isScored(mode) { return mode === "listening" || mode === "pictures" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences" || mode === "quiz"; }
   function isGameMode(mode) { return GAME_MODES.indexOf(mode) !== -1; }
   function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   // Days in a row with at least one game: the run ending today (or
@@ -284,12 +294,14 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     }).filter(Boolean).sort(function (a, b) { return a.best.at < b.best.at ? 1 : -1; });
     return st;
   }
-  // The words that trip me up most, across every puzzle and game: each
-  // vocab id and how many games it was missed in -- twice or more unless
-  // `min` says otherwise (Practise these tops up with words missed once).
-  function trickyWords(limit, min) {
+  // The words that trip me up most, across every puzzle and game -- or,
+  // `mode` "quiz", across Quiz rounds: each vocab id and how many games
+  // it was missed in -- twice or more unless `min` says otherwise
+  // (Practise these tops up with words missed once).
+  function trickyWords(limit, min, mode) {
     var counts = {}, last = {};
     live().forEach(function (r) {
+      if ((r.mode === "quiz") !== (mode === "quiz")) return;
       (r.missed || []).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; last[id] = r.at; });
     });
     return Object.keys(counts).filter(function (id) { return counts[id] >= (min || 2); })
@@ -302,7 +314,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   function setRemotePush(fn) { remotePush = fn; }
 
   return {
-    record: record, all: all, live: live, reset: reset, summary: summary,
+    record: record, all: all, live: live, reset: reset, resetAt: resetAt, summary: summary,
     styleStats: styleStats, styleOf: styleOf, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, sanitize: function (arr) { return capped(clean(arr)); },
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY, MAX: MAX

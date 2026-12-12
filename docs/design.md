@@ -2398,9 +2398,13 @@ Words from, Card types › pushing Settings' switches, Words and Questions as
 plain values, then Start). Its round is the review card with **Next** (the
 primary button, centred 16px under the verdict) in place of the ratings, and
 under the card its own list, Earlier answers: a row per card type, the
-wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. A white
-button in one row with the primary takes its height, type and inset
-(`--word-h` / `--word-fs` / `--word-pad`): the two differ only in fill. Settings and Help
+wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. **Stats**
+beside Start opens Quiz stats, the games' Stats screen with no style to
+pick: right · answered · rounds, Overview, By card type (the same rows as
+Earlier answers, % right), the rounds' trend, Best rounds, Tricky words with
+Quiz these, Reset. A white button in one row with the primary takes its
+height, type and inset (`--word-h` / `--word-fs` / `--word-pad`): the two
+differ only in fill. Settings and Help
 are white buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control (Help is raume's

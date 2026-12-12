@@ -660,7 +660,11 @@ signed in, each game is pushed best-effort as its own `stat_records` row
 and merged back on sign-in by id), `raume-quiz-answers` — every Quiz answer
 ([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of
 `{ id, at, v, d, r }` (vocab id, card type, 1 right / 0 wrong), saved as it's
-checked; it feeds Earlier answers and never touches a card or FSRS. Signed in,
+checked; it feeds Earlier answers and By card type and never touches a card or
+FSRS (answers before Quiz's latest reset marker in `raume-puzzle-runs` don't
+count). Each round is also a `raume-puzzle-runs` record, mode `quiz` (`n`
+first tries, `right`, `missed`, `setup` = source|lessons|card types), for
+Quiz stats; it never counts in a puzzle or game number or their Tricky words. Signed in,
 each answer is a `stat_records` row (`quiz`), merged back by id; a guest
 backup carries it, `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
 `raume-kanji-known` — kanji *and words* marked Known

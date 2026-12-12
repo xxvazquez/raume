@@ -1,4 +1,4 @@
-// Flashcards -- the Stats screen for Puzzles and Games
+// Flashcards -- the Stats screen for Puzzles, Games and Quiz
 // (RaumeStudy.flashcards.puzzleStats).
 //
 // A pushed screen, like Settings and Help: "Puzzle stats" (crossword --
@@ -6,8 +6,9 @@
 // control to pick the style, then iOS Settings groups off puzzle-runs.js --
 // Overview, the trend over the last 30 games, personal bests per setup
 // (tap one for its history), the words I miss most across every puzzle
-// and game (with Practise these), and Reset. Practice only: nothing here
-// touches FSRS.
+// and game (with Practise these), and Reset. "Quiz stats" is the same
+// screen for Quiz rounds, with no style to pick and By card type (quiz.js)
+// after Overview. Practice only: nothing here touches FSRS.
 window.RaumeStudy = window.RaumeStudy || {};
 window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 window.RaumeStudy.flashcards.puzzleStats = (function () {
@@ -17,7 +18,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   var MODES = {
     puzzles: [["crossword", "Crossword"], ["wordsearch", "Word search"]],
-    games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]]
+    games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]],
+    quiz: [["quiz", "Quiz"]]
   };
   // A game that's gone from Games (Odd one out, Pictures with the
   // drawings, Kana tiles, Speed sort; all 2026-12) keeps its stats: it
@@ -35,10 +37,13 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
 
   function runs() { return S.puzzleRuns; }
   function modeName(mode) {
-    var hit = MODES.puzzles.concat(MODES.games).filter(function (m) { return m[0] === mode; })[0];
+    var hit = MODES.puzzles.concat(MODES.games, MODES.quiz).filter(function (m) { return m[0] === mode; })[0];
     return hit ? hit[1] : mode;
   }
-  function title() { return view.kind === "games" ? "Game stats" : "Puzzle stats"; }
+  function title() { return view.kind === "games" ? "Game stats" : view.kind === "quiz" ? "Quiz stats" : "Puzzle stats"; }
+  function isQuiz() { return view.kind === "quiz"; }
+  // What one of them is called: a game, a puzzle or a round.
+  function unit(n) { return (isQuiz() ? "round" : view.kind === "games" ? "game" : "puzzle") + (n === 1 ? "" : "s"); }
 
   // Opens on a style: the one asked for, else the one I played last.
   function open(kind, mode) {
@@ -77,16 +82,32 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   function dateText(at) { return new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
   // "flashcards|romaji|15" -> { title: "Flashcards", detail: "Romaji ·
   // 15 words" } -- a list row's title and its grey second line.
+  function tableTitles(ids) {
+    return (window.RaumeStudy.data.vocabularyTables || [])
+      .filter(function (t) { return ids.indexOf(String(t.id)) !== -1; }).map(function (t) { return t.title; });
+  }
+  // A Quiz round's "tables:3,7|7:1.2.3|jp-en,en-ro" (crosswords.js
+  // quizSetupKey) -> "My class · lessons 1–3" over "2 card types", as Words
+  // from names the pick.
+  function quizSetupParts(key) {
+    var parts = String(key).split("|"), src = parts[0], dirs = (parts[2] || "").split(",").filter(Boolean).length, name;
+    if (src.indexOf("tables:") === 0) {
+      var ids = src.slice(7).split(","), titles = tableTitles(ids);
+      var ls = (parts[1] || "").split(";").filter(Boolean).map(function (x) { return x.split(":"); });
+      name = titles.length === 1 && ls.length === 1 ? titles[0] + " · " + S.crosswords.lessonsText(ls[0][1].split("."))
+        : titles.length && titles.length <= 2 ? titles.join(", ") : ids.length + " tables";
+    } else name = src === "tricky" ? "Tricky words" : "Flashcards";
+    return { title: name, detail: dirs + (dirs === 1 ? " card type" : " card types") };
+  }
   function setupParts(key) {
+    if (isQuiz()) return quizSetupParts(key);
     var parts = String(key).split("|"), src = parts[0];
     // Sentences: the exercise leads ("Particles", or Build for the keys from
     // before there was a choice).
     var name = src === "flashcards" ? "Flashcards" : src === "tricky" ? "Tricky words"
       : src === "sentences" ? (parts[3] === "particles" ? "Particles" : parts[3] === "verbform" ? "Verb form" : parts[3] === "meaning" ? "Meaning" : "Build") : "";
     if (!name && src.indexOf("tables:") === 0) {
-      var ids = src.slice(7).split(",");
-      var titles = (window.RaumeStudy.data.vocabularyTables || [])
-        .filter(function (t) { return ids.indexOf(String(t.id)) !== -1; }).map(function (t) { return t.title; });
+      var ids = src.slice(7).split(","), titles = tableTitles(ids);
       name = titles.length && titles.length <= 2 ? titles.join(", ") : ids.length + " tables";
     }
     return { title: name || src, detail: (parts[3] === "arrows" ? "Arrows · " : "") + (SCRIPTS[parts[1]] || parts[1]) + " · " + parts[2] + (src === "sentences" ? " sentences" : " words") };
@@ -108,11 +129,18 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     var lead = scored(mode) ? [pct(st.right / (st.words || 1)), "accuracy"]
       : [st.best.toFixed(1) + "s", mode === "match" ? "best per pair" : "best per word"];
     function cell(v, l) { return '<div class="fc-st-fig"><span class="fc-st-fig-val">' + esc(v) + '</span><span class="fc-st-fig-lbl">' + esc(l) + "</span></div>"; }
+    // Quiz: how much was right, of how many questions, over how many rounds.
+    if (isQuiz()) return '<div class="help-card fc-st-hero">' + cell(pct(st.right / (st.words || 1)), "right") +
+      cell(String(st.words), "answered") + cell(String(st.played), unit(st.played)) + "</div>";
     return '<div class="help-card fc-st-hero">' + cell(lead[0], lead[1]) +
       cell(String(st.played), runs().isGameMode(mode) ? "played" : "solved") +
       cell(String(st.streak.current), st.streak.current === 1 ? "day streak" : "days streak") + "</div>";
   }
   function overviewHtml(st) {
+    if (isQuiz()) {
+      return group("Overview", row("Time spent", duration(st.totalMs)) + row("Words asked", String(S.quiz.wordsAsked()))) +
+        group("By card type", S.quiz.statsByType());
+    }
     var mode = st.mode, rows = row("Time played", duration(st.totalMs)) +
       row("Longest streak", days(st.streak.longest));
     if (mode === "match") {
@@ -133,7 +161,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   // Better is always up: less time per pair / word, or more of them right.
   function trendHtml(st) {
     var pts = st.trend, mode = st.mode;
-    if (pts.length < 2) return group("Last 30 games", '<p class="fc-st-note">Play one more to see a trend.</p>');
+    if (pts.length < 2) return group("Last 30 " + unit(2), '<p class="fc-st-note">Play one more to see a trend.</p>');
     var vals = pts.map(function (p) { return p.value; });
     var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals), span = hi - lo || 1;
     var W = 300, H = 88, pad = 8, step = (W - pad * 2) / (pts.length - 1);
@@ -148,7 +176,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     }).join("");
     var end = xy[xy.length - 1];
     var svg = '<svg class="fc-st-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' +
-      esc((up ? "Accuracy" : mode === "match" ? "Seconds per pair" : "Seconds per word") + " over my last " + pts.length + " games") + '">' +
+      esc((up ? "Accuracy" : mode === "match" ? "Seconds per pair" : "Seconds per word") + " over my last " + pts.length + " " + unit(pts.length)) + '">' +
       '<line class="fc-st-base" x1="0" y1="' + (H - 0.5) + '" x2="' + W + '" y2="' + (H - 0.5) + '"/>' +
       '<polyline points="' + xy.map(function (q) { return q.join(","); }).join(" ") + '"/>' +
       // The newest game's dot: a zero-length round-capped line, so it
@@ -156,9 +184,9 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
       '<line class="fc-st-end-ring" x1="' + end[0] + '" y1="' + end[1] + '" x2="' + end[0] + '" y2="' + end[1] + '"/>' +
       '<line class="fc-st-end" x1="' + end[0] + '" y1="' + end[1] + '" x2="' + end[0] + '" y2="' + end[1] + '"/>' + dots + "</svg>";
     var change = st.change === null ? "" : '<p class="fc-st-change">' + (up
-      ? Math.round(st.change * 100) + " points more accurate than my first 10 games"
-      : Math.round(st.change * 100) + "% faster than my first 10 games") + "</p>";
-    return group("Last " + pts.length + " games",
+      ? Math.round(st.change * 100) + " points more accurate than my first 10 " + unit(10)
+      : Math.round(st.change * 100) + "% faster than my first 10 " + unit(10)) + "</p>";
+    return group("Last " + pts.length + " " + unit(pts.length),
       '<div class="fc-st-trend">' + svg +
       // Tap a point (there's no hover on a phone) and its date and value
       // replace the best here, as Health shows a selected bar.
@@ -167,7 +195,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   }
   function bestsHtml(st) {
     if (!st.bests.length) return "";
-    return group("Personal bests", st.bests.map(function (b, i) {
+    return group(isQuiz() ? "Best rounds" : "Personal bests", st.bests.map(function (b, i) {
       var isOpen = view.open === b.setup;
       var hist = isOpen ? '<ul class="fc-st-history" id="fcStHist' + i + '">' + b.runs.slice(0, 10).map(function (r) {
         return '<li><span>' + esc(dateText(r.at)) + (r.ended ? " · ended early" : "") + "</span><span>" + esc(runValue(r)) + "</span></li>";
@@ -177,7 +205,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
         // iOS subtitle cell: the source as a one-line title, the script,
         // word count and games on the grey line under it.
         '<span class="set-label"><span class="fc-st-best-title">' + esc(setupParts(b.setup).title) + "</span>" +
-        '<span class="fc-st-count">' + esc(setupParts(b.setup).detail) + " · " + b.runs.length + (b.runs.length === 1 ? " game" : " games") + "</span></span>" +
+        '<span class="fc-st-count">' + esc(setupParts(b.setup).detail) + " · " + b.runs.length + " " + unit(b.runs.length) + "</span></span>" +
         '<span class="set-value">' + esc(runValue(b.best)) + CHEVRON + "</span></button>" + hist;
     }).join(""), "fc-st-bests");
   }
@@ -189,22 +217,25 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   }
   function practiseIds() {
     var index = S.vocabIndex.getVocabIndex(), want = view.mode === "sentences";
+    if (isQuiz()) return runs().trickyWords(Infinity, 1, "quiz").filter(function (t) { return index[t.id]; }).slice(0, PRACTISE_WORDS).map(function (t) { return t.id; });
     return runs().trickyWords(Infinity, 1).filter(function (t) { return index[t.id] && isSentence(t.id) === want; })
       .slice(0, PRACTISE_WORDS).map(function (t) { return t.id; });
   }
   function trickyHtml() {
     var index = S.vocabIndex.getVocabIndex();
-    var list = runs().trickyWords(12).filter(function (t) { return index[t.id]; });
+    var list = runs().trickyWords(12, 2, isQuiz() ? "quiz" : null).filter(function (t) { return index[t.id]; });
     var practise = practiseIds();
     if (!list.length) {
-      return group("Tricky words", '<p class="fc-st-note">Words I miss in two or more games collect here — across every puzzle and game.</p>');
+      return group("Tricky words", '<p class="fc-st-note">' + (isQuiz() ? "Words I miss in two or more rounds collect here."
+        : "Words I miss in two or more games collect here — across every puzzle and game.") + "</p>");
     }
     var rows = list.map(function (t) {
       return '<div class="set-row fc-word-line">' + S.vocabIndex.wordLineHtml(index[t.id], t.count) + "</div>";
     }).join("");
     // The action is the card's last row, tint text -- iOS Settings' way.
     return group("Tricky words", rows +
-      (practise.length >= 6 && !RETIRED[view.mode]
+      (isQuiz() ? '<button type="button" class="set-row set-action" id="fcStPractise">Quiz these</button>' : "") +
+      (!isQuiz() && practise.length >= 6 && !RETIRED[view.mode]
         ? '<button type="button" class="set-row set-action" id="fcStPractise">Practise these in ' + esc(modeName(view.mode)) + "</button>"
         : ""));
   }
@@ -217,15 +248,16 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     panel.dataset.tile = S.crosswords.modeHue(view.mode);
     panel.innerHTML =
       // Which style: a title menu, as the game screens have it -- five game
-      // names were past what a phone's segmented control can hold.
-      '<label class="fc-xw-title fc-st-modes"><span class="fc-xw-title-text">' + esc(modeName(view.mode)) + "</span>" + TITLE_CHEVRON +
+      // names were past what a phone's segmented control can hold. Quiz
+      // has the one.
+      (isQuiz() ? "" : '<label class="fc-xw-title fc-st-modes"><span class="fc-xw-title-text">' + esc(modeName(view.mode)) + "</span>" + TITLE_CHEVRON +
       '<select class="fc-xw-pick-select" id="fcStMode" aria-label="' + (view.kind === "games" ? "Game" : "Puzzle") + '">' +
       modesOf(view.kind).map(function (m) {
         return '<option value="' + m[0] + '"' + (m[0] === view.mode ? " selected" : "") + ">" + esc(m[1]) + "</option>";
-      }).join("") + "</select></label>" +
+      }).join("") + "</select></label>") +
       (st.played
         ? heroHtml(st) + overviewHtml(st) + trendHtml(st) + bestsHtml(st)
-        : '<div class="help-card set-card"><p class="fc-st-note">No ' + esc(modeName(view.mode)) + (view.kind === "games" ? " games" : " puzzles solved") + " yet.</p></div>") +
+        : '<div class="help-card set-card"><p class="fc-st-note">No ' + esc(modeName(view.mode)) + (isQuiz() ? " rounds" : view.kind === "games" ? " games" : " puzzles solved") + " yet.</p></div>") +
       trickyHtml() +
       // Nothing played, nothing to reset.
       (st.played
@@ -233,7 +265,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
           esc(modeName(view.mode)) + " stats</button></div>"
         : "");
 
-    document.getElementById("fcStMode").addEventListener("change", function () {
+    var pickMode = document.getElementById("fcStMode");
+    if (pickMode) pickMode.addEventListener("change", function () {
       view.mode = this.value; view.open = null; render(panel);
     });
     panel.querySelectorAll(".fc-st-best").forEach(function (b) {
@@ -246,6 +279,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     var practise = document.getElementById("fcStPractise");
     if (practise) practise.addEventListener("click", function () {
       var ids = practiseIds();
+      if (isQuiz()) { S.crosswords.quizWords(ids); return; }
       S.crosswords.playWords(view.kind, view.mode, ids);
       S.setActiveTab(view.kind === "games" ? "games" : "crosswords");
       S.render({ top: true });
@@ -254,7 +288,8 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     if (reset) reset.addEventListener("click", function () {
       var name = modeName(view.mode), mode = view.mode;
       window.RaumeStudy.shared.confirmSheet({
-        message: "Every " + name + " game so far is cleared from my stats and bests, on every device. This can’t be undone.",
+        message: isQuiz() ? "Every Quiz round so far is cleared from my stats, bests and Earlier answers, on every device. This can’t be undone."
+          : "Every " + name + " game so far is cleared from my stats and bests, on every device. This can’t be undone.",
         confirm: "Reset Stats",
         onConfirm: function () {
           runs().reset(mode);

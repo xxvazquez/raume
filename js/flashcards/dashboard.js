@@ -796,7 +796,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // ended early doesn't count. null = can't be judged here (hidden).
   function awardValues(now, stats, ever) {
     var pr = fc.puzzleRuns, kana = fc.kana && fc.kana.scriptProgress ? fc.kana : null, kj = kanjiCounts();
-    var runs = pr ? pr.all().filter(function (r) { return !r.reset && !r.ended; }) : [];
+    var runs = pr ? pr.all().filter(function (r) { return !r.reset && !r.ended && r.mode !== "quiz"; }) : [];
     var games = runs.filter(function (r) { return pr.isGameMode(r.mode); }), written = kanjiWritten();
     var hira = kana ? kana.scriptProgress("hiragana") : null, kata = kana ? kana.scriptProgress("katakana") : null;
     return {
@@ -1578,7 +1578,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Practice › Quiz's Start (crosswords.js): every question once, shuffled,
   // each a card-shaped { id, vocabId, direction, active } of its own for
   // this round only -- never a flashcard, so nothing is scheduled.
-  function startQuiz(questions) {
+  // `setup` (crosswords.js quizSetupKey): what was picked, so a round's
+  // best is only ever measured against rounds of the same pick.
+  function startQuiz(questions, setup) {
     var cards = {}, ids = [];
     (questions || []).forEach(function (q) {
       var id = "quiz:" + q.vocabId + ":" + q.direction;
@@ -1592,7 +1594,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       ids[i] = ids[j]; ids[j] = t;
     }
     window.RaumeStudy.flashcards.setActiveTab("dashboard");
-    session = newSession(ids, { cards: cards, retried: {} });
+    session = newSession(ids, { cards: cards, retried: {}, setup: setup || "", asked: 0, right: 0, missed: [], logged: false });
     rerender();
     return true;
   }
@@ -1613,6 +1615,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!session) return;
     if (session.quiz && session.checked) tallyQuiz(true);
     if (!session.reviewedCount) { leaveSession(); return; }
+    if (session.quiz) logQuizRound(true);
     session.done = true;
     rerender();
   }
@@ -2299,7 +2302,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function quizNext() {
     if (!session || !session.quiz || !session.checked) return;
     tallyQuiz(false);
-    if (session.index + 1 >= session.queue.length) recordStudyActivity(new Date());
+    if (session.index + 1 >= session.queue.length) logQuizRound(false);
     nextCard();
   }
   // The checked question into the round's counts and words -- on Next, or
@@ -2310,10 +2313,25 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.seen[id] = true;
     session.reviewedCount++;
     if (session.correct === true) session.correctCount++;
-    else if (!leaving && !session.quiz.retried[id]) { session.quiz.retried[id] = true; session.queue.push(id); }
+    // A round's score is its first tries; a miss's second go is practice.
+    if (!session.quiz.retried[id] || session.queue.indexOf(id) === session.index) {
+      session.quiz.asked++;
+      if (session.correct === true) session.quiz.right++;
+    }
+    if (session.correct !== true && session.quiz.missed.indexOf(card.vocabId) === -1) session.quiz.missed.push(card.vocabId);
+    if (session.correct !== true && !leaving && !session.quiz.retried[id]) { session.quiz.retried[id] = true; session.queue.push(id); }
     if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
     if (session.correct !== true) session.missed[card.vocabId] = true;
     session.checked = false;
+  }
+  // The round into the games' log (puzzle-runs.js, mode "quiz") once: its
+  // first-try score, time and missed words, for Quiz stats. A finished
+  // round is a study day there; one ended early isn't.
+  function logQuizRound(ended) {
+    var q = session.quiz;
+    if (q.logged || !q.asked || !fc.puzzleRuns) return;
+    q.logged = true;
+    fc.puzzleRuns.record({ mode: "quiz", n: q.asked, right: q.right, ms: Date.now() - session.startedAt, setup: q.setup, missed: q.missed, ended: ended });
   }
   function nextCard() {
     speech.dropPending();

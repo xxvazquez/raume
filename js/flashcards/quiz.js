@@ -94,28 +94,51 @@ window.RaumeStudy.flashcards.quiz = (function () {
   // just given isn't counted -- the verdict already shows it. Empty when
   // the word has none.
   var SHOWN = 10;
-  function earlierHtml(vocabId, skipId) {
+  // The answers that count: those since Quiz stats were last reset
+  // (puzzle-runs.js keeps the marker), `vocabId` narrowing to one word.
+  function counted(vocabId, skipId) {
+    var runs = fc.puzzleRuns, since = runs ? runs.resetAt("quiz") : "";
+    return load().filter(function (a) {
+      return a.at > since && a.id !== skipId && (vocabId == null || a.v === String(vocabId));
+    });
+  }
+  // A row per card type, in Settings' order: its name, the last tries as
+  // the wrap-up's segments and `value(right, tries)` -- one row for
+  // Earlier answers and Quiz stats' By card type alike.
+  function typeRowsHtml(answers, value) {
     var per = {}, order = [];
-    load().forEach(function (a) {
-      if (a.v !== String(vocabId) || a.id === skipId) return;
+    answers.forEach(function (a) {
       if (!per[a.d]) { per[a.d] = []; order.push(a.d); }
       per[a.d].push(a.r);
     });
-    if (!order.length) return "";
     order.sort(function (a, b) { return store.DIRECTIONS.indexOf(a) - store.DIRECTIONS.indexOf(b); });
-    return '<h3 class="list-head">Earlier answers</h3><div class="list">' + order.map(function (d) {
-      var tries = per[d], right = tries.filter(Boolean).length, last = tries.slice(-SHOWN);
+    return order.map(function (d) {
+      var tries = per[d], right = tries.filter(Boolean).length, last = tries.slice(-SHOWN), v = value(right, tries.length);
       return '<div class="list-row fc-quiz-row"><span class="fc-quiz-type">' + esc(store.DIRECTION_LABEL[d]) + "</span>" +
         '<span class="fc-done-bar fc-quiz-bar" aria-hidden="true">' + last.map(function (r) {
           return '<i class="fc-done-seg-' + (r ? "right" : "missed") + '"></i>';
         }).join("") + "</span>" +
-        '<span class="list-value fc-quiz-count" aria-label="' + right + " of " + tries.length + ' right">' + right + " of " + tries.length + "</span></div>";
-    }).join("") + "</div>";
+        '<span class="list-value fc-quiz-count" aria-label="' + right + " of " + tries.length + ' right">' + v + "</span></div>";
+    }).join("");
+  }
+  function earlierHtml(vocabId, skipId) {
+    var rows = typeRowsHtml(counted(vocabId, skipId), function (right, n) { return right + " of " + n; });
+    return rows ? '<h3 class="list-head">Earlier answers</h3><div class="list">' + rows + "</div>" : "";
+  }
+  // Quiz stats: By card type's rows (% right) and how many words were asked.
+  function statsByType() {
+    return typeRowsHtml(counted(), function (right, n) { return Math.round(right / n * 100) + "%"; });
+  }
+  function wordsAsked() {
+    var seen = {};
+    counted().forEach(function (a) { seen[a.v] = true; });
+    return Object.keys(seen).length;
   }
 
   return {
     record: record, all: all, applyRemote: applyRemote, setRemotePush: setRemotePush, sanitize: clean,
     enabledDirections: enabledDirections, questionsFor: questionsFor, earlierHtml: earlierHtml,
+    statsByType: statsByType, wordsAsked: wordsAsked,
     STORAGE_KEY: KEY
   };
 })();

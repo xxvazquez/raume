@@ -3401,7 +3401,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // retired with the drawings; its logged games keep their Stats hue
     pictures: ["teal", '<rect x="2.5" y="3.5" width="13" height="11" rx="2"/><circle cx="6.5" cy="7.3" r="1.3"/><path d="m2.5 13 4-3.8 3 2.8 2.2-2 3.8 3.5"/>'],
     wordchain: ["slate", '<path d="M7.3 10.7l3.4-3.4"/><path d="M8.6 5.4l1.3-1.3a2.9 2.9 0 0 1 4.1 4.1l-1.3 1.3M9.4 12.6l-1.3 1.3a2.9 2.9 0 0 1-4.1-4.1l1.3-1.3"/>'],
-    sentences: ["blue", '<path d="M4 3.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5l-3.5 2.5v-2.5H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/><path d="M5.5 7h7M5.5 9.5h4.5"/>']
+    sentences: ["blue", '<path d="M4 3.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5l-3.5 2.5v-2.5H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/><path d="M5.5 7h7M5.5 9.5h4.5"/>'],
+    // Quiz has no setup tile; its Stats wear this hue.
+    quiz: ["green", ""]
   };
   function modeTile(mode) {
     var t = MODE_TILES[mode];
@@ -3553,6 +3555,22 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return window.RaumeStudy.flashcards.quiz.questionsFor(entries);
   }
   var QUIZ_CHEVRON = window.RaumeStudy.shared.chevron("right", "set-chev");
+  // What a round was asked from, for its best (puzzle-stats.js reads it
+  // back): "flashcards" or "tables:ids", the ticked lessons ("id:1.2;…"),
+  // and the card types on.
+  function quizSetupKey(source, tables, lessons) {
+    var ids = (tables || []).map(String).sort(function (a, b) { return a - b; });
+    var ls = ids.filter(function (id) { return lessons && lessons[id] && lessons[id].length; })
+      .map(function (id) { return id + ":" + lessons[id].slice().sort(function (a, b) { return a - b; }).join("."); }).join(";");
+    return (source === "table" && ids.length ? "tables:" + ids.join(",") : source === "tricky" ? "tricky" : "flashcards") + "|" + ls + "|" +
+      window.RaumeStudy.flashcards.quiz.enabledDirections().join(",");
+  }
+  // Quiz stats' Quiz these: a round of just these words.
+  function quizWords(ids) {
+    var index = vocabIndex();
+    var pick = window.RaumeStudy.flashcards.quiz.questionsFor(ids.map(function (id) { return index[id]; }).filter(Boolean));
+    return window.RaumeStudy.flashcards.dashboard.startQuiz(pick.questions, quizSetupKey("tricky"));
+  }
   function quizSetupHtml(pick) {
     var on = window.RaumeStudy.flashcards.quiz.enabledDirections().length;
     var none = !pick.questions.length;
@@ -3568,7 +3586,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<div class="set-row"><span class="set-label">Questions</span><span class="set-value">' + pick.questions.length + "</span></div>" +
       "</div>" + tablesSheetHtml() + "</div>" +
       (none ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
-      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcQuizStart"' + (none ? " disabled" : "") + ">Start</button></div>" +
+      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcQuizStart"' + (none ? " disabled" : "") + ">Start</button>" +
+      '<button type="button" class="done-btn fc-plain" id="fcQuizStats">Stats</button></div>' +
       "</div></div>";
   }
   function renderQuizSetup(panel) {
@@ -3580,7 +3599,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       S.render();
     });
     document.getElementById("fcQuizStart").addEventListener("click", function () {
-      window.RaumeStudy.flashcards.dashboard.startQuiz(pick.questions);
+      window.RaumeStudy.flashcards.dashboard.startQuiz(pick.questions, quizSetupKey(state.source, state.tables, state.lessons));
+    });
+    document.getElementById("fcQuizStats").addEventListener("click", function () {
+      window.RaumeStudy.flashcards.puzzleStats.open("quiz", "quiz");
     });
   }
   function backToSetup() {
@@ -4850,6 +4872,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     renderCrosswords: renderCrosswords,
     renderGames: renderGames,
     renderQuiz: renderQuiz,
+    quizWords: quizWords,
+    lessonsText: lessonsText,
     // each style's hue, for its Stats (puzzle-stats.js)
     modeHue: function (mode) { return MODE_TILES[mode] ? MODE_TILES[mode][0] : ""; },
     // pure hooks for scripts/smoke-test.js

@@ -8082,6 +8082,7 @@ async function main() {
     check("a checked answer shows Next, no ratings, and is saved at once", !!document.querySelector(".fc-quiz-next") && !document.querySelector(".fc-rating-btn")
       && qz.all().length === before + 1 && qz.all()[qz.all().length - 1].r === 0);
     const firstCard = ses.quiz.cards[ses.queue[0]];
+    const q0Word = () => firstCard.vocabId;
     const earlier = qz.earlierHtml(firstCard.vocabId, qz.all()[qz.all().length - 1].id);
     qz.record(firstCard.vocabId, firstCard.direction, true);
     const withPast = qz.earlierHtml(firstCard.vocabId, "none");
@@ -8096,6 +8097,47 @@ async function main() {
     check("leaving early shows the wrap-up, which Done closes back to Quiz", !!done && /0 \/ 1/.test(done.textContent.replace(/\s+/g, " ")));
     [...done.querySelectorAll("button")].find(b => b.textContent.trim() === "Done").click();
     check("...the Quiz setup again", F.getActiveTab() === "quiz" && !F.dashboard.getSession() && !!document.getElementById("fcQuizStart"));
+    const lastRun = () => F.puzzleRuns.live("quiz").slice(-1)[0];
+    check("a round left early is logged as ended, its first try scored", !!lastRun() && lastRun().ended === true && lastRun().n === 1 && lastRun().right === 0);
+    {
+      // A whole round of one question, missed then right: scored on its
+      // first try, its word missed, a study day -- and never a game's number.
+      const gamesBefore = F.puzzleRuns.summary(new Date()).total, trickyBefore = JSON.stringify(F.puzzleRuns.trickyWords(50, 1));
+      const q = xwh.quizPick().questions[0];
+      F.dashboard.startQuiz([q], "tables:3||jp-en");
+      const answer = v => {
+        document.getElementById("fcAnswerInput").value = v;
+        document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      };
+      answer("definitely-not-right");
+      const e = F.vocabIndex.getVocabIndex()[q.vocabId];
+      answer(q.direction === "jp-en" ? e.englishFull.split(",")[0].replace(/\(.*?\)/g, "").trim() : e.romaji);
+      const r = lastRun();
+      check("a finished round is logged once: first tries, the missed word, its setup", !!document.querySelector(".fc-session-done") && !r.ended && r.n === 1 && r.right === 0
+        && r.setup === "tables:3||jp-en" && r.missed.join() === String(q.vocabId) && F.puzzleRuns.live("quiz").length === 2, JSON.stringify(r));
+      check("...and stays out of the puzzles' and games' numbers and Tricky words", F.puzzleRuns.summary(new Date()).total === gamesBefore
+        && JSON.stringify(F.puzzleRuns.trickyWords(50, 1)) === trickyBefore && F.puzzleRuns.trickyWords(50, 1, "quiz").some(t => t.id === String(q.vocabId)));
+      [...document.querySelectorAll(".fc-session-done button")].find(b => b.textContent.trim() === "Done").click();
+    }
+    {
+      // Stats beside Start: Quiz stats, the games' screen without a style
+      // to pick, By card type after Overview.
+      const stats = document.getElementById("fcQuizStats");
+      check("the Quiz setup has Stats beside Start, the games' white button", !!stats && stats.classList.contains("done-btn") && stats.previousElementSibling.id === "fcQuizStart");
+      stats.click();
+      const panel = document.getElementById("fcPanelStats"), heads = [...panel.querySelectorAll(".help-head")].map(h => h.textContent).join("|");
+      check("Quiz stats: right, answered and rounds, then Overview, By card type, the rounds' trend, Best rounds, Tricky words and Reset",
+        document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Quiz stats" && !panel.querySelector("#fcStMode")
+        && [...panel.querySelectorAll(".fc-st-fig-lbl")].map(l => l.textContent).join() === "right,answered,rounds"
+        && /^Overview\|By card type\|Last 2 rounds\|Best rounds\|Tricky words$/.test(heads) && panel.querySelectorAll(".fc-quiz-row").length > 0
+        && /Reset Quiz stats/.test(panel.textContent) && panel.querySelectorAll("[style]").length === 0, heads);
+      document.getElementById("fcStReset").click();
+      document.getElementById("iosConfirmGo").click();
+      check("Reset Quiz stats starts Quiz's numbers and Earlier answers afresh", !F.puzzleRuns.live("quiz").length && F.quiz.earlierHtml(q0Word(), "x") === ""
+        && /No Quiz rounds yet/.test(document.getElementById("fcPanelStats").textContent));
+      document.getElementById("fcBack").click();
+    }
   }
 
   // Undo the cards added above -- this section's only job was guaranteeing
