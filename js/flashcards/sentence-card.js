@@ -156,8 +156,16 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
   // bank never drops under my finger when what I build wraps. A wrong
   // order can wrap onto more lines than the right one, so the most lines
   // any order of these pieces can take is worked out once and held too.
-  function reserveLines(ghost) {
+  // `keep`: the line takes at most that many of the ghost's pieces (the
+  // card's spare ones among them); the widest that many wrap the most, so
+  // only they are kept and the rest leave the ghost before it's measured.
+  function reserveLines(ghost, keep) {
     var tiles = [].slice.call(ghost.children);
+    if (keep && tiles.length > keep) {
+      var narrow = tiles.slice().sort(function (a, b) { return a.getBoundingClientRect().width - b.getBoundingClientRect().width; });
+      narrow.slice(0, tiles.length - keep).forEach(function (t) { t.remove(); });
+      tiles = [].slice.call(ghost.children);
+    }
     var room = ghost.clientWidth, gap = parseFloat(getComputedStyle(ghost).columnGap) || 0;
     if (!room || !tiles.length) return;
     var widths = tiles.map(function (t) { return t.getBoundingClientRect().width; }), full = (1 << widths.length) - 1, memo = {};
@@ -218,14 +226,14 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
     var h = st.host;
     h.innerHTML =
       '<div class="fc-sb-line" aria-label="My sentence"><div class="fc-sb-ghost" aria-hidden="true">' +
-      st.segs.map(function (s) { return '<span class="fc-sb-tile fc-sb-ghost-tile" lang="ja"><span class="jpword">' + rubyHtml(s) + "</span></span>"; }).join("") +
+      st.pieces.map(function (s) { return '<span class="fc-sb-tile fc-sb-ghost-tile" lang="ja"><span class="jpword">' + rubyHtml(s) + "</span></span>"; }).join("") +
       '</div><div class="fc-sb-row"></div></div>' +
       bankHtml(st.pieces, st.bank, function (i) { return tileHtml(st.pieces[i], i); }) +
       '<div class="kw-actions fc-sc-actions"><button type="button" class="fc-btn fc-sc-reveal">Show answer</button>' +
       '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-sc-check">Check</button></div>';
     st.drawn = true;
     h.onclick = onTap;
-    reserveLines(h.querySelector(".fc-sb-ghost"));
+    reserveLines(h.querySelector(".fc-sb-ghost"), st.segs.length);
     drawLine();
     if (st.done) lock(st.marks);
   }
@@ -234,8 +242,11 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
     row.innerHTML = st.placed.length
       ? st.placed.map(function (t, at) { return tileHtml(st.pieces[t], t, " fc-sb-placed").replace('data-t="', 'data-at="' + at + '" data-t="'); }).join("")
       : EMPTY;
+    // A right line has exactly the sentence's own number of pieces: once
+    // the line holds that many, the rest wait until I take one back.
+    var full = st.placed.length >= st.segs.length;
     st.host.querySelectorAll(".fc-sb-bank .fc-sb-tile").forEach(function (tile) {
-      tile.disabled = st.placed.indexOf(+tile.dataset.t) !== -1;
+      tile.disabled = full || st.placed.indexOf(+tile.dataset.t) !== -1;
     });
     var check = st.host.querySelector(".fc-sc-check");
     if (check) check.disabled = !st.placed.length;
