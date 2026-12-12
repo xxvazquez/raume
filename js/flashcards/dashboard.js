@@ -1232,15 +1232,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     };
     var client = getClient(), user = currentUser();
     var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (RECALL_DAYS - 1));
-    var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("rating, state, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
+    var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("card_id, rating, state, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
     if (res.error) throw res.error;
-    var synced = {};
+    var synced = {}, recalls = sched.logTestsRecall();
     res.data.forEach(function (row) {
       if (row.client_review_id) synced[row.client_review_id] = true;
-      add(row.reviewed_at, row.state, row.rating);
+      add(row.reviewed_at, recalls(row.card_id) ? row.state : -1, row.rating);
     });
     (getCache().logsOutbox || []).forEach(function (e) {
-      if (!synced[e.clientReviewId]) add(e.logFields.review, e.logFields.state, e.logFields.rating);
+      if (!synced[e.clientReviewId]) add(e.logFields.review, recalls(e.cardId) ? e.logFields.state : -1, e.logFields.rating);
     });
     return days;
   }
@@ -2019,10 +2019,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
     return true;
   }
+  // The rating a checked card suggests, highlighted and taken by Return: a
+  // miss, a hint, Show answer or the timer -> Again; a word written with any
+  // miss -> Hard (recalled, with effort); otherwise Good. 1-4 still pick any.
+  function suggestedRating() {
+    if (session.correct === false) return "Again";
+    if (session.write && session.write.misses) return "Hard";
+    return "Good";
+  }
   function ratingRowHtml() {
+    var suggested = suggestedRating();
     return '<div class="fc-rating-row' + (session.correct === false ? " fc-rating-row-missed" : "") + '">' + RATING_NAMES.map(function (name) {
       var p = session.preview[name];
-      var pick = name === (session.correct === false ? "Again" : "Good");
+      var pick = name === suggested;
       return '<button type="button" class="fc-rating-btn' + (pick ? " fc-rating-pick" : "") + '" data-rating="' + name.toLowerCase() + '"><span class="fc-rating-name">' + name + '</span><span class="fc-rating-interval">' + p.intervalLabel + "</span></button>";
     }).join("") + "</div>";
   }
@@ -2104,7 +2113,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         ms: session.correct === true && session.answerMs != null ? session.answerMs : undefined
       });
       if (c.reviewLogs.length > 1000) c.reviewLogs = c.reviewLogs.slice(-1000);
-      store.noteReviewDay(c, localDateStr(now), wasReview, ratingNum > 1);
+      store.noteReviewDay(c, localDateStr(now), wasReview && sched.testsRecall(card, vidx.getVocabIndex()[card.vocabId]), ratingNum > 1);
     } else {
       c.logsOutbox.push({
         clientReviewId: uuid(), cardId: cardId, baseCard: { reps: baseReps },
@@ -2177,7 +2186,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (event.key === "Enter" || (event.key === " " && !typing)) { event.preventDefault(); submitCheck(); }
       return;
     }
-    var idx = event.key === "Enter" ? (session.correct === false ? 0 : 2) : ["1", "2", "3", "4"].indexOf(event.key);
+    var idx = event.key === "Enter" ? RATING_NAMES.indexOf(suggestedRating()) : ["1", "2", "3", "4"].indexOf(event.key);
     if (idx === -1) return;
     event.preventDefault();
     var btn = document.querySelector('.fc-rating-btn[data-rating="' + RATING_NAMES[idx].toLowerCase() + '"]');

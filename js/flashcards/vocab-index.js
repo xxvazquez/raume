@@ -514,13 +514,15 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // Romaji or English -> kanji would be a vocabulary card, and "san" alone
   // can't say which kanji it means.
   // The written directions only for a word that can be written that way
-  // (writeCharsOf).
+  // (writeCharsOf). Japanese -> romaji only for a Kanji table row: a word's
+  // prompt carries its furigana, so its romaji would only be copied
+  // (scheduling.testsRecall).
   function directionsForEntry(entry) {
     if (entry.kanji) return entry.romajiUsable ? ["jp-en", "jp-ro"] : ["jp-en"];
     if (!entry.romajiUsable) return ["jp-en"];
     return DIRECTIONS.filter(function (d) {
       if (d === "jp-vf" || d === "jp-vn") return !!formsFor(entry, d);
-      if (d === "pi-ro") return false;
+      if (d === "pi-ro" || d === "jp-ro") return false;
       return !isWriteDirection(d) || !!writeCharsFor(entry, d);
     });
   }

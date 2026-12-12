@@ -2800,8 +2800,9 @@ async function main() {
       && /^cv-/.test(made.id) && vegTable.rows.some(r => r.id === made.id && r.__custom));
     const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex();
     const entry = idx[made.id];
-    check("...the flashcards index picks it up with the four typed directions and kana writing", !!entry
-      && ["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr"].every(d => window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf(d) !== -1));
+    check("...the flashcards index picks it up with the typed directions and kana writing, but no Japanese → romaji (its furigana gives it away)", !!entry
+      && ["jp-en", "en-ro", "ro-en", "en-wr"].every(d => window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf(d) !== -1)
+      && window.RaumeStudy.flashcards.vocabIndex.directionsForEntry(entry).indexOf("jp-ro") === -1);
     check("...answer checking accepts the romaji and the English", !!entry
       && window.RaumeStudy.flashcards.vocabIndex.checkAnswer(entry, "jp-ro", "nasu")
       && window.RaumeStudy.flashcards.vocabIndex.checkAnswer(entry, "jp-en", "eggplant"));
@@ -4078,7 +4079,7 @@ async function main() {
   fcStats();
   const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
   fcDashboard();
-  check("adding a word in guest mode updates the count with zero network calls", totalTileAfter === "4");
+  check("adding a word in guest mode updates the count with zero network calls (its two cards on by default)", totalTileAfter === "2");
   check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
   {
     const sched = window.RaumeStudy.flashcards.scheduling, tc = window.RaumeStudy.tableCustom;
@@ -4129,20 +4130,25 @@ async function main() {
   })());
 
   console.log("Flashcards: words you've mastered turn green on their own");
-  check("a word turns green once its Japanese -> English card is mature (3+ weeks), and your own Mark as not known still wins", (() => {
+  check("a word turns green once its Japanese -> English and English -> romaji cards are mature (3+ weeks), and your own Mark as not known still wins", (() => {
     const cards = window.RaumeStudy.flashcards.store.getCache().cards;
     const card = Object.values(cards).find(c => c.active && c.direction === "jp-en");
     if (!card) return false;
-    const was = { state: card.state, stability: card.stability };
+    const say = Object.values(cards).find(c => c.active && c.direction === "en-ro" && c.vocabId === card.vocabId);
+    if (!say) return false;
+    const was = { state: card.state, stability: card.stability }, sayWas = { state: say.state, stability: say.stability };
     const row = () => document.querySelector('#vocabulary tbody tr[data-vocab-id="' + card.vocabId + '"]');
     window.RaumeStudy.vocab.refreshKnownRows();
     const before = !row().classList.contains("known-row");
     Object.assign(card, { state: 2, stability: 30 });
     window.RaumeStudy.vocab.refreshKnownRows();
-    const after = row().classList.contains("known-row");
+    const meaningOnly = !row().classList.contains("known-row");
+    Object.assign(say, { state: 2, stability: 30 });
+    window.RaumeStudy.vocab.refreshKnownRows();
+    const after = meaningOnly && row().classList.contains("known-row");
     window.RaumeStudy.knownKanji.setKnown(card.vocabId, false);
     const overridden = !row().classList.contains("known-row");
-    Object.assign(card, was);
+    Object.assign(card, was); Object.assign(say, sayWas);
     try {
       const all = JSON.parse(window.localStorage.getItem("raume-kanji-known") || "{}");
       delete all[card.vocabId];
@@ -4697,6 +4703,18 @@ async function main() {
       const m = sched.masteredVocab([{ vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 }]);
       return m[pair[0]] === true && m[pair[1]] === true;
     })());
+    check("mastered needs English → romaji mature too while it's on; switched off, the meaning alone; a switched-off or furigana-copy card changes nothing", (() => {
+      const dirs = st.getCache().settings.enabled_directions, was = dirs["en-ro"];
+      const card = (d, st) => ({ vocabId: pair[0], direction: d, active: true, state: st ? 2 : 0, stability: st || 0 });
+      const young = [card("jp-en", 30), card("en-ro", 0)], both = [card("jp-en", 30), card("en-ro", 25)];
+      try {
+        dirs["en-ro"] = true;
+        const on = [!sched.masteredVocab(young)[pair[0]], sched.masteredVocab(both)[pair[0]] === true,
+          sched.masteredVocab(both.concat([card("jp-ro", 0), card("ro-en", 0)]))[pair[0]] === true];
+        dirs["en-ro"] = false;
+        return on.every(Boolean) && sched.masteredVocab(young)[pair[0]] === true;
+      } finally { dirs["en-ro"] = was; }
+    })());
     sheet = openSheet(); tick(tA); tick(tB); await done();
     check("unticking the last is All again, and All counts the shared word once too", st.dashTables().length === 0
       && total() === Object.keys(keysIn([])).length
@@ -4847,7 +4865,8 @@ async function main() {
       check("Time per card runs a line under the toolbar, and running out shows the answer as a miss, Again picked, what I typed kept", shown
         && (asked === 15000 || asked === 45000) && timer().hidden
         && !!typed && /^Time’s up · You wrote/.test(typed.textContent.trim())
-        && !!document.querySelector('#fcPanelDashboard .fc-rating-pick[data-rating="again"]'));
+        && !!document.querySelector('#fcPanelDashboard .fc-rating-pick[data-rating="again"]')
+        && document.querySelectorAll('#fcPanelDashboard .fc-rating-pick').length === 1);
     } finally {
       sh.cardTimer.start = realStart;
       fc.store.setCardSeconds(0);
@@ -5181,11 +5200,11 @@ async function main() {
     return sched.backInSession(once, now) && !sched.backInSession(twice, later)
       && !sched.backInSession({ state: 2, due: now.toISOString() }, now);
   })());
-  check("a card back in the session waits behind a few others, but the last card never repeats straight after itself", (() => {
+  check("a card back in the session comes ten cards later (at the end of a shorter queue), but the last card never repeats straight after itself", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
-    const long = ["a", "b", "c", "d", "e", "f", "g"], short = ["a", "b"], last = ["a", "b"];
-    return sched.requeueMissed(long, 0, "a") && long.indexOf("a", 1) === 5
-      && sched.requeueMissed(short, 0, "a") && short.join("") === "aba"
+    const long = "abcdefghijklmno".split(""), short = ["a", "b", "c", "d", "e", "f", "g"], last = ["a", "b"];
+    return sched.requeueMissed(long, 0, "a") && long.indexOf("a", 1) === 11 && long.length === 16
+      && sched.requeueMissed(short, 0, "a") && short.join("") === "abcdefga"
       && !sched.requeueMissed(last, 1, "b") && last.join("") === "ab";
   })());
   check("rating advances in place -- the answer field survives to the next card, ratings + lock cleared", () =>
@@ -5273,12 +5292,20 @@ async function main() {
       && Object.values(idx).filter(e => !e.kanji && /[一-鿏々]/.test(e.jpPlain)).every(e => [...e.jpPlain].every(ch => !/[一-鿏々]/.test(ch) || !!window.RaumeStudy.data.kanjiStrokes[ch])));
     await fcx.dataOps.addVocabs(["v0015"]);
     Object.keys(c.cards).forEach(id => { if (c.cards[id].direction === "en-wr" && c.cards[id].vocabId === "v0015") delete c.cards[id]; });
+    check("Romaji → English starts off in a new deck; the other typed ones on", (() => {
+      const d = fcx.store.defaultSettings().enabled_directions;
+      return d["ro-en"] === false && d["jp-en"] === true && d["en-ro"] === true && d["jp-ro"] === true;
+    })());
     check("writing and verb forms are off by default", saved.settings.enabled_directions["en-wr"] === false && saved.settings.enabled_directions["jp-vf"] === false && saved.settings.enabled_directions["jp-vn"] === false && saved.settings.enabled_directions["pi-ro"] === false);
+    const stateOf = x => [x.state, x.stability, x.reps, x.due, x.active].join("|"), stateBefore = {};
+    Object.values(c.cards).forEach(x => { stateBefore[x.id] = stateOf(x); });
     await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "en-wr": true, "en-wk": false });
     const wr = Object.values(c.cards).filter(x => x.vocabId === "v0015" && x.direction === "en-wr");
     check("switching it on gives words already in study their writing card, once", wr.length === 1 && wr[0].active);
     await fcx.dataOps.saveDirectionSettings(c.settings.enabled_directions);
     check("...and switching it on again adds no second one", Object.values(c.cards).filter(x => x.vocabId === "v0015" && x.direction === "en-wr").length === 1);
+    check("switching directions off and back on leaves every saved card's state as it was", Object.keys(stateBefore).length > 0
+      && Object.keys(stateBefore).every(id => c.cards[id] && stateOf(c.cards[id]) === stateBefore[id]));
     const go = document.createElement("button");
     go.dataset.reviewVocab = "v0015";
     document.body.appendChild(go);
@@ -5307,14 +5334,18 @@ async function main() {
       document.querySelectorAll(".fc-rating-btn").length === 4 && dyn.querySelector(".fc-stage-expected").textContent === "みず"
       && /Written · 1 miss/.test(dyn.textContent) && !!dyn.querySelector(".fc-verdict-badge-almost")
       && /水/.test(dyn.querySelector(".fc-stage-meaning").textContent) && host.hidden);
-    // Easy: a new card rated Good stays for its learning step's second look.
-    document.querySelector('.fc-rating-btn[data-rating="easy"]').click();
-    check("rating it finishes the review like any card", !!document.querySelector(".fc-session-done") && Object.values(c.cards).find(x => x.vocabId === "v0015" && x.direction === "en-wr").reps === 1);
+    check("written with a miss highlights Hard, the one pick", !!dyn.querySelector('.fc-rating-pick[data-rating="hard"]') && dyn.querySelectorAll(".fc-rating-pick").length === 1);
+    const logsBefore = (c.reviewLogs || []).length;
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    check("...and Return rates it Hard, finishing the review like any card", !!document.querySelector(".fc-session-done")
+      && Object.values(c.cards).find(x => x.vocabId === "v0015" && x.direction === "en-wr").reps === 1
+      && c.reviewLogs.length === logsBefore + 1 && c.reviewLogs[c.reviewLogs.length - 1].rating === 2);
     document.getElementById("fcBackToDashboard").click();
     go.click();
     document.querySelector(".fcw-reveal").click();
     check("Show answer gives the answer and counts as not recalled", /Not written/.test(document.querySelector(".fc-review-dynamic").textContent)
-      && !!document.querySelector(".fc-rating-row-missed") && document.querySelector(".fc-stage-expected").textContent === "みず");
+      && !!document.querySelector(".fc-rating-row-missed") && document.querySelector(".fc-stage-expected").textContent === "みず"
+      && !!document.querySelector('.fc-rating-pick[data-rating="again"]'));
     document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
     await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "en-wr": false, "en-wk": true });
@@ -5326,7 +5357,8 @@ async function main() {
     window.RaumeStudy.data.kanjiStrokes["水"].p.forEach(d => fcx.writeCard.submit(kw.parsePath(d)));
     const kDyn = document.querySelector(".fc-review-dynamic");
     check("...and its reveal gives the reading under it", kDyn.querySelector(".fc-stage-expected").textContent === "水"
-      && /Written cleanly/.test(kDyn.textContent) && /みず/.test(kDyn.querySelector(".fc-answer-well .fc-stage-meaning").textContent));
+      && /Written cleanly/.test(kDyn.textContent) && /みず/.test(kDyn.querySelector(".fc-answer-well .fc-stage-meaning").textContent)
+      && !!kDyn.querySelector('.fc-rating-pick[data-rating="good"]'));
     document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
     go.remove();
@@ -5377,7 +5409,7 @@ async function main() {
     // directions wait until it has been seen once.
     c.day = null;
     c.cards = {};
-    ["jp-en", "jp-ro", "ro-en", "en-ro"].forEach((d) => {
+    ["jp-en", "en-ro", "jp-ro", "ro-en"].forEach((d) => {
       c.cards["intro-" + d] = { id: "intro-" + d, vocabId: "v0033", direction: d, active: true, state: 0, due: now.toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
     });
     c.settings = Object.assign({}, saved.settings, { queue_new_cards_per_day: 10, enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": true, "en-ro": true } });
@@ -5387,14 +5419,16 @@ async function main() {
     fcSched.bumpNewToday(now, "intro-jp-en");
     const sameDayQ = fcSched.buildQueue(now);
     const nextDayQ = fcSched.buildQueue(tomorrow);
-    check("a new word's first card is Japanese -> English; its other directions wait for another day, then join one a day",
-      introQ.length === 1 && introQ[0] === "intro-jp-en" && sameDayQ.length === 0 && nextDayQ.join() === "intro-jp-ro");
+    check("a new word's first card is Japanese -> English; its other directions wait for another day, then join one a day, English -> romaji next",
+      introQ.length === 1 && introQ[0] === "intro-jp-en" && sameDayQ.length === 0 && nextDayQ.join() === "intro-en-ro");
     // A word's due directions never meet in one day: one is dealt (the
     // most overdue), the rest wait for tomorrow once it's reviewed, and a
     // card held two days comes back regardless.
     c.day = null;
     const ago = (d) => new Date(now.getTime() - d * 86400000).toISOString();
-    [["jp-en", 0], ["jp-ro", 1], ["ro-en", 0], ["en-ro", 0]].forEach(([d, late]) => {
+    // A vocabulary word's Japanese -> romaji card stays saved, most overdue
+    // of all, and is never dealt.
+    [["jp-en", 0], ["en-ro", 1], ["jp-ro", 3], ["ro-en", 0]].forEach(([d, late]) => {
       Object.assign(c.cards["intro-" + d], { state: 2, due: ago(late), stability: 5, reps: 3, last_review: ago(late + 5) });
     });
     const dueQ = fcSched.buildQueue(now);
@@ -5404,8 +5438,11 @@ async function main() {
     c.cards["intro-ro-en"].due = ago(2);
     const lateQ = fcSched.buildQueue(now);
     check("a word's due directions: one a session (the most overdue), the rest held until tomorrow, a card two days late not held",
-      dueQ.join() === "intro-jp-ro" && heldQ.length === 0 && heldCounts.join() === "0,0"
+      dueQ.join() === "intro-en-ro" && heldQ.length === 0 && heldCounts.join() === "0,0"
       && lateQ.join() === "intro-ro-en" && fcSched.readyToStudy(tomorrow).length === 1);
+    check("a vocabulary word's saved Japanese -> romaji card stays in the cache, history and all, but is never dealt or counted",
+      c.cards["intro-jp-ro"].reps === 3 && [dueQ, heldQ, lateQ, fcSched.buildQueue(tomorrow)].every(q => q.indexOf("intro-jp-ro") === -1)
+      && fcSched.studyableCards().every(x => x.id !== "intro-jp-ro"));
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
   }
@@ -7868,7 +7905,7 @@ async function main() {
     return blocks.every(Boolean) && names(blocks[0]).length > 35 && blocks.every(b => names(b).join() === names(blocks[0]).join())
       && names(blocks[0]).every(mist) && names(swatch).length === 4 && names(swatch).every(n => swatch.style.getPropertyValue(n).trim() === mist(n));
   })());
-  check("Fit to my reviews: too little history keeps the defaults; a fast learner's first gaps come out longer, and the switch decides", await (async () => {
+  check("Fit to my reviews: too little history keeps the defaults; a fast learner's first gaps come out longer, furigana-copy reviews are left out, and the switch decides", await (async () => {
     const fcNs = window.RaumeStudy.flashcards, sc = fcNs.scheduling, W = sc.DEFAULT_W;
     // Simulated: every card answered Good, then asked again 2-3 days later,
     // remembered as a learner whose Good lasts 7 days would (deterministic).
@@ -7883,6 +7920,18 @@ async function main() {
       return out;
     };
     const few = sc.fitFirstStabilities(logs(sc.FIT_MIN_CARDS - 1)), fit = sc.fitFirstStabilities(logs(600));
+    // Easy passes of a vocabulary word's Japanese -> romaji (its furigana
+    // shows the answer) are left out of the fit.
+    const cache = fcNs.store.getCache(), copyIds = [];
+    const vocabRow = Object.values(fcNs.vocabIndex.getVocabIndex()).find(e => !e.kanji && e.romajiUsable);
+    const copied = logs(600).concat(Array.from({ length: 300 }, (_, i) => {
+      const id = "fit-copy-" + i, t0 = Date.UTC(2026, 0, 1) + i * 3600e3;
+      copyIds.push(id);
+      cache.cards[id] = { id, vocabId: vocabRow.vocabId, direction: "jp-ro", active: true, state: 2, stability: 1 };
+      return [{ card: id, rating: 4, state: 0, ts: t0 }, { card: id, rating: 4, state: 2, ts: t0 + 30 * 86400e3 }];
+    }).flat());
+    const fitCopied = sc.fitFirstStabilities(copied);
+    copyIds.forEach(id => delete cache.cards[id]);
     const base = { fsrs_request_retention: 0.9, fsrs_maximum_interval: 36500, fsrs_enable_fuzz: false };
     const gap = settings => {
       const S = sc.getScheduler(settings), F = window.FSRS;
@@ -7900,7 +7949,7 @@ async function main() {
     const off = fcNs.store.getCache().settings.fsrs_fit_own === false;
     sw.checked = true; sw.dispatchEvent(new window.Event("change", { bubbles: true }));
     await new Promise(r => setTimeout(r, 50));
-    return few === null && Array.isArray(fit) && fit[2] > 5 && fit[2] < 9.5 && fit[0] <= fit[1] && fit[1] <= fit[2] && fit[2] <= fit[3]
+    return few === null && Array.isArray(fit) && JSON.stringify(fitCopied) === JSON.stringify(fit) && fit[2] > 5 && fit[2] < 9.5 && fit[0] <= fit[1] && fit[1] <= fit[2] && fit[2] <= fit[3]
       && gap(base) === 2 && gap(own) > 4 && gap(Object.assign({ fsrs_fit_own: false }, own)) === 2
       && shown && off && fcNs.store.getCache().settings.fsrs_fit_own === true;
   })());
@@ -7944,7 +7993,7 @@ async function main() {
       && jpEn.querySelector(".htp-chip ruby rt").textContent === "た" && sides(jpEn)[1] === "to eat"
       && sides(enRo).join("|") === "to eat|taberu" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
-  check("the four typed ones are on by default, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$/.test(cb.dataset.direction)));
+  check("three typed ones are on by default; Romaji → English, the two written ones and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
@@ -8227,7 +8276,7 @@ async function main() {
   check("multi-answer English fields still reject an unlisted word", !fc.checkAnswer(listenEntry, "jp-en", "speak"));
   const numberEntry = Object.values(vocabIndex).find(e => e.englishDisplay === "zero, 0" && e.jpPlain === "零");
   check("the Numbers table now carries real romaji (not kana), so the row is romaji-usable", !!numberEntry && numberEntry.romajiUsable === true);
-  check("...so the four typed directions are offered for it", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro"]));
+  check("...so the typed directions are offered for it, English → romaji second, no Japanese → romaji", JSON.stringify(fc.directionsForEntry(numberEntry).filter(d => !/^(en-w|pi-)/.test(d))) === JSON.stringify(["jp-en", "en-ro", "ro-en"]));
   check("a verb offers Verb → polite form (jp-vf) and Verb → plain form (jp-vn); a noun neither", (() => {
     const dirs = fc.directionsForEntry(Object.values(vocabIndex).find(e => e.romajiDisplay === "iku / ikimasu"));
     const labels = window.RaumeStudy.flashcards.store.DIRECTION_LABEL;
@@ -8253,7 +8302,7 @@ async function main() {
       && kuru.entry.jpReading === "きて" && fc.checkAnswer(kuru.entry, "jp-ro", "kite")
       && vi.cardView(iku, { direction: "jp-en", reps: 2 }).entry === iku;
   })());
-  check("a kana word offers the typed four, kana writing (no kanji to write), never a retired picture card", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr"]));
+  check("a kana word offers the typed three, kana writing (no kanji to write), never a retired picture card", JSON.stringify(fc.directionsForEntry(beerEntry)) === JSON.stringify(["jp-en", "en-ro", "ro-en", "en-wr"]));
   check("the jp-en/jp-ro prompt for a word entry carries a speaker button keyed to its reading", (() => {
     const prompt = fc.promptFor(beerEntry, "jp-en");
     return prompt.lang === "ja" && /class="jp-speak-btn" data-jp-speak="[^"]+"/.test(prompt.html);

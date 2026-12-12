@@ -267,15 +267,21 @@ Real **FSRS-6** scheduling, via
 [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs). Each word has up
 to six cards, named for what I see and what I answer:
 
-| How I answer    | Cards                                                                     |
-| --------------- | ------------------------------------------------------------------------- |
-| Typed           | Japanese → English, Japanese → romaji, Romaji → English, English → romaji |
-| Written by hand | English → kana, English → kanji (off at first)                            |
-| Verb forms      | Polite form, Plain form: two extra cards per verb (off at first)          |
+| How I answer    | Cards                                                                 |
+| --------------- | --------------------------------------------------------------------- |
+| Typed           | Japanese → English, English → romaji, Romaji → English (off at first) |
+| Written by hand | English → kana, English → kanji (off at first)                        |
+| Verb forms      | Polite form, Plain form: two extra cards per verb (off at first)      |
+
+- A kanji has two cards: its meaning and Japanese → romaji, a reading from the
+  bare character. A word gets no Japanese → romaji: its furigana shows it.
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.
-- A new word starts with Japanese → English; its other cards join one a day.
+- A new word starts with Japanese → English, then English → romaji; its other
+  cards join one a day after that.
+- A word is mastered when I can recognise and say it: both those cards hold
+  for three weeks (just the first while English → romaji is off).
 - **One direction of a word a day**: the others wait for tomorrow, unless one is
   two days late.
 - **Study** and **Missed today** follow the same rules for just those words,
@@ -292,8 +298,8 @@ card → type answer, Return → verdict + answer (audio plays) → Return or 1�
 
 - **Return** takes the highlighted rating: **Good** when I was right, **Again**
   when I was wrong. **1–4** picks any.
-- **Again** brings the card back a few cards later, and so does a new card's
-  first **Good**.
+- **Again** brings the card back about ten cards later, and so does a new
+  card's first **Good**.
 - Every rating saves at once, so leaving loses nothing.
 - The wrap-up shows the score, the time and each word as a tile, missed first,
   then **Keep going** or **Play a game**.
@@ -333,8 +339,8 @@ word with the same meaning (やさしい / かんたん).
 English → kana and English → kanji are written on a pad, stroke by stroke in
 order, with a pen, a finger or a mouse.
 
-- Strokes are checked as in Kanji's **Write it**, with no outline. A hint or
-  **Show answer** counts as a miss.
+- Strokes are checked as in Kanji's **Write it**, with no outline. A word written
+  with misses suggests **Hard**; a hint or **Show answer** means **Again**.
 - Once an Apple Pencil has drawn, touches are ignored, so a resting palm
   doesn't count.
 - Counters (〜) and words with two readings have no writing card.

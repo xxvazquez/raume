@@ -125,9 +125,11 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // the card's before the review). A card counts from its first review as
   // new; one whose history starts later is left out. Returns the four first
   // stabilities in days, or null for "not enough history: the defaults".
+  // Reviews of cards that don't test recall (testsRecall) are left out:
+  // their easy passes would lengthen every card's first gaps.
   function fitFirstStabilities(logs) {
-    var byCard = {}, DAY = 86400000;
-    logs.forEach(function (l) { if (l && l.card && l.rating >= 1 && l.rating <= 4 && isFinite(l.ts)) (byCard[l.card] = byCard[l.card] || []).push(l); });
+    var byCard = {}, DAY = 86400000, recalls = logTestsRecall();
+    logs.forEach(function (l) { if (l && l.card && l.rating >= 1 && l.rating <= 4 && isFinite(l.ts) && recalls(l.card)) (byCard[l.card] = byCard[l.card] || []).push(l); });
     var firsts = [], longTerm = [];   // longTerm: every review a day or more after the one before
     Object.keys(byCard).forEach(function (id) {
       var h = byCard[id].sort(function (a, b) { return a.ts - b.ts; });
@@ -294,10 +296,23 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       if (entry && store.isWriteDirection(card.direction) && !vidx.writeCharsFor(entry, card.direction)) return false;
       if (entry && store.isVerbFormDirection(card.direction) && !vidx.formsFor(entry, card.direction)) return false;
       // ...nor a Picture → Romaji card: the drawings are retired, its cards
-      // and history stay but are never dealt.
+      // and history stay but are never dealt. Nor a card that doesn't test
+      // recall (a vocabulary word's Japanese -> romaji): kept, never dealt.
       if (card.direction === "pi-ro") return false;
-      return !!entry && !isWordOut(entry, hidden);
+      return !!entry && testsRecall(card, entry) && !isWordOut(entry, hidden);
     });
+  }
+  // A vocabulary word's Japanese -> romaji prompt carries its furigana, so
+  // typing the romaji only copies what's on screen. A Kanji table row's
+  // prompt is the bare kanji: there it's a real reading test. Every other
+  // card tests recall. Used by the deal, Fit to my reviews and Recall.
+  function testsRecall(card, entry) {
+    return !(card && card.direction === "jp-ro" && entry && !entry.kanji);
+  }
+  // The same, by a review log's card id (a card no longer in the deck counts).
+  function logTestsRecall() {
+    var cards = (getCache() || {}).cards || {}, index = vidx.getVocabIndex();
+    return function (id) { var card = cards[id]; return !card || testsRecall(card, index[card.vocabId]); };
   }
   // The Dashboard's tables (store.dashTables): the tables with cards in
   // study, and the cards its numbers and Continue draw on -- the chosen
@@ -436,26 +451,33 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return out;
   }
   // Mastered, one rule everywhere (the tables' rows and rings, the
-  // Dashboard, the journey): a word's meaning card (Japanese -> English;
-  // without one, every card it has) in review with a stability of three
-  // weeks or more -- FSRS: likely still recalled after 21 days. A miss
-  // sends a card back to relearning, so a word failed today never counts.
-  // One word in two tables is mastered when either copy is. `cards`: an
-  // id-keyed map or a list; only active cards count. The ids, as a set.
+  // Dashboard, the journey): words I can recognise and say. A word's
+  // Japanese -> English card in review with a stability of three weeks or
+  // more -- FSRS: likely still recalled after 21 days -- and, while English
+  // -> romaji is switched on and the word has that card, that one too.
+  // Without a Japanese -> English card, every card it has that tests
+  // recall. A miss sends a card back to relearning, so a word failed today
+  // never counts. Later directions are never required. One word in two
+  // tables is mastered when either copy is. `cards`: an id-keyed map or a
+  // list; only active cards count. The ids, as a set.
   var MASTERED_DAYS = 21;
   function masteredVocab(cards) {
-    var out = {}, all = {}, meaning = {};
+    var out = {}, all = {}, meaning = {}, say = {};
     if (!cards) return out;
+    var index = vidx.getVocabIndex(), cache = getCache();
+    var sayOn = !cache || !cache.settings || !cache.settings.enabled_directions || cache.settings.enabled_directions["en-ro"] !== false;
     var list = Array.isArray(cards) ? cards : Object.keys(cards).map(function (k) { return cards[k]; });
     list.forEach(function (c) {
       if (!c || !c.active) return;
       var mature = c.state === 2 && (c.stability || 0) >= MASTERED_DAYS;
-      all[c.vocabId] = (all[c.vocabId] === undefined ? true : all[c.vocabId]) && mature;
       if (c.direction === "jp-en") meaning[c.vocabId] = mature;
+      else if (c.direction === "en-ro") { if (sayOn) say[c.vocabId] = mature; }
+      if (!testsRecall(c, index[c.vocabId])) return;
+      all[c.vocabId] = (all[c.vocabId] === undefined ? true : all[c.vocabId]) && mature;
     });
-    var index = vidx.getVocabIndex(), byKey = {};
+    var byKey = {};
     Object.keys(all).forEach(function (id) {
-      if (!(id in meaning ? meaning[id] : all[id])) return;
+      if (!(id in meaning ? meaning[id] && say[id] !== false : all[id])) return;
       out[id] = true;
       if (index[id]) byKey[index[id].wordKey] = true;
     });
@@ -563,15 +585,16 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function readyToStudy(now) { return readyIn(scopedCards(), now || new Date()); }
   // A card still on a learning step after its rating (Again, or Good on a
   // new card's first step) comes back later in the same session, as the
-  // step intends, rather than waiting for the next one: a few cards on, so
-  // it isn't the very next prompt (or at the end, in a short queue). Only
-  // requeueing Again left a new word rated Good parked on its 10-minute
-  // step; it never graduated, came back at the head of every later session
-  // and was forgotten by then, so the same few words filled each session.
+  // step intends, rather than waiting for the next one: ten cards on, so
+  // it's recalled after other words rather than echoed back (or at the
+  // end, in a short queue). Only requeueing Again left a new word rated
+  // Good parked on its 10-minute step; it never graduated, came back at the
+  // head of every later session and was forgotten by then, so the same few
+  // words filled each session.
   // The session's last card has nothing to wait behind: asked again at
   // once, it's only an echo of the answer just seen, so it waits for the
   // next session instead (ready there, its step still minutes away).
-  var REQUEUE_GAP = 4;
+  var REQUEUE_GAP = 10;
   function backInSession(card, now) {
     return !!card && (card.state === 1 || card.state === 3) && isReady(card, now);
   }
@@ -723,7 +746,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     masteredVocab: masteredVocab, introducible: introducible,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
-    isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession,
+    isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,
     readyToStudy: readyToStudy, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
     mergeToday: mergeToday

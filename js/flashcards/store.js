@@ -19,9 +19,12 @@ window.RaumeStudy.flashcards.store = (function () {
   // 行って), jp-vn its plain set (ない, た, なかった). Two cards, not one, so
   // the newer plain forms keep their own schedule. Verbs only, off until
   // switched on.
+  // The order is the order a word's new cards join, one a day: meaning,
+  // then saying it (English -> romaji), then the rest. jp-ro is dealt only
+  // for Kanji table rows (scheduling.testsRecall).
   // pi-ro: Picture -> Romaji, retired with the drawings. It stays a known
   // direction so its saved cards and history load; no word offers it.
-  var DIRECTIONS = ["jp-en", "jp-ro", "ro-en", "en-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
+  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
@@ -170,9 +173,10 @@ window.RaumeStudy.flashcards.store = (function () {
       // Which directions actually get studied -- not an FSRS setting, and
       // independent of which cards exist: turning a direction off just
       // leaves its cards out of the queue/stats, never deletes or resets
-      // them. The typed four are on by default, same as before this setting
-      // existed; the two written ones are off (slow without a pen).
-      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": true, "en-ro": true, "en-wr": false, "en-wk": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
+      // them. Three typed ones are on by default; Romaji -> English is off
+      // (the meaning is already tested from the Japanese), and the two
+      // written ones too (slow without a pen).
+      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
     };
   }
   function emptyCache(userId) {
@@ -521,7 +525,7 @@ window.RaumeStudy.flashcards.store = (function () {
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
-    loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
+    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,

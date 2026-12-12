@@ -175,8 +175,9 @@ flowchart LR
   (no custom tables); guest rows migrate up on first sign-in, like guest
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
-- Each vocab entry maps to up to six independently scheduled cards (jp-en,
-  jp-ro, ro-en, en-ro, en-wr, en-wk), plus two for a verb: **jp-vf** (Verb →
+- Each vocab entry maps to up to five independently scheduled cards (jp-en,
+  en-ro, ro-en, en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  join), plus two for a verb: **jp-vf** (Verb →
   polite form) and **jp-vn** (Verb → plain form), never Japanese-to-type. Each
   is one card per verb, and each review asks the form `card.reps` picks from
   its set -- jp-vf from `entry.verbForms` (〜ません / 〜ました / 〜ませんでした /
@@ -190,7 +191,12 @@ flowchart LR
   `supabase/schema.sql`. **pi-ro** (Name the picture) is retired with
   the drawings: still a known direction (`store.DIRECTIONS`, column
   `enabled_pi_ro`) so saved cards and their history load, but no word
-  offers it and `scheduling.js` never deals one. Rows whose romaji is still kana
+  offers it and `scheduling.js` never deals one. **jp-ro** is made only for a
+  Kanji table row (the bare kanji, a real reading test): a word's prompt
+  carries furigana, so its romaji would be copied. `scheduling.testsRecall`
+  is false for a vocabulary jp-ro card; such cards stay saved with their
+  history but are never dealt or counted, and their logs are left out of
+  `fitFirstStabilities` and the Recall tile. Rows whose romaji is still kana
   get jp-en only. **en-wr** / **en-wk** (English → Japanese (kana) / (kanji))
   ask for the word handwritten on a pad (`js/flashcards/write-card.js`), judged
   stroke by stroke with `kanjiWrite.judge` against `data/kana-strokes.js` and
@@ -283,9 +289,11 @@ flowchart LR
   (`shared.shareMeaning`: a comma-list meaning in common, brackets, "to",
   plurals and accents aside); a homograph (そば noodles / そば beside) gets a
   `wordSense` suffix on its key and keeps its own answers. Mastered is one rule for the tables' rows and rings, the
-  Dashboard and the journey: `scheduling.masteredVocab(cards)` (the meaning
-  card, else every card, in review with stability >= 21 days), extended to
-  the word's copies in other tables.
+  Dashboard and the journey: `scheduling.masteredVocab(cards)` (the jp-en
+  card in review with stability >= `MASTERED_DAYS` (21), and the en-ro card
+  too while that direction is on and the word has one; without a jp-en
+  card, every card that tests recall), extended to the word's copies in
+  other tables. Later directions are never required.
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customise › Import still adds those rows, then says

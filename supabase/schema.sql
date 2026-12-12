@@ -94,7 +94,9 @@ create table if not exists public.flashcard_settings (
 -- card's own state or history.
 alter table public.flashcard_settings add column if not exists enabled_jp_en boolean not null default true;
 alter table public.flashcard_settings add column if not exists enabled_jp_ro boolean not null default true;
-alter table public.flashcard_settings add column if not exists enabled_ro_en boolean not null default true;
+alter table public.flashcard_settings add column if not exists enabled_ro_en boolean not null default false;
+-- Romaji -> English starts off for a new deck (an older row keeps its value).
+alter table public.flashcard_settings alter column enabled_ro_en set default false;
 alter table public.flashcard_settings add column if not exists enabled_en_ro boolean not null default true;
 
 -- English -> Japanese, written (the word handwritten on a pad): en-wr in

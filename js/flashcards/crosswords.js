@@ -198,10 +198,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // lean toward what I'm still learning: new / learning / relearning 3,
   // review under three weeks' stability 2, mastered 1 -- plus 1 for a
   // Tricky word. Mastered words still come up, about one pick in six.
-  var MASTERED_DAYS = 21;
   function cardWeight(card) {
     if (card.state !== 2) return 3;
-    return (card.stability || 0) < MASTERED_DAYS ? 2 : 1;
+    return (card.stability || 0) < window.RaumeStudy.flashcards.scheduling.MASTERED_DAYS ? 2 : 1;
   }
   function flashcardsWordPool() {
     var index = vocabIndex();
