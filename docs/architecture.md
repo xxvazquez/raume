@@ -657,7 +657,12 @@ Newest 500 kept, plus any older game that still holds a record (a personal
 best, a style's best, Match's fastest round of a size) and each style's latest
 reset marker — a record only goes by being beaten or reset;
 signed in, each game is pushed best-effort as its own `stat_records` row
-and merged back on sign-in by id), `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
+and merged back on sign-in by id), `raume-quiz-answers` — every Quiz answer
+([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of
+`{ id, at, v, d, r }` (vocab id, card type, 1 right / 0 wrong), saved as it's
+checked; it feeds Earlier answers and never touches a card or FSRS. Signed in,
+each answer is a `stat_records` row (`quiz`), merged back by id; a guest
+backup carries it, `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
 `raume-kanji-known` — kanji *and words* marked Known
 ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
 the name predates words):
@@ -697,14 +702,16 @@ account lacks (`dataOps.saveJourneyRemote`, best-effort).
 
 ### Stats as rows
 
-The journey, Known kanji and finished puzzles and games are
+The journey, Known kanji, finished puzzles and games and Quiz answers are
 records, so each entry is its own row of `stat_records` (`kind`, `key`,
 `value`; unique per account, kind and key), never part of a blob a save
 rewrites -- two devices saving close together can't drop each other's
-entries. Kinds: `run` (a game, by its id), `mastered` / `award` (the day; the
+entries. Kinds: `run` (a game, by its id), `quiz` (an answer, by its id), `mastered` / `award` (the day; the
 earlier wins in a merge, the first written stays on the account), `kanji` (`{ k, t }`, newest wins) -- `dataOps` `statWins`. `keep` is retired (the old Leeches card):
-any rows left are ignored. `run`, `mastered` and `award` are
-written once (`ignoreDuplicates`); the others replace an older row.
+any rows left are ignored. `run`, `quiz`, `mastered` and `award` are
+written once (`ignoreDuplicates`); the others replace an older row. `quiz`
+rows go up after the rest, apart: an account whose table predates that kind
+(re-run `schema.sql`) refuses them without holding up the others.
 
 - `fetchAllFromServer()` reads the rows (`readStats`, paged), remembers them
   as `statSeen`, hands each store its part, then pushes everything this
@@ -866,6 +873,7 @@ js/
     data-ops.js          auth, Supabase sync, guest store, streak
     backup.js            backup & restore: guest data or the whole account (JSON file)
     puzzle-runs.js       every finished puzzle and game: the log, its numbers, Tricky words, reset
+    quiz.js              Quiz: the questions a pick of tables makes, every answer given (Earlier answers)
     puzzle-pdf.js        Puzzles' Save as PDF: A4 canvases packed into a hand-written PDF
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji

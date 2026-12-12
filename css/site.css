@@ -7279,6 +7279,20 @@ mark.fc-diff-co {
 .fc-diff-note { font-size: var(--fs-furigana); color: var(--muted); opacity: .75; margin: 4px 0 0; }
 .fc-diff-note b { color: var(--ink); font-weight: 600; opacity: 1; }
 
+/* Quiz (dashboard.js session.quiz): Next in place of the ratings, the
+   screen's one action, centred under the verdict on the card's one axis --
+   Return takes it too. */
+.fc-quiz-next-row { align-self: stretch; display: flex; justify-content: center; margin-top: 16px; }
+/* Earlier answers: the word's past tries, a list of its own under the card
+   and as wide as it -- a row per card type, the wrap-up's segmented bar
+   (the last ten tries, in order) and how many were right. */
+.fc-quiz-earlier { width: 100%; max-width: 560px; margin: var(--card-gap) auto 0; }
+.fc-quiz-earlier:empty { display: none; }
+.fc-quiz-row { gap: 10px; }
+.fc-quiz-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-done-bar.fc-quiz-bar { flex: none; width: 72px; margin: 0 0 0 auto; }
+.fc-quiz-count { flex: none; min-width: 44px; justify-content: flex-end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* Rating row: four tiles on the card's grey (--group-ground, the Kanji
    grid's tile), each label in its own tone, all at full strength. The usual pick
    (Good after a right answer, Again after a miss) sits on its tone's pale
@@ -8396,6 +8410,10 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
   content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; height: 1px; background: var(--row-line);
 }
 .fc-xw-table-cat[hidden], .fc-xw-table-check[hidden] { display: none; }
+/* A ticked class table's lessons, under it and indented a step, as iOS
+   sets a row's sub-options. */
+.fc-xw-table-list .fc-xw-lesson-check { padding-left: calc(var(--row-pad) * 2); }
+.fc-xw-table-list .fc-direction-check:not([hidden]) ~ .fc-xw-lesson-check::before { left: calc(var(--row-pad) * 2); }
 .fc-xw-table-none { margin: 14px 6px; color: var(--muted); font-size: var(--fs-small); }
 .fc-xw-search {
   flex: none; display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 0 12px; min-height: 36px;

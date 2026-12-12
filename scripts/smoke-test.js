@@ -3100,7 +3100,7 @@ async function main() {
   check("Help is one search over How do I… and five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
     const rows = [...document.querySelectorAll('#helpPage .help-menu .list-row')].map(r => r.textContent.trim());
     const topics = [...document.querySelectorAll("#helpPage .help-topic")];
-    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes, Journal and Links|Reviewing|Puzzles and games|Sync and backup|Report a Problem|About raume"
+    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes, Journal and Links|Reviewing|Puzzles, games and quiz|Sync and backup|Report a Problem|About raume"
       && !!document.getElementById("helpSearch") && topics.length === 7 && topics.every(s => s.hidden)
       && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
@@ -4141,7 +4141,7 @@ async function main() {
   check("guest mode is remembered in localStorage", readLocalStorage("raume-flashcards-mode") === "guest");
   check("with nothing added yet, the Dashboard shows an empty state (not a grid of zeroes)",
     !document.querySelector(".fc-stats-grid") && /No flashcards yet/.test(document.querySelector("#fcPanelDashboard").textContent));
-  check("Practice has four segments -- no Library", [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(t => t.dataset.tab).join() === "dashboard,kana,crosswords,games"
+  check("Practice has five segments, Quiz the fifth -- no Library", [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(t => t.dataset.tab).join() === "dashboard,kana,crosswords,games,quiz"
     && !document.getElementById("fcPanelManage"));
 
   console.log("Flashcards: adding a word, hiding it, and paused words coming back");
@@ -4522,8 +4522,8 @@ async function main() {
   })();
   // Settings and Help open like a pushed screen from the title bar; Back
   // returns to the segment I came from.
-  check("the Flashcards sub-tabs are four segments -- Settings and Help moved to the title bar",
-    [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games"
+  check("the Flashcards sub-tabs are five segments -- Settings and Help moved to the title bar",
+    [...document.querySelectorAll("#flashcardsPage .fc-tab")].map(b => b.textContent).join("|") === "Dashboard|Kana|Puzzles|Games|Quiz"
     && [...document.querySelectorAll("#flashcardsPage .fc-titlebar-actions .fc-titlebar-btn")].map(b => b.textContent).join("|") === "Settings|Help");
   document.querySelector('.fc-tab[data-tab="kana"]').click();
   const kanaHash = window.location.hash;
@@ -8031,6 +8031,72 @@ async function main() {
     document.querySelector('.fc-tab[data-tab="crosswords"]').click();
     return !!first && first.tagName === "BUTTON" && !!moved && answered && next;
   })());
+
+  // Quiz: a setup of four rows, a round on the review card with Next for
+  // the ratings, Return as Next, a miss back once, every answer saved.
+  console.log("Games: Quiz");
+  {
+    const F = window.RaumeStudy.flashcards, qz = F.quiz, xwh = F.crosswords.__testHooks;
+    document.querySelector('.fc-tab[data-tab="quiz"]').click();
+    const qp = () => document.getElementById("fcPanelQuiz"), panel = qp();
+    const rows = [...panel.querySelectorAll(".set-row")].map(r => r.textContent.replace(/\s+/g, " ").trim());
+    const pick = xwh.quizPick();
+    check("Quiz's setup: Words from, Card types, Words and Questions, then Start", rows.length === 4
+      && /^Words from/.test(rows[0]) && rows[1] === "Card types" + qz.enabledDirections().length + " on"
+      && rows[2] === "Words" + pick.words && rows[3] === "Questions" + pick.questions.length
+      && pick.questions.length >= pick.words && pick.words > 0 && !document.getElementById("fcQuizStart").disabled
+      && panel.querySelectorAll("[style]").length === 0, rows.join(" | "));
+    check("a class table's lessons read as a teacher writes them",
+      xwh.lessonsText(["2"]) === "lesson 2" && xwh.lessonsText(["1", "2"]) === "lessons 1, 2"
+      && xwh.lessonsText(["3", "1", "2"]) === "lessons 1–3" && xwh.lessonsText(["1", "3", "4", "5"]) === "lessons 1, 3–5");
+    {
+      // A table whose words carry lessons: ticked, it lists them; one lesson
+      // ticked narrows the words and names it in Words from.
+      const t = window.RaumeStudy.data.vocabularyTables.find(x => String(x.id) === "3");
+      const had = t.rows.map(r => r.lessons);
+      t.rows.forEach((r, i) => { r.lessons = [i % 2 ? 4 : 2]; });
+      document.getElementById("fcXwSource").click();
+      const cb = qp().querySelector('#fcXwTablePicker input[data-table-id="' + t.id + '"]');
+      cb.checked = true; cb.dispatchEvent(new window.Event("change", { bubbles: true }));
+      const lessons = [...qp().querySelectorAll('#fcXwTablePicker input[data-lesson-table="' + t.id + '"]')].map(x => x.dataset.lesson).join();
+      const all = xwh.quizPick().words;
+      const l4 = qp().querySelector('#fcXwTablePicker input[data-lesson="4"]');
+      l4.checked = true; l4.dispatchEvent(new window.Event("change", { bubbles: true }));
+      const four = xwh.quizPick().words, label = qp().querySelector("#fcXwSource .set-pick-val").textContent;
+      check("Words from lists a class table's lessons under it, and a lesson narrows the words", lessons === "2,4" && four > 0 && four < all
+        && label.endsWith(" · lesson 4"), [lessons, all, four, label].join(" | "));
+      t.rows.forEach((r, i) => { if (had[i]) r.lessons = had[i]; else delete r.lessons; });
+      document.getElementById("fcXwTablesReset").click();
+      document.getElementById("fcXwTablesDone").click();
+    }
+    const before = qz.all().length;
+    document.getElementById("fcQuizStart").click();
+    const ses = F.dashboard.getSession();
+    const total = ses && ses.queue.length;
+    check("Start opens a round on the review card, one question each", !!ses && !!ses.quiz && total === xwh.quizPick().questions.length
+      && /1 \/ /.test(document.querySelector("#fcPanelDashboard .fc-study-bar").textContent));
+    const field = document.getElementById("fcAnswerInput");
+    field.value = "definitely-not-right";
+    field.focus();
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    check("a checked answer shows Next, no ratings, and is saved at once", !!document.querySelector(".fc-quiz-next") && !document.querySelector(".fc-rating-btn")
+      && qz.all().length === before + 1 && qz.all()[qz.all().length - 1].r === 0);
+    const firstCard = ses.quiz.cards[ses.queue[0]];
+    const earlier = qz.earlierHtml(firstCard.vocabId, qz.all()[qz.all().length - 1].id);
+    qz.record(firstCard.vocabId, firstCard.direction, true);
+    const withPast = qz.earlierHtml(firstCard.vocabId, "none");
+    check("Earlier answers leaves out the answer just given, and counts the rest", earlier === "" && /Earlier answers/.test(withPast)
+      && /1 of 2/.test(withPast) && (withPast.match(/fc-done-seg/g) || []).length === 2);
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    const after = F.dashboard.getSession();
+    check("Return is Next, and a miss comes back once at the end", after.index === 1 && after.queue.length === total + 1
+      && after.queue[total] === ses.queue[0] && !after.checked);
+    document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
+    const done = document.querySelector(".fc-session-done");
+    check("leaving early shows the wrap-up, which Done closes back to Quiz", !!done && /0 \/ 1/.test(done.textContent.replace(/\s+/g, " ")));
+    [...done.querySelectorAll("button")].find(b => b.textContent.trim() === "Done").click();
+    check("...the Quiz setup again", F.getActiveTab() === "quiz" && !F.dashboard.getSession() && !!document.getElementById("fcQuizStart"));
+  }
 
   // Undo the cards added above -- this section's only job was guaranteeing
   // a pool for the UI checks, not permanently growing the deck.

@@ -220,13 +220,54 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Source 2: every word across one or more vocabulary tables (but a
   // hidden one), regardless of flashcards status -- a themed puzzle doesn't need the tables added
   // first, and mixing a few ("Numbers" + "Time") is a bigger, richer pool.
-  function tableWordPool(tableIds) {
+  function tableWordPool(tableIds, lessons) {
+    return poolFromEntries(tableEntries(tableIds, lessons));
+  }
+  // The words of these tables, hidden words out -- of a class table only
+  // the ticked lessons' when any are (`lessons`: table id -> lessons).
+  function tableEntries(tableIds, lessons) {
     var ids = (tableIds || []).map(String);
-    var index = vocabIndex(), hidden = window.RaumeStudy.flashcards.scheduling.hiddenWordKeys(index);
-    var entries = Object.keys(index)
+    var index = vocabIndex(), hidden = window.RaumeStudy.flashcards.scheduling.hiddenWordKeys(index), taught = {};
+    ids.forEach(function (id) {
+      var want = lessons && lessons[id];
+      if (want && want.length) taught[id] = lessonWords(id, want);
+    });
+    return Object.keys(index)
       .map(function (id) { return index[id]; })
-      .filter(function (entry) { return ids.indexOf(String(entry.tableId)) !== -1 && !hidden[entry.wordKey]; });
-    return poolFromEntries(entries);
+      .filter(function (entry) {
+        var t = String(entry.tableId);
+        return ids.indexOf(t) !== -1 && !hidden[entry.wordKey] && (!taught[t] || taught[t][entry.vocabId]);
+      });
+  }
+  // A class table's lessons (its rows' `lessons`, custom-vocab.js), in
+  // number order; none for any other table.
+  function tableRows(id) {
+    var t = (window.RaumeStudy.data.vocabularyTables || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    return t ? t.rows || [] : [];
+  }
+  function tableLessons(id) {
+    var seen = {};
+    tableRows(id).forEach(function (r) { (r.lessons || []).forEach(function (n) { seen[String(n)] = true; }); });
+    return Object.keys(seen).sort(function (a, b) { return a - b; });
+  }
+  // The ids of a table's words taught in any of `want`.
+  function lessonWords(id, want) {
+    var out = {};
+    tableRows(id).forEach(function (r) {
+      if ((r.lessons || []).some(function (n) { return want.indexOf(String(n)) !== -1; })) out[String(r.id)] = true;
+    });
+    return out;
+  }
+  // "lesson 2", "lessons 1–3", "lessons 1, 3–5".
+  function lessonsText(list) {
+    var nums = list.map(Number).sort(function (a, b) { return a - b; }), parts = [];
+    for (var i = 0; i < nums.length; i++) {
+      var j = i;
+      while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+      parts.push(j > i + 1 ? nums[i] + "–" + nums[j] : j === i + 1 ? nums[i] + ", " + nums[j] : String(nums[i]));
+      i = j;
+    }
+    return (nums.length === 1 ? "lesson " : "lessons ") + parts.join(", ");
   }
   // Source 3: a fixed list -- the Stats screen's Tricky words, whatever
   // table or flashcard status they have.
@@ -239,7 +280,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Stats' Tricky words is a fixed list and plays whole.
   function wordPool() {
     if (state.source === "tricky") return idsWordPool(state.trickyIds);
-    var pool = state.source === "table" ? tableWordPool(state.tables) : flashcardsWordPool();
+    var pool = state.source === "table" ? tableWordPool(state.tables, state.lessons) : flashcardsWordPool();
     if (!state.levels.length) return pool;
     var index = vocabIndex(), want = {};
     state.levels.forEach(function (v) { want[v] = true; });
@@ -2957,7 +2998,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "levels", "script", "size", "register", "exercise", "layout", "wsWrite", "wsFurigana"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "lessons", "levels", "script", "size", "register", "exercise", "layout", "wsWrite", "wsFurigana"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -2976,7 +3017,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     try {
       var all = JSON.parse(localStorage.getItem(SETUP_KEY)) || {}, mine = {};
       SETUP_FIELDS.forEach(function (k) { mine[k] = state[k]; });
-      if (mine.source === "tricky") { mine.source = "flashcards"; mine.tables = []; } // a one-off from Stats
+      if (mine.source === "tricky") { mine.source = "flashcards"; mine.tables = []; mine.lessons = {}; } // a one-off from Stats
       all[state.kind] = mine;
       localStorage.setItem(SETUP_KEY, JSON.stringify(all));
     } catch (e) { /* private mode: just not remembered */ }
@@ -2988,6 +3029,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
     if (saved.source === "table" && Array.isArray(saved.tables) && saved.tables.length) { st.source = "table"; st.tables = saved.tables.map(String); }
+    st.lessons = {};
+    if (saved.lessons && typeof saved.lessons === "object") st.tables.forEach(function (id) {
+      var ls = Array.isArray(saved.lessons[id]) ? saved.lessons[id].map(String).filter(function (n) { return /^\d{1,2}$/.test(n); }) : [];
+      if (ls.length) st.lessons[id] = ls;
+    });
     st.levels = cleanLevels(Array.isArray(saved.levels) ? saved.levels : saved.level ? [saved.level] : []);
     if (SCRIPT_OPTS.some(function (o) { return o[0] === saved.script; })) st.script = saved.script;
     if (typeof saved.size === "number" && saved.size > 0) st.size = saved.size;
@@ -3116,6 +3162,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
 
   function generate() {
+    if (state.kind === "quiz") return; // Quiz builds its questions on Start
     buildPuzzle();
     if (state.started && state.puzzle) rememberPlayed(state.puzzle);
   }
@@ -3269,6 +3316,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function tablesSummary() {
     var titles = selectedTables().map(function (t) { return tableInfo(t.id).name; });
     if (!titles.length) return "Choose tables";
+    // A class table alone, some of its lessons ticked: which ones.
+    var only = titles.length === 1 && state.lessons[String(selectedTables()[0].id)];
+    if (only && only.length) return titles[0] + " · " + lessonsText(only);
     if (titles.length <= 2) return titles.join(", ");
     return titles.length + " tables";
   }
@@ -3296,7 +3346,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var items = byCategory[cat].slice().sort(function (a, b) { return a.title.localeCompare(b.title); })
         .map(function (t) {
           var on = selected.indexOf(String(t.id)) !== -1;
-          return '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-table-id="' + t.id + '"' + (on ? " checked" : "") + ">" + esc(tableInfo(t.id).name) + tick(on) + "</label>";
+          // A ticked class table lists its lessons under it, indented: none
+          // ticked is every lesson, as its Filter's are.
+          var picked = state.lessons[String(t.id)] || [];
+          var lessons = on ? tableLessons(t.id).map(function (n) {
+            var lon = picked.indexOf(n) !== -1;
+            return '<label class="fc-direction-check fc-xw-table-check fc-xw-lesson-check"><input type="checkbox" data-lesson-table="' + t.id + '" data-lesson="' + n + '"' + (lon ? " checked" : "") + ">Lesson " + n + tick(lon) + "</label>";
+          }).join("") : "";
+          return '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-table-id="' + t.id + '"' + (on ? " checked" : "") + ">" + esc(tableInfo(t.id).name) + tick(on) + "</label>" + lessons;
         }).join("");
       return '<div class="fc-xw-table-cat"><div class="fc-xw-table-cat-name">' + esc(cat) + '</div><div class="fc-xw-table-list">' + items + "</div></div>";
     }).join("");
@@ -3480,6 +3537,51 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (fresh) fresh.addEventListener("click", function () { writeSaved(state.mode, null); start(); });
     document.getElementById("fcGsStats").addEventListener("click", openStats);
     document.getElementById("fcGsHowto").addEventListener("click", openHowTo);
+  }
+  // Practice › Quiz: the setup alone -- Words from (this file's picker, a
+  // class table's lessons with it), Card types (Settings' switches, the
+  // one place for both), how many words and questions that makes, Start.
+  // The round itself is the review card's (dashboard.js startQuiz).
+  function quizPick() {
+    var index = vocabIndex(), entries;
+    if (state.source === "table") entries = tableEntries(state.tables, state.lessons);
+    else {
+      var cards = store.getCache().cards, ids = {};
+      Object.keys(cards).forEach(function (k) { if (cards[k].active) ids[cards[k].vocabId] = true; });
+      entries = Object.keys(ids).map(function (id) { return index[id]; }).filter(Boolean);
+    }
+    return window.RaumeStudy.flashcards.quiz.questionsFor(entries);
+  }
+  var QUIZ_CHEVRON = window.RaumeStudy.shared.chevron("right", "set-chev");
+  function quizSetupHtml(pick) {
+    var on = window.RaumeStudy.flashcards.quiz.enabledDirections().length;
+    var none = !pick.questions.length;
+    var why = state.source === "table" && !state.tables.length ? "Choose a table to quiz from."
+      : !on ? "Switch on a card type to quiz in."
+      : "These words have no questions in the card types switched on — tick more tables, or switch on another card type.";
+    return '<div class="fc-gs fc-quiz-setup"><div class="fc-gs-col"><h3 class="help-head set-head">Quiz</h3>' +
+      '<div class="fc-gs-words"><div class="help-card set-card">' +
+      '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
+        '<span class="set-label">Words from</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(sourceLabel()) + "</span>" + UPDOWN_ICON + "</span></button>" +
+      '<button type="button" class="set-row set-push" id="fcQuizCards"><span>Card types</span><span class="set-value">' + on + " on</span>" + QUIZ_CHEVRON + "</button>" +
+      '<div class="set-row"><span class="set-label">Words</span><span class="set-value">' + pick.words + "</span></div>" +
+      '<div class="set-row"><span class="set-label">Questions</span><span class="set-value">' + pick.questions.length + "</span></div>" +
+      "</div>" + tablesSheetHtml() + "</div>" +
+      (none ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
+      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcQuizStart"' + (none ? " disabled" : "") + ">Start</button></div>" +
+      "</div></div>";
+  }
+  function renderQuizSetup(panel) {
+    var pick = quizPick();
+    panel.innerHTML = quizSetupHtml(pick);
+    bindControls(panel);
+    document.getElementById("fcQuizCards").addEventListener("click", function () {
+      S.setActiveTab("set-cards");
+      S.render();
+    });
+    document.getElementById("fcQuizStart").addEventListener("click", function () {
+      window.RaumeStudy.flashcards.dashboard.startQuiz(pick.questions);
+    });
   }
   function backToSetup() {
     saveGame();
@@ -4290,7 +4392,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (done) done.addEventListener("click", function () { setTablesOpen(panel, false); });
     var reset = panel.querySelector("#fcXwTablesReset");
     if (reset) reset.addEventListener("click", function () {
-      state.source = "flashcards"; state.tables = [];
+      state.source = "flashcards"; state.tables = []; state.lessons = {};
       saveSetup();
       generate();
       rerender();
@@ -4349,19 +4451,25 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       cb.addEventListener("change", function () {
         if (cb.dataset.source) {
           if (!cb.checked) { cb.checked = true; return; }
-          state.source = cb.dataset.source; state.tables = [];
+          state.source = cb.dataset.source; state.tables = []; state.lessons = {};
+        } else if (cb.dataset.lesson) {
+          var lt = cb.dataset.lessonTable, had = state.lessons[lt] || [];
+          state.lessons[lt] = cb.checked ? had.concat(cb.dataset.lesson) : had.filter(function (n) { return n !== cb.dataset.lesson; });
+          if (!state.lessons[lt].length) delete state.lessons[lt];
         } else {
           var id = cb.dataset.tableId;
-          if (state.source !== "table") { state.source = "table"; state.tables = []; }
+          if (state.source !== "table") { state.source = "table"; state.tables = []; state.lessons = {}; }
           var i = state.tables.map(String).indexOf(id);
           if (cb.checked && i === -1) state.tables.push(id);
-          else if (!cb.checked && i !== -1) state.tables.splice(i, 1);
+          else if (!cb.checked && i !== -1) { state.tables.splice(i, 1); delete state.lessons[id]; }
           if (!state.tables.length) state.source = "flashcards";
         }
         // The tick re-renders the setup (the row's value, Start); keep the
         // list where it was scrolled and focus on the row just ticked.
         var list = panel.querySelector("#fcXwTablePicker"), top = list ? list.scrollTop : 0;
-        var key = cb.dataset.source ? '[data-source="' + cb.dataset.source + '"]' : '[data-table-id="' + cb.dataset.tableId + '"]';
+        var key = cb.dataset.source ? '[data-source="' + cb.dataset.source + '"]'
+          : cb.dataset.lesson ? '[data-lesson-table="' + cb.dataset.lessonTable + '"][data-lesson="' + cb.dataset.lesson + '"]'
+          : '[data-table-id="' + cb.dataset.tableId + '"]';
         saveSetup();
         generate();
         rerender();
@@ -4396,9 +4504,18 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function renderCrosswords(panel) { renderTab(panel, "puzzles"); }
   function renderGames(panel) { renderTab(panel, "games"); }
+  function renderQuiz(panel) { renderTab(panel, "quiz"); }
   function renderTab(panel, kind) {
     if (!panel) return;
     state = states[kind];
+    if (kind === "quiz") {
+      stopMatchTimer();
+      activeGame = null;
+      currentPanel = panel;
+      panelPuzzle = null;
+      renderQuizSetup(panel);
+      return;
+    }
     var kept = keptPanels[kind];
     delete keptPanels[kind];
     if (kept && state.started && kept.puzzle === state.puzzle) {
@@ -4716,7 +4833,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Stats' "Practise these": the chosen style, from just these words.
   function playWords(kind, mode, ids) {
     var st = states[kind];
-    st.mode = mode; st.source = "tricky"; st.trickyIds = ids.slice(); st.tables = []; st.tablesOpen = false;
+    st.mode = mode; st.source = "tricky"; st.trickyIds = ids.slice(); st.tables = []; st.lessons = {}; st.tablesOpen = false;
     st.puzzle = null; st.started = true;
     state = st;
     generate();
@@ -4724,6 +4841,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
 
   states.puzzles = freshState("puzzles");
   states.games = freshState("games");
+  states.quiz = freshState("quiz");
   state = states.puzzles;
 
   return {
@@ -4731,11 +4849,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     keep: keep,
     renderCrosswords: renderCrosswords,
     renderGames: renderGames,
+    renderQuiz: renderQuiz,
     // each style's hue, for its Stats (puzzle-stats.js)
     modeHue: function (mode) { return MODE_TILES[mode] ? MODE_TILES[mode][0] : ""; },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
-      wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, weightedOrder: weightedOrder, generate: generate,
+      wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, quizPick: quizPick, lessonsText: lessonsText, weightedOrder: weightedOrder, generate: generate,
       buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, chainDictionary: chainDictionary, meaningList: meaningList, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, splitReading: splitReading,
       // the tab showing (or last shown): Puzzles' or Games' settings

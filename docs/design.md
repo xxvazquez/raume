@@ -2391,9 +2391,14 @@ gridlines, no axis numbers; tap a point (there's no hover on a phone) and
 its date and value replace the best, as Health shows a selected bar. A
 finished game's card puts a plain Stats under Play again.
 
-The sub-tabs are four segments (Dashboard / Kana / Puzzles / Games; Library
-was the fifth until a table's Study took over adding words, 2026-12) — an
-iOS segmented control holds five at most and still reads at a glance. Settings and Help
+The sub-tabs are five segments (Dashboard / Kana / Puzzles / Games / Quiz) —
+as many as an iOS segmented control holds and still reads at a glance.
+Quiz's setup is the games' one column (grey header, one white card of rows:
+Words from, Card types › pushing Settings' switches, Words and Questions as
+plain values, then Start). Its round is the review card with **Next** (the
+primary button, centred 16px under the verdict) in place of the ratings, and
+under the card its own list, Earlier answers: a row per card type, the
+wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. Settings and Help
 are white buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control (Help is raume's

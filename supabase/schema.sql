@@ -176,15 +176,20 @@ alter table public.flashcard_settings add column if not exists word_edits jsonb 
 --   kind 'mastered' key = vocab id         value = "2026-10-01" (written once)
 --   kind 'award'    key = award id         value = "2026-10-01" (written once)
 --   kind 'kanji'    key = vocab id         value = { "k": 1 | 0, "t": <ms> } (newest wins)
+--   kind 'quiz'     key = the answer's id      value = { "id", "at", "v": vocab id, "d": direction, "r": 1 | 0 } (written once)
 --   kind 'keep'     retired; still allowed so any old rows pass the check
 create table if not exists public.stat_records (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('run', 'mastered', 'award', 'kanji', 'keep')),
+  kind text not null check (kind in ('run', 'mastered', 'award', 'kanji', 'quiz', 'keep')),
   key text not null,
   value jsonb not null,
   unique (user_id, kind, key)
 );
+-- A table made before Quiz has the older check: swap it for this one.
+alter table public.stat_records drop constraint if exists stat_records_kind_check;
+alter table public.stat_records add constraint stat_records_kind_check
+  check (kind in ('run', 'mastered', 'award', 'kanji', 'quiz', 'keep'));
 alter table public.flashcard_settings
   drop column if exists leech_kept,
   drop column if exists known_kanji,

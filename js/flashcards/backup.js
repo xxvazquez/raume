@@ -90,6 +90,11 @@ window.RaumeStudy.flashcards.backup = (function () {
     var all = pr ? pr.all() : [];
     return all.length ? all : null;
   }
+  function quizAnswers() {
+    var qz = window.RaumeStudy.flashcards.quiz;
+    var all = qz ? qz.all() : [];
+    return all.length ? all : null;
+  }
   // The preferences an account syncs (dataOps SYNCED_PREFS), each key's
   // raw stored text or null: hidden words above all -- without them a
   // restore puts every hidden word back into study.
@@ -129,6 +134,7 @@ window.RaumeStudy.flashcards.backup = (function () {
         knownKanji: knownKanji(),
         wordEdits: wordEdits(),
         puzzleRuns: puzzleRuns(),
+        quizAnswers: quizAnswers(),
         prefs: prefsSnapshot()
       }
     };
@@ -288,8 +294,11 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (edits && !Object.keys(edits).length) edits = null;
     var runs = !("puzzleRuns" in d) ? undefined : pr ? pr.sanitize(d.puzzleRuns) : null;
     if (runs && !runs.length) runs = null;
+    var qz = window.RaumeStudy.flashcards.quiz;
+    var answers = !("quizAnswers" in d) ? undefined : qz ? qz.sanitize(d.quizAnswers) : null;
+    if (answers && !answers.length) answers = null;
     var prefs = !("prefs" in d) ? undefined : sanitizePrefs(d.prefs);
-    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs, prefs: prefs };
+    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs, quizAnswers: answers, prefs: prefs };
     return { ok: true, kind: "device", backup: backup, summary: summarize(backup, raw.exportedAt) };
   }
 
@@ -339,7 +348,8 @@ window.RaumeStudy.flashcards.backup = (function () {
       customisedTables: b.tableCustom ? Object.keys(b.tableCustom).length : 0,
       knownKanji: b.knownKanji ? Object.keys(b.knownKanji).filter(function (id) { return b.knownKanji[id].k; }).length : 0,
       editedWords: b.wordEdits ? Object.keys(b.wordEdits).filter(function (id) { return !b.wordEdits[id].x; }).length : 0,
-      puzzleGames: b.puzzleRuns ? b.puzzleRuns.length : 0
+      puzzleGames: b.puzzleRuns ? b.puzzleRuns.length : 0,
+      quizAnswers: b.quizAnswers ? b.quizAnswers.length : 0
     };
   }
 
@@ -358,6 +368,7 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (b.knownKanji !== undefined && window.RaumeStudy.knownKanji) plan.push([window.RaumeStudy.knownKanji.STORAGE_KEY, b.knownKanji]);
     if (b.wordEdits !== undefined && window.RaumeStudy.wordEdits) plan.push([window.RaumeStudy.wordEdits.STORAGE_KEY, b.wordEdits]);
     if (b.puzzleRuns !== undefined && window.RaumeStudy.flashcards.puzzleRuns) plan.push([window.RaumeStudy.flashcards.puzzleRuns.STORAGE_KEY, b.puzzleRuns]);
+    if (b.quizAnswers !== undefined && window.RaumeStudy.flashcards.quiz) plan.push([window.RaumeStudy.flashcards.quiz.STORAGE_KEY, b.quizAnswers]);
     // Preferences are stored as their own text, not JSON-encoded again.
     if (b.prefs !== undefined) prefKeys().forEach(function (k) { plan.push([k, b.prefs ? b.prefs[k] : null, true]); });
     var before = [];

@@ -29,7 +29,7 @@ Help, inside the app, covers the same features tap by tap.
   - [How cards work](#how-cards-work) · [Reviewing](#reviewing) ·
     [Writing cards](#writing-cards) · [Sentence cards](#sentence-cards) ·
     [Dashboard](#dashboard) · [Settings](#settings) · [Kana trainer](#kana-trainer) ·
-    [Puzzles](#puzzles) · [Games](#games) · [Stats](#stats)
+    [Puzzles](#puzzles) · [Games](#games) · [Quiz](#quiz) · [Stats](#stats)
 - [Accounts and storage](#accounts-and-storage)
 - [Development](#development)
 - [Licence](#licence)
@@ -56,7 +56,7 @@ python3 -m http.server
 | **Vocabulary** | The landing page: words by topic, then by kind |
 | **Kanji**      | The 102 N5 kanji in seven themes               |
 | **Notes**      | My class notes, my Journal and my links        |
-| **Practice**   | Flashcards, the Kana drill, Puzzles and Games  |
+| **Practice**   | Flashcards, Kana, Puzzles, Games and Quiz      |
 
 Vocabulary holds:
 
@@ -272,8 +272,8 @@ settings and work signed out too.
 
 ## Practice
 
-Flashcards, the Kana drill, Puzzles and Games. A table's **Study** is how words
-join my flashcards; **Hide row** keeps one out.
+Flashcards, the Kana drill, Puzzles, Games and Quiz. A table's **Study** is how
+words join my flashcards; **Hide row** keeps one out.
 
 ### How cards work
 
@@ -446,6 +446,8 @@ Puzzles and games share one setup screen, and its choices are remembered:
 | **Script**     | Romaji, Japanese (not in Crossword), Hiragana or Katakana          |
 | **Word count** | 10–40; games up to 100 or *All*                                    |
 
+- A ticked class table lists its lessons under it; ticking some narrows the
+  words to them.
 - The words of the last two rounds sit out when there are enough others.
 - **How to play** shows each move as a small diagram.
 - *Reveal* ends a puzzle without counting it.
@@ -531,6 +533,23 @@ Practises the Everyday Sentences, polite, casual or both:
 Misses come back at the end.
 
 </details>
+
+### Quiz
+
+Every word of the tables I pick, once in each card type switched on, with no
+scheduling: a check of what I know, not a review.
+
+```
+setup → Start → type, Return → Next (Return) → wrap-up
+```
+
+- The setup shows **Words from**, **Card types** (Settings' switches), and how
+  many words and questions that makes.
+- The card is the review card's, with **Next** for the ratings.
+- A miss comes back once at the end. Every answer is saved as I give it.
+- **Earlier answers**, under the card, shows how the word went before in each
+  card type.
+- A finished round counts as a study day.
 
 ### Stats
 

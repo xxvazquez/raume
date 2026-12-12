@@ -1,0 +1,121 @@
+// Quiz (Practice › Quiz): every word of the tables I pick, asked once per
+// card type switched on, with no scheduling at all -- the flashcard review
+// card (dashboard.js, session.quiz) asks and checks, and Next goes on.
+// This file holds what's Quiz's own: the questions a pick makes, and every
+// answer ever given, for the card's Earlier answers.
+//
+// An answer is a record, written once: { id, at: ISO time, v: vocab id,
+// d: direction, r: 1 right | 0 wrong }. localStorage is the immediate
+// source of truth; while signed in each is also its own stat_records row
+// (kind "quiz", data-ops.js), merged back on sign-in by id, so no
+// device's answers are lost. Nothing here touches cards, review logs or
+// FSRS.
+window.RaumeStudy = window.RaumeStudy || {};
+window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
+window.RaumeStudy.flashcards.quiz = (function () {
+  "use strict";
+
+  var fc = window.RaumeStudy.flashcards, store = fc.store, vidx = fc.vocabIndex;
+  var esc = window.RaumeStudy.shared.escapeHtml;
+  var KEY = "raume-quiz-answers";
+  var cache = null, remotePush = null;
+
+  function clean(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (a) {
+      return a && typeof a.id === "string" && typeof a.at === "string" && typeof a.v === "string" &&
+        store.DIRECTIONS.indexOf(a.d) !== -1 && (a.r === 0 || a.r === 1);
+    });
+  }
+  function byTime(a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }
+  function load() {
+    if (cache) return cache;
+    try { cache = clean(JSON.parse(localStorage.getItem(KEY))).sort(byTime); } catch (e) { cache = []; }
+    return cache;
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* full or private: kept in memory */ }
+    if (remotePush) { try { remotePush(all()); } catch (e) {} }
+  }
+  function all() { return load().slice(); }
+  // One answer, saved the moment it's checked: stopping part-way loses
+  // nothing.
+  function record(vocabId, direction, right) {
+    var a = { id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10), at: new Date().toISOString(),
+      v: String(vocabId), d: direction, r: right ? 1 : 0 };
+    load().push(a);
+    persist();
+    return a;
+  }
+  // Another device's answers: union by id.
+  function applyRemote(arr) {
+    var have = {}, added = false;
+    load().forEach(function (a) { have[a.id] = true; });
+    clean(arr).forEach(function (a) { if (!have[a.id]) { cache.push(a); have[a.id] = true; added = true; } });
+    if (!added) return;
+    cache.sort(byTime);
+    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+  }
+  function setRemotePush(fn) { remotePush = fn; }
+
+  // The card types switched on in Settings › Card types -- Quiz follows
+  // them, so there's one place for both.
+  function enabledDirections() {
+    var on = store.getCache().settings.enabled_directions || {};
+    return store.DIRECTIONS.filter(function (d) {
+      if (store.isRetiredDirection(d)) return false;
+      return store.isOptInDirection(d) ? on[d] === true : on[d] !== false;
+    });
+  }
+  // The questions for these vocab entries: each word once per card type
+  // on that it can be asked in (the same test as a flashcard's), one entry
+  // per word (vocab-index wordKey) and hidden words left out.
+  // -> { questions: [{ vocabId, direction }], words: n }
+  function questionsFor(entries) {
+    var dirs = enabledDirections(), index = vidx.getVocabIndex();
+    var hidden = fc.scheduling.hiddenWordKeys(index), seen = {}, out = [], words = 0;
+    entries.forEach(function (e) {
+      if (!e || hidden[e.wordKey] || seen[e.wordKey]) return;
+      seen[e.wordKey] = true;
+      var can = vidx.directionsForEntry(e).filter(function (d) {
+        if (dirs.indexOf(d) === -1) return false;
+        if (d === "jk-ro") return vidx.readingReady(e);
+        return true;
+      });
+      if (can.length) words++;
+      can.forEach(function (d) { out.push({ vocabId: e.vocabId, direction: d }); });
+    });
+    return { questions: out, words: words };
+  }
+
+  // Earlier answers, under the card once it's checked: a row per card type
+  // this word has been asked in, its tries in order as a bar (the
+  // wrap-up's segments, the last 10) and how many were right. The answer
+  // just given isn't counted -- the verdict already shows it. Empty when
+  // the word has none.
+  var SHOWN = 10;
+  function earlierHtml(vocabId, skipId) {
+    var per = {}, order = [];
+    load().forEach(function (a) {
+      if (a.v !== String(vocabId) || a.id === skipId) return;
+      if (!per[a.d]) { per[a.d] = []; order.push(a.d); }
+      per[a.d].push(a.r);
+    });
+    if (!order.length) return "";
+    order.sort(function (a, b) { return store.DIRECTIONS.indexOf(a) - store.DIRECTIONS.indexOf(b); });
+    return '<h3 class="list-head">Earlier answers</h3><div class="list">' + order.map(function (d) {
+      var tries = per[d], right = tries.filter(Boolean).length, last = tries.slice(-SHOWN);
+      return '<div class="list-row fc-quiz-row"><span class="fc-quiz-type">' + esc(store.DIRECTION_LABEL[d]) + "</span>" +
+        '<span class="fc-done-bar fc-quiz-bar" aria-hidden="true">' + last.map(function (r) {
+          return '<i class="fc-done-seg-' + (r ? "right" : "missed") + '"></i>';
+        }).join("") + "</span>" +
+        '<span class="list-value fc-quiz-count" aria-label="' + right + " of " + tries.length + ' right">' + right + " of " + tries.length + "</span></div>";
+    }).join("") + "</div>";
+  }
+
+  return {
+    record: record, all: all, applyRemote: applyRemote, setRemotePush: setRemotePush, sanitize: clean,
+    enabledDirections: enabledDirections, questionsFor: questionsFor, earlierHtml: earlierHtml,
+    STORAGE_KEY: KEY
+  };
+})();

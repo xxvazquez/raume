@@ -1550,10 +1550,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // -----------------------------------------------------------------------
   // Review session flow
   // -----------------------------------------------------------------------
-  function newSession(queue) {
+  // `quiz` (startQuiz): the round's own cards; a Quiz round has no
+  // before-and-after to compare in its wrap-up.
+  function newSession(queue, quiz) {
     var now = new Date();
-    return { queue: queue, index: 0, checked: false, preview: null, correct: null,
-      reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: now.getTime(), before: sessionSnapshot(now) };
+    return { queue: queue, index: 0, checked: false, preview: null, correct: null, quiz: quiz || null,
+      reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: now.getTime(), before: quiz ? null : sessionSnapshot(now) };
   }
   function startSession() {
     session = newSession(buildQueue(new Date()));
@@ -1573,12 +1575,44 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     rerender();
     return true;
   }
+  // Practice › Quiz's Start (crosswords.js): every question once, shuffled,
+  // each a card-shaped { id, vocabId, direction, active } of its own for
+  // this round only -- never a flashcard, so nothing is scheduled.
+  function startQuiz(questions) {
+    var cards = {}, ids = [];
+    (questions || []).forEach(function (q) {
+      var id = "quiz:" + q.vocabId + ":" + q.direction;
+      if (cards[id]) return;
+      cards[id] = { id: id, vocabId: String(q.vocabId), direction: q.direction, active: true };
+      ids.push(id);
+    });
+    if (!ids.length) return false;
+    for (var i = ids.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = ids[i];
+      ids[i] = ids[j]; ids[j] = t;
+    }
+    window.RaumeStudy.flashcards.setActiveTab("dashboard");
+    session = newSession(ids, { cards: cards, retried: {} });
+    rerender();
+    return true;
+  }
+  // Out of a session, back where it began: the Dashboard, or Quiz's setup.
+  function leaveSession() {
+    var quiz = !!(session && session.quiz);
+    session = null;
+    if (quiz) window.RaumeStudy.flashcards.setActiveTab("quiz");
+    rerender();
+  }
+  // The card a queue id names: a flashcard, or a Quiz round's own.
+  function sessionCard(id) { return session.quiz ? session.quiz.cards[id] : getCache().cards[id]; }
   // Leaving a session mid-way: if any cards were reviewed, show the same
   // wrap-up screen a finished session gets (progress is already saved per
-  // card); if none were, just drop straight back to the Dashboard.
+  // card); if none were, just drop straight back to the Dashboard -- or a
+  // Quiz to its setup.
   function endSession() {
     if (!session) return;
-    if (!session.reviewedCount) { session = null; rerender(); return; }
+    if (session.quiz && session.checked) tallyQuiz(true);
+    if (!session.reviewedCount) { leaveSession(); return; }
     session.done = true;
     rerender();
   }
@@ -1586,7 +1620,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // through one path. Never rates -- only reveals the answer + rating buttons.
   function submitCheck() {
     if (!session || session.checked) return;
-    var card = getCache().cards[session.queue[session.index]];
+    var card = sessionCard(session.queue[session.index]);
     var entry = card && getVocabIndex()[card.vocabId];
     var input = document.getElementById("fcAnswerInput");
     if (card && card.direction === "en-sb") { sentenceCard.submit(); return; } // Check on the board
@@ -1617,7 +1651,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
     session.checked = true;
     noteAnswerMs();
-    session.preview = previewRatings(getScheduler(getCache().settings), card, new Date());
+    afterCheck(card);
     // Pronunciation plays automatically the moment the answer reveals --
     // every direction gets here eventually, including the two (ro-en,
     // en-ro) where the Japanese word itself only appears now, in the
@@ -1662,29 +1696,36 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // as stat cells, then each word as a tile, the missed ones first. Keep
   // going when more cards came ready, else Play a game if I haven't played
   // one today; Done at its top right.
+  // A Quiz round's wrap-up is the same card: the minutes and questions,
+  // the streak and the words, and Done back to Quiz -- nothing was due and
+  // nothing scheduled, so no news of either.
   function renderSessionDone(panel) {
-    var reviewed = session.reviewedCount;
+    var reviewed = session.reviewedCount, quiz = !!session.quiz;
     var now = new Date();
-    var dueAfter = todayPractice(now).stillDue, before = session.before || { due: dueAfter, streak: 0, mastered: {} };
-    var playedToday = (fc.puzzleRuns ? fc.puzzleRuns.all() : []).some(function (r) {
+    var dueAfter = quiz ? 0 : todayPractice(now).stillDue, before = session.before || { due: dueAfter, streak: 0, mastered: {} };
+    var playedToday = quiz || (fc.puzzleRuns ? fc.puzzleRuns.all() : []).some(function (r) {
       return !r.reset && !r.ended && r.at && localDateStr(new Date(r.at)) === localDateStr(now);
     });
-    var moreReady = buildQueue(now).some(function (id) { return !session.seen[id]; });
+    var moreReady = !quiz && buildQueue(now).some(function (id) { return !session.seen[id]; });
     var index = getVocabIndex();
     var words = (session.words || []).filter(function (vid) { return index[vid]; });
     var sub = [], stats = [];
     if (reviewed) {
       var mins = Math.max(1, Math.round((now.getTime() - (session.startedAt || now.getTime())) / 60000));
-      var streak = liveStreak(now), mastered = masteredWords();
-      var newlyMastered = Object.keys(mastered).filter(function (v) { return !before.mastered[v]; }).length;
-      // An award earned during the session is named here once, never again.
-      var earned = noteJourney(now, sched.computeStats(now)).journey.awards, beforeAwards = before.awards || earned;
+      var streak = liveStreak(now);
       if (session.done) sub.push("Ended early");
-      if (before.due > 0 && dueAfter === 0) sub.push("All done for today");
-      AWARDS.forEach(function (a) { if (earned[a.id] && !beforeAwards[a.id]) sub.push("New award: " + a.name); });
-      stats.push({ tile: "blue", glyph: "time", value: mins + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") });
+      var unit = quiz ? (reviewed === 1 ? " question" : " questions") : (reviewed === 1 ? " card" : " cards");
+      stats.push({ tile: "blue", glyph: "time", value: mins + " min", label: reviewed + unit });
       if (streak) stats.push({ tile: "orange", glyph: "streak", value: streak + (streak === 1 ? " day" : " days"), label: "in a row" });
-      if (newlyMastered) stats.push({ tile: "green", glyph: "mastered", value: String(newlyMastered), label: "mastered" });
+      if (!quiz) {
+        var mastered = masteredWords();
+        var newlyMastered = Object.keys(mastered).filter(function (v) { return !before.mastered[v]; }).length;
+        // An award earned during the session is named here once, never again.
+        var earned = noteJourney(now, sched.computeStats(now)).journey.awards, beforeAwards = before.awards || earned;
+        if (before.due > 0 && dueAfter === 0) sub.push("All done for today");
+        AWARDS.forEach(function (a) { if (earned[a.id] && !beforeAwards[a.id]) sub.push("New award: " + a.name); });
+        if (newlyMastered) stats.push({ tile: "green", glyph: "mastered", value: String(newlyMastered), label: "mastered" });
+      }
     }
     var primary = moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcStudyMore">Keep going</button>'
       : reviewed && !playedToday ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcPlayGame">Play a game</button>' : "";
@@ -1704,7 +1745,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // wrap-up heading so the outcome is read and a keyboard user stays in the panel.
     var doneTitle = panel.querySelector(".fc-session-done-title");
     if (doneTitle) doneTitle.focus();
-    document.getElementById("fcBackToDashboard").addEventListener("click", function () { session = null; rerender(); });
+    document.getElementById("fcBackToDashboard").addEventListener("click", leaveSession);
     var more = document.getElementById("fcStudyMore");
     if (more) more.addEventListener("click", function () { startSession(); });
     var play = document.getElementById("fcPlayGame");
@@ -1723,7 +1764,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // card and won't reopen (a programmatic focus with no user gesture is
   // ignored). Keeping the same node alive keeps the keyboard up.
   function currentReviewCard() {
-    var card = getCache().cards[session.queue[session.index]];
+    var card = sessionCard(session.queue[session.index]);
     var entry = card && getVocabIndex()[card.vocabId];
     if (card && store.isWriteDirection(card.direction) && entry && !vidx.writeCharsFor(entry, card.direction)) return null;
     if (card && card.direction === "en-sb" && entry && !entry.buildable) return null;
@@ -1740,6 +1781,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var ms = session.shownAt != null && !session.timeVoid ? Date.now() - session.shownAt : null;
     session.answerMs = ms != null && ms <= 300000 ? Math.round(ms) : null;
   }
+  // Checked: a flashcard previews its four ratings; a Quiz answer is saved
+  // there and then (quiz.js), so stopping part-way loses none.
+  function afterCheck(card) {
+    if (!session.quiz) { session.preview = previewRatings(getScheduler(getCache().settings), card, new Date()); return; }
+    session.preview = null;
+    session.quizAnswer = fc.quiz.record(card.vocabId, card.direction, session.correct === true).id;
+  }
   function writeDone(result) {
     var cur = session && !session.checked && currentReviewCard();
     if (!cur || !store.isWriteDirection(cur.card.direction)) return;
@@ -1748,7 +1796,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.userAnswer = "";
     session.correct = !result.revealed && !result.hints;
     session.checked = true;
-    session.preview = previewRatings(getScheduler(getCache().settings), cur.card, new Date());
+    afterCheck(cur.card);
     speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
     if (!syncReviewCard()) rerender();
   }
@@ -1763,7 +1811,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.userAnswer = "";
     session.correct = result.right;
     session.checked = true;
-    session.preview = previewRatings(getScheduler(getCache().settings), cur.card, new Date());
+    afterCheck(cur.card);
     speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
     if (!syncReviewCard()) rerender();
   }
@@ -1780,7 +1828,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.correct = false;
     session.hint = "";
     session.checked = true;
-    session.preview = previewRatings(getScheduler(getCache().settings), cur.card, new Date());
+    afterCheck(cur.card);
     speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
     if (!syncReviewCard()) rerender();
   }
@@ -1798,7 +1846,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     panel.innerHTML =
       // A focus mode's one toolbar row (shared.js studyBarHtml), then the
       // card: a thin progress bar over the prompt.
-      window.RaumeStudy.shared.studyBarHtml("Review") +
+      window.RaumeStudy.shared.studyBarHtml(session.quiz ? "Quiz" : "Review") +
       '<div class="fc-review-card">' +
       '<progress class="fc-progress" aria-label="Session progress" max="1" value="0"></progress>' +
       '<div class="fc-prompt"></div>' +
@@ -1822,7 +1870,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // aria-live so the result is announced when it drops in, without moving
       // focus off the answer field (that focus move was the mobile-keyboard bug).
       '<div class="fc-review-dynamic" aria-live="polite"></div>' +
-      "</div>";
+      "</div>" +
+      // A Quiz word's Earlier answers, in their own box under the card.
+      (session.quiz ? '<div class="fc-quiz-earlier"></div>' : "");
 
     window.RaumeStudy.shared.bindStudyBar(panel, endSession);
     var form = document.getElementById("fcAnswerForm");
@@ -1856,6 +1906,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var prompt = promptFor(entry, dir);
     var context = contextDisplayFor(entry, dir);
 
+    var earlier = shell.parentNode.querySelector(".fc-quiz-earlier");
+    if (earlier) earlier.innerHTML = session.checked ? fc.quiz.earlierHtml(card.vocabId, session.quizAnswer) : "";
     var progressEl = shell.parentNode.querySelector(".fc-review-progress");
     if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
     shell.dataset.direction = card.direction;
@@ -1965,15 +2017,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (prompt.listen && session.index > 0) playListen(entry);
     }
     if (writing) {
-      dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
+      dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + actionRowHtml() + "</div>" : "";
       wireRatings(dyn);
       return true;
     }
     if (building) {
-      dyn.innerHTML = session.checked ? buildVerdictHtml(entry) + ratingRowHtml() + "</div>" : "";
+      dyn.innerHTML = session.checked ? buildVerdictHtml(entry) + actionRowHtml() + "</div>" : "";
       wireRomajiTap(dyn);
       wireRatings(dyn);
-      if (session.checked) window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
+      if (session.checked) window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row, .fc-quiz-next-row"));
       return true;
     }
 
@@ -2057,7 +2109,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // After a wrong (or blank) answer the honest ratings are Again / Hard,
       // so Good / Easy sit at reduced opacity -- still one click away (typos
       // happen), just not the default read.
-      ratingRowHtml() + "</div>";
+      actionRowHtml() + "</div>";
     wireRomajiTap(dyn);
 
     var resultEl = dyn.querySelector(".fc-review-verdict");
@@ -2068,7 +2120,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
       " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + entry.englishNote : "") + ".");
     wireRatings(dyn);
-    window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
+    window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row, .fc-quiz-next-row"));
     return true;
   }
   // Listen first: the card's whole prompt is Listening's speaker and its
@@ -2131,10 +2183,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return '<button type="button" class="fc-rating-btn' + (pick ? " fc-rating-pick" : "") + '" data-rating="' + name.toLowerCase() + '"><span class="fc-rating-name">' + name + '</span><span class="fc-rating-interval">' + p.intervalLabel + "</span></button>";
     }).join("") + "</div>";
   }
+  // A Quiz question has no ratings: Next, centred under the verdict (or
+  // Return) goes on.
+  function actionRowHtml() {
+    return session.quiz ? '<div class="fc-quiz-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-quiz-next">Next</button></div>' : ratingRowHtml();
+  }
   function wireRatings(dyn) {
     dyn.querySelectorAll(".fc-rating-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { rate(btn.dataset.rating); });
     });
+    var next = dyn.querySelector(".fc-quiz-next");
+    if (next) next.addEventListener("click", quizNext);
   }
   // The written word's reveal: what was asked for as the answer, how it
   // went, and the other spelling -- the word with its kanji under kana, the
@@ -2232,6 +2291,31 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // when any of its cards was.
     if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
     if (session.correct !== true) session.missed[card.vocabId] = true;
+    nextCard();
+  }
+  // Quiz's Next: the answer is already saved (afterCheck). A miss comes
+  // back once at the end of the round, and both tries count; a round
+  // finished is a study day for the streak, as a finished game is.
+  function quizNext() {
+    if (!session || !session.quiz || !session.checked) return;
+    tallyQuiz(false);
+    if (session.index + 1 >= session.queue.length) recordStudyActivity(new Date());
+    nextCard();
+  }
+  // The checked question into the round's counts and words -- on Next, or
+  // on leaving with it checked (its answer is saved already). `leaving`:
+  // a miss has no end of the round to come back at.
+  function tallyQuiz(leaving) {
+    var id = session.queue[session.index], card = sessionCard(id);
+    session.seen[id] = true;
+    session.reviewedCount++;
+    if (session.correct === true) session.correctCount++;
+    else if (!leaving && !session.quiz.retried[id]) { session.quiz.retried[id] = true; session.queue.push(id); }
+    if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
+    if (session.correct !== true) session.missed[card.vocabId] = true;
+    session.checked = false;
+  }
+  function nextCard() {
     speech.dropPending();
     session.index++;
     session.checked = false;
@@ -2284,6 +2368,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (event.key === "Enter" || (event.key === " " && !typing)) { event.preventDefault(); submitCheck(); }
       return;
     }
+    // A Quiz question has Next, not ratings: Return goes on.
+    if (session.quiz) {
+      if (event.key === "Enter") { event.preventDefault(); quizNext(); }
+      return;
+    }
     var idx = event.key === "Enter" ? RATING_NAMES.indexOf(suggestedRating()) : ["1", "2", "3", "4"].indexOf(event.key);
     if (idx === -1) return;
     event.preventDefault();
@@ -2306,7 +2395,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   return {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
-    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords,
+    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
     vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel
   };
 })();

@@ -265,6 +265,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (window.RaumeStudy.wordEdits) window.RaumeStudy.wordEdits.applyRemote(settingsRow.word_edits || {});
     // And every finished puzzle and game (puzzle-runs.js).
     if (window.RaumeStudy.flashcards.puzzleRuns) window.RaumeStudy.flashcards.puzzleRuns.applyRemote(stats.runs);
+    if (window.RaumeStudy.flashcards.quiz) window.RaumeStudy.flashcards.quiz.applyRemote(stats.quiz);
     // Every stat this device holds that the account lacks goes up now --
     // which also moves anything left only in the old blobs into rows.
     pushStats(localStats());
@@ -652,7 +653,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var STAT_TABLE = "stat_records";
   // Written once, never changed: a game, and the day a word was first
   // mastered or an award earned (another device's earlier day must stay).
-  var STAT_ONCE = { run: true, mastered: true, award: true };
+  var STAT_ONCE = { run: true, mastered: true, award: true, quiz: true };
   var MISSING_TABLE = { PGRST205: true, "42P01": true };
   function missingTable(e) { return !!(e && MISSING_TABLE[e.code]); }
   // The account's rows as last read or written (kind + key -> value) --
@@ -669,17 +670,19 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // { runs, journey, known } (any of them) -> rows, each through the
   // validator its own store loads with.
   function statRows(part) {
-    var rows = [], kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
+    var rows = [], kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns, qz = window.RaumeStudy.flashcards.quiz;
     function add(kind, map) { Object.keys(map).forEach(function (k) { rows.push({ kind: kind, key: k, value: map[k] }); }); }
     if (part.runs && pr) pr.sanitize(part.runs).forEach(function (r) { rows.push({ kind: "run", key: r.id, value: r }); });
+    if (part.quiz && qz) qz.sanitize(part.quiz).forEach(function (a) { rows.push({ kind: "quiz", key: a.id, value: a }); });
     if (part.journey) { var j = store.cleanJourney(part.journey); add("mastered", j.mastered); add("award", j.awards); }
     if (part.known && kk) add("kanji", kk.sanitize(part.known));
     return rows;
   }
   function statParts(rows) {
-    var p = { runs: [], journey: { mastered: {}, awards: {} }, known: {} };
+    var p = { runs: [], quiz: [], journey: { mastered: {}, awards: {} }, known: {} };
     rows.forEach(function (r) {
       if (r.kind === "run") p.runs.push(r.value);
+      else if (r.kind === "quiz") p.quiz.push(r.value);
       else if (r.kind === "mastered") p.journey.mastered[r.key] = r.value;
       else if (r.kind === "award") p.journey.awards[r.key] = r.value;
       else if (r.kind === "kanji") p.known[r.key] = r.value;
@@ -703,6 +706,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Writes rows for `uid`: the once-only kinds never overwrite a row that
   // is there, the others replace it.
   async function writeStats(client, uid, rows) {
+    // Quiz answers go up after the rest and on their own: an account whose
+    // table predates the "quiz" kind refuses them, which mustn't stop a
+    // game or an award reaching it.
+    var quiz = rows.filter(function (r) { return r.kind === "quiz"; });
+    if (quiz.length && quiz.length < rows.length) {
+      await writeStats(client, uid, rows.filter(function (r) { return r.kind !== "quiz"; }));
+      rows = quiz;
+    }
     for (var i = 0; i < rows.length; i += 500) {
       var chunk = rows.slice(i, i + 500).map(function (r) { return { user_id: uid, kind: r.kind, key: r.key, value: r.value }; });
       var once = chunk.filter(function (r) { return STAT_ONCE[r.kind]; }), newer = chunk.filter(function (r) { return !STAT_ONCE[r.kind]; });
@@ -728,8 +739,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   // Everything this device holds, for the push at the end of a fetch.
   function localStats() {
-    var c = getCache(), kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns;
-    return { journey: c.journey, known: kk ? kk.getAll() : null, runs: pr ? pr.all() : null };
+    var c = getCache(), kk = window.RaumeStudy.knownKanji, pr = window.RaumeStudy.flashcards.puzzleRuns, qz = window.RaumeStudy.flashcards.quiz;
+    return { journey: c.journey, known: kk ? kk.getAll() : null, runs: pr ? pr.all() : null, quiz: qz ? qz.all() : null };
   }
   // Sends only what the account lacks (or holds older), one at a time.
   function pushStats(part) {
@@ -748,6 +759,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function saveJourneyRemote(journey) { return pushStats({ journey: journey || {} }); }
   function saveKnownKanjiRemote(obj) { return pushStats({ known: obj || {} }); }
   function savePuzzleRunsRemote(arr) { return pushStats({ runs: arr || [] }); }
+  function saveQuizRemote(arr) { return pushStats({ quiz: arr || [] }); }
   // Pause is retired: a word or table paused before then comes back into
   // review once, its FSRS state and history untouched. Overdue reviews
   // among them are spread over the next days, 20 a day, so they never land
@@ -1672,7 +1684,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     rejoinPaused: rejoinPaused,
     saveFsrsSettings: saveFsrsSettings, saveQueueSettings: saveQueueSettings,
     saveDirectionSettings: saveDirectionSettings, refreshData: refreshData,
-    saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveJourneyRemote: saveJourneyRemote,
+    saveKnownKanjiRemote: saveKnownKanjiRemote, savePuzzleRunsRemote: savePuzzleRunsRemote, saveQuizRemote: saveQuizRemote, saveJourneyRemote: saveJourneyRemote,
     stats: { rows: statRows, parts: statParts, ahead: statsAhead, write: writeStats, read: readStats, push: pushStats, missingTable: missingTable }, saveTableCustomRemoteQueued: saveTableCustomRemoteQueued,
     syncTableCustomIfDirty: syncTableCustomIfDirty,
     saveWordEditsRemoteQueued: saveWordEditsRemoteQueued, syncWordEditsIfDirty: syncWordEditsIfDirty,

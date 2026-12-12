@@ -392,6 +392,7 @@ window.RaumeStudy.flashcards.views = (function () {
         if (sm.customisedTables) parts.push(plural(sm.customisedTables, "customised table"));
         if (sm.knownKanji) parts.push(sm.knownKanji + " marked known");
         if (sm.puzzleGames) parts.push(plural(sm.puzzleGames, "puzzle game"));
+        if (sm.quizAnswers) parts.push(plural(sm.quizAnswers, "quiz answer"));
         if (account) {
           window.RaumeStudy.shared.confirmSheet({
             title: "Restore the backup" + when + "?",
