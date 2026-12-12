@@ -273,6 +273,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   store.onSave(function () { studyMemo = null; });
   // Marking a kanji Known (or not) changes which Kanji -> reading cards deal.
   if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.onChange(function () { studyMemo = null; });
+  // ...and the recordings' list arriving, which listening cards deal.
+  window.RaumeStudy.shared.speech.audioReady().then(function () { studyMemo = null; });
   function studyableCards() {
     var c = getCache(), index = vidx.getVocabIndex(), tc = window.RaumeStudy.tableCustom;
     var key = JSON.stringify(c.settings.enabled_directions) + "|" + (tc && tc.hiddenWordIds ? tc.hiddenWordIds().join(",") : "");
@@ -302,6 +304,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // ...nor a Kanji -> reading card while one of its kanji isn't marked
       // Known: it sits out, history kept, until the kanji is known again.
       if (entry && card.direction === "jk-ro" && !vidx.readingReady(entry)) return false;
+      // ...nor a listening card without its word's recording.
+      if (entry && store.isListenDirection(card.direction) && !vidx.listenReady(entry, card.direction)) return false;
       // ...nor a Picture → Romaji card: the drawings are retired, its cards
       // and history stay but are never dealt. Nor a card that doesn't test
       // recall (a vocabulary word's Japanese -> romaji): kept, never dealt.

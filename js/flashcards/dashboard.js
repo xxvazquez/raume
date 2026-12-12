@@ -1726,6 +1726,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var entry = card && getVocabIndex()[card.vocabId];
     if (card && store.isWriteDirection(card.direction) && entry && !vidx.writeCharsFor(entry, card.direction)) return null;
     if (card && card.direction === "en-sb" && entry && !entry.buildable) return null;
+    if (card && store.isListenDirection(card.direction) && entry && !vidx.listenReady(entry, card.direction)) return null;
     return card && card.active && entry ? { card: card, entry: entry } : null;
   }
   // A written card (English -> Japanese, kana or kanji) checks itself: the pad (write-card.js) calls
@@ -1875,7 +1876,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // speak()'s own comment already warns about, just self-inflicted.
     // Kanji -> reading asks with the word bare; checked, its furigana and
     // speaker come back.
-    promptEl.innerHTML = (dir === "jk-ro" && session.checked && entry.jpRevealHtml) || prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
+    promptEl.innerHTML = prompt.listen ? listenPromptHtml()
+      : (dir === "jk-ro" && session.checked && entry.jpRevealHtml) || prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
       (prompt.note ? '<span class="fc-prompt-note">' + esc(prompt.note) + "</span>" : "");
 
     // Once checked, a Japanese -> English card says how the word sounds
@@ -1908,11 +1910,18 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       promptEl.removeAttribute("aria-expanded");
       promptEl.onclick = promptEl.onkeydown = null;
     }
+    // Listen first: the speaker plays the word, as often as I like; a press
+    // leaves the answer field focused (and a phone keyboard up).
+    if (prompt.listen) {
+      var play = promptEl.querySelector(".fc-ls-play");
+      play.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      play.addEventListener("click", function () { playListen(entry); });
+    }
 
     var input = shell.querySelector("#fcAnswerInput");
     // Name the field with the prompt it belongs to, so a screen-reader user
     // dropped onto it between cards knows what they're answering.
-    input.setAttribute("aria-label", askLabelFor(dir, entry) + ": " + (prompt.text || entry.jpPlain));
+    input.setAttribute("aria-label", askLabelFor(dir, entry) + (prompt.listen ? "" : ": " + (prompt.text || entry.jpPlain)));
     input.placeholder = answerPlaceholderFor(dir);
     // Answer in kana: the field converts romaji as I type (renderReview).
     var kanaField = vidx.isKanaTarget(dir);
@@ -1950,7 +1959,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (session.checked) window.RaumeStudy.shared.cardTimer.stop(); else startCardTimer(shell, card);
     // The time to a right answer, from when the card first shows; a card
     // left in the background has none (the kana drill's rule).
-    if (!session.checked && session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; speech.preload(entry.jpSpoken || entry.jpReading); }
+    if (!session.checked && session.timedIndex !== session.index) { session.timedIndex = session.index; session.shownAt = Date.now(); session.timeVoid = document.hidden; speech.preload(entry.jpSpoken || entry.jpReading);
+      // A listening card plays itself -- after the first of a session, which
+      // waits for a tap (iOS lets sound start only from one).
+      if (prompt.listen && session.index > 0) playListen(entry);
+    }
     if (writing) {
       dyn.innerHTML = session.checked ? writeVerdictHtml(entry, dir, context) + ratingRowHtml() + "</div>" : "";
       wireRatings(dyn);
@@ -1998,15 +2011,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // The prompt above now carries the furigana and the English: the well
       // holds the reading asked for.
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>";
+    } else if (dir === "au-ro") {
+      // A dictation: the sentence as written, the romaji I was to type
+      // (marked where mine differs), and what it means.
+      wellHtml = '<div class="fc-answer-jp fc-answer-sentence" lang="ja">' + (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
+        '<div class="fc-stage-meaning">' + answerHtml + "</div>" +
+        '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(entry.englishDisplay) + "</div>" + englishNote;
     } else if (dir === "jp-ro") {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
         (context.value ? '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(context.value) + "</div>" : "");
     } else {
-      var romaji = dir !== "en-ro" ? "" : vidx.isKanaTarget(dir) ? esc(entry.romajiDisplay || "") : answerHtml;
+      var romaji = dir === "au-en" ? esc(entry.romajiDisplay || "") : dir !== "en-ro" ? "" : vidx.isKanaTarget(dir) ? esc(entry.romajiDisplay || "") : answerHtml;
       wellHtml = '<div class="fc-answer-jp" lang="ja"' + (romaji ? ' role="button" tabindex="0" aria-expanded="false"' : "") + ">" +
           (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
         (romaji ? '<div class="fc-answer-romaji" hidden>' + romaji + "</div>" : "") +
-        (dir === "ro-en" ? '<div class="fc-stage-meaning">' + answerHtml + "</div>" + englishNote : "");
+        (dir === "ro-en" || dir === "au-en" ? '<div class="fc-stage-meaning">' + answerHtml + "</div>" + englishNote : "");
     }
     // A Romaji -> English prompt can't tell namesakes apart (any of their
     // meanings was accepted) -- so the reveal names the others, kanji first.
@@ -2014,7 +2033,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // and its kanji row) isn’t a namesake, and would only repeat itself.
     var seenJp = {};
     seenJp[entry.jpPlain] = true;
-    var sameSound = (dir === "ro-en" ? homophonesOf(entry) : []).filter(function (h) {
+    var sameSound = (dir === "ro-en" || dir === "au-en" ? homophonesOf(entry) : []).filter(function (h) {
       if (seenJp[h.jpPlain]) return false;
       seenJp[h.jpPlain] = true;
       return true;
@@ -2030,7 +2049,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // "peach"): the ✓ says it, "You wrote" would only repeat it. On
     // English → Romaji the romaji waits behind a tap, so it stays.
     var fold = function (s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); };
-    var sameAsShown = session.correct && dir !== "en-ro" && !!typed &&
+    // A dictation right is the romaji shown, give or take its stops and
+    // capitals.
+    var sameAsShown = session.correct && dir === "au-ro" || session.correct && dir !== "en-ro" && !!typed &&
       String(expected || "").split(/\s*,\s*/).concat(expected).some(function (a) { return fold(a) === fold(typed); });
     dyn.innerHTML =
       '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
@@ -2049,10 +2070,27 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
-      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en") ? ", " + entry.englishNote : "") + ".");
+      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + entry.englishNote : "") + ".");
     wireRatings(dyn);
     window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row"));
     return true;
+  }
+  // Listen first: the card's whole prompt is Listening's speaker and its
+  // hint -- nothing written about the word until it's checked.
+  function listenPromptHtml() {
+    return '<div class="fc-ls-card fc-listen-prompt">' +
+      '<button type="button" class="fc-ls-play" aria-label="' + (session.heard ? "Play it again" : "Play it") + '">' + window.RaumeStudy.shared.LISTEN_ICON + "</button>" +
+      '<p class="fc-ls-hint">' + (session.heard ? "Tap to hear it again" : "Tap to listen") + "</p></div>";
+  }
+  function playListen(entry) {
+    speech.speak(entry.jpSpoken || entry.jpReading);
+    if (session.heard) return;
+    session.heard = true;
+    var btn = document.querySelector("#fcPanelDashboard .fc-listen-prompt .fc-ls-play");
+    if (btn) {
+      btn.setAttribute("aria-label", "Play it again");
+      btn.nextElementSibling.textContent = "Tap to hear it again";
+    }
   }
   // The Japanese in the answer opens its romaji on a tap, as a lesson
   // note's line does.
@@ -2206,6 +2244,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.spellHinted = false;
     session.write = null;
     session.build = null;
+    session.heard = false;
     session.timedOut = false;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.

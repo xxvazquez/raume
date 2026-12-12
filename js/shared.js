@@ -85,8 +85,13 @@ window.RaumeStudy.shared = (function () {
     // null until the fetch resolves (a lookup misses harmlessly during that
     // window and falls back to Web Speech); empty Set if the manifest is
     // missing or unreachable (e.g. previewing from file://).
-    var audioManifest = null;
+    var audioManifest = null, manifestLoad = null;
+    // Once, however many ask: a listening card waits on it (audioReady).
     function loadAudioManifest() {
+      if (!manifestLoad) manifestLoad = fetchAudioManifest();
+      return manifestLoad;
+    }
+    function fetchAudioManifest() {
       // Guarded rather than assumed: this runs from file:// during local
       // preview and inside jsdom in scripts/smoke-test.js, where fetch of a
       // relative path can be missing or throw synchronously instead of
@@ -280,6 +285,13 @@ window.RaumeStudy.shared = (function () {
       preloaded.add(h);
       try { fetch("audio/" + h + ".mp3").catch(function () { preloaded.delete(h); }); } catch (e) { preloaded.delete(h); }
     }
+    // Whether a word has its own recording: null until the manifest has
+    // loaded, then true or false. A listening card is only for a word that
+    // has one -- the device's voice is no ear training.
+    function hasClip(text) {
+      if (!audioManifest) return null;
+      return !!text && audioManifest.has(hash(readNumbers(text)));
+    }
     // Drops a clip that hasn't made a sound yet -- moving on to the next card
     // never lets the last answer's word start late over it. One already
     // playing finishes.
@@ -290,6 +302,8 @@ window.RaumeStudy.shared = (function () {
       hasJapaneseVoice: hasJapaneseVoice,
       onJapaneseVoiceReady: onJapaneseVoiceReady,
       loadAudioManifest: loadAudioManifest,
+      audioReady: loadAudioManifest,
+      hasClip: hasClip,
       readNumbers: readNumbers,
       speak: speak,
       preload: preload,
@@ -747,6 +761,11 @@ window.RaumeStudy.shared = (function () {
   }
   // The send arrow: a review card's Check and Word chain's Answer both draw it.
   var SEND_ICON = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg>';
+  // The big speaker a listening question starts from (Listening, a
+  // listening review card): it says a word, it doesn't play media, so no
+  // ▶. The viewBox nudges it 0.5 right so the cone and waves sit optically
+  // centred in the circle.
+  var LISTEN_ICON = '<svg viewBox="0.5 0 18 18" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/></svg>';
   var CHECK_BUTTON_HTML = '<button type="submit" class="fc-check-btn" aria-label="Check answer">' + SEND_ICON + '</button>';
   // A review's answer, the same in every study card (words, kana, the
   // handwriting pad): the answer in its grey well, then one centred line --
@@ -880,5 +899,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

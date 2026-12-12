@@ -176,7 +176,7 @@ flowchart LR
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
 - Each vocab entry maps to up to seven independently scheduled cards (jp-en,
-  en-ro, ro-en, en-sb (a sentence), jk-ro (Kanji → reading), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  en-ro, ro-en, en-sb (a sentence), jk-ro (Kanji → reading), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
   join), plus two for a verb: **jp-vf** (Verb →
   polite form) and **jp-vn** (Verb → plain form), never Japanese-to-type. Each
   is one card per verb, and each review asks the form `card.reps` picks from
@@ -233,6 +233,18 @@ flowchart LR
   clears `studyableCards`' memo), so un-marking one sits it out, history
   kept. Checked, the prompt takes its furigana back (`jpRevealHtml`). Off
   by default (`enabled_jk_ro`), never part of `masteredVocab`.
+  **au-en** / **au-ro** (Sound → English / Sound → romaji) are listen-first
+  cards: the prompt is Listening's speaker alone (`promptFor` → `{ listen:
+  true }`), the field's label names no word, and the first card of a
+  session waits for a tap (iOS plays sound only from one) while later ones
+  play themselves. au-en takes a word's meaning (checked as ro-en, so a
+  word sharing the sound counts); au-ro a Sentences row's romaji
+  (`entry.buildable`, as en-sb), spaces ignored. Only for a row with its
+  own clip: `vidx.listenReady` asks `speech.hasClip`, which is null until
+  `audio/manifest.json` has loaded -- `ensureWritingCards` waits on
+  `speech.audioReady()` and `studyableCards`' memo clears when it lands.
+  Off by default (`enabled_au_en`, `enabled_au_ro`), never part of
+  `masteredVocab`.
   A card is never deleted: FSRS state and full history are kept forever.
 - **Study is the one way in, Hide row the one way out.** A table's Study
   (`views.js`) adds the words shown with `addWords` and starts a round. Hide

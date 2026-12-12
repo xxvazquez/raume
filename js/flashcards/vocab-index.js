@@ -446,6 +446,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         entry.englishNote = row.enNote || "";
         entry.englishFull = row.english + (row.enNote ? " (" + row.enNote + ")" : "");
         var sentence = table.tableClass === "vocab-sentences" || /[?!]|\.(\s|$)/.test(row.english);
+        entry.isSentence = sentence;
         // A Sentences row whose pieces still spell it (an edited sentence's
         // no longer do) can be built from them: English -> sentence (en-sb).
         entry.buildable = table.tableClass === "vocab-sentences" && Array.isArray(row.tiles) && row.tiles.length >= 3 &&
@@ -578,6 +579,15 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       return (kanjiRowIds[ch] || []).some(function (id) { return kk.isKnown(id); });
     });
   }
+  // A listening card is only for a word with its own recording -- the
+  // device's voice is no ear training: Sound -> English for a word, Sound
+  // -> romaji for a Sentences row (as en-sb). False until the recordings'
+  // list has loaded (data-ops.js waits for it before adding cards).
+  function listenReady(entry, direction) {
+    if (!entry || !entry.romajiUsable || entry.kanji) return false;
+    if (direction === "au-ro" ? !entry.buildable : entry.isSentence) return false;
+    return window.RaumeStudy.shared.speech.hasClip(entry.jpSpoken || entry.jpReading) === true;
+  }
   function directionsForEntry(entry) {
     if (entry.kanji) return entry.romajiUsable ? ["jp-en", "jp-ro"] : ["jp-en"];
     if (!entry.romajiUsable) return ["jp-en"];
@@ -586,21 +596,29 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       if (d === "pi-ro" || d === "jp-ro") return false;
       if (d === "en-sb") return !!entry.buildable;
       if (d === "jk-ro") return !!(entry.readKanji && entry.readKanji.length);
+      if (d === "au-en" || d === "au-ro") return listenReady(entry, d);
       return !isWriteDirection(d) || !!writeCharsFor(entry, d);
     });
   }
 
+  // Asks for the meaning in English (the rest ask for romaji, kana or a
+  // drawing).
+  function asksEnglish(d) { return d === "jp-en" || d === "ro-en" || d === "au-en"; }
   function promptFor(entry, direction) {
+    // Listen first: nothing written, only the sound (dashboard.js).
+    if (direction === "au-en" || direction === "au-ro") return { listen: true };
     if (direction === "jp-en" || direction === "jp-ro" || direction === "jk-ro") return { html: entry.jpPromptHtml, lang: "ja" };
     if (direction === "ro-en") return { text: entry.romajiDisplay };
     return { text: entry.englishDisplay, note: entry.englishNote }; // en-ro, en-sb, en-wr, en-wk
   }
   function askLabelFor(direction, entry) {
+    if (direction === "au-en") return "Listen, then type its meaning";
+    if (direction === "au-ro") return "Listen, then type it in romaji";
     if (entry && entry.askLabel) return entry.askLabel;
     if (direction === "en-wr") return "Write it in kana";
     if (direction === "en-wk") return "Write it with its kanji";
     if (direction === "en-sb") return "Build the sentence";
-    return direction === "jp-en" || direction === "ro-en" ? "Type the English meaning" : "Type the romaji reading";
+    return asksEnglish(direction) ? "Type the English meaning" : "Type the romaji reading";
   }
   // Same "which language" cue as the label above the prompt, but repeated
   // right inside the input itself -- the label can be easy to skim past,
@@ -622,12 +640,12 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   function foldKana(s) { return window.RaumeStudy.shared.foldKana(s); }
   function answerPlaceholderFor(direction) {
     if (isKanaTarget(direction)) return "Kana";
-    return direction === "jp-en" || direction === "ro-en" ? "English" : "Romaji";
+    return asksEnglish(direction) ? "English" : "Romaji";
   }
   function expectedDisplayFor(entry, direction) {
     if (isWriteDirection(direction)) return (writeCharsFor(entry, direction) || []).join("");
     if (isKanaTarget(direction)) return entry.jpReading || entry.jpPlain;
-    return direction === "jp-en" || direction === "ro-en" ? entry.englishDisplay : entry.romajiDisplay;
+    return asksEnglish(direction) ? entry.englishDisplay : entry.romajiDisplay;
   }
   // One extra field for the answer reveal, beyond the one actually tested --
   // so a review reinforces the whole word, not just the half I typed.
@@ -667,7 +685,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var loose = looseEnglish(norm);
     return answers.some(function (a) { return looseEnglish(a) === loose; });
   }
-  function isRomajiDirection(d) { return d === "jp-ro" || d === "en-ro" || d === "jk-ro"; }
+  function isRomajiDirection(d) { return d === "jp-ro" || d === "en-ro" || d === "jk-ro" || d === "au-ro"; }
   function checkAnswer(entry, direction, input) {
     if (isKanaTarget(direction)) {
       // Right when it spells the reading -- or sounds like one of the card's
@@ -681,9 +699,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var norm = normalizeAnswer(input, isRomajiTarget);
     var answers = isRomajiTarget ? entry.romajiAnswers : entry.englishAnswers;
     if (isRomajiTarget ? answers.indexOf(norm) !== -1 : englishMatches(answers, norm, entry.vocabId)) return true;
+    // A dictation is heard, not read: where its words break is no part of it.
+    if (direction === "au-ro" && answers.some(function (a) { return a.replace(/\s/g, "") === norm.replace(/\s/g, ""); })) return true;
     if (allAlternativesTyped(answers, input, isRomajiTarget, entry.vocabId)) return true;
     // "atsui" alone could be any of its namesakes -- their meanings count too.
-    return direction === "ro-en" && homophonesOf(entry).some(function (h) {
+    return (direction === "ro-en" || direction === "au-en") && homophonesOf(entry).some(function (h) {
       return englishMatches(h.englishAnswers, norm, h.vocabId);
     });
   }
@@ -759,7 +779,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
   }
   function spellingHint(entry, direction, input) {
-    if (direction !== "jp-en" && direction !== "ro-en") return "";
+    if (!asksEnglish(direction)) return "";
     var norm = normalizeAnswer(input, false);
     if (!norm || /\d/.test(norm) || ownersOf(norm).length) return "";
     var typed = squashEnglish(norm.replace(/^to /, ""));
@@ -926,7 +946,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     wordLineHtml: wordLineHtml,
     formsFor: formsFor, getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
-    isKanaTarget: isKanaTarget, typedKana: typedKana, readingReady: readingReady,
+    isKanaTarget: isKanaTarget, typedKana: typedKana, readingReady: readingReady, listenReady: listenReady,
     expectedDisplayFor: expectedDisplayFor, contextDisplayFor: contextDisplayFor, checkAnswer: checkAnswer,
     otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, spellingHint: spellingHint, homophonesOf: homophonesOf, cardView: cardView,
     answerCompareHtml: answerCompareHtml,

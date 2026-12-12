@@ -277,11 +277,14 @@ to seven cards, named for what I see and what I answer:
 | Written by hand | English → kana, English → kanji (off at first)                        |
 | Sentences       | English → sentence, built from its pieces (off at first)              |
 | Verb forms      | Polite form, Plain form: two extra cards per verb (off at first)      |
+| Listening       | Sound → English, or Sound → romaji for a sentence (off at first)      |
 
 - A kanji has two cards: its meaning and Japanese → romaji, a reading from the
   bare character. A word gets no Japanese → romaji: its furigana shows it.
 - **Kanji → reading** is a word's reading card: the word bare, its English
   under it. It deals only while every kanji in it is marked known.
+- **Listening** cards play the word and show nothing written until I answer;
+  only words with their own recording get one.
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.

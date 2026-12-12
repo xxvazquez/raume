@@ -109,7 +109,10 @@ window.RaumeStudy.flashcards.views = (function () {
     ["Sentences", [["en-sb", "English", "Kanji and kana"]],
       [["From pieces", "Tap its Japanese pieces, kanji and kana with furigana, in order, then Check. A few spare ones don’t belong."], ["Which rows", "Rows of the Sentences table I study."]]],
     ["Verb forms", [["jp-vf", "Verb", "Polite form"], ["jp-vn", "Verb", "Plain form"]],
-      [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]]
+      [["One card per verb", "A different form each review, typed in romaji."], ["Polite", "〜ません, 〜ました, 〜ませんでした, て-form."], ["Plain", "〜ない, 〜た, 〜なかった."]]],
+    ["Listening", [["au-en", "Sound", "English"], ["au-ro", "Sound", "Romaji"]],
+      [["Sound only", "The word plays; nothing written shows until I answer. Tap the speaker to hear it again."],
+        ["Which rows", "Words with their own recording; for romaji, rows of the Sentences table."]]]
   ];
   // A side in Japanese carries lang="ja" (and its furigana); the rest is
   // romaji or English.

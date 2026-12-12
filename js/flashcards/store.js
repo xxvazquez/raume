@@ -30,13 +30,19 @@ window.RaumeStudy.flashcards.store = (function () {
   // -- only once every kanji in it is marked Known (vocab-index.js
   // readingReady, checked at the deal), off until switched on, never needed
   // for mastered.
+  // au-en / au-ro: listen first -- the word's recording plays and nothing
+  // written shows until I answer: its meaning (au-en, words) or the
+  // sentence in romaji (au-ro, dictation, Sentences rows as en-sb). Only
+  // for a row with its own recording (vocab-index.js listenReady); off
+  // until switched on, never needed for mastered.
   // pi-ro: Picture -> Romaji, retired with the drawings. It stays a known
   // direction so its saved cards and history load; no word offers it.
-  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
+  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "au-en", "au-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
+  function isListenDirection(d) { return d === "au-en" || d === "au-ro"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
-  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || d === "en-sb" || d === "jk-ro" || d === "pi-ro"; }
+  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || isListenDirection(d) || d === "en-sb" || d === "jk-ro" || d === "pi-ro"; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
   // instead. Kept in localStorage and synced with the account's other
   // preferences (data-ops.js syncPrefs); in memory too, for when
@@ -79,6 +85,8 @@ window.RaumeStudy.flashcards.store = (function () {
     "en-wk": "Write it in kanji",
     "en-sb": "Build the sentence",
     "jk-ro": "Kanji → reading",
+    "au-en": "Sound → English",
+    "au-ro": "Sound → romaji",
     "jp-vf": "Polite form",
     "jp-vn": "Plain form",
     "pi-ro": "Name the picture"
@@ -186,7 +194,7 @@ window.RaumeStudy.flashcards.store = (function () {
       // them. Three typed ones are on by default; Romaji -> English is off
       // (the meaning is already tested from the Japanese), and the two
       // written ones too (slow without a pen).
-      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jk-ro": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
+      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jk-ro": false, "au-en": false, "au-ro": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
     };
   }
   function emptyCache(userId) {
@@ -528,7 +536,7 @@ window.RaumeStudy.flashcards.store = (function () {
   }
 
   return {
-    DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isOptInDirection: isOptInDirection, isVerbFormDirection: isVerbFormDirection, RATING_NAMES: RATING_NAMES,
+    DIRECTIONS: DIRECTIONS, DIRECTION_LABEL: DIRECTION_LABEL, isWriteDirection: isWriteDirection, isListenDirection: isListenDirection, isOptInDirection: isOptInDirection, isVerbFormDirection: isVerbFormDirection, RATING_NAMES: RATING_NAMES,
     answerInKana: answerInKana, setAnswerInKana: setAnswerInKana,
     cardSeconds: cardSeconds, setCardSeconds: setCardSeconds, kanaSeconds: kanaSeconds, setKanaSeconds: setKanaSeconds,
     setStoredMode: setStoredMode,

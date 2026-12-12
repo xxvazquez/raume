@@ -117,9 +117,13 @@ alter table public.flashcard_settings add column if not exists enabled_pi_ro boo
 alter table public.flashcard_settings add column if not exists enabled_en_sb boolean not null default false;
 -- jk-ro: a word's kanji -> its reading, shown without furigana. Off until switched on.
 alter table public.flashcard_settings add column if not exists enabled_jk_ro boolean not null default false;
+-- au-en / au-ro: a word's recording -> its meaning, or a sentence's ->
+-- the sentence in romaji. Off until switched on.
+alter table public.flashcard_settings add column if not exists enabled_au_en boolean not null default false;
+alter table public.flashcard_settings add column if not exists enabled_au_ro boolean not null default false;
 alter table public.flashcards drop constraint if exists flashcards_direction_check;
 alter table public.flashcards add constraint flashcards_direction_check
-  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'en-sb', 'jk-ro', 'jp-vf', 'jp-vn', 'pi-ro'));
+  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'en-sb', 'jk-ro', 'au-en', 'au-ro', 'jp-vf', 'jp-vn', 'pi-ro'));
 
 -- Per-table personalisation for the vocabulary page (the icon I pick for a
 -- table header, keyed by the table's permanent id). Not a flashcards concept
