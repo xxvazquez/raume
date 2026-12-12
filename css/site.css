@@ -7000,7 +7000,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    and Done. The same control as the search field and Tables | Options: white
    on the ground or glass, its word in the section's tint, a 0.5px hairline
    and a soft lift. On a white card it takes the fields' fill instead, set by
-   the card (below) -- white on white barely showed. 36pt, or 40 beside the
+   the card (below) -- white on white barely showed. 36pt, or 40 and body type beside the
    primary (--word-h); ::after gives a finger 44. A new action joins this
    list; a screen only places it. An action on a list's words is an action
    row in its own card, never a button inside a row. */
@@ -7008,9 +7008,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload {
   appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
   align-items: center; justify-content: center;
-  min-height: var(--word-h, 36px); padding: 0 14px; border-radius: var(--radius-button);
+  min-height: var(--word-h, 36px); padding: 0 var(--word-pad, 14px); border-radius: var(--radius-button);
   background: var(--word-fill, var(--paper)); box-shadow: var(--word-lift, var(--control-lift));
-  color: var(--tint); font: 500 var(--fs-small)/1 var(--font-ui);
+  color: var(--tint); font: 500 var(--word-fs, var(--fs-small))/1 var(--font-ui);
 }
 .fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
@@ -7018,8 +7018,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker, .br-shot-row, .undo-toast {
   --word-fill: var(--field-fill); --word-lift: none;
 }
-/* In one row with the primary, its height. */
-.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions, .fc-sc-actions { --word-h: 40px; }
+/* In one row with the primary, its height, type and inset: the two differ
+   only in fill. */
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions, .fc-sc-actions {
+  --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
+}
 @media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
