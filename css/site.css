@@ -3068,9 +3068,9 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 0; text-align: left; color: var(--ink);
 }
 .br-item-open:active { background: var(--row-press-overlay); }
-.br-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.br-item-body { font: 400 var(--fs-row)/1.35 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.br-item-meta { color: var(--muted); font-size: var(--fs-row-sub); line-height: 1.3; overflow-wrap: anywhere; }
+.br-item-text, .set-dir-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.br-item-body, .set-dir-name { font: 400 var(--fs-row)/1.35 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-item-meta, .set-dir-desc { color: var(--muted); font-size: var(--fs-row-sub); line-height: 1.3; overflow-wrap: anywhere; }
 .br-item-fixed .br-item-body { color: var(--muted); }
 /* One report: the text in full, its facts, the screenshot, then actions. */
 .br-full { padding: 12px 16px; font: 400 var(--fs-row)/1.45 var(--font-ui); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -6414,14 +6414,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: none; }
 .htp-bad { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
 .htp-arrow { color: var(--faint); font-size: var(--fs-caption); }
-/* Settings › Card types draws each card with the same chips, leading:
-   each side's name leading in a 32px chip, every chip in a column as wide
-   as that column's widest name, so the chips, arrows and answers line up.
-   Widths scale with the phone's text size. */
-.set-dir-card { justify-content: flex-start; align-items: center; padding: 6px 0; }
-.set-dir-card .htp-chip { box-sizing: border-box; height: calc(32px * var(--dt)); padding: 3px 10px; justify-content: flex-start; font-size: var(--fs-small); line-height: 1.2; }
-.set-dir-card .htp-chip:first-child { min-width: calc(88px * var(--dt)); }
-.set-dir-card .htp-chip:last-child { min-width: calc(124px * var(--dt)); }
+/* Settings › Card types: a row a card, its name over a grey line of what
+   I see and do (My Reports' two-line row), the switch trailing. */
+.set-dir { min-height: var(--row-h-sub); padding-top: 8px; padding-bottom: 8px; box-sizing: border-box; }
 .htp-note { font-size: var(--fs-caption); color: var(--muted); }
 .htp-note-bad { color: var(--wrong-strong); }
 .htp-grid { display: inline-flex; flex-direction: column; gap: 2px; }

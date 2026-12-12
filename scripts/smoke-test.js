@@ -8185,15 +8185,15 @@ async function main() {
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
   check("all 12 studyable directions are offered as a setting", dirChecks.length === 12);
-  check("Card types draw each card as How to play's chips, what I see → what I answer, each side named -- in five groups by how I answer, a named switch each", (() => {
+  check("Card types name each card over a line of what I see and do -- in five groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
-    const sides = r => [...r.querySelectorAll(".set-dir-card > .htp-chip")].map(c => c.textContent);
+    const name = r => r.querySelector(".set-dir-name").textContent;
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Verb forms", "Listening"].every((h, i) => heads[i] === h) && heads.length === 5
-      && rows.length === 12 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
-      && sides(jpEn).join("|") === "Japanese|English"
-      && sides(enRo).join("|") === "English|Romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
+      && rows.length === 12 && rows.every(r => name(r) && r.querySelector(".set-dir-desc").textContent && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+      && name(jpEn) === "Japanese → English"
+      && name(enRo) === "English → romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
   check("three typed ones are on by default; Romaji → English, Kanji → reading, the two written ones, sentences, verb forms and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^au-(en|ro)$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));

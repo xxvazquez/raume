@@ -75,7 +75,7 @@ window.RaumeStudy.flashcards.store = (function () {
   function setKanaSeconds(v) { writeSeconds("raume-kana-seconds", v); }
   function isVerbFormDirection(d) { return d === "jp-vf" || d === "jp-vn"; }
   // Each card's name in words: what it shows → what I answer, as the
-  // sync list names it (Settings draws the same as two named chips). A written card's name is also the line above its pad.
+  // sync list names it (Settings shows it over a line of what I see and do). A written card's name is also the line above its pad.
   var DIRECTION_LABEL = {
     "jp-en": "Japanese → English",
     "jp-ro": "Japanese → romaji",
