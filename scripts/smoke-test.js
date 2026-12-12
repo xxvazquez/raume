@@ -5454,6 +5454,56 @@ async function main() {
     await flush();
   }
 
+  console.log("Flashcards: Kanji -> reading cards ask a word bare, once its kanji are known");
+  {
+    const fcx = window.RaumeStudy.flashcards, c = fcx.store.getCache(), kk = window.RaumeStudy.knownKanji;
+    const saved = { settings: JSON.parse(JSON.stringify(c.settings)), cards: JSON.parse(JSON.stringify(c.cards)), reviewLogs: c.reviewLogs.slice(), day: c.day, known: kk.getAll() };
+    const idx = fcx.vocabIndex.getVocabIndex(), dirs = e => fcx.vocabIndex.directionsForEntry(e);
+    // 今日 needs 今 (v0939) and 日 (v0925); 猫 has no Kanji row; 山 (v0976) is a Kanji row.
+    check("a word whose kanji all have Kanji rows offers Kanji -> reading; a kana word, a kanji outside them, a Kanji row and a sentence don't",
+      dirs(idx.v0607).indexOf("jk-ro") !== -1 && dirs(idx.v0139).indexOf("jk-ro") !== -1 && dirs(idx.v1070).indexOf("jk-ro") === -1
+      && dirs(idx.v0976).join() === "jp-en,jp-ro" && dirs(idx.v1125).indexOf("jk-ro") === -1 && saved.settings.enabled_directions["jk-ro"] === false);
+    kk.setKnown("v0939", false); kk.setKnown("v0925", false);
+    await fcx.dataOps.addVocabs(["v0607", "v1070"]);
+    await fcx.dataOps.saveDirectionSettings({ "jp-en": false, "jp-ro": false, "ro-en": false, "en-ro": false, "jk-ro": true });
+    const card = () => Object.values(c.cards).find(x => x.vocabId === "v0607" && x.direction === "jk-ro");
+    const dealt = () => fcx.scheduling.studyableCards().some(x => x.id === card().id);
+    check("switched on, a word in study gets its card, but it sits out while a kanji isn't known", !!card() && !dealt()
+      && !Object.values(c.cards).some(x => x.vocabId === "v1070" && x.direction === "jk-ro"));
+    kk.setKnown("v0939", true);
+    check("...one of two kanji known isn't enough", !dealt());
+    kk.setKnown("v0925", true);
+    check("...both known, it deals", dealt());
+    const go = document.createElement("button");
+    go.dataset.reviewVocab = "v0607";
+    document.body.appendChild(go);
+    go.click();
+    const prompt = () => document.querySelector(".fc-prompt");
+    check("the prompt is the word bare -- no furigana, no speaker, no romaji -- with its English under it",
+      !prompt().querySelector("rt, .jp-speak-btn") && /^今日/.test(prompt().textContent) && !/kyo/i.test(prompt().textContent)
+      && prompt().querySelector(".fc-prompt-note").textContent === idx.v0607.englishDisplay
+      && document.getElementById("fcAnswerInput").placeholder === "Romaji");
+    document.getElementById("fcAnswerInput").value = "kyou";
+    document.getElementById("fcAnswerForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    check("checked: right, the furigana and speaker come back, the reading in the well", /きょう/.test(prompt().querySelector("rt") ? prompt().querySelector("rt").textContent : "")
+      && !!prompt().querySelector(".jp-speak-btn") && !!document.querySelector(".fc-verdict-ok")
+      && /kyō/.test(document.querySelector(".fc-stage-expected").textContent));
+    document.querySelector('.fc-rating-btn[data-rating="good"]').click();
+    const reps = card().reps;
+    kk.setKnown("v0925", false);
+    check("un-marking a kanji sits the card out, its history kept", !dealt() && reps === 1 && !!card()
+      && c.reviewLogs.some(l => l.card_id === card().id || l.cardId === card().id));
+    check("other cards keep their furigana: a word's Japanese -> English prompt", /<rt/.test(fcx.vocabIndex.promptFor(idx.v0607, "jp-en").html));
+    if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
+    go.remove();
+    Object.keys(kk.getAll()).forEach(id => { if (!(id in saved.known)) kk.setKnown(id, false); });
+    Object.keys(saved.known).forEach(id => kk.setKnown(id, !!saved.known[id].k));
+    c.settings = saved.settings; c.cards = saved.cards; c.reviewLogs = saved.reviewLogs; c.day = saved.day;
+    fcx.store.saveCache();
+    window.RaumeStudy.flashcards.render();
+    await flush();
+  }
+
   console.log("Flashcards: the daily new-card allowance holds across sessions, not just one queue build");
   {
     // The regression this guards: buildQueue used to hand out up to
@@ -7933,7 +7983,7 @@ async function main() {
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
       && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Palette|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
-      && /^\d of 9$/.test(pushes[0].querySelector(".set-value").textContent)
+      && /^\d of 10$/.test(pushes[0].querySelector(".set-value").textContent)
       && [...top.querySelectorAll(".set-card")[1].querySelectorAll(".set-label")].map(l => l.textContent).join("|") === "Word recall target|Kana recall target|Fit to my reviews"
       && !/Longest gap|Spread out/.test(document.getElementById("fcPanelSettings").textContent);
   })());
@@ -8068,18 +8118,18 @@ async function main() {
       && document.querySelectorAll("#fcPanelSettings .set-info").length >= 3 && shown && foot.hidden;
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
-  check("all 9 studyable directions are offered as a setting", dirChecks.length === 9);
+  check("all 10 studyable directions are offered as a setting", dirChecks.length === 10);
   check("Card types draw each card with one example word -- How to play's chips, what I see → what I answer -- in four groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     const sides = r => [...r.querySelectorAll(".set-dir-card > .htp-chip")].map(c => c.textContent);
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Verb forms"].every((h, i) => heads[i] === h) && heads.length === 4
-      && rows.length === 9 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+      && rows.length === 10 && rows.every(r => sides(r).length === 2 && r.querySelector(".htp-arrow") && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
       && jpEn.querySelector(".htp-chip ruby rt").textContent === "た" && sides(jpEn)[1] === "to eat"
       && sides(enRo).join("|") === "to eat|taberu" && enRo.querySelector("input").getAttribute("aria-label") === "English → romaji";
   })());
-  check("three typed ones are on by default; Romaji → English, the two written ones, sentences and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
+  check("three typed ones are on by default; Romaji → English, Kanji → reading, the two written ones, sentences and verb forms off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^jp-v[fn]$|^ro-en$/.test(cb.dataset.direction)));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }

@@ -268,17 +268,20 @@ join my flashcards; **Hide row** keeps one out.
 
 Real **FSRS-6** scheduling, via
 [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs). Each word has up
-to six cards, named for what I see and what I answer:
+to seven cards, named for what I see and what I answer:
 
 | How I answer    | Cards                                                                 |
 | --------------- | --------------------------------------------------------------------- |
 | Typed           | Japanese → English, English → romaji, Romaji → English (off at first) |
+| Reading kanji   | Kanji → reading: the word without furigana (off at first)             |
 | Written by hand | English → kana, English → kanji (off at first)                        |
 | Sentences       | English → sentence, built from its pieces (off at first)              |
 | Verb forms      | Polite form, Plain form: two extra cards per verb (off at first)      |
 
 - A kanji has two cards: its meaning and Japanese → romaji, a reading from the
   bare character. A word gets no Japanese → romaji: its furigana shows it.
+- **Kanji → reading** is a word's reading card: the word bare, its English
+  under it. It deals only while every kanji in it is marked known.
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.

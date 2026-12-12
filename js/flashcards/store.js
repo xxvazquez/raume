@@ -26,13 +26,17 @@ window.RaumeStudy.flashcards.store = (function () {
   // wrong ones (js/flashcards/sentence-card.js) -- only for a Sentences row
   // whose tiles still spell it; off until switched on, and never needed for
   // a word to count as mastered.
+  // jk-ro: a word's kanji -> its reading, the word shown without furigana
+  // -- only once every kanji in it is marked Known (vocab-index.js
+  // readingReady, checked at the deal), off until switched on, never needed
+  // for mastered.
   // pi-ro: Picture -> Romaji, retired with the drawings. It stays a known
   // direction so its saved cards and history load; no word offers it.
-  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
+  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
-  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || d === "en-sb" || d === "pi-ro"; }
+  function isOptInDirection(d) { return isWriteDirection(d) || isVerbFormDirection(d) || d === "en-sb" || d === "jk-ro" || d === "pi-ro"; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
   // instead. Kept in localStorage and synced with the account's other
   // preferences (data-ops.js syncPrefs); in memory too, for when
@@ -74,6 +78,7 @@ window.RaumeStudy.flashcards.store = (function () {
     "en-wr": "Write it in kana",
     "en-wk": "Write it in kanji",
     "en-sb": "Build the sentence",
+    "jk-ro": "Kanji → reading",
     "jp-vf": "Polite form",
     "jp-vn": "Plain form",
     "pi-ro": "Name the picture"
@@ -181,7 +186,7 @@ window.RaumeStudy.flashcards.store = (function () {
       // them. Three typed ones are on by default; Romaji -> English is off
       // (the meaning is already tested from the Japanese), and the two
       // written ones too (slow without a pen).
-      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
+      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jk-ro": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
     };
   }
   function emptyCache(userId) {

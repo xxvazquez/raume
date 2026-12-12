@@ -271,6 +271,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // comes up (its review count picks it) -- checked as a romaji card. Any
   // other card is itself.
   function cardView(entry, card) {
+    if (card && card.direction === "jk-ro" && entry.readPlain) return { entry: readingView(entry), direction: "jk-ro" };
     var forms = card && formsFor(entry, card.direction);
     if (!forms) return { entry: entry, direction: card ? card.direction : "" };
     var f = forms[(card.reps || 0) % forms.length];
@@ -288,7 +289,28 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return { entry: view, direction: "jp-ro" };
   }
 
-  var vocabIndex = null;
+  // Kanji -> reading: the prompt is the word bare -- no furigana, no
+  // speaker (either would say the reading) -- with its English under it, so
+  // two words sharing the kanji stay apart. Checked, the prompt takes its
+  // furigana and speaker back (dashboard.js, jpRevealHtml). A verb asks for
+  // its dictionary form only.
+  function readingView(entry) {
+    var view = Object.create(entry);
+    var hint = '<span class="fc-prompt-note" lang="en">' + window.RaumeStudy.shared.englishHtml(entry.englishDisplay) + "</span>";
+    view.jpPromptHtml = '<span class="jpword">' + esc(entry.readPlain) + "</span>" + hint;
+    view.jpRevealHtml = entry.readHtml + entry.readSpeak + hint;
+    view.askLabel = "Type its reading";
+    view.jpPlain = entry.readPlain;
+    view.jpInlineHtml = entry.readHtml;
+    if (entry.readRomaji) {
+      view.romajiDisplay = entry.readRomaji;
+      view.romajiAnswerDisplays = [entry.readRomaji];
+      view.romajiAnswers = window.RaumeStudy.kanaRomaji.romajiSpellings(entry.readRomaji).map(function (v) { return normalizeAnswer(v, true); });
+    }
+    return view;
+  }
+
+  var vocabIndex = null, kanjiRowIds = {};
   function buildVocabIndex() {
     var index = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (table) {
@@ -404,6 +426,20 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         }
         entry.writeChars = writeCharsOf(entry, row, false);
         entry.writeKanjiChars = writeCharsOf(entry, row, true);
+        // Kanji -> reading (jk-ro): the word as written, bare, its reading
+        // typed -- a verb by its dictionary form. Only a word with kanji
+        // (not a Kanji row, not a sentence); which kanji it needs Known is
+        // readKanji, narrowed below to words whose every kanji has a row.
+        var readJp = (row.type === "verb-pair" ? row.forms[0].jp : row.jp) || [];
+        var readPlain = jpPlainOf(readJp);
+        entry.readKanji = entry.kanji || !entry.romajiUsable || table.tableClass === "vocab-sentences" ? []
+          : (readPlain.match(/[一-鿏]/g) || []).filter(function (ch, i, all) { return all.indexOf(ch) === i; });
+        if (entry.readKanji.length) {
+          entry.readPlain = readPlain;
+          entry.readHtml = '<span class="jpword">' + jpHtmlFn(readJp) + "</span>";
+          entry.readSpeak = speakBtnFn(jpSpokenFn(readJp));
+          entry.readRomaji = row.type === "verb-pair" ? row.forms[0].romaji : "";
+        }
         entry.englishDisplay = row.english;
         // The meaning's note ("before a noun") is shown, never required --
         // though typing it along with the answer still counts.
@@ -482,6 +518,18 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       var key = String(e.romajiDisplay).trim().toLowerCase();
       (bySound[key] = bySound[key] || []).push(id);
     });
+    // Each kanji's own row(s) in the Kanji tables -- what Mark as known
+    // marks. A word with a kanji no Kanji table has never gets jk-ro.
+    var byKanji = {};
+    Object.keys(index).forEach(function (id) {
+      var e = index[id];
+      if (e.kanji && e.jpPlain) (byKanji[e.jpPlain] = byKanji[e.jpPlain] || []).push(id);
+    });
+    kanjiRowIds = byKanji;
+    Object.keys(index).forEach(function (id) {
+      var e = index[id];
+      if (e.readKanji.length && !e.readKanji.every(function (ch) { return byKanji[ch]; })) e.readKanji = [];
+    });
     Object.keys(index).forEach(function (id) {
       var e = index[id];
       var group = e.romajiUsable ? bySound[String(e.romajiDisplay).trim().toLowerCase()] : null;
@@ -521,6 +569,15 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // (writeCharsOf). Japanese -> romaji only for a Kanji table row: a word's
   // prompt carries its furigana, so its romaji would only be copied
   // (scheduling.testsRecall).
+  // A Kanji -> reading card deals only while every kanji in its word is
+  // marked Known (knownKanji, read live -- un-marking one sits the card out).
+  function readingReady(entry) {
+    var kk = window.RaumeStudy.knownKanji;
+    getVocabIndex();
+    return !!(kk && entry && entry.readKanji && entry.readKanji.length) && entry.readKanji.every(function (ch) {
+      return (kanjiRowIds[ch] || []).some(function (id) { return kk.isKnown(id); });
+    });
+  }
   function directionsForEntry(entry) {
     if (entry.kanji) return entry.romajiUsable ? ["jp-en", "jp-ro"] : ["jp-en"];
     if (!entry.romajiUsable) return ["jp-en"];
@@ -528,12 +585,13 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       if (d === "jp-vf" || d === "jp-vn") return !!formsFor(entry, d);
       if (d === "pi-ro" || d === "jp-ro") return false;
       if (d === "en-sb") return !!entry.buildable;
+      if (d === "jk-ro") return !!(entry.readKanji && entry.readKanji.length);
       return !isWriteDirection(d) || !!writeCharsFor(entry, d);
     });
   }
 
   function promptFor(entry, direction) {
-    if (direction === "jp-en" || direction === "jp-ro") return { html: entry.jpPromptHtml, lang: "ja" };
+    if (direction === "jp-en" || direction === "jp-ro" || direction === "jk-ro") return { html: entry.jpPromptHtml, lang: "ja" };
     if (direction === "ro-en") return { text: entry.romajiDisplay };
     return { text: entry.englishDisplay, note: entry.englishNote }; // en-ro, en-sb, en-wr, en-wk
   }
@@ -550,10 +608,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // Answer in kana (store.answerInKana): an English → Romaji card takes the
   // reading in kana. Romaji typed into it turns into kana as I go
   // (kanaRomaji.toKana, as a Japanese keyboard does), or a Japanese keyboard
-  // types kana straight in. Japanese → Romaji stays romaji: its prompt
-  // already shows the kana.
+  // types kana straight in, and so does Kanji → reading (its prompt has no
+  // furigana). Japanese → Romaji stays romaji: its prompt already shows the
+  // kana.
   function isKanaTarget(direction) {
-    return direction === "en-ro" && window.RaumeStudy.flashcards.store.answerInKana();
+    return (direction === "en-ro" || direction === "jk-ro") && window.RaumeStudy.flashcards.store.answerInKana();
   }
   // Whatever's in the field as kana: romaji left in it converted, finished.
   function typedKana(input) {
@@ -582,6 +641,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (direction === "en-wk") return { label: "Reading", value: entry.jpReading };
     if (direction === "jp-en") return { label: "Romaji", value: entry.romajiDisplay };
     if (direction === "jp-ro") return { label: "English", value: entry.englishFull };
+    if (direction === "jk-ro") return { label: "Japanese", value: entry.jpPlain, html: entry.jpInlineHtml };
     // ro-en, en-ro, en-wr. Japanese always carries its furigana -- `html` is the
     // ruby markup to show, `value` the plain text for comparisons and labels.
     return { label: "Japanese", value: entry.jpPlain, html: entry.jpInlineHtml };
@@ -607,6 +667,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var loose = looseEnglish(norm);
     return answers.some(function (a) { return looseEnglish(a) === loose; });
   }
+  function isRomajiDirection(d) { return d === "jp-ro" || d === "en-ro" || d === "jk-ro"; }
   function checkAnswer(entry, direction, input) {
     if (isKanaTarget(direction)) {
       // Right when it spells the reading -- or sounds like one of the card's
@@ -616,7 +677,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       if (foldKana(kana) === foldKana(entry.jpReading)) return true;
       input = window.RaumeStudy.kanaRomaji.toRomaji(kana);
     }
-    var isRomajiTarget = direction === "jp-ro" || direction === "en-ro";
+    var isRomajiTarget = isRomajiDirection(direction);
     var norm = normalizeAnswer(input, isRomajiTarget);
     var answers = isRomajiTarget ? entry.romajiAnswers : entry.englishAnswers;
     if (isRomajiTarget ? answers.indexOf(norm) !== -1 : englishMatches(answers, norm, entry.vocabId)) return true;
@@ -650,7 +711,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // this is a mix-up about the question, not a lapse in memory: the review
   // says which one it wants and lets me answer again instead of grading it.
   function otherLanguageHint(entry, direction, input) {
-    var isRomajiTarget = direction === "jp-ro" || direction === "en-ro";
+    var isRomajiTarget = isRomajiDirection(direction);
     if (isKanaTarget(direction)) {
       return entry.englishAnswers.indexOf(normalizeAnswer(input, false)) !== -1
         ? "That’s the meaning — type the reading in kana." : "";
@@ -778,7 +839,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // diffing characters against just one of them isn't fair -- those show the
   // two words plain, no marks.
   function answerCompareHtml(entry, direction, typedRaw) {
-    var isRomajiTarget = direction === "jp-ro" || direction === "en-ro";
+    var isRomajiTarget = isRomajiDirection(direction);
     var typed = String(typedRaw == null ? "" : typedRaw).trim();
     // Kana: the reading and what you wrote, side by side -- a letter diff
     // is a romaji thing.
@@ -865,7 +926,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     wordLineHtml: wordLineHtml,
     formsFor: formsFor, getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
-    isKanaTarget: isKanaTarget, typedKana: typedKana,
+    isKanaTarget: isKanaTarget, typedKana: typedKana, readingReady: readingReady,
     expectedDisplayFor: expectedDisplayFor, contextDisplayFor: contextDisplayFor, checkAnswer: checkAnswer,
     otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, spellingHint: spellingHint, homophonesOf: homophonesOf, cardView: cardView,
     answerCompareHtml: answerCompareHtml,

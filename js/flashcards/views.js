@@ -99,9 +99,10 @@ window.RaumeStudy.flashcards.views = (function () {
   // its group's ⓘ, once. [header, [[direction, from, to, name]], ⓘ]
   var EX_JP = "<ruby>食<rt>た</rt></ruby>べる";
   var DIRECTION_GROUPS = [
-    ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", "山", "yama"], ["ro-en", "taberu", "to eat"]],
+    ["Typed", [["jp-en", EX_JP, "to eat"], ["en-ro", "to eat", "taberu"], ["jp-ro", "山", "yama"], ["jk-ro", "今日", "kyō"], ["ro-en", "taberu", "to eat"]],
       [["On", "Study now deals only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
         ["Japanese → romaji", "Kanji tables only: a word’s furigana already shows its reading."],
+        ["Kanji → reading", "A word without its furigana, once every kanji in it is marked known. Its English shows under it."],
         ["In kana", "Type readings in kana (Typing & timer) has to eat → taberu take たべる."]]],
     ["Written by hand", [["en-wr", "to eat", "たべる"], ["en-wk", "to eat", EX_JP]],
       [["On a pad", "Drawn stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],

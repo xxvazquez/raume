@@ -1873,7 +1873,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // and the second call's cancel() -- seeing the first still in flight --
     // wedged the speech engine permanently: exactly the failure mode
     // speak()'s own comment already warns about, just self-inflicted.
-    promptEl.innerHTML = prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
+    // Kanji -> reading asks with the word bare; checked, its furigana and
+    // speaker come back.
+    promptEl.innerHTML = (dir === "jk-ro" && session.checked && entry.jpRevealHtml) || prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
       (prompt.note ? '<span class="fc-prompt-note">' + esc(prompt.note) + "</span>" : "");
 
     // Once checked, a Japanese -> English card says how the word sounds
@@ -1992,6 +1994,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var wellHtml;
     if (dir === "jp-en") {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" + englishNote;
+    } else if (dir === "jk-ro") {
+      // The prompt above now carries the furigana and the English: the well
+      // holds the reading asked for.
+      wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>";
     } else if (dir === "jp-ro") {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
         (context.value ? '<div class="fc-stage-meaning">' + window.RaumeStudy.shared.englishHtml(context.value) + "</div>" : "");
