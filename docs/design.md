@@ -1449,7 +1449,8 @@ and Help.
   text the `-strong` shade, a row's colour (`data-bg`) the `-soft` one a
   little lighter, so a highlight still shows on it -- with chip
   corners, reaching 8px past the text each side so the text keeps its edge;
-  a list item's takes in its bullet, a table row's its hairline; on paper a
+  a list item's takes in its bullet, a table row's fills its cells inside
+  the grid's rules; on paper a
   hairline frame. The table of contents is the note's headings as 44px rows
   in the tint under a 13px grey "Contents", 18px in per level; left off
   paper. Writing keeps the page where it
@@ -1466,9 +1467,12 @@ and Help.
   swatches). "/" opens the same block list, filtered as I type (only
   while typing it; moving the caret past a "/" never opens it). Markdown
   shortcuts at a line's start (# ## ### - 1. [] > ```, ---) turn into
-  their block on the space. Paragraphs are 12px apart. Tables are the
-  reference tables' hairline rows on the sheet, no box: a 13px grey header
-  row, 15px cells 72px wide at least, Japanese wrapping only after its
+  their block on the space. Paragraphs are 12px apart. Tables are a real
+  grid, as a notes app draws one: a 10px-cornered hairline frame
+  (`--row-line`), a rule between every row and column, 8 / 12px cell
+  padding, the header row 13px grey 500 on `--group-ground` (white on
+  paper); on a phone a word list's rows stack inside the same frame. Cells
+  are 72px wide at least, Japanese wrapping only after its
   punctuation (`keep-all`); a wider table scrolls sideways. While the caret
   is in one, a 32px glass ⋯ sits over its top corner and opens a white
   menu card of 44pt rows (Add row / column, Delete row / column greyed

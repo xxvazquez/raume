@@ -2393,17 +2393,18 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   font: 500 var(--fs-small)/1 var(--font-ui); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 .rw-pic-tools button[aria-pressed="true"] { background: var(--tab-select); color: var(--tint); }
 .rw-pic-tools .rw-pic-del { color: var(--wrong); padding: 0 10px; }
-/* Tables: hairline rows on the sheet, like the reference tables -- no box
-   around them; the header row in the list-header voice. A wide table
-   scrolls sideways in its holder rather than squeezing its columns. */
-.rw .rw-tbl { margin: 4px -8px 14px; padding: 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.rw table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.rw th, .rw td { min-width: 72px; padding: 9px 14px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+/* Tables: a real grid, as a notes app draws one -- a rounded hairline
+   frame, a rule between every row and column, the header row on the
+   ground's grey in the list-header voice. A wide table scrolls sideways
+   in its holder rather than squeezing its columns. */
+.rw .rw-tbl { margin: 4px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.rw table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--row-line); border-radius: var(--radius-button); overflow: hidden; }
+.rw th, .rw td { min-width: 72px; padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--row-line); border-right: 1px solid var(--row-line); }
 /* A cell's Japanese wraps only after its punctuation (もう少し安いの、/ ある？),
    never inside a word; a column too narrow for it widens and the table scrolls. */
 .rw th, .rw td { word-break: keep-all; overflow-wrap: break-word; }
-.rw th:last-child, .rw td:last-child { padding-right: 0; }
-.rw th { padding-top: 0; padding-bottom: 7px; font: 400 var(--fs-small)/1.35 var(--font-ui); color: var(--muted); }
+.rw th:last-child, .rw td:last-child { border-right: 0; }
+.rw th { padding-top: 7px; padding-bottom: 7px; font: 500 var(--fs-small)/1.35 var(--font-ui); color: var(--muted); background: var(--group-ground); }
 .rw tbody tr:last-child > td { border-bottom: 0; }
 /* A Japanese -> English word list (markPairTables): the Japanese at the
    tables' size, the English in grey; on a phone each row stacks, the
@@ -2414,15 +2415,13 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 @media (max-width: 640px) {
   .rw table.rw-je, .rw table.rw-je tbody, .rw table.rw-je tr, .rw table.rw-je td { display: block; }
   .rw table.rw-je thead { display: none; }
-  .rw table.rw-je tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .rw table.rw-je tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-je tr { padding: 10px 12px; border-bottom: 1px solid var(--row-line); }
   .rw table.rw-je tbody tr:last-child { border-bottom: 0; }
   .rw table.rw-je td { min-width: 0; padding: 0; border: 0; }
   .rw table.rw-je td + td { margin-top: 2px; }
   .rw table.rw-stack, .rw table.rw-stack tbody, .rw table.rw-stack tr, .rw table.rw-stack td { display: block; }
   .rw table.rw-stack thead { display: none; }
-  .rw table.rw-stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .rw table.rw-stack tbody tr:first-child { padding-top: 2px; }
+  .rw table.rw-stack tr { padding: 10px 12px; border-bottom: 1px solid var(--row-line); }
   .rw table.rw-stack tbody tr:last-child { border-bottom: 0; }
   .rw table.rw-stack td { min-width: 0; padding: 0; border: 0; }
   .rw table.rw-stack td + td { margin-top: 8px; }
@@ -2492,16 +2491,13 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
 /* Room over a first line with furigana, so the reading stays on the wash. */
 .rw-read [data-bg]:not(tr):has(ruby) { padding-top: 9px; }
 .rw :is(.rw-co, pre, blockquote)[data-bg] { box-shadow: none; }
-/* A table's row: its cells carry the wash, hairline included. */
-.rw tr[data-bg] { background: none; box-shadow: none; }
-.rw tr[data-bg] > * { background: var(--row-wash); border-bottom-color: transparent; box-shadow: -1px 0 0 var(--row-wash); /* no seam between cells */ }
-.rw tr[data-bg] > :first-child { border-radius: var(--radius-chip) 0 0 var(--radius-chip); box-shadow: -8px 0 0 var(--row-wash); }
-.rw tr[data-bg] > :last-child { border-radius: 0 var(--radius-chip) var(--radius-chip) 0; box-shadow: -1px 0 0 var(--row-wash), 8px 0 0 var(--row-wash); }
+/* A table's row: its cells carry the wash inside the grid's rules. */
+.rw tr[data-bg] { background: none; box-shadow: none; border-radius: 0; }
+.rw tr[data-bg] > * { background: var(--row-wash); }
 /* A word list's rows stack on a phone, so there the row itself is washed. */
 @media (max-width: 640px) {
-  .rw table:is(.rw-je, .rw-stack) tr[data-bg] { background: var(--row-wash); border-radius: var(--radius-chip); border-bottom-color: transparent; box-shadow: -8px 0 0 var(--row-wash), 8px 0 0 var(--row-wash); }
-  .rw table:is(.rw-je, .rw-stack) tbody tr[data-bg]:first-child { padding-top: 10px; }
-  .rw table:is(.rw-je, .rw-stack) tr[data-bg] > * { background: none; box-shadow: none; border-radius: 0; }
+  .rw table:is(.rw-je, .rw-stack) tr[data-bg] { background: var(--row-wash); }
+  .rw table:is(.rw-je, .rw-stack) tr[data-bg] > * { background: none; }
 }
 /* The table of contents: the note's headings as rows that jump to them. */
 .rw .rw-toc { margin: 0 0 12px; }
@@ -2748,7 +2744,7 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .rw :is(p, h1, h2, h3)[data-bg] { padding-left: 8px; padding-right: 8px; }
   .rw :is(p, li)[data-bg] { margin-top: 5px; margin-bottom: 5px; }
   .rw ul:not(.rw-todo) > li[data-bg], .rw ol > li[data-bg] { padding-left: 6px; }
-  .rw tr[data-bg] > :first-child { padding-left: 8px; }
+  .rw th { background: none !important; }
   .rw .rw-toc { display: none; }
   /* Paper takes no fill: an older note's section band and a written
      note's callout or code block print as a hairline frame instead of
