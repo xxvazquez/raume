@@ -3651,6 +3651,11 @@ async function main() {
       return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("rm-x")
         && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
     })());
+    check("two words in a row in a question keep a reading each: 一番 好き, never いちばんす over 一番好", (() => {
+      const box = document.createElement("p");
+      box.innerHTML = J.jpHtml(J.J("一番(いちばん)好(す)きです{か}。"));
+      return [...box.querySelectorAll("ruby rb")].map(r => r.textContent).join() === "一番,好" && box.querySelectorAll(".jpword").length === 2;
+    })());
     check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split("<rt>").length === 3
       && J.textHtml("ます-stem + に: went to do it (買います → 買いに)").split("<rt>").length === 3);
     check("each sentence of a question sits over its own English, covered so the Japanese is read first; a tap shows that line", (() => {

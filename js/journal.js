@@ -65,18 +65,25 @@ window.RaumeStudy.journal = (function () {
   // an older note's unread text breaks the run and is drawn on its own.
   // `closed`: more follows on the line (another phrase), so a long reading
   // leaves room after its word instead of running on into the next one.
+  // A question's kanji are whole words (`word`), so two in a row are two
+  // words: 一番 好き keep a reading each, never いちばんす over 一番好, and
+  // each word stays its own for the underline that opens it.
   function jpHtml(segs, closed) {
     var out = "", run = [];
-    function flush() {
+    function flush(shut) {
       if (!run.length) return;
       var V = R.vocab;
-      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, closed ? { plain: true, endRoom: 0 } : { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
+      out += V && V.jpGroupedHtml ? '<span class="jpword">' + V.jpGroupedHtml(run, closed || shut ? { plain: true, endRoom: 0 } : { plain: true }).replace(/ data-r="[^"]*"/g, "") + "</span>"
         : run.map(oneHtml).join("");
       run = [];
     }
     (segs || []).forEach(function (s) {
       if ((s.kanji && !s.reading) || /[㐀-鿿]/.test(s.text || "")) { flush(); out += oneHtml(s); }
-      else run.push(s);
+      else {
+        var prev = run[run.length - 1];
+        if (s.word && prev && prev.kanji) flush(true);
+        run.push(s);
+      }
     });
     flush();
     return out;
@@ -615,7 +622,7 @@ window.RaumeStudy.journal = (function () {
     BRACKETED.lastIndex = 0;
     while ((m = BRACKETED.exec(str))) {
       if (m.index > last) out.push(T(str.slice(last, m.index)));
-      out.push(m[3] ? P(m[3]) : { kanji: m[1], reading: m[2] });
+      out.push(m[3] ? P(m[3]) : { kanji: m[1], reading: m[2], word: true });
       last = m.index + m[0].length;
     }
     if (last < str.length) out.push(T(str.slice(last)));
