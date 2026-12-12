@@ -1083,13 +1083,17 @@ window.RaumeStudy.journal = (function () {
   // Each sentence of a question sits over its own English, as my sentences
   // do, each line covered on its own (the bank's Japanese and English
   // always have as many sentences; if not, the English stays one block).
-  function questionHtml(q) {
+  function questionLines(q) {
     var jp = phrasedHtml(J(q.jp)).split('<br class="jp-utt">');
     var en = q.en.replace(/([.?!])\s+/g, "$1\n").split("\n");
     if (jp.length !== en.length) { jp = [jp.join('<br class="jp-utt">')]; en = [q.en]; }
-    return '<li class="jr-q">' + jp.map(function (line, i) {
+    return jp.map(function (line, i) { return { jp: line, en: en[i] }; });
+  }
+  function questionHtml(q) {
+    return '<li class="jr-q">' + questionLines(q).map(function (l, i) {
+      var line = l.jp;
       var key = q.id + ":" + i;
-      return '<div class="jr-q-line"><p class="jr-q-jp" lang="ja">' + line + '</p><p class="jr-en' + (shownEnglish[key] ? "" : " jr-cover") + '" data-q="' + esc(key) + '">' + esc(en[i]) + "</p></div>";
+      return '<div class="jr-q-line"><p class="jr-q-jp" lang="ja">' + line + '</p><p class="jr-en' + (shownEnglish[key] ? "" : " jr-cover") + '" data-q="' + esc(key) + '">' + esc(l.en) + "</p></div>";
     }).join("") + "</li>";
   }
   function writeHtml(g) {
@@ -1453,14 +1457,18 @@ window.RaumeStudy.journal = (function () {
     if (t.closest("[data-edit-save]")) { if (editing) saveEdit(); return; }
     if ((el = t.closest("[data-edit]"))) { openEditor(el.dataset.edit); return; }
     if ((el = t.closest("[data-delete]"))) { remove(el.dataset.delete); return; }
-    if (t.closest("[data-print-go]")) { printRange(); return; }
+    if ((el = t.closest("[data-print-mode]"))) { printMode = el.dataset.printMode; printSummary(); return; }
+    if (t.closest("[data-print-go]")) { if (printMode === "sheet") printSheet(); else printRange(); return; }
   }
 
   // ---------------------------------------------------------------------
-  // Print: ⋯ › Print… -- the day on screen, or a run of days (From / To),
-  // on A4 the way a written note prints: the logo, a title over the dates,
-  // then each day with its questions and what I wrote under them.
+  // Print: ⋯ › Print… -- To Write In (the day's questions, each over ruled
+  // lines to answer on by hand) or What I Wrote (the day on screen, or a
+  // run of days, From / To), on A4 the way a written note prints: the
+  // logo, a title over the dates, then each day with its questions and
+  // what I wrote under them. White paper and hairlines only.
   // ---------------------------------------------------------------------
+  var printMode = "sheet", SHEET_LINES = 6;
   var UPDOWN = shared.chevron ? shared.chevron("updown", "fc-xw-updown") : "";
   function shortDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
   function fullDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""; }
@@ -1486,9 +1494,13 @@ window.RaumeStudy.journal = (function () {
           return '<option value="' + d + '"' + (d === shownDay ? " selected" : "") + ">" + esc(shortDate(d)) + "</option>";
         }).join("") + "</select></label>";
     }
+    printMode = sheetQuestions().length ? "sheet" : "wrote";
     var el = openSheet(topBar('<button type="button" class="we-cancel" data-close>Cancel</button>', "Print",
       '<button type="button" class="we-save" data-print-go>Print</button>') +
-      '<div class="set-card">' + pick("from", "From") + pick("to", "To") + "</div>" +
+      '<div class="seg fc-tabs jr-print-seg" role="tablist" aria-label="What to print">' +
+      '<button type="button" class="fc-tab" role="tab" data-print-mode="sheet">To Write In</button>' +
+      '<button type="button" class="fc-tab" role="tab" data-print-mode="wrote">What I Wrote</button></div>' +
+      '<div class="set-card" data-print-range>' + pick("from", "From") + pick("to", "To") + "</div>" +
       '<p class="jr-hint" data-print-sum></p>', "jr-print-sheet");
     el.addEventListener("change", printSummary);
     printSummary();
@@ -1498,22 +1510,67 @@ window.RaumeStudy.journal = (function () {
     Array.prototype.forEach.call(sheet.el.querySelectorAll("[data-jr-range]"), function (sel) {
       sel.parentNode.querySelector(".set-pick-val").textContent = shortDate(sel.value);
     });
-    var span = printSpan(), n = writtenDays(span[0], span[1]).length;
-    sheet.el.querySelector("[data-print-sum]").textContent = n ? n + " day" + (n === 1 ? "" : "s") + " with writing, on A4." : "Nothing written on these days yet.";
+    Array.prototype.forEach.call(sheet.el.querySelectorAll("[data-print-mode]"), function (b) {
+      var on = b.dataset.printMode === printMode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on);
+    });
+    sheet.el.querySelector("[data-print-range]").hidden = printMode === "sheet";
+    var n, sum;
+    if (printMode === "sheet") {
+      n = sheetQuestions().length;
+      sum = n ? n + " question" + (n === 1 ? "" : "s") + " with lines to write on, on A4." : "No questions on this day.";
+    } else {
+      var span = printSpan();
+      n = writtenDays(span[0], span[1]).length;
+      sum = n ? n + " day" + (n === 1 ? "" : "s") + " with writing, on A4." : "Nothing written on these days yet.";
+    }
+    sheet.el.querySelector("[data-print-sum]").textContent = sum;
     sheet.el.querySelector("[data-print-go]").disabled = !n;
+  }
+  // The day on screen's questions, each with what I've written to it.
+  function sheetQuestions() {
+    return groupsOf(dayOf(shownDay)).filter(function (g) { return g.q && g.q.jp; });
+  }
+  // A question's sentences, each over its English, as on screen.
+  function printQuestionHtml(q) {
+    return questionLines(q).map(function (l) {
+      return '<h3 lang="ja">' + l.jp + '</h3><p class="jr-print-en">' + esc(l.en) + "</p>";
+    }).join("");
+  }
+  function printBox(dateLine, body) {
+    var main = document.getElementById("main") || document.body, old = document.querySelector(".jr-print");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.className = "jr-print";
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML = '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>Journal</h1></div>' +
+      '<p class="notes-reader-date">' + esc(dateLine) + "</p>" + '<article class="rw">' + body + "</article>";
+    var lockup = main.querySelector(".print-lockup");
+    main.insertBefore(box, lockup ? lockup.nextSibling : main.firstChild);
+    document.body.classList.add("jr-printing");
+    window.print();
+  }
+  // To Write In: each question over what I've written and then ruled lines,
+  // SHEET_LINES in all, so there's room to answer by hand.
+  function printSheet() {
+    var groups = sheetQuestions();
+    if (!groups.length) return;
+    closeSheet();
+    printBox(fullDate(shownDay), '<h2 lang="ja">' + jpHtml(jpDate(shownDay)) + "</h2>" + groups.map(function (g) {
+      var blank = Math.max(2, SHEET_LINES - g.s.length), lines = "";
+      for (var i = 0; i < blank; i++) lines += "<span></span>";
+      return '<section class="jr-print-q">' + printQuestionHtml(g.q) + g.s.map(function (s) {
+        return '<p class="jr-print-ans"><span lang="ja">' + jpHtml(s.jp) + "</span></p>";
+      }).join("") + '<div class="jr-print-lines">' + lines + "</div></section>";
+    }).join(""));
   }
   function printRange() {
     var span = printSpan(), days = writtenDays(span[0], span[1]);
     if (!days.length) return;
     closeSheet();
-    var main = document.getElementById("main") || document.body, old = document.querySelector(".jr-print");
-    if (old) old.remove();
-    var b = load(), box = document.createElement("div");
-    box.className = "jr-print";
-    box.setAttribute("aria-hidden", "true");
-    box.innerHTML = '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>Journal</h1></div>' +
-      '<p class="notes-reader-date">' + esc(days.length === 1 ? fullDate(days[0]) : shortDate(days[0]) + " – " + shortDate(days[days.length - 1])) + "</p>" +
-      '<article class="rw">' + days.map(function (day) {
+    var b = load();
+    printBox(days.length === 1 ? fullDate(days[0]) : shortDate(days[0]) + " – " + shortDate(days[days.length - 1]), days.map(function (day) {
         var d = b.days[day], groups = [], byKey = {};
         d.s.forEach(function (s) {
           var k = groupKey(s);
@@ -1527,11 +1584,7 @@ window.RaumeStudy.journal = (function () {
                 return '<p class="jr-print-ans"><span lang="ja">' + jpHtml(s.jp) + "</span>" + (s.en ? '<span class="jr-print-en">' + esc(s.en) + "</span>" : "") + "</p>";
               }).join("");
           }).join("");
-      }).join("") + "</article>";
-    var lockup = main.querySelector(".print-lockup");
-    main.insertBefore(box, lockup ? lockup.nextSibling : main.firstChild);
-    document.body.classList.add("jr-printing");
-    window.print();
+      }).join(""));
   }
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("jr-printing");

@@ -2070,7 +2070,19 @@ body.ja-voice-ready :is(.jr-date, .jr-big-top) .jp-speak-btn::after { content: "
   .jr-print .rw .jr-print-en { display: block; min-height: 0; margin: 0 0 6px; font-size: var(--fs-small); color: var(--muted); }
   .jr-print .rw .jr-print-ans { margin: 0 0 6px; line-height: 2; }
   .jr-print .rw .jr-print-ans .jr-print-en { margin: 0; line-height: 1.4; }
+  /* To Write In: a question never splits from its lines; each question
+     keeps its sentences tight, and the lines are hairlines on white, tall
+     enough for handwritten kana with readings over them. */
+  .jr-print .jr-print-q { break-inside: avoid; page-break-inside: avoid; margin-top: 22px; }
+  /* A sentence's readings sit inside its own box (the padding), so one
+     never strays on to the sheet before its question. */
+  .jr-print .jr-print-q h3 { margin: 0; padding-top: 8px; }
+  .jr-print .jr-print-q .jr-print-en { margin: 0; }
+  .jr-print-lines { margin-top: 4px; }
+  .jr-print-lines > span { display: block; height: 12mm; border-bottom: .5pt solid #c4c4c4; }
 }
+.jr-print-seg { margin: 4px 16px 12px; }
+.jr-print-sheet [data-print-range][hidden] { display: none; }
 .jr-text-row { align-items: flex-start; }
 .jr-text-row .ks-label { padding-top: 1px; }
 .jr-text { resize: none; min-height: 3.2em; line-height: 1.5; }

@@ -3842,10 +3842,25 @@ async function main() {
       return !!head && head.getAttribute("aria-expanded") === "false" && page.querySelector("#jrWordsList").hidden
         && page.querySelector(".jr-entry").lastElementChild.classList.contains("jr-words") && /\d/.test(head.querySelector(".jr-words-count").textContent);
     })());
-    check("⋯ › Print… opens From / To on the day shown; Print lays the written days out for paper, each question over what I wrote, and clears it after", (() => {
+    check("⋯ › Print… starts on To Write In: today's questions, each sentence over its English, then ruled lines to answer on, never split across sheets", (() => {
       const item = page.querySelector(".notes-toolbar .jr-menu [data-jr-print]");
       if (!item) return false;
       item.click();
+      const sh = document.querySelector(".jr-print-sheet");
+      const ready = !!sh && sh.querySelector('[data-print-mode="sheet"]').classList.contains("active") && sh.querySelector("[data-print-range]").hidden
+        && /questions? with lines/.test(sh.querySelector("[data-print-sum]").textContent);
+      sh.querySelector("[data-print-go]").click();
+      const box = document.querySelector("#main > .jr-print"), qs = box ? [...box.querySelectorAll(".jr-print-q")] : [];
+      const laid = qs.length > 0 && qs.every(q => q.querySelector("h3 ruby, h3") && q.querySelectorAll(".jr-print-lines > span").length >= 2)
+        && qs[0].querySelectorAll("h3").length === qs[0].querySelectorAll(".jr-print-en").length;
+      window.dispatchEvent(new window.Event("afterprint"));
+      return ready && laid && !document.querySelector(".jr-print");
+    })());
+    check("⋯ › Print… › What I Wrote opens From / To on the day shown; Print lays the written days out for paper, each question over what I wrote, and clears it after", (() => {
+      const item = page.querySelector(".notes-toolbar .jr-menu [data-jr-print]");
+      if (!item) return false;
+      item.click();
+      document.querySelector('.jr-print-sheet [data-print-mode="wrote"]').click();
       const sh = document.querySelector(".jr-print-sheet"), sels = sh ? [...sh.querySelectorAll("[data-jr-range]")] : [];
       const ready = sels.length === 2 && sels[0].value === sels[1].value && !sh.querySelector("[data-print-go]").disabled
         && /1 day/.test(sh.querySelector("[data-print-sum]").textContent);

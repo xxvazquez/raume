@@ -1495,8 +1495,11 @@ and Help.
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
   and last the field: raume's in-row field (`.cv-edit-input`, 13px,
-  growing a row at a time) and a 28px round tinted Add beside it
-  (↑, grey while empty). The toolbar's trailing end holds the
+  growing a row at a time) and Add beside it: the review card's 32px
+  answer arrow (↑ in the primary button's colours, grey while empty).
+  ⋯ › Print… offers **To Write In** (the day's questions, each sentence
+  over its English, then six 12mm hairlines to answer on by hand, a
+  question never split across sheets) or **What I Wrote** (From / To). The toolbar's trailing end holds the
   Notes reader's ⋯ menu: a "Questions a day" header over five ticked
   rows (1-5 questions). Words in
   this entry is one quiet grey disclosure row at the foot (count, chevron

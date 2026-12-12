@@ -238,8 +238,9 @@ a diary. It works signed out too.
   by hand.
 - Tap a sentence for its romaji, English, words, particles and grammar.
   **Check** looks for common beginner slips (さむいでした → さむかったです).
-- Past days sit under today and can still be changed. **⋯** › **Print…** prints
-  a day or a run of days.
+- Past days sit under today and can still be changed. **⋯** › **Print…**
+  prints **To Write In**, the day's questions over lines to answer on by hand,
+  or **What I Wrote**, a day or a run of days.
 
 ### Around the app
 
