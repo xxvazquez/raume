@@ -784,7 +784,7 @@ and Help.
 - **Sentence tables** (`tableClass: "vocab-sentences"` — Everyday
   Sentences, or a table of my own that is mostly sentences): stacked rows, not two columns —
   the Japanese full width at 17px / line-height 1.9 (at 16 a reading like わたし
-  outran 私は and the readings rule pushed gaps into the sentence), the English under it at 15px
+  outran 私は and the readings rule pushed gaps into the sentence), the English under it at 13px
   in the meaning colour (`--ink-2`; secondary grey read too faint), alone on its
   line — a pattern example's grammar (`row.pattern`) waits in the word's panel,
   never as grey text beside the English — romaji on tap between them, speaker
@@ -856,7 +856,7 @@ and Help.
   search does but only hides rows, in the table's own order, marking the
   hits; nothing found shows the same "No Results" empty state where the
   rows were, and Study practises what's found. Back clears it. The rows are one
-  white card on the ground, Japanese 17px and English 15px, as every word row is.
+  white card on the ground, Japanese 17px and English 13px, as every word row is.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
   list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables

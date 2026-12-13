@@ -3534,7 +3534,7 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
   padding: 15px 14px 6px 0;
   border-bottom: 1px solid var(--row-line);
   vertical-align: bottom;
-  font-size: var(--fs-row);
+  font-size: var(--fs-english);
   line-height: 1.4;
   color: var(--ink-2);
   overflow-wrap: break-word;
@@ -3923,7 +3923,7 @@ body.ja-voice-ready .jp-speak-btn {
    whole meaning, as an iOS row does -- left on its first line they sat
    high, over an empty half-row. */
 .vocab:not(.vocab-sentences) {
-  --row-top: calc(13px * var(--dt)); --l1: calc(28px * var(--dt)); --en-lh: calc(20px * var(--dt)); --row-bottom: 5px;
+  --row-top: calc(13px * var(--dt)); --l1: calc(28px * var(--dt)); --en-lh: calc(18px * var(--dt)); --row-bottom: 5px;
 }
 .vocab:not(.vocab-sentences) td {
   vertical-align: top; padding-top: var(--row-top); padding-bottom: var(--row-bottom);
