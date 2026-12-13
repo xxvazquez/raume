@@ -158,7 +158,6 @@
      bar, the desktop nav bar, a toolbar toggle that's on), its label
      in the section tone. */
   --seg-track: rgba(118, 118, 128, .12);
-  --seg-track-solid: color-mix(in srgb, rgb(118, 118, 128) 12%, var(--page-bg)); /* the same grey, opaque, over the dots */
   --seg-thumb: var(--paper);
   --seg-thumb-ink: var(--ink);
   /* iOS 26's thumb barely lifts: a hairline and a tight, faint shadow. The
@@ -340,7 +339,6 @@
   /* Segmented control + tab selection, UIKit's dark values: a lighter grey
      track and a grey (not white) thumb a step above it. */
   --seg-track: rgba(118, 118, 128, .24);
-  --seg-track-solid: color-mix(in srgb, rgb(118, 118, 128) 24%, var(--page-bg));
   /* 8% of the ink vanished on a dark card (1.2:1): bars, rings' tracks,
      day squares and locked medals all read as empty space. */
   --bar-track: color-mix(in srgb, var(--ink) 15%, var(--paper));
@@ -1306,66 +1304,6 @@ body.selftest-mode .selftest-hint { display: block; }
 .page-help {
   background: var(--group-ground);
   border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
-}
-/* Polka dots on the ground: a few small dots in the palette's four
-   section colours, scattered over a 420px square so they never line up.
-   Cards, buttons and fields are solid and sit on top, so a dot is only
-   ever behind them. Not in a focus mode (only the activity shows there),
-   never in print. */
-@media screen {
-  body {
-    --dot-vocabulary: color-mix(in srgb, var(--sec-vocabulary) 40%, transparent);
-    --dot-kanji: color-mix(in srgb, var(--sec-kanji) 40%, transparent);
-    --dot-notes: color-mix(in srgb, var(--sec-notes) 40%, transparent);
-    --dot-flashcards: color-mix(in srgb, var(--sec-flashcards) 40%, transparent);
-    --dots:
-    radial-gradient(circle at 301px 230px, var(--dot-vocabulary) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 268px 359px, var(--dot-kanji) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 132px 395px, var(--dot-notes) 3px, transparent 3.5px),
-    radial-gradient(circle at 290px 63px, var(--dot-flashcards) 3.5px, transparent 4.0px),
-    radial-gradient(circle at 362px 282px, var(--dot-vocabulary) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 304px 123px, var(--dot-kanji) 3px, transparent 3.5px),
-    radial-gradient(circle at 36px 45px, var(--dot-notes) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 138px 199px, var(--dot-flashcards) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 379px 14px, var(--dot-vocabulary) 3.5px, transparent 4.0px),
-    radial-gradient(circle at 226px 120px, var(--dot-kanji) 3px, transparent 3.5px),
-    radial-gradient(circle at 119px 69px, var(--dot-notes) 3.5px, transparent 4.0px),
-    radial-gradient(circle at 180px 25px, var(--dot-flashcards) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 208px 239px, var(--dot-vocabulary) 3px, transparent 3.5px),
-    radial-gradient(circle at 373px 130px, var(--dot-kanji) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 59px 196px, var(--dot-notes) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 31px 265px, var(--dot-flashcards) 3px, transparent 3.5px),
-    radial-gradient(circle at 57px 355px, var(--dot-vocabulary) 2.5px, transparent 3.0px),
-    radial-gradient(circle at 54px 97px, var(--dot-kanji) 3px, transparent 3.5px),
-    radial-gradient(circle at 144px 107px, var(--dot-notes) 3.5px, transparent 4.0px),
-    radial-gradient(circle at 275px 295px, var(--dot-flashcards) 3.5px, transparent 4.0px);
-  }
-  :root[data-theme="dark"] body {
-    --dot-vocabulary: color-mix(in srgb, var(--sec-vocabulary) 28%, transparent);
-    --dot-kanji: color-mix(in srgb, var(--sec-kanji) 28%, transparent);
-    --dot-notes: color-mix(in srgb, var(--sec-notes) 28%, transparent);
-    --dot-flashcards: color-mix(in srgb, var(--sec-flashcards) 28%, transparent);
-  }
-  body,
-  .page-vocab,
-  .page-flashcards,
-  .page-customize,
-  .page-notes,
-  .page-help { background-image: var(--dots); background-size: 420px 420px; }
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)),
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .page-flashcards { background-image: none; }
-  /* Words on the ground keep the dots away: a title or group header
-     wears the ground's own colour with a soft edge, so a dot fades out
-     before it reaches a letter. :where() so any header that already has
-     a fill (a folded category row) keeps it. */
-  :where(.page-vocab, .page-flashcards, .page-customize, .page-notes, .page-help)
-    :where(h1, .cat-heading, .list-head, .help-head, .notes-group-head, .fc-dash-head, .ks-group-head) {
-    background-color: var(--page-bg);
-    box-shadow: 0 0 10px 6px var(--page-bg);
-  }
-  /* The segmented track is see-through grey; on the dots it takes the
-     same grey solid, so no dot shows through it. */
-  .fc-tabs { background: var(--seg-track-solid); }
 }
 /* A bar's word buttons (Tables, Options, Filter) beside a search. The row
    only lays them out, 8px apart; each word is its own white button, styled

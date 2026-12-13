@@ -257,7 +257,6 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#585A6A` / `#676979` | `--muted` / `--faint` | secondary text (labels) / tertiary (counts, chevrons) — both AA |
 | `#5A5C70` / `#5C5F78` | `--romaji` / `--furigana` | the romaji reveal caption / the reading over each kanji — both WCAG AA on `--paper`; furigana also has a 10px floor |
 | `#F2F2F6` | `--group-ground` | the grouped ground (`--page-bg` in dark) — white cards sit directly on it, no border or shadow |
-| `--sec-*` at 40% (28% dark) | `--dot-*` / `--dots` | polka dots on the ground: about 20 small dots in the palette's four section colours, scattered over a 420px square so they never line up; cards, buttons and fields are solid and sit over them, titles and group headers wear the ground with a soft edge so no dot reaches a word, the segmented track is the solid `--seg-track-solid`; none in a focus mode or in print |
 | `#FFFFFF` | `--paper` | the sheet, cards, table surface |
 | `#E0E0E8` / `#CBCBD8` | `--line` / `--line-strong` | hairline row rules / masthead and nav rules (table headers use the row hairline too) |
 | `#D4D4DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
