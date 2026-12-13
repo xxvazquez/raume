@@ -1634,13 +1634,22 @@ main.app:focus { outline: none; }
     --tile-teal: #80959d; --tile-amber: #a2917b; --tile-clay: #b89a8f; --tile-slate: #8c9099;
   }
   .pal-swatch[data-palette="mist"] { --sec-vocabulary: #7689b2; --sec-kanji: #c09878; --sec-notes: #98a282; --sec-flashcards: #9080b8; }
-  /* Their one button is a step stronger than Mist's: at Mist's paleness a
-     blue, a rose and a green wash read alike. */
-  :root:where([data-theme="light"][data-palette]) body,
-  :root:where([data-theme="light"][data-palette]) .account-tone {
+  /* The one button, in every light palette, Mist's too: the bare pastel wash
+     faded into the grey ground (a setup's Start barely read as an action),
+     and at that paleness a blue, a rose and a green read alike. A deeper
+     fill takes a deeper word, so it never goes muddy. */
+  :root:where([data-theme="light"]) body,
+  :root:where([data-theme="light"]) .account-tone {
     --btn-fill: color-mix(in srgb, var(--section) 42%, var(--paper));
     --btn-press: color-mix(in srgb, var(--section) 54%, var(--paper));
     --btn-ink: color-mix(in srgb, var(--section-strong) 82%, #000);
+  }
+  /* Dark the same way round: a deeper wash, a lighter word. */
+  :root:where([data-theme="dark"]) body,
+  :root:where([data-theme="dark"]) .account-tone {
+    --btn-fill: color-mix(in srgb, var(--section) 34%, var(--paper));
+    --btn-press: color-mix(in srgb, var(--section) 44%, var(--paper));
+    --btn-ink: color-mix(in srgb, var(--section-strong) 80%, #fff);
   }
 }
 :root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }

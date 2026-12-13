@@ -320,9 +320,11 @@ teal or apricot for them, that's Mist's pair. Particles, Hard's honey, the
 irregular red and the search highlight are the same in all six, so a palette
 keeps its wrong and its Practice colour clear of the honey, and its right
 clear of the particles' lavender: Again, Hard, Good and Easy must still read
-as four colours. The five give the primary button, a sheet's Save and the
-Check arrow a stronger wash (`--btn-fill`, `--btn-ink`) than Mist's `-soft`:
-at that paleness their blue, rose and green read alike. A new colour token gets a value in each block.
+as four colours. Every palette, Mist and dark too, gives the primary
+button, a sheet's Save and the Check arrow a stronger wash than the `-soft`
+tone (`--btn-fill`, `--btn-ink`, the word a step deeper -- lighter in
+dark): the bare pastel faded into the grey ground, and at that paleness a
+blue, a rose and a green read alike. A new colour token gets a value in each block.
 
 ### Per-section tone
 
@@ -961,7 +963,7 @@ and Help.
     `<label>`, so the whole row flips it; a column switch is on while the
     column shows.
   - **Buttons** (all rounded rectangles, never pills): *primary* (`.fc-btn-primary`, the
-    tinted style: `--section-soft` wash, deep-tint word, no shadow; one per
+    tinted style: `--btn-fill` wash, its deep word, no shadow; one per
     screen), and *white* for every other action (one rule in `css/site.css`:
     `.fc-btn`, `.done-btn`, `.fc-titlebar-btn`, `.tpick-cancel` and the rest
     of its list): Stats, How to play, Print, Hint, Check, Show answer, Edit,
@@ -1930,8 +1932,8 @@ it -- two names stacked), a grey line, the fields, **Sign in** as the primary
 button across the form, then **Forgot password?** as a link and **Use
 without an account** as a white button; a password reset leads with ‹ Sign in --
 the column centred under the nav wider, as an iPad sign-in is. A screen's one action (Sign in, a table's Study, a setup's Start) is
-always the same primary button: iOS's tinted style -- the section's pastel
-wash (`--section-soft`) with its word in the deep tint, 40px, body type, as
+always the same primary button: iOS's tinted style -- a wash of the section
+(`--btn-fill`) with its word a step deeper, 40px, body type, as
 wide as its word. Never a bar across the screen: a big button only takes
 room from the content. Sign in alone spans its form, under the fields.
 Games and puzzles use it too: a finish, pause or round-break card's Play again /
