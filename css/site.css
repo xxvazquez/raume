@@ -1528,6 +1528,13 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open .vocab {
     margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-list);
   }
+  /* Its column header is the card's header band, the table's hue on white
+     as an open table's title row is: a white strip over white rows didn't
+     read as a header. The fill closes it, so no hairline under it. */
+  body.table-screen #vocabulary .table-section.screen-open .vocab thead th {
+    background: color-mix(in srgb, var(--tile, var(--section)) var(--band-fill), var(--paper));
+    color: var(--ink-2); font-weight: 500; border-bottom-color: transparent; border-image: none;
+  }
   /* The filter: New leaves out anything known, tricky or being learned;
      Tricky shows only those. */
   body.table-screen #vocabulary .table-section.screen-open[data-state-filter="new"] tbody tr:is(.known-row, .tricky-row, .learning-row),

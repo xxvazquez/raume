@@ -1333,7 +1333,11 @@ and Help.
   "Japanese", "English" — never a tracked ALL-CAPS micro-label) in a compact
   ~32px strip, so it reads as the label over the rows, not a row: white,
   straight under the title with no hairline between them, closed by the
-  rows' own inset hairline. Japanese starts at the card's 16px padding and
+  rows' own inset hairline. On a table's own screen, where no title row
+  sits over the card, the strip is the card's header band instead: the
+  tile's hue at `--band-fill` on white, labels `--ink-2` at 500, no
+  hairline under it, so the head of the card stands out from the ground
+  and the white rows (paper keeps it white). Japanese starts at the card's 16px padding and
   English at 42% of the table (53% on a phone, where a long loanword needs
   the room), on every row. The sort control is one up/down chevron pair (`SORT_ICON` in
   `js/vocab/render.js`) rather than a text arrow glyph: the chevron matching the
