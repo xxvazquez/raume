@@ -10,14 +10,16 @@
   and style="" attributes work here (raume's own page forbids them), but no
   script loads, and it can reach nothing but images, fonts and stylesheets.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; media-src data: blob: https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src 'self' data: https:; media-src data: blob: https:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <title>Note</title>
 <style id="notes-frame-base">
 /* A plain, readable page for a note that brings no styles of its own.
-   Everything sits in :where() so any rule in the note wins. */
+   Everything sits in :where() so any rule in the note wins. raume's own
+   faces: Inter, then the Japanese face of every other screen. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/InterVariable.woff2") format("woff2"); }
 :where(html) { background: #fff; color: #3d3f4d; color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow: hidden; }
-:where(body) { margin: 0; padding: 20px; font: 400 16px/1.55 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", sans-serif; overflow-wrap: break-word; }
+:where(body) { margin: 0; padding: 20px; font: 400 16px/1.55 "Inter", "Helvetica Neue", "Segoe UI", "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif; overflow-wrap: break-word; }
 :where(img, svg, video) { max-width: 100%; height: auto; }
 :where(table) { border-collapse: collapse; max-width: 100%; }
 :where(th, td) { padding: 4px 8px; border: 1px solid #e0e0e8; vertical-align: top; }

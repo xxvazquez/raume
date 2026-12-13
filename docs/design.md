@@ -112,6 +112,10 @@ and fixed glyphs keep their size, as iOS's do.
   `-apple-system` between them: its Japanese is narrower on iPhone and lighter
   on a Mac. Text that mixes the two (a note as I read it, the word panel's
   notes) uses `--font-ui` too, so its English stays in Inter.
+- Buttons and fields inherit that face (browsers default them to Arial);
+  code and keys use `--font-mono` (Menlo, then the Japanese face). A note's
+  sealed frame names the same stack, so a note that brings no styles of its
+  own still reads in Inter. No serif anywhere, not even an italic glyph.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
   genuinely active or labelled state, 600 for titles, the selected

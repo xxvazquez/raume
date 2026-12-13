@@ -921,8 +921,10 @@ body {
   color: var(--ink);
   font: 400 var(--fs-english)/1 var(--font-ui);
 }
-/* A field types in raume's face: browsers give theirs Arial otherwise. */
-input, textarea, select { font-family: inherit; }
+/* A field or button types in raume's face: browsers give theirs Arial
+   otherwise. Code and keys take the one mono face, never the browser's. */
+input, textarea, select, button { font-family: inherit; }
+code, kbd, pre { font-family: var(--font-mono); }
 /* Every field's placeholder, one tertiary grey -- a field without a rule
    fell back to the browser's own grey, faint on a dark card. */
 ::placeholder { color: var(--faint); opacity: 1; }
@@ -2389,7 +2391,6 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 }
 .rw .rw-todo > li.rw-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 .rw blockquote { margin: 4px 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); border-radius: 0; color: var(--muted); }
-.rw pre, .rw code { font-family: var(--font-mono); }
 .rw pre { margin: 4px 0 12px; padding: 10px 14px; background: var(--group-ground); border-radius: var(--radius-field); font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; }
 .rw code { font-size: .88em; padding: 1px 5px; background: var(--group-ground); border-radius: var(--radius-icon); }
 .rw pre code { padding: 0; background: none; font-size: inherit; }
@@ -2644,7 +2645,6 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   display: inline-flex; align-items: center; justify-content: center; color: var(--ink); font: 400 16px/1 var(--font-ui);
 }
 .rw-fmt b { font-weight: 600; }
-.rw-fmt i { font-family: Georgia, serif; }
 .rw-fmt[aria-pressed="true"] { background: var(--paper); color: var(--tint); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 :root[data-theme="dark"] .rw-fmt[aria-pressed="true"] { background: var(--line-strong); }
 .rw-swatches { display: flex; align-items: center; gap: 6px; }
