@@ -132,7 +132,7 @@ window.RaumeStudy.flashcards.views = (function () {
     return setGroup("Light mode", pal.list.map(function (p) {
       return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcPalette" value="' + p[0] + '"' + (p[0] === now ? " checked" : "") + ">" +
         '<span class="list-tile pal-swatch" data-palette="' + p[0] + '" aria-hidden="true"></span>' +
-        '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(p[1]) + '</span><span class="help-desc">' + esc(p[2]) + "</span></span>" +
+        '<span class="fc-gs-mode-name">' + esc(p[1]) + "</span>" +
         '<span class="fc-gs-check">' + window.RaumeStudy.shared.CHECK_GLYPH + "</span></label>";
     }).join(""), [["In dark mode", "Dark looks the same whichever palette is picked."],
       ["On paper", "Printed pages keep their own plain colours."]]);

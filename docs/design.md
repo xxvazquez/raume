@@ -1943,12 +1943,14 @@ writing pad's too) is the white button (Controls, above), 40px in the
 action's row: the action stands out by its pastel wash, not by its size.
 
 **Puzzles** (and Games) open on their **setup screen** (above, Controls),
-each style a tiled row as in Settings: a deep glyph on a pastel of the
+each style a one-line tiled row as in Settings (44px, a name and a tick, no
+description -- How to play holds that): a deep glyph on a pastel of the
 style's own `--tile` hue (`MODE_TILES` in crosswords.js), the hue its Stats wear, so
 no two styles in a tab share one; then the chosen style's own card of
-pop-up rows under its name, and one row: **Start** (the primary button)
-with **How to play** and **Stats** as white buttons beside it (`.done-btn.fc-plain`, 40px like Start, tighter
-while Resume's row holds four so it fits 375px); a game left part-way turns **Start** into
+pop-up rows under its name, **How to play ›** and **Stats ›** as push rows
+in a card of their own (`.set-push`, as Settings opens a screen), and
+**Start** alone under them (the primary button, its normal 40px, never
+wider); a game left part-way turns **Start** into
 **Resume**, the quiet **New game** beside it and one grey line under them
 ("Unfinished game from 19:43 · 3 of 5 right so far");
 **Start** puts the puzzle first, under one toolbar row, as an iOS game
@@ -2402,11 +2404,11 @@ The sub-tabs are five segments (Dashboard / Kana / Puzzles / Games / Quiz) —
 as many as an iOS segmented control holds and still reads at a glance.
 Quiz's setup is the games' one column (grey header, one white card of rows:
 Words from, Card types › pushing Settings' switches, Words and Questions as
-plain values, then Start). Its round is the review card with **Next** (the
+plain values, then a Stats › push row and Start). Its round is the review card with **Next** (the
 primary button, centred 16px under the verdict) in place of the ratings, and
 under the card its own list, Earlier answers: a row per card type, the
-wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. **Stats**
-beside Start opens Quiz stats, the games' Stats screen with no style to
+wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. **Stats ›**
+over Start opens Quiz stats, the games' Stats screen with no style to
 pick: accuracy · rounds · days streak as the games', Overview (questions
 answered, time, words asked, longest streak), By card type (the same rows as
 Earlier answers, % right), the rounds' trend, Best rounds, Tricky words with

@@ -3379,17 +3379,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<label class="fc-xw-search">' + SEARCH_ICON + '<input type="search" id="fcXwSearch" placeholder="Search" aria-label="Search tables" autocomplete="off"></label>' +
       tableChecklistHtml() + "</div>";
   }
-  // The setup screen, as an iOS game's: which one (checkmark rows with one
-  // short line on how it plays -- one line on an iPhone, never wrapped), then the words -- where from, the script, how
-  // many -- as Settings value rows, then Start. Stats sits below.
-  var MODE_BLURBS = {
-    crossword: "Fill in the grid from its clues",
-    wordsearch: "Find words hidden in the letters",
-    match: "Pair words and meanings, fast",
-    listening: "Hear a word, pick its meaning",
-    wordchain: "Start on the last word’s kana",
-    sentences: "Build and complete sentences"
-  };
+  // The setup screen, as an iOS game's: which one (one-line checkmark rows,
+  // a tile and a name -- How to play says how each plays), then the words --
+  // where from, the script, how many -- as Settings value rows, How to play
+  // and Stats as push rows, then Start.
   // Each style's tile, as iOS Settings marks a row: a white glyph on the
   // style's own hue -- the same hue its Stats wear -- so a game reads at a
   // glance before its name does.
@@ -3467,8 +3460,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
     if (isGridMode()) picks.push(["layout", "Layout", optionLabel(LAYOUT_OPTS, state.layout), LAYOUT_OPTS]);
     // One column: the styles, then this one's own options card under its
-    // name, then one row -- Start (or Resume) with How to play and Stats as
-    // words beside it.
+    // name, How to play and Stats as push rows in a card of their own, then
+    // Start (or Resume) alone, the screen's one button.
     var modeName = modeOpts().filter(function (o) { return o[0] === state.mode || (o[0] === "crossword" && state.mode === "arroword"); })[0];
     return '<div class="fc-gs"><div class="fc-gs-col">' +
       '<h3 class="help-head set-head">' + (games ? "Game" : "Puzzle") + "</h3>" +
@@ -3476,7 +3469,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       modeOpts().map(function (o) {
         var on = o[0] === state.mode || (o[0] === "crossword" && state.mode === "arroword");
         return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (on ? " checked" : "") + ">" +
-          modeTile(o[0]) + '<span class="fc-gs-mode-tx"><span class="fc-gs-mode-name">' + esc(o[1]) + '</span><span class="help-desc">' + esc(MODE_BLURBS[o[0]]) + "</span></span>" + CHECK_ICON + "</label>";
+          modeTile(o[0]) + '<span class="fc-gs-mode-name">' + esc(o[1]) + "</span>" + CHECK_ICON + "</label>";
       }).join("") + "</div></div>" +
       // Sentences has no Words from: it plays the sentence tables.
       '<div class="fc-gs-col"><h3 class="help-head set-head">' + esc(modeName ? modeName[1] : "Options") + "</h3>" +
@@ -3494,12 +3487,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       "</div>" + (sentences ? "" : tablesSheetHtml()) +
       picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
+      '<div class="help-card set-card fc-gs-more">' +
+        '<button type="button" class="set-row set-push" id="fcGsHowto" aria-haspopup="dialog"><span>How to play</span>' + ROW_CHEVRON + "</button>" +
+        '<button type="button" class="set-row set-push" id="fcGsStats"><span>Stats</span>' + ROW_CHEVRON + "</button></div>" +
       '<div class="fc-gs-go">' + (saved
         ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart" data-resume aria-describedby="fcGsSaved">Resume</button>' +
           '<button type="button" class="done-btn fc-plain" id="fcGsNew"' + (short ? " disabled" : "") + ">New game</button>"
         : '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcGsStart"' + (short ? " disabled" : "") + ">Start</button>") +
-      '<button type="button" class="done-btn fc-plain" id="fcGsHowto" aria-haspopup="dialog">How to play</button>' +
-      '<button type="button" class="done-btn fc-plain" id="fcGsStats">Stats</button></div>' +
+      "</div>" +
       (saved ? '<p class="set-foot fc-gs-saved" id="fcGsSaved">' + esc(savedLine(saved)) + "</p>" : "") +
       "</div></div>";
   }
@@ -3554,7 +3549,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     return window.RaumeStudy.flashcards.quiz.questionsFor(entries);
   }
-  var QUIZ_CHEVRON = window.RaumeStudy.shared.chevron("right", "set-chev");
+  var ROW_CHEVRON = window.RaumeStudy.shared.chevron("right", "set-chev");
   // What a round was asked from, for its best (puzzle-stats.js reads it
   // back): "flashcards" or "tables:ids", the ticked lessons ("id:1.2;…"),
   // and the card types on.
@@ -3581,13 +3576,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       '<div class="fc-gs-words"><div class="help-card set-card">' +
       '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
         '<span class="set-label">Words from</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(sourceLabel()) + "</span>" + UPDOWN_ICON + "</span></button>" +
-      '<button type="button" class="set-row set-push" id="fcQuizCards"><span>Card types</span><span class="set-value">' + on + " on</span>" + QUIZ_CHEVRON + "</button>" +
+      '<button type="button" class="set-row set-push" id="fcQuizCards"><span>Card types</span><span class="set-value">' + on + " on</span>" + ROW_CHEVRON + "</button>" +
       '<div class="set-row"><span class="set-label">Words</span><span class="set-value">' + pick.words + "</span></div>" +
       '<div class="set-row"><span class="set-label">Questions</span><span class="set-value">' + pick.questions.length + "</span></div>" +
       "</div>" + tablesSheetHtml() + "</div>" +
       (none ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
-      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcQuizStart"' + (none ? " disabled" : "") + ">Start</button>" +
-      '<button type="button" class="done-btn fc-plain" id="fcQuizStats">Stats</button></div>' +
+      '<div class="help-card set-card fc-gs-more"><button type="button" class="set-row set-push" id="fcQuizStats"><span>Stats</span>' + ROW_CHEVRON + "</button></div>" +
+      '<div class="fc-gs-go"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-gs-start" id="fcQuizStart"' + (none ? " disabled" : "") + ">Start</button></div>" +
       "</div></div>";
   }
   function renderQuizSetup(panel) {

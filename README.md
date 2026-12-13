@@ -550,7 +550,7 @@ setup → Start → type, Return → Next (Return) → wrap-up
 - **Earlier answers**, under the card, shows how the word went before in each
   card type.
 - A finished round counts as a study day.
-- **Stats**, beside **Start**: Quiz's own screen, as the games' below, plus
+- **Stats**, above **Start**: Quiz's own screen, as the games' below, plus
   **By card type** (% right in each) and **Best rounds** for each pick.
 
 ### Stats

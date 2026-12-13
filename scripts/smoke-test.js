@@ -6507,11 +6507,13 @@ async function main() {
       && panel.querySelector('.fc-gs-opt[data-pick="script"][aria-checked="true"]').dataset.value === "hiragana"
       && !document.getElementById("fcGsStart").disabled && !!document.getElementById("fcGsStats");
   })());
-  check("the setup is one pattern: the styles, the chosen one's options under its name, then one row of Start with How to play and Stats as words -- no card of rows under it", (() => {
+  check("the setup is one pattern: one-line style rows, the chosen one's options under its name, How to play › and Stats › as push rows, then Start alone", (() => {
     const panel = document.getElementById("fcPanelCrosswords");
     const heads = [...panel.querySelectorAll(".help-head")].map(h => h.textContent).join("|");
-    const row = [...panel.querySelectorAll(".fc-gs-go > button")].map(b => b.id + (b.classList.contains("done-btn") ? ":word" : "")).join("|");
-    return heads === "Puzzle|Crossword" && row === "fcGsStart|fcGsHowto:word|fcGsStats:word" && !panel.querySelector(".fc-gs-go ~ .set-card");
+    const pushes = [...panel.querySelectorAll(".fc-gs-more > .set-push")].map(b => b.id + (b.querySelector(".set-chev") ? ">" : "")).join("|");
+    const row = [...panel.querySelectorAll(".fc-gs-go > button")].map(b => b.id).join("|");
+    return heads === "Puzzle|Crossword" && pushes === "fcGsHowto>|fcGsStats>" && row === "fcGsStart"
+      && panel.querySelector(".fc-gs-more").nextElementSibling.classList.contains("fc-gs-go") && !panel.querySelector(".fc-gs-mode .help-desc");
   })());
   check("Words from, Script and Word count are one kind of row -- the value and ⌃⌄ -- and Script / Word count open the same glass menu of checkmark rows: a tap picks and closes it, Escape closes it", (() => {
     const panel = document.getElementById("fcPanelCrosswords");
@@ -7057,7 +7059,7 @@ async function main() {
     document.querySelector('.fc-tab[data-tab="games"]').click();
     return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
-      && /Pair words and meanings/.test(document.querySelector("#fcPanelGames .fc-gs-mode").textContent)
+      && document.querySelector("#fcPanelGames .fc-gs-mode").textContent === "Match"
       && puzzlesTiled && tiled("#fcPanelGames");
   })());
   xwStart();
@@ -8040,7 +8042,7 @@ async function main() {
     const F = window.RaumeStudy.flashcards, qz = F.quiz, xwh = F.crosswords.__testHooks;
     document.querySelector('.fc-tab[data-tab="quiz"]').click();
     const qp = () => document.getElementById("fcPanelQuiz"), panel = qp();
-    const rows = [...panel.querySelectorAll(".set-row")].map(r => r.textContent.replace(/\s+/g, " ").trim());
+    const rows = [...panel.querySelectorAll(".fc-gs-words .set-row")].map(r => r.textContent.replace(/\s+/g, " ").trim());
     const pick = xwh.quizPick();
     check("Quiz's setup: Words from, Card types, Words and Questions, then Start", rows.length === 4
       && /^Words from/.test(rows[0]) && rows[1] === "Card types" + qz.enabledDirections().length + " on"
@@ -8126,7 +8128,8 @@ async function main() {
       // Stats beside Start: Quiz stats, the games' screen without a style
       // to pick, By card type after Overview.
       const stats = document.getElementById("fcQuizStats");
-      check("the Quiz setup has Stats beside Start, the games' white button", !!stats && stats.classList.contains("done-btn") && stats.previousElementSibling.id === "fcQuizStart");
+      check("the Quiz setup has Stats › as a push row over Start, as the games' setup", !!stats && stats.classList.contains("set-push") && !!stats.querySelector(".set-chev")
+        && stats.closest(".fc-gs-more").nextElementSibling.querySelector("#fcQuizStart") !== null);
       stats.click();
       const panel = document.getElementById("fcPanelStats"), heads = [...panel.querySelectorAll(".help-head")].map(h => h.textContent).join("|");
       check("Quiz stats: accuracy, rounds and days streak, then Overview, By card type, the rounds' trend, Best rounds, Tricky words and Reset",

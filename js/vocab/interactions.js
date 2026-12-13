@@ -3146,8 +3146,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // to another device.
     const PALETTE_KEY = 'raume-palette'; // see js/theme-init.js
     const PALETTES = [
-      ['mist', 'Mist', 'Lavender grey'], ['washi', 'Washi', 'Cream paper'], ['sakura', 'Sakura', 'Blossom pink'],
-      ['matcha', 'Matcha', 'Tea green'], ['indigo', 'Indigo', 'Clear blue'], ['sumi', 'Sumi', 'Ink grey']
+      ['mist', 'Mist'], ['washi', 'Washi'], ['sakura', 'Sakura'],
+      ['matcha', 'Matcha'], ['indigo', 'Indigo'], ['sumi', 'Sumi']
     ];
     function knownPalette(id) { return PALETTES.some(function (p) { return p[0] === id; }) ? id : 'mist'; }
     function currentPalette() { return knownPalette(document.documentElement.getAttribute('data-palette')); }

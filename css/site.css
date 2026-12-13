@@ -8287,10 +8287,8 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
    a list never splits into side-by-side halves anywhere in raume. */
 .fc-gs-col:first-child > .help-head:first-child { margin-top: 0; }
 .fc-gs-col + .fc-gs-col > .help-head:first-child { margin-top: var(--list-gap); }
-.fc-gs-mode { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
 .fc-gs-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-.fc-gs-mode-tx { flex: 1 1 auto; min-width: 0; }
-.fc-gs-mode-name { display: block; color: var(--ink); }
+.fc-gs-mode-name { flex: 1 1 auto; min-width: 0; color: var(--ink); }
 .fc-gs-check { flex: none; display: flex; color: var(--tint); visibility: hidden; }
 .fc-gs-radio:checked ~ .fc-gs-check { visibility: visible; }
 @media (hover: hover) { .fc-gs-mode:hover, .fc-gs-pick:hover { background: var(--row-hover); } }
@@ -8327,13 +8325,9 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why { margin-top: 8px; }
+.fc-gs-more { margin-top: var(--list-gap); }
 .fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0; }
 .fc-plain { flex: none; }
-/* Resume, New game, How to play and Stats share one line at 375px. */
-@media (max-width: 400px) {
-  .fc-gs-go:has(#fcGsNew) { gap: 6px; }
-  .fc-gs-go:has(#fcGsNew) > button { padding: 0 10px; }
-}
 /* A kept game (crosswords.js savedGame): Resume, New game beside it, and
    one grey line under them saying how far it got. */
 .fc-gs-go:has(+ .fc-gs-saved) { margin-bottom: 6px; }
