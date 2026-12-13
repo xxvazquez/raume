@@ -269,24 +269,28 @@
      .88 to 1.35 either side -- and every type token below, plus the
      reference rows' line geometry, scales by it. 1 everywhere else. */
   --dt: 1;
-  /* One type scale for the whole page. Restrained sizes, weight 400 the
-     default everywhere, 500 only for a genuinely active/selected state. */
-  --fs-body: calc(14.5px * var(--dt));
+  /* One type scale for the whole page: restrained sizes on a few steps
+     far enough apart to read as hierarchy -- 10 · 11 · 12 · 13 · 15 · 17 ·
+     19 · 22 · 28, then display sizes. A half-pixel step reads as a mistake,
+     so every name below is one of them; weight 400 the default everywhere,
+     500 only for a genuinely active/selected state. */
+  --fs-body: calc(15px * var(--dt));
   --fs-page-title: calc(22px * var(--dt)); /* every screen's title wider than a phone (600); a phone's is --fs-large-title */
   --fs-section-title: calc(19px * var(--dt));
-  --fs-nav: calc(14px * var(--dt));
+  --fs-nav: var(--fs-body); /* a bar's words: Tables, Options, the nav */
   --fs-nav-sub: calc(13px * var(--dt));
-  --fs-jp: calc(16px * var(--dt));
-  --fs-romaji: calc(11.5px * var(--dt));
-  --fs-english: calc(13.5px * var(--dt));
+  --fs-jp: calc(17px * var(--dt)); /* a Japanese word or line, in every row and note */
+  --fs-jp-lg: calc(19px * var(--dt)); /* a Japanese word set one step up: a word's own sheet, a counter */
+  --fs-romaji: var(--fs-caption);
+  --fs-english: var(--fs-small); /* an English gloss under a Japanese line (a row's meaning is --fs-row) */
   --fs-small: calc(13px * var(--dt));
-  --fs-micro: calc(11.5px * var(--dt));
+  --fs-micro: var(--fs-caption);
   --fs-subhead: calc(15px * var(--dt)); /* card / section sub-headings inside Flashcards */
   --fs-row: var(--fs-subhead); /* every list row's title, in every list */
   --fs-row-sub: var(--fs-small); /* a row's subtitle or trailing value */
   --fs-list-head: var(--fs-small); /* the grey header over a list card */
   --fs-caption: calc(12px * var(--dt)); /* captions, chips, a value's small print */
-  --fs-furigana: calc(11px * var(--dt)); /* furigana, readings under a word, the 11px floor */
+  --fs-furigana: calc(11px * var(--dt)); /* furigana, readings under a word, the 11px default; W3C ruby takes half its text, 10px at the least */
   --fs-tab-label: 10px; /* a label under a glyph: the phone tab bar, the tablet masthead (iOS's 10pt) */
   /* shared.js chevron("right") as a mask, for a chevron drawn in CSS:
      13px, background var(--faint), turned 90deg when open. */
@@ -296,10 +300,10 @@
   /* One type scale for every game card, so the answer never reads like a
      note: the Japanese word asked, an English prompt, the answer once
      shown (English or the written form), then a note or the romaji. */
-  --game-word: 30px;
-  --game-prompt: 19px;
-  --game-answer: 17px;
-  --game-sentence: 22px; /* a whole sentence on a game's card */
+  --game-word: calc(30px * var(--dt));
+  --game-prompt: calc(19px * var(--dt));
+  --game-answer: calc(17px * var(--dt));
+  --game-sentence: calc(22px * var(--dt)); /* a whole sentence on a game's card */
   --game-note: var(--fs-small);
   /* One step above a row title: a sheet's title and Done, a table
      screen's name, a Japanese line set larger than the rows around it. Its
@@ -1520,9 +1524,6 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open .vocab {
     margin: 0; width: 100%; background: var(--paper); border-radius: var(--radius-list);
   }
-  /* The rows lead with the word: a step up from the list's type. */
-  body.table-screen #vocabulary .table-section.screen-open .vocab:not(.vocab-sentences) td.jp { font-size: var(--fs-card-heading); }
-  body.table-screen #vocabulary .table-section.screen-open .vocab:not(.vocab-sentences) td:nth-child(2) { font-size: var(--fs-nav); }
   /* The filter: New leaves out anything known, tricky or being learned;
      Tricky shows only those. */
   body.table-screen #vocabulary .table-section.screen-open[data-state-filter="new"] tbody tr:is(.known-row, .tricky-row, .learning-row),
@@ -1924,7 +1925,7 @@ a.notes-row { text-decoration: none; }
 }
 :is(.notes-empty, .fc-empty) .help-tile { width: 56px; height: 56px; background: none; color: var(--faint); }
 :is(.notes-empty, .fc-empty) .help-tile svg { width: 48px; height: 48px; stroke-width: .9; }
-.notes-empty-title, .fc-empty-title { margin: 10px 0 4px; font: 600 calc(20px * var(--dt))/1.3 var(--font-ui); color: var(--ink); }
+.notes-empty-title, .fc-empty-title { margin: 10px 0 4px; font: 600 var(--fs-section-title)/1.3 var(--font-ui); color: var(--ink); }
 .notes-empty-sub, .fc-empty-sub { margin: 0 0 16px; max-width: 34em; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; text-wrap: pretty; }
 /* Its action is the screen's one button (.fc-btn-primary, as wide as its
    word); a way out is a white button under it. */
@@ -2039,7 +2040,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .jr-preview { padding: 12px 16px 14px; }
 .jr-big { margin-top: 4px; padding: 12px 16px 14px; }
 .jr-big-top { display: flex; align-items: flex-start; gap: 10px; }
-.jr-big-top .jr-jp { flex: 1 1 auto; font-size: 22px; }
+.jr-big-top .jr-jp { flex: 1 1 auto; font-size: var(--game-sentence); }
 .jr-ro { margin: 2px 0 0; font-size: var(--fs-small); color: var(--muted); }
 .jr-part-jp { font: 400 var(--fs-card-heading)/1.9 var(--font-jp); color: var(--ink); }
 .jr-part-note { color: var(--note-ink); }
@@ -2204,11 +2205,11 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-sec-body > * { grid-column: 1 / -1; min-width: 0; }
 .rn-lrow { display: grid; grid-template-columns: subgrid; padding: 12px 0; }
 .rn-lrow-l { max-width: 96px; }
-.rn-lrow-l { padding-top: 3px; font: 600 12.5px/1.3 var(--font-ui); color: var(--rn-strong); overflow-wrap: anywhere; }
+.rn-lrow-l { padding-top: 3px; font: 600 var(--fs-caption)/1.3 var(--font-ui); color: var(--rn-strong); overflow-wrap: anywhere; }
 .rn-lrow-l[data-kind="warn"] { color: color-mix(in srgb, var(--tile-orange) 85%, var(--ink)); }
 .rn-lrow-l[data-kind="tip"] { color: color-mix(in srgb, var(--tile-amber) 80%, var(--ink)); }
 .rn-lrow-l[data-kind="example"], .rn-lrow-l[data-kind="note"] { color: var(--muted); }
-.rn-lrow-l[data-kind="kana"] { padding-top: 0; font: 600 calc(18px * var(--dt))/1.4 var(--font-jp); }
+.rn-lrow-l[data-kind="kana"] { padding-top: 0; font: 600 var(--fs-jp)/1.4 var(--font-jp); }
 /* A tip / watch out / note / kana lead: the list rows' 30px lead (a
    drawing (on the picture ground in dark), a numbered dot, or the kana itself),
    so the text beside it starts on the same edge as a list's. */
@@ -2219,7 +2220,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--rn-soft); color: var(--rn-strong); font: 600 var(--fs-caption)/1 var(--font-ui);
 }
-.rn-lrow-l.rn-lrow-lead[data-kind="kana"] { font: 600 calc(18px * var(--dt))/1 var(--font-jp); white-space: nowrap; }
+.rn-lrow-l.rn-lrow-lead[data-kind="kana"] { font: 600 var(--fs-jp)/1 var(--font-jp); white-space: nowrap; }
 .rn-lrow-lead .rn-lead-long { font-size: var(--fs-small); }
 .rn-lrow-c > .rn-card, .rn-lrow-c > .rn-tip { margin: 0; }
 .rn-lrow .rn-tip-row { display: block; }
@@ -2239,7 +2240,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-qa.rn-labelled .rn-r { grid-template-columns: 64px 1fr 1fr; }
 .rn-hdr { padding: 6px 0 4px; font: 400 var(--fs-small)/1.3 var(--font-ui); color: var(--muted); }
 .rn-lead { text-align: center; padding-top: 2px; }
-.rn-lead.rn-em { font-size: 20px; line-height: 1.3; }
+.rn-lead.rn-em { font-size: var(--fs-section-title); line-height: 1.3; }
 .rn-lead.rn-em.rn-em-long { font-size: var(--fs-small); line-height: 26px; white-space: nowrap; }
 /* A row's frequency bars (an older lesson note's): a small diagram at
    list-icon size, on the light well in dark. */
@@ -2279,7 +2280,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   .rn-tiles-long .rn-tile > .rn-st { display: block; }
 }
 .rn-tiles-long .rn-tile > .rn-st > .rn-en { max-width: none; text-align: left; margin-top: 1px; }
-.rn-ic { font-size: 20px; line-height: 1.6; text-align: center; white-space: nowrap; }
+.rn-ic { font-size: var(--fs-section-title); line-height: 1.6; text-align: center; white-space: nowrap; }
 .rn-ic svg { display: block; width: 28px; height: auto; margin: 2px auto 0; }
 /* Position pictograms */
 .rn .pk { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
@@ -2293,7 +2294,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-fl { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; }
 .rn-fl + .rn-fl { margin-top: 10px; }
 .rn-lab { font: 600 var(--fs-small)/1 var(--font-ui); color: var(--rn-strong); }
-.rn-fj { font-family: var(--font-jp); font-size: calc(var(--fs-jp) * 1.12); line-height: 1.6; }
+.rn-fj { font-family: var(--font-jp); font-size: var(--fs-jp); line-height: 1.6; }
 .rn-fr { font-size: var(--fs-romaji); font-style: italic; color: var(--romaji, var(--muted)); }
 .rn-fe { font-size: var(--fs-english); color: var(--ink-2); line-height: 1.35; }
 .rn-fj s { color: var(--faint); }
@@ -2698,7 +2699,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .role-pop.nw-pop { width: max-content; min-width: 200px; max-width: min(300px, calc(100vw - 16px)); padding: 8px 14px 0; white-space: normal; }
 .nw-entry + .nw-entry { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--row-line); }
 .nw-word { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-.nw-jp { font-family: var(--font-jp); font-size: 20px; line-height: 1.35; border-radius: var(--radius-chip); }
+.nw-jp { font-family: var(--font-jp); font-size: var(--fs-jp-lg); line-height: 1.35; border-radius: var(--radius-chip); }
 .nw-jp[role="button"] { cursor: pointer; }
 .nw-jp rt { color: var(--furigana, var(--muted)); }
 .nw-say {
@@ -2808,9 +2809,6 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   .rn-cols2 .rn-list { column-count: 1; }
 }
 @media (max-width: 640px) {
-  .rn-jp, .rn-fj { font-size: var(--fs-jp); }
-  .rn-fj { font-size: var(--fs-card-heading); }
-  .rn-en, .rn-ex-en, .rn-fe { font-size: calc(12.5px * var(--dt)); }
 }
 /* A name / class field in the iOS alert (notes.js fieldSheet): the field
    under the message, a tinted (not red) confirm button. */
@@ -3525,7 +3523,7 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout:
   padding: 15px 14px 6px 0;
   border-bottom: 1px solid var(--row-line);
   vertical-align: bottom;
-  font-size: var(--fs-english);
+  font-size: var(--fs-row);
   line-height: 1.4;
   color: var(--ink-2);
   overflow-wrap: break-word;
@@ -3914,7 +3912,7 @@ body.ja-voice-ready .jp-speak-btn {
    whole meaning, as an iOS row does -- left on its first line they sat
    high, over an empty half-row. */
 .vocab:not(.vocab-sentences) {
-  --row-top: calc(13px * var(--dt)); --l1: calc(28px * var(--dt)); --en-lh: calc(18px * var(--dt)); --row-bottom: 5px;
+  --row-top: calc(13px * var(--dt)); --l1: calc(28px * var(--dt)); --en-lh: calc(20px * var(--dt)); --row-bottom: 5px;
 }
 .vocab:not(.vocab-sentences) td {
   vertical-align: top; padding-top: var(--row-top); padding-bottom: var(--row-bottom);
@@ -3942,7 +3940,7 @@ body.ja-voice-ready .vocab:not(.vocab-sentences) .jp-speak-btn {
    below. In a search-results table a kanji row is an ordinary row: the
    character, its readings under it, the English beside it. */
 .vocab .kanji-readings {
-  display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.45; letter-spacing: .02em; color: var(--furigana);
+  display: block; margin-top: 1px; font-size: var(--fs-caption); line-height: 1.45; letter-spacing: .02em; color: var(--furigana);
 }
 .kanji-okuri, .kanji-sep { color: var(--faint); }
 .kanji-on, .kanji-kun { display: block; }
@@ -4081,7 +4079,7 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
   height: 100%; padding: 12px 4px 8px; border-radius: inherit;
 }
 /* The date leads, one step above the kanji (the list's 15px Japanese). */
-.cal-num { font-size: 16px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.cal-num { font-size: var(--fs-row); line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .cal-rd { font-size: var(--fs-furigana); line-height: 1.2; color: var(--furigana); white-space: nowrap; }
 .cal-jp { font-size: var(--fs-subhead); line-height: 1.25; }
 /* Months of the Year: the month's name where a day has its date, a step
@@ -4108,7 +4106,7 @@ body.hide-english .cal-num { visibility: hidden; }
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: 8px; row-gap: 2px;
   padding: 12px 10px 10px 14px;
 }
-.ctr-k { grid-row: 1; grid-column: 1; font-size: 20px; line-height: 26px; white-space: nowrap; }
+.ctr-k { grid-row: 1; grid-column: 1; font-size: var(--fs-jp-lg); line-height: 26px; white-space: nowrap; }
 .ctr-base { grid-row: 1; grid-column: 2; font-size: var(--fs-caption); line-height: 26px; color: var(--furigana); white-space: nowrap; }
 /* The meaning in ink, its note in grey after it, as in the list. */
 .ctr-en { grid-row: 2; grid-column: 1 / 3; min-width: 0; font-size: var(--fs-small); line-height: 18px; color: var(--ink); }
@@ -4331,7 +4329,7 @@ body.hide-english .min-en, body.hide-english .min-pic { visibility: hidden; }
 /* A person for me and for you, a mountain for over there. */
 .ksd-c1, .ksd-c2 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"); }
 .ksd-c3 { --ksd-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 3 4 8 5-5 5 15H2L8 3z'/%3E%3C/svg%3E"); }
-.ksd-kana { font-size: 17px; line-height: 20px; }
+.ksd-kana { font-size: var(--fs-jp); line-height: 20px; }
 .ksd-sub { font-size: var(--fs-furigana); line-height: 14px; color: var(--faint); white-space: nowrap; }
 /* The row label, in the first column beside the こ cell. */
 .ksd-lab {
@@ -4555,9 +4553,9 @@ body.hide-english .opp-en { visibility: hidden; }
 }
 .fam-word { display: flex; flex-direction: column; align-items: center; }
 .fam-rd { min-height: 13px; font-size: var(--fs-furigana); line-height: 13px; color: var(--furigana); white-space: nowrap; }
-.fam-jp { font-size: 17px; line-height: 1.25; white-space: nowrap; }
+.fam-jp { font-size: var(--fs-jp); line-height: 1.25; white-space: nowrap; }
 .fam-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
-.fam-none { display: none; font-size: 17px; line-height: 1.25; margin-top: 13px; color: var(--faint); }
+.fam-none { display: none; font-size: var(--fs-jp); line-height: 1.25; margin-top: 13px; color: var(--faint); }
 .fam-en { margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); text-align: center; }
 .fam-ro { display: none; margin-top: 2px; font-size: var(--fs-furigana); line-height: 1.1; font-style: italic; color: var(--romaji); white-space: nowrap; }
 .shape-btn.shape-on .fam-ro, body.show-romaji .fam-ro { display: block; }
@@ -4619,7 +4617,7 @@ body.hide-english .fam-en, body.hide-english .fam-gen { visibility: hidden; }
 }
 .day-rd { min-height: 13px; font-size: var(--fs-furigana); line-height: 13px; color: var(--furigana); white-space: nowrap; }
 .day-jp { font-size: var(--fs-jp); line-height: 1.25; white-space: nowrap; }
-td.day-r1 .day-jp { font-size: 18px; }
+td.day-r1 .day-jp { font-size: var(--fs-jp-lg); }
 .day-k { color: color-mix(in srgb, var(--tile-indigo) var(--ksd-k), var(--ink)); }
 /* The meaning wraps rather than clips: "every / night" on two lines. */
 .day-en { margin-top: 3px; font-size: var(--fs-furigana); line-height: 1.25; color: var(--faint); overflow-wrap: anywhere; }
@@ -4735,7 +4733,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::afte
   font-size: 48px; line-height: 1; color: var(--ink);
 }
 .ks-title { flex: 1 1 auto; min-width: 0; }
-.ks-meaning { margin: 0; font: 600 20px/1.25 var(--font-ui); color: var(--ink); }
+.ks-meaning { margin: 0; font: 600 var(--fs-section-title)/1.25 var(--font-ui); color: var(--ink); }
 .ks-note { margin: 2px 0 0; font-size: var(--fs-small); color: var(--note-ink); }
 /* The sheet's speaker is its main "hear it" action: a round tinted 30px
    button beside the ✕, not the tables' faint row glyph. */
@@ -4928,7 +4926,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .kw-status { margin: 10px 0 0; text-align: center; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kw-misses { color: var(--wrong-strong); }
 .kw-finish { margin: 12px 0 2px; text-align: center; }
-.kw-finish-big { margin: 0; font: 600 20px/1.2 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+.kw-finish-big { margin: 0; font: 600 var(--fs-section-title)/1.2 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .kw-finish-meta { margin: 4px 0 12px; font-size: var(--fs-small); color: var(--muted); }
 .kw-finish-actions, .kw-actions { display: flex; justify-content: center; gap: 10px; }
 .kw-actions { margin-top: 14px; }
@@ -5235,7 +5233,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 
 /* --- Responsive -------------------------------------------------- */
 @media (min-width: 641px) {
-  .vocab:not(.vocab-sentences) { --row-top: 14px; --l1: 30px; --en-lh: 19px; --row-bottom: 4px; }
+  .vocab:not(.vocab-sentences) { --row-top: 14px; --l1: 30px; --en-lh: 20px; --row-bottom: 4px; }
 }
 
 @media (max-width: 640px) {
@@ -5247,13 +5245,6 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   /* Make room for the help / customize / theme controls on a narrow bar. */
   .masthead-right { gap: 8px; }
   .page { padding: 14px 16px 40px; }
-  /* Narrower screen: Japanese type steps down just enough that its longest
-     entry (6-kana katakana like チャーシュー, ~96px) always holds ONE line
-     in the column's 36% share; Meaning steps down too (English phrases
-     wrap). The base 36/64 split already gives Meaning enough room now that
-     romaji isn't a column fighting it for width. */
-  .vocab td.jp { font-size: calc(15px * var(--dt)); }
-  .vocab td:nth-child(2) { font-size: calc(12.5px * var(--dt)); }
 }
 
 /* The reference pages' screen title -- an h1, so every page has one real entry
@@ -6102,7 +6093,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
 .fc-ws-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
-.fc-ws-count { color: var(--muted); font-size: var(--fs-nav); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
+.fc-ws-count { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
 .fc-ws-count-done { color: var(--right-strong); }
 /* The word list is an iOS list: 44px rows, the English leading, the
    hairline inset to the text. A found word adds its Japanese as the
@@ -6157,7 +6148,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; margin: 0; cursor: pointer;
   min-height: var(--word-tile-h); padding: 10px 14px; border-radius: var(--radius-tile);
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
-  font: 400 14px/1.3 var(--font-ui); text-align: left; overflow-wrap: anywhere;
+  font: 400 var(--fs-row)/1.3 var(--font-ui); text-align: left; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: background-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-fade) var(--ease-standard);
 }
@@ -6237,7 +6228,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* The card's one result -- a time or a score -- at one size on every
    finish, ended, round-break and pause card. */
 .fc-mt-done-time { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
-.fc-mt-done-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-nav); }
+.fc-mt-done-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-small); }
 /* Pace and rank as two quiet stat cells, then the last ten runs as a
    sparkline in the section tint (higher = faster), this run the dot. */
 .fc-mt-stats { display: flex; gap: 28px; margin: 2px 0 6px; }
@@ -6733,7 +6724,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   content: ""; position: absolute; inset: min(0px, calc(50% - 22px)); /* 44pt hit area */
 }
 .fc-wc-shake { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
-.fc-wc-msg { min-height: 1.45em; margin: 10px 0 0; color: var(--muted); font-size: var(--fs-nav); line-height: 1.45; text-align: center; }
+.fc-wc-msg { min-height: 1.45em; margin: 10px 0 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; text-align: center; }
 .fc-wc-msg-bad { color: var(--wrong-strong); }
 .fc-wc-msg-hint { color: var(--ink); }
 .fc-wc-msg-tip { display: block; color: var(--muted); }
@@ -6786,7 +6777,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    the gaps tighten, so the name reads in full instead of "W…". */
 @media (max-width: 420px) {
   .fc-xw-actions, .fc-xw-actions-end { gap: 6px; }
-  .fc-xw-actions .fc-xw-title { font-size: 16px; }
+  .fc-xw-actions .fc-xw-title { font-size: var(--fs-card-heading); }
   .fc-xw-actions .fc-ws-count { padding: 0 4px 0 0; }
   .fc-xw-actions .fc-mt-pause-btn { width: 28px; }
   /* 44pt still, reaching left into the free toolbar beside the name
@@ -7162,7 +7153,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    field 44pt to a finger without moving it. */
 .fc-answer-form input {
   flex: 1 1 auto; min-width: 0; height: 44px; border: 0; border-bottom: 1.5px solid var(--field-line);
-  border-radius: 0; padding: 10px 2px 9px; font-size: 16px; color: var(--ink); background: transparent;
+  border-radius: 0; padding: 10px 2px 9px; font-size: var(--game-answer); color: var(--ink); background: transparent;
   text-align: center;
 }
 .fc-answer-form input:focus-visible { outline: none; border-color: var(--section); }
@@ -7406,10 +7397,10 @@ button.fc-done-tile:active { opacity: .7; }
 
 /* The prompt is the one thing on the card -- the games' word size. Placed
    before the Kana drill's rules so those, at equal specificity, still win. */
-.fc-review-card .fc-prompt { font-size: calc(var(--game-word) * var(--dt)); line-height: 1.25; margin-bottom: 22px; }
+.fc-review-card .fc-prompt { font-size: var(--game-word); line-height: 1.25; margin-bottom: 22px; }
 /* English or romaji asked is read, not studied for its shape: the prompt
    size, as the answer well sets it. Only the Japanese takes the word size. */
-.fc-review-card .fc-prompt:not([lang]) { font-size: calc(var(--game-prompt) * var(--dt)); line-height: 1.3; }
+.fc-review-card .fc-prompt:not([lang]) { font-size: var(--game-prompt); line-height: 1.3; }
 
 /* Kana tab. The review card reuses every .fc-review-* / .fc-rating-* rule
    above; only the prompt glyph and the group picker need their own styling.
@@ -7419,7 +7410,7 @@ button.fc-done-tile:active { opacity: .7; }
    (ろ / る, シ / ツ, ソ / ン) reads apart at a glance; a sokuon word steps
    down to the word card's prompt size. */
 .fc-review-card .fc-prompt-kana { font-size: 64px; line-height: 1.1; margin-bottom: 20px; }
-.fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); line-height: 1.25; }
+.fc-review-card .fc-prompt-kana-word { font-size: var(--game-word); line-height: 1.25; }
 /* A miss: the kana shown, then the one I read, in wrong's apricot, each
    with its romaji under it, the pair centred as the prompt was. */
 .fc-kana-pair { display: inline-flex; gap: 28px; align-items: flex-start; }
@@ -7444,14 +7435,10 @@ button.fc-done-tile:active { opacity: .7; }
    itself, which stays 26px at every width now: a roomier window doesn't need
    a bigger prompt, and it read as oversized when it scaled up too. Phone
    keeps the tighter scale above. */
-/* Desktop: only a lone kana gets bigger on a roomy
-   window -- the word card's own sizes (prompt, stage text, rating labels)
-   hold at the approved design's values at every width, since bumping them
-   here made the card read bigger than the design it's meant to match. */
+/* Desktop: more room around the card, never bigger type -- the card's
+   sizes, a lone kana's included, hold at every width. */
 @media (min-width: 700px) {
   .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 28px 26px; }
-  .fc-review-card .fc-prompt-kana { font-size: 72px; }
-  .fc-review-card .fc-prompt-kana-word { font-size: calc(var(--game-word) * var(--dt)); }
   .fc-answer-form input { height: 50px; }
 }
 /* The Kana tab (kana.js renderOverview), one column: the study card --
@@ -7495,7 +7482,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kgrid-h { font-size: var(--fs-caption); color: var(--faint); line-height: 24px; }
 .fc-kgrid-k {
   position: relative; display: flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; font: 400 calc(18px * var(--dt))/1 var(--font-jp); color: var(--ink);
+  width: 38px; height: 38px; font: 400 var(--fs-jp)/1 var(--font-jp); color: var(--ink);
 }
 .fc-kgrid-k::before { content: ""; position: absolute; inset: 0; } /* the word rows' state ring, Vocabulary's rules */
 
@@ -8135,7 +8122,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
     margin: -52px auto 10px; top: 10px;
     box-shadow: var(--control-lift); clip-path: none;
   }
-  .site-nav-link { font-size: min(var(--fs-nav), 14px); }
+  .site-nav-link { font-size: min(var(--fs-nav), 15px); }
 }
 /* The section glyphs: the phone tab bar's, and the desktop sidebar's.
    CSS masks on ::before (data: SVGs, allowed by the CSP's img-src), so the
@@ -8359,7 +8346,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 .fc-xw-actions:has(~ :is(.fc-mt-game, .fc-ls)) { max-width: 640px; margin-inline: auto; }
 .fc-xw-title {
   position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; min-height: 44px;
-  color: var(--ink); font: 500 17px/1.2 var(--font-ui); cursor: pointer;
+  color: var(--ink); font: 500 var(--fs-card-heading)/1.2 var(--font-ui); cursor: pointer;
 }
 button.fc-xw-title { appearance: none; border: 0; background: none; padding: 0; gap: 2px; }
 @media (hover: hover) { button.fc-xw-title:hover { opacity: .7; } }
@@ -8837,7 +8824,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   padding: var(--card-pad); border-radius: var(--radius-card); background: var(--paper);
   box-shadow: var(--glass-shadow);
 }
-.row-menu-jp { font-size: calc(var(--fs-jp) * 1.3); line-height: 1.5; color: var(--ink); }
+.row-menu-jp { font-size: var(--fs-jp-lg); line-height: 1.5; color: var(--ink); }
 .row-menu-jp .jpword { font-size: inherit; }
 .row-menu-ro { margin-top: 2px; font-size: var(--fs-small); font-style: italic; color: var(--romaji); }
 .row-menu-en { margin-top: 6px; font-size: var(--fs-body); color: var(--ink-2); }

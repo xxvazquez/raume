@@ -80,8 +80,8 @@ screen's one action is `.fc-btn-block`: 40pt, as wide as its word; every
 as an iOS app's does: `js/theme-init.js` reads WebKit's `-apple-system-body`
 (17px at the default size) and sets `--dt` = its size ÷ 17, held between .88
 and 1.35 — the accessibility sizes stop at 1.35, as an iOS app's bars do, so
-44px rows and rounded rectangle controls still hold their text. Every `--fs-*` token,
-the phone's table sizes, category headers, the review prompt and the
+44px rows and rounded rectangle controls still hold their text. Every `--fs-*` and `--game-*` token,
+category headers and the
 reference rows' shared first-line geometry (`--row-top` / `--l1` /
 `--en-lh`) are `× var(--dt)`, so word, speaker, English and row icons stay on
 one line at any size; furigana (`.5em`, half the word as print sets ruby, 10px floor) follows its word. `--dt` lives in a
@@ -114,11 +114,19 @@ and fixed glyphs keep their size, as iOS's do.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
   genuinely active or labelled state, 600 for titles, the selected
-  segment and grammatical particles. One type scale (`--fs-*` tokens: `--fs-furigana` 11 (furigana and
-  readings, the floor) · `--fs-micro` 11.5 · `--fs-caption` 12 · `--fs-small`
-  13 · `--fs-english` 13.5 · `--fs-nav` 14 · `--fs-subhead` 15 · `--fs-card-heading`
-  17 (one step above a row title: a sheet's title and Done, a table screen's
-  name, a Japanese line set larger than the rows around it) · `--fs-tab-label`
+  segment and grammatical particles. One type scale, restrained and never
+  gigantic, on a few steps far enough apart to read as hierarchy -- 10 ·
+  11 · 12 · 13 · 15 · 17 · 19 · 22 · 28, then display sizes; a half-pixel
+  step reads as a mistake, so every token lands on one (`--fs-*` tokens:
+  `--fs-furigana` 11 (furigana and readings) · `--fs-caption` 12, with
+  `--fs-micro` and `--fs-romaji` on it · `--fs-small` 13, with
+  `--fs-english` (an English gloss under a Japanese line) on it ·
+  `--fs-body` 15, with `--fs-nav` (a bar's words) and `--fs-subhead` /
+  `--fs-row` on it -- a row, a button and a word row's meaning are one
+  size · `--fs-card-heading` 17 (one step above a row title: every
+  toolbar and sheet title, Done) · `--fs-jp` 17 (a Japanese word or line,
+  in every row and note) · `--fs-jp-lg` 19 (a Japanese word set one step
+  up) · `--fs-tab-label`
   10 (a label under a glyph: the phone tab bar and the tablet masthead) ·
   `--fs-section-title` 19 (also every **stat figure** -- a counted value
   with its label under or beside it: Stats tiles, journey, the
@@ -127,8 +135,7 @@ and fixed glyphs keep their size, as iOS's do.
   tabular figures, one shared rule, each place keeping its own colour; a
   game card's one result is 46px 600 on every finish, ended, round-break
   and pause card) · `--fs-page-title` 22 (every screen's title wider
-  than a phone, 600), plus `--fs-jp` / `--fs-romaji`
-  for the Japanese text itself — each `calc(N px * var(--dt))`, see Dynamic
+  than a phone, 600) — each `calc(N px * var(--dt))`, see Dynamic
   Type below) is shared by the reference and Flashcards
   sides — a size that
   duplicates a token is written as the token. Labels are **sentence case**,
@@ -688,7 +695,7 @@ and Help.
   (`--group-ground`) is also `html` / `body` / `.app-frame`, so a short page has no
   lighter band beneath it — at every width now, not just the phone.
   **Platform hygiene** (checked against Apple's guidance): text fields keep
-  their designed size (13–14.5px, never larger than the text around them) on
+  their designed size (13–15px, never larger than the text around them) on
   every screen, and come in two looks only, each one shared rule — on the
   grey ground or a glass sheet, solid white on `--control-lift` (every
   search, the table sheet's search, an alert's field); on a white card,
@@ -721,7 +728,7 @@ and Help.
   rounded rectangle beside it — never grey, never translucent glass (glass read grey
   over the grey ground). Every search shares it: the reference bar's, Notes'
   and a note's own. Segmented controls: UIKit's grey track (`--seg-track`)
-  with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13.5px everywhere, just under the 14px
+  with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13px everywhere, under the 15px
   rows it searches; the placeholder is always just "Search", since the screen
   already says what's searched. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
   a glass menu exactly the field's width (the whole bar's on a phone, where the
@@ -770,7 +777,7 @@ and Help.
 - **Sentence tables** (`tableClass: "vocab-sentences"` — Everyday
   Sentences, or a table of my own that is mostly sentences): stacked rows, not two columns —
   the Japanese full width at 17px / line-height 1.9 (at 16 a reading like わたし
-  outran 私は and the readings rule pushed gaps into the sentence), the English under it at 14px
+  outran 私は and the readings rule pushed gaps into the sentence), the English under it at 15px
   in the meaning colour (`--ink-2`; secondary grey read too faint), alone on its
   line — a pattern example's grammar (`row.pattern`) waits in the word's panel,
   never as grey text beside the English — romaji on tap between them, speaker
@@ -842,7 +849,7 @@ and Help.
   search does but only hides rows, in the table's own order, marking the
   hits; nothing found shows the same "No Results" empty state where the
   rows were, and Study practises what's found. Back clears it. The rows are one
-  white card on the ground; Japanese steps up to 17px, English to 14px.
+  white card on the ground, Japanese 17px and English 15px, as every word row is.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
   list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables
@@ -1589,7 +1596,7 @@ and Help.
   that doesn't exist (no Japanese, or a bare dash) shows just
   its English, grey italic, saying so. In a word list the English keeps a
   fixed 40%, so it lines up down the list.
-  English is one size everywhere in a note (12.5px on a phone). One folding rule: whatever has a
+  English is one size everywhere in a note, `--fs-english`. One folding rule: whatever has a
   heading of its own inside a section (a word list, a page of practice, a
   dialogue) folds under it — a 15px semibold heading with a grey count and
   chevron over a hairline, closed until tapped; the lesson's ideas
@@ -1622,7 +1629,7 @@ and Help.
   what they're in. Every
   Japanese item is Japanese with furigana (particles semibold lavender,
   `.particle`, as everywhere in raume), then English, in the tables' own type — `--font-jp` at `--fs-jp`
-  (16px; 15px on a phone), `--fs-english` (12.5px on a phone); as in the
+  (17px), `--fs-english` (13px); as in the
   tables, tapping the Japanese opens its romaji (italic, `--romaji`) as a
   caption under it, one at a time. Colour is only the section's tile hue
   (highlights, slots, dots); the lesson kit's pink becomes clay. Quiz and
@@ -1851,7 +1858,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   a grid of them fills its card by spreading the gaps, never by growing the squares. A new day grid uses it;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular figure with
-  "/total" in `--faint` and an 11.5px grey label, the whole column a way in
+  "/total" in `--faint` and a 12px grey label, the whole column a way in
   (Kana tab / Kanji section / Vocabulary); a hairline, then the three stat
   tiles (Retention reads a grey "--" until FSRS can forecast, as does
   Recall under 50 reviews). No

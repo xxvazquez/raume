@@ -1061,10 +1061,11 @@ async function main() {
     // The rule that sets its size (another rule for it only places the speaker).
     const rule = allCssRules.find(r => r.selectorText === ".fc-review-card .fc-prompt" && r.style.fontSize);
     const root = allCssRules.find(r => r.selectorText === ":root");
-    // Sizes scale with the iPhone's text size: calc(var(--game-word) * var(--dt)),
-    // the token read from :root.
-    const size = rule && rule.style.fontSize.replace(/^calc\(/, "")
-      .replace(/^var\((--[\w-]+)\)/, (m, name) => root ? root.style.getPropertyValue(name).trim() : m);
+    // The token, read from :root, scales with the iPhone's text size itself:
+    // --game-word is calc(30px * var(--dt)).
+    const size = rule && rule.style.fontSize
+      .replace(/^var\((--[\w-]+)\)/, (m, name) => root ? root.style.getPropertyValue(name).trim() : m)
+      .replace(/^calc\(/, "");
     return !!size && parseFloat(size) >= 24;
   })());
   check("speaker buttons stay hidden until a Japanese voice is confirmed available", (() => {
