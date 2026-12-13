@@ -8202,7 +8202,9 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
     flex-direction: row; justify-content: flex-start; gap: 10px;
     width: auto; height: 44px; padding: 0 10px; border-radius: var(--radius-field);
   }
-  .masthead-right .masthead-cap { display: block; font: 400 var(--fs-nav)/1 var(--font-ui); letter-spacing: .01em; color: var(--ink); }
+  /* A sidebar's names are 13, as iPadOS and macOS set theirs: 15 read
+     loud down a narrow column. */
+  .masthead-right .masthead-cap { display: block; font: 400 var(--fs-small)/1 var(--font-ui); letter-spacing: .01em; color: var(--ink); }
   .masthead-right .theme-toggle .masthead-cap { display: none; }
   :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .masthead-right .theme-toggle .theme-cap-system,
   :root[data-theme-choice="light"] .masthead-right .theme-toggle .theme-cap-light,
@@ -8229,7 +8231,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
   }
   .site-nav-link {
     gap: 10px; min-height: 44px; padding: 0 10px; box-sizing: border-box;
-    border-radius: var(--radius-field); color: var(--ink);
+    border-radius: var(--radius-field); color: var(--ink); font-size: var(--fs-small);
   }
   .site-nav-link::before { width: 20px; height: 20px; flex: none; color: var(--muted); }
   .site-nav-link.active { background: var(--tab-select); color: var(--tint); }

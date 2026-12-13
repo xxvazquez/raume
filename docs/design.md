@@ -1176,7 +1176,7 @@ and Help.
   a centred 1180px column (`.app-frame > .app`). **≥900px (and taller than 500px) the masthead is an iPadOS
   sidebar** (`--sidebar-w: 208px`, iPadOS's compact width), anchored to the window's leading edge on
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
-  (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name (the
+  (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name at 13px (the
   selected one on the neutral `--tab-select` highlight in its section tint),
   and Help, Appearance and Account as the same rows at its foot (Appearance's value,
   System / Light / Dark, trailing in grey on the label's baseline);
