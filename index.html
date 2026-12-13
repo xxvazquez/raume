@@ -260,7 +260,7 @@
       <li><span class="help-term">See the words I’ve learned</span><span class="help-desc">Practice › Dashboard › Stats › Learned, or Mastered for the ones that stuck.</span></li>
       <li><span class="help-term">Choose what cards ask me</span><span class="help-desc">Practice › Settings › Card types: a switch for each kind of card.</span></li>
       <li><span class="help-term">Study only the N4 kanji</span><span class="help-desc">Options › JLPT level › N4, then an N4 Kanji theme’s ⋯ › Study.</span></li>
-      <li><span class="help-term">Read kanji without furigana</span><span class="help-desc">Practice › Settings › Card types › Word without furigana to romaji, then mark the kanji I know as known.</span></li>
+      <li><span class="help-term">Read kanji without furigana</span><span class="help-desc">Practice › Settings › Card types › Kanji to reading, or Word in kanji to reading once its kanji are known.</span></li>
       <li><span class="help-term">Practise listening</span><span class="help-desc">Practice › Settings › Card types › Sound to English, or Sound → Romaji for sentences.</span></li>
       <li><span class="help-term">Practise one grammar point</span><span class="help-desc">Open Everyday Sentences › Filter › tick the point, then Study.</span></li>
       <li><span class="help-term">Make the schedule fit me</span><span class="help-desc">Practice › Settings › Fit to my reviews. It takes effect once 150 cards have been reviewed again on a later day.</span></li>
@@ -378,9 +378,11 @@
       <li><span class="help-term">Asked again</span><span class="help-desc">The right answer in the wrong language, or another word with the same meaning, isn’t marked.</span></li>
       <li><span class="help-term">Same sound</span><span class="help-desc">Romaji like atsui takes any of its words’ meanings.</span></li>
       <li><span class="help-term">Sentence cards</span><span class="help-desc">Tap the pieces in order, then Check. A few don’t belong; another natural order counts.</span></li>
-      <li><span class="help-term">Word without furigana</span><span class="help-desc">The word without furigana, its English under it; type its reading. Only once every kanji in it is known.</span></li>
+      <li><span class="help-term">Word in kanji</span><span class="help-desc">The word without furigana, its English under it; type its reading. Only once every kanji in it is known.</span></li>
       <li><span class="help-term">Listening cards</span><span class="help-desc">Only the sound, as often as I tap it; type the meaning, or a sentence in romaji.</span></li>
       <li><span class="help-term">Kanji cards</span><span class="help-desc">The kanji alone; type its meaning (山: mountain).</span></li>
+      <li><span class="help-term">Kanji to reading</span><span class="help-desc">A word with one kanji underlined (富士山); type that kanji’s reading there (san). On’yomi and kun’yomi words take turns.</span></li>
+      <li><span class="help-term">Writing a kanji</span><span class="help-desc">English to kanji: its meaning with its readings under it; draw the kanji.</span></li>
     </ul>
     <h2 class="help-head">Settings</h2>
     <ul class="help-rows help-card">
@@ -528,6 +530,8 @@
                        394 KB never sits on the launch path
      data/kana-strokes.js -> RaumeStudy.data.kanaStrokes (every kana's stroke order, same source
                        and licence, for the written cards)
+     data/kanji-readings.js -> RaumeStudy.data.kanjiReadings (each N5 and N4 kanji's
+                       words for Kanji to reading; readings from JMdict, CC BY-SA 4.0)
   2. js/config.js         -> RaumeStudy.config     (Supabase connection config)
   3. js/shared.js         -> RaumeStudy.shared     (cross-feature helpers: escape, speech, confirm sheet)
   4. js/pull-refresh.js   (no namespace; global touch pull-to-refresh gesture,
@@ -578,6 +582,7 @@
 <script defer src="data/vocabulary.js?v=__CACHEBUST__"></script>
 <link rel="preload" as="script" id="kanjiStrokesSrc" href="data/kanji-strokes.js?v=__CACHEBUST__">
 <script defer src="data/kana-strokes.js?v=__CACHEBUST__"></script>
+<script defer src="data/kanji-readings.js?v=__CACHEBUST__"></script>
 <script defer src="js/config.js?v=__CACHEBUST__"></script>
 <script defer src="js/shared.js?v=__CACHEBUST__"></script>
 <script defer src="js/pull-refresh.js?v=__CACHEBUST__"></script>

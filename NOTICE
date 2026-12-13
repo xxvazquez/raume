@@ -42,11 +42,20 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   fonts/InterVariable.woff2  OFL 1.1      fonts/Inter.LICENSE.txt
   data/kanji-strokes.js      CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kana-strokes.js       CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
+  data/kanji-readings.js     CC BY-SA 4.0 per-kanji readings from JMdict
 
   Stroke order in the two data/ files is adapted from KanjiVG
   (http://kanjivg.tagaini.net), copyright (C) 2009/2010/2011 Ulrich Apel,
   and those two files alone are distributed under CC BY-SA 3.0
   (http://creativecommons.org/licenses/by-sa/3.0/).
+
+  The kanji readings in data/kanji-readings.js -- which kana of a word each
+  kanji reads -- are taken from JmdictFurigana
+  (https://github.com/Doublevil/JmdictFurigana), built from JMdict, the
+  property of the Electronic Dictionary Research and Development Group
+  (https://www.edrdg.org/edrdg/licence.html), used under, and that file alone
+  distributed under, CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/).
 
   JLPT levels (the "jlpt" field in data/vocabulary.js) are based on
   Jonathan Waller's JLPT Resources (http://www.tanos.co.uk/jlpt/), used under

@@ -1921,7 +1921,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
     shell.dataset.direction = card.direction;
     var ask = shell.querySelector(".fc-review-ask");
-    ask.hidden = !store.isWriteDirection(card.direction) && card.direction !== "en-sb";
+    // A kanji read in a word says which kanji it asks.
+    ask.hidden = !store.isWriteDirection(card.direction) && card.direction !== "en-sb" && dir !== "kc-ro";
     ask.textContent = ask.hidden ? "" : askLabelFor(card.direction, entry);
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
@@ -1938,8 +1939,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // Kanji -> reading asks with the word bare; checked, its furigana and
     // speaker come back.
     promptEl.innerHTML = prompt.listen ? listenPromptHtml()
-      : (dir === "jk-ro" && session.checked && entry.jpRevealHtml) || prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
-      (prompt.note ? '<span class="fc-prompt-note">' + esc(prompt.note) + "</span>" : "");
+      : ((dir === "jk-ro" || dir === "kc-ro") && session.checked && entry.jpRevealHtml) || prompt.html || window.RaumeStudy.shared.englishHtml(prompt.text) +
+      (prompt.note ? '<span class="fc-prompt-note"' + (prompt.noteLang ? ' lang="' + prompt.noteLang + '"' : "") + ">" + esc(prompt.note) + "</span>" : "");
 
     // Once checked, a Japanese -> English card says how the word sounds
     // right under it: the romaji, or for a kanji table's bare character
@@ -2067,6 +2068,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var wellHtml;
     if (dir === "jp-en") {
       wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" + englishNote;
+    } else if (dir === "kc-ro") {
+      // A kanji read in a word: the reading, which kind it is, and every
+      // reading the kanji has, so a review shows the whole kanji. The word,
+      // now with its furigana, and its English stay in the prompt above.
+      wellHtml = '<div class="fc-stage-expected">' + answerHtml + "</div>" +
+        '<div class="fc-stage-note">' + esc(entry.kindName) + "</div>" +
+        '<div class="fc-stage-meaning" lang="ja">' + esc(entry.kanjiChar + "　" + vidx.kanjiReadingsText(entry)) + "</div>";
     } else if (dir === "jk-ro") {
       // The prompt above now carries the furigana and the English: the well
       // holds the reading asked for.
@@ -2215,7 +2223,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       : w.misses ? "Written · " + w.misses + (w.misses === 1 ? " miss" : " misses")
       : "Written cleanly";
     var kind = session.timedOut ? "time" : !session.correct ? "bad" : (w.misses ? "almost" : "ok");
-    var showJp = context.value !== kana;
+    var showJp = !!context.value && context.value !== kana;
     return '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1" aria-label="' +
       esc(how + ". Answer: " + kana + "." + (showJp ? " " + context.label + ": " + context.value + "." : "")) + '">' +
       window.RaumeStudy.shared.answerStageHtml(kind,

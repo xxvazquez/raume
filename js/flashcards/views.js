@@ -98,12 +98,13 @@ window.RaumeStudy.flashcards.views = (function () {
   // it, and what needs saying waits behind its group's ⓘ, once.
   // [header, [direction], ⓘ]
   var DIRECTION_GROUPS = [
-    ["Typed", ["jp-en", "en-ro", "jk-ro", "ro-en"],
+    ["Typed", ["jp-en", "en-ro", "jk-ro", "kc-ro", "ro-en"],
       [["On", "Start and Continue deal only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
-        ["Word without furigana to romaji", "Only once every kanji in the word is marked known. Its English shows under it."],
+        ["Word in kanji to reading", "A word written in kanji with no furigana, its English under it; I type the whole word’s reading. Only once every kanji in it is marked known."],
+        ["Kanji to reading", "A Kanji table’s kanji, read in a word: its on’yomi word and its kun’yomi word take turns, the kanji underlined; I type its reading there."],
         ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
     ["Written by hand", ["en-wr", "en-wk"],
-      [["On a pad", "The meaning shows; I draw the word stroke by stroke."], ["Which words", "Only those with strokes for every character."]]],
+      [["On a pad", "The meaning shows; I draw the word stroke by stroke. A kanji shows its readings too."], ["Which words", "Only those with strokes for every character."]]],
     ["Sentences", ["en-sb"],
       [["From pieces", "An English sentence; I tap its Japanese pieces, kanji and kana with furigana, in order, then Check. A few spare ones don’t belong."],
         ["Which rows", "Rows of the Sentences table I study."]]],

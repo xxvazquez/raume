@@ -3832,6 +3832,9 @@ body.ja-voice-ready .jp-speak-btn {
    prompt's foot, level with the word's last line: furigana grow the line
    box upward, and set from the top it ran into the reading. */
 .fc-review-card .fc-prompt { position: relative; }
+/* A word with a line under it (its English) holds its speaker itself, so
+   the speaker stays level with the word, not the line below. */
+.fc-review-card .fc-prompt-word { position: relative; display: inline-block; }
 .fc-review-card .jp-speak-btn { opacity: .55; position: absolute; font-size: inherit; bottom: calc(1.25em - .7em - 8.5px); }
 /* The glyph stays small beside the word; the tap area doesn't (44pt). */
 .fc-review-card .jp-speak-btn::after { content: ""; position: absolute; inset: -13px; }
@@ -7270,7 +7273,9 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    an English answer, quiet grey: context to read, not part of the answer. */
 .fc-prompt-note { display: block; margin-top: 4px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); letter-spacing: 0; color: var(--note-ink); }
 .fc-stage-note { margin: -2px 0 6px; font: 400 var(--fs-subhead)/1.3 var(--font-ui); color: var(--note-ink); }
-/* A verb card's form to type is the question, not a note: it keeps the darker grey. */
+/* Kanji to reading: the kanji asked is underlined in its word, as the
+   JLPT's reading questions mark it; its furigana, once shown, isn't. */
+.fc-kc-target, .fc-kc-target .jpmain { text-decoration: underline 1.5px; text-underline-offset: .2em; }
 .fc-stage-homophones { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .fc-answer-label { font: 400 var(--fs-caption)/1.2 var(--font-ui); color: var(--faint); }
 /* The verdict line under the well, centred on the card's one axis: the mark,

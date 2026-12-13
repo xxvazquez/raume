@@ -29,16 +29,20 @@ window.RaumeStudy.flashcards.store = (function () {
   // sentence in romaji (au-ro, dictation, Sentences rows as en-sb). Only
   // for a row with its own recording (vocab-index.js listenReady); off
   // until switched on, never needed for mastered.
+  // kc-ro: a Kanji row's kanji -> its reading in a word, as a teacher asks
+  // it: the word bare (data/kanji-readings.js), its on'yomi word and its
+  // kun'yomi word in turn (vocab-index.js kanjiReadingView). Off until
+  // switched on, never needed for mastered.
   // Retired: pi-ro (Picture -> Romaji, with the drawings), jp-ro (Kanji ->
-  // romaji, any one of a kanji's readings) and jp-vf / jp-vn (Verb -> its
-  // polite / plain form). They stay known directions so their saved cards
+  // romaji, any one of a lone kanji's readings) and jp-vf / jp-vn (Verb ->
+  // its polite / plain form). They stay known directions so their saved cards
   // and history load; no word offers them and none is dealt.
-  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "au-en", "au-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
+  var DIRECTIONS = ["jp-en", "en-ro", "jp-ro", "ro-en", "en-sb", "jk-ro", "kc-ro", "au-en", "au-ro", "en-wr", "en-wk", "jp-vf", "jp-vn", "pi-ro"];
   function isWriteDirection(d) { return d === "en-wr" || d === "en-wk"; }
   function isListenDirection(d) { return d === "au-en" || d === "au-ro"; }
   // Off until switched on, and sent up apart from the rest: an account whose
   // database predates one refuses its cards, which mustn't stop a word.
-  function isOptInDirection(d) { return isWriteDirection(d) || isListenDirection(d) || d === "en-sb" || d === "jk-ro"; }
+  function isOptInDirection(d) { return isWriteDirection(d) || isListenDirection(d) || d === "en-sb" || d === "jk-ro" || d === "kc-ro"; }
   var RETIRED = { "jp-ro": true, "jp-vf": true, "jp-vn": true, "pi-ro": true };
   function isRetiredDirection(d) { return RETIRED[d] === true; }
   // Settings › Answer in kana: English → Romaji cards are answered in kana
@@ -81,7 +85,8 @@ window.RaumeStudy.flashcards.store = (function () {
     "en-wr": "English to kana",
     "en-wk": "English to kanji",
     "en-sb": "English to Japanese sentence",
-    "jk-ro": "Word without furigana to romaji",
+    "jk-ro": "Word in kanji to reading",
+    "kc-ro": "Kanji to reading",
     "au-en": "Sound to English",
     "au-ro": "Sound to romaji",
     "jp-vf": "Verb to polite form",
@@ -204,7 +209,7 @@ window.RaumeStudy.flashcards.store = (function () {
       // them. Three typed ones are on by default; Romaji -> English is off
       // (the meaning is already tested from the Japanese), and the two
       // written ones too (slow without a pen).
-      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jk-ro": false, "au-en": false, "au-ro": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
+      enabled_directions: { "jp-en": true, "jp-ro": true, "ro-en": false, "en-ro": true, "en-wr": false, "en-wk": false, "en-sb": false, "jk-ro": false, "kc-ro": false, "au-en": false, "au-ro": false, "jp-vf": false, "jp-vn": false, "pi-ro": false }
     };
   }
   function emptyCache(userId) {

@@ -176,16 +176,26 @@ flowchart LR
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).
 - Each vocab entry maps to up to seven independently scheduled cards (jp-en,
-  en-ro, ro-en, en-sb (a sentence), jk-ro (Word without furigana to romaji), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
-  join); a Kanji table row gets jp-en only. Four directions are retired
-  (`store.isRetiredDirection`): **pi-ro** (Name the picture, with the
-  drawings), **jp-ro** (Kanji to romaji), **jp-vf** / **jp-vn** (Verb to
-  polite / plain form). Each stays a known direction (`store.DIRECTIONS`, its
-  `enabled_*` column and the direction check in `supabase/schema.sql`) so saved
-  cards and their history load, but no word offers one and `scheduling.js`
-  never deals one. `scheduling.testsRecall` is still false for an old
-  vocabulary jp-ro card (its furigana gave the romaji away), so those logs stay
-  out of `fitFirstStabilities` and the Recall tile. Rows whose romaji is still
+  en-ro, ro-en, en-sb (a sentence), jk-ro (Word in kanji to reading), kc-ro (Kanji to reading), au-en / au-ro (listening), en-wr, en-wk; `store.DIRECTIONS` order, the order new cards
+  join); a Kanji table row gets jp-en, **kc-ro** (Kanji to reading) and en-wk.
+  kc-ro is opt-in (`enabled_kc_ro`): `vocab-index.js` `kanjiWordView` shows a
+  word from `data/kanji-readings.js` (the kanji's entries: `jp` segments, `t`
+  the one asked, `k` on / kun, `r` the readings that answer, `en`) with the
+  kanji asked underlined and bare, the rest with furigana; its words take
+  turns by `card.reps`. Typing the whole word's reading, or another of the
+  kanji's readings, gets a hint, not a grade. That file holds a word per kind
+  a beginner meets (370 for the 247 N5 and N4 kanji), readings checked
+  against JmdictFurigana. en-wk on a kanji writes the character from its
+  meaning, its readings as the prompt's note (`kanjiReadingsText`). Four
+  directions are retired (`store.isRetiredDirection`): **pi-ro** (Name the
+  picture, with the drawings), **jp-ro** (Kanji to romaji, any reading of a
+  lone kanji), **jp-vf** / **jp-vn** (Verb to polite / plain form). Each
+  stays a known direction (`store.DIRECTIONS`, its `enabled_*` column and
+  the direction check in `supabase/schema.sql`) so saved cards and their
+  history load, but no word offers one and `scheduling.js` never deals one.
+  `scheduling.testsRecall` is still false for an old vocabulary jp-ro card
+  (its furigana gave the romaji away), so those logs stay out of
+  `fitFirstStabilities` and the Recall tile. Rows whose romaji is still
   kana get jp-en only. **en-wr** / **en-wk** (English → Japanese (kana) / (kanji))
   ask for the word handwritten on a pad (`js/flashcards/write-card.js`), judged
   stroke by stroke with `kanjiWrite.judge` against `data/kana-strokes.js` and
@@ -212,7 +222,7 @@ flowchart LR
   opt-in cards, never part of `masteredVocab`. Each Sentences row also
   carries one `grammar` key from `data.grammarPoints` (validated), which
   the table screen's Filter lists in place of a class table's lessons.
-  **jk-ro** (Word without furigana to romaji) is a word's reading card: the written form
+  **jk-ro** (Word in kanji to reading) is a word's reading card: the written form
   bare (no furigana, no speaker) with its English under it, the reading
   typed in romaji or kana and checked as a romaji card; a verb asks its
   dictionary form (`cardView` → `readingView`). Offered for a word that
@@ -943,6 +953,8 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 and N4 kanji,
                         then (paths only) every other kanji the vocabulary uses; runs after first paint
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
+data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro), readings
+                        checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below

@@ -121,9 +121,12 @@ alter table public.flashcard_settings add column if not exists enabled_jk_ro boo
 -- the sentence in romaji. Off until switched on.
 alter table public.flashcard_settings add column if not exists enabled_au_en boolean not null default false;
 alter table public.flashcard_settings add column if not exists enabled_au_ro boolean not null default false;
+-- kc-ro: a Kanji row's kanji -> its reading in a word (data/kanji-readings.js).
+-- Off until switched on.
+alter table public.flashcard_settings add column if not exists enabled_kc_ro boolean not null default false;
 alter table public.flashcards drop constraint if exists flashcards_direction_check;
 alter table public.flashcards add constraint flashcards_direction_check
-  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'en-sb', 'jk-ro', 'au-en', 'au-ro', 'jp-vf', 'jp-vn', 'pi-ro'));
+  check (direction in ('jp-en', 'jp-ro', 'ro-en', 'en-ro', 'en-wr', 'en-wk', 'en-sb', 'jk-ro', 'kc-ro', 'au-en', 'au-ro', 'jp-vf', 'jp-vn', 'pi-ro'));
 
 -- Per-table personalisation for the vocabulary page (the icon I pick for a
 -- table header, keyed by the table's permanent id). Not a flashcards concept

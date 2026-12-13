@@ -144,8 +144,8 @@ The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
 - The sheet draws the stroke order; **Write it** is a pad to practise on. A
   wrong stroke counts a miss, and three misses show a hint.
 - **Mark as known** turns a tile teal; Stats counts them.
-- **⋯** › **Study** makes two cards per kanji: its meaning, and one reading in
-  romaji.
+- **⋯** › **Study** adds each kanji to Practice: its meaning, and, once
+  switched on, its readings and writing it.
 
 ### Options
 
@@ -291,15 +291,19 @@ to seven cards, named for what I see and what I answer:
 | How I answer    | Cards                                                                    |
 | --------------- | ------------------------------------------------------------------------ |
 | Typed           | Japanese to English, English to romaji, Romaji to English (off at first) |
-| Reading kanji   | Word without furigana to romaji (off at first)                           |
+| Reading kanji   | Word in kanji to reading, Kanji to reading (off at first)                |
 | Written by hand | English to kana, English to kanji (off at first)                         |
 | Sentences       | English to Japanese sentence, built from its pieces (off at first)       |
 | Listening       | Sound to English, or Sound to romaji for a sentence (off at first)       |
 
-- A kanji has one card: the bare character to its meaning.
-- **Word without furigana to romaji** is a word's reading card: the word
-  bare, its English under it. It deals only while every kanji in it is marked
-  known.
+- A kanji has up to three: its meaning, **Kanji to reading** and **English to
+  kanji**, from its meaning with its readings under it.
+- **Kanji to reading** reads a kanji in a word, as a teacher asks it: 富士山
+  with 山 underlined, and I type that kanji's reading (さん). Its on'yomi word
+  and its kun'yomi word (山, やま) take turns.
+- **Word in kanji to reading** is a word's reading card: the word bare, its
+  English under it, the whole reading typed. It deals only while every kanji
+  in it is marked known.
 - **Listening** cards play the word and show nothing written until I answer;
   only words with their own recording get one.
 

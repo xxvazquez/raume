@@ -894,7 +894,7 @@ and Help.
   directions) are grouped by how I answer (Typed / Written by hand / Verb
   forms); each row (`.set-dir`) is a plain 44px row: the card's name,
   every one the same shape, what I see "to" what I answer, as a textbook
-  puts it ("Japanese to English", "Word without furigana to romaji"), and
+  puts it ("Japanese to English", "Word in kanji to reading"), and
   a switch. No arrows; example words, chips and a grey line under each
   were all tried and dropped. What needs explaining (Study now's rule, the
   pad, the listening cards) sits once behind its group header's ⓘ. Changes save as I make them — a number when I

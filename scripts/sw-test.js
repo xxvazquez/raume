@@ -160,6 +160,7 @@ const REFERENCE_SHELL = [
   "data/vocabulary.js",
   "data/kanji-strokes.js",
   "data/kana-strokes.js",
+  "data/kanji-readings.js",
   "js/config.js",
   "js/shared.js",
   "js/pull-refresh.js",
