@@ -3,7 +3,7 @@
 // free, no account, no API key. This never runs as part of the app or the
 // Pages deploy: it's a heavy, occasional job driven by
 // .github/workflows/generate-audio.yml, triggered manually from the Actions
-// tab whenever data/vocabulary.js gains new/changed readings.
+// tab whenever data/vocabulary.js or data/kanji-readings.js gains new/changed readings.
 //
 // Output: audio/<hash>.mp3 (one per unique reading) + audio/manifest.json
 // (the sorted list of hashes that exist). js/shared.js computes the same
@@ -60,7 +60,8 @@ function kanjiReadingSpoken(reading) {
 
 // Everything a speaker can play: each row's reading and its forms', a
 // counter's 1-10 + 何 forms (the Counters grid's tiles) and a kanji's
-// on / kun readings (its sheet's reading rows).
+// on / kun readings (its sheet's reading rows), plus every word in
+// data/kanji-readings.js (Kanji to reading speaks its word once answered).
 function collectReadings() {
   const source = fs.readFileSync(path.join(__dirname, "..", "data", "vocabulary.js"), "utf8");
   const sandbox = { window: {} };
@@ -75,6 +76,11 @@ function collectReadings() {
       for (const r of (row.on || []).concat(row.kun || [])) readings.add(kanjiReadingSpoken(r));
     }
   }
+  const krSource = fs.readFileSync(path.join(__dirname, "..", "data", "kanji-readings.js"), "utf8");
+  const krBox = { window: {} };
+  vm.runInNewContext(krSource, krBox);
+  const words = (krBox.window.RaumeStudy && krBox.window.RaumeStudy.data.kanjiReadings) || {};
+  for (const ch of Object.keys(words)) for (const w of words[ch]) readings.add(jpSpokenOf(w.jp));
   readings.delete("");
   return Array.from(readings);
 }

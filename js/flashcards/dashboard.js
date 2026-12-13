@@ -1586,7 +1586,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     (questions || []).forEach(function (q) {
       var id = "quiz:" + q.vocabId + ":" + q.direction;
       if (cards[id]) return;
-      cards[id] = { id: id, vocabId: String(q.vocabId), direction: q.direction, active: true };
+      // A quiz card has no reviews to take turns by: a kanji's reading card
+      // picks one of its words (vocab-index.js kanjiWordView).
+      cards[id] = { id: id, vocabId: String(q.vocabId), direction: q.direction, active: true, pick: Math.floor(Math.random() * 2) };
       ids.push(id);
     });
     if (!ids.length) return false;

@@ -303,6 +303,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // ...nor a Kanji -> reading card while one of its kanji isn't marked
       // Known: it sits out, history kept, until the kanji is known again.
       if (entry && card.direction === "jk-ro" && !vidx.readingReady(entry)) return false;
+      // ...nor a kanji's reading card without its words (data/kanji-readings.js).
+      if (entry && card.direction === "kc-ro" && !(entry.readingWords || []).length) return false;
       // ...nor a listening card without its word's recording.
       if (entry && store.isListenDirection(card.direction) && !vidx.listenReady(entry, card.direction)) return false;
       // ...nor a retired card (store.isRetiredDirection): kept, never dealt.

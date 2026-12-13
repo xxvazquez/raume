@@ -997,8 +997,9 @@ Web Speech.
   inside a phrase the voice reads particles right by itself. Every speaker
   and auto-play (tables, flashcards, puzzles, games) goes through it.
   Beside the rows' readings the script also collects a counter's `counts`
-  (the Counters grid's 1-10 + 何 tiles) and each kanji's `on` / `kun`
-  readings as its sheet speaks them (hiragana, okurigana dot dropped).
+  (the Counters grid's 1-10 + 何 tiles), each kanji's `on` / `kun`
+  readings as its sheet speaks them (hiragana, okurigana dot dropped), and
+  every word in `data/kanji-readings.js` (Kanji to reading speaks it).
 - **Regenerating** (from the GitHub Actions tab, "Generate pronunciation
   audio" workflow):
   1. Run with mode `preview` — asks the engine's own `GET /speakers` for its
@@ -1189,8 +1190,9 @@ okurigana: `"み.る"`) the readings its level teaches, `strokes`, its `radical`
 the radical, its Japanese name in hiragana, an English gloss; `sortOnly: true` when
 it's only the dictionary's filing slot, like 乙 in 九), and an optional `example`
 word (`{ jp, english }`) that contains it. `validate` checks all of that and that
-no kanji appears twice. In Flashcards a kanji gets only jp-en, prompted by
-the bare character (`vocab-index.js` `entry.kanji`); Puzzles skips the kanji
+no kanji appears twice. In Flashcards a kanji gets jp-en, prompted by the
+bare character (`vocab-index.js` `entry.kanji`), kc-ro (its words in
+`data/kanji-readings.js`) and en-wk; Puzzles skips the kanji
 tables. The sheet's *Words with* list is computed, not stored
 (`render.js` `wordsWithKanji`); its stroke-order drawing reads
 `data/kanji-strokes.js` (`RaumeStudy.data.kanjiStrokes`: per kanji, `p` the stroke

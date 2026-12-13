@@ -2868,7 +2868,8 @@ async function main() {
         && !vi.otherLanguageHint(on, "kc-ro", "kawa")
         && kun.jpPlain === "山" && kun.kindName === "kun’yomi" && vi.checkAnswer(kun, "kc-ro", "yama") && !kun.wholeWordAnswers.length
         && mittsu.jpPlain === "三つ" && vi.checkAnswer(mittsu, "kc-ro", "mi")
-        && nan.readingWords.length === 1 && nanji.jpPlain === "何時" && vi.checkAnswer(nanji, "kc-ro", "nan");
+        && nan.readingWords.length === 1 && nanji.jpPlain === "何時" && vi.checkAnswer(nanji, "kc-ro", "nan")
+        && vi.cardView(k, { direction: "kc-ro", reps: 0, pick: 1 }).entry.jpPlain === "山";
     })());
     check("...every Kanji table kanji has its words, each kanji in them read and with strokes, the asked one its own", (() => {
       const kr = window.RaumeStudy.data.kanjiReadings, strokes = window.RaumeStudy.data.kanjiStrokes || {};

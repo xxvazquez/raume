@@ -282,7 +282,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // small っ at its end may be left off: みっ in 三つ).
   var KIND_NAME = { on: "on’yomi", kun: "kun’yomi" };
   function kanjiWordView(entry, card) {
-    var words = entry.readingWords, w = words[(card.reps || 0) % words.length];
+    var words = entry.readingWords, w = words[(card.pick != null ? card.pick : card.reps || 0) % words.length];
     var v = window.RaumeStudy.vocab, kr = window.RaumeStudy.kanaRomaji;
     var html = function (segs) { return segs.length ? v.jpGroupedHtml(segs, { plain: true }) : ""; };
     var ch = w.jp[w.t].kanji, before = w.jp.slice(0, w.t), after = w.jp.slice(w.t + 1);
