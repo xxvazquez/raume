@@ -651,5 +651,10 @@ Third-party parts keep their own licences:
   `data/kana-strokes.js`): adapted from [KanjiVG](http://kanjivg.tagaini.net),
   © Ulrich Apel, [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
   (`data/kanji-strokes.LICENSE.txt`); those files stay under CC BY-SA.
+- **Kanji reading words** (`data/kanji-readings.js`): which kana of a word
+  each kanji reads, adapted from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html)
+  (EDRDG) via [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); that file
+  stays under CC BY-SA.
 - **Pronunciation audio** (`audio/*.mp3`): generated with
   [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん.

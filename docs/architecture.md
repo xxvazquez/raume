@@ -183,8 +183,10 @@ flowchart LR
   the one asked, `k` on / kun, `r` the readings that answer, `en`) with the
   kanji asked underlined and bare, the rest with furigana; its words take
   turns by `card.reps`. Typing the whole word's reading, or another of the
-  kanji's readings, gets a hint, not a grade. That file holds a word per kind
-  a beginner meets (370 for the 247 N5 and N4 kanji), readings checked
+  kanji's readings, gets a hint, not a grade. Kana typed are checked as kana
+  (`kanaAnswers`, a final っ optional), never through romaji, so おう never
+  passes for おお. That file holds a word per kind
+  a beginner meets (369 for the 247 N5 and N4 kanji), readings checked
   against JmdictFurigana. en-wk on a kanji writes the character from its
   meaning, its readings as the prompt's note (`kanjiReadingsText`). Four
   directions are retired (`store.isRetiredDirection`): **pi-ro** (Name the

@@ -32,5 +32,8 @@ The copyright line is in [`NOTICE`](NOTICE).
   meanings, which nobody owns.
 - `data/kanji-strokes.js` and `data/kana-strokes.js`: stroke data adapted from
   KanjiVG under CC BY-SA 3.0 (see `data/kanji-strokes.LICENSE.txt`).
+- `data/kanji-readings.js`: the words Kanji to reading asks, with each
+  kanji's reading in them, adapted from JMdict (via JmdictFurigana) and
+  under CC BY-SA 4.0 (see `NOTICE`).
 - The pronunciation audio in `audio/`, made with VOICEVOX (see `NOTICE`).
 - The raume name, wordmark and logo, which are reserved (see `NOTICE`).

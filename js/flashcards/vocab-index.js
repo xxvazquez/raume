@@ -308,6 +308,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     view.romajiAnswerDisplays = w.r.map(function (r) { return kr.toRomaji(r); });
     view.romajiDisplay = view.romajiAnswerDisplays.join(", ");
     view.romajiAnswers = answersOf(w.r);
+    // Typed in kana, the kana themselves answer -- おうきい is no spelling
+    // of おおきい, though both romanise as ōkii.
+    view.kanaAnswers = w.r.reduce(function (all, r) { return all.concat([r, r.replace(/っ$/, "")]); }, []);
     view.jpReading = w.r[0];
     view.jpSpoken = spoken;
     view.kindName = KIND_NAME[w.k];
@@ -741,6 +744,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       var kana = typedKana(input);
       if (!kana || /[a-z]/i.test(kana)) return false;
       if (foldKana(kana) === foldKana(entry.jpReading)) return true;
+      if (direction === "kc-ro" && entry.kanaAnswers) return entry.kanaAnswers.some(function (r) { return foldKana(r) === foldKana(kana); });
       input = window.RaumeStudy.kanaRomaji.toRomaji(kana);
     }
     var isRomajiTarget = isRomajiDirection(direction);

@@ -5141,6 +5141,9 @@ async function main() {
     const entries = Object.values(vi.getVocabIndex());
     const coffee = entries.find(e => e.jpReading === "コーヒー");
     const cook = entries.find(e => e.romajiDisplay === "ryōri suru / ryōri shimasu");
+    const kanjiOf = ch => entries.find(e => e.kanji && e.jpPlain === ch);
+    const big = vi.cardView(kanjiOf("大"), { direction: "kc-ro", reps: 1 }).entry, uni = vi.cardView(kanjiOf("大"), { direction: "kc-ro", reps: 0 }).entry;
+    const mittsu = vi.cardView(kanjiOf("三"), { direction: "kc-ro", reps: 1 }).entry;
     fc.store.setAnswerInKana(true);
     try {
       return !!coffee && !!cook
@@ -5149,7 +5152,11 @@ async function main() {
         && vi.checkAnswer(coffee, "en-ro", "ko-hi-") && !vi.checkAnswer(coffee, "en-ro", "こひ")
         && vi.checkAnswer(cook, "en-ro", "りょうり します")
         && vi.expectedDisplayFor(coffee, "en-ro") === "コーヒー"
-        && vi.typedKana("konnnichiha") === "こんにちは";
+        && vi.typedKana("konnnichiha") === "こんにちは"
+        // Kanji to reading checks kana as kana: おう is no spelling of 大きい's おお.
+        && big.jpPlain === "大きい" && vi.checkAnswer(big, "kc-ro", "おお") && vi.checkAnswer(big, "kc-ro", "オオ") && !vi.checkAnswer(big, "kc-ro", "おう")
+        && uni.jpPlain === "大学" && vi.checkAnswer(uni, "kc-ro", "ダイ") && !vi.checkAnswer(uni, "kc-ro", "たい")
+        && vi.checkAnswer(mittsu, "kc-ro", "みっ") && vi.checkAnswer(mittsu, "kc-ro", "み") && !vi.checkAnswer(mittsu, "kc-ro", "みつ");
     } finally { fc.store.setAnswerInKana(false); }
   })());
   check("today's reviews from another device fold into this one's tally: one shared new-card allowance, a card introduced and reviewed counted once", (() => {
