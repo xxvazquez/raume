@@ -727,13 +727,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Highlights row only when there's real news. All derived from what the
   // app already keeps, except the journey record (getCache().journey: every
   // word ever mastered, so forgetting one never takes a word award back).
-  // The N5 kanji (the vocab-kanji tables) and how many are marked Known.
-  function kanjiCounts() {
+  // The kanji (the vocab-kanji tables) and how many are marked Known; with
+  // a level, only that level's (the kanji awards are the N5 set's).
+  function kanjiCounts(level) {
     var kk = window.RaumeStudy.knownKanji;
     if (!kk) return null;
     var ids = [];
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { if (r.id) ids.push(r.id); });
+      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { if (r.id && (!level || r.jlpt === level)) ids.push(r.id); });
     });
     if (!ids.length) return null;
     return { known: ids.filter(function (id) { return kk.isKnown(id); }).length, total: ids.length };
@@ -795,7 +796,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // (all(), not live()), so Reset stats never takes an award back; a game
   // ended early doesn't count. null = can't be judged here (hidden).
   function awardValues(now, stats, ever) {
-    var pr = fc.puzzleRuns, kana = fc.kana && fc.kana.scriptProgress ? fc.kana : null, kj = kanjiCounts();
+    var pr = fc.puzzleRuns, kana = fc.kana && fc.kana.scriptProgress ? fc.kana : null, kj = kanjiCounts(5);
     var runs = pr ? pr.all().filter(function (r) { return !r.reset && !r.ended && r.mode !== "quiz"; }) : [];
     var games = runs.filter(function (r) { return pr.isGameMode(r.mode); }), written = kanjiWritten();
     var hira = kana ? kana.scriptProgress("hiragana") : null, kata = kana ? kana.scriptProgress("katakana") : null;
@@ -839,7 +840,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function kanjiWritten() {
     var n5 = {}, total = 0, seen = {}, n = 0, index = getVocabIndex();
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { var ch = r.jp[0].kanji; if (!n5[ch]) { n5[ch] = true; total++; } });
+      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { var ch = r.jp[0].kanji; if (r.jlpt === 5 && !n5[ch]) { n5[ch] = true; total++; } });
     });
     if (!total) return null;
     var cards = getCache().cards;
@@ -1369,7 +1370,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // --- Dashboard: Kanji ---
-  // How many of the N5 kanji I've marked Known (js/vocab/kanji-known.js),
+  // How many of the kanji I've marked Known (js/vocab/kanji-known.js),
   // as a count and a teal bar -- the tiles' own colour.
   function kanjiCardHtml() {
     var kj = kanjiCounts();

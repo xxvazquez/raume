@@ -286,7 +286,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     state.levels.forEach(function (v) { want[v] = true; });
     return pool.filter(function (w) { return index[w.id] && want[String(index[w.id].jlpt || 0)]; });
   }
-  // The N5 Kanji tables hold single characters, not words to play with.
+  // The Kanji tables hold single characters, not words to play with.
   function vocabTables() {
     return (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return t.tableClass !== "vocab-kanji"; });
   }

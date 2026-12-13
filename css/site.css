@@ -4020,8 +4020,10 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:focus-visible { o
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile td {
   display: block; align-self: stretch; width: auto; padding: 0 !important; border: 0; background: transparent; text-align: center;
 }
+/* The word size every lone kanji takes (a review card's prompt, the
+   sheet's other kanji): a 34px one-off here read heavy beside them. */
 body:not(.is-searching) .vocab.vocab-kanji .kanji-char {
-  font-size: 34px; line-height: 44px; color: var(--ink);
+  font-size: var(--game-word); line-height: 44px; color: var(--ink);
 }
 /* A tile is the character, its readings and its first meaning (.kanji-gloss)
    -- the romaji, every meaning and the rest are a tap away, in the sheet.

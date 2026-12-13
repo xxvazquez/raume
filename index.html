@@ -259,6 +259,7 @@
     <ul class="help-rows help-card">
       <li><span class="help-term">See the words I’ve learned</span><span class="help-desc">Practice › Dashboard › Stats › Learned, or Mastered for the ones that stuck.</span></li>
       <li><span class="help-term">Choose what cards ask me</span><span class="help-desc">Practice › Settings › Card types: a switch for each kind of card.</span></li>
+      <li><span class="help-term">Study only the N4 kanji</span><span class="help-desc">Options › JLPT level › N4, then an N4 Kanji theme’s ⋯ › Study.</span></li>
       <li><span class="help-term">Read kanji without furigana</span><span class="help-desc">Practice › Settings › Card types › Word without furigana to romaji, then mark the kanji I know as known.</span></li>
       <li><span class="help-term">Practise listening</span><span class="help-desc">Practice › Settings › Card types › Sound to English, or Sound → Romaji for sentences.</span></li>
       <li><span class="help-term">Practise one grammar point</span><span class="help-desc">Open Everyday Sentences › Filter › tick the point, then Study.</span></li>
@@ -521,7 +522,7 @@
   order, after the page is parsed and before DOMContentLoaded.
 
   1. data/vocabulary.js   -> RaumeStudy.data       (vocabulary dataset, data only)
-     data/kanji-strokes.js -> RaumeStudy.data.kanjiStrokes (kanji stroke order -- the N5 set, then every kanji the vocabulary uses -- from
+     data/kanji-strokes.js -> RaumeStudy.data.kanjiStrokes (kanji stroke order -- the N5 and N4 sets, then every kanji the vocabulary uses -- from
                        KanjiVG, CC BY-SA 3.0). Not a script here: only preloaded, and run
                        right after the first paint (bootstrap.js loadKanjiStrokes), so its
                        394 KB never sits on the launch path

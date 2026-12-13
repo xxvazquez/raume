@@ -508,14 +508,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // row-actions cluster, mirrored to the other side).
     return '<td class="jp' + adjClass(row.adj) + '" lang="ja"><div class="jp-line">' + inner + speakButton(jpSpokenOf(row.jp)) + '</div>' + adjNote(row) + '</td>';
   }
-  // The main study areas. The N5 kanji are promoted out of the general
-  // vocabulary list into their own top-level section; everything else --
+  // The main study areas. The kanji (N5 Kanji, N4 Kanji) are promoted out
+  // of the general vocabulary list into their own top-level section; everything else --
   // the word types and small words a Grammar section used to hold included
   // -- lives under Vocabulary, grouped by its category.
+  var KANJI_CATEGORY = /^N(\d) Kanji$/;
+  function isKanjiCategory(category) { return KANJI_CATEGORY.test(category || ''); }
   function sectionOf(category) {
-    if (category === 'N5 Kanji') return 'kanji';
+    if (isKanjiCategory(category)) return 'kanji';
     return 'vocabulary';
   }
+  vocab.isKanjiCategory = isKanjiCategory;
   var SECTION_ORDER = ['vocabulary', 'kanji'];
   vocab.sectionOf = sectionOf;
   // Wrapped in its own cluster so it can sit as a fixed-width flex item
@@ -1128,7 +1131,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (rad.sortOnly) sub = 'Just for sorting — no need to learn it.';
     }
     var rel = key === 'radical' && !rad.sortOnly ? kanjiSharingPart(row) : [];
-    if (rel.length && !sub) sub = 'Other N5 kanji with it:';
+    if (rel.length && !sub) sub = 'Other kanji with it:';
     return '<div class="ks-row' + (sub ? ' ks-row-sub' : '') + '"><span class="ks-label">' + (key === 'strokes' ? 'Strokes' : 'Radical') +
       '</span><span class="ks-val">' + val + '</span>' + (sub ? '<span class="ks-sub">' + sub + '</span>' : '') +
       (rel.length ? '<span class="fc-done-tiles ks-rel">' + rel.map(function (k) {
@@ -1137,7 +1140,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           esc(r.jp[0].kanji) + '<rt class="furigana">' + esc(r.jp[0].reading) + '</rt></ruby></span><span class="ks-rel-en">' + esc(firstMeaning(r.english)) + '</span></button>';
       }).join('') + '</span>' : '') + '</div>';
   }
-  // The other N5 kanji filed under the same part -- the way a teacher
+  // The other kanji (N5 and N4) filed under the same part -- the way a teacher
   // groups 語 言 話 読 on the board -- in table order. A radical that's
   // only there for sorting (五 under 二) links nothing, and a hidden
   // table's kanji stay out, since a tap opens the kanji's own tile.
@@ -1624,7 +1627,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     41: 'hash', 42: 'calendar', 43: 'users', 44: 'compass', 45: 'mountain', 46: 'zap', 47: 'sparkles',
     48: 'shopping-bag', 49: 'bus', 50: 'signpost', 51: 'home', 52: 'utensils', 53: 'smile',
     54: 'box', 55: 'dice', 56: 'paw', 57: 'hand', 58: 'globe', 59: 'message', 60: 'landmark', 62: 'quote',
-    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 68: 'map', 69: 'leaf'
+    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 68: 'map', 69: 'leaf',
+    70: 'heart', 71: 'sun', 72: 'building', 73: 'fish', 74: 'palette', 75: 'book', 76: 'briefcase', 77: 'car',
+    78: 'hammer', 79: 'lightbulb'
   };
   // The icon a table shows: the reader's pick, else the shipped default, else --
   // for a table of their own -- one suggested from its name (see icons.suggest),
@@ -1650,7 +1655,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var CATEGORY_TILE = {
     'Food & Kitchen': 'green', 'World': 'orange', 'Numbers & Counting': 'blue',
     'Time & Calendar': 'indigo', 'Word Types': 'purple', 'Small Words': 'purple', 'Around Town': 'teal',
-    'People & Daily Life': 'clay', 'N5 Kanji': 'amber'
+    'People & Daily Life': 'clay', 'N5 Kanji': 'amber', 'N4 Kanji': 'clay'
   };
   function tableTile(id, category) {
     var tc = window.RaumeStudy.tableCustom, ic = window.RaumeStudy.icons;
@@ -1698,18 +1703,23 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   // Category names for a section, A-Z then shuffled by the reader's custom
   // category order (Customise page). `section` may be omitted (no custom order).
+  // Kanji levels come in the order a learner meets them, N5 before N4.
   function orderedCategoryNames(names, section) {
-    var sorted = names.slice().sort(function (a, b) { return a.localeCompare(b); });
+    var sorted = names.slice().sort(function (a, b) {
+      var ka = KANJI_CATEGORY.exec(a), kb = KANJI_CATEGORY.exec(b);
+      if (ka && kb) return kb[1] - ka[1];
+      return a.localeCompare(b);
+    });
     var tc = window.RaumeStudy.tableCustom;
     var custom = tc && section ? tc.categoryOrder(section) : null;
     return applyCustomOrder(sorted, custom, function (x) { return x; });
   }
   // Tables within a category, A-Z by (display) title then shuffled by the
-  // reader's custom table order for that category. The N5 Kanji themes keep
-  // their authored order (numbers, time, people, places, nature, verbs,
+  // reader's custom table order for that category. The kanji themes keep
+  // their authored order (N5: numbers, time, people, places, nature, verbs,
   // adjectives) -- the order a learner meets them in.
   function orderTables(categoryName, tables) {
-    var sorted = tables.slice().sort(categoryName === 'N5 Kanji'
+    var sorted = tables.slice().sort(isKanjiCategory(categoryName)
       ? function (a, b) { return a.id - b.id; }
       : function (a, b) { return tableTitle(a.id, a.title).localeCompare(tableTitle(b.id, b.title)); });
     var tc = window.RaumeStudy.tableCustom;
@@ -1793,9 +1803,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // A Vocabulary category's name as its fold button reads it.
   function catLabel(name, n) { return name + ', ' + n + (n === 1 ? ' table' : ' tables'); }
   // Assemble #vocabulary: every table, grouped section -> category -> table
-  // (categories and tables alphabetical). The Vocabulary section carries a
-  // quiet, foldable category sub-heading before each of its groups; Kanji
-  // is a single category, so it gets none. Headings and sections all start
+  // (categories and tables alphabetical). A section of several categories
+  // (Vocabulary; Kanji, N5 then N4) carries a quiet, foldable category
+  // sub-heading before each of its groups. Headings and sections all start
   // page-hidden; routing (interactions.js -> showSection) reveals one section
   // at a time.
   function renderAll(tables) {
@@ -1803,8 +1813,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     tables.forEach(function (t) { bySection[sectionOf(t.category)].push(t); });
     var html = '';
     SECTION_ORDER.forEach(function (sec) {
-      groupByCategory(bySection[sec], sec).forEach(function (g) {
-        if (sec === 'vocabulary') {
+      var groups = groupByCategory(bySection[sec], sec);
+      groups.forEach(function (g) {
+        if (groups.length > 1) {
           // The header folds its whole group away (interactions.js
           // applyCategoryFolds) -- the chevron at its trailing edge, as in
           // an iOS sidebar section.
@@ -1894,21 +1905,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var sectionById = {}, headingByCat = {};
     Array.prototype.forEach.call(host.children, function (el) {
       if (el.classList.contains('table-section') && !(el.dataset.table in sectionById)) sectionById[el.dataset.table] = el;
-      else if (el.classList.contains('cat-heading') && el.dataset.section === 'vocabulary' && !(el.dataset.category in headingByCat)) headingByCat[el.dataset.category] = el;
+      else if (el.classList.contains('cat-heading') && !(el.dataset.category in headingByCat)) headingByCat[el.dataset.category] = el;
     });
     SECTION_ORDER.forEach(function (sec) {
       groupByCategory(bySection[sec], sec).forEach(function (g) {
         var shown = g.tables.filter(function (t) { return !isUserHidden(t.id); }).length;
-        if (sec === 'vocabulary') {
-          var h = headingByCat[g.name];
-          if (h) {
-            h.classList.toggle('user-hidden', shown === 0);
-            var count = h.querySelector('.cat-heading-count');
-            if (count) { count.textContent = shown; count.classList.toggle('is-one', shown === 1); }
-            var fold = h.querySelector('.cat-fold');
-            if (fold) fold.setAttribute('aria-label', catLabel(g.name, shown));
-            ordered.push(h);
-          }
+        var h = headingByCat[g.name];
+        if (h) {
+          h.classList.toggle('user-hidden', shown === 0);
+          var count = h.querySelector('.cat-heading-count');
+          if (count) { count.textContent = shown; count.classList.toggle('is-one', shown === 1); }
+          var fold = h.querySelector('.cat-fold');
+          if (fold) fold.setAttribute('aria-label', catLabel(g.name, shown));
+          ordered.push(h);
         }
         g.tables.forEach(function (t) {
           var s = sectionById[String(t.id)];

@@ -940,7 +940,7 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
                         tap restores the groups (vocab.unsortTable)
                         (Everyday Sentences rows carry tiles: the sentence split into
                         the pieces the Sentences game puts in order)
-data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 kanji,
+data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 and N4 kanji,
                         then (paths only) every other kanji the vocabulary uses; runs after first paint
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 vendor/                 vendored ts-fsrs + supabase-js
@@ -1169,11 +1169,11 @@ an idiom whose tense differs from the English (つかれた "I'm tired").
 only that verb's kanji; the games smoke test checks every marked piece is one
 of the verb's own forms.
 
-A `kanji` row (the N5 Kanji tables, `tableClass: "vocab-kanji"`, the Kanji
-section) holds one character: `jp` is that kanji with the reading the speaker
+A `kanji` row (the N5 Kanji and N4 Kanji tables, `tableClass: "vocab-kanji"`,
+the Kanji section, `jlpt` 5 or 4) holds one character: `jp` is that kanji with the reading the speaker
 says, `romaji` every reading a learner might type (`"yama / san"` — any one
 counts), `english` its meaning, `on` (katakana) and `kun` (hiragana, a `.` before
-okurigana: `"み.る"`) the N5 readings, `strokes`, its `radical` (`{ r, name, en }` —
+okurigana: `"み.る"`) the readings its level teaches, `strokes`, its `radical` (`{ r, name, en }` —
 the radical, its Japanese name in hiragana, an English gloss; `sortOnly: true` when
 it's only the dictionary's filing slot, like 乙 in 九), and an optional `example`
 word (`{ jp, english }`) that contains it. `validate` checks all of that and that

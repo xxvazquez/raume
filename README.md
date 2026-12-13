@@ -54,7 +54,7 @@ python3 -m http.server
 | Section        | What's in it                                   |
 | -------------- | ---------------------------------------------- |
 | **Vocabulary** | The landing page: words by topic, then by kind |
-| **Kanji**      | The 102 N5 kanji in seven themes               |
+| **Kanji**      | 102 N5 and 145 N4 kanji, in themes by level    |
 | **Notes**      | My class notes, my Journal and my links        |
 | **Practice**   | Flashcards, Kana, Puzzles, Games and Quiz      |
 
@@ -134,6 +134,10 @@ place.
 ### Kanji
 
 Each theme is a grid of tiles, with the kanji, its readings and first meaning.
+The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
+
+- Options › **JLPT level** keeps to one level; a theme's **Study** studies its
+  kanji, and the Dashboard's tables pop-up can keep a day to one level.
 
 - Tap a tile for its sheet: readings with audio, stroke count, radical, an
   example and more words with it. **‹ ›** or a swipe steps through the table.

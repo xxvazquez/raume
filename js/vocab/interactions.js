@@ -401,7 +401,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var painted = false; // var: read by showSection, which may run before this line
   requestAnimationFrame(function () { painted = true; });
 
-  // Folded Vocabulary categories: a header's chevron hides its whole group
+  // Folded categories (Vocabulary's, Kanji's levels): a header's chevron hides its whole group
   // of tables, and the choice stays across visits (this device only, like
   // Show polite). The tables keep their own open/closed state underneath;
   // a search looks through folded groups too (CSS keys the fold off
@@ -427,15 +427,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     applyCategoryFolds();
   });
   function applyCategoryFolds() {
-    const folded = new Set(foldedList);
-    document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]').forEach(function (h) {
+    const folded = new Set(foldedList), headed = new Set();
+    document.querySelectorAll('#vocabulary .cat-heading').forEach(function (h) {
+      headed.add(h.dataset.category);
       const on = folded.has(h.dataset.category);
       h.classList.toggle('cat-folded', on);
       const b = h.querySelector('.cat-fold');
       if (b) b.setAttribute('aria-expanded', String(!on));
     });
     document.querySelectorAll('#vocabulary .table-section').forEach(function (s) {
-      s.classList.toggle('cat-folded', s.dataset.section === 'vocabulary' && folded.has(s.dataset.category));
+      s.classList.toggle('cat-folded', headed.has(s.dataset.category) && folded.has(s.dataset.category));
     });
   }
   function setCategoryFolded(name, on) {
@@ -3492,11 +3493,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         markLevelRows(sec, lv, on);
         const empty = !!lv.length && !any;
         sec.classList.toggle('level-empty', empty);
-        if (sec.dataset.section !== 'vocabulary') return;
         const cat = sec.dataset.category || '';
         shownByCat[cat] = (shownByCat[cat] || 0) + (empty || sec.classList.contains('user-hidden') ? 0 : 1);
       });
-      host.querySelectorAll('.cat-heading[data-section="vocabulary"]').forEach(function (h) {
+      host.querySelectorAll('.cat-heading').forEach(function (h) {
         const n = shownByCat[h.dataset.category] || 0;
         h.classList.toggle('level-empty', !!lv.length && n === 0);
         const count = h.querySelector('.cat-heading-count');

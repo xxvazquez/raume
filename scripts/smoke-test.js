@@ -218,7 +218,7 @@ async function main() {
     const secs = () => [...document.querySelectorAll("#vocabulary .table-section")];
     const search = q => { input.value = q; input.dispatchEvent(new window.Event("input")); };
     check("at load no table has rows yet -- each is built on its first open (every row up front was ~40k elements)",
-      secs().length === 58 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
+      secs().length === 68 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
     check("a search works from the data: it finds the word and builds only the tables it shows", (() => {
       search("taberu");
       const shown = secs().filter(s => !s.classList.contains("search-hidden"));
@@ -398,9 +398,9 @@ async function main() {
 
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
-  check("renders 58 table sections", sections.length === 58);
+  check("renders 68 table sections", sections.length === 68);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 1902 vocabulary rows", totalRows === 1902);
+  check("renders 2047 vocabulary rows", totalRows === 2047);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -567,6 +567,14 @@ async function main() {
     return !/<script[^>]+kanji-strokes/.test(html) && /<link rel="preload" as="script" id="kanjiStrokesSrc"/.test(html)
       && document.querySelectorAll('script[src*="kanji-strokes"]').length === 1 && !!window.RaumeStudy.data.kanjiStrokes["休"];
   })());
+  check("the N4 kanji: 145 in 10 themed tables under their own N4 Kanji header, after N5's, each row level 4, none an N5 kanji again", (() => {
+    const n4 = [...document.querySelectorAll('#vocabulary .table-section[data-category="N4 Kanji"]')];
+    const heads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="kanji"]')].map(h => h.dataset.category);
+    const data = window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N4 Kanji").flatMap(t => t.rows);
+    const n5 = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N5 Kanji").flatMap(t => t.rows.map(r => r.jp[0].kanji)));
+    return n4.length === 10 && n4.every(s => s.dataset.section === "kanji") && data.length === 145
+      && heads.join() === "N5 Kanji,N4 Kanji" && data.every(r => r.type === "kanji" && r.jlpt === 4 && !n5.has(r.jp[0].kanji));
+  })());
   check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes, a credit -- and Replay starts over", (() => {
     const S = window.RaumeStudy.data.kanjiStrokes;
     const rows = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-kanji").flatMap(t => t.rows);
@@ -632,12 +640,12 @@ async function main() {
     window.RaumeStudy.vocab.closeKanjiSheet();
     return opened && missed && finished && back && !kw.isOpen();
   })());
-  check("a kanji's sheet lists the other N5 kanji with its radical as tiles, each with its reading (none for a sorting-only radical or a hidden table), and a tile opens that kanji", (() => {
+  check("a kanji's sheet lists the other kanji (N5, then N4) with its radical as tiles, each with its reading (none for a sorting-only radical or a hidden table), and a tile opens that kanji", (() => {
     const sheet = document.getElementById("kanjiSheet");
     const tileOf = ch => [...document.querySelectorAll("#vocabulary .vocab-kanji tr.kanji-tile")].find(r => r.querySelector(".kanji-char").textContent === ch);
     const chars = () => [...sheet.querySelectorAll(".ks-rel-tile .ks-rel-char ruby")].map(c => c.firstChild.textContent).join("");
     tileOf("話").click();
-    const listed = chars() === "語言読" && [...sheet.querySelectorAll(".ks-rel-char rt.furigana")].every(rt => rt.textContent);
+    const listed = chars() === "語言読試計" && [...sheet.querySelectorAll(".ks-rel-char rt.furigana")].every(rt => rt.textContent);
     const rel = [...sheet.querySelectorAll(".ks-rel-tile")].find(b => b.textContent.startsWith("語"));
     const sec = document.querySelector('#vocabulary .table-section[data-table="' + rel.dataset.relTable + '"]');
     rel.click();
@@ -648,7 +656,7 @@ async function main() {
     window.RaumeStudy.vocab.closeKanjiSheet();
     sec.classList.add("user-hidden");
     tileOf("話").click();
-    const hidden = chars() === "言読";
+    const hidden = chars() === "言読試計";
     window.RaumeStudy.vocab.closeKanjiSheet();
     sec.classList.remove("user-hidden");
     return listed && opened && sortOnly && hidden;
@@ -1479,7 +1487,7 @@ async function main() {
     && ["Word Types", "Small Words"].every(c => { const t = [...document.querySelectorAll('.table-section[data-category="' + c + '"]')]; return t.length >= 3 && t.every(x => x.dataset.section === "vocabulary"); }));
   check("there's no Travel section any more", !document.querySelector('.table-section[data-category="Travel"], .table-section[data-section="travel"], .site-nav-link[data-section="travel"]'));
   check("there's no Phrases section any more", !document.querySelector('.table-section[data-category="Phrases"], .site-nav-link[data-section="phrases"]'));
-  check("every other category belongs to the vocabulary section", [...document.querySelectorAll(".table-section")].filter(s => s.dataset.category !== "N5 Kanji").every(s => s.dataset.section === "vocabulary"));
+  check("every other category belongs to the vocabulary section", [...document.querySelectorAll(".table-section")].filter(s => !/^N\d Kanji$/.test(s.dataset.category)).every(s => s.dataset.section === "vocabulary"));
 
   console.log("Vocabulary section: content-category sub-headings + table-index dropdown");
   const catHeads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="vocabulary"]')];
@@ -1550,9 +1558,9 @@ async function main() {
   })());
   check("the Vocabulary panel groups links by category (8 groups, 8 labels)", vocPanel.querySelectorAll('.tindex-cat-group').length === 8 && vocPanel.querySelectorAll('.tindex-cat').length === 8);
   check("category labels are plain text, not expand/collapse buttons", [...vocPanel.querySelectorAll('.tindex-cat')].every(c => c.tagName !== "BUTTON" && !c.hasAttribute("aria-expanded")));
-  check("the Kanji panel is a single ungrouped list (no category label)", (() => {
+  check("the Kanji panel groups its links by level, N5 then N4", (() => {
     const g = document.querySelector('#tableIndex .tindex-panel[data-section="kanji"]');
-    return g && g.querySelectorAll('.tindex-cat-group').length === 0 && g.querySelectorAll('.tindex-cat').length === 0 && !!g.querySelector('.tindex-list');
+    return g && [...g.querySelectorAll('.tindex-cat-name')].map(c => c.textContent).join() === "N5 Kanji,N4 Kanji" && !g.querySelector('.tindex-list');
   })());
   check("a section with more than five tables is marked for the two-column layout", vocPanel.classList.contains("tindex-panel--wide")
     && document.querySelector('#tableIndex .tindex-panel[data-section="kanji"]').classList.contains("tindex-panel--wide") === (document.querySelectorAll('.table-section[data-section="kanji"]').length > 5));
@@ -1584,7 +1592,7 @@ async function main() {
   check("the Kanji nav link is active", kanjiNav.classList.contains("active"));
   check("the search field is named for the section: Search kanji", document.getElementById("tableSearch").getAttribute("aria-label") === "Search kanji");
   check("the Vocabulary nav link is no longer active", !document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').classList.contains("active"));
-  check("Kanji has no in-flow category sub-heading (single category)", ![...document.querySelectorAll('#vocabulary .cat-heading:not(.page-hidden)')].length);
+  check("Kanji has its levels' foldable sub-headings, N5 then N4, and no Vocabulary ones", [...document.querySelectorAll('#vocabulary .cat-heading:not(.page-hidden)')].map(h => h.dataset.category).join() === "N5 Kanji,N4 Kanji");
   check("tapping the section you're on while scrolled only scrolls back to the top", (() => {
     const realTo = window.scrollTo, calls = [];
     const searchInput = document.getElementById("tableSearch");
@@ -2524,20 +2532,20 @@ async function main() {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
     const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
     return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
-      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 58 && rows.every(r => r.querySelector(".set-chev"));
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 68 && rows.every(r => r.querySelector(".set-chev"));
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
   check("a section's tables screen: \"‹ Customise\" back, its title, Edit at the back row's end",
     czq(".cz-back").textContent === "Customise" && czq(".cz-intro h1").textContent === "Kanji tables" && czq(".cz-nav .cz-edit").textContent === "Edit");
   czq(".cz-edit").click();
-  check("Kanji (one category) has no category grip in Edit -- nothing to drag it against, its tables do",
-    !czq(".cz-group-head .cz-drag-handle") && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === kanjiRows);
+  check("Kanji's two levels each have a category grip in Edit, and every table its own",
+    document.querySelectorAll("#customizePage .cz-group-head .cz-drag-handle").length === 2 && document.querySelectorAll("#customizePage .cz-row .cz-drag-handle").length === kanjiRows);
   czBack();
   check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("the two sections list every one of the 58 tables", czRows.length + kanjiRows === 58);
+  check("the two sections list every one of the 68 tables", czRows.length + kanjiRows === 68);
   check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
     [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
   check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);

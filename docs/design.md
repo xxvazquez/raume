@@ -546,7 +546,7 @@ reading line kept above the word.
 A Kanji table is a row like any other table's -- same tile, title, ⋯, print
 and chevron, closed until I open it -- and opens as a grid of tiles inside
 its card, like a Photos grid, on the title row's 16px edge with 10px between
-tiles: each tile a `--group-ground` rounded square (14px), the character at 34px in
+tiles: each tile a `--group-ground` rounded square (14px), the character at `--game-word` (30px, every lone kanji's size) in
 ink, its on readings (katakana) on one line and its kun readings (hiragana)
 on the next, 3px below, at 11px in the furigana tone, ・ between readings with its
 full-width bearings pulled in (hidden with furigana), then its first
@@ -583,7 +583,7 @@ reading, as Contacts lists phone numbers: a small grey *on’yomi* / *kun’yomi
 the 19px kana, okurigana lighter, its romaji grey beside it, and a tinted speaker
 trailing — the row plays on tap, the speaker is what says so), Writing (Strokes,
 Radical, with a grey line under the radical row when it's the kanji itself or
-only there for sorting, then the other N5 kanji with that part as the session
+only there for sorting, then the other kanji (N5, then N4) with that part as the session
 wrap-up's word tiles -- the kanji, its reading over it, over its first meaning, a tap opens its
 sheet), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
@@ -650,7 +650,7 @@ and Help.
   (`--tile`, set on `.table-section[data-category]`: Food & Kitchen `#8f9a72` sage, World
   `#bc8755` orange, Numbers `#7093be` blue, Time `#8487c0` indigo, Word Types and Small Words `#9a82bc`
   purple (one family: they were the Grammar section), Around Town `#5e9ea0` teal, People & Daily Life
-  `#d88a7a` coral, N5 Kanji `#b08f4c` amber). The tile key is
+  `#d88a7a` coral, N5 Kanji `#b08f4c` amber, N4 Kanji coral, so the two levels read apart). The tile key is
   `data-tile` on the `.table-section` (and the Customise row), resolved in
   `render.js` `tableTile()`: the reader's pick, else the category's, else — a
   table of my own — the hue of its icon's group (Food & drink green, Travel

@@ -441,7 +441,7 @@ window.RaumeStudy.customize = (function () {
     var seen = {}, names = [];
     tables().forEach(function (t) {
       var c = t.category;
-      if (c && c !== "N5 Kanji" && !seen[c]) { seen[c] = true; names.push(c); }
+      if (c && !/^N\d Kanji$/.test(c) && !seen[c]) { seen[c] = true; names.push(c); }
     });
     return names.sort(function (a, b) { return a.localeCompare(b); });
   }
