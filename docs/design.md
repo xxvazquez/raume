@@ -2110,8 +2110,8 @@ no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
 "Your 2nd fastest of 14" and a full-width sparkline of those runs in the
 section tint (higher is faster) that draws itself, this run's dot popping
-last; then the primary Play again and a plain
-Stats under it. Listening's end card has two quiet stat cells (this game's accuracy,
+last; then the primary Play again, the card's one action, and under the
+card a Stats › push row in its own list card, as on the setup screen. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
 the board, kept small and lead-aligned since the toolbar already shows the
 count or clock: *Paused* at 17px, one grey line ("3 right so far",
@@ -2402,7 +2402,8 @@ hairline baseline, better always up, the newest game a dot ringed in paper,
 and two quiet captions under it (the best value, which way is better) — no
 gridlines, no axis numbers; tap a point (there's no hover on a phone) and
 its date and value replace the best, as Health shows a selected bar. A
-finished game's card puts a plain Stats under Play again.
+finished game's card holds only Play again; Stats is a push row in its own
+card right under it.
 
 The sub-tabs are five segments (Dashboard / Kana / Puzzles / Games / Quiz) —
 as many as an iOS segmented control holds and still reads at a glance.

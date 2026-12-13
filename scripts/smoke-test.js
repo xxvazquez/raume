@@ -6697,10 +6697,10 @@ async function main() {
     document.getElementById("fcXwCheck").click();
     const after = runs.all().filter(r => r.mode === "crossword");
     const card = document.querySelector("#fcPanelCrosswords .fc-xw-done");
-    const cardOk = !!card && card.nextElementSibling.classList.contains("fc-xw-puzzle")
+    const cardOk = !!card && card.nextElementSibling.matches(".fc-done-more") && card.nextElementSibling.nextElementSibling.classList.contains("fc-xw-puzzle")
       && /^\d+:\d\d\.\d$/.test(card.querySelector(".fc-mt-done-time").textContent)
       && /^Solved · \d+ words · no hints$/.test(card.querySelector(".fc-mt-done-meta").textContent)
-      && card.querySelector(".fc-btn-primary").textContent === "New puzzle" && !!card.querySelector("#fcDoneStats")
+      && card.querySelector(".fc-btn-primary").textContent === "New puzzle" && !card.querySelector("#fcDoneStats") && !!card.nextElementSibling.querySelector(".set-push#fcDoneStats")
       && document.querySelector("#fcPanelCrosswords .fc-xw-current").hidden && document.getElementById("fcXwCheck").disabled
       && document.querySelectorAll("#fcPanelCrosswords .fc-xw-done").length === 1;
     fresh();
@@ -7135,7 +7135,7 @@ async function main() {
     const r0 = xw.state.puzzle.rounds[0];
     return last.setup === "flashcards|native|" + xw.state.puzzle.placements.length
       && last.missed.length === 2 && last.missed.includes(r0[0].id) && last.missed.includes(r0[1].id)
-      && !!document.querySelector("#fcPanelGames .fc-mt-done-actions #fcDoneStats");
+      && !!document.querySelector("#fcPanelGames .fc-mt-done + .fc-done-more #fcDoneStats");
   })());
   document.getElementById("fcXwReset").click();
   check("Restart plays the same words again from zero", mtClock() === "0:00.0" && !document.querySelector("#fcPanelGames .fc-mt-done")
@@ -7396,8 +7396,8 @@ async function main() {
   })());
   check("a right pick moves on by itself; the end card scores it and the list under it has the missed word with a speaker to hear it again", (() => {
     const done = document.querySelector("#fcPanelGames .fc-mt-done");
-    // The missed words sit under the result card, in their own list card.
-    const missed = done ? [...document.querySelectorAll("#fcPanelGames .fc-mt-done + .help-head + .fc-ls-missed li")] : [];
+    // The missed words sit under the result card and its Stats row, in their own list card.
+    const missed = done ? [...document.querySelectorAll("#fcPanelGames .fc-mt-done + .fc-done-more + .help-head + .fc-ls-missed li")] : [];
     if (!done || missed.length !== 1) return false;
     const n = lsQ().length;
     missed[0].querySelector(".fc-ls-say").click();

@@ -6210,6 +6210,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-game .fc-mt-done, .fc-xw-done { animation: fc-mt-rise var(--dur-feedback) var(--ease-decel) both; }
 /* A solved puzzle's card stands where the clue bar was, over the grid. */
 .fc-xw-done { margin: 0 0 16px; }
+/* Its Stats row keeps the puzzle as far below as the card did. */
+.fc-xw-done + .fc-done-more { margin-bottom: 16px; }
 /* A round's (or game's) pairs under its card: the missed-words list with
    a mark in front -- an apricot ✕ for a pair I missed, a teal ✓ otherwise. */
 .fc-mt-review { margin-bottom: 8px; }

@@ -1166,14 +1166,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function missedListHtml(title, rows) {
     return rows.length ? '<h3 class="help-head fc-wc-chain-head">' + esc(title) + '</h3><ul class="fc-ls-missed">' + rows.join("") + "</ul>" : "";
   }
-  // A finished game's buttons: Play again (New puzzle for a puzzle) with
-  // new words, and Stats.
+  // A finished game's one action: Play again (New puzzle for a puzzle) with
+  // new words. Stats is a push row in its own card right under the result,
+  // as on the setup screen -- never a second button beside the action.
   function doneActionsHtml(againId, label) {
-    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="' + againId + '">' + (label || "Play again") + "</button>" +
-      '<button type="button" class="fc-btn" id="fcDoneStats">Stats</button></div>';
+    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="' + againId + '">' + (label || "Play again") + "</button></div>";
   }
   function bindDoneActions(againId) {
-    document.getElementById(againId).addEventListener("click", function () { generate(); rerender(); });
+    var again = document.getElementById(againId);
+    again.addEventListener("click", function () { generate(); rerender(); });
+    again.closest(".fc-mt-done").insertAdjacentHTML("afterend", '<div class="help-card set-card fc-done-more">' +
+      '<button type="button" class="set-row set-push" id="fcDoneStats"><span>Stats</span>' + ROW_CHEVRON + "</button></div>");
     document.getElementById("fcDoneStats").addEventListener("click", openStats);
   }
   function openStats() {
