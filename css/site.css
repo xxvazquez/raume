@@ -7658,7 +7658,7 @@ the week's bars, and the last 30 days. */
 .fc-home-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fc-home-head > .fc-plain { flex: none; margin-left: auto; }
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
-.cv-table-btn.fc-home-tables { flex: 0 1 auto; width: auto; max-width: none; min-width: 0; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); }
+.cv-table-btn.fc-home-tables { flex: 0 1 auto; width: auto; max-width: none; min-width: 0; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); font-weight: 500; }
 .fc-home-tables .cv-table-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); font-weight: 400; text-align: right; }
 .fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
