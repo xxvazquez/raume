@@ -1505,7 +1505,7 @@ async function main() {
   const optionsBtn = document.getElementById("optionsBtn");
   const optionsSheet = document.getElementById("optionsSheet");
   const optionsDot = document.getElementById("optionsDot");
-  check("the sticky toolbar's bar holds only the search field and one shared capsule of Tables + Options", (() => {
+  check("the sticky toolbar's bar holds only the search field and the Tables and Options buttons", (() => {
     const bar = document.querySelector(".vocab-toolbar .vocab-bar");
     const kids = [...bar.children].map(c => c.className.split(" ")[0]);
     const cap = bar.querySelector(":scope > .bar-capsule");

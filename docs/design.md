@@ -731,8 +731,8 @@ and Help.
   the link's `data-tile`), with the entry count trailing the row as a secondary
   value and its category labels in the same 13px grey header voice.
   The search field is a 36px solid white rounded button with a 0.5px hairline and a
-  very soft lift (`--control-lift`), styled exactly like the Tables | Options
-  rounded rectangle beside it — never grey, never translucent glass (glass read grey
+  very soft lift (`--control-lift`), styled exactly like the Tables and Options
+  buttons beside it — never grey, never translucent glass (glass read grey
   over the grey ground). Every search shares it: the reference bar's, Notes'
   and a note's own. Segmented controls: UIKit's grey track (`--seg-track`)
   with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13px everywhere, under the 15px
@@ -823,8 +823,8 @@ and Help.
   reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
   arithmetic in em, so it holds at every table's size. Readings never touch.
 - **Filter is raume's one filter control** (`shared.filterButtonHtml`):
-  the word **Filter** in the reference bar's white capsule (`.bar-capsule`
-  + `.options-btn`, as **Tables | Options**), right after the search
+  the word **Filter**, its own white button (`.options-btn` in a
+  `.bar-capsule` row, as **Tables** and **Options**), right after the search
   field it narrows (`.find-bar`, sharing `.vocab-bar`'s rule), with
   Options' dot while anything is picked. Its label never changes; the
   grey line under the title says what shows. It opens a `.section-menu`
@@ -982,7 +982,11 @@ and Help.
     sentence. A screen's one action, primary or a Dashboard
     card's white one, adds `.fc-btn-block` (40px, body type, as wide as its
     word); only a toolbar steps it down to the toolbar's size. No selector
-    list sizes a button by hand.
+    list sizes a button by hand. One action, one button: actions side by
+    side are separate white buttons 8px apart, never one white shape holding
+    two -- that reads as a big button with two inside (Tables and Options
+    shipped that way). A row of bar words (`.bar-capsule`) only lays them
+    out; the white is on each button.
   - **Done** (`.done-btn`): every sheet's or bar's Done is the white button; a
     screen only places it. An Edit that turns into Done (Customise) swaps
     onto it while editing. The confirm sheet's own Done row
@@ -1039,9 +1043,12 @@ and Help.
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
     nav bar (**Options** centred, **Done** trailing in the tint) and scrim (same shape as the table index) that
     lifts the toolbar above the tab bar while open (`.options-open`). The sticky
-    bar is one row — the search field, then, 8px on at every width, one shared glass bar
-    (`.bar-capsule`, iOS 26's grouped bar buttons) holding **Tables** and
-    **Options**, no rule between them — the **Jump to a table** button (`.tindex-trigger`: the
+    bar is one row — the search field, then, 8px on at every width, **Tables** and
+    **Options** as two white buttons 8px apart (`.bar-capsule` lays them out),
+    each with the white button's hover and press, as Filter on a table's
+    screen — one shared white shape read as a big button holding two. Wider
+    than a phone the bar sits as high as a table screen's title row, so
+    opening a table never nudges the search. The **Jump to a table** button (`.tindex-trigger`: the
     word "Tables", never renamed as I scroll — an open table's title
     already pins under the bar; its menu lifts the bar the same way,
     `.tindex-open`, and wraps a long table name rather than truncating it), then
@@ -1809,7 +1816,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   charts (a tinted card faded into the grey). A header row: the table
   pop-up leading — Customise's `.cv-table-btn` (the table's tile or a list
   glyph, its name or "3 tables", ⌃⌄), white on `--control-lift` because it
-  sits on the ground (it shares `.bar-capsule`'s rule, as Tables | Options),
+  sits on the ground (it shares `.bar-capsule`'s rule, as Filter),
   opening the table sheet, multi-select (All tables, JLPT level, Recent,
   each category; a ✓ per row, Done) — and **Stats** trailing. With one
   table and nothing to choose between, the table's name stands there;

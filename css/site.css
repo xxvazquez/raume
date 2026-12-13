@@ -262,7 +262,7 @@
   --radius-icon: 4px;
 
   --nav-h: 39px;
-  --vocab-toolbar-h: 54px; /* .vocab-toolbar's height at every width */
+  --vocab-toolbar-h: 54px; /* .vocab-toolbar's height (48 wider than a phone) */
 
   /* The iPhone's text size (Settings › Display & Brightness › Text Size):
      js/theme-init.js sets --dt from it on iOS -- 1 at the default size,
@@ -708,8 +708,9 @@ body {
   font: 400 var(--fs-nav)/1.4 var(--font-ui);
   cursor: pointer;
 }
-@media (hover: hover) { .tindex-trigger:not(:disabled):hover { opacity: .7; } }
-.tindex-trigger:not(:disabled):active { opacity: .5; }
+/* Pressed and hovered as the white button (.fc-btn), since it is one. */
+@media (hover: hover) { .tindex-trigger:not(:disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--paper)); } }
+.tindex-trigger:not(:disabled):active { opacity: .6; }
 
 .tindex-menu {
   position: absolute;
@@ -880,6 +881,13 @@ body {
   background: var(--paper);
   border-bottom: 1px solid color-mix(in srgb, var(--section) 24%, var(--line-strong));
 }
+/* Wider than a phone a table's own screen puts its search in the 44px title
+   row, the 36px bar centred in it; the list's bar sits at the same height,
+   so opening a table from Tables doesn't nudge the search down and back. */
+@media (min-width: 641px) {
+  :root { --vocab-toolbar-h: 48px; }
+  .vocab-toolbar { padding-top: 4px; }
+}
 .search-box {
   display: flex;
   align-items: center;
@@ -1049,8 +1057,8 @@ body { --switch-on: var(--tint); }
   font: 400 var(--fs-nav)/1 var(--font-ui);
   cursor: pointer;
 }
-@media (hover: hover) { .options-btn:hover { opacity: .7; } }
-.options-btn:active { opacity: .5; }
+@media (hover: hover) { .options-btn:not(:disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--paper)); } }
+.options-btn:active { opacity: .6; }
 /* Something is off its default (a column hidden, answers covered, polite on):
    a small dot at the word's corner, so a covered table never looks broken. */
 .options-dot {
@@ -1297,18 +1305,18 @@ body.selftest-mode .selftest-hint { display: block; }
   background: var(--group-ground);
   border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
 }
-/* Tables and Options share one capsule beside the search field -- iOS 26
-   groups related bar buttons in a single pill -- styled exactly like the
-   search field (solid white, hairline edge, soft lift), no rule between
-   the two words -- a 1px line on a capsule-rounded button was clipped into
-   a bracket, and iOS 26's grouped bar buttons have none. */
-/* ...and the Dashboard's table pop-up, which sits on the same ground. */
-.bar-capsule, .cv-table-btn.fc-home-tables {
-  position: relative; flex: 0 0 auto; display: flex; align-items: center;
+/* A bar's word buttons (Tables, Options, Filter) beside a search. The row
+   only lays them out, 8px apart; each word is its own white button, styled
+   exactly like the search field (solid white, hairline edge, soft lift) --
+   never one white shape around two actions, which reads as one big button
+   holding two. The Dashboard's table pop-up sits on the same ground. */
+.bar-capsule { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.bar-capsule :is(.tindex-trigger, .options-btn), .cv-table-btn.fc-home-tables {
+  position: relative; display: flex; align-items: center;
   height: 36px; border-radius: var(--radius-button);
   background: var(--paper); box-shadow: var(--control-lift);
 }
-.bar-capsule .tindex-trigger, .bar-capsule .options-btn { height: 36px; border-radius: var(--radius-button); font-size: var(--fs-small); font-weight: 500; }
+.bar-capsule :is(.tindex-trigger, .options-btn) { display: inline-flex; font-size: var(--fs-small); font-weight: 500; }
 /* The header is one button that folds its group away, chevron at the
    trailing edge in line with the rows' own (down = open, right = folded).
    Its padding grows the hit area to 44px; the matching negative margin
@@ -1380,7 +1388,7 @@ main.app:focus { outline: none; }
    (page-hidden). */
 #vocabulary .table-section { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
 #vocabulary .table-section:not(.collapsed) { margin-bottom: 12px; border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
-#vocabulary .table-section .section-menu-btn,
+#vocabulary .table-section .section-menu-btn:not(.options-btn),
 #vocabulary .table-section .print-one:not(.print-menu-item) { border-color: transparent; background: none; }
 #vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-top-left-radius: var(--radius-list); border-top-right-radius: var(--radius-list); --card-top-r: var(--radius-list); }
 #vocabulary .table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(:has(+ .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty))) { border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
@@ -3383,8 +3391,8 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 }
 .section-menu { position: relative; flex: 0 0 auto; }
 /* Filter (shared.filterButtonHtml) opens a menu but is drawn as Options:
-   a word in the white capsule, never the glyph's circle or wash. */
-.section-menu-btn.options-btn, .section-menu-btn.options-btn[aria-expanded="true"] { width: auto; background: transparent; color: var(--tint); }
+   its own white button, never the glyph's circle or wash. */
+.section-menu-btn.options-btn, .section-menu-btn.options-btn[aria-expanded="true"] { width: auto; background: var(--paper); box-shadow: var(--control-lift); color: var(--tint); }
 /* A native context-menu proportion (~14px, matching the mobile table-index
    sheet's own radius below) instead of the small 5px controls use elsewhere
    -- this floats free of the page rather than sitting inline with them. */
