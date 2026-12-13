@@ -92,7 +92,8 @@ and fixed glyphs keep their size, as iOS's do.
 - **The logo** (`brand/`): the raume mark -- Fuji, the sun, a cloud and a
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
   lockup tops the desktop / iPad landscape sidebar and the iPad portrait
-  masthead (32px tall). Every printed page and Save as PDF worksheet is
+  masthead (36px tall, so its wordmark is as tall as the 15px section names
+  beside it). Every printed page and Save as PDF worksheet is
   headed by its print copy: the same shapes in pale greys (#bdbdbd to #e6e6e6)
   with the wordmark in paper's #1b1b1b, so it takes little ink and no colour.
   The vertical one (`.brand-lockup`, 96px) sits at the foot of
@@ -1882,7 +1883,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   sheet built from the confirm sheet's parts (glass group over a solid Done;
   a centred card on a wide window): the medal at 88px, its name 17px
   semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
-- **Highlights** — one tiled 44px row in a white card under a list header
+- **Highlights** — one tiled 44px row in a white card under a list header,
+  its sentence at a row's second-line size (13px), as the wrap-up's news line
   (8px above and below its line, so a line wrapped on a phone isn't cramped),
   only for real news (the last 7 days' reviews up 15%+ on the 7 before, ten
   or more in each; else a new best Match pace in them); never "fewer", never

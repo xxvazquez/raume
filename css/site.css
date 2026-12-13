@@ -280,7 +280,7 @@
   --fs-nav: var(--fs-body); /* a bar's words: Tables, Options, the nav */
   --fs-nav-sub: calc(13px * var(--dt));
   --fs-jp: calc(17px * var(--dt)); /* a Japanese word or line, in every row and note */
-  --fs-jp-lg: calc(19px * var(--dt)); /* a Japanese word set one step up: a word's own sheet, a counter */
+  --fs-jp-lg: calc(19px * var(--dt)); /* a Japanese word set one step up: a word's own panel or menu, a counter */
   --fs-romaji: var(--fs-caption);
   --fs-english: var(--fs-small); /* an English gloss under a Japanese line (a row's meaning is --fs-row) */
   --fs-small: calc(13px * var(--dt));
@@ -551,7 +551,9 @@ body {
    wordmark as one image, its letters the logo sheet's own ink (#282b35, near
    white in the dark copy), swapped in by the resolved theme. */
 .wordmark { display: inline-flex; line-height: 0; text-decoration: none; }
-.wordmark img { width: auto; height: 32px; }
+/* The wordmark as tall as the words beside it (15px), or the name reads
+   smaller than the section names next to it. */
+.wordmark img { width: auto; height: 36px; }
 .logo-dark, :root[data-theme="dark"] .logo-light { display: none; }
 :root[data-theme="dark"] .logo-dark { display: block; }
 /* iOS bar-button glyphs: no box, no outline -- a bare 20px icon in secondary
@@ -5337,7 +5339,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     position: fixed; top: 0; left: 0; right: 0; z-index: 46;
     height: var(--compact-h); padding: env(safe-area-inset-top, 0px) 64px 0;
     display: block; text-align: center; /* not flex: its text would never end in … */
-    font: 600 var(--fs-subhead)/44px var(--font-ui);
+    font: 600 var(--fs-card-heading)/44px var(--font-ui);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
     background: transparent; color: transparent;
@@ -5737,7 +5739,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 .wp-title { flex: 1; min-width: 0; }
 .wp-word {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
-  font: 400 22px/1.25 var(--font-jp); color: var(--ink);
+  font: 400 var(--fs-jp-lg)/1.25 var(--font-jp); color: var(--ink);
 }
 .wp-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
 .wp-romaji:not([hidden]) + .wp-type::before { content: " · "; }
@@ -7857,6 +7859,8 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 /* A line of news can run to two lines on a phone: room above and below it,
    as an iOS row gives wrapped text (one line still sits at 44px). */
 .fc-done-news-row { padding-block: 8px; }
+/* A line of news is a sentence, not a row's name: the row's second-line size. */
+.fc-done-news-row .set-label { font-size: var(--fs-row-sub); line-height: 1.35; }
 
 /* A word on one line of a short list (vocab-index wordLineHtml): Missed
    today and the Stats' Tricky words. The word, its meaning from a
@@ -8334,7 +8338,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 @media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why { margin-top: 8px; }
-.fc-gs-more { margin-top: var(--list-gap); }
+.fc-gs-more, .fc-done-more { margin-top: var(--list-gap); }
 .fc-gs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--list-gap) 0; }
 .fc-plain { flex: none; }
 /* A kept game (crosswords.js savedGame): Resume, New game beside it, and
