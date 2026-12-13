@@ -2,7 +2,8 @@
 // N5 and N4 kanji, a word or two it is read in -- one for its on’yomi, one
 // for its kun’yomi -- as a teacher asks a reading: in a word, never alone.
 // A kind is here only where a beginner meets it (春 is read はる here; シュン
-// waits for later words). Each word as raume writes words: jp, a segment a
+// waits for later words; 色 シキ too, since 景色 is read whole, けしき,
+// not 景 け + 色 しき). Each word as raume writes words: jp, a segment a
 // kanji with its reading (kana as text); t, the segment asked; k, the kind of
 // reading it is; r, the reading(s) that answer it; en, what the word means.
 // Words come from raume's own tables and the JLPT N5-N3 lists (Tanos /
@@ -108,7 +109,7 @@ window.RaumeStudy.data.kanjiReadings = {
   "小": [{"k":"on","jp":[{"kanji":"小","reading":"しょう"},{"kanji":"学","reading":"がっ"},{"kanji":"校","reading":"こう"}],"t":0,"r":["しょう"],"en":"primary school"},{"k":"kun","jp":[{"kanji":"小","reading":"ちい"},{"text":"さい"}],"t":0,"r":["ちい"],"en":"small"}],
   "長": [{"k":"on","jp":[{"kanji":"社","reading":"しゃ"},{"kanji":"長","reading":"ちょう"}],"t":1,"r":["ちょう"],"en":"company president"},{"k":"kun","jp":[{"kanji":"長","reading":"なが"},{"text":"い"}],"t":0,"r":["なが"],"en":"long"}],
   "高": [{"k":"on","jp":[{"kanji":"高","reading":"こう"},{"kanji":"校","reading":"こう"}],"t":0,"r":["こう"],"en":"high school"},{"k":"kun","jp":[{"kanji":"高","reading":"たか"},{"text":"い"}],"t":0,"r":["たか"],"en":"expensive"}],
-  "安": [{"k":"kun","jp":[{"kanji":"安","reading":"やす"},{"text":"い"}],"t":0,"r":["やす"],"en":"cheap"}],
+  "安": [{"k":"on","jp":[{"kanji":"安","reading":"あん"},{"kanji":"心","reading":"しん"}],"t":0,"r":["あん"],"en":"relief, peace of mind"},{"k":"kun","jp":[{"kanji":"安","reading":"やす"},{"text":"い"}],"t":0,"r":["やす"],"en":"cheap"}],
   "新": [{"k":"on","jp":[{"kanji":"新","reading":"しん"},{"kanji":"聞","reading":"ぶん"}],"t":0,"r":["しん"],"en":"newspaper"},{"k":"kun","jp":[{"kanji":"新","reading":"あたら"},{"text":"しい"}],"t":0,"r":["あたら"],"en":"new"}],
   "古": [{"k":"kun","jp":[{"kanji":"古","reading":"ふる"},{"text":"い"}],"t":0,"r":["ふる"],"en":"old"}],
   "白": [{"k":"kun","jp":[{"kanji":"白","reading":"しろ"},{"text":"い"}],"t":0,"r":["しろ"],"en":"white"}],
@@ -177,7 +178,7 @@ window.RaumeStudy.data.kanjiReadings = {
   "青": [{"k":"kun","jp":[{"kanji":"青","reading":"あお"},{"text":"い"}],"t":0,"r":["あお"],"en":"blue"}],
   "黒": [{"k":"on","jp":[{"kanji":"黒","reading":"こく"},{"kanji":"板","reading":"ばん"}],"t":0,"r":["こく"],"en":"blackboard"},{"k":"kun","jp":[{"kanji":"黒","reading":"くろ"},{"text":"い"}],"t":0,"r":["くろ"],"en":"black"}],
   "色": [{"k":"kun","jp":[{"kanji":"色","reading":"いろ"}],"t":0,"r":["いろ"],"en":"colour"}],
-  "明": [{"k":"on","jp":[{"kanji":"発","reading":"はつ"},{"kanji":"明","reading":"めい"}],"t":1,"r":["めい"],"en":"invention"},{"k":"kun","jp":[{"kanji":"明","reading":"あか"},{"text":"るい"}],"t":0,"r":["あか"],"en":"bright"}],
+  "明": [{"k":"on","jp":[{"kanji":"説","reading":"せつ"},{"kanji":"明","reading":"めい"}],"t":1,"r":["めい"],"en":"explanation"},{"k":"kun","jp":[{"kanji":"明","reading":"あか"},{"text":"るい"}],"t":0,"r":["あか"],"en":"bright"}],
   "強": [{"k":"on","jp":[{"kanji":"勉","reading":"べん"},{"kanji":"強","reading":"きょう"}],"t":1,"r":["きょう"],"en":"study"},{"k":"kun","jp":[{"kanji":"強","reading":"つよ"},{"text":"い"}],"t":0,"r":["つよ"],"en":"strong"}],
   "広": [{"k":"kun","jp":[{"kanji":"広","reading":"ひろ"},{"text":"い"}],"t":0,"r":["ひろ"],"en":"spacious"}],
   "近": [{"k":"on","jp":[{"kanji":"最","reading":"さい"},{"kanji":"近","reading":"きん"}],"t":1,"r":["きん"],"en":"recently"},{"k":"kun","jp":[{"kanji":"近","reading":"ちか"},{"text":"い"}],"t":0,"r":["ちか"],"en":"near"}],
@@ -228,7 +229,7 @@ window.RaumeStudy.data.kanjiReadings = {
   "運": [{"k":"on","jp":[{"kanji":"運","reading":"うん"},{"kanji":"動","reading":"どう"}],"t":0,"r":["うん"],"en":"exercise"},{"k":"kun","jp":[{"kanji":"運","reading":"はこ"},{"text":"ぶ"}],"t":0,"r":["はこ"],"en":"to carry"}],
   "転": [{"k":"on","jp":[{"kanji":"自","reading":"じ"},{"kanji":"転","reading":"てん"},{"kanji":"車","reading":"しゃ"}],"t":1,"r":["てん"],"en":"bicycle"},{"k":"kun","jp":[{"kanji":"転","reading":"ころ"},{"text":"ぶ"}],"t":0,"r":["ころ"],"en":"to fall over"}],
   "発": [{"k":"on","jp":[{"kanji":"発","reading":"はつ"},{"kanji":"音","reading":"おん"}],"t":0,"r":["はつ"],"en":"pronunciation"}],
-  "送": [{"k":"kun","jp":[{"kanji":"送","reading":"おく"},{"text":"る"}],"t":0,"r":["おく"],"en":"to send"}],
+  "送": [{"k":"on","jp":[{"kanji":"放","reading":"ほう"},{"kanji":"送","reading":"そう"}],"t":1,"r":["そう"],"en":"broadcast"},{"k":"kun","jp":[{"kanji":"送","reading":"おく"},{"text":"る"}],"t":0,"r":["おく"],"en":"to send"}],
   "起": [{"k":"kun","jp":[{"kanji":"起","reading":"お"},{"text":"きる"}],"t":0,"r":["お"],"en":"to wake up"}],
   "帰": [{"k":"on","jp":[{"kanji":"帰","reading":"き"},{"kanji":"国","reading":"こく"}],"t":0,"r":["き"],"en":"returning to my own country"},{"k":"kun","jp":[{"kanji":"帰","reading":"かえ"},{"text":"る"}],"t":0,"r":["かえ"],"en":"to return"}],
   "急": [{"k":"on","jp":[{"kanji":"急","reading":"きゅう"},{"kanji":"行","reading":"こう"}],"t":0,"r":["きゅう"],"en":"express (train)"},{"k":"kun","jp":[{"kanji":"急","reading":"いそ"},{"text":"ぐ"}],"t":0,"r":["いそ"],"en":"to hurry"}],
@@ -255,7 +256,7 @@ window.RaumeStudy.data.kanjiReadings = {
   "知": [{"k":"kun","jp":[{"kanji":"知","reading":"し"},{"text":"る"}],"t":0,"r":["し"],"en":"to know"}],
   "思": [{"k":"kun","jp":[{"kanji":"思","reading":"おも"},{"text":"い"},{"kanji":"出","reading":"で"}],"t":0,"r":["おも"],"en":"memory"}],
   "住": [{"k":"on","jp":[{"kanji":"住","reading":"じゅう"},{"kanji":"所","reading":"しょ"}],"t":0,"r":["じゅう"],"en":"address"},{"k":"kun","jp":[{"kanji":"住","reading":"す"},{"text":"む"}],"t":0,"r":["す"],"en":"to live"}],
-  "待": [{"k":"kun","jp":[{"kanji":"待","reading":"ま"},{"text":"つ"}],"t":0,"r":["ま"],"en":"to wait"}],
+  "待": [{"k":"on","jp":[{"kanji":"招","reading":"しょう"},{"kanji":"待","reading":"たい"}],"t":1,"r":["たい"],"en":"invitation"},{"k":"kun","jp":[{"kanji":"待","reading":"ま"},{"text":"つ"}],"t":0,"r":["ま"],"en":"to wait"}],
   "借": [{"k":"kun","jp":[{"kanji":"借","reading":"か"},{"text":"りる"}],"t":0,"r":["か"],"en":"to borrow"}],
   "貸": [{"k":"kun","jp":[{"kanji":"貸","reading":"か"},{"text":"す"}],"t":0,"r":["か"],"en":"to lend"}],
   "映": [{"k":"on","jp":[{"kanji":"映","reading":"えい"},{"kanji":"画","reading":"が"}],"t":0,"r":["えい"],"en":"film"}]
