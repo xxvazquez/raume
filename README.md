@@ -104,6 +104,9 @@ place.
 
 - **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
   the Sentences table's grammar points.
+- **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **English** and **Cover
+  answers**, the same switches as Options, so a sheet to write in prints from
+  there.
 - Every kanji carries its furigana. Words are spelled as a native writes them
   (怖い, 猫), in kana only where Japanese is (りんご).
 - Tap a word for its romaji, a katakana for that sound, a particle for how

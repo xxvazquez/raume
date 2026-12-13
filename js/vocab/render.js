@@ -1357,6 +1357,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // menu there too (the .print-menu-item copy, CSS-toggled by width) and the
     // standalone icon is hidden.
     var menuItems = [];
+    // A Vocabulary table's own screen has no Options (the reference bar steps
+    // out there), so its ⋯ leads with Options' Show switches and Cover
+    // answers -- a blank-answer sheet to print is set up without going back.
+    // Each tick drives the Options switch it names (interactions.js), so the
+    // two never disagree.
+    if (controls.addTable && o.section === 'vocabulary') {
+      [['japanese', 'Japanese'], ['furigana', 'Furigana'], ['romaji', 'Romaji'], ['english', 'English'], ['cover', 'Cover answers']].forEach(function (v) {
+        menuItems.push('<button type="button" class="notes-check-item tview-item" role="menuitemcheckbox" aria-checked="false" data-tview="' + v[0] + '">' +
+          '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + v[1] + '</span></button>');
+      });
+    }
     // Choose icon lives in the menu, not as its own always-visible button on
     // the header, so normal browsing stays clean -- only a table I can
     // actually customise (controls.addTable, i.e. a real table, never a

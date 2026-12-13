@@ -1273,6 +1273,31 @@ async function main() {
   // reusing the same .section-icon slot markup either way.
   check("every table header shows a decorative icon slot", [...document.querySelectorAll("#vocabulary .table-section")].every(s => !!s.querySelector(".section-head > .section-icon")));
   check("every table's menu offers a Choose icon item wired to the picker hook", [...document.querySelectorAll("#vocabulary .table-section")].every(s => !!s.querySelector(".section-menu-list .section-icon-btn[data-icon-for]")));
+  // A Vocabulary table's screen has no Options, so its ⋯ leads with the
+  // Show switches and Cover answers, each driving the Options switch.
+  (() => {
+    const sec = document.querySelector('#vocabulary .table-section[data-section="vocabulary"]');
+    const items = [...sec.querySelectorAll(".section-menu-list .tview-item")];
+    const list = items[0].parentElement;
+    check("a Vocabulary table's ⋯ leads with Japanese, Furigana, Romaji, English and Cover answers",
+      items.map(i => i.dataset.tview).join() === "japanese,furigana,romaji,english,cover" && list.firstElementChild === items[0]);
+    check("a Kanji table's ⋯ has no such ticks (Options is on its page)", !document.querySelector('#vocabulary .table-section[data-section="kanji"] .tview-item'));
+    list.parentElement.querySelector(".section-menu-btn").click();
+    const jp = items[0], cover = items[4];
+    check("opening it ticks what's showing", jp.getAttribute("aria-checked") === "true" && cover.getAttribute("aria-checked") === "false");
+    jp.click();
+    check("Japanese hides the column, unticks itself and flips Options' switch, the menu staying open",
+      document.body.classList.contains("hide-japanese") && jp.getAttribute("aria-checked") === "false"
+      && !document.querySelector('.opt-switch input[data-col="japanese"]').checked && !list.hidden);
+    items[3].click();
+    check("English can't then hide the last column", !document.body.classList.contains("hide-english") && items[3].getAttribute("aria-checked") === "true");
+    jp.click(); cover.click();
+    check("Japanese comes back, and Cover answers covers the English", !document.body.classList.contains("hide-japanese")
+      && document.body.classList.contains("selftest-mode") && cover.getAttribute("aria-checked") === "true" && document.getElementById("selftestToggle").checked);
+    cover.click();
+    document.body.click();
+    check("Cover answers turns off again and the menu closes", !document.body.classList.contains("selftest-mode") && list.hidden);
+  })();
   check("every shipped table starts with a default icon from the library, drawn in the header", (() => {
     const tables = window.RaumeStudy.data.vocabularyTables;
     const V = window.RaumeStudy.vocab;

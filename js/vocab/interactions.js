@@ -170,6 +170,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const section = list.closest('.table-section');
     if (section) section.classList.remove('menu-open');
   }
+  // A table screen's ⋯ Show / Cover answers ticks (render.js) mirror the
+  // Options switches; read fresh each time the menu opens.
+  function tableViewSwitch(key) {
+    return key === 'cover' ? document.getElementById('selftestToggle')
+      : key === 'romaji' ? document.getElementById('romajiToggle')
+      : document.querySelector('.opt-switch input[data-col="' + key + '"]');
+  }
+  function syncTableViewItems(list) {
+    list.querySelectorAll('.tview-item').forEach(function (item) {
+      const sw = tableViewSwitch(item.dataset.tview);
+      item.setAttribute('aria-checked', String(!!(sw && sw.checked)));
+    });
+  }
   // The "jump to a table" dropdown.
   function closeTableIndexMenu() {
     const menu = document.getElementById('tindexMenu');
@@ -2814,6 +2827,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         el.setAttribute('aria-expanded', String(willOpen));
         const section = el.closest('.table-section');
         if (section) section.classList.toggle('menu-open', willOpen);
+        if (willOpen) syncTableViewItems(list);
+        return;
+      }
+      if ((el = t.closest('.tview-item'))) {
+        // A table screen's ⋯ tick flips the Options switch it names; the
+        // menu stays open so several can be set in one go.
+        event.stopPropagation();
+        const sw = tableViewSwitch(el.dataset.tview);
+        // A change event, not click(): a click would bubble here from the
+        // Options sheet and close this menu.
+        if (sw) { sw.checked = !sw.checked; sw.dispatchEvent(new Event('change', { bubbles: true })); }
+        syncTableViewItems(el.parentElement);
         return;
       }
       if ((el = t.closest('.section-toggle'))) {
