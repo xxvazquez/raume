@@ -8128,9 +8128,9 @@ async function main() {
       check("the Quiz setup has Stats beside Start, the games' white button", !!stats && stats.classList.contains("done-btn") && stats.previousElementSibling.id === "fcQuizStart");
       stats.click();
       const panel = document.getElementById("fcPanelStats"), heads = [...panel.querySelectorAll(".help-head")].map(h => h.textContent).join("|");
-      check("Quiz stats: right, answered and rounds, then Overview, By card type, the rounds' trend, Best rounds, Tricky words and Reset",
+      check("Quiz stats: accuracy, rounds and days streak, then Overview, By card type, the rounds' trend, Best rounds, Tricky words and Reset",
         document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Quiz stats" && !panel.querySelector("#fcStMode")
-        && [...panel.querySelectorAll(".fc-st-fig-lbl")].map(l => l.textContent).join() === "right,answered,rounds"
+        && [...panel.querySelectorAll(".fc-st-fig-lbl")].map(l => l.textContent).join().replace(/,days? /, ",days ") === "accuracy,rounds,days streak" && /Questions answered/.test(panel.textContent) && /Longest streak/.test(panel.textContent)
         && /^Overview\|By card type\|Last 2 rounds\|Best rounds\|Tricky words$/.test(heads) && panel.querySelectorAll(".fc-quiz-row").length > 0
         && /Reset Quiz stats/.test(panel.textContent) && panel.querySelectorAll("[style]").length === 0, heads);
       document.getElementById("fcStReset").click();

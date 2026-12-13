@@ -2400,7 +2400,8 @@ primary button, centred 16px under the verdict) in place of the ratings, and
 under the card its own list, Earlier answers: a row per card type, the
 wrap-up's segmented bar (last ten tries) and "3 of 4" in grey. **Stats**
 beside Start opens Quiz stats, the games' Stats screen with no style to
-pick: right · answered · rounds, Overview, By card type (the same rows as
+pick: accuracy · rounds · days streak as the games', Overview (questions
+answered, time, words asked, longest streak), By card type (the same rows as
 Earlier answers, % right), the rounds' trend, Best rounds, Tricky words with
 Quiz these, Reset. A white button in one row with the primary takes its
 height, type and inset (`--word-h` / `--word-fs` / `--word-pad`): the two

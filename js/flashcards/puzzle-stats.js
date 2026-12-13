@@ -129,16 +129,16 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     var lead = scored(mode) ? [pct(st.right / (st.words || 1)), "accuracy"]
       : [st.best.toFixed(1) + "s", mode === "match" ? "best per pair" : "best per word"];
     function cell(v, l) { return '<div class="fc-st-fig"><span class="fc-st-fig-val">' + esc(v) + '</span><span class="fc-st-fig-lbl">' + esc(l) + "</span></div>"; }
-    // Quiz: how much was right, of how many questions, over how many rounds.
-    if (isQuiz()) return '<div class="help-card fc-st-hero">' + cell(pct(st.right / (st.words || 1)), "right") +
-      cell(String(st.words), "answered") + cell(String(st.played), unit(st.played)) + "</div>";
+    // Quiz: first tries right, rounds, the day streak -- the games' shape.
+    if (isQuiz()) lead = [pct(st.right / (st.words || 1)), "accuracy"];
     return '<div class="help-card fc-st-hero">' + cell(lead[0], lead[1]) +
-      cell(String(st.played), runs().isGameMode(mode) ? "played" : "solved") +
+      cell(String(st.played), isQuiz() ? unit(st.played) : runs().isGameMode(mode) ? "played" : "solved") +
       cell(String(st.streak.current), st.streak.current === 1 ? "day streak" : "days streak") + "</div>";
   }
   function overviewHtml(st) {
     if (isQuiz()) {
-      return group("Overview", row("Time spent", duration(st.totalMs)) + row("Words asked", String(S.quiz.wordsAsked()))) +
+      return group("Overview", row("Questions answered", String(st.words)) + row("Time spent", duration(st.totalMs)) +
+        row("Words asked", String(S.quiz.wordsAsked())) + row("Longest streak", days(st.streak.longest))) +
         group("By card type", S.quiz.statsByType());
     }
     var mode = st.mode, rows = row("Time played", duration(st.totalMs)) +
