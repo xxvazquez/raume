@@ -29,6 +29,18 @@ const unknown = args.filter(a => a !== "--serial" && !AREAS.includes(a));
 if (unknown.length) { console.error("Unknown area: " + unknown.join(", ") + " (areas: " + AREAS.join(", ") + ")"); process.exit(2); }
 function want(area) { return !picked.length || picked.includes(area); }
 
+// Practice's day runs 4am to 4am, but the checks seed their reviews, dues
+// and awards by calendar day, so a run between 11pm and 4am saw the two
+// disagree and failed. Near midnight the whole run (and the areas it
+// spawns, which inherit it) takes a zone where it's midday instead.
+{
+  const h = new Date().getHours();
+  if (h >= 23 || h < 4) {
+    const off = 12 - new Date().getUTCHours(); // -11..12, a whole-hour Etc zone
+    process.env.TZ = "Etc/GMT" + (off >= 0 ? "-" + off : "+" + -off);
+  }
+}
+
 // No area named: run each in its own process at once, print each one's
 // output whole (in order), and fail if any failed.
 if (!picked.length && !args.includes("--serial")) {
