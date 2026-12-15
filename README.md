@@ -9,12 +9,13 @@ cooking or studying, and for printing clean A4 study sheets.
 |               |                                                                  |
 | ------------- | ---------------------------------------------------------------- |
 | **Reference** | Vocabulary and Kanji tables: furigana, search, audio, print      |
-| **Practice**  | FSRS-6 flashcards, a kana drill, puzzles and games               |
+| **Practice**  | FSRS-6 flashcards, a kana drill, puzzles, games and a quiz       |
 | **Notes**     | My own class notes, private to my account, my Journal and links  |
 | **Storage**   | Guest (this browser only) or a Supabase account that syncs       |
 | **Stack**     | Plain HTML, CSS and `<script>` tags: no framework, no build step |
 
-Help, inside the app, covers the same features tap by tap.
+**[raume in pictures](docs/guide/README.md)** shows each part with screenshots and
+flowcharts. Help, inside the app, covers the same features tap by tap.
 
 ## Contents
 
@@ -138,7 +139,6 @@ The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
 
 - Options › **JLPT level** keeps to one level; a theme's **Study** studies its
   kanji, and the Dashboard's tables pop-up can keep a day to one level.
-
 - Tap a tile for its sheet: readings with audio, stroke count, radical, an
   example and more words with it. **‹ ›** or a swipe steps through the table.
 - The sheet draws the stroke order; **Write it** is a pad to practise on. A
@@ -318,7 +318,8 @@ to seven cards, named for what I see and what I answer:
 - A day runs from 4am to 4am, so a session past midnight still counts as that
   evening's: for held words, new cards, what's due and the streak.
 - **Study** and **Missed today** follow the same rules for just those words,
-  past the day's new-card limit. With nothing due, they give a practice round.
+  past the day's new-card limit. With nothing due, they still give a round,
+  scheduled as an early review.
 - A word in two tables has one schedule, and a session asks it once.
 - **Fit to my reviews** sets a new word's first gaps from my own reviews, once
   150 cards have been reviewed again on a later day.
@@ -399,7 +400,7 @@ Today's work, counted in words rather than cards.
 | **Tables**        | Which tables and JLPT levels the Dashboard follows              |
 | **Today's words** | The day's words practised, with **Start**, then **Continue**    |
 | **Rings**         | One per table (or per class lesson), with its words due today   |
-| **Streak**        | Days in a row with a review, kana, or a finished puzzle or game |
+| **Streak**        | Days with a review, kana, or a finished puzzle, game or quiz    |
 | **Missed today**  | The words I missed today; tap one to practise it                |
 
 **Stats**, in its header, opens everything that isn't today's work:
@@ -627,6 +628,7 @@ Pushing `main` deploys to GitHub Pages once the quick checks pass
 
 | Doc                                                | Covers                                          |
 | -------------------------------------------------- | ----------------------------------------------- |
+| [`docs/guide/`](docs/guide/README.md)              | raume in pictures: each part, and what it does  |
 | [`docs/architecture.md`](docs/architecture.md)     | Constraints, files, storage, offline, deploying |
 | [`docs/design.md`](docs/design.md)                 | Type, palette, controls, dark mode              |
 | [`docs/supabase-setup.md`](docs/supabase-setup.md) | Setting up the optional account backend         |
