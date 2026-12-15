@@ -5989,6 +5989,40 @@ async function main() {
       return m.mastered.a === "2026-01-01" && m.mastered.b === "2026-05-05" && m.awards.x === "2026-03-01" && !("bad" in m.awards)
         && !!kept && kept.journey.awards["reviews-100"] === today;
     })());
+    check("Stats' six keep a next award in sight: three earned at most while three are still to go",
+      medals.filter(m => m.querySelector(".fc-medal-locked")).length >= 3);
+    {
+      // One word in two tables is one word towards an award; hard words,
+      // whole rounds and puzzles without a hint count from what's logged.
+      const tables = window.RaumeStudy.data.vocabularyTables, src2 = tables.find(t => t.rows.some(r => r.id === vocabIds[0]));
+      tables.push({ id: "smoke-twin", title: "Smoke", rows: [Object.assign({}, src2.rows.find(r => r.id === vocabIds[0]), { id: "smoke-twin-1" })] });
+      F.vocabIndex.resetIndex();
+      c.cards.twin = Object.assign({}, c.cards.jr0, { id: "twin", vocabId: "smoke-twin-1" });
+      const stable = n => { for (let i = 0; i < 26; i++) c.cards["jr" + i].stability = n; c.cards.twin.stability = n; };
+      stable(30);
+      for (let i = 0; i < 12; i++) c.cards["jr" + i].lapses = i < 10 ? 2 : 1;
+      const PR = F.puzzleRuns;
+      PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 1 });
+      PR.record({ mode: "quiz", n: 20, ms: 60000, right: 19 });
+      PR.record({ mode: "sentences", n: 10, ms: 60000, right: 10, ended: true });
+      F.setActiveTab("awards"); F.render();
+      const cap = id => { const el = document.querySelector('#fcPanelAwards [data-award="' + id + '"] .fc-award-cap'); return el ? el.textContent : "earned"; };
+      check("a word in two tables counts once towards an award; ten hard words mastered earn theirs (" + cap("words-100") + ", " + cap("tamed-50") + ")",
+        cap("words-100") === "26/100" && !!c.journey.mastered["smoke-twin-1"] && !!c.journey.awards["tamed-10"] && cap("tamed-50") === "10/50");
+      const hadQuiz = c.journey.awards["quiz-perfect"], hadSentences = c.journey.awards["games-sentences"];
+      PR.record({ mode: "quiz", n: 20, ms: 60000, right: 20 });
+      PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 0 });
+      F.render();
+      check("Full marks takes a whole Quiz with nothing wrong, No hints a puzzle without one; a game ended early earns neither",
+        !hadQuiz && !hadSentences && !!c.journey.awards["quiz-perfect"] && !!c.journey.awards["unaided-1"] && !c.journey.awards["games-sentences"]);
+      check("no lesson awards without a class table in study", !document.querySelector('#fcPanelAwards [data-award="lessons-1"]'));
+      stable(2);
+      tables.pop();
+      F.vocabIndex.resetIndex();
+      delete c.cards.twin;
+      delete c.journey.mastered["smoke-twin-1"];
+      F.setActiveTab("overview"); F.render();
+    }
     c.journey.awards["games-1"] = "2026-01-03"; // a retired award, earned before it retired
     document.getElementById("fcAwardsAll").click();
     const awardsPanel = document.getElementById("fcPanelAwards");

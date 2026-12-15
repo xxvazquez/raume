@@ -703,13 +703,16 @@ clear any of it under storage pressure.
 awards: { awardId: day } }` — every word ever mastered (every studyable card's
 stability ≥ 21 days) and every award earned, with the local day it happened.
 `dashboard.js` `noteJourney()` adds to it on each Dashboard / Awards render and
-session wrap-up; the level is `floor(mastered / 25) + 1`, so a word forgotten
-later never drops one, and an award noted once is never re-celebrated. Award
+session wrap-up, so a word forgotten later never takes a word award back, and
+an award noted once is never re-celebrated. Award
 values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
 `puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back;
 tables known from the table rings' `vocab.tableProgress`; recall held from Stats'
 day totals (`dayTotals`), 90%+ of 100+ reviews of review cards over 30 days; kanji
-written from the N5 kanji in words whose `en-wk` card is learnt). A retired id
+written from the N5 kanji in words whose `en-wk` card is learnt; days from the
+last 30 of `practisedDays`; hard words from mastered words with a card at 2+
+lapses; lessons from class-table rows by `lessons`; N5 words from `jlptCounts`).
+Words count once by `wordKey` (`wordTotal`), however many tables hold them. A retired id
 (`RETIRED_AWARDS`) is never added again but stays in the journey and on the
 Awards screen once earned.
 Guest mode: part of the cache, so a backup carries it. Signed in: one `stat_records` row

@@ -1887,9 +1887,10 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   locked, a 40px track-grey face with a `--faint` glyph inside a thin 2.5px
   ring of its progress in the hue (an SVG `pathLength` attribute). The name
   under it at 11px, two lines at most; a locked one's progress ("38/50", or
-  "Not yet") under that. Six on the Dashboard — newest earned first, then
-  the nearest to go — three a row on a phone, six on a wide window; **Show
-  all** (the white button) pushes the Awards screen ("‹ Practice"): "7 of 27
+  "Not yet") under that. Six on Stats — the three newest earned,
+  then the three nearest to go, so a next one is always in sight — three a
+  row on a phone, six on a wide window; **Show
+  all** (the white button) pushes the Awards screen ("‹ Practice"): "10 of 57
   earned", then a list header and one white card per kind. A retired award
   (First game, First puzzle) is gone unless earned; earned, it keeps its
   filled medal with "Retired" where a locked one's progress goes, stays off
