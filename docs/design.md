@@ -2114,7 +2114,8 @@ lets go after .45s.
 Reduced motion keeps only the colours. The break and end cards rise in as a
 continuation of the board, and under each sits that round's (or game's)
 pairs as the missed-words card: the ones I missed first, a clay ✕ before
-them, a teal ✓ before the rest, the word (furigana, romaji under it) left
+them, a teal ✓ before the rest, the word (furigana; its romaji hidden until a
+tap, the word centred in the row until then, the row's height fixed) left
 and its meaning right. The end card (the header gone; the card has the
 time) plays once, in order: the time large (46px, semibold, tabular)
 counting up over ~700ms; a "★ New best" rounded rectangle in the section wash popping
