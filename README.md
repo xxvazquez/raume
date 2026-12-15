@@ -408,7 +408,8 @@ Today's work, counted in words rather than cards.
 - **Progress**: kana practised, kanji known, words mastered, retention (FSRS's
   forecast) and recall (what I really remembered in the last 30 days).
 - **Awards** for real learning: streaks, words, tables and lessons known, kana,
-  kanji, puzzles, games, Quiz. One I've earned never disappears.
+  kanji, puzzles, games, Quiz. A new one shows as a review, game or puzzle
+  ends, and never disappears.
 - **Words**: Learned, Mastered and Still to learn, the days practised and the
   last 30 days.
 - **Details**: card progress, reviews, what's due, then Kana, Puzzles, Games,

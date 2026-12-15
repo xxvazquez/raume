@@ -715,6 +715,9 @@ lapses; lessons from class-table rows by `lessons`; N5 words from `jlptCounts`).
 Words count once by `wordKey` (`wordTotal`), however many tables hold them. A retired id
 (`RETIRED_AWARDS`) is never added again but stays in the journey and on the
 Awards screen once earned.
+A finished game or puzzle shows what it earned: `crosswords.js` `recordRun()` logs
+through `dashboard.awardsEarnedBy()`, which runs `noteJourney()` just before and
+just after, and `doneActionsHtml()` draws the difference once.
 Guest mode: part of the cache, so a backup carries it. Signed in: one `stat_records` row
 per mastered word and per award — `fetchAllFromServer()` unions both sides
 (`store.mergeJourney`, the earlier day winning) and pushes back what the

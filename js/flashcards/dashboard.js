@@ -948,6 +948,25 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
     return { journey: j, vals: vals };
   }
+  // The awards a finished game or puzzle earned: `log` notes it, with the
+  // journey brought up to date just before, so an award due already is
+  // never put down to it.
+  function awardsEarnedBy(log) {
+    if (!store.hasActiveSession()) { log(); return []; }
+    var now = new Date(), before = Object.assign({}, noteJourney(now, sched.computeStats(now)).journey.awards);
+    log();
+    var after = noteJourney(now, sched.computeStats(now)).journey.awards;
+    return AWARDS.filter(function (a) { return after[a.id] && !before[a.id]; });
+  }
+  // Them on the finish card: each medal with its name and what it's for.
+  function newAwardsHtml(list) {
+    if (!list.length) return "";
+    return '<div class="fc-new-awards"><p class="fc-mt-done-meta">' + (list.length === 1 ? "New award" : "New awards") + "</p><ul>" +
+      list.map(function (a) {
+        return "<li>" + medalHtml(a, {}, true, false) + '<span class="fc-new-award-text"><span class="fc-new-award-name">' + esc(a.name) +
+          '</span><span class="fc-new-award-what">' + esc(a.what) + "</span></span></li>";
+      }).join("") + "</ul></div>";
+  }
   function glyphHtml(g, size) {
     var paths = AWARD_GLYPHS[g] || (g && g.charAt(0) === "<" ? g : null);
     return paths
@@ -2515,6 +2534,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
+    awardsEarnedBy: awardsEarnedBy, newAwardsHtml: newAwardsHtml,
     vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel
   };
 })();

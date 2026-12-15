@@ -8288,6 +8288,44 @@ async function main() {
     }
   }
 
+  {
+    // Awards on the finish card: only what this very puzzle earned, each once.
+    const F = window.RaumeStudy.flashcards, PR = F.puzzleRuns, c = F.store.getCache(), set = c.settings;
+    const saved = { journey: c.journey, c: set.current_streak, l: set.longest_streak, d: set.last_study_date };
+    const solved = () => PR.all().filter(r => !r.reset && !r.ended && r.mode !== "quiz" && !PR.isGameMode(r.mode)).length;
+    const goal = solved() < 10 ? 10 : solved() < 50 ? 50 : 100;
+    PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 0 });
+    while (solved() < goal - 1) PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 1 });
+    c.journey = F.store.cleanJourney(null);
+    const y = F.store.studyDate(new Date()); y.setHours(12, 0, 0, 0); y.setDate(y.getDate() - 1);
+    set.current_streak = 2; set.longest_streak = 2;
+    set.last_study_date = [y.getFullYear(), String(y.getMonth() + 1).padStart(2, "0"), String(y.getDate()).padStart(2, "0")].join("-");
+    F.setActiveTab("crosswords");
+    F.render();
+    xw.state.mode = "wordsearch";
+    const play = () => {
+      xw.state.started = true;
+      xw.generate();
+      F.render();
+      xw.state.puzzle.placements.forEach(pl => {
+        const first = wsCell(pl.row, pl.col);
+        first.focus(); wsKey(first, "Enter");
+        wsKey(wsCell(pl.row + pl.dr * (pl.length - 1), pl.col + pl.dc * (pl.length - 1)), "Enter");
+      });
+      return document.querySelector("#fcPanelCrosswords .fc-xw-done");
+    };
+    const names = card => [...card.querySelectorAll(".fc-new-award-name")].map(n => n.textContent);
+    const one = play(), got = names(one);
+    check("a solved puzzle's card shows every award it earned, medal, name and what it's for; one due before it is noted, not put down to it (" + got.join(", ") + ")",
+      got.join() === ["3-day streak", goal + " puzzles"].join() && one.querySelector(".fc-new-awards .fc-mt-done-meta").textContent === "New awards"
+      && one.querySelectorAll(".fc-new-awards .fc-medal:not(.fc-medal-locked)").length === 2
+      && one.querySelectorAll(".fc-new-award-what")[0].textContent === "Study three days in a row."
+      && !!one.querySelector(".fc-new-awards + .fc-mt-done-actions") && !!c.journey.awards["unaided-1"]);
+    const two = play();
+    check("the next puzzle doesn't show them again", !!two && two !== one && !two.querySelector(".fc-new-awards") && !!two.querySelector("#fcXwAgain"));
+    c.journey = saved.journey; set.current_streak = saved.c; set.longest_streak = saved.l; set.last_study_date = saved.d;
+  }
+
   // Undo the cards added above -- this section's only job was guaranteeing
   // a pool for the UI checks, not permanently growing the deck.
   Object.keys(xwCache.cards).forEach(function (id) { if (xwCardsBefore.indexOf(id) === -1) delete xwCache.cards[id]; });

@@ -2126,7 +2126,10 @@ no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
 "Your 2nd fastest of 14" and a full-width sparkline of those runs in the
 section tint (higher is faster) that draws itself, this run's dot popping
-last; then the primary Play again, the card's one action, and under the
+last; then any award the game just earned (`.fc-new-awards`, on every game's
+and puzzle's card: "New award", then the 44px medal beside its name at a row's
+size, semibold, and what it's for in grey; no motion of its own); then the
+primary Play again, the card's one action, and under the
 card a Stats › push row in its own list card, as on the setup screen. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
 the board, kept small and lead-aligned since the toolbar already shows the

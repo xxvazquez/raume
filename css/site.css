@@ -7877,6 +7877,16 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 .fc-medal-what { margin: 6px 0 0; color: var(--ink); font-size: var(--fs-small); line-height: 1.4; }
 .fc-medal-when { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
+/* New awards on a game's or puzzle's finish card: each medal beside its
+   name and what it's for, over the card's action. */
+.fc-new-awards { max-width: 100%; margin: 8px 0 12px; }
+.fc-mt-done .fc-new-awards .fc-mt-done-meta { margin: 0 0 8px; text-align: center; }
+.fc-new-awards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fc-new-awards li { display: flex; align-items: center; gap: 10px; }
+.fc-new-award-text { min-width: 0; max-width: 300px; display: flex; flex-direction: column; gap: 2px; }
+.fc-new-award-name { color: var(--ink); font-size: var(--fs-row); font-weight: 600; line-height: 1.3; }
+.fc-new-award-what { color: var(--muted); font-size: var(--fs-row-sub); line-height: 1.35; }
+
 /* Highlights: one tiled row, only for real news. */
 .fc-dash-highlight { margin-bottom: var(--card-gap); }
 .fc-dash-highlight .set-row { cursor: default; }
