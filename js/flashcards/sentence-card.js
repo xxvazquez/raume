@@ -21,11 +21,7 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
   }
   function segText(s) { return s.kanji || s.text || s.p || ""; }
   function segReading(segs) { return segs.map(function (s) { return s.reading || s.text || s.p || s.kanji || ""; }).join(""); }
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
+  var shuffle = window.RaumeStudy.shared.shuffle;
 
   // A tile's own segments: the row's jp cut where its tiles are (no kanji
   // run ever straddles a cut), so each piece keeps its reading and particle.

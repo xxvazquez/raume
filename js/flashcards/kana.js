@@ -217,7 +217,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     var kr = window.RaumeStudy.kanaRomaji;
     var k = kr.toKana(kr.foldWidth(String(typed || "")).trim().toLowerCase(), true);
     if (!k || !Array.prototype.every.call(k, kr.isKana)) return "";
-    if (item.script === "katakana") k = k.replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+    if (item.script === "katakana") k = window.RaumeStudy.shared.toKatakana(k);
     return k === item.kana ? "" : k;
   }
 

@@ -309,7 +309,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var days = Math.round((today - then) / 86400000);
     return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + " days ago";
   }
-  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  var plural = window.RaumeStudy.shared.plural;
   function fileSize(bytes) {
     return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / (1024 * 1024)).toFixed(1) + " MB";
   }

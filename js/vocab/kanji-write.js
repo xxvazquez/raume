@@ -284,6 +284,8 @@ window.RaumeStudy.kanjiWrite = (function () {
 
   return {
     parsePath: parsePath, judge: judge,
+    // The pad itself, shared with the writing cards (write-card.js).
+    reducedMotion: reducedMotion, soClass: soClass, toGrid: toGrid, polyD: polyD,
     open: start, submit: submit, isOpen: isOpen, close: close
   };
 })();

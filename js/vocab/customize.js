@@ -128,7 +128,7 @@ window.RaumeStudy.customize = (function () {
     return '<span class="tpick-tile"' + (tile ? ' data-tile="' + esc(tile) + '"' : "") + ' aria-hidden="true">' +
       (hasIcon ? iconSlot(t.id) : LIST_GLYPH) + "</span>";
   }
-  function countLabel(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  var countLabel = shared.plural;
 
   // The reverse of parseFurigana -- segments back to the single-line
   // "japanese(furigana),romaji,english" form Add a word / Import use, so

@@ -867,7 +867,8 @@ js/
   theme-init.js         sets the theme and palette in <head>, before first paint
   config.js             Supabase URL + anon key
   shared.js             cross-feature helpers (HTML escape, dates and numbers in the device's English or British
-                        English, pasted kana composed for matching, pronunciation playback, the iOS confirm sheet)
+                        English, kana scripts and pasted kana, ids, shuffle, plurals,
+                        pronunciation playback, the iOS confirm sheet)
   sw-register.js        service-worker registration + persistent-storage request
   vocab/                the reference page
     kana-romaji.js       kana → romaji converter (the reading layer), and

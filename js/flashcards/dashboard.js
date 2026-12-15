@@ -419,7 +419,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   function dayAt(now, offset) { var d = store.studyDate(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
   function weekStartDate(now) { var d = dayAt(now, 0); d.setDate(d.getDate() - ((d.getDay() - weekStart() + 7) % 7)); return d; }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+  var plural = window.RaumeStudy.shared.plural;
 
   // What the pop-up and Stats' Words header call the chosen tables.
   function scopeNames(scope) {

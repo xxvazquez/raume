@@ -2150,7 +2150,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const info = cellsOf(row);
       if (hit.jpHit) highlightCell(info.jpCell, q);
       // Typed in hiragana, shown in katakana: mark it as shown.
-      if (hit.onHit) highlightCell(info.jpCell, toHiragana(q).replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60)));
+      if (hit.onHit) highlightCell(info.jpCell, window.RaumeStudy.shared.toKatakana(q));
       if (hit.enHit) highlightCell(info.enCell, hit.enQuery || q);
       if (hit.readingHit) info.jpwords.forEach(w => markReading(w, q));
       if (hit.romajiHits.length && !markKanjiReadings(row, q)) {
@@ -2164,9 +2164,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // katakana matches too; a half-typed last syllable is left off ("miz"
     // tints み). Falls back to the romaji line when nothing matches (a long
     // vowel spelt another way, as "kouhii" for コーヒー; furigana hidden).
-    function toHiragana(s) {
-      return s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-    }
+    const toHiragana = window.RaumeStudy.shared.toHiragana;
     // ー stretches the vowel before it, so for matching it reads as that
     // vowel (コーヒー as こおひい) -- one character for one, so a match's
     // place in the text stays the same. "koohii" then finds コーヒー.

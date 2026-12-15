@@ -495,13 +495,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     Object.keys(index).forEach(function (id) { if (!out[id] && byKey[index[id].wordKey]) out[id] = true; });
     return out;
   }
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-    }
-    return arr;
-  }
+  var shuffle = window.RaumeStudy.shared.shuffle;
   // Spread a word's own cards apart: with 4 directions per word, a flat
   // shuffle still routinely lands "English meaning of X" right next to
   // "romaji of X". Deal the cards out in rounds by word instead -- one card

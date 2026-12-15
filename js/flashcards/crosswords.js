@@ -291,30 +291,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return t.tableClass !== "vocab-kanji"; });
   }
 
-  // Hiragana and katakana are the same characters, a fixed 0x60 apart in
-  // Unicode (see js/vocab/kana-romaji.js's own comment on the same fact) --
-  // covers everything a vocab reading contains except the long vowel mark
-  // ー, which has no hiragana form and is left as-is either way.
-  function toHiragana(s) {
-    return s.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
-  }
-  function toKatakana(s) {
-    return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
-  }
+  var toHiragana = window.RaumeStudy.shared.toHiragana, toKatakana = window.RaumeStudy.shared.toKatakana;
   function scriptedAnswer(answer, script) {
     if (script === "hiragana") return toHiragana(answer);
     if (script === "katakana") return toKatakana(answer);
     return answer; // native: whichever script the word is actually written in
   }
 
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
+  var shuffle = window.RaumeStudy.shared.shuffle;
   // The pool in a random order that favours heavier words (Efraimidis-
   // Spirakis keys, no repeats); unweighted words -- table and Tricky-words
   // sources -- come out as a plain shuffle.

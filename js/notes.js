@@ -977,7 +977,7 @@ window.RaumeStudy.notes = (function () {
   // Search: the reference search's matching -- the Japanese as written,
   // its furigana readings and kana (katakana typed as hiragana too), the
   // romaji however it's spelled (kohi finds kōhī), the English.
-  function toHiragana(s) { return String(s).replace(/[\u30a1-\u30f6]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); }); }
+  var toHiragana = shared.toHiragana;
   function fold(s) { var kr = window.RaumeStudy.kanaRomaji; return kr && kr.foldRomaji ? kr.foldRomaji(s) : String(s).toLowerCase(); }
   function matcher(q) {
     q = window.RaumeStudy.kanaRomaji.foldWidth(q).trim().toLowerCase();

@@ -88,9 +88,7 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   ];
   var DEFAULT_GROUPS = ["hira-gojuon"];
 
-  function toKata(s) {
-    return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
-  }
+  var toKata = window.RaumeStudy.shared.toKatakana;
   function uniq(arr) {
     var seen = Object.create(null), out = [];
     arr.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });

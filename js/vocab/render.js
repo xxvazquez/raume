@@ -1114,7 +1114,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // (ジュウ -> じゅう), the spelling the prerendered clips are keyed by.
   function kanjiReadingRowHtml(row, kind, reading) {
     var plain = reading.replace('.', '');
-    var spoken = plain.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    var spoken = window.RaumeStudy.shared.toHiragana(plain);
     return '<div class="ks-row ks-reading"><span class="ks-reading-main"><span class="ks-reading-kind">' +
       (kind === 'on' ? 'on’yomi' : 'kun’yomi') + '</span><span class="ks-reading-val"><span class="ks-reading-kana" lang="ja">' +
       kanjiReadingHtml(reading) + '</span><span class="ks-reading-ro">' + esc(readingRomaji(row, reading)) + '</span></span></span>' +

@@ -316,7 +316,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     view.kindName = KIND_NAME[w.k];
     // Read again, not graded: the whole word's reading typed for the
     // kanji's, or another of the kanji's readings.
-    var hira = function (r) { return r.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).split(".")[0]; };
+    var hira = function (r) { return window.RaumeStudy.shared.toHiragana(r).split(".")[0]; };
     var others = (entry.kanjiReadings.on || []).concat(entry.kanjiReadings.kun || []).map(hira)
       .concat(words.reduce(function (all, x) { return all.concat(x.r); }, []))
       .filter(function (r) { return w.r.indexOf(r) === -1; });

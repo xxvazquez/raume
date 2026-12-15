@@ -21,7 +21,6 @@ window.RaumeStudy.bugReports = (function () {
   var esc = shared.escapeHtml;
   var fc = window.RaumeStudy.flashcards || {};
   var dataOps = fc.dataOps;
-  var store = fc.store;
 
   var KEY = "raume-bug-reports";
   var SHOT_MAX = 1600, SHOT_QUALITY = 0.72;
@@ -30,13 +29,7 @@ window.RaumeStudy.bugReports = (function () {
   function user() { return dataOps && dataOps.currentUser ? dataOps.currentUser() : null; }
   function client() { return dataOps && dataOps.getClient ? dataOps.getClient() : null; }
   function timed(p, label) { return dataOps && dataOps.withTimeout ? dataOps.withTimeout(p, label, 20000) : p; }
-  function newId() {
-    if (store && store.uuid) return store.uuid();
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-      var r = Math.random() * 16 | 0;
-      return (c === "x" ? r : (r & 3 | 8)).toString(16);
-    });
-  }
+  var newId = shared.uuid;
 
   // ---------------------------------------------------------------------
   // This device's copy: a guest's reports, and a signed-in account's

@@ -31,9 +31,8 @@ window.RaumeStudy.flashcards.writeCard = (function () {
     var data = window.RaumeStudy.data, k = (data.kanaStrokes || {})[ch] || (data.kanjiStrokes || {})[ch];
     return k ? k.p : [];
   }
-  function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function soClass(i) { return "so-" + Math.min(i + 1, 20); }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  var reducedMotion = kw.reducedMotion, soClass = kw.soClass, toGrid = kw.toGrid, polyD = kw.polyD;
+  var plural = window.RaumeStudy.shared.plural;
 
   function statusText() {
     return (st.ci + 1) + " of " + st.chars.length +
@@ -114,13 +113,6 @@ window.RaumeStudy.flashcards.writeCard = (function () {
     setTimeout(function () { if (st === shown && st.ci + ":" + st.si === at && g.isConnected) g.innerHTML = ""; }, 1800);
   }
 
-  function toGrid(svg, e) {
-    var r = svg.getBoundingClientRect();
-    return [(e.clientX - r.left) / (r.width || 1) * 109, (e.clientY - r.top) / (r.height || 1) * 109];
-  }
-  function polyD(pts) {
-    return pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
-  }
   function wire() {
     var host = st.host, svg = host.querySelector(".fcw-pad"), live = host.querySelector(".kw-live");
     var pts = null, pointer = null;
