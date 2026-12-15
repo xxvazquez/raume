@@ -280,13 +280,7 @@ window.RaumeStudy.notes = (function () {
     if (isKitOriginal(doc)) title = lessonName(date);
     return { title: title.slice(0, 200), date: date };
   }
-  function isoDate(d) {
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-  function dateOf(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-  }
+  var isoDate = shared.isoDay, dateOf = shared.dateOf;
 
   // ---------------------------------------------------------------------
   // A lesson note, drawn by raume
@@ -338,11 +332,11 @@ window.RaumeStudy.notes = (function () {
   // A note still called by its date, under either name.
   function isLessonTitle(note) { return note.title === lessonName(note.note_date) || note.title === oldLessonName(note.note_date); }
   // What a note is shown as: one called by its date shows the date as the
-  // device writes it, as iOS does ("Sat 21 Nov 2026", or "Sat, Nov 21, 2026"
+  // device writes it in English, as iOS does ("Sat 21 Nov 2026", or "Sat, Nov 21, 2026"
   // on a US iPhone) -- never "21st". A name of my own shows as it is.
   function titleOf(note) {
     var d = isLessonTitle(note) && dateOf(note.note_date);
-    return d ? d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : note.title;
+    return d ? shared.dateText(d, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : note.title;
   }
   function fromKit(doc) {
     var main = doc.querySelector("main.page");
@@ -1854,18 +1848,18 @@ window.RaumeStudy.notes = (function () {
   // ---------------------------------------------------------------------
   function shortDate(iso) {
     var d = dateOf(iso);
-    return d ? d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "";
+    return d ? shared.dateText(d, { weekday: "short", day: "numeric", month: "short" }) : "";
   }
   function longDate(iso) {
     var d = dateOf(iso);
     if (!d) return "";
     var o = { weekday: "long", day: "numeric", month: "long" };
     if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
-    return d.toLocaleDateString(undefined, o);
+    return shared.dateText(d, o);
   }
   function monthLabel(iso) {
     var d = dateOf(iso);
-    return d ? d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "No date";
+    return d ? shared.dateText(d, { month: "long", year: "numeric" }) : "No date";
   }
   // Newest lesson first; the same day, the newest added first.
   function byDate(a, b) {

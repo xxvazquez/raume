@@ -79,7 +79,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     if (scored(mode)) return pct(v);
     return v.toFixed(1) + "s / " + (mode === "match" ? "pair" : "word");
   }
-  function dateText(at) { return new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
+  function dateText(at) { return window.RaumeStudy.shared.dateText(new Date(at), { month: "short", day: "numeric" }); }
   // "flashcards|romaji|15" -> { title: "Flashcards", detail: "Romaji ·
   // 15 words" } -- a list row's title and its grey second line.
   function tableTitles(ids) {

@@ -281,8 +281,8 @@ window.RaumeStudy.bugReports = (function () {
   function dateLabel(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return "";
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
-      ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return shared.dateText(d, { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
+      ", " + shared.timeText(d);
   }
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);

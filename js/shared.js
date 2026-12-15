@@ -18,6 +18,26 @@ window.RaumeStudy.shared = (function () {
       .replace(/'/g, "&#39;");
   }
 
+  // Dates and numbers, written one way everywhere. raume is in English, so
+  // on a device set to another language they'd read "wtorek" beside "Today":
+  // the device's own English when it has one (Dec 15 on a US iPhone, 15 Dec
+  // on a British one), British English otherwise.
+  var LANG = (window.navigator && window.navigator.language) || "";
+  var LOCALE = /^en(-[a-z]{2})?$/i.test(LANG) ? LANG : "en-GB";
+  function dateText(d, opts) { return d.toLocaleDateString(LOCALE, opts || { day: "numeric", month: "short", year: "numeric" }); }
+  function timeText(d) { return d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); }
+  function numberText(n) { return Number(n).toLocaleString(LOCALE); }
+  // Titles A-Z, in English order whatever the device's.
+  function compareText(a, b) { return String(a).localeCompare(String(b), LOCALE); }
+  // A calendar day as "2026-12-15", local time, and back to a Date.
+  function isoDay(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dateOf(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+
   // English with its article and plurals folded away: Japanese has neither,
   // and the meanings mix both ("grapes" but "banana"), so "a banana",
   // "bananas" and "grape" should still find or answer them. A rough
@@ -899,5 +919,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

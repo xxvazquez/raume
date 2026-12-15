@@ -15,6 +15,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var fc = window.RaumeStudy.flashcards;
   var store = fc.store, sched = fc.scheduling, vidx = fc.vocabIndex, dataOps = fc.dataOps;
   var esc = window.RaumeStudy.shared.escapeHtml;
+  var dateText = window.RaumeStudy.shared.dateText, numberText = window.RaumeStudy.shared.numberText;
   var speech = window.RaumeStudy.shared.speech;
 
   var getCache = store.getCache, localDateStr = store.studyDateStr, isGuestMode = store.isGuestMode;
@@ -188,8 +189,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var recallText = recallPending ? "--" : Math.round(recall.ok / recall.n * 100) + "%";
     var recallHigh = !recallPending && Math.round(recall.ok / recall.n * 100) >= retentionTarget + 5;
     var tilesHtml = '<div class="fc-stats-grid fc-journey-stats">' +
-      statTile(stats.total.toLocaleString(), "Total cards") +
-      statTile(stats.reviewsCompleted.toLocaleString(), "Reviews") +
+      statTile(numberText(stats.total), "Total cards") +
+      statTile(numberText(stats.reviewsCompleted), "Reviews") +
       statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, true,
         retentionLow ? "below my " + retentionTarget + "% target" : "") +
       statTile(recallText, "Recall · " + plural(recall ? recall.n : 0, "review"), null, recallPending) +
@@ -621,8 +622,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       var key = localDateStr(d);
       var state = key > todayStr ? "future" : days[key] ? "done" : key === todayStr ? "today" : "missed";
       squares.push('<li class="fc-home-day fc-home-day-' + state + '"><span class="fc-home-sq" role="img" aria-label="' +
-        esc(d.toLocaleDateString(undefined, { weekday: "long" }) + ": " + (state === "done" ? "practised" : state === "future" ? "still to come" : state === "today" ? "not yet" : "not practised")) + '"></span>' +
-        (letters ? '<span class="fc-home-letter" aria-hidden="true">' + esc(d.toLocaleDateString(undefined, { weekday: "narrow" })) + "</span>" : "") + "</li>");
+        esc(dateText(d, { weekday: "long" }) + ": " + (state === "done" ? "practised" : state === "future" ? "still to come" : state === "today" ? "not yet" : "not practised")) + '"></span>' +
+        (letters ? '<span class="fc-home-letter" aria-hidden="true">' + esc(dateText(d, { weekday: "narrow" })) + "</span>" : "") + "</li>");
     }
     return '<ol class="fc-home-week" aria-label="This week">' + squares.join("") + "</ol>";
   }
@@ -657,7 +658,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       var a = counts[localDateStr(prev)] || 0, b = key > todayStr ? null : (counts[key] || 0);
       sums[0] += a; sums[1] += b || 0;
       max = Math.max(max, a, b || 0);
-      cols.push({ a: a, b: b, letter: d.toLocaleDateString(undefined, { weekday: "narrow" }), name: d.toLocaleDateString(undefined, { weekday: "long" }) });
+      cols.push({ a: a, b: b, letter: dateText(d, { weekday: "narrow" }), name: dateText(d, { weekday: "long" }) });
     }
     var H = 84, bars = cols.map(function (c, i) {
       var x = i * 40 + 6;
@@ -690,7 +691,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<ol class="fc-home-grid">' + cells.map(function (c) {
         var lv = c.n && max ? Math.min(4, Math.ceil(c.n / max * 4)) : 0;
         return '<li class="fc-home-cell" data-level="' + lv + '" role="img" aria-label="' +
-          esc(c.d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ": " + plural(c.n, "word")) + '"></li>';
+          esc(dateText(c.d, { weekday: "short", month: "short", day: "numeric" }) + ": " + plural(c.n, "word")) + '"></li>';
       }).join("") + "</ol></div>";
   }
 
@@ -890,11 +891,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   function awardProgress(a, vals) {
     var goal = awardGoal(a, vals);
-    return goal === 1 ? "Not yet" : Math.min(vals[a.metric] || 0, goal).toLocaleString() + "/" + goal.toLocaleString();
+    return goal === 1 ? "Not yet" : numberText(Math.min(vals[a.metric] || 0, goal)) + "/" + numberText(goal);
   }
   function dayText(day, opts) {
     var p = day.split("-");
-    return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString(undefined, opts || { day: "numeric", month: "long", year: "numeric" });
+    return dateText(new Date(+p[0], p[1] - 1, +p[2]), opts || { day: "numeric", month: "long", year: "numeric" });
   }
   function awardHtml(a, j, vals) {
     var earned = j.awards[a.id], retired = RETIRED_AWARDS[a.id];
@@ -1182,7 +1183,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     for (var i = 6; i >= 0; i--) {
       var d = new Date(); d.setDate(d.getDate() - i);
       var key = localDateStr(d);
-      days.push({ date: key, label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2), count: counts[key] || 0 });
+      days.push({ date: key, label: i === 0 ? "Today" : dateText(d, { weekday: "short" }).slice(0, 2), count: counts[key] || 0 });
     }
     return days;
   }
@@ -1323,7 +1324,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       : r.mode === "match" ? r.n + " pairs · " + (r.miss ? r.miss + (r.miss === 1 ? " miss" : " misses") : "no misses")
       : scored ? ""
       : r.n + " words · " + (r.help ? r.help + (r.help === 1 ? " hint" : " hints") : "no hints");
-    var when = new Date(r.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    var when = dateText(new Date(r.at), { month: "short", day: "numeric" });
     var sub = [when, detail, r.ended ? "ended early" : ""].filter(Boolean).join(" · ");
     var result = scored ? (r.right || 0) + " / " + r.n : clock(r.ms);
     return '<li class="fc-pz-row"><span class="fc-pz-what">' + esc(MODE_NAMES[r.mode] || r.mode) + '<span class="fc-pz-when">' + esc(sub) + "</span></span>" +
@@ -1513,7 +1514,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var days = [];
     for (var i = 0; i < 7; i++) {
       var d = new Date(start); d.setDate(d.getDate() + i);
-      days.push({ label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2), count: 0 });
+      days.push({ label: i === 0 ? "Today" : dateText(d, { weekday: "short" }).slice(0, 2), count: 0 });
     }
     var later = 0, total = 0;
     studyableCards().forEach(function (card) {

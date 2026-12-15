@@ -1903,8 +1903,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         level: String(vocab.jlptLevel(row)),
         kanjiTile: text.kanjiTile,
         hasForm: text.forms.length > 0,
-        kanji: text.kanji.toLocaleLowerCase(),
-        furigana: text.furigana.toLocaleLowerCase(),
+        kanji: text.kanji.toLowerCase(),
+        furigana: text.furigana.toLowerCase(),
         // ...and in hiragana: a kanji's on readings are katakana (イチ),
         // and いち typed should find them too.
         furiganaKana: toHiragana(text.furigana),
@@ -1917,7 +1917,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // A word with two readings (四: "yon / shi") is each one on its own:
         // "yon" typed is an exact match, ranked above yōniku, which only
         // starts with it.
-        romaji: text.forms.map(f => alternativesOf(expandMacronsForSearch(f.romaji).toLocaleLowerCase())),
+        romaji: text.forms.map(f => alternativesOf(expandMacronsForSearch(f.romaji).toLowerCase())),
         // ...and folded (see foldRomaji): whole, and each of its words --
         // kin'en also as kinnen (kanaRomaji.romajiSpellings).
         romajiFolded: text.forms.map(f => {
@@ -1929,7 +1929,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
               .map(w => fold(w.replace(/[.,!?;:…"“”()]/g, ''))).filter(Boolean)), [])
           };
         }),
-        english: text.english.toLocaleLowerCase()
+        english: text.english.toLowerCase()
       };
       info.english.replace(/\([^)]*\)/g, ' ').split(/[,;]\s*/)
         .forEach(m => { m = m.replace(/^\s*to\s+/, '').replace(/\s+/g, ' ').trim(); if (m) englishMeanings.add(m); });
@@ -2069,7 +2069,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         segs.push({ node: n, start: pos, text, rt: n.nodeType === 3 ? n.parentElement.closest('rt') : null });
         pos += text.length;
       }
-      const full = segs.map(s => s.text).join('').toLocaleLowerCase();
+      const full = segs.map(s => s.text).join('').toLowerCase();
       // A match that runs through a kanji's reading tints the word as
       // written: that whole kanji, never its furigana (すこ + し over 少し
       // read as two half-words). The reading stays its own grey; a kanji
@@ -2231,8 +2231,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const qx = expandMacronsForSearch(q);
       let any = false;
       [...el.children].map(c => c.textContent).join('・').split('・').filter(Boolean).forEach(r => {
-        if (!expandMacronsForSearch(kr.toRomaji(r).toLocaleLowerCase()).includes(qx)) return;
-        highlightCell(el, r.toLocaleLowerCase());
+        if (!expandMacronsForSearch(kr.toRomaji(r).toLowerCase()).includes(qx)) return;
+        highlightCell(el, r.toLowerCase());
         any = true;
       });
       return any;
@@ -2247,7 +2247,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const qx = expandMacronsForSearch(q);
       const starts = [];
       let x = '';
-      for (const ch of raw) { starts.push(x.length); x += expandMacronsForSearch(ch.toLocaleLowerCase()); }
+      for (const ch of raw) { starts.push(x.length); x += expandMacronsForSearch(ch.toLowerCase()); }
       starts.push(x.length);
       const rawAt = i => { let k = 0; while (starts[k + 1] <= i) k++; return k; };
       const line = document.createElement('span');
@@ -2292,7 +2292,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // a table's own search (tableSearch).
     function normQuery(raw) {
       // An iPhone keyboard types a curly apostrophe (o’clock); the tables use '.
-      return window.RaumeStudy.kanaRomaji.foldWidth(raw).trim().replace(/[‘’ʼ`´]/g, "'").toLocaleLowerCase();
+      return window.RaumeStudy.kanaRomaji.foldWidth(raw).trim().replace(/[‘’ʼ`´]/g, "'").toLowerCase();
     }
     function queryParts(mq) {
       const kr = window.RaumeStudy.kanaRomaji;
@@ -2415,7 +2415,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // words all showing, even those raume's tables also have.
         // Only the whole name: "adjective" is a word, not the Adjectives table.
         const titleEl = section.querySelector('.section-title-text');
-        const title = titleEl ? titleEl.textContent.trim().toLocaleLowerCase() : '';
+        const title = titleEl ? titleEl.textContent.trim().toLowerCase() : '';
         const named = !!mq && title === mq;
         const results = vocab.tableRows(section.dataset.table).map((data, index) => {
           const info = infoFor(data);
@@ -2646,8 +2646,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     function rememberSearch() {
       const q = input.value.trim();
       if (!q || !lastSearchRows) return;
-      const key = q.toLocaleLowerCase();
-      writeRecents([q].concat(readRecents().filter(s => s.toLocaleLowerCase() !== key)).slice(0, RECENTS_MAX));
+      const key = q.toLowerCase();
+      writeRecents([q].concat(readRecents().filter(s => s.toLowerCase() !== key)).slice(0, RECENTS_MAX));
     }
     function renderRecents(list) {
       const esc = window.RaumeStudy.shared.escapeHtml;

@@ -150,7 +150,7 @@ window.RaumeStudy.flashcards.views = (function () {
   function fitNote(s) {
     var sched = window.RaumeStudy.flashcards.scheduling, own = sched.cleanFirstStabilities(s.fsrs_own_s0);
     var w = own || sched.DEFAULT_W.slice(0, 4);
-    var days = function (x) { return x < 1 ? "under a day" : (Math.round(x * 10) / 10).toLocaleString() + (x === 1 ? " day" : " days"); };
+    var days = function (x) { return x < 1 ? "under a day" : window.RaumeStudy.shared.numberText(Math.round(x * 10) / 10) + (x === 1 ? " day" : " days"); };
     return [["Fit to my reviews", "Sets a new word’s first gaps from my own reviews, once " + sched.FIT_MIN_CARDS +
       " words have had a review a day or more later. Off, or until then, FSRS’s defaults."],
       [own && s.fsrs_fit_own !== false ? "First gaps now (mine)" : "First gaps now (FSRS’s defaults)",
@@ -383,7 +383,7 @@ window.RaumeStudy.flashcards.views = (function () {
         if (account && parsed.kind !== "account") { showError("That backup was made without an account. Sign out to restore it on this device."); return; }
         if (!account && parsed.kind === "account") { showError("That backup is of an account. Sign in to restore it."); return; }
         var sm = parsed.summary;
-        var when = sm.exportedAt && !isNaN(Date.parse(sm.exportedAt)) ? " from " + new Date(sm.exportedAt).toLocaleDateString() : "";
+        var when = sm.exportedAt && !isNaN(Date.parse(sm.exportedAt)) ? " from " + window.RaumeStudy.shared.dateText(new Date(sm.exportedAt)) : "";
         var parts = [sm.words + " word" + (sm.words === 1 ? "" : "s") + " in flashcards (" + plural(sm.cards, "card") + ")"];
         if (sm.reviews) parts.push(plural(sm.reviews, "review"));
         if (sm.kanaCards) parts.push(plural(sm.kanaCards, "Kana card"));

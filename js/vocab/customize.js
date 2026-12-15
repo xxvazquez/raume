@@ -443,7 +443,7 @@ window.RaumeStudy.customize = (function () {
       var c = t.category;
       if (c && !/^N\d Kanji$/.test(c) && !seen[c]) { seen[c] = true; names.push(c); }
     });
-    return names.sort(function (a, b) { return a.localeCompare(b); });
+    return names.sort(function (a, b) { return shared.compareText(a, b); });
   }
   function categoryFieldHtml(cls, current, tableId) {
     var cur = current || "";

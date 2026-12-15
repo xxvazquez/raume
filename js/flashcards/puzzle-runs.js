@@ -173,7 +173,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     for (var i = 6; i >= 0; i--) {
       var d = new Date(today); d.setDate(d.getDate() - i);
       dayIndex[d.toDateString()] = days.length;
-      days.push({ label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2), count: 0 });
+      days.push({ label: i === 0 ? "Today" : window.RaumeStudy.shared.dateText(d, { weekday: "short" }).slice(0, 2), count: 0 });
     }
     var ls = { games: 0, right: 0, asked: 0 }, mt = { games: 0, pairs: 0, ms: 0, bestPace: null, misses: 0 }, solved = 0;
     runs.forEach(function (r) {

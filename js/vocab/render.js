@@ -43,7 +43,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   // One collator for every comparison: localeCompare with options builds a
   // new one per call, which made sorting every table at launch slow.
-  const COLLATOR=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+  const COLLATOR=new Intl.Collator(window.RaumeStudy.shared.LOCALE,{numeric:true,sensitivity:'base'});
   function cmp(a,b,dir){
     const x=key(a),y=key(b);
     let c;
@@ -1708,7 +1708,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var sorted = names.slice().sort(function (a, b) {
       var ka = KANJI_CATEGORY.exec(a), kb = KANJI_CATEGORY.exec(b);
       if (ka && kb) return kb[1] - ka[1];
-      return a.localeCompare(b);
+      return window.RaumeStudy.shared.compareText(a, b);
     });
     var tc = window.RaumeStudy.tableCustom;
     var custom = tc && section ? tc.categoryOrder(section) : null;
@@ -1721,7 +1721,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function orderTables(categoryName, tables) {
     var sorted = tables.slice().sort(isKanjiCategory(categoryName)
       ? function (a, b) { return a.id - b.id; }
-      : function (a, b) { return tableTitle(a.id, a.title).localeCompare(tableTitle(b.id, b.title)); });
+      : function (a, b) { return window.RaumeStudy.shared.compareText(tableTitle(a.id, a.title), tableTitle(b.id, b.title)); });
     var tc = window.RaumeStudy.tableCustom;
     var custom = tc ? tc.tableOrder(categoryName) : null;
     return applyCustomOrder(sorted, custom, function (t) { return String(t.id); });

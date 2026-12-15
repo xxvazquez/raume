@@ -127,6 +127,8 @@ async function main() {
       // jsdom has no Badging API: a stand-in that records what the app asks
       // for, so the app-icon badge (Settings › App) can be checked.
       window.__badgeCalls = [];
+      // A device set to another language: raume's dates stay in English.
+      Object.defineProperty(window.navigator, "language", { configurable: true, value: "pl-PL" });
       window.navigator.setAppBadge = n => { window.__badgeCalls.push(n); return Promise.resolve(); };
       window.navigator.clearAppBadge = () => { window.__badgeCalls.push(0); return Promise.resolve(); };
       // jsdom has no service workers: a stand-in already controlling the
@@ -2801,6 +2803,11 @@ async function main() {
       'すし,sushi,"sushi, the rice dish"'
     ].join("\n"));
     check("parseImport keeps the good rows and skips the bad", res.rows.length === 2 && res.skipped.length === 2);
+    check("dates and numbers are in English on a device in another language", (() => {
+      const sh = window.RaumeStudy.shared, d = new Date(2026, 11, 15);
+      return sh.LOCALE === "en-GB" && sh.dateText(d) === "15 Dec 2026" && sh.dateText(d, { weekday: "long" }) === "Tuesday"
+        && sh.numberText(1234) === "1,234" && sh.isoDay(sh.dateOf("2026-12-15")) === "2026-12-15";
+    })());
     check("...the header line is dropped silently", !res.skipped.some(s => /japanese/i.test(s.raw)));
     check("...each skip carries a line number and a reason", res.skipped.every(s => s.line > 0 && s.reason));
     const tabbed = cvNs.parseImport("茄(な)子(す)\tnasu\teggplant, aubergine\tsummer veg").rows;

@@ -3335,7 +3335,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var cat = t.category || "Tables";
       (byCategory[cat] = byCategory[cat] || []).push(t);
     });
-    var cats = Object.keys(byCategory).sort(function (a, b) { return a.localeCompare(b); });
+    var cats = Object.keys(byCategory).sort(function (a, b) { return window.RaumeStudy.shared.compareText(a, b); });
     var selected = state.source === "table" ? state.tables.map(String) : [];
     // A ticked row ends in raume's one checkmark, as the Tables sheet's do.
     function tick(on) { return on ? '<span class="tpick-check">' + window.RaumeStudy.shared.CHECK_GLYPH + "</span>" : ""; }
@@ -3346,7 +3346,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       (state.source === "tricky" ? '<label class="fc-direction-check fc-xw-table-check"><input type="checkbox" data-source="tricky" checked>Tricky words' + tick(true) + "</label>" : "") +
       "</div></div>";
     var groups = top + cats.map(function (cat) {
-      var items = byCategory[cat].slice().sort(function (a, b) { return a.title.localeCompare(b.title); })
+      var items = byCategory[cat].slice().sort(function (a, b) { return window.RaumeStudy.shared.compareText(a.title, b.title); })
         .map(function (t) {
           var on = selected.indexOf(String(t.id)) !== -1;
           // A ticked class table lists its lessons under it, indented: none
@@ -3431,8 +3431,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function savedLine(g) {
     var pr = g.progress, n = (pr.marks || []).length, right = (pr.marks || []).filter(Boolean).length;
     var when = new Date(g.at), today = new Date().toDateString() === when.toDateString();
-    var time = when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    return "Unfinished game from " + (today ? time : when.toLocaleDateString([], { day: "numeric", month: "short" }) + ", " + time) +
+    var time = window.RaumeStudy.shared.timeText(when);
+    return "Unfinished game from " + (today ? time : window.RaumeStudy.shared.dateText(when, { day: "numeric", month: "short" }) + ", " + time) +
       " · " + right + " of " + n + " right so far";
   }
   function setupHtml() {

@@ -990,17 +990,14 @@ window.RaumeStudy.journal = (function () {
   // ---------------------------------------------------------------------
   // Dates
   // ---------------------------------------------------------------------
-  function isoToday() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-  function dateOf(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function isoToday() { return shared.isoDay(new Date()); }
+  var dateOf = shared.dateOf;
   function longDate(iso) {
     var d = dateOf(iso);
     if (!d) return "";
     var o = { weekday: "long", day: "numeric", month: "long" };
     if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
-    return d.toLocaleDateString("en-GB", o);
+    return shared.dateText(d, o);
   }
   var WEEKDAY_JP = ["日", "月", "火", "水", "木", "金", "土"];
   // 12月7日（月）: each kanji carries its reading, the numbers stay bare --
@@ -1016,7 +1013,7 @@ window.RaumeStudy.journal = (function () {
       T(String(day)), { kanji: "日", reading: day === 1 ? "ついたち" : KA_DAYS.indexOf(day) >= 0 ? "か" : "にち" },
       T("（"), { kanji: WEEKDAY_JP[d.getDay()], reading: WEEKDAY_READ[d.getDay()] }, T("）")];
   }
-  function monthLabel(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : ""; }
+  function monthLabel(iso) { var d = dateOf(iso); return d ? shared.dateText(d, { month: "long", year: "numeric" }) : ""; }
 
   // ---------------------------------------------------------------------
   // The page
@@ -1461,8 +1458,8 @@ window.RaumeStudy.journal = (function () {
   // ---------------------------------------------------------------------
   var printMode = "sheet", SHEET_LINES = 6;
   var UPDOWN = shared.chevron ? shared.chevron("updown", "fc-xw-updown") : "";
-  function shortDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
-  function fullDate(iso) { var d = dateOf(iso); return d ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""; }
+  function shortDate(iso) { var d = dateOf(iso); return d ? shared.dateText(d, { day: "numeric", month: "short", year: "numeric" }) : ""; }
+  function fullDate(iso) { var d = dateOf(iso); return d ? shared.dateText(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""; }
   function writtenDays(from, to) {
     var b = load();
     return Object.keys(b.days).filter(function (k) {

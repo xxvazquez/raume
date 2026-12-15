@@ -433,7 +433,7 @@ own saves are the exception, below).
   buttons) is converted on open (`fromKit`): its classes mapped to `rn-*`,
   each `c-<colour>` section to `data-tile` (pink → clay), the section heads
   rebuilt, the toolbar, styles, script and how-to line dropped — then drawn
-  as a lesson note. On upload it's named by its date, like the kit's notes ("Sat 21 Nov 2026", shown as the device writes dates).
+  as a lesson note. On upload it's named by its date, like the kit's notes ("Sat 21 Nov 2026", shown as the device writes English dates).
 - **Any other HTML** — never enters the page. It's copied into
   `notes-frame.html` inside `<iframe sandbox="allow-same-origin allow-popups
   allow-popups-to-escape-sandbox allow-modals">`: no `allow-scripts`, so nothing in it can
@@ -866,7 +866,8 @@ css/site.css            all styling + A4 print rules
 js/
   theme-init.js         sets the theme and palette in <head>, before first paint
   config.js             Supabase URL + anon key
-  shared.js             cross-feature helpers (HTML escape, pronunciation playback, the iOS confirm sheet)
+  shared.js             cross-feature helpers (HTML escape, dates and numbers in the device's English or British
+                        English, pronunciation playback, the iOS confirm sheet)
   sw-register.js        service-worker registration + persistent-storage request
   vocab/                the reference page
     kana-romaji.js       kana → romaji converter (the reading layer), and

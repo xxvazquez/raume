@@ -171,9 +171,7 @@ window.RaumeStudy.flashcards.store = (function () {
     });
   }
 
-  function localDateStr(d) {
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
+  var localDateStr = window.RaumeStudy.shared.isoDay;
   // The study day starts at 4am, not midnight, as Anki's does: a session
   // that runs past midnight still counts as that evening's, so its held
   // directions, new-card allowance, streak and "today" don't turn over
