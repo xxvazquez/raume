@@ -1282,7 +1282,7 @@ window.RaumeStudy.journal = (function () {
   // My Japanese, read into a sentence: readings for the words raume knows,
   // a 。 if I left it off, and its notes written down now.
   function sentenceFrom(input, old) {
-    var text = String(input || "").replace(/\s*\n\s*/g, "").trim();
+    var text = shared.composeText(input).replace(/\s*\n\s*/g, "").trim();
     if (!text) return null;
     var r = resegment(old ? old.jp : [], text), segs = r.segs;
     if (!/[。！？!?]$/.test(plainOf(segs))) segs = tidy(segs.concat([T("。")]));

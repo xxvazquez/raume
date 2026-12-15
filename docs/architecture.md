@@ -867,7 +867,7 @@ js/
   theme-init.js         sets the theme and palette in <head>, before first paint
   config.js             Supabase URL + anon key
   shared.js             cross-feature helpers (HTML escape, dates and numbers in the device's English or British
-                        English, pronunciation playback, the iOS confirm sheet)
+                        English, pasted kana composed for matching, pronunciation playback, the iOS confirm sheet)
   sw-register.js        service-worker registration + persistent-storage request
   vocab/                the reference page
     kana-romaji.js       kana → romaji converter (the reading layer), and
@@ -971,6 +971,8 @@ brand/                  the raume logo kit, not served: logo.png (the master app
                         white; source of the favicon + icons), every lockup and size in light/ and dark/
 scripts/                vocab validator, import checker, id + icon + launch-image + audio
                         generators, the deploy's CSS-comment strip + asset stamping, smoke + SW tests
+docs/guide/             raume in pictures (not served): README.md, its pictures, and screens/, the
+                        plain screenshots generate-guide-images.py crops and numbers them from
 private-notes/          gitignored: my own class files
 ```
 
@@ -1102,6 +1104,7 @@ node scripts/check-import.js words.tsv   # an import file vs raume's own rows: m
 npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
+python3 scripts/generate-guide-images.py   # redraw docs/guide/*.webp after replacing a screenshot in docs/guide/screens/ (Pillow)
 ```
 
 Verb rows also carry `particles: [{ p: "を", role: "what you eat" }]` — the core

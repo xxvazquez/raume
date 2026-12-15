@@ -239,9 +239,9 @@ window.RaumeStudy.kanaRomaji = (function () {
 
   // A Japanese keyboard's full-width letters and digits (ｔａｂｅ, ３) as plain
   // ASCII, so a search or a typed answer reads the same whichever mode the
-  // keyboard was in.
+  // keyboard was in -- and its kana composed (shared.composeText).
   function foldWidth(s) {
-    return String(s == null ? "" : s).replace(/[\uff10-\uff19\uff21-\uff3a\uff41-\uff5a]/g, function (c) {
+    return window.RaumeStudy.shared.composeText(s).replace(/[\uff10-\uff19\uff21-\uff3a\uff41-\uff5a]/g, function (c) {
       return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
     });
   }

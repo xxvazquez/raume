@@ -386,12 +386,23 @@ window.RaumeStudy.customize = (function () {
   // A table's words: a search field, the words as one card of rows (each
   // opens its edit screen; swipe left to delete), then -- for a table of
   // my own -- its Category and Delete table.
+  // Found as the reference search finds a word: as written, by its reading
+  // in either kana, by romaji however it's spelt (kohi, kōhī), by meaning.
+  function wordMatcher(query) {
+    var kr = window.RaumeStudy.kanaRomaji, q = kr.foldWidth(query).trim().toLowerCase();
+    var kana = shared.foldKana(q), ro = kr.foldRomaji(q);
+    function has(text, part) { return !!part && text.indexOf(part) !== -1; }
+    return function (r) {
+      if (!q || r.english.toLowerCase().indexOf(q) !== -1) return true;
+      return (r.forms || [r]).some(function (f) {
+        var jp = f.jp || [];
+        function spelt(part) { return shared.foldKana(jp.map(function (s) { return s[part] || s.text || s.p || ""; }).join("")); }
+        return has(spelt("kanji"), kana) || has(spelt("reading"), kana) || has(kr.foldRomaji(f.romaji), ro);
+      });
+    };
+  }
   function wordRowsHtml(t) {
-    var q = wordQuery.trim().toLowerCase();
-    var rows = myRows(t).filter(function (r) {
-      return !q || segmentsToText(r.jp).toLowerCase().indexOf(q) !== -1 ||
-        r.romaji.toLowerCase().indexOf(q) !== -1 || r.english.toLowerCase().indexOf(q) !== -1;
-    });
+    var q = wordQuery.trim(), rows = myRows(t).filter(wordMatcher(wordQuery));
     if (!rows.length) return '<div class="help-card set-card"><p class="fc-st-note">' + (q ? "No matches." : "No words in this table yet.") + "</p></div>";
     return '<ul class="help-card cv-owned-list">' + rows.map(function (r) {
       return '<li class="cv-owned-row">' +

@@ -980,11 +980,11 @@ window.RaumeStudy.notes = (function () {
   function toHiragana(s) { return String(s).replace(/[\u30a1-\u30f6]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); }); }
   function fold(s) { var kr = window.RaumeStudy.kanaRomaji; return kr && kr.foldRomaji ? kr.foldRomaji(s) : String(s).toLowerCase(); }
   function matcher(q) {
-    q = String(q || "").trim().toLowerCase();
+    q = window.RaumeStudy.kanaRomaji.foldWidth(q).trim().toLowerCase();
     if (!q) return null;
     var kana = toHiragana(q), latin = /^[a-z0-9'’\-\s\u0101\u012b\u016b\u0113\u014d]+$/.test(q), qf = latin ? fold(q) : "";
     return function (el) {
-      var text = el.textContent.replace(/\s+/g, " ").toLowerCase();
+      var text = shared.composeText(el.textContent).replace(/\s+/g, " ").toLowerCase();
       if (text.indexOf(q) !== -1 || toHiragana(text).indexOf(kana) !== -1) return true;
       if (!qf) return false;
       return Array.prototype.some.call(el.querySelectorAll(".rn-ro, .rn-fr"), function (r) { return fold(r.textContent).indexOf(qf) !== -1; });

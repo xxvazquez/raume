@@ -146,7 +146,7 @@ window.RaumeStudy.customVocab = (function () {
   // -> [{kanji:"今日",reading:"きょう"}].
   // Returns { segments } or { error: "<why>" }.
   function parseFurigana(input) {
-    var str = String(input == null ? "" : input).trim().replace(/（/g, "(").replace(/）/g, ")")
+    var str = window.RaumeStudy.shared.composeText(input).trim().replace(/（/g, "(").replace(/）/g, ")")
       .replace(/［/g, "[").replace(/］/g, "]");
     if (!str) return { error: "no Japanese given" };
     var segments = [], buf = "", i = 0;
@@ -234,7 +234,7 @@ window.RaumeStudy.customVocab = (function () {
   // Returns { rows:[{segments,romaji,english,lessons?}], skipped:[{line,raw,reason}] }.
   function parseImport(text) {
     var out = { rows: [], skipped: [] };
-    String(text || "").split(/\r?\n/).forEach(function (raw, idx) {
+    window.RaumeStudy.shared.composeText(text).split(/\r?\n/).forEach(function (raw, idx) {
       var line = raw.trim();
       if (!line) return;
       var sep = line.indexOf("\t") !== -1 ? "\t" : ",";

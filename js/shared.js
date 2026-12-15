@@ -68,6 +68,13 @@ window.RaumeStudy.shared = (function () {
   function englishHtml(s) {
     return escapeHtml(String(s || "")).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>');
   }
+  // Pasted Japanese as a keyboard types it. A Mac's file names and some PDFs
+  // split が into か and its mark, and old spreadsheets hold half-width ﾊﾟﾝ:
+  // they look the same and match nothing. Every field that reads Japanese
+  // goes through this (foldWidth and foldScript do it for matching).
+  function composeText(s) {
+    return String(s == null ? "" : s).normalize("NFC").replace(/[\uff65-\uff9f]+/g, function (k) { return k.normalize("NFKC"); });
+  }
   // Kana compared by sound: katakana as hiragana (a romaji keyboard types
   // hiragana), spaces and punctuation left out.
   function foldKana(s) {
@@ -76,7 +83,7 @@ window.RaumeStudy.shared = (function () {
   // Only the script and spacing: 〜本 (a counter) and お大事に。 (a
   // sentence) stay apart from 本 and お大事に.
   function foldScript(s) {
-    return String(s == null ? "" : s).replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+    return composeText(s).replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
       .replace(/[\s\u3000]/g, "");
   }
   function shareMeaning(a, b) {
@@ -919,5 +926,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, composeText: composeText, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

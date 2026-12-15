@@ -1852,6 +1852,17 @@ async function main() {
       && honnya.some(t => t.startsWith("本屋")) && eat.some(t => t.startsWith("食べる")) && !eat.some(t => t.startsWith("温める"))
       && toukyou.some(t => t.startsWith("来週")) && toukyou.some(t => t.startsWith("この電車"));
   })());
+  check("a search pasted in split or half-width kana finds what the typed one does", (() => {
+    const input = document.getElementById("tableSearch");
+    const found = q => {
+      input.value = q;
+      input.dispatchEvent(new window.Event("input", { bubbles: true }));
+      return [...document.querySelectorAll('#vocabulary tbody tr[data-vocab-id]:not(.search-hidden)')].map(r => r.dataset.vocabId).join();
+    };
+    const gakusei = found("がくせい"), split = found("がくせい".normalize("NFD")), pan = found("パン"), half = found("ﾊﾟﾝ");
+    found("");
+    return !!gakusei && split === gakusei && !!pan && half === pan;
+  })());
   check("an English word that folds like romaji doesn't drag in every reading it would start: see finds 見る first and not 千 (sen); sit finds only to sit down", (() => {
     const input = document.getElementById("tableSearch");
     const meanings = q => {
@@ -2803,6 +2814,10 @@ async function main() {
       'すし,sushi,"sushi, the rice dish"'
     ].join("\n"));
     check("parseImport keeps the good rows and skips the bad", res.rows.length === 2 && res.skipped.length === 2);
+    check("pasted Japanese is composed: split か + ゙ and half-width kana store as typed ones", (() => {
+      const rows = cvNs.parseImport("学(がく)生(せい)\tgakusei\tstudent".normalize("NFD") + "\nﾊﾟﾝ\tpan\tbread").rows;
+      return rows.length === 2 && rows[0].segments[0].reading === "がく" && rows[1].segments[0].text === "パン";
+    })());
     check("dates and numbers are in English on a device in another language", (() => {
       const sh = window.RaumeStudy.shared, d = new Date(2026, 11, 15);
       return sh.LOCALE === "en-GB" && sh.dateText(d) === "15 Dec 2026" && sh.dateText(d, { weekday: "long" }) === "Tuesday"
@@ -2907,6 +2922,16 @@ async function main() {
     check("My words lists the table holding my word, with its count", /1 word/.test(czq('[data-go="wtable"][data-id="' + vegTable.id + '"]').textContent));
     czGo("wtable", vegTable.id);
     check("...its screen lists the word as a row that opens its edit screen", !!czq('.cv-owned-open[data-go="word"][data-id="' + made.id + '"] .cv-owned-jp ruby'));
+    check("...and its search finds it written, read in either kana, in romaji or by meaning", (() => {
+      const finds = q => {
+        const field = czq(".cv-owned-search");
+        field.value = q;
+        field.dispatchEvent(new window.Event("input", { bubbles: true }));
+        return !!czq('.cv-owned-open[data-id="' + made.id + '"]');
+      };
+      const hits = ["茄子", "なす", "ナス", "nasu", "eggplant"].every(finds), miss = !finds("daikon");
+      return finds("") && hits && miss;
+    })());
     czGo("word", made.id);
     check("...whose field holds the word as I'd type it, with Delete word under it", czq(".cv-word-input").value === "茄(な)子(す), nasu, eggplant" && !!czq(".cv-del-word"));
     czq(".cv-word-input").value = "茄(な)子(す), nasu, eggplant, aubergine";
