@@ -8684,7 +8684,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   }
   body.table-screen #vocabulary .table-section.screen-open > .section-head::before {
     display: block; content: ""; position: absolute; z-index: -1; pointer-events: none;
-    top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: 0; left: -16px; right: -16px; height: auto;
+    top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: 0; left: -16px; right: -16px; width: auto; height: auto;
     background: color-mix(in srgb, var(--group-ground) 72%, transparent);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
