@@ -16,7 +16,7 @@ if ('serviceWorker' in navigator) {
 // comes back on screen it asks for a newer sw.js; the new worker takes over
 // on its own (skipWaiting + claim), and the page reloads into it -- but only
 // right after coming back and only at rest: never mid-review, mid-game or
-// mid-puzzle, in the note editor, with a sheet open, a field focused or a
+// mid-puzzle, in the note editor or a book, with a sheet open, a field focused or a
 // search typed (a reload would drop it). Otherwise it waits for the next
 // return. Pull-to-refresh stays as the manual way. RaumeStudy.appUpdate
 // holds the at-rest check and the reload, so the smoke test can drive both.
@@ -26,7 +26,7 @@ window.RaumeStudy.appUpdate = {
     var b = document.body;
     if (!b) return false;
     if (b.querySelector('#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)')) return false;
-    if (b.querySelector('#notesPage:not([hidden]) .rw-editor')) return false;
+    if (b.querySelector('#notesPage:not([hidden]) :is(.rw-editor, .bk-read)')) return false;
     var dialogs = b.querySelectorAll('[role="dialog"], [role="alertdialog"]');
     for (var i = 0; i < dialogs.length; i++) {
       if (!dialogs[i].closest('[hidden]') && dialogs[i].getClientRects().length) return false;

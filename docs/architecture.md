@@ -370,7 +370,7 @@ flowchart LR
 
 ### Class notes
 
-`js/notes.js` (`RaumeStudy.notes`, the Notes tab at `#notes`; one note at
+`js/notes.js` (`RaumeStudy.notes`, the Library tab at `#notes`; one note at
 `#notes/<id>`). Signed-in only: each note is one row of the `notes` table —
 `title`, `note_date` (the lesson's date; the list sorts by it, newest first,
 grouped by month), `size`, `source` (the mark: `class` / `mine` — an old `sakura` reads as unmarked —
@@ -398,7 +398,7 @@ own saves are the exception, below).
   (`shared.speech`) are `notes.js`. Lesson notes are no longer made (see
   Converting below); the reader stays for the ones not converted yet.
 - **Written notes** — `js/note-editor.js` (`RaumeStudy.noteEditor`,
-  loaded before `notes.js`). Notes › Add › Write a note inserts a row
+  loaded before `notes.js`). Library › Notes › Add › Write a note inserts a row
   (`source` `mine`, today's date) and opens it in the editor; a written
   note is an HTML file with `<meta name="raume-note" content="written">`
   and an `article.rw` of blocks (`p`, `h1`–`h3`, `ul` / `ol`, `ul.rw-todo`
@@ -463,9 +463,37 @@ own saves are the exception, below).
   app; the script that built `article.rn` notes is gone, and the ones
   already saved still render.
 
+### Books
+
+`notes.js`, Library › Books at `#notes/books`; a book opens at `#notes/<id>`.
+A book is a `notes` row, so RLS, the device copy, offline and backup are the
+notes' own, and no column was added: its `title` says what it is,
+`book|<level>|<Japanese title>|<English title>` (`bookOf`), and every list,
+count and search of notes leaves it out (`classNotes`).
+
+- **The file**: `<meta name="raume-note" content="book">` and an `article.bk` of
+  `section.bk-page` (a page of the paper book; its picture an `img` with a JPEG
+  data URL), each `p.bk-s` a sentence:
+  `.bk-jp` written `漢字(よみ)` and `{は}` with `|` where a line may break,
+  `.bk-en`, and `data-at="start-end"`, its seconds in the recording. Then
+  `p.bk-credit`, and one `<audio>` whose `src` is the recording as a base64
+  data URL (the whole file ≤ 5 MB, as any note). Only text, times and the picture's
+  data URL are read from it; `showBook` draws the rest through `journal.markupHtml`, so nothing in
+  the file reaches the page as markup.
+- **Words** link through `linkWords`, as the Journal's do. `otherWord` drops a
+  kana match that is the end of another word (泣きました, 高かった, どうした) or
+  ある before a noun.
+- **Sound**: `playBook` turns the data URL into a blob on the first tap (the
+  CSP's `media-src` allows `blob:`); `bookTick` stops at the sentence's or the
+  book's end, or when another screen opens, marks the line being read and turns
+  to its page. An open book is never redrawn by a sync (`rerender`) nor reloaded
+  by an update (`appUpdate.atRest`): either would stop the recording.
+- **Content never goes in the repo**: a book's text, pictures and recording are its
+  publisher's, kept only in the account.
+
 ### Journal
 
-`js/journal.js` (`RaumeStudy.journal`, loaded before `notes.js`; Notes ›
+`js/journal.js` (`RaumeStudy.journal`, loaded before `notes.js`; Library ›
 Journal at `#notes/journal`, a past day at `#notes/journal-YYYY-MM-DD` —
 `notes.js` hands the page over for those ids). One record per day:
 `{ day, s: [sentence], at, server, dirty, rev }`. A sentence is
@@ -910,7 +938,7 @@ js/
     how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
     crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening
     bootstrap.js         app shell + init
-  journal.js            Notes › Journal: my day in Japanese (today's questions,
+  journal.js            Library › Journal: my day in Japanese (today's questions,
                         my sentences saved as written; localStorage + journal_entries)
   note-editor.js        Notes › Write a note: the editor (blocks, bar, "/" menu, pictures)
                         and reading a written note (allowlist, furigana)

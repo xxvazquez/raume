@@ -10,7 +10,7 @@ cooking or studying, and for printing clean A4 study sheets.
 | ------------- | ---------------------------------------------------------------- |
 | **Reference** | Vocabulary and Kanji tables: furigana, search, audio, print      |
 | **Practice**  | FSRS-6 flashcards, a kana drill, puzzles, games and a quiz       |
-| **Notes**     | My own class notes, private to my account, my Journal and links  |
+| **Library**   | My class notes, Journal, graded readers with audio, and links    |
 | **Storage**   | Guest (this browser only) or a Supabase account that syncs       |
 | **Stack**     | Plain HTML, CSS and `<script>` tags: no framework, no build step |
 
@@ -24,8 +24,8 @@ flowcharts. Help, inside the app, covers the same features tap by tap.
   - [Sections](#sections) · [Finding words](#finding-words) ·
     [Reading the tables](#reading-the-tables) · [Kanji](#kanji) ·
     [Options](#options) · [Making it mine](#making-it-mine) ·
-    [Class notes](#class-notes) · [Journal](#journal) · [Links](#links) ·
-    [Around the app](#around-the-app)
+    [Class notes](#class-notes) · [Journal](#journal) · [Books](#books) ·
+    [Links](#links) · [Around the app](#around-the-app)
 - [Practice](#practice)
   - [How cards work](#how-cards-work) · [Reviewing](#reviewing) ·
     [Writing cards](#writing-cards) · [Sentence cards](#sentence-cards) ·
@@ -56,7 +56,7 @@ python3 -m http.server
 | -------------- | ---------------------------------------------- |
 | **Vocabulary** | The landing page: words by topic, then by kind |
 | **Kanji**      | 102 N5 and 145 N4 kanji, in themes by level    |
-| **Notes**      | My class notes, my Journal and my links        |
+| **Library**    | My class notes, my Journal, books and links    |
 | **Practice**   | Flashcards, Kana, Puzzles, Games and Quiz      |
 
 Vocabulary holds:
@@ -233,7 +233,7 @@ My class notes, written here or added as `.html` files (up to 5 MB each),
 
 ### Journal
 
-Notes › **Journal**: my day, written by me in Japanese, the way a teacher sets
+Library › **Journal**: my day, written by me in Japanese, the way a teacher sets
 a diary. It works signed out too.
 
 - Each day asks 1 to 5 questions (3 at first), from a bank of 380 that keeps to
@@ -251,9 +251,25 @@ a diary. It works signed out too.
 - **⋯** › **Print…** prints **To Write In**, the day's questions over lines to
   answer on by hand, or **What I Wrote**, a day or a run of days.
 
+### Books
+
+Library › **Books**: short graded readers, grouped by level and private to my
+account, as my notes are.
+
+- One page at a time, as on paper: its picture, then a few sentences with
+  furigana. **‹** **›**, a swipe or the arrow keys turn the page.
+- What someone says sits in a grey bubble; the story around it is plain.
+- **Listen** reads from the page I'm on, marks each sentence and turns the pages.
+  A sentence's speaker plays just that one.
+- The English stays hidden: tap a sentence for its own, or **English** for the
+  page's. The next page hides it again.
+- Words in raume's tables have a dotted underline, as in the Journal.
+- **⋯** › **Print** gives the whole story in plain black, no pictures; with
+  **English** on, each line's English too.
+
 ### Links
 
-Notes › **Links**: the sites I learn from, a tap away. They sync like my
+Library › **Links**: the sites I learn from, a tap away. They sync like my
 settings and work signed out too.
 
 - **+ Add** takes an address, and a name and a group if I want them. Each

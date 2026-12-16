@@ -12,6 +12,9 @@
 @page {
   size: A4 portrait;
   margin: 15mm 14mm 16mm;
+  /* Empty margin boxes of my own keep the browser's date and address out. */
+  @top-center { content: ""; }
+  @bottom-center { content: ""; }
 }
 
 
@@ -2252,6 +2255,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-lrow-lead .rn-lead-long { font-size: var(--fs-small); }
 .rn-lrow-c > .rn-card, .rn-lrow-c > .rn-tip { margin: 0; }
 .rn-lrow .rn-tip-row { display: block; }
+.rn-sec-body > .rn-st { padding: 12px 0; }
 .rn-sec-body > .rn-h3 { margin: 0; padding: 16px 0 4px; }
 .rn-sec-body > .rn-h3 + * { border-top: 0; }
 .rn-sec-body > .rn-fold { padding: 0; }
@@ -2715,6 +2719,37 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   -webkit-text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent); text-decoration-color: color-mix(in srgb, var(--tint) 75%, transparent);
   text-decoration-thickness: 1.5px; text-underline-offset: .3em;
 }
+/* A book (notes.js, Books): one page at a time, as on paper -- its picture,
+   then a few sentences. What someone says sits in a grey bubble, the story
+   plain, so who is talking shows at a glance. A sentence is a row to tap for
+   its English, its speaker at the end; the one being read aloud takes the
+   tint's soft wash. */
+.bk rt { color: var(--furigana); }
+.notes-row-title.bk { padding-top: 12px; font: 400 var(--fs-jp)/1.4 var(--font-jp); }
+.bk-titlebar h1 { padding-top: 16px; line-height: 1.5; }
+.bk-page { display: grid; gap: 16px; padding: 16px; background: var(--paper); border-radius: var(--radius-card); }
+.bk-page[hidden] { display: none; }
+.bk-pic { display: block; max-width: 100%; height: 264px; margin: 0 auto; border-radius: var(--radius-list); }
+.bk-text { display: flex; flex-direction: column; gap: 8px; align-self: center; min-width: 0; }
+.bk-s { display: flex; align-items: center; gap: 8px; padding: 2px 12px; border-radius: var(--radius-list); cursor: pointer; transition: background-color var(--dur-press) var(--ease-standard); }
+.bk-said { background: var(--field-fill); }
+.bk-s.bk-now { background: var(--section-soft); }
+.bk-tx { flex: 1 1 auto; min-width: 0; }
+.bk-jp { margin: 0; font: 400 var(--fs-jp-lg)/2.15 var(--font-jp); color: var(--ink); }
+.bk-en { display: none; margin: 0 0 8px; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
+.bk-s.bk-open .bk-en, .bk-english .bk-en { display: block; }
+.bk-listen { gap: 6px; min-width: 92px; justify-content: center; }
+.bk-turn { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 14px 0 24px; }
+.bk-turn .fc-titlebar-btn { width: 52px; padding: 0; justify-content: center; }
+.bk-turn .fc-titlebar-btn:disabled { opacity: .35; }
+.bk-next svg { transform: scaleX(-1); }
+.bk-count { min-width: 64px; text-align: center; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.bk-credit { margin: -10px 0 18px; font-size: var(--fs-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+/* Wider: the picture beside its text. */
+@media (min-width: 700px) {
+  .bk-has-pic { grid-template-columns: auto minmax(0, 1fr); gap: 24px; padding: 24px; }
+  .bk-pic { height: 400px; }
+}
 /* The question's lines are spaced wider, so a line's readings clear the
    underline of the words on the line above. */
 .jr-q-jp { line-height: 2.3; }
@@ -2756,7 +2791,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   0%, 35% { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--tint) 22%, transparent); }
   100% { box-shadow: inset 0 0 0 100vmax transparent; }
 }
-@media print { .nw { text-decoration: none; } .note-back { display: none !important; } }
+@media print { .nw, .nw ruby.rb rb { text-decoration: none; } .note-back { display: none !important; } }
 /* Print a note (⋯ › Print, or Save as PDF from the print sheet): only the
    note, whole and open, on the A4 page -- its title and date line, then
    every section and fold unfolded, every covered line, reading and search
@@ -2777,6 +2812,20 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   .rn .rn-sec-btn { cursor: auto; }
   .rn-searching .rn-miss { display: revert !important; }
   .rn-no-furigana rt { visibility: visible; }
+  /* A book on paper: the whole story, text only. Each page of the book is a
+     group under a hairline, never split across sheets; speech is indented in
+     place of its bubble. The side padding holds a reading that hangs out
+     before its kanji. */
+  .bk-read .bk-page, .bk-read .bk-page[hidden] { display: block; padding: 12px 0 4px; background: none; border-radius: 0; break-inside: avoid; }
+  .bk-read .bk-page:first-child { padding-top: 0; }
+  .bk-read .bk-page + .bk-page { border-top: .5pt solid #c4c4c4; }
+  .bk-read .bk-text { display: block; }
+  .bk-read .bk-s { padding: 0 10px; background: none !important; border-radius: 0; break-inside: avoid; }
+  .bk-read .bk-said { padding-left: 26px; }
+  .bk-read .bk-jp { font-size: var(--fs-jp); line-height: 1.85; }
+  .bk-read .bk-en { margin: -2px 0 6px; }
+  .bk-read :is(.bk-say, .bk-turn, .bk-pic) { display: none; }
+  .bk-credit, #bookInfo { display: none; }
   .rn .rn-st .rn-jp, .rn .rn-st .rn-ro, .rn .rn-st .rn-en { filter: none !important; opacity: 1 !important; }
   /* The card's clip goes (a clipped box can't run on to the next sheet),
      so the band rounds itself: on white paper it reads as the section's
@@ -3697,7 +3746,7 @@ body.is-searching #vocabulary .vocab thead { display: none; }
    Not an absolutely positioned <rt>: WebKit's ruby layout (iOS 27) stopped
    drawing those at all, and every reference table lost its furigana.
    Where a game's furigana is 10px, --rt-w says so (below). */
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb {
   --rt: 1; --kb: 1; --lm: 0; --rm: 0; --rt-w: max(10px, .5em);
   /* How far the reading reaches past its kanji on each side, and how much
      of that a kana beside it may take (half a character, so two readings
@@ -3708,42 +3757,42 @@ body.is-searching #vocabulary .vocab thead { display: none; }
   margin-left: max(0px, calc(var(--rt-over) - min(var(--lm), 1) * var(--rt-hang)));
   margin-right: max(0px, calc(var(--rt-over) - min(var(--rm), 1) * var(--rt-hang)));
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb[class*=" lm-"]:not(.lm-0) { --lm: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rb { grid-area: 1 / 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rb rt.furigana {
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb[class*=" lm-"]:not(.lm-0) { --lm: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb rb { grid-area: 1 / 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb rt.furigana {
   display: flex; justify-content: center; justify-self: center; grid-area: 1 / 1; align-self: start; width: 0;
   transform: translateY(calc(-100% - 1px)); white-space: nowrap; line-height: 1;
 }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-1 { --rt: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-2 { --rt: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-3 { --rt: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-4 { --rt: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-5 { --rt: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-6 { --rt: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-7 { --rt: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-8 { --rt: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-9 { --rt: 9; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-10 { --rt: 10; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-11 { --rt: 11; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rt-12 { --rt: 12; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-1 { --kb: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-2 { --kb: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-3 { --kb: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-4 { --kb: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-5 { --kb: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-6 { --kb: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-7 { --kb: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.kb-8 { --kb: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-0 { --rm: 0; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-1 { --rm: 1; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-2 { --rm: 2; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-3 { --rm: 3; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-4 { --rm: 4; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-5 { --rm: 5; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-6 { --rm: 6; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-7 { --rm: 7; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-8 { --rm: 8; }
-:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print) .jpword ruby.rm-x { --rm: 99; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-1 { --rt: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-2 { --rt: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-3 { --rt: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-4 { --rt: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-5 { --rt: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-6 { --rt: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-7 { --rt: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-8 { --rt: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-9 { --rt: 9; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-10 { --rt: 10; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-11 { --rt: 11; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rt-12 { --rt: 12; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-1 { --kb: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-2 { --kb: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-3 { --kb: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-4 { --kb: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-5 { --kb: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-6 { --kb: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-7 { --kb: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.kb-8 { --kb: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-0 { --rm: 0; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-1 { --rm: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-2 { --rm: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-3 { --rm: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-4 { --rm: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-5 { --rm: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-6 { --rm: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-7 { --rm: 7; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-8 { --rm: 8; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-x { --rm: 99; }
 /* A game line has no tables' tall line-height to float the reading in,
    so each kanji box keeps the reading's height above it, as native ruby
    did: the line grows, and nothing above (a count, the line before) is
@@ -5407,8 +5456,9 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     --ink: #1b1b1b; --ink-2: #333; --muted: #444; --romaji: #555; --faint: #666; --furigana: #767676;
     --line: #cfcfcf; --line-strong: #9a9a9a;
     --section: #555; --section-strong: #444;
-    --particle: #7d68b3;
+    --particle: var(--ink);
   }
+  .particle { font-weight: inherit; }
   .masthead, .site-nav, .compact-title, .screen-title, .vocab-toolbar, .cat-heading, .table-index { display: none !important; }
   .app-frame { max-width: none; margin: 0; border: 0; border-radius: 0; }
   .page { padding: 0; }
@@ -8193,7 +8243,7 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
      used to be, so the row reads as one icon set instead of a grab-bag. */
   .site-nav-link[data-section="vocabulary"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E"); }
   .site-nav-link[data-section="kanji"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); }
-  .site-nav-link[data-page="notes"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3Cpath d='M10 9H8'/%3E%3C/svg%3E"); }
+  .site-nav-link[data-page="notes"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 6 4 14M12 6v14M8 8v12M4 4v16'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 6 4 14M12 6v14M8 8v12M4 4v16'/%3E%3C/svg%3E"); }
   .site-nav-link[data-page="flashcards"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E"); }
 }
 /* The sidebar toggle shows only beside the sidebar (below). */
@@ -8652,6 +8702,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }
   /* The small title clears the back label and the trailing buttons. */
   body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }
+  /* A note's or book's toolbar fills the row: the glass stays, the name would
+     sit under its buttons. */
+  body:has(#notesPage:not([hidden]) :is(#notesEdit, #bookListen)) .compact-title { color: transparent; }
   .masthead .wordmark, #helpToggle { display: none; }
   .masthead-right { margin: 0; }
   .masthead .masthead-account {

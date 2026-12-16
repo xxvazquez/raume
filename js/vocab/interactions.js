@@ -269,7 +269,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const section = own ? null : (document.body.dataset.activeSection || 'vocabulary');
     utilityFrom = {
       hash: (location.hash || '').replace(/^#/, '') || section || page,
-      label: page === 'flashcards' ? 'Practice' : page === 'notes' ? 'Notes' : section === 'kanji' ? 'Kanji' : 'Vocabulary',
+      label: page === 'flashcards' ? 'Practice' : page === 'notes' ? 'Library' : section === 'kanji' ? 'Kanji' : 'Vocabulary',
       page: own ? page : null, section: section, y: window.scrollY || 0
     };
   }
@@ -303,7 +303,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const page = from ? from.page : shown;
     if (from) sectionName = from.section;
     document.querySelectorAll('#siteNav .site-nav-link').forEach(function (link) {
-      // A page tab (Notes, Practice) is on while its page is; a section
+      // A page tab (Library, Practice) is on while its page is; a section
       // tab while the reference shows that section.
       const on = link.dataset.page
         ? page === link.dataset.page
@@ -1563,8 +1563,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     window.scrollTo({ top: 0 });
   };
 
-  // The Notes page -- the reader's own class notes (#notes), one open at
-  // #notes/<id>; a nav tab (where Travel was). js/notes.js owns everything
+  // The Library page (#notes): class notes, one open at #notes/<id>, the
+  // Journal, Books and Links; a nav tab (where Travel was). js/notes.js owns everything
   // inside it. opts.noteId opens that note.
   vocab.showNotesPage = function (opts) {
     opts = opts || {};
@@ -1675,9 +1675,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   });
 
-  // A word tapped in a Journal question (notes.js linkWords): its table opens
-  // with the row brought into view and lit for a moment, under a "‹ Notes"
-  // that takes me back to the Journal where I left it -- a pushed screen, as Help
+  // A word tapped in a Journal question or a book (notes.js linkWords): its table
+  // opens with the row brought into view and lit for a moment, under a "‹ Library"
+  // that takes me back to the line where I left it -- a pushed screen, as Help
   // is. Going anywhere else from here (a tab, another page) drops it. A
   // table opened from the Dashboard's rings goes back to Practice the same way.
   var noteOrigin = null; // var, not let: showSection can run before this line does
@@ -1685,9 +1685,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     noteOrigin = origin;
     let back = document.getElementById('noteBack');
     if (screenSection) {
-      // A table's screen has its own back; it's named Notes while it leads there.
+      // A table's screen has its own back; it's named Library while it leads there.
       const sb = screenSection.querySelector('.tscreen-back');
-      if (sb) sb.setAttribute('aria-label', origin ? origin.name || 'Notes' : 'Vocabulary');
+      if (sb) sb.setAttribute('aria-label', origin ? origin.name || 'Library' : 'Vocabulary');
       if (back) back.hidden = true;
       return;
     }
@@ -1703,7 +1703,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       bar.insertBefore(back, bar.firstChild);
       back.addEventListener('click', leaveForNote);
     }
-    back.innerHTML = UTILITY_BACK_ICON + (origin.name || 'Notes');
+    back.innerHTML = UTILITY_BACK_ICON + (origin.name || 'Library');
     back.hidden = false;
   }
   function leaveForNote() {
@@ -1805,6 +1805,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!bar || !window.matchMedia) return;
     const phone = window.matchMedia('(max-width: 640px)');
     let queued = false;
+    // A book's title has furigana, which the bar leaves out (data-name).
+    const nameOf = function (h) { return h.dataset.name || h.textContent.trim(); };
     function sync() {
       if (!queued) return;
       queued = false;
@@ -1816,9 +1818,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const barH = bar.offsetHeight - (parseFloat(getComputedStyle(bar).paddingBottom) || 0);
       const collapsed = !!h1 && h1.getBoundingClientRect().bottom <= barH;
       if (collapsed) {
-        const text = h1.textContent.trim();
+        const text = nameOf(h1);
         if (bar.textContent !== text) bar.textContent = text;
-      } else if (!h1 || bar.textContent !== h1.textContent.trim()) {
+      } else if (!h1 || bar.textContent !== nameOf(h1)) {
         // Another screen took over (a tab switch): drop the old name rather
         // than let it fade out over the new screen's large title.
         bar.textContent = '';

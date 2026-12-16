@@ -1590,7 +1590,7 @@ async function main() {
 
   console.log("Top navigation");
   const navLinks = [...document.querySelectorAll("#siteNav .site-nav-link")];
-  check("nav is Vocabulary / Kanji / Notes / Practice", navLinks.map(l => l.textContent) .join(" ") === "Vocabulary Kanji Notes Practice");
+  check("nav is Vocabulary / Kanji / Library / Practice", navLinks.map(l => l.textContent) .join(" ") === "Vocabulary Kanji Library Practice");
   check("the two reference sections carry data-section", navLinks.slice(0, 2).map(l => l.dataset.section).join(",") === "vocabulary,kanji");
   check("last nav item is Practice, at #practice", navLinks[navLinks.length - 1].dataset.page === "flashcards" && navLinks[navLinks.length - 1].getAttribute("href") === "#practice");
   check("no category is a top-level nav item", !navLinks.some(l => l.dataset.category));
@@ -3203,7 +3203,7 @@ async function main() {
   check("Help is one search over How do I… and five topic rows, then Report a Problem and About raume -- every topic hidden until its row is tapped", (() => {
     const rows = [...document.querySelectorAll('#helpPage .help-menu .list-row')].map(r => r.textContent.trim());
     const topics = [...document.querySelectorAll("#helpPage .help-topic")];
-    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes, Journal and Links|Reviewing|Puzzles, games and quiz|Sync and backup|Report a Problem|About raume"
+    return rows.join("|") === "How do I…|Vocabulary and Kanji|Notes, Journal, Books and Links|Reviewing|Puzzles, games and quiz|Sync and backup|Report a Problem|About raume"
       && !!document.getElementById("helpSearch") && topics.length === 7 && topics.every(s => s.hidden)
       && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
@@ -3335,18 +3335,18 @@ async function main() {
 
   console.log("Notes page (the reader's own class notes)");
   const notesBtn = document.querySelector('#siteNav .site-nav-link[data-page="notes"]');
-  check("Notes is a nav tab (where Travel was), not a masthead glyph or account-menu row", !!notesBtn
+  check("Library is a nav tab (where Travel was), not a masthead glyph or account-menu row", !!notesBtn
     && !document.getElementById("notesToggle") && !document.querySelector('#accountMenu [data-menu-go="notes"]'));
   check("the Notes page starts hidden", document.getElementById("notesPage").hidden === true);
   notesBtn.click();
-  check("tapping it shows Notes, says #notes and marks only the Notes tab active", document.getElementById("notesPage").hidden === false
+  check("tapping it shows Library, says #notes and marks only its tab active", document.getElementById("notesPage").hidden === false
     && document.getElementById("vocabPage").hidden === true && window.location.hash === "#notes" && notesBtn.classList.contains("active")
     && document.querySelectorAll("#siteNav .site-nav-link.active").length === 1 && document.body.dataset.activePage === "notes");
   check("signed out, it explains notes are private to an account and offers Sign in -- no Add", (() => {
     const p = document.getElementById("notesPage");
     return /private to my account/.test(p.textContent) && !!document.getElementById("notesSignIn") && !document.getElementById("notesAdd");
   })());
-  check("its Lessons | Journal sits in the list's one toolbar row, no filter or search without notes", (() => {
+  check("its Notes | Journal | Books | Links sits in the list's one toolbar row, no filter or search without notes", (() => {
     const bar = document.querySelector("#notesPage .notes-toolbar");
     return !!bar && !!bar.querySelector(":scope > .jr-seg") && !bar.querySelector(".notes-filter, .notes-search")
       && !document.querySelector("#notesPage .notes-titlebar .notes-add");
@@ -3356,7 +3356,7 @@ async function main() {
   await new Promise(r => setTimeout(r, 0)); // jsdom delivers popstate as its own task
   check("#notes/<id> routes to the reader with a ‹ Notes back button", document.body.dataset.activePage === "notes" && !!document.getElementById("notesBack"));
   notesBtn.click();
-  check("tapping the Notes tab from a note goes back to the list", window.location.hash === "#notes" && !document.getElementById("notesBack"));
+  check("tapping the Library tab from a note goes back to the list", window.location.hash === "#notes" && !document.getElementById("notesBack"));
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   check("Vocabulary takes you back to the reference", document.getElementById("vocabPage").hidden === false && document.getElementById("notesPage").hidden === true);
   window.location.hash = "";
@@ -3728,7 +3728,53 @@ async function main() {
     })());
   })();
 
-  console.log("Notes › Links (the sites I learn from)");
+  console.log("Library › Books (graded readers)");
+  await (async () => {
+    const N = window.RaumeStudy.notes, H = N.__testHooks;
+    window.location.hash = "#notes/books";
+    await new Promise(r => setTimeout(r, 0));
+    const page = document.getElementById("notesPage");
+    check("Books is #notes/books, private to an account: signed out, it offers Sign in", !!page.querySelector('[data-notes-seg="books"].active') && !!page.querySelector("#notesSignIn"));
+    const title = "book|1|山(やま){の}本(ほん)|The Mountain Book";
+    check("a book is told from a note by its title alone", H.bookOf({ title }).level === 1 && H.bookOf({ title }).en === "The Mountain Book"
+      && H.bookOf({ title: "book" }) === null && H.bookOf({ title: "Sat 21 Nov 2026" }) === null);
+    const line = (at, jp, en) => '<p class="bk-s" data-at="' + at + '"><span class="bk-jp">' + jp + '</span><span class="bk-en">' + en + "</span></p>";
+    const host = document.createElement("div");
+    page.appendChild(host);
+    H.showBookHtml(title, '<meta name="raume-note" content="book"><article class="bk"><section class="bk-page"><img src="data:image/jpeg;base64,AAAA"><img src="https://example.com/x.jpg">' +
+      line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|泣(な)きました。", "The dog cried.") +
+      '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
+    const s = [...host.querySelectorAll(".bk-s")];
+    const bare = el => { const c = el.cloneNode(true); c.querySelectorAll("rt").forEach(r => r.remove()); return c.textContent; };
+    check("it reads a page at a time: its own picture, phrases that never break inside, furigana, particles -- its own text only, nothing in it runs as markup", host.querySelectorAll(".bk-page").length === 2 && s.length === 3
+      && s[0].querySelectorAll(".jp-phrase").length === 3 && host.querySelectorAll(".bk-jp ruby").length === 6 && s[0].querySelector(".particle").textContent === "へ"
+      && !s[0].querySelector(".bk-en b") && host.querySelector("#bookCredit").textContent === "A sample." && host.querySelector("#bookCredit").hidden && host.querySelectorAll("[style]").length === 0
+      && host.querySelectorAll("img").length === 1 && !host.querySelector("#notesEdit, #notesQuiz"));
+    const pageNow = () => [...host.querySelectorAll(".bk-page")].findIndex(p => !p.hidden) + "/" + host.querySelector(".bk-count").textContent;
+    const p1 = pageNow();
+    host.querySelector("#bookEnglish").click();
+    const all = host.querySelector(".bk-english") && host.querySelector("#bookEnglish").getAttribute("aria-pressed") === "true";
+    host.querySelector("#bookNext").click();
+    check("‹ › turn one page at a time, stopping at the ends, and a new page starts with its English hidden", p1 === "0/1 of 2" && !!all && pageNow() === "1/2 of 2"
+      && host.querySelector("#bookNext").disabled && !host.querySelector(".bk-english"));
+    check("an open book is never reloaded under me by an update", window.RaumeStudy.appUpdate.atRest() === false);
+    host.querySelector("#bookPrev").click();
+    s[0].click();
+    const shown = s[0].classList.contains("bk-open") && !s[1].classList.contains("bk-open");
+    s[0].click();
+    check("the English is hidden until I tap its sentence, and a second tap hides it", shown && !s[0].classList.contains("bk-open") && !host.querySelector(".bk-english")
+      && /\.bk-en \{ display: none;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8")));
+    const words = [...host.querySelectorAll(".nw")].map(bare);
+    check("raume's words are linked, never the end of another word: 山, 犬, but not きました in 泣きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
+      && !words.includes("きました") && !words.includes("かった") && !words.includes("ある"));
+    check("Listen shows for a book with a recording, and each timed sentence has its own speaker", !host.querySelector("#bookListen").hidden
+      && host.querySelectorAll(".bk-say").length === 2 && /media-src 'self' blob:/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content));
+    host.remove();
+    window.location.hash = "#notes";
+    await new Promise(r => setTimeout(r, 0));
+  })();
+
+  console.log("Library › Links (the sites I learn from)");
   await (async () => {
     const tick = () => new Promise(r => setTimeout(r, 0));
     window.localStorage.setItem("raume-links", JSON.stringify([
@@ -3739,8 +3785,8 @@ async function main() {
     await tick();
     const page = document.getElementById("notesPage");
     const links = () => [...page.querySelectorAll("#notesGroups .notes-row")];
-    check("Links is #notes/links: Lessons | Journal | Links with + Add, links without a group first, then each group under its header", !!page.querySelector('[data-notes-seg="links"].active')
-      && page.querySelectorAll("[data-notes-seg]").length === 3 && !!page.querySelector("#linksAdd")
+    check("Links is #notes/links: Notes | Journal | Books | Links with + Add, links without a group first, then each group under its header", !!page.querySelector('[data-notes-seg="links"].active')
+      && page.querySelectorAll("[data-notes-seg]").length === 4 && !!page.querySelector("#linksAdd")
       && [...page.querySelectorAll("#notesGroups .notes-group-head")].map(h => h.textContent).join() === "Reading"
       && links().map(a => a.querySelector(".notes-row-title").textContent).join() === "jisho.org,Japanese Reading Practice");
     check("a link leaves raume: a real link in a new tab, the outward arrow in the chevron's place, the address once when it has no name", links().every(a => a.matches("a.notes-row-out[target=_blank]") && /noopener/.test(a.rel))
@@ -3759,7 +3805,7 @@ async function main() {
     window.localStorage.removeItem("raume-links");
   })();
 
-  console.log("Notes › Journal (my day in Japanese)");
+  console.log("Library › Journal (my day in Japanese)");
   await (async () => {
     const J = window.RaumeStudy.journal.__testHooks, plain = J.plainOf;
     const speech = window.RaumeStudy.shared.speech, origSpeak = speech.speak;
@@ -3767,7 +3813,7 @@ async function main() {
     window.location.hash = "#notes";
     await new Promise(r => setTimeout(r, 0));
     const seg = document.querySelector('#notesPage [data-notes-seg="journal"]');
-    check("Notes opens on Lessons | Journal, signed out too", !!seg && !!document.querySelector('#notesPage [data-notes-seg="lessons"].active'));
+    check("Library opens on Notes, the Journal beside it, signed out too", !!seg && !!document.querySelector('#notesPage [data-notes-seg="notes"].active'));
     seg.click();
     await new Promise(r => setTimeout(r, 0));
     const page = document.getElementById("notesPage");

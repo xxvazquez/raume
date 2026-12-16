@@ -1,6 +1,7 @@
-// The Notes screen (RaumeStudy.notes) -- the reader's own class notes, as
+// The Library screen (RaumeStudy.notes) -- the reader's own class notes, as
 // HTML files they add, kept private to their account and listed by lesson
-// date. A nav tab (#notes, one note at #notes/<id>), where Travel was;
+// date, with the Journal, Books and Links beside them. A nav tab (#notes,
+// one note at #notes/<id>), where Travel was;
 // routing and show/hide live in js/vocab/interactions.js.
 //
 // Storage: the Supabase `notes` table (supabase/schema.sql), one row per
@@ -9,6 +10,8 @@
 // site. Signed out there are no notes. Each note is also kept on the device
 // (IndexedDB, per account) so the list and every note open offline; signing
 // out clears that copy.
+//
+// Books (graded readers) are rows of the same table; see Books below.
 //
 // Showing a note, two ways:
 // - An older lesson note (<meta name="raume-note">,
@@ -335,6 +338,8 @@ window.RaumeStudy.notes = (function () {
   // device writes it in English, as iOS does ("Sat 21 Nov 2026", or "Sat, Nov 21, 2026"
   // on a US iPhone) -- never "21st". A name of my own shows as it is.
   function titleOf(note) {
+    var b = bookOf(note);
+    if (b) return b.en;
     var d = isLessonTitle(note) && dateOf(note.note_date);
     return d ? shared.dateText(d, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : note.title;
   }
@@ -558,13 +563,21 @@ window.RaumeStudy.notes = (function () {
     try { Object.assign(d, JSON.parse(localStorage.getItem(STUDY_KEY) || "{}")); } catch (e) {}
     return d;
   })();
-  function saveStudy() { try { localStorage.setItem(STUDY_KEY, JSON.stringify(study)); } catch (e) {} }
+  function saveStudy() {
+    // A book opens with its English hidden, whatever I left on last time.
+    var keep = Object.assign({}, study);
+    delete keep.bookEnglish;
+    try { localStorage.setItem(STUDY_KEY, JSON.stringify(keep)); } catch (e) {}
+  }
   function applyStudy() {
-    var body = hostEl && hostEl.querySelector(".rn");
+    var body = hostEl && hostEl.querySelector(".rn, .bk-read");
     if (!body) return;
+    body.classList.toggle("bk-english", !!study.bookEnglish);
     body.classList.toggle("rn-no-english", !study.english);
     body.classList.toggle("rn-no-furigana", !study.furigana);
     body.classList.toggle("rn-quiz", !!study.quiz);
+    var en = hostEl.querySelector("#bookEnglish");
+    if (en) en.setAttribute("aria-pressed", String(!!study.bookEnglish));
     hostEl.querySelectorAll("[data-study]").forEach(function (b) { b.setAttribute("aria-checked", String(!!study[b.dataset.study])); });
     var quiz = hostEl.querySelector("#notesQuiz");
     if (quiz) { quiz.setAttribute("aria-pressed", String(!!study.quiz)); }
@@ -755,7 +768,7 @@ window.RaumeStudy.notes = (function () {
       head.innerHTML = '<button type="button" class="rn-sec-btn" aria-expanded="true" aria-controls="' + id + '">' +
         '<span class="rn-tile-ic" aria-hidden="true">' + (KIND_GLYPH[tile] || KIND_GLYPH.blue) + "</span>" +
         '<span><span class="rn-sec-title">' + (titleEl ? titleEl.innerHTML : "") + "</span>" +
-        '<span class="rn-sub">' + esc((num ? num.textContent.trim() + " · " : "") + (sub ? sub.textContent.trim() : "")) + "</span></span>" +
+        '<span class="rn-sub">' + esc([num, sub].map(function (x) { return x ? x.textContent.trim() : ""; }).filter(Boolean).join(" · ")) + "</span></span>" +
         CHEVRON + "</button>";
       var inner = document.createElement("div");
       inner.className = "rn-sec-body";
@@ -833,6 +846,9 @@ window.RaumeStudy.notes = (function () {
   }
   function labelRows(body) {
     body.querySelectorAll(".rn-sec-body").forEach(function (inner) {
+      // An example keeps clear of the label column only where the section
+      // has labels; in one of plain lines the column was just a blank strip.
+      var labels = !!inner.querySelector(".rn-formula, .rn-tip, .rn-kind");
       Array.prototype.slice.call(inner.children).forEach(function flat(b) {
         if (b.classList.contains("rn-two") || b.classList.contains("rn-tips")) {
           Array.prototype.slice.call(b.children).forEach(function (c) { inner.insertBefore(c, b); flat(c); });
@@ -850,7 +866,7 @@ window.RaumeStudy.notes = (function () {
           var label = k.innerHTML.replace(/adjective\b/gi, "adj.");
           k.remove();
           row = lrow(label, "kind", [b]);
-        } else if (b.classList.contains("rn-st") || (b.classList.contains("rn-card") && b.querySelector(".rn-st"))) row = lrow("Example", "example", [b], '<span class="visually-hidden">Example</span>');
+        } else if (labels && b.classList.contains("rn-st") || (b.classList.contains("rn-card") && b.querySelector(".rn-st"))) row = lrow("Example", "example", [b], '<span class="visually-hidden">Example</span>');
         if (row) inner.replaceChild(row, spot); else spot.remove();
       });
     });
@@ -1080,7 +1096,7 @@ window.RaumeStudy.notes = (function () {
       if (listQuery !== q) return;
       var byId = {};
       have.forEach(function (rec) { byId[rec.id] = rec; });
-      var rows = (notes || []).filter(function (n) { return !markFilter || n.source === markFilter; }).sort(byDate).map(function (n) {
+      var rows = classNotes().filter(function (n) { return !markFilter || n.source === markFilter; }).sort(byDate).map(function (n) {
         var rec = byId[n.id], idx = rec && rec.html != null ? noteIndex(rec) : { units: [], topic: "" };
         var found = idx.units.filter(test);
         var named = test({ textContent: titleOf(n) + " " + n.title + " " + idx.topic, querySelectorAll: function () { return []; } });
@@ -1272,7 +1288,7 @@ window.RaumeStudy.notes = (function () {
   }
   function isHtmlFile(file) { return /\.x?html?$/i.test(file.name) || /html/.test(file.type || ""); }
   // ---------------------------------------------------------------------
-  // Words in the Journal's questions that raume's tables have: a dotted
+  // Words in the Journal's questions and in a book that raume's tables have: a dotted
   // underline, and a tap opens the word (reading, meaning, speaker) with
   // Open in Vocabulary. A note itself stays plain: its words are never
   // underlined or tappable. Matched longest word first. Left plain: numbers, counters, clock times and dates (Numbers &
@@ -1354,6 +1370,19 @@ window.RaumeStudy.notes = (function () {
     }
     parents.forEach(function (line) { linkLine(line, idx, known); });
   }
+  // Kana spelling a word of the tables that isn't that word here: the end
+  // of a word written in kanji (泣[きました] is not "came", 高[かった] not
+  // "bought"), a noun running into する ([どうし]た is not 動詞), and ある
+  // before a noun ("a certain": ある日, あるところ), unless a particle before
+  // it makes it "there is".
+  var NOUN_AFTER_ARU = /^(日|ところ|人|時|町|村|朝|晩|夜|国|男|女)/;
+  function otherWord(cs, i, len, afterParticle) {
+    var w = cs.substr(i, len), next = cs.substr(i + len);
+    if (!KANA_ONLY.test(w)) return false;
+    if (i && /[\u3400-\u9fff]/.test(cs.charAt(i - 1)) && /^(き(ます|ました|ません|ませんでした)|かった|きて|きた)$/.test(w)) return true;
+    if (/し$/.test(w) && /^[たてま]/.test(next)) return true;
+    return w === "ある" && !afterParticle && NOUN_AFTER_ARU.test(next);
+  }
   function linkLine(line, idx, known) {
     // The line as units -- one per character of its own text, one per
     // ruby -- read without its spaces, since a text may space its
@@ -1401,6 +1430,7 @@ window.RaumeStudy.notes = (function () {
           // comes before it (\u3092\u304f\u3060\u3055\u3044, \u3066\u304f\u3060\u3055\u3044).
           if (ids && KANA_ONLY.test(cs.substr(i, len)) && i && !isP[i - 1] && !spaced[i] && /[\u3040-\u309f]/.test(cs.charAt(i - 1)) && (LINK_PARTICLE_NEXT + "て").indexOf(cs.charAt(i - 1)) === -1) ids = null;
           for (var q = i; ids && q < i + len - 1; q++) if (isP[q]) ids = null;
+          if (ids && otherWord(cs, i, len, i > 0 && isP[i - 1])) ids = null;
           if (ids) { hit = ids; break; }
         }
       }
@@ -1481,7 +1511,7 @@ window.RaumeStudy.notes = (function () {
       var jpTap = e.target.closest(".nw-jp[role=button]");
       if (jpTap) { e.stopPropagation(); jpTap.closest(".nw-entry").classList.toggle("nw-ro-on"); return; }
       var say = e.target.closest(".nw-say");
-      if (say) { e.stopPropagation(); if (shared.speech) shared.speech.speak(say.dataset.say); return; }
+      if (say) { e.stopPropagation(); if (bookAudio) bookAudio.pause(); if (shared.speech) shared.speech.speak(say.dataset.say); return; }
       var open = e.target.closest(".nw-open");
       if (!open) return;
       e.stopPropagation();
@@ -1813,7 +1843,7 @@ window.RaumeStudy.notes = (function () {
     shared.confirmSheet({
       title: "Delete “" + titleOf(note) + "”?",
       message: "It’s removed from your account on every device. This can’t be undone.",
-      confirm: "Delete Note",
+      confirm: bookOf(note) ? "Delete Book" : "Delete Note",
       onConfirm: function () {
         var u = user(), c = client();
         if (!u || !c) return;
@@ -1840,7 +1870,7 @@ window.RaumeStudy.notes = (function () {
   function back() {
     noteQuery = "";
     if (cameFromList) { cameFromList = false; history.back(); return; }
-    if (vocab().showNotesPage) vocab().showNotesPage();
+    if (vocab().showNotesPage) vocab().showNotesPage(bookOf(findNote(openId)) ? { noteId: "books" } : {});
   }
 
   // ---------------------------------------------------------------------
@@ -1877,7 +1907,7 @@ window.RaumeStudy.notes = (function () {
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
   }
-  // The list's one toolbar row: Lessons | Journal · Search and
+  // The list's one toolbar row: the segments · Search and
   // Filter by mark (the shared Filter, as on a Vocabulary table's screen)
   // · + Add. On a phone the search and Filter drop to a row of their own.
   function toolbarHtml(parts) {
@@ -1888,7 +1918,7 @@ window.RaumeStudy.notes = (function () {
   }
   function listHtml() {
     var u = user();
-    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div>';
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Library</h1></div>';
     if (!u) {
       var ready = !dataOps || !dataOps.authState || dataOps.authState.ready;
       if (!ready) return head + toolbarHtml([]) + flashHtml();
@@ -1897,20 +1927,21 @@ window.RaumeStudy.notes = (function () {
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block account-tone" id="notesSignIn">Sign in</button>');
     }
     if (!notes) return head + toolbarHtml([addBtnHtml()]) + flashHtml() + '<p class="notes-loading" role="status">Loading your notes…</p>';
-    if (!notes.length) {
+    var all = classNotes();
+    if (!all.length) {
       return head + toolbarHtml([addBtnHtml()]) + flashHtml() + emptyCard("No notes yet",
         "Write up a class, a handout or a summary. Only you can see them.",
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-notes-add>Add notes</button>');
     }
     // Once any note is marked, the filter menu narrows the list by mark.
-    var marked = notes.some(function (n) { return markOf(n); });
+    var marked = all.some(function (n) { return markOf(n); });
     if (!marked) markFilter = "";
-    var shown = markFilter ? notes.filter(function (n) { return n.source === markFilter; }) : notes;
+    var shown = markFilter ? all.filter(function (n) { return n.source === markFilter; }) : all;
     var filterHtml = marked
       ? '<div class="section-menu bar-capsule notes-filter">' + shared.filterButtonHtml(!!markFilter) +
         '<div class="section-menu-list" role="menu" hidden>' +
         [["", "All"]].concat(MARK_ORDER.map(function (k) { return [k, MARKS[k].label]; })).map(function (f) {
-          var n = f[0] ? notes.filter(function (x) { return x.source === f[0]; }).length : notes.length;
+          var n = f[0] ? all.filter(function (x) { return x.source === f[0]; }).length : all.length;
           return '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="' + (markFilter === f[0]) + '" data-note-filter="' + f[0] + '"' + (n || !f[0] ? "" : " disabled") + ">" +
             '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + esc(f[1]) + '</span><span class="filter-menu-n">' + n + "</span></button>";
         }).join("") + "</div></div>"
@@ -1945,12 +1976,214 @@ window.RaumeStudy.notes = (function () {
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
-  // Lessons | Journal | Links: my class notes, my diary (js/journal.js, which
-  // draws the control) or the sites I learn from. The last two work signed
-  // out too.
+  // Notes | Journal | Books | Links: my class notes, my diary (js/journal.js,
+  // which draws the control), graded readers, the sites I learn from. The
+  // Journal and Links work signed out too.
   function segHtml(on) {
     var journal = window.RaumeStudy.journal;
-    return journal && journal.segHtml ? journal.segHtml(on || "lessons") : "";
+    return journal && journal.segHtml ? journal.segHtml(on || "notes") : "";
+  }
+  // ---------------------------------------------------------------------
+  // Books (#notes/books): graded readers kept in the account as notes are,
+  // one row each, but never among them. A book is an HTML file with
+  // <meta name="raume-note" content="book"> and an article.bk: a
+  // section.bk-page per page (its picture, if any, an img with a JPEG data
+  // URL), a p.bk-s per sentence (data-at: its start and
+  // end in the recording, in seconds) holding its Japanese (.bk-jp, written
+  // 漢字(よみ) and {は}, with | where a line may break) and its English
+  // (.bk-en), a p.bk-credit, and an <audio> with the recording as a data
+  // URL. Only its text is read; raume draws all of it. Its row's title says
+  // it's a book, so the list needs nothing but the columns every note has:
+  // "book|1|金(きん){の}…|The Golden…" (level, Japanese title, English).
+  // ---------------------------------------------------------------------
+  function bookOf(n) {
+    var m = n && /^book\|(\d)\|([^|]+)\|([^|]+)$/.exec(n.title || "");
+    return m ? { level: +m[1], jp: m[2], en: m[3] } : null;
+  }
+  function classNotes() { return (notes || []).filter(function (n) { return !bookOf(n); }); }
+  function bookJp(str) {
+    var J = window.RaumeStudy.journal, last = null;
+    return String(str || "").split("|").map(function (p) {
+      var out = '<span class="jp-phrase">' + J.markupHtml(p, last == null ? undefined : !/[㐀-鿿)]$/.test(last)) + "</span>";
+      last = p;
+      return out;
+    }).join("<wbr>");
+  }
+  function bookPlain(str) { return String(str || "").replace(/\([^)]*\)|[{}|]/g, ""); }
+  var BOOK_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
+  var PLAY_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 3.4v11.2a.8.8 0 0 0 1.2.7l8.8-5.6a.8.8 0 0 0 0-1.4L6.2 2.7a.8.8 0 0 0-1.2.7z"/></svg>';
+  var PAUSE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3.4" height="12" rx="1"/><rect x="10.6" y="3" width="3.4" height="12" rx="1"/></svg>';
+  function booksHtml() {
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Library</h1></div><div class="notes-toolbar">' + segHtml("books") + "</div>" + flashHtml();
+    if (!user()) {
+      if (dataOps && dataOps.authState && !dataOps.authState.ready) return head;
+      return head + emptyCard("Books", "Sign in to read my books, private to my account, on every device.",
+        '<button type="button" class="fc-btn fc-btn-primary fc-btn-block account-tone" id="notesSignIn">Sign in</button>', BOOK_ICON);
+    }
+    if (!notes) return head + '<p class="notes-loading" role="status">Loading your books…</p>';
+    var levels = {};
+    notes.forEach(function (n) { var b = bookOf(n); if (b) (levels[b.level] = levels[b.level] || []).push({ n: n, b: b }); });
+    var keys = Object.keys(levels).sort();
+    if (!keys.length) return head + emptyCard("No books yet", "Graded readers to read and listen to live here.", "", BOOK_ICON);
+    return head + '<div id="notesGroups">' + keys.map(function (k) {
+      return '<h2 class="help-head notes-group-head">Level ' + k + '</h2><ul class="notes-card" aria-label="Level ' + k + '">' +
+        levels[k].sort(function (a, b) { return shared.compareText(a.b.en, b.b.en); }).map(function (x) {
+          return '<li><button type="button" class="notes-row" data-note="' + esc(x.n.id) + '"><span class="set-tile" data-tile="indigo" aria-hidden="true">' + BOOK_ICON + "</span>" +
+            '<span class="notes-row-tx"><span class="notes-row-title bk" lang="ja">' + bookJp(x.b.jp) + "</span>" +
+            '<span class="notes-row-sub">' + esc(x.b.en) + "</span></span></button></li>";
+        }).join("") + "</ul>";
+    }).join("") + "</div>";
+  }
+  var INFO_GLYPH = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg>';
+  function bookReaderHtml(note, b) {
+    return '<div class="notes-nav"><button type="button" class="fc-back" id="notesBack">' + BACK_ICON + "Books</button>" +
+      '<div class="notes-tools"><button type="button" class="fc-titlebar-btn notes-quiz" id="bookEnglish" aria-pressed="false">English</button>' +
+      '<button type="button" class="fc-titlebar-btn bk-listen" id="bookListen" hidden>' + PLAY_ICON + "<span>Listen</span></button>" +
+      '<div class="section-menu notes-menu"><button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Book options">' + MENU_ICON + "</button>" +
+      '<div class="section-menu-list" role="menu" hidden>' + checkItem("furigana", "Furigana").replace(" hidden>", ">") +
+      menuItem("print", "Print") + menuItem("delete", "Delete", true) + "</div></div></div></div>" +
+      '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar bk-titlebar"><h1 class="bk" lang="ja" data-name="' + esc(bookPlain(b.jp)) + '">' + bookJp(b.jp) + "</h1></div>" +
+      '<p class="notes-reader-date">' + esc(b.en) + '<button type="button" class="fc-stat-info set-info" id="bookInfo" aria-expanded="false" aria-controls="bookCredit" aria-label="About this book" hidden>' + INFO_GLYPH + "</button></p>" +
+      '<p class="bk-credit" id="bookCredit" hidden></p>' + flashHtml() +
+      '<p class="notes-loading" role="status" id="notesReaderStatus">Opening…</p>';
+  }
+  function showBook(doc, into, id) {
+    var body = document.createElement("div");
+    body.className = "bk bk-read";
+    var pages = doc.querySelectorAll("article.bk > .bk-page");
+    body.innerHTML = Array.prototype.map.call(pages, function (page) {
+      var pic = page.querySelector("img[src^='data:image/jpeg;base64,']");
+      return '<section class="bk-page' + (pic ? " bk-has-pic" : "") + '" hidden>' + (pic ? '<img class="bk-pic" alt="" src="' + esc(pic.getAttribute("src")) + '">' : "") +
+        '<div class="bk-text">' + Array.prototype.map.call(page.querySelectorAll(".bk-s"), function (s) {
+        var at = /^([\d.]+)-([\d.]+)$/.exec(s.getAttribute("data-at") || ""), jp = s.querySelector(".bk-jp").textContent;
+        return '<div class="bk-s' + (/^「/.test(jp) ? " bk-said" : "") + '" role="button" tabindex="0" aria-expanded="false"' + (at ? ' data-from="' + at[1] + '" data-to="' + at[2] + '"' : "") + ">" +
+          '<div class="bk-tx"><p class="bk-jp" lang="ja">' + bookJp(jp) + "</p>" +
+          '<p class="bk-en">' + esc(s.querySelector(".bk-en").textContent) + "</p></div>" +
+          (at ? '<button type="button" class="nw-say bk-say" aria-label="Play this sentence">' + SPEAKER_ICON + "</button>" : "") + "</div>";
+      }).join("") + "</div></section>";
+    }).join("") +
+      '<div class="bk-turn"><button type="button" class="fc-titlebar-btn" id="bookPrev" aria-label="Page before">' + BACK_ICON + "</button>" +
+      '<span class="bk-count" role="status"></span>' +
+      '<button type="button" class="fc-titlebar-btn bk-next" id="bookNext" aria-label="Next page">' + BACK_ICON + "</button></div>";
+    into.replaceWith(body);
+    var credit = doc.querySelector(".bk-credit");
+    if (credit) {
+      hostEl.querySelector("#bookCredit").textContent = credit.textContent.trim();
+      hostEl.querySelector("#bookInfo").hidden = false;
+    }
+    var idx = linkIndex();
+    body.querySelectorAll(".bk-jp").forEach(function (el) { linkWords(el, idx); });
+    var audio = doc.querySelector("audio[src^='data:audio/']");
+    bookSound = audio ? audio.getAttribute("src") : null;
+    hostEl.querySelector("#bookListen").hidden = !bookSound;
+    bookId = id;
+    turnTo(bookAt[id] || 0);
+    applyStudy();
+    // A swipe turns the page too, as paper does; one starting at the very
+    // edge is iOS's own.
+    var x = null, y = 0;
+    body.addEventListener("touchstart", function (e) { var t = e.touches[0]; x = e.touches.length === 1 && t.clientX > 30 ? t.clientX : null; y = t.clientY; }, { passive: true });
+    body.addEventListener("touchend", function (e) {
+      if (x == null) return;
+      var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      x = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turnBook(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  // One page at a time, kept while the app is open so a word looked up in its
+  // table comes back to the same page. A new page starts with its English
+  // hidden.
+  var bookId = null, bookPage = 0, bookAt = {};
+  function bookPages() { return hostEl ? hostEl.querySelectorAll(".bk-read .bk-page") : []; }
+  function turnTo(n) {
+    var pages = bookPages();
+    if (!pages.length) return;
+    bookPage = Math.max(0, Math.min(pages.length - 1, n));
+    bookAt[bookId] = bookPage;
+    Array.prototype.forEach.call(pages, function (p, i) { p.hidden = i !== bookPage; });
+    hostEl.querySelector(".bk-count").textContent = (bookPage + 1) + " of " + pages.length;
+    hostEl.querySelector("#bookPrev").disabled = !bookPage;
+    hostEl.querySelector("#bookNext").disabled = bookPage === pages.length - 1;
+    hostEl.querySelectorAll(".bk-open").forEach(function (l) { l.classList.remove("bk-open"); l.setAttribute("aria-expanded", "false"); });
+    study.bookEnglish = false;
+    applyStudy();
+  }
+  // By hand: the recording, if it's playing, goes on from the new page.
+  function turnBook(by) {
+    var n = bookPage + by;
+    if (n < 0 || n >= bookPages().length) return;
+    turnTo(n);
+    window.scrollTo(0, 0); // a new page is read from its top
+    if (bookAudio && !bookAudio.paused) playFromPage();
+  }
+  // The recording: one <audio>, made on the first tap from the book's own
+  // data. The whole book plays from where it stopped, the sentence being
+  // read washed, its page turned to; a sentence's speaker plays only that one.
+  var bookSound = null, bookAudio = null, bookUrl = null, bookStop = 0;
+  function closeBook() {
+    if (bookAudio) { bookAudio.pause(); bookAudio.removeAttribute("src"); bookAudio = null; }
+    if (bookUrl) { URL.revokeObjectURL(bookUrl); bookUrl = null; }
+    bookSound = null;
+  }
+  function bookLines() { return hostEl ? Array.prototype.slice.call(hostEl.querySelectorAll(".bk-s[data-from]")) : []; }
+  function playBook(from, to) {
+    if (!bookSound) return;
+    if (!bookAudio) {
+      var cut = bookSound.indexOf(","), bin = atob(bookSound.slice(cut + 1)), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      bookUrl = URL.createObjectURL(new Blob([bytes], { type: bookSound.slice(5, cut).split(";")[0] }));
+      bookAudio = new Audio(bookUrl);
+      bookAudio.addEventListener("timeupdate", bookTick);
+      ["play", "pause", "ended"].forEach(function (ev) { bookAudio.addEventListener(ev, bookTick); });
+    }
+    var a = bookAudio;
+    bookStop = to;
+    if (a.readyState) a.currentTime = from;
+    else a.addEventListener("loadedmetadata", function () { a.currentTime = from; }, { once: true });
+    a.play().catch(function (err) { if (err && err.name !== "AbortError") say("Couldn’t play the recording.", true); });
+  }
+  function bookTick() {
+    var a = bookAudio;
+    if (!a || !hostEl) return;
+    // Another page took over, or the sentence (or the book) is read.
+    if (!a.paused && (hostEl.hidden || a.currentTime >= bookStop)) a.pause();
+    var on = !a.paused, lines = bookLines(), now = null;
+    if (on) lines.forEach(function (l) { if (a.currentTime >= +l.dataset.from - 0.3 && a.currentTime < +l.dataset.to + 0.3) now = l; });
+    lines.forEach(function (l) {
+      var mine = l === now;
+      if (mine && !l.classList.contains("bk-now")) keepInView(l);
+      l.classList.toggle("bk-now", mine);
+    });
+    var btn = hostEl.querySelector("#bookListen");
+    if (btn && btn.classList.contains("bk-on") !== on) {
+      btn.classList.toggle("bk-on", on);
+      btn.innerHTML = (on ? PAUSE_ICON : PLAY_ICON) + "<span>" + (on ? "Pause" : "Listen") + "</span>";
+    }
+  }
+  function keepInView(l) {
+    var page = Array.prototype.indexOf.call(bookPages(), l.closest(".bk-page"));
+    if (page !== bookPage) turnTo(page);
+    var r = l.getBoundingClientRect(), h = window.innerHeight;
+    if (r.top > 60 && r.bottom < h - 110) return;
+    window.scrollTo({ top: Math.max(0, (window.scrollY || 0) + r.top - h * 0.3), behavior: "smooth" });
+  }
+  function playFromPage() {
+    var lines = bookLines(), here = bookPages()[bookPage].querySelector(".bk-s[data-from]");
+    if (here) playBook(Math.max(0, +here.dataset.from - 0.3), +lines[lines.length - 1].dataset.to + 0.3);
+  }
+  // Listen goes on from where it was paused on this page, else from the
+  // page's first sentence.
+  function listenBook() {
+    if (bookAudio && !bookAudio.paused) { bookAudio.pause(); return; }
+    var all = bookLines(), lines = bookPages()[bookPage].querySelectorAll(".bk-s[data-from]");
+    var at = bookAudio ? bookAudio.currentTime : 0;
+    if (lines.length && at > +lines[0].dataset.from && at < +lines[lines.length - 1].dataset.to) playBook(at, +all[all.length - 1].dataset.to + 0.3);
+    else playFromPage();
+  }
+  function tapBookLine(line, onSpeaker) {
+    if (onSpeaker) { playBook(Math.max(0, +line.dataset.from - 0.15), +line.dataset.to + 0.15); return; }
+    var open = line.classList.toggle("bk-open");
+    line.setAttribute("aria-expanded", String(open));
   }
   function journalDay(id) {
     if (id === "journal") return "";
@@ -2008,6 +2241,8 @@ window.RaumeStudy.notes = (function () {
       '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + label + "</span></button>";
   }
   function readerHtml(note) {
+    var book = bookOf(note);
+    if (book) return bookReaderHtml(note, book);
     var head = '<button type="button" class="fc-back" id="notesBack">' + BACK_ICON + "Notes</button>";
     if (!note) {
       head = '<div class="notes-nav">' + head + "</div>";
@@ -2061,6 +2296,7 @@ window.RaumeStudy.notes = (function () {
         keptPlace = null;
         return;
       }
+      if (bookOf(note)) { showBook(doc, status, want); return; }
       if (isKitOriginal(doc)) fromKit(doc);
       if (isLessonNote(doc) || doc.querySelector("article.rn")) {
         hostEl.querySelectorAll("#notesEdit, #notesQuiz, #notesFindBtn, [data-study], [data-lesson-only]").forEach(function (el) { el.hidden = false; });
@@ -2090,6 +2326,12 @@ window.RaumeStudy.notes = (function () {
   function rerender() {
     if (!hostEl || hostEl.hidden) return;
     if (writing) return; // never under my typing
+    // Nor under a book I'm reading: a redraw (the login renewing itself) would
+    // stop the recording and close what I opened.
+    if (openId && openId === shownId && bookOf(findNote(openId)) && hostEl.querySelector(".bk-read")) {
+      if (flash) { say(flash.text, flash.error); flash = null; }
+      return;
+    }
     render(hostEl, { noteId: openId, keepScroll: true });
   }
   // host: #notesPage. opts.noteId: the note to show (else the list).
@@ -2098,6 +2340,7 @@ window.RaumeStudy.notes = (function () {
     hostEl = host = host || hostEl;
     if (!host) return;
     var wasNote = openId;
+    closeBook();
     if (writing) { writing = null; host.classList.remove("notes-writing"); writer.close(true); }
     openId = opts.noteId || null;
     if (!opts.keepScroll) keptPlace = null;
@@ -2122,18 +2365,21 @@ window.RaumeStudy.notes = (function () {
     var u = user();
     if (u && listFor !== u.id) { notes = null; listFor = null; }
     if (u && !notes && !loading) loadList();
-    host.classList.toggle("notes-reading", !!openId);
+    var inNote = openId && openId !== "books";
+    host.classList.toggle("notes-reading", !!inNote);
     host.classList.remove("notes-editing", "notes-writing");
-    if (openId) {
+    if (inNote) {
       var note = findNote(openId);
       host.innerHTML = '<div class="notes-wrap">' + readerHtml(note) + "</div>";
       shownId = note ? openId : null;
       if (note) showInReader(note);
     } else {
       shownId = null;
-      host.innerHTML = '<div class="notes-wrap">' + listHtml() + "</div>";
-      showTopics(host);
-      if (listQuery) searchNotes(listQuery);
+      host.innerHTML = '<div class="notes-wrap">' + (openId ? booksHtml() : listHtml()) + "</div>";
+      if (!openId) {
+        showTopics(host);
+        if (listQuery) searchNotes(listQuery);
+      }
       // Back from a note: the list where I left it.
       if (wasNote && !opts.keepScroll) window.scrollTo(0, listScroll);
     }
@@ -2178,11 +2424,11 @@ window.RaumeStudy.notes = (function () {
   }
   function linksHtml() {
     var links = readLinks();
-    // + Add beside the control, as on Lessons; while editing, Done there.
+    // + Add beside the control, as on Notes; while editing, Done there.
     var tools = linksEditing
       ? '<button type="button" class="done-btn" id="linksEdit">Done</button>'
       : '<button type="button" class="fc-titlebar-btn notes-add" id="linksAdd" aria-label="Add a link">' + PLUS_ICON + "Add</button>";
-    var head = '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div>' +
+    var head = '<div class="fc-titlebar notes-titlebar"><h1>Library</h1></div>' +
       '<div class="notes-toolbar">' + segHtml("links") + tools + "</div>";
     if (!links.length) {
       return head + emptyCard("No links yet", "The sites I learn from, a tap away on every device.",
@@ -2275,13 +2521,24 @@ window.RaumeStudy.notes = (function () {
       }
       if ((el = t.closest("[data-notes-seg]"))) {
         var to = el.dataset.notesSeg;
-        if (vocab().showNotesPage) vocab().showNotesPage(to === "lessons" ? {} : { noteId: to });
+        if (vocab().showNotesPage) vocab().showNotesPage(to === "notes" ? {} : { noteId: to });
         return;
       }
       if (host.classList.contains("journal-on")) return;
       if (t.closest("#notesAdd, [data-notes-add]")) { addSheet(); return; }
       if ((el = t.closest("[data-note-filter]"))) { if (!el.disabled) { markFilter = el.dataset.noteFilter; rerender(); } return; }
       if (t.closest("#notesBack")) { back(); return; }
+      if (t.closest("#bookListen")) { listenBook(); return; }
+      if (t.closest("#bookInfo")) {
+        var about = hostEl.querySelector("#bookCredit");
+        about.hidden = !about.hidden;
+        t.closest("#bookInfo").setAttribute("aria-expanded", String(!about.hidden));
+        return;
+      }
+      if (t.closest("#bookEnglish")) { setStudy("bookEnglish", !study.bookEnglish); return; }
+      if (t.closest("#bookPrev")) { turnBook(-1); return; }
+      if (t.closest("#bookNext")) { turnBook(1); return; }
+      if ((el = t.closest(".bk-s"))) { tapBookLine(el, !!t.closest(".bk-say")); return; }
       if (t.closest("#notesEdit")) {
         var wn = findNote(openId);
         if (writer && wn && hostEl.querySelector(".rw-read")) { noteHtml(wn.id).then(function (rec) { startWriting(wn, rec); }); return; }
@@ -2334,6 +2591,11 @@ window.RaumeStudy.notes = (function () {
     });
   }
 
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("bk-s")) { e.preventDefault(); tapBookLine(e.target, false); }
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && hostEl && !hostEl.hidden && hostEl.querySelector(".bk-read")) turnBook(e.key === "ArrowLeft" ? -1 : 1);
+  });
+
   // Signing in, out or across accounts: the list belongs to whoever is
   // signed in now, and the device copy of someone who signed out goes.
   var lastUid = null;
@@ -2360,7 +2622,14 @@ window.RaumeStudy.notes = (function () {
       Array.prototype.forEach.call(els, function (el) { linkWords(el, idx); });
     },
     __testHooks: {
-      writtenHtml: writtenHtml, linkUrl: linkUrl,
+      writtenHtml: writtenHtml, linkUrl: linkUrl, bookOf: bookOf,
+      // Draws a book from its HTML, as the reader does.
+      showBookHtml: function (title, html, host) {
+        hostEl = hostEl || host;
+        var note = { id: "x", title: title };
+        host.innerHTML = bookReaderHtml(note, bookOf(note));
+        showBook(parse(html), host.querySelector("#notesReaderStatus"), "x");
+      },
       cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.

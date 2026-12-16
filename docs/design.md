@@ -262,7 +262,7 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#D4D4DC` | `--row-line` | separators between list rows and table rows — iOS's opaque separator weight (`--line` read as barely there) |
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
-| `#7D68B3` | `--particle` | **grammatical particles** (は, を, から, …) — the logo's Fuji lavender, brighter than any section tint, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#B3A3DC` in dark and the same lavender in print |
+| `#7D68B3` | `--particle` | **grammatical particles** (は, を, から, …) — the logo's Fuji lavender, brighter than any section tint, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#B3A3DC` in dark; plain ink at the text's own weight in print |
 | `#7689B2` / `#C09878` / `#98A282` / `#9080B8` | `--sec-*` | the four sections (below), each with `-soft` and `-strong`; `--tint-*` is the `-strong`, `--accent` the flashcards one |
 | `#5E9EA0` / `#DCECED` / `#2F6A6C` | `--right` / `-soft` / `-strong` | right, done, known (`--fc-state-review`) |
 | `#E0956A` / `#F8DBC6` / `#94512D` | `--wrong` / `-soft` / `-strong` | wrong, an error, a delete; `--warn-soft` / `--warn-strong` are the same |
@@ -307,7 +307,7 @@ Mist is the default and the one the logo comes from. Settings › Palette offers
 five more for light mode; dark has the one palette, and print keeps its plain
 greys.
 
-| Palette | Ground / card | Vocabulary, Kanji, Notes, Practice | Right / wrong |
+| Palette | Ground / card | Vocabulary, Kanji, Library, Practice | Right / wrong |
 |---|---|---|---|
 | Mist | `#F2F2F6` / `#FFFFFF` | denim, sand, sage, lilac | teal / apricot |
 | Washi | `#F7F2E9` / `#FFFDF8` | dusty blue, persimmon, straw, moss | dusty blue / persimmon |
@@ -1184,7 +1184,7 @@ and Help.
   a centred 1180px column (`.app-frame > .app`). **≥900px (and taller than 500px) the masthead is an iPadOS
   sidebar** (`--sidebar-w: 208px`, iPadOS's compact width), anchored to the window's leading edge on
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
-  (Vocabulary, Kanji, Notes, Practice) as 44pt rows of glyph + name at 13px (the
+  (Vocabulary, Kanji, Library, Practice) as 44pt rows of glyph + name at 13px (the
   selected one on the neutral `--tab-select` highlight in its section tint),
   and Help, Appearance and Account as the same rows at its foot (Appearance's value,
   System / Light / Dark, trailing in grey on the label's baseline);
@@ -1507,7 +1507,21 @@ and Help.
   is in one, a 32px glass ⋯ sits over its top corner and opens a white
   menu card of 44pt rows (Add row / column, Delete row / column greyed
   when they can't, Delete table in `--wrong`).
-- **Notes › Links** (`#notes/links`, `notes.js` `linksHtml`): the Lessons
+- **Library › Books** (`#notes/books`, `.bk-*`): grey level headers over white
+  cards of `.notes-row`s (an indigo open-book tile, the Japanese title at
+  `--fs-jp` with furigana, the English title under it). A book opens as a
+  pushed screen: "‹ Books", **English** (filled while on, as Quiz), **Listen**
+  (92px whether it reads Listen or Pause) and ⋯; the Japanese title, the English
+  one in grey; then one page at a time, as on paper, in one white card: the
+  book's own picture (264px tall; 400px and beside the text from 700px) over a
+  few sentences at `--fs-jp-lg`, then ‹ 3 of 13 › under the card. The pictures
+  are the book's content, the one place raume shows any. Story lines are plain;
+  speech sits in a `--field-fill` bubble. A sentence is a row to tap for its
+  English (`--fs-english`, grey), its speaker in one column at the end. The one
+  being read takes the `--section-soft` wash. The credit waits behind an ⓘ beside the English title. In print: the whole story,
+  text only, a hairline between the book's pages, speech indented, the English
+  only if **English** is on.
+- **Library › Links** (`#notes/links`, `notes.js` `linksHtml`): the Notes
   list's own parts -- **+ Add** beside the segmented control, grey group
   headers over white cards of `.notes-row`s (a globe tile in the group's
   hue, ungrouped links first without a header, the name over the address
@@ -1518,9 +1532,9 @@ and Help.
   under the list; while editing, rows take chevrons and open the
   `fieldSheet` alert (Address, Name, Group, Delete Link) and **Done**
   replaces **+ Add**.
-- **Notes › Journal** (`.jr-*`, `js/journal.js`): **Lessons | Journal | Links**,
-  the app's segmented control (`journal.segHtml`, drawn for all three), in
-  the same toolbar row as on Lessons. The entry is the
+- **Library › Journal** (`.jr-*`, `js/journal.js`): **Notes | Journal | Books | Links**,
+  the app's segmented control (`journal.segHtml`, drawn for all four), in
+  the same toolbar row as on Notes. The entry is the
   page: the date as its own white card, a row led by the row tile at
   44px with the day's number, the date in Japanese (17px, 600, the 11px
   furigana clearing the card's top by the row's 12px) over the English one
@@ -1552,12 +1566,12 @@ and Help.
   is set like the tables' everywhere in it (print too): a long reading runs
   on over the kana after it, never spreading a word apart (勉強, 難しかった).
   A kanji without a reading has a dotted underline, never a colour.
-- **The Notes tab** (`.page-notes`, `js/notes.js`; Travel's old slot and
-  sage tone, `--sec-notes`, a document glyph in the phone tab bar) is an inset-grouped list
+- **The Library tab** and its Notes (`.page-notes`, `js/notes.js`; Travel's old slot and
+  sage tone, `--sec-notes`, a row of book spines in the phone tab bar) is an inset-grouped list
   like Help: a month list header over a white card of 44px rows (indigo
   document tile — or the note's mark: a wave on blue for my class, a panda on slate for my own — the note's name,
   its lesson date in grey, a chevron), newest
-  first, under one toolbar row: **Lessons | Journal** · Search
+  first, under one toolbar row: the segments · Search
   with **Filter** beside it (flexing) · **Add** -- on a phone the search
   and Filter drop to their own row under the rest. **Add** is the standard toolbar word
   (`.fc-titlebar-btn`) with a plus, opening an iOS action sheet — "Where are they from?":

@@ -86,7 +86,7 @@ window.RaumeStudy.bugReports = (function () {
   }
 
   // Where I am, in the app's own words: "Practice › Games › Word chain".
-  var PAGE_NAMES = { vocabulary: "Vocabulary", kanji: "Kanji", notes: "Notes", customize: "Customise", help: "Help", flashcards: "Practice" };
+  var PAGE_NAMES = { vocabulary: "Vocabulary", kanji: "Kanji", notes: "Library", customize: "Customise", help: "Help", flashcards: "Practice" };
   // Opened from Help, it's the screen I came from (Practice keeps its tab
   // and game in the page while hidden, so they still read).
   var cameFrom = "";
@@ -106,11 +106,12 @@ window.RaumeStudy.bugReports = (function () {
       var game = document.querySelector("#flashcardsPage .fc-tabpanel:not([hidden]) .fc-xw-title-text");
       if (game) parts.push(game.textContent.trim());
     } else if (page === "notes") {
-      // The Journal, or the note I have open.
+      // The Journal, or the note or book I have open.
       var notesHost = document.querySelector(".notes-titlebar") && document.querySelector(".notes-titlebar").parentElement;
       var note = notesHost && notesHost.querySelector(".fc-titlebar-pushed h1");
       if (notesHost && notesHost.classList.contains("journal-on")) parts.push("Journal");
-      if (note && note.textContent.trim() !== parts[parts.length - 1]) parts.push(note.textContent.trim());
+      var named = note && (note.dataset.name || note.textContent.trim());
+      if (named && named !== parts[parts.length - 1]) parts.push(named);
     }
     return parts.filter(Boolean).join(" › ");
   }

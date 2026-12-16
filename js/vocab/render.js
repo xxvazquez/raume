@@ -1755,12 +1755,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return { name: name, tables: orderTables(name, byName[name]) };
     });
   }
-  // The four-item top navigation: the two reference sections, Notes and
+  // The four-item top navigation: the two reference sections, Library and
   // Practice. Fixed -- it never changes with the data.
   function renderNav() {
     return '<a class="site-nav-link" href="#vocabulary" data-section="vocabulary">Vocabulary</a>' +
       '<a class="site-nav-link" href="#kanji" data-section="kanji">Kanji</a>' +
-      '<a class="site-nav-link" href="#notes" data-page="notes">Notes</a>' +
+      '<a class="site-nav-link" href="#notes" data-page="notes">Library</a>' +
       '<a class="site-nav-link" href="#practice" data-page="flashcards">Practice</a>';
   }
   // The internal table index: a visual directory that stands in for a

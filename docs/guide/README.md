@@ -5,7 +5,7 @@ inside the app, has every detail.
 
 [Overview](#overview) · [First visit](#first-visit) ·
 [Flashcards or Quiz](#flashcards-or-quiz) · [Vocabulary](#vocabulary) ·
-[Kanji](#kanji) · [Notes](#notes) · [Flashcards](#flashcards) ·
+[Kanji](#kanji) · [Library](#library) · [Flashcards](#flashcards) ·
 [Card types](#card-types) · [Kana](#kana) · [Listening](#listening) ·
 [Sentences](#sentences) · [Puzzles and games](#puzzles-and-games) ·
 [Quiz](#quiz) · [Stats](#stats) · [Settings](#settings) ·
@@ -17,14 +17,15 @@ inside the app, has every detail.
 
 Four sections. Each has its own colour.
 
-![The four sections: Vocabulary, Kanji, Notes and Practice](sections.webp)
+![The four sections: Vocabulary, Kanji, Library and Practice](sections.webp)
 
 | I want to                        | Where                              | Scheduled? |
 | -------------------------------- | ---------------------------------- | ---------- |
 | Find what a word means           | **Vocabulary**                     | No         |
 | See how a kanji is written       | **Kanji**                          | No         |
-| Keep class notes                 | **Notes** › Lessons                | No         |
-| Write my own sentences           | **Notes** › Journal                | No         |
+| Keep class notes                 | **Library** › Notes                | No         |
+| Write my own sentences           | **Library** › Journal              | No         |
+| Read and listen to a short book  | **Library** › Books                | No         |
 | Learn words and remember them    | **Practice** › Dashboard           | **Yes**    |
 | Learn hiragana and katakana      | **Practice** › Kana                | **Yes**    |
 | Test what I know now             | **Practice** › Quiz                | No         |
@@ -35,11 +36,11 @@ Everything else happens when I choose, and never changes those days.
 
 ```mermaid
 flowchart LR
-  R([raume]) --> V[Vocabulary] & K[Kanji] & N[Notes] & P[Practice]
+  R([raume]) --> V[Vocabulary] & K[Kanji] & N[Library] & P[Practice]
   V --> V1[Search, Tables, Options]
   V --> V2[A table: Filter, Study]
   K --> K1[A kanji: readings, strokes, Write it]
-  N --> N1[Lessons] & N2[Journal] & N3[Links]
+  N --> N1[Notes] & N2[Journal] & N3[Books] & N4[Links]
   P --> P1[Dashboard: flashcards, Stats]
   P --> P2[Kana] & P3[Puzzles] & P4[Games] & P5[Quiz]
   classDef v fill:#dbe1ef,stroke:#7689b2,color:#3d3f4d
@@ -48,7 +49,7 @@ flowchart LR
   classDef p fill:#e4def0,stroke:#9080b8,color:#3d3f4d
   class V,V1,V2 v
   class K,K1 k
-  class N,N1,N2,N3 n
+  class N,N1,N2,N3,N4 n
   class P,P1,P2,P3,P4,P5 p
 ```
 
@@ -162,16 +163,17 @@ Both kinds of flashcard start off: see [Card types](#card-types).
 
 ---
 
-## Notes
+## Library
 
-**What it is:** **Lessons** (class notes, needs an account), **Journal** (a few
-questions a day) and **Links** (sites I learn from).
-**What it's for:** keeping what I learn, and writing in Japanese.
+**What it is:** **Notes** (class notes) and **Books** (graded readers with
+audio), which need an account; **Journal** (a few questions a day) and **Links**
+(sites I learn from).
+**What it's for:** keeping what I learn, reading, and writing in Japanese.
 **Scheduled:** no. Nothing here is scored.
 
 <img src="journal.webp" width="280" alt="The Journal, with six numbered parts">
 
-1. **Tabs**: Lessons, Journal, Links.
+1. **Tabs**: Notes, Journal, Books, Links.
 2. **⋯**: 1 to 5 questions a day; Print.
 3. **Question**: tap a dotted word for its meaning.
 4. **Blurred line**: the English. Tap to show it.

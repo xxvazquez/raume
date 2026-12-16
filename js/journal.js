@@ -1180,12 +1180,12 @@ window.RaumeStudy.journal = (function () {
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
-  // Lessons | Journal | Links: the Notes page's one segmented control, drawn
-  // here for the Journal and by notes.js for the other two.
+  // Notes | Journal | Books | Links: Library's one segmented control, drawn
+  // here for the Journal and by notes.js for the others.
   function segHtml(on) {
     on = on || "journal";
-    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Lessons, Journal or Links">' +
-      [["lessons", "Lessons"], ["journal", "Journal"], ["links", "Links"]].map(function (t) {
+    return '<div class="seg fc-tabs jr-seg" role="tablist" aria-label="Notes, Journal, Books or Links">' +
+      [["notes", "Notes"], ["journal", "Journal"], ["books", "Books"], ["links", "Links"]].map(function (t) {
         return '<button type="button" class="fc-tab' + (t[0] === on ? " active" : "") + '" role="tab" aria-selected="' + (t[0] === on) + '" data-notes-seg="' + t[0] + '">' + t[1] + "</button>";
       }).join("") + "</div>";
   }
@@ -1218,7 +1218,7 @@ window.RaumeStudy.journal = (function () {
         '<div class="notes-tools">' + stepsHtml() + menuHtml(printItemHtml()) + "</div></div>" +
         '<div class="jr-entry">' + entryHtml(d) + "</div>";
     }
-    return '<div class="fc-titlebar notes-titlebar"><h1>Notes</h1></div><div class="notes-toolbar">' + segHtml() + countHtml() + "</div>" +
+    return '<div class="fc-titlebar notes-titlebar"><h1>Library</h1></div><div class="notes-toolbar">' + segHtml() + countHtml() + "</div>" +
       '<div class="jr-entry">' + entryHtml(d) + "</div>" + historyHtml();
   }
   // host: #notesPage. day: an ISO date for a past day (a pushed screen), or
@@ -1653,6 +1653,8 @@ window.RaumeStudy.journal = (function () {
     render: render,
     leave: leave,
     segHtml: segHtml,
+    // 漢字(よみ) and {は} drawn as the questions are: a book's phrase.
+    markupHtml: function (str, lead) { return jpHtml(tidy(J(str)), false, lead); },
     // Typed Japanese read the Journal's way: raume's words with their
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
