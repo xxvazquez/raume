@@ -798,12 +798,12 @@ async function main() {
     const kirei = rows.find(r => r.cells[0].textContent.includes("きれい"));
     const ii = rows.find(r => r.cells[0].querySelector(".jpword").textContent.replace(/\s/g, "") === "いい");
     return badgeOk && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 8 && irr.every(r => r.cells[1].querySelector(".adj-badge-irr").tagName === "BUTTON" && /—/.test(r.cells[1].querySelector(".adj-badge-irr").dataset.role))
+      && irr.length === 9 && irr.every(r => r.cells[1].querySelector(".adj-badge-irr").tagName === "BUTTON" && /—/.test(r.cells[1].querySelector(".adj-badge-irr").dataset.role))
       && kirei.classList.contains("irregular-row") === false && kirei.cells[0].classList.contains("adj-na")
       && !!ii && ii.cells[0].classList.contains("adj-i") && !!ii.cells[1].querySelector(".adj-badge-irr")
       && plain.every(r => r.cells[1].querySelector(".adj-badge").tagName === "SPAN" && r.cells[1].querySelector(".adj-badge").dataset.role === undefined);
   })());
-  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the seven exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
+  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the eight exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const rows = [...verbsSection.querySelectorAll("tbody tr[data-vocab-id]")];
@@ -814,8 +814,8 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 139 && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 7 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
+    return badgeOk && rows.length === 164 && document.querySelectorAll(".vocab .adj-note").length === 0
+      && irr.length === 8 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
       && kuru.cells[1].querySelector(".verb-badge").dataset.reading === "へんかく"
@@ -2872,17 +2872,17 @@ async function main() {
     cvNs.deleteRow(first.id);
   }
   {
-    const pairs = cvNs.parseImport("飛(と)ぶ / 飛(と)びます,tobu / tobimasu,to fly\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
-    check("a verb imports with its polite form, its group read from the pair (飛びます: u-verb)", pairs.length === 2
-      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "tobimasu" && pairs[1].verb.verbClass === "ichidan");
+    const pairs = cvNs.parseImport("喜(よろこ)ぶ / 喜(よろこ)びます,yorokobu / yorokobimasu,to be pleased\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
+    check("a verb imports with its polite form, its group read from the pair (喜びます: u-verb)", pairs.length === 2
+      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "yorokobimasu" && pairs[1].verb.verbClass === "ichidan");
     const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types");
     const made = cvNs.addRow(String(verbsTable.id), pairs[0]);
     const row = verbsTable.rows.find(r => r.id === made.id);
     const vi = window.RaumeStudy.flashcards.vocabIndex, entry = vi.getVocabIndex()[made.id];
     check("...it joins the table as a verb pair with no retired Verb → form cards, and takes the meaning with or without its to",
-      !!row && row.type === "verb-pair" && row.forms[1].romaji === "tobimasu" && !!entry
+      !!row && row.type === "verb-pair" && row.forms[1].romaji === "yorokobimasu" && !!entry
       && vi.directionsForEntry(entry).indexOf("jp-vf") === -1 && vi.directionsForEntry(entry).indexOf("jp-vn") === -1
-      && vi.checkAnswer(entry, "jp-en", "fly") && vi.checkAnswer(entry, "jp-en", "to fly"));
+      && vi.checkAnswer(entry, "jp-en", "be pleased") && vi.checkAnswer(entry, "jp-en", "to be pleased"));
     cvNs.deleteRow(made.id);
   }
   {
