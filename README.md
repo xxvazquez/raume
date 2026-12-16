@@ -261,8 +261,8 @@ account, as my notes are.
   between them goes to any page.
 - **Listen** reads from the page I'm on, marks each sentence and turns the pages.
   A sentence's speaker plays just that one.
-- The English stays hidden: tap a sentence for its own, or **English** for the
-  page's. The next page hides it again.
+- The English stays hidden: tap a sentence for its own, or tick **⋯** ›
+  **English** for every sentence until I open another book.
 - Tap a word for its meaning. An underlined one is in raume and opens in its
   table; a plain one is only in this book.
 - **Words not in raume**, under the page, lists them in a table like any other.

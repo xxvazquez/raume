@@ -3752,11 +3752,13 @@ async function main() {
       && host.querySelectorAll("img").length === 1 && !host.querySelector("#notesEdit"));
     const pageNow = () => [...host.querySelectorAll(".bk-page")].findIndex(p => !p.hidden) + "/" + host.querySelector(".bk-count").textContent;
     const p1 = pageNow();
-    host.querySelector("#bookEnglish").click();
-    const all = host.querySelector(".bk-english") && host.querySelector("#bookEnglish").getAttribute("aria-pressed") === "true";
+    const tick = host.querySelector('[data-study="bookEnglish"]');
+    tick.click();
+    const all = host.querySelector(".bk-english") && tick.getAttribute("aria-checked") === "true" && !tick.hidden;
     host.querySelector("#bookNext").click();
-    check("‹ › turn one page at a time, stopping at the ends, and a new page starts with its English hidden", p1 === "0/1 of 2" && !!all && pageNow() === "1/2 of 2"
-      && host.querySelector("#bookNext").disabled && !host.querySelector(".bk-english"));
+    check("‹ › turn one page at a time, stopping at the ends, and ⋯ › English stays on from page to page", p1 === "0/1 of 2" && !!all && pageNow() === "1/2 of 2"
+      && host.querySelector("#bookNext").disabled && !!host.querySelector(".bk-english"));
+    tick.click();
     check("an open book is never reloaded under me by an update", window.RaumeStudy.appUpdate.atRest() === false);
     host.querySelector("#bookPrev").click();
     s[0].click();

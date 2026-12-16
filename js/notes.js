@@ -575,8 +575,6 @@ window.RaumeStudy.notes = (function () {
     body.classList.toggle("bk-english", !!study.bookEnglish);
     body.classList.toggle("rn-no-english", !study.english);
     body.classList.toggle("rn-no-furigana", !study.furigana);
-    var en = hostEl.querySelector("#bookEnglish");
-    if (en) en.setAttribute("aria-pressed", String(!!study.bookEnglish));
     hostEl.querySelectorAll("[data-study]").forEach(function (b) { b.setAttribute("aria-checked", String(!!study[b.dataset.study])); });
   }
   function setStudy(key, on) {
@@ -2064,19 +2062,19 @@ window.RaumeStudy.notes = (function () {
   var INFO_GLYPH = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg>';
   function bookReaderHtml(note, b) {
     return '<div class="notes-nav"><button type="button" class="fc-back" id="notesBack">' + BACK_ICON + "Books</button>" +
-      '<div class="notes-tools"><button type="button" class="fc-titlebar-btn notes-quiz" id="bookEnglish" aria-pressed="false">English</button>' +
-      '<button type="button" class="fc-titlebar-btn bk-listen" id="bookListen" hidden>' + PLAY_ICON + "<span>Listen</span></button>" +
-      '<div class="section-menu notes-menu"><button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Book options">' + MENU_ICON + "</button>" +
-      '<div class="section-menu-list" role="menu" hidden>' + checkItem("furigana", "Furigana").replace(" hidden>", ">") +
-      menuItem("print", "Print") + menuItem("delete", "Delete", true) + "</div></div></div></div>" +
+      '<div class="notes-tools"><div class="section-menu notes-menu"><button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Book options">' + MENU_ICON + "</button>" +
+      '<div class="section-menu-list" role="menu" hidden>' + (checkItem("bookEnglish", "English") + checkItem("furigana", "Furigana")).replace(/ hidden>/g, ">") +
+      menuItem("print", "Print") + menuItem("delete", "Delete", true) + "</div></div>" +
+      // The screen's one action, last in its toolbar, as a table's Study.
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block bk-listen" id="bookListen" hidden>' + PLAY_ICON + "<span>Listen</span></button></div></div>" +
       '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar bk-titlebar"><h1 class="bk" lang="ja" data-name="' + esc(bookPlain(b.jp)) + '">' + bookJp(b.jp) + "</h1></div>" +
       // The title's line holds the pages' controls and pins under the bar:
       // always in reach, in one place, over none of the text.
       '<div class="bk-line"><p class="notes-reader-date">' + esc(b.en) + '<button type="button" class="fc-stat-info set-info" id="bookInfo" aria-expanded="false" aria-controls="bookCredit" aria-label="About this book" hidden>' + INFO_GLYPH + "</button></p>" +
-      '<div class="bk-turn" hidden><button type="button" class="fc-titlebar-btn" id="bookPrev" aria-label="Page before">' + BACK_ICON + "</button>" +
-      '<label class="bk-goto"><span class="bk-count" role="status"></span>' + shared.chevron("updown", "fc-xw-updown") +
+      '<div class="bk-turn" hidden><button type="button" class="ks-step" id="bookPrev" aria-label="Page before">' + shared.chevron("left") + "</button>" +
+      '<label class="bk-goto"><span class="ks-pos bk-count" role="status"></span>' + shared.chevron("updown", "fc-xw-updown") +
       '<select class="fc-xw-pick-select" id="bookGoTo" aria-label="Go to page"></select></label>' +
-      '<button type="button" class="fc-titlebar-btn bk-next" id="bookNext" aria-label="Next page">' + BACK_ICON + "</button></div></div>" +
+      '<button type="button" class="ks-step" id="bookNext" aria-label="Next page">' + shared.chevron("right") + "</button></div></div>" +
       '<p class="bk-credit" id="bookCredit" hidden></p>' + flashHtml() +
       '<p class="notes-loading" role="status" id="notesReaderStatus">Opening…</p>';
   }
@@ -2165,6 +2163,7 @@ window.RaumeStudy.notes = (function () {
     var audio = doc.querySelector("audio[src^='data:audio/']");
     bookSound = audio ? audio.getAttribute("src") : null;
     hostEl.querySelector("#bookListen").hidden = !bookSound;
+    if (id !== bookId) study.bookEnglish = false;
     bookId = id;
     turnTo(bookAt[id] || 0);
     applyStudy();
@@ -2180,8 +2179,8 @@ window.RaumeStudy.notes = (function () {
     }, { passive: true });
   }
   // One page at a time, kept while the app is open so a word looked up in its
-  // table comes back to the same page. A new page starts with its English
-  // hidden.
+  // table comes back to the same page. A sentence opened by a tap is hidden
+  // again; ⋯ › English stays on until the next book.
   var bookId = null, bookPage = 0, bookAt = {};
   function bookPages() { return hostEl ? hostEl.querySelectorAll(".bk-read .bk-page") : []; }
   function turnTo(n) {
@@ -2196,8 +2195,6 @@ window.RaumeStudy.notes = (function () {
     hostEl.querySelector("#bookPrev").disabled = !bookPage;
     hostEl.querySelector("#bookNext").disabled = bookPage === pages.length - 1;
     hostEl.querySelectorAll(".bk-open").forEach(function (l) { l.classList.remove("bk-open"); l.setAttribute("aria-expanded", "false"); });
-    study.bookEnglish = false;
-    applyStudy();
   }
   // By hand: the recording, if it's playing, goes on from the new page.
   function turnBook(by) { goToPage(bookPage + by); }
@@ -2629,7 +2626,6 @@ window.RaumeStudy.notes = (function () {
         t.closest("#bookInfo").setAttribute("aria-expanded", String(!about.hidden));
         return;
       }
-      if (t.closest("#bookEnglish")) { setStudy("bookEnglish", !study.bookEnglish); return; }
       if (t.closest("#bookPrev")) { turnBook(-1); return; }
       if (t.closest("#bookNext")) { turnBook(1); return; }
       if ((el = t.closest(".bk-s"))) { tapBookLine(el, !!t.closest(".bk-say")); return; }

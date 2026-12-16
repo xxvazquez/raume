@@ -1911,14 +1911,13 @@ body.icon-picker-open { overflow: hidden; }
 /* Only the bare ⋯ hangs out, so its dots (not its hit area) meet the edge;
    a white button (Edit, Done) ends on the edge itself. */
 .notes-tools .notes-menu { margin-right: -10px; }
-.notes-tools .notes-quiz.notes-quiz[aria-pressed="true"] { background: var(--section-soft); box-shadow: none; font-weight: 600; }
 .notes-tool {
   appearance: none; border: 0; background: none; cursor: pointer; width: 44px; height: 44px;
   display: inline-flex; align-items: center; justify-content: center; color: var(--tint);
 }
 @media (hover: hover) { .notes-tool:hover { opacity: .7; } }
 .notes-tool:active { opacity: .5; }
-.notes-quiz[hidden], .notes-tool[hidden], .notes-check-item[hidden] { display: none; }
+.notes-tool[hidden], .notes-check-item[hidden] { display: none; }
 .notes-menu .section-menu-btn { color: var(--section-strong); }
 .notes-menu .section-menu-btn { width: 44px; height: 44px; }
 .notes-flash { margin: 4px 16px 10px; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
@@ -2740,7 +2739,12 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .bk-jp { margin: 0; font: 400 var(--fs-jp-lg)/2.15 var(--font-jp); color: var(--ink); }
 .bk-en { display: none; margin: 0 0 8px; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 .bk-s.bk-open .bk-en, .bk-english .bk-en { display: block; }
-.bk-listen { gap: 6px; min-width: 92px; justify-content: center; }
+/* Listen is a toolbar action, the size of a table's Study; as wide reading
+   Pause as Listen. */
+/* ⋯ beside it as on a table: 32px drawn, 44 to a finger. */
+.notes-tools .notes-menu:has(+ .bk-listen:not([hidden])) { margin-right: -4px; }
+.notes-tools .notes-menu:has(+ .bk-listen:not([hidden])) .section-menu-btn { width: 32px; height: 32px; }
+.notes-tools .bk-listen { gap: 6px; min-width: 92px; min-height: 36px; padding: 0 14px; margin-left: 2px; font-size: var(--fs-small); }
 /* The English title's line, the pages' controls at its end: pinned under the
    toolbar, so they stay in one place whatever a page's length. */
 .bk-line {
@@ -2750,14 +2754,13 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 }
 .bk-line .notes-reader-date { flex: 0 1 auto; min-width: 0; margin: 0; display: block; white-space: normal; text-wrap: balance; line-height: 1.35; }
 .bk-line .set-info { vertical-align: middle; }
-.bk-turn { flex: none; display: flex; align-items: center; gap: 8px; }
+/* The kanji sheet's bare ‹ › and count; its chevrons, not their boxes, meet
+   the edge. */
+.bk-turn { flex: none; display: flex; align-items: center; gap: 6px; margin-right: -8px; }
 .bk-turn[hidden] { display: none; }
-.bk-turn .fc-titlebar-btn { width: 40px; padding: 0; justify-content: center; }
-.bk-turn .fc-titlebar-btn:disabled { opacity: .35; }
-.bk-goto { position: relative; display: flex; align-items: center; gap: 4px; height: 44px; color: var(--ink-2); }
+.bk-goto { position: relative; display: flex; align-items: center; gap: 2px; height: 44px; color: var(--muted); }
 .bk-goto:has(:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
-.bk-next svg { transform: scaleX(-1); }
-.bk-count { min-width: 60px; text-align: center; font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.bk-count { min-width: 54px; text-align: center; }
 .bk-credit { margin: 0 0 14px; font-size: var(--fs-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 .bk-glossary { margin: 24px 0; }
 /* Wider: the picture beside its text. */

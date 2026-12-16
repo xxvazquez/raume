@@ -988,6 +988,12 @@ and Help.
     two -- that reads as a big button with two inside (Tables and Options
     shipped that way). A row of bar words (`.bar-capsule`) only lays them
     out; the white is on each button.
+  - **A toolbar's order**: white buttons, ⋯, then the screen's one primary
+    last (Study, Listen). What shows or hides something is a ticked row in
+    ⋯, never a button that stays pressed.
+  - **Stepping** (`.ks-step`, `.ks-pos`): bare ‹ › in the section's colour
+    round a small grey count, never boxes -- the kanji sheet, the Journal's
+    days, a book's pages.
   - **Done** (`.done-btn`): every sheet's or bar's Done is the white button; a
     screen only places it. An Edit that turns into Done (Customise) swaps
     onto it while editing. The confirm sheet's own Done row
@@ -1510,8 +1516,9 @@ and Help.
 - **Library › Books** (`#notes/books`, `.bk-*`): grey level headers over white
   cards of `.notes-row`s (an indigo open-book tile, the Japanese title at
   `--fs-jp` with furigana, the English title under it). A book opens as a
-  pushed screen: "‹ Books", **English** (filled while on, as Quiz), **Listen**
-  (92px whether it reads Listen or Pause) and ⋯; the Japanese title, the English
+  pushed screen: "‹ Books", ⋯ (**English** and Furigana as ticked rows) and **Listen**, the
+  one primary at a toolbar's size, last as a table's **Study** (92px whether it
+  reads Listen or Pause); the Japanese title, the English
   one in grey; then one page at a time, as on paper, in one white card: the
   book's own picture (264px tall; 400px and beside the text from 700px) over a
   few sentences at `--fs-jp-lg`. The picture keeps its shape and leaves the
