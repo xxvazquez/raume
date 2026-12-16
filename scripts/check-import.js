@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks an import file (japanese, romaji, english[, lessons] -- tabs or
+// Checks an import file (japanese, romaji, english[, lessons][, N5] -- tabs or
 // commas, as Customise › Import takes it) against raume's own tables, the
 // same way the import does: every word should be there, written,
 // translated and romanised the same, so a class table's copy and raume's

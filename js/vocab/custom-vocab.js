@@ -13,6 +13,8 @@
 // Pasted from a spreadsheet (tab-separated), a fourth column may name the
 // class lessons a word belongs to -- "3", "2, 4", "L2 L4" -- which a table's
 // screen can then filter by (interactions.js).
+// Any line may end in a JLPT level, N5 to N1, as its last column. Without one
+// the word takes raume's own level, else the JLPT word lists' (findLevel).
 //
 // Storage: Supabase is authoritative. Signed in, localStorage is only a
 // read-through cache of the custom_tables / custom_rows tables; as a guest the
@@ -69,6 +71,8 @@ window.RaumeStudy.customVocab = (function () {
     });
     return out.length ? out.sort(function (a, b) { return a - b; }) : null;
   }
+  // A JLPT level, 5 (N5) to 1 (N1); anything else is 0, none.
+  function cleanLevel(v) { v = Number(v); return v >= 1 && v <= 5 && Math.floor(v) === v ? v : 0; }
   // A verb of my own carries its polite form too, like the built-in verbs:
   // verb = { jp: the -masu form's segments, romaji, verbClass }.
   var VERB_CLASSES = { godan: 1, ichidan: 1, irregular: 1 };
@@ -108,6 +112,8 @@ window.RaumeStudy.customVocab = (function () {
       if (verb) row.verb = verb;
       var lessons = cleanLessons(r.lessons);
       if (lessons) row.lessons = lessons;
+      var level = cleanLevel(r.jlpt);
+      if (level) row.jlpt = level;
       return row;
     }).filter(function (r) { return r.jp.length && r.romaji && r.english; });
     return { tables: tables, rows: rows };
@@ -224,8 +230,10 @@ window.RaumeStudy.customVocab = (function () {
   // first two commas split -- romaji and the furigana field never carry one.
   // A line with tabs in it (cells copied from a spreadsheet) splits on its
   // tabs instead, and there a fourth cell of lesson numbers ("3", "2, 4",
-  // "L2 L4") files the word under those lessons.
-  // Returns { rows:[{segments,romaji,english,lessons?}], skipped:[{line,raw,reason}] }.
+  // "L2 L4") files the word under those lessons. A last column of N5 … N1
+  // is the word's JLPT level, whichever way the line is split.
+  // Returns { rows:[{segments,romaji,english,lessons?,jlpt?}], skipped:[{line,raw,reason}] }.
+  var LEVEL_CELL = /^"?\s*(?:JLPT\s*)?N\s?(\d)\s*"?$/i;
   function parseImport(text) {
     var out = { rows: [], skipped: [] };
     window.RaumeStudy.shared.composeText(text).split(/\r?\n/).forEach(function (raw, idx) {
@@ -240,12 +248,23 @@ window.RaumeStudy.customVocab = (function () {
       }
       var jp = stripQuotes(line.slice(0, c1));
       var ro = stripQuotes(line.slice(c1 + 1, c2));
-      var cells = line.slice(c2 + 1).split("\t");
+      var cells = line.slice(c2 + 1).split(sep === "\t" ? "\t" : /,(?=[^,]*$)/); // a comma line: all but its last column, then that
+      var level = null;
+      cells = cells.filter(function (cell, i) {
+        var m = i > 0 && LEVEL_CELL.exec(cell.trim());
+        if (m && !level) level = m;
+        return !m;
+      });
+      if (sep === ",") cells = [cells.join(",")];
       var en = stripQuotes(cells[0]); // a spreadsheet's further columns aren't the English
       var lessons = sep === "\t" ? lessonsOf(stripQuotes(cells[1] || "")) : null;
-      if (jp.toLowerCase() === "japanese" && ro.toLowerCase() === "romaji" && en.toLowerCase() === "english") return;
+      if (jp.toLowerCase() === "japanese" && ro.toLowerCase() === "romaji" && /^english(,|$)/i.test(en)) return;
       if (!jp || !ro || !en) {
         out.skipped.push({ line: idx + 1, raw: line, reason: "a column is empty" });
+        return;
+      }
+      if (level && !cleanLevel(level[1])) {
+        out.skipped.push({ line: idx + 1, raw: line, reason: "the JLPT level goes from N5 to N1" });
         return;
       }
       // A slash outside the brackets splits a verb pair; one inside them
@@ -260,9 +279,101 @@ window.RaumeStudy.customVocab = (function () {
       var parsed = { segments: fp.segments, romaji: pair ? pair.romaji : ro, english: en, line: idx + 1, raw: line };
       if (pair) parsed.verb = pair.verb;
       if (lessons) parsed.lessons = lessons;
+      if (level) parsed.jlpt = cleanLevel(level[1]);
       out.rows.push(parsed);
     });
     return out;
+  }
+
+  // ---- JLPT levels of words raume doesn't have ---------------------------
+
+  // data/jlpt-words.js (N5 to N1, ~300 KB) is fetched only once Customise
+  // needs it, never at launch. `done` runs at once when it's here, and after
+  // a failed load too: the word just stays without a level until next time.
+  var listsAsked = null;
+  function loadLists(done) {
+    if (window.RaumeStudy.data.jlptWords) { done(); return; }
+    if (listsAsked) { listsAsked.push(done); return; }
+    var src = document.querySelector('meta[name="raume-jlpt-words"]');
+    if (!src) { done(); return; }
+    listsAsked = [done];
+    var script = document.createElement("script");
+    script.src = src.getAttribute("content");
+    script.onload = script.onerror = function () {
+      var waiting = listsAsked;
+      listsAsked = null;
+      waiting.forEach(function (fn) { fn(); });
+    };
+    document.body.appendChild(script);
+  }
+  var listIndex = null;
+  function wordLists() {
+    var lists = window.RaumeStudy.data.jlptWords;
+    if (listIndex || !lists) return listIndex;
+    var fold = window.RaumeStudy.shared.foldScript;
+    listIndex = { byWord: {}, byReading: {} };
+    [5, 4, 3, 2, 1].forEach(function (n) {
+      lists[n].split("\n").forEach(function (line) {
+        var c = line.split("|"), hit = { level: n, written: c[0], english: c[2] };
+        var written = fold(c[0]), read = fold(c[1] || c[0]), k = written + "|" + read;
+        (listIndex.byWord[k] = listIndex.byWord[k] || []).push(hit);
+        (listIndex.byReading[read] = listIndex.byReading[read] || []).push(hit);
+      });
+    });
+    return listIndex;
+  }
+  // The lists' level for a word: written and read the same, else read the
+  // same with a meaning in common (おいしい for 美味しい; never by sound
+  // alone: イカ is not 以下). A word in kana needs the meaning either way.
+  // The easiest level wins. 掃除する and お天気 are also looked up without
+  // their する and お / ご.
+  function listLevel(jp, english) {
+    var ix = wordLists();
+    if (!ix) return 0;
+    var share = window.RaumeStudy.shared.shareMeaning, fold = window.RaumeStudy.shared.foldScript;
+    function easiest(hits) { return hits.reduce(function (n, h) { return Math.max(n, h.level); }, 0); }
+    function look(written, read) {
+      var same = ix.byWord[written + "|" + read] || [];
+      var meant = same.concat(ix.byReading[read] || []).filter(function (h) { return share(h.english, english); });
+      return easiest(meant) || (written !== read ? easiest(same) : 0);
+    }
+    var bare = function (s) { return fold(s).replace(/[〜～~。]/g, ""); };
+    var w = bare(plainOf(jp || [])), r = bare(readingOf(jp || []));
+    if (!w) return 0;
+    var level = look(w, r);
+    if (!level && /.する$/.test(w)) level = look(w.slice(0, -2), r.slice(0, -2));
+    if (!level && /^[おご御]./.test(w)) level = look(w.slice(1), r.slice(1));
+    return level;
+  }
+  // The level a word gets: the one given with it, else the same word's in
+  // raume's tables, else the lists'. 0 when none has it.
+  function findLevel(parsed) {
+    var data = window.RaumeStudy.data;
+    return cleanLevel(parsed.jlpt) || builtInLevels((data && data.vocabularyTables) || [])(parsed.segments, parsed.english) ||
+      listLevel(parsed.segments, parsed.english);
+  }
+  // Gives the lists' level to my words that have none yet (all of them, or
+  // `only` these rows), and returns the ones it changed. raume's own level
+  // is never copied onto a word: it's read from raume's row each time.
+  function levelRows(only) {
+    if (!wordLists()) return [];
+    var bare = {}, data = window.RaumeStudy.data;
+    ((data && data.vocabularyTables) || []).forEach(function (t) {
+      t.rows.forEach(function (r) { if (r.__custom && !r.jlpt) bare[r.id] = true; });
+    });
+    return (only || load().rows).filter(function (r) {
+      var level = bare[r.id] && !looksLikeSentence(r.jp) && listLevel(r.jp, r.english);
+      if (level) r.jlpt = level;
+      return !!level;
+    });
+  }
+  function fillLevels() {
+    var changed = levelRows();
+    if (!changed.length) return 0;
+    persist();
+    refreshApp();
+    if (remote) { try { remote.addRows(changed); } catch (e) { console.warn("custom vocab: row sync failed", e); } }
+    return changed.length;
   }
 
   // ---- dataset merge ---------------------------------------------------
@@ -389,7 +500,7 @@ window.RaumeStudy.customVocab = (function () {
             verbClass: r.verb.verbClass, jp: r.jp, romaji: r.romaji, english: r.english, __custom: true }
         : { id: r.id, type: "word", jp: r.jp, romaji: r.romaji, english: r.english, __custom: true };
       if (r.lessons) row.lessons = r.lessons.slice();
-      var lv = levelOf(r.jp, r.english);
+      var lv = r.jlpt || levelOf(r.jp, r.english);
       if (lv) row.jlpt = lv;
       var note = noteOf(r.jp, r.english);
       if (note) row.enNote = note;
@@ -432,6 +543,7 @@ window.RaumeStudy.customVocab = (function () {
     if (verb) row.verb = verb;
     var lessons = cleanLessons(parsed.lessons);
     if (lessons) row.lessons = lessons;
+    if (cleanLevel(parsed.jlpt)) row.jlpt = cleanLevel(parsed.jlpt);
     return row;
   }
 
@@ -476,9 +588,11 @@ window.RaumeStudy.customVocab = (function () {
   // raume's row as one of mine: its spelling, romaji and English, for
   // Customise's "Use raume's" on a word that doesn't match.
   function builtInAsParsed(r) {
-    if (!r.forms) return { segments: r.jp, romaji: r.romaji, english: r.english };
-    return { segments: r.forms[0].jp, romaji: r.forms[0].romaji, english: r.english,
-      verb: { jp: r.forms[1].jp, romaji: r.forms[1].romaji, verbClass: r.verbClass } };
+    var out = !r.forms ? { segments: r.jp, romaji: r.romaji, english: r.english }
+      : { segments: r.forms[0].jp, romaji: r.forms[0].romaji, english: r.english,
+          verb: { jp: r.forms[1].jp, romaji: r.forms[1].romaji, verbClass: r.verbClass } };
+    if (r.jlpt) out.jlpt = 0; // none of its own: raume's shows through
+    return out;
   }
   function compareWithBuiltIn(parsedList) {
     var shared = window.RaumeStudy.shared, ix = builtInIndex();
@@ -501,6 +615,7 @@ window.RaumeStudy.customVocab = (function () {
       if (twin.plain !== plain) out.push("raume writes it " + twin.plain);
       if (String(p.english).trim() !== twin.row.english) out.push("raume’s English: " + twin.row.english);
       if (foldRomaji(romaji) !== foldRomaji(twin.romaji)) out.push("raume’s romaji: " + twin.romaji);
+      if (p.jlpt && twin.row.jlpt && p.jlpt !== twin.row.jlpt) out.push("raume’s JLPT level: N" + twin.row.jlpt);
       return out;
     });
   }
@@ -531,30 +646,34 @@ window.RaumeStudy.customVocab = (function () {
     if (!list.length) return [];
     var made = list.map(function (p) { return toRow(p, tableId); });
     load().rows = load().rows.concat(made);
+    applyToDataset();
+    levelRows(made);
     persist();
     refreshApp();
     if (remote) { try { remote.addRows(made); } catch (e) { console.warn("custom vocab: row sync failed", e); } }
     return made;
   }
   function addRow(tableId, parsed) { return addRows(tableId, [parsed])[0]; }
-  // An import that names lessons for words the table already has files
-  // those words under them too (the lessons join any they had). Only my own
-  // rows carry lessons. Returns how many words changed.
+  // An import that names lessons or a JLPT level for words the table already
+  // has gives them to those words too (the lessons join any they had, the
+  // level replaces one). Only my own rows carry them. Returns how many words
+  // changed.
   function addLessons(tableId, parsedList) {
     var byKey = {};
     (parsedList || []).forEach(function (p) {
-      var ls = p && cleanLessons(p.lessons);
-      if (!ls) return;
-      var k = wordKey(p.segments, p.romaji);
-      byKey[k] = cleanLessons((byKey[k] || []).concat(ls));
+      var ls = p && cleanLessons(p.lessons), level = p && cleanLevel(p.jlpt);
+      if (!ls && !level) return;
+      var k = wordKey(p.segments, p.romaji), had = byKey[k] || {};
+      byKey[k] = { lessons: cleanLessons((had.lessons || []).concat(ls || [])), level: level || had.level };
     });
     var changed = load().rows.filter(function (r) {
       var add = r.tableId === String(tableId) && byKey[wordKey(r.jp, r.romaji)];
       if (!add) return false;
-      var next = cleanLessons((r.lessons || []).concat(add));
-      if (r.lessons && next.join() === r.lessons.join()) return false;
-      r.lessons = next;
-      return true;
+      var next = cleanLessons((r.lessons || []).concat(add.lessons || []));
+      var same = (next || []).join() === (r.lessons || []).join() && (!add.level || add.level === r.jlpt);
+      if (next) r.lessons = next;
+      if (add.level) r.jlpt = add.level;
+      return !same;
     });
     if (!changed.length) return 0;
     persist();
@@ -605,15 +724,24 @@ window.RaumeStudy.customVocab = (function () {
 
   // parsed: {segments, romaji, english} from parseFurigana / parseImport --
   // same shape addRow takes, replacing the row's content in place (its id,
-  // table, and sort position are untouched).
+  // table, and sort position are untouched). A `jlpt` sets its level, 0
+  // clears it; without one a changed word is looked up again.
   function updateRow(id, parsed) {
     var row = load().rows.filter(function (r) { return r.id === id; })[0];
     if (!row) throw new Error("That word no longer exists.");
+    var was = wordKey(row.jp, row.romaji), level = cleanLevel(row.jlpt);
     row.jp = cleanSegments(parsed.segments);
     row.romaji = String(parsed.romaji || "").trim();
     row.english = String(parsed.english || "").trim();
     var verb = cleanVerb(parsed.verb);
     if (verb) row.verb = verb; else delete row.verb;
+    if (parsed.jlpt != null) level = cleanLevel(parsed.jlpt);
+    else if (wordKey(row.jp, row.romaji) !== was) {
+      delete row.jlpt;
+      applyToDataset();
+      if (findLevel({ segments: row.jp, english: row.english })) level = 0;
+    }
+    if (level) row.jlpt = level; else { delete row.jlpt; applyToDataset(); levelRows([row]); }
     persist();
     refreshApp();
     if (remote) { try { remote.addRows([row]); } catch (e) { console.warn("custom vocab: row sync failed", e); } }
@@ -712,6 +840,7 @@ window.RaumeStudy.customVocab = (function () {
   return {
     parseFurigana: parseFurigana, parseImport: parseImport,
     applyToDataset: applyToDataset,
+    loadLists: loadLists, findLevel: findLevel, fillLevels: fillLevels, isSentence: looksLikeSentence,
     addRow: addRow, addRows: addRows, addLessons: addLessons, duplicatesIn: duplicatesIn, compareWithBuiltIn: compareWithBuiltIn, builtInAsParsed: builtInAsParsed, updateRow: updateRow,
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,

@@ -50,6 +50,7 @@ const VERSIONED = [
   'data/kanji-strokes.js',
   'data/kana-strokes.js',
   'data/kanji-readings.js',
+  'data/jlpt-words.js',
   'js/config.js',
   'js/shared.js',
   'js/pull-refresh.js',

@@ -2841,6 +2841,25 @@ async function main() {
     const withLessons = cvNs.parseImport("japanese\tromaji\tenglish\tlessons\n茄(な)子(す)\tnasu\teggplant\tL4 L2\n大(だい)根(こん)\tdaikon\tradish\t3").rows;
     check("...a fourth tab-separated column of lesson numbers files the word under them", withLessons.length === 2
       && withLessons[0].lessons.join() === "2,4" && withLessons[1].lessons.join() === "3" && !tabbed[0].lessons);
+    const levelled = cvNs.parseImport("japanese,romaji,english,jlpt\n大(だい)根(こん),daikon,\"radish, daikon\",N4\n茄(な)子(す)\tnasu\taubergine\t3\tn2\nごま\tgoma\tsesame\tJLPT N3\nすし,sushi,\"sushi, rice\"\nごぼう,gobou,burdock,N7");
+    check("...a last column of N5 to N1 is the word's JLPT level, beside a comma in the English or a lesson, and N7 is refused",
+      levelled.rows.map(r => r.english + ":" + (r.jlpt || 0)).join("|") === "radish, daikon:4|aubergine:2|sesame:3|sushi, rice:0"
+      && levelled.rows[1].lessons.join() === "3" && levelled.skipped.length === 1 && /N5 to N1/.test(levelled.skipped[0].reason));
+    await new Promise(done => cvNs.loadLists(done));
+    const level = line => cvNs.findLevel(cvNs.parseImport(line).rows[0]);
+    check("a word raume doesn't have takes the JLPT lists' level: as written, by its reading and meaning, never by its sound alone; a typed level wins",
+      [level("渋(じゅう)滞(たい),juutai,congestion"), level("じゅうたい,juutai,congestion"), level("じゅうたい,juutai,zebra"), level("渋(じゅう)滞(たい),juutai,congestion,N1"), level("ぴえろ,piero,clown")].join() === "3,3,0,1,0");
+    {
+      const veg = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables"), id = String(veg.id);
+      const at = r => (veg.rows.find(x => x.id === r.id) || {}).jlpt || 0;
+      const found = cvNs.addRow(id, cvNs.parseImport("渋(じゅう)滞(たい),juutai,congestion").rows[0]);
+      const none = cvNs.addRow(id, cvNs.parseImport("ぴえろ,piero,clown").rows[0]), before = [at(found), at(none)].join();
+      const filed = cvNs.addLessons(id, cvNs.parseImport("ぴえろ,piero,clown,N2").rows), after = at(none);
+      cvNs.updateRow(none.id, { segments: none.jp, romaji: "piero", english: "a clown" });
+      check("...an added word keeps its level, importing it again with one sets it, and editing its English leaves it",
+        before === "3,0" && filed === 1 && after === 2 && at(none) === 2 && cvNs.customRows().find(r => r.id === found.id).jlpt === 3, [before, filed, after, at(none)].join(" | "));
+      cvNs.deleteRows([found.id, none.id]);
+    }
   }
   {
     const vegTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
@@ -2982,6 +3001,18 @@ async function main() {
           && odd.length === 1 && cvNs.customRows().some(r => r.id === odd[0].id && r.english === "egg plant");
       })());
       cvNs.deleteRows(added.concat(odd).map(r => r.id));
+      czq(".cv-import-text").value = "ぴえろ,piero,clown\nごぼう,gobou,burdock root,N2";
+      czq(".cv-import-btn").click();
+      if (document.querySelector(".ios-confirm")) document.getElementById("iosConfirmCancel").click();
+      const bare = () => [...document.querySelectorAll("#customizePage .cv-bare-list [data-go]")];
+      const clown = cvNs.customRows().find(r => r.romaji === "piero"), listed = bare().map(b => b.dataset.id).join();
+      if (bare()[0]) bare()[0].click();
+      const picker = czq(".cv-level"), opened = !!picker && picker.value === "0" && picker.options.length === 6;
+      if (picker) { picker.value = "3"; czq(".cv-edit-save").click(); }
+      check("...an imported word on no JLPT list is listed, and its edit screen's JLPT level takes it off", listed === clown.id && opened
+        && czScreen() === "import" && !bare().length && cvNs.customRows().find(r => r.id === clown.id).jlpt === 3, [listed, opened, bare().length].join(" | "));
+      cvNs.deleteRows(cvNs.customRows().filter(r => r.romaji === "piero" || r.romaji === "gobou").map(r => r.id));
+      window.localStorage.removeItem("raume-import-flags");
     }
     czOpen();
     czGo("words");

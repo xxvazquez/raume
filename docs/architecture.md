@@ -167,7 +167,9 @@ flowchart LR
   row a `verb-pair` like a built-in verb. `custom_rows.lessons` (`smallint[]`,
   null for none) lists the class lessons a word was taught in — set from an
   import's fourth, tab-separated column, merged into a word already there —
-  and drives a table screen's Lessons filter. `applyToDataset()` merges every custom table/row straight
+  and drives a table screen's Lessons filter. `custom_rows.jlpt` (`smallint`,
+  5–1, null for none) is a level of the word's own: typed as a line's last
+  column (`N5`), picked on its edit screen, or found in the JLPT lists. `applyToDataset()` merges every custom table/row straight
   into `RaumeStudy.data.vocabularyTables` (marked `__custom`) before the
   reference page renders and again whenever custom vocab changes or syncs, so
   every downstream feature — search, print, furigana, speech, the flashcards
@@ -998,6 +1000,8 @@ data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTIC
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro), readings
                         checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
+data/jlpt-words.js      the JLPT word lists, N5–N1 (Waller, CC BY, see NOTICE), to level a word I add;
+                        fetched by Customise only, and final: the lists no longer change
 vendor/                 vendored ts-fsrs + supabase-js
 fonts/                  self-hosted Inter (SIL OFL)
 audio/                  prerendered pronunciation clips — see "Pronunciation audio" below
@@ -1186,10 +1190,15 @@ on tables / headings / directory links left with none; the search's `n4`
 token) and a `.level-note` the ⓘ reads. Options › JLPT level is a
 checklist on a page pushed inside the sheet (`.opt-page`, `showOptionsPage`
 in `interactions.js`; `#levelValue` names the choice on the main page): `body[data-jlpt-filter="5,4"]`, rows outside it `.level-out`; per
-device (`raume-jlpt-filter`, "5,4"). A custom row has no level of its own: at merge time
+device (`raume-jlpt-filter`, "5,4"). A custom row's own level (`custom_rows.jlpt`) wins; without one, at merge time
 (`custom-vocab.js` `builtInLevels`) it takes the level of the built-in word
 written the same, else of the one read the same when that reading has a
-single level. Its `enNote` comes the same way (`builtInNotes`), from the
+single level. A word raume doesn't have is looked up in `data/jlpt-words.js`
+(`listLevel`: written and read the same, else read the same with a meaning in
+common, the easiest level winning) and keeps what it finds as its own level.
+Customise fetches that file the first time one of its word screens opens
+(`loadLists`), which also levels older words (`fillLevels`); what no list has
+is listed under the import that brought it. Its `enNote` comes the same way (`builtInNotes`), from the
 built-in word written and read the same with a meaning in common
 (`shared.shareMeaning`; a homograph's level comes from its own sense too) --
 a custom row stores none, so a

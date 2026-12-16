@@ -161,6 +161,7 @@ const REFERENCE_SHELL = [
   "data/kanji-strokes.js",
   "data/kana-strokes.js",
   "data/kanji-readings.js",
+  "data/jlpt-words.js",
   "js/config.js",
   "js/shared.js",
   "js/pull-refresh.js",
@@ -256,7 +257,7 @@ async function main() {
   const INDEX_SOURCE = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const readAsset = (p) => (edited.has(p) ? fs.readFileSync(path.join(ROOT, p), "utf8") + "\n// edited" : fs.readFileSync(path.join(ROOT, p)));
   const deployA = stamp(INDEX_SOURCE, SW_SOURCE, readAsset);
-  const pageUrls = (html) => [...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map((m) => m[1]);
+  const pageUrls = (html) => [...html.matchAll(/(?:src|href|content)="([^"]+\?v=[^"]+)"/g)].map((m) => m[1]);
   check("every asset URL the stamped page requests carries a content hash, none the token", pageUrls(deployA.html).length === REFERENCE_SHELL.length + FLASHCARDS_SHELL.length + NOTES_SHELL.length
     && pageUrls(deployA.html).every((u) => /\?v=[0-9a-f]{12}$/.test(u)));
   const H1 = "sha-hash-a000000000000000000000000000000000";

@@ -286,7 +286,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
           return { id: r.id, title: r.title, category: r.category, sort: r.sort_index };
         }),
         rows: (crRes.data || []).map(function (r) {
-          return { id: r.id, tableId: r.target_table, jp: r.jp, romaji: r.romaji, english: r.english, sort: r.sort_index, verb: r.verb, lessons: r.lessons };
+          return { id: r.id, tableId: r.target_table, jp: r.jp, romaji: r.romaji, english: r.english, sort: r.sort_index, verb: r.verb, lessons: r.lessons, jlpt: r.jlpt };
         })
       }, cvPendingIds());
     }
@@ -301,16 +301,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var client = getClient(), user = currentUser();
     if (!client || !user || !rows || !rows.length) return;
     var payload = rows.map(function (r) {
-      return { id: r.id, user_id: user.id, target_table: String(r.tableId), jp: r.jp, romaji: r.romaji, english: r.english, sort_index: Math.round(r.sort || 0), verb: r.verb || null, lessons: r.lessons || null };
+      return { id: r.id, user_id: user.id, target_table: String(r.tableId), jp: r.jp, romaji: r.romaji, english: r.english, sort_index: Math.round(r.sort || 0), verb: r.verb || null, lessons: r.lessons || null, jlpt: r.jlpt || null };
     });
     var res = await client.from("custom_rows").upsert(payload, { onConflict: "id" });
-    // An account whose schema predates the verb or lessons column
+    // An account whose schema predates the verb, lessons or jlpt column
     // (supabase/schema.sql) still takes the word; what it can't hold stays
     // on this device until then.
-    for (var tries = 0; res.error && tries < 2; tries++) {
-      var col = /lessons/.test(res.error.message || "") ? "lessons" : /verb/.test(res.error.message || "") ? "verb" : "";
+    for (var tries = 0; res.error && tries < 3; tries++) {
+      var col = ["lessons", "verb", "jlpt"].filter(function (c) { return c in payload[0] && new RegExp(c).test(res.error.message || ""); })[0];
       if (!col) break;
-      console.warn("custom vocab: run supabase/schema.sql to sync " + (col === "verb" ? "verb forms" : "lessons"));
+      console.warn("custom vocab: run supabase/schema.sql to sync " + ({ verb: "verb forms", lessons: "lessons", jlpt: "JLPT levels" })[col]);
       payload = payload.map(function (r) { var copy = Object.assign({}, r); delete copy[col]; return copy; });
       res = await client.from("custom_rows").upsert(payload, { onConflict: "id" });
     }

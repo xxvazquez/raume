@@ -128,7 +128,8 @@ place.
   harder.
 - Names and foods the lists leave out say **not on the JLPT lists**, never a
   guessed level.
-- My own words take the level and grey note of the same word in raume's tables.
+- My own words take the level and grey note of the same word in raume's tables,
+  else the level those lists give it. I can set one myself.
 
 </details>
 
@@ -186,15 +187,18 @@ Paste text or a `.csv` / `.txt` file, one word per line:
 ```
 帰(かえ)る,kaeru,to return
 食(た)べ物(もの),tabemono,food
-今日[きょう],kyou,today
+今日[きょう],kyou,today,N5
 帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home
 ```
 
 - Every kanji takes its own reading in `( )`; a word read only as a whole
   (今日, 大人) takes one in `[ ]`.
+- The JLPT level is found for me; a last column of `N5` to `N1` sets it
+  instead. Words on no list are shown under the import, to set with a tap.
 - Columns pasted from a spreadsheet work too. A fourth there names the class
   lessons a word was taught in (`3`, `2, 4`), for the table's **Filter**.
-- A word the table already has is skipped, but still takes the list's lessons.
+- A word the table already has is skipped, but still takes the list's lessons
+  and level.
 - A word that differs from raume's own row is added and listed, to edit, or to
   settle with **Use raume's** or **Keep mine**.
 

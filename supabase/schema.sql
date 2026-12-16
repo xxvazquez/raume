@@ -367,6 +367,9 @@ alter table public.custom_rows add column if not exists verb jsonb;
 -- The class lessons a word of my own was taught in (1-99, in order), for a
 -- table screen's Lessons filter. Null for a word with none.
 alter table public.custom_rows add column if not exists lessons smallint[];
+-- The JLPT level of a word of my own, 5 (N5) to 1 (N1). Null for one that
+-- takes raume's own level for the same word, or has none.
+alter table public.custom_rows add column if not exists jlpt smallint;
 
 alter table public.flashcards enable row level security;
 alter table public.review_logs enable row level security;

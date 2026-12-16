@@ -314,6 +314,7 @@
       <li><span class="help-term">Undo</span><span class="help-desc">After hiding or deleting, at the bottom for a few seconds.</span></li>
       <li><span class="help-term">Customise</span><span class="help-desc">At the foot of Options: rename, recolour and reorder tables, add my own words.</span></li>
       <li><span class="help-term">Import a list</span><span class="help-desc">One word a line, a reading after each kanji: <code>食(た)べ物(もの),tabemono,food</code>; a word read as a whole: <code>今日[きょう]</code>.</span></li>
+      <li><span class="help-term">A word’s JLPT level</span><span class="help-desc">Found for each word I add. To set it, end the line with <code>N5</code> … <code>N1</code>, or tap the word in My words.</span></li>
       <li><span class="help-term">Icon names</span><span class="help-desc">Touch and hold an icon-only button.</span></li>
     </ul>
   </section>
@@ -543,6 +544,9 @@
                        and licence, for the written cards)
      data/kanji-readings.js -> RaumeStudy.data.kanjiReadings (each N5 and N4 kanji's
                        words for Kanji to reading; readings from JMdict, CC BY-SA 4.0)
+     data/jlpt-words.js   -> RaumeStudy.data.jlptWords (the JLPT word lists, N5 to N1, from
+                       Waller's, CC BY). Not a script here: the meta below names it, and
+                       custom-vocab.js loadLists fetches it once Customise needs it
   2. js/config.js         -> RaumeStudy.config     (Supabase connection config)
   3. js/shared.js         -> RaumeStudy.shared     (cross-feature helpers: escape, speech, confirm sheet)
   4. js/pull-refresh.js   (no namespace; global touch pull-to-refresh gesture,
@@ -594,6 +598,7 @@
 <link rel="preload" as="script" id="kanjiStrokesSrc" href="data/kanji-strokes.js?v=__CACHEBUST__">
 <script defer src="data/kana-strokes.js?v=__CACHEBUST__"></script>
 <script defer src="data/kanji-readings.js?v=__CACHEBUST__"></script>
+<meta name="raume-jlpt-words" content="data/jlpt-words.js?v=__CACHEBUST__">
 <script defer src="js/config.js?v=__CACHEBUST__"></script>
 <script defer src="js/shared.js?v=__CACHEBUST__"></script>
 <script defer src="js/pull-refresh.js?v=__CACHEBUST__"></script>
