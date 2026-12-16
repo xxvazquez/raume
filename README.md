@@ -126,8 +126,8 @@ place.
   (greetings, counters, numbers, dates, countries) counts as N5.
 - A sentence takes the level of its grammar or its hardest word, whichever is
   harder.
-- Names and foods the lists leave out say **not on the JLPT lists**, never a
-  guessed level.
+- Foods and everyday words the lists leave out say **not on the JLPT lists**,
+  never a guessed level.
 - My own words take the level and grey note of the same word in raume's tables,
   else the level those lists give it. I can set one myself.
 
@@ -681,5 +681,10 @@ Third-party parts keep their own licences:
   (EDRDG) via [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana),
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); that file
   stays under CC BY-SA.
+- **JLPT levels and word lists** (`data/jlpt-words.js`): from Jonathan Waller's
+  [JLPT Resources](http://www.tanos.co.uk/jlpt/),
+  [CC BY](https://creativecommons.org/licenses/by/4.0/), via
+  [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks),
+  MIT (`data/jlpt-words.LICENSE.txt`).
 - **Pronunciation audio** (`audio/*.mp3`): generated with
   [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん.

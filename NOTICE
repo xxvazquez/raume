@@ -43,6 +43,7 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   data/kanji-strokes.js      CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kana-strokes.js       CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kanji-readings.js     CC BY-SA 4.0 per-kanji readings from JMdict
+  data/jlpt-words.js         CC BY + MIT  data/jlpt-words.LICENSE.txt
 
   Stroke order in the two data/ files is adapted from KanjiVG
   (http://kanjivg.tagaini.net), copyright (C) 2009/2010/2011 Ulrich Apel,
@@ -65,11 +66,10 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   those lists (https://github.com/stephenmk/yomitan-jlpt-vocab); raume
   adjusts some levels, as described in docs/architecture.md.
 
-  data/jlpt-words.js         The N5 to N1 word lists from the same resources
-                             (CC BY), via
-                             https://github.com/jamsinclair/open-anki-jlpt-decks;
-                             meanings shortened, some spelled as in British
-                             English
+  The word lists in data/jlpt-words.js, N5 to N1, are from the same resources
+  (CC BY), via open-anki-jlpt-decks, Copyright (c) 2020 Jamie Sinclair, MIT
+  (https://github.com/jamsinclair/open-anki-jlpt-decks); the changes made are
+  listed in data/jlpt-words.LICENSE.txt.
 
   audio/*.mp3                Generated with VOICEVOX
                              (https://voicevox.hiroshiba.jp/),

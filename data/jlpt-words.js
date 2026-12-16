@@ -1,6 +1,6 @@
 // The JLPT word lists, N5 to N1: written form|reading (blank when the same)|meaning.
 // Only for finding the level of a word I add or import; run on demand, never at
-// launch. From Jonathan Waller's JLPT Resources (CC BY, see NOTICE),
+// launch. From Jonathan Waller's JLPT Resources (CC BY, see jlpt-words.LICENSE.txt),
 // as the CSV files in github.com/jamsinclair/open-anki-jlpt-decks. The lists
 // are finished, so there is nothing here to keep up to date.
 window.RaumeStudy = window.RaumeStudy || {};
