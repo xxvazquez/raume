@@ -17,8 +17,8 @@
 // - An older lesson note (<meta name="raume-note">,
 //   markup in rn-* classes, no styles or scripts of its own) is drawn by
 //   raume itself -- its cards, type, dark mode -- after an allowlist pass
-//   keeps only plain text markup and simple SVG. Its study controls (Quiz,
-//   and Romaji / English / Furigana in ⋯), tap-to-reveal and tap-to-hear
+//   keeps only plain text markup and simple SVG. Its study controls (English
+//   and Furigana in ⋯), tap-to-reveal and tap-to-hear
 //   are raume's own code here.
 // - Any other HTML never touches raume's page: it goes into
 //   notes-frame.html inside an <iframe sandbox> with no allow-scripts, whose
@@ -306,7 +306,7 @@ window.RaumeStudy.notes = (function () {
   // turned into a lesson note here so it reads -- and studies -- like one
   // instead of sitting in the frame at its own size with dead buttons.
   var KIT_CLASSES = {
-    st: "rn-st", ans: "rn-ans", tag: "rn-tag", jp: "rn-jp", ro: "rn-ro", en: "rn-en", card: "rn-card", pad: "rn-pad",
+    st: "rn-st", tag: "rn-tag", jp: "rn-jp", ro: "rn-ro", en: "rn-en", card: "rn-card", pad: "rn-pad",
     list: "rn-list", qa: "rn-qa", one: "rn-one", r: "rn-r", hdr: "rn-hdr", lead: "rn-lead", em: "rn-em", num: "rn-num", lbl: "rn-lbl",
     cols2: "rn-cols2", tiles: "rn-tiles", c3: "rn-c3", c4: "rn-c4", tile: "rn-tile", ic: "rn-ic", formula: "rn-formula", fl: "rn-fl",
     lab: "rn-lab", fj: "rn-fj", fr: "rn-fr", slot: "rn-slot", two: "rn-two", kind: "rn-kind", "kind-sub": "rn-kind-sub",
@@ -559,7 +559,7 @@ window.RaumeStudy.notes = (function () {
     return { title: title, html: writer.fileHtml(title, writer.cleanHtml(body)) };
   }
   var study = (function () {
-    var d = { english: true, furigana: true, quiz: false };
+    var d = { english: true, furigana: true };
     try { Object.assign(d, JSON.parse(localStorage.getItem(STUDY_KEY) || "{}")); } catch (e) {}
     return d;
   })();
@@ -575,12 +575,9 @@ window.RaumeStudy.notes = (function () {
     body.classList.toggle("bk-english", !!study.bookEnglish);
     body.classList.toggle("rn-no-english", !study.english);
     body.classList.toggle("rn-no-furigana", !study.furigana);
-    body.classList.toggle("rn-quiz", !!study.quiz);
     var en = hostEl.querySelector("#bookEnglish");
     if (en) en.setAttribute("aria-pressed", String(!!study.bookEnglish));
     hostEl.querySelectorAll("[data-study]").forEach(function (b) { b.setAttribute("aria-checked", String(!!study[b.dataset.study])); });
-    var quiz = hostEl.querySelector("#notesQuiz");
-    if (quiz) { quiz.setAttribute("aria-pressed", String(!!study.quiz)); }
   }
   function setStudy(key, on) {
     study[key] = on;
@@ -594,7 +591,6 @@ window.RaumeStudy.notes = (function () {
     var body = el.closest(".rn"), st = el.closest(".rn-st");
     if (st && st.classList.contains("rn-shown")) return false;
     if (el.classList.contains("rn-en")) return body.classList.contains("rn-no-english");
-    if (el.classList.contains("rn-jp")) return body.classList.contains("rn-quiz") && !!st && st.classList.contains("rn-ans");
     return false;
   }
   // A covered item uncovers on a tap; tapping
@@ -621,7 +617,7 @@ window.RaumeStudy.notes = (function () {
     }
     var st = e.target.closest(".rn-st");
     if (st && !st.classList.contains("rn-shown")) {
-      var covered = Array.prototype.some.call(st.querySelectorAll(".rn-jp, .rn-en"), hidden);
+      var covered = Array.prototype.some.call(st.querySelectorAll(".rn-en"), hidden);
       if (covered) { st.classList.add("rn-shown"); return; }
     }
     var jp = e.target.closest(".rn-st .rn-jp");
@@ -1853,7 +1849,7 @@ window.RaumeStudy.notes = (function () {
   function convert(note) {
     shared.confirmSheet({
       title: "Convert “" + titleOf(note) + "” to a written note?",
-      message: "Everything in it becomes editable. Its sections, tap-for-romaji and Quiz are replaced by plain headings and tables. This can’t be undone.",
+      message: "Everything in it becomes editable. Its sections and tap-for-romaji are replaced by plain headings and tables. This can’t be undone.",
       confirm: "Convert",
       onConfirm: function () {
         noteHtml(note.id).then(function (rec) {
@@ -2347,13 +2343,11 @@ window.RaumeStudy.notes = (function () {
       return head + '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>Note</h1></div>' + flashHtml() +
         '<p class="notes-loading" role="status">' + (notes ? "This note isn’t in your account any more." : "Loading…") + "</p>";
     }
-    // As in Notes, the bar holds the note's actions: back on the left; Quiz
-    // (the study action I take mid-note, a white button that shows
-    // when it's on), Search this note and ⋯ trailing. Quiz and Search show
-    // only for a lesson note (showLesson unhides them).
+    // As in Notes, the bar holds the note's actions: back on the left; Edit,
+    // Search this note and ⋯ trailing. Search shows only for a lesson note
+    // (showInReader unhides it).
     return '<div class="notes-nav">' + head + '<div class="notes-tools">' +
       '<button type="button" class="fc-titlebar-btn notes-edit-btn" id="notesEdit" hidden>Edit</button>' +
-      '<button type="button" class="fc-titlebar-btn notes-quiz" id="notesQuiz" aria-pressed="false" hidden>Quiz</button>' +
       '<button type="button" class="fc-titlebar-btn notes-editing-btn" id="notesCancel" hidden>Cancel</button>' +
       '<button type="button" class="done-btn notes-editing-btn notes-done" id="notesDone" hidden>Done</button>' +
       '<button type="button" class="notes-tool" id="notesFindBtn" aria-label="Search this note" hidden>' + SEARCH_GLYPH + "</button>" +
@@ -2397,7 +2391,7 @@ window.RaumeStudy.notes = (function () {
       if (bookOf(note)) { showBook(doc, status, want); return; }
       if (isKitOriginal(doc)) fromKit(doc);
       if (isLessonNote(doc) || doc.querySelector("article.rn")) {
-        hostEl.querySelectorAll("#notesEdit, #notesQuiz, #notesFindBtn, [data-study], [data-lesson-only]").forEach(function (el) { el.hidden = false; });
+        hostEl.querySelectorAll("#notesEdit, #notesFindBtn, [data-study], [data-lesson-only]").forEach(function (el) { el.hidden = false; });
         showLesson(doc, status);
       } else {
         hostEl.querySelector('[data-note-action="convert"]').hidden = false;
@@ -2649,7 +2643,6 @@ window.RaumeStudy.notes = (function () {
       if (t.closest("#notesDone")) { if (writing) finishWriting(); else finishEdit(true); return; }
       // While editing, everything stays open.
       if (hostEl.classList.contains("notes-editing") && t.closest(".rn-sec-btn, .rn-fold-head")) return;
-      if (t.closest("#notesQuiz")) { setStudy("quiz", !study.quiz); return; }
       if (t.closest("#notesFindBtn")) {
         var bar = hostEl.querySelector(".notes-findbar"), findField = hostEl.querySelector("#notesFind");
         if (bar) bar.hidden = false;

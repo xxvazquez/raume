@@ -1879,7 +1879,7 @@ body.icon-picker-open { overflow: hidden; }
 /* The reader's class notes: an iOS inset-grouped list -- a list header per
    month (the nav's Notes tab, in the sage notes tone), a white card of 44px rows (indigo document tile, the note's name,
    its lesson date under it, a chevron), newest first -- and, pushed from a
-   row, the note itself under a "‹ Notes" back button with Quiz and ⋯. A
+   row, the note itself under a "‹ Notes" back button with ⋯. A
    lesson note is drawn in raume's own style (.rn below); any other note
    sits in a white sheet (notes-frame.html, always light: it's the note's
    own page), as tall as the note, so the screen scrolls as one. */
@@ -1902,8 +1902,7 @@ body.icon-picker-open { overflow: hidden; }
 .notes-add { display: inline-flex; align-items: center; gap: 4px; }
 .notes-add svg { display: block; }
 #notesGroups > .notes-group-head:first-child, #notesResults > .notes-group-head:first-child { margin-top: 8px; }
-/* The reader's bar, as Notes': ‹ Notes leading; Quiz (a white button,
-   in the tint's soft wash while it's on), the search glyph and ⋯
+/* The reader's bar, as Notes': ‹ Notes leading; the search glyph and ⋯
    trailing -- clear of the account button that holds the top corner on a
    phone. */
 .notes-nav { display: flex; align-items: center; min-height: 44px; }
@@ -2142,8 +2141,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
    patterns are set large with the part that changes on a soft chip; tips
    are text led by a glyph (orange ⚠ watch out, a lightbulb, or a number).
    Every Japanese item is Japanese (with furigana) and its speaker, then
-   English; tap the Japanese for its romaji, as in the tables. Quiz covers
-   the Japanese I should produce, English off covers that line; a
+   English; tap the Japanese for its romaji, as in the tables. English off covers that line; a
    covered item uncovers on a tap. Colour comes only from the section's
    tile hue (--rn), so it follows light and dark like everything else. */
 .rn { --rn: var(--tile-blue); --rn-strong: color-mix(in srgb, var(--rn) 80%, var(--ink)); --rn-soft: color-mix(in srgb, var(--rn) 14%, var(--paper)); color: var(--ink); padding-bottom: 30px; }
@@ -2368,12 +2366,12 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-fold-n { flex: none; color: var(--muted); font-weight: 400; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .rn-fold-head:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
 .rn-fold + .rn-fold { margin-top: 0; }
-/* Editing a note (notes.js startEdit): the bar trades Edit / Quiz / search
+/* Editing a note (notes.js startEdit): the bar trades Edit / search
    / ⋯ (and ‹ Notes) for Cancel and a bold Done; every line of text shows a
    soft field under it, romaji included; each row has a red ⊖ at its
-   trailing edge to delete it; speakers, quiz covers and folding step aside. */
+   trailing edge to delete it; speakers, covers and folding step aside. */
 .notes-editing .notes-editing-btn[hidden] { display: inline-flex; }
-.notes-editing :is(#notesEdit, #notesQuiz, #notesFindBtn, .notes-menu) { display: none; }
+.notes-editing :is(#notesEdit, #notesFindBtn, .notes-menu) { display: none; }
 .notes-editing #notesBack { visibility: hidden; }
 
 /* A note written in raume (js/note-editor.js): the same blocks read and
@@ -2702,12 +2700,11 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 /* Study modes: covered lines blur until tapped */
 .rn-no-furigana rt { visibility: hidden; }
 .rn-no-english .rn-st:not(.rn-shown) .rn-en,
-.jr-q .jr-en.jr-cover,
-.rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-jp, .rn-quiz .rn-st.rn-ans:not(.rn-shown) .rn-ro {
+.jr-q .jr-en.jr-cover {
   filter: blur(5px); opacity: .55; cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter var(--dur-fade), opacity var(--dur-fade);
 }
 @media (prefers-reduced-motion: reduce) {
-  .rn-st .rn-jp, .rn-no-english .rn-en, .rn-quiz .rn-jp { transition: none; }
+  .rn-no-english .rn-en { transition: none; }
 }
 /* A word in a Journal question that's in raume's tables (notes.js
    linkWords): a quiet dotted underline in the Notes tint, and a tap opens it

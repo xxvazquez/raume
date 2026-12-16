@@ -211,8 +211,8 @@ My class notes, written here or added as `.html` files (up to 5 MB each),
   Japanese | English tables as word lists.
 - **⋯** on a note has **Print**, **Mark as**, **Rename**, **Lesson date**,
   **Replace** and **Delete**.
-- Older lesson notes keep their own layout and a **Quiz** that hides the
-  Japanese answers; **Convert to Written Note** makes one editable.
+- Older lesson notes keep their own layout; **Convert to Written Note** makes
+  one editable.
 - Every note is kept on the device too. If I edit one offline and another device
   changed it meanwhile, mine arrives beside it as an "(offline copy)".
 

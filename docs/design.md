@@ -1596,8 +1596,7 @@ and Help.
   picker's or list sheet's one grey line (`.tpick-empty`). Like Practice, its list title is the phone's large title
   and is visually hidden on a wider window (the top bar names it). A note opens as a pushed screen: "‹ Notes", the note's name as
   the large title (plain text — Rename lives in ⋯; a pencil on the title read
-  as a second Edit beside the bar's) — then one row — the lesson date left, **Quiz** (a white
-  rounded rectangle that fills in the tile tone while on) and ⋯ right, clear of the
+  as a second Edit beside the bar's) — then one row — the lesson date left, **Edit** and ⋯ right, clear of the
   phone's account button (the mark's glyph and name lead that line). ⋯ holds Romaji / English / Furigana as checkmark
   items, a ground-coloured band, Print, a grey "Mark as" header over Class /
   Mine (tick leading, the mark's glyph trailing in its hue; the ticked one
@@ -1652,17 +1651,16 @@ and Help.
   12% larger, the part that changes on a soft chip of the section's hue —
   the hue that marks it in the examples.
   Japanese breaks at its spaces, never inside a word. The bar is
-  Notes': "‹ Notes" leading; Quiz (a white button, in the
-  `--section-soft` wash while on), a 44pt search glyph and ⋯ trailing
+  Notes': "‹ Notes" leading; a 44pt search glyph and ⋯ trailing
   (clear of the phone's account button). Under the title one grey line
   holds the mark and, when the title isn't it, the date. **Edit** (a
-  white button before Quiz, lesson notes only) is iOS's edit mode: the
-  bar trades Edit / Quiz / search / ⋯ and "‹ Notes" for Cancel and a bold
+  white button before the search, lesson notes only) is iOS's edit mode: the
+  bar trades Edit / search / ⋯ and "‹ Notes" for Cancel and a bold
   Done; every section and list opens; each line of text — Japanese,
   romaji (shown), English, tip text, the topic — becomes a plain-text field
   marked by a soft underline in the section's hue (a soft fill while
   focused; Return leaves the line); each row gets a red ⊖ at its trailing
-  edge that removes it; Quiz covers and folding step aside. Done
+  edge that removes it; covers and folding step aside. Done
   writes the changes back into the note's own HTML (each editable element
   numbered before drawing) and saves it. A note's search
   rounded rectangle (the reference search's) drops in under the bar from the glyph,
@@ -1673,8 +1671,8 @@ and Help.
   (17px), `--fs-english` (13px); as in the
   tables, tapping the Japanese opens its romaji (italic, `--romaji`) as a
   caption under it, one at a time. Colour is only the section's tile hue
-  (highlights, slots, dots); the lesson kit's pink becomes clay. Quiz and
-  the English switch blur what they cover (5px, 55%), and a tap uncovers
+  (highlights, slots, dots); the lesson kit's pink becomes clay. The
+  English switch blurs what it covers (5px, 55%), and a tap uncovers
   the whole item; reduced motion drops the fade. Non-lesson HTML is shown as its author made it,
   in a white rounded sheet (always light) sized to the note.
 - **Help** (the masthead's, reached from any page) and **Customise** (Options ›

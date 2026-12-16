@@ -3749,7 +3749,7 @@ async function main() {
     check("it reads a page at a time: its own picture, phrases that never break inside, furigana, particles -- its own text only, nothing in it runs as markup", host.querySelectorAll(".bk-page").length === 2 && s.length === 3
       && s[0].querySelectorAll(".jp-phrase").length === 3 && host.querySelectorAll(".bk-jp ruby").length === 6 && s[0].querySelector(".particle").textContent === "へ"
       && !s[0].querySelector(".bk-en b") && host.querySelector("#bookCredit").textContent === "A sample." && host.querySelector("#bookCredit").hidden && host.querySelectorAll("[style]").length === 0
-      && host.querySelectorAll("img").length === 1 && !host.querySelector("#notesEdit, #notesQuiz"));
+      && host.querySelectorAll("img").length === 1 && !host.querySelector("#notesEdit"));
     const pageNow = () => [...host.querySelectorAll(".bk-page")].findIndex(p => !p.hidden) + "/" + host.querySelector(".bk-count").textContent;
     const p1 = pageNow();
     host.querySelector("#bookEnglish").click();
