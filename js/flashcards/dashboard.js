@@ -375,10 +375,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (!due[e.wordKey] && !fresh[e.wordKey]) fresh[e.wordKey] = card.vocabId;
     });
     Object.keys(fresh).slice(0, allowance).forEach(function (k) { due[k] = fresh[k]; });
-    var done = {}, day = sched.todayDay(now);
+    // Practised through either copy: one in these tables is enough.
+    var done = {}, day = sched.todayDay(now), here = {};
+    sched.scopedCards().forEach(function (card) { here[index[card.vocabId].wordKey] = true; });
     day.fresh.concat(day.reviewed).forEach(function (id) {
       var card = c.cards[id], e = card && index[card.vocabId];
-      if (e && inScope(e) && !due[e.wordKey]) done[e.wordKey] = card.vocabId;
+      if (e && (inScope(e) || here[e.wordKey]) && !due[e.wordKey]) done[e.wordKey] = card.vocabId;
     });
     return { due: due, done: done, practised: Object.keys(done).length,
       total: Object.keys(due).length + Object.keys(done).length, cards: ready.length + allowance };
@@ -440,17 +442,22 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   var LIST_TILE_GLYPH = '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M6 12h12M6 17h8"/></svg>';
   var UPDOWN_GLYPH = window.RaumeStudy.shared.chevron("updown");
+  // Several picked: "2 tables", "2 JLPT levels", "1 table, 2 JLPT levels".
+  function scopeCount(scope) {
+    var levels = scope.filter(function (id) { return sched.scopeLevel(id) != null; }).length, tables = scope.length - levels;
+    return [tables && plural(tables, "table"), levels && plural(levels, "JLPT level")].filter(Boolean).join(", ");
+  }
   function scopeButtonHtml(scope) {
     var names = scopeNames(scope), cz = window.RaumeStudy.customize;
     var one = scope.length === 1 && sched.scopeLevel(scope[0]) == null
       ? (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return String(t.id) === scope[0]; })[0] : null;
-    var label = !scope.length ? "All tables" : scope.length === 1 ? names[0] : plural(scope.length, "table");
+    var label = !scope.length ? "All tables" : scope.length === 1 ? names[0] : scopeCount(scope);
     var tile = one && cz && cz.tableTileHtml ? cz.tableTileHtml(one) : '<span class="tpick-tile" aria-hidden="true">' + LIST_TILE_GLYPH + "</span>";
     return '<button type="button" class="cv-table-btn fc-home-tables" id="fcDashTables" aria-haspopup="dialog" aria-label="' + esc("Tables: " + label) + '">' +
       tile + '<span class="cv-table-name">' + esc(label) + '</span><span class="cv-table-chev">' + UPDOWN_GLYPH + "</span></button>";
   }
   function scopeText(scope) {
-    return !scope.length ? "All my tables" : scope.length < 3 ? scopeNames(scope).join(", ") : plural(scope.length, "table");
+    return !scope.length ? "All my tables" : scope.length < 3 ? scopeNames(scope).join(", ") : scopeCount(scope);
   }
   function openScopeSheet() {
     var cz = window.RaumeStudy.customize;
@@ -549,10 +556,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var inTables = {}, levels = false, due = today.due, done = today.done;
     scope.forEach(function (id) { if (sched.scopeLevel(id) == null) inTables[id] = true; else levels = true; });
     var tables = orderedStudyTables();
-    if (levels) sched.scopedCards().forEach(function (c) { inTables[String(index[c.vocabId].tableId)] = true; });
-    if (scope.length) tables = tables.filter(function (t) { return inTables[String(t.id)]; });
-    // With levels chosen, a ring holds the chosen words, not the whole table.
+    // With levels chosen, a ring holds the chosen words, not the whole table;
+    // every copy's table gets one, so a table of copies isn't left out.
     var inScope = sched.scopeTest(scope);
+    if (levels) studyableCards().forEach(function (c) { var e = index[c.vocabId]; if (inScope(e)) inTables[String(e.tableId)] = true; });
+    if (scope.length) tables = tables.filter(function (t) { return inTables[String(t.id)]; });
     function ring(t, rows, lesson) {
       var p = { total: 0, known: 0, tricky: 0, learning: 0, "new": 0, due: 0, today: false };
       rows.forEach(function (r) {
@@ -1484,35 +1492,42 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // the word remembered three weeks or more). A level the reference has no
   // words for doesn't show; the card waits for a first known word.
   // Words only, each counted once: sentences stay out, and a word that sits
-  // in several tables (水 in Drinks and in a class table, or written みず
-  // there) is one word -- same reading, same first meaning -- Known when
-  // any of its rows is.
+  // in several tables (水 in Drinks and in a class table) is one word by the
+  // wordKey everything else in Practice counts by, so 暑い and 熱い stay two.
+  // A copy written in kana (みず) joins the word it reads as when they share
+  // a meaning. Known when any of its rows is.
   var SENTENCE_MARKS = /[。、？！?!]/;
-  function jlptWordKey(r) {
-    var v = window.RaumeStudy.vocab;
-    var jp = r.type === "verb-pair" ? (r.forms && r.forms[0] && r.forms[0].jp) : r.jp;
-    if (!jp) return null;
-    var text = jp.map(function (s) { return s.kanji || s.text || s.p || ""; }).join("");
-    if (SENTENCE_MARKS.test(text)) return null;
-    var meaning = String(r.english || "").toLowerCase().split(",")[0]
-      .replace(/\([^)]*\)/g, "").replace(/^\s*to\s+/, "").trim();
-    return v.jpReadingOf(jp) + "|" + meaning;
-  }
   function jlptCounts() {
-    var v = window.RaumeStudy.vocab;
-    if (!v || !v.knownWordTest || !v.jpReadingOf) return null;
-    var isKnown = v.knownWordTest(), words = {};
+    var v = window.RaumeStudy.vocab, shareMeaning = window.RaumeStudy.shared.shareMeaning;
+    if (!v || !v.knownWordTest) return null;
+    var index = getVocabIndex(), isKnown = v.knownWordTest(), words = {}, byReading = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       // The Kanji card counts kanji; sentences aren't words.
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
       t.rows.forEach(function (r) {
-        var n = Number(r.jlpt) || 0;   // 0: not on the JLPT lists
-        if (!r.id || !(n >= 0 && n <= 5)) return;
-        var key = jlptWordKey(r);
-        if (!key) return;
-        var w = words[key] || (words[key] = { level: n, known: false });
-        if (!w.level && n) w.level = n;
+        var e = index[r.id];
+        if (!e || SENTENCE_MARKS.test(e.jpPlain)) return;
+        var k = e.wordKey, w = words[k];
+        if (!w) {
+          var parts = k.split("#")[0].split("|");
+          w = words[k] = { level: 0, known: false, kana: parts[0] === parts[1], english: e.englishDisplay };
+          (byReading[parts[0]] = byReading[parts[0]] || []).push(k);
+        }
+        if (!w.level) w.level = e.jlpt;   // 0: not on the JLPT lists
         if (!w.known && isKnown(r.id)) w.known = true;
+      });
+    });
+    Object.keys(byReading).forEach(function (reading) {
+      var keys = byReading[reading];
+      if (keys.length < 2) return;
+      keys.forEach(function (k) {
+        var w = words[k];
+        if (!w.kana) return;
+        var twin = keys.filter(function (o) { return o !== k && words[o] && shareMeaning(words[o].english, w.english); })[0];
+        if (!twin) return;
+        words[twin].level = words[twin].level || w.level;
+        words[twin].known = words[twin].known || w.known;
+        delete words[k];
       });
     });
     var by = {};
