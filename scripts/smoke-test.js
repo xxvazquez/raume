@@ -232,7 +232,7 @@ async function main() {
     const secs = () => [...document.querySelectorAll("#vocabulary .table-section")];
     const search = q => { input.value = q; input.dispatchEvent(new window.Event("input")); };
     check("at load no table has rows yet -- each is built on its first open (every row up front was ~40k elements)",
-      secs().length === 68 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
+      secs().length === 66 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
     check("a search works from the data: it finds the word and builds only the tables it shows", (() => {
       search("taberu");
       const shown = secs().filter(s => !s.classList.contains("search-hidden"));
@@ -412,9 +412,9 @@ async function main() {
 
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
-  check("renders 68 table sections", sections.length === 68);
+  check("renders 66 table sections", sections.length === 66);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2047 vocabulary rows", totalRows === 2047);
+  check("renders 2026 vocabulary rows", totalRows === 2026);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -2557,7 +2557,7 @@ async function main() {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
     const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
     return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
-      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 68 && rows.every(r => r.querySelector(".set-chev"));
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 66 && rows.every(r => r.querySelector(".set-chev"));
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
@@ -2570,7 +2570,7 @@ async function main() {
   check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("the two sections list every one of the 68 tables", czRows.length + kanjiRows === 68);
+  check("the two sections list every one of the 66 tables", czRows.length + kanjiRows === 66);
   check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
     [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
   check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);
@@ -2847,8 +2847,8 @@ async function main() {
       && levelled.rows[1].lessons.join() === "3" && levelled.skipped.length === 1 && /N5 to N1/.test(levelled.skipped[0].reason));
     await new Promise(done => cvNs.loadLists(done));
     const level = line => cvNs.findLevel(cvNs.parseImport(line).rows[0]);
-    check("a word raume doesn't have takes the JLPT lists' level: as written, by its reading and meaning, never by its sound alone; a typed level wins",
-      [level("渋(じゅう)滞(たい),juutai,congestion"), level("じゅうたい,juutai,congestion"), level("じゅうたい,juutai,zebra"), level("渋(じゅう)滞(たい),juutai,congestion,N1"), level("ぴえろ,piero,clown")].join() === "3,3,0,1,0");
+    check("a word raume doesn't have takes the JLPT lists' level: as written, by its reading and meaning, never by its sound alone; a typed level wins, and raume's own row counts with a particle in it",
+      [level("渋(じゅう)滞(たい),juutai,congestion"), level("じゅうたい,juutai,congestion"), level("じゅうたい,juutai,zebra"), level("渋(じゅう)滞(たい),juutai,congestion,N1"), level("ぴえろ,piero,clown"), level("背(せ)が高(たか)い,se ga takai,tall")].join() === "3,3,0,1,0,5");
     {
       const veg = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables"), id = String(veg.id);
       const at = r => (veg.rows.find(x => x.id === r.id) || {}).jlpt || 0;
@@ -3268,7 +3268,7 @@ async function main() {
       && document.querySelector(".help-about > p:last-of-type").classList.contains("help-version") && !!document.querySelector(".help-about .brand-lockup"));
   check("About raume holds Support raume (Ko-fi, a new tab) and the licences", (() => {
     const a = document.querySelector('.help-about a[href="https://ko-fi.com/raume"]');
-    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 4;
+    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 6;
   })());
   check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
     document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"

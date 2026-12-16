@@ -1170,7 +1170,8 @@ the Tanos / Waller lists (via the open `yomitan-jlpt-vocab` data, matched by
 writing, then by reading + meaning), with an N5 class's basics those lists
 file higher or leave out — greetings, counters, numbers, dates, times,
 country names and their X人 / X語 — set to 5 by hand; every N5 kanji row is
-5. City and sight names, and foods outside the lists, carry no `jlpt`: they
+5. City and sight names aren't vocabulary, so no table holds them; countries stay.
+Foods outside the lists carry no `jlpt`: they
 render as level 0 (`data-jlpt="0"`, "Not on the JLPT lists" in the ⓘ), a
 value every level filter takes like any other — Options, the `n0` token,
 the Dashboard's `jlpt:0`, the games' `levels`, the Stats JLPT card. Never a

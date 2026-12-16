@@ -1328,25 +1328,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1858","jlpt":4,"type":"word","jp":[{"kanji":"人口","reading":"じんこう"}],"romaji":"jinkō","english":"population"},
     {"id":"v1859","jlpt":4,"type":"word","jp":[{"kanji":"世界","reading":"せかい"}],"romaji":"sekai","english":"world"},
     {"id":"v1860","jlpt":3,"type":"word","jp":[{"kanji":"地方","reading":"ちほう"}],"romaji":"chihō","english":"region, area"},
-    ]
-  },
-  {
-    id: 60,
-    title: "Capital Cities",
-    category: "World",
-    rows: [
     {"id":"v1025","jlpt":3,"type":"word","jp":[{"kanji":"首都","reading":"しゅと"}],"romaji":"shuto","english":"capital","enNote":"city"},
-    {"id":"v1027","type":"word","jp":[{"kanji":"東京","reading":"とうきょう"}],"romaji":"tōkyō","english":"Tokyo"},
-    {"id":"v1029","type":"word","jp":[{"text":"ワシントンDC"}],"romaji":"washinton dī shī","english":"Washington DC"},
-    {"id":"v1031","type":"word","jp":[{"text":"ブエノスアイレス"}],"romaji":"buenosu airesu","english":"Buenos Aires"},
-    {"id":"v1033","type":"word","jp":[{"text":"ニューデリー"}],"romaji":"nyū derī","english":"New Delhi"},
-    {"id":"v1035","type":"word","jp":[{"text":"カイロ"}],"romaji":"kairo","english":"Cairo"},
-    {"id":"v1037","type":"word","jp":[{"text":"キャンベラ"}],"romaji":"kyanbera","english":"Canberra"},
-    {"id":"v1039","type":"word","jp":[{"text":"アムステルダム"}],"romaji":"amusuterudamu","english":"Amsterdam"},
-    {"id":"v1041","type":"word","jp":[{"text":"オタワ"}],"romaji":"otawa","english":"Ottawa"},
-    {"id":"v1043","type":"word","jp":[{"text":"ストックホルム"}],"romaji":"sutokkuhorumu","english":"Stockholm"},
-    {"id":"v1045","type":"word","jp":[{"text":"ワルシャワ"}],"romaji":"warushawa","english":"Warsaw"},
-    {"id":"v1047","type":"word","jp":[{"text":"クアラルンプール"}],"romaji":"kuararunpūru","english":"Kuala Lumpur"},
     ]
   },
   {
@@ -2135,23 +2117,6 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2038","jlpt":4,"type":"word","jp":[{"kanji":"遅","reading":"おそ"},{"text":"く"}],"romaji":"osoku","english":"late"},
     {"id":"v2039","jlpt":5,"type":"word","jp":[{"text":"すぐ"}],"romaji":"sugu","english":"immediately, right away"},
     {"id":"v2040","jlpt":4,"type":"word","jp":[{"kanji":"最近","reading":"さいきん"}],"romaji":"saikin","english":"recently, lately"},
-    ]
-  },
-  {
-    id: 68,
-    title: "Famous Places",
-    category: "World",
-    rows: [
-    {"id":"v1500","type":"word","jp":[{"text":"ハワイ"}],"romaji":"hawai","english":"Hawaii"},
-    {"id":"v1506","type":"word","jp":[{"kanji":"大阪","reading":"おおさか"}],"romaji":"ōsaka","english":"Osaka"},
-    {"id":"v1507","type":"word","jp":[{"kanji":"北海道","reading":"ほっかいどう"}],"romaji":"hokkaidō","english":"Hokkaido"},
-    {"id":"v1508","type":"word","jp":[{"kanji":"沖縄","reading":"おきなわ"}],"romaji":"okinawa","english":"Okinawa"},
-    {"id":"v1509","type":"word","jp":[{"kanji":"広島","reading":"ひろしま"}],"romaji":"hiroshima","english":"Hiroshima"},
-    {"id":"v1510","type":"word","jp":[{"kanji":"富士山","reading":"ふじさん"}],"romaji":"fujisan","english":"Mount Fuji, Mt Fuji, Fuji"},
-    {"id":"v2041","type":"word","jp":[{"kanji":"京都","reading":"きょうと"}],"romaji":"kyōto","english":"Kyoto"},
-    {"id":"v2042","type":"word","jp":[{"kanji":"名古屋","reading":"なごや"}],"romaji":"nagoya","english":"Nagoya"},
-    {"id":"v2043","type":"word","jp":[{"kanji":"九州","reading":"きゅうしゅう"}],"romaji":"kyūshū","english":"Kyushu"},
-    {"id":"v2044","type":"word","jp":[{"kanji":"横浜","reading":"よこはま"}],"romaji":"yokohama","english":"Yokohama"},
     ]
   },
   {
