@@ -3811,6 +3811,15 @@ async function main() {
     goTo.value = "1";
     goTo.dispatchEvent(new window.Event("change"));
     check("the page count goes straight to any page, and what was open over the last one closes", pageNow() === "1/2 of 2" && goTo.options.length === 2 && !document.querySelector(".nw-pop"));
+    const kept = JSON.parse(window.localStorage.getItem("raume-book-pages") || "{}");
+    const again = document.createElement("div");
+    host.replaceWith(again);
+    H.showBookHtml(title, '<article class="bk"><section class="bk-page"></section><section class="bk-page"></section></article>', again);
+    const resumed = again.querySelector(".bk-count").textContent;
+    again.replaceWith(host);
+    check("a book opens at the page I left, a synced preference, and its first page keeps no place", JSON.stringify(kept) === '{"x":[1,2]}' && resumed === "2 of 2"
+      && window.RaumeStudy.flashcards.dataOps.SYNCED_PREFS.includes("raume-book-pages")
+      && (goTo.value = "0", goTo.dispatchEvent(new window.Event("change")), window.localStorage.getItem("raume-book-pages") === null), [JSON.stringify(kept), resumed].join(" | "));
     const linked = html => { const p = document.createElement("p"); p.innerHTML = window.RaumeStudy.journal.markupHtml(html); N.linkWordsIn([p]); return [...p.querySelectorAll(".nw")]; };
     check("the furigana picks the word: 家(いえ) is one word, the ぼん of 3本 no book, じゃありません not あります, and あげましょう is to give", linked("家(いえ)")[0].dataset.ids.split(" ").length === 1
       && !linked("３本(ぼん)").length && !linked("金(きん)じゃありません").length && linked("あげましょう")[0].dataset.ids === "v1724");
@@ -5322,10 +5331,11 @@ async function main() {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
     const idx = vi.getVocabIndex();
     const thousand = Object.values(idx).find(e => e.englishDisplay === "one thousand, 1,000");
+    const iceCream = Object.values(idx).find(e => e.englishDisplay === "ice cream");
     return vi.checkAnswer(idx.v0003, "jp-en", "long") && vi.checkAnswer(idx.v0003, "jp-en", "thin items")
       && vi.checkAnswer(idx.v0003, "jp-en", "long, thin items")
       && !!thousand && !vi.checkAnswer(thousand, "jp-en", "1") && vi.checkAnswer(thousand, "jp-en", "1,000")
-      && !vi.checkAnswer(idx.v1029, "jp-en", "washington") && vi.checkAnswer(idx.v1029, "jp-en", "Washington DC");
+      && !!iceCream && !vi.checkAnswer(iceCream, "jp-en", "ice") && vi.checkAnswer(iceCream, "jp-en", "Ice Cream");
   })());
   check("ん typed nn before a vowel or y counts (honnya, kinnyoubi), and the apostrophe-free spelling still does", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex;
@@ -8759,9 +8769,9 @@ async function main() {
   await flush();
 
   console.log("Flashcards: Help");
-  check("Practice has no second Help screen, and raume's Help names no Library, Pause or Archived -- Study adds words, Hide row keeps one out", (() => {
+  check("Practice has no second Help screen, and raume's Help names no Practice › Library, Pause or Archived -- Study adds words, Hide row keeps one out", (() => {
     const text = document.getElementById("helpPage").textContent;
-    return !document.getElementById("fcPanelHelp") && !/Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
+    return !document.getElementById("fcPanelHelp") && !/Practice › Library|Pause|Archived|Add to flashcards/.test(text) && /Study/.test(text) && /Hide row/.test(text);
   })());
   check("a word list's table (Stats' Learned, Mastered) has Print and nothing to customise", (() => {
     const row = window.RaumeStudy.data.vocabularyTables[0].rows.find(r => r.id), wrap = document.createElement("div");

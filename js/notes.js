@@ -53,6 +53,7 @@ window.RaumeStudy.notes = (function () {
   var listFor = null;         // which account `notes` belongs to
   var loading = false;
   var offline = false;        // the list came from the device copy
+  var loadError = "";         // why, for a device with no copy to show
   var flash = null;           // one-shot status line under the title
   var listScroll = 0;         // where the list was when a note opened
   var cameFromList = false;   // Back pops history rather than pushing #notes
@@ -205,7 +206,7 @@ window.RaumeStudy.notes = (function () {
         return deviceList(uid).then(function (have) {
           listFor = uid; offline = true;
           notes = have.map(metaOf);
-          if (!have.length) flash = { text: "Couldn’t load your notes — " + problem(err), error: true };
+          loadError = problem(err);
         });
       })
       .then(function () { loading = false; if (!offline) sendPending(); if (!openId || shownId !== openId) rerender(); }, function () { loading = false; });
@@ -1876,6 +1877,7 @@ window.RaumeStudy.notes = (function () {
         timed(c.from("notes").delete().eq("id", note.id), "Deleting the note").then(function (res) {
           if (res.error) throw res.error;
           notes = (notes || []).filter(function (n) { return n.id !== note.id; });
+          savePlace(note.id, 0);
           return deviceDelete(uid, note.id);
         }).then(function () {
           flash = null;
@@ -1922,7 +1924,7 @@ window.RaumeStudy.notes = (function () {
     return String(b.created_at).localeCompare(String(a.created_at));
   }
   function flashHtml() {
-    if (offline && !flash) return '<p class="notes-flash" role="status">Offline — showing the notes saved on this device.</p>';
+    if (offline && !flash && !loadFailed()) return '<p class="notes-flash" role="status">Offline — showing the notes saved on this device.</p>';
     if (!flash) return '<p class="notes-flash" role="status" hidden></p>';
     return '<p class="notes-flash' + (flash.error ? " notes-flash-error" : "") + '" role="status">' + esc(flash.text) + "</p>";
   }
@@ -1931,6 +1933,13 @@ window.RaumeStudy.notes = (function () {
       '<span class="help-tile" data-tile="indigo" aria-hidden="true">' + (icon || DOC_ICON) + "</span>" +
       '<p class="notes-empty-title">' + esc(title) + "</p>" +
       '<p class="notes-empty-sub">' + esc(sub) + "</p>" + (button || "") + "</div>";
+  }
+  // The account couldn't be read and this device holds no copy: that isn't an
+  // empty list, so it says so and offers another go.
+  function loadFailed() { return offline && !!notes && !notes.length; }
+  function failedCard(what, icon) {
+    return emptyCard("Couldn’t load my " + what, loadError,
+      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="notesRetry">Try again</button>', icon);
   }
   // The list's one toolbar row: the segments · Search and
   // Filter by mark (the shared Filter, as on a Vocabulary table's screen)
@@ -1952,6 +1961,7 @@ window.RaumeStudy.notes = (function () {
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block account-tone" id="notesSignIn">Sign in</button>');
     }
     if (!notes) return head + toolbarHtml([addBtnHtml()]) + flashHtml() + '<p class="notes-loading" role="status">Loading your notes…</p>';
+    if (loadFailed()) return head + toolbarHtml([]) + flashHtml() + failedCard("notes");
     var all = classNotes();
     if (!all.length) {
       return head + toolbarHtml([addBtnHtml()]) + flashHtml() + emptyCard("No notes yet",
@@ -2046,16 +2056,18 @@ window.RaumeStudy.notes = (function () {
         '<button type="button" class="fc-btn fc-btn-primary fc-btn-block account-tone" id="notesSignIn">Sign in</button>', BOOK_ICON);
     }
     if (!notes) return head + '<p class="notes-loading" role="status">Loading your books…</p>';
+    if (loadFailed()) return head + failedCard("books", BOOK_ICON);
     var levels = {};
     notes.forEach(function (n) { var b = bookOf(n); if (b) (levels[b.level] = levels[b.level] || []).push({ n: n, b: b }); });
-    var keys = Object.keys(levels).sort();
+    var keys = Object.keys(levels).sort(), places = readPlaces();
     if (!keys.length) return head + emptyCard("No books yet", "Graded readers to read and listen to live here.", "", BOOK_ICON);
     return head + '<div id="notesGroups">' + keys.map(function (k) {
       return '<h2 class="help-head notes-group-head">Level ' + k + '</h2><ul class="notes-card" aria-label="Level ' + k + '">' +
         levels[k].sort(function (a, b) { return shared.compareText(a.b.en, b.b.en); }).map(function (x) {
           return '<li><button type="button" class="notes-row" data-note="' + esc(x.n.id) + '"><span class="set-tile" data-tile="indigo" aria-hidden="true">' + BOOK_ICON + "</span>" +
             '<span class="notes-row-tx"><span class="notes-row-title bk" lang="ja">' + bookJp(x.b.jp) + "</span>" +
-            '<span class="notes-row-sub">' + esc(x.b.en) + "</span></span></button></li>";
+            '<span class="notes-row-sub">' + esc(x.b.en) + "</span></span>" +
+            (places[x.n.id] ? '<span class="list-value">' + (places[x.n.id][0] + 1) + " of " + places[x.n.id][1] + "</span>" : "") + "</button></li>";
         }).join("") + "</ul>";
     }).join("") + "</div>";
   }
@@ -2165,7 +2177,7 @@ window.RaumeStudy.notes = (function () {
     hostEl.querySelector("#bookListen").hidden = !bookSound;
     if (id !== bookId) study.bookEnglish = false;
     bookId = id;
-    turnTo(bookAt[id] || 0);
+    turnTo((readPlaces()[id] || [0])[0]);
     applyStudy();
     // A swipe turns the page too, as paper does; one starting at the very
     // edge is iOS's own.
@@ -2178,17 +2190,38 @@ window.RaumeStudy.notes = (function () {
       if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turnBook(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
-  // One page at a time, kept while the app is open so a word looked up in its
-  // table comes back to the same page. A sentence opened by a tap is hidden
-  // again; ⋯ › English stays on until the next book.
-  var bookId = null, bookPage = 0, bookAt = {};
+  // The page each book is open at, { id: [page, pages] }: a synced preference,
+  // so a book opens where I stopped, days later or on the other device. The
+  // first page is no place at all: nothing is kept for it.
+  var PLACES_KEY = "raume-book-pages";
+  function readPlaces() {
+    var all = null, ok = {};
+    try { all = JSON.parse(localStorage.getItem(PLACES_KEY) || "{}"); } catch (e) {}
+    Object.keys(all && typeof all === "object" ? all : {}).forEach(function (id) {
+      var p = all[id];
+      if (Array.isArray(p) && p.every(Number.isInteger) && p[0] > 0 && p[1] > p[0]) ok[id] = p;
+    });
+    return ok;
+  }
+  function savePlace(id, page, pages) {
+    var all = readPlaces();
+    if (page ? all[id] && all[id][0] === page && all[id][1] === pages : !all[id]) return;
+    if (page) all[id] = [page, pages]; else delete all[id];
+    try {
+      if (Object.keys(all).length) localStorage.setItem(PLACES_KEY, JSON.stringify(all));
+      else localStorage.removeItem(PLACES_KEY);
+    } catch (e) {}
+  }
+  // One page at a time. A sentence opened by a tap is hidden again;
+  // ⋯ › English stays on until the next book.
+  var bookId = null, bookPage = 0;
   function bookPages() { return hostEl ? hostEl.querySelectorAll(".bk-read .bk-page") : []; }
   function turnTo(n) {
     var pages = bookPages();
     if (!pages.length) return;
     closeWordPop(); // its word is on the page I left
     bookPage = Math.max(0, Math.min(pages.length - 1, n));
-    bookAt[bookId] = bookPage;
+    savePlace(bookId, bookPage, pages.length);
     Array.prototype.forEach.call(pages, function (p, i) { p.hidden = i !== bookPage; });
     hostEl.querySelector(".bk-count").textContent = (bookPage + 1) + " of " + pages.length;
     hostEl.querySelector("#bookGoTo").value = String(bookPage);
@@ -2337,6 +2370,7 @@ window.RaumeStudy.notes = (function () {
     var head = '<button type="button" class="fc-back" id="notesBack">' + BACK_ICON + "Notes</button>";
     if (!note) {
       head = '<div class="notes-nav">' + head + "</div>";
+      if (loadFailed()) return head + failedCard("notes");
       return head + '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar"><h1>Note</h1></div>' + flashHtml() +
         '<p class="notes-loading" role="status">' + (notes ? "This note isn’t in your account any more." : "Loading…") + "</p>";
     }
@@ -2396,7 +2430,7 @@ window.RaumeStudy.notes = (function () {
       }
     }, function (err) {
       var status = document.getElementById("notesReaderStatus");
-      if (status && openId === want) status.textContent = "Couldn’t open this note — " + problem(err);
+      if (status && openId === want) status.textContent = "Couldn’t open this " + (bookOf(note) ? "book" : "note") + " — " + problem(err);
     });
   }
 
@@ -2578,7 +2612,7 @@ window.RaumeStudy.notes = (function () {
       }
     });
   }
-  document.addEventListener("raume:prefs-applied", function () { if (openId === "links") rerender(); });
+  document.addEventListener("raume:prefs-applied", function () { if (openId === "links" || openId === "books") rerender(); });
 
   var wired = false;
   function closeMenu(from) {
@@ -2653,6 +2687,7 @@ window.RaumeStudy.notes = (function () {
         return;
       }
       if ((el = t.closest("[data-study]"))) { setStudy(el.dataset.study, !study[el.dataset.study]); return; }
+      if (t.closest("#notesRetry")) { notes = null; listFor = null; rerender(); return; }
       if (t.closest("#notesSignIn")) {
         if (fc.openSignIn && fc.openSignIn()) return;
         if (vocab().showFlashcardsPage) vocab().showFlashcardsPage();

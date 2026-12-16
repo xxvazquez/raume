@@ -495,6 +495,8 @@ count and search of notes leaves it out (`classNotes`).
   book's end, or when another screen opens, marks the line being read and turns
   to its page. An open book is never redrawn by a sync (`rerender`) nor reloaded
   by an update (`appUpdate.atRest`): either would stop the recording.
+- **My place**: `raume-book-pages` (`{ <note id>: [page, pages] }`, a synced
+  preference; `readPlaces` / `savePlace`), nothing kept for a first page.
 - **Content never goes in the repo**: a book's text, pictures and recording are its
   publisher's, kept only in the account.
 
@@ -805,7 +807,7 @@ skipped, nothing else stops):
   `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`, `raume-hidden-words`, `raume-palette`, `raume-journal-count`,
-  `raume-links`). Each screen still reads and writes its own key;
+  `raume-links`, `raume-book-pages`). Each screen still reads and writes its own key;
   `notePrefChanges` compares every key with the last value seen
   (`raume-prefs-meta`: `seen`, `t` per key, `dirty`, `user`) and stamps a
   change with the time. `flashcard_settings.prefs` holds

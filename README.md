@@ -257,12 +257,13 @@ a diary. It works signed out too.
 
 ### Books
 
-Library › **Books**: short graded readers, grouped by level and private to my
-account, as my notes are.
+Library › **Books**: short graded readers, grouped by their own level (not
+JLPT's) and private to my account, as my notes are.
 
 - One page at a time, as on paper: its picture, then a few sentences with
   furigana. **‹** **›**, a swipe or the arrow keys turn the page; **3 of 13**
-  between them goes to any page.
+  between them goes to any page. A book opens where I left it, on every device,
+  and its row in the list shows the page.
 - **Listen** reads from the page I'm on, marks each sentence and turns the pages.
   A sentence's speaker plays just that one.
 - The English stays hidden: tap a sentence for its own, or tick **⋯** ›

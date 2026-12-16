@@ -2727,6 +2727,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
    its speaker at the end; the one being read aloud takes the tint's soft
    wash. */
 .bk rt { color: var(--furigana); }
+.notes-row .list-value { flex: none; margin-left: auto; padding-left: 12px; font-size: var(--fs-small); }
 .notes-row-title.bk { padding-top: 12px; font: 400 var(--fs-jp)/1.4 var(--font-jp); }
 .bk-titlebar h1 { padding-top: 16px; line-height: 1.5; }
 .bk-page { display: grid; gap: 16px; padding: 16px; background: var(--paper); border-radius: var(--radius-card); }

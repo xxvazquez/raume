@@ -1515,7 +1515,8 @@ and Help.
   when they can't, Delete table in `--wrong`).
 - **Library › Books** (`#notes/books`, `.bk-*`): grey level headers over white
   cards of `.notes-row`s (an indigo open-book tile, the Japanese title at
-  `--fs-jp` with furigana, the English title under it). A book opens as a
+  `--fs-jp` with furigana, the English title under it, the page I'm at as a
+  grey `.list-value` before the chevron once past the first). A book opens as a
   pushed screen: "‹ Books", ⋯ (**English** and Furigana as ticked rows) and **Listen**, the
   one primary at a toolbar's size, last as a table's **Study** (92px whether it
   reads Listen or Pause); the Japanese title, the English
