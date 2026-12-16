@@ -385,6 +385,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return { due: due, done: done, practised: Object.keys(done).length,
       total: Object.keys(due).length + Object.keys(done).length, cards: ready.length + allowance };
   }
+  function wordsDue(now) { return Object.keys(todayPractice(now).due).length; }
   // The words I've missed today, by word.
   function missedWords(now) {
     var index = getVocabIndex(), start = store.studyDayStart(now), out = {};
@@ -1800,7 +1801,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // changed: what was still due, the streak and the mastered words.
   function sessionSnapshot(now) {
     var stats = sched.computeStats(now);
-    return { due: todayPractice(now).stillDue, streak: liveStreak(now), mastered: masteredWords(),
+    return { due: wordsDue(now), streak: liveStreak(now), mastered: masteredWords(),
       awards: Object.assign({}, noteJourney(now, stats).journey.awards) };
   }
   var NEWS_TILES = {
@@ -1830,7 +1831,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // ones have been skipped (logQuizRound runs once).
     if (quiz && !session.done) logQuizRound(false);
     var now = new Date();
-    var dueAfter = quiz ? 0 : todayPractice(now).stillDue, before = session.before || { due: dueAfter, streak: 0, mastered: {} };
+    var dueAfter = quiz ? 0 : wordsDue(now), before = session.before || { due: dueAfter, streak: 0, mastered: {} };
     var playedToday = quiz || (fc.puzzleRuns ? fc.puzzleRuns.all() : []).some(function (r) {
       return !r.reset && !r.ended && r.at && localDateStr(new Date(r.at)) === localDateStr(now);
     });

@@ -6003,6 +6003,20 @@ async function main() {
       document.querySelector("#fcPanelDashboard .fc-today-note").textContent === "All done · more tomorrow"
       && !!document.querySelector("#fcPanelDashboard .fc-today-num") && !document.getElementById("fcStudyNow")
       && !document.querySelector("#fcPanelDashboard .fc-home-today-go"));
+    {
+      const logs = (c.reviewLogs || []).slice(), days = JSON.parse(JSON.stringify(c.reviewDays || {}));
+      const last = Object.values(c.cards).find(x => x.direction === "jp-en" && F.scheduling.studyableCards().includes(x));
+      last.due = new Date(now.getTime() - 3600000).toISOString(); c.day = null;
+      F.render();
+      document.getElementById("fcStudyNow").click();
+      document.getElementById("fcAnswerInput").value = idx[last.vocabId].englishAnswers[0];
+      document.getElementById("fcAnswerForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+      document.querySelector('.fc-rating-btn[data-rating="good"]').click();
+      const done = document.querySelector(".fc-session-done");
+      check("the day's last word done: the wrap-up says All done for today", !!done && /All done for today/.test(done.textContent), done && done.textContent);
+      document.getElementById("fcBackToDashboard").click();
+      c.reviewLogs = logs; c.reviewDays = days;
+    }
     idx[twin[1]].wordKey = twinKey;
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
