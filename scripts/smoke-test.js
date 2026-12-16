@@ -414,7 +414,7 @@ async function main() {
   const sections = document.querySelectorAll(".table-section");
   check("renders 66 table sections", sections.length === 66);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2101 vocabulary rows", totalRows === 2101);
+  check("renders 2113 vocabulary rows", totalRows === 2113);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");

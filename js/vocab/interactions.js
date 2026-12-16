@@ -2129,11 +2129,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // changed the query itself (a doubled vowel, ou, a Kunrei spelling), it
       // has to be a whole reading or word: "koohii" is kōhī, but "see" folds
       // to "se" and would otherwise start every sen, sensei and sētā, above
-      // "to see" itself.
+      // "to see" itself. Even a whole reading found that way ranks under an
+      // exact one, so "see" lists 見る before 背 (se).
       info.romaji.forEach((alts, i) => {
         const folded = info.romajiFolded[i];
         const r = [bestOf(alts, t => rankOf(t, qx.expanded, prefixOnly)),
-          qx.folded && folded.whole.includes(qx.folded) ? 0 : null,
+          qx.folded && folded.whole.includes(qx.folded) ? (qx.foldedWhole ? 1 : 0) : null,
           qx.folded && (qx.foldedWhole ? folded.words.includes(qx.folded)
             : folded.whole.concat(folded.words).some(f => f.startsWith(qx.folded))) ? 1 : null
         ].reduce((a, b) => b === null ? a : (a === null || b < a ? b : a), null);

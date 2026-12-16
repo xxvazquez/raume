@@ -76,6 +76,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0730","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"番","reading":"ばん"}],"romaji":"~ban","english":"number","enNote":"place in a sequence","counts":["いちばん","にばん","さんばん","よんばん","ごばん","ろくばん","ななばん","はちばん","きゅうばん","じゅうばん","なんばん"]},
     {"id":"v0723","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"円","reading":"えん"}],"romaji":"~en","english":"yen","counts":["いちえん","にえん","さんえん","よえん","ごえん","ろくえん","ななえん","はちえん","きゅうえん","じゅうえん","なんえん"]},
     {"id":"v1706","jlpt":4,"type":"word","jp":[{"text":"〜つ"},{"kanji":"目","reading":"め"}],"romaji":"~tsume","english":"the …th","enNote":"in order, after a number"},
+    {"id":"v2293","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"度","reading":"ど"}],"romaji":"~do","english":"times, degrees","enNote":"counter","counts":["いちど","にど","さんど","よんど","ごど","ろくど","ななど","はちど","きゅうど","じゅうど","なんど"]},
     ]
   },
   {
@@ -361,6 +362,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1719","type":"word","jp":[{"text":"カラフル"}],"romaji":"karafuru","english":"colourful","adj":"na"},
     {"id":"v2277","jlpt":5,"type":"word","jp":[{"kanji":"同","reading":"おな"},{"text":"じ"}],"romaji":"onaji","english":"same","adj":"na","adjNote":"Takes no な before a noun: おなじひと"},
     {"id":"v2278","jlpt":5,"type":"word","jp":[{"text":"ぬるい"}],"romaji":"nurui","english":"lukewarm","adj":"i"},
+    {"id":"v2291","jlpt":5,"type":"word","jp":[{"kanji":"結構","reading":"けっこう"}],"romaji":"kekkō","english":"fine, splendid","enNote":"polite","adj":"na"},
     ]
   },
   {
@@ -919,6 +921,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1777","jlpt":5,"type":"word","jp":[{"kanji":"日","reading":"ひ"}],"romaji":"hi","english":"day"},
     {"id":"v1778","jlpt":3,"type":"word","jp":[{"kanji":"一生","reading":"いっしょう"}],"romaji":"isshō","english":"whole life, lifetime"},
     {"id":"v1779","jlpt":4,"type":"word","jp":[{"kanji":"将来","reading":"しょうらい"}],"romaji":"shōrai","english":"future"},
+    {"id":"v2294","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"中","reading":"ちゅう"}],"romaji":"~chū","english":"during, in the middle of","enNote":"after a noun"},
+    {"id":"v2295","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"中","reading":"じゅう"}],"romaji":"~jū","english":"throughout, all over","enNote":"after a time or place"},
     ]
   },
   {
@@ -1176,6 +1180,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1821","jlpt":5,"type":"word","jp":[{"kanji":"右手","reading":"みぎて"}],"romaji":"migite","english":"right hand"},
     {"id":"v1822","jlpt":5,"type":"word","jp":[{"kanji":"左手","reading":"ひだりて"}],"romaji":"hidarite","english":"left hand"},
     {"id":"v1823","jlpt":4,"type":"word","jp":[{"kanji":"心","reading":"こころ"}],"romaji":"kokoro","english":"heart, mind"},
+    {"id":"v2286","jlpt":5,"type":"word","jp":[{"kanji":"背","reading":"せ"}],"romaji":"se","english":"back, height"},
     ]
   },
   {
@@ -1334,6 +1339,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1852","type":"word","jp":[{"kanji":"東南","reading":"とうなん"}],"romaji":"tōnan","english":"southeast"},
     {"id":"v1853","type":"word","jp":[{"kanji":"北西","reading":"ほくせい"}],"romaji":"hokusei","english":"northwest"},
     {"id":"v2063","jlpt":5,"type":"word","jp":[{"text":"そば"}],"romaji":"soba","english":"beside, near"},
+    {"id":"v2287","jlpt":5,"type":"word","jp":[{"kanji":"縦","reading":"たて"}],"romaji":"tate","english":"length, vertical"},
+    {"id":"v2288","jlpt":5,"type":"word","jp":[{"kanji":"辺","reading":"へん"}],"romaji":"hen","english":"area, vicinity","infoNote":"この{辺|へん}: around here"},
     ]
   },
   {
@@ -1534,6 +1541,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2250","jlpt":5,"type":"word","jp":[{"kanji":"白","reading":"しろ"}],"romaji":"shiro","english":"white","enNote":"noun"},
     {"id":"v2251","jlpt":5,"type":"word","jp":[{"kanji":"黒","reading":"くろ"}],"romaji":"kuro","english":"black","enNote":"noun"},
     {"id":"v2252","jlpt":5,"type":"word","jp":[{"kanji":"緑","reading":"みどり"}],"romaji":"midori","english":"green","enNote":"noun"},
+    {"id":"v2285","jlpt":5,"type":"word","jp":[{"kanji":"話","reading":"はなし"}],"romaji":"hanashi","english":"talk, story"},
     ]
   },
   {
@@ -1612,6 +1620,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1934","jlpt":1,"type":"word","jp":[{"kanji":"三味線","reading":"しゃみせん"}],"romaji":"shamisen","english":"shamisen"},
     {"id":"v1935","type":"word","jp":[{"text":"ヨガ"}],"romaji":"yoga","english":"yoga"},
     {"id":"v1936","jlpt":4,"type":"word","jp":[{"kanji":"遊","reading":"あそ"},{"text":"び"}],"romaji":"asobi","english":"play, fun"},
+    {"id":"v2284","jlpt":5,"type":"word","jp":[{"kanji":"歌","reading":"うた"}],"romaji":"uta","english":"song"},
     ]
   },
   {
@@ -1726,6 +1735,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1972","jlpt":5,"type":"word","jp":[{"text":"へえ"}],"romaji":"hē","english":"wow, oh really"},
     {"id":"v1973","jlpt":4,"type":"word","jp":[{"text":"ようこそ"}],"romaji":"yōkoso","english":"welcome"},
     {"id":"v1974","jlpt":5,"type":"word","jp":[{"text":"うーん"}],"romaji":"ūn","english":"hmm"},
+    {"id":"v2292","jlpt":5,"type":"word","jp":[{"text":"ええ"}],"romaji":"ee","english":"yes","enNote":"softer, in conversation"},
     ]
   },
   {
@@ -2192,6 +2202,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2274","jlpt":5,"type":"word","jp":[{"text":"しかし"}],"romaji":"shikashi","english":"however, but"},
     {"id":"v2275","jlpt":5,"type":"word","jp":[{"text":"それでは"}],"romaji":"sore dewa","english":"well then","enNote":"polite"},
     {"id":"v2276","jlpt":5,"type":"word","jp":[{"text":"また"}],"romaji":"mata","english":"again"},
+    {"id":"v2289","jlpt":5,"type":"word","jp":[{"text":"ほか"}],"romaji":"hoka","english":"other, others"},
+    {"id":"v2290","jlpt":5,"type":"word","jp":[{"kanji":"初","reading":"はじ"},{"text":"め"}],"romaji":"hajime","english":"beginning, start"},
     ]
   },
   {
