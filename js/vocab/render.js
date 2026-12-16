@@ -1183,44 +1183,57 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }).join('');
   }
   // A stroke's number goes beside it, never on or touching a line: from
-  // KanjiVG's spot it moves out in widening rings to the nearest place
-  // whose box keeps clear of every stroke (sampled along each path), of the
-  // numbers already placed and of the drawing's edge.
-  var SO_FS = 11, SO_CLEAR = 3.2;
-  function placeStrokeNumbers(probe, k, vx, vy) {
-    var pts = [];
-    probe.querySelectorAll('path').forEach(function (el) {
-      var len = el.getTotalLength();
-      for (var t = 0; t <= len; t += 1.2) { var q = el.getPointAtLength(t); pts.push(q.x, q.y); }
-    });
-    var placed = [], out = '';
-    k.n.forEach(function (n, i) {
-      var digits = String(i + 1).length, hw = 0.31 * SO_FS * digits, hh = 0.37 * SO_FS;
-      var ox = n[0] + hw, oy = n[1] - hh, best = null;
-      for (var r = 0; r <= 24 && !best; r += 1.5) {
-        var steps = r ? 16 : 1;
-        for (var a = 0; a < steps && !best; a++) {
-          var cx = ox + r * Math.cos(a * Math.PI / 8), cy = oy + r * Math.sin(a * Math.PI / 8);
+  // KanjiVG's spot it moves out in widening rings to the nearest place that
+  // keeps clear of every stroke (sampled along each path), of the numbers
+  // already placed and of the drawing's edge. A dense kanji (場, 験) has no
+  // such place for every number at full size, so all of its numbers step
+  // down together until each one fits, close by first (SO_FITS: size, reach).
+  var SO_CLEAR = 2.3;
+  var SO_FITS = [[11, 16], [10, 16], [9, 16], [8, 16], [11, 22], [10, 22], [9, 22], [8, 22], [7, 22]];
+  function fitStrokeNumbers(pts, k, vx, vy, size, reach) {
+    var placed = [];
+    for (var i = 0; i < k.n.length; i++) {
+      var hw = 0.31 * size * String(i + 1).length, hh = 0.37 * size;
+      var ox = k.n[i][0] + hw, oy = k.n[i][1] - hh, best = null;
+      for (var r = 0; r <= reach && !best; r++) {
+        for (var a = 0; a < (r ? 24 : 1) && !best; a++) {
+          var cx = ox + r * Math.cos(a * Math.PI / 12), cy = oy + r * Math.sin(a * Math.PI / 12);
           if (cx - hw < vx + 1 || cx + hw > vx + 108 || cy - hh < vy + 1 || cy + hh > vy + 108) continue;
-          var x0 = cx - hw - SO_CLEAR, x1 = cx + hw + SO_CLEAR, y0 = cy - hh - SO_CLEAR, y1 = cy + hh + SO_CLEAR, hit = false;
-          for (var j = 0; j < pts.length && !hit; j += 2) hit = pts[j] > x0 && pts[j] < x1 && pts[j + 1] > y0 && pts[j + 1] < y1;
-          for (var m = 0; m < placed.length && !hit; m++) {
-            var o = placed[m];
-            hit = Math.abs(o[0] - cx) < o[2] + hw + 1.5 && Math.abs(o[1] - cy) < o[3] + hh + 1.5;
+          var hit = placed.some(function (o) {
+            return Math.abs(o.x - cx) < o.hw + hw + 1 && Math.abs(o.y - cy) < o.hh + hh + 0.6;
+          });
+          for (var j = 0; j < pts.length && !hit; j += 2) {
+            var dx = Math.max(0, Math.abs(pts[j] - cx) - hw), dy = Math.max(0, Math.abs(pts[j + 1] - cy) - hh);
+            hit = dx * dx + dy * dy < SO_CLEAR * SO_CLEAR;
           }
-          if (!hit) best = [cx, cy];
+          if (!hit) best = { x: cx, y: cy, hw: hw, hh: hh };
         }
       }
-      best = best || [ox, oy];
-      placed.push([best[0], best[1], hw, hh]);
-      out += '<text x="' + best[0].toFixed(1) + '" y="' + best[1].toFixed(1) + '">' + (i + 1) + '</text>';
+      if (!best) return null;
+      placed.push(best);
+    }
+    return placed;
+  }
+  // The numbers' group, or nothing: a kanji with no room for them prints
+  // whole and unnumbered rather than with a number over a stroke.
+  function strokeNumbersHtml(probe, k, vx, vy) {
+    var pts = [], placed = null, size = 0;
+    probe.querySelectorAll('path').forEach(function (el) {
+      var len = el.getTotalLength(), steps = Math.ceil(len / 0.8);
+      for (var t = 0; t <= steps; t++) { var q = el.getPointAtLength(len * t / steps); pts.push(q.x, q.y); }
     });
-    return out;
+    for (var f = 0; f < SO_FITS.length && !placed; f++) {
+      size = SO_FITS[f][0];
+      placed = fitStrokeNumbers(pts, k, vx, vy, size, SO_FITS[f][1]);
+    }
+    return placed ? '<g class="kp-n" font-size="' + size + '">' + placed.map(function (o, i) {
+      return '<text x="' + o.x.toFixed(1) + '" y="' + o.y.toFixed(1) + '">' + (i + 1) + '</text>';
+    }).join('') + '</g>' : '';
   }
   // A printed tile draws its character as a teacher's handout does: every
   // stroke in ink with its number where it starts, and the stroke count
   // under the readings (KanjiVG's, so every kanji has one). Built only when printing
-  // (102 tiles of paths the screen never shows), once per tile.
+  // (247 tiles of paths the screen never shows), once per tile.
   function printKanjiStrokes() {
     var data = window.RaumeStudy.data.kanjiStrokes;
     var stacks = document.querySelectorAll('.vocab-kanji tr.kanji-tile .kanji-stack:not(.has-print-so)');
@@ -1239,8 +1252,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       probe.innerHTML = paths;
       var b = probe.getBBox();
       var x = b.width ? +(b.x + b.width / 2 - 54.5).toFixed(1) : 0, y = b.height ? +(b.y + b.height / 2 - 54.5).toFixed(1) : 0;
-      var nums = placeStrokeNumbers(probe, k, x, y);
-      stack.insertAdjacentHTML('afterbegin', '<svg class="kanji-print-so" viewBox="' + x + ' ' + y + ' 109 109" aria-hidden="true"><g class="kp-s">' + paths + '</g><g class="kp-n">' + nums + '</g></svg>');
+      var nums = strokeNumbersHtml(probe, k, x, y);
+      stack.insertAdjacentHTML('afterbegin', '<svg class="kanji-print-so" viewBox="' + x + ' ' + y + ' 109 109" aria-hidden="true"><g class="kp-s">' + paths + '</g>' + nums + '</svg>');
       stack.insertAdjacentHTML('beforeend', '<span class="kanji-print-count">' + k.p.length + (k.p.length === 1 ? ' stroke' : ' strokes') + '</span>');
       stack.classList.add('has-print-so');
     });

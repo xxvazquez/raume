@@ -565,9 +565,10 @@ tallest tile. Paper has no kanji sheet to tap, so a tile is a teacher's
 handout in small, every line centred: the character drawn from KanjiVG's
 strokes (72px, centred on its own strokes, whole strokes in ink; each
 stroke's number in 600-weight grey, moved from KanjiVG's spot to the
-nearest place clear of every line, so no number cuts or touches a
-stroke), its readings (on in katakana, kun in hiragana, 10px muted), the
-stroke count (9px faint), the meaning, then the example word (16px, each
+nearest place clear of every line and every other number; a kanji too
+dense for that at full size takes all its numbers a step or more smaller,
+11 down to 7 units), its readings (on in katakana, kun in hiragana, 10px
+muted), the stroke count (9px faint), the meaning, then the example word (16px, each
 kanji with its own 8px furigana -- half its size, as Japanese print sets
 it -- so I can see which reading is which kanji's; a word read only as a
 whole, 二人, keeps one) and its English (9px muted). One 10px muted
