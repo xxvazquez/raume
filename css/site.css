@@ -1541,8 +1541,11 @@ main.app:focus { outline: none; }
   }
   /* Its column header is the card's header band, the table's hue on white
      as an open table's title row is: a white strip over white rows didn't
-     read as a header. The fill closes it, so no hairline under it. */
-  body.table-screen #vocabulary .table-section.screen-open .vocab thead th {
+     read as a header. The fill closes it, so no hairline under it. A table
+     on another screen (Stats' word lists, a book's words) wears it too, in
+     that section's colour. */
+  body.table-screen #vocabulary .table-section.screen-open .vocab thead th,
+  :is(#fcWordList, .word-table) .vocab thead th {
     background: color-mix(in srgb, var(--tile, var(--section)) var(--band-fill), var(--paper));
     color: var(--ink-2); font-weight: 500; border-bottom-color: transparent; border-image: none;
   }
@@ -7778,7 +7781,14 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
    so the table's own header only prints. */
 .fc-wordlist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #fcWordList, .word-table { background: var(--paper); border-radius: var(--radius-list); overflow: hidden; }
-@media screen { :is(#fcWordList, .word-table) .section-head { display: none; } }
+@media screen {
+  :is(#fcWordList, .word-table) .section-head { display: none; }
+  /* The insets and hairlines of a table's own screen. */
+  :is(#fcWordList, .word-table) .vocab :is(th, td):first-child { padding-left: 16px; }
+  :is(#fcWordList, .word-table) .vocab :is(th, td):last-child { padding-right: 12px; }
+  :is(#fcWordList, .word-table) .vocab td:first-child,
+  :is(#fcWordList, .word-table) .vocab.vocab-sentences tr { border-image: linear-gradient(to right, transparent 16px, var(--row-line) 16px) 1; }
+}
 /* Today's words: practised of the day's with Continue beside them (or,
    nothing due, the grey note), the wrap-up's bar under both. The whole card
    is a bigger target for Continue. */

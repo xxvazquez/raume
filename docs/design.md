@@ -1523,7 +1523,8 @@ and Help.
   something picked. A word in raume has the dotted tint underline; a word only
   this book has is tapped the same but stays plain (`.nw-own`), and **Words not
   in raume** under the page lists it in raume's own table (`buildVocabSection`
-  on a white `.word-table`). A sentence is a row to tap for its
+  on a white `.word-table`, its column header the same filled band as a
+  table's own screen, in Library's colour; Stats' word lists share it). A sentence is a row to tap for its
   English (`--fs-english`, grey), its speaker in one column at the end. The one
   being read takes the `--section-soft` wash. The credit waits behind an ⓘ beside the English title. In print: the whole story,
   text only, a hairline between the book's pages, each line's
