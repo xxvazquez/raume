@@ -232,7 +232,7 @@ async function main() {
     const secs = () => [...document.querySelectorAll("#vocabulary .table-section")];
     const search = q => { input.value = q; input.dispatchEvent(new window.Event("input")); };
     check("at load no table has rows yet -- each is built on its first open (every row up front was ~40k elements)",
-      secs().length === 66 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
+      secs().length === 67 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
     check("a search works from the data: it finds the word and builds only the tables it shows", (() => {
       search("taberu");
       const shown = secs().filter(s => !s.classList.contains("search-hidden"));
@@ -412,9 +412,9 @@ async function main() {
 
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
-  check("renders 66 table sections", sections.length === 66);
+  check("renders 67 table sections", sections.length === 67);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2114 vocabulary rows", totalRows === 2114);
+  check("renders 2345 vocabulary rows", totalRows === 2345);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -814,7 +814,7 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 164 && document.querySelectorAll(".vocab .adj-note").length === 0
+    return badgeOk && rows.length === 243 && document.querySelectorAll(".vocab .adj-note").length === 0
       && irr.length === 8 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
@@ -1863,7 +1863,7 @@ async function main() {
     found("");
     return !!gakusei && split === gakusei && !!pan && half === pan;
   })());
-  check("an English word that folds like romaji doesn't drag in every reading it would start: see finds 見る first and not 千 (sen); sit finds only to sit down", (() => {
+  check("an English word that folds like romaji doesn't drag in every reading it would start: see finds 見る first and not 千 (sen); sit finds to sit down first, then only meanings with a word starting sit (situation)", (() => {
     const input = document.getElementById("tableSearch");
     const meanings = q => {
       input.value = q;
@@ -1872,7 +1872,7 @@ async function main() {
     };
     const see = meanings("see"), sit = meanings("sit"), koohii = meanings("koohii");
     meanings("");
-    return /^to see/.test(see[0] || "") && !see.includes("1,000") && sit.length === 1 && /^to sit \(?down\)?$/.test(sit[0]) && koohii.includes("coffee");
+    return /^to see/.test(see[0] || "") && !see.includes("1,000") && /^to sit \(?down\)?$/.test(sit[0]) && sit.every(m => /\bsit/i.test(m)) && koohii.includes("coffee");
   })());
   check("one of a word's two readings typed whole is an exact match: yon finds 四 (yon / shi) before 羊肉 (yōniku)", (() => {
     const input = document.getElementById("tableSearch");
@@ -2557,7 +2557,7 @@ async function main() {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
     const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
     return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
-      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 66 && rows.every(r => r.querySelector(".set-chev"));
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 67 && rows.every(r => r.querySelector(".set-chev"));
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
@@ -2570,7 +2570,7 @@ async function main() {
   check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("the two sections list every one of the 66 tables", czRows.length + kanjiRows === 66);
+  check("the two sections list every one of the 67 tables", czRows.length + kanjiRows === 67);
   check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
     [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
   check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);
@@ -2872,17 +2872,17 @@ async function main() {
     cvNs.deleteRow(first.id);
   }
   {
-    const pairs = cvNs.parseImport("喜(よろこ)ぶ / 喜(よろこ)びます,yorokobu / yorokobimasu,to be pleased\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
-    check("a verb imports with its polite form, its group read from the pair (喜びます: u-verb)", pairs.length === 2
-      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "yorokobimasu" && pairs[1].verb.verbClass === "ichidan");
+    const pairs = cvNs.parseImport("叫(さけ)ぶ / 叫(さけ)びます,sakebu / sakebimasu,to shout\nたべる / たべます,taberu / tabemasu,to eat\nたべる / たべた,taberu / tabeta,to eat").rows;
+    check("a verb imports with its polite form, its group read from the pair (叫びます: u-verb)", pairs.length === 2
+      && pairs[0].verb.verbClass === "godan" && pairs[0].verb.romaji === "sakebimasu" && pairs[1].verb.verbClass === "ichidan");
     const verbsTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types");
     const made = cvNs.addRow(String(verbsTable.id), pairs[0]);
     const row = verbsTable.rows.find(r => r.id === made.id);
     const vi = window.RaumeStudy.flashcards.vocabIndex, entry = vi.getVocabIndex()[made.id];
     check("...it joins the table as a verb pair with no retired Verb → form cards, and takes the meaning with or without its to",
-      !!row && row.type === "verb-pair" && row.forms[1].romaji === "yorokobimasu" && !!entry
+      !!row && row.type === "verb-pair" && row.forms[1].romaji === "sakebimasu" && !!entry
       && vi.directionsForEntry(entry).indexOf("jp-vf") === -1 && vi.directionsForEntry(entry).indexOf("jp-vn") === -1
-      && vi.checkAnswer(entry, "jp-en", "be pleased") && vi.checkAnswer(entry, "jp-en", "to be pleased"));
+      && vi.checkAnswer(entry, "jp-en", "shout") && vi.checkAnswer(entry, "jp-en", "to shout"));
     cvNs.deleteRow(made.id);
   }
   {
@@ -3773,8 +3773,8 @@ async function main() {
     const host = document.createElement("div");
     page.appendChild(host);
     H.showBookHtml(title, '<meta name="raume-note" content="book"><article class="bk"><section class="bk-page"><img src="data:image/jpeg;base64,AAAA"><img src="https://example.com/x.jpg">' +
-      line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|泣(な)きました。", "The dog cried.") +
-      '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><ul class="bk-words"><li>泣(な)く / 泣(な)きます\tnaku / nakimasu\tto cry</li><li data-note="a sample">寒(さむ)がり\tsamugari\tsomeone who feels the cold</li><li>犬(いぬ)\tinu\tdog</li></ul><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
+      line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|招(まね)きました。", "The dog beckoned.") +
+      '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><ul class="bk-words"><li>招(まね)く / 招(まね)きます\tmaneku / manekimasu\tto beckon</li><li data-note="a sample">寒(さむ)がり\tsamugari\tsomeone who feels the cold</li><li>犬(いぬ)\tinu\tdog</li></ul><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
     const s = [...host.querySelectorAll(".bk-s")];
     const bare = el => { const c = el.cloneNode(true); c.querySelectorAll("rt").forEach(r => r.remove()); return c.textContent; };
     check("it reads a page at a time: its own picture, phrases that never break inside, furigana, particles -- its own text only, nothing in it runs as markup", host.querySelectorAll(".bk-page").length === 2 && s.length === 3
@@ -3798,15 +3798,15 @@ async function main() {
     check("the English is hidden until I tap its sentence, and a second tap hides it", shown && !s[0].classList.contains("bk-open") && !host.querySelector(".bk-english")
       && /\.bk-en \{ display: none;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8")));
     const words = [...host.querySelectorAll(".nw")].map(bare);
-    check("raume's words are linked, never the end of another word: 山, 犬, but not きました in 泣きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
+    check("raume's words are linked, never the end of another word: 山, 犬, but not きました in 招きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
       && !words.includes("きました") && !words.includes("かった") && !words.includes("ある"));
     const own = [...host.querySelectorAll(".nw-own")].map(bare);
     const rows = [...host.querySelectorAll(".bk-glossary table.vocab tbody tr")];
     check("the book's words raume hasn't got are a table like any other (furigana, speaker, English, note), one raume has left out; in the story they're tappable in any form", rows.length === 2
-      && rows.every(r => r.querySelector("rt.furigana") && r.querySelector(".jp-speak-btn")) && /a sample/.test(rows.map(r => r.textContent).join()) && own.join() === "泣きました");
+      && rows.every(r => r.querySelector("rt.furigana") && r.querySelector(".jp-speak-btn")) && /a sample/.test(rows.map(r => r.textContent).join()) && own.join() === "招きました");
     host.querySelector(".nw-own").click();
     const pop = document.querySelector(".nw-pop");
-    check("...and a tap gives the meaning, with no table to open", !!pop && /to cry/.test(pop.textContent) && !pop.querySelector(".nw-open"));
+    check("...and a tap gives the meaning, with no table to open", !!pop && /to beckon/.test(pop.textContent) && !pop.querySelector(".nw-open"));
     const goTo = host.querySelector("#bookGoTo");
     goTo.value = "1";
     goTo.dispatchEvent(new window.Event("change"));

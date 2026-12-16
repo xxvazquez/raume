@@ -1637,7 +1637,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     41: 'hash', 42: 'calendar', 43: 'users', 44: 'compass', 45: 'mountain', 46: 'zap', 47: 'sparkles',
     48: 'shopping-bag', 49: 'bus', 50: 'signpost', 51: 'home', 52: 'utensils', 53: 'smile',
     54: 'box', 55: 'dice', 56: 'paw', 57: 'hand', 58: 'globe', 59: 'message', 62: 'quote',
-    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 69: 'leaf',
+    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 69: 'leaf', 80: 'lightbulb',
     70: 'heart', 71: 'sun', 72: 'building', 73: 'fish', 74: 'palette', 75: 'book', 76: 'briefcase', 77: 'car',
     78: 'hammer', 79: 'lightbulb'
   };
