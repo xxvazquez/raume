@@ -5060,10 +5060,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   .kw-pad-wrap.kw-miss { animation: none; }
   .kw-hint-stroke { animation: none; stroke-dashoffset: 0; }
 }
-.ks-credit { margin: 0; padding: 6px 16px 0; font-size: var(--fs-micro); color: var(--faint); }
-.ks-credit a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-/* 44pt to a finger, though the line is footnote-sized. */
-.ks-credit a::after { content: ""; position: absolute; left: -4px; right: -4px; top: calc(50% - 22px); bottom: calc(50% - 22px); }
 .ks-rad { font-size: var(--fs-card-heading); color: var(--ink-2); }
 /* The other N5 kanji with the same part: the session wrap-up's word tiles
    (.fc-done-tile), each the kanji over its first meaning; a tap opens it. */

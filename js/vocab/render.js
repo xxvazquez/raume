@@ -1283,10 +1283,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (drawing ? '<div class="ks-row ks-so"><div class="ks-so-box">' + drawing + '</div>' +
           '<div class="ks-so-actions"><button type="button" class="ks-replay">Replay</button>' +
           (window.RaumeStudy.kanjiWrite ? '<button type="button" class="ks-write">Write it</button>' : '') + '</div></div>' : '') +
-        (row.strokes ? kanjiWritingRowHtml(row, 'strokes') : '') + (row.radical ? kanjiWritingRowHtml(row, 'radical') : '') + '</div>' +
-        // KanjiVG's licence asks for its name, a link and the licence's.
-        (drawing ? '<p class="ks-credit">Stroke order from <a href="http://kanjivg.tagaini.net" rel="noopener" target="_blank">KanjiVG</a>, ' +
-          '<a href="http://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a></p>' : '')
+        (row.strokes ? kanjiWritingRowHtml(row, 'strokes') : '') + (row.radical ? kanjiWritingRowHtml(row, 'radical') : '') + '</div>'
       : '';
     var example = row.example
       ? '<h3 class="ks-group-head">Example</h3><div class="ks-card">' + wordRowHtml(row.example.jp, row.example.english, true) + '</div>'

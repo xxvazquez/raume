@@ -617,9 +617,9 @@ rounded square, the kanji's outline in `--row-line`, each stroke drawn over it
 (0.55s, the next 0.7s later) with its number fading in — stroke and number in the
 same colour, cycling through the category-tile hues deepened 22% toward the ink
 (the stroke-order chart convention, so a number matches its stroke at a glance);
-**Replay** beside it, the white button in its on-a-card fill; a faint *Stroke order from
-KanjiVG* credit under the card. Reduced motion shows the finished, numbered
-drawing.
+**Replay** beside it, the white button in its on-a-card fill. KanjiVG's
+credit is in Help › About, not on every sheet. Reduced motion shows the
+finished, numbered drawing.
 
 Readings and Writing each have one ⓘ, on the card's header — the Settings
 cards' convention (faint, tinted while open); a row ⓘ in iOS means "details of

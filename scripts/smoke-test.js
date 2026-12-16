@@ -414,7 +414,7 @@ async function main() {
   const sections = document.querySelectorAll(".table-section");
   check("renders 66 table sections", sections.length === 66);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2026 vocabulary rows", totalRows === 2026);
+  check("renders 2101 vocabulary rows", totalRows === 2101);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -589,7 +589,7 @@ async function main() {
     return n4.length === 10 && n4.every(s => s.dataset.section === "kanji") && data.length === 145
       && heads.join() === "N5 Kanji,N4 Kanji" && data.every(r => r.type === "kanji" && r.jlpt === 4 && !n5.has(r.jp[0].kanji));
   })());
-  check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes, a credit -- and Replay starts over", (() => {
+  check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes -- Replay starts over, and Help credits KanjiVG and its licence", (() => {
     const S = window.RaumeStudy.data.kanjiStrokes;
     const rows = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-kanji").flatMap(t => t.rows);
     const allData = rows.every(r => S[r.jp[0].kanji] && S[r.jp[0].kanji].p.length === r.strokes && S[r.jp[0].kanji].n.length === r.strokes);
@@ -599,8 +599,8 @@ async function main() {
     const strokes = svg ? [...svg.querySelectorAll(".so-strokes path")] : [];
     const drawn = strokes.length === 6 && strokes.every((p, i) => p.getAttribute("pathLength") === "1" && p.classList.contains("so-" + (i + 1)))
       && svg.querySelectorAll(".so-guide path").length === 6 && [...svg.querySelectorAll(".so-nums text")].map(t => t.textContent).join("") === "123456"
-      && /KanjiVG/.test(sheet.querySelector(".ks-credit").textContent)
-      && [...sheet.querySelectorAll(".ks-credit a")].map(a => a.getAttribute("href")).join(" ") === "http://kanjivg.tagaini.net http://creativecommons.org/licenses/by-sa/3.0/";
+      && !sheet.querySelector(".ks-credit") && /Ulrich Apel \(KanjiVG\)/.test(document.getElementById("helpPage").textContent)
+      && ["http://kanjivg.tagaini.net", "http://creativecommons.org/licenses/by-sa/3.0/"].every(u => document.querySelector('#helpPage a[href="' + u + '"]'));
     sheet.querySelector(".ks-replay").click();
     const replayed = sheet.querySelector(".ks-so .so-svg") !== svg && sheet.querySelectorAll(".ks-so .so-svg").length === 1;
     window.RaumeStudy.vocab.closeKanjiSheet();

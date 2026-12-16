@@ -1257,8 +1257,8 @@ tables. The sheet's *Words with* list is computed, not stored
 paths in order on KanjiVG's 109x109 grid, `n` each stroke number's position). That
 file is adapted from KanjiVG, CC BY-SA 3.0 — with `data/kana-strokes.js` (same
 shape, `p` only; written cards), the only files not under LICENSE.md
-(`data/kanji-strokes.LICENSE.txt`, NOTICE; credited with links under the drawing,
-on the Help page and in README). Keep that attribution wherever the data is shown;
+(`data/kanji-strokes.LICENSE.txt`, NOTICE; credited with links on the Help page
+and in README, not on each sheet). Keep the Help credit for as long as the data is used;
 it isn't on the launch path: `index.html` only preloads it (a `<link rel="preload">`, so the
 deploy still stamps its `?v=`), and `bootstrap.js` `loadKanjiStrokes` runs it right after
 the first paint, then rebuilds the vocab index (en-wk cards need it) and redraws Practice
