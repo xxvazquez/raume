@@ -191,7 +191,7 @@ window.RaumeStudy.customVocab = (function () {
   // form. Its group follows from the pair -- する / 来る are irregular, a る
   // verb whose ます form just swaps the る is a ru-verb, the rest u-verbs
   // (帰る -> 帰ります says u-verb, which the plain form alone can't).
-  function plainOf(segs) { return segs.map(function (s) { return s.kanji || s.text || ""; }).join(""); }
+  function plainOf(segs) { return segs.map(function (s) { return s.kanji || s.text || s.p || ""; }).join(""); }
   function verbClassOf(plain, polite) {
     if ((/する$/.test(plain) && /します$/.test(polite)) ||
         (/(くる|来る)$/.test(plain) && /(きます|来ます)$/.test(polite))) return "irregular";
@@ -465,7 +465,7 @@ window.RaumeStudy.customVocab = (function () {
       return same.length ? same[0].enNote || "" : "";
     };
   }
-  function readingOf(segs) { return segs.map(function (s) { return s.reading || s.text || ""; }).join(""); }
+  function readingOf(segs) { return segs.map(function (s) { return s.reading || s.text || s.p || ""; }).join(""); }
   function applyToDataset() {
     var data = window.RaumeStudy.data;
     if (!data || !Array.isArray(data.vocabularyTables)) return;
