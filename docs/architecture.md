@@ -256,7 +256,8 @@ flowchart LR
   turns them into `wordKey`s, so both copies of a word in two tables go --
   both rows hide, and Show all in either table brings both back;
   `studyableCards()` skips them (queue, stats, the Dashboard) and the
-  puzzle and game pools leave them out. The cards themselves are untouched, so
+  puzzle and game pools leave them out, as do the table rings and the JLPT
+  counts (`vocab.hiddenWordTest`). The cards themselves are untouched, so
   **Show all** brings a word back exactly where it was. `views.addWords`
   (a table's Study) skips a hidden word too. Hiding a whole table
   (`hidden` in table customisations) is only about browsing; its words stay

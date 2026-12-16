@@ -1844,7 +1844,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `--card-gap` (16px) apart, colour only in the tiles, numbers, rings and
   charts (a tinted card faded into the grey). A header row: the table
   pop-up leading — Customise's `.cv-table-btn` (the table's tile or a list
-  glyph, its name or "3 tables", ⌃⌄), white on `--control-lift` because it
+  glyph, its name, "3 tables" or
+  "2 JLPT levels", ⌃⌄), white on `--control-lift` because it
   sits on the ground (it shares `.bar-capsule`'s rule, as Filter),
   opening the table sheet, multi-select (All tables, JLPT level, Recent,
   each category; a ✓ per row, Done) — and **Stats** trailing. With one
@@ -1862,7 +1863,8 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   round a 48px `.list-tile` with the table's glyph and hue, its name
   (500, `--fs-small`) and one grey line: "14 due today", else "32 of 36"
   studied, else "36 new". A word in two tables or lessons counts in both
-  rings; with a JLPT level chosen a ring holds only that level's words. Three across on a phone; wider, one row up to
+  rings; with a JLPT level chosen a ring holds only that level's words. A hidden
+  word is in no ring. Three across on a phone; wider, one row up to
   six, then four across. The class table chosen alone gives a ring a
   lesson, the number in the tile. A tap opens the table (that lesson
   ticked), ‹ back to Practice. Past nine tables a Today | All `.seg`

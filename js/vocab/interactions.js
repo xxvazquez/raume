@@ -959,12 +959,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function refreshTableRings(cards, mastered, tricky, studied) {
     const root = document.getElementById('vocabulary');
     if (!root || !vocab.setTableRing) return;
-    const progress = {};
+    const progress = {}, isHidden = hiddenWordTest();
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       if (vocab.sectionOf && vocab.sectionOf(t.category) !== 'vocabulary') return;
       const p = { total: 0, known: 0, tricky: 0, learning: 0 };
       (t.rows || []).forEach(function (r) {
-        if (!r || !r.id) return;
+        if (!r || !r.id || isHidden(r.id)) return;   // as the table's own screen counts
         p.total++;
         const st = stateIn(r.id, mastered, tricky, studied);
         if (st !== 'new') p[st]++;
@@ -1190,6 +1190,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const keys = fc.scheduling.hiddenWordKeys(index);
     return function (id) { const e = index[id]; return !!keys[e ? e.wordKey : id]; };
   }
+  vocab.hiddenWordTest = hiddenWordTest; // the Dashboard's rings and JLPT levels leave them out too
   function markHiddenRows(section, test) {
     const tc = window.RaumeStudy.tableCustom;
     if (!tc) return;
@@ -1208,6 +1209,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.querySelectorAll('#vocabulary .table-section').forEach(function (sec) {
       if (markHiddenRows(sec, test) && sec === screenSection && vocab.refreshTableScreen) vocab.refreshTableScreen();
     });
+    const cards = activeFlashcards();
+    refreshTableRings(cards, masteredVocab(cards), trickyVocab(cards), studiedVocab(cards));
     const fc = window.RaumeStudy.flashcards;
     if (fc && fc.dashboard && fc.dashboard.invalidateInsights) fc.dashboard.invalidateInsights();
     if (fc && fc.render && document.body.dataset.activePage === 'flashcards') fc.render();

@@ -553,7 +553,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return out;
   }
   function tableRings(scope, today) {
-    var V = window.RaumeStudy.vocab, index = getVocabIndex(), state = V.wordStateTest();
+    var V = window.RaumeStudy.vocab, index = getVocabIndex(), state = V.wordStateTest(), isHidden = V.hiddenWordTest();
     var inTables = {}, levels = false, due = today.due, done = today.done;
     scope.forEach(function (id) { if (sched.scopeLevel(id) == null) inTables[id] = true; else levels = true; });
     var tables = orderedStudyTables();
@@ -566,7 +566,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       var p = { total: 0, known: 0, tricky: 0, learning: 0, "new": 0, due: 0, today: false };
       rows.forEach(function (r) {
         var e = index[r.id];
-        if (!e || !inScope(e)) return;
+        if (!e || !inScope(e) || isHidden(r.id)) return;
         p.total++; p[state(r.id)]++;
         if (due[e.wordKey]) p.due++;
         if (due[e.wordKey] || done[e.wordKey]) p.today = true;
@@ -582,7 +582,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!nums.length) return tables.map(function (t) { return ring(t, t.rows, null); });
     // Words of no lesson get a ring once there's something to show in it.
     var other = ring(one, rest, 0), inPlay = other.p.today || other.p["new"] < other.p.total;
-    return nums.map(function (n) { return ring(one, lessons[n], n); }).concat(inPlay ? [other] : []);
+    return nums.map(function (n) { return ring(one, lessons[n], n); }).concat(inPlay ? [other] : [])
+      .filter(function (r) { return r.p.total; });   // a lesson all hidden has none
   }
   function ringHtml(r) {
     var V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom, t = r.table, p = r.p, studied = p.total - p["new"];
@@ -893,10 +894,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function lessonsKnown() {
     var V = window.RaumeStudy.vocab;
     if (!V || !V.wordStateTest) return null;
-    var by = {}, state = null, index = getVocabIndex();
+    var by = {}, state = null, index = getVocabIndex(), isHidden = V.hiddenWordTest();
     orderedStudyTables().forEach(function (t) {
       t.rows.forEach(function (r) {
-        if (!r.lessons || !r.lessons.length || !index[r.id]) return;
+        if (!r.lessons || !r.lessons.length || !index[r.id] || isHidden(r.id)) return;
         state = state || V.wordStateTest();
         var known = state(r.id) === "known";
         r.lessons.forEach(function (n) { var k = t.id + "|" + n; by[k] = by[k] !== false && known; });
@@ -1496,18 +1497,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // in several tables (水 in Drinks and in a class table) is one word by the
   // wordKey everything else in Practice counts by, so 暑い and 熱い stay two.
   // A copy written in kana (みず) joins the word it reads as when they share
-  // a meaning. Known when any of its rows is.
+  // a meaning. Known when any of its rows is. A hidden word is out of the
+  // tables, so out of these counts too, until Show all.
   var SENTENCE_MARKS = /[。、？！?!]/;
   function jlptCounts() {
     var v = window.RaumeStudy.vocab, shareMeaning = window.RaumeStudy.shared.shareMeaning;
     if (!v || !v.knownWordTest) return null;
-    var index = getVocabIndex(), isKnown = v.knownWordTest(), words = {}, byReading = {};
+    var index = getVocabIndex(), isKnown = v.knownWordTest(), isHidden = v.hiddenWordTest(), words = {}, byReading = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       // The Kanji card counts kanji; sentences aren't words.
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
       t.rows.forEach(function (r) {
         var e = index[r.id];
-        if (!e || SENTENCE_MARKS.test(e.jpPlain)) return;
+        if (!e || SENTENCE_MARKS.test(e.jpPlain) || isHidden(r.id)) return;
         var k = e.wordKey, w = words[k];
         if (!w) {
           var parts = k.split("#")[0].split("|");
