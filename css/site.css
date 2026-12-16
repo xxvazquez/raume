@@ -2760,7 +2760,11 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .bk-turn { flex: none; display: flex; align-items: center; gap: 6px; margin-right: -8px; }
 .bk-turn[hidden] { display: none; }
 .bk-goto { position: relative; display: flex; align-items: center; gap: 2px; height: 44px; color: var(--muted); }
-.bk-goto:has(:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
+/* Not on touch: iOS counts a tapped pop-up as keyboard focus, and the box
+   stayed round the count after its menu closed. */
+@media (hover: hover) {
+  .bk-goto:has(:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
+}
 .bk-count { min-width: 54px; text-align: center; }
 .bk-credit { margin: 0 0 14px; font-size: var(--fs-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 .bk-glossary { margin: 24px 0; }
