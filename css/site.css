@@ -8485,7 +8485,10 @@ button.fc-xw-title { appearance: none; border: 0; background: none; padding: 0; 
 button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
 .fc-xw-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-xw-title-chev { flex: none; color: var(--section-strong); }
-.fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
+/* Not on touch, as a book's page count: iOS counts a tap as keyboard focus. */
+@media (hover: hover) {
+  .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
+}
 .fc-xw-actions-end { flex: none; }
 .fc-xw-menu-list { min-width: 250px; }
 /* A pop-up row's value: one line, as iOS's -- it takes the row's room
