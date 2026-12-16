@@ -476,13 +476,18 @@ count and search of notes leaves it out (`classNotes`).
   data URL), each `p.bk-s` a sentence:
   `.bk-jp` written `漢字(よみ)` and `{は}` with `|` where a line may break,
   `.bk-en`, and `data-at="start-end"`, its seconds in the recording. Then
-  `p.bk-credit`, and one `<audio>` whose `src` is the recording as a base64
-  data URL (the whole file ≤ 5 MB, as any note). Only text, times and the picture's
+  `ul.bk-words`, the story's words raume may not have: each `li` a line as
+  Import takes it, tab-separated (a verb as its pair), with `data-note` (the
+  grey note) and `data-adj` (`na` / `i`); `readBookWords` leaves out any the
+  tables hold by now. Then `p.bk-credit`, and one `<audio>` whose `src` is the
+  recording as a base64 data URL (the whole file ≤ 5 MB, as any note). Only text, times and the picture's
   data URL are read from it; `showBook` draws the rest through `journal.markupHtml`, so nothing in
   the file reaches the page as markup.
 - **Words** link through `linkWords`, as the Journal's do. `otherWord` drops a
-  kana match that is the end of another word (泣きました, 高かった, どうした) or
-  ある before a noun.
+  kana match that is the end of another word (泣きました, 高かった, どうした),
+  ある before a noun or ありません after じゃ. `readAs` checks the furigana: 家(いえ)
+  is never 家(うち), 3本(ぼん) never a book. The book's own words join the index
+  first (`addBookWords`, ids `book:n`), in every form of a verb.
 - **Sound**: `playBook` turns the data URL into a blob on the first tap (the
   CSP's `media-src` allows `blob:`); `bookTick` stops at the sentence's or the
   book's end, or when another screen opens, marks the line being read and turns

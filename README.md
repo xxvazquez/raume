@@ -257,15 +257,17 @@ Library › **Books**: short graded readers, grouped by level and private to my
 account, as my notes are.
 
 - One page at a time, as on paper: its picture, then a few sentences with
-  furigana. **‹** **›**, a swipe or the arrow keys turn the page.
-- What someone says sits in a grey bubble; the story around it is plain.
+  furigana. **‹** **›**, a swipe or the arrow keys turn the page; **3 of 13**
+  between them goes to any page.
 - **Listen** reads from the page I'm on, marks each sentence and turns the pages.
   A sentence's speaker plays just that one.
 - The English stays hidden: tap a sentence for its own, or **English** for the
   page's. The next page hides it again.
-- Words in raume's tables have a dotted underline, as in the Journal.
-- **⋯** › **Print** gives the whole story in plain black, no pictures; with
-  **English** on, each line's English too.
+- Tap a word for its meaning. An underlined one is in raume and opens in its
+  table; a plain one is only in this book.
+- **Words not in raume**, under the page, lists them in a table like any other.
+- **⋯** › **Print** gives the whole story and that table in plain black, no
+  pictures; with **English** on, each line's English too.
 
 ### Links
 

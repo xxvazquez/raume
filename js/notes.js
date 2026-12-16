@@ -1305,14 +1305,17 @@ window.RaumeStudy.notes = (function () {
   function segsPlain(jp) { return (jp || []).map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""); }
   function segsReading(jp) { return (jp || []).map(function (g) { return g.kanji ? (g.reading || g.kanji) : (g.text || g.p || ""); }).join(""); }
   function linkIndex() {
-    var map = {}, longest = 0, tables = {};
+    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {};
     var tc = window.RaumeStudy.tableCustom, vidx = fc.vocabIndex || {};
-    function add(form, id) {
+    function add(form, id, reading, isSpelling) {
       form = normWord(form);
       if (!form || /[0-9０-９〜~]/.test(form) || (form.length < 2 && KANA_ONLY.test(form))) return;
       var ids = map[form] || (map[form] = []);
       if (ids.indexOf(id) === -1) ids.push(id);
       if (form.length > longest) longest = form.length;
+      var key = form + "|" + id;
+      (reads[key] = reads[key] || {})[shared.foldKana(reading)] = true;
+      if (isSpelling) spelt[key] = true;
     }
     (window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences" || t.category === LINK_SKIP_CATEGORY || LINK_SKIP_TABLES[t.id]) return;
@@ -1327,11 +1330,15 @@ window.RaumeStudy.notes = (function () {
           (vidx.verbFormsOf(row, segsPlain, segsReading) || []).forEach(function (f) {
             if (segsReading(f.jp).length > 2) jps.push(f.jp);
           });
+          // ...and "let's" (あげましょう), from the ます form.
+          var masu = row.forms[1].jp, end = masu[masu.length - 1];
+          if (end && /ます$/.test(end.text || "")) jps.push(masu.slice(0, -1).concat({ text: end.text.replace(/ます$/, "ましょう") }));
         }
         jps.forEach(function (jp) {
           if (!jp) return;
-          add(segsPlain(jp), row.id);
-          add(segsReading(jp), row.id);
+          var reading = segsReading(jp);
+          add(segsPlain(jp), row.id, reading, true);
+          add(reading, row.id, reading);
         });
       });
     });
@@ -1343,7 +1350,13 @@ window.RaumeStudy.notes = (function () {
       if (ids.length < 2 || !ids.some(function (id) { return !tables[id].__custom; })) return;
       map[form] = ids.filter(function (id) { return !tables[id].__custom; });
     });
-    return { map: map, longest: longest, tables: tables };
+    // Kana a word is really spelt in is that word (あげます is "to give"),
+    // not one written in kanji that only sounds the same (揚げます).
+    Object.keys(map).forEach(function (form) {
+      var own = map[form].filter(function (id) { return spelt[form + "|" + id]; });
+      if (own.length) map[form] = own;
+    });
+    return { map: map, longest: longest, tables: tables, reads: reads };
   }
   // Underlines the words of `root` (a Journal question). Each
   // element's own text and ruby are read as one line, so a word split by
@@ -1379,6 +1392,9 @@ window.RaumeStudy.notes = (function () {
   function otherWord(cs, i, len, afterParticle) {
     var w = cs.substr(i, len), next = cs.substr(i + len);
     if (!KANA_ONLY.test(w)) return false;
+    // じゃありません is "is not", not "there isn't".
+    if (/^(ありません|ありませんでした|ない|なかった)$/.test(w) && /(じゃ|では)$/.test(cs.slice(0, i))) return true;
+    if (w === "じゃあ" && /^り/.test(next)) return true;
     if (i && /[\u3400-\u9fff]/.test(cs.charAt(i - 1)) && /^(き(ます|ました|ません|ませんでした)|かった|きて|きた)$/.test(w)) return true;
     if (/し$/.test(w) && /^[たてま]/.test(next)) return true;
     return w === "ある" && !afterParticle && NOUN_AFTER_ARU.test(next);
@@ -1390,6 +1406,17 @@ window.RaumeStudy.notes = (function () {
     // end a word (そうですか), never start or sit inside one (は｜し is not
     // はし); any other element in the line ends a word.
     var units = [], cs = "", unitAt = [], first = [], last = [], isP = [], spaced = [], gap = false;
+    // The furigana over a match names the word: 家(いえ) is not 家(うち), and
+    // the ぼん of 3本 is no book. Without furigana any reading will do.
+    function readAs(ids, i, len) {
+      var us = units.slice(unitAt[i], unitAt[i + len - 1] + 1).filter(function (u) { return !u.space; });
+      if (us.some(function (u) { return u.said === ""; })) return ids;
+      var said = shared.foldKana(us.map(function (u) { return u.said != null ? u.said : u.particle ? u.node.textContent : u.node.nodeValue.charAt(u.at); }).join(""));
+      if (/[\u3400-\u9fff]/.test(said)) return ids;
+      var form = cs.substr(i, len);
+      ids = ids.filter(function (id) { return (idx.reads[form + "|" + id] || {})[said]; });
+      return ids.length ? ids : null;
+    }
     function push(u, text) {
       units.push(u);
       for (var k = 0; k < text.length; k++) {
@@ -1407,7 +1434,7 @@ window.RaumeStudy.notes = (function () {
       } else if (n.nodeType === 1 && n.tagName === "RUBY") {
         var base = Array.prototype.filter.call(n.childNodes, function (c) { return !(c.nodeType === 1 && /^(RT|RP)$/.test(c.tagName)); })
           .map(function (c) { return c.textContent; }).join("").replace(/\s+/g, "");
-        push({ node: n, ruby: true }, base || "\u0000");
+        push({ node: n, ruby: true, said: Array.prototype.map.call(n.querySelectorAll("rt"), function (rt) { return rt.textContent; }).join("") }, base || "\u0000");
       } else if (n.nodeType === 1 && n.classList.contains("particle") && n.textContent) {
         push({ node: n, ruby: true, particle: true }, n.textContent);
       } else {
@@ -1431,6 +1458,7 @@ window.RaumeStudy.notes = (function () {
           if (ids && KANA_ONLY.test(cs.substr(i, len)) && i && !isP[i - 1] && !spaced[i] && /[\u3040-\u309f]/.test(cs.charAt(i - 1)) && (LINK_PARTICLE_NEXT + "て").indexOf(cs.charAt(i - 1)) === -1) ids = null;
           for (var q = i; ids && q < i + len - 1; q++) if (isP[q]) ids = null;
           if (ids && otherWord(cs, i, len, i > 0 && isP[i - 1])) ids = null;
+          if (ids) ids = readAs(ids, i, len);
           if (ids) { hit = ids; break; }
         }
       }
@@ -1448,7 +1476,7 @@ window.RaumeStudy.notes = (function () {
       if (a.ruby) range.setStartBefore(a.node); else range.setStart(a.node, a.at);
       if (b.ruby) range.setEndAfter(b.node); else range.setEnd(b.node, b.at + 1);
       var span = document.createElement("span");
-      span.className = "nw";
+      span.className = "nw" + (/^book:/.test(hits[h].ids[0]) ? " nw-own" : "");
       span.setAttribute("role", "button");
       span.setAttribute("tabindex", "0");
       span.dataset.ids = hits[h].ids.join(" ");
@@ -1473,13 +1501,16 @@ window.RaumeStudy.notes = (function () {
     var v = vocab(), idx = fc.vocabIndex || {}, tc = window.RaumeStudy.tableCustom;
     var tables = linkIndex().tables;
     var html = w.dataset.ids.split(" ").map(function (id) {
-      var row = idx.getRawVocabRow ? idx.getRawVocabRow(id) : null, t = tables[id];
-      if (!row || !t) return "";
+      // A word raume doesn't have comes from the book's own list, so it has no
+      // table to open.
+      var mine = bookWords.filter(function (w) { return w.id === id; })[0];
+      var row = mine ? mine.row : idx.getRawVocabRow ? idx.getRawVocabRow(id) : null, t = tables[id];
+      if (!row || !t && !mine) return "";
       var form = row.type === "verb-pair" ? row.forms[0] : row;
-      var name = (tc && tc.nameOf && tc.nameOf(t.id)) || t.title;
+      var name = t && ((tc && tc.nameOf && tc.nameOf(t.id)) || t.title);
       var jp = v.jpGroupedHtml ? v.jpGroupedHtml(form.jp) : esc(segsPlain(form.jp));
       var cz = window.RaumeStudy.customize;
-      var tile = cz && cz.tableTileHtml ? cz.tableTileHtml(t) : "";
+      var tile = t && cz && cz.tableTileHtml ? cz.tableTileHtml(t) : "";
       // The Japanese, its speaker, the meaning; the romaji only on a tap of
       // the Japanese (as in the tables); then the table it lives in, a row
       // like every table row (its tile, its name, ›), which opens it.
@@ -1488,7 +1519,7 @@ window.RaumeStudy.notes = (function () {
         '<button type="button" class="nw-say" data-say="' + esc(v.jpSpokenOf ? v.jpSpokenOf(form.jp) : segsReading(form.jp)) + '" aria-label="Play ' + esc(segsPlain(form.jp)) + '">' + SPEAKER_ICON + "</button></div>" +
         (form.romaji ? '<div class="nw-ro">' + esc(form.romaji) + "</div>" : "") +
         '<div class="nw-en">' + esc(row.english || "") + (row.enNote ? ' <span class="nw-note">' + esc(row.enNote) + "</span>" : "") + "</div>" +
-        '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '" aria-label="Open in Vocabulary, ' + esc(name) + '">' + tile + '<span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button></div>";
+        (!t ? "" : '<button type="button" class="nw-open" data-open="' + esc(id) + '" data-table="' + esc(String(t.id)) + '" aria-label="Open in Vocabulary, ' + esc(name) + '">' + tile + '<span class="nw-table">' + esc(name) + "</span>" + CHEVRON + "</button>") + "</div>";
     }).join("");
     if (!html) return;
     wordPop = document.createElement("div");
@@ -2043,9 +2074,63 @@ window.RaumeStudy.notes = (function () {
       '<div class="section-menu-list" role="menu" hidden>' + checkItem("furigana", "Furigana").replace(" hidden>", ">") +
       menuItem("print", "Print") + menuItem("delete", "Delete", true) + "</div></div></div></div>" +
       '<div class="fc-titlebar fc-titlebar-pushed notes-titlebar bk-titlebar"><h1 class="bk" lang="ja" data-name="' + esc(bookPlain(b.jp)) + '">' + bookJp(b.jp) + "</h1></div>" +
-      '<p class="notes-reader-date">' + esc(b.en) + '<button type="button" class="fc-stat-info set-info" id="bookInfo" aria-expanded="false" aria-controls="bookCredit" aria-label="About this book" hidden>' + INFO_GLYPH + "</button></p>" +
+      // The title's line holds the pages' controls and pins under the bar:
+      // always in reach, in one place, over none of the text.
+      '<div class="bk-line"><p class="notes-reader-date">' + esc(b.en) + '<button type="button" class="fc-stat-info set-info" id="bookInfo" aria-expanded="false" aria-controls="bookCredit" aria-label="About this book" hidden>' + INFO_GLYPH + "</button></p>" +
+      '<div class="bk-turn" hidden><button type="button" class="fc-titlebar-btn" id="bookPrev" aria-label="Page before">' + BACK_ICON + "</button>" +
+      '<label class="bk-goto"><span class="bk-count" role="status"></span>' + shared.chevron("updown", "fc-xw-updown") +
+      '<select class="fc-xw-pick-select" id="bookGoTo" aria-label="Go to page"></select></label>' +
+      '<button type="button" class="fc-titlebar-btn bk-next" id="bookNext" aria-label="Next page">' + BACK_ICON + "</button></div></div>" +
       '<p class="bk-credit" id="bookCredit" hidden></p>' + flashHtml() +
       '<p class="notes-loading" role="status" id="notesReaderStatus">Opening…</p>';
+  }
+  // The book's words raume's tables don't have: ul.bk-words, a word per li
+  // written as Import takes it (斧(おの), tab, ono, tab, axe; a verb as its
+  // pair), data-note its grey note, data-adj "na" / "i". Checked against the
+  // tables on every open, so a word added to raume since leaves the list.
+  var bookWords = [];
+  function readBookWords(doc) {
+    var cv = window.RaumeStudy.customVocab;
+    return Array.prototype.map.call(doc.querySelectorAll("article.bk > .bk-words > li"), function (li, i) {
+      var w = cv && cv.parseImport(li.textContent).rows[0];
+      if (!w) return null;
+      var row = { type: "word", jp: w.segments, romaji: w.romaji, english: w.english, enNote: li.getAttribute("data-note") || "" };
+      if (w.verb) row = { type: "verb-pair", verbClass: w.verb.verbClass, forms: [{ jp: w.segments, romaji: w.romaji }, { jp: w.verb.jp, romaji: w.verb.romaji }], english: w.english, enNote: row.enNote };
+      else if (/^(na|i)$/.test(li.getAttribute("data-adj") || "")) row.adj = li.getAttribute("data-adj");
+      return { id: "book:" + i, row: row };
+    }).filter(function (w) { return w && !inRaume(w.row); });
+  }
+  // The same word in a table: written and read the same, sharing a meaning.
+  // A kanji's own row is a character, not the word.
+  function inRaume(row) {
+    function keyOf(r) { var jp = (r.forms ? r.forms[0] : r).jp; return shared.foldKana(segsPlain(jp)) + "|" + shared.foldKana(segsReading(jp)); }
+    var key = keyOf(row);
+    return (window.RaumeStudy.data.vocabularyTables || []).some(function (t) {
+      return t.tableClass !== "vocab-kanji" && t.tableClass !== "vocab-sentences" && t.rows.some(function (r) {
+        return (r.forms || r.jp) && keyOf(r) === key && shared.shareMeaning(r.english, row.english);
+      });
+    });
+  }
+  // They're tapped in the story as raume's words are, in every form; here the
+  // book's meaning goes before a table's (もう with a negative).
+  function addBookWords(idx) {
+    var vidx = fc.vocabIndex || {};
+    bookWords.forEach(function (w) {
+      var jps = w.row.forms ? w.row.forms.map(function (f) { return f.jp; }).concat((vidx.verbFormsOf(w.row, segsPlain, segsReading) || []).map(function (f) { return f.jp; })) : [w.row.jp];
+      jps.forEach(function (jp) {
+        var form = normWord(segsPlain(jp)), read = {};
+        read[shared.foldKana(segsReading(jp))] = true;
+        idx.map[form] = [w.id];
+        idx.reads[form + "|" + w.id] = read;
+        if (form.length > idx.longest) idx.longest = form.length;
+      });
+    });
+    return idx;
+  }
+  function bookWordsHtml() {
+    if (!bookWords.length) return "";
+    return '<h2 class="help-head">Words not in raume</h2><div class="word-table">' +
+      vocab().buildVocabSection({ id: "book-words", title: "Words not in raume", rows: bookWords.map(function (w) { return w.row; }), controls: {} }) + "</div>";
   }
   function showBook(doc, into, id) {
     var body = document.createElement("div");
@@ -2056,22 +2141,30 @@ window.RaumeStudy.notes = (function () {
       return '<section class="bk-page' + (pic ? " bk-has-pic" : "") + '" hidden>' + (pic ? '<img class="bk-pic" alt="" src="' + esc(pic.getAttribute("src")) + '">' : "") +
         '<div class="bk-text">' + Array.prototype.map.call(page.querySelectorAll(".bk-s"), function (s) {
         var at = /^([\d.]+)-([\d.]+)$/.exec(s.getAttribute("data-at") || ""), jp = s.querySelector(".bk-jp").textContent;
-        return '<div class="bk-s' + (/^「/.test(jp) ? " bk-said" : "") + '" role="button" tabindex="0" aria-expanded="false"' + (at ? ' data-from="' + at[1] + '" data-to="' + at[2] + '"' : "") + ">" +
+        return '<div class="bk-s" role="button" tabindex="0" aria-expanded="false"' + (at ? ' data-from="' + at[1] + '" data-to="' + at[2] + '"' : "") + ">" +
           '<div class="bk-tx"><p class="bk-jp" lang="ja">' + bookJp(jp) + "</p>" +
           '<p class="bk-en">' + esc(s.querySelector(".bk-en").textContent) + "</p></div>" +
           (at ? '<button type="button" class="nw-say bk-say" aria-label="Play this sentence">' + SPEAKER_ICON + "</button>" : "") + "</div>";
       }).join("") + "</div></section>";
-    }).join("") +
-      '<div class="bk-turn"><button type="button" class="fc-titlebar-btn" id="bookPrev" aria-label="Page before">' + BACK_ICON + "</button>" +
-      '<span class="bk-count" role="status"></span>' +
-      '<button type="button" class="fc-titlebar-btn bk-next" id="bookNext" aria-label="Next page">' + BACK_ICON + "</button></div>";
+    }).join("");
     into.replaceWith(body);
+    var goTo = hostEl.querySelector("#bookGoTo");
+    goTo.innerHTML = Array.prototype.map.call(pages, function (p, i) { return '<option value="' + i + '">Page ' + (i + 1) + "</option>"; }).join("");
+    goTo.addEventListener("change", function () { this.blur(); goToPage(+this.value); });
+    hostEl.querySelector(".bk-turn").hidden = !pages.length;
+    bookWords = readBookWords(doc);
+    // Beside the pages, not in them: a swipe here turns nothing.
+    var words = document.createElement("div");
+    words.className = "bk-glossary";
+    words.innerHTML = bookWordsHtml();
+    body.after(words);
+    if (bookWords.length && vocab().applyColVisibility) vocab().applyColVisibility();
     var credit = doc.querySelector(".bk-credit");
     if (credit) {
       hostEl.querySelector("#bookCredit").textContent = credit.textContent.trim();
       hostEl.querySelector("#bookInfo").hidden = false;
     }
-    var idx = linkIndex();
+    var idx = addBookWords(linkIndex());
     body.querySelectorAll(".bk-jp").forEach(function (el) { linkWords(el, idx); });
     var audio = doc.querySelector("audio[src^='data:audio/']");
     bookSound = audio ? audio.getAttribute("src") : null;
@@ -2098,10 +2191,12 @@ window.RaumeStudy.notes = (function () {
   function turnTo(n) {
     var pages = bookPages();
     if (!pages.length) return;
+    closeWordPop(); // its word is on the page I left
     bookPage = Math.max(0, Math.min(pages.length - 1, n));
     bookAt[bookId] = bookPage;
     Array.prototype.forEach.call(pages, function (p, i) { p.hidden = i !== bookPage; });
     hostEl.querySelector(".bk-count").textContent = (bookPage + 1) + " of " + pages.length;
+    hostEl.querySelector("#bookGoTo").value = String(bookPage);
     hostEl.querySelector("#bookPrev").disabled = !bookPage;
     hostEl.querySelector("#bookNext").disabled = bookPage === pages.length - 1;
     hostEl.querySelectorAll(".bk-open").forEach(function (l) { l.classList.remove("bk-open"); l.setAttribute("aria-expanded", "false"); });
@@ -2109,11 +2204,14 @@ window.RaumeStudy.notes = (function () {
     applyStudy();
   }
   // By hand: the recording, if it's playing, goes on from the new page.
-  function turnBook(by) {
-    var n = bookPage + by;
+  function turnBook(by) { goToPage(bookPage + by); }
+  function goToPage(n) {
     if (n < 0 || n >= bookPages().length) return;
     turnTo(n);
-    window.scrollTo(0, 0); // a new page is read from its top
+    // A new page is read from its top, right under the pinned line: the
+    // arrows stay under my finger.
+    var line = hostEl.querySelector(".bk-line"), top = hostEl.querySelector(".bk-read").getBoundingClientRect().top - line.getBoundingClientRect().bottom;
+    if (top < 0) window.scrollTo(0, Math.max(0, (window.scrollY || 0) + top));
     if (bookAudio && !bookAudio.paused) playFromPage();
   }
   // The recording: one <audio>, made on the first tap from the book's own
@@ -2164,7 +2262,7 @@ window.RaumeStudy.notes = (function () {
     var page = Array.prototype.indexOf.call(bookPages(), l.closest(".bk-page"));
     if (page !== bookPage) turnTo(page);
     var r = l.getBoundingClientRect(), h = window.innerHeight;
-    if (r.top > 60 && r.bottom < h - 110) return;
+    if (r.top > 110 && r.bottom < h - 110) return;
     window.scrollTo({ top: Math.max(0, (window.scrollY || 0) + r.top - h * 0.3), behavior: "smooth" });
   }
   function playFromPage() {
@@ -2529,6 +2627,8 @@ window.RaumeStudy.notes = (function () {
       if ((el = t.closest("[data-note-filter]"))) { if (!el.disabled) { markFilter = el.dataset.noteFilter; rerender(); } return; }
       if (t.closest("#notesBack")) { back(); return; }
       if (t.closest("#bookListen")) { listenBook(); return; }
+      // One voice at a time.
+      if (t.closest(".bk-glossary .jp-speak-btn") && bookAudio) bookAudio.pause();
       if (t.closest("#bookInfo")) {
         var about = hostEl.querySelector("#bookCredit");
         about.hidden = !about.hidden;
@@ -2593,7 +2693,8 @@ window.RaumeStudy.notes = (function () {
 
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("bk-s")) { e.preventDefault(); tapBookLine(e.target, false); }
-    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && hostEl && !hostEl.hidden && hostEl.querySelector(".bk-read")) turnBook(e.key === "ArrowLeft" ? -1 : 1);
+    // Alt or ⌘ with an arrow is the browser's own Back.
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.metaKey && !e.ctrlKey && hostEl && !hostEl.hidden && hostEl.querySelector(".bk-read") && !/^(SELECT|INPUT)$/.test(e.target.tagName)) turnBook(e.key === "ArrowLeft" ? -1 : 1);
   });
 
   // Signing in, out or across accounts: the list belongs to whoever is

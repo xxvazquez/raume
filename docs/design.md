@@ -913,8 +913,8 @@ and Help.
   ⓘ), the ⓘ trailing, its slot empty on a row with nothing to
   explain. The panel:
   one white surface sized to its content — the word (romaji and type
-  under it, romaji on a tap of the word) with **Done** trailing, the
-  English under them, then Notes / Pattern / Particles / Forms, each a
+  under it, romaji on a tap of the word), the English under it (200-420px
+  wide; **Done** only on the phone sheet, a tap elsewhere closes the other), then Notes / Pattern / Particles / Forms, each a
   `--faint` micro heading over a hairline. Forms is a grid: polite beside
   plain, a tense a row (now, negative, past, past neg.), the て-form last
   across both; each column's shared stem in ink and its endings in the
@@ -1514,13 +1514,20 @@ and Help.
   (92px whether it reads Listen or Pause) and ⋯; the Japanese title, the English
   one in grey; then one page at a time, as on paper, in one white card: the
   book's own picture (264px tall; 400px and beside the text from 700px) over a
-  few sentences at `--fs-jp-lg`, then ‹ 3 of 13 › under the card. The pictures
-  are the book's content, the one place raume shows any. Story lines are plain;
-  speech sits in a `--field-fill` bubble. A sentence is a row to tap for its
+  few sentences at `--fs-jp-lg`. The picture keeps its shape and leaves the
+  text at least 360px beside it. The pictures are the book's content, the one
+  place raume shows any. ‹ 3 of 13 ⌃⌄ › ends the English title's line
+  (`.bk-line`), which pins under the toolbar: the arrows never move with a
+  page's length, nothing floats over the text, and the count opens the native
+  picker. Every line is plain: the 「」 mark speech, a grey bubble read as
+  something picked. A word in raume has the dotted tint underline; a word only
+  this book has is tapped the same but stays plain (`.nw-own`), and **Words not
+  in raume** under the page lists it in raume's own table (`buildVocabSection`
+  on a white `.word-table`). A sentence is a row to tap for its
   English (`--fs-english`, grey), its speaker in one column at the end. The one
   being read takes the `--section-soft` wash. The credit waits behind an ⓘ beside the English title. In print: the whole story,
-  text only, a hairline between the book's pages, speech indented, the English
-  only if **English** is on.
+  text only, a hairline between the book's pages, each line's
+  English only if **English** is on, then its words on a sheet of their own.
 - **Library › Links** (`#notes/links`, `notes.js` `linksHtml`): the Notes
   list's own parts -- **+ Add** beside the segmented control, grey group
   headers over white cards of `.notes-row`s (a globe tile in the group's

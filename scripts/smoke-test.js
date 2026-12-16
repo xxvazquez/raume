@@ -872,7 +872,7 @@ async function main() {
     document.body.click();
     return opened && !pop();
   })());
-  check("a row with grammar shows one quiet chevron instead of badges; it or the English opens the word's panel -- type, notes, particles -- and Done closes it", (() => {
+  check("a row with grammar shows one quiet chevron instead of badges; it or the English opens the word's panel -- type, notes, particles -- and Done (the phone sheet's) closes it", (() => {
     const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelector(".row-badges .particle-chip") && r.querySelector(".row-badges .adj-badge"));
     if (!row) return false;
     const btn = row.querySelector(".row-info-btn");
@@ -3743,7 +3743,7 @@ async function main() {
     page.appendChild(host);
     H.showBookHtml(title, '<meta name="raume-note" content="book"><article class="bk"><section class="bk-page"><img src="data:image/jpeg;base64,AAAA"><img src="https://example.com/x.jpg">' +
       line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|泣(な)きました。", "The dog cried.") +
-      '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
+      '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><ul class="bk-words"><li>泣(な)く / 泣(な)きます\tnaku / nakimasu\tto cry</li><li data-note="a sample">寒(さむ)がり\tsamugari\tsomeone who feels the cold</li><li>犬(いぬ)\tinu\tdog</li></ul><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
     const s = [...host.querySelectorAll(".bk-s")];
     const bare = el => { const c = el.cloneNode(true); c.querySelectorAll("rt").forEach(r => r.remove()); return c.textContent; };
     check("it reads a page at a time: its own picture, phrases that never break inside, furigana, particles -- its own text only, nothing in it runs as markup", host.querySelectorAll(".bk-page").length === 2 && s.length === 3
@@ -3767,6 +3767,20 @@ async function main() {
     const words = [...host.querySelectorAll(".nw")].map(bare);
     check("raume's words are linked, never the end of another word: 山, 犬, but not きました in 泣きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
       && !words.includes("きました") && !words.includes("かった") && !words.includes("ある"));
+    const own = [...host.querySelectorAll(".nw-own")].map(bare);
+    const rows = [...host.querySelectorAll(".bk-glossary table.vocab tbody tr")];
+    check("the book's words raume hasn't got are a table like any other (furigana, speaker, English, note), one raume has left out; in the story they're tappable in any form", rows.length === 2
+      && rows.every(r => r.querySelector("rt.furigana") && r.querySelector(".jp-speak-btn")) && /a sample/.test(rows.map(r => r.textContent).join()) && own.join() === "泣きました");
+    host.querySelector(".nw-own").click();
+    const pop = document.querySelector(".nw-pop");
+    check("...and a tap gives the meaning, with no table to open", !!pop && /to cry/.test(pop.textContent) && !pop.querySelector(".nw-open"));
+    const goTo = host.querySelector("#bookGoTo");
+    goTo.value = "1";
+    goTo.dispatchEvent(new window.Event("change"));
+    check("the page count goes straight to any page, and what was open over the last one closes", pageNow() === "1/2 of 2" && goTo.options.length === 2 && !document.querySelector(".nw-pop"));
+    const linked = html => { const p = document.createElement("p"); p.innerHTML = window.RaumeStudy.journal.markupHtml(html); N.linkWordsIn([p]); return [...p.querySelectorAll(".nw")]; };
+    check("the furigana picks the word: 家(いえ) is one word, the ぼん of 3本 no book, じゃありません not あります, and あげましょう is to give", linked("家(いえ)")[0].dataset.ids.split(" ").length === 1
+      && !linked("３本(ぼん)").length && !linked("金(きん)じゃありません").length && linked("あげましょう")[0].dataset.ids === "v1724");
     check("Listen shows for a book with a recording, and each timed sentence has its own speaker", !host.querySelector("#bookListen").hidden
       && host.querySelectorAll(".bk-say").length === 2 && /media-src 'self' blob:/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content));
     host.remove();
