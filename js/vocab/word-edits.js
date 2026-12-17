@@ -75,6 +75,9 @@ window.RaumeStudy.wordEdits = (function () {
   function persistLocal() {
     try { window.localStorage.setItem(KEY, JSON.stringify(cache)); return true; } catch (e) { return false; }
   }
+  window.RaumeStudy.shared.onOtherWindow(KEY, function (text) {
+    try { applyRemote(JSON.parse(text)); } catch (e) {}
+  });
   function announce(ids) { listeners.forEach(function (fn) { try { fn(ids); } catch (e) {} }); }
   function getAll() { return JSON.parse(JSON.stringify(load())); }
 

@@ -144,9 +144,10 @@ window.RaumeStudy.notes = (function () {
       r.onsuccess = function () { out.value = r.result || null; };
     });
   }
+  // Resolves true once it's stored, null when the device refused.
   function devicePut(uid, rec) {
     var copy = Object.assign({}, rec, { key: keyOf(uid, rec.id), uid: uid });
-    return tx("readwrite", function (s) { s.put(copy); });
+    return tx("readwrite", function (s, out) { s.put(copy); out.value = true; });
   }
   function deviceDelete(uid, id) { return tx("readwrite", function (s) { s.delete(keyOf(uid, id)); }); }
   // The server's list replaces the device's: notes gone from the account go,
@@ -163,16 +164,20 @@ window.RaumeStudy.notes = (function () {
           var rec = Object.assign({}, row, { key: keyOf(uid, row.id), uid: uid });
           if (old && old.html != null && old.updated_at === row.updated_at) rec.html = old.html;
           // A change written offline wins until it reaches the account.
-          if (old && old.pending) { rec.html = old.html; rec.title = old.title; rec.pending = true; rec.baseAt = old.baseAt; }
+          if (old && old.pending) { rec.html = old.html; rec.title = old.title; rec.pending = true; rec.baseAt = old.baseAt; rec.sentAt = old.sentAt; }
           s.put(rec);
         });
-        have.forEach(function (n) { if (!keep[n.id]) s.delete(n.key); });
+        // Deleted on another device with a change of mine still to send: the
+        // change stays, and goes up as a note of its own.
+        have.forEach(function (n) { if (!keep[n.id] && !n.pending) s.delete(n.key); });
       });
     });
   }
+  // Signed out: the copy goes, but not a change that never reached the
+  // account -- it waits, under that account's id, for me to sign in again.
   function deviceClear(uid) {
     return deviceList(uid).then(function (have) {
-      return tx("readwrite", function (s) { have.forEach(function (n) { s.delete(n.key); }); });
+      return tx("readwrite", function (s) { have.forEach(function (n) { if (!n.pending) s.delete(n.key); }); });
     });
   }
 
@@ -1656,6 +1661,44 @@ window.RaumeStudy.notes = (function () {
       rerender();
     });
   }
+  // ---------------------------------------------------------------------
+  // Saving over another device's change. A save names the version it was
+  // made on (`base`) and the account refuses it when the note has moved on
+  // since: then neither edit overwrites the other -- the account's stays and
+  // mine becomes a note of its own (keepBoth). A save whose reply was lost
+  // did land, though, so the times I sent are kept: a note last changed at
+  // one of them was last changed by me.
+  // ---------------------------------------------------------------------
+  var sentTimes = {}, baseOf = {}, pendingNotes = 0;
+  function at(t) { return Date.parse(t) || 0; }
+  function updateNote(c, id, fields, base, earlier) {
+    var mine = sentTimes[id] || (sentTimes[id] = []);
+    (earlier || []).forEach(function (t) { if (mine.indexOf(t) < 0) mine.push(t); });
+    var stamp = new Date().toISOString(), row = Object.assign({}, fields, { updated_at: stamp });
+    mine.push(stamp);
+    function send(from) {
+      var q = c.from("notes").update(row).eq("id", id);
+      if (from) q = q.eq("updated_at", from);
+      return timed(q.select(META()), "Saving the note").then(function (res) {
+        if (res.error) throw res.error;
+        return (res.data && res.data[0]) || null;
+      });
+    }
+    return send(base).then(function (saved) {
+      if (saved || !base) return saved;
+      return timed(c.from("notes").select("updated_at").eq("id", id).maybeSingle(), "Saving the note").then(function (res) {
+        if (res.error) throw res.error;
+        var now = res.data && res.data.updated_at;
+        return now && mine.some(function (t) { return at(t) === at(now); }) ? send(now) : null;
+      });
+    });
+  }
+  function countPending(uid) {
+    return deviceList(uid).then(function (have) {
+      pendingNotes = have.filter(function (r) { return r.pending && r.html != null; }).length;
+      if (dataOps && dataOps.syncChanged) dataOps.syncChanged();
+    });
+  }
   var writeNext = null; // the note to open straight into the editor
   // Edit and Done keep my place: the first line in view under the pinned
   // rows, found again by its order in the note (reading and writing draw
@@ -1687,6 +1730,9 @@ window.RaumeStudy.notes = (function () {
     if (!status || !writer) return;
     var place = placeNow(hostEl.querySelector(".rw-read"));
     writing = note;
+    // The version these words came from, not the newest one in the list.
+    baseOf[note.id] = rec.pending ? rec.baseAt : rec.updated_at;
+    delete movedTo[note.id];
     hostEl.classList.add("notes-writing");
     hostEl.querySelectorAll("#notesEdit, #notesFindBtn, .notes-menu").forEach(function (el) { el.hidden = true; });
     var done = hostEl.querySelector("#notesDone");
@@ -1705,74 +1751,99 @@ window.RaumeStudy.notes = (function () {
   }
   function finishWriting() {
     if (!writing) return Promise.resolve();
-    writing = null;
-    keptPlace = placeNow(hostEl && hostEl.querySelector(".rw-edit"));
-    return writer.close(true).then(function () {
-      if (hostEl) hostEl.classList.remove("notes-writing");
-      rerender();
+    // Saved nowhere (no connection and no room on the device): the editor
+    // stays open with my words in it rather than closing on them.
+    return writer.save().then(function (saved) {
+      if (saved === false || !writing) return;
+      var copy = movedTo[writing.id];
+      writing = null;
+      keptPlace = placeNow(hostEl && hostEl.querySelector(".rw-edit"));
+      return writer.close(true).then(function () {
+        if (hostEl) hostEl.classList.remove("notes-writing");
+        // My words went to a note of their own: that's the one to show.
+        if (copy) openNote(copy); else rerender();
+      });
     });
   }
   // Saves a written note: to the account, or -- offline -- to this device,
-  // marked pending, to go up once I'm back online.
+  // marked pending, to go up once I'm back online. One at a time, each on
+  // the version the one before it made. Rejects when it's saved nowhere.
+  var saving = Promise.resolve(), movedTo = {}; // note id -> the copy its edits go to
   function saveWritten(note, title, html) {
+    var p = saving.then(function () {
+      var copy = movedTo[note.id] && findNote(movedTo[note.id]);
+      return copy ? saveOne(copy, title === note.title ? copy.title : title, html) : saveOne(note, title, html);
+    });
+    saving = p.catch(function () {});
+    return p;
+  }
+  function saveOne(note, title, html) {
     var u = user();
-    if (!u) return Promise.resolve();
+    if (!u) { say("Not saved — sign in again, and keep this note open.", true); return Promise.reject(new Error("signed out")); }
     var uid = u.id, size = byteLength(html);
-    if (size > MAX_BYTES) { say("This note is over 5 MB — take a picture out to save it.", true); return Promise.resolve(); }
+    if (size > MAX_BYTES) { say("This note is over 5 MB — take a picture out to save it.", true); return Promise.reject(new Error("too big")); }
     note.title = title.slice(0, 200);
-    var c = client();
-    var up = c ? timed(c.from("notes").update({ title: note.title, html: html, size: size, updated_at: new Date().toISOString() }).eq("id", note.id).select(META()).single(), "Saving the note")
-      : Promise.reject(new Error("offline"));
-    return up.then(function (res) {
-      if (res.error) throw res.error;
-      Object.assign(note, res.data);
-      return devicePut(uid, Object.assign({}, res.data, { html: html }));
+    var c = client(), base = baseOf[note.id] || note.updated_at;
+    var up = c ? updateNote(c, note.id, { title: note.title, html: html, size: size }, base) : Promise.reject(new Error("offline"));
+    return up.then(function (saved) {
+      if (!saved) {
+        return keepBoth(uid, c, Object.assign({}, note, { html: html }), " (edited copy)").then(function (copy) {
+          movedTo[note.id] = copy.id;
+          say("Changed on another device too, so your edit is kept as “" + copy.title + "”.");
+        });
+      }
+      Object.assign(note, saved);
+      baseOf[note.id] = saved.updated_at;
+      return devicePut(uid, Object.assign({}, saved, { html: html })).then(function () { if (pendingNotes) return countPending(uid); });
     }).catch(function () {
-      say("Saved on this device — it goes to your account when you’re back online.");
       // baseAt: the account's version this edit was made on, so the send
       // can tell whether another device changed the note meanwhile.
-      return deviceGet(uid, note.id).then(function (old) {
-        var base = old && old.pending ? old.baseAt : note.updated_at;
-        return devicePut(uid, Object.assign({}, note, { html: html, pending: true, baseAt: base }));
+      return devicePut(uid, Object.assign({}, note, { html: html, pending: true, baseAt: base, sentAt: sentTimes[note.id] })).then(function (kept) {
+        if (!kept) {
+          say("Not saved: no connection, and no room on this device. Keep this note open.", true);
+          throw new Error("not saved");
+        }
+        say("Saved on this device — it goes to your account when you’re back online.");
+        return countPending(uid);
       });
     });
   }
   // Changes written offline, sent up now.
   function sendPending() {
     var u = user(), c = client();
-    if (!u || !c) return;
+    if (!u || !c) return saving;
     var uid = u.id;
-    deviceList(uid).then(function (have) {
-      have.filter(function (r) { return r.pending && r.html != null; }).reduce(function (chain, r) {
+    saving = saving.then(function () { return deviceList(uid); }).then(function (have) {
+      return have.filter(function (r) { return r.pending && r.html != null; }).reduce(function (chain, r) {
         return chain.then(function () {
-          var q = c.from("notes").update({ title: r.title, html: r.html, size: byteLength(r.html), updated_at: new Date().toISOString() }).eq("id", r.id);
-          if (r.baseAt) q = q.eq("updated_at", r.baseAt);
-          return timed(q.select(META()), "Saving the note")
-            .then(function (res) {
-              if (res.error) throw res.error;
-              var saved = res.data && res.data[0];
-              if (!saved) return keepBoth(uid, c, r);
+          return updateNote(c, r.id, { title: r.title, html: r.html, size: byteLength(r.html) }, r.baseAt, r.sentAt)
+            .then(function (saved) {
+              if (!saved) return keepBoth(uid, c, r, " (offline copy)").then(function (copy) {
+                if (writing && writing.id === r.id) movedTo[r.id] = copy.id;
+                rerender();
+              });
               var n = findNote(r.id);
               if (n) Object.assign(n, saved);
+              baseOf[r.id] = saved.updated_at;
               return devicePut(uid, Object.assign({}, saved, { html: r.html }));
             });
         }).catch(function () { /* still offline: next time */ });
       }, Promise.resolve());
-    });
+    }).then(function () { return countPending(uid); }, function () {});
+    return saving;
   }
-  // The note changed on another device while this one was offline: neither
-  // edit overwrites the other. The account's stays as it is, and this
-  // device's goes up beside it as a note of its own.
-  function keepBoth(uid, c, r) {
-    var row = { title: (r.title + " (offline copy)").slice(0, 200), note_date: r.note_date, html: r.html, size: byteLength(r.html) };
+  // The note changed on another device: the account's stays as it is, and
+  // this device's goes up beside it as a note of its own. Resolves the new one.
+  function keepBoth(uid, c, r, mark) {
+    var row = { title: r.title.slice(0, 200 - mark.length) + mark, note_date: r.note_date, html: r.html, size: byteLength(r.html) };
     if (r.source && !sourceMissing) row.source = r.source;
     return timed(c.from("notes").insert(row).select(META()).single(), "Adding a note").then(function (res) {
       if (res.error) throw res.error;
-      if (!user() || user().id !== uid) return;
-      notes = (notes || []).concat([res.data]);
+      if (notes && user() && user().id === uid) notes = notes.concat([res.data]);
+      baseOf[res.data.id] = res.data.updated_at;
       return devicePut(uid, Object.assign({}, res.data, { html: r.html }))
-        .then(function () { return devicePut(uid, Object.assign({}, r, { html: null, pending: false, baseAt: null })); })
-        .then(function () { rerender(); });
+        .then(function () { return devicePut(uid, Object.assign({}, r, { html: null, pending: false, baseAt: null, sentAt: null })); })
+        .then(function () { return res.data; });
     });
   }
   function upload(files, source) {
@@ -1852,11 +1923,15 @@ window.RaumeStudy.notes = (function () {
     if (!u || !c) return Promise.reject(new Error("sign in to save your notes."));
     var uid = u.id, size = byteLength(html);
     if (size > MAX_BYTES) return Promise.reject(new Error("the note is over 5 MB"));
-    return timed(c.from("notes").update({ html: html, size: size, updated_at: new Date().toISOString() }).eq("id", note.id).select(META()).single(), "Saving the note")
-      .then(function (res) {
-        if (res.error) throw res.error;
-        Object.assign(note, res.data);
-        return devicePut(uid, Object.assign({}, res.data, { html: html }));
+    return updateNote(c, note.id, { html: html, size: size }, note.updated_at)
+      .then(function (saved) {
+        if (!saved) {
+          notes = null; listFor = null; // read the newer one
+          loadList();
+          throw new Error("it changed on another device. Open it again to see the newer one");
+        }
+        Object.assign(note, saved);
+        return devicePut(uid, Object.assign({}, saved, { html: html }));
       });
   }
   function replace(note) {
@@ -2445,7 +2520,9 @@ window.RaumeStudy.notes = (function () {
       if (writer && writer.isWritten(doc)) {
         hostEl.querySelector("#notesEdit").hidden = false;
         if (writeNext === want) { writeNext = null; startWriting(note, rec); return; }
-        writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)); } });
+        writer.showWritten(rec.html, status, { onTick: function (body) { saveWritten(note, note.title, writer.fileHtml(note.title, body)).catch(function () { /* said so itself */ }); } });
+        baseOf[note.id] = rec.pending ? rec.baseAt : rec.updated_at;
+        delete movedTo[note.id];
         keepPlace(hostEl.querySelector(".rw-read"), keptPlace);
         keptPlace = null;
         return;
@@ -2556,10 +2633,7 @@ window.RaumeStudy.notes = (function () {
     return Array.isArray(a) ? a.filter(function (l) { return l && typeof l.url === "string" && /^https?:\/\//i.test(l.url); }) : [];
   }
   function saveLinks(list) {
-    try {
-      if (list.length) localStorage.setItem(LINKS_KEY, JSON.stringify(list));
-      else localStorage.removeItem(LINKS_KEY);
-    } catch (e) {}
+    shared.keep(LINKS_KEY, list.length ? JSON.stringify(list) : null);
     if (!list.length) linksEditing = false;
     rerender();
   }
@@ -2758,8 +2832,10 @@ window.RaumeStudy.notes = (function () {
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function (state) {
       var uid = state.session ? state.session.user.id : null;
-      if (lastUid && lastUid !== uid) deviceClear(lastUid);
+      if (lastUid && lastUid !== uid) { deviceClear(lastUid); pendingNotes = 0; }
       if (uid !== lastUid) { notes = null; listFor = null; offline = false; flash = null; }
+      // A change left from last time goes up now, not when I next open Library.
+      if (uid && uid !== lastUid) sendPending();
       lastUid = uid;
       rerender();
     });
@@ -2771,6 +2847,8 @@ window.RaumeStudy.notes = (function () {
 
   return {
     render: render,
+    pending: function () { return user() ? pendingNotes : 0; },
+    sync: function () { return sendPending(); },
     // The Journal underlines its questions' words the same way: each
     // element of `els`, one index for them all.
     linkWordsIn: function (els) {
@@ -2786,6 +2864,8 @@ window.RaumeStudy.notes = (function () {
         host.innerHTML = bookReaderHtml(note, bookOf(note));
         showBook(parse(html), host.querySelector("#notesReaderStatus"), "x");
       },
+      updateNote: updateNote, saveWritten: saveWritten, sendPending: sendPending, deviceGet: deviceGet, deviceClear: deviceClear,
+      setNotes: function (list) { notes = list; }, notes: function () { return notes; },
       cleanNote: cleanNote, matcher: matcher, describeFile: describeFile, isLessonNote: isLessonNote,
       isKitOriginal: isKitOriginal, fromKit: function (html) { return fromKit(parse(html)); },
       // Draws a lesson note from its HTML into a placeholder, as the reader does.

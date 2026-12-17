@@ -317,8 +317,8 @@ window.RaumeStudy.flashcards.views = (function () {
     var backup = window.RaumeStudy.flashcards.backup;
     if (!backup || !backup.available()) return "";
     var foot = backup.mode() === "account"
-      ? "Your account is the only full copy of your notes, flashcards and progress. A backup saves all of it to one file; restoring adds back whatever the account is missing and never deletes or replaces newer work. The Save row shows when this device last made one."
-      : "This device is the only copy of your flashcards, Kana progress, table customisations and your own words. Restoring replaces what's here with the file. The Save row shows when this device last made one.";
+      ? "Your account is the only full copy of your notes, Journal, flashcards and progress. A backup saves all of it to one file; restoring adds back whatever the account is missing and never deletes or replaces newer work. The Save row shows when this device last made one."
+      : "This device is the only copy of your flashcards, Kana progress, Journal, table customisations and your own words. Restoring replaces what's here with the file. The Save row shows when this device last made one.";
     // The explainer sits behind the header's ⓘ like every other Settings card.
     return '<h3 class="help-head set-head">Backup file' +
       '<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="fcBackupFoot" aria-label="About Backup file">' + INFO_GLYPH + '</button></h3>' +
@@ -359,6 +359,8 @@ window.RaumeStudy.flashcards.views = (function () {
       }
       busy(lastEl, "Preparing…");
       backup.prepareAccountBackup().then(function (json) {
+        var waiting = window.RaumeStudy.flashcards.dataOps.getSyncState().pending;
+        if (waiting) showError(plural(waiting, "change") + " on this device couldn't sync first, so the file doesn't have " + (waiting === 1 ? "it" : "them") + ".");
         if (!backup.needsShareTap(json)) return backup.saveText(json).then(saved);
         // The share sheet needs a tap of its own once the file is ready.
         busy(lastEl, "");
@@ -388,6 +390,8 @@ window.RaumeStudy.flashcards.views = (function () {
         if (sm.reviews) parts.push(plural(sm.reviews, "review"));
         if (sm.kanaCards) parts.push(plural(sm.kanaCards, "Kana card"));
         if (sm.notes) parts.push(plural(sm.notes, "note"));
+        if (sm.journalDays) parts.push(plural(sm.journalDays, "Journal day"));
+        if (sm.reports) parts.push(plural(sm.reports, "problem report"));
         if (sm.customWords) parts.push(sm.customWords + " of your own word" + (sm.customWords === 1 ? "" : "s"));
         if (sm.editedWords) parts.push(plural(sm.editedWords, "edited word"));
         if (sm.customisedTables) parts.push(plural(sm.customisedTables, "customised table"));
@@ -397,7 +401,7 @@ window.RaumeStudy.flashcards.views = (function () {
         if (account) {
           window.RaumeStudy.shared.confirmSheet({
             title: "Restore the backup" + when + "?",
-            message: "It holds " + parts.join(", ") + ". Your account gets back whatever it's missing; nothing newer is replaced and nothing is deleted.",
+            message: "It holds " + parts.join(", ") + ". Your account gets back whatever it's missing; nothing newer is replaced and nothing is deleted." + (sm.skipped ? " " + plural(sm.skipped, "damaged entry", "damaged entries") + " will be skipped." : ""),
             confirm: "Restore",
             safe: true,
             onConfirm: function () {

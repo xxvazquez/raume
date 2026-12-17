@@ -25,8 +25,9 @@ window.RaumeStudy.tableCustom = (function () {
     return cache;
   }
   function persistLocal() {
-    try { window.localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+    window.RaumeStudy.shared.keep(KEY, JSON.stringify(cache));
   }
+  window.RaumeStudy.shared.onOtherWindow(KEY, function () { cache = null; announce(); });
   // `change` tells listeners how much moved: { id } when only that one
   // table's look changed (its icon or colour -- patch it in place), nothing
   // when anything else may have (hidden, a name, which can re-sort the A-Z
@@ -222,20 +223,19 @@ window.RaumeStudy.tableCustom = (function () {
     });
     if (!changed) return;
     var list = Object.keys(map);
-    try {
-      if (list.length) window.localStorage.setItem(WORDS_KEY, JSON.stringify(list));
-      else window.localStorage.removeItem(WORDS_KEY);
-    } catch (e) {}
+    window.RaumeStudy.shared.keep(WORDS_KEY, list.length ? JSON.stringify(list) : null);
     wordListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   function onWordsChange(fn) { wordListeners.push(fn); }
-  // Hidden on another device: read the list again.
-  document.addEventListener("raume:prefs-applied", function () {
+  // Hidden on another device, or in another window: read the list again.
+  document.addEventListener("raume:prefs-applied", rereadHidden);
+  window.RaumeStudy.shared.onOtherWindow(WORDS_KEY, rereadHidden);
+  function rereadHidden() {
     var before = JSON.stringify(Object.keys(loadHiddenWords()).sort());
     hiddenWords = null;
     if (JSON.stringify(Object.keys(loadHiddenWords()).sort()) === before) return;
     wordListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
-  });
+  }
 
   return {
     iconOf: iconOf, nameOf: nameOf, colorOf: colorOf, entry: entry, getAll: getAll,

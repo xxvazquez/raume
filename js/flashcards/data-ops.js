@@ -590,6 +590,18 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     });
     return { merged: merged, apply: apply, push: push };
   }
+  // A backup's preferences into the account's: newer key by key. Null when
+  // the file adds nothing.
+  function mergePrefColumns(account, file) {
+    var out = Object.assign({}, account || {}), added = false;
+    SYNCED_PREFS.forEach(function (k) {
+      var f = file && file[k];
+      if (!f || typeof f.t !== "number" || !(typeof f.v === "string" || f.v === null)) return;
+      if (out[k] && out[k].t >= f.t) return;
+      out[k] = { v: f.v, t: f.t }; added = true;
+    });
+    return added ? out : null;
+  }
   var prefsChain = Promise.resolve();
   function syncPrefs(remote) {
     prefsChain = prefsChain.then(async function () {
@@ -1135,8 +1147,10 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // drain. Drives the chip's "couldn't sync" state + its manual retry button.
   var syncErrored = false;
   function onSyncStateChange(fn) { syncStateListeners.push(fn); }
+  // The Journal and the notes keep their own queues (loaded after this file).
+  function writtenPending(name) { var m = window.RaumeStudy[name]; return m && m.pending ? m.pending() : 0; }
   function totalPending() {
-    return isGuestMode() ? 0 : ((getCache().logsOutbox || []).length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0) + (prefsDirty() ? 1 : 0));
+    return isGuestMode() ? 0 : (writtenPending("journal") + writtenPending("notes") + (getCache().logsOutbox || []).length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0) + (prefsDirty() ? 1 : 0));
   }
   function getSyncState() {
     var online = typeof navigator === "undefined" || navigator.onLine !== false;
@@ -1174,20 +1188,21 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (weDirty()) out.push({ kind: "words" });
     if (hasPendingSettings()) out.push({ kind: "settings", keys: Object.keys(cache.pendingSettings) });
     if (prefsDirty()) out.push({ kind: "prefs" });
+    ["journal", "notes"].forEach(function (k) { var n = writtenPending(k); if (n) out.push({ kind: k, count: n }); });
     return out;
   }
   // Kick every outbox now -- the chip's "Sync now" button, for a queue that
   // stopped draining on its own.
+  // Resolves once every try is over.
   function syncNow() {
     syncErrored = false;
     notifySyncStateChange();
-    syncOutbox();
-    syncKanaOutbox();
-    syncCvOutbox();
     syncTableCustomIfDirty();
     syncWordEditsIfDirty();
-    syncSettings();
     syncPrefsIfChanged();
+    var all = [syncOutbox(), syncKanaOutbox(), syncCvOutbox(), syncSettings(), tcPushChain, wePushChain, prefsChain];
+    ["journal", "notes"].forEach(function (k) { var m = window.RaumeStudy[k]; if (m && m.sync) all.push(m.sync()); });
+    return Promise.all(all.map(function (p) { return Promise.resolve(p).catch(function () {}); }));
   }
   function notifySyncStateChange() {
     var st = getSyncState();
@@ -1212,7 +1227,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
           break;
         }
         if (outcome === "retry") break;
-        c.logsOutbox.shift();
+        store.dropQueued(c, entry);
         saveCache();
         notifySyncStateChange();
       }
@@ -1268,14 +1283,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // "Sync now", surviving a reload since the queue/flag is persisted, not
   // just held in memory.
   var CV_OUTBOX_KEY = "raume-custom-vocab-outbox-v1";
+  var cvUnsaved = null; // the queue, while the device refuses to store it
   function loadCvOutbox() {
+    if (cvUnsaved) return cvUnsaved.slice();
     try {
       var arr = JSON.parse(window.localStorage.getItem(CV_OUTBOX_KEY) || "[]");
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
   function saveCvOutbox(arr) {
-    try { window.localStorage.setItem(CV_OUTBOX_KEY, JSON.stringify(arr)); } catch (e) {}
+    cvUnsaved = window.RaumeStudy.shared.keep(CV_OUTBOX_KEY, JSON.stringify(arr)) ? null : arr;
   }
   // Each op carries the account it belongs to, so one signed out before it
   // synced waits for that account -- never replayed into whoever signs in
@@ -1659,7 +1676,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         // Reconcile the local card with what actually landed (the replay path
         // can change it) and keep the server row id for the next review.
         if (kc.cards[key]) kc.cards[key] = Object.assign({}, kc.cards[key], outcome.card, { id: outcome.cardId });
-        kc.logsOutbox.shift();
+        store.dropQueued(kc, entry);
         store.saveKanaCache();
         notifySyncStateChange();
       }
@@ -1693,7 +1710,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     syncCvOutbox: syncCvOutbox,
     recordStudyActivity: recordStudyActivity, joinStreaks: joinStreaks, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
     fetchAllRows: fetchAllRows,
-    onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
+    syncChanged: notifySyncStateChange, mergePrefColumns: mergePrefColumns, onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
     fetchKanaFromServer: fetchKanaFromServer, saveKanaPrefsRemote: saveKanaPrefsRemote,
     getKanaFsrs: getKanaFsrs, saveKanaFsrs: saveKanaFsrs,
     syncKanaOutbox: syncKanaOutbox, kanaPendingCount: kanaPendingCount, syncSettings: syncSettings,

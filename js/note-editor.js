@@ -678,8 +678,10 @@ window.RaumeStudy.noteEditor = (function () {
     clearTimeout(ed.timer);
     if (!ed.dirty) return Promise.resolve();
     ed.dirty = false;
-    var now = current();
-    return Promise.resolve(ed.opts.onSave(now.title, now.html)).catch(function () { /* onSave says so itself */ });
+    var now = current(), was = ed;
+    // Resolves false when the note was saved nowhere (onSave says so itself):
+    // it's still to save, so the next pause or Done tries again.
+    return Promise.resolve(ed.opts.onSave(now.title, now.html)).then(function () { return true; }, function () { was.dirty = true; return false; });
   }
   function close(save) {
     if (!ed) return Promise.resolve();
@@ -1687,6 +1689,7 @@ window.RaumeStudy.noteEditor = (function () {
 
   return {
     open: open,
+    save: flush,
     close: close,
     isOpen: function () { return !!ed; },
     isWritten: isWritten,

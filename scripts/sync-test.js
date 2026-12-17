@@ -1,0 +1,380 @@
+// Nothing I write may be lost: the parts of raume that talk to the account,
+// run against an in-memory copy of it. The real app is loaded in jsdom and
+// signed in; the network, the device's storage and a second window are then
+// made to fail in the ways they do: offline, a reply that never arrives,
+// another device getting there first, no room left, two windows at once.
+// It proves the app's own logic, not Supabase or a browser.
+const path = require("path");
+const fs = require("fs");
+const { JSDOM, VirtualConsole, requestInterceptor } = require("jsdom");
+
+const ROOT = path.resolve(__dirname, "..");
+const ORIGIN = "http://raume.test/";
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let failures = 0;
+function check(label, ok) { if (ok) console.log("  ok  " + label); else { failures++; console.error("  FAIL " + label); } }
+
+// The account: the tables' keys, unique rules and the Journal's own clock.
+const UNIQUE = {
+  review_logs: [["client_review_id"]], kana_review_logs: [["client_review_id"]], flashcards: [["user_id", "vocab_id", "direction"]],
+  kana_cards: [["user_id", "kana_id", "direction"]], journal_entries: [["user_id", "day"]], stat_records: [["user_id", "kind", "key"]], flashcard_settings: [["user_id"]]
+};
+const NEW_CARD = { active: true, state: 0, stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+function makeAccount() {
+  const acc = { db: {}, mode: "ok", clock: Date.parse("2026-12-17T10:00:00Z"), n: 0, onWrite: null };
+  acc.now = () => new Date(acc.clock += 1000).toISOString();
+  acc.from = table => {
+    const rows = acc.db[table] || (acc.db[table] = []);
+    const st = { op: "select", filters: [], opts: {}, range: null, cols: "*" };
+    const clean = r => JSON.parse(JSON.stringify(r));
+    const clash = (r, keys) => rows.find(x => x !== r && keys.every(k => x[k] === r[k]));
+    const add = r => {
+      const row = Object.assign(table === "flashcards" || table === "kana_cards" ? Object.assign({ due: acc.now() }, NEW_CARD) : {}, clean(r));
+      if (!row.user_id) row.user_id = "u";
+      if (table === "journal_entries" || !row.updated_at) row.updated_at = acc.now();
+      if (table !== "journal_entries" && table !== "flashcard_settings" && !row.id) row.id = table + "-" + (++acc.n);
+      rows.push(row);
+      return clean(row);
+    };
+    const run = async () => {
+      if (acc.mode === "down") throw new Error("network");
+      const hit = r => st.filters.every(f => f(r));
+      if (st.op === "select") {
+        let out = rows.filter(hit);
+        if (st.range) out = out.slice(st.range[0], st.range[1] + 1);
+        return { data: out.map(clean), error: null };
+      }
+      if (acc.onWrite) { const f = acc.onWrite; acc.onWrite = null; f(); }
+      let data = [];
+      if (st.op === "update") {
+        const found = rows.filter(hit);
+        found.forEach(r => { Object.assign(r, clean(st.rows)); if (table === "journal_entries") r.updated_at = acc.now(); });
+        data = found.map(clean);
+      } else {
+        for (const r of [].concat(st.rows)) {
+          const row = Object.assign({ user_id: "u" }, r);
+          const same = st.op === "upsert" ? clash(row, (st.opts.onConflict || "id").split(",")) : null;
+          if (same) { if (!st.opts.ignoreDuplicates) { Object.assign(same, clean(r)); data.push(clean(same)); } continue; }
+          if ((UNIQUE[table] || []).concat(r.id ? [["id"]] : []).some(k => clash(row, k))) return { data: null, error: { code: "23505", message: "duplicate" } };
+          data.push(add(r));
+        }
+      }
+      // It landed, and the reply never came.
+      if (acc.mode === "lost reply") { acc.mode = "ok"; throw new Error("timed out"); }
+      return { data, error: null };
+    };
+    const q = {
+      select() { return q; }, order() { return q; }, limit() { return q; },
+      eq(k, v) { st.filters.push(r => r[k] === v || (k === "updated_at" && Date.parse(r[k]) === Date.parse(v))); return q; },
+      gt(k, v) { st.filters.push(r => r[k] > v); return q; }, gte(k, v) { st.filters.push(r => r[k] >= v); return q; },
+      in(k, v) { st.filters.push(r => v.includes(r[k])); return q; },
+      range(a, b) { st.range = [a, b]; return q; },
+      insert(r) { st.op = "insert"; st.rows = r; return q; }, update(r) { st.op = "update"; st.rows = r; return q; },
+      upsert(r, o) { st.op = "upsert"; st.rows = r; st.opts = o || {}; return q; }, delete() { throw new Error("nothing here may delete"); },
+      single: () => q.maybeSingle(),
+      maybeSingle: async () => { const r = await run(); return { data: r.data ? r.data[0] || null : null, error: r.error }; },
+      then: (a, b) => run().then(a, b)
+    };
+    return q;
+  };
+  return acc;
+}
+
+// The device: one store of text and one IndexedDB, shared by its windows.
+function makeDevice() {
+  const dev = { text: new Map(), notes: new Map(), windows: [], room: Infinity, idb: true, events: true };
+  dev.used = () => [...dev.text].reduce((n, e) => n + e[0].length + e[1].length, 0);
+  return dev;
+}
+function storageFor(dev, win) {
+  const tell = (key, newValue) => {
+    if (dev.events) dev.windows.filter(w => w !== win()).forEach(w => setTimeout(() => {
+      const e = new w.Event("storage"); e.key = key; e.newValue = newValue; w.dispatchEvent(e);
+    }, 0));
+  };
+  return {
+    getItem: k => dev.text.has(String(k)) ? dev.text.get(String(k)) : null,
+    setItem(k, v) {
+      k = String(k); v = String(v);
+      const was = dev.text.has(k) ? k.length + dev.text.get(k).length : 0;
+      if (dev.used() - was + k.length + v.length > dev.room) { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; }
+      dev.text.set(k, v); tell(k, v);
+    },
+    removeItem(k) { dev.text.delete(String(k)); tell(String(k), null); },
+    clear() { dev.text.clear(); }, key: i => [...dev.text.keys()][i] ?? null, get length() { return dev.text.size; }
+  };
+}
+function indexedDBFor(dev) {
+  const later = (req, result, after) => { setTimeout(() => { req.result = result; if (req.onsuccess) req.onsuccess(); if (after) after(); }, 0); return req; };
+  const open = name => {
+    const kept = name === "raume-notes" ? dev.notes : new Map();
+    return later({}, {
+      createObjectStore() {},
+      transaction() {
+        if (!dev.idb) throw new Error("full");
+        // A transaction completes once its requests have answered.
+        let open = 1;
+        const done = () => { if (--open === 0 && t.oncomplete) t.oncomplete(); };
+        const ask = result => { open++; return later({}, result, done); };
+        const t = { objectStore: () => ({
+          get: k => ask(kept.get(k)), getAll: () => ask([...kept.values()].map(v => Object.assign({}, v))),
+          put: (v, k) => { kept.set(k || v.key, JSON.parse(JSON.stringify(v))); }, delete: k => { kept.delete(k); }
+        }) };
+        setTimeout(done, 0);
+        return t;
+      }
+    });
+  };
+  return { open };
+}
+
+async function openWindow(dev, acc, uid) {
+  let auth = null, self = null;
+  const dom = new JSDOM(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
+    url: ORIGIN + "index.html", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: new VirtualConsole(),
+    resources: { interceptors: [requestInterceptor(req => {
+      const f = path.join(ROOT, decodeURIComponent(new URL(req.url).pathname));
+      if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return new Response("", { status: 404 });
+      return new Response(fs.readFileSync(f), { headers: { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" } });
+    })] },
+    beforeParse(w) {
+      self = w;
+      w.RaumeStudy = { config: { url: "", anonKey: "" } }; // never the real project
+      Object.defineProperty(w, "localStorage", { configurable: true, value: storageFor(dev, () => self) });
+      Object.defineProperty(w, "indexedDB", { configurable: true, value: indexedDBFor(dev) });
+      w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+      w.scrollTo = () => {};
+    }
+  });
+  await new Promise(r => dom.window.addEventListener("load", r));
+  const w = dom.window, R = w.RaumeStudy;
+  await wait(300); // the app's own start, on an unset project
+  R.config = { url: "https://raume.test", anonKey: "x" };
+  w.supabase = { createClient: () => ({ from: acc.from, auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } }) };
+  const ops = R.flashcards.dataOps;
+  ops.initAuth();
+  w.signIn = id => auth("SIGNED_IN", { user: { id }, access_token: "t" });
+  w.signOutNow = () => auth("SIGNED_OUT", null);
+  dev.windows.push(w);
+  w.signIn(uid);
+  await wait(50);
+  return w;
+}
+
+function kit(w, acc) {
+  const F = w.RaumeStudy.flashcards, { store, dataOps: ops, scheduling: sched } = F;
+  const cache = () => store.getCache();
+  const card = v => Object.values(cache().cards).find(c => c.vocabId === v && c.direction === "jp-en");
+  // As dashboard.js rate() leaves a review.
+  const review = (v, rating, at) => {
+    const c = cache(), cd = card(v), reps = cd.reps, r = sched.applyRating(sched.getScheduler(c.settings), sched.fsrsRowFields(cd), at, rating);
+    Object.assign(cd, r.card);
+    const entry = { clientReviewId: store.uuid(), cardId: cd.id, baseCard: { reps }, answerMs: 900, resultCard: r.card, logFields: r.log };
+    c.logsOutbox.push(entry);
+    store.saveCache();
+    return entry.clientReviewId;
+  };
+  const server = v => acc.db.flashcards.find(r => r.vocab_id === v && r.direction === "jp-en");
+  const same = v => server(v).reps === card(v).reps && server(v).stability === card(v).stability;
+  return { F, store, ops, sched, cache, card, review, server, same, queue: () => cache().logsOutbox.length, logs: () => acc.db.review_logs.length };
+}
+const DAY = 864e5;
+const onDisk = dev => JSON.parse(dev.text.get("raume-flashcards-cache-v1"));
+const byId = (list, id) => list.find(x => x.id === id);
+
+(async () => {
+  const acc = makeAccount(), dev = makeDevice();
+  acc.db.flashcard_settings = [{ user_id: "u", enabled_en_ro: true, queue_new_cards_per_day: 7 }];
+  const w = await openWindow(dev, acc, "u");
+  const k = kit(w, acc);
+  await k.ops.addVocabs(["v0010", "v0011", "v0012", "v0013"]);
+  await k.ops.fetchAllFromServer();
+  const now = Date.now();
+
+  console.log("Reviews");
+  k.review("v0010", "Good", new Date(now - 5 * DAY));
+  await k.ops.syncNow();
+  check("a review online reaches the account and leaves the queue", k.same("v0010") && k.logs() === 1 && k.queue() === 0);
+  acc.mode = "down";
+  k.review("v0010", "Good", new Date(now - 4 * DAY)); k.review("v0010", "Good", new Date(now - 3 * DAY));
+  await k.ops.syncNow();
+  check("offline, reviews wait on the device", k.queue() === 2 && onDisk(dev).logsOutbox.length === 2 && k.ops.getSyncState().pending === 2);
+  acc.mode = "ok";
+  await k.ops.syncNow();
+  check("...and go up in order, each once", k.queue() === 0 && k.same("v0010") && k.logs() === 3 && k.server("v0010").reps === 3);
+  acc.mode = "lost reply";
+  k.review("v0010", "Good", new Date(now - 2 * DAY));
+  await k.ops.syncNow(); await k.ops.syncNow();
+  check("a review whose reply was lost isn't counted twice", k.queue() === 0 && k.same("v0010") && k.logs() === 4 && k.server("v0010").reps === 4);
+  const there = k.sched.applyRating(k.sched.getScheduler(k.cache().settings), k.sched.fsrsRowFields(k.server("v0010")), new Date(now - DAY), "Again");
+  Object.assign(k.server("v0010"), there.card);
+  k.review("v0010", "Good", new Date(now - 1000));
+  await k.ops.syncNow();
+  check("a card another device moved first takes my review on top of it", k.queue() === 0 && k.same("v0010") && k.server("v0010").reps === 6 && k.server("v0010").lapses === there.card.lapses);
+
+  console.log("No room on the device");
+  const toast = () => w.document.querySelector(".storage-toast");
+  acc.mode = "down";
+  dev.room = dev.used() + 100;
+  k.review("v0011", "Good", new Date(now - DAY));
+  check("the queued review is kept on the device by leaving out cards the account can give back",
+    onDisk(dev).logsOutbox.length === 1 && onDisk(dev).cards[k.card("v0011").id].reps === 1 && !onDisk(dev).cards[k.card("v0012").id] && !!k.card("v0012") && !toast());
+  dev.room = 10;
+  const lost = k.review("v0011", "Good", new Date(now - DAY / 2));
+  check("with no room at all it says so, and keeps the review in memory", !!toast() && /Not saved on this device/.test(toast().textContent) && k.queue() === 2 && onDisk(dev).logsOutbox.length === 1);
+  dev.room = Infinity;
+  k.store.saveCache();
+  check("...and once there's room it's saved and the notice goes", !toast() && onDisk(dev).logsOutbox.some(e => e.clientReviewId === lost));
+  acc.mode = "ok";
+  await k.ops.syncNow();
+  check("...and syncs", k.queue() === 0 && k.same("v0011") && k.server("v0011").reps === 2);
+
+  console.log("Two windows");
+  const w2 = await openWindow(dev, acc, "u"), k2 = kit(w2, acc);
+  await k2.ops.fetchAllFromServer();
+  await wait(30);
+  for (const events of [false, true]) {
+    dev.events = events;
+    const how = events ? "with the browser telling them" : "before the browser tells them", before = k.logs();
+    acc.mode = "down";
+    const a = k.review("v0012", "Good", new Date(Date.now() - 5000)), b = k2.review("v0013", "Good", new Date(Date.now() - 4000));
+    await wait(20);
+    const ids = onDisk(dev).logsOutbox.map(e => e.clientReviewId);
+    check("a review in each window is kept, " + how, ids.includes(a) && ids.includes(b) && onDisk(dev).cards[k.card("v0012").id].reps === k.card("v0012").reps);
+    acc.mode = "ok";
+    await Promise.all([k.ops.syncNow(), k2.ops.syncNow()]);
+    await wait(30);
+    await k.ops.syncNow(); await k2.ops.syncNow(); await wait(30);
+    check("...and both windows syncing at once send each once, " + how, k.logs() === before + 2 && k.queue() === 0 && k2.queue() === 0
+      && k.server("v0012").reps === k.card("v0012").reps && k.server("v0013").reps === k2.card("v0013").reps);
+  }
+  const reps = k.server("v0012").reps;
+  acc.mode = "down";
+  k.review("v0012", "Good", new Date(Date.now() - 900)); await wait(20);
+  k2.review("v0012", "Good", new Date(Date.now() - 100)); await wait(20);
+  acc.mode = "ok";
+  await Promise.all([k.ops.syncNow(), k2.ops.syncNow()]); await wait(30); await k.ops.syncNow(); await k2.ops.syncNow();
+  check("the same card reviewed in both counts both", k.server("v0012").reps === reps + 2 && k.queue() + k2.queue() === 0);
+  w2.close(); dev.windows.pop();
+
+  console.log("Notes");
+  const N = w.RaumeStudy.notes, H = N.__testHooks, at0 = "2026-12-17T09:00:00.000Z";
+  w.document.querySelector("#notesPage");
+  const makeNote = id => { const r = { id, user_id: "u", title: "T " + id, note_date: "2026-12-01", html: "<p>old</p>", size: 10, updated_at: at0, created_at: at0, source: null }; (acc.db.notes || (acc.db.notes = [])).push(r); return Object.assign({}, r); };
+  const n1 = makeNote("n1"), n2 = makeNote("n2"), n3 = makeNote("n3"), n4 = makeNote("n4"), n5 = makeNote("n5");
+  H.setNotes([n1, n2, n3, n4, n5]);
+  const note = id => byId(acc.db.notes, id), copies = () => acc.db.notes.filter(n => /copy\)/.test(n.title));
+  await Promise.all([H.saveWritten(n1, "T n1", "<p>one</p>"), H.saveWritten(n1, "T n1", "<p>two</p>")]);
+  check("two quick saves land in order, as one note", note("n1").html === "<p>two</p>" && copies().length === 0);
+  acc.mode = "lost reply";
+  await H.saveWritten(n1, "T n1", "<p>three</p>"); await H.saveWritten(n1, "T n1", "<p>four</p>");
+  await N.sync();
+  check("a save whose reply was lost isn't taken for another device's", note("n1").html === "<p>four</p>" && copies().length === 0 && N.pending() === 0);
+  Object.assign(note("n2"), { html: "<p>from the phone</p>", updated_at: acc.now() });
+  await H.saveWritten(n2, "T n2", "<p>from here</p>"); await H.saveWritten(n2, "T n2", "<p>from here, more</p>");
+  check("a note changed on another device keeps both edits, and I go on writing in mine", note("n2").html === "<p>from the phone</p>"
+    && copies().length === 1 && copies()[0].html === "<p>from here, more</p>" && copies()[0].title === "T n2 (edited copy)");
+  acc.mode = "down";
+  await H.saveWritten(n3, "T n3", "<p>offline</p>"); await H.saveWritten(n4, "T n4", "<p>offline too</p>");
+  check("offline, a note waits on the device and is counted as not synced", N.pending() === 2 && k.ops.getSyncState().pending === 2 && note("n3").html === "<p>old</p>");
+  Object.assign(note("n4"), { html: "<p>moved on</p>", updated_at: acc.now() });
+  w.signOutNow(); await wait(40);
+  check("signing out doesn't throw it away", !!(await H.deviceGet("u", "n3")) && !(await H.deviceGet("u", "n1")));
+  acc.mode = "ok";
+  w.signIn("u"); await wait(120); await N.sync();
+  check("...signed in again it goes up, and one that clashed arrives beside the account's", note("n3").html === "<p>offline</p>" && note("n4").html === "<p>moved on</p>"
+    && copies().some(n => n.title === "T n4 (offline copy)" && n.html === "<p>offline too</p>") && N.pending() === 0);
+  acc.mode = "down"; dev.idb = false;
+  const refused = await H.saveWritten(n5, "T n5", "<p>nowhere</p>").then(() => false, () => true);
+  check("a note saved nowhere is never reported as saved", refused);
+  acc.mode = "ok"; dev.idb = true;
+
+  console.log("Journal");
+  const J = w.RaumeStudy.journal, JH = J.__testHooks;
+  const S = (id, t) => ({ id, how: "own", en: "", jp: [{ text: t }] }), day = "2026-12-10";
+  const texts = () => acc.db.journal_entries.find(r => r.day === day).body.s.map(s => s.jp[0].text).join("|");
+  const book = { days: { [day]: { day, s: [S("1", "a")], at: at0, server: null, dirty: true, rev: 1 } }, pulled: null };
+  const client = { from: acc.from }, u = { id: "u" };
+  await JH.push(client, u, book);
+  check("a new day goes up", texts() === "a" && !book.days[day].dirty);
+  const edit = s => Object.assign(book.days[day], { s: book.days[day].s.concat(s), dirty: true, rev: book.days[day].rev + 1 });
+  const remote = s => { const r = acc.db.journal_entries.find(x => x.day === day); r.body = { v: 1, s: r.body.s.concat(s) }; r.updated_at = acc.now(); };
+  edit(S("2", "mine")); remote(S("3", "theirs"));
+  await JH.push(client, u, book);
+  check("a day written on two devices keeps both", texts().split("|").sort().join("|") === "a|mine|theirs" && !book.days[day].dirty);
+  edit(S("4", "late")); acc.onWrite = () => remote(S("5", "in between"));
+  await JH.push(client, u, book);
+  check("...even when the other one lands between my read and my write", /late/.test(texts()) && /in between/.test(texts()));
+  edit(S("6", "lost")); acc.mode = "lost reply";
+  await JH.push(client, u, book).catch(() => {}); await JH.push(client, u, book);
+  check("a day whose reply was lost isn't written twice", texts().split("|").filter(t => t === "lost").length === 1 && !book.days[day].dirty);
+
+  console.log("Backup, there and back");
+  acc.db.kana_cards.push(Object.assign({}, NEW_CARD, { id: "kc", user_id: "u", kana_id: "h:あ", direction: "k2r", due: at0, reps: 2, state: 2 }));
+  acc.db.kana_review_logs = [{ id: "kl", user_id: "u", card_id: "kc", client_review_id: "kr", rating: 3, state: 2, reviewed_at: at0 }];
+  acc.db.custom_tables = [{ id: "ct", user_id: "u", title: "Mine", category: "My vocabulary", sort_index: 0 }];
+  acc.db.custom_rows = [{ id: "cr", user_id: "u", target_table: "ct", jp: [{ text: "ねこ" }], romaji: "neko", english: "cat", sort_index: 0, lessons: [2], jlpt: 5 }];
+  acc.db.stat_records.push({ id: "st", user_id: "u", kind: "run", key: "g1", value: { id: "g1", at: at0, mode: "match", n: 5, ms: 2000, miss: 0 } });
+  acc.db.bug_reports = [{ id: "br", user_id: "u", screen: "Practice", body: "odd", fixed: false, created_at: at0 }];
+  for (let i = 0; i < 620; i++) { const d = new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10); acc.db.journal_entries.push({ user_id: "u", day: d, body: { v: 1, s: [S("d" + i, "日" + i)] }, updated_at: at0 }); }
+  acc.db.flashcard_settings[0].prefs = { "raume-hidden-words": { v: '["v0001"]', t: 5 }, "raume-links": { v: "[]", t: 9 } };
+  const text = await k.F.backup.prepareAccountBackup(), parsed = k.F.backup.parseBackup(text);
+  const owned = fs.readFileSync(path.join(ROOT, "supabase/schema.sql"), "utf8").match(/create table if not exists public\.(\w+)/g).map(s => s.split(".")[1]);
+  const held = { flashcards: "flashcards", review_logs: "reviewLogs", kana_cards: "kanaCards", kana_review_logs: "kanaReviewLogs", flashcard_settings: "settings", custom_tables: "customTables",
+    custom_rows: "customRows", stat_records: "statRecords", notes: "notes", journal_entries: "journal", bug_reports: "bugReports" };
+  check("the file holds every table the account has (a new one must join it)", owned.every(t => held[t] && held[t] in JSON.parse(text).account));
+  check("...with nothing skipped, and every Journal day past the first page", parsed.ok && parsed.summary.skipped === 0 && parsed.summary.journalDays === 621);
+
+  // Into an empty account: the same rows come out, whatever ids they get.
+  const empty = makeAccount(), dev2 = makeDevice();
+  empty.db.flashcard_settings = [{ user_id: "v", enabled_en_ro: false, queue_new_cards_per_day: 20 }];
+  const w3 = await openWindow(dev2, empty, "v"), B = w3.RaumeStudy.flashcards.backup;
+  await B.restoreAccount(B.parseBackup(text).backup);
+  const back = JSON.parse(await B.prepareAccountBackup()).account, sent = JSON.parse(text).account;
+  const cardName = (a, list, key) => { const c = a[list].find(x => x.id === key); return c && (c.vocab_id || c.kana_id) + "|" + c.direction; };
+  const shape = (a, name) => {
+    // What the new account gives out itself: ids a restore maps, and its clock.
+    if (name === "settings") { const x = a.settings, p = x.prefs || {}; return JSON.stringify([x.enabled_en_ro, x.queue_new_cards_per_day, p["raume-hidden-words"], p["raume-links"]]); }
+    const drop = (name === "notes" ? [] : ["updated_at"]).concat("user_id", ["flashcards", "reviewLogs", "kanaCards", "kanaReviewLogs", "statRecords"].includes(name) ? ["id"] : []);
+    return [].concat(a[name]).map(r => {
+      const o = Object.fromEntries(Object.entries(r).filter(e => !drop.includes(e[0])).sort());
+      if (o.card_id) o.card_id = cardName(a, name === "reviewLogs" ? "flashcards" : "kanaCards", o.card_id);
+      return JSON.stringify(o);
+    }).sort().join("\n");
+  };
+  Object.keys(sent).forEach(name => check("there and back unchanged: " + name, shape(sent, name) === shape(back, name) && shape(sent, name).length > 2));
+  const before = JSON.stringify(empty.db);
+  await B.restoreAccount(B.parseBackup(text).backup);
+  check("restoring it again changes nothing", JSON.stringify(empty.db) === before);
+
+  // Into an account that went on without the file.
+  const jr = empty.db.journal_entries.find(r => r.day === day), lostDay = "2024-01-02";
+  jr.body = { v: 1, s: [S("1", "a, corrected"), S("9", "written since")] };
+  empty.db.journal_entries = empty.db.journal_entries.filter(r => r.day !== lostDay);
+  empty.db.flashcard_settings[0].prefs = { "raume-links": { v: '[{"url":"https://x"}]', t: 20 } };
+  await B.restoreAccount(B.parseBackup(text).backup);
+  const jt = empty.db.journal_entries.find(r => r.day === day).body.s.map(s => s.jp[0].text);
+  check("a Journal day written in since keeps its own and gains what it lacks", jt.includes("a, corrected") && !jt.includes("a") && jt.includes("written since") && jt.includes("mine"));
+  check("...a lost day comes back, and a newer preference stays while a lost one returns", empty.db.journal_entries.some(r => r.day === lostDay)
+    && empty.db.flashcard_settings[0].prefs["raume-links"].t === 20 && empty.db.flashcard_settings[0].prefs["raume-hidden-words"].v === '["v0001"]');
+
+  const older = JSON.parse(text); older.version = 2; delete older.account.journal; delete older.account.bugReports;
+  const broken = JSON.parse(text); broken.account.journal.push({ day: "soon", body: {} }, null); broken.account.notes.push({ id: "x" });
+  const worse = JSON.parse(text); worse.account.journal = "gone";
+  check("an older file still restores, a broken entry is counted and left out, a broken section is refused",
+    B.parseBackup(JSON.stringify(older)).ok && B.parseBackup(JSON.stringify(broken)).summary.skipped === 3 && !B.parseBackup(JSON.stringify(worse)).ok && !B.parseBackup(text.slice(0, -40)).ok);
+  w3.signOutNow();
+  w3.RaumeStudy.flashcards.store.setStoredMode("guest");
+  w3.localStorage.setItem("raume-journal-v1:guest", JSON.stringify({ days: { [day]: { day, s: [S("g", "guest")], at: at0, dirty: true } }, pulled: null }));
+  const guest = JSON.stringify(B.buildBackup());
+  w3.localStorage.removeItem("raume-journal-v1:guest");
+  const applied = B.applyBackup(B.parseBackup(guest).backup);
+  check("a guest's Journal is in the guest's file and comes back", applied.ok && JSON.parse(w3.localStorage.getItem("raume-journal-v1:guest")).days[day].s[0].jp[0].text === "guest");
+  const noJournal = JSON.parse(guest); delete noJournal.data.journal;
+  B.applyBackup(B.parseBackup(JSON.stringify(noJournal)).backup);
+  check("...and a guest file from before it leaves the Journal alone", !!w3.localStorage.getItem("raume-journal-v1:guest"));
+
+  console.log(failures ? "\n" + failures + " failed." : "\nAll sync checks passed.");
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

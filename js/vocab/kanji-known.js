@@ -34,8 +34,9 @@ window.RaumeStudy.knownKanji = (function () {
     return cache;
   }
   function persistLocal() {
-    try { window.localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+    window.RaumeStudy.shared.keep(KEY, JSON.stringify(cache));
   }
+  window.RaumeStudy.shared.onOtherWindow(KEY, function () { cache = null; announce(); });
   function announce() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function getAll() { return JSON.parse(JSON.stringify(load())); }
 

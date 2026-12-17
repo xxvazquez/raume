@@ -1109,10 +1109,95 @@ window.RaumeStudy.journal = (function () {
     bookKey = k;
     try { book = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { book = null; }
     if (!book || typeof book !== "object" || !book.days) book = { days: {}, pulled: null };
+    // A day saved before days were joined: what's here is what the account has.
+    Object.keys(book.days).forEach(function (d) { var x = book.days[d]; if (!x.base && !x.dirty && x.server) x.base = stamps(x.s); });
     return book;
   }
-  function persist() {
-    try { localStorage.setItem(bookKey, JSON.stringify(book)); } catch (e) {}
+  function persist() { if (book && bookKey) shared.keep(bookKey, JSON.stringify(book)); }
+  // A day edited in two places (two devices, or two windows) is joined
+  // sentence by sentence, never one whole day over the other. `base` holds
+  // a stamp of each sentence as the account last had it, so a sentence I
+  // deleted isn't brought back and one changed only there is taken; changed
+  // in both, both stay.
+  function stampOf(v) {
+    function sorted(x) { // the account gives an object's keys back in its own order
+      if (Array.isArray(x)) return x.map(sorted);
+      if (!x || typeof x !== "object") return x;
+      var o = {};
+      Object.keys(x).sort().forEach(function (k) { o[k] = sorted(x[k]); });
+      return o;
+    }
+    var str = JSON.stringify(sorted(v)), h = 5381;
+    for (var i = 0; i < str.length; i++) h = (h * 33 ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36) + "." + str.length;
+  }
+  function idOf(s) { return s.id || stampOf(s); }
+  function stamps(list) { var o = {}; list.forEach(function (s) { o[idOf(s)] = stampOf(s); }); return o; }
+  function joinDay(mine, theirs, base) {
+    base = base || {};
+    var there = {}, here = {}, out = [];
+    theirs.forEach(function (s) { there[idOf(s)] = s; });
+    mine.forEach(function (s) {
+      var k = idOf(s), t = there[k], was = base[k], now = stampOf(s);
+      here[k] = true;
+      if (!t) { if (was !== now) out.push(s); return; } // unchanged here, deleted there
+      var other = stampOf(t);
+      if (now === was && other !== now) out.push(t);
+      else {
+        out.push(s);
+        if (other !== now && other !== was) out.push(Object.assign({}, t, { id: newId() }));
+      }
+    });
+    theirs.forEach(function (t, i) {
+      var k = idOf(t);
+      if (here[k] || base[k] === stampOf(t)) return; // deleted here
+      var at = out.length;
+      for (var p = i - 1; p >= 0; p--) {
+        var prev = out.map(idOf).indexOf(idOf(theirs[p]));
+        if (prev !== -1) { at = prev + 1; break; }
+      }
+      out.splice(at, 0, t);
+    });
+    return out;
+  }
+  // A backup's day beside the account's: the sentences it lacks, put back in
+  // place; one it has, however changed since, stays as it is.
+  function addMissing(have, file) {
+    var byId = {};
+    have.forEach(function (s) { byId[idOf(s)] = s; });
+    return joinDay(have, file.map(function (s) { return byId[idOf(s)] || s; }), {});
+  }
+  function pending() {
+    if (!user()) return 0;
+    var b = load();
+    return Object.keys(b.days).filter(function (k) { return b.days[k].dirty; }).length;
+  }
+  function tellSync() { if (dataOps && dataOps.syncChanged) dataOps.syncChanged(); }
+  // Another window wrote in the Journal: its days join this one's.
+  window.addEventListener("storage", function (e) {
+    if (!book || e.key !== bookKey || !e.newValue) return;
+    var other = null;
+    try { other = JSON.parse(e.newValue); } catch (err) {}
+    if (!other || !other.days) return;
+    Object.keys(other.days).forEach(function (k) {
+      var o = other.days[k], d = book.days[k];
+      if (!d || !d.dirty) book.days[k] = o;
+      else if (o.dirty && stampOf(o.s) !== stampOf(d.s)) { d.s = joinDay(d.s, o.s, d.base); d.rev = (d.rev || 0) + 1; }
+      // A window that synced the day after joining it knows the account's
+      // newer copy; the next pull brings it here the same way.
+    });
+    if (isShown()) refresh();
+  });
+  // A guest's days from a backup file: only days and sentences it can draw.
+  function cleanGuest(raw) {
+    var out = {};
+    Object.keys((raw && raw.days) || {}).forEach(function (k) {
+      var d = raw.days[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !d || !Array.isArray(d.s)) return;
+      var s = d.s.filter(function (x) { return x && typeof x === "object" && Array.isArray(x.jp); });
+      if (s.length) out[k] = { day: k, s: s, at: typeof d.at === "string" ? d.at : null, server: null, dirty: true, rev: 0 };
+    });
+    return Object.keys(out).length ? { days: out, pulled: null } : null;
   }
   function dayOf(iso) {
     var b = load();
@@ -1125,6 +1210,7 @@ window.RaumeStudy.journal = (function () {
     d.rev = (d.rev || 0) + 1;
     b.days[d.day] = d;
     persist();
+    tellSync();
     schedulePush();
   }
   var pushTimer = null, syncing = null, changed = false;
@@ -1135,7 +1221,7 @@ window.RaumeStudy.journal = (function () {
   }
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
   // Down, then up. A day changed here and not yet saved to the account
-  // (dirty) is never overwritten by an older copy from the server.
+  // (dirty) is joined with the account's copy, never replaced by it.
   function sync() {
     var u = user(), c = client();
     if (!u || !c || !online()) return Promise.resolve(false);
@@ -1144,10 +1230,12 @@ window.RaumeStudy.journal = (function () {
     syncing = pull(c, u, b).then(function () { return push(c, u, b); }).then(function () {
       syncing = null;
       if (bookKey === key) persist();
+      tellSync();
       return changed && bookKey === key;
     }, function (err) {
       syncing = null;
       if (bookKey === key) persist();
+      tellSync();
       console.warn("Journal: couldn't sync", err);
       return false;
     });
@@ -1165,11 +1253,7 @@ window.RaumeStudy.journal = (function () {
         (res.data || []).forEach(function (r) {
           if (!newest || r.updated_at > newest) newest = r.updated_at;
           changed = true;
-          var local = b.days[r.day];
-          var take = !local || !local.dirty
-            // edited here and there: the later edit wins
-            || (local.server !== r.updated_at && r.updated_at > local.at);
-          if (take) b.days[r.day] = { day: r.day, s: (r.body && r.body.s) || [], at: r.updated_at, server: r.updated_at, dirty: false, rev: local ? local.rev : 0 };
+          takeDay(b, r);
         });
         if (res.data && res.data.length === PAGE) return page(from + PAGE);
         b.pulled = newest;
@@ -1177,20 +1261,49 @@ window.RaumeStudy.journal = (function () {
     }
     return page(0);
   }
-  function push(c, u, b) {
-    var dirty = Object.keys(b.days).filter(function (k) { return b.days[k].dirty; });
+  // The account's copy of a day into this device's.
+  function takeDay(b, r) {
+    var local = b.days[r.day], theirs = (r.body && r.body.s) || [];
+    if (local && local.dirty) {
+      if (local.server === r.updated_at) return; // what this edit was made on
+      var joined = joinDay(local.s, theirs, local.base);
+      local.s = joined; local.server = r.updated_at; local.base = stamps(theirs); local.rev = (local.rev || 0) + 1;
+      local.dirty = stampOf(joined) !== stampOf(theirs);
+      return;
+    }
+    b.days[r.day] = { day: r.day, s: theirs, base: stamps(theirs), at: r.updated_at, server: r.updated_at, dirty: false, rev: local ? local.rev : 0 };
+  }
+  // Each day goes up only over the copy it was made on. Where another device
+  // got there first (or a reply was lost and the copy there is mine), the
+  // account's is read, joined, and sent once more.
+  function push(c, u, b, again) {
+    var moved = [], dirty = Object.keys(b.days).filter(function (k) { return b.days[k].dirty; });
     return dirty.reduce(function (p, k) {
       return p.then(function () {
-        var d = b.days[k], rev = d.rev;
-        return c.from("journal_entries").upsert({ user_id: u.id, day: d.day, body: { v: 1, s: d.s } }, { onConflict: "user_id,day" })
-          .select("updated_at").single().then(function (res) {
-            if (res.error) throw res.error;
-            var now = b.days[k];
-            now.server = res.data.updated_at;
-            if (now.rev === rev) { now.dirty = false; now.at = res.data.updated_at; }
-          });
+        var d = b.days[k], rev = d.rev, sentStamps = stamps(d.s), t = c.from("journal_entries"), body = { v: 1, s: d.s };
+        var q = d.server ? t.update({ body: body }).eq("user_id", u.id).eq("day", k).eq("updated_at", d.server)
+          : t.insert({ user_id: u.id, day: k, body: body });
+        return q.select("updated_at").then(function (res) {
+          if (res.error && res.error.code !== "23505") throw res.error;
+          var saved = !res.error && res.data && res.data[0];
+          if (!saved) { moved.push(k); return; }
+          var now = b.days[k];
+          now.server = saved.updated_at;
+          now.base = sentStamps;
+          if (now.rev === rev) { now.dirty = false; now.at = saved.updated_at; }
+        });
       });
-    }, Promise.resolve());
+    }, Promise.resolve()).then(function () {
+      if (!moved.length || again) return;
+      return c.from("journal_entries").select("day,body,updated_at").eq("user_id", u.id).in("day", moved).then(function (res) {
+        if (res.error) throw res.error;
+        var have = {};
+        (res.data || []).forEach(function (r) { have[r.day] = true; takeDay(b, r); });
+        moved.forEach(function (k) { if (!have[k]) b.days[k].server = null; }); // gone from the account: sent anew
+        changed = true;
+        return push(c, u, b, true);
+      });
+    });
   }
 
   // ---------------------------------------------------------------------
@@ -1238,7 +1351,7 @@ window.RaumeStudy.journal = (function () {
   function setDraft(key, text) {
     var all = drafts();
     if (text) all[draftKey(key)] = text; else delete all[draftKey(key)];
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch (e) { /* storage full: the field still has it */ }
+    shared.keep(DRAFT_KEY, JSON.stringify(all));
   }
 
   function slipsOf(s) { return (s.parts || []).filter(function (p) { return p.t === "slip"; }); }
@@ -1859,6 +1972,11 @@ window.RaumeStudy.journal = (function () {
     render: render,
     leave: leave,
     segHtml: segHtml,
+    pending: pending,
+    sync: function () { return sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); },
+    GUEST_KEY: "raume-journal-v1:guest",
+    cleanGuest: cleanGuest,
+    addMissing: addMissing,
     // 漢字(よみ) and {は} drawn as the questions are: a book's phrase.
     markupHtml: function (str, lead) { return jpHtml(tidy(J(str)), false, lead); },
     // Typed Japanese read the Journal's way: raume's words with their
@@ -1869,6 +1987,7 @@ window.RaumeStudy.journal = (function () {
       J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, sentenceFrom: sentenceFrom, refresh: refresh,
       resegment: resegment, editableText: editableText,
       plainOf: plainOf, unread: unread,
+      joinDay: joinDay, stamps: stamps,
       pull: pull, push: push, storeKey: storeKey, reset: function () { book = null; bookKey = null; wordMap = null; }
     }
   };

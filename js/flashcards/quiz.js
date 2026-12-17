@@ -34,9 +34,10 @@ window.RaumeStudy.flashcards.quiz = (function () {
     return cache;
   }
   function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* full or private: kept in memory */ }
+    window.RaumeStudy.shared.keep(KEY, JSON.stringify(cache));
     if (remotePush) { try { remotePush(all()); } catch (e) {} }
   }
+  window.RaumeStudy.shared.onOtherWindow(KEY, function () { cache = null; });
   function all() { return load().slice(); }
   // One answer, saved the moment it's checked: stopping part-way loses
   // nothing. `again`: a missed question's second go in the same round
@@ -56,7 +57,7 @@ window.RaumeStudy.flashcards.quiz = (function () {
     clean(arr).forEach(function (a) { if (!have[a.id]) { cache.push(a); have[a.id] = true; added = true; } });
     if (!added) return;
     cache.sort(byTime);
-    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+    window.RaumeStudy.shared.keep(KEY, JSON.stringify(cache));
   }
   function setRemotePush(fn) { remotePush = fn; }
 

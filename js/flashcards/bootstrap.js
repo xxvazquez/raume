@@ -500,6 +500,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     }
     if (item.kind === "words") return "Your word edits";
     if (item.kind === "prefs") return "Preferences";
+    if (item.kind === "journal") return item.count === 1 ? "A day in the Journal" : item.count + " days in the Journal";
+    if (item.kind === "notes") return item.count === 1 ? "A note" : item.count + " notes";
     return "Table icon/name changes";
   }
 

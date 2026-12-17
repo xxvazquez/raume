@@ -219,8 +219,8 @@ My class notes, written here or added as `.html` files (up to 5 MB each),
   **Replace** and **Delete**.
 - Older lesson notes keep their own layout; **Convert to Written Note** makes
   one editable.
-- Every note is kept on the device too. If I edit one offline and another device
-  changed it meanwhile, mine arrives beside it as an "(offline copy)".
+- Every note is kept on the device too. If another device changed one while I
+  was editing it, both stay: mine arrives beside it as a copy.
 
 <details>
 <summary><b>Writing a note</b></summary>
@@ -634,6 +634,12 @@ Practice works with or without an account. The two modes never mix.
 - **Everything follows the account**: reviews, stats, settings and preferences,
   the newer change winning. Only the theme, the icon badge, recent searches and
   drafts stay on the device.
+- **Two devices at once** never overwrite each other: a review counts once, a
+  note keeps both versions, a Journal day the sentences from both.
+- **A full device says so**: what can't be saved here shows a notice, never a
+  silent loss.
+- **One backup file** holds cards, reviews, notes, Journal, my words, stats and
+  settings.
 - **Nothing is deleted** except my own words, tables and notes. A hidden word
   keeps its schedule and history.
 - **Sync status**: when something can't sync, Practice shows **Sync now** or
@@ -656,6 +662,7 @@ Plain HTML, CSS and classic `<script>` tags, all hanging off one global,
 npm run validate                    # every JS file parses, the vocab data is well-formed
 npm install && npm test             # jsdom smoke test + service-worker test
 node scripts/smoke-test.js games    # one area: reference | flashcards | games
+node scripts/sync-test.js           # sync, two windows, full storage, backups
 node scripts/check-import.js my.tsv # a word list against raume's own rows
 npm run generate:vocab-ids          # give new vocab rows their permanent ids
 ```

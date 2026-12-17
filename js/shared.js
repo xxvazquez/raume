@@ -519,6 +519,44 @@ window.RaumeStudy.shared = (function () {
   // The usual failed-write notice: what failed, and the reason if there is one.
   function failNotice(title, e) { notice(title, (e && e.message) || "Check your connection and try again."); }
 
+  // Everything that matters on this device goes through here: `value` is the
+  // text to store, or null to clear the key. True once it's on the device. A
+  // refused write (storage full, or blocked) is never silent: a capsule says
+  // so and stays until I close it or a later write of that key lands.
+  // `smaller` gives a shorter text worth storing when the whole won't fit.
+  var refused = {};
+  function keep(key, value, smaller) {
+    try {
+      if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value);
+    } catch (e) {
+      if (smaller) return keep(key, smaller());
+      console.warn("raume: couldn't save " + key + " on this device", e);
+      if (!refused[key]) { refused[key] = true; storageToast(); }
+      return false;
+    }
+    if (refused[key]) { delete refused[key]; if (!Object.keys(refused).length) closeStorageToast(); }
+    return true;
+  }
+  function closeStorageToast() { var el = document.querySelector(".storage-toast"); if (el) el.remove(); }
+  function storageToast() {
+    closeStorageToast();
+    var fc = window.RaumeStudy.flashcards, guest = !fc || !fc.store || fc.store.isGuestMode();
+    var el = document.createElement("div");
+    el.className = "undo-toast storage-toast";
+    el.setAttribute("role", "alert");
+    el.innerHTML = '<span class="undo-toast-msg">Not saved on this device: its storage is full or blocked. ' +
+      (guest ? "Save a backup before closing raume." : "Keep raume open until it syncs.") + "</span>" +
+      '<button type="button" class="fc-btn undo-toast-btn">OK</button>';
+    el.querySelector("button").addEventListener("click", closeStorageToast);
+    document.body.appendChild(el);
+  }
+  // raume open in two windows: each keeps its own copy in memory, so when the
+  // other one saves `key`, `fn` drops or merges this one's. Not while this
+  // window holds a change it couldn't save.
+  function onOtherWindow(key, fn) {
+    window.addEventListener("storage", function (e) { if (e.key === key && !refused[key]) fn(e.newValue); });
+  }
+
   // Undo, as in Mail: a small glass capsule near the bottom after an action
   // that's easy to make by mistake -- what happened, and Undo. It stays for
   // six seconds (the clock stops while the pointer or focus is on it), a new
@@ -527,7 +565,7 @@ window.RaumeStudy.shared = (function () {
   // says so in the same capsule instead of vanishing.
   var undoTimer = null;
   function undoToast(o) {
-    var old = document.querySelector(".undo-toast");
+    var old = document.querySelector(".undo-toast:not(.storage-toast)");
     if (old) old.remove();
     clearTimeout(undoTimer);
     var el = document.createElement("div");
@@ -1078,5 +1116,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst };
 })();

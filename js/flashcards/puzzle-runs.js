@@ -82,8 +82,9 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     return cache;
   }
   function persistLocal() {
-    try { window.localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+    window.RaumeStudy.shared.keep(KEY, JSON.stringify(cache));
   }
+  window.RaumeStudy.shared.onOtherWindow(KEY, function () { cache = null; });
   function announce() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function all() { return load().slice(); }
   // The style a run counts under: an arroword is Crossword's Arrows

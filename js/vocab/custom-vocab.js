@@ -133,8 +133,11 @@ window.RaumeStudy.customVocab = (function () {
     catch (e) { return blank(); }
   }
   function persist() {
-    try { window.localStorage.setItem(key(), JSON.stringify(load())); } catch (e) {}
+    window.RaumeStudy.shared.keep(key(), JSON.stringify(load()));
   }
+  [GUEST_KEY, CACHE_KEY].forEach(function (k) {
+    window.RaumeStudy.shared.onOtherWindow(k, function () { if (loadedKey === k) { cache = null; loadedKey = null; refreshApp(); } });
+  });
   function announce() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function onChange(fn) { if (typeof fn === "function") listeners.push(fn); }
 

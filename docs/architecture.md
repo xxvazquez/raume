@@ -569,8 +569,12 @@ read again from the tables.
   `body` jsonb `{ v: 1, s }`, `updated_at` set by the `journal_touch`
   trigger; primary key `(user_id, day)`, owner-only RLS). Sync pulls rows
   newer than `pulled` (paged by day), replacing a day unless it's `dirty`
-  here — then the later of the two edits wins — and upserts each dirty day,
-  taking the server's `updated_at` as its time. Runs when the Journal
+  here. A dirty day is joined with the account's sentence by sentence
+  (`joinDay`): `base` holds a stamp of each sentence as the account last had
+  it, so a change or delete on either side is told from what the other never
+  saw, and a sentence changed on both stays twice. Each dirty day goes up only
+  over the `updated_at` it was made on; refused, the account's copy is read,
+  joined and sent once more. Days still dirty count in the sync chip. Runs when the Journal
   renders, 1.2 s after a change, on `online` and on sign-in.
 
 ### Problem reports
@@ -625,16 +629,18 @@ refused that way again, up to four times — every query, Notes included.
 ### Backup & restore
 
 `js/flashcards/backup.js` (`RaumeStudy.flashcards.backup`) writes one file
-format, `{format: "raume-backup", version: 2, exportedAt, data | account}`, in
+format, `{format: "raume-backup", version: 3, exportedAt, data | account}`, in
 both modes (`mode()`: `"device"` for a guest, `"account"` signed in). Version 2
-added `account`; a guest file's shape is unchanged from version 1, and files
-from a newer `version` are refused.
+added `account`, version 3 the Journal (both) and problem reports (account).
+Older files still restore, leaving what they don't mention untouched; files
+from a newer `version` are refused. A guest's problem reports (IndexedDB) and
+unsent Journal drafts aren't in the file.
 
 **Guest (`data`).** `buildBackup()` snapshots the guest
 flashcard cache (`raume-flashcards-guest-v1`), the guest Kana cache
 (`raume-kana-v1`), table customisations (`raume-table-custom`), the guest
 custom vocabulary (`raume-custom-vocab-guest-v1`), Known kanji
-(`raume-kanji-known`), word edits, finished puzzle games (`raume-puzzle-runs`) and
+(`raume-kanji-known`), word edits, finished puzzle games (`raume-puzzle-runs`), the Journal and
 the preferences an account syncs (`dataOps.SYNCED_PREFS`, hidden words among them,
 each kept as its own stored text). A backup
 made before those last ones existed doesn't mention them, and restoring it leaves
@@ -655,9 +661,13 @@ the backup along.
 clear on sign-out; Supabase's free plan keeps no backups), so
 `buildAccountBackup()` reads every row the account owns with the anon key —
 `flashcards`, `review_logs`, `kana_cards`, `kana_review_logs`, the
-`flashcard_settings` row, `custom_tables`, `custom_rows` and `notes` (html
+`flashcard_settings` row, `custom_tables`, `custom_rows`, `stat_records`,
+`bug_reports` and `notes` (html
 four notes at a time; they can be 5 MB each) — through `fetchAllRows`, with
-`user_id` stripped. `restoreAccount()` **merges**: custom tables and words
+`user_id` stripped; `journal_entries`, which has no id, is paged by day.
+`scripts/sync-test.js` fails when `schema.sql` has a table the file lacks.
+What's queued on the device is sent first (`syncNow`), and Settings says if
+some couldn't go. `restoreAccount()` **merges**: custom tables and words
 are added by id (`upsert … ignoreDuplicates`); cards are matched on their
 natural key (`vocab_id` / `kana_id` + `direction`), missing ones inserted,
 and one the account has moved forward only when the file has more `reps`
@@ -665,10 +675,11 @@ and one the account has moved forward only when the file has more `reps`
 account's card ids and added once (`client_review_id`); a missing settings
 row comes back whole, otherwise every setting stays and each list or map
 gains what the file adds (`mergedSettings`: word
-edits newest-wins, the higher longest streak); stat rows -- and an older
+edits newest-wins, preferences newer key by key, the higher longest streak;
+an account with no cards yet takes the file's study settings too); stat rows -- and an older
 file's stat blobs, which never go back into settings -- are added or replace an older value by the sync's own
 rules (`mergeStats`); a note is added if missing and replaced
-only by a newer `updated_at`. Nothing is ever deleted, so a restore that
+only by a newer `updated_at`; a Journal day gains the sentences it lacks. Nothing is ever deleted, so a restore that
 fails part way is finished by running it again. Settings then reloads.
 
 `raume-last-backup` (browser-local) is when this device last saved a
@@ -750,6 +761,35 @@ failed to reach Supabase, each tagged with its account's `userId`) and
 customisations is stale). Plus the parked caches above. `sw-register.js` asks
 for persistent storage (`navigator.storage.persist()`) so the browser doesn't
 clear any of it under storage pressure.
+
+**How much fits.** `localStorage` has its own limit, apart from the origin's
+quota that `navigator.storage.estimate()` reports (tens of GB, for IndexedDB
+and the service worker's cache), and nothing reports it. Measured on iPadOS
+27.2 in the simulator: 5 MB an origin, a value of Latin text costing 1 byte a
+character and one holding any Japanese 2. A card is ~310 characters, so a deck
+of 3,400 takes 1.1 MB and every card type on every word ~4.5 MB. Notes and
+pictures are in IndexedDB, so they never compete for it.
+
+**A write that's refused** is never silent. What matters goes through
+`shared.keep(key, value)`: it returns false and shows `.storage-toast` until a
+later write of that key lands. Signed in, a word cache that won't fit is saved
+without its never-studied cards (the account gives them back), so queued
+reviews still reach the disk. A note refused by both the account and IndexedDB
+keeps its editor open.
+
+**Two windows.** Each keeps its caches in memory and saves them whole. Every
+save of a word or Kana cache writes a stamp beside it (`<key>-rev`); a save or
+a `storage` event that finds another window's stamp first takes that copy in
+(`store.js` `joinCaches`): queued reviews by `clientReviewId`, each card from
+the side further on, a setting or day count from the side that changed. Both
+windows may then send one review, which is safe (see the outbox). Smaller
+stores re-read themselves (`shared.onOtherWindow`).
+
+**Who wins.** Reviews: all of them, each once. Preferences, word edits and
+Known: the newer, key by key. Notes: both, the account's as it is and mine as a
+copy (`notes.js` `updateNote` names the version an edit was made on; the times
+it sent are kept, so a save whose reply was lost isn't taken for another
+device's). Journal: both, sentence by sentence.
 
 **The N5 journey.** `getCache().journey` is `{ mastered: { vocabId: day },
 awards: { awardId: day } }` — every word ever mastered (every studyable card's
@@ -1175,6 +1215,7 @@ Installable and offline-capable once visited.
 npm run validate            # check every JS file parses + the vocab data is well-formed (no deps)
 npm install && npm test     # render the page in jsdom and exercise it; runs the SW test too
 node scripts/smoke-test.js games   # just one area: reference | flashcards | games
+node scripts/sync-test.js          # sync, two windows, full storage, backups, on an in-memory account
 npm run generate:vocab-ids  # assign ids to any new vocab rows
 node scripts/check-import.js words.tsv   # an import file vs raume's own rows: missing, spelt, translated or romanised another way
 npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)

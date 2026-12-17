@@ -6,7 +6,8 @@
 // data (or switching browsers) loses it. A guest file's `data` holds that
 // on-device data: the flashcard cache (cards, review history, settings), the
 // Kana trainer cache, table names/icons/order, the reader's own
-// custom words, the kanji they marked Known, their finished games and
+// custom words, the kanji they marked Known, their finished games, the
+// Journal and
 // the preferences an account would sync (hidden words, Answers, filters).
 // Restoring it REPLACES the on-device data with the file's contents.
 //
@@ -15,10 +16,11 @@
 // file's `account` holds every row the account owns, read with the same
 // anon-key queries the app makes: cards with their FSRS state, every review,
 // Kana cards and reviews, the settings row (table customisations, word edits,
-// Known kanji, games...), custom tables and words, and
-// every note. Restoring MERGES into the account: it adds what is missing,
-// moves a card forward only when the file has more reviews than the account,
-// replaces a note only with a newer one, and never deletes anything.
+// preferences...), custom tables and words, stats, every note, every Journal
+// day and every problem report. Restoring MERGES into the account: it adds
+// what is missing, moves a card forward only when the file has more reviews
+// than the account, replaces a note only with a newer one, joins a Journal
+// day sentence by sentence, and never deletes anything.
 //
 // Built-in vocabulary is never copied in -- cards reference it by vocab_id, so
 // a backup stays valid as the reference data grows. The caller reloads after
@@ -30,8 +32,10 @@ window.RaumeStudy.flashcards.backup = (function () {
 
   var store = window.RaumeStudy.flashcards.store;
   var FORMAT = "raume-backup";
-  // 2 added `account` (signed-in backups); a guest file's shape is unchanged.
-  var VERSION = 2;
+  // 2 added `account` (signed-in backups). 3 added the Journal (both) and the
+  // problem reports: an app that doesn't know them refuses the file rather
+  // than restoring it without them.
+  var VERSION = 3;
   var LAST_KEY = "raume-last-backup";
 
   function clone(v) { return v == null ? null : JSON.parse(JSON.stringify(v)); }
@@ -95,6 +99,10 @@ window.RaumeStudy.flashcards.backup = (function () {
     var all = qz ? qz.all() : [];
     return all.length ? all : null;
   }
+  function journal() { return window.RaumeStudy.journal; }
+  function guestJournal() {
+    try { return journal().cleanGuest(JSON.parse(window.localStorage.getItem(journal().GUEST_KEY))); } catch (e) { return null; }
+  }
   // The preferences an account syncs (dataOps SYNCED_PREFS), each key's
   // raw stored text or null: hidden words above all -- without them a
   // restore puts every hidden word back into study.
@@ -135,6 +143,7 @@ window.RaumeStudy.flashcards.backup = (function () {
         wordEdits: wordEdits(),
         puzzleRuns: puzzleRuns(),
         quizAnswers: quizAnswers(),
+        journal: guestJournal(),
         prefs: prefsSnapshot()
       }
     };
@@ -213,9 +222,21 @@ window.RaumeStudy.flashcards.backup = (function () {
   }
   // A project that hasn't re-run schema.sql has no stat_records yet: its
   // stats are still in the settings row, which the file holds anyway.
-  async function readStatRecords(client, uid) {
-    try { return await readAll(client, uid, "stat_records"); }
+  // The same for the other tables added since.
+  async function readLater(client, uid, table) {
+    try { return await readAll(client, uid, table); }
     catch (e) { if (dataOps().stats.missingTable(e)) return []; throw e; }
+  }
+  // A Journal day has no id: its date is its key, so the pages go by that.
+  var DAY_PAGE = 500;
+  async function readJournal(client, uid) {
+    var out = [];
+    for (var from = 0; ; from += DAY_PAGE) {
+      var res = await client.from("journal_entries").select("day,body,updated_at").eq("user_id", uid).order("day").range(from, from + DAY_PAGE - 1);
+      if (res.error) { if (dataOps().stats.missingTable(res.error)) return []; throw res.error; }
+      out = out.concat(res.data || []);
+      if (!res.data || res.data.length < DAY_PAGE) return out;
+    }
   }
   // Notes can be up to 5 MB each, so their html comes a few at a time.
   var NOTE_BATCH = 4;
@@ -248,13 +269,16 @@ window.RaumeStudy.flashcards.backup = (function () {
         settings: settings.data ? strip([settings.data])[0] : null,
         customTables: await readAll(client, uid, "custom_tables"),
         customRows: await readAll(client, uid, "custom_rows"),
-        statRecords: await readStatRecords(client, uid),
-        notes: await readNotes(client, uid)
+        statRecords: await readLater(client, uid, "stat_records"),
+        notes: await readNotes(client, uid),
+        journal: await readJournal(client, uid),
+        bugReports: await readLater(client, uid, "bug_reports")
       }
     };
   }
-  // The file's text, ready for saveText().
-  async function prepareAccountBackup() { return JSON.stringify(await buildAccountBackup()); }
+  // The file's text, ready for saveText(). The account is what's read, so
+  // whatever this device still has queued goes up first.
+  async function prepareAccountBackup() { await dataOps().syncNow(); return JSON.stringify(await buildAccountBackup()); }
 
   // Parse + validate a backup file's text. Every section goes back through the
   // same validator the live app uses to load that data, so a hand-edited or
@@ -298,7 +322,9 @@ window.RaumeStudy.flashcards.backup = (function () {
     var answers = !("quizAnswers" in d) ? undefined : qz ? qz.sanitize(d.quizAnswers) : null;
     if (answers && !answers.length) answers = null;
     var prefs = !("prefs" in d) ? undefined : sanitizePrefs(d.prefs);
-    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs, quizAnswers: answers, prefs: prefs };
+    if (d.journal != null && !isPlainObject(d.journal.days)) return { ok: false, error: "The Journal section of that backup is damaged." };
+    var days = !("journal" in d) ? undefined : journal() ? journal().cleanGuest(d.journal) : null;
+    var backup = { flashcards: flashcards, kana: kana, tableCustom: tableCustom, customVocab: customVocab, knownKanji: known, wordEdits: edits, puzzleRuns: runs, quizAnswers: answers, journal: days, prefs: prefs };
     return { ok: true, kind: "device", backup: backup, summary: summarize(backup, raw.exportedAt) };
   }
 
@@ -309,7 +335,7 @@ window.RaumeStudy.flashcards.backup = (function () {
     flashcards: ["vocab_id", "direction"], reviewLogs: ["card_id", "client_review_id"],
     kanaCards: ["kana_id", "direction"], kanaReviewLogs: ["card_id", "client_review_id"],
     customTables: ["id", "title"], customRows: ["id", "target_table"], notes: ["id", "title", "html"],
-    statRecords: ["kind", "key"]
+    statRecords: ["kind", "key"], journal: ["day"], bugReports: ["id", "body"]
   };
   function parseAccount(raw) {
     var a = raw.account, out = {};
@@ -317,11 +343,16 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (damaged.length || ("settings" in a && a.settings !== null && !isPlainObject(a.settings))) {
       return { ok: false, error: "That backup is damaged." };
     }
+    var skipped = 0;
     Object.keys(ACCOUNT_LISTS).forEach(function (k) {
       out[k] = strip((a[k] || []).filter(function (r) {
         return isPlainObject(r) && ACCOUNT_LISTS[k].every(function (f) { return typeof r[f] === "string" && r[f] !== ""; });
       }));
+      skipped += (a[k] || []).length - out[k].length;
     });
+    var days = out.journal.filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.day) && isPlainObject(r.body) && Array.isArray(r.body.s); });
+    skipped += out.journal.length - days.length;
+    out.journal = days;
     out.settings = isPlainObject(a.settings) ? strip([a.settings])[0] : null;
     var words = {};
     out.flashcards.forEach(function (c) { words[c.vocab_id] = true; });
@@ -330,7 +361,8 @@ window.RaumeStudy.flashcards.backup = (function () {
       summary: {
         exportedAt: typeof raw.exportedAt === "string" ? raw.exportedAt : null,
         words: Object.keys(words).length, cards: out.flashcards.length, reviews: out.reviewLogs.length,
-        kanaCards: out.kanaCards.length, customWords: out.customRows.length, notes: out.notes.length
+        kanaCards: out.kanaCards.length, customWords: out.customRows.length, notes: out.notes.length,
+        journalDays: out.journal.length, reports: out.bugReports.length, skipped: skipped
       }
     };
   }
@@ -349,7 +381,8 @@ window.RaumeStudy.flashcards.backup = (function () {
       knownKanji: b.knownKanji ? Object.keys(b.knownKanji).filter(function (id) { return b.knownKanji[id].k; }).length : 0,
       editedWords: b.wordEdits ? Object.keys(b.wordEdits).filter(function (id) { return !b.wordEdits[id].x; }).length : 0,
       puzzleGames: b.puzzleRuns ? b.puzzleRuns.filter(function (r) { return !r.reset && r.mode !== "quiz"; }).length : 0,
-      quizAnswers: b.quizAnswers ? b.quizAnswers.length : 0
+      quizAnswers: b.quizAnswers ? b.quizAnswers.length : 0,
+      journalDays: b.journal ? Object.keys(b.journal.days).length : 0
     };
   }
 
@@ -369,6 +402,9 @@ window.RaumeStudy.flashcards.backup = (function () {
     if (b.wordEdits !== undefined && window.RaumeStudy.wordEdits) plan.push([window.RaumeStudy.wordEdits.STORAGE_KEY, b.wordEdits]);
     if (b.puzzleRuns !== undefined && window.RaumeStudy.flashcards.puzzleRuns) plan.push([window.RaumeStudy.flashcards.puzzleRuns.STORAGE_KEY, b.puzzleRuns]);
     if (b.quizAnswers !== undefined && window.RaumeStudy.flashcards.quiz) plan.push([window.RaumeStudy.flashcards.quiz.STORAGE_KEY, b.quizAnswers]);
+    if (b.journal !== undefined && journal()) plan.push([journal().GUEST_KEY, b.journal]);
+    // Another window must see these as a save it didn't make (store.js).
+    plan.push([store.GUEST_CACHE_KEY + store.STAMP, store.uuid(), true], [store.KANA_GUEST_KEY + store.STAMP, store.uuid(), true]);
     // Preferences are stored as their own text, not JSON-encoded again.
     if (b.prefs !== undefined) prefKeys().forEach(function (k) { plan.push([k, b.prefs ? b.prefs[k] : null, true]); });
     var before = [];
@@ -412,7 +448,8 @@ window.RaumeStudy.flashcards.backup = (function () {
     }));
     function key(r) { return r[keyCol] + "|" + r.direction; }
     var byKey = {}, idMap = {}, missing = [], behind = [], added = 0, moved = 0;
-    have.forEach(function (r) { byKey[key(r)] = r; });
+    // A review whose card the file lacks still finds it by its id here.
+    have.forEach(function (r) { byKey[key(r)] = r; idMap[r.id] = r.id; });
     cards.forEach(function (c) {
       var s = byKey[key(c)];
       // Pause is retired: a word paused in an older file comes back into
@@ -445,7 +482,7 @@ window.RaumeStudy.flashcards.backup = (function () {
       var put = ok(await client.from(logTable).upsert(logRows.slice(k, k + CHUNK), { onConflict: "user_id,client_review_id", ignoreDuplicates: true }).select("id"));
       reviews += put.length;
     }
-    return { cards: added, movedOn: moved, reviews: reviews };
+    return { had: have.length, cards: added, movedOn: moved, reviews: reviews };
   }
   async function mergeById(client, uid, table, rows) {
     var added = 0;
@@ -469,10 +506,32 @@ window.RaumeStudy.flashcards.backup = (function () {
         ok(res); added++;
       } else if (Date.parse(n.updated_at) > Date.parse(s.updated_at)) {
         var fields = pick(n, ["title", "note_date", "html", "size", "source", "updated_at"]);
-        ok(await client.from("notes").update(fields).eq("id", s.id).eq("user_id", uid)); updated++;
+        // Only over the version just read: an edit made meanwhile stays.
+        updated += ok(await client.from("notes").update(fields).eq("id", s.id).eq("user_id", uid).eq("updated_at", s.updated_at).select("id")).length;
       }
     }
     return { added: added, updated: updated };
+  }
+  // The Journal: a day the account lost comes back whole; a day it has gains
+  // only the sentences it lacks (joinDay with no base: nothing is dropped).
+  async function mergeJournal(client, uid, days) {
+    if (!days.length || !journal()) return 0;
+    var have = {}, put = 0;
+    (await readJournal(client, uid)).forEach(function (r) { have[r.day] = r; });
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i], s = have[d.day], res;
+      if (!s) res = await client.from("journal_entries").insert({ user_id: uid, day: d.day, body: d.body }).select("day");
+      else {
+        var mine = (s.body && s.body.s) || [], joined = journal().addMissing(mine, d.body.s);
+        if (joined.length === mine.length) continue;
+        res = await client.from("journal_entries").update({ body: Object.assign({}, s.body, { s: joined }) })
+          .eq("user_id", uid).eq("day", d.day).eq("updated_at", s.updated_at).select("day");
+      }
+      var wrote = ok(res).length;
+      if (!wrote) throw new Error("the Journal changed while restoring");
+      put += wrote;
+    }
+    return put;
   }
   // The settings row: a missing row comes back whole; otherwise every
   // setting the account has stays, and each list or map gains what the file
@@ -482,8 +541,13 @@ window.RaumeStudy.flashcards.backup = (function () {
     Object.keys(b).forEach(function (id) { if (!out[id] || (b[id] && b[id].t > out[id].t)) out[id] = b[id]; });
     return out;
   }
-  function mergedSettings(server, file) {
+  // `fresh`: an account with no cards yet, whose row is only what signing in
+  // made, takes the file's study settings too.
+  function mergedSettings(server, file, fresh) {
     var patch = {};
+    if (fresh) Object.keys(file).forEach(function (col) {
+      if (col in server && col !== "updated_at" && col !== "created_at" && !isPlainObject(file[col])) set(col, file[col]);
+    });
     function set(col, v) { if (JSON.stringify(v) !== JSON.stringify(server[col])) patch[col] = v; }
     var we = window.RaumeStudy.wordEdits;
     if (isPlainObject(file.word_edits) && we) set("word_edits", newerById(we.sanitize(server.word_edits), we.sanitize(file.word_edits)));
@@ -491,10 +555,12 @@ window.RaumeStudy.flashcards.backup = (function () {
     ["kana_prefs", "kana_fsrs"].forEach(function (col) {
       if (isPlainObject(file[col]) && Object.keys(file[col]).length && !Object.keys(server[col] || {}).length) set(col, file[col]);
     });
+    var prefs = isPlainObject(file.prefs) ? dataOps().mergePrefColumns(server.prefs, file.prefs) : null;
+    if (prefs) patch.prefs = prefs;
     if ((file.longest_streak || 0) > (server.longest_streak || 0)) patch.longest_streak = file.longest_streak;
     return patch;
   }
-  async function mergeSettingsRow(client, uid, file) {
+  async function mergeSettingsRow(client, uid, file, fresh) {
     if (!file) return false;
     var server = ok(await client.from("flashcard_settings").select("*").eq("user_id", uid).maybeSingle());
     if (!server) {
@@ -505,7 +571,7 @@ window.RaumeStudy.flashcards.backup = (function () {
       ok(await client.from("flashcard_settings").insert(row));
       return true;
     }
-    var patch = mergedSettings(server, file);
+    var patch = mergedSettings(server, file, fresh);
     if (!Object.keys(patch).length) return false;
     ok(await client.from("flashcard_settings").update(patch).eq("user_id", uid));
     return true;
@@ -540,10 +606,12 @@ window.RaumeStudy.flashcards.backup = (function () {
     var customWords = await mergeById(client, uid, "custom_rows", a.customRows);
     var words = await mergeCards(client, uid, "flashcards", "review_logs", "vocab_id", a.flashcards, a.reviewLogs);
     var kana = await mergeCards(client, uid, "kana_cards", "kana_review_logs", "kana_id", a.kanaCards, a.kanaReviewLogs);
-    var settings = await mergeSettingsRow(client, uid, a.settings);
+    var settings = await mergeSettingsRow(client, uid, a.settings, !words.had);
     var stats = await mergeStats(client, uid, a);
     var notes = await mergeNotes(client, uid, a.notes);
-    return { customTables: customTables, customWords: customWords, words: words, kana: kana, settings: settings, stats: stats, notes: notes };
+    var days = await mergeJournal(client, uid, a.journal);
+    var reports = a.bugReports.length ? await mergeById(client, uid, "bug_reports", a.bugReports) : 0;
+    return { customTables: customTables, customWords: customWords, words: words, kana: kana, settings: settings, stats: stats, notes: notes, journal: days, reports: reports };
   }
 
   return {

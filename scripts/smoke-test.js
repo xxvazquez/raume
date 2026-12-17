@@ -4227,14 +4227,14 @@ async function main() {
     })());
     window.localStorage.removeItem("raume-journal-drafts");
 
-    // Sync: newer wins, offline edits are never lost, the server stamps the time.
+    // Sync: what comes down. What goes up, and two devices at once, are
+    // scripts/sync-test.js's.
     const fake = rows => {
-      const db = { rows: rows.slice(), up: [] };
+      const db = { rows: rows.slice() };
       const q = { eq() { return q; }, gt(_, v) { q._gt = v; return q; }, order() { return q; },
         range() { const out = db.rows.filter(r => !q._gt || r.updated_at > q._gt); q._gt = null; return Promise.resolve({ data: out, error: null }); } };
       return { db, from() { return {
-        select() { return q; },
-        upsert(rec) { db.up.push(rec); const at = "2026-12-03T12:00:00.000Z"; return { select() { return { single() { return Promise.resolve({ data: { updated_at: at }, error: null }); } }; } }; }
+        select() { return q; }
       }; } };
     };
     const u = { id: "u1" };
@@ -4251,10 +4251,14 @@ async function main() {
     await J.pull(c, u, book);
     check("down: a day newer on the server replaces an unchanged one; a day changed here (and not up yet) keeps my version", book.days["2026-12-02"].s[0].jp[0].text === "from my phone"
       && book.days["2026-12-01"].s[0].jp[0].text === "local" && book.pulled === "2026-12-02T20:00:00Z");
-    check("...and when both changed, the later edit wins", book.days["2026-11-30"].s[0].jp[0].text === "server, newer" && book.days["2026-11-30"].dirty === false);
-    await J.push(c, u, book);
-    check("up: only days changed here are sent, and the server's clock becomes their time", c.db.up.length === 1 && c.db.up[0].day === "2026-12-01"
-      && book.days["2026-12-01"].dirty === false && book.days["2026-12-01"].at === "2026-12-03T12:00:00.000Z" && book.days["2026-12-01"].server === "2026-12-03T12:00:00.000Z");
+    check("...and when both changed the same sentence, both stay", book.days["2026-11-30"].s.map(s => s.jp[0].text).join("|") === "offline|server, newer" && book.days["2026-11-30"].dirty === true);
+    const S = (id, t) => ({ id, jp: [{ text: t }] }), texts = l => l.map(s => s.jp[0].text).join("|");
+    const baseDay = J.stamps([S("1", "a"), S("2", "b"), S("3", "c")]);
+    check("a day written on two devices joins sentence by sentence: mine and theirs added, each side's change and delete kept",
+      texts(J.joinDay([S("1", "a"), S("2", "b here"), S("3", "c"), S("4", "mine")], [S("1", "a there"), S("2", "b"), S("5", "theirs")], baseDay)) === "a there|b here|theirs|mine"
+      && texts(J.joinDay([S("1", "a"), S("3", "c")], [S("1", "a"), S("2", "b"), S("3", "c")], baseDay)) === "a|c");
+    check("the account's own order of an object's keys isn't a change",
+      J.stamps([{ id: "1", jp: [{ text: "a", p: "b" }] }])["1"] === J.stamps([{ jp: [{ p: "b", text: "a" }], id: "1" }])["1"]);
 
     window.localStorage.removeItem(J.storeKey());
     J.reset();
@@ -4581,7 +4585,7 @@ async function main() {
   check("backup is offered in guest mode", !!backupApi && backupApi.available() === true);
   const liveCardCount = Object.keys(window.RaumeStudy.flashcards.store.getCache().cards).length;
   const builtBackup = backupApi.buildBackup();
-  check("a backup carries its format + version and the guest flashcards, with no account or sync queue", builtBackup.format === "raume-backup" && builtBackup.version === 2
+  check("a backup carries its format + version and the guest flashcards, with no account or sync queue", builtBackup.format === "raume-backup" && builtBackup.version === 3
     && Object.keys(builtBackup.data.flashcards.cards).length === liveCardCount && builtBackup.data.flashcards.userId === null && builtBackup.data.flashcards.logsOutbox.length === 0);
   check("it names the file by date", /^raume-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupApi.fileName()));
   await (async () => {
@@ -4766,7 +4770,7 @@ async function main() {
       const json = await backupApi.prepareAccountBackup();
       const file = JSON.parse(json);
       check("an account backup holds every row the account owns -- cards, every review, Kana, settings, custom words, every note -- and no one else's",
-        file.format === "raume-backup" && file.version === 2 && !file.data && file.account.flashcards.length === 3 && file.account.reviewLogs.length === 4
+        file.format === "raume-backup" && file.version === 3 && !file.data && file.account.flashcards.length === 3 && file.account.reviewLogs.length === 4
         && file.account.kanaCards.length === 1 && file.account.kanaReviewLogs.length === 1 && file.account.settings.fsrs_request_retention === 0.85
         && file.account.customTables.length === 1 && file.account.customRows.length === 1 && file.account.notes.length === 2
         && file.account.notes.every(n => n.html) && file.account.statRecords.length === 3 && !json.includes('"user_id"'));

@@ -298,6 +298,105 @@ window.RaumeStudy.flashcards.store = (function () {
   // empty cache from scratch every time the active key changes, even though
   // nothing was actually lost, just never persisted anywhere to read back.
   var inMemoryCaches = {};
+  // ---------------------------------------------------------------------
+  // raume open in two windows. Each holds its whole cache in memory and
+  // saves it whole, so the second to save used to throw away the first
+  // one's queued reviews. Every save now leaves a stamp beside the cache; a
+  // save that finds a stamp it didn't write takes in what the other window
+  // did first. Reviews are joined by id -- sending one twice is safe (the
+  // account keeps a review once, and a card moves only from the reps the
+  // review started at), losing one isn't. A setting or a day's count takes
+  // whichever side changed since this window last saved.
+  // ---------------------------------------------------------------------
+  var STAMP = "-rev", lastStamp = {}, atLastSave = {}, sent = {};
+  function readStamp(key) { try { return localStorage.getItem(key + STAMP); } catch (e) { return null; } }
+  function sides(c) {
+    return JSON.parse(JSON.stringify({ settings: c.settings || null, reviewDays: c.reviewDays || null, day: c.day || null,
+      groups: c.groups || null, dirs: c.dirs || null, fsrs: c.fsrs || null }));
+  }
+  function settled(key, c) { lastStamp[key] = readStamp(key); atLastSave[key] = sides(c); }
+  // On this device and out of the queue: never taken back in from a window
+  // that still has it.
+  function dropQueued(c, entry) {
+    sent[entry.clientReviewId] = true;
+    c.logsOutbox = c.logsOutbox.filter(function (e) { return e.clientReviewId !== entry.clientReviewId; });
+  }
+  function isAhead(a, b) {
+    if ((a.reps || 0) !== (b.reps || 0)) return (a.reps || 0) > (b.reps || 0);
+    return (Date.parse(a.last_review) || 0) > (Date.parse(b.last_review) || 0);
+  }
+  function changedHere(a, base) { return JSON.stringify(a) !== JSON.stringify(base); }
+  function joinMap(mine, theirs, base) {
+    if (!mine || !theirs) return mine || theirs;
+    Object.keys(theirs).forEach(function (k) { if (!changedHere(mine[k], base && base[k])) mine[k] = theirs[k]; });
+    return mine;
+  }
+  function added(a, b, base) { return Math.max(a || 0, b || 0, (a || 0) + (b || 0) - (base || 0)); }
+  function joinIds(a, b) { return (a || []).concat((b || []).filter(function (x) { return (a || []).indexOf(x) === -1; })); }
+  function joinDay(a, b, base) {
+    if (!a || !b) return a || b;
+    if (a.date !== b.date) return a.date > b.date ? a : b;
+    var d = Object.assign({}, a, { count: added(a.count, b.count, base && base.date === a.date ? base.count : 0) });
+    if (a.fresh || b.fresh) { d.fresh = joinIds(a.fresh, b.fresh); d.reviewed = joinIds(a.reviewed, b.reviewed); }
+    return d;
+  }
+  // `c` is changed in place: a session and a sync under way hold on to it.
+  function joinCaches(c, other, base) {
+    base = base || {};
+    Object.keys(other.cards).forEach(function (id) {
+      if (!c.cards[id]) c.cards[id] = other.cards[id];
+      else if (isAhead(other.cards[id], c.cards[id])) Object.assign(c.cards[id], other.cards[id]);
+    });
+    c.logsOutbox = mergeOutboxes(c.logsOutbox, other.logsOutbox)
+      .filter(function (e) { return !sent[e.clientReviewId]; })
+      .map(function (e, i) { return { e: e, i: i, t: Date.parse(e.logFields && e.logFields.review) || 0 }; })
+      .sort(function (a, b) { return a.t - b.t || a.i - b.i; })
+      .map(function (x) { return x.e; });
+    c.day = joinDay(c.day, other.day, base.day);
+    if (other.settings) { // the word cards
+      var dirs = joinMap(c.settings.enabled_directions, other.settings.enabled_directions, base.settings && base.settings.enabled_directions);
+      joinMap(c.settings, other.settings, base.settings);
+      c.settings.enabled_directions = dirs;
+      c.pendingSettings = Object.assign({}, other.pendingSettings, c.pendingSettings);
+      c.journey = mergeJourney(c.journey, other.journey);
+      var have = {};
+      function logKey(r) { return r.ts + "|" + (r.cardId || r.vocabId || r.date); }
+      c.reviewLogs.forEach(function (r) { have[logKey(r)] = true; });
+      c.reviewLogs = c.reviewLogs.concat(other.reviewLogs.filter(function (r) { return r.ts && !have[logKey(r)]; }))
+        .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }).slice(-1000);
+      Object.keys(other.reviewDays).forEach(function (d) {
+        var a = c.reviewDays[d], b = other.reviewDays[d], was = (base.reviewDays && base.reviewDays[d]) || [];
+        c.reviewDays[d] = a ? b.map(function (n, i) { return added(a[i], n, was[i]); }) : b;
+      });
+    } else { // the Kana trainer
+      ["groups", "dirs", "fsrs"].forEach(function (k) { if (!changedHere(c[k], base[k])) c[k] = other[k]; });
+      c.times = Object.assign({}, other.times, c.times);
+    }
+  }
+  function takeOtherWindow(key, c, validate) {
+    var stamp = readStamp(key);
+    if (!c || stamp === null || stamp === lastStamp[key]) return false;
+    var other = null;
+    try { other = validate(JSON.parse(localStorage.getItem(key))); } catch (e) {}
+    lastStamp[key] = stamp;
+    if (!other || (other.userId || null) !== (c.userId || null)) return false;
+    joinCaches(c, other, atLastSave[key]);
+    return true;
+  }
+  // Signed in, a card never studied can always be read from the account
+  // again; a queued review can't. So when the device has no room for the
+  // whole cache, it keeps everything but those.
+  function studiedOnly(c) {
+    var cards = {};
+    Object.keys(c.cards).forEach(function (id) { if (c.cards[id].reps) cards[id] = c.cards[id]; });
+    return Object.assign({}, c, { cards: cards });
+  }
+  function saveWhole(key, c, canTrim) {
+    var keep = window.RaumeStudy.shared.keep;
+    if (!keep(key, JSON.stringify(c), canTrim ? function () { return JSON.stringify(studiedOnly(c)); } : null)) return;
+    keep(key + STAMP, uuid());
+    settled(key, c);
+  }
   function loadCache() {
     var key = cacheKey();
     try {
@@ -309,6 +408,7 @@ window.RaumeStudy.flashcards.store = (function () {
       cache = inMemoryCaches[key] || emptyCache();
     }
     cacheLoadedKey = key;
+    settled(key, cache);
     return cache;
   }
   // Told after every save of either deck (a rating, a sync, an add or
@@ -347,7 +447,8 @@ window.RaumeStudy.flashcards.store = (function () {
     if (!cache) return; // just reset for a new account -- nothing loaded to save
     var key = cacheKey();
     inMemoryCaches[key] = cache;
-    try { localStorage.setItem(key, JSON.stringify(cache)); } catch (e) {}
+    takeOtherWindow(key, cache, validateCache);
+    saveWhole(key, cache, !isGuestMode());
     announceSave();
   }
   function getCache() {
@@ -409,9 +510,7 @@ window.RaumeStudy.flashcards.store = (function () {
   }
   function writeJson(key, value) {
     if (value) inMemoryJson[key] = JSON.stringify(value); else delete inMemoryJson[key];
-    try {
-      if (value) localStorage.setItem(key, JSON.stringify(value)); else localStorage.removeItem(key);
-    } catch (e) {}
+    window.RaumeStudy.shared.keep(key, value ? JSON.stringify(value) : null);
   }
   function hasUnsynced(c) {
     return !!(c && ((c.logsOutbox && c.logsOutbox.length) || (c.pendingSettings && Object.keys(c.pendingSettings).length)));
@@ -517,15 +616,23 @@ window.RaumeStudy.flashcards.store = (function () {
       kanaCache = inMemoryKanaCaches[key] || emptyKanaCache();
     }
     kanaCacheLoadedKey = key;
+    settled(key, kanaCache);
     return kanaCache;
   }
   function saveKanaCache() {
     if (!kanaCache) return;
     var key = kanaCacheKey();
     inMemoryKanaCaches[key] = kanaCache;
-    try { localStorage.setItem(key, JSON.stringify(kanaCache)); } catch (e) {}
+    takeOtherWindow(key, kanaCache, validateKanaCache);
+    saveWhole(key, kanaCache, false);
     announceSave();
   }
+  // The other window saved: take its reviews in now rather than at this
+  // one's next save, so the counts on screen next are right.
+  window.addEventListener("storage", function (e) {
+    if (cache && e.key === cacheLoadedKey + STAMP && takeOtherWindow(cacheLoadedKey, cache, validateCache)) announceSave();
+    if (kanaCache && e.key === kanaCacheLoadedKey + STAMP && takeOtherWindow(kanaCacheLoadedKey, kanaCache, validateKanaCache)) announceSave();
+  });
   function getKanaCache() {
     if (!kanaCache || kanaCacheLoadedKey !== kanaCacheKey()) return loadKanaCache();
     return kanaCache;
@@ -550,7 +657,7 @@ window.RaumeStudy.flashcards.store = (function () {
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber, studyDate: studyDate, studyDateStr: studyDateStr, studyDayStart: studyDayStart,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
-    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
+    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, dropQueued: dropQueued, STAMP: STAMP, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,
