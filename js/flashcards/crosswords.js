@@ -1825,6 +1825,206 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
 
   // -----------------------------------------------------------------------
+  // Numbers -- hear a price, a time, a date, an age or a phone number and
+  // type its digits (data/numbers.js). Only a question with its own
+  // recording is ever asked: the device's voice is no ear training. A
+  // number pad of raume's tiles types it -- no keyboard comes up over the
+  // answer -- with 月 / 時 on it when there are two blanks to fill. Checked,
+  // the reading shows on the card; a miss keeps my answer beside the right
+  // one and waits for Next. Practice only, like Listening.
+  // -----------------------------------------------------------------------
+  // What each kind is called and the units its digits stand before.
+  var NUMBER_KINDS = {
+    number: ["Number", [""]], price: ["Price", ["円"]], time: ["Time", ["時", "分"]], day: ["Day of the month", ["日"]],
+    date: ["Date", ["月", "日"]], phone: ["Phone number", [""]], age: ["Age", ["歳"]], people: ["People", ["人"]]
+  };
+  // The setup's Kind row: each choice and the kinds it asks.
+  var NUMBER_SETS = [["all", "All", Object.keys(NUMBER_KINDS)], ["number", "Plain numbers", ["number"]], ["price", "Prices", ["price"]],
+    ["time", "Times", ["time"]], ["date", "Dates", ["day", "date"]], ["phone", "Phone numbers", ["phone"]], ["people", "Ages and people", ["age", "people"]]];
+  var NUMBERS_MAX = 100;
+  // The questions of one choice that have a recording.
+  function numberPool(set) {
+    var kinds = NUMBER_SETS.filter(function (o) { return o[0] === set; })[0][2], speech = window.RaumeStudy.shared.speech;
+    return (window.RaumeStudy.data.numberQuestions || []).filter(function (q) { return kinds.indexOf(q.kind) !== -1 && speech.hasClip(q.say); })
+      .map(function (q) { return { id: q.id, kind: q.kind, a: q.a, r: q.r, say: q.say }; });
+  }
+  // Only the choices with enough recorded to play. One picked on a device
+  // that has them shows as All where they aren't there yet.
+  function numberSetOpts() {
+    return NUMBER_SETS.filter(function (o) { return o[0] === "all" || numberPool(o[0]).length >= MIN_WORDS; });
+  }
+  function numberSet() {
+    return numberSetOpts().some(function (o) { return o[0] === state.numbers; }) ? state.numbers : "all";
+  }
+  // The kinds take turns, so 366 dates never crowd out 20 counts of people.
+  function buildNumbers(pool, limit) {
+    var byKind = {}, picked = [];
+    weightedOrder(pool).forEach(function (q) { (byKind[q.kind] = byKind[q.kind] || []).push(q); });
+    while (picked.length < Math.min(limit, pool.length)) {
+      shuffle(Object.keys(byKind)).forEach(function (k) { if (byKind[k].length && picked.length < limit) picked.push(byKind[k].shift()); });
+    }
+    return { placements: picked, questions: picked };
+  }
+  // Two answers are one when their digits are: 05 minutes is 5, and the
+  // hour alone is also :00. A phone number keeps its every 0.
+  function numberRight(q, typed) {
+    function plain(v) { return q.kind === "phone" ? v : String(v || "").replace(/^0+(?=\d)/, ""); }
+    return q.a.every(function (v, i) {
+      var t = plain(typed[i]);
+      return t === plain(v) || (q.kind === "time" && i === 1 && v === "" && t === "0");
+    });
+  }
+  // The digits as they're written: 3,800円, 7月8日, 4時30分, 090-0137-2459.
+  // `at` is the blank being typed, which gets the caret. 分 waits until
+  // there are minutes: よじ is just 4時.
+  function numberHtml(q, typed, at) {
+    return NUMBER_KINDS[q.kind][1].map(function (unit, i) {
+      var v = typed[i] || "";
+      if (q.kind === "time" && i === 1 && !v) return at === 1 ? CARET : "";
+      var shown = q.kind === "phone" ? [v.slice(0, 3), v.slice(3, 7), v.slice(7)].filter(Boolean).join("-")
+        : q.kind === "price" || q.kind === "number" ? v.replace(/\B(?=(\d{3})+$)/g, ",") : v;
+      return "<span>" + shown + "</span>" + (at === i ? CARET : "") + (unit ? '<span class="fc-nm-unit" lang="ja">' + unit + "</span>" : "");
+    }).join("");
+  }
+  var CARET = '<span class="fc-nm-caret" aria-hidden="true"></span>';
+  var DELETE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9L3 12z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/></svg>';
+  // How it's read, each piece whole on its line. A phone number's hyphen is
+  // said の, a particle like any other.
+  function numberReadingHtml(q) {
+    return '<span class="fc-ls-written" lang="ja">' + q.r.map(function (piece, i) {
+      return '<span class="jp-phrase">' + esc(piece) + (q.kind === "phone" && i < q.r.length - 1 ? '<span class="particle">の</span>' : "") + "</span>";
+    }).join(" ") + "</span>";
+  }
+  function wireNumbers(boardEl, countEl, p, saved) {
+    var at, score, missed, played, typed, blank, answered, prog = progressLine([p.questions.length]);
+    function q() { return p.questions[at]; }
+    function say(item) { window.RaumeStudy.shared.speech.speak(item.say); }
+    function renderQuestion() {
+      typed = q().a.map(function () { return ""; }); blank = 0; answered = false;
+      var units = NUMBER_KINDS[q().kind][1];
+      function key(k, label, cls, more) {
+        return '<button type="button" class="fc-mt-tile fc-nm-key' + (cls || "") + '" data-k="' + k + '"' + (more || "") + ">" + label + "</button>";
+      }
+      setCount(countEl, at + 1, p.questions.length);
+      boardEl.innerHTML =
+        '<div class="fc-ls-card fc-ls-listen">' +
+        '<button type="button" class="fc-ls-play" aria-label="' + (played ? "Play the number again" : "Play the number") + '">' + LISTEN_ICON + "</button>" +
+        '<div class="fc-ls-side"><p class="fc-ls-hint">' + hintText() + "</p>" +
+        '<p class="fc-ls-word" aria-live="polite" hidden></p></div></div>' +
+        '<div class="fc-nm-answers"></div>' +
+        '<div class="fc-nm-keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return key(n, n); }).join("") +
+        (units.length > 1 ? key("next", units[0], " fc-nm-key-jp", ' lang="ja" aria-label="' + (units[0] === "月" ? "Month typed, on to the day" : "Hour typed, on to the minutes") + '"') : "<span></span>") +
+        key(0, 0) + key("del", DELETE_ICON, "", ' aria-label="Delete"') + "</div>" +
+        '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-nm-go">Check</button></div>';
+      showTyped();
+    }
+    function hintText() { return NUMBER_KINDS[q().kind][0] + " · " + (played ? "tap to hear it again" : "tap to listen"); }
+    // Every blank filled; minutes may stay empty.
+    function ready() { return typed.every(function (v, i) { return v !== "" || (q().kind === "time" && i === 1); }); }
+    function showTyped() {
+      boardEl.querySelector(".fc-nm-answers").innerHTML = '<div class="fc-nm-answer" role="status">' + numberHtml(q(), typed, blank) + "</div>";
+      boardEl.querySelector(".fc-nm-go").disabled = !ready();
+    }
+    function press(k) {
+      if (answered) return;
+      var max = q().kind === "phone" ? 11 : typed.length > 1 ? 2 : 6;
+      if (k === "del") {
+        if (typed[blank]) typed[blank] = typed[blank].slice(0, -1);
+        else if (blank) blank--;
+      } else if (k === "next") {
+        if (typed[blank] && blank < typed.length - 1) blank++;
+      } else if (typed[blank].length < max) typed[blank] += k;
+      showTyped();
+    }
+    function check() {
+      if (!ready()) return;
+      var item = q(), right = numberRight(item, typed), thisGame = sh.game, long = item.kind === "phone" ? " fc-nm-long" : "";
+      answered = true;
+      function box(v, cls) { return '<div class="fc-nm-answer fc-mt-tile ' + cls + long + '">' + numberHtml(item, v) + "</div>"; }
+      var answers = boardEl.querySelector(".fc-nm-answers");
+      answers.classList.toggle("fc-nm-pair", !right);
+      answers.innerHTML = (right ? "" : box(typed, "fc-mt-wrong")) + box(item.a, "fc-mt-right");
+      var rightBox = answers.querySelector(".fc-mt-right");
+      answerFeel(rightBox, right ? rightBox : answers.querySelector(".fc-mt-wrong"));
+      prog.mark(right);
+      boardEl.querySelectorAll(".fc-nm-key").forEach(function (b) { b.disabled = true; });
+      var word = boardEl.querySelector(".fc-ls-word"), go = boardEl.querySelector(".fc-nm-go");
+      word.innerHTML = numberReadingHtml(item) + (long ? "" : '<span class="fc-ls-sub">' + NUMBER_KINDS[item.kind][0] + "</span>");
+      word.classList.toggle("fc-nm-said-long", !!long);
+      word.hidden = false;
+      boardEl.querySelector(".fc-ls-hint").hidden = true;
+      if (right) {
+        score++;
+        go.disabled = true;
+        setTimeout(function () { sh.when(thisGame, next); }, 1100);
+      } else {
+        missed.push(item);
+        go.textContent = "Next";
+        go.focus({ preventScroll: true });
+      }
+    }
+    function next() {
+      at++;
+      if (at >= p.questions.length) { finish(); return; }
+      renderQuestion();
+      say(q());
+    }
+    function finish() {
+      // No `missed` in the log: that list is vocab ids, for Tricky words.
+      var run = recordRun({ mode: "numbers", n: p.questions.length, ms: sh.finish(), right: score, setup: numbersKey(p), missed: [] });
+      countEl.textContent = score + " / " + p.questions.length;
+      boardEl.innerHTML = '<div class="fc-mt-done" role="status">' +
+        '<p class="fc-mt-done-time">' + score + " / " + p.questions.length + "</p>" +
+        accuracyStatsHtml("numbers", score, p.questions.length, run) +
+        (missed.length ? "" : '<p class="fc-mt-done-meta">Every number right</p>') +
+        doneActionsHtml("fcNmAgain") + "</div>" +
+        missedListHtml("Numbers to listen to again", missed.map(function (item, i) {
+          return '<li><button type="button" class="fc-ls-say" data-m="' + i + '" aria-label="Play">' + SPEAKER_ICON + "</button>" +
+            '<span class="fc-ls-missed-word">' + numberReadingHtml(item) + '</span><span class="fc-ls-missed-en fc-nm-missed">' + numberHtml(item, item.a) + "</span></li>";
+        }));
+      bindDoneActions("fcNmAgain");
+    }
+    boardEl.addEventListener("click", function (e) {
+      if (e.target.closest(".fc-ls-play")) {
+        say(q());
+        if (!played) {
+          played = true;
+          boardEl.querySelector(".fc-ls-hint").textContent = hintText();
+          boardEl.querySelector(".fc-ls-play").setAttribute("aria-label", "Play the number again");
+        }
+        return;
+      }
+      var key = e.target.closest(".fc-nm-key");
+      if (key) { press(key.dataset.k); return; }
+      if (e.target.closest(".fc-nm-go")) { if (answered) next(); else check(); return; }
+      var again = e.target.closest(".fc-ls-say");
+      if (again) say(missed[+again.dataset.m]);
+    });
+    function reset(saved) {
+      at = 0; score = 0; missed = []; played = false;
+      prog.reset();
+      if (saved) {
+        at = saved.at; score = saved.score;
+        missed = saved.missed.map(function (i) { return p.questions[i]; });
+        prog.replay(saved.marks);
+      }
+      renderQuestion();
+    }
+    function done() { return at + (answered ? 1 : 0); }
+    function snapshot() {
+      if (!done() || done() >= p.questions.length) return null;
+      return { at: done(), score: score, marks: prog.list(), missed: missed.map(function (item) { return p.questions.indexOf(item); }) };
+    }
+    var sh = quizShell(boardEl, countEl, { mode: "numbers", snapshot: snapshot, total: p.questions.length, unit: "number", verb: "answered", againId: "fcNmAgain",
+      setup: function () { return numbersKey(p); }, at: function () { return at; }, score: function () { return score; },
+      answered: done, missedIds: function () { return []; }, reset: reset });
+    sh.restart(saved);
+    return sh.api(p);
+  }
+  // Its best is kept per Kind and count ("numbers|date|10").
+  function numbersKey(p) { return "numbers|" + numberSet() + "|" + p.questions.length; }
+
+  // -----------------------------------------------------------------------
   // Sentences -- build a sentence. The English on top; under it the line
   // I build, and a bank of the sentence's own pieces (row.tiles in
   // data/vocabulary.js), shuffled, each with its furigana and its particles
@@ -2993,7 +3193,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // choices are remembered on this device for next time (SETUP_KEY); the
   // puzzle itself still isn't.
   var SETUP_KEY = "raume-games-setup";
-  var SETUP_FIELDS = ["mode", "source", "tables", "lessons", "levels", "script", "size", "register", "exercise", "layout", "wsWrite", "wsFurigana"];
+  var SETUP_FIELDS = ["mode", "source", "tables", "lessons", "levels", "script", "size", "register", "exercise", "layout", "wsWrite", "wsFurigana", "numbers"];
   var LEVEL_OPTS = [["", "All"], ["5", "N5"], ["4", "N4"], ["3", "N3"], ["2", "N2"], ["1", "N1"], ["0", "Not on the lists"]];
   // The ticked levels, easiest first; every level ticked is the same as All.
   function cleanLevels(list) {
@@ -3019,7 +3219,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   function freshState(kind) {
     var st = { kind: kind, source: "flashcards", tables: [], levels: [], tablesOpen: false, mode: kind === "games" ? "match" : "crossword",
-      script: kind === "games" ? "native" : "hiragana", size: 15, register: "both", exercise: "build", puzzle: null, poolCount: 0, notes: "", wsNotes: {}, started: false };
+      script: kind === "games" ? "native" : "hiragana", size: 15, register: "both", exercise: "build", numbers: "all", puzzle: null, poolCount: 0, notes: "", wsNotes: {}, started: false };
     var saved = loadSetup(kind);
     var modes = MODE_OPTS.map(function (o) { return o[0]; });
     if (modes.indexOf(saved.mode) !== -1 && (PUZZLE_MODES.indexOf(saved.mode) !== -1) === (kind === "puzzles")) st.mode = saved.mode;
@@ -3034,6 +3234,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     if (typeof saved.size === "number" && saved.size > 0) st.size = saved.size;
     if (REGISTER_OPTS.some(function (o) { return o[0] === saved.register; })) st.register = saved.register;
     if (EXERCISE_OPTS.some(function (o) { return o[0] === saved.exercise; })) st.exercise = saved.exercise;
+    if (NUMBER_SETS.some(function (o) { return o[0] === saved.numbers; })) st.numbers = saved.numbers;
     st.wsWrite = saved.wsWrite === true;
     st.wsFurigana = saved.wsFurigana !== false;
     st.layout = st.mode === "arroword" || (st.mode !== "crossword" && saved.layout === "arrows") ? "arrows" : "numbered";
@@ -3173,6 +3374,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       state.puzzle = buildSentences(sentences, state.size);
       return;
     }
+    // Numbers plays its own list, not my words.
+    if (state.mode === "numbers") {
+      var numbers = sinkRecent(numberPool(numberSet()));
+      state.poolCount = numbers.length;
+      state.puzzle = buildNumbers(numbers, state.size);
+      return;
+    }
     var script = playScript();
     // First pick of "A table": the first one with enough words for a real
     // grid (the very first table can be a handful of counters).
@@ -3259,7 +3467,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // ("crossword") or each clue in a square before its answer, with an arrow
   // ("arroword", still the mode inside -- the builder, the PDF and every
   // logged run go by it). Setup shows one Crossword row and a Layout row.
-  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Crossword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
+  var MODE_OPTS = [["crossword", "Crossword"], ["arroword", "Crossword"], ["wordsearch", "Word search"], ["match", "Match"], ["listening", "Listening"], ["numbers", "Numbers"], ["wordchain", "Word chain"], ["sentences", "Sentences"]];
   var PUZZLE_MODES = ["crossword", "arroword", "wordsearch"];
   var LAYOUT_OPTS = [["numbered", "Numbered"], ["arrows", "Arrows"]];
   function gridModeFor(layout) { return layout === "arrows" ? "arroword" : "crossword"; }
@@ -3274,11 +3482,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var ALL_WORDS = 9999;
   var GRID_SIZE_OPTS = [10, 15, 20, 30, 40];
   var GAME_SIZE_OPTS = [10, 15, 20, 30, 40, 60, 80, 100, ALL_WORDS];
-  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "wordchain" || mode === "sentences"; }
+  function isGame(mode) { return mode === "match" || mode === "listening" || mode === "numbers" || mode === "wordchain" || mode === "sentences"; }
   // Each written out as the row reads it ("15 words", "All words").
   // Sentences counts sentences, not words.
-  function unitWord(n) { return state.mode === "sentences" ? (n === 1 ? "sentence" : "sentences") : (n === 1 ? "word" : "words"); }
-  function sizeMax(mode) { return !isGame(mode) ? GRID_MAX_WORDS : mode === "match" ? MATCH_MAX_WORDS : ALL_WORDS; }
+  function unitWord(n) { return (state.mode === "sentences" ? "sentence" : state.mode === "numbers" ? "number" : "word") + (n === 1 ? "" : "s"); }
+  function sizeMax(mode) { return !isGame(mode) ? GRID_MAX_WORDS : mode === "match" ? MATCH_MAX_WORDS : mode === "numbers" ? NUMBERS_MAX : ALL_WORDS; }
   function sizeOpts() {
     var max = sizeMax(state.mode);
     return (isGame(state.mode) ? GAME_SIZE_OPTS : GRID_SIZE_OPTS).filter(function (n) { return n <= max; }).map(function (n) {
@@ -3386,6 +3594,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     wordsearch: ["teal", '<circle cx="8" cy="8" r="5"/><path d="m11.8 11.8 3.7 3.7M5.8 8h4.4"/>'],
     match: ["purple", '<rect x="2" y="4" width="5.5" height="10" rx="1.5"/><rect x="10.5" y="4" width="5.5" height="10" rx="1.5"/><path d="M7.5 9h3"/>'],
     listening: ["orange", '<path d="M2.5 7v4h3l4 3V4l-4 3z"/><path d="M12 6.5a3.5 3.5 0 0 1 0 5M14.2 4.5a6.4 6.4 0 0 1 0 9"/>'],
+    numbers: ["green", '<path d="M7 3.5 5.5 14.5M12.5 3.5 11 14.5M3.5 7h12M2.5 11h12"/>'],
     // retired with the drawings; its logged games keep their Stats hue
     pictures: ["teal", '<rect x="2.5" y="3.5" width="13" height="11" rx="2"/><circle cx="6.5" cy="7.3" r="1.3"/><path d="m2.5 13 4-3.8 3 2.8 2.2-2 3.8 3.5"/>'],
     wordchain: ["slate", '<path d="M7.3 10.7l3.4-3.4"/><path d="M8.6 5.4l1.3-1.3a2.9 2.9 0 0 1 4.1 4.1l-1.3 1.3M9.4 12.6l-1.3 1.3a2.9 2.9 0 0 1-4.1-4.1l1.3-1.3"/>'],
@@ -3435,13 +3644,17 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       : "This needs at least " + MIN_WORDS + " usable words" + (state.poolCount ? " — these have " + state.poolCount : "") +
         ". Tick more tables under Words from" + (state.source === "table" ? "" : ", or add words to my flashcards") + ".";
     // [key, label, shown value, options] per row under Words from.
-    var picks = [], sentences = state.mode === "sentences";
+    var picks = [], sentences = state.mode === "sentences", numbers = state.mode === "numbers", noWords = sentences || numbers;
     if (sentences) {
       short = state.poolCount < MIN_WORDS;
       why = "There aren’t enough " + (state.register === "both" ? "" : optionLabel(REGISTER_OPTS, state.register).toLowerCase() + " ") + (state.levels.length ? levelsLabel() + " " : "") + "sentences to play — pick another Register" + (state.levels.length ? " or JLPT level" : "") + ".";
       picks.push(["exercise", "Exercise", optionLabel(EXERCISE_OPTS, state.exercise), EXERCISE_OPTS]);
       picks.push(["register", "Register", optionLabel(REGISTER_OPTS, state.register), REGISTER_OPTS]);
       if (state.source !== "tricky") picks.push(["levels", "JLPT level", levelsLabel(), LEVEL_OPTS]);
+    }
+    else if (numbers) {
+      why = "Numbers plays recordings only. They load the first time I’m online — try again in a moment.";
+      picks.push(["numbers", "Kind", optionLabel(NUMBER_SETS, numberSet()), numberSetOpts()]);
     }
     else {
       // JLPT level: right under Words from, the other half of "which words".
@@ -3452,7 +3665,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       if (state.mode !== "listening" && state.mode !== "wordchain") picks.push(["script", "Script", optionLabel(SCRIPT_OPTS, playScript()), scriptOpts()]);
     }
-    picks.push(["size", sentences ? "Sentence count" : "Word count", sizeLabel(), sizeOpts()]);
+    picks.push(["size", sentences ? "Sentence count" : numbers ? "Number count" : "Word count", sizeLabel(), sizeOpts()]);
     if (isGridMode()) picks.push(["layout", "Layout", optionLabel(LAYOUT_OPTS, state.layout), LAYOUT_OPTS]);
     // One column: the styles, then this one's own options card under its
     // name, How to play and Stats as push rows in a card of their own, then
@@ -3466,10 +3679,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         return '<label class="set-row set-row-tiled fc-gs-mode"><input type="radio" class="fc-gs-radio" name="fcGsMode" value="' + o[0] + '"' + (on ? " checked" : "") + ">" +
           modeTile(o[0]) + '<span class="fc-gs-mode-name">' + esc(o[1]) + "</span>" + CHECK_ICON + "</label>";
       }).join("") + "</div></div>" +
-      // Sentences has no Words from: it plays the sentence tables.
+      // Sentences and Numbers have no Words from: they play their own lists.
       '<div class="fc-gs-col"><h3 class="help-head set-head">' + esc(modeName ? modeName[1] : "Options") + "</h3>" +
       '<div class="fc-gs-words"><div class="help-card set-card">' +
-      (sentences ? "" : '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
+      (noWords ? "" : '<button type="button" class="set-row fc-gs-pick fc-gs-src" id="fcXwSource" aria-haspopup="dialog" aria-expanded="' + !!state.tablesOpen + '" aria-controls="fcXwSheet">' +
         '<span class="set-label">Words from</span><span class="fc-xw-menu-val"><span class="set-pick-val">' + esc(sourceLabel()) + "</span>" + UPDOWN_ICON + "</span></button>") +
       picks.map(function (p) { return setupPickHtml(p[0], p[1], p[2]); }).join("") +
       // A word search can ask for each word's Japanese before I hunt for it:
@@ -3479,8 +3692,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       // In Japanese, the grid's kanji carry furigana unless I turn it off.
       (state.mode === "wordsearch" && playScript() === "native" ? '<label class="set-row"><span class="set-label">Furigana</span>' +
         '<input type="checkbox" switch class="set-switch" id="fcGsWsFurigana"' + (state.wsFurigana ? " checked" : "") + "></label>" : "") +
-      "</div>" + (sentences ? "" : tablesSheetHtml()) +
-      picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : state[p[0]], i + (sentences ? 0 : 1)); }).join("") + "</div>" +
+      "</div>" + (noWords ? "" : tablesSheetHtml()) +
+      picks.map(function (p, i) { return setupMenuHtml(p[0], p[1], p[3], p[0] === "script" ? playScript() : p[0] === "numbers" ? numberSet() : state[p[0]], i + (noWords ? 0 : 1)); }).join("") + "</div>" +
       (short ? '<p class="set-foot fc-gs-why">' + esc(why) + "</p>" : "") +
       '<div class="help-card set-card fc-gs-more">' +
         '<button type="button" class="set-row set-push" id="fcGsHowto" aria-haspopup="dialog"><span>How to play</span>' + ROW_CHEVRON + "</button>" +
@@ -4176,7 +4389,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // `bare`: no puzzle to play (too few words) -- the title and a ⋯ of
   // settings + Stats, so the fix is still at hand.
   function toolbarHtml(bare) {
-    var ws = state.mode === "wordsearch", ls = state.mode === "listening" || state.mode === "wordchain" || state.mode === "sentences";
+    var ws = state.mode === "wordsearch", ls = isGame(state.mode) && state.mode !== "match";
     // Listening and Sentences are games like Match: the same short menu,
     // a counter instead of Check.
     var mt = isGame(state.mode);
@@ -4367,6 +4580,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var items = [].filter.call(board.querySelectorAll("button"), seen);
       if (!items.length) return;
       var go = [].filter.call(board.querySelectorAll(".fc-ls-next, .fc-btn-primary"), seen)[0];
+      // Numbers: the digits type, Backspace deletes, and Space (or : or .)
+      // goes on to the day or the minutes, as 月 / 時 does -- / is the app's
+      // own key for search.
+      var pad = /^\d$/.test(e.key) ? e.key : e.key === "Backspace" ? "del" : /^[ :.]$/.test(e.key) ? "next" : "";
+      var padKey = pad && board.querySelector('.fc-nm-key[data-k="' + pad + '"]');
+      if (padKey && seen(padKey)) { e.preventDefault(); padKey.click(); return; }
       // Once Next (or Next round, Play again, Resume) shows, the choices are
       // done with: Enter presses it wherever focus is.
       if ((e.key === "Enter" || e.key === " ") && go) { e.preventDefault(); go.click(); return; }
@@ -4547,7 +4766,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // why, and the way forward (Choose tables opens Words from on the setup
     // screen; Try again deals the same words again where luck is the issue).
     function notEnough(title, msg, canRetry) {
-      var pick = state.mode !== "sentences";
+      var pick = state.mode !== "sentences" && state.mode !== "numbers";
       panel.innerHTML = toolbarHtml(true) + '<div class="fc-empty fc-xw-empty"><p class="fc-empty-title">' + title + "</p>" +
         '<p class="fc-empty-sub">' + msg + "</p>" +
         (pick ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcXwChoose">Choose tables</button>' : "") +
@@ -4559,6 +4778,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (choose) choose.addEventListener("click", function () { backToSetup(); setTablesOpen(currentPanel, true); });
     }
     if (!state.started) { renderSetup(panel); return; }
+    if (state.mode === "numbers" && state.puzzle && state.poolCount < MIN_WORDS) {
+      notEnough("No recordings yet", "They load the first time I’m online — try again in a moment.", true);
+      return;
+    }
     var orFlashcards = state.source === "flashcards" ? " Choose tables, or add words to flashcards." : "";
     if (!state.puzzle) generate();
     if (state.poolCount < MIN_WORDS) {
@@ -4606,6 +4829,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var listen = wireListening(board, document.getElementById("fcLsCount"), p, takeSaved());
       document.getElementById("fcMtPause").addEventListener("click", listen.pause);
       bindMenu(panel, { reset: listen.restart });
+      return;
+    }
+    if (state.mode === "numbers") {
+      panel.innerHTML = toolbarHtml() + PROG_HTML + '<div class="fc-ls fc-nm"></div>';
+      bindControls(panel);
+      var numbers = wireNumbers(panel.querySelector(".fc-nm"), document.getElementById("fcLsCount"), p, takeSaved());
+      document.getElementById("fcMtPause").addEventListener("click", numbers.pause);
+      bindMenu(panel, { reset: numbers.restart });
       return;
     }
     if (state.mode === "wordchain") {
@@ -4853,6 +5084,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
 
   states.puzzles = freshState("puzzles");
   states.games = freshState("games");
+  // The list of recordings can land after Games' setup is on screen.
+  window.RaumeStudy.shared.speech.audioReady().then(function () {
+    if (states.games.mode !== "numbers" || states.games.started) return;
+    states.games.puzzle = null;
+    if (state === states.games && currentPanel && currentPanel.isConnected) rerender();
+  });
   states.quiz = freshState("quiz");
   state = states.puzzles;
 
@@ -4864,12 +5101,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     renderQuiz: renderQuiz,
     quizWords: quizWords,
     lessonsText: lessonsText,
+    // a Numbers best's Kind, named as the setup does
+    numberSetName: function (set) { return set === "all" ? "All kinds" : optionLabel(NUMBER_SETS, set); },
     // each style's hue, for its Stats (puzzle-stats.js)
     modeHue: function (mode) { return MODE_TILES[mode] ? MODE_TILES[mode][0] : ""; },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, quizPick: quizPick, lessonsText: lessonsText, weightedOrder: weightedOrder, generate: generate,
-      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, chainDictionary: chainDictionary, meaningList: meaningList, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
+      buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, numberPool: numberPool, buildNumbers: buildNumbers, numberRight: numberRight, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, chainDictionary: chainDictionary, meaningList: meaningList, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
       foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, splitReading: splitReading,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states

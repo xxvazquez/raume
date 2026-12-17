@@ -691,9 +691,9 @@ source / tables / script / size / sortBy / register / exercise; browser-local), 
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
 an array of `{ id, at, mode, n, ms, miss | right | help, setup, splits, missed }` — `mode` is
-match / listening / wordchain / sentences / crossword / arroword / wordsearch (plus `oddone`, `pictures`, `kanatiles` and `speedsort`, retired games whose logged runs keep their stats; `arroword` is Crossword's Arrows layout, counted under Crossword by `styleOf`, its bests keyed `setup|arrows`); `setup` is
+match / listening / numbers / wordchain / sentences / crossword / arroword / wordsearch (plus `oddone`, `pictures`, `kanatiles` and `speedsort`, retired games whose logged runs keep their stats; `arroword` is Crossword's Arrows layout, counted under Crossword by `styleOf`, its bests keyed `setup|arrows`); `setup` is
 `source|script|count` (source `flashcards`, `tables:<ids>` or `tricky`; script `kana|type` for Word chain;
-Sentences is `sentences|both·polite·casual|count` (`|particles`, `|verbform` or `|meaning` added for those exercises), `missed` its sentence ids,
+Sentences is `sentences|both·polite·casual|count` (`|particles`, `|verbform` or `|meaning` added for those exercises); Numbers is `numbers|kind|count`, logged with no `missed` (its questions are no vocab ids), `missed` its sentence ids,
 typed since 2026-10 — older `kana` runs were the pick-from-four version); a Word chain run also keeps
 `help` (hints) when it used any;
 `ended` marks a Match / Listening game stopped early (only its finished
@@ -948,7 +948,7 @@ js/
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab
     how-to-play.js       How to play: each puzzle and game's rules sheet (UI diagrams)
-    crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening
+    crosswords.js        the Puzzles + Games tabs: crossword (numbered or arrows layout)/word search generator, play + print; Match, Listening, Numbers
     bootstrap.js         app shell + init
   journal.js            Library › Journal: my day in Japanese (today's questions,
                         my sentences saved as written; localStorage + journal_entries)
@@ -1005,6 +1005,8 @@ data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTIC
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro), readings
                         checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
+data/numbers.js         the Numbers game's questions: digits + reading, made by rules, read by the game
+                        and scripts/generate-audio.js; only one with a recording is ever asked
 data/jlpt-words.js      the JLPT word lists, N5–N1 (Waller, CC BY, see NOTICE), to level a word I add;
                         fetched by Customise only, and final: the lists no longer change
 vendor/                 vendored ts-fsrs + supabase-js
@@ -1053,7 +1055,8 @@ Web Speech.
   Beside the rows' readings the script also collects a counter's `counts`
   (the Counters grid's 1-10 + 何 tiles), each kanji's `on` / `kun`
   readings as its sheet speaks them (hiragana, okurigana dot dropped), and
-  every word in `data/kanji-readings.js` (Kanji to reading speaks it).
+  every word in `data/kanji-readings.js` (Kanji to reading speaks it) and
+  every question in `data/numbers.js`, each recorded whole, never joined.
 - **Regenerating** (from the GitHub Actions tab, "Generate pronunciation
   audio" workflow):
   1. Run with mode `preview` — asks the engine's own `GET /speakers` for its
@@ -1066,6 +1069,8 @@ Web Speech.
   2. Listen, then run again with mode `full` and the chosen `speaker_id`
      input — generates every vocabulary reading in that one voice, and
      prunes any clip whose reading no longer exists.
+     Mode `numbers` first makes 21 sample numbers in that voice
+     (`audio-numbers` artifact), to hear how long kana comes out.
   3. Download the `audio-full` artifact and unzip it over `audio/` in the
      repo (replaces `manifest.json`, adds/removes `*.mp3`). The workflow does
      not commit anything itself — commit `audio/` normally afterward.

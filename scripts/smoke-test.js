@@ -6904,7 +6904,7 @@ async function main() {
   })());
   check("How to play covers every puzzle and game, each Sentences exercise: two or three steps, each a drawing with a title and one line", (() => {
     const htp = window.RaumeStudy.flashcards.howToPlay, box = document.createElement("div");
-    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["wordchain"],
+    const cases = [["crossword"], ["arroword"], ["wordsearch"], ["match"], ["listening"], ["numbers"], ["wordchain"],
       ["sentences", { exercise: "build" }], ["sentences", { exercise: "particles" }], ["sentences", { exercise: "verbform" }], ["sentences", { exercise: "meaning" }]];
     return cases.every(([m, o]) => {
       box.innerHTML = htp.sheetHtml(m, o);
@@ -7344,7 +7344,7 @@ async function main() {
     const puzzles = opts("#fcPanelCrosswords"), puzzlesTiled = tiled("#fcPanelCrosswords");
     xwStart();
     document.querySelector('.fc-tab[data-tab="games"]').click();
-    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|wordchain|sentences"
+    return puzzles === "crossword|wordsearch" && opts("#fcPanelGames") === "match|listening|numbers|wordchain|sentences"
       && xw.state === xw.states.games && xw.state.mode === "match" && !document.querySelector("#fcPanelGames .fc-mt-tile")
       && document.querySelector("#fcPanelGames .fc-gs-mode").textContent === "Match"
       && puzzlesTiled && tiled("#fcPanelGames");
@@ -7705,6 +7705,83 @@ async function main() {
     document.getElementById("fcXwReset").click();
     return ok;
   })());
+
+  console.log("Flashcards: Numbers");
+  const nums = window.RaumeStudy.data.numberQuestions, num = id => nums.find(q => q.id === "n-" + id);
+  check("every number question is asked once, sounds like no other, and fills each blank with digits (only an hour's minutes may be empty)", (() => {
+    const uniq = k => new Set(nums.map(k)).size === nums.length;
+    return nums.length > 900 && uniq(q => q.id) && uniq(q => q.say)
+      && nums.every(q => q.a.every((v, i) => /^\d+$/.test(v) || (q.kind === "time" && i === 1 && v === "")) && /^[ぁ-んゼロ、]+$/.test(q.say));
+  })());
+  check("the irregular readings are right", Object.entries({
+    "price-300": "さんびゃくえん", "price-600": "ろっぴゃくえん", "price-800": "はっぴゃくえん", "price-3800": "さんぜんはっぴゃくえん", "price-8300": "はっせんさんびゃくえん", "price-10000": "いちまんえん",
+    "time-4-": "よじ", "time-7-30": "しちじはん", "time-9-10": "くじじゅっぷん",
+    "day-20": "はつか", "date-4-20": "しがつはつか", "date-7-8": "しちがつようか", "date-9-1": "くがつついたち", "date-1-14": "いちがつじゅうよっか", "date-12-24": "じゅうにがつにじゅうよっか", "date-2-29": "にがつにじゅうくにち",
+    "age-1": "いっさい", "age-18": "じゅうはっさい", "age-20": "はたち", "age-30": "さんじゅっさい", "people-1": "ひとり", "people-2": "ふたり", "people-4": "よにん", "people-14": "じゅうよにん"
+  }).every(([id, say]) => num(id) && num(id).say === say));
+  const realHasClip = speech.hasClip;
+  speech.hasClip = () => false;
+  xwPick("mode", "numbers");
+  xwSetup();
+  check("with no recordings Numbers can't start, and never falls back on the device's voice", document.getElementById("fcGsStart").disabled
+    && /recordings only/.test(document.querySelector("#fcPanelGames .fc-gs-why").textContent));
+  speech.hasClip = t => nums.some(q => q.say === t && q.kind !== "phone");
+  check("Kind lists only what has recordings, with no Words from or JLPT level", (() => {
+    xwPick("mode", "numbers");
+    xwSetup();
+    const kinds = [...document.querySelectorAll('#fcGsMenu-numbers .fc-gs-opt')].map(o => o.dataset.value).join("|");
+    return kinds === "all|number|price|time|date|people" && !document.querySelector("#fcPanelGames #fcXwSource") && !document.querySelector('#fcPanelGames [data-pick="levels"]');
+  })());
+  check("a mixed round takes each kind in turn", (() => {
+    const p = xw.buildNumbers(xw.numberPool("all"), 14), by = {};
+    p.questions.forEach(q => { by[q.kind] = (by[q.kind] || 0) + 1; });
+    return p.questions.length === 14 && Object.keys(by).length === 7 && Object.values(by).every(n => n === 2);
+  })());
+  check("an answer is its digits: 05 minutes is 5, the hour alone is :00, a phone number keeps every 0", xw.numberRight(num("time-4-5"), ["4", "05"])
+    && xw.numberRight(num("time-4-"), ["04", "00"]) && !xw.numberRight(num("time-4-5"), ["4", ""]) && !xw.numberRight(num("date-7-8"), ["7", "4"])
+    && !xw.numberRight({ kind: "phone", a: ["07001372459"] }, ["7001372459"]));
+  xwPick("numbers", "date");
+  xw.state.puzzle.questions.splice(0, 2, num("date-7-8"), num("date-4-20"));
+  document.getElementById("fcXwReset").click();
+  const nmKey = k => document.querySelector('#fcPanelGames .fc-nm-key[data-k="' + k + '"]');
+  const nmText = () => document.querySelector("#fcPanelGames .fc-nm-answers").textContent.replace(/\u200b/g, "");
+  const nmGo = () => document.querySelector("#fcPanelGames .fc-nm-go");
+  check("a date types as 7月8日, 月 going on to the day and delete stepping back, and Check waits for both", (() => {
+    const empty = nmGo().disabled && nmText() === "月日";
+    nmKey("next").click();
+    nmKey(7).click(); nmKey("next").click();
+    const half = nmGo().disabled && nmText() === "7月日";
+    nmKey(4).click(); nmKey("del").click(); nmKey("del").click(); nmKey("del").click();
+    const back = nmText() === "月日";
+    [7, "next", 4].forEach(k => nmKey(k).click());
+    document.querySelector("#fcPanelGames .fc-ls-play").click();
+    return empty && half && back && nmText() === "7月4日" && !nmGo().disabled && spoken[spoken.length - 1] === "しちがつようか"
+      && document.querySelectorAll("#fcPanelGames [style]").length === 0;
+  })());
+  check("a wrong one keeps my answer beside the right one, shows the reading and waits for Next", (() => {
+    nmGo().click();
+    const bad = document.querySelector("#fcPanelGames .fc-nm-answer.fc-mt-wrong"), ok = document.querySelector("#fcPanelGames .fc-nm-answer.fc-mt-right");
+    const word = document.querySelector("#fcPanelGames .fc-ls-word");
+    return bad.textContent === "7月4日" && ok.textContent === "7月8日" && !word.hidden && /しちがつ ようか/.test(word.textContent)
+      && nmGo().textContent === "Next" && nmKey(1).disabled && document.querySelectorAll("#fcGameProg .fc-done-seg-missed").length === 1;
+  })());
+  check("from a keyboard: Return goes on, digits type, Space is 月, Backspace deletes and Return checks", (() => {
+    const key = k => document.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    key("Enter");
+    const second = document.getElementById("fcLsCount").textContent.startsWith("2 /") && spoken[spoken.length - 1] === "しがつはつか";
+    ["4", " ", "2", "1", "Backspace", "0"].forEach(key);
+    const typed = nmText() === "4月20日";
+    key("Enter");
+    return second && typed && document.querySelectorAll("#fcPanelGames .fc-nm-answer").length === 1 && !!document.querySelector("#fcPanelGames .fc-nm-answer.fc-mt-right");
+  })());
+  check("End game logs it as Numbers, its misses kept out of Tricky words", (() => {
+    document.getElementById("fcMtPause").click();
+    document.getElementById("fcPauseEnd").click();
+    const run = window.RaumeStudy.flashcards.puzzleRuns.live("numbers").pop();
+    return run.n === 2 && run.right === 1 && run.ended && /^numbers\|date\|/.test(run.setup) && !(run.missed || []).length;
+  })());
+  speech.hasClip = realHasClip;
+  xwPick("mode", "listening");
   speech.speak = realSpeak;
 
   console.log("Flashcards: Sentences");
@@ -8194,7 +8271,7 @@ async function main() {
     const sel = document.getElementById("fcStMode");
     const segs = [...sel.options].map(o => o.textContent);
     return !panel.hidden && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Game stats"
-      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Word chain|Sentences"
+      && !!document.getElementById("fcBack") && segs.join("|") === "Match|Listening|Numbers|Word chain|Sentences"
       && sel.value === "listening" && panel.querySelector(".fc-st-modes .fc-xw-title-text").textContent === "Listening"
       && /accuracy/.test(panel.querySelector(".fc-st-hero").textContent) && /Reset Listening stats/.test(panel.textContent);
   })());

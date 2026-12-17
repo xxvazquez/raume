@@ -515,8 +515,8 @@ Puzzles and games share one setup screen, and its choices are remembered:
 
 ### Games
 
-**Match**, **Listening**, **Word chain** and **Sentences**, on the same setup
-screen as Puzzles.
+**Match**, **Listening**, **Numbers**, **Word chain** and **Sentences**, on the
+same setup screen as Puzzles.
 
 - A right answer turns teal with a ✓, a wrong one apricot with a ✕. No sounds,
   points or confetti.
@@ -541,6 +541,17 @@ screen as Puzzles.
   answer; then a tap plays any choice.
 - No two choices share a meaning, and of two words that sound alike only one
   plays.
+
+</details>
+
+<details>
+<summary><b>Numbers</b></summary>
+
+- Hear a number and type its digits: prices, times, dates, phone numbers, ages
+  and counts of people. **Kind** picks one or mixes them all.
+- **月** goes on to the day and **時** to the minutes; はん is 30.
+- Only numbers with a recording are asked, and a kind shows once it has some.
+- The phone numbers are made up and can't ring anybody.
 
 </details>
 

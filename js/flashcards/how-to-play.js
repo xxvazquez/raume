@@ -78,6 +78,13 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
         [col([en("dog"), en("cat", "ok"), en("water")]), "Pick its meaning", "After I answer, every choice shows its Japanese. Tap one to hear it."]
       ];
     },
+    numbers: function () {
+      return [
+        [PLAY, "Tap the speaker to hear a number", "A price, a time, a date, an age or a phone number, as often as I like."],
+        [row([chip("7", "on", false), chip("月"), chip("8", "on", false), chip("日")]), "Type its digits", "月 goes on to the day, 時 to the minutes. はん is 30."],
+        [chip("よじ"), "Check", "Its reading shows. A miss keeps my answer beside the right one."]
+      ];
+    },
     wordchain: function () {
       return [
         [row([chip("さくら"), ARROW, chip("ら…", "on")]), "Start where it ended", "The next word begins with the last word’s final kana."],
@@ -112,7 +119,7 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
       ];
     }
   };
-  var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening",
+  var NAMES = { crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search", match: "Match", listening: "Listening", numbers: "Numbers",
     wordchain: "Word chain", sentences: "Sentences" };
   var EXERCISE_NAMES = { build: "Build", particles: "Particles", verbform: "Verb form", meaning: "Meaning" };
 

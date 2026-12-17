@@ -830,7 +830,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     A("games-10", "games", "games", 10, "10 games", "Finish ten games.", "purple", "games"),
     A("games-50", "games", "games", 50, "50 games", "Finish 50 games.", "purple", "games"),
     A("games-100", "games", "games", 100, "100 games", "Finish 100 games.", "purple", "games"),
-    A("games-four", "games", "gameKinds", 4, "All four games", "Finish Match, Listening, Word chain and Sentences at least once each.", "purple", "games"),
+    A("games-four", "games", "gameKinds", 4, "Four games", "Finish Match, Listening, Word chain and Sentences at least once each.", "purple", "games"),
     A("games-pace", "games", "pace", 1, "Quick hands", "Finish a whole Match game at under two seconds a pair.", "indigo", "pace"),
     A("games-ear", "games", "ear", 1, "Perfect ear", "Get every word right in a whole Listening game.", "blue", "ear"),
     A("games-chain", "games", "chain", 1, "Unbroken chain", "Get every word right in a whole Word chain of ten or more, without a hint.", "teal", "chain"),
@@ -1420,7 +1420,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var tenths = Math.floor(ms / 100), s = Math.floor(tenths / 10);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "." + (tenths % 10);
   }
-  var MODE_NAMES = { match: "Match", listening: "Listening", pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search" };
+  var MODE_NAMES = { match: "Match", listening: "Listening", numbers: "Numbers", pictures: "Pictures", kanatiles: "Kana tiles", oddone: "Odd one out", speedsort: "Speed sort", wordchain: "Word chain", sentences: "Sentences", crossword: "Crossword", arroword: "Crossword", wordsearch: "Word search" };
   // A recent game as an iOS subtitle cell: its name, the date and what's
   // not in the result on the grey line, the result trailing -- each fact
   // once ("9 / 10" already says ten words).

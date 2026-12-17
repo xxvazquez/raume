@@ -3,7 +3,8 @@
 // free, no account, no API key. This never runs as part of the app or the
 // Pages deploy: it's a heavy, occasional job driven by
 // .github/workflows/generate-audio.yml, triggered manually from the Actions
-// tab whenever data/vocabulary.js or data/kanji-readings.js gains new/changed readings.
+// tab whenever data/vocabulary.js, data/kanji-readings.js or data/numbers.js gains
+// new/changed readings.
 //
 // Output: audio/<hash>.mp3 (one per unique reading) + audio/manifest.json
 // (the sorted list of hashes that exist). js/shared.js computes the same
@@ -61,7 +62,13 @@ function kanjiReadingSpoken(reading) {
 // Everything a speaker can play: each row's reading and its forms', a
 // counter's 1-10 + 何 forms (the Counters grid's tiles) and a kanji's
 // on / kun readings (its sheet's reading rows), plus every word in
-// data/kanji-readings.js (Kanji to reading speaks its word once answered).
+// data/kanji-readings.js (Kanji to reading speaks its word once answered)
+// and every question in data/numbers.js (the Numbers game), each said whole.
+function numberQuestions() {
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "data", "numbers.js"), "utf8"), box);
+  return box.window.RaumeStudy.data.numberQuestions;
+}
 function collectReadings() {
   const source = fs.readFileSync(path.join(__dirname, "..", "data", "vocabulary.js"), "utf8");
   const sandbox = { window: {} };
@@ -81,6 +88,7 @@ function collectReadings() {
   vm.runInNewContext(krSource, krBox);
   const words = (krBox.window.RaumeStudy && krBox.window.RaumeStudy.data.kanjiReadings) || {};
   for (const ch of Object.keys(words)) for (const w of words[ch]) readings.add(jpSpokenOf(w.jp));
+  for (const q of numberQuestions()) readings.add(q.say);
   readings.delete("");
   return Array.from(readings);
 }
@@ -157,6 +165,24 @@ async function runPreview() {
   console.log("Preview done. Listen to the clips (see PREVIEW_SPEAKERS.txt for names), pick a speaker id, then re-run in \"full\" mode with that id.");
 }
 
+// The Numbers game's questions to hear before recording all of them: long
+// kana with no kanji in it can come out phrased wrong. One voice, the file
+// named for what it should say.
+const NUMBER_SAMPLES = ["price-380", "price-600", "price-890", "price-3800", "price-8300", "price-11500", "price-88000",
+  "time-4-30", "time-7-45", "time-9-10", "time-12-55", "date-4-20", "date-7-8", "date-9-1", "date-11-14", "date-12-24",
+  "age-18", "age-20", "people-14", "phone-07001372459", "phone-08007146130"];
+async function runNumberSamples(speakerId) {
+  fs.mkdirSync(AUDIO_DIR, { recursive: true });
+  const all = numberQuestions();
+  for (const name of NUMBER_SAMPLES) {
+    const q = all.find((x) => x.id === "n-" + name);
+    if (!q) throw new Error("no such number: " + name);
+    wavToMp3(await synthesize(q.say, speakerId), path.join(AUDIO_DIR, "preview-numbers-" + name + ".mp3"));
+    console.log("  " + name + "  (" + q.say + ")");
+  }
+  console.log("Samples done. If they sound right, run again in \"full\" mode with the same speaker id.");
+}
+
 async function runFull(speakerId) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const readings = collectReadings();
@@ -191,10 +217,10 @@ async function runFull(speakerId) {
   console.log("Generated " + generated + " new/changed clips, pruned " + pruned + ", " + keepHashes.size + " total in manifest.");
 }
 
-const mode = process.argv.includes("--preview") ? "preview" : "full";
+const mode = process.argv.includes("--preview") ? "preview" : process.argv.includes("--numbers") ? "numbers" : "full";
 const speakerId = Number(process.env.VOICEVOX_SPEAKER || 2);
 
-(mode === "preview" ? runPreview() : runFull(speakerId)).catch((err) => {
+(mode === "preview" ? runPreview() : mode === "numbers" ? runNumberSamples(speakerId) : runFull(speakerId)).catch((err) => {
   console.error(err);
   process.exit(1);
 });

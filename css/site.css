@@ -6448,7 +6448,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    answered, the word -- left-aligned beside it, in one stacked cell so the
    card never changes height. The 52px button and the word at 20px keep an
    eleven-kana greeting (よろしくおねがいします) on one line on an iPhone. */
-.fc-ls-listen { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 12px 16px; }
+/* Its own even inset at every width: the study cards' is deeper at the foot
+   on a phone, which sat this one row too high. */
+.fc-ls-card.fc-ls-listen { flex-direction: row; justify-content: flex-start; gap: 14px; padding: var(--card-pad); }
 .fc-ls-listen .fc-ls-play { flex: none; }
 /* Tall enough for an answered kanji word with its furigana, so the card
    holds one height for every word and the choices never move. */
@@ -6478,6 +6480,39 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 40px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
+/* Numbers: Listening's card, then the answer and a number pad, both made of
+   the games' tiles at their one height, and Check where Next stands. The
+   card keeps room for a reading on two lines, so the pad never moves. */
+.fc-nm .fc-ls-side { min-height: 66px; }
+.fc-nm-answers { margin-top: 14px; }
+.fc-nm-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.fc-nm-answer, .fc-nm-answer.fc-mt-tile {
+  position: relative; display: flex; align-items: baseline; justify-content: center;
+  height: var(--word-tile-h); padding: 0 8px; border-radius: var(--radius-tile);
+  background: var(--paper); box-shadow: var(--control-lift); color: var(--ink);
+  font: 400 var(--game-sentence)/var(--word-tile-h) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default;
+}
+/* A digit's baseline while there's no digit yet, so 円 stands where it will. */
+.fc-nm-answer::before { content: "\200b"; width: 0; }
+.fc-nm-answer.fc-mt-right { background: var(--right-soft); color: var(--right-strong); box-shadow: none; }
+.fc-nm-answer.fc-mt-wrong { background: var(--wrong-soft); color: var(--wrong-strong); box-shadow: none; }
+.fc-nm-pair .fc-nm-long { font-size: var(--game-answer); }
+.fc-nm-pair .fc-nm-long .fc-fb-mark { top: 4px; right: 5px; width: 12px; height: 12px; }
+.fc-nm-unit { margin: 0 5px 0 2px; font: 400 var(--game-answer)/1 var(--font-jp); color: var(--ink-2); }
+:is(.fc-mt-right, .fc-mt-wrong, .fc-nm-missed) .fc-nm-unit { color: inherit; }
+.fc-nm-caret { align-self: center; width: 2px; height: 24px; margin: 0 2px; border-radius: 1px; background: var(--tint); }
+.fc-nm-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.fc-nm-key { display: grid; place-items: center; padding: 0; font-size: var(--game-answer); user-select: none; -webkit-user-select: none; }
+.fc-nm-key-jp { font-family: var(--font-jp); }
+.fc-nm-key:active:not(:disabled) { transform: scale(.97); }
+.fc-nm-key:disabled { opacity: .45; cursor: default; }
+.fc-nm .fc-nm-said-long .fc-ls-written { font-size: var(--fs-body); }
+.fc-nm-missed { white-space: nowrap; }
+.fc-nm-missed .fc-nm-unit { margin-right: 2px; font-size: inherit; }
+.fc-nm-missed .fc-nm-unit:last-child { margin-right: 0; }
+/* A phone number is read in three parts: a line each, with air between. */
+.fc-ls-missed li:has(.fc-nm-missed) { padding-block: 12px; }
+.fc-ls-missed li:has(.fc-nm-missed) .fc-ls-written { line-height: 1.6; }
 /* The light well a lesson note's frequency bars sit on in dark (.rn-pic) --
    never a dark grey, where black lines would vanish. In light there is no
    well. */

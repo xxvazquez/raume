@@ -4,21 +4,23 @@ name: Generate pronunciation audio
 # engine image and synthesizes every vocab reading; it has nothing to do with
 # the normal deploy in pages.yml and must never slow that down or block it.
 #
-# Run it from the Actions tab when data/vocabulary.js or data/kanji-readings.js
-# gains new/changed readings, or to audition a different voice:
+# Run it from the Actions tab when data/vocabulary.js, data/kanji-readings.js or
+# data/numbers.js gains new/changed readings, or to audition a different voice:
 #   1. Run once with mode=preview to hear a few sample voices.
 #   2. Download the "audio-preview" artifact, listen, pick a speaker id.
 #   3. Run again with mode=full and that speaker id.
 #   4. Download the "audio-full" artifact and unzip it over audio/ in the
 #      repo (it replaces manifest.json and adds/removes *.mp3 files).
 #   5. Commit audio/ normally -- this workflow does not commit for you.
+# mode=numbers makes 21 sample clips for the Numbers game in speaker_id's voice,
+# to listen to before a full run.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "preview (a handful of sample words in several voices) or full (every vocab reading, one voice)"
+        description: "preview (a handful of sample words in several voices), numbers (sample numbers in one voice) or full (every vocab reading, one voice)"
         type: choice
-        options: [preview, full]
+        options: [preview, numbers, full]
         default: preview
       speaker_id:
         description: "VOICEVOX style id for full mode -- run preview first and read its PREVIEW_SPEAKERS.txt to pick one"
@@ -51,6 +53,8 @@ jobs:
         run: |
           if [ "${{ inputs.mode }}" = "preview" ]; then
             node scripts/generate-audio.js --preview
+          elif [ "${{ inputs.mode }}" = "numbers" ]; then
+            node scripts/generate-audio.js --numbers
           else
             node scripts/generate-audio.js
           fi
@@ -58,5 +62,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: audio-${{ inputs.mode }}
-          path: audio/
+          path: ${{ inputs.mode == 'numbers' && 'audio/preview-numbers-*.mp3' || 'audio/' }}
           retention-days: 14

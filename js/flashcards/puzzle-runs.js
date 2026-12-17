@@ -1,11 +1,11 @@
-// Every finished game (Match, Listening, Word chain, Sentences, and the
+// Every finished game (Match, Listening, Numbers, Word chain, Sentences, and the
 // retired Pictures, Kana tiles, Odd one out and Speed sort), every
 // crossword, arroword and word search solved and every Quiz round -- for
 // the Dashboard's Puzzles and Games cards (counts, day streaks, games per
 // day) and the Stats screens. A Quiz round ("quiz": n questions, right on
 // their first try, missed words) counts only in Quiz stats, never in a
 // puzzle or game number. Practice only -- nothing here touches FSRS. One record per game:
-//   { id, at: ISO time, mode: "match" | "listening" | "pictures" | "kanatiles" | "oddone" | "speedsort" | "wordchain" | "sentences" |
+//   { id, at: ISO time, mode: "match" | "listening" | "numbers" | "pictures" | "kanatiles" | "oddone" | "speedsort" | "wordchain" | "sentences" |
 //     "crossword" | "arroword" | "wordsearch", n: pairs / questions / words, ms: time
 //     taken, miss: wrong pairs (Match), right: correct answers (Listening),
 //     help: letters / words revealed (grids; hints in typed Word chain), setup: source|script|count
@@ -33,7 +33,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // Days are study days, 4am to 4am, as the rest of Practice counts them.
   var studyDate = window.RaumeStudy.flashcards.store.studyDate;
   var MAX = 500;
-  var MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences", "crossword", "arroword", "wordsearch", "quiz"];
+  var MODES = ["match", "listening", "numbers", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences", "crossword", "arroword", "wordsearch", "quiz"];
   var cache = null;
   var listeners = [];
   var remotePush = null;
@@ -195,9 +195,9 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   }
 
   // --- Stats (js/flashcards/puzzle-stats.js) ---
-  var GAME_MODES = ["match", "listening", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences"];
+  var GAME_MODES = ["match", "listening", "numbers", "pictures", "kanatiles", "oddone", "speedsort", "wordchain", "sentences"];
   // Games scored right / asked (the rest are timed).
-  function isScored(mode) { return mode === "listening" || mode === "pictures" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences" || mode === "quiz"; }
+  function isScored(mode) { return mode === "listening" || mode === "numbers" || mode === "pictures" || mode === "kanatiles" || mode === "oddone" || mode === "speedsort" || mode === "wordchain" || mode === "sentences" || mode === "quiz"; }
   function isGameMode(mode) { return GAME_MODES.indexOf(mode) !== -1; }
   function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   // Days in a row with at least one game: the run ending today (or

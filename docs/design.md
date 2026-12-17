@@ -2297,6 +2297,15 @@ answering -- the furigana give every reading -- so nothing appears. The three
 English choices stack full width as Listening's tiles: sentences are too
 long for its 2 × 2.
 
+**Numbers** is Listening's card and toolbar with a typed answer. Under the card
+one tile holds the digits at `--game-sentence` with their unit (円, 月, 日) at
+`--game-answer` and a tint caret; under that a 3 × 4 pad of Match's tiles, 10px
+apart: the digits, 月 / 時 bottom left when there are two blanks (else empty)
+and delete bottom right. Check is the 40px primary in Next's row and turns into
+Next after a miss, so nothing moves; the card keeps room for a two-line
+reading. A miss splits the answer tile in two, mine apricot and the right one
+teal, with every answered tile's edge and mark. No keyboard opens over it.
+
 **Listening** keeps Match's toolbar, with a quiet "3 / 15" counter where the
 clock was. One white card is one row: a 52px round speaker button in iOS's
 tinted style -- a pale wash of the section tint, the tables' speaker glyph

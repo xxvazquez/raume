@@ -288,6 +288,7 @@ kanji in the word is marked known.
 | ----------------------------------- | ------------------------------------ | ---------- |
 | Hear a word                         | The speaker in any table             | No         |
 | Hear it and pick from four meanings | **Games** › Listening                | No         |
+| Hear a number and type its digits   | **Games** › Numbers                  | No         |
 | Hear it and type the answer         | **Sound to English** / **romaji** cards | **Yes** |
 
 ---
@@ -309,7 +310,7 @@ don't belong. Another natural order counts too.
 
 ## Puzzles and games
 
-**What it is:** two puzzles and four games, made from my words.
+**What it is:** two puzzles and five games, most of them made from my words.
 **What it's for:** a different way to practise. All optional.
 **Scheduled:** no. A wrong answer never touches my flashcards.
 
@@ -321,6 +322,7 @@ don't belong. Another natural order counts too.
 | **Word search** | Read the English, find the Japanese                   |
 | **Match**       | Tap a word, then its meaning, against the clock       |
 | **Listening**   | Hear a word, pick its meaning                         |
+| **Numbers**     | Hear a price, time or date, type its digits           |
 | **Word chain**  | Type a word starting with the last one's final kana   |
 | **Sentences**   | Build sentences, choose particles and verb forms      |
 

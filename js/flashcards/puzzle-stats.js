@@ -18,7 +18,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   var MODES = {
     puzzles: [["crossword", "Crossword"], ["wordsearch", "Word search"]],
-    games: [["match", "Match"], ["listening", "Listening"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]],
+    games: [["match", "Match"], ["listening", "Listening"], ["numbers", "Numbers"], ["pictures", "Pictures"], ["kanatiles", "Kana tiles"], ["oddone", "Odd one out"], ["speedsort", "Speed sort"], ["wordchain", "Word chain"], ["sentences", "Sentences"]],
     quiz: [["quiz", "Quiz"]]
   };
   // A game that's gone from Games (Odd one out, Pictures with the
@@ -102,6 +102,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
   function setupParts(key) {
     if (isQuiz()) return quizSetupParts(key);
     var parts = String(key).split("|"), src = parts[0];
+    if (src === "numbers") return { title: S.crosswords.numberSetName(parts[1]), detail: parts[2] + " numbers" };
     // Sentences: the exercise leads ("Particles", or Build for the keys from
     // before there was a choice).
     var name = src === "flashcards" ? "Flashcards" : src === "tricky" ? "Tricky words"
@@ -148,6 +149,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
         row("Pairs matched", String(st.words)) + row("Misses per game", (st.misses / st.played).toFixed(1));
     }
     else if (mode === "listening") rows += row("Words heard", String(st.words));
+    else if (mode === "numbers") rows += row("Numbers heard", String(st.words));
     else if (mode === "pictures") rows += row("Pictures named", String(st.words));
     else if (mode === "kanatiles") rows += row("Words spelled", String(st.words));
     else if (mode === "sentences") rows += row("Sentences played", String(st.words));
@@ -235,7 +237,7 @@ window.RaumeStudy.flashcards.puzzleStats = (function () {
     // The action is the card's last row, tint text -- iOS Settings' way.
     return group("Tricky words", rows +
       (isQuiz() ? '<button type="button" class="set-row set-action" id="fcStPractise">Quiz these</button>' : "") +
-      (!isQuiz() && practise.length >= 6 && !RETIRED[view.mode]
+      (!isQuiz() && practise.length >= 6 && view.mode !== "numbers" && !RETIRED[view.mode]
         ? '<button type="button" class="set-row set-action" id="fcStPractise">Practise these in ' + esc(modeName(view.mode)) + "</button>"
         : ""));
   }

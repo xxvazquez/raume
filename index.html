@@ -453,9 +453,10 @@
     <ul class="help-rows help-card">
       <li><span class="help-term">Match</span><span class="help-desc">A wrong pair adds a second. Medal: gold under 2s a pair, silver 3s, bronze 4s.</span></li>
       <li><span class="help-term">Listening</span><span class="help-desc">After answering, tap any choice to hear it.</span></li>
+      <li><span class="help-term">Numbers</span><span class="help-desc">Type the digits I hear. <b lang="ja">月</b> goes on to the day, <b lang="ja">時</b> to the minutes; half past is 30.</span></li>
       <li><span class="help-term">Word chain</span><span class="help-desc">Romaji turns into kana; ⓘ has the rules (ん carries on from the kana before it). <kbd>H</kbd> for a hint.</span></li>
       <li><span class="help-term">Sentences</span><span class="help-desc">Where は and が both fit, either is right. Misses come back at the end.</span></li>
-      <li><span class="help-term">Keys</span><span class="help-desc"><kbd>1</kbd>–<kbd>4</kbd> picks a choice, <kbd>Return</kbd> or <kbd>Space</kbd> the one I’m on.</span></li>
+      <li><span class="help-term">Keys</span><span class="help-desc"><kbd>1</kbd>–<kbd>4</kbd> picks a choice, <kbd>Return</kbd> or <kbd>Space</kbd> the one I’m on. Numbers: <kbd>Space</kbd> for 月 or 時.</span></li>
     </ul>
     <h2 class="help-head">Quiz</h2>
     <ul class="help-rows help-card">
@@ -548,6 +549,8 @@
                        and licence, for the written cards)
      data/kanji-readings.js -> RaumeStudy.data.kanjiReadings (each N5 and N4 kanji's
                        words for Kanji to reading; readings from JMdict, CC BY-SA 4.0)
+     data/numbers.js      -> RaumeStudy.data.numberQuestions (the Numbers game's prices, times,
+                       dates, phone numbers, ages and how each is read)
      data/jlpt-words.js   -> RaumeStudy.data.jlptWords (the JLPT word lists, N5 to N1, from
                        Waller's, CC BY). Not a script here: the meta below names it, and
                        custom-vocab.js loadLists fetches it once Customise needs it
@@ -584,7 +587,7 @@
        kana-data.js   .kanaData    built-in hiragana/katakana tables + practice groups (data only)
        kana.js        .kana        the Kana tab: gojūon chart, group picker + FSRS-scheduled kana->romaji drill
        how-to-play.js .howToPlay   How to play: every puzzle and game's illustrated rules sheet
-       crosswords.js  .crosswords  the Puzzles + Games tabs: crossword (both layouts)/word search, Match/Listening from flashcard or table words
+       crosswords.js  .crosswords  the Puzzles + Games tabs: crossword (both layouts)/word search, Match/Listening from flashcard or table words, Numbers
        puzzle-pdf.js  .puzzlePdf   Puzzles' Save as PDF: the worksheet drawn on A4 canvases, packed as a PDF
        puzzle-stats.js .puzzleStats the Stats screen for Puzzles and Games (overview, trend, bests, tricky words)
        bootstrap.js   (root)       app shell, sign-in form, tab routing, DOMContentLoaded init
@@ -602,6 +605,7 @@
 <link rel="preload" as="script" id="kanjiStrokesSrc" href="data/kanji-strokes.js?v=__CACHEBUST__">
 <script defer src="data/kana-strokes.js?v=__CACHEBUST__"></script>
 <script defer src="data/kanji-readings.js?v=__CACHEBUST__"></script>
+<script defer src="data/numbers.js?v=__CACHEBUST__"></script>
 <meta name="raume-jlpt-words" content="data/jlpt-words.js?v=__CACHEBUST__">
 <script defer src="js/config.js?v=__CACHEBUST__"></script>
 <script defer src="js/shared.js?v=__CACHEBUST__"></script>
