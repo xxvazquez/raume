@@ -1307,7 +1307,7 @@ window.RaumeStudy.notes = (function () {
     return I_ENDINGS.map(function (e) { return jp.slice(0, -1).concat({ text: end.text.replace(/い$/, e) }); });
   }
   function linkIndex() {
-    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {};
+    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {}, particles = [];
     var tc = window.RaumeStudy.tableCustom, vidx = fc.vocabIndex || {};
     function add(form, id, reading, isSpelling) {
       form = normWord(form);
@@ -1320,6 +1320,7 @@ window.RaumeStudy.notes = (function () {
       if (isSpelling) spelt[key] = true;
     }
     (window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      if (t.id === 9) t.rows.forEach(function (row) { particles.push(normWord(segsPlain(row.jp))); });
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences" || t.category === LINK_SKIP_CATEGORY || LINK_SKIP_TABLES[t.id]) return;
       if (tc && tc.isHidden && tc.isHidden(t.id)) return;
       t.rows.forEach(function (row) {
@@ -1358,6 +1359,10 @@ window.RaumeStudy.notes = (function () {
     Object.keys(map).forEach(function (form) {
       var own = map[form].filter(function (id) { return spelt[form + "|" + id]; });
       if (own.length) map[form] = own;
+    });
+    // ...and a particle's kana is the particle: くらい (about) is not 暗い.
+    particles.forEach(function (form) {
+      if (map[form] && !map[form].some(function (id) { return spelt[form + "|" + id]; })) delete map[form];
     });
     return { map: map, longest: longest, tables: tables, reads: reads, verbs: verbs };
   }

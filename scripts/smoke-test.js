@@ -3827,6 +3827,7 @@ async function main() {
     check("a counter's kanji is no word (4本), a word in the other kana is (ネコ, えび, ザル; never a verb's: カエル, or part of a longer one), and so is an い-adjective in any form", !linked("4本(ほん)です").length
       && says("ネコ{が}") === "ネコ" && says("えび{を}") === "えび" && says("ザル{に}") === "ザル" && !linked("カエル").length && !linked("イヌイット").length
       && says("小(ちい)さく") === "小さく" && says("寒(さむ)かった") === "寒かった");
+    check("a particle in kana is never a word that only sounds the same: くらい (about) is not 暗い", !linked("6分(ぷん)くらい").length && linked("暗(くら)い").length === 1);
     const drain = document.createElement("div");
     host.replaceWith(drain);
     H.showBookHtml(title, '<article class="bk"><section class="bk-page">' + line("", "水(みず){を}切(き)ります。", "Drain it.") + line("", "紙(かみ){を}|切(き)ります。", "Cut the paper.") + line("", "紙(かみ)|3束(たば)", "Three bundles of paper") +
