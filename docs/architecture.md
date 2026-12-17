@@ -1097,6 +1097,10 @@ Web Speech.
   Cache API won't store — so the worker fetches the whole file (no
   `Range`), caches that, and cuts the requested range from it (WebKit
   won't play media without a 206). Failed responses are never cached.
+  The list of clips, `audio/manifest.json`, is versioned and precached like a
+  script (`index.html`'s `raume-recordings` meta holds its URL), so the page
+  never reads an older deploy's list and leaves a new clip's word to the
+  device's voice.
 - **Playback speed**: both paths play at 0.8x (`js/shared.js`) — VOICEVOX's
   and the Web Speech API's default (1x) both read faster than is easy to
   follow for a learner sounding out an unfamiliar word.

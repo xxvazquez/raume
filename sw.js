@@ -53,6 +53,7 @@ const VERSIONED = [
   'data/pitch-accents.js',
   'data/numbers.js',
   'data/jlpt-words.js',
+  'audio/manifest.json',
   'js/config.js',
   'js/shared.js',
   'js/pull-refresh.js',

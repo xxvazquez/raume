@@ -147,7 +147,10 @@ window.RaumeStudy.shared = (function () {
       // rejecting -- either way it's just "no prerendered audio available".
       if (typeof fetch !== "function") { audioManifest = new Set(); return Promise.resolve(false); }
       try {
-        return fetch("audio/manifest.json")
+        // The page names this deploy's list: an older saved one would miss
+        // a renamed clip and leave its word to the device's voice.
+        var src = document.querySelector('meta[name="raume-recordings"]');
+        return fetch(src ? src.content : "audio/manifest.json")
           .then(function (r) { return r.ok ? r.json() : []; })
           .then(function (list) { audioManifest = new Set(list); return audioManifest.size > 0; })
           .catch(function () { audioManifest = new Set(); return false; });
