@@ -810,7 +810,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if (direction === "jp-en") return { label: "Romaji", value: entry.romajiDisplay };
     if (direction === "jp-ro") return { label: "English", value: entry.englishFull };
     if (direction === "jk-ro") return { label: "Japanese", value: entry.jpPlain, html: entry.jpInlineHtml };
-    // ro-en, en-ro, en-wr. Japanese always carries its furigana -- `html` is the
+    // Written in kana: the kana answer sits right above, so the kanji go
+    // bare -- furigana there would only say it twice.
+    if (direction === "en-wr") return { label: "Japanese", value: entry.jpPlain };
+    // ro-en, en-ro. Japanese always carries its furigana -- `html` is the
     // ruby markup to show, `value` the plain text for comparisons and labels.
     return { label: "Japanese", value: entry.jpPlain, html: entry.jpInlineHtml };
   }
