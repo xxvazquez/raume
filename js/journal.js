@@ -681,11 +681,15 @@ window.RaumeStudy.journal = (function () {
     if (had.id === info.id) return;
     // 何人 is far more often "how many people" than a nationality.
     if (key === "何人" && readingOf(segs) === "なんにん") { map[key] = entry; return; }
+    // 雨が降ります is ふります, 電車を降ります おります: the sentence says which.
+    if (/^降/.test(key) && KANJI.test(key) && readingOf(segs) !== readingOf(had.segs)) had.falls = entry;
+    // 一日に三回 is いちにち, a day; 12月一日 the 1st.
+    if (key === "一日" && readingOf(segs) === "いちにち") had.span = entry;
     function formOf(x) { return (x.t === "verb" || x.t === "adj") && x.note && x.note !== "dictionary form"; }
     function expression(x) { return x.t === "word" && x.w === key; }
     if (formOf(had) && (expression(info) || (had.w === info.w && !formOf(info)))) { map[key] = entry; return; }
     if (KANJI.test(key) || had.w === info.w || (expression(had) && formOf(info))) return;
-    if ([had].concat(had.also || []).some(function (h) { return h.w === info.w || shared.shareMeaning(h.en, info.en); })) return;
+    if ([had].concat(had.also || []).some(function (h) { return h.w === info.w || (h.t === info.t && shared.shareMeaning(h.en, info.en)); })) return;
     had.also = (had.also || []).concat([entry]);
   }
   // The verb endings a diary leans on that the tables don't list, each after
@@ -723,8 +727,20 @@ window.RaumeStudy.journal = (function () {
         });
       });
     });
+    // Names and words the tables leave out, read but given no note.
+    NAMES.forEach(function (n) {
+      var segs = J(n);
+      [segs, [T(readingOf(segs))]].forEach(function (x) {
+        var key = plainOf(x);
+        if (!map[key]) map[key] = { segs: x, t: "word", name: true };
+        longestKey = Math.max(longestKey, key.length);
+      });
+    });
     return map;
   }
+  var NAMES = ["東京(とうきょう)", "京都(きょうと)", "大阪(おおさか)", "富士山(ふじさん)", "木下(きのした)", "山川(やまかわ)", "中山(なかやま)", "田中(たなか)", "山田(やまだ)", "鈴木(すずき)", "佐藤(さとう)",
+    "千葉(ちば)", "横浜(よこはま)", "神戸(こうべ)", "名古屋(なごや)", "広島(ひろしま)", "奈良(なら)", "札幌(さっぽろ)", "福岡(ふくおか)", "沖縄(おきなわ)", "北海道(ほっかいどう)", "年中(ねんじゅう)", "万年筆(まんねんひつ)",
+    "会計(かいけい)", "助(たす)かる", "助(たす)かった", "助(たす)かって", "助(たす)かります", "助(たす)かりました"];
   // Which particles the Particles table explains, for a particle in my own
   // sentence (its general meaning only -- this sentence's role isn't known).
   function particleMeaning(p) {
@@ -750,7 +766,11 @@ window.RaumeStudy.journal = (function () {
   var TAILS = { さん: 1, たち: 1, ちゃん: 1, くん: 1, ごろ: 1, けど: 1, って: 1 };
   var NAMED = /^(?:さん|たち|ちゃん|くん|ごろ)$/;       // ...the ones a noun ends on
   var TE_TAILS = ["ました", "ます", "ない", "る", "た"];   // 待って + る
-  var NUMBER = /^(?:いち|に|さん|よん|ご|ろく|なな|はち|きゅう|じゅう|ひゃく|せん|まん|なん)(?:まい|だい|さつ|ほん|ぼん|ひき|びき|かい|がい|ばん|さい|えん|ふん|ぷん|じかん|ねん|にん|かげつ|しゅうかん)/;
+  // A number and its counter typed in kana, にまい or さんぜんはっぴゃくえん.
+  var NUMBER = /^((?:いち|いっ|に|さん|よん|よ|ご|ろく|ろっ|なな|しち|はち|はっ|きゅう|じゅう|じゅっ|ひゃく|ひゃっ|びゃく|ぴゃく|せん|ぜん|まん|なん)+)(?:まい|だい|さつ|[ほぼぽ]ん|[ひびぴ]き|[ばぱ]い|[かが]い|ばん|さい|えん|[ふぷ]ん|じかん|ねん(?:かん|せい)?|にん|かげつ|しゅうかん|びょう)/;
+  // ...and in kanji or digits, 三階 or 3本, read by shared.js's counters.
+  var COUNTED = new RegExp("^([一二三四五六七八九十百千万]+|[0-9０-９]+|何)(" + shared.speech.counters.slice().sort(function (a, b) { return b.length - a.length; }).join("|") + ")");
+  var ALL_NUMBER = /^[一二三四五六七八九十百千万]{2,}/;
   var DIGITS = /[一二三四五六七八九十百千万何0-9０-９]/;
   // Straight after a number these count or date, read another way: 三年 is
   // さんねん, never さん + とし (but 毎日本を読む is 毎日 + 本); 中 and 間 do after
@@ -767,12 +787,42 @@ window.RaumeStudy.journal = (function () {
     var go = TO_GO.test(after);
     return [hit].concat(hit.also || []).filter(function (h) { return go || !h.stem; });
   }
+  // What a kanji raume has no one reading for is here: 中 (仕事中 ちゅう,
+  // 今日中 じゅう), 方 after の or a plain form (魚の方が is ほう, but この方
+  // かた), 一日 as a length of time.
+  function readHere(str, i) {
+    var before = str.slice(0, i), after = str.slice(i + 1), ch = str.charAt(i);
+    if (ch === "中" && KANJI.test(str.charAt(i - 1)) && !KANJI.test(after.charAt(0))) return /(?:今日|明日|一日|年|日本|世界|家|町|国)$/.test(before) ? "じゅう" : "ちゅう";
+    if (ch === "間" && /[日年分秒週]$/.test(before)) return "かん";
+    if (ch === "方" && /^[がはをにで]/.test(after) && /[のいたる]$/.test(before) && !/[こそあど]の$/.test(before)) return "ほう";
+    return "";
+  }
+  var SPAN = /^一日(?:中|に(?:何|[一二三四五六七八九十0-9０-９])|で(?!す|し))/;
+  function countPiece(str, i) {
+    var rest = str.slice(i, i + 14), m = COUNTED.exec(rest), read;
+    if (DIGITS.test(str.charAt(i - 1))) return null;
+    // 10日: as the date over the page has it, とおか; 1日 is the 1st only in a date.
+    var day = /^([0-9０-９]{1,2})日/.exec(rest), d = day && +shared.composeText(day[1]).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    if (d && d < 32) return { len: day[0].length, segs: [T(day[1]), { kanji: "日", reading: d === 1 && /月$/.test(str.slice(0, i)) ? "ついたち" : KA_DAYS.indexOf(d) >= 0 ? "か" : "にち" }] };
+    if (m && (read = shared.speech.countKana(m[1], m[2]))) {
+      var number = /[0-9０-９]/.test(m[1]) ? T(m[1]) : { kanji: m[1], reading: read.n };
+      return { len: m[0].length, segs: [number, { kanji: m[2], reading: read.c }] };
+    }
+    if ((m = ALL_NUMBER.exec(rest)) && (read = shared.speech.countKana(m[0], ""))) return { len: m[0].length, segs: [{ kanji: m[0], reading: read.n }] };
+    return null;
+  }
+  // Two-kana words so common that they count as a longer one does.
+  var COMMON = /^(?:[こそあど]の|いつ|なに|どこ|だれ|とき|こと|もの)$/;
+  // 自転車できた is で + 来た, not できた.
+  var RIDE = /(?:じてんしゃ|でんしゃ|ちかてつ|しんかんせん|ひこうき|くるま|ふね|バス|タクシー|バイク|自転車|電車|地下鉄|新幹線|飛行機|車|船)$/;
   // Every piece that could start at `i`: { len, kind, cost },
   // with the `hit` it is a word of, or what marks it out (tail, te, ch).
   function piecesAt(str, i, manual) {
     if (manual[i]) return [{ len: manual[i].kanji.length, kind: "word", cost: 0, manual: manual[i] }];
     var ch = str.charAt(i), out = [], len, rest = str.slice(i, i + 12), m;
-    if (!KANA.test(ch) && !KATAKANA.test(ch) && !KANJI.test(ch)) return [{ len: 1, kind: "stop", cost: 0 }];
+    var count = countPiece(str, i);
+    if (count && !overlapsManual(manual, i, count.len)) out.push({ len: count.len, kind: "word", cost: 1.05, segs: count.segs });
+    if (!count && !KANA.test(ch) && !KATAKANA.test(ch) && !KANJI.test(ch)) return [{ len: 1, kind: "stop", cost: 0 }];
     function add(p) { if (!overlapsManual(manual, i, p.len)) out.push(p); }
     for (len = Math.min(longestKey, str.length - i); len > 0; len--) {
       var key = str.substr(i, len), hit = wordMap[key] && wordsHere(wordMap[key], str.slice(i + len, i + len + 4))[0];
@@ -781,12 +831,18 @@ window.RaumeStudy.journal = (function () {
       if (KATAKANA.test(ch) && KATAKANA.test(str.charAt(i - 1)) && ch !== "ー") continue;
       if (/[ァ-ヺー]$/.test(key) && KATAKANA.test(str.charAt(i + len))) continue;
       if (counting(key, str.charAt(i - 1))) continue;
-      add({ len: len, hit: hit, kind: kindOf(hit, key), cost: hit.fn ? 0.6 : !KANJI.test(key) && len === 2 && !/^[こそあど]の$/.test(key) ? 1.4 : 1 });
+      // A greeting stands alone: こんばんは何を is 今晩は.
+      if (/^こん(?:ばん|にち)は$/.test(key) && /^[ぁ-ゖ㐀-鿿ァ-ヺ]/.test(str.slice(i + len))) continue;
+      if (/^でき/.test(key) && RIDE.test(str.slice(Math.max(0, i - 7), i))) continue;
+      add({ len: len, hit: hit, kind: kindOf(hit, key), cost: hit.fn ? 0.6 : !KANJI.test(key) && len === 2 && !COMMON.test(key) ? 1.4 : 1 });
     }
     COPULA.forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "copula", cost: 0.5 }); });
     Object.keys(TAILS).forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "tail", cost: 0.5, tail: 1 }); });
     TE_TAILS.forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "verb", cost: 0.3, te: 1 }); });
-    if ((m = NUMBER.exec(rest))) add({ len: m[0].length, kind: "word", cost: 1.6 });
+    if ((m = NUMBER.exec(rest))) add({ len: m[0].length, kind: "word", cost: m[1].length > 3 ? 1 : 1.6, count: true });
+    // 晴れの日と, not 晴れの人.
+    if (ch === "ひ" && /(?:あめ|はれ|ゆき|やすみ)の$/.test(str.slice(0, i))) add({ len: 1, kind: "word", cost: 0.5 });
+    if ((m = readHere(str, i))) add({ len: 1, kind: "word", cost: 0.9, segs: [{ kanji: ch, reading: m }] });
     if (SMALL.indexOf(ch) !== -1) add({ len: 1, kind: "small", cost: 0.4, ch: ch });
     if (ch === "お" || ch === "ご") add({ len: 1, kind: "honour", cost: 0.6 });
     if (KATAKANA.test(ch) && !KATAKANA.test(str.charAt(i - 1))) add({ len: /^[ァ-ヺー]+/.exec(str.slice(i))[0].length, kind: "name", cost: 1.5 });
@@ -808,7 +864,9 @@ window.RaumeStudy.journal = (function () {
     // この, その, どんな want a thing next, never a particle.
     if (prev.hit && (k === "small" || k === "copula") && /^(?:[こそあど]の|[こそあど]んな)$/.test(plainOf(prev.hit.segs))) return 1.5;
     if (p.tail) return after === "stop" || after === "small" ? null : 0;
-    if (k === "small") return after === "stop" || after === "left" || (after === "small" && p.ch === "な") ? 1.5 : after === "small" || after === "kanji" ? 0.4 : after === "word" || after === "name" ? 0 : 0.2;
+    if (k === "small") return after === "stop" || after === "left" || (after === "small" && (p.ch === "な" || (p.ch === "と" && prev.ch === "の"))) ? 1.5 : after === "small" || after === "kanji" ? 0.4 : after === "word" || after === "name" ? 0 : 0.2;
+    // を + a word with no particle is how many: ビールをにほん is 二本.
+    if (p.count && prev.ch === "を") return -1;
     if (k === "copula") return after === "stop" ? 0.5 : after === "te" ? null : 0;
     if (k === "left" || k === "kanji" || k === "stop") return 0;
     // Kana right after a kanji raume can't read is that word's own ending.
@@ -862,6 +920,7 @@ window.RaumeStudy.journal = (function () {
   function readings(hit, prev, after) {
     var all = wordsHere(hit, after);
     function keep(test) { var some = all.filter(test); if (some.length) all = some; }
+    if (/^を(?:ひ|引)/.test(after)) keep(function (h) { return h.w === "風邪"; });
     if (/^[をは]/.test(after)) keep(function (h) { return h.t !== "verb"; });
     else if (prev === "を" && (!after || /^[、。！？!?]/.test(after))) keep(function (h) { return h.t === "verb"; });
     // ...and へ / に + いきます is going, not living.
@@ -878,13 +937,18 @@ window.RaumeStudy.journal = (function () {
     bestSplit(str, pieces, true).forEach(function (x, n, all) { if (x.p.hit && sure(str, all, n)) other[x.at + ":" + x.p.len] = true; });
     var segs = [], parts = [], found = [];
     path.forEach(function (x, n) {
-      var p = x.p, text = str.substr(x.at, p.len), prev = path[n - 1], hit = p.hit;
+      var p = x.p, text = str.substr(x.at, p.len), prev = path[n - 1], hit = p.hit, before = str.slice(0, x.at);
+      if (p.segs) { segs = segs.concat(copy(p.segs)); return; }
+      if (hit && hit.falls && /[雨雪][^。！？!?]*$/.test(before)) hit = hit.falls;
+      if (hit && hit.span && SPAN.test(str.slice(x.at)) && !/月$/.test(before)) hit = hit.span;
       if (p.manual) { segs.push({ kanji: p.manual.kanji, reading: p.manual.reading, m: 1 }); return; }
       if (hit) {
         var jp = text === "何" && NAN.test(str.slice(x.at + 1)) ? [{ kanji: "何", reading: "なん" }] : hit.segs;
         segs = segs.concat(copy(jp));
-        if (!other[x.at + ":" + p.len] || !sure(str, path, n)) return;
-        var all = readings(wordMap[text], str.charAt(x.at - 1), str.slice(x.at + p.len));
+        if (hit.name || !other[x.at + ":" + p.len] || !sure(str, path, n)) return;
+        var all = hit === wordMap[text] || !KANJI.test(text) ? readings(wordMap[text], str.charAt(x.at - 1), str.slice(x.at + p.len)) : [hit];
+        // 風邪をひく is neither pulling nor playing.
+        if (/(?:かぜ|風邪)を$/.test(before) && all[0].base && plainOf(all[0].base) === "引く") all = [Object.assign({}, all[0], { en: "to catch (a cold)" })];
         if (all.length > 3) return;
         found.push({ at: x.at, len: p.len, ids: all.map(function (h) { return h.id; }) });
         all.forEach(function (h) {
@@ -896,7 +960,7 @@ window.RaumeStudy.journal = (function () {
         });
         return;
       }
-      if (text === "を" || (p.kind === "small" && AFTER_NOUN.indexOf(text) !== -1 && prev && (prev.p.kind === "name" || NAMED.test(prev.p.tail && str.substr(prev.at, prev.p.len)) || (prev.p.kind === "word" && prev.p.hit)))) {
+      if (text === "を" || (p.kind === "small" && AFTER_NOUN.indexOf(text) !== -1 && prev && (prev.p.kind === "name" || NAMED.test(prev.p.tail && str.substr(prev.at, prev.p.len)) || (prev.p.kind === "word" && (prev.p.hit || prev.p.segs))))) {
         segs.push(P(text));
         if (!parts.some(function (q) { return q.t === "particle" && q.jp[0].p === text; })) {
           var note = particleMeaning(text);

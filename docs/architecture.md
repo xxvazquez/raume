@@ -546,8 +546,12 @@ read again from the tables.
   follow what, and `bestSplit` takes the cheapest path (few words, nothing
   left over). A kana word gets a note only when `sure`: not beside leftover
   kana, not two short words run together, and in both of two equal splits.
-  Kana that fits several words (はし) notes each, with its kanji. The smoke
-  test reads all 211 table sentences typed in kana and caps the wrong words. `grammarOf` names the
+  Kana that fits several words (はし) notes each, with its kanji. A
+  number and its counter are read by `speech.countKana` (shared.js);
+  `readHere`, `falls` and `span` settle 中, 方, 降 and 一日 by the sentence;
+  `NAMES` are read without a note. The smoke test reads all 211 table
+  sentences in kana (no wrong word) and, with the question bank, in kanji
+  (every reading). `grammarOf` names the
   sentence's joins and forms and its slips (an い-adjective + でした; 今日,
   きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
   (also returning each form's segments), い-adjectives through

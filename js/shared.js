@@ -328,6 +328,44 @@ window.RaumeStudy.shared = (function () {
       else if (te && (key === "ふん" || key === "さい")) out = out.replace(/じゅう$/, "じゅっ");
       return out || "ゼロ";
     }
+    // A written number with its counter, 三階 or 3本 -> { n: さん, c: がい }:
+    // the same numbers, with the sounds each kind of counter changes. null for
+    // a counter not here (dates read their 日 in journal.js).
+    var COUNTER_KANA = { "回": "かい", "階": "かい", "軒": "けん", "個": "こ", "か月": "かげつ", "ヶ月": "かげつ", "週間": "しゅうかん", "歳": "さい", "冊": "さつ",
+      "本": "ほん", "杯": "はい", "匹": "ひき", "分": "ふん", "枚": "まい", "台": "だい", "番": "ばん", "番目": "ばんめ", "円": "えん", "度": "ど", "秒": "びょう",
+      "年": "ねん", "年間": "ねんかん", "年生": "ねんせい", "時間": "じかん", "人": "にん", "月": "がつ", "時": "じ" };
+    var KANJI_NUMBER = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+    function kanjiNumber(t) {
+      t = t.replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); });
+      if (/^\d+$/.test(t)) return +t;
+      if (!/^[一二三四五六七八九十百千][一二三四五六七八九十百千万]*$/.test(t)) return 0;
+      var total = 0, part = 0, digit = 0;
+      t.split("").forEach(function (c) {
+        if (KANJI_NUMBER[c]) digit = KANJI_NUMBER[c];
+        else if (c === "万") { total += (part + digit || 1) * 10000; part = digit = 0; }
+        else { part += (digit || 1) * { "十": 10, "百": 100, "千": 1000 }[c]; digit = 0; }
+      });
+      return total + part + digit;
+    }
+    function countKana(number, counter) {
+      var c = counter ? COUNTER_KANA[counter] : "", what = number === "何", n = what ? 0 : kanjiNumber(number);
+      if (c == null || (!what && (!n || n > 99999999))) return null;
+      var man = Math.floor(n / 10000), low = n % 10000;
+      var kana = what ? "なん" : (man ? numberKana(man, "") + "まん" : "") + (low ? numberKana(low, c.replace(/^(じ|ねん).*/, "$1")) : "");
+      if (c === "にん" && n < 3 && !what) return n === 1 ? { n: "ひと", c: "り" } : { n: "ふた", c: "り" };
+      if (c === "にん" && n % 10 === 4) kana = kana.replace(/よん$/, "よ");
+      if (c === "じかん" && n % 10 === 7) kana = kana.replace(/しち$/, "なな");
+      var h = /^[はひふほ]/.test(c), k = /^[かけこ]/.test(c), s = /^[さし]/.test(c);
+      if (c === "がつ") return { n: kana, c: c };
+      var short = h || k ? /(?:いち|ろく|はち|じゅう|ひゃく)$/ : s ? /(?:いち|はち|じゅう)$/ : null;
+      if (short && short.test(kana) && c !== "ふん") kana = kana.replace(/[ちくう]$/, "っ");
+      if (c === "ふん" && /(?:じゅう|ひゃく)$/.test(kana)) kana = kana.replace(/[うく]$/, "っ");
+      if (h && /っ$/.test(kana)) c = c.replace(/^./, function (x) { return String.fromCharCode(x.charCodeAt(0) + 2); });
+      else if (h && /(?:さん|せん|まん|なん)$/.test(kana)) c = c.replace(/^./, function (x) { return String.fromCharCode(x.charCodeAt(0) + (x === "ふ" ? 2 : 1)); });
+      else if (c === "ふん" && /よん$/.test(kana)) c = "ぷん";
+      else if ((counter === "階" || counter === "軒") && /(?:さん|なん)$/.test(kana)) c = c.replace(/^か/, "が").replace(/^け/, "げ");
+      return { n: kana, c: c };
+    }
     function readNumbers(text) {
       // A Japanese keyboard types full-width digits (７じ): the same numbers.
       return String(text).replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); }).replace(/(\d+)\s*(じ(?![ゃゅょ])|がつ|ねん|ふん|ぷん|さい)/g, function (m, n, c) { return numberKana(+n, c) + c; });
@@ -373,6 +411,8 @@ window.RaumeStudy.shared = (function () {
       audioReady: loadAudioManifest,
       hasClip: hasClip,
       readNumbers: readNumbers,
+      countKana: countKana,
+      counters: Object.keys(COUNTER_KANA),
       speak: speak,
       preload: preload,
       dropPending: dropPending
@@ -403,14 +443,16 @@ window.RaumeStudy.shared = (function () {
   // With no o.confirm it is a notice (see notice() below): the message and
   // one OK in Cancel's place.
   function confirmSheet(o) {
+    var cancel = '<button type="button" class="fc-btn ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button>";
     var s = openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="iosConfirmMsg">' +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg' + (o.confirm ? "" : " ios-confirm-msg-only") + '" id="iosConfirmMsg">' +
+      '<div class="ios-confirm-group"><div class="ios-confirm-msg" id="iosConfirmMsg">' +
       (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") +
       "<p>" + escapeHtml(o.message) + "</p></div>" +
-      (o.confirm ? '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") +
-      (o.other ? '<button type="button" class="ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" : "") + "</div>" +
-      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button></div>" });
+      '<div class="ios-confirm-acts">' + (o.other ? "" : cancel) +
+      (o.confirm ? '<button type="button" class="fc-btn ' + (o.safe ? "fc-btn-primary fc-btn-block" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") +
+      (o.other ? '<button type="button" class="fc-btn ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" + cancel : "") +
+      "</div></div></div>" });
     var close = s.close;
     document.getElementById("iosConfirmCancel").addEventListener("click", close);
     if (o.confirm) document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });
