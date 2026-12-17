@@ -8604,6 +8604,37 @@ async function main() {
   })());
   }
   if (want("flashcards")) {
+  await (async () => {
+    const was = window.matchMedia;
+    window.matchMedia = q => Object.assign({}, was ? was.call(window, q) : {}, { matches: /max-width: 640px/.test(q), addEventListener() {}, removeEventListener() {} });
+    const htp = () => document.querySelector(".htp-host .htp-sheet");
+    const swipe = async (el, dy) => {
+      [["touchstart", 100], ["touchmove", 100 + dy / 2], ["touchmove", 100 + dy], ["touchend", 100 + dy]].forEach(([type, y]) => {
+        const e = new window.Event(type, { bubbles: true, cancelable: true });
+        e.touches = type === "touchend" ? [] : [{ clientX: 50, clientY: y }];
+        el.dispatchEvent(e);
+      });
+      await new Promise(r => setTimeout(r, 320));
+    };
+    window.RaumeStudy.flashcards.howToPlay.open("match", {});
+    Object.defineProperty(htp(), "offsetHeight", { value: 300 });
+    const list = htp().querySelector(".htp-group");
+    await swipe(list, -200);
+    const up = !!htp();
+    Object.defineProperty(list, "scrollTop", { value: 40, configurable: true });
+    await swipe(list, 200);
+    const scrolled = !!htp();
+    delete list.scrollTop;
+    await swipe(list, 200);
+    const closed = !htp();
+    window.RaumeStudy.shared.confirmSheet({ title: "Delete?", message: "Gone for good.", confirm: "Delete", onConfirm() {} });
+    const ask = document.querySelector(".ios-confirm-sheet");
+    await swipe(ask, 400);
+    const asks = ask.isConnected;
+    document.querySelector(".ios-confirm-scrim").click();
+    window.matchMedia = was;
+    check("a swipe down closes a phone's bottom sheet, but never while its list is scrolled, and never a confirmation", up && scrolled && closed && asks, [up, scrolled, closed, asks].join());
+  })();
   check("Words you've added rows swipe like Mail: vertical scrolling stays the browser's, and each swipe is a row's own button", (() => {
     const pan = allCssRules.find(r => r.selectorText === "#customizePage .cv-owned-row");
     const action = allCssRules.find(r => r.selectorText === ".swipe-action");

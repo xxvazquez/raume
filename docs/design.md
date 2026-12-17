@@ -1152,6 +1152,12 @@ and Help.
   vertical than sideways is a scroll — rows are `touch-action: pan-y`, so
   scrolling never waits. Drawn through a constructed sheet; settles in
   .25s, snaps with reduced motion; a mouse keeps the buttons.
+- **Swipe a sheet down** (`shared.js` `swipeSheets`): on a phone every bottom
+  sheet follows the finger and closes past a third of its height, or on a
+  flick; sooner, it settles back. It presses the sheet's own scrim, so it
+  does what a tap outside does. The list inside scrolls first. A sheet I
+  type or pick several in, and a confirmation, stay put: they have their
+  own buttons. The 36px bar on top marks one that swipes.
 - **Context menu** (`.row-menu`, `interactions.js` `openRowMenu`): holding a
   reference row (450ms, cancelled by any 8px move or a scroll) or
   right-clicking it opens iOS's context menu — the page dims and blurs, a

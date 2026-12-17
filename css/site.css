@@ -8976,6 +8976,19 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .swipe-destructive { background: color-mix(in srgb, var(--wrong) 62%, #000); }
 @media (prefers-reduced-motion: reduce) { .swipe-settle { transition: none; } }
 
+/* A bottom sheet follows a finger down (shared.js swipeSheets), and every one
+   that does wears the same small bar. */
+.sheet-settle { transition: translate var(--dur-sheet) var(--ease-decel); }
+@media (prefers-reduced-motion: reduce) { .sheet-settle { transition: none; } }
+@media (max-width: 640px) {
+  .tpick-sheet:where(:not(:has(.tpick-done, form, textarea)))::before, .fc-xw-sheet::before, .htp-group::before, .fc-medal-sheet::before, .icon-picker::before {
+    content: ""; display: block; flex: none; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 8px;
+  }
+  .tpick-sheet::before, .icon-picker::before { margin: 8px auto 0; }
+  .fc-xw-sheet::before, .htp-group::before { margin-top: -6px; }
+  .fc-medal-sheet::before { margin-top: -14px; }
+}
+
 /* A word's context menu (interactions.js openRowMenu), as iOS shows one:
    the page dims and blurs, the word lifts into a white preview card beside
    where it was -- the Japanese large with its furigana, romaji, English --

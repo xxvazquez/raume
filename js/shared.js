@@ -588,6 +588,77 @@ window.RaumeStudy.shared = (function () {
     window.addEventListener("scroll", function () { if (swipeOpen && !g) swipeClose(); }, { passive: true });
   }
 
+  // A phone's bottom sheet follows a finger down and closes, as iOS's do: past
+  // a third of its height, or a quick flick; let go sooner and it settles
+  // back. It closes by pressing the sheet's own scrim, so a swipe and a tap
+  // outside are one thing. A list inside scrolls first: the sheet moves only
+  // once everything under the finger is at its top. Left alone: a sheet I
+  // type or pick several in (a swipe would lose it), a confirmation, and
+  // anything with its own drag (a writing pad).
+  (function swipeSheets() {
+    var SHEETS = ".options-sheet, .tindex-menu, .fc-xw-sheet, .wp-sheet, .kanji-sheet, .tpick-sheet, .icon-picker, .ios-confirm-sheet";
+    var SCRIMS = ".options-scrim, .tindex-scrim, .fc-xw-scrim, .wp-scrim, .kanji-scrim, .tpick-scrim, .icon-picker-scrim, .ios-confirm-scrim";
+    var KEEP = 'form, textarea, [contenteditable], input[type="text"], input[type="email"], input[type="password"], input[type="url"], ' +
+      "input:not([type]), .tpick-done, .ios-confirm-cancel, .ios-confirm-destroy";
+    var SLOP = 8, css = null, g = null;
+    if ("adoptedStyleSheets" in document) {
+      try { css = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([css]); } catch (e) { css = null; }
+    }
+    function slide(px) { if (css) css.replaceSync(".sheet-drag { translate: 0 " + Math.round(px) + "px; }"); }
+    function atTop(node, sheet) {
+      for (var el = node; el && el.nodeType === 1; el = el.parentElement) {
+        if (el.scrollTop > 0 || getComputedStyle(el).touchAction === "none") return false;
+        if (el === sheet) return true;
+      }
+      return false;
+    }
+    function scrimOf(sheet) {
+      return [].filter.call(sheet.parentElement.children, function (el) { return el.matches(SCRIMS) && !el.hidden; }).pop();
+    }
+    function settle(sheet, px, then) {
+      sheet.classList.add("sheet-settle");
+      slide(px);
+      setTimeout(function () {
+        if (then) then();
+        sheet.classList.remove("sheet-drag", "sheet-settle");
+        if (!g) slide(0);
+      }, 260);
+    }
+    document.addEventListener("touchstart", function (e) {
+      g = null;
+      var sheet = e.touches.length === 1 && e.target.closest && e.target.closest(SHEETS);
+      if (!sheet || sheet.classList.contains("sheet-settle") || !window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
+      if (sheet.querySelector(KEEP) || !scrimOf(sheet) || !atTop(e.target, sheet)) return;
+      g = { sheet: sheet, x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false, at: e.timeStamp };
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!g) return;
+      if (e.touches.length !== 1) { end(false); return; }
+      var dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+      if (!g.on) {
+        if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+        if (dy <= Math.abs(dx) || !e.cancelable) { g = null; return; }   // a scroll, or the kanji sheet's sideways step
+        g.on = true;
+        g.sheet.classList.add("sheet-drag");
+      }
+      if (e.cancelable) e.preventDefault();
+      // The speed of the last stretch, so a pause before letting go isn't a flick.
+      g.v = (dy - g.dy) / Math.max(1, e.timeStamp - g.at);
+      g.dy = dy; g.at = e.timeStamp;
+      slide(Math.max(0, dy - SLOP));
+    }, { passive: false });
+    function end(released, now) {
+      var d = g;
+      g = null;
+      if (!d || !d.on) return;
+      var h = d.sheet.offsetHeight, flick = d.v > 0.5 && now - d.at < 80;
+      if (!released || !d.sheet.isConnected || !(d.dy > h / 3 || (flick && d.dy > 30))) { settle(d.sheet, 0); return; }
+      settle(d.sheet, h, function () { var scrim = d.sheet.isConnected && scrimOf(d.sheet); if (scrim) scrim.click(); });
+    }
+    document.addEventListener("touchend", function (e) { end(true, e.timeStamp); }, { passive: true });
+    document.addEventListener("touchcancel", function () { end(false); }, { passive: true });
+  })();
+
   // What an icon means, the way iPadOS and the Mac say it: rest the pointer
   // on any control drawn as a bare glyph and its name appears in a small
   // glass label under it after half a second (moving straight on to the next
