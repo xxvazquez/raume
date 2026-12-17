@@ -2645,6 +2645,15 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
     box-sizing: border-box; min-height: var(--toolbar-h); margin-top: -8px;
   }
   .notes-writing .notes-nav { z-index: 56; }
+  /* Every other pushed screen's back row pins the same way (Help,
+     Practice's Settings and Stats, Customise), as a table's toolbar
+     does: centred in a --toolbar-h band at the height it sat at. A
+     lone ‹ back keeps its own width, so its ground runs on past it. */
+  .page > .fc-back:not([hidden]), .page-customize > .cz-nav {
+    position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg);
+    box-sizing: border-box; min-height: var(--toolbar-h); margin-top: -14px;
+  }
+  .page > .fc-back:not([hidden]) { box-shadow: 0 0 0 100vmax var(--page-bg); clip-path: inset(0 -100vmax 0 0); }
 }
 @media (hover: hover) and (pointer: fine) { .rw-bar .rw-bar-kbd { display: none; } }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .rw-bar-row { background: var(--paper); } }

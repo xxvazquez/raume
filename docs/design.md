@@ -1184,7 +1184,8 @@ and Help.
   the ground, strongest at the bottom edge; no taps, gone during a review
   (the tab bar is too) and in print. Reduce Transparency removes both.
 - **Pinned toolbars have air.** Wider than a phone every pinned toolbar (the
-  search bar, a note's, book's or Journal's row) is `--toolbar-h`, 60px: a
+  search bar, a table's, note's, book's or Journal's row, and every pushed
+  screen's back row -- Help, Settings, Stats, Customise) is `--toolbar-h`, 60px: a
   36px button with 12px clear above and below. On a phone a pushed screen's
   back row is 52px, 8px clear, as a table's screen.
 - **Accessibility display settings** (the block at the very end of
