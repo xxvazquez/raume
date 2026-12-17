@@ -424,7 +424,7 @@ Today's work, counted in words rather than cards.
 
 | Part              | Shows                                                           |
 | ----------------- | --------------------------------------------------------------- |
-| **Tables**        | Which tables and JLPT levels the Dashboard follows              |
+| **Tables**        | Which tables, lessons and JLPT levels the Dashboard follows     |
 | **Today's words** | The day's words practised, with **Start**, then **Continue**    |
 | **Rings**         | One per table (or per class lesson), with its words due today   |
 | **Streak**        | Days with a review, kana, or a finished puzzle, game or quiz    |

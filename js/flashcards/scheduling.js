@@ -348,20 +348,44 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var m = /^jlpt:([0-5])$/.exec(id || "");
     return m ? Number(m[1]) : null;
   }
+  // Or some lessons of a class table ("lesson:12:2"): the table's words
+  // that lesson holds, as its Filter picks them. -> { table: "12", n: "2" }.
+  function scopeLesson(id) {
+    var m = /^lesson:(.+):([^:]+)$/.exec(id || "");
+    return m ? { table: m[1], n: m[2] } : null;
+  }
+  function rowLessons(tableId) {
+    var t = (window.RaumeStudy.data.vocabularyTables || []).filter(function (x) { return String(x.id) === tableId; })[0];
+    var out = {};
+    (t ? t.rows : []).forEach(function (r) { (r.lessons || []).forEach(function (n) { (out[n] = out[n] || []).push(r.id); }); });
+    return out;
+  }
+  // A class table's lessons that have words in study, in number order.
+  function studyLessons(tableId) {
+    var index = vidx.getVocabIndex(), has = {}, by = rowLessons(String(tableId));
+    studyableCards().forEach(function (card) { has[card.vocabId] = true; });
+    return Object.keys(by).filter(function (n) { return by[n].some(function (id) { return has[id] && index[id]; }); })
+      .sort(function (a, b) { return Number(a) - Number(b); });
+  }
   function studyScope() {
     var tables = studyTables().map(function (t) { return t.id; }), levels = studyLevels();
     return store.dashTables().filter(function (id) {
-      var lv = scopeLevel(id);
-      return lv != null ? levels.indexOf(lv) !== -1 : tables.indexOf(id) !== -1;
+      var lv = scopeLevel(id), ls = scopeLesson(id);
+      return lv != null ? levels.indexOf(lv) !== -1 : ls ? studyLessons(ls.table).indexOf(ls.n) !== -1 : tables.indexOf(id) !== -1;
     });
   }
   // A test for one vocab entry: is it in the Dashboard's tables?
   function scopeTest(scope) {
     var ids = scope || studyScope();
     if (!ids.length) return function () { return true; };
-    var tables = {}, levels = {};
-    ids.forEach(function (id) { var lv = scopeLevel(id); if (lv != null) levels[lv] = true; else tables[id] = true; });
-    return function (entry) { return !!entry && (tables[String(entry.tableId)] || levels[entry.jlpt || 0]) === true; };
+    var tables = {}, levels = {}, rows = {};
+    ids.forEach(function (id) {
+      var lv = scopeLevel(id), ls = scopeLesson(id);
+      if (lv != null) levels[lv] = true;
+      else if (ls) (rowLessons(ls.table)[ls.n] || []).forEach(function (r) { rows[r] = true; });
+      else tables[id] = true;
+    });
+    return function (entry) { return !!entry && (tables[String(entry.tableId)] || levels[entry.jlpt || 0] || rows[entry.vocabId]) === true; };
   }
   function scopedCards() {
     var cards = studyableCards(), ids = studyScope();
@@ -745,7 +769,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     getScheduler: getScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards,
-    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
+    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
     masteredVocab: masteredVocab, introducible: introducible,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,

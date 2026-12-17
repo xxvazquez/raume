@@ -272,7 +272,9 @@ flowchart LR
   card active and no longer merges `paused_tables`; an older guest file has no
   `pauseRetired`, so the rejoin runs again.
 - **The Dashboard's tables** narrow its numbers and Continue without
-  touching any card: a JSON list of table ids and JLPT levels (`jlpt:4`) in
+  touching any card: a JSON list of table ids, JLPT levels (`jlpt:4`) and
+  a class table's lessons (`lesson:<table id>:<n>`, standing in for that
+  table; `scopeLesson` / `studyLessons`) in
   `raume-dashboard-tables` (a synced preference, see Preferences below;
   `store.dashTables` / `setDashTables`, with an in-memory fallback; empty =
   every table). The older single Study from pick

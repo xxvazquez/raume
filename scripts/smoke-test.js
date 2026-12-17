@@ -5124,6 +5124,29 @@ async function main() {
     })());
     check("the streak counts every table, and says so while tables are chosen", onStats(p => /Counts every table/.test(p.querySelector(".fc-home-streak").textContent)));
     st.setDashTables([]);
+    {
+      // A class table's lessons: two of tA's studied words in lessons 1 and 2.
+      const tAt = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === tA);
+      const inStudy = new Set(sched.studyableCards().map(c => c.vocabId));
+      const [r1, r2] = tAt.rows.filter(r => inStudy.has(r.id));
+      r1.lessons = [1]; r2.lessons = [2];
+      fcNs.render(); await flush();
+      sheet = openSheet();
+      check("the sheet lists a class table's lessons under Lessons", !!sheet.querySelector('.tpick-row[data-id="lesson:' + tA + ':1"]')
+        && !!sheet.querySelector('.tpick-row[data-id="lesson:' + tA + ':2"]') && [...sheet.querySelectorAll(".tpick-cat")].some(h => h.textContent === "Lessons"));
+      tick(tA); tick("lesson:" + tA + ":1");
+      check("...ticking a lesson unticks its whole table", sheet.querySelector('.tpick-row[data-id="' + tA + '"]').getAttribute("aria-pressed") === "false");
+      await done();
+      const lq = sched.buildQueue(new Date()), lc = st.getCache().cards;
+      check("...and one lesson picked: named on the pop-up, its ring alone, Continue studies its words alone", st.dashTables().join() === "lesson:" + tA + ":1"
+        && /Lesson 1/.test(document.getElementById("fcDashTables").textContent)
+        && [...document.querySelectorAll("#fcPanelDashboard [data-ring-lesson]")].map(r => r.dataset.ringLesson).join() === "1"
+        && lq.length > 0 && lq.every(id => lc[id].vocabId === r1.id));
+      sheet = openSheet(); tick("lesson:" + tA + ":2"); await done();
+      check("...two lessons read as one name", /Lessons 1, 2/.test(document.getElementById("fcDashTables").textContent));
+      delete r1.lessons; delete r2.lessons;
+      st.setDashTables([]);
+    }
     window.localStorage.setItem("raume-flashcards-study-from", "jlpt:5,4");
     window.localStorage.removeItem("raume-dashboard-tables");
     check("an older Study from pick moves across once", st.dashTables().join() === "jlpt:5,jlpt:4" && window.localStorage.getItem("raume-flashcards-study-from") === null);

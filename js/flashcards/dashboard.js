@@ -134,11 +134,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var today = todayPractice(now);
     var missed = reviewInsights && reviewInsights.recentMistakes.length
       ? '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Missed today") + missedTodayHtml() + "</div>" : "";
-    var tables = sched.studyTables().length, levels = sched.studyLevels().length;
+    var tables = sched.studyTables().length, levels = sched.studyLevels().length, lessons = lessonTables().length;
     panel.innerHTML =
       '<div class="fc-home">' +
-      // Nothing to choose between with one table and one level: its name.
-      '<div class="fc-home-head">' + (tables > 1 || levels > 1 ? scopeButtonHtml(scope)
+      // Nothing to choose between with one table, one level and no lessons: its name.
+      '<div class="fc-home-head">' + (tables > 1 || levels > 1 || lessons ? scopeButtonHtml(scope)
         : '<h2 class="fc-home-title">' + esc(scopeNames([sched.studyTables()[0].id])[0]) + "</h2>") +
       '<button type="button" class="done-btn fc-plain" id="fcDashStats">Stats</button></div>' +
       todayCardHtml(now, today) +
@@ -435,30 +435,50 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var tc = window.RaumeStudy.tableCustom, cz = window.RaumeStudy.customize;
     var byId = {};
     sched.studyTables().forEach(function (t) { byId[t.id] = t; });
-    return scope.map(function (id) {
-      var lv = sched.scopeLevel(id);
-      if (lv != null) return cz && cz.levelName ? cz.levelName(lv) : "N" + lv + " words";
-      return (tc && tc.nameOf(id)) || (byId[id] ? byId[id].title : id);
+    function tableName(id) { return (tc && tc.nameOf(id)) || (byId[id] ? byId[id].title : id); }
+    // One table's lessons read as one name: "Class · Lessons 1, 2".
+    var lessonsOf = {}, out = [];
+    scope.forEach(function (id) {
+      var ls = sched.scopeLesson(id);
+      if (ls) (lessonsOf[ls.table] = lessonsOf[ls.table] || []).push(ls.n);
     });
+    scope.forEach(function (id) {
+      var lv = sched.scopeLevel(id), ls = sched.scopeLesson(id);
+      if (lv != null) out.push(cz && cz.levelName ? cz.levelName(lv) : "N" + lv + " words");
+      else if (!ls) out.push(tableName(id));
+      else if (lessonsOf[ls.table]) {
+        var ns = lessonsOf[ls.table];
+        out.push(tableName(ls.table) + " · " + (ns.length === 1 ? "Lesson " : "Lessons ") + ns.join(", "));
+        delete lessonsOf[ls.table];
+      }
+    });
+    return out;
+  }
+  // The class tables in study whose words carry lessons, for the pop-up.
+  function lessonTables() {
+    return sched.studyTables().map(function (t) { return { id: t.id, nums: sched.studyLessons(t.id) }; })
+      .filter(function (t) { return t.nums.length; });
   }
   var LIST_TILE_GLYPH = '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M6 12h12M6 17h8"/></svg>';
   var UPDOWN_GLYPH = window.RaumeStudy.shared.chevron("updown");
-  // Several picked: "2 tables", "2 JLPT levels", "1 table, 2 JLPT levels".
+  // Several picked: "2 tables", "2 JLPT levels", "1 table, 2 JLPT levels";
+  // a table's lessons count as that table.
   function scopeCount(scope) {
-    var levels = scope.filter(function (id) { return sched.scopeLevel(id) != null; }).length, tables = scope.length - levels;
+    var levels = scope.filter(function (id) { return sched.scopeLevel(id) != null; }).length, tables = scopeNames(scope).length - levels;
     return [tables && plural(tables, "table"), levels && plural(levels, "JLPT level")].filter(Boolean).join(", ");
   }
   function scopeButtonHtml(scope) {
     var names = scopeNames(scope), cz = window.RaumeStudy.customize;
-    var one = scope.length === 1 && sched.scopeLevel(scope[0]) == null
-      ? (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return String(t.id) === scope[0]; })[0] : null;
-    var label = !scope.length ? "All tables" : scope.length === 1 ? names[0] : scopeCount(scope);
+    var ls = sched.scopeLesson(scope[0]), oneId = names.length === 1 && sched.scopeLevel(scope[0]) == null ? (ls ? ls.table : scope[0]) : null;
+    var one = oneId ? (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) { return String(t.id) === oneId; })[0] : null;
+    var label = !scope.length ? "All tables" : names.length === 1 ? names[0] : scopeCount(scope);
     var tile = one && cz && cz.tableTileHtml ? cz.tableTileHtml(one) : '<span class="tpick-tile" aria-hidden="true">' + LIST_TILE_GLYPH + "</span>";
     return '<button type="button" class="cv-table-btn fc-home-tables" id="fcDashTables" aria-haspopup="dialog" aria-label="' + esc("Tables: " + label) + '">' +
       tile + '<span class="cv-table-name">' + esc(label) + '</span><span class="cv-table-chev">' + UPDOWN_GLYPH + "</span></button>";
   }
   function scopeText(scope) {
-    return !scope.length ? "All my tables" : scope.length < 3 ? scopeNames(scope).join(", ") : scopeCount(scope);
+    var names = scopeNames(scope);
+    return !scope.length ? "All my tables" : names.length < 3 ? names.join(", ") : scopeCount(scope);
   }
   function openScopeSheet() {
     var cz = window.RaumeStudy.customize;
@@ -468,6 +488,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       title: "Tables",
       ids: sched.studyTables().map(function (t) { return t.id; }),
       levels: levels.length > 1 ? levels : [],
+      lessons: lessonTables(),
       selected: sched.studyScope(),
       onDone: function (list) { store.setDashTables(list); rerender(); }
     });
@@ -555,7 +576,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function tableRings(scope, today) {
     var V = window.RaumeStudy.vocab, index = getVocabIndex(), state = V.wordStateTest(), isHidden = V.hiddenWordTest();
     var inTables = {}, levels = false, due = today.due, done = today.done;
-    scope.forEach(function (id) { if (sched.scopeLevel(id) == null) inTables[id] = true; else levels = true; });
+    scope.forEach(function (id) {
+      var ls = sched.scopeLesson(id);
+      if (ls) inTables[ls.table] = true;
+      else if (sched.scopeLevel(id) == null) inTables[id] = true;
+      else levels = true;
+    });
     var tables = orderedStudyTables();
     // With levels chosen, a ring holds the chosen words, not the whole table;
     // every copy's table gets one, so a table of copies isn't left out.
@@ -578,10 +604,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (!r.lessons || !r.lessons.length) { rest.push(r); return; }
       r.lessons.forEach(function (n) { (lessons[n] = lessons[n] || []).push(r); });
     });
-    var nums = Object.keys(lessons).map(Number).sort(function (a, b) { return a - b; });
+    // Lessons picked: their rings alone, not one for every lesson a picked
+    // word also sits in.
+    var picked = one ? scope.map(sched.scopeLesson).filter(function (l) { return l && l.table === String(one.id); }).map(function (l) { return Number(l.n); }) : [];
+    var nums = Object.keys(lessons).map(Number).filter(function (n) { return !picked.length || picked.indexOf(n) !== -1; }).sort(function (a, b) { return a - b; });
     if (!nums.length) return tables.map(function (t) { return ring(t, t.rows, null); });
     // Words of no lesson get a ring once there's something to show in it.
-    var other = ring(one, rest, 0), inPlay = other.p.today || other.p["new"] < other.p.total;
+    var other = ring(one, rest, 0), inPlay = !picked.length && (other.p.today || other.p["new"] < other.p.total);
     return nums.map(function (n) { return ring(one, lessons[n], n); }).concat(inPlay ? [other] : [])
       .filter(function (r) { return r.p.total; });   // a lesson all hidden has none
   }

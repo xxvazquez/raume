@@ -585,8 +585,11 @@ window.RaumeStudy.customize = (function () {
   // The same sheet, several at once (the Dashboard's tables): All tables on
   // top, then JLPT levels, Recent and each category -- only the tables in
   // `opts.ids` -- a ✓ per chosen row, and Done to apply. Unticking the last
-  // choice, or ticking every table, is All. `opts.selected`: table ids and
-  // "jlpt:N"; `opts.onDone(list)` gets the new list ([] = All).
+  // choice, or ticking every table, is All. A class table's lessons
+  // (`opts.lessons`: [{ id, nums }]) sit under the levels, one row each:
+  // ticking a lesson stands in for its whole table, and ticking the table
+  // clears its lessons. `opts.selected`: table ids, "jlpt:N" and
+  // "lesson:<table>:<n>"; `opts.onDone(list)` gets the new list ([] = All).
   function levelName(n) { return n ? "N" + n + " words" : "Words not on the JLPT lists"; }
   function multiRowHtml(id, inner, on) {
     return '<li><button type="button" class="tpick-row" data-id="' + esc(id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + inner +
@@ -597,7 +600,7 @@ window.RaumeStudy.customize = (function () {
     (opts.ids || []).forEach(function (id) { allowed[String(id)] = true; });
     var chosen = {};
     (opts.selected || []).forEach(function (id) { chosen[String(id)] = true; });
-    var levels = opts.levels || [];
+    var levels = opts.levels || [], lessonTables = opts.lessons || [];
     function bodyHtml(query) {
       var q = query.trim().toLowerCase(), out = "", any = false;
       var none = !Object.keys(chosen).length;
@@ -609,6 +612,16 @@ window.RaumeStudy.customize = (function () {
           return multiRowHtml("jlpt:" + n, '<span class="tpick-tile tpick-level" aria-hidden="true">' + (n ? "N" + n : "–") + '</span><span class="tpick-name">' + esc(levelName(n)) + "</span>", chosen["jlpt:" + n]);
         }).join("") + "</ul>";
       }
+      lessonTables.forEach(function (lt) {
+        var t = findTable(lt.id), name = t ? titleOfTable(t) : "";
+        var nums = lt.nums.filter(function (n) { return !q || ("lesson " + n).indexOf(q) !== -1 || name.toLowerCase().indexOf(q) !== -1; });
+        if (!nums.length) return;
+        any = true;
+        out += '<h3 class="tpick-cat">' + esc(lessonTables.length > 1 ? name + " lessons" : "Lessons") + '</h3><ul class="tpick-list">' + nums.map(function (n) {
+          var id = "lesson:" + lt.id + ":" + n;
+          return multiRowHtml(id, '<span class="tpick-tile tpick-level" aria-hidden="true">' + esc(n) + '</span><span class="tpick-name">Lesson ' + esc(n) + "</span>", chosen[id]);
+        }).join("") + "</ul>";
+      });
       function rows(list) {
         return '<ul class="tpick-list">' + list.map(function (t) {
           var id = String(t.id);
@@ -644,7 +657,7 @@ window.RaumeStudy.customize = (function () {
     var search = root.querySelector(".tpick-search");
     function done() {
       var list = Object.keys(chosen);
-      var tablesOn = list.filter(function (id) { return id.indexOf("jlpt:") !== 0; });
+      var tablesOn = list.filter(function (id) { return id.indexOf("jlpt:") !== 0 && id.indexOf("lesson:") !== 0; });
       // Every table ticked (and no level narrowing it) is All.
       if (tablesOn.length === Object.keys(allowed).length && tablesOn.length === list.length) list = [];
       tablesOn.forEach(rememberRecent);
@@ -659,7 +672,13 @@ window.RaumeStudy.customize = (function () {
       var id = row.dataset.id;
       if (!id) chosen = {};
       else if (chosen[id]) delete chosen[id];
-      else chosen[id] = true;
+      else {
+        chosen[id] = true;
+        // A lesson and its whole table never stand side by side.
+        var m = /^lesson:(.+):[^:]+$/.exec(id);
+        if (m) delete chosen[m[1]];
+        else Object.keys(chosen).forEach(function (k) { if (k.indexOf("lesson:" + id + ":") === 0) delete chosen[k]; });
+      }
       // Redraw in place: the list keeps its scroll and the tapped row stays put.
       var y = body.scrollTop;
       body.innerHTML = bodyHtml(search.value);
