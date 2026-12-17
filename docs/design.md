@@ -1208,7 +1208,9 @@ and Help.
   and Help, Appearance and Account as the same rows at its foot (Appearance's value,
   System / Light / Dark, trailing in grey on the label's baseline); every
   row and the sidebar glyph take a list row's `--row-hover` wash under a
-  pointer or a finger, the selected one keeping its highlight;
+  pointer or a finger, as the iPad bar's tabs and glyphs do (wider than a
+  phone; the phone's tab bar takes none, as iOS's doesn't), the selected
+  one keeping its highlight;
   the account menu opens just above the Account row. Masthead and `#siteNav`
   share the frame's first grid column, so the markup is the phone's; nothing
   sits above the pages, so the search bar pins at the very top

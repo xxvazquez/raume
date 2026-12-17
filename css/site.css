@@ -682,6 +682,14 @@ body {
   font-weight: 500;
   background: var(--tab-select);
 }
+/* Wider than a phone, every section and utility item (the iPad bar and the
+   sidebar, its toggle too) answers a pointer or a finger with the wash a
+   row on white takes; the selected one keeps its highlight. The phone's
+   tab bar doesn't, as iOS's own doesn't. */
+@media (min-width: 641px) {
+  @media (hover: hover) { :is(.site-nav-link:not(.active), .theme-toggle, .masthead-gear:not(.active)):hover { background: var(--row-hover); } }
+  @media (hover: none) { :is(.site-nav-link:not(.active), .theme-toggle, .masthead-gear:not(.active)):active { background: var(--row-hover); } }
+}
 
 /* --- Page shell ------------------------------------------------- */
 .app { min-width: 0; }
@@ -8419,10 +8427,6 @@ button.fc-word-line {
   .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
   .site-nav-link.active::before { color: var(--tint); }
   .site-nav-link::after { content: none; }
-  /* Every sidebar row (and its toggle) answers a pointer or a finger with
-     the wash a row on white takes; the selected one keeps its highlight. */
-  @media (hover: hover) { :is(.site-nav-link:not(.active), .masthead-right .theme-toggle, .masthead-right .masthead-gear:not(.active)):hover { background: var(--row-hover); } }
-  @media (hover: none) { :is(.site-nav-link:not(.active), .masthead-right .theme-toggle, .masthead-right .masthead-gear:not(.active)):active { background: var(--row-hover); } }
   .app-frame > .app { grid-row: 1; grid-column: 2; }
   /* A study session or a puzzle is a focus mode: the sidebar steps out and
      the page takes the whole window. */
