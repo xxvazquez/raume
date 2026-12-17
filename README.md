@@ -636,8 +636,8 @@ Practice works with or without an account. The two modes never mix.
   drafts stay on the device.
 - **Nothing is deleted** except my own words, tables and notes. A hidden word
   keeps its schedule and history.
-- **Sync status**: when something waits, Practice shows **Sync now** or **Sign
-  in**, and **What's pending?** lists it.
+- **Sync status**: when something can't sync, Practice shows **Sync now** or
+  **Sign in**, and **What's pending?** lists it.
 - **Updates itself** on coming back to the app, never in the middle of a review,
   game, note or search.
 - New accounts are off by default (`allowSignups: false`); see the

@@ -456,13 +456,13 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
 
   // Offline / pending-sync chip -- sits under the identity line, its text
   // announced via aria-live. Offline reads first (it applies in guest mode too,
-  // where there's nothing queued); otherwise it counts everything still
-  // waiting to reach the account -- reviews, custom vocabulary, and table
+  // where there's nothing queued). Otherwise it shows only when a sync has
+  // stopped draining on its own: it counts everything still waiting to
+  // reach the account -- reviews, custom vocabulary, and table
   // customisations all fold into the same pending count (see
-  // data-ops.js getSyncState()). When a sync has stopped draining on its
-  // own, it turns amber and grows a "Sync now" button. Signed in with
-  // nothing queued it hides: the masthead account button's green dot (and
-  // its menu's "Synced" line) is the positive confirmation. Guest mode has
+  // data-ops.js getSyncState()) -- and grows a "Sync now" button. While
+  // changes are simply on their way, or nothing is queued, it hides: the
+  // masthead account button's dot (and its menu's line) says so. Guest mode has
   // nothing to sync to, so it stays hidden there once the offline case
   // doesn't apply.
   function changeCount(n) { return n + (n === 1 ? " change" : " changes"); }
@@ -520,22 +520,15 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     } else if (!st.online) {
       text = "Offline — changes are saved on this device";
       cls = " fc-sync-chip-offline";
-    } else if (st.pending > 0) {
-      if (st.syncing) {
-        text = "Syncing " + changeCount(st.pending) + "…";
-        cls = " fc-sync-chip-syncing";
-      } else if (st.stalled) {
-        text = changeCount(st.pending) + " couldn't sync";
-        cls = " fc-sync-chip-offline";
-        showBtn = true;
-      } else {
-        text = changeCount(st.pending) + " to sync";
-        cls = " fc-sync-chip-syncing";
-        showBtn = true;
-      }
+    } else if (st.pending > 0 && st.stalled) {
+      text = changeCount(st.pending) + " couldn't sync";
+      cls = " fc-sync-chip-offline";
+      showBtn = true;
     }
-    // All synced says nothing: the account button's green dot already
-    // does, and a standing "Synced" chip is a row spent on no news.
+    // Only trouble shows a chip. All synced, or a change on its way (every
+    // switch in Settings queues one), says nothing: the account button's
+    // dot already does, and a chip appearing for that round trip pushed
+    // the whole screen down under my finger.
     chip.className = "fc-sync-chip" + cls;
     chip.hidden = !text;
     var span = chip.querySelector(".fc-sync-chip-text");

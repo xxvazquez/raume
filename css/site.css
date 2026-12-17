@@ -7720,7 +7720,6 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-sync-chip[hidden] { display: none; }
 .fc-sync-chip:not(:has(.fc-sync-now)) { padding-right: 12px; }
 .fc-sync-chip-offline { background: var(--warn-soft); color: var(--warn-strong); }
-.fc-sync-chip-syncing { background: var(--accent-soft); color: var(--accent-dark); }
 .fc-sync-now {
   appearance: none; border: 0; background: color-mix(in srgb, currentColor 14%, transparent);
   color: inherit; font: 600 var(--fs-micro)/1 var(--font-ui);
