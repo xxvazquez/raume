@@ -1662,12 +1662,10 @@ window.RaumeStudy.notes = (function () {
   var keptPlace = null; // the place to put back once the note is drawn again
   function placeNow(root) {
     if (!root || !((window.scrollY || 0) > 0)) return null;
-    var pinned = Math.max.apply(null, Array.prototype.map.call(hostEl.querySelectorAll(".notes-nav, .rw-bar"), function (el) {
+    var pinned = Math.max.apply(null, Array.prototype.map.call(hostEl.querySelectorAll(".notes-nav"), function (el) {
       var r = el.getBoundingClientRect();
       return r.top < window.innerHeight / 2 ? r.bottom : 0;
     }).concat([0]));
-    // Reading, the room the formatting bar is about to take too.
-    if (!hostEl.querySelector(".rw-bar")) pinned += 60;
     var els = root.querySelectorAll(PLACES);
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();

@@ -1505,10 +1505,11 @@ and Help.
   was: the sidebar (or top tabs) stays, only a phone's tab bar steps out for
   the keyboard bar, and Edit and Done keep the line I was on at the same
   height. The title becomes the first field (22px, grey
-  placeholder). One glass bar bar of 44pt glyphs (+, Aa, to-do,
+  placeholder). One set of 44pt glyphs (+, Aa, to-do,
   picture, undo, redo, hide keyboard -- only where an on-screen keyboard
-  can show) rides the keyboard on a phone and sits under the back row on
-  iPad and desktop. The back row stays pinned, reading or writing, so Edit
+  can show) rides the keyboard on a phone as a glass bar, and on iPad and
+  desktop sits in the back row itself, centred between ‹ Notes and Done:
+  one bar, nothing floating over the note. The back row stays pinned, reading or writing, so Edit
   and Done are always in reach; + and Aa open a white menu card from it
   (blocks as 44pt rows with a 30px grey glyph tile; Aa a segmented row of
   B / I / U / S / code / link with the iOS thumb, then highlight and text
