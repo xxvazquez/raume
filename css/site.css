@@ -8053,12 +8053,7 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
   width: 100%; min-height: var(--row-h); padding: 16px 0 8px; box-sizing: border-box;
   text-align: left; color: var(--ink);
 }
-/* A tappable row's highlight runs to the card's edges, its text inset as
-   the rows' hairlines are. */
-button.fc-word-line {
-  appearance: none; border: 0; border-radius: 0; background: transparent; cursor: pointer;
-  width: calc(100% + 2 * var(--row-pad)); margin-inline: calc(-1 * var(--row-pad)); padding-inline: var(--row-pad);
-}
+button.fc-word-line { appearance: none; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
 .set-row.fc-word-line { padding-inline: var(--row-pad); cursor: default; }
 .fc-missed-list li + li { border-top: 1px solid var(--row-line); }
 .fc-word-line:focus-visible { background: var(--surface); }
@@ -8412,6 +8407,10 @@ button.fc-word-line {
   .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
   .site-nav-link.active::before { color: var(--tint); }
   .site-nav-link::after { content: none; }
+  /* Every sidebar row (and its toggle) answers a pointer or a finger with
+     the wash a row on white takes; the selected one keeps its highlight. */
+  @media (hover: hover) { :is(.site-nav-link:not(.active), .masthead-right .theme-toggle, .masthead-right .masthead-gear:not(.active)):hover { background: var(--row-hover); } }
+  @media (hover: none) { :is(.site-nav-link:not(.active), .masthead-right .theme-toggle, .masthead-right .masthead-gear:not(.active)):active { background: var(--row-hover); } }
   .app-frame > .app { grid-row: 1; grid-column: 2; }
   /* A study session or a puzzle is a focus mode: the sidebar steps out and
      the page takes the whole window. */
@@ -8429,8 +8428,8 @@ button.fc-word-line {
     background: none; color: var(--muted); cursor: pointer;
   }
   .sidebar-toggle svg { display: block; }
-  @media (hover: hover) { .sidebar-toggle:hover { background: var(--tab-select); } }
-  @media (hover: none) { .sidebar-toggle:active { background: var(--tab-select); } }
+  @media (hover: hover) { .sidebar-toggle:hover { background: var(--row-hover); } }
+  @media (hover: none) { .sidebar-toggle:active { background: var(--row-hover); } }
   :root[data-sidebar="hidden"] .sidebar-toggle { left: 12px; }
   :root[data-sidebar="hidden"] .app-frame { grid-template-columns: minmax(0, 1fr); }
   :root[data-sidebar="hidden"] .app-frame > .app { grid-column: 1; }
