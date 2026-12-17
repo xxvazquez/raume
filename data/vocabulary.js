@@ -20,6 +20,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2279","jlpt":5,"type":"word","jp":[{"text":"〜キロ"}],"romaji":"~kiro","english":"kilogram, kilometre, kilo","enNote":"counter"},
     {"id":"v2280","jlpt":5,"type":"word","jp":[{"text":"〜グラム"}],"romaji":"~guramu","english":"gram","enNote":"counter"},
     {"id":"v2281","jlpt":5,"type":"word","jp":[{"text":"〜メートル"}],"romaji":"~mētoru","english":"metre","enNote":"counter"},
+    {"id":"v2528","jlpt":3,"type":"word","jp":[{"text":"〜"},{"kanji":"秒","reading":"びょう"}],"romaji":"~byō","english":"second","enNote":"counter"},
     ]
   },
   {
@@ -129,6 +130,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0105","type":"word","jp":[{"kanji":"小麦粉","reading":"こむぎこ"}],"romaji":"komugiko","english":"flour"},
     {"id":"v0110","jlpt":4,"type":"word","jp":[{"kanji":"米","reading":"こめ"}],"romaji":"kome","english":"rice","enNote":"uncooked"},
     {"id":"v1709","jlpt":4,"type":"word","jp":[{"text":"ジャム"}],"romaji":"jamu","english":"jam"},
+    {"id":"v2529","jlpt":3,"type":"word","jp":[{"kanji":"材料","reading":"ざいりょう"}],"romaji":"zairyō","english":"ingredients, materials"},
     ]
   },
   {
@@ -254,6 +256,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2263","jlpt":5,"type":"word","jp":[{"kanji":"夕飯","reading":"ゆうはん"}],"romaji":"yūhan","english":"dinner","enNote":"literally evening meal"},
     {"id":"v2264","jlpt":5,"type":"word","jp":[{"text":"あめ"}],"romaji":"ame","english":"boiled sweet, sweet, candy"},
     {"id":"v2493","jlpt":4,"type":"word","jp":[{"text":"ハンバーグ"}],"romaji":"hanbāgu","english":"hamburger steak"},
+    {"id":"v2530","type":"word","jp":[{"kanji":"作","reading":"つく"},{"text":"り"},{"kanji":"方","reading":"かた"}],"romaji":"tsukurikata","english":"how to make, recipe"},
     ]
   },
   {
@@ -633,6 +636,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2373","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"卒業","reading":"そつぎょう"},{"text":"する"}],"romaji":"sotsugyō suru"},{"jp":[{"kanji":"卒業","reading":"そつぎょう"},{"text":"します"}],"romaji":"sotsugyō shimasu"}],"english":"to graduate","verbClass":"irregular","particles":[{"p":"を","role":"the school you graduate from"}]},
     {"id":"v2374","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"text":"けが"},{"p":"を"},{"text":"する"}],"romaji":"kega o suru"},{"jp":[{"text":"けが"},{"p":"を"},{"text":"します"}],"romaji":"kega o shimasu"}],"english":"to get hurt, to be injured","verbClass":"irregular","particles":[]},
     {"id":"v2375","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"text":"けんかする"}],"romaji":"kenka suru"},{"jp":[{"text":"けんかします"}],"romaji":"kenka shimasu"}],"english":"to argue, to fight","verbClass":"irregular","particles":[{"p":"と","role":"who you argue with"}]},
+    {"id":"v2531","jlpt":3,"type":"verb-pair","forms":[{"jp":[{"kanji":"冷","reading":"ひ"},{"text":"やす"}],"romaji":"hiyasu"},{"jp":[{"kanji":"冷","reading":"ひ"},{"text":"やします"}],"romaji":"hiyashimasu"}],"english":"to cool, to chill","verbClass":"godan","particles":[{"p":"を","role":"what you cool"}]},
+    {"id":"v2532","jlpt":3,"type":"verb-pair","forms":[{"jp":[{"kanji":"巻","reading":"ま"},{"text":"く"}],"romaji":"maku"},{"jp":[{"kanji":"巻","reading":"ま"},{"text":"きます"}],"romaji":"makimasu"}],"english":"to roll up, to wrap","verbClass":"godan","particles":[{"p":"を","role":"what you roll up"}]},
     ]
   },
   {
@@ -733,7 +738,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0777","jlpt":5,"type":"word","jp":[{"p":"ね"}],"romaji":"ne","english":"right, isn't it","enNote":"seeking agreement"},
     {"id":"v0778","jlpt":5,"type":"word","jp":[{"p":"よ"}],"romaji":"yo","english":"you know","enNote":"telling something new"},
     {"id":"v0779","jlpt":5,"type":"word","jp":[{"p":"より"}],"romaji":"yori","english":"than"},
-    {"id":"v0780","jlpt":5,"type":"word","jp":[{"p":"ぐらい"}],"romaji":"gurai","english":"about, approximately"},
+    {"id":"v0780","jlpt":5,"type":"word","jp":[{"p":"ぐらい"}],"romaji":"gurai","english":"about, approximately","enNote":"after an amount, the g form"},
+    {"id":"v2533","jlpt":5,"type":"word","jp":[{"p":"くらい"}],"romaji":"kurai","english":"about, approximately","enNote":"after an amount, the k form","infoNote":"ぐらい: the same word, either one is right"},
     {"id":"v0781","jlpt":5,"type":"word","jp":[{"p":"だけ"}],"romaji":"dake","english":"only, just"},
     {"id":"v1765","jlpt":4,"type":"word","jp":[{"p":"について"}],"romaji":"ni tsuite","english":"about, on"},
     {"id":"v2282","jlpt":5,"type":"word","jp":[{"p":"など"}],"romaji":"nado","english":"and so on, etc"},
@@ -1703,6 +1709,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2485","jlpt":4,"type":"word","jp":[{"kanji":"道具","reading":"どうぐ"}],"romaji":"dōgu","english":"tool"},
     {"id":"v2486","jlpt":4,"type":"word","jp":[{"kanji":"会話","reading":"かいわ"}],"romaji":"kaiwa","english":"conversation"},
     {"id":"v2487","jlpt":4,"type":"word","jp":[{"kanji":"番組","reading":"ばんぐみ"}],"romaji":"bangumi","english":"programme","enNote":"TV, radio"},
+    {"id":"v2534","jlpt":3,"type":"word","jp":[{"kanji":"板","reading":"いた"}],"romaji":"ita","english":"board, plank"},
     ]
   },
   {
@@ -1725,6 +1732,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2525","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"礼","reading":"れい"}],"romaji":"orei","english":"thanks, thank-you gift"},
     {"id":"v2526","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"祝","reading":"いわ"},{"text":"い"}],"romaji":"oiwai","english":"celebration, congratulatory gift"},
     {"id":"v2527","jlpt":4,"type":"word","jp":[{"kanji":"火事","reading":"かじ"}],"romaji":"kaji","english":"fire","enNote":"a building on fire"},
+    {"id":"v2535","jlpt":4,"type":"word","jp":[{"kanji":"準備","reading":"じゅんび"}],"romaji":"junbi","english":"preparation"},
     ]
   },
   {
@@ -1849,6 +1857,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1954","type":"word","jp":[{"text":"ナマケモノ"}],"romaji":"namakemono","english":"sloth"},
     {"id":"v1955","type":"word","jp":[{"text":"コアラ"}],"romaji":"koara","english":"koala"},
     {"id":"v1956","jlpt":3,"type":"word","jp":[{"kanji":"象","reading":"ぞう"}],"romaji":"zō","english":"elephant"},
+    {"id":"v2536","jlpt":3,"type":"word","jp":[{"kanji":"羽","reading":"はね"}],"romaji":"hane","english":"feather, wing"},
     ]
   },
   {

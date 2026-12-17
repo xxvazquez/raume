@@ -414,7 +414,7 @@ async function main() {
   const sections = document.querySelectorAll(".table-section");
   check("renders 67 table sections", sections.length === 67);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2345 vocabulary rows", totalRows === 2345);
+  check("renders 2354 vocabulary rows", totalRows === 2354);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -814,7 +814,7 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 243 && document.querySelectorAll(".vocab .adj-note").length === 0
+    return badgeOk && rows.length === 245 && document.querySelectorAll(".vocab .adj-note").length === 0
       && irr.length === 8 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
