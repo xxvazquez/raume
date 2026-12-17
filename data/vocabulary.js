@@ -637,7 +637,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2374","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"text":"けが"},{"p":"を"},{"text":"する"}],"romaji":"kega o suru"},{"jp":[{"text":"けが"},{"p":"を"},{"text":"します"}],"romaji":"kega o shimasu"}],"english":"to get hurt, to be injured","verbClass":"irregular","particles":[]},
     {"id":"v2375","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"text":"けんかする"}],"romaji":"kenka suru"},{"jp":[{"text":"けんかします"}],"romaji":"kenka shimasu"}],"english":"to argue, to fight","verbClass":"irregular","particles":[{"p":"と","role":"who you argue with"}]},
     {"id":"v2531","jlpt":3,"type":"verb-pair","forms":[{"jp":[{"kanji":"冷","reading":"ひ"},{"text":"やす"}],"romaji":"hiyasu"},{"jp":[{"kanji":"冷","reading":"ひ"},{"text":"やします"}],"romaji":"hiyashimasu"}],"english":"to cool, to chill","verbClass":"godan","particles":[{"p":"を","role":"what you cool"}]},
-    {"id":"v2532","jlpt":3,"type":"verb-pair","forms":[{"jp":[{"kanji":"巻","reading":"ま"},{"text":"く"}],"romaji":"maku"},{"jp":[{"kanji":"巻","reading":"ま"},{"text":"きます"}],"romaji":"makimasu"}],"english":"to roll up, to wrap","verbClass":"godan","particles":[{"p":"を","role":"what you roll up"}]},
+    {"id":"v2532","jlpt":3,"type":"verb-pair","forms":[{"jp":[{"kanji":"巻","reading":"ま"},{"text":"く"}],"romaji":"maku"},{"jp":[{"kanji":"巻","reading":"ま"},{"text":"きます"}],"romaji":"makimasu"}],"english":"to roll up, to wind","verbClass":"godan","particles":[{"p":"を","role":"what you roll up"}]},
     ]
   },
   {
