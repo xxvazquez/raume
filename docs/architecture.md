@@ -490,7 +490,9 @@ count and search of notes leaves it out (`classNotes`).
   kana match that is the end of another word (泣きました, 高かった, どうした),
   ある before a noun or ありません after じゃ. `readAs` checks the furigana: 家(いえ)
   is never 家(うち), 3本(ぼん) never a book. The book's own words join the index
-  first (`addBookWords`, ids `book:n`), in every form of a verb.
+  first (`addBookWords`, ids `book:n`), in every form of a verb or い-adjective;
+  only they may hold a particle (水を切る) or explain a counter after a number.
+  `otherScript` finds a word written in the other kana (ネコ, えび), never a verb.
 - **Sound**: `playBook` turns the data URL into a blob on the first tap (the
   CSP's `media-src` allows `blob:`); `bookTick` stops at the sentence's or the
   book's end, or when another screen opens, marks the line being read and turns

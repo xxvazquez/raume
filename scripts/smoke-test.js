@@ -3647,13 +3647,13 @@ async function main() {
       note.remove();
       return ok;
     })());
-    check("a word is never read out of the middle of a longer one (かった in うれしかった is not 買った), and a word whose kanji sit in an <rb> is linked once", (() => {
+    check("a word is never read out of the middle of a longer one (うれしかった is うれしい, its かった not 買った), and a word whose kanji sit in an <rb> is linked once", (() => {
       const box = document.createElement("p");
       host.appendChild(box);
       box.innerHTML = 'うれしかった。<span class="jpword"><ruby><rb>寿司</rb><rt>すし</rt></ruby></span>';
       window.RaumeStudy.notes.linkWordsIn([box]);
       const links = box.querySelectorAll(".nw");
-      const ok = links.length === 1 && !box.querySelector(".nw .nw") && !!links[0].querySelector("ruby") && !/かった/.test(links[0].textContent);
+      const ok = links.length === 2 && !box.querySelector(".nw .nw") && links[0].textContent === "うれしかった" && !!links[1].querySelector("ruby");
       box.remove();
       return ok;
     })());
@@ -3823,6 +3823,17 @@ async function main() {
     const linked = html => { const p = document.createElement("p"); p.innerHTML = window.RaumeStudy.journal.markupHtml(html); N.linkWordsIn([p]); return [...p.querySelectorAll(".nw")]; };
     check("the furigana picks the word: 家(いえ) is one word, the ぼん of 3本 no book, じゃありません not あります, and あげましょう is to give", linked("家(いえ)")[0].dataset.ids.split(" ").length === 1
       && !linked("３本(ぼん)").length && !linked("金(きん)じゃありません").length && linked("あげましょう")[0].dataset.ids === "v1724");
+    const says = html => linked(html).map(bare).join();
+    check("a counter's kanji is no word (4本), a word in the other kana is (ネコ, えび, ザル; never a verb's: カエル, or part of a longer one), and so is an い-adjective in any form", !linked("4本(ほん)です").length
+      && says("ネコ{が}") === "ネコ" && says("えび{を}") === "えび" && says("ザル{に}") === "ザル" && !linked("カエル").length && !linked("イヌイット").length
+      && says("小(ちい)さく") === "小さく" && says("寒(さむ)かった") === "寒かった");
+    const drain = document.createElement("div");
+    host.replaceWith(drain);
+    H.showBookHtml(title, '<article class="bk"><section class="bk-page">' + line("", "水(みず){を}切(き)ります。", "Drain it.") + line("", "紙(かみ){を}|切(き)ります。", "Cut the paper.") + line("", "紙(かみ)|3束(たば)", "Three bundles of paper") +
+      '</section><ul class="bk-words"><li>水(みず)を切(き)る / 水(みず)を切(き)ります\tmizu o kiru / mizu o kirimasu\tto drain</li><li>束(たば)\ttaba\tbundle</li></ul></article>', drain);
+    const drained = [...drain.querySelectorAll(".bk-jp .nw")].map(bare).join(), drainOwn = [...drain.querySelectorAll(".bk-jp .nw-own")].map(bare).join();
+    drain.replaceWith(host);
+    check("a book's own expression is one word, particle and all, and its own counter is explained", drained === "水を切ります,紙,切ります,紙,束" && drainOwn === "水を切ります,束", drained + " | " + drainOwn);
     check("Listen shows for a book with a recording, and each timed sentence has its own speaker", !host.querySelector("#bookListen").hidden
       && host.querySelectorAll(".bk-say").length === 2 && /media-src 'self' blob:/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content));
     host.remove();

@@ -1299,8 +1299,15 @@ window.RaumeStudy.notes = (function () {
   var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";
   function segsPlain(jp) { return (jp || []).map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""); }
   function segsReading(jp) { return (jp || []).map(function (g) { return g.kanji ? (g.reading || g.kanji) : (g.text || g.p || ""); }).join(""); }
+  // An い-adjective's other forms (薄く, 寒かった); いい goes its own way.
+  var I_ENDINGS = ["く", "くて", "くない", "かった", "くなかった"];
+  function adjFormsOf(row) {
+    var jp = row.adj === "i" ? row.jp : null, end = jp && jp[jp.length - 1];
+    if (!end || !/い$/.test(end.text || "") || /いい$/.test(segsReading(jp))) return [];
+    return I_ENDINGS.map(function (e) { return jp.slice(0, -1).concat({ text: end.text.replace(/い$/, e) }); });
+  }
   function linkIndex() {
-    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {};
+    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {};
     var tc = window.RaumeStudy.tableCustom, vidx = fc.vocabIndex || {};
     function add(form, id, reading, isSpelling) {
       form = normWord(form);
@@ -1318,7 +1325,8 @@ window.RaumeStudy.notes = (function () {
       t.rows.forEach(function (row) {
         if (!row.id) return;
         tables[row.id] = t;
-        var jps = row.type === "verb-pair" ? (row.forms || []).map(function (f) { return f.jp; }) : [row.jp];
+        if (row.type === "verb-pair") verbs[row.id] = true;
+        var jps = row.type === "verb-pair" ? (row.forms || []).map(function (f) { return f.jp; }) : [row.jp].concat(adjFormsOf(row).filter(function (jp) { return segsReading(jp).length > 2; }));
         if (row.type === "verb-pair" && vidx.verbFormsOf) {
           // A conjugated form needs three characters at least: した or
           // でて alone is too often the end of something else.
@@ -1351,7 +1359,7 @@ window.RaumeStudy.notes = (function () {
       var own = map[form].filter(function (id) { return spelt[form + "|" + id]; });
       if (own.length) map[form] = own;
     });
-    return { map: map, longest: longest, tables: tables, reads: reads };
+    return { map: map, longest: longest, tables: tables, reads: reads, verbs: verbs };
   }
   // Underlines the words of `root` (a Journal question). Each
   // element's own text and ruby are read as one line, so a word split by
@@ -1394,6 +1402,18 @@ window.RaumeStudy.notes = (function () {
     if (/し$/.test(w) && /^[たてま]/.test(next)) return true;
     return w === "ある" && !afterParticle && NOUN_AFTER_ARU.test(next);
   }
+  // A word of the tables spelt in the other kana (ネコ for 猫, えび for エビ): a
+  // whole run of katakana, never a verb (カエル is no 帰る), or hiragana that
+  // isn't the end of a word written in kanji. Returns the tables' spelling.
+  function otherScript(cs, i, len, idx) {
+    var w = cs.substr(i, len), form;
+    if (/^[\u30a1-\u30ff]+$/.test(w)) {
+      if (/[\u30a1-\u30fa\u30fc]/.test(cs.charAt(i - 1) + cs.charAt(i + len))) return w;
+      form = shared.toHiragana(w);
+    } else if (/^[\u3041-\u309fー]+$/.test(w) && !/[\u3400-\u9fff]/.test(cs.charAt(i - 1))) form = shared.toKatakana(w);
+    return form && (idx.map[form] || []).some(function (id) { return !idx.verbs[id]; }) ? form : w;
+  }
+  function isOwn(id) { return /^book:/.test(id); }
   function linkLine(line, idx, known) {
     // The line as units -- one per character of its own text, one per
     // ruby -- read without its spaces, since a text may space its
@@ -1403,12 +1423,11 @@ window.RaumeStudy.notes = (function () {
     var units = [], cs = "", unitAt = [], first = [], last = [], isP = [], spaced = [], gap = false;
     // The furigana over a match names the word: 家(いえ) is not 家(うち), and
     // the ぼん of 3本 is no book. Without furigana any reading will do.
-    function readAs(ids, i, len) {
+    function readAs(ids, i, len, form) {
       var us = units.slice(unitAt[i], unitAt[i + len - 1] + 1).filter(function (u) { return !u.space; });
       if (us.some(function (u) { return u.said === ""; })) return ids;
       var said = shared.foldKana(us.map(function (u) { return u.said != null ? u.said : u.particle ? u.node.textContent : u.node.nodeValue.charAt(u.at); }).join(""));
       if (/[\u3400-\u9fff]/.test(said)) return ids;
-      var form = cs.substr(i, len);
       ids = ids.filter(function (id) { return (idx.reads[form + "|" + id] || {})[said]; });
       return ids.length ? ids : null;
     }
@@ -1442,7 +1461,11 @@ window.RaumeStudy.notes = (function () {
       if (first[i]) {
         for (len = Math.min(idx.longest, cs.length - i); len > 1 || (len === 1 && !KANA_ONLY.test(cs.charAt(i))); len--) {
           if (!last[i + len - 1]) continue;
-          var ids = idx.map[cs.substr(i, len)];
+          var form = cs.substr(i, len), ids = idx.map[form];
+          if (!ids && len > 1 && (form = otherScript(cs, i, len, idx)) !== cs.substr(i, len)) ids = idx.map[form].filter(function (id) { return !idx.verbs[id]; });
+          // A kanji right after a number counts (4本 is no book): only a
+          // book's own list explains a counter.
+          if (ids && /[0-9０-９]/.test(cs.charAt(i - 1)) && !KANA_ONLY.test(cs.charAt(i))) { ids = ids.filter(isOwn); if (!ids.length) ids = null; }
           // Two kana run straight on into more kana are likely part of a
           // longer word or a name (たつ in たつおさん), unless a particle
           // follows (うちに).
@@ -1451,9 +1474,10 @@ window.RaumeStudy.notes = (function () {
           // in \u3046\u308c\u3057\u304b\u3063\u305f is not \u8cb7\u3063\u305f), unless a particle or a \u3066-form
           // comes before it (\u3092\u304f\u3060\u3055\u3044, \u3066\u304f\u3060\u3055\u3044).
           if (ids && KANA_ONLY.test(cs.substr(i, len)) && i && !isP[i - 1] && !spaced[i] && /[\u3040-\u309f]/.test(cs.charAt(i - 1)) && (LINK_PARTICLE_NEXT + "て").indexOf(cs.charAt(i - 1)) === -1) ids = null;
-          for (var q = i; ids && q < i + len - 1; q++) if (isP[q]) ids = null;
+          // A book's own expression may hold a particle (水を切る, to drain).
+          for (var q = i; ids && !isOwn(ids[0]) && q < i + len - 1; q++) if (isP[q]) ids = null;
           if (ids && otherWord(cs, i, len, i > 0 && isP[i - 1])) ids = null;
-          if (ids) ids = readAs(ids, i, len);
+          if (ids) ids = readAs(ids, i, len, form);
           if (ids) { hit = ids; break; }
         }
       }
@@ -1471,7 +1495,7 @@ window.RaumeStudy.notes = (function () {
       if (a.ruby) range.setStartBefore(a.node); else range.setStart(a.node, a.at);
       if (b.ruby) range.setEndAfter(b.node); else range.setEnd(b.node, b.at + 1);
       var span = document.createElement("span");
-      span.className = "nw" + (/^book:/.test(hits[h].ids[0]) ? " nw-own" : "");
+      span.className = "nw" + (isOwn(hits[h].ids[0]) ? " nw-own" : "");
       span.setAttribute("role", "button");
       span.setAttribute("tabindex", "0");
       span.dataset.ids = hits[h].ids.join(" ");
@@ -2122,7 +2146,8 @@ window.RaumeStudy.notes = (function () {
   function addBookWords(idx) {
     var vidx = fc.vocabIndex || {};
     bookWords.forEach(function (w) {
-      var jps = w.row.forms ? w.row.forms.map(function (f) { return f.jp; }).concat((vidx.verbFormsOf(w.row, segsPlain, segsReading) || []).map(function (f) { return f.jp; })) : [w.row.jp];
+      var jps = w.row.forms ? w.row.forms.map(function (f) { return f.jp; }).concat((vidx.verbFormsOf(w.row, segsPlain, segsReading) || []).map(function (f) { return f.jp; }))
+        : [w.row.jp].concat(adjFormsOf(w.row));
       jps.forEach(function (jp) {
         var form = normWord(segsPlain(jp)), read = {};
         read[shared.foldKana(segsReading(jp))] = true;
