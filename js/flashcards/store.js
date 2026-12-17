@@ -594,7 +594,7 @@ window.RaumeStudy.flashcards.store = (function () {
       v: 1, userId: raw.userId || null,
       groups: Array.isArray(raw.groups) ? raw.groups.filter(function (g) { return typeof g === "string"; }) : KANA_DEFAULT_GROUPS.slice(),
       dirs: d, fsrs: sanitizeKanaFsrs(raw.fsrs), cards: raw.cards,
-      day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0 } : null,
+      day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0, extra: raw.day.extra | 0 } : null,
       logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : [],
       times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {},
       // Signed in: the times this device kept before review rows carried

@@ -92,10 +92,31 @@ window.RaumeStudy.flashcards.kana = (function () {
   function todayNew(s, now) {
     return s.day && s.day.date === localDateStr(now) ? s.day.count : 0;
   }
-  function bumpNew(s, now) {
+  function thisDay(s, now) {
     var today = localDateStr(now);
-    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0 };
-    s.day.count++;
+    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0, extra: 0 };
+    return s.day;
+  }
+  function bumpNew(s, now) { thisDay(s, now).count++; }
+  // Learn more: past the day's new kana, a tap adds LEARN_MORE new ones to
+  // today's allowance, today only -- a row of the chart's worth, as a
+  // teacher adds one. The setting stays the everyday pace.
+  var LEARN_MORE = 5;
+  function todayExtra(s, now) { return s.day && s.day.date === localDateStr(now) ? s.day.extra || 0 : 0; }
+  function allowance(s, now) { return Math.max(0, newPerDay() + todayExtra(s, now) - todayNew(s, now)); }
+  // Nothing left today, yet kana in my groups not started.
+  function canLearnMore(now) {
+    var s = load();
+    return !buildQueue(now).length && studyUnits().some(function (u) { return !s.cards[cardKey(u.item, u.dir)]; });
+  }
+  function learnMore() {
+    var now = new Date(), s = load(), d = thisDay(s, now);
+    d.extra = Math.max(d.extra || 0, d.count - newPerDay()) + LEARN_MORE;
+    save();
+    startSession();
+  }
+  function learnMoreHtml(id) {
+    return '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="' + id + '">Learn ' + LEARN_MORE + " more</button>";
   }
 
   // -----------------------------------------------------------------------
@@ -151,8 +172,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       if (!c) unseen.push(u);
       else if (dueState(c, now)) due.push(u);
     });
-    var allowance = Math.max(0, newPerDay() - todayNew(s, now));
-    return spaceByItem(shuffle(due.concat(shuffle(unseen).slice(0, allowance))));
+    return spaceByItem(shuffle(due.concat(shuffle(unseen).slice(0, allowance(s, now)))));
   }
   // For the overview summary line.
   function progress(now) {
@@ -439,7 +459,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   function renderOverview(panel) {
     var selected = selectedGroupIds();
     var b = basicProgress();
-    var queued = buildQueue(new Date()).length, canStudy = queued > 0;
+    var queued = buildQueue(new Date()).length, canStudy = queued > 0, more = !canStudy && canLearnMore(new Date());
     var dash = S.dashboard;
     var bar = dash && dash.progressBarHtml ? dash.progressBarHtml : function () { return ""; };
     // With nothing to study, a grey note says why.
@@ -456,7 +476,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       // As on today's words: Start, or Continue once a kana's been reviewed
       // today, and only with kana to study.
       (canStudy ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcKanaStart">' +
-        esc(dash && dash.goLabel ? dash.goLabel(kanaStudiedToday(new Date())) : "Start") + "</button>" : "") +
+        esc(dash && dash.goLabel ? dash.goLabel(kanaStudiedToday(new Date())) : "Start") + "</button>" : more ? learnMoreHtml("fcKanaLearnMore") : "") +
       '<button type="button" class="list-row set-push fc-kana-groups-row" id="fcKanaGroups" aria-haspopup="dialog"><span>Groups</span>' +
       '<span class="list-value" id="fcKanaGroupsValue">' + esc(groupsValue(selected)) + "</span>" + window.RaumeStudy.shared.chevron("right", "list-chev") + "</button>" +
       "</div>" +
@@ -486,6 +506,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     });
     var start = document.getElementById("fcKanaStart");
     if (start) start.addEventListener("click", startSession);
+    var learn = document.getElementById("fcKanaLearnMore");
+    if (learn) learn.addEventListener("click", learnMore);
   }
 
   function ratingRowHtml(missed) {
@@ -641,7 +663,8 @@ window.RaumeStudy.flashcards.kana = (function () {
       stats: reviewed ? [{ tile: "blue", glyph: "time", value: Math.max(1, Math.round((Date.now() - session.startedAt) / 60000)) + " min", label: reviewed + (reviewed === 1 ? " card" : " cards") }]
         .concat(session.times.length ? [{ tile: "teal", glyph: "speed", value: secondsLabel(median(session.times)), label: "a kana" }] : []) : [],
       items: items.map(function (it) { return { html: esc(it.kana), missed: session.missed[it.id] }; }),
-      primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcKanaMore">Keep going</button>' : ""
+      primaryHtml: moreReady ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="fcKanaMore">Keep going</button>'
+        : canLearnMore(new Date()) ? learnMoreHtml("fcKanaLearnMore") : ""
     });
     window.RaumeStudy.shared.fitSummaryTiles(panel);
     // Same innerHTML-drops-focus problem as the review card: move focus to the
@@ -651,6 +674,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     document.getElementById("fcKanaBack").addEventListener("click", function () { session = null; rerender(); });
     var more = document.getElementById("fcKanaMore");
     if (more) more.addEventListener("click", startSession);
+    var learn = document.getElementById("fcKanaLearnMore");
+    if (learn) learn.addEventListener("click", learnMore);
   }
 
   // Review keyboard shortcuts, mirroring the vocabulary review flow: Enter /

@@ -6621,6 +6621,21 @@ async function main() {
   document.querySelector(".fc-kana-sheet .tpick-scrim").click();
   check("a tap outside closes the Groups sheet, which saves as I tick", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
+  {
+    // The day's new kana used up, nothing due: Learn 5 more instead of Start.
+    const kst = window.RaumeStudy.flashcards.store, kc = kst.getKanaCache(), was = kc.day;
+    kc.day = { date: kst.studyDateStr(new Date()), count: kc.fsrs.new_per_day, extra: 0 };
+    window.RaumeStudy.flashcards.render();
+    const learn = document.getElementById("fcKanaLearnMore");
+    check("with the day's kana done, the card offers Learn 5 more in Start's place", !document.getElementById("fcKanaStart")
+      && !!learn && learn.textContent === "Learn 5 more" && /All done/.test(document.getElementById("fcKanaSummary").textContent));
+    learn.click();
+    check("...which opens a drill of five new kana, for today only", !!document.querySelector("#fcPanelKana .fc-review-card .fc-prompt-kana")
+      && kc.day.extra === 5);
+    window.RaumeStudy.flashcards.kana.clearSession();
+    kc.day = was;
+    window.RaumeStudy.flashcards.render();
+  }
 
   check("the picker has no direction choice -- kana -> romaji is the only drill",
     !document.querySelector("#fcPanelKana .fc-kana-dir-cb") && !/Romaji → kana/.test(document.getElementById("fcPanelKana").textContent));
