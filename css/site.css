@@ -2619,12 +2619,14 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 @media (min-width: 768px) { .rw-bar-row { justify-content: flex-start; } .rw-bar-kbd { margin-left: auto; } }
 /* Edit, Cancel and Done stay in reach: a note's back row pins at the top
    as it does on a phone, reading or writing, the bar right under it. Hide
-   keyboard only where there is an on-screen keyboard to hide. */
+   keyboard only where there is an on-screen keyboard to hide. --nav-h
+   runs 1px past the bar above, so the row starts that 1px higher, or the
+   note shows through over it. */
 @media (min-width: 641px) {
-  .notes-nav { position: sticky; top: var(--nav-h); z-index: 47; background: var(--page-bg); }
+  .notes-nav { position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg); }
   .notes-writing .notes-nav { z-index: 56; }
 }
-@media (min-width: 768px) { .notes-writing .rw-bar { top: calc(var(--nav-h) + 44px); } }
+@media (min-width: 768px) { .notes-writing .rw-bar { top: calc(var(--nav-h) + 43px); } }
 @media (hover: hover) and (pointer: fine) { .rw-bar .rw-bar-kbd { display: none; } }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .rw-bar-row { background: var(--paper); } }
 .rw-bar-btn {
@@ -2755,7 +2757,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 /* The English title's line, the pages' controls at its end: pinned under the
    toolbar, so they stay in one place whatever a page's length. */
 .bk-line {
-  position: sticky; top: calc(var(--nav-h, 0px) + 44px); z-index: 46;
+  position: sticky; top: calc(var(--nav-h, 0px) + 43px); z-index: 46;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: -6px 0 10px; padding: 6px 0; background: var(--page-bg);
 }
