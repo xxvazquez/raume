@@ -3801,7 +3801,7 @@ async function main() {
     const host = document.createElement("div");
     page.appendChild(host);
     H.showBookHtml(title, '<meta name="raume-note" content="book"><article class="bk"><section class="bk-page"><img src="data:image/jpeg;base64,AAAA"><img src="https://example.com/x.jpg">' +
-      line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|招(まね)きました。", "The dog beckoned.") +
+      line("1.00-2.50", "ある日(ひ)、|山(やま){へ}|行(い)きました。", "One day, I went to the &lt;b&gt;mountain&lt;/b&gt;.") + line("3-4", "犬(いぬ){が}|招(まね)きました。それです。いただきます。", "The dog beckoned. That's it. Let's eat.") +
       '</section><section class="bk-page">' + line("bad", "寒(さむ)かったです。", "It was cold.") + '</section><ul class="bk-words"><li>招(まね)く / 招(まね)きます\tmaneku / manekimasu\tto beckon</li><li data-note="a sample">寒(さむ)がり\tsamugari\tsomeone who feels the cold</li><li>犬(いぬ)\tinu\tdog</li></ul><p class="bk-credit">A sample.</p></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
     const s = [...host.querySelectorAll(".bk-s")];
     const bare = el => { const c = el.cloneNode(true); c.querySelectorAll("rt").forEach(r => r.remove()); return c.textContent; };
@@ -3826,8 +3826,8 @@ async function main() {
     check("the English is hidden until I tap its sentence, and a second tap hides it", shown && !s[0].classList.contains("bk-open") && !host.querySelector(".bk-english")
       && /\.bk-en \{ display: none;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8")));
     const words = [...host.querySelectorAll(".nw")].map(bare);
-    check("raume's words are linked, never the end of another word: 山, 犬, but not きました in 招きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
-      && !words.includes("きました") && !words.includes("かった") && !words.includes("ある"));
+    check("raume's words are linked, never the end of another word: 山, 犬, それ in それです, but not きました in 招きました, かった in 寒かった or ある in ある日", words.includes("山") && words.includes("犬")
+      && words.includes("それ") && [...host.querySelectorAll(".nw")].some(e => bare(e) === "いただきます" && e.dataset.ids === "v0810") && !words.includes("それで") && !words.includes("きました") && !words.includes("かった") && !words.includes("ある"));
     const own = [...host.querySelectorAll(".nw-own")].map(bare);
     const rows = [...host.querySelectorAll(".bk-glossary table.vocab tbody tr")];
     check("the book's words raume hasn't got are a table like any other (furigana, speaker, English, note), one raume has left out; in the story they're tappable in any form", rows.length === 2
@@ -4011,6 +4011,9 @@ async function main() {
     const own = J.resegment([], "今日は友達と公園に行きました。");
     check("my sentence: known words get their readings, を and a particle after a known noun are marked, the rest stays text", own.segs.some(s => s.kanji === "公園" && s.reading === "こうえん")
       && own.segs.filter(s => s.p).map(s => s.p).join("") === "はとに" && own.parts.some(p => p.t === "verb" && /polite past/.test(p.note)));
+    const found = t => J.resegment([], t).parts.map(p => plain(p.jp) + "=" + p.en).join();
+    check("a word's own row beats a verb's form (いただきます before a meal), それです is それ + です, and the こう of 行こう is no word", /^いただきます=let's eat/.test(found("いただきます。"))
+      && /^それ=/.test(found("それです。")) && /^それで=/.test(found("それで、帰りました。")) && !/こう=/.test(found("行こう。")));
     const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();
     const slips = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "slip").map(p => plain(p.jp) + ">" + p.fix).join();
     check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行きました (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"

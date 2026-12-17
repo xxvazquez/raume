@@ -679,15 +679,17 @@ window.RaumeStudy.journal = (function () {
   // A word goes in under its kanji and under its kana, so さむい finds 寒い
   // (kept as I wrote it -- kana stays kana).
   function addForm(map, segs, info) {
-    putForm(map, segs, info);
+    putForm(map, segs, info, !info.note);
     var kana = readingOf(segs);
     if (kana !== plainOf(segs)) putForm(map, [T(kana)], info);
   }
-  function putForm(map, segs, info) {
+  function putForm(map, segs, info, ownWord) {
     var key = plainOf(segs);
     if (!key || /[〜~]/.test(key)) return;
     if (!KANJI.test(key) && key.length < 2) return;   // a lone kana is never a word here
-    if (map[key] && map[key].id) return;              // the first table to have it wins
+    // The first table to have it wins, but a word's own row beats a verb's
+    // form: いただきます before a meal isn't いただく.
+    if (map[key] && map[key].id && !(ownWord && map[key].t === "verb" && map[key].note !== "dictionary form")) return;
     map[key] = Object.assign({ segs: segs }, info);
     if (key.length > longestKey) longestKey = key.length;
   }
@@ -743,7 +745,7 @@ window.RaumeStudy.journal = (function () {
       var hit = null, len;
       for (len = Math.min(longestKey, str.length - i); len > 0; len--) {
         var key = str.substr(i, len);
-        if (wordMap[key] && !overlapsManual(manual, i, len)) { hit = wordMap[key]; break; }
+        if (wordMap[key] && !overlapsManual(manual, i, len) && !otherWord(str, i, key)) { hit = wordMap[key]; break; }
       }
       if (hit) {
         segs = segs.concat(copy(hit.segs));
@@ -765,6 +767,10 @@ window.RaumeStudy.journal = (function () {
       i++;
     }
     return { segs: tidy(segs), parts: parts };
+  }
+  // それです is それ and です, not それで; the こう of 行こう is "let's".
+  function otherWord(str, i, key) {
+    return (/で$/.test(key) && /^(?:す(?![ぁ-ん])|す[かがけしねよ]|した|しょう)/.test(str.slice(i + key.length))) || (key === "こう" && i > 0 && KANJI.test(str.charAt(i - 1)));
   }
   function overlapsManual(manual, at, len) {
     for (var k = at; k < at + len; k++) if (manual[k]) return true;

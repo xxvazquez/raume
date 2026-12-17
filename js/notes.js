@@ -1326,7 +1326,7 @@ window.RaumeStudy.notes = (function () {
       t.rows.forEach(function (row) {
         if (!row.id) return;
         tables[row.id] = t;
-        if (row.type === "verb-pair") verbs[row.id] = true;
+        if (row.type === "verb-pair") verbs[row.id] = normWord(segsPlain(row.forms[0].jp));
         var jps = row.type === "verb-pair" ? (row.forms || []).map(function (f) { return f.jp; }) : [row.jp].concat(adjFormsOf(row).filter(function (jp) { return segsReading(jp).length > 2; }));
         if (row.type === "verb-pair" && vidx.verbFormsOf) {
           // A conjugated form needs three characters at least: した or
@@ -1359,6 +1359,8 @@ window.RaumeStudy.notes = (function () {
     Object.keys(map).forEach(function (form) {
       var own = map[form].filter(function (id) { return spelt[form + "|" + id]; });
       if (own.length) map[form] = own;
+      // A word's own row beats a verb's form: いただきます isn't いただく.
+      if (own.some(function (id) { return !verbs[id]; })) map[form] = own.filter(function (id) { return !verbs[id] || verbs[id] === form; });
     });
     // ...and a particle's kana is the particle: くらい (about) is not 暗い.
     particles.forEach(function (form) {
@@ -1405,6 +1407,9 @@ window.RaumeStudy.notes = (function () {
     if (w === "じゃあ" && /^り/.test(next)) return true;
     if (i && /[\u3400-\u9fff]/.test(cs.charAt(i - 1)) && /^(き(ます|ました|ません|ませんでした)|かった|きて|きた)$/.test(w)) return true;
     if (/し$/.test(w) && /^[たてま]/.test(next)) return true;
+    // それです is それ and です, not それで; the こう of 行こう is "let's".
+    if (/で$/.test(w) && /^(?:す(?![ぁ-ん])|す[かがけしねよ]|した|しょう)/.test(next)) return true;
+    if (w === "こう" && i && /[\u3400-\u9fff]/.test(cs.charAt(i - 1))) return true;
     return w === "ある" && !afterParticle && NOUN_AFTER_ARU.test(next);
   }
   // A word of the tables spelt in the other kana (ネコ for 猫, えび for エビ): a
