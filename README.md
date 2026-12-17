@@ -63,7 +63,8 @@ Vocabulary holds:
 
 - **Topics**: Around Town, Food & Kitchen, Numbers & Counting, People & Daily
   Life, Time & Calendar, World.
-- **Word Types**: Verbs, Adjectives (い / な), Adverbs & Linking Words.
+- **Word Types**: Verbs, Polite Verbs, Adjectives (い / な), Adverbs & Linking
+  Words.
 - **Small Words**: Particles, Question Words, This / That / Over There.
 - **Everyday Sentences**, in People & Daily Life: 211 N5 sentences, polite and
   casual (in grey), each naming the grammar it shows. A line breaks only
@@ -159,7 +160,7 @@ something is off its default.
 | **Pitch accent**                           | Colours the kana said high; the voice drops after it |
 | **JLPT level**                             | Keeps tables, topics and search to the levels I tick |
 | **Cover answers**                          | Blanks the English; tap a row to reveal it           |
-| **Show polite**                            | Verbs in 〜ます, only while the Verbs table is open  |
+| **Show polite**                            | Verbs in 〜ます, only while a verb table is open     |
 | **Highlight progress**                     | The progress rings on words and tables               |
 | **Expand all · Print**                     | Open every table; print this section or everything   |
 | **Customise**                              | Names, icons, order, hidden tables, my own words     |

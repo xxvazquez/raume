@@ -206,7 +206,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var last = polite.jp[polite.jp.length - 1];
     if (!last || last.kanji || !/ます$/.test(last.text || "")) return null;
     var godan = row.verbClass === "godan";
-    var iku = godan && polite.jp.some(function (g) { return g.kanji === "行"; });
+    var iku = godan && polite.jp.some(function (g) { return g.kanji === "行" && g.reading === "い"; });
     var stemJp = polite.jp.slice(0, -1).concat((last.text || "").length > 2 ? [{ text: last.text.slice(0, -2) }] : []);
     var stemRo = polite.romaji.slice(0, -4);
     var stemKana = jpReadingFn(polite.jp).replace(/ます$/, "");
@@ -242,7 +242,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     } else if (jpReadingFn(row.forms[0].jp) === "ある") {
       naiJp = [{ text: "ない" }]; naiKana = "ない"; naiRo = "nai";
     } else {
-      var a = A_KANA[stemKana.slice(-1)], aRo = aRomaji(stemRo);
+      // Four polite verbs say い for り before ます only: いらっしゃらない.
+      var ru = /い$/.test(stemKana) && /る$/.test(jpReadingFn(row.forms[0].jp));
+      var a = ru ? "ら" : A_KANA[stemKana.slice(-1)], aRo = ru ? stemRo.slice(0, -1) + "ra" : aRomaji(stemRo);
       if (!a || !aRo) return null;
       naiJp = written(a + "ない", true); naiKana = stemKana.slice(0, -1) + a + "ない"; naiRo = aRo + "nai";
     }

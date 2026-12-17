@@ -384,7 +384,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // ru-verb's stem, a u-verb's last sound moves to the あ row (書き -> 書か,
   // and い -> わ: 買い -> 買わ), する verbs give しない and 来る gives 来(こ)ない;
   // ある is the one u-verb exception (ない). The plain past is the て-form
-  // with た / だ (行った, 泳いだ), and なかった is ない's past.
+  // with た / だ (行った, 泳いだ), and なかった is ない's past. Four polite
+  // verbs say い for り before ます only (いらっしゃいます, いらっしゃらない).
   // Shown in the word's panel, polite beside plain.
   var TE_GODAN = { 'い': 'って', 'ち': 'って', 'り': 'って', 'み': 'んで', 'び': 'んで', 'に': 'んで', 'き': 'いて', 'ぎ': 'いで', 'し': 'して' };
   var A_ROW = { 'い': 'わ', 'き': 'か', 'ぎ': 'が', 'し': 'さ', 'ち': 'た', 'に': 'な', 'び': 'ば', 'み': 'ま', 'り': 'ら' };
@@ -409,6 +410,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (row.verbClass === 'ichidan' || (row.verbClass === 'irregular' && /し$/.test(stem))) nai = stem + 'ない';
     else if (row.verbClass === 'irregular') nai = stem.replace(/来\(き\)$/, '来(こ)').replace(/き$/, 'こ') + 'ない';
     else if (jpPlain(row.forms[0].jp) === 'ある') nai = 'ない';
+    else if (/い$/.test(stem) && /る$/.test(jpPlain(row.forms[0].jp))) nai = stem.slice(0, -1) + 'らない';
     else if (A_ROW[stem.slice(-1)]) nai = stem.slice(0, -1) + A_ROW[stem.slice(-1)] + 'ない';
     else return null;
     return [[stem + 'ません', 'polite negative'], [stem + 'ました', 'polite past'], [stem + 'ませんでした', 'polite past negative'],
@@ -1649,7 +1651,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     41: 'hash', 42: 'calendar', 43: 'users', 44: 'compass', 45: 'mountain', 46: 'zap', 47: 'sparkles',
     48: 'shopping-bag', 49: 'bus', 50: 'signpost', 51: 'home', 52: 'utensils', 53: 'smile',
     54: 'box', 55: 'dice', 56: 'paw', 57: 'hand', 58: 'globe', 59: 'message', 62: 'quote',
-    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 69: 'leaf', 80: 'lightbulb',
+    63: 'graduation', 64: 'briefcase', 65: 'languages', 66: 'shirt', 67: 'arrow-right', 69: 'leaf', 80: 'lightbulb', 81: 'crown',
     70: 'heart', 71: 'sun', 72: 'building', 73: 'fish', 74: 'palette', 75: 'book', 76: 'briefcase', 77: 'car',
     78: 'hammer', 79: 'lightbulb'
   };

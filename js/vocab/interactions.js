@@ -1789,8 +1789,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     setNoteBack(origin);
   };
 
-  // "Show polite" only does anything to verb tables (only the Verbs table has
-  // them), so it only shows when a verb table's rows are actually on screen --
+  // "Show polite" only does anything to verb tables (Verbs and Polite Verbs),
+  // so it only shows when a verb table's rows are actually on screen --
   // not just present-but-collapsed (or hidden by section routing / search).
   function updatePoliteVisibility() {
     const pt = document.getElementById('politeToggle');

@@ -232,7 +232,7 @@ async function main() {
     const secs = () => [...document.querySelectorAll("#vocabulary .table-section")];
     const search = q => { input.value = q; input.dispatchEvent(new window.Event("input")); };
     check("at load no table has rows yet -- each is built on its first open (every row up front was ~40k elements)",
-      secs().length === 67 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
+      secs().length === 68 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
     check("a search works from the data: it finds the word and builds only the tables it shows", (() => {
       search("taberu");
       const shown = secs().filter(s => !s.classList.contains("search-hidden"));
@@ -412,16 +412,17 @@ async function main() {
 
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
-  check("renders 67 table sections", sections.length === 67);
+  check("renders 68 table sections", sections.length === 68);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2354 vocabulary rows", totalRows === 2354);
-  check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない)", (() => {
+  check("renders 2546 vocabulary rows", totalRows === 2546);
+  check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない, いらっしゃらない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
     const aru = forms(window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).find(r => r.type === "verb-pair" && r.forms[0].romaji === "aru").id);
     return iku.join() === "行きません,行きました,行きませんでした,行かない,行った,行かなかった,行って" && oyogu[6] === "泳いで" && oyogu[4] === "泳いだ"
       && kuru[6] === "来(き)て" && kuru[0] === "来(き)ません" && kuru[3] === "来(こ)ない" && kuru[4] === "来(き)た"
-      && taberu.slice(3).join() === "食べない,食べた,食べなかった,食べて" && aru.slice(3, 6).join() === "ない,あった,なかった";
+      && taberu.slice(3).join() === "食べない,食べた,食べなかった,食べて" && aru.slice(3, 6).join() === "ない,あった,なかった"
+      && forms("v2605").join() === "いらっしゃいません,いらっしゃいました,いらっしゃいませんでした,いらっしゃらない,いらっしゃった,いらっしゃらなかった,いらっしゃって";
   })());
   check("a verb's panel sets its forms polite beside plain, a tense a row, from あります / ある down to the て-form, each form on one line with its furigana", (() => {
     const row = document.querySelector('tr[data-vocab-id="v0135"]');
@@ -798,12 +799,12 @@ async function main() {
     const kirei = rows.find(r => r.cells[0].textContent.includes("きれい"));
     const ii = rows.find(r => r.cells[0].querySelector(".jpword").textContent.replace(/\s/g, "") === "いい");
     return badgeOk && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 9 && irr.every(r => r.cells[1].querySelector(".adj-badge-irr").tagName === "BUTTON" && /—/.test(r.cells[1].querySelector(".adj-badge-irr").dataset.role))
+      && irr.length === 11 && irr.every(r => r.cells[1].querySelector(".adj-badge-irr").tagName === "BUTTON" && /—/.test(r.cells[1].querySelector(".adj-badge-irr").dataset.role))
       && kirei.classList.contains("irregular-row") === false && kirei.cells[0].classList.contains("adj-na")
       && !!ii && ii.cells[0].classList.contains("adj-i") && !!ii.cells[1].querySelector(".adj-badge-irr")
       && plain.every(r => r.cells[1].querySelector(".adj-badge").tagName === "SPAN" && r.cells[1].querySelector(".adj-badge").dataset.role === undefined);
   })());
-  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the eight exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
+  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the nine exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const rows = [...verbsSection.querySelectorAll("tbody tr[data-vocab-id]")];
@@ -814,8 +815,8 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 245 && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 8 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
+    return badgeOk && rows.length === 313 && document.querySelectorAll(".vocab .adj-note").length === 0
+      && irr.length === 9 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
       && kuru.cells[1].querySelector(".verb-badge").dataset.reading === "へんかく"
@@ -2584,7 +2585,7 @@ async function main() {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
     const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
     return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
-      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 67 && rows.every(r => r.querySelector(".set-chev"));
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 68 && rows.every(r => r.querySelector(".set-chev"));
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
@@ -2597,7 +2598,7 @@ async function main() {
   check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("the two sections list every one of the 67 tables", czRows.length + kanjiRows === 67);
+  check("the two sections list every one of the 68 tables", czRows.length + kanjiRows === 68);
   check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
     [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
   check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);
@@ -3995,11 +3996,15 @@ async function main() {
     check("the verb forms hold for u-, ru- and irregular verbs: ました, ませんでした, て, ない, た", (() => {
       const vi = window.RaumeStudy.flashcards.vocabIndex, V = window.RaumeStudy.vocab;
       const forms = id => vi.verbFormsOf(vi.getRawVocabRow(id), plain, V.jpReadingOf).map(f => plain(f.jp)).join(" ");
+      const romaji = id => vi.verbFormsOf(vi.getRawVocabRow(id), plain, V.jpReadingOf).map(f => f.romaji).join(" ");
       return forms("v0138") === "飲みません 飲みました 飲みませんでした 飲まない 飲んだ 飲まなかった 飲んで"
         && forms("v0141") === "行きません 行きました 行きませんでした 行かない 行った 行かなかった 行って"
         && forms("v0159") === "起きません 起きました 起きませんでした 起きない 起きた 起きなかった 起きて"
         && forms("v0772") === "洗濯しません 洗濯しました 洗濯しませんでした 洗濯しない 洗濯した 洗濯しなかった 洗濯して"
-        && forms("v1690") === "磨きません 磨きました 磨きませんでした 磨かない 磨いた 磨かなかった 磨いて";
+        && forms("v1690") === "磨きません 磨きました 磨きませんでした 磨かない 磨いた 磨かなかった 磨いて"
+        && forms("v2605") === "いらっしゃいません いらっしゃいました いらっしゃいませんでした いらっしゃらない いらっしゃった いらっしゃらなかった いらっしゃって"
+        && romaji("v2605") === "irasshaimasen irasshaimashita irasshaimasen deshita irassharanai irasshatta irassharanakatta irasshatte"
+        && romaji("v2554") === "okonaimasen okonaimashita okonaimasen deshita okonawanai okonatta okonawanakatta okonatte";
     })());
 
     // My own Japanese: readings, notes, the grammar it uses and the slips.
