@@ -5338,6 +5338,9 @@ async function main() {
         && vi.checkAnswer(cook, "en-ro", "りょうり します")
         && vi.expectedDisplayFor(coffee, "en-ro") === "コーヒー"
         && vi.typedKana("konnnichiha") === "こんにちは"
+        // A katakana word is typed in katakana; a mixed or hiragana one isn't.
+        && vi.isKatakanaTarget(coffee, "en-ro") && !vi.isKatakanaTarget(coffee, "jp-en") && !vi.isKatakanaTarget(cook, "en-ro")
+        && !vi.isKatakanaTarget({ jpReading: "けしゴム" }, "en-ro")
         // Kanji to reading checks kana as kana: おう is no spelling of 大きい's おお.
         && big.jpPlain === "大きい" && vi.checkAnswer(big, "kc-ro", "おお") && vi.checkAnswer(big, "kc-ro", "オオ") && !vi.checkAnswer(big, "kc-ro", "おう")
         && uni.jpPlain === "大学" && vi.checkAnswer(uni, "kc-ro", "ダイ") && !vi.checkAnswer(uni, "kc-ro", "たい")

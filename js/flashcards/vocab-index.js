@@ -687,6 +687,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var s = String(input == null ? "" : input).trim();
     return /[a-z]/i.test(s) ? window.RaumeStudy.kanaRomaji.toKana(s.replace(/\s+/g, ""), true) : s;
   }
+  // A word written only in katakana (コーヒー) is typed in katakana too; a
+  // mixed one (けしゴム) stays in hiragana, or the script would give it away.
+  function isKatakanaTarget(entry, direction) {
+    return isKanaTarget(direction) && /^[\u30a1-\u30f6ー・\s]+$/.test(entry.jpReading || entry.jpPlain || "");
+  }
   function foldKana(s) { return window.RaumeStudy.shared.foldKana(s); }
   function answerPlaceholderFor(direction) {
     if (isKanaTarget(direction)) return "Kana";
@@ -1003,7 +1008,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     wordLineHtml: wordLineHtml, kanjiReadingsText: kanjiReadingsText, KIND_NAME: KIND_NAME,
     getVocabIndex: getVocabIndex, resetIndex: resetIndex, directionsForEntry: directionsForEntry, writeCharsFor: writeCharsFor,
     promptFor: promptFor, askLabelFor: askLabelFor, answerPlaceholderFor: answerPlaceholderFor,
-    isKanaTarget: isKanaTarget, typedKana: typedKana, readingReady: readingReady, listenReady: listenReady,
+    isKanaTarget: isKanaTarget, isKatakanaTarget: isKatakanaTarget, typedKana: typedKana, readingReady: readingReady, listenReady: listenReady,
     expectedDisplayFor: expectedDisplayFor, contextDisplayFor: contextDisplayFor, checkAnswer: checkAnswer,
     otherLanguageHint: otherLanguageHint, otherWordHint: otherWordHint, spellingHint: spellingHint, homophonesOf: homophonesOf, cardView: cardView,
     answerCompareHtml: answerCompareHtml,

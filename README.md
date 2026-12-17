@@ -444,7 +444,8 @@ Today's work, counted in words rather than cards.
 Changes save as I make them.
 
 - **Card types**: a switch for each kind of card.
-- **Typing & timer**: **Type readings in kana**, and an optional clock,
+- **Typing & timer**: **Type readings in kana** (romaji turns into kana,
+  katakana for a katakana word; a hyphen is ー), and an optional clock,
   **Time per card** and **Time per kana**. A card that runs out counts as a
   miss; written cards get three times as long.
 - **New words a day** and **New kana a day**.
