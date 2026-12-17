@@ -861,7 +861,8 @@ and Help.
   white card on the ground, Japanese 17px and English 13px, as every word row is.
   Back returns to the list at the same scroll position, the table closed
   again; a Tables jump replaces the screen, so Back always leads to the
-  list. On a phone the row pins in the top bar on glass. Search, Expand all and Kanji tables
+  list. The row pins at the top as I scroll: on a phone in the top bar on
+  glass, wider on the page's ground. Search, Expand all and Kanji tables
   still open tables in place, each under its own header band (below).
 - **Help** is one screen for all of raume, as Apple's own guides are: the
   search field (the `.search-box` look), then How do I… and the five topics and Report a

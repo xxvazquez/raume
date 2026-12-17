@@ -1509,6 +1509,13 @@ main.app:focus { outline: none; }
     /* Room for the longest line under a short name ("Lessons 1, 2 · New · 12 words"). */
     body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { min-width: 190px; }
     body.table-screen #vocabulary .table-section.screen-open > .section-head .section-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The toolbar pins at the top as a note's row does, so back, search
+       and Study stay in reach down a long table. --toolbar-h tall, taken
+       from the margins around it, so nothing moves at rest. */
+    body.table-screen #vocabulary .table-section.screen-open > .section-head {
+      position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg);
+      box-sizing: border-box; min-height: var(--toolbar-h); margin: -8px 0 2px;
+    }
     /* Room under the buttons for that line; the toolbar itself stays put. */
     body.table-screen #vocabulary .table-section.screen-open > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) { padding-bottom: 12px; }
   }
