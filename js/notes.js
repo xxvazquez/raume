@@ -1229,37 +1229,56 @@ window.RaumeStudy.notes = (function () {
   }
 
   // ---------------------------------------------------------------------
-  // Sheets: a name or a date, in the same iOS alert as confirmSheet
+  // Sheets: a name, a date or a link -- Cancel, the title and its action
+  // in the head as in Report a Problem, the form's own fields under it
   // ---------------------------------------------------------------------
-  // o: { title, message?, label, type?, value, confirm, onConfirm(value) }
+  // o: { title, message?, label, type?, value, confirm, onConfirm(value) },
+  // or o.fields for several, each with its label over it. A field with
+  // options is a pop-up of them, plus None and New category….
+  var NEW_OPTION = "__new__";
   function fieldSheet(o) {
+    var list = o.fields || [o];
     var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<form class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesFieldTitle">' +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
-      '<p class="ios-confirm-title" id="notesFieldTitle">' + esc(o.title) + "</p>" +
-      (o.message ? "<p>" + esc(o.message) + "</p>" : "") +
-      // One field (named by the title) or several, each named in its
-      // field as an iOS alert's are.
-      (o.fields || [o]).map(function (f, i) {
+      '<div class="ios-confirm-group"><div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
+      '<h2 class="tpick-title" id="notesFieldTitle">' + esc(o.title) + "</h2>" +
+      '<button type="submit" class="tpick-cancel br-send">' + esc(o.confirm) + "</button></div>" +
+      '<div class="field-sheet-body">' + (o.message ? '<p class="cv-hint">' + esc(o.message) + "</p>" : "") +
+      list.map(function (f) {
+        var name = o.fields ? "<span>" + esc(f.label) + "</span>" : ""; // one field is named by the title
+        if (f.options) {
+          return '<label class="cv-field">' + name + '<span class="cv-select"><select data-field>' +
+            '<option value="">None</option>' + f.options.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("") +
+            '<option value="' + NEW_OPTION + '">New category…</option></select><span class="cv-table-chev">' + shared.chevron("updown") + "</span></span></label>" +
+            '<label class="cv-field" hidden><span>New category name</span><input type="text" maxlength="60" autocomplete="off"></label>';
+        }
         // An address types as text (inputmode url): "jisho.org" is fine here.
-        return '<input class="ios-confirm-field" id="notesField' + (i || "") + '" type="' + (f.type === "url" ? "text" : f.type || "text") + '" autocomplete="off"' +
-          (f.optional ? "" : " required") + (o.fields ? ' placeholder="' + esc(f.label) + '"' : "") +
-          (f.type === "url" ? ' inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"' : "") + ' aria-label="' + esc(f.label) + '">';
+        return '<label class="cv-field">' + name + '<input data-field type="' + (f.type === "url" ? "text" : f.type || "text") + '" autocomplete="off"' +
+          (f.optional ? "" : " required") +
+          (f.type === "url" ? ' inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"' : "") + ' aria-label="' + esc(f.label) + '"></label>';
       }).join("") +
-      "</div>" +
-      '<button type="submit" class="ios-confirm-go">' + esc(o.confirm) + "</button>" +
-      (o.destroy ? '<button type="button" class="ios-confirm-destroy" data-field-destroy>' + esc(o.destroy.label) + "</button>" : "") + "</div>" +
-      '<button type="button" class="ios-confirm-cancel">Cancel</button></form>' });
+      (o.destroy ? '<button type="button" class="fc-btn br-danger" data-field-destroy>' + esc(o.destroy.label) + "</button>" : "") +
+      "</div></div></form>" });
     var host = s.host, close = s.close;
-    var fields = Array.prototype.slice.call(host.querySelectorAll(".ios-confirm-field"));
-    (o.fields || [o]).forEach(function (f, i) { fields[i].value = f.value || ""; });
-    host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
-    fields.forEach(function (f) { f.addEventListener("input", function () { f.setCustomValidity(""); }); });
+    var fields = Array.prototype.slice.call(host.querySelectorAll("[data-field]"));
+    function newName(f) { return f.closest(".cv-field").nextElementSibling.querySelector("input"); }
+    list.forEach(function (f, i) {
+      var el = fields[i];
+      el.value = f.value || "";
+      if (!f.options) { el.addEventListener("input", function () { el.setCustomValidity(""); }); return; }
+      el.addEventListener("change", function () {
+        var input = newName(el), on = el.value === NEW_OPTION;
+        input.closest(".cv-field").hidden = !on;
+        input.required = on;
+        if (on) input.focus({ preventScroll: true });
+      });
+    });
+    host.querySelector(".tpick-cancel").addEventListener("click", close);
     if (o.destroy) host.querySelector("[data-field-destroy]").addEventListener("click", function () { close(); o.destroy.onConfirm(); });
     host.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var vs = fields.map(function (f) { return f.value.trim(); });
-      if (fields.some(function (f, i) { return f.required && !vs[i]; })) return;
+      var vs = fields.map(function (f) { return (f.value === NEW_OPTION ? newName(f) : f).value.trim(); });
+      if (fields.some(function (f, i) { return (f.required || f.value === NEW_OPTION) && !vs[i]; })) return;
       if (o.check && !o.check(vs, fields)) return;
       close();
       if (o.fields) o.onConfirm(vs); else o.onConfirm(vs[0]);
@@ -1617,18 +1636,19 @@ window.RaumeStudy.notes = (function () {
     if (sourceMissing) { pickFiles(true, function (files) { upload(files, null); }); return; }
     var s = shared.openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
       '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="notesAddTitle">' +
-      (writer ? '<div class="ios-confirm-group"><button type="button" class="ios-confirm-go notes-add-mark" data-add-write>' +
-        '<span class="notes-mark-ic" data-tile="slate" aria-hidden="true">' + MENU_ICONS.rename + "</span>Write a note</button></div>" : "") +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg">' +
-      '<p class="ios-confirm-title" id="notesAddTitle">Add HTML files</p><p>Where are they from? You can change it later in ⋯.</p></div>' +
-      MARK_ORDER.map(function (k) {
-        return '<button type="button" class="ios-confirm-go notes-add-mark" data-add-mark="' + k + '">' +
-          '<span class="notes-mark-ic" data-tile="' + MARKS[k].tile + '" aria-hidden="true">' + MARKS[k].icon + "</span>" + esc(MARKS[k].label) + "</button>";
+      '<div class="ios-confirm-group"><div class="tpick-head"><button type="button" class="tpick-cancel">Cancel</button>' +
+      '<h2 class="tpick-title" id="notesAddTitle">Add</h2></div>' +
+      (writer ? '<ul class="tpick-list ios-confirm-list notes-add-write"><li><button type="button" class="tpick-row" data-add-write>' +
+        '<span class="notes-mark-ic" data-tile="slate" aria-hidden="true">' + MENU_ICONS.rename + "</span>Write a note</button></li></ul>" : "") +
+      '<div class="ios-confirm-msg notes-add-msg">' +
+      '<p class="ios-confirm-title">Add HTML files</p><p>Where are they from? You can change it later in ⋯.</p></div>' +
+      '<ul class="tpick-list ios-confirm-list">' + MARK_ORDER.map(function (k) {
+        return '<li><button type="button" class="tpick-row" data-add-mark="' + k + '">' +
+          '<span class="notes-mark-ic" data-tile="' + MARKS[k].tile + '" aria-hidden="true">' + MARKS[k].icon + "</span>" + esc(MARKS[k].label) + "</button></li>";
       }).join("") +
-      '<button type="button" class="ios-confirm-go notes-add-mark" data-add-mark="">No mark</button></div>' +
-      '<button type="button" class="ios-confirm-cancel">Cancel</button></div>' });
+      '<li><button type="button" class="tpick-row" data-add-mark="">No mark</button></li></ul></div></div>' });
     var host = s.host, close = s.close;
-    host.querySelector(".ios-confirm-cancel").addEventListener("click", close);
+    host.querySelector(".tpick-cancel").addEventListener("click", close);
     var w = host.querySelector("[data-add-write]");
     if (w) w.addEventListener("click", function () { close(); newNote(); });
     host.querySelectorAll("[data-add-mark]").forEach(function (b) {
@@ -2691,16 +2711,22 @@ window.RaumeStudy.notes = (function () {
       // under it.
       (linksEditing ? "" : '<div class="help-card set-card links-edit-card"><button type="button" class="set-row set-action" id="linksEdit">Edit Links</button></div>');
   }
-  // Add a link (i -1) or edit one: name, address, group. The name may stay
-  // empty (the row shows the site's address); so may the group.
+  // Add a link (i -1) or edit one: address, name, category. The name may
+  // stay empty (the row shows the site's address); so may the category, one
+  // already in use or a new one (kept as the link's group).
   function editLink(i) {
-    var links = readLinks(), l = links[i];
+    var links = readLinks(), l = links[i], groups = [];
+    links.forEach(function (x) {
+      var g = String(x.group || "").trim();
+      if (g && groups.indexOf(g) === -1) groups.push(g);
+    });
+    groups.sort(shared.compareText);
     fieldSheet({
       title: l ? "Edit link" : "Add a link",
       fields: [
         { label: "Address", type: "url", value: l ? l.url : "" },
         { label: "Name", value: l ? l.name : "", optional: true },
-        { label: "Group", value: l ? l.group : "", optional: true }
+        { label: "Category", value: l ? String(l.group || "").trim() : "", options: groups }
       ],
       confirm: l ? "Save" : "Add",
       check: function (vs, fields) {

@@ -282,8 +282,8 @@ JLPT's) and private to my account, as my notes are.
 Library › **Links**: the sites I learn from, a tap away. They sync like my
 settings and work signed out too.
 
-- **+ Add** takes an address, and a name and a group if I want them. Each
-  group has its own header and colour.
+- **+ Add** takes an address, and a name and a category if I want them: one
+  I already use, or a new one. Each has its own header and colour.
 - A tap opens the site; ↗ marks a row that leaves raume.
 - **Edit Links** under the list: tap a link to change it, or **Delete Link**.
 

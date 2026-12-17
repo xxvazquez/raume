@@ -443,14 +443,20 @@ window.RaumeStudy.shared = (function () {
   // With no o.confirm it is a notice (see notice() below): the message and
   // one OK in Cancel's place.
   function confirmSheet(o) {
+    var cancel = function (cls) { return '<button type="button" class="' + cls + ' ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button>"; };
+    var msg = "<p>" + escapeHtml(o.message) + "</p></div>";
+    // Two ways to go are long to name: rows in a white card, Cancel in the
+    // head, as in Report a Problem. One action stands beside Cancel.
+    var body = o.other
+      ? '<div class="tpick-head">' + cancel("tpick-cancel") + '<h2 class="tpick-title">' + escapeHtml(o.title || "") + "</h2></div>" +
+        '<div class="ios-confirm-msg" id="iosConfirmMsg">' + msg +
+        '<ul class="tpick-list ios-confirm-list"><li><button type="button" class="tpick-row br-action' + (o.safe ? "" : " br-danger") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button></li>" +
+        '<li><button type="button" class="tpick-row br-action br-danger ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button></li></ul>"
+      : '<div class="ios-confirm-msg" id="iosConfirmMsg">' + (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") + msg +
+        '<div class="ios-confirm-acts">' + cancel("fc-btn") +
+        (o.confirm ? '<button type="button" class="fc-btn ' + (o.safe ? "fc-btn-primary fc-btn-block" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") + "</div>";
     var s = openSheet({ className: "ios-confirm", html: '<div class="ios-confirm-scrim"></div>' +
-      '<div class="ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="iosConfirmMsg">' +
-      '<div class="ios-confirm-group"><div class="ios-confirm-msg' + (o.confirm ? "" : " ios-confirm-msg-only") + '" id="iosConfirmMsg">' +
-      (o.title ? '<p class="ios-confirm-title">' + escapeHtml(o.title) + "</p>" : "") +
-      "<p>" + escapeHtml(o.message) + "</p></div>" +
-      (o.confirm ? '<button type="button" class="' + (o.safe ? "ios-confirm-go" : "ios-confirm-destroy") + '" id="iosConfirmGo">' + escapeHtml(o.confirm) + "</button>" : "") +
-      (o.other ? '<button type="button" class="ios-confirm-destroy" id="iosConfirmOther">' + escapeHtml(o.other.confirm) + "</button>" : "") + "</div>" +
-      '<button type="button" class="ios-confirm-cancel" id="iosConfirmCancel">' + (o.confirm ? "Cancel" : "OK") + "</button></div>" });
+      '<div class="ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="iosConfirmMsg"><div class="ios-confirm-group">' + body + "</div></div>" });
     var close = s.close;
     document.getElementById("iosConfirmCancel").addEventListener("click", close);
     if (o.confirm) document.getElementById("iosConfirmGo").addEventListener("click", function () { close(); o.onConfirm(); });

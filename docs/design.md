@@ -709,7 +709,7 @@ and Help.
   their designed size (13–15px, never larger than the text around them) on
   every screen, and come in two looks only, each one shared rule — on the
   grey ground or a glass sheet, solid white on `--control-lift` (every
-  search, the table sheet's search, an alert's field); on a white card,
+  search, the table sheet's search, a field sheet's fields); on a white card,
   sheet or menu, a borderless `--field-fill` fill (a form's fields, the icon
   search, and compact inside a row: a table's Name, a word's edit, the
   Journal). Both 10px corners and one focus ring — never a bordered
@@ -1567,7 +1567,8 @@ and Help.
   ↗ rows (`.help-out`) and the account menu's Support raume
   (`.out-glyph`) do. **Edit Links** is an action row in its own card
   under the list; while editing, rows take chevrons and open the
-  `fieldSheet` alert (Address, Name, Group, Delete Link) and **Done**
+  `fieldSheet` (Address, Name, a Category pop-up with None and New
+  category…, Delete Link) and **Done**
   replaces **+ Add**.
 - **Library › Journal** (`.jr-*`, `js/journal.js`): **Notes | Journal | Books | Links**,
   the app's segmented control (`journal.segHtml`, drawn for all four), in
@@ -1611,9 +1612,9 @@ and Help.
   first, under one toolbar row: the segments · Search
   with **Filter** beside it (flexing) · **Add** -- on a phone the search
   and Filter drop to their own row under the rest. **Add** is the standard toolbar word
-  (`.fc-titlebar-btn`) with a plus, opening an iOS action sheet — "Where are they from?":
-  Class / Mine (each with its glyph in its hue) / No mark, then
-  Cancel — before the file picker. Once any note is marked, Filter
+  (`.fc-titlebar-btn`) with a plus, opening a sheet (Cancel in its head): Write a note, then "Where are they from?":
+  Class / Mine (each with its glyph in its hue) / No mark, 44px rows,
+  before the file picker. Once any note is marked, Filter
   opens All / Class / Mine with their counts -- the same filter control
   as a Vocabulary table's screen -- and a search keeps to it. Signed out (or with no notes yet) it's iOS's empty-state view
   straight on the ground: a large thin grey document glyph, a 20px title,
@@ -1630,8 +1631,9 @@ and Help.
   items, a ground-coloured band, Print, a grey "Mark as" header over Class /
   Mine (tick leading, the mark's glyph trailing in its hue; the ticked one
   again clears it), another band, then Rename / Lesson date / Replace / Delete
-  (red). Name and date edits use the iOS alert with a field and a tinted,
-  semibold confirm (`.ios-confirm-field`, `.ios-confirm-go`).
+  (red). Name and date edits use `fieldSheet`: Cancel, the title and
+  the action in its head as in Report a Problem, a form's own fields
+  (`.cv-field`) under it.
 - **Lesson notes** (`.rn`, the older class notes, still rendered) all have the
   same shape: sections in
   one order, each kind in its own tile hue and named in its grey subtitle
@@ -2445,16 +2447,19 @@ inline; Tricky words as the Dashboard's one-line word rows — with Practise the
 last row in tint text, iOS Settings' action row), and Reset as a lone
 apricot-text row in its own card at the foot. Reset asks first with an iOS
 **action sheet** (`.ios-confirm`, `confirmSheet`): up from the bottom on a
-phone over a dimmed page — a glass group holding the grey message ("Every
-Match game so far is cleared…") and a red **Reset Stats**, then **Cancel**
-as its own solid white group (focused, so Return backs out); a centred
-320px alert of the same parts on a wide window. It's the one confirmation
+phone over a dimmed page — one glass sheet holding the grey message ("Every
+Match game so far is cleared…"), then raume's own 40px buttons side by side,
+each as wide as its word: **Cancel** (focused, so Return backs out) and
+**Reset Stats** in the delete colour; a centred 320px alert of the same parts
+on a wide window. The sheet is the table sheet's
+grey ground, so its buttons and fields are the white ones; two ways to go
+(Sign out with unsent reports) are rows in a white card, Cancel in the head. It's the one confirmation
 in the app (`RaumeStudy.shared.confirmSheet`, optional semibold title over
 the message) — Restore a guest backup (**Restore**) and deleting one of my own
 tables (**Delete Table**) use it too; never the browser's `window.confirm`.
 With `safe: true`, for the rare sheet whose action destroys nothing (an
 account backup's **Save…**, its merging **Restore**), the button is the
-tinted semibold `.ios-confirm-go` instead of red.
+primary (`.fc-btn-primary`) instead of red.
 Something that went wrong (a failed sync, a name that isn't allowed, an
 image too large) is the same sheet as a notice (`shared.notice` /
 `failNotice`): what happened as the title, why in grey, and **OK** in

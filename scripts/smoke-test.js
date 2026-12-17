@@ -3892,6 +3892,29 @@ async function main() {
     await tick();
     check("Edit Links (an action row under the list) turns each link into a row that edits, Done in + Add's place", links().every(b => b.matches("button[data-link-edit]"))
       && !!page.querySelector(".done-btn#linksEdit") && !page.querySelector("#linksAdd") && !page.querySelector(".set-action#linksEdit"));
+    {
+      const pick = () => document.querySelector(".ios-confirm select[data-field]");
+      const row = t => links().find(b => b.querySelector(".notes-row-title").textContent === t);
+      const groupOf = t => JSON.parse(window.localStorage.getItem("raume-links")).find(l => l.name === t || (!l.name && l.url.includes(t))).group;
+      const save = () => document.querySelector(".ios-confirm form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+      row("jisho.org").click();
+      const offered = [...pick().options].map(o => o.textContent).join();
+      pick().value = "Reading";
+      save();
+      const used = groupOf("jisho.org");
+      row("jisho.org").click();
+      const kept = pick().value;
+      pick().value = pick().options[pick().options.length - 1].value;
+      pick().dispatchEvent(new window.Event("change", { bubbles: true }));
+      const name = pick().closest(".cv-field").nextElementSibling;
+      const shown = !name.hidden;
+      save();
+      const waits = !!pick();
+      name.querySelector("input").value = "Dictionaries";
+      save();
+      check("a link's category is picked from those in use, or a new one is named", offered === "None,Reading,New category…" && used === "Reading"
+        && kept === "Reading" && shown && waits && !pick() && groupOf("jisho.org") === "Dictionaries", [offered, used, kept, shown, waits].join(" | "));
+    }
     page.querySelector(".done-btn#linksEdit").click();
     await tick();
     const N = window.RaumeStudy.notes.__testHooks;
