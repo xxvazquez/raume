@@ -3090,7 +3090,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (rows[0]) rows[0].focus({ preventScroll: true });
       });
       document.getElementById('optionsScrim').addEventListener('click', closeOptionsSheet);
-      document.getElementById('optionsDone').addEventListener('click', closeOptionsSheet);
       optionsSheet.addEventListener('click', function (event) {
         const push = event.target.closest('.opt-push');
         if (push && push.id === 'customizeBtn') {
@@ -3725,11 +3724,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const enCopy = en ? en.cloneNode(true) : null;
       if (enCopy) enCopy.querySelectorAll('mark').forEach(function (m) { m.replaceWith(...m.childNodes); });
       let html = '<div class="ks-grab" aria-hidden="true"></div>' +
-        '<div class="wp-head"><div class="wp-title">' +
         '<button type="button" class="wp-word" lang="ja" aria-label="Show romaji"><span class="jpword">' + (word ? word.innerHTML : '') + '</span></button>' +
         '<div class="wp-sub"><span class="wp-romaji" hidden>' + escapeHtml(jw ? jw.dataset.romaji || '' : '') + '</span>' +
-        (type ? '<span class="wp-type">' + escapeHtml(type) + '</span>' : '') + '</div></div>' +
-        '<button type="button" class="done-btn wp-done">Done</button></div>' +
+        (type ? '<span class="wp-type">' + escapeHtml(type) + '</span>' : '') + '</div>' +
         (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
       if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
       q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });
@@ -3779,6 +3776,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (phoneSheet.matches) {
         panelScrim = document.createElement('div');
         panelScrim.className = 'wp-scrim';
+        // Its own listener: iOS can skip a tap on a bare div that only the document hears.
+        panelScrim.addEventListener('click', function (e) { e.stopPropagation(); closeWordPanel(); });
         document.body.appendChild(panelScrim);
         panel.classList.add('wp-sheet');
         document.body.appendChild(panel);
@@ -3808,7 +3807,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.addEventListener('click', function (event) {
       const t = event.target;
       if (panel && t.closest) {
-        if (t.closest('.wp-done') || t.closest('.wp-scrim')) { closeWordPanel(); return; }
         const w = t.closest('.wp-word');
         if (w) { const ro = panel.querySelector('.wp-romaji'); if (ro.textContent) ro.hidden = !ro.hidden; return; }
         if (t.closest('.word-panel')) return;

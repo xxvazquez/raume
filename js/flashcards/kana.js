@@ -394,11 +394,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     var s = window.RaumeStudy.shared.openSheet({ className: "tpick fc-kana-sheet", replace: ".fc-kana-sheet", bodyClass: "tpick-open",
       html: '<div class="tpick-scrim"></div>' +
         '<div class="tpick-sheet" role="dialog" aria-modal="true" aria-labelledby="fcKanaGroupsTitle" tabindex="-1">' +
-        '<div class="tpick-head"><span></span><h2 class="tpick-title" id="fcKanaGroupsTitle">Groups</h2>' +
-        '<button type="button" class="tpick-cancel done-btn tpick-done">Done</button></div>' +
+        '<div class="tpick-head"><span></span><h2 class="tpick-title" id="fcKanaGroupsTitle">Groups</h2></div>' +
         '<div class="tpick-body">' + groupsSheetBody() + "</div></div>" });
     var root = s.host, body = root.querySelector(".tpick-body");
-    root.querySelector(".tpick-done").addEventListener("click", s.close);
     body.addEventListener("click", function (e) {
       var row = e.target.closest && e.target.closest(".tpick-row");
       if (!row) return;

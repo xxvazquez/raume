@@ -136,18 +136,15 @@ window.RaumeStudy.flashcards.howToPlay = (function () {
   }
 
   // The sheet: a bottom sheet on a phone, a centred card on a wide window,
-  // the page dimmed behind (the iOS sheet the confirmations use). Done, a tap
+  // the page dimmed behind (the iOS sheet the confirmations use). A tap
   // on the dimmed page or Escape closes it; focus goes back where it was.
   function open(mode, o) {
     if (!STEPS[mode]) return;
     var s = window.RaumeStudy.shared.openSheet({ className: "ios-confirm htp-host", replace: ".htp-host",
       html: '<div class="ios-confirm-scrim"></div>' +
-        '<div class="ios-confirm-sheet htp-sheet" role="dialog" aria-modal="true" aria-labelledby="htpTitle">' +
-        '<div class="ios-confirm-group htp-group">' + sheetHtml(mode, o) + "</div>" +
-        '<button type="button" class="ios-confirm-cancel" id="htpDone">Done</button></div>' });
-    var done = s.host.querySelector("#htpDone");
-    done.addEventListener("click", s.close);
-    done.focus({ preventScroll: true });
+        '<div class="ios-confirm-sheet htp-sheet" role="dialog" aria-modal="true" aria-labelledby="htpTitle" tabindex="-1">' +
+        '<div class="ios-confirm-group htp-group">' + sheetHtml(mode, o) + "</div></div>" });
+    s.host.querySelector(".htp-sheet").focus({ preventScroll: true });
   }
 
   return { open: open, steps: steps, sheetHtml: sheetHtml };

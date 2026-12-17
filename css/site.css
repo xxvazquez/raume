@@ -308,7 +308,7 @@
   --game-answer: calc(17px * var(--dt));
   --game-sentence: calc(22px * var(--dt)); /* a whole sentence on a game's card */
   --game-note: var(--fs-small);
-  /* One step above a row title: a sheet's title and Done, a table
+  /* One step above a row title: a sheet's title, a table
      screen's name, a Japanese line set larger than the rows around it. Its
      own token, not a bump to --fs-subhead, which also sizes every list row. */
   --fs-card-heading: calc(17px * var(--dt));
@@ -1085,7 +1085,7 @@ body { --switch-on: var(--tint); }
    sheet, not on <main> outside it -- which read as leaving and closed it. */
 .options-sheet:focus { outline: none; }
 /* A popover has no title; the phone's bottom sheet does -- iOS's sheet nav
-   bar, the title centred and Done trailing in the tint, on the sheet's own
+   bar, the title centred, on the sheet's own
    glass (an opaque pinned band read as a second, lighter surface). A
    pushed page inside it (JLPT level, Print) shows the bar at every width:
    "‹ Options" leading, the page's name centred. */
@@ -1098,7 +1098,6 @@ body { --switch-on: var(--tint); }
   color: var(--tint); font: 400 var(--fs-card-heading)/1 var(--font-ui);
 }
 .options-back[hidden], .opt-page[hidden] { display: none; }
-.options-done { display: none; }
 .vocab-toolbar.options-open, .vocab-toolbar.tindex-open, .vocab-toolbar.recents-open { z-index: 70; }
 /* Inside the Options sheet's group the header's inset is padding. */
 .opt-head { margin: 0; padding: 12px 16px 6px; }
@@ -1187,10 +1186,7 @@ body.is-searching .opt-customize { background-image: none; }
     padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .options-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 2px; }
-  .options-sheet-head { display: grid; }
-  .options-done {
-    display: block; grid-column: 3; justify-self: end;
-  }
+  .options-sheet-head { display: grid; min-height: 36px; }
 }
 .search-count { color: var(--faint); font-size: var(--fs-micro); }
 .search-count:empty { display: none; }
@@ -2570,13 +2566,13 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rw-read ruby rt { font-size: 10px; color: var(--furigana); font-weight: 400; }
 .rw-empty { color: var(--faint); }
 
-/* The full-screen picture: black, Done top right, tap anywhere to close. */
+/* The full-screen picture: black, a tap anywhere closes it. */
 .rw-viewer {
   position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
   background: rgba(10, 10, 14, .94); padding: calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));
 }
 .rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
-.rw-viewer .rw-viewer-done { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+.rw-viewer:focus { outline: none; }
 
 /* Writing: the note's title becomes the first field. On a phone the tab
    bar steps out, the keyboard bar in its place; wider, the sidebar or top
@@ -5813,8 +5809,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
 /* A word's panel (js/vocab/interactions.js openWordPanel): one white
    surface sized to its content -- the word on top, the meaning under it,
    then quiet headed sections split by hairlines. A panel beside the row on
-   a wide window, which a tap elsewhere closes; a bottom sheet on a phone,
-   with Done. */
+   a wide window, a bottom sheet on a phone; a tap elsewhere closes it. */
 .word-panel {
   position: absolute; z-index: 70; width: max-content; min-width: 200px; max-width: min(420px, calc(100vw - 24px));
   padding: 14px 16px 12px; border-radius: var(--radius-menu);
@@ -5831,16 +5826,12 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
 }
 .wp-sheet .ks-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 10px; }
-.wp-head { display: flex; align-items: flex-start; gap: 12px; }
-.wp-title { flex: 1; min-width: 0; }
 .wp-word {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
   font: 400 var(--fs-jp-lg)/1.25 var(--font-jp); color: var(--ink);
 }
 .wp-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
 .wp-romaji:not([hidden]) + .wp-type::before { content: " · "; }
-.wp-done { flex: none; }
-.word-panel:not(.wp-sheet) .wp-done { display: none; }
 .wp-en { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; }
 .wp-sec { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--line); }
 .wp-sec-head { margin: 0 0 4px; } /* flush inside the word panel */
@@ -7144,7 +7135,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    primary (--word-h); ::after gives a finger 44. A new action joins this
    list; a screen only places it. An action on a list's words is an action
    row in its own card, never a button inside a row. */
-.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel,
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel,
 .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload {
   appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
   align-items: center; justify-content: center;
@@ -7163,8 +7154,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions, .fc-sc-actions {
   --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
 }
-@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .options-done, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
+@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write, .fc-pz-link):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
@@ -7621,6 +7612,8 @@ button.fc-done-tile:active { opacity: .7; }
    to the text. Each sample is short enough never to wrap or cut. */
 .fc-kana-sheet .tpick-list li + li::before { left: var(--row-pad); }
 .fc-kana-sheet .tpick-check { min-width: 16px; }
+/* As tall as its groups, with page left over it to tap: nothing else closes it. */
+@media (max-width: 640px) { .fc-kana-sheet .tpick-sheet { height: auto; max-height: 82vh; max-height: 82dvh; } }
 .fc-kana-group-pv {
   display: block; margin-top: 1px; white-space: nowrap; letter-spacing: .04em;
   font: 400 var(--fs-small)/1.3 var(--font-jp); color: var(--faint);
@@ -8118,13 +8111,13 @@ button.fc-word-line { appearance: none; border: 0; border-radius: 0; background:
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-info-btn,
 .print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.done-btn, .tpick-cancel, .options-done, .we-cancel, .we-save, .recents-clear, .cv-file-btn, .icon-picker-upload,
+.done-btn, .tpick-cancel, .we-cancel, .we-save, .recents-clear, .cv-file-btn, .icon-picker-upload,
 .fc-stat-info, .info-btn, .kw-back, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-info-btn::after,
 .print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after,
-.done-btn::after, .tpick-cancel::after, .options-done::after, .we-cancel::after, .we-save::after, .recents-clear::after, .cv-file-btn::after, .icon-picker-upload::after,
+.done-btn::after, .tpick-cancel::after, .we-cancel::after, .we-save::after, .recents-clear::after, .cv-file-btn::after, .icon-picker-upload::after,
 .info-btn::after, .kw-back::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
@@ -8546,7 +8539,6 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-sheet[hidden], .fc-xw-scrim[hidden] { display: none; }
 .fc-xw-sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 6px; }
 .fc-xw-sheet-title { margin: 0; font: 600 var(--fs-body)/1.3 var(--font-ui); color: var(--ink); }
-.fc-xw-sheet-acts { display: flex; align-items: center; gap: 8px; }
 /* Words from: the title row and search stay put; only the list scrolls. */
 #fcXwSheet { display: flex; flex-direction: column; overflow: hidden; }
 #fcXwSheet[hidden] { display: none; }
@@ -8909,6 +8901,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .ios-confirm-destroy:active, .ios-confirm-cancel:active { background: var(--row-press-overlay); }
 .ios-confirm-destroy:focus-visible, .ios-confirm-cancel:focus-visible { outline: 2px solid var(--section); outline-offset: -4px; }
 @keyframes ios-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.ios-confirm-sheet:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .ios-confirm-sheet { animation: none; } }
 @media (min-width: 641px) {
   .ios-confirm { justify-content: center; align-items: center; }

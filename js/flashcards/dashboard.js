@@ -1086,7 +1086,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       }).join("");
   }
   // Tapping a medal: a sheet with it large, its name, what it's for and the
-  // day it was earned (or how far along). Done, a tap on the dimmed page or
+  // day it was earned (or how far along). A tap on the dimmed page or
   // Escape closes it; focus goes back to the medal.
   function openMedalSheet(id) {
     var a = AWARDS.filter(function (x) { return x.id === id; })[0];
@@ -1094,14 +1094,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var now = new Date(), n = noteJourney(now, sched.computeStats(now)), earned = n.journey.awards[id];
     var s = window.RaumeStudy.shared.openSheet({ className: "ios-confirm fc-medal-host", replace: ".fc-medal-host",
       html: '<div class="ios-confirm-scrim"></div>' +
-      '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="fcMedalName">' +
+      '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="fcMedalName" tabindex="-1">' +
       '<div class="ios-confirm-group fc-medal-sheet">' + medalHtml(a, n.vals, earned, true) +
       '<p class="fc-medal-name" id="fcMedalName">' + esc(a.name) + "</p>" +
       '<p class="fc-medal-what">' + esc(a.what) + "</p>" +
-      '<p class="fc-medal-when">' + esc(earned ? "Earned " + dayText(earned) + (RETIRED_AWARDS[id] ? " · Retired, no longer awarded" : "") : awardGoal(a, n.vals) === 1 ? "Not earned yet" : awardProgress(a, n.vals) + " so far") + "</p></div>" +
-      '<button type="button" class="ios-confirm-cancel" id="fcMedalDone">Done</button></div>' });
-    document.getElementById("fcMedalDone").addEventListener("click", s.close);
-    document.getElementById("fcMedalDone").focus({ preventScroll: true });
+      '<p class="fc-medal-when">' + esc(earned ? "Earned " + dayText(earned) + (RETIRED_AWARDS[id] ? " · Retired, no longer awarded" : "") : awardGoal(a, n.vals) === 1 ? "Not earned yet" : awardProgress(a, n.vals) + " so far") + "</p></div></div>" });
+    s.host.querySelector(".ios-confirm-sheet").focus({ preventScroll: true });
   }
   document.addEventListener("click", function (event) {
     var medal = event.target.closest && event.target.closest("[data-award]");

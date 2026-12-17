@@ -413,7 +413,7 @@ window.RaumeStudy.noteEditor = (function () {
     return c.innerHTML;
   }
   function viewImage(img) {
-    var s = shared.openSheet({ className: "rw-viewer", html: '<button type="button" class="done-btn rw-viewer-done">Done</button>' });
+    var s = shared.openSheet({ className: "rw-viewer", html: "" });
     var host = s.host;
     host.setAttribute("role", "dialog");
     host.setAttribute("aria-modal", "true");
@@ -422,8 +422,9 @@ window.RaumeStudy.noteEditor = (function () {
     big.src = img.src;
     big.alt = "";
     host.appendChild(big);
-    host.addEventListener("click", function (e) { if (e.target === host || e.target.closest(".rw-viewer-done")) s.close(); });
-    host.querySelector(".rw-viewer-done").focus({ preventScroll: true });
+    host.addEventListener("click", s.close);
+    host.tabIndex = -1;
+    host.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------------

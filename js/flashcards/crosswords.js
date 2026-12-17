@@ -3581,11 +3581,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function tablesSheetHtml() {
     return '<div class="fc-xw-scrim"' + (state.tablesOpen ? "" : " hidden") + "></div>" +
       '<div class="fc-xw-sheet" id="fcXwSheet" role="dialog" aria-label="Words from"' + (state.tablesOpen ? "" : " hidden") + ">" +
-      // Reset, beside Done: every ticked table cleared in one go, back to
+      // Reset, trailing the title: every ticked table cleared in one go, back to
       // Flashcards (dimmed when that's already all there is).
       '<div class="fc-xw-sheet-head"><h4 class="fc-xw-sheet-title">Words from</h4>' +
-      '<span class="fc-xw-sheet-acts"><button type="button" class="done-btn fc-xw-sheet-reset" id="fcXwTablesReset"' + (state.source === "flashcards" ? " disabled" : "") + ">Reset</button>" +
-      '<button type="button" class="done-btn fc-xw-sheet-done" id="fcXwTablesDone">Done</button></span></div>' +
+      '<button type="button" class="done-btn fc-xw-sheet-reset" id="fcXwTablesReset"' + (state.source === "flashcards" ? " disabled" : "") + ">Reset</button></div>" +
       '<label class="fc-xw-search">' + SEARCH_ICON + '<input type="search" id="fcXwSearch" placeholder="Search" aria-label="Search tables" autocomplete="off"></label>' +
       tableChecklistHtml() + "</div>";
   }
@@ -4628,8 +4627,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function bindControls(panel) {
     wireOptionsDismiss();
     wireBoardKeys();
-    var done = panel.querySelector("#fcXwTablesDone");
-    if (done) done.addEventListener("click", function () { setTablesOpen(panel, false); });
+    // Its own listener: iOS can skip a tap on a bare div that only the document hears.
+    var scrim = panel.querySelector(".fc-xw-scrim");
+    if (scrim) scrim.addEventListener("click", function () { closePick(panel, false); if (state.tablesOpen) setTablesOpen(panel, false); });
     var reset = panel.querySelector("#fcXwTablesReset");
     if (reset) reset.addEventListener("click", function () {
       state.source = "flashcards"; state.tables = []; state.lessons = {};

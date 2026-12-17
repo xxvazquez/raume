@@ -129,7 +129,7 @@ and fixed glyphs keep their size, as iOS's do.
   `--fs-body` 15, with `--fs-nav` (a bar's words) and `--fs-subhead` /
   `--fs-row` on it -- a row, a button and a word row's meaning are one
   size · `--fs-card-heading` 17 (one step above a row title: every
-  toolbar and sheet title, Done) · `--fs-jp` 17 (a Japanese word or line,
+  toolbar and sheet title) · `--fs-jp` 17 (a Japanese word or line,
   in every row and note) · `--fs-jp-lg` 19 (a Japanese word set one step
   up) · `--fs-tab-label`
   10 (a label under a glyph: the phone tab bar and the tablet masthead) ·
@@ -914,7 +914,7 @@ and Help.
   explain. The panel:
   one white surface sized to its content — the word (romaji and type
   under it, romaji on a tap of the word), the English under it (200-420px
-  wide; **Done** only on the phone sheet, a tap elsewhere closes the other), then Notes / Pattern / Particles / Forms, each a
+  wide; a tap elsewhere closes it), then Notes / Pattern / Particles / Forms, each a
   `--faint` micro heading over a hairline. Forms is a grid: polite beside
   plain, a tense a row (now, negative, past, past neg.), the て-form last
   across both; each column's shared stem in ink and its endings in the
@@ -994,10 +994,11 @@ and Help.
   - **Stepping** (`.ks-step`, `.ks-pos`): bare ‹ › in the section's colour
     round a small grey count, never boxes -- the kanji sheet, the Journal's
     days, a book's pages.
-  - **Done** (`.done-btn`): every sheet's or bar's Done is the white button; a
-    screen only places it. An Edit that turns into Done (Customise) swaps
-    onto it while editing. The confirm sheet's own Done row
-    (`.ios-confirm-cancel`) is the one other. A form's Save keeps the
+  - **Done** (`.done-btn`): only where it finishes something — editing, a
+    pick with a Cancel beside it, a search in a note, a session. A sheet
+    that only shows something, or saves as I tap, has none: a tap outside
+    closes it. It's the white button; a screen only places it. An Edit that turns into Done (Customise) swaps
+    onto it while editing. A form's Save keeps the
     primary's pastel, at the white button's size.
   - **Table picker** (`.cv-table-btn` → `.tpick`, Customise › Add a word /
     Import a list): a choice among up to a few hundred tables is never a native
@@ -1048,7 +1049,7 @@ and Help.
     Customise › (a search hides the first two), and the folded On the rows
     legend. A 320px popover under the button on a wide screen (no title,
     as an iOS popover); on a phone a bottom sheet with a grab bar, iOS's sheet
-    nav bar (**Options** centred, **Done** trailing in the tint) and scrim (same shape as the table index) that
+    nav bar (**Options** centred) and scrim (same shape as the table index) that
     lifts the toolbar above the tab bar while open (`.options-open`). The sticky
     bar is one row — the search field, then, 8px on at every width, **Tables** and
     **Options** as two white buttons 8px apart (`.bar-capsule` lays them out),
@@ -1927,7 +1928,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   filled medal with "Retired" where a locked one's progress goes, stays off
   the Stats screen's six, and its sheet says "Earned … · Retired, no longer
   awarded". A medal opens a
-  sheet built from the confirm sheet's parts (glass group over a solid Done;
+  sheet built from the confirm sheet's parts (the glass group alone;
   a centred card on a wide window): the medal at 88px, its name 17px
   semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
 - **Highlights** — one tiled 44px row in a white card under a list header,
@@ -2018,8 +2019,8 @@ Stats. **How to play** (also a word beside
 Start on the setup screen) is the iOS sheet the confirmations use: one
 title line ("How to play Match"), then two or three steps packed close
 (10px apart), each a UI diagram in a 148px-wide `--group-ground` well as
-tall as its drawing beside a 15px title and one 13px muted line, Done
-under it (`js/flashcards/how-to-play.js`). The diagrams
+tall as its drawing beside a 15px title and one 13px muted line
+(`js/flashcards/how-to-play.js`). The diagrams
 are made of the app's own pieces at fixed sizes — white chips, letter
 squares, the answer field, the section-tone ring for
 "tap this", `--right` for right, `--wrong` for wrong — never pictures or screenshots, so they
@@ -2028,14 +2029,14 @@ show. **Words from** is one multi-select checklist (Mail's mailbox picker,
 not a menu of one): Flashcards ticked on top, then every table by category
 as checkmark rows under a "Words from" title with **Reset** (regular
 weight, dimmed while it's only Flashcards: clears every ticked table at
-once) and **Done** (bold) — each
+once) — each
 category a grey list header over a white card of 44pt rows, grouped as
 the Options sheet is — tick as
 many tables as I like; ticking one leaves Flashcards, ticking Flashcards
 clears the tables, unticking the last table goes back to Flashcards — in a
 glass popover under the setup screen's Words from row
 (`.fc-xw-sheet`, the Options pattern) — a bottom sheet over a scrim on a
-phone — staying open while I tick, closing on Done, an outside tap or
+phone — staying open while I tick, closing on an outside tap or
 Escape. The title and search stay put; the list scrolls inside, about
 four tables tall with half the next peeking, so the popover never covers
 half the screen. No pills over the content: an earlier row of four setting pills

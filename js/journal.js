@@ -1350,7 +1350,7 @@ window.RaumeStudy.journal = (function () {
     var grammar = of(function (t) { return t === "grammar"; });
     var slips = of(function (t) { return t === "slip"; });
     var missing = unread(s.jp);
-    var html = topBar('<button type="button" class="we-cancel" data-close>Close</button>', "Sentence",
+    var html = topBar("<span></span>", "Sentence",
       '<button type="button" class="we-save" data-edit="' + esc(s.id) + '">Edit</button>') +
       '<div class="ks-card jr-big"><div class="jr-big-top"><p class="jr-jp" lang="ja">' + jpHtml(s.jp) + "</p>" + speaker(readingOf(s.jp)) + "</div>" +
       '<p class="jr-ro">' + esc(romajiOf(s.jp)) + "</p>" + (s.en ? '<p class="jr-en">' + esc(s.en) + "</p>" : "") + "</div>" +

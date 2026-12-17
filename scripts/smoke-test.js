@@ -872,7 +872,7 @@ async function main() {
     document.body.click();
     return opened && !pop();
   })());
-  check("a row with grammar shows one quiet chevron instead of badges; it or the English opens the word's panel -- type, notes, particles -- and Done (the phone sheet's) closes it", (() => {
+  check("a row with grammar shows one quiet chevron instead of badges; it or the English opens the word's panel -- type, notes, particles, no Done -- and a tap elsewhere closes it", (() => {
     const row = [...document.querySelectorAll("#vocabulary .vocab tbody tr")].find(r => r.querySelector(".row-badges .particle-chip") && r.querySelector(".row-badges .adj-badge"));
     if (!row) return false;
     const btn = row.querySelector(".row-info-btn");
@@ -882,13 +882,14 @@ async function main() {
     const particles = panel ? panel.querySelectorAll(".wp-particles dt").length : 0;
     const expanded = btn.getAttribute("aria-expanded") === "true" && row.classList.contains("wp-selected");
     const noLevel = !!panel && !/JLPT/.test(panel.textContent);
-    panel.querySelector(".wp-done").click();
+    const noDone = !panel.querySelector(".done-btn");
+    document.body.click();
     const closed = !document.querySelector(".word-panel") && btn.getAttribute("aria-expanded") === "false";
     row.querySelector(".meaning-text").click();
     const byEnglish = !!document.querySelector(".word-panel");
     document.body.click();
     return !!btn && !!btn.querySelector(".ic-info") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
-      && expanded && noLevel && closed && byEnglish && !document.querySelector(".word-panel");
+      && expanded && noLevel && noDone && closed && byEnglish && !document.querySelector(".word-panel");
   })());
   check("a regular adjective's usage note (多い) keeps the plain badge and shows in its panel's Notes, the type under the word", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v0115"]');
@@ -4099,13 +4100,13 @@ async function main() {
     const ck = document.querySelector(".jr-sent-sheet");
     check("a slip shows under the sentence as Check, and its sheet gives the fix with ✕ / ✓", /Check: さむいでした/.test(slipRow.textContent)
       && /✕ さむいでした/.test(ck.textContent) && /✓ さむかったです/.test(ck.textContent));
-    ck.querySelector("[data-close]").click();
+    document.querySelector(".jr-scrim").click();
     const okiru = window.RaumeStudy.flashcards.vocabIndex.getRawVocabRow("v0159"), was = okiru.english;
     okiru.english = "CHANGED";
     window.RaumeStudy.journal.render(page, {});
     page.querySelector(".jr-sent").click();
     const kept = document.querySelector(".jr-sent-sheet").textContent;
-    document.querySelector(".jr-sent-sheet [data-close]").click();
+    document.querySelector(".jr-scrim").click();
     okiru.english = was;
     check("an old entry never changes with the tables: a row's new English doesn't reach a saved sentence or its notes", !/CHANGED/.test(kept) && /to wake up/.test(kept));
     check("an entry ends on its sentences: no speaker by the date, no word list", !page.querySelector(".jr-date .jp-speak-btn") && !page.querySelector(".jr-words")
@@ -6486,8 +6487,8 @@ async function main() {
   kanaSheetCb("hira-gojuon").click();
   check("re-selecting a group brings Start back, the note gone", !!document.getElementById("fcKanaStart") && kanaOn("hira-gojuon")
     && !document.getElementById("fcKanaSummary"));
-  document.querySelector(".fc-kana-sheet .tpick-done").click();
-  check("Done closes the Groups sheet", !document.querySelector(".fc-kana-sheet"));
+  document.querySelector(".fc-kana-sheet .tpick-scrim").click();
+  check("a tap outside closes the Groups sheet, which saves as I tick", !document.querySelector(".fc-kana-sheet"));
   check("the group choice is saved to its own key", /hira-gojuon/.test(readLocalStorage("raume-kana-v1") || ""));
 
   check("the picker has no direction choice -- kana -> romaji is the only drill",
@@ -6617,7 +6618,7 @@ async function main() {
     xwStart();
   };
   // Words from is a checklist sheet: tick / untick one row ("flashcards" or
-  // a table id), or set the whole pick (["id", ...] or "flashcards") and Done.
+  // a table id), or set the whole pick (["id", ...] or "flashcards") and tap outside.
   const xwTick = (key, on) => {
     const cb = xwPanel().querySelector(key === "flashcards" ? '#fcXwTablePicker input[data-source="flashcards"]' : '#fcXwTablePicker input[data-table-id="' + key + '"]');
     cb.checked = on;
@@ -6631,7 +6632,7 @@ async function main() {
       pick.forEach(id => xwTick(String(id), true));
       xw.state.tables.map(String).filter(id => !pick.map(String).includes(id)).forEach(id => xwTick(id, false));
     }
-    xwPanel().querySelector("#fcXwTablesDone").click();
+    xwPanel().querySelector(".fc-xw-scrim").click();
     xwStart();
   };
   check("the tab reads \"Puzzles\", not the internal \"crosswords\" key", document.querySelector('.fc-tab[data-tab="crosswords"]').textContent.trim() === "Puzzles");
@@ -6907,7 +6908,7 @@ async function main() {
     const sheet = document.querySelector(".htp-host [role=dialog]");
     const opened = !!sheet && /Crossword/.test(sheet.querySelector(".htp-name").textContent)
       && sheet.querySelectorAll(".htp-step").length === 3 && sheet.querySelectorAll(".htp-step .htp-ill .htp-sq").length > 0
-      && document.activeElement && document.activeElement.id === "htpDone";
+      && document.activeElement === sheet && !sheet.querySelector("button");
     document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
     return opened && !document.querySelector(".htp-host");
   })());
@@ -7176,8 +7177,8 @@ async function main() {
     xwTick(xwOtherTable.id, true);
     return ready && reset && !document.getElementById("fcXwTablesReset").disabled;
   })());
-  document.getElementById("fcXwTablesDone").click();
-  check("Done closes the sheet", document.getElementById("fcXwSheet").hidden && !xw.state.tablesOpen);
+  document.querySelector("#fcPanelCrosswords .fc-xw-scrim").click();
+  check("a tap outside closes the sheet", document.getElementById("fcXwSheet").hidden && !xw.state.tablesOpen);
   xwStart();
   check("Start builds from that table; the printed sheet is headed by the puzzle style, with its source, word count and script on a quiet line under it",
     !!document.querySelector("#fcPanelCrosswords .fc-xw-grid")
@@ -7193,7 +7194,7 @@ async function main() {
     xwTick(xwOtherTable.id, true);
     xwTick("flashcards", true);
     const cleared = xw.state.source === "flashcards" && !xw.state.tables.length;
-    document.getElementById("fcXwTablesDone").click();
+    document.querySelector("#fcPanelCrosswords .fc-xw-scrim").click();
     xwSource([xwOtherTable.id]);
     return back && cleared && xw.state.source === "table" && xw.state.tables.map(String).join() === String(xwOtherTable.id);
   })());
@@ -8471,7 +8472,7 @@ async function main() {
         && label.endsWith(" · lesson 4"), [lessons, all, four, label].join(" | "));
       t.rows.forEach((r, i) => { if (had[i]) r.lessons = had[i]; else delete r.lessons; });
       document.getElementById("fcXwTablesReset").click();
-      document.getElementById("fcXwTablesDone").click();
+      qp().querySelector(".fc-xw-scrim").click();
     }
     const before = qz.all().length;
     document.getElementById("fcQuizStart").click();
