@@ -96,13 +96,15 @@ window.RaumeStudy.flashcards.views = (function () {
   // answer, as the sync list names it) and its switch. Example words, chips
   // and a grey line under each all came and went: the name alone carries
   // it, and what needs saying waits behind its group's ⓘ, once.
-  // [header, [direction], ⓘ]
+  // [header, [direction], ⓘ]. English to romaji and English to kana are one
+  // card (en-ro) answered two ways, so their rows take turns: switching one on
+  // switches the other off, and kana is the answer's script (store.answerInKana).
   var DIRECTION_GROUPS = [
-    ["Typed", ["jp-en", "en-ro", "jk-ro", "kc-ro", "ro-en"],
+    ["Typed", ["jp-en", "en-ro", "en-ka", "jk-ro", "kc-ro", "ro-en"],
       [["On", "Start and Continue deal only the cards switched on here."], ["Off", "Keeps the cards and their progress for later."],
         ["Word in kanji to reading", "A word written in kanji with no furigana, its English under it; I type the whole word’s reading. Only once every kanji in it is marked known."],
         ["Kanji to reading", "A Kanji table’s kanji, read in a word: its on’yomi word and its kun’yomi word take turns, the kanji underlined; I type its reading there."],
-        ["In kana", "Type readings in kana (Typing & timer) has romaji answers take kana."]]],
+        ["English to kana", "Typed with the keyboard: romaji turns into kana as I type, katakana for a katakana word. Readings take kana too."]]],
     ["Written by hand", ["en-wr", "en-wk"],
       [["On a pad", "The meaning shows; I draw the word stroke by stroke. A kanji shows its readings too."], ["Which words", "Only those with strokes for every character."]]],
     ["Sentences", ["en-sb"],
@@ -112,10 +114,15 @@ window.RaumeStudy.flashcards.views = (function () {
       [["Sound only", "The word plays; nothing written shows until I answer. Tap the speaker to hear it again."],
         ["Which rows", "Words with their own recording; for romaji, rows of the Sentences table."]]]
   ];
-  function directionRowHtml(d, s) {
+  function directionOn(d, s) {
+    if (d === "en-ka") return directionOn("en-ro", s) && store.answerInKana();
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
-    return '<label class="set-row set-dir"><span>' + esc(DIRECTION_LABEL[d]) + "</span>" +
-      '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + d + '" aria-label="' + esc(DIRECTION_LABEL[d]) + '"' + (on ? " checked" : "") + "></label>";
+    return d === "en-ro" ? on && !store.answerInKana() : on;
+  }
+  function directionRowHtml(d, s) {
+    var label = d === "en-ka" ? "English to kana" : DIRECTION_LABEL[d];
+    return '<label class="set-row set-dir"><span>' + esc(label) + "</span>" +
+      '<input type="checkbox" switch class="set-switch fc-dir-checkbox" data-direction="' + (d === "en-ka" ? 'en-ro" data-kana="1' : d) + '" aria-label="' + esc(label) + '"' + (directionOn(d, s) ? " checked" : "") + "></label>";
   }
   // Settings is one short screen, as iOS Settings is: a row per kind of
   // setting with its current value, each pushing its own screen (bootstrap.js
@@ -168,7 +175,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var k = getKanaFsrs();
     var screen = tab && tab !== "settings" ? tab : "settings";
     var rows = [].concat.apply([], DIRECTION_GROUPS.map(function (g) { return g[1]; }));
-    var on = rows.filter(function (d) { return store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false; }).length;
+    var on = rows.filter(function (d) { return directionOn(d, s); }).length;
     var badge = window.RaumeStudy.flashcards.appBadge, backup = window.RaumeStudy.flashcards.backup;
     var appRows = pushRow("set-palette", "Palette", paletteName()) + (badge && badge.supported ? setSwitch("fcAppBadge", "Badge on the app icon", badge.isOn()) : "") +
       (backup && backup.available() ? pushRow("set-backup", "Back up & restore", lastBackupText(backup.lastBackupAt())) : "");
@@ -176,7 +183,7 @@ window.RaumeStudy.flashcards.views = (function () {
       screenHtml("settings", screen === "settings",
         // What I change most sits here, its value in plain words.
         setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
-          pushRow("set-answers", "Typing & timer", (store.answerInKana() ? "Kana" : "Romaji") + " · " + (store.cardSeconds() ? store.cardSeconds() + " seconds" : "no timer")) +
+          pushRow("set-answers", "Timer", store.cardSeconds() ? store.cardSeconds() + " seconds" : "Off") +
           setPick("fcNewPerDay", "New words a day", s.queue_new_cards_per_day, "perDay") +
           setPick("fcKanaNewPerDay", "New kana a day", k.new_per_day, "perDay")) +
         setGroup("Scheduling", setPick("fcRetention", "Word recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
@@ -192,9 +199,6 @@ window.RaumeStudy.flashcards.views = (function () {
         }).join("") +
         '<div class="fc-auth-error" id="fcDirError" hidden>At least one direction has to stay on.</div>') +
       screenHtml("set-answers", screen === "set-answers",
-        setGroup("Typing", setSwitch("fcAnswerKana", "Type readings in kana", store.answerInKana()),
-          [["Type readings in kana", "Cards that ask for a reading take kana: to eat → たべる, not taberu."],
-            ["Typing", "Romaji turns into kana as I type, or I use a Japanese keyboard."]]) +
         setGroup("Timer", setPick("fcCardSeconds", "Time per card", store.cardSeconds(), "seconds") +
           setPick("fcKanaSeconds", "Time per kana", store.kanaSeconds(), "seconds"),
           [["Time per card", "A line under the toolbar runs down; at the end the answer shows and counts as a miss."],
@@ -229,10 +233,13 @@ window.RaumeStudy.flashcards.views = (function () {
     var saving = Promise.resolve();
     async function saveAll(changed) {
       var enabledMap = {};
-      panel.querySelectorAll(".fc-dir-checkbox").forEach(function (cb) { enabledMap[cb.dataset.direction] = cb.checked; });
+      panel.querySelectorAll(".fc-dir-checkbox").forEach(function (cb) { enabledMap[cb.dataset.direction] = enabledMap[cb.dataset.direction] || cb.checked; });
       if (!DIRECTIONS.some(function (d) { return enabledMap[d]; })) {
         // The last direction can't be turned off: put its tick back.
-        if (changed && changed.classList.contains("fc-dir-checkbox")) changed.checked = true;
+        if (changed && changed.classList.contains("fc-dir-checkbox")) {
+          changed.checked = true;
+          if (changed.dataset.kana) store.setAnswerInKana(true);
+        }
         document.getElementById("fcDirError").hidden = false;
         return;
       }
@@ -286,11 +293,15 @@ window.RaumeStudy.flashcards.views = (function () {
         if (savedT) savedT.textContent = "Saved";
         return;
       }
-      if (target.id === "fcAnswerKana") {
-        store.setAnswerInKana(target.checked);
-        var saved = document.getElementById("fcSettingsSaved");
-        if (saved) saved.textContent = "Saved";
-        return;
+      // English to romaji / to kana: one card, so switching one on switches
+      // the other off; kana stays the answer's script only while its row is on.
+      if (target.dataset.direction === "en-ro") {
+        var kanaRow = !!target.dataset.kana;
+        if (target.checked) {
+          var other = panel.querySelector('.fc-dir-checkbox[data-direction="en-ro"]' + (kanaRow ? ":not([data-kana])" : "[data-kana]"));
+          if (other) other.checked = false;
+          store.setAnswerInKana(kanaRow);
+        } else if (kanaRow) store.setAnswerInKana(false);
       }
       if (target.classList.contains("set-pick-select")) {
         target.closest(".set-pick").querySelector(".set-pick-val").textContent = pickLabel(target.dataset.kind, target.value);

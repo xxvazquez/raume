@@ -153,11 +153,11 @@ written.
 4. **Replay**: draws the strokes again, in order.
 5. **Write it**: a pad to practise on. Three misses show a hint.
 
-| To practise          | Use                                  | Scheduled? |
-| -------------------- | ------------------------------------ | ---------- |
-| Writing, freely      | **Write it**, in the kanji's sheet   | No         |
-| Writing, from memory | **English to kanji** flashcards      | **Yes**    |
-| Reading              | **Kanji to reading** flashcards      | **Yes**    |
+| To practise          | Use                                          | Scheduled? |
+| -------------------- | -------------------------------------------- | ---------- |
+| Writing, freely      | **Write it**, in the kanji's sheet           | No         |
+| Writing, from memory | **English to kanji by hand** flashcards      | **Yes**    |
+| Reading              | **Kanji to reading** flashcards              | **Yes**    |
 
 Both kinds of flashcard start off: see [Card types](#card-types).
 
@@ -252,17 +252,19 @@ switches are in **Practice settings** › **Card types**.
 | ---------------------------- | ------------------------ | ------------------------- | -------- |
 | Japanese to English          | The word                 | Type the meaning          | **On**   |
 | English to romaji            | The meaning              | Type the Japanese         | **On**   |
+| English to kana              | The meaning              | Type it in kana           | Off      |
 | Romaji to English            | The romaji               | Type the meaning          | Off      |
 | Word in kanji to reading     | The word, no furigana    | Type its reading          | Off      |
 | Kanji to reading             | One kanji underlined     | Type that kanji's reading | Off      |
-| English to kana              | The meaning              | Write it by hand          | Off      |
-| English to kanji             | The meaning              | Write it by hand          | Off      |
+| English to kana by hand      | The meaning              | Write it by hand          | Off      |
+| English to kanji by hand     | The meaning              | Write it by hand          | Off      |
 | English to Japanese sentence | An English sentence      | Tap the pieces in order   | Off      |
 | Sound to English             | Only a speaker           | Type the meaning          | Off      |
 | Sound to romaji              | Only a speaker           | Type the sentence         | Off      |
 
-Each card has its own schedule. **Word in kanji to reading** waits until every
-kanji in the word is marked known.
+Each card has its own schedule. **English to kana** is English to romaji
+typed in kana, the same card, so only one of the two is on. **Word in kanji
+to reading** waits until every kanji in the word is marked known.
 
 ---
 
@@ -366,13 +368,13 @@ Puzzles, Games and Quiz each keep their own stats on their own screen.
 
 Account button › **Practice settings**. Changes save as I make them.
 
-| If                         | Change                              |
-| -------------------------- | ----------------------------------- |
-| Too many reviews           | Lower **Word recall target**        |
-| Too many new words         | Lower **New words a day**           |
-| A kind of card is too hard | Switch it off in **Card types**     |
-| I don't need a word        | Hold its row › **Hide row**         |
-| Romaji is in the way       | **Typing & timer** › type in kana   |
+| If                         | Change                               |
+| -------------------------- | ------------------------------------ |
+| Too many reviews           | Lower **Word recall target**         |
+| Too many new words         | Lower **New words a day**            |
+| A kind of card is too hard | Switch it off in **Card types**      |
+| I don't need a word        | Hold its row › **Hide row**          |
+| Romaji is in the way       | **Card types** › **English to kana** |
 
 Signed in, my progress is the same on every device. Without an account it
 stays in this browser.

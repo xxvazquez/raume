@@ -314,12 +314,12 @@ Real **FSRS-6** scheduling, via
 [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs). Each word has up
 to seven cards, named for what I see and what I answer:
 
-| How I answer    | Cards                                                                    |
-| --------------- | ------------------------------------------------------------------------ |
-| Typed           | Japanese to English, English to romaji, Romaji to English (off at first) |
-| Reading kanji   | Word in kanji to reading, Kanji to reading (off at first)                |
-| Written by hand | English to kana, English to kanji (off at first)                         |
-| Sentences       | English to Japanese sentence, built from its pieces (off at first)       |
+| How I answer    | Cards                                                                         |
+| --------------- | ----------------------------------------------------------------------------- |
+| Typed           | Japanese to English, English to romaji or kana, Romaji to English (off first) |
+| Reading kanji   | Word in kanji to reading, Kanji to reading (off at first)                     |
+| Written by hand | English to kana by hand, English to kanji by hand (off at first)              |
+| Sentences       | English to Japanese sentence, built from its pieces (off at first)            |
 | Listening       | Sound to English, or Sound to romaji for a sentence (off at first)       |
 
 - A kanji has up to three: its meaning, **Kanji to reading** and **English to
@@ -397,8 +397,8 @@ word with the same meaning (やさしい / かんたん).
 
 ### Writing cards
 
-English to kana and English to kanji are written on a pad, stroke by stroke in
-order, with a pen, a finger or a mouse.
+English to kana by hand and English to kanji by hand are written on a pad,
+stroke by stroke in order, with a pen, a finger or a mouse.
 
 - Strokes are checked as in Kanji's **Write it**, with no outline. A word written
   with misses suggests **Hard**; a hint or **Show answer** means **Again**.
@@ -446,11 +446,11 @@ Today's work, counted in words rather than cards.
 
 Changes save as I make them.
 
-- **Card types**: a switch for each kind of card.
-- **Typing & timer**: **Type readings in kana** (romaji turns into kana,
-  katakana for a katakana word; a hyphen is ー), and an optional clock,
-  **Time per card** and **Time per kana**. A card that runs out counts as a
-  miss; written cards get three times as long.
+- **Card types**: a switch for each kind of card. **English to kana** is
+  English to romaji typed in kana (romaji turns into kana, katakana for a
+  katakana word; a hyphen is ー), so only one of the two is on.
+- **Timer**: an optional clock, **Time per card** and **Time per kana**. A
+  card that runs out counts as a miss; written cards get three times as long.
 - **New words a day** and **New kana a day**.
 - **Word recall target** and **Kana recall target**: higher means more reviews.
 - **Palette**: Mist, Washi, Sakura, Matcha, Indigo or Sumi, for light mode. The

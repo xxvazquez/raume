@@ -5423,7 +5423,7 @@ async function main() {
       && !vi.checkAnswer(idx.v0173, "jp-en", "twelve")
       && (!kore || vi.checkAnswer(kore, "jp-en", "this one"));
   })());
-  check("Type readings in kana: English → Romaji takes the reading in kana, typed straight or turned from romaji, and reveals it in kana; Japanese → Romaji stays romaji", (() => {
+  check("English to kana: English → Romaji takes the reading in kana, typed straight or turned from romaji, and reveals it in kana; Japanese → Romaji stays romaji", (() => {
     const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex;
     const entries = Object.values(vi.getVocabIndex());
     const coffee = entries.find(e => e.jpReading === "コーヒー");
@@ -8814,15 +8814,15 @@ async function main() {
     // languages' names are fine)
     return titles.length >= 3 && titles.every(t => !/ (?!English|Japanese)[A-Z][a-z]/.test(t));
   })());
-  check("Settings is one short screen: Study (Card types, Typing & timer), Scheduling (a recall target each for words and kana, Fit to my reviews) and App, each \u203a row with its value pushing its own screen", (() => {
+  check("Settings is one short screen: Study (Card types, Timer), Scheduling (a recall target each for words and kana, Fit to my reviews) and App, each \u203a row with its value pushing its own screen", (() => {
     const top = document.querySelector('#fcPanelSettings [data-settings-screen="settings"]');
     const shown = [...document.querySelectorAll("#fcPanelSettings [data-settings-screen]")].filter(s => !s.hidden);
     const heads = [...top.querySelectorAll(".set-head")].map(h => h.textContent.trim());
     const pushes = [...top.querySelectorAll("[data-settings-push]")];
     return shown.length === 1 && shown[0] === top && heads.slice(0, 3).join("|") === "Study|Scheduling|App"
-      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Typing & timer|Palette|Back up & restore"
+      && pushes.map(b => b.querySelector("span").textContent).join("|") === "Card types|Timer|Palette|Back up & restore"
       && pushes.every(b => b.querySelector(".set-value").textContent.trim() && b.querySelector(".set-chev"))
-      && /^\d+ of 10$/.test(pushes[0].querySelector(".set-value").textContent)
+      && /^\d+ of 11$/.test(pushes[0].querySelector(".set-value").textContent)
       && [...top.querySelectorAll(".set-card")[1].querySelectorAll(".set-label")].map(l => l.textContent).join("|") === "Word recall target|Kana recall target|Fit to my reviews"
       && !/Longest gap|Spread out/.test(document.getElementById("fcPanelSettings").textContent);
   })());
@@ -8830,7 +8830,7 @@ async function main() {
     document.querySelector('#fcPanelSettings [data-settings-push="set-answers"]').click();
     const screen = document.querySelector('#fcPanelSettings [data-settings-screen="set-answers"]');
     const ok = !screen.hidden && document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
-      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Typing & timer"
+      && document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Timer"
       && /Settings/.test(document.getElementById("fcBack").textContent) && !!screen.querySelector("#fcCardSeconds");
     document.getElementById("fcBack").click();
     return ok && !document.querySelector('#fcPanelSettings [data-settings-screen="settings"]').hidden
@@ -8957,25 +8957,36 @@ async function main() {
       && document.querySelectorAll("#fcPanelSettings .set-info").length >= 3 && shown && foot.hidden;
   })());
   const dirChecks = [...document.querySelectorAll(".fc-dir-checkbox")];
-  check("all 10 studyable directions are offered as a setting", dirChecks.length === 10);
+  check("all 10 studyable directions are offered as a setting, English → romaji answered two ways", dirChecks.length === 11);
   check("Card types name each card on one row, what I see → what I answer -- in five groups by how I answer, a named switch each", (() => {
     const heads = [...document.querySelectorAll('#fcPanelSettings [data-settings-screen="set-cards"] .set-head')].map(h => h.textContent.trim());
     const rows = [...document.querySelectorAll("#fcPanelSettings .set-dir")];
     const name = r => r.querySelector("span").textContent;
     const jpEn = rows.find(r => r.querySelector('[data-direction="jp-en"]')), enRo = rows.find(r => r.querySelector('[data-direction="en-ro"]'));
     return ["Typed", "Written by hand", "Sentences", "Listening"].every((h, i) => heads[i] === h) && heads.length === 4
-      && rows.length === 10 && name(rows.find(r => r.querySelector('[data-direction="kc-ro"]'))) === "Kanji to reading" && name(rows.find(r => r.querySelector('[data-direction="jk-ro"]'))) === "Word in kanji to reading" && !rows.some(r => r.querySelector('[data-direction="jp-ro"], [data-direction="jp-vf"], [data-direction="jp-vn"]')) && rows.every(r => name(r) && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
+      && rows.length === 11 && name(rows.find(r => r.querySelector('[data-direction="kc-ro"]'))) === "Kanji to reading" && name(rows.find(r => r.querySelector('[data-direction="jk-ro"]'))) === "Word in kanji to reading" && !rows.some(r => r.querySelector('[data-direction="jp-ro"], [data-direction="jp-vf"], [data-direction="jp-vn"]')) && rows.every(r => name(r) && r.querySelector("input.set-switch.fc-dir-checkbox[aria-label]"))
       && name(jpEn) === "Japanese to English"
       && name(enRo) === "English to romaji" && enRo.querySelector("input").getAttribute("aria-label") === "English to romaji";
   })());
-  check("two typed ones are on by default; Romaji to English, Word in kanji to reading, Kanji to reading, the two written ones, sentences and listening off", dirChecks.every(cb => cb.checked === !/^en-w|^en-sb$|^jk-ro$|^kc-ro$|^au-(en|ro)$|^ro-en$/.test(cb.dataset.direction)));
+  check("two typed ones are on by default; English to kana, Romaji to English, Word in kanji to reading, Kanji to reading, the two written ones, sentences and listening off", dirChecks.every(cb => cb.checked === (!cb.dataset.kana && !/^en-w|^en-sb$|^jk-ro$|^kc-ro$|^au-(en|ro)$|^ro-en$/.test(cb.dataset.direction))));
   const fcChange = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
+  check("English to kana is English to romaji typed in kana: its row sits under it, and switching one on switches the other off", await (async () => {
+    const roBox = () => document.querySelector('.fc-dir-checkbox[data-direction="en-ro"]:not([data-kana])');
+    const kanaBox = () => document.querySelector('.fc-dir-checkbox[data-direction="en-ro"][data-kana]');
+    const kanaRow = kanaBox().closest(".set-dir");
+    const placed = kanaRow.previousElementSibling === roBox().closest(".set-dir") && kanaRow.querySelector("span").textContent === "English to kana";
+    kanaBox().checked = true; fcChange(kanaBox()); await flush();
+    const toKana = !roBox().checked && window.RaumeStudy.flashcards.store.answerInKana() && window.RaumeStudy.flashcards.store.getCache().settings.enabled_directions["en-ro"] !== false;
+    roBox().checked = true; fcChange(roBox()); await flush();
+    const back = !kanaBox().checked && !window.RaumeStudy.flashcards.store.answerInKana();
+    return placed && toKana && back && !document.getElementById("fcAnswerKana");
+  })());
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
   check("the last direction can't be turned off: its tick comes back with a note",
     document.getElementById("fcDirError").hidden === false
     && [...document.querySelectorAll(".fc-dir-checkbox")].filter(cb => cb.checked).length === 1);
-  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !/^en-w/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
+  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")]) { if (!cb.checked && !cb.dataset.kana && !/^en-w/.test(cb.dataset.direction)) { cb.checked = true; fcChange(cb); await flush(); } }
   document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]').checked = false;
   fcChange(document.querySelector('.fc-dir-checkbox[data-direction="ro-en"]'));
   await flush();
@@ -8994,7 +9005,7 @@ async function main() {
       && document.getElementById("fcKanaRetention").value === "90"
       && document.getElementById("fcKanaNewPerDay").value === "15";
   })());
-  check("Settings › Typing & timer has Time per card and Time per kana pop-ups (Off, 10-30 seconds), saved on this device", (() => {
+  check("Settings › Timer has Time per card and Time per kana pop-ups (Off, 10-30 seconds), saved on this device", (() => {
     const card = document.getElementById("fcCardSeconds"), kanaSel = document.getElementById("fcKanaSeconds");
     if (!card || !kanaSel) return false;
     const opts = [...card.options].map(o => o.textContent).join("|");
