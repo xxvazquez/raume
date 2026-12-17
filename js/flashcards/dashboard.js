@@ -1777,7 +1777,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // every direction gets here eventually, including the two (ro-en,
     // en-ro) where the Japanese word itself only appears now, in the
     // reveal's context line, not as the prompt.
-    speech.speak(entry.jpSpoken || entry.jpReading);
+    sayAnswer({ card: card, entry: entry });
     // Update the card in place so the answer field keeps focus -- rebuilding
     // the panel here would drop focus to <body> and close a phone's on-screen
     // keyboard on every single card. Full render only if the shell is gone.
@@ -1930,7 +1930,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.correct = !result.revealed && !result.hints;
     session.checked = true;
     afterCheck(cur.card);
-    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
+    sayAnswer(cur);
     if (!syncReviewCard()) rerender();
   }
   // A sentence card (English -> sentence) checks on its board
@@ -1945,7 +1945,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.correct = result.right;
     session.checked = true;
     afterCheck(cur.card);
-    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
+    sayAnswer(cur);
     if (!syncReviewCard()) rerender();
   }
   // Settings › Time per card ran out: the card shows its answer as a
@@ -1962,7 +1962,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.hint = "";
     session.checked = true;
     afterCheck(cur.card);
-    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading);
+    sayAnswer(cur);
     if (!syncReviewCard()) rerender();
   }
   function startCardTimer(shell, card) {
@@ -2272,14 +2272,25 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<p class="fc-ls-hint">' + (session.heard ? "Tap to hear it again" : "Tap to listen") + "</p></div>";
   }
   function playListen(entry) {
-    speech.speak(entry.jpSpoken || entry.jpReading);
-    if (session.heard) return;
-    session.heard = true;
-    var btn = document.querySelector("#fcPanelDashboard .fc-listen-prompt .fc-ls-play");
-    if (btn) {
-      btn.setAttribute("aria-label", "Play it again");
-      btn.nextElementSibling.textContent = "Tap to hear it again";
+    if (!session.heard) {
+      session.heard = true;
+      listenHint("Tap to hear it again");
+      var btn = document.querySelector("#fcPanelDashboard .fc-listen-prompt .fc-ls-play");
+      if (btn) btn.setAttribute("aria-label", "Play it again");
     }
+    speech.speak(entry.jpSpoken || entry.jpReading, function () {
+      var cur = session && currentReviewCard();
+      if (cur && cur.entry === entry) listenHint("Couldn’t play it · tap to try again");
+    });
+  }
+  function listenHint(text) {
+    var hint = document.querySelector("#fcPanelDashboard .fc-listen-prompt .fc-ls-hint");
+    if (hint) hint.textContent = text;
+  }
+  // The answer said aloud once it shows. A sound card is ear training, so
+  // it has only its recording, never the device's voice.
+  function sayAnswer(cur) {
+    speech.speak(cur.entry.jpSpoken || cur.entry.jpReading, store.isListenDirection(cur.card.direction) ? function () {} : undefined);
   }
   // The Japanese in the answer opens its romaji on a tap, as a lesson
   // note's line does.

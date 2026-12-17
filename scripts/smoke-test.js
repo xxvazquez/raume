@@ -5829,6 +5829,14 @@ async function main() {
       !!document.querySelector(".fc-verdict-ok") && jpShown() && jpShown().textContent.indexOf(idx[word].jpPlain.charAt(0)) !== -1
       && document.querySelector(".fc-review-dynamic .fc-stage-meaning").textContent.indexOf(idx[word].englishDisplay.split(",")[0]) !== -1
       && !!document.querySelector(".fc-prompt .fc-ls-play"));
+    check("...and a recording that can't play says so on the card, never the device's voice", (() => {
+      const sp = window.RaumeStudy.shared.speech, real = sp.speak, hint = () => document.querySelector(".fc-prompt .fc-ls-hint").textContent;
+      sp.speak = (t, failed) => failed();
+      document.querySelector(".fc-prompt .fc-ls-play").click();
+      const said = hint();
+      sp.speak = real;
+      return /Couldn’t play it/.test(said);
+    })());
     document.querySelector('.fc-rating-btn[data-rating="good"]').click();
     check("...and rates as any card", cardOf(word, "au-en").reps === 1);
     if (document.getElementById("fcBackToDashboard")) document.getElementById("fcBackToDashboard").click();
