@@ -252,6 +252,7 @@ a diary. It works signed out too.
   by hand.
 - Tap a sentence for its romaji, English, words, particles and grammar.
   **Check** looks for common beginner slips (さむいでした → さむかったです).
+  Kana that fits two words (はし) shows both; an unsure word shows none.
 - Past days sit under today, listed by date, and can still be changed. On a
   day, **‹** **›** step to the day I wrote before or after it.
 - **⋯** › **Print…** prints **To Write In**, the day's questions over lines to

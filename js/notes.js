@@ -1299,12 +1299,10 @@ window.RaumeStudy.notes = (function () {
   var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";
   function segsPlain(jp) { return (jp || []).map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""); }
   function segsReading(jp) { return (jp || []).map(function (g) { return g.kanji ? (g.reading || g.kanji) : (g.text || g.p || ""); }).join(""); }
-  // An い-adjective's other forms (薄く, 寒かった); いい goes its own way.
-  var I_ENDINGS = ["く", "くて", "くない", "かった", "くなかった"];
+  // An い-adjective's other forms (薄く, 寒かった, よかった).
   function adjFormsOf(row) {
-    var jp = row.adj === "i" ? row.jp : null, end = jp && jp[jp.length - 1];
-    if (!end || !/い$/.test(end.text || "") || /いい$/.test(segsReading(jp))) return [];
-    return I_ENDINGS.map(function (e) { return jp.slice(0, -1).concat({ text: end.text.replace(/い$/, e) }); });
+    var v = fc.vocabIndex;
+    return v && v.adjFormsOf ? v.adjFormsOf(row).map(function (f) { return f.jp; }) : [];
   }
   function linkIndex() {
     var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {}, particles = [];

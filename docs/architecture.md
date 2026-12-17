@@ -539,12 +539,19 @@ read again from the tables.
   and notes are never linked.
 - **My own text**: `resegment(oldSegs, text)` keeps every old segment
   outside the changed stretch, reads the rest against a map of every table
-  word and verb / adjective form under its kanji and its kana (longest
-  match; です / でした stay whole), takes `漢字(よみ)` as a hand reading, and
-  leaves an unknown kanji with `reading: ""`. `grammarOf` names the
+  word and verb / adjective form under its kanji and its kana
+  (`segmentText`), takes `漢字(よみ)` as a hand reading, and leaves an unknown
+  kanji with `reading: ""`. The split is of the whole sentence: `piecesAt`
+  lists every piece that could start at a character, `joinCost` says what can
+  follow what, and `bestSplit` takes the cheapest path (few words, nothing
+  left over). A kana word gets a note only when `sure`: not beside leftover
+  kana, not two short words run together, and in both of two equal splits.
+  Kana that fits several words (はし) notes each, with its kanji. The smoke
+  test reads all 211 table sentences typed in kana and caps the wrong words. `grammarOf` names the
   sentence's joins and forms and its slips (an い-adjective + でした; 今日,
   きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
-  (also returning each form's segments), い-adjectives through `statePast`.
+  (also returning each form's segments), い-adjectives through
+  `vocabIndex.adjFormsOf`, which Books' links use too.
 - **Print**: ⋯ › Print… (today's ⋯ and a past day's) opens a sheet of
   From / To pop-up rows over the days with writing; `printRange` builds a
   `.jr-print` block in `#main` (the title, then an `article.rw` per range:

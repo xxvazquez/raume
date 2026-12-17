@@ -4014,6 +4014,42 @@ async function main() {
     const found = t => J.resegment([], t).parts.map(p => plain(p.jp) + "=" + p.en).join();
     check("a word's own row beats a verb's form (いただきます before a meal), それです is それ + です, and the こう of 行こう is no word", /^いただきます=let's eat/.test(found("いただきます。"))
       && /^それ=/.test(found("それです。")) && /^それで=/.test(found("それで、帰りました。")) && !/こう=/.test(found("行こう。")));
+    check("the whole sentence decides where a word ends: さむかったね, まいとしは, きっぷをにまいかいたいです, だいがくにはいります", found("さむかったね") === "さむかった=cold" && /^まいとし=every year/.test(found("まいとしは"))
+      && !/(^|,)(いか|いたい)=/.test(found("きっぷをにまいかいたいです")) && /かいたい=to buy/.test(found("きっぷをにまいかいたいです"))
+      && /だいがく=university,に=[^,]*,はいります=/.test(found("らいねんのしがつからだいがくにはいります")) && !/(^|,)(からだ|いがく)=/.test(found("らいねんのしがつからだいがくにはいります")));
+    check("every い-adjective in every form, かわいい as a plain one, いい its own way", window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).filter(r => r.adj === "i").every(r => window.RaumeStudy.flashcards.vocabIndex.adjFormsOf(r).length === 5)
+      && found("かわいかった") === "かわいかった=cute" && /^かっこよくない=/.test(found("かっこよくない")) && /^寒くて=cold/.test(found("寒くて、")) && /^さむくなかった=cold/.test(found("さむくなかった")));
+    const both = J.resegment([], "はしをかいました。").parts.filter(p => plain(p.jp) === "はし");
+    check("kana that fits two words shows both, each with its kanji; an unknown name gets no note", both.map(p => p.note).sort().join() === "橋(はし),箸(はし)" && found("やまかわさんです") === "" && found("とうきょうです") === "");
+    check("readings where a sentence turns on them: 何ですか is なん, 何を なに, 三年 is never さん + とし, 買いたい and 寒くて are read", (() => {
+      const read = t => J.resegment([], t).segs.map(s => s.kanji ? s.kanji + "(" + s.reading + ")" : s.text || s.p).join("");
+      return read("何ですか") === "何(なん)ですか" && read("何を買いたいですか") === "何(なに)を買(か)いたいですか" && !/とし/.test(read("三年前")) && read("寒くて") === "寒(さむ)くて" && read("毎年") === "毎年(まいとし)"
+        && read("毎日本を読みます") === "毎日(まいにち)本(ほん)を読(よ)みます" && read("3月に") === "3月()に" && /本\(ほん\)/.test(read("一日本を読みました"));
+    })());
+    // Each table sentence typed in kana, against its own words: a word noted
+    // where the sentence has another. The few left are numbers cut in two, a
+    // name, and kana that does read two ways (にほん: 二本, 日本).
+    const score = (() => {
+      const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows), byId = Object.fromEntries(rows.map(r => [r.id, r]));
+      const kanji = t => [...t].filter(c => /[㐀-鿿々]/.test(c)).join(""), out = { sentences: 0, shown: 0, wrong: 0 };
+      rows.filter(r => r.tiles && r.jp).forEach(r => {
+        const at = [], edges = new Set(); let kana = "", text = "";
+        r.jp.forEach(s => { const a = s.kanji || s.text || s.p, b = s.reading || a; [...a].forEach((c, i) => at.push(s.kanji ? (i ? -1 : kana.length) : kana.length + i)); kana += b; text += a; });
+        at.push(kana.length);
+        let n = 0;
+        r.tiles.forEach(t => { edges.add(at[n]); n += t.length; edges.add(at[n]); });
+        [...text].forEach((c, i) => { if (/[、。！？「」…]/.test(c)) { edges.add(at[i]); edges.add(at[i + 1]); } });
+        out.sentences++;
+        J.foundIn(kana).forEach(w => {
+          const i = at.indexOf(w.at), j = at.indexOf(w.at + w.len), here = i < 0 || j < 0 ? null : kanji(text.slice(i, j));
+          out.shown++;
+          if (here == null || (!here && !(edges.has(w.at) && edges.has(w.at + w.len)))
+            || !w.ids.some(id => kanji(plain(byId[id].forms ? byId[id].forms[0].jp : byId[id].jp)) === here)) out.wrong++;
+        });
+      });
+      return out;
+    })();
+    check(`all ${score.sentences} table sentences typed in kana: ${score.shown} words noted, ${score.wrong} wrong (it was 108)`, score.sentences >= 211 && score.wrong <= 13 && score.shown >= 650);
     const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();
     const slips = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "slip").map(p => plain(p.jp) + ">" + p.fix).join();
     check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行きました (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"

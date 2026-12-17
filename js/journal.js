@@ -141,29 +141,6 @@ window.RaumeStudy.journal = (function () {
   // Conjugation
   // ---------------------------------------------------------------------
   var CLASS_NAME = { godan: "u-verb", ichidan: "ru-verb", irregular: "irregular verb" };
-  // An い-adjective's past drops い for かった (いい is irregular: よかった);
-  // a な-adjective or a noun takes でした. Polite either way (です).
-  function statePast(id, neg) {
-    var r = row(id);
-    if (!r) return null;
-    var segs = copy(segsOf(r)), last = segs[segs.length - 1];
-    if (r.adj === "i") {
-      if (!last || last.kanji || !/い$/.test(last.text || "")) return null;
-      var irregular = /いい$/.test(last.text);
-      last.text = irregular ? last.text.slice(0, -2) + "よ" : last.text.slice(0, -1);
-      segs.push(T(neg ? "くなかったです" : "かったです"));
-      return {
-        jp: tidy(segs),
-        note: (irregular ? "いい is irregular: よ" + (neg ? "くなかった" : "かった") : "い-adjective past" + (neg ? " negative" : "") + ": drop い, add " + (neg ? "くなかった" : "かった")) + " (です keeps it polite)"
-      };
-    }
-    segs.push(T(neg ? "じゃなかったです" : "でした"));
-    return {
-      jp: tidy(segs),
-      note: (r.adj === "na" ? "な-adjective" : "noun") + (neg ? " + じゃなかったです: wasn't" : " + でした: the past of です")
-    };
-  }
-
   // ---------------------------------------------------------------------
   // The day's questions
   // ---------------------------------------------------------------------
@@ -228,7 +205,7 @@ window.RaumeStudy.journal = (function () {
       "people|今日(きょう)、誰(だれ){に}「ありがとう」{と}言(い)いました{か}。どうしてです{か}。|Who did you say “thank you” to today? Why?",
       "free|今日(きょう)、外(そと){で}何(なに){を}見(み)ました{か}。どこ{で}見(み)ました{か}。どうでした{か}。|What did you see when you were out today? Where? What was it like?",
       "free|今日(きょう){は}何(なに){を}して遊(あそ)びました{か}。誰(だれ){と}遊(あそ)びました{か}。何(なに){が}楽(たの)しかったです{か}。|What did you do for fun today? Who with? What was fun?",
-      "free|今日(きょう)、何(なに){の}写真(しゃしん){を}撮(と)りました{か}。どこ{で}撮(と)りました{か}。どうして撮(と)りました{か}。|What did you take photos of today? Where? Why?",
+      "free|今日(きょう)、何(なん){の}写真(しゃしん){を}撮(と)りました{か}。どこ{で}撮(と)りました{か}。どうして撮(と)りました{か}。|What did you take photos of today? Where? Why?",
       "free|今日(きょう)、何(なに){を}習(なら)いました{か}。誰(だれ){に}習(なら)いました{か}。どうでした{か}。|What did you learn today? Who from? How was it?",
       "free|週末(しゅうまつ){は}何(なに){を}しました{か}。どこ{へ}行(い)きました{か}。何(なに){が}一番(いちばん)楽(たの)しかったです{か}。|What did you do at the weekend? Where did you go? What was the most fun?",
       "free|先週(せんしゅう){の}日曜日(にちようび){に}何(なに){を}しました{か}。誰(だれ){と}いました{か}。どんな日(ひ)でした{か}。|What did you do last Sunday? Who were you with? What kind of day was it?",
@@ -679,25 +656,48 @@ window.RaumeStudy.journal = (function () {
   // A word goes in under its kanji and under its kana, so さむい finds 寒い
   // (kept as I wrote it -- kana stays kana).
   function addForm(map, segs, info) {
-    putForm(map, segs, info, !info.note);
-    var kana = readingOf(segs);
-    if (kana !== plainOf(segs)) putForm(map, [T(kana)], info);
+    // 毎年 is read two ways (まいとし / まいねん): the first is the one shown,
+    // and either one finds it.
+    var ways = Math.max.apply(null, segs.map(function (s) { return (s.reading || "").split(" / ").length; }));
+    if (ways > 1) {
+      for (var n = 0; n < ways; n++) addForm(map, segs.map(function (s) { return s.reading ? { kanji: s.kanji, reading: s.reading.split(" / ")[n] || s.reading.split(" / ")[0] } : s; }), info);
+      return;
+    }
+    var kana = readingOf(segs), written = plainOf(segs);
+    putForm(map, segs, Object.assign({ w: written }, info));
+    if (kana !== written) putForm(map, tidy(segs.map(function (s) { return s.p ? P(s.p) : T(s.reading || s.text); })), Object.assign({ w: written, wr: markupOf(segs) }, info));
   }
-  function putForm(map, segs, info, ownWord) {
+  // The first table to have a word wins, but an expression of its own beats
+  // a verb's form: いただきます before a meal isn't いただく, すみません isn't
+  // 住みません. Words that only sound the same (はし: 箸, 橋) are kept side by
+  // side, since kana can't say which.
+  function putForm(map, segs, info) {
     var key = plainOf(segs);
     if (!key || /[〜~]/.test(key)) return;
     if (!KANJI.test(key) && key.length < 2) return;   // a lone kana is never a word here
-    // The first table to have it wins, but a word's own row beats a verb's
-    // form: いただきます before a meal isn't いただく.
-    if (map[key] && map[key].id && !(ownWord && map[key].t === "verb" && map[key].note !== "dictionary form")) return;
-    map[key] = Object.assign({ segs: segs }, info);
+    var entry = Object.assign({ segs: segs }, info), had = map[key];
     if (key.length > longestKey) longestKey = key.length;
+    if (!had) { map[key] = entry; return; }
+    if (had.id === info.id) return;
+    // 何人 is far more often "how many people" than a nationality.
+    if (key === "何人" && readingOf(segs) === "なんにん") { map[key] = entry; return; }
+    function formOf(x) { return (x.t === "verb" || x.t === "adj") && x.note && x.note !== "dictionary form"; }
+    function expression(x) { return x.t === "word" && x.w === key; }
+    if (formOf(had) && (expression(info) || (had.w === info.w && !formOf(info)))) { map[key] = entry; return; }
+    if (KANJI.test(key) || had.w === info.w || (expression(had) && formOf(info))) return;
+    if ([had].concat(had.also || []).some(function (h) { return h.w === info.w || shared.shareMeaning(h.en, info.en); })) return;
+    had.also = (had.also || []).concat([entry]);
   }
+  // The verb endings a diary leans on that the tables don't list, each after
+  // the ます-stem.
+  var STEM_ENDINGS = [["たい", "want to: ～たい"], ["たかった", "wanted to: ～たかった"], ["たくない", "don't want to: ～たくない"],
+    ["ましょう", "let's: ～ましょう"]];
   function buildWordMap() {
     var map = {};
     verbStems = [];
     (R.data && R.data.vocabularyTables || []).forEach(function (t) {
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
+      var fn = t.title === "Particles";
       t.rows.forEach(function (r) {
         if (!r.id) return;
         if (r.type === "verb-pair") {
@@ -705,19 +705,22 @@ window.RaumeStudy.journal = (function () {
           var base = { t: "verb", id: r.id, base: r.forms[0].jp, en: r.english, cls: CLASS_NAME[r.verbClass] || "" };
           addForm(map, r.forms[0].jp, Object.assign({ note: "dictionary form" }, base));
           addForm(map, r.forms[1].jp, Object.assign({ note: "polite: ～ます" }, base));
-          var stem = plainOf(r.forms[1].jp).replace(/ます$/, "");
-          if (stem.length > 1 || KANJI.test(stem)) verbStems.push(stem);
           (forms || []).forEach(function (f) { addForm(map, f.jp, Object.assign({ note: f.label }, base)); });
+          var masu = r.forms[1].jp, end = masu[masu.length - 1];
+          if (!end || !/ます$/.test(end.text || "")) return;
+          var stem = tidy(masu.slice(0, -1).concat([T(end.text.slice(0, -2))])), word = plainOf(stem);
+          if (word.length > 1 || KANJI.test(word)) verbStems.push(word);
+          STEM_ENDINGS.forEach(function (e) { addForm(map, tidy(stem.concat([T(e[0])])), Object.assign({ note: e[1] }, base)); });
+          addForm(map, stem, Object.assign({ note: "ます-stem, before に: to go and do it", stem: 1 }, base));
           return;
         }
         if (!r.jp) return;
-        addForm(map, r.jp, { t: r.adj ? "adj" : "word", id: r.id, en: r.english, enNote: r.enNote || "", cls: r.adj ? r.adj + "-adjective" : "" });
-        if (r.adj === "i") {
-          [false, true].forEach(function (neg) {
-            var f = statePast(r.id, neg);
-            if (f) addForm(map, f.jp, { t: "adj", id: r.id, base: r.jp, en: r.english, cls: "i-adjective", note: f.note });
-          });
-        }
+        addForm(map, r.jp, { t: r.adj ? "adj" : "word", id: r.id, en: r.english, enNote: r.enNote || "", cls: r.adj ? r.adj + "-adjective" : "", fn: fn });
+        (vidx.adjFormsOf ? vidx.adjFormsOf(r) : []).forEach(function (f) {
+          var info = { t: "adj", id: r.id, base: r.jp, en: r.english, cls: "i-adjective", note: f.label };
+          addForm(map, f.jp, info);
+          if (/(ない|かった)$/.test(f.ending)) addForm(map, f.jp.concat([T("です")]), Object.assign({}, info, { note: f.label + " (です keeps it polite)" }));
+        });
       });
     });
     return map;
@@ -729,48 +732,180 @@ window.RaumeStudy.journal = (function () {
     var r = t && t.rows.filter(function (x) { return plainOf(x.jp) === p; })[0];
     return r ? p + ": usually " + r.english : "";
   }
-  // を is only ever a particle. The others count as one only straight after
-  // a noun raume knows (今日は, 7時に) -- elsewhere they may be part of a word.
-  var AFTER_NOUN = "はがにでともへの";
-  // です and its past are never で + a verb (雨でした).
-  var COPULA = ["じゃありませんでした", "じゃなかったです", "じゃありません", "じゃないです", "でした", "です"];
+  // ---------------------------------------------------------------------
+  // Where one word ends and the next begins
+  // ---------------------------------------------------------------------
+  // The whole sentence is split at once: every way of cutting it is given a
+  // cost, and the cheapest wins -- few words, no kana left over, particles
+  // where a particle can stand. So さむかったね is さむかった + ね, never さ +
+  // むかった, and まいとしは never finds いと inside it. What the split can't
+  // account for stays plain text, and a word beside such leftovers gets no
+  // note: no note beats a wrong one.
+  var KANA = /[ぁ-ゖー]/, KATAKANA = /[ァ-ヺー]/;
+  var AFTER_NOUN = "はがにでともへの";       // marked as particles after a noun
+  var SMALL = "はがをにでともへのかやねよな";  // one kana that can stand alone
+  var LEFTOVER = 3;                          // a character no word explains
+  // Endings and little words no table lists: kept as plain text.
+  var COPULA = ["じゃありませんでした", "じゃなかったです", "じゃありません", "じゃないです", "じゃなかった", "じゃない", "でしょう", "でした", "です", "だった", "だ"];
+  var TAILS = { さん: 1, たち: 1, ちゃん: 1, くん: 1, ごろ: 1, けど: 1, って: 1 };
+  var NAMED = /^(?:さん|たち|ちゃん|くん|ごろ)$/;       // ...the ones a noun ends on
+  var TE_TAILS = ["ました", "ます", "ない", "る", "た"];   // 待って + る
+  var NUMBER = /^(?:いち|に|さん|よん|ご|ろく|なな|はち|きゅう|じゅう|ひゃく|せん|まん|なん)(?:まい|だい|さつ|ほん|ぼん|ひき|びき|かい|がい|ばん|さい|えん|ふん|ぷん|じかん|ねん|にん|かげつ|しゅうかん)/;
+  var DIGITS = /[一二三四五六七八九十百千万何0-9０-９]/;
+  // Straight after a number these count or date, read another way: 三年 is
+  // さんねん, never さん + とし (but 毎日本を読む is 毎日 + 本); 中 and 間 do after
+  // any kanji (午前中, 一時間).
+  function counting(key, before) {
+    return /^[年人日月分本]$/.test(key) ? DIGITS.test(before) : /^[中間]$/.test(key) && KANJI.test(before);
+  }
+  // 何 is なん before these (何ですか, 何の, 何と言う).
+  var NAN = /^(?:で(?:す|し)|だ|の|と(?:言|い|読|よ|書))/;
+
+  // The words an entry can be here: a bare ます-stem only before に + go.
+  var TO_GO = /^に(?:行|来|い[かきくこっ]|き[たてま]|くる)/;
+  function wordsHere(hit, after) {
+    var go = TO_GO.test(after);
+    return [hit].concat(hit.also || []).filter(function (h) { return go || !h.stem; });
+  }
+  // Every piece that could start at `i`: { len, kind, cost },
+  // with the `hit` it is a word of, or what marks it out (tail, te, ch).
+  function piecesAt(str, i, manual) {
+    if (manual[i]) return [{ len: manual[i].kanji.length, kind: "word", cost: 0, manual: manual[i] }];
+    var ch = str.charAt(i), out = [], len, rest = str.slice(i, i + 12), m;
+    if (!KANA.test(ch) && !KATAKANA.test(ch) && !KANJI.test(ch)) return [{ len: 1, kind: "stop", cost: 0 }];
+    function add(p) { if (!overlapsManual(manual, i, p.len)) out.push(p); }
+    for (len = Math.min(longestKey, str.length - i); len > 0; len--) {
+      var key = str.substr(i, len), hit = wordMap[key] && wordsHere(wordMap[key], str.slice(i + len, i + len + 4))[0];
+      if (!hit) continue;
+      // Never half of a longer katakana word (バス in バスケット).
+      if (KATAKANA.test(ch) && KATAKANA.test(str.charAt(i - 1)) && ch !== "ー") continue;
+      if (/[ァ-ヺー]$/.test(key) && KATAKANA.test(str.charAt(i + len))) continue;
+      if (counting(key, str.charAt(i - 1))) continue;
+      add({ len: len, hit: hit, kind: kindOf(hit, key), cost: hit.fn ? 0.6 : !KANJI.test(key) && len === 2 && !/^[こそあど]の$/.test(key) ? 1.4 : 1 });
+    }
+    COPULA.forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "copula", cost: 0.5 }); });
+    Object.keys(TAILS).forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "tail", cost: 0.5, tail: 1 }); });
+    TE_TAILS.forEach(function (c) { if (rest.indexOf(c) === 0) add({ len: c.length, kind: "verb", cost: 0.3, te: 1 }); });
+    if ((m = NUMBER.exec(rest))) add({ len: m[0].length, kind: "word", cost: 1.6 });
+    if (SMALL.indexOf(ch) !== -1) add({ len: 1, kind: "small", cost: 0.4, ch: ch });
+    if (ch === "お" || ch === "ご") add({ len: 1, kind: "honour", cost: 0.6 });
+    if (KATAKANA.test(ch) && !KATAKANA.test(str.charAt(i - 1))) add({ len: /^[ァ-ヺー]+/.exec(str.slice(i))[0].length, kind: "name", cost: 1.5 });
+    out.push({ len: 1, kind: KANJI.test(ch) ? "kanji" : "left", cost: LEFTOVER });
+    return out;
+  }
+  function kindOf(hit, key) {
+    if (hit.fn) return "small";
+    if (hit.t === "word") return "word";
+    if (hit.t === "adj") return "adj";
+    if (/て-form/.test(hit.note) && /[てで]$/.test(key)) return "te";
+    return /(?:ます|ました|ません|でした|ましょう)$/.test(key) ? "polite" : "verb";
+  }
+  // What it costs for one piece to follow another; null when it can't.
+  function joinCost(prev, p) {
+    var k = p.kind, after = prev.kind;
+    if (p.te) return after === "te" ? 0 : null;
+    if (after === "honour") return k === "word" || k === "polite" || k === "adj" || k === "verb" ? 0 : null;
+    // この, その, どんな want a thing next, never a particle.
+    if (prev.hit && (k === "small" || k === "copula") && /^(?:[こそあど]の|[こそあど]んな)$/.test(plainOf(prev.hit.segs))) return 1.5;
+    if (p.tail) return after === "stop" || after === "small" ? null : 0;
+    if (k === "small") return after === "stop" || after === "left" || (after === "small" && p.ch === "な") ? 1.5 : after === "small" || after === "kanji" ? 0.4 : after === "word" || after === "name" ? 0 : 0.2;
+    if (k === "copula") return after === "stop" ? 0.5 : after === "te" ? null : 0;
+    if (k === "left" || k === "kanji" || k === "stop") return 0;
+    // Kana right after a kanji raume can't read is that word's own ending.
+    if (after === "kanji" && p.hit && KANA.test(plainOf(p.hit.segs).charAt(0))) return 1;
+    if (after === "polite" || after === "copula") return 0.8;
+    // A plain verb runs into a noun (食べるもの), hardly into another verb.
+    if (after === "verb" && !prev.te && (k === "verb" || k === "te" || k === "polite")) return 1;
+    return after === "word" && k === "word" ? 0.2 : 0;
+  }
+  // The cheapest split. Of two equal ones the longer word comes first (一日 +
+  // 本, not 一 + 日本); `other` settles it the other way, so a word only one of
+  // them holds can go without a note.
+  function bestSplit(str, pieces, other) {
+    var at = [], i, k;
+    for (i = 0; i <= str.length; i++) at.push({});
+    at[0].stop = { cost: 0, p: { kind: "stop" } };
+    for (i = 0; i < str.length; i++) {
+      var states = at[i];
+      for (k in states) pieces[i].forEach(function (p) {
+        var join = joinCost(states[k].p, p);
+        if (join == null) return;
+        var cost = states[k].cost + p.cost + join, to = at[i + p.len], old = to[p.kind];
+        if (!old || cost < old.cost - 1e-6 || (!other && cost < old.cost + 1e-6)) to[p.kind] = { cost: cost, p: p, from: states[k], at: i };
+      });
+    }
+    var end = null, out = [];
+    for (k in at[str.length]) if (!end || at[str.length][k].cost < end.cost - 1e-6) end = at[str.length][k];
+    for (; end && end.from; end = end.from) out.unshift({ at: end.at, p: end.p });
+    return out;
+  }
+  // Whether a word typed in kana can be trusted to be that word: nothing
+  // unexplained touches it, and it isn't one of two short words run together
+  // (やま + かわ is as likely a name, とう + きょう a place), unless the first
+  // is one that does lead another (この, もう, いま).
+  var LEADS = /^(?:この|その|あの|どの|もう|いま|また|まだ|よく|すぐ|あと|ほか|まず|きょう|けさ|みな|つぎ|なに|なん|いつ|どう|でも|いい|はい|ええ|うん|ごご|[こそあど]んな)$/;
+  function sure(str, path, n) {
+    var x = path[n];
+    if (KANJI.test(textOf(x)) || KATAKANA.test(textOf(x).charAt(0))) return true;
+    function textOf(y) { return str.substr(y.at, y.p.len); }
+    function leftover(y) { return y && (y.p.kind === "left" || y.p.kind === "kanji"); }
+    function runTogether(a, b) {
+      if (a && b && textOf(a) === textOf(b)) return true;
+      if (!a || !b || !a.p.hit || !b.p.hit || KANJI.test(textOf(a) + textOf(b)) || LEADS.test(textOf(a)) || textOf(b) === "はん") return false;
+      return (a.p.kind === "word" && b.p.kind === "word" && Math.min(a.p.len, b.p.len) === 2 && a.p.len + b.p.len < 6) ||
+        (a.p.kind === "verb" && /^(?:verb|te|polite)$/.test(b.p.kind));
+    }
+    return !leftover(path[n - 1]) && !leftover(path[n + 1]) && !runTogether(path[n - 1], x) && !runTogether(x, path[n + 1]);
+  }
+  // Which of the words that sound alike it can be here: を and は follow a
+  // thing, never a verb, and a sentence doesn't end on を + a thing.
+  function readings(hit, prev, after) {
+    var all = wordsHere(hit, after);
+    function keep(test) { var some = all.filter(test); if (some.length) all = some; }
+    if (/^[をは]/.test(after)) keep(function (h) { return h.t !== "verb"; });
+    else if (prev === "を" && (!after || /^[、。！？!?]/.test(after))) keep(function (h) { return h.t === "verb"; });
+    // ...and へ / に + いきます is going, not living.
+    if (/[へに]/.test(prev)) keep(function (h) { return !h.base || plainOf(h.base) !== "生きる"; });
+    return all;
+  }
+  // `found` says where each noted word stands, for the smoke test.
   function segmentText(str, manual) {
     if (!wordMap) wordMap = buildWordMap();
-    var segs = [], parts = [], i = 0, afterNoun = false;
-    while (i < str.length) {
-      var m = manual[i];
-      if (m) { segs.push({ kanji: m.kanji, reading: m.reading, m: 1 }); i += m.kanji.length; afterNoun = false; continue; }
-      var cop = COPULA.filter(function (c) { return str.substr(i, c.length) === c; })[0];
-      if (cop && !overlapsManual(manual, i, cop.length)) { segs.push(T(cop)); i += cop.length; afterNoun = false; continue; }
-      var hit = null, len;
-      for (len = Math.min(longestKey, str.length - i); len > 0; len--) {
-        var key = str.substr(i, len);
-        if (wordMap[key] && !overlapsManual(manual, i, len) && !otherWord(str, i, key)) { hit = wordMap[key]; break; }
-      }
+    if (!str) return { segs: [], parts: [], found: [] };
+    var pieces = [], i;
+    for (i = 0; i < str.length; i++) pieces.push(piecesAt(str, i, manual));
+    var path = bestSplit(str, pieces), other = {};
+    bestSplit(str, pieces, true).forEach(function (x, n, all) { if (x.p.hit && sure(str, all, n)) other[x.at + ":" + x.p.len] = true; });
+    var segs = [], parts = [], found = [];
+    path.forEach(function (x, n) {
+      var p = x.p, text = str.substr(x.at, p.len), prev = path[n - 1], hit = p.hit;
+      if (p.manual) { segs.push({ kanji: p.manual.kanji, reading: p.manual.reading, m: 1 }); return; }
       if (hit) {
-        segs = segs.concat(copy(hit.segs));
-        parts.push(Object.assign({}, hit, { jp: copy(hit.segs), segs: undefined }));
-        i += len;
-        afterNoun = hit.t === "word";
-        continue;
+        var jp = text === "何" && NAN.test(str.slice(x.at + 1)) ? [{ kanji: "何", reading: "なん" }] : hit.segs;
+        segs = segs.concat(copy(jp));
+        if (!other[x.at + ":" + p.len] || !sure(str, path, n)) return;
+        var all = readings(wordMap[text], str.charAt(x.at - 1), str.slice(x.at + p.len));
+        if (all.length > 3) return;
+        found.push({ at: x.at, len: p.len, ids: all.map(function (h) { return h.id; }) });
+        all.forEach(function (h) {
+          var part = Object.assign({}, h, { jp: copy(jp) });
+          // Two words that sound alike: each says how it's written.
+          if (all.length > 1) part.note = [h.wr || h.w, h.note].filter(Boolean).join(" · ");
+          ["segs", "also", "w", "wr", "fn", "stem"].forEach(function (key) { delete part[key]; });
+          parts.push(part);
+        });
+        return;
       }
-      var ch = str.charAt(i);
-      if (ch === "を" || (afterNoun && AFTER_NOUN.indexOf(ch) !== -1)) {
-        segs.push(P(ch));
-        if (!parts.some(function (p) { return p.t === "particle" && p.jp[0].p === ch; })) {
-          var note = particleMeaning(ch);
-          if (note) parts.push({ t: "particle", jp: [P(ch)], note: note });
+      if (text === "を" || (p.kind === "small" && AFTER_NOUN.indexOf(text) !== -1 && prev && (prev.p.kind === "name" || NAMED.test(prev.p.tail && str.substr(prev.at, prev.p.len)) || (prev.p.kind === "word" && prev.p.hit)))) {
+        segs.push(P(text));
+        if (!parts.some(function (q) { return q.t === "particle" && q.jp[0].p === text; })) {
+          var note = particleMeaning(text);
+          if (note) parts.push({ t: "particle", jp: [P(text)], note: note });
         }
-      } else if (KANJI.test(ch)) segs.push({ kanji: ch, reading: "" });
-      else segs.push(T(ch));
-      afterNoun = false;
-      i++;
-    }
-    return { segs: tidy(segs), parts: parts };
-  }
-  // それです is それ and です, not それで; the こう of 行こう is "let's".
-  function otherWord(str, i, key) {
-    return (/で$/.test(key) && /^(?:す(?![ぁ-ん])|す[かがけしねよ]|した|しょう)/.test(str.slice(i + key.length))) || (key === "こう" && i > 0 && KANJI.test(str.charAt(i - 1)));
+      } else if (p.kind === "kanji") segs.push({ kanji: text, reading: "" });
+      else segs.push(T(text));
+    });
+    return { segs: tidy(segs), parts: parts, found: found };
   }
   function overlapsManual(manual, at, len) {
     for (var k = at; k < at + len; k++) if (manual[k]) return true;
@@ -849,7 +984,8 @@ window.RaumeStudy.journal = (function () {
   // read again from the whole of it.
   function mergedParts(oldParts, newParts, segs) {
     var text = plainOf(segs), out = [], seen = {};
-    function key(p) { return p.t + ":" + plainOf(p.jp); }
+    // Words that sound alike share their kana, not their id.
+    function key(p) { return p.t + ":" + plainOf(p.jp) + ":" + (p.id || ""); }
     (oldParts || []).concat(newParts || []).forEach(function (p) {
       if (p.t === "grammar" || p.t === "slip") return;
       var k = key(p);
@@ -870,8 +1006,8 @@ window.RaumeStudy.journal = (function () {
   function grammarOf(text, parts) {
     var out = [];
     function g(jp, note) { out.push({ t: "grammar", jp: J(jp), note: note }); }
-    if (parts.some(function (p) { return p.t === "verb" && p.note === "て-form"; }) && /[てで]から/.test(text)) g("～てから", "after doing: the first action, then the next");
-    else if (parts.some(function (p) { return p.t === "verb" && p.note === "て-form"; }) && /[てで]、/.test(text)) g("～て、", "joins two actions in order: first this, and then that");
+    if (parts.some(function (p) { return p.t === "verb" && /て-form$/.test(p.note); }) && /[てで]から/.test(text)) g("～てから", "after doing: the first action, then the next");
+    else if (parts.some(function (p) { return p.t === "verb" && /て-form$/.test(p.note); }) && /[てで]、/.test(text)) g("～て、", "joins two actions in order: first this, and then that");
     if (/から.*まで/.test(text)) g("～から～まで", "from … until");
     else if (/から、/.test(text) && !/[てで]から、/.test(text)) g("～から、", "because: the reason comes first, then what it caused");
     if (goesToDo(text)) g("～に行(い)きました", "ます-stem + に: went to do it (買(か)います → 買(か)いに)");
@@ -880,9 +1016,9 @@ window.RaumeStudy.journal = (function () {
       if (p.t !== "adj" || p.cls !== "i-adjective" || p.base) return;
       var w = plainOf(p.jp);
       if (!/い$/.test(w) || text.indexOf(w + "でした") === -1) return;
-      var past = /いい$/.test(w) ? w.slice(0, -2) + "よかったです" : w.slice(0, -1) + "かったです";
+      var past = vidx.adjStem(w) + "かったです";
       var fixJp = copy(p.jp), end = fixJp[fixJp.length - 1];
-      if (end && end.text) end.text = /いい$/.test(end.text) ? end.text.slice(0, -2) + "よかったです" : end.text.slice(0, -1) + "かったです";
+      if (end && end.text) end.text = vidx.adjStem(end.text) + "かったです";
       else fixJp = [T(past)];
       out.push({ t: "slip", jp: tidy(copy(p.jp).concat(T("でした"))), fix: past, fixJp: tidy(fixJp),
         note: "an い-adjective makes its own past: " + markupOf(fixJp) + ". でした follows a noun or a な-adjective." });
@@ -1665,6 +1801,7 @@ window.RaumeStudy.journal = (function () {
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
+      foundIn: function (str) { return segmentText(str, {}).found; },
       J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, sentenceFrom: sentenceFrom, refresh: refresh,
       resegment: resegment, editableText: editableText,
       plainOf: plainOf, unread: unread,

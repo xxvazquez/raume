@@ -200,6 +200,24 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     if ((m = /^(.*[aiueoāīūēō])i$/.exec(stem))) return m[1] + "tte";
     return null;
   }
+  // An い-adjective's stem: い goes (寒), and いい goes its own way (よ),
+  // in 格好いい and 頭がいい too -- but かわいい is a plain one.
+  function adjStem(text) {
+    if (!/い$/.test(text || "")) return null;
+    return /(^|[^わ])いい$/.test(text) ? text.slice(0, -2) + "よ" : text.slice(0, -1);
+  }
+  // ...and its forms as segments, each named; [] for any other word.
+  var ADJ_ENDINGS = [["く", "く-form"], ["くて", "て-form"], ["くない", "negative"], ["かった", "past"], ["くなかった", "past negative"]];
+  function adjFormsOf(row) {
+    var jp = row && row.adj === "i" ? row.jp : null, end = jp && jp[jp.length - 1];
+    var stem = end && !end.kanji ? adjStem(end.text) : null;
+    if (stem == null) return [];
+    var irregular = /よ$/.test(stem) && /いい$/.test(end.text);
+    return ADJ_ENDINGS.map(function (e) {
+      return { jp: jp.slice(0, -1).concat([{ text: stem + e[0] }]), ending: e[0],
+        label: (irregular ? "いい is irregular: よ" + e[0] : "い-adjective " + e[1] + ": drop い, add " + e[0]) };
+    });
+  }
   function verbFormsOf(row, jpHtmlFn, jpReadingFn) {
     var polite = row.forms[1];
     if (!polite || !/masu$/.test(polite.romaji) || !row.verbClass) return null;
@@ -1018,6 +1036,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     getRawVocabRow: getRawVocabRow, wordTileHtml: wordTileHtml,
     // The Journal (js/journal.js) conjugates its sentences' verbs with the
     // same forms the verb cards ask.
-    verbFormsOf: verbFormsOf
+    verbFormsOf: verbFormsOf,
+    adjFormsOf: adjFormsOf,
+    adjStem: adjStem
   };
 })();
