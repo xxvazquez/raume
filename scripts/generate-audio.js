@@ -3,8 +3,8 @@
 // free, no account, no API key. This never runs as part of the app or the
 // Pages deploy: it's a heavy, occasional job driven by
 // .github/workflows/generate-audio.yml, triggered manually from the Actions
-// tab whenever data/vocabulary.js, data/kanji-readings.js or data/numbers.js gains
-// new/changed readings.
+// tab whenever data/vocabulary.js, data/kanji-readings.js, data/numbers.js or
+// data/pitch-accents.js gains new/changed readings.
 //
 // Output: audio/<hash>.mp3 (one per unique reading) + audio/manifest.json
 // (the sorted list of hashes that exist). js/shared.js computes the same
@@ -45,12 +45,18 @@ function jpReadingOf(segments) {
 
 // Mirrors js/vocab/render.js's jpSpokenOf: a particle standing alone is
 // said "wa" / "e", not "ha" / "he" -- decided from its particle segment, so
-// 歯 (は, tooth) keeps its own reading.
+// 歯 (は, tooth) keeps its own reading. A word in data/pitch-accents.js
+// carries its accent (はし|1), so its recording is said with it.
 const SPOKEN_PARTICLE = { "は": "わ", "へ": "え" };
 function jpSpokenOf(segments) {
   if (segments.length === 1 && SPOKEN_PARTICLE[segments[0].p]) return SPOKEN_PARTICLE[segments[0].p];
-  return jpReadingOf(segments);
+  return pitch.spoken(segments.map((seg) => seg.kanji || seg.text || seg.p || "").join(""), jpReadingOf(segments));
 }
+const pitch = (() => {
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "data", "pitch-accents.js"), "utf8"), box);
+  return box.window.RaumeStudy.data.pitch;
+})();
 
 // Mirrors js/vocab/render.js's kanjiReadingRowHtml: a kanji sheet's reading
 // is spoken as hiragana with its okurigana dot dropped (ジュウ -> じゅう,
@@ -117,23 +123,26 @@ async function pickPreviewSpeakers() {
   return picks;
 }
 
-async function synthesize(text, speakerId) {
-  const query = await fetch(
-    ENGINE_URL + "/audio_query?speaker=" + speakerId + "&text=" + encodeURIComponent(text),
-    { method: "POST" }
-  ).then((r) => {
-    if (!r.ok) throw new Error("audio_query " + r.status + " for " + JSON.stringify(text));
-    return r.json();
-  });
-  const wav = await fetch(ENGINE_URL + "/synthesis?speaker=" + speakerId, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(query),
-  }).then((r) => {
-    if (!r.ok) throw new Error("synthesis " + r.status + " for " + JSON.stringify(text));
-    return r.arrayBuffer();
-  });
-  return Buffer.from(wav);
+async function ask(url, body) {
+  const r = await fetch(ENGINE_URL + url, body === undefined ? { method: "POST" }
+    : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return r;
+}
+
+async function synthesize(spoken, speakerId) {
+  const [text, accent] = spoken.split("|");
+  const query = await (await ask("/audio_query?speaker=" + speakerId + "&text=" + encodeURIComponent(text))).json();
+  // The voice picks its own accent, so a word with a listed one is said as
+  // one phrase that drops exactly there. No drop is the last kana to the
+  // engine (a word alone sounds the same either way).
+  if (accent !== undefined) {
+    const moras = query.accent_phrases.flatMap((p) => p.moras);
+    if (moras.length !== pitch.moras(text).length) throw new Error("the voice reads " + text + " as " + moras.map((m) => m.text).join(""));
+    const phrase = { moras, accent: Number(accent) || moras.length, pause_mora: null, is_interrogative: false };
+    query.accent_phrases = await (await ask("/mora_data?speaker=" + speakerId, [phrase])).json();
+  }
+  return Buffer.from(await (await ask("/synthesis?speaker=" + speakerId, query)).arrayBuffer());
 }
 
 function wavToMp3(wavBuf, mp3Path) {
@@ -183,7 +192,9 @@ async function runNumberSamples(speakerId) {
   console.log("Samples done. If they sound right, run again in \"full\" mode with the same speaker id.");
 }
 
-async function runFull(speakerId) {
+// wordsOnly (--words) leaves the Numbers game's clips as they are: none new,
+// none dropped.
+async function runFull(speakerId, wordsOnly) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const readings = collectReadings();
   console.log("Found " + readings.length + " unique readings. Using speaker " + speakerId + ".");
@@ -193,8 +204,10 @@ async function runFull(speakerId) {
 
   let generated = 0;
   const keepHashes = new Set();
+  const numbers = new Set(wordsOnly ? numberQuestions().map((q) => q.say) : []);
   for (const text of readings) {
     const h = hash(text);
+    if (numbers.has(text) && !existing.has(h)) continue;
     keepHashes.add(h);
     const mp3Path = path.join(AUDIO_DIR, h + ".mp3");
     if (existing.has(h) && fs.existsSync(mp3Path)) continue;
@@ -220,7 +233,7 @@ async function runFull(speakerId) {
 const mode = process.argv.includes("--preview") ? "preview" : process.argv.includes("--numbers") ? "numbers" : "full";
 const speakerId = Number(process.env.VOICEVOX_SPEAKER || 2);
 
-(mode === "preview" ? runPreview() : mode === "numbers" ? runNumberSamples(speakerId) : runFull(speakerId)).catch((err) => {
+(mode === "preview" ? runPreview() : mode === "numbers" ? runNumberSamples(speakerId) : runFull(speakerId, process.argv.includes("--words"))).catch((err) => {
   console.error(err);
   process.exit(1);
 });

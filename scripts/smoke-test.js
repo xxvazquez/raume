@@ -891,6 +891,32 @@ async function main() {
     return !!btn && !!btn.querySelector(".ic-info") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
       && expanded && noLevel && noDone && closed && byEnglish && !document.querySelector(".word-panel");
   })());
+  check("Options › Show › Pitch accent: off by default; on colours the kana said high, in a row, a verb's okurigana and its panel, and lights the dot; 箸 plays its own はし", (() => {
+    const pitch = window.RaumeStudy.data.pitch, sw = document.getElementById("pitchToggle");
+    const word = id => document.querySelector('#vocabulary tr[data-vocab-id="' + id + '"] .jpword');
+    const high = el => [...el.querySelectorAll(".ph")].map(n => n.textContent).join("");
+    const before = !sw.checked && !document.body.classList.contains("show-pitch") && !document.querySelector("#vocabulary .ph");
+    const text = word("v0525").textContent;
+    sw.click();
+    const on = high(word("v0291")) === "は" && high(word("v0525")) === "き" && high(word("v0015")) === "ず" && word("v0525").textContent === text
+      && !word("v0291").closest("tr").querySelector(".row-info-btn") && !document.getElementById("optionsDot").hidden && readLocalStorage("raume-show-pitch") === "1";
+    word("v0525").closest("tr").querySelector(".row-info-btn").click();
+    const inPanel = high(document.querySelector(".word-panel")) === "き";
+    document.body.click();
+    sw.click();
+    return before && on && inPanel && !document.body.classList.contains("show-pitch")
+      && pitch.spoken("箸", "はし") === "はし|1" && pitch.spoken("犬", "いぬ") === "いぬ|0" && pitch.of("箸", "はしご") === null;
+  })());
+  check("every word with a pitch accent has the recording said with it, and its drop falls inside the word", (() => {
+    const pitch = window.RaumeStudy.data.pitch, clips = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio/manifest.json"), "utf8")));
+    const hash = s => { let h = 0x811c9dc5; for (const c of "v1|" + s) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+    const bad = Object.entries(window.RaumeStudy.data.pitchAccents).filter(([key, accent]) => {
+      const [written, reading = written] = key.split("|");
+      return accent < 0 || accent > pitch.moras(reading).length || !clips.has(hash(pitch.spoken(written, reading)));
+    });
+    if (bad.length) console.error("  no recording for: " + bad.slice(0, 10).map(b => b[0]).join(" "));
+    return !bad.length;
+  })());
   check("a regular adjective's usage note (多い) keeps the plain badge and shows in its panel's Notes, the type under the word", (() => {
     const row = document.querySelector('#vocabulary tr[data-vocab-id="v0115"]');
     if (!row) return false;
@@ -1302,18 +1328,18 @@ async function main() {
     const sec = document.querySelector('#vocabulary .table-section[data-section="vocabulary"]');
     const items = [...sec.querySelectorAll(".section-menu-list .tview-item")];
     const list = items[0].parentElement;
-    check("a Vocabulary table's ⋯ leads with Japanese, Furigana, Romaji, English and Cover answers",
-      items.map(i => i.dataset.tview).join() === "japanese,furigana,romaji,english,cover" && list.firstElementChild === items[0]);
+    check("a Vocabulary table's ⋯ leads with Japanese, Furigana, Romaji, Pitch accent, English and Cover answers",
+      items.map(i => i.dataset.tview).join() === "japanese,furigana,romaji,pitch,english,cover" && list.firstElementChild === items[0]);
     check("a Kanji table's ⋯ has no such ticks (Options is on its page)", !document.querySelector('#vocabulary .table-section[data-section="kanji"] .tview-item'));
     list.parentElement.querySelector(".section-menu-btn").click();
-    const jp = items[0], cover = items[4];
+    const jp = items[0], english = items[4], cover = items[5];
     check("opening it ticks what's showing", jp.getAttribute("aria-checked") === "true" && cover.getAttribute("aria-checked") === "false");
     jp.click();
     check("Japanese hides the column, unticks itself and flips Options' switch, the menu staying open",
       document.body.classList.contains("hide-japanese") && jp.getAttribute("aria-checked") === "false"
       && !document.querySelector('.opt-switch input[data-col="japanese"]').checked && !list.hidden);
-    items[3].click();
-    check("English can't then hide the last column", !document.body.classList.contains("hide-english") && items[3].getAttribute("aria-checked") === "true");
+    english.click();
+    check("English can't then hide the last column", !document.body.classList.contains("hide-english") && english.getAttribute("aria-checked") === "true");
     jp.click(); cover.click();
     check("Japanese comes back, and Cover answers covers the English", !document.body.classList.contains("hide-japanese")
       && document.body.classList.contains("selftest-mode") && cover.getAttribute("aria-checked") === "true" && document.getElementById("selftestToggle").checked);
@@ -3269,7 +3295,7 @@ async function main() {
       && document.querySelector(".help-about > p:last-of-type").classList.contains("help-version") && !!document.querySelector(".help-about .brand-lockup"));
   check("About raume holds Support raume (Ko-fi, a new tab) and the licences", (() => {
     const a = document.querySelector('.help-about a[href="https://ko-fi.com/raume"]');
-    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 6;
+    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 7;
   })());
   check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
     document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"
@@ -9141,7 +9167,7 @@ async function main() {
     return !!particleEntry && !!tooth && !!row
       && /data-jp-speak="わ"/.test(fc.promptFor(particleEntry, "jp-en").html) && particleEntry.jpSpoken === "わ"
       && particleEntry.jpReading === "は" && row.dataset.jpSpeak === "わ"
-      && tooth.jpSpoken === "は" && /data-jp-speak="は"/.test(fc.promptFor(tooth, "jp-en").html);
+      && tooth.jpSpoken.split("|")[0] === "は" && /data-jp-speak="は[|"]/.test(fc.promptFor(tooth, "jp-en").html);
   })());
   const verbPairEntry = Object.values(vocabIndex).find(e => (e.romajiDisplay || "").includes(" / "));
   check("a verb-pair entry's prompt carries one speaker button per form (plain and polite)", (() => {

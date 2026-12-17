@@ -105,14 +105,14 @@ place.
 
 - **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
   the Sentences table's grammar points.
-- **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **English** and **Cover
-  answers**, the same switches as Options, so a sheet to write in prints from
-  there.
+- **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **Pitch accent**,
+  **English** and **Cover answers**, the same switches as Options, so a sheet
+  to write in prints from there.
 - Every kanji carries its furigana. Words are spelled as a native writes them
   (怖い, 猫), in kana only where Japanese is (りんご).
 - Tap a word for its romaji, a katakana for that sound, a particle for how
-  it's read (は is "wa"). The speaker plays a recorded voice; my own words use
-  the device's.
+  it's read (は is "wa"). The speaker plays a recorded voice; my own words
+  use the device's.
 - Grey words after a meaning give its context ("before a noun").
 - The English header sorts A–Z / Z–A. Sequences (days, counting, family) open
   in their taught order, and Verbs under u-verb, ru-verb and irregular headers.
@@ -156,6 +156,7 @@ something is off its default.
 | Option                                     | Does                                                 |
 | ------------------------------------------ | ---------------------------------------------------- |
 | **Japanese / Furigana / Romaji / English** | Show or hide each; Japanese or English always stays  |
+| **Pitch accent**                           | Colours the kana said high; the voice drops after it |
 | **JLPT level**                             | Keeps tables, topics and search to the levels I tick |
 | **Cover answers**                          | Blanks the English; tap a row to reveal it           |
 | **Show polite**                            | Verbs in 〜ます, only while the Verbs table is open  |
@@ -691,6 +692,10 @@ Third-party parts keep their own licences:
 - **Kanji reading words** (`data/kanji-readings.js`): which kana of a word
   each kanji reads, adapted from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html)
   (EDRDG) via [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); that file
+  stays under CC BY-SA.
+- **Pitch accents** (`data/pitch-accents.js`): adapted from
+  [Kanjium](https://github.com/mifunetoshiro/kanjium) by Uros O.,
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); that file
   stays under CC BY-SA.
 - **JLPT levels and word lists** (`data/jlpt-words.js`): from Jonathan Waller's

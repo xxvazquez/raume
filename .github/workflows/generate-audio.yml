@@ -4,8 +4,9 @@ name: Generate pronunciation audio
 # engine image and synthesizes every vocab reading; it has nothing to do with
 # the normal deploy in pages.yml and must never slow that down or block it.
 #
-# Run it from the Actions tab when data/vocabulary.js, data/kanji-readings.js or
-# data/numbers.js gains new/changed readings, or to audition a different voice:
+# Run it from the Actions tab when data/vocabulary.js, data/kanji-readings.js,
+# data/numbers.js or data/pitch-accents.js gains new/changed readings, or to
+# audition a different voice:
 #   1. Run once with mode=preview to hear a few sample voices.
 #   2. Download the "audio-preview" artifact, listen, pick a speaker id.
 #   3. Run again with mode=full and that speaker id.

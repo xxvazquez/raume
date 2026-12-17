@@ -136,6 +136,7 @@
             <label class="opt-row opt-switch">Japanese<input type="checkbox" switch class="set-switch" data-col="japanese" checked></label>
             <label class="opt-row opt-switch">Furigana<input type="checkbox" switch class="set-switch" data-col="furigana" checked></label>
             <label class="opt-row opt-switch" title="Show each word's romaji under it">Romaji<input type="checkbox" switch class="set-switch" id="romajiToggle"></label>
+            <label class="opt-row opt-switch" title="Colour the kana said high: the voice drops where the colour ends">Pitch accent<input type="checkbox" switch class="set-switch" id="pitchToggle"></label>
             <label class="opt-row opt-switch">English<input type="checkbox" switch class="set-switch" data-col="english" checked></label>
             <button type="button" class="opt-row opt-push" data-push="level">JLPT level<span class="opt-value"><span id="levelValue">All levels</span><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5"/></svg></span></button>
           </div>
@@ -286,6 +287,7 @@
     <h2 class="help-head">Reading</h2>
     <ul class="help-rows help-card">
       <li><span class="help-term">Romaji</span><span class="help-desc">Tap a word for its romaji, or a katakana for that sound alone.</span></li>
+      <li><span class="help-term">Pitch accent</span><span class="help-desc">Options › Pitch accent colours the kana said high; the voice drops where the colour ends. No colour: not confirmed yet.</span></li>
       <li><span class="help-term">Particles</span><span class="help-desc">Tap one for how it’s read: <span class="particle">は</span> is “wa”.</span></li>
       <li><span class="help-term">ⓘ on a row</span><span class="help-desc">Type, notes, the particles it takes and a verb’s forms. A tap on the English opens it too.</span></li>
       <li><span class="help-term">Kanji sheet</span><span class="help-desc">Tap a kanji: readings, strokes, radical and words with it. ‹ › or a swipe steps through the table.</span></li>
@@ -294,7 +296,7 @@
     <h2 class="help-head">Options</h2>
     <ul class="help-rows help-card">
       <li><span class="help-term">Dot on Options</span><span class="help-desc">A setting isn’t at its default.</span></li>
-      <li><span class="help-term">Show</span><span class="help-desc">Japanese, furigana, romaji and English, each on or off in every table. A table’s ⋯ has them too.</span></li>
+      <li><span class="help-term">Show</span><span class="help-desc">Japanese, furigana, romaji, pitch accent and English, on or off in every table. A table’s ⋯ has them too.</span></li>
       <li><span class="help-term">JLPT level</span><span class="help-desc">Tables and search keep to the levels ticked. Not on the lists: topic words the exam leaves out.</span></li>
       <li><span class="help-term">Cover answers</span><span class="help-desc">Hides the English; tap a row to check its answer. Also in a table’s ⋯.</span></li>
       <li><span class="help-term">Highlight progress</span><span class="help-desc">The rows’ and tables’ rings, on or off together.</span></li>
@@ -507,8 +509,9 @@
       <a class="list-row help-out" href="http://kanjivg.tagaini.net" target="_blank" rel="noopener"><span>Stroke order</span><span class="list-value">KanjiVG</span></a>
       <a class="list-row help-out" href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener"><span>JLPT levels</span><span class="list-value">Jonathan Waller</span></a>
       <a class="list-row help-out" href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener"><span>Kanji readings</span><span class="list-value">JMdict</span></a>
+      <a class="list-row help-out" href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener"><span>Pitch accents</span><span class="list-value">Kanjium</span></a>
     </div>
-    <p class="list-foot help-foot">© 2026 raume · free for noncommercial use. Stroke drawings by Ulrich Apel (KanjiVG), <a href="http://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. JLPT lists, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>. Readings from JMdict (EDRDG), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+    <p class="list-foot help-foot">© 2026 raume · free for noncommercial use. Stroke drawings by Ulrich Apel (KanjiVG), <a href="http://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. JLPT lists, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>. Readings from JMdict (EDRDG) and pitch accents from Kanjium (Uros O.), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     <!-- The version, once, at the foot of About (as an iOS app's About):
          the Pages workflow swaps the text between the markers for the
          deployed version, build number and date. Report a Problem attaches
@@ -549,6 +552,8 @@
                        and licence, for the written cards)
      data/kanji-readings.js -> RaumeStudy.data.kanjiReadings (each N5 and N4 kanji's
                        words for Kanji to reading; readings from JMdict, CC BY-SA 4.0)
+     data/pitch-accents.js -> RaumeStudy.data.pitchAccents + .pitch (where the voice drops in
+                       a word, and what its speaker plays; from Kanjium, CC BY-SA 4.0)
      data/numbers.js      -> RaumeStudy.data.numberQuestions (the Numbers game's prices, times,
                        dates, phone numbers, ages and how each is read)
      data/jlpt-words.js   -> RaumeStudy.data.jlptWords (the JLPT word lists, N5 to N1, from
@@ -605,6 +610,7 @@
 <link rel="preload" as="script" id="kanjiStrokesSrc" href="data/kanji-strokes.js?v=__CACHEBUST__">
 <script defer src="data/kana-strokes.js?v=__CACHEBUST__"></script>
 <script defer src="data/kanji-readings.js?v=__CACHEBUST__"></script>
+<script defer src="data/pitch-accents.js?v=__CACHEBUST__"></script>
 <script defer src="data/numbers.js?v=__CACHEBUST__"></script>
 <meta name="raume-jlpt-words" content="data/jlpt-words.js?v=__CACHEBUST__">
 <script defer src="js/config.js?v=__CACHEBUST__"></script>

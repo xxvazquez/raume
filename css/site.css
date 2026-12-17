@@ -261,6 +261,10 @@
      brighter than any section tint so a marked particle reads as a
      grammar cue, not decoration. Paired with 600 weight in `.particle`. */
   --particle: #7d68b3;
+  /* The kana said high (Options › Show › Pitch accent): a rose between the
+     logo's lavender and its apricot, a hue nothing else wears. Sakura and
+     Matcha have rose sections, so theirs is a teal. */
+  --pitch: #b04f77;
 
   --radius-icon: 4px;
 
@@ -362,6 +366,7 @@
   --line-strong: #4a4b5a;
 
   --particle: #b3a3dc;
+  --pitch: #e79bb6;
 
   --sec-vocabulary: #8fa0c6;   --sec-vocabulary-soft: #272f44;   --sec-vocabulary-strong: #bcc7e2;
   --sec-kanji:      #cfa98a;   --sec-kanji-soft:      #3e3128;   --sec-kanji-strong:      #e8c8ae;
@@ -1586,6 +1591,7 @@ main.app:focus { outline: none; }
 @media screen {
   /* Washi -- cream paper: dusty blue, persimmon, straw, moss; right the blue, wrong the persimmon. */
   :root:where([data-theme="light"][data-palette="washi"]), .pal-swatch[data-palette="washi"] {
+    --pitch: #a44a70;
     --ink: #473f32; --ink-2: #514839; --muted: #635a4b; --romaji: #685c4a; --faint: #72695a; --furigana: #6e5f47;
     --page-bg: #f7f2e9; --paper: #fffdf8; --line: #e5e0d9; --line-strong: #d3cbc0; --row-line: #d9d4cd; --card-line: #e2dcd3;
     --surface: #f2efeb; --field-fill: #f2efeb; --fc-state-new: #aea290;
@@ -1600,6 +1606,7 @@ main.app:focus { outline: none; }
   }
   /* Sakura -- a faint blush: rose, wheat, sage, blossom pink; right periwinkle, wrong peach. */
   :root:where([data-theme="light"][data-palette="sakura"]), .pal-swatch[data-palette="sakura"] {
+    --pitch: #33786a;
     --ink: #493c42; --ink-2: #54444b; --muted: #66565d; --romaji: #6b5760; --faint: #75656c; --furigana: #725964;
     --page-bg: #f7f0f3; --paper: #ffffff; --line: #e6dee2; --line-strong: #d5c8ce; --row-line: #dad2d6; --card-line: #e4dade;
     --surface: #f3eef0; --field-fill: #f3eef0; --fc-state-new: #b19da6;
@@ -1614,6 +1621,7 @@ main.app:focus { outline: none; }
   }
   /* Matcha -- pale tea: tea green, roasted tea, slate blue, azuki; right the matcha, wrong the roasted tea. */
   :root:where([data-theme="light"][data-palette="matcha"]), .pal-swatch[data-palette="matcha"] {
+    --pitch: #2a7676;
     --ink: #3d4238; --ink-2: #454c40; --muted: #575e52; --romaji: #596152; --faint: #666d61; --furigana: #5b6552;
     --page-bg: #f0f4ed; --paper: #ffffff; --line: #dfe2dc; --line-strong: #c9cec5; --row-line: #d3d6d0; --card-line: #dbdfd7;
     --surface: #eef0ed; --field-fill: #eef0ed; --fc-state-new: #9fa798;
@@ -1628,6 +1636,7 @@ main.app:focus { outline: none; }
   }
   /* Indigo -- a cool pale blue: sky, linen, celadon, indigo; right a pale asagi blue, wrong vermilion. */
   :root:where([data-theme="light"][data-palette="indigo"]), .pal-swatch[data-palette="indigo"] {
+    --pitch: #a84b7b;
     --ink: #344153; --ink-2: #3c4a5f; --muted: #4e5c71; --romaji: #4d5f79; --faint: #5d6b80; --furigana: #4c6283;
     --page-bg: #eff3f9; --paper: #ffffff; --line: #dae2ec; --line-strong: #c2cdde; --row-line: #ced6e0; --card-line: #d5deeb;
     --surface: #ecf0f7; --field-fill: #ecf0f7; --fc-state-new: #93a5bf;
@@ -1642,6 +1651,7 @@ main.app:focus { outline: none; }
   }
   /* Sumi -- ink greys, a hint of each hue; right a cool grey, wrong a warm one. */
   :root:where([data-theme="light"][data-palette="sumi"]), .pal-swatch[data-palette="sumi"] {
+    --pitch: #92516c;
     --ink: #3f4042; --ink-2: #48494b; --muted: #5a5b5d; --romaji: #5d5e60; --faint: #696a6c; --furigana: #606164;
     --page-bg: #f2f2f3; --paper: #ffffff; --line: #e0e1e2; --line-strong: #ccccce; --row-line: #d4d5d6; --card-line: #ddddde;
     --surface: #efeff0; --field-fill: #efeff0; --fc-state-new: #a3a4a6;
@@ -3843,6 +3853,9 @@ body.is-searching #vocabulary .vocab thead { display: none; }
   font-family: var(--font-ui); font-size: var(--fs-romaji); font-style: italic; line-height: 1.3; color: var(--romaji);
 }
 .jpword.jp-romaji-on::after { display: block; }
+/* Options › Show › Pitch accent: the kana said high (js/vocab/interactions.js
+   paintPitch); the voice drops where the colour ends. Never on paper. */
+@media screen { body.show-pitch .ph { color: var(--pitch); } }
 /* Options › Show › Romaji: every reference row's caption at once; the tap
    still works for one word while it's off. */
 body.show-romaji .vocab .jpword[data-romaji]:not(.jp-romaji-hit)::after { display: block; }

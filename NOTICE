@@ -43,6 +43,7 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   data/kanji-strokes.js      CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kana-strokes.js       CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
   data/kanji-readings.js     CC BY-SA 4.0 per-kanji readings from JMdict
+  data/pitch-accents.js      CC BY-SA 4.0 pitch accents from Kanjium
   data/jlpt-words.js         CC BY + MIT  data/jlpt-words.LICENSE.txt
 
   Stroke order in the two data/ files is adapted from KanjiVG
@@ -59,6 +60,15 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   (https://creativecommons.org/licenses/by-sa/4.0/). Changes made: a word or
   two was chosen for each N5 and N4 kanji, and only the reading that kanji
   has in it was kept; nothing else of JMdict is included.
+
+  The pitch accents in data/pitch-accents.js are adapted from Kanjium
+  (https://github.com/mifunetoshiro/kanjium), by Uros O., used under, and that
+  file alone distributed under, CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Changes made: only raume's
+  words were kept, one accent each, every one checked against a published
+  dictionary (as cited in Wiktionary, https://en.wiktionary.org, CC BY-SA 4.0,
+  or in OJAD, https://www.gavo.t.u-tokyo.ac.jp/ojad/), and the accents of some
+  words Kanjium doesn't have were added from those.
 
   JLPT levels (the "jlpt" field in data/vocabulary.js) are based on
   Jonathan Waller's JLPT Resources (http://www.tanos.co.uk/jlpt/), used under

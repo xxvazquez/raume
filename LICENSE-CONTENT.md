@@ -35,6 +35,8 @@ The copyright line is in [`NOTICE`](NOTICE).
 - `data/kanji-readings.js`: the words Kanji to reading asks, with each
   kanji's reading in them, adapted from JMdict (via JmdictFurigana) and
   under CC BY-SA 4.0 (see `NOTICE`).
+- `data/pitch-accents.js`: where the voice drops in each word, adapted from
+  Kanjium under CC BY-SA 4.0 (see `NOTICE`).
 - `data/jlpt-words.js`: the JLPT word lists, from Jonathan Waller's JLPT
   Resources under CC BY (see `data/jlpt-words.LICENSE.txt`). The JLPT levels in
   `data/vocabulary.js` are based on the same lists.

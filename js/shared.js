@@ -210,7 +210,9 @@ window.RaumeStudy.shared = (function () {
     function speakWebSpeech(text) {
       var synth = window.speechSynthesis;
       if (!synth || !text || typeof SpeechSynthesisUtterance === "undefined") return;
-      var utterance = new SpeechSynthesisUtterance(text);
+      // はし|1, a word with its pitch accent (data/pitch-accents.js), names a
+      // recording; the device's voice takes the reading alone.
+      var utterance = new SpeechSynthesisUtterance(text.split("|")[0]);
       currentUtterance = utterance;
       utterance.lang = "ja-JP";
       // A mobile Japanese voice at the default rate (1) reads noticeably
@@ -252,10 +254,21 @@ window.RaumeStudy.shared = (function () {
     // element nothing references can be GC'd mid-playback on some engines.
     var player = null;
     var currentAudio = null;
+    // The recording of a word. One with a pitch accent is named はし|1; a
+    // caller that knows only the reading gets it too, when just one word is
+    // read that way (はし could be 箸 or 橋, so it stays with the device).
+    function clipOf(text) {
+      var h = hash(text);
+      if (audioManifest.has(h)) return h;
+      if (text.indexOf("|") !== -1) return null;
+      var found = [];
+      for (var i = 0; i <= text.length; i++) if (audioManifest.has(hash(text + "|" + i))) found.push(hash(text + "|" + i));
+      return found.length === 1 ? found[0] : null;
+    }
     function playPrerendered(text, failed) {
       if (!audioManifest) return false;
-      var h = hash(text);
-      if (!audioManifest.has(h)) return false;
+      var h = clipOf(text);
+      if (!h) return false;
       if (!player) player = new Audio();
       var audio = player;
       // VOICEVOX's default synthesis speed reads quick and clipped for a
@@ -332,8 +345,8 @@ window.RaumeStudy.shared = (function () {
     var preloaded = new Set();
     function preload(text) {
       if (!text || !audioManifest) return;
-      var h = hash(readNumbers(text));
-      if (!audioManifest.has(h) || preloaded.has(h)) return;
+      var h = clipOf(readNumbers(text));
+      if (!h || preloaded.has(h)) return;
       preloaded.add(h);
       try { fetch("audio/" + h + ".mp3").catch(function () { preloaded.delete(h); }); } catch (e) { preloaded.delete(h); }
     }
@@ -342,7 +355,7 @@ window.RaumeStudy.shared = (function () {
     // has one -- the device's voice is no ear training.
     function hasClip(text) {
       if (!audioManifest) return null;
-      return !!text && audioManifest.has(hash(readNumbers(text)));
+      return !!text && !!clipOf(readNumbers(text));
     }
     // Drops a clip that hasn't made a sound yet -- moving on to the next card
     // never lets the last answer's word start late over it. One already

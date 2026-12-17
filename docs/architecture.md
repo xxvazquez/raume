@@ -678,6 +678,7 @@ backup is ready" sheet whose Save… tap opens it.
 
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
+`raume-show-pitch` — Options › Show › Pitch accent, `'1'` = on,
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
 `raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
 `raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html data-palette>` from it before first paint, `vocab.palette` in interactions.js changes it),
@@ -807,7 +808,7 @@ skipped, nothing else stops):
   key-value store. `SYNCED_PREFS` lists the keys (`raume-answer-kana`,
   `raume-card-seconds`, `raume-kana-seconds`,
   `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
-  `raume-show-polite`, `raume-show-romaji`, `raume-highlight-progress`,
+  `raume-show-polite`, `raume-show-romaji`, `raume-show-pitch`, `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`, `raume-hidden-words`, `raume-palette`, `raume-journal-count`,
   `raume-links`, `raume-book-pages`). Each screen still reads and writes its own key;
@@ -1005,6 +1006,8 @@ data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTIC
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
 data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro), readings
                         checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
+data/pitch-accents.js   where the voice drops in each word (Kanjium, CC BY-SA 4.0, see NOTICE), with
+                        the helpers render.js and scripts/generate-audio.js share
 data/numbers.js         the Numbers game's questions: digits + reading, made by rules, read by the game
                         and scripts/generate-audio.js; only one with a recording is ever asked
 data/jlpt-words.js      the JLPT word lists, N5–N1 (Waller, CC BY, see NOTICE), to level a word I add;
@@ -1050,7 +1053,10 @@ Web Speech.
   script): the reading `jpReadingOf` builds (kanji read via its furigana,
   never guessed), except a particle standing alone — は / へ are said わ / え.
   It keys on the row's particle segment, not the text, so 歯 (は) keeps "ha";
-  inside a phrase the voice reads particles right by itself. Every speaker
+  inside a phrase the voice reads particles right by itself. A word listed in
+  `data/pitch-accents.js` adds its accent, はし|1, so 箸 and 橋 are two
+  recordings, and the script makes the voice drop exactly there: a recording
+  can't disagree with the kana coloured high. Every speaker
   and auto-play (tables, flashcards, puzzles, games) goes through it.
   Beside the rows' readings the script also collects a counter's `counts`
   (the Counters grid's 1-10 + 何 tiles), each kanji's `on` / `kun`
@@ -1068,7 +1074,8 @@ Web Speech.
      id is which character, straight from the engine.
   2. Listen, then run again with mode `full` and the chosen `speaker_id`
      input — generates every vocabulary reading in that one voice, and
-     prunes any clip whose reading no longer exists.
+     prunes any clip whose reading no longer exists. With `--words` the
+     script leaves the Numbers game's clips alone.
      Mode `numbers` first makes 21 sample numbers in that voice
      (`audio-numbers` artifact), to hear how long kana comes out.
   3. Download the `audio-full` artifact and unzip it over `audio/` in the

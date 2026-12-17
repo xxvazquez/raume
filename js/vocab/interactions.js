@@ -175,6 +175,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function tableViewSwitch(key) {
     return key === 'cover' ? document.getElementById('selftestToggle')
       : key === 'romaji' ? document.getElementById('romajiToggle')
+      : key === 'pitch' ? document.getElementById('pitchToggle')
       : document.querySelector('.opt-switch input[data-col="' + key + '"]');
   }
   function syncTableViewItems(list) {
@@ -238,7 +239,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const cl = document.body.classList;
     const pt = document.getElementById('politeToggle');
     const changed = cl.contains('hide-japanese') || cl.contains('hide-furigana') || cl.contains('hide-english')
-      || cl.contains('show-romaji') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
+      || cl.contains('show-romaji') || cl.contains('show-pitch') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
       || !!document.body.dataset.jlptFilter;
     dot.hidden = !changed;
     const btn = document.getElementById('optionsBtn');
@@ -1324,6 +1325,37 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
   })();
 
+  // The kana a word says high, each run in a .ph that Options › Show › Pitch
+  // accent colours (data/pitch-accents.js): the furigana over a kanji, the
+  // kana itself anywhere else. The voice drops where the colour ends. Wrapped
+  // once, and only once the switch has been on.
+  function paintPitch(root) {
+    if (!root) return;
+    const pitch = window.RaumeStudy.data.pitch;
+    root.querySelectorAll('.jpword[data-pitch]:not(.pitch-ready)').forEach(function (word) {
+      word.classList.add('pitch-ready');
+      const nodes = [], kana = pitch.moras(word.dataset.reading), accent = +word.dataset.pitch;
+      const walk = document.createTreeWalker(word, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.parentNode.closest('rb, .jp-romaji-line') && n.data.trim()) nodes.push(n);
+      }
+      if (nodes.map(function (n) { return n.data; }).join('') !== kana.join('')) return;
+      const from = kana.slice(0, accent === 1 || kana.length === 1 ? 0 : 1).join('').length;
+      const to = kana.slice(0, accent || kana.length).join('').length;
+      let at = 0;
+      nodes.forEach(function (n) {
+        const start = Math.max(0, from - at), end = Math.min(n.length, to - at);
+        at += n.length;
+        if (start >= end) return;
+        if (end < n.length) n.splitText(end);
+        const said = start ? n.splitText(start) : n, high = document.createElement('span');
+        high.className = 'ph';
+        said.replaceWith(high);
+        high.appendChild(said);
+      });
+    });
+  }
+
   /* Edit a word -- the hold menu's Edit. The word opens in the sheet the
      kanji use (#kanjiSheet) as an iOS form: Cancel / the title / Save along
      the top, then the Japanese with each kanji's reading in ( ) after it
@@ -1515,6 +1547,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         tr.className = old.className;
         Object.keys(old.dataset).forEach(k => { tr.dataset[k] = old.dataset[k]; });
         old.replaceWith(tr);
+        if (document.body.classList.contains('show-pitch')) paintPitch(tr);
       });
     });
     const views = fc && fc.views;
@@ -2038,7 +2071,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Only rows highlighted by the last run need clearing -- not all ~900.
     const highlighted = new Set();
     function clearHighlights(row) {
-      row.querySelectorAll('mark.search-hit').forEach(mark => mark.replaceWith(document.createTextNode(mark.textContent)));
+      row.querySelectorAll('mark.search-hit').forEach(mark => mark.replaceWith(...mark.childNodes));
       row.querySelectorAll('.kr.search-hit').forEach(el => el.classList.remove('search-hit'));
       row.querySelectorAll('.jp-romaji-line').forEach(el => el.remove());
       row.querySelectorAll('.jpword.jp-romaji-hit').forEach(el => el.classList.remove('jp-romaji-hit'));
@@ -3465,6 +3498,27 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       romajiToggle.addEventListener('change', function () { applyRomajiMode(romajiToggle.checked); });
     }
 
+    // Show › Pitch accent: the kana said high in colour, in every row; off by
+    // default.
+    const PITCH_KEY = 'raume-show-pitch';
+    const pitchToggle = document.getElementById('pitchToggle');
+    function applyPitchMode(on) {
+      document.body.classList.toggle('show-pitch', on);
+      pitchToggle.checked = on;
+      if (on) paintPitch(document.getElementById('vocabulary'));
+      try { localStorage.setItem(PITCH_KEY, on ? '1' : '0'); } catch (e) {}
+      updateOptionsDot();
+    }
+    if (pitchToggle) {
+      let startPitch = false;
+      try { startPitch = localStorage.getItem(PITCH_KEY) === '1'; } catch (e) {}
+      applyPitchMode(startPitch);
+      pitchToggle.addEventListener('change', function () { applyPitchMode(pitchToggle.checked); });
+      if (vocab.onRowsBuilt) vocab.onRowsBuilt(function (section) {
+        if (document.body.classList.contains('show-pitch')) paintPitch(section);
+      });
+    }
+
     // Options › JLPT level: All levels, or any levels ticked (N5 + N4) --
     // only their rows show. Rows outside them get .level-out (hidden by CSS
     // while no search runs); a table left with none goes too, and a
@@ -3574,6 +3628,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (politeToggle && polite !== document.body.classList.contains('show-polite')) applyPoliteMode(polite);
       const romaji = stored(ROMAJI_KEY) === '1';
       if (romajiToggle && romaji !== document.body.classList.contains('show-romaji')) applyRomajiMode(romaji);
+      const pitchOn = stored(PITCH_KEY) === '1';
+      if (pitchToggle && pitchOn !== document.body.classList.contains('show-pitch')) applyPitchMode(pitchOn);
       const hl = stored(PROGRESS_HL_KEY) !== '0';
       if (progressToggle && hl === document.body.classList.contains('no-progress-hl')) applyProgressHl(hl);
       const lv = (stored(LEVEL_KEY) || '').split(',').filter(Boolean);
