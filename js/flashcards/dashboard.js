@@ -1121,7 +1121,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<ul class="fc-missed-list">' + list.map(function (m) {
       var e = idx[m.vocabId];
       if (!e) return "";
-      return '<li><button type="button" class="fc-word-line" data-review-vocab="' + esc(m.vocabId) + '" title="Practice this word now">' +
+      return '<li><button type="button" class="fc-word-line" data-review-vocab="' + esc(m.vocabId) + '">' +
         vidx.wordLineHtml(e, m.count) + "</button></li>";
     }).join("") + "</ul>";
   }

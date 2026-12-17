@@ -8053,7 +8053,12 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
   width: 100%; min-height: var(--row-h); padding: 16px 0 8px; box-sizing: border-box;
   text-align: left; color: var(--ink);
 }
-button.fc-word-line { appearance: none; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+/* A tappable row's highlight runs to the card's edges, its text inset as
+   the rows' hairlines are. */
+button.fc-word-line {
+  appearance: none; border: 0; border-radius: 0; background: transparent; cursor: pointer;
+  width: calc(100% + 2 * var(--row-pad)); margin-inline: calc(-1 * var(--row-pad)); padding-inline: var(--row-pad);
+}
 .set-row.fc-word-line { padding-inline: var(--row-pad); cursor: default; }
 .fc-missed-list li + li { border-top: 1px solid var(--row-line); }
 .fc-word-line:focus-visible { background: var(--surface); }
