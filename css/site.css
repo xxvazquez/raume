@@ -269,7 +269,7 @@
   --radius-icon: 4px;
 
   --nav-h: 39px;
-  --vocab-toolbar-h: 54px; /* .vocab-toolbar's height (48 wider than a phone) */
+  --vocab-toolbar-h: 54px; /* .vocab-toolbar's height (--toolbar-h wider than a phone) */
 
   /* The iPhone's text size (Settings › Display & Brightness › Text Size):
      js/theme-init.js sets --dt from it on iOS -- 1 at the default size,
@@ -891,10 +891,13 @@ body {
 }
 /* Wider than a phone a table's own screen puts its search in the 44px title
    row, the 36px bar centred in it; the list's bar sits at the same height,
-   so opening a table from Tables doesn't nudge the search down and back. */
+   so opening a table from Tables doesn't nudge the search down and back.
+   --toolbar-h is every pinned toolbar's height there (a note's row too):
+   a 36px control with 12px clear above and below, taken from the page's
+   own top padding so nothing sits lower at rest. */
 @media (min-width: 641px) {
-  :root { --vocab-toolbar-h: 48px; }
-  .vocab-toolbar { padding-top: 4px; }
+  :root { --toolbar-h: 60px; --vocab-toolbar-h: var(--toolbar-h); }
+  .vocab-toolbar { margin: -8px 0 0; padding: 12px 0; }
 }
 .search-box {
   display: flex;
@@ -2623,10 +2626,13 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
    runs 1px past the bar above, so the row starts that 1px higher, or the
    note shows through over it. */
 @media (min-width: 641px) {
-  .notes-nav { position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg); }
+  .notes-nav {
+    position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg);
+    box-sizing: border-box; min-height: var(--toolbar-h); margin-top: -8px;
+  }
   .notes-writing .notes-nav { z-index: 56; }
 }
-@media (min-width: 768px) { .notes-writing .rw-bar { top: calc(var(--nav-h) + 43px); } }
+@media (min-width: 768px) { .notes-writing .rw-bar { top: calc(var(--nav-h) - 1px + var(--toolbar-h)); } }
 @media (hover: hover) and (pointer: fine) { .rw-bar .rw-bar-kbd { display: none; } }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .rw-bar-row { background: var(--paper); } }
 .rw-bar-btn {
@@ -2755,9 +2761,10 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .notes-tools .notes-menu:has(+ .bk-listen:not([hidden])) .section-menu-btn { width: 32px; height: 32px; }
 .notes-tools .bk-listen { gap: 6px; min-width: 92px; min-height: 36px; padding: 0 14px; margin-left: 2px; font-size: var(--fs-small); }
 /* The English title's line, the pages' controls at its end: pinned under the
-   toolbar, so they stay in one place whatever a page's length. */
+   toolbar (tucked 1px under it, so no hairline of the page shows between),
+   so they stay in one place whatever a page's length. */
 .bk-line {
-  position: sticky; top: calc(var(--nav-h, 0px) + 43px); z-index: 46;
+  position: sticky; top: calc(var(--nav-h, 0px) - 2px + var(--toolbar-h, 52px)); z-index: 46;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: -6px 0 10px; padding: 6px 0; background: var(--page-bg);
 }
@@ -8747,8 +8754,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   /* A pushed screen's back row lives in the top bar, as iOS's navigation
      bar keeps back and its trailing items: it starts in the bar's strip
      (over the page's top padding) and stays there when the large title
-     scrolls up into it. */
-  .bk-line { top: calc(env(safe-area-inset-top, 0px) + 44px); }
+     scrolls up into it. 52px, as a table's screen: 8px clear of its
+     buttons, the small title centred on the same line. */
+  .bk-line { top: calc(env(safe-area-inset-top, 0px) + 51px); }
   /* One plain ground behind a book's two pinned rows: a picture passing
      under would show through the first one's glass only. */
   .notes-nav:has(#bookListen)::before {
@@ -8757,8 +8765,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   }
   .page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
-    min-height: 44px; margin-block: -16px 0;
+    box-sizing: border-box; min-height: 52px; margin-block: -16px 0;
   }
+  body:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .compact-title { line-height: 52px; }
   /* A table's screen keeps its one toolbar row in the bar, on glass once
      rows pass under. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head {
@@ -9098,6 +9107,7 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
    ‹ back, Done or ⋯. */
 @media (max-width: 640px) {
   body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title { height: calc(var(--compact-h) + 10px); padding-bottom: 10px; }
+  body.title-collapsed:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .compact-title { height: calc(var(--compact-h) + 18px); }
   body::after {
     content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49;
     height: calc(var(--tabbar-h) + var(--tabbar-gap) + 28px);
