@@ -111,7 +111,9 @@ and fixed glyphs keep their size, as iOS's do.
   field or sitting in an interface line matches the tables. Never
   `-apple-system` between them: its Japanese is narrower on iPhone and lighter
   on a Mac. Text that mixes the two (a note as I read it, the word panel's
-  notes) uses `--font-ui` too, so its English stays in Inter.
+  notes) uses `--font-ui` too, so its English stays in Inter, and so does
+  every field marked Japanese: its placeholder ("Kana") and romaji on the
+  way to kana read in Inter, the kana in the Japanese face.
 - Buttons and fields inherit that face (browsers default them to Arial);
   code and keys use `--font-mono` (Menlo, then the Japanese face). A note's
   sealed frame names the same stack, so a note that brings no styles of its

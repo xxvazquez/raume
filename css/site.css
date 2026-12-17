@@ -3711,10 +3711,11 @@ body[data-jlpt-filter]:not(.is-searching) .vocab.vocab-sentences tbody tr:not(:h
 
 [lang="ja"] { font-family: var(--font-jp); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 /* Marked Japanese as a whole but half English -- a note as I read it, the
-   word panel's notes, a kanji's note, a field whose placeholder is
-   English: --font-ui keeps the English in Inter and draws the Japanese in
-   the tables' own face. */
-:is(.rw, .notes-row-sub, .wp-line, .wp-particles, .wp-forms, .ks-note, .jr-field, .we-input)[lang="ja"] { font-family: var(--font-ui); }
+   word panel's notes, a kanji's note, and every field I type Japanese
+   into (its placeholder, and any romaji on its way to kana, are English):
+   --font-ui keeps the English in Inter and draws the Japanese in the
+   tables' own face, as Inter has none. */
+:is(.rw, .notes-row-sub, .wp-line, .wp-particles, .wp-forms, .ks-note, input, textarea)[lang="ja"] { font-family: var(--font-ui); }
 
 /* Japanese: the primary column. The eye finds it first because it is the
    darkest text on the row (--ink) and one size up -- not because it is bold.
@@ -6078,7 +6079,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 /* Kana in the reference tables' own face and weight (Hiragino W3 on an
    iPhone) -- never a heavy fallback. */
-.fc-xw-cell-input[lang="ja"] { font-family: var(--font-jp); font-weight: 400; }
+.fc-xw-cell-input[lang="ja"] { font-weight: 400; }
 .fc-xw-cell-input:focus { outline: 0; }
 /* The word I'm in: a clear lavender wash on its squares; the square I'm on
    a step deeper with a 2.5px edge in the tint -- never heavier type. */
