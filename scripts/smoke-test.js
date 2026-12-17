@@ -7775,11 +7775,39 @@ async function main() {
     key("Enter");
     return second && typed && document.querySelectorAll("#fcPanelGames .fc-nm-answer").length === 1 && !!document.querySelector("#fcPanelGames .fc-nm-answer.fc-mt-right");
   })());
+  check("a recording that can't play says so on the card, never the device's voice", (() => {
+    const stub = speech.speak;
+    speech.speak = (t, failed) => failed();
+    document.getElementById("fcXwReset").click();
+    document.querySelector("#fcPanelGames .fc-ls-play").click();
+    speech.speak = stub;
+    const said = /Couldn’t play it/.test(document.querySelector("#fcPanelGames .fc-ls-hint").textContent);
+    document.querySelector("#fcPanelGames .fc-ls-play").click();
+    return said && /tap to hear it again/.test(document.querySelector("#fcPanelGames .fc-ls-hint").textContent);
+  })());
+  check("paused, keys never reach the number behind the card, and Return resumes", (() => {
+    const key = k => document.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    ["7", " ", "4"].forEach(key);
+    document.getElementById("fcMtPause").click();
+    ["1", "Backspace"].forEach(key);
+    const kept = nmText() === "7月4日";
+    key("Enter");
+    return kept && !document.querySelector("#fcPanelGames .fc-mt-pause") && nmGo().textContent === "Check" && nmText() === "7月4日";
+  })());
+  check("a round left part-way resumes at its next number, the miss still marked", (() => {
+    nmGo().click();
+    const kind = xw.state.numbers;
+    xwSetup();
+    const resume = [...document.querySelectorAll("#fcPanelGames .fc-btn")].find(b => b.textContent === "Resume");
+    resume.click();
+    return xw.state.numbers === kind && document.getElementById("fcLsCount").textContent.startsWith("2 /") && nmText() === "月日"
+      && document.querySelectorAll("#fcGameProg .fc-done-seg-missed").length === 1 && nmKey("next") !== null;
+  })());
   check("End game logs it as Numbers, its misses kept out of Tricky words", (() => {
     document.getElementById("fcMtPause").click();
     document.getElementById("fcPauseEnd").click();
     const run = window.RaumeStudy.flashcards.puzzleRuns.live("numbers").pop();
-    return run.n === 2 && run.right === 1 && run.ended && /^numbers\|date\|/.test(run.setup) && !(run.missed || []).length;
+    return run.n === 1 && run.right === 0 && run.ended && /^numbers\|date\|/.test(run.setup) && !(run.missed || []).length;
   })());
   speech.hasClip = realHasClip;
   xwPick("mode", "listening");

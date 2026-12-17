@@ -1898,7 +1898,14 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   function wireNumbers(boardEl, countEl, p, saved) {
     var at, score, missed, played, typed, blank, answered, prog = progressLine([p.questions.length]);
     function q() { return p.questions[at]; }
-    function say(item) { window.RaumeStudy.shared.speech.speak(item.say); }
+    // Offline, a recording not fetched yet can't play: the card says so, and
+    // the device's voice never steps in.
+    function say(item) {
+      window.RaumeStudy.shared.speech.speak(item.say, function () {
+        var hint = boardEl.querySelector(".fc-ls-hint");
+        if (hint && item === q()) hint.textContent = "Couldn’t play it · tap to try again";
+      });
+    }
     function renderQuestion() {
       typed = q().a.map(function () { return ""; }); blank = 0; answered = false;
       var units = NUMBER_KINDS[q().kind][1];
@@ -1917,6 +1924,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         key(0, 0) + key("del", DELETE_ICON, "", ' aria-label="Delete"') + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-nm-go">Check</button></div>';
       showTyped();
+      // The next one is fetched while I answer, so it starts at once.
+      if (p.questions[at + 1]) window.RaumeStudy.shared.speech.preload(p.questions[at + 1].say);
     }
     function hintText() { return NUMBER_KINDS[q().kind][0] + " · " + (played ? "tap to hear it again" : "tap to listen"); }
     // Every blank filled; minutes may stay empty.
@@ -1986,12 +1995,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     boardEl.addEventListener("click", function (e) {
       if (e.target.closest(".fc-ls-play")) {
+        played = true;
+        boardEl.querySelector(".fc-ls-hint").textContent = hintText();
+        boardEl.querySelector(".fc-ls-play").setAttribute("aria-label", "Play the number again");
         say(q());
-        if (!played) {
-          played = true;
-          boardEl.querySelector(".fc-ls-hint").textContent = hintText();
-          boardEl.querySelector(".fc-ls-play").setAttribute("aria-label", "Play the number again");
-        }
         return;
       }
       var key = e.target.closest(".fc-nm-key");
@@ -4577,6 +4584,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (focus && focus.closest && focus.closest(".section-menu, .fc-xw-actions")) return;
       var board = panel.querySelector(".fc-mt, .fc-ls");
       if (!board) return;
+      // Paused, only the pause card takes keys, never the game behind it.
+      board = board.querySelector(".fc-mt-pause") || board;
       var items = [].filter.call(board.querySelectorAll("button"), seen);
       if (!items.length) return;
       var go = [].filter.call(board.querySelectorAll(".fc-ls-next, .fc-btn-primary"), seen)[0];

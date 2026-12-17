@@ -252,7 +252,7 @@ window.RaumeStudy.shared = (function () {
     // element nothing references can be GC'd mid-playback on some engines.
     var player = null;
     var currentAudio = null;
-    function playPrerendered(text) {
+    function playPrerendered(text, failed) {
       if (!audioManifest) return false;
       var h = hash(text);
       if (!audioManifest.has(h)) return false;
@@ -274,7 +274,7 @@ window.RaumeStudy.shared = (function () {
       var src = audio.src;
       audio.play().catch(function (e) {
         if ((e && e.name === "AbortError") || currentAudio !== audio || audio.src !== src) return;
-        speakWebSpeech(text);
+        if (failed) failed(); else speakWebSpeech(text);
       });
       return true;
     }
@@ -316,11 +316,14 @@ window.RaumeStudy.shared = (function () {
       // A Japanese keyboard types full-width digits (７じ): the same numbers.
       return String(text).replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); }).replace(/(\d+)\s*(じ(?![ゃゅょ])|がつ|ねん|ふん|ぷん|さい)/g, function (m, n, c) { return numberKana(+n, c) + c; });
     }
-    function speak(text) {
+    // `failed`: for what only its recording may say (the Numbers game) --
+    // called when that can't play, instead of the device's voice.
+    function speak(text, failed) {
       if (!text) return;
       text = readNumbers(text);
       stopAll();
-      if (!playPrerendered(text)) speakWebSpeech(text);
+      if (playPrerendered(text, failed)) return;
+      if (failed) failed(); else speakWebSpeech(text);
     }
     // Fetches a clip ahead of the moment it plays (a review card's word while
     // I answer), so the answer's sound starts the instant it shows instead of
