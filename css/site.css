@@ -855,7 +855,7 @@ body {
 .fc-mt-history-head, .icon-picker-group-label,
 .cv-skip-head, .wp-sec-head {
   margin: var(--list-gap) var(--row-pad) var(--list-head-gap);
-  font: 400 var(--fs-list-head)/1.3 var(--font-ui);
+  font: 400 var(--fs-list-head)/17px var(--font-ui); /* a whole pixel, so cards and their hairlines sit on whole pixels */
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -3128,7 +3128,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   appearance: none; border: 0; width: 100%; min-height: var(--row-h); cursor: pointer;
   display: flex; align-items: center; gap: 12px; padding: 7px var(--row-pad);
   background: transparent; color: var(--ink); text-align: left;
-  font: 400 var(--fs-row)/1.3 var(--font-ui);
+  font: 400 var(--fs-row)/20px var(--font-ui);
 }
 .tpick-row:active { background: var(--row-press-overlay); }
 .tpick-tile {
@@ -7661,7 +7661,7 @@ button.fc-done-tile:active { opacity: .7; }
 @media (max-width: 640px) { .fc-kana-sheet .tpick-sheet { height: auto; max-height: 82vh; max-height: 82dvh; } }
 .fc-kana-group-pv {
   display: block; margin-top: 1px; white-space: nowrap; letter-spacing: .04em;
-  font: 400 var(--fs-small)/1.3 var(--font-jp); color: var(--faint);
+  font: 400 var(--fs-small)/17px var(--font-jp); color: var(--faint);
 }
 /* The gojūon chart (kana.js chartHtml): a Hiragana | Katakana .seg over one
    white card, vowels across and consonants down in small grey labels, each
