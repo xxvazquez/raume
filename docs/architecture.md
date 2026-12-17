@@ -1248,6 +1248,12 @@ Flashcards, and in parentheses in lists and puzzle clues — it's never part of 
 right answer. Parentheses left in `english` are optional words inside the answer
 itself ("one pair (of shoes)"); answer-checking accepts it with or without them,
 and every list and card draws them in grey (`shared.englishHtml`, `.en-paren`).
+An optional `accept` (`["large"]` on 大きい) lists other right answers for the
+same meaning: they count when typed and never show anywhere. American words and
+spellings need no `accept`: `vocab-index.js` has one list of each
+(`ALSO_CALLED`, `VERB_ALSO_CALLED`, `SPELLINGS`), applied to every row and
+custom word when the index is built. A verb has its own list, so "elevator"
+answers エレベーター and never "to lift".
 `enNote` is English only. Japanese that helps with a word (a phrase it lives in,
 `infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
 optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a

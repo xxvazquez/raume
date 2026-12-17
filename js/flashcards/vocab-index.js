@@ -75,6 +75,74 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return out.join(" ");
   }
 
+  // One spelling for both sides of the Atlantic. Every rule is a word list or
+  // an ending that only these words have: "four", "hour" and "promise" stay.
+  var SPELLINGS = [
+    [/\b(col|flav|fav|neighb|hon|harb|sav|hum|rum|od|lab|behavi|vap)our/g, "$1or"],
+    [/\b(kilo|centi|milli)?(cent|met|theat|lit)re(s?)\b/g, "$1$2er$3"],
+    [/\b(apolog|memor|organ|recogn|real|special|hospital|critic|summar|util|emphas)is(e[ds]?|ing|ation)\b/g, "$1iz$2"],
+    [/\b(travel|cancel)l(er|ing|ed)/g, "$1$2"],
+    [/\bjewellery\b/g, "jewelry"], [/\bprogramme(s?)\b/g, "program$1"], [/\bpractis(e[ds]?|ing)\b/g, "practic$1"],
+    [/\blicence/g, "license"], [/\bgrey/g, "gray"], [/\btyre/g, "tire"], [/\bpyjamas\b/g, "pajamas"],
+    [/\bmoustache/g, "mustache"], [/\byoghurt/g, "yogurt"], [/\bdoughnut/g, "donut"], [/\bok\b/g, "okay"]
+  ];
+  function americanSpelling(v) {
+    SPELLINGS.forEach(function (s) { v = v.replace(s[0], s[1]); });
+    return v;
+  }
+
+  // A British word and what else it's called, American first: "movie" answers
+  // film. The British one is always what's shown. Whole words only, and a
+  // verb has its own list, so "elevator" never answers "to lift". Left out on
+  // purpose: a word that is another thing to a British reader or another word
+  // in raume (gas for petrol, first floor, vest).
+  var ALSO_CALLED = {
+    "film": ["movie"], "cinema": ["movie theater"], "autumn": ["fall"], "flat": ["apartment"],
+    "block of flats": ["apartment building", "apartment block"], "lift": ["elevator"], "lorry": ["truck"],
+    "car park": ["parking lot"], "petrol": ["gasoline"], "petrol station": ["gas station"],
+    "trousers": ["pants"], "trainers": ["sneakers"], "tracksuit": ["sweatsuit"], "jumper": ["sweater"],
+    "biscuit": ["cookie"], "sweets": ["candy"], "boiled sweet": ["hard candy"], "chips": ["fries"], "aubergine": ["eggplant"],
+    "courgette": ["zucchini"], "prawn": ["shrimp"], "spring onion": ["green onion", "scallion"], "sweetcorn": ["corn"],
+    "minced meat": ["ground meat"], "rubbish": ["trash", "garbage"], "holiday": ["vacation"], "holidays": ["vacation"],
+    "football": ["soccer"], "underground": ["subway"], "tram": ["streetcar"], "bicycle": ["bike"],
+    "plane": ["airplane"], "aeroplane": ["airplane"], "crossroads": ["intersection"], "junction": ["intersection"],
+    "till": ["cash register", "register"], "postbox": ["mailbox"], "mobile phone": ["cell phone"],
+    "primary school": ["elementary school"], "primary school pupil": ["elementary school student"], "university": ["college"], "pupil": ["student"], "hob": ["stovetop"],
+    "parcel": ["package"], "maths": ["math"], "mum": ["mom"], "shop": ["store"], "shop assistant": ["store clerk", "salesperson"],
+    "sofa": ["couch"], "swimsuit": ["bathing suit"], "toilet": ["bathroom", "restroom"], "drink-driving": ["drunk driving"],
+    "postgraduate student": ["graduate student", "grad student"], "graduate school": ["grad school"],
+    "first-year student": ["freshman"], "timetable": ["schedule"], "cupboard": ["cabinet"]
+  };
+  var VERB_ALSO_CALLED = {
+    "to queue": ["to wait in line", "to stand in line"], "to phone": ["to call"], "to tidy up": ["to clean up"],
+    "to go round": ["to go around"]
+  };
+  function alsoCalledPattern(words) {
+    return new RegExp("\\b(?:" + Object.keys(words).sort(function (a, b) { return b.length - a.length; }).join("|") + ")\\b", "g");
+  }
+  var ALSO_PATTERN = alsoCalledPattern(ALSO_CALLED), VERB_ALSO_PATTERN = alsoCalledPattern(VERB_ALSO_CALLED);
+  // A normalised meaning -> its other wordings. In a verb's meaning only the
+  // words after the verb are things ("to take the lift").
+  function alsoCalled(v) {
+    var out = [];
+    function swap(pattern, words, from) {
+      v.replace(pattern, function (word, at) {
+        if (at < from) return word;
+        words[word].forEach(function (w) {
+          var before = v.slice(0, at);
+          if (/^[aeiou]/.test(w)) before = before.replace(/\ba $/, "an ");
+          else before = before.replace(/\ban $/, "a ");
+          out.push(normalizeAnswer(before + w + v.slice(at + word.length), false));
+        });
+        return word;
+      });
+    }
+    var verb = /^to \S+ ?/.exec(v);
+    swap(ALSO_PATTERN, ALSO_CALLED, verb ? verb[0].length : 0);
+    if (verb) swap(VERB_ALSO_PATTERN, VERB_ALSO_CALLED, 0);
+    return out;
+  }
+
   function normalizeAnswer(s, romaji) {
     // An iPhone keyboard types a curly apostrophe (o’clock) -- the same mark.
     var v = window.RaumeStudy.kanaRomaji.foldWidth(s).replace(/[‘’ʼ`´]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
@@ -89,7 +157,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // An English accent is spelling, not meaning: "cafe" is café. (Romaji
     // keeps its macrons -- there they're the long vowel.)
     // British and American spellings are one word: colour / color.
-    if (!romaji) v = v.replace(/\b(colo|flavo|favo|neighbo|hono)ur/g, "$1r").replace(/\b(cent|met|theat)re\b/g, "$1er");
+    if (!romaji) v = americanSpelling(v);
     if (!romaji) v = numbersAsDigits(v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
     if (romaji) {
       // Apostrophes, hyphens and word breaks are spelling conventions, not
@@ -106,10 +174,14 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // An English answer's notes are there to read, not to type: "which ...
   // (before a noun)" also accepts plain "which", "hot (weather)" plain
   // "hot". The full wording (parentheses dropped) still counts too.
-  function englishAnswerVariants(alt) {
+  // A whole list ("to raise, to lift") is left to its parts for other wordings.
+  function englishAnswerVariants(alt, list) {
     var full = normalizeAnswer(alt, false);
     var bare = normalizeAnswer(alt.replace(/[（(][^)）]*[)）]/g, " ").replace(/\.\.\.|…/g, " "), false);
     var out = bare && bare !== full ? [full, bare] : [full];
+    if (!list) out.slice().forEach(function (v) {
+      alsoCalled(v).forEach(function (w) { if (out.indexOf(w) === -1) out.push(w); });
+    });
     // A verb's "to" is there to read: "to eat" also takes plain "eat".
     out.slice().forEach(function (v) {
       var noTo = v.replace(/^to /, "");
@@ -520,11 +592,13 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         entry.buildable = table.tableClass === "vocab-sentences" && Array.isArray(row.tiles) && row.tiles.length >= 3 &&
           row.tiles.join("") === jpPlainOf(row.jp);
         entry.englishAnswers = splitAlternatives(row.english).reduce(function (all, a) {
-          var list = englishAnswerVariants(a);
+          var parts = sentence ? [] : splitMeaningList(a), list = englishAnswerVariants(a, parts.length > 0);
           if (row.enNote) list.push(normalizeAnswer(a + " " + row.enNote, false));
-          if (!sentence) splitMeaningList(a).forEach(function (part) { list = list.concat(englishAnswerVariants(part)); });
+          parts.forEach(function (part) { list = list.concat(englishAnswerVariants(part)); });
           return all.concat(list);
         }, []);
+        // A meaning that's right but not shown ("large" on 大きい).
+        (row.accept || []).forEach(function (a) { entry.englishAnswers = entry.englishAnswers.concat(englishAnswerVariants(a)); });
         index[row.id] = entry;
       });
     });

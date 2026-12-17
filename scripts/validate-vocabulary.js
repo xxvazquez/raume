@@ -398,6 +398,11 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
     if (row.enNote && japanesePattern.test(row.enNote)) {
       console.error("Note validation failed: enNote is English only, Japanese goes in infoNote (" + row.id + ")."); process.exit(1);
     }
+    // accept: other right answers, never shown.
+    if (row.accept && (!Array.isArray(row.accept) || !row.accept.length
+      || row.accept.some(a => typeof a !== "string" || !a.trim() || japanesePattern.test(a) || row.english.split(", ").includes(a)))) {
+      console.error("Accept validation failed: a list of English meanings the row doesn't already show (" + row.id + ")."); process.exit(1);
+    }
     if (!row.infoNote) return;
     if (/[一-鿿々]/.test(row.infoNote.replace(/\{[^|}]+\|[^}]+\}/g, ""))) {
       console.error("Note validation failed: a kanji in infoNote has no {kanji|reading} (" + row.id + ")."); process.exit(1);

@@ -5371,6 +5371,22 @@ async function main() {
     return !!cafe && vi.checkAnswer(cafe, "jp-en", "cafe") && vi.checkAnswer(cafe, "jp-en", "café")
       && (!granny || !vi.checkAnswer(granny, "jp-ro", "obasan"));
   })());
+  check("an American word or spelling answers its British meaning, and a row's accept list counts; neither answers another word, and only the British shows", (() => {
+    const vi = window.RaumeStudy.flashcards.vocabIndex, all = Object.values(vi.getVocabIndex());
+    const right = { "film": "movie", "lift": "elevator", "autumn": "fall", "trousers": "pants", "rubbish": "garbage", "cinema": "movie theater",
+      "petrol station": "gas station", "football": "soccer", "to apologise": "apologize", "to remember, to memorise": "to memorize",
+      "jewellery, accessory": "jewelry", "to line up, to queue": "wait in line", "(my) mother": "mom", "summer holidays": "summer vacation",
+      "Where's the toilet?": "Where's the bathroom?", "primary school pupil": "elementary school student",
+      "big": "large", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there" };
+    const wrong = { "to raise, to lift": "elevator", "underwear": "pants", "petrol": "gas", "gas": "gasoline", "hard": "difficult", "small": "large",
+      "to go up, to rise": "fall", "student": "pupil", "to open": "start", "four, 4": "for", "beside, near": "noodles", "soba": "near" };
+    const failed = [[right, true], [wrong, false]].flatMap(([cases, want]) => Object.entries(cases).filter(([shown, typed]) => {
+      const cards = all.filter(e => e.englishDisplay === shown);
+      return !cards.length || (want ? !cards.some(e => vi.checkAnswer(e, "jp-en", typed)) : cards.some(e => vi.checkAnswer(e, "jp-en", typed)));
+    }).map(([shown, typed]) => shown + " / " + typed));
+    if (failed.length) console.log("  wrong verdict: " + failed.join("; "));
+    return !failed.length && all.every(e => !/\b(movie|elevator|apartment)\b/.test(e.englishDisplay));
+  })());
   check("a number counts spelled out or in digits (eleven / 11 on 十一, a thousand / 1,000 on 千, ten thousand / 10000 on 万), and this one still answers this one", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex, idx = vi.getVocabIndex();
     const all = Object.values(idx), kore = all.find(e => /\bthis one\b/.test(e.english || ""));

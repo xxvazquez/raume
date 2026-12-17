@@ -382,8 +382,9 @@ English:
 - Any one meaning counts, or several together.
 - Never needed: the grey note, words in brackets, a verb's "to", a `~`, plurals
   and articles (unless that makes another word: *glass* isn't *glasses*).
-- Numbers go in words or digits. Punctuation, accents and British or American
-  spelling don't matter.
+- British or American both count (*film* or *movie*, *colour* or *color*), and so
+  does a common other word (*large* for *big*).
+- Numbers go in words or digits. Punctuation and accents don't matter.
 - A one-letter typo in a meaning of five letters or more gets one more go,
   unless it spells another word (*horse* for *house*).
 - Romaji to English takes the meaning of any word that sounds the same, and lists
