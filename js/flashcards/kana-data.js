@@ -67,17 +67,18 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   // a teacher drills them once っ and ー are known (きて / きって). Each word
   // is a raume row (its id), so its meaning and recording are the tables'
   // own; the kana picks the row's form (います is いる's polite form). Every
-  // word is N5 or N4 but クッキー (on no list), each with a recording, the
-  // long word's clip longer than its twin's (よっか / ようか the same:
-  // three beats each). Left out: も / もう (the recordings sound the same
-  // length) and もと / もっと (元 is N3).
+  // word is N5 or N4 but クッキー (on no list), each with a recording in
+  // which the long word is spoken longer than its twin, the silence round it
+  // not counted, and a っ word holds its stop longer (よっか / ようか are
+  // three beats each). Left out: もと / もっと (元 is N3), and pairs whose
+  // recordings say both words the same length -- も / もう, え / ええ (a
+  // lone え is drawn out) and いえ / いいえ (いいえ is said quicker).
   var PAIRS_SOKUON = [
     ["v1850", "さき", "v1768", "さっき"], ["v0440", "おと", "v2432", "おっと"],
     ["v0580", "ようか", "v0576", "よっか"], ["v1614", "くうき", "v1713", "クッキー"]
   ];
   var PAIRS_LONG = [
     ["v0859", "おばさん", "v0857", "おばあさん"], ["v0858", "おじさん", "v0856", "おじいさん"],
-    ["v1411", "え", "v2292", "ええ"], ["v0885", "いえ", "v1080", "いいえ"],
     ["v0834", "ここ", "v1310", "こうこう"], ["v1071", "とり", "v1616", "とおり"],
     ["v0747", "とる", "v2336", "とおる"], ["v1607", "ゆめ", "v0527", "ゆうめい"],
     ["v0735", "います", "v0749", "いいます"], ["v0638", "よじ", "v1889", "ようじ"],
