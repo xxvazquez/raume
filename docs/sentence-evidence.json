@@ -298,18 +298,18 @@
     }
   },
   "v1298": {
-    "assessed": {
+    "reviewed": {
       "date": "2026-12-18",
-      "fingerprint": "1b3e050689587081",
-      "results": {
-        "grammar-fits-point": "pass",
-        "natural-words": "pass",
-        "consistent-politeness": "pass",
-        "faithful-english": "unsure",
-        "level-right": "pass",
-        "readings-right": "pass"
-      },
-      "notes": "Linked to ndesu, an editorial call as for v1160. Open: whether Yamakawa-san is spoken to ('Yamakawa-san, aren't you coming today?') or about (the English here). Both are natural. The sentence has no scene of its own; the next one ('Sorry, I'll be a bit late') would suit a reply from Yamakawa-san, but nothing says the two belong together."
+      "fingerprint": "127d7286e9a98a9c",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Linked to ndesu, an editorial call as for v1160. The English is an editorial choice between two valid readings: spoken to Yamakawa-san (chosen, as a name and a comma most readily call someone) or about them ('Isn't Yamakawa-san coming today?', the earlier English, which wasn't an error)."
     }
   }
 }

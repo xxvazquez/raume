@@ -37,9 +37,9 @@ was shown, nothing more.
                 "export": "2026-12-12", "checked": "2026-12-18", "fingerprint": "…" },
   "reviewed": { "date": "…", "fingerprint": "…", "checklist": ["…"], "notes": "…" }
 },
-"v1298": {
+"v1268": {
   "assessed": { "date": "…", "fingerprint": "…",
-                "results": { "grammar-fits-point": "pass", "faithful-english": "unsure", "…": "…" },
+                "results": { "grammar-fits-point": "fail", "natural-words": "pass", "…": "…" },
                 "notes": "…" }
 }
 ```
