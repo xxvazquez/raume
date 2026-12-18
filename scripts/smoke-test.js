@@ -6877,9 +6877,9 @@ async function main() {
     const fold = k => window.RaumeStudy.shared.toHiragana(k);
     // Told apart only by っ or a long vowel: the same kana once those are taken out.
     const bare = k => { const h = fold(k).replace(/[っー]/g, ""); return h.replace(/([あいうえお])(?=\1)|(?<=[おこそとのほもよろごぞどぼぽょ])う|(?<=[えけせてねへめれげぜでべぺ])い/g, "").replace(/(?<=[かさたなはまやらわがざだばぱゃ])あ|(?<=[きしちにひみりぎじぢびぴ])い|(?<=[くすつぬふむゆるぐずづぶぷゅ])う|(?<=[けせてねへめれげぜでべぺ])え|(?<=[こそとのほもよろごぞどぼぽょ])お/g, ""); };
-    check("pairs: 23 pairs in two groups, two cards each, every word a raume row read as its kana, its twin the other card",
-      all["pair-sokuon"].length === 8 && all["pair-long"].length === 38 && kd.groups().find(g => g.id === "pair-long").count === 19
-      && new Set(pairs.map(it => it.id)).size === 46 && pairs.every(it => {
+    check("pairs: 22 pairs in two groups, two cards each, every word a raume row read as its kana, its twin the other card",
+      all["pair-sokuon"].length === 8 && all["pair-long"].length === 36 && kd.groups().find(g => g.id === "pair-long").count === 18
+      && new Set(pairs.map(it => it.id)).size === 44 && pairs.every(it => {
         const r = rowOf(it.vocabId), twin = pairs.find(x => x.id === it.twinId);
         const forms = r ? (r.jp ? [r.jp] : r.forms.map(f => f.jp)) : [];
         return forms.some(jp => v.jpReadingOf(jp) === it.kana) && it.english === r.english && twin && twin.twinId === it.id && twin.pair === it.pair

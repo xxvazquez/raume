@@ -72,7 +72,9 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   // not counted, and a っ word holds its stop longer (よっか / ようか are
   // three beats each). Left out: もと / もっと (元 is N3), and pairs whose
   // recordings say both words the same length -- も / もう, え / ええ (a
-  // lone え is drawn out) and いえ / いいえ (いいえ is said quicker).
+  // lone え is drawn out) and いえ / いいえ (いいえ is said quicker) -- or
+  // too nearly so to hear for sure: すき / スキー, for now. おかし / おかしい
+  // and ほし / ほしい differ less than the rest; still to be checked by ear.
   var PAIRS_SOKUON = [
     ["v1850", "さき", "v1768", "さっき"], ["v0440", "おと", "v2432", "おっと"],
     ["v0580", "ようか", "v0576", "よっか"], ["v1614", "くうき", "v1713", "クッキー"]
@@ -86,8 +88,7 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     ["v0833", "あの", "v1401", "あのう"], ["v2511", "うん", "v1974", "うーん"],
     ["v2651", "ばい", "v2523", "ばあい"], ["v1445", "ビル", "v0007", "ビール"],
     ["v1611", "ちず", "v0239", "チーズ"], ["v1846", "かど", "v1556", "カード"],
-    ["v2513", "こと", "v1674", "コート"], ["v0119", "すき", "v1584", "スキー"],
-    ["v1303", "かれ", "v0073", "カレー"]
+    ["v2513", "こと", "v1674", "コート"], ["v1303", "かれ", "v0073", "カレー"]
   ];
 
   // Extra accepted spellings, keyed by the Hepburn romaji the trainer shows.
