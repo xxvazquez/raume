@@ -125,9 +125,13 @@ function fingerprint(row, kind) {
 }
 
 const CHECKLIST = ["grammar-fits-point", "natural-words", "consistent-politeness", "faithful-english", "level-right", "readings-right"];
+// Assessed is the whole checklist gone through without passing: each item's
+// result, and what's unresolved in the notes. It never counts as reviewed.
+const RESULTS = ["pass", "fail", "unsure"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/, HEX = /^[0-9a-f]{16}$/;
 const FIELDS = {
   reviewed: ["date", "fingerprint", "checklist", "notes"],
+  assessed: ["date", "fingerprint", "results", "notes"],
   attested: ["source", "sentence", "owner", "ownerLevel", "approved", "licence", "match", "export", "checked", "fingerprint"]
 };
 
@@ -146,6 +150,13 @@ function evidenceProblems(evidence, byId) {
       if (kind === "reviewed") {
         if (!DATE.test(x.date || "")) say("reviewed has no date");
         if (!Array.isArray(x.checklist) || CHECKLIST.some(c => !x.checklist.includes(c)) || x.checklist.some(c => !CHECKLIST.includes(c))) say("reviewed doesn't pass the whole checklist");
+      } else if (kind === "assessed") {
+        const r = x.results || {};
+        if (!DATE.test(x.date || "")) say("assessed has no date");
+        if (CHECKLIST.some(c => !RESULTS.includes(r[c])) || Object.keys(r).some(c => !CHECKLIST.includes(c))) say("assessed doesn't answer the whole checklist");
+        else if (CHECKLIST.every(c => r[c] === "pass")) say("assessed passes every item, so it belongs in reviewed");
+        if (!x.notes) say("assessed doesn't say what's unresolved");
+        if (e.reviewed) say("both reviewed and assessed: keep one");
       } else {
         if (x.source !== "tatoeba") say("attested names no known source");
         if (!Number.isInteger(x.sentence) || x.sentence <= 0) say("attested has no source sentence id");

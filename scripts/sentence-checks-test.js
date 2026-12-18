@@ -45,6 +45,14 @@ check("...one whose owner isn't level 5 is refused", bad(a => { a.ownerLevel = 4
 check("...one from an unapproved sentence is refused", bad(a => { a.approved = false; }, "approved"));
 check("...and anything but an exact match is refused", bad(a => { a.match = "one-swap"; }, "exact"));
 check("a review missing a checklist item is refused", has(C.evidenceProblems({ v1106: { reviewed: Object.assign({}, one.v1106.reviewed, { checklist: C.CHECKLIST.slice(1) }) } }, byId), "checklist"));
+const assessed = (change, extra) => {
+  const x = { date: "2026-12-18", fingerprint: C.fingerprint(byId.v1106, "assessed"), results: Object.fromEntries(C.CHECKLIST.map((c, i) => [c, i ? "pass" : "fail"])), notes: "Open." };
+  change(x);
+  return C.evidenceProblems({ v1106: Object.assign({ assessed: x }, extra) }, byId);
+};
+check("an assessment with an item failed is kept, apart from reviews", assessed(() => {}).length === 0);
+check("...one that skips an item, passes them all or sits beside a review is refused", has(assessed(x => { delete x.results["natural-words"]; }), "whole checklist") &&
+  has(assessed(x => { x.results["grammar-fits-point"] = "pass"; }), "belongs in reviewed") && has(assessed(() => {}, one.v1106), "keep one"));
 
 // Levels: a sentence is its hardest word's level. The 27 set right on
 // 2026-12-18 read so, and every level settled by hand is still one the word

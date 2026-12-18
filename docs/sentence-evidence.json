@@ -69,6 +69,21 @@
       "fingerprint": "7d975768494532eb"
     }
   },
+  "v1160": {
+    "assessed": {
+      "date": "2026-12-18",
+      "fingerprint": "9440c38ea63c6aa0",
+      "results": {
+        "grammar-fits-point": "fail",
+        "natural-words": "pass",
+        "consistent-politeness": "pass",
+        "faithful-english": "pass",
+        "level-right": "pass",
+        "readings-right": "pass"
+      },
+      "notes": "Linked to casual, but the row teaches the explanatory 'no?' ending, the casual form of 'n desu ka'. Best point: ndesu, whose pattern names only 'n desu' and would need the casual ending added."
+    }
+  },
   "v1165": {
     "attested": {
       "source": "tatoeba",
@@ -137,6 +152,21 @@
       "export": "2026-12-12",
       "checked": "2026-12-18",
       "fingerprint": "3a34711121fba57e"
+    }
+  },
+  "v1225": {
+    "assessed": {
+      "date": "2026-12-18",
+      "fingerprint": "9e35049d69c8afb1",
+      "results": {
+        "grammar-fits-point": "fail",
+        "natural-words": "pass",
+        "consistent-politeness": "pass",
+        "faithful-english": "pass",
+        "level-right": "pass",
+        "readings-right": "pass"
+      },
+      "notes": "Linked to reason-but, which teaches 'kara' and 'ga'; the row uses noun + 'de'. Best point: cause, going by the row's own note, though its pattern has no noun + 'de'. Open: after 'kinou wa', 'ame de' also reads as plain joining ('it was rainy, and'), which is how the English puts it; that would be adj-join, whose name covers only adjectives."
     }
   },
   "v1228": {
@@ -209,6 +239,21 @@
       "fingerprint": "c6501e76550c6538"
     }
   },
+  "v1268": {
+    "assessed": {
+      "date": "2026-12-18",
+      "fingerprint": "86e284877d9d3bd5",
+      "results": {
+        "grammar-fits-point": "fail",
+        "natural-words": "pass",
+        "consistent-politeness": "pass",
+        "faithful-english": "pass",
+        "level-right": "pass",
+        "readings-right": "pass"
+      },
+      "notes": "Linked to casual, but the question ends in the explanatory 'no?'. Best point: ndesu, as for v1160. Open: the row's own note teaches 'ni' (from a teacher), which no point names; give-get is the nearest, so the row's focus has to be settled first."
+    }
+  },
   "v1273": {
     "attested": {
       "source": "tatoeba",
@@ -235,6 +280,21 @@
       "export": "2026-12-12",
       "checked": "2026-12-18",
       "fingerprint": "e7f084ec6ce12ac5"
+    }
+  },
+  "v1298": {
+    "assessed": {
+      "date": "2026-12-18",
+      "fingerprint": "d3d08103b3ae65d3",
+      "results": {
+        "grammar-fits-point": "fail",
+        "natural-words": "pass",
+        "consistent-politeness": "pass",
+        "faithful-english": "unsure",
+        "level-right": "pass",
+        "readings-right": "pass"
+      },
+      "notes": "Linked to casual, but the question ends in the explanatory 'no?'. Best point: ndesu, as for v1160. Open: the row's own note teaches the plain negative 'konai', which does suit casual. Also open: with no context the Japanese can ask about Yamakawa-san (the English here) or speak to them ('Yamakawa-san, aren't you coming today?')."
     }
   }
 }

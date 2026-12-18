@@ -36,13 +36,22 @@ was shown, nothing more.
                 "approved": true, "licence": "CC BY 2.0 FR", "match": "exact",
                 "export": "2026-12-12", "checked": "2026-12-18", "fingerprint": "…" },
   "reviewed": { "date": "…", "fingerprint": "…", "checklist": ["…"], "notes": "…" }
+},
+"v1160": {
+  "assessed": { "date": "…", "fingerprint": "…",
+                "results": { "grammar-fits-point": "fail", "natural-words": "pass", "…": "…" },
+                "notes": "…" }
 }
 ```
 
-- **Fingerprints** tie evidence to the sentence as it was. A review covers
-  everything shown and taught: Japanese with readings and particles, romaji,
-  English and its note, grammar point, level, tiles. An attestation covers
-  only the Japanese text the source was matched on.
+- **Assessed** is a sentence read against the whole checklist that didn't pass
+  it: each item is `pass`, `fail` or `unsure`, and the notes say what's
+  unresolved. It isn't a status and never counts as Reviewed here; once it's
+  settled, a review replaces it.
+- **Fingerprints** tie evidence to the sentence as it was. A review or an
+  assessment covers everything shown and taught: Japanese with readings and
+  particles, romaji, English and its note, grammar point, level, tiles. An
+  attestation covers only the Japanese text the source was matched on.
 - **Editing a sentence makes its evidence stale.** Stale evidence stops
   counting and is listed by the report until it's done again.
 - **Only provenance is kept.** A source's sentence text is never stored; the
@@ -102,13 +111,14 @@ These need a person, so the report lists them and nothing fails:
   Once a person settles one, its reason goes in `LEVEL_SETTLED`
   (`scripts/sentence-checks.js`) and the report lists it apart; the test fails
   if a settled one stops disagreeing, so a stale note can't linger.
+- **Assessed, with something unresolved:** what failed or is unsure, and why.
 - **Not reviewed yet:** every sentence without current review evidence.
 - **No recording of its own:** a gap for Sound cards, never a content fault.
 
 ## Review checklist
 
 Reviewed here is recorded only when every item passes; a sentence that fails
-one is noted for fixing instead.
+one, or leaves one unsure, is recorded as assessed instead.
 
 | Item                    | Question                                                                    |
 | ----------------------- | --------------------------------------------------------------------------- |
@@ -116,7 +126,7 @@ one is noted for fixing instead.
 | `natural-words`         | Do the words go together as Japanese puts them (particle + verb, set phrases)? |
 | `consistent-politeness` | Is it all polite or all casual, matching its note?                          |
 | `faithful-english`      | Does the English say what the Japanese says, no more and no less?          |
-| `level-right`           | Is every word and the grammar at the sentence's level or easier?           |
+| `level-right`           | Is the level its hardest word's? Its grammar doesn't count.                 |
 | `readings-right`        | Is every kanji read as it's meant here (家 いえ or うち)?                  |
 
 ## Source attestation
@@ -153,7 +163,8 @@ owner's username and the licence.
    `private-notes/tatoeba/`) for its level question and any source candidate.
 3. For an eligible exact candidate, look it up in Tatoeba's API, then record
    the attestation by hand.
-4. Review it against the checklist and record the review by hand.
+4. Review it against the checklist and record the review, or what's
+   unresolved, by hand.
 
 ## Commands
 

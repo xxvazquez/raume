@@ -67,6 +67,10 @@ R.shared.speech.audioReady().then(() => {
   const questions = rows.map(r => [r.id, C.levelQuestion(r, R)]).filter(x => x[1]);
   list("Level to review", questions.filter(x => !C.LEVEL_SETTLED[x[0]]).map(x => x[0] + " " + C.plainOf(byId[x[0]]) + " -- " + x[1]));
   list("Level settled by hand", questions.filter(x => C.LEVEL_SETTLED[x[0]]).map(x => x[0] + " " + C.plainOf(byId[x[0]]) + " -- " + C.LEVEL_SETTLED[x[0]]));
+  list("Assessed, with something unresolved", rows.filter(r => holds(r.id, "assessed")).map(r => {
+    const x = evidence[r.id].assessed;
+    return r.id + " " + C.plainOf(r) + " -- " + C.CHECKLIST.filter(c => x.results[c] !== "pass").map(c => c + " " + x.results[c]).join(", ") + ". " + x.notes;
+  }));
   list("Not reviewed here yet", rows.filter(r => !holds(r.id, "reviewed")).map(r => r.id));
   list("No recording of its own (not a content fault)", rows.filter(r => R.shared.speech.hasClip(R.vocab && R.vocab.jpSpokenOf ? R.vocab.jpSpokenOf(r.jp) : C.readingOf(r)) !== true && R.shared.speech.hasClip(C.plainOf(r)) !== true).map(r => r.id));
   if (process.argv.includes("--tatoeba")) {
