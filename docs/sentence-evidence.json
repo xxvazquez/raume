@@ -98,6 +98,21 @@
       "fingerprint": "3b3debc25f324c8b"
     }
   },
+  "v1180": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "01ad6d1119544796",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Linked to ndesu, an editorial call as for v1160: the casual 'no?' asks how, behind a trip already made. The Japanese names neither 'you' nor 'here'; both follow from 'kita' said to someone who has arrived, and the next sentence answers it ('I came by bike')."
+    }
+  },
   "v1183": {
     "attested": {
       "source": "tatoeba",
@@ -285,16 +300,16 @@
   "v1298": {
     "assessed": {
       "date": "2026-12-18",
-      "fingerprint": "d3d08103b3ae65d3",
+      "fingerprint": "1b3e050689587081",
       "results": {
-        "grammar-fits-point": "fail",
+        "grammar-fits-point": "pass",
         "natural-words": "pass",
         "consistent-politeness": "pass",
         "faithful-english": "unsure",
         "level-right": "pass",
         "readings-right": "pass"
       },
-      "notes": "Linked to casual, but the question ends in the explanatory 'no?'. Best point: ndesu, as for v1160. Open: the row's own note teaches the plain negative 'konai', which does suit casual. Also open: with no context the Japanese can ask about Yamakawa-san (the English here) or speak to them ('Yamakawa-san, aren't you coming today?')."
+      "notes": "Linked to ndesu, an editorial call as for v1160. Open: whether Yamakawa-san is spoken to ('Yamakawa-san, aren't you coming today?') or about (the English here). Both are natural. The sentence has no scene of its own; the next one ('Sorry, I'll be a bit late') would suit a reply from Yamakawa-san, but nothing says the two belong together."
     }
   }
 }

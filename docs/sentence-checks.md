@@ -39,7 +39,7 @@ was shown, nothing more.
 },
 "v1298": {
   "assessed": { "date": "…", "fingerprint": "…",
-                "results": { "grammar-fits-point": "fail", "natural-words": "pass", "…": "…" },
+                "results": { "grammar-fits-point": "pass", "faithful-english": "unsure", "…": "…" },
                 "notes": "…" }
 }
 ```
