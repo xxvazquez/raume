@@ -4055,6 +4055,11 @@ async function main() {
       && /だいがく=university,に=[^,]*,はいります=/.test(found("らいねんのしがつからだいがくにはいります")) && !/(^|,)(からだ|いがく)=/.test(found("らいねんのしがつからだいがくにはいります")));
     check("every い-adjective in every form, かわいい as a plain one, いい its own way", window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).filter(r => r.adj === "i").every(r => window.RaumeStudy.flashcards.vocabIndex.adjFormsOf(r).length === 5)
       && found("かわいかった") === "かわいかった=cute" && /^かっこよくない=/.test(found("かっこよくない")) && /^寒くて=cold/.test(found("寒くて、")) && /^さむくなかった=cold/.test(found("さむくなかった")));
+    check("なければなりません and なくて are the verb's own, read and named, and the みる of 〜てみる is never noted as seeing", (() => {
+      const read = t => J.resegment([], t).segs.map(s => s.kanji ? s.kanji + "(" + s.reading + ")" : s.text || s.p).join("");
+      return read("早く起きなければなりません。") === "早(はや)く起(お)きなければなりません。" && read("来なくて、") === "来(こ)なくて、" && /薬/.test(read("薬を飲まなければならない。")) && /飲\(の\)まなければならない/.test(read("薬を飲まなければならない。"))
+        && /^わからなくて=to understand/.test(found("わからなくて、")) && !/to see/.test(found("和食を作ってみました。")) && !/to see/.test(found("くつをはいてみてもいいですか。")) && /to see/.test(found("えいがをみました。"));
+    })());
     const both = J.resegment([], "はしをかいました。").parts.filter(p => plain(p.jp) === "はし");
     check("kana that fits two words shows both, each with its kanji; an unknown name gets no note", both.map(p => p.note).sort().join() === "橋(はし),箸(はし)" && found("やまかわさんです") === "" && found("とうきょうです") === "");
     check("readings where a sentence turns on them: 何ですか is なん, 何を なに, 三年 is never さん + とし, 買いたい and 寒くて are read", (() => {

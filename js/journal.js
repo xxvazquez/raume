@@ -696,6 +696,8 @@ window.RaumeStudy.journal = (function () {
   // the ます-stem.
   var STEM_ENDINGS = [["たい", "want to: ～たい"], ["たかった", "wanted to: ～たかった"], ["たくない", "don't want to: ～たくない"],
     ["ましょう", "let's: ～ましょう"]];
+  // ...and after the plain negative, its い dropped.
+  var NAI_ENDINGS = [["くて", "て-form of the negative: ～なくて"], ["ければなりません", "must: ～なければなりません"], ["ければならない", "must: ～なければならない"]];
   function buildWordMap() {
     var map = {};
     verbStems = [];
@@ -709,7 +711,12 @@ window.RaumeStudy.journal = (function () {
           var base = { t: "verb", id: r.id, base: r.forms[0].jp, en: r.english, cls: CLASS_NAME[r.verbClass] || "" };
           addForm(map, r.forms[0].jp, Object.assign({ note: "dictionary form" }, base));
           addForm(map, r.forms[1].jp, Object.assign({ note: "polite: ～ます" }, base));
-          (forms || []).forEach(function (f) { addForm(map, f.jp, Object.assign({ note: f.label }, base)); });
+          (forms || []).forEach(function (f) {
+            addForm(map, f.jp, Object.assign({ note: f.label }, base));
+            if (f.label !== "plain negative" || plainOf(f.jp) === "ない") return;
+            var no = tidy(f.jp), tail = no[no.length - 1].text.slice(0, -1);
+            NAI_ENDINGS.forEach(function (e) { addForm(map, no.slice(0, -1).concat([T(tail + e[0])]), Object.assign({ note: e[1] }, base)); });
+          });
           var masu = r.forms[1].jp, end = masu[masu.length - 1];
           if (!end || !/ます$/.test(end.text || "")) return;
           var stem = tidy(masu.slice(0, -1).concat([T(end.text.slice(0, -2))])), word = plainOf(stem);
@@ -765,7 +772,8 @@ window.RaumeStudy.journal = (function () {
   var COPULA = ["じゃありませんでした", "じゃなかったです", "じゃありません", "じゃないです", "じゃなかった", "じゃない", "でしょう", "でした", "です", "だった", "だ"];
   var TAILS = { さん: 1, たち: 1, ちゃん: 1, くん: 1, ごろ: 1, けど: 1, って: 1 };
   var NAMED = /^(?:さん|たち|ちゃん|くん|ごろ)$/;       // ...the ones a noun ends on
-  var TE_TAILS = ["ました", "ます", "ない", "る", "た"];   // 待って + る
+  // 待って + る; 作って + みました is trying it, never seeing.
+  var TE_TAILS = ["ました", "ます", "ない", "る", "た", "みました", "みます", "みません", "みましょう", "みる", "みて", "みた"];
   // A number and its counter typed in kana, にまい or さんぜんはっぴゃくえん.
   var NUMBER = /^((?:いち|いっ|に|さん|よん|よ|ご|ろく|ろっ|なな|しち|はち|はっ|きゅう|じゅう|じゅっ|ひゃく|ひゃっ|びゃく|ぴゃく|せん|ぜん|まん|なん)+)(?:まい|だい|さつ|[ほぼぽ]ん|[ひびぴ]き|[ばぱ]い|[かが]い|ばん|さい|えん|[ふぷ]ん|じかん|ねん(?:かん|せい)?|にん|かげつ|しゅうかん|びょう)/;
   // ...and in kanji or digits, 三階 or 3本, read by shared.js's counters.
