@@ -344,7 +344,8 @@ to seven cards, named for what I see and what I answer:
   English under it, the whole reading typed. It deals only while every kanji
   in it is marked known.
 - **Listening** cards play the word and show nothing written until I answer;
-  only words with their own recording get one.
+  only words with their own recording get one. A session fetches its
+  recordings as it starts, so they still play if the signal goes.
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.

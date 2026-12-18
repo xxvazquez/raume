@@ -10,7 +10,7 @@
 //   -> with per-file content hashes stamped (scripts/stamp-asset-versions.js),
 //      a redeploy downloads only the files that changed.
 //
-// No network and no dependencies. Direct file:// use does not involve a
+// No network; jsdom only for the page side of a session's recordings. Direct file:// use does not involve a
 // service worker at all and is verified separately (manually, in a browser).
 const fs = require("fs");
 const path = require("path");
@@ -318,8 +318,97 @@ async function main() {
   check("a missing clip passes its 404 through and is never cached", !!missing && missing.status === 404
     && !(await (await audioStorage.open("raume-audio-v1")).match(resolveUrl("audio/nope-not-a-clip.mp3"))));
 
+  await sessionRecordings(V2);
+
   console.log(failures === 0 ? "\nService-worker test passed." : "\n" + failures + " service-worker check(s) failed.");
   process.exit(failures === 0 ? 0 : 1);
+}
+
+// A session's recordings (shared.js speech.prefetch): the page fetches the
+// clips its sound cards need into the worker's audio cache as it starts,
+// and the worker then plays them with no network. The page runs in jsdom
+// with this file's fake network and the worker's own CacheStorage.
+async function sessionRecordings(V2) {
+  console.log("A session's recordings: fetched at its start, then played offline");
+  const { JSDOM } = require("jsdom");
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "audio/manifest.json"), "utf8"));
+  const clipHash = (t) => { let h = 0x811c9dc5; for (const c of "v1|" + t) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+  const words = ["みず", "ねこ", "いぬ", "たべる", "のむ", "ごはん", "おちゃ", "さかな", "やさい", "にく"]
+    .filter((t) => manifest.indexOf(clipHash(t)) !== -1 && fs.existsSync(path.join(ROOT, "audio", clipHash(t) + ".mp3")));
+  const storage = new FakeCacheStorage();
+  const sw = loadServiceWorker(V2, storage);
+  const dead = new Set(), lost = new Set();
+  let pageClipFetches = [];
+  const dom = new JSDOM("<!DOCTYPE html><html><head></head><body></body></html>", { url: SCOPE + "index.html", runScripts: "outside-only", pretendToBeVisual: true });
+  const win = dom.window;
+  win.RaumeStudy = { config: { url: "", anonKey: "" } };
+  win.caches = storage;
+  win.fetch = async (u, opts) => {
+    const url = new URL(u, SCOPE).href;
+    if (/manifest\.json$/.test(url)) return { ok: true, status: 200, json: async () => manifest };
+    const name = url.split("/").pop().replace(".mp3", "");
+    pageClipFetches.push(name);
+    // A stalled request: only its abort ends it, as a real fetch's does.
+    if (lost.has(name)) return new Promise((res, rej) => opts.signal.addEventListener("abort", () => rej(new Error("aborted"))));
+    if (dead.has(name)) throw new Error("network error");
+    return fakeFetch(url);
+  };
+  win.eval(fs.readFileSync(path.join(ROOT, "js/shared.js"), "utf8"));
+  const speech = win.RaumeStudy.shared.speech;
+  const audio = await storage.open("raume-audio-v1");
+  const inCache = async (t) => !!(await audio.match(resolveUrl("audio/" + clipHash(t) + ".mp3")));
+
+  check("enough recorded words to test with", words.length >= 5);
+  const [a, b, c, d, e] = words;
+  online = true;
+  let r = await speech.prefetch([a, b, a, "ぞぞぞぞ", ""]);
+  check("only this session's clips are fetched, each once; a word with no recording is skipped",
+    r.wanted === 2 && r.fetched === 2 && r.failed === 0 && pageClipFetches.length === 2
+    && pageClipFetches.indexOf(clipHash(a)) !== -1 && pageClipFetches.indexOf(clipHash(c)) === -1);
+  check("...and both are now in the worker's audio cache", (await inCache(a)) && (await inCache(b)) && !(await inCache(c)));
+
+  pageClipFetches = [];
+  r = await speech.prefetch([a, b, c]);
+  check("a clip already cached is reused, never downloaded again", r.cached === 2 && r.fetched === 1 && pageClipFetches.length === 1 && pageClipFetches[0] === clipHash(c));
+
+  pageClipFetches = [];
+  dead.add(clipHash(d));
+  r = await speech.prefetch([d, e, "ぞぞぞぞ"]);
+  check("a failed download is let go: the rest still arrive, nothing broken is cached", r.failed === 1 && r.fetched === 1 && !(await inCache(d)) && (await inCache(e)));
+  dead.clear();
+  r = await speech.prefetch([d]);
+  check("...and the next session tries it again", r.fetched === 1 && (await inCache(d)));
+
+  // A request that never answers is given up after its time-out (shortened
+  // here), and the session's other clips still come in.
+  const realTimeout = win.setTimeout;
+  win.setTimeout = (fn, ms) => realTimeout(fn, ms === 20000 ? 5 : ms);
+  const more = words.slice(5);
+  if (more.length) {
+    lost.add(clipHash(more[0]));
+    r = await speech.prefetch(more);
+    check("a stalled download times out without holding up the others", r.failed === 1 && r.fetched === more.length - 1);
+    lost.clear();
+  }
+  win.setTimeout = realTimeout;
+
+  pageClipFetches = [];
+  Object.defineProperty(win.navigator, "onLine", { configurable: true, get: () => false });
+  const unfetched = more[0] || "ぞぞぞぞ";
+  r = await speech.prefetch([a, unfetched]);
+  check("offline, cached clips count as ready and nothing is requested", pageClipFetches.length === 0 && r.cached === 1);
+  delete win.navigator.onLine;
+
+  online = false;
+  audioFetches.length = 0;
+  const offline = await sw.handleFetch({ url: resolveUrl("audio/" + clipHash(b) + ".mp3"), method: "GET", mode: "no-cors", headers: new Headers({ Range: "bytes=0-" }) });
+  const bytes = fs.readFileSync(path.join(ROOT, "audio", clipHash(b) + ".mp3"));
+  check("offline, the worker plays a prefetched clip from its cache, by byte range, without the network",
+    !!offline && offline.status === 206 && audioFetches.length === 0 && Buffer.from(await offline.arrayBuffer()).equals(bytes));
+  online = true;
+  const swSource = fs.readFileSync(path.join(ROOT, "js/shared.js"), "utf8");
+  check("the page and the worker name the same audio cache", /var AUDIO_CACHE = "raume-audio-v1"/.test(swSource) && /const AUDIO_CACHE = 'raume-audio-v1'/.test(SW_SOURCE));
+  win.close();
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

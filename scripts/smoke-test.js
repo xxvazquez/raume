@@ -6073,7 +6073,14 @@ async function main() {
       document.getElementById("fcAnswerForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
       return before;
     };
+    // A session's sound cards fetch their recordings as it starts; the card
+    // never waits for them (a download that never ends here).
+    const realPrefetch = speech.prefetch, asked = [];
+    speech.prefetch = texts => { asked.push(texts); return new Promise(() => {}); };
     let b = await review(word, idx[word].englishDisplay.split(",")[0]);
+    speech.prefetch = realPrefetch;
+    check("starting a session fetches its sound card's recording once, and the card shows without waiting for it",
+      asked.length === 1 && asked[0].length === 1 && asked[0][0] === (idx[word].jpSpoken || idx[word].jpReading) && b.bare);
     const jpShown = () => document.querySelector(".fc-review-dynamic .fc-answer-jp");
     check("Sound -> English: before Check the card holds only the speaker and the field -- no Japanese, kana, romaji, English, table name or tile", b.bare && b.placeholder === "English");
     check("...checked right, the reveal shows the word with its furigana and its English, the speaker still there",
@@ -6992,7 +6999,13 @@ async function main() {
         const word = pairs.find(it => it.spoken === said[said.length - 1] && tiles().some(t => t.dataset.kana === it.kana));
         return { word, at: tiles().findIndex(t => t.dataset.kana === word.kana), shownText };
       };
+      const realPrefetch = speech.prefetch, fetchedAtStart = [];
+      speech.prefetch = texts => { fetchedAtStart.push(texts); return new Promise(() => {}); };
       const one = await open(0.9);
+      speech.prefetch = realPrefetch;
+      check("starting pairs fetches each pair card's two recordings, without waiting for them",
+        fetchedAtStart.length === 1 && fetchedAtStart[0].length >= 2 && fetchedAtStart[0].indexOf(one.word.spoken) !== -1
+        && fetchedAtStart[0].indexOf(one.word.twin.spoken) !== -1 && tiles().length === 2);
       check("a pair card plays its word and shows it and its twin as tiles, the form hidden, nothing of the answer written",
         !!one.word && tiles().length === 2 && tiles().some(t => t.dataset.kana === one.word.twin.kana) && document.getElementById("fcKanaForm").hidden
         && !/[ぁ-んァ-ン]/.test(one.shownText) && !tiles().some(t => t.querySelector(".fc-ls-choice-en")));

@@ -1247,6 +1247,15 @@ Web Speech.
   script (`index.html`'s `raume-recordings` meta holds its URL), so the page
   never reads an older deploy's list and leaves a new clip's word to the
   device's voice.
+- **A session's recordings** (`speech.prefetch`): starting a review, Quiz or
+  Kana session fetches the clips its sound cards play (Sound to English /
+  romaji, Kana pairs' two words), so they play offline once fetched. Only
+  that session's clips, only those `raume-audio-v1` lacks (checked first,
+  then remembered for the page), three at a time in session order, each
+  given 20 s. The page writes them to the worker's audio cache itself, as
+  no worker answers on a first visit. Nothing waits on it: a failed, stalled
+  or offline request is let go, that card falls back as before, and the next
+  session tries again. `scripts/sw-test.js` covers it end to end.
 - **Playback speed**: both paths play at 0.8x (`js/shared.js`) — VOICEVOX's
   and the Web Speech API's default (1x) both read faster than is easy to
   follow for a learner sounding out an unfamiliar word.

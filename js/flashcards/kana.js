@@ -237,6 +237,11 @@ window.RaumeStudy.flashcards.kana = (function () {
       return;
     }
     var queue = buildQueue(new Date());
+    // A pair card's two recordings, fetched now so it still plays offline
+    // (speech.prefetch; nothing waits on it).
+    var clips = [];
+    queue.forEach(function (u) { if (u.item && u.item.pair) clips.push(u.item.spoken, u.item.twin.spoken); });
+    if (clips.length) speech.prefetch(clips);
     session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: Date.now(), times: [] };
     rerender();
   }

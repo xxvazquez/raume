@@ -387,9 +387,65 @@ window.RaumeStudy.shared = (function () {
     function preload(text) {
       if (!text || !audioManifest) return;
       var h = clipOf(readNumbers(text));
-      if (!h || preloaded.has(h)) return;
+      if (!h || preloaded.has(h) || kept.has(h)) return;
       preloaded.add(h);
       try { fetch("audio/" + h + ".mp3").catch(function () { preloaded.delete(h); }); } catch (e) { preloaded.delete(h); }
+    }
+    // A session's recordings, fetched as it starts (prefetch), so its sound
+    // cards still play when the signal goes. Kept in the service worker's
+    // own audio cache (sw.js AUDIO_CACHE), which it plays them from, written
+    // here as well: on a first visit no worker answers yet. Only what the
+    // session asks for, and only what the cache lacks; a few at a time, so a
+    // weak signal still gets the first card's word first. A request that
+    // fails or stalls is let go -- that card falls back as it always did --
+    // and tried again by the next session.
+    var AUDIO_CACHE = "raume-audio-v1";
+    var PREFETCH_AT_ONCE = 3, PREFETCH_TIMEOUT_MS = 20000;
+    var kept = new Set(); // clips known to be in the cache
+    function clipUrl(h) { return new URL("audio/" + h + ".mp3", document.baseURI).href; }
+    function prefetch(texts) {
+      var result = { wanted: 0, cached: 0, fetched: 0, failed: 0 };
+      return loadAudioManifest().then(function () {
+        var want = [];
+        (texts || []).forEach(function (t) {
+          var h = t && clipOf(readNumbers(t));
+          if (h && want.indexOf(h) === -1) want.push(h);
+        });
+        result.wanted = want.length;
+        var store = window.caches;
+        if (!want.length || !store || typeof fetch !== "function") return result;
+        return store.open(AUDIO_CACHE).then(function (cache) {
+          return Promise.all(want.map(function (h) {
+            if (kept.has(h)) return null;
+            return cache.match(clipUrl(h)).then(function (hit) { if (hit) kept.add(h); return hit ? null : h; }, function () { return h; });
+          })).then(function (missing) {
+            missing = missing.filter(Boolean);
+            result.cached = want.length - missing.length;
+            var next = 0;
+            function one() {
+              if (next >= missing.length) return Promise.resolve();
+              var h = missing[next++];
+              // Offline: nothing to fetch now, the next session tries again.
+              if (navigator.onLine === false) { result.failed++; return one(); }
+              var ctl = typeof AbortController === "function" ? new AbortController() : null;
+              var timer = setTimeout(function () { if (ctl) ctl.abort(); }, PREFETCH_TIMEOUT_MS);
+              return Promise.resolve().then(function () {
+                return fetch(clipUrl(h), ctl ? { signal: ctl.signal } : undefined);
+              }).then(function (res) {
+                if (!res || !res.ok || res.status !== 200) throw new Error("no clip");
+                return cache.put(clipUrl(h), res);
+              }).then(function () {
+                kept.add(h);
+                result.fetched++;
+              }, function () { result.failed++; })
+                .then(function () { clearTimeout(timer); return one(); });
+            }
+            var lanes = [];
+            for (var i = 0; i < Math.min(PREFETCH_AT_ONCE, missing.length); i++) lanes.push(one());
+            return Promise.all(lanes).then(function () { return result; });
+          });
+        });
+      }).catch(function () { return result; });
     }
     // Whether a word has its own recording: null until the manifest has
     // loaded, then true or false. A listening card is only for a word that
@@ -415,6 +471,7 @@ window.RaumeStudy.shared = (function () {
       counters: Object.keys(COUNTER_KANA),
       speak: speak,
       preload: preload,
+      prefetch: prefetch,
       dropPending: dropPending
     };
   })();

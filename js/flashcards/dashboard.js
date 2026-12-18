@@ -1733,8 +1733,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // before-and-after to compare in its wrap-up.
   function newSession(queue, quiz) {
     var now = new Date();
+    keepSoundCardClips(queue, quiz);
     return { queue: queue, index: 0, checked: false, preview: null, correct: null, quiz: quiz || null,
       reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: now.getTime(), before: quiz ? null : sessionSnapshot(now) };
+  }
+  // The recordings this session's sound cards play, fetched in the
+  // background as it starts (speech.prefetch), so they still play offline.
+  // Nothing waits on it.
+  function keepSoundCardClips(queue, quiz) {
+    var idx = getVocabIndex(), texts = [];
+    queue.forEach(function (id) {
+      var card = quiz ? quiz.cards[id] : getCache().cards[id];
+      var entry = card && store.isListenDirection(card.direction) && idx[card.vocabId];
+      if (entry) texts.push(entry.jpSpoken || entry.jpReading);
+    });
+    if (texts.length) speech.prefetch(texts);
   }
   function startSession() {
     session = newSession(buildQueue(new Date()));
