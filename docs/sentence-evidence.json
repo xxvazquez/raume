@@ -311,5 +311,245 @@
       ],
       "notes": "Linked to ndesu, an editorial call as for v1160. The English is an editorial choice between two valid readings: spoken to Yamakawa-san (chosen, as a name and a comma most readily call someone) or about them ('Isn't Yamakawa-san coming today?', the earlier English, which wasn't an error)."
     }
+  },
+  "v2729": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "bd5c8c056255865d",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Na-adjective + 'ni naru', the change itself. A compliment, so 'your' follows from the closing 'ne'."
+    }
+  },
+  "v2730": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "d5a5d60b1cded99b",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "I-adjective + 'ku naru'. 'Yori' compares with last week, so the English says 'than', not 'since'."
+    }
+  },
+  "v2731": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "3c307545d5c8a896",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Noun + 'ni naru'. Twenty years old is read hatachi; my own brother is otouto, not otoutosan."
+    }
+  },
+  "v2732": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "ad236760a5de29d8",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Noun + 'no toki'. 'Sunde imashita' is the past state English gives as 'lived'; 'I' is understood."
+    }
+  },
+  "v2733": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "447436b8edfbc870",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Dictionary form + 'toki': the window is closed before sleeping, so 'neta toki' would be wrong."
+    }
+  },
+  "v2734": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "c72314f6b038f78e",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Past form + 'toki': the photos are taken once back home. 'Kuni' is my own country, as in v1209."
+    }
+  },
+  "v2735": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "09bd3a7c15a4a868",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "The plain past + 'koto ga aru' question. N4 by the word 'koto', as v1229."
+    }
+  },
+  "v2736": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "63af4d1e284e4989",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "The negative, 'never'. N4 by 'koto'; natto is on no list and doesn't count."
+    }
+  },
+  "v2737": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "8d9f826747c0563a",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Experience with how often. N4 by 'ichido' and 'koto'. Climbing takes 'ni', as in v1192."
+    }
+  },
+  "v2738": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "b5c5ffbf8574fea4",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "The full polite form. 'Hayaku' is early (the kanji for early, not fast)."
+    }
+  },
+  "v2739": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "0fdeeaf23d175708",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Medicine is drunk in Japanese, taken in English. 'I' is understood."
+    }
+  },
+  "v2740": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "13bc3c5f9338cb17",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "'Te miru' inside asking permission, what is said in a shop. Shoes take 'haku'. The English idiom 'try on' carries the trying."
+    }
+  },
+  "v2741": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "d71eef1943d8e51f",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Made it to see how it goes, so 'tried making', not 'tried to make' (which could mean failing)."
+    }
+  },
+  "v2742": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "2c6ddccbcde08883",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "A feeling caused by hearing something. N4 by 'bikkuri suru'."
+    }
+  },
+  "v2743": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "5c0eb3c49509e06f",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "The negative cause, with a feeling after it as the form needs. 'Komaru' said as 'in trouble', as raume's row has it."
+    }
+  },
+  "v2744": {
+    "reviewed": {
+      "date": "2026-12-18",
+      "fingerprint": "b05da768d6bf510b",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Noun + 'de' for an event and its result, nothing else it could join. 'The trains' reads the unnumbered noun as the service."
+    }
   }
 }

@@ -624,7 +624,7 @@ read again from the tables.
   Kana that fits several words (はし) notes each, with its kanji. A
   number and its counter are read by `speech.countKana` (shared.js);
   `readHere`, `falls` and `span` settle 中, 方, 降 and 一日 by the sentence;
-  `NAMES` are read without a note. The smoke test reads all 211 table
+  `NAMES` are read without a note. The smoke test reads all 227 table
   sentences in kana (no wrong word) and, with the question bank, in kanji
   (every reading). `grammarOf` names the
   sentence's joins and forms and its slips (an い-adjective + でした; 今日,
@@ -1405,7 +1405,7 @@ A sentence row (Everyday Sentences) adds what the Sentences game plays
 kept, so any flashcards on its 11 sentences keep their history):
 `pattern` (its grammar, behind the ⓘ), `tiles` (the sentence cut into the
 pieces Build deals — joined, exactly its Japanese; no kanji run is ever cut)
-and, for 71 of them, `mainVerb` (`{ tile, id, span? }` — the piece holding the
+and, for 77 of them, `mainVerb` (`{ tile, id, span? }` — the piece holding the
 sentence's main verb, `span` pieces long, and the verb-pair row it is a form
 of; Verb form blanks it). `mainVerb` is marked by hand, only where the
 English alone settles the form: never a mid-sentence て-form, a

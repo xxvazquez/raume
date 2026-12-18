@@ -66,7 +66,7 @@ Vocabulary holds:
 - **Word Types**: Verbs, Polite Verbs, Adjectives (い / な), Adverbs & Linking
   Words.
 - **Small Words**: Particles, Question Words, This / That / Over There.
-- **Everyday Sentences**, in People & Daily Life: 211 sentences (183 N5, 28
+- **Everyday Sentences**, in People & Daily Life: 227 sentences (195 N5, 32
   N4), polite and casual (in grey), each naming the grammar it shows. A line
   breaks only between phrases, as on a teacher's board.
 

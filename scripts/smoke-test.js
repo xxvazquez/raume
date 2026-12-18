@@ -414,7 +414,7 @@ async function main() {
   const sections = document.querySelectorAll(".table-section");
   check("renders 68 table sections", sections.length === 68);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2546 vocabulary rows", totalRows === 2546);
+  check("renders 2562 vocabulary rows", totalRows === 2562);
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない, いらっしゃらない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -4082,9 +4082,9 @@ async function main() {
     })());
     // Each table sentence typed in kana, against its own words: a word noted
     // where the sentence has another. FITS are the right word all the same:
-    // spelt another way there (欲しい, 登る, 物) or part of a longer piece
+    // spelt another way there (欲しい, 登る, 時, 物) or part of a longer piece
     // (三時半, してる, おいくつ).
-    const FITS = ["ほしい", "のぼります", "もの", "ひきました", "さんじ", "はん", "して", "いくつ"];
+    const FITS = ["ほしい", "のぼります", "のぼった", "わからなくて", "とき", "もの", "ひきました", "さんじ", "はん", "して", "いくつ"];
     const score = (() => {
       const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows), byId = Object.fromEntries(rows.map(r => [r.id, r]));
       const kanji = t => [...t].filter(c => /[㐀-鿿々]/.test(c)).join(""), out = { sentences: 0, shown: 0, wrong: 0 };
@@ -4105,7 +4105,7 @@ async function main() {
       });
       return out;
     })();
-    check(`all ${score.sentences} table sentences typed in kana: ${score.shown} words noted, ${score.wrong} wrong (it was 108)`, score.sentences >= 211 && score.wrong === 0 && score.shown >= 645);
+    check(`all ${score.sentences} table sentences typed in kana: ${score.shown} words noted, ${score.wrong} wrong (it was 108)`, score.sentences >= 227 && score.wrong === 0 && score.shown >= 645);
     const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();
     const slips = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "slip").map(p => plain(p.jp) + ">" + p.fix).join();
     check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行きました (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"
