@@ -1372,7 +1372,7 @@ main.app:focus { outline: none; }
 @media screen {
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded {
     padding: 0 0 0 var(--row-pad); border-radius: var(--radius-list); background: var(--paper);
-    font-size: var(--fs-row); font-weight: 400; color: var(--ink);
+    font-size: var(--fs-row); line-height: var(--lh-row); font-weight: 400; color: var(--ink);
   }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-fold { margin: 0; min-height: var(--row-h); padding: 0 var(--row-pad) 0 0; }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count { font-size: var(--fs-small); }
