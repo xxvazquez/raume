@@ -45,7 +45,7 @@ function makeAccount() {
         if (st.range) out = out.slice(st.range[0], st.range[1] + 1);
         return { data: out.map(clean), error: null };
       }
-      if (acc.onWrite) { const f = acc.onWrite; acc.onWrite = null; f(); }
+      if (acc.onWrite) { const f = acc.onWrite; acc.onWrite = null; await f(); }
       let data = [];
       if (st.op === "update") {
         const found = rows.filter(hit);
@@ -306,6 +306,17 @@ const byId = (list, id) => list.find(x => x.id === id);
     undo().click(); await wait(30);
     back();
     check("an Undo held open past its time says so, and the review goes to the account", /Couldn’t undo/.test(doc.querySelector(".undo-toast").textContent) && sent(late.clientReviewId) && k.queue() === 0);
+    // The rating before is still on its way to the account when this one is undone.
+    rateNow("good");
+    const d1 = last(), d2card = cur(), d2before = row(d2card);
+    acc.onWrite = () => new Promise(res => setTimeout(() => { undo().click(); res(); }, 0));
+    rateNow("good");
+    const d2 = last();
+    await wait(60); await k.ops.syncNow(); await wait(30);
+    check("Undo while the rating before is still sending: that one lands, this one never leaves and its card is as it was",
+      d2.clientReviewId !== d1.clientReviewId && sent(d1.clientReviewId) && !sent(d2.clientReviewId) && k.queue() === 0
+      && row(acc.db.flashcards.find(r => r.id === d1.cardId)) === row(k.cache().cards[d1.cardId]) && row(k.cache().cards[d2card.id]) === d2before
+      && cur() === k.cache().cards[d2card.id]);
     D.setSession(null);
   }
   w2.close(); dev.windows.pop();
