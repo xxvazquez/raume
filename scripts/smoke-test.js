@@ -6185,32 +6185,64 @@ async function main() {
     fcStore.saveCache();
   }
 
-  console.log("Flashcards: new cards come class lessons first, then N5, then N4, then the rest");
+  console.log("Flashcards: new cards come from the lessons I'm studying, then N5, then N4, then the rest");
   {
-    const fcStore = window.RaumeStudy.flashcards.store, fcSched = window.RaumeStudy.flashcards.scheduling;
-    const c = fcStore.getCache(), saved = { settings: c.settings, day: c.day, cards: c.cards };
-    const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex(), taken = {};
+    const F = window.RaumeStudy.flashcards, fcStore = F.store, fcSched = F.scheduling;
+    const c = fcStore.getCache(), saved = { settings: c.settings, day: c.day, cards: c.cards, scope: fcStore.dashTables() };
+    const idx = F.vocabIndex.getVocabIndex(), taken = {};
     const pick = (test) => { const v = Object.keys(idx).find(id => !taken[idx[id].wordKey] && test(idx[id])); taken[idx[v].wordKey] = true; return v; };
-    const l2 = pick(e => e.jlpt === 5), l1 = pick(e => !e.jlpt), n5 = pick(e => e.jlpt === 5), n5b = pick(e => e.jlpt === 5), n4 = pick(e => e.jlpt === 4), rest = pick(e => !e.jlpt);
-    const rowOf = (v) => { for (const t of window.RaumeStudy.data.vocabularyTables) { const r = (t.rows || []).find(x => x.id === v); if (r) return r; } return null; };
-    const tagged = [[rowOf(l2), [2, 3]], [rowOf(l1), [1]]], before = tagged.map(([r]) => r.lessons);
+    // Three class words in one table: lesson 1 (no level), lessons 2 and 3 (N5), lesson 3 (N4).
+    const tbl = window.RaumeStudy.data.vocabularyTables.find(t => !t.tableClass && ["5", "4", ""].every(lv =>
+      (t.rows || []).some(r => idx[r.id] && String(idx[r.id].jlpt || "") === lv)));
+    const inT = (e) => String(e.tableId) === String(tbl.id);
+    const l1 = pick(e => inT(e) && !e.jlpt), l2 = pick(e => inT(e) && e.jlpt === 5), l3 = pick(e => inT(e) && e.jlpt === 4);
+    const n5 = pick(e => !inT(e) && e.jlpt === 5), n5b = pick(e => !inT(e) && e.jlpt === 5), n4 = pick(e => !inT(e) && e.jlpt === 4), rest = pick(e => !inT(e) && !e.jlpt);
+    const rowOf = (v) => tbl.rows.find(x => x.id === v);
+    const tagged = [[rowOf(l1), [1]], [rowOf(l2), [2, 3]], [rowOf(l3), [3]]], before = tagged.map(([r]) => r.lessons);
     tagged.forEach(([r, ls]) => { r.lessons = ls; });
     c.settings = Object.assign({}, saved.settings, { queue_new_cards_per_day: 4, enabled_directions: { "jp-en": true } });
     c.day = null; c.cards = {};
-    [l2, l1, n5, n5b, n4, rest].forEach((v) => {
-      c.cards["o-" + v] = { id: "o-" + v, vocabId: v, direction: "jp-en", active: true, state: 0, due: new Date().toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+    [l1, l2, l3, n5, n5b, n4, rest].forEach((v) => {
+      c.cards["o-" + v] = { id: "o-" + v, vocabId: v, direction: "jp-en", active: true, state: 0, due: new Date(0).toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
     });
     fcStore.saveCache();
-    const now = new Date(), all = Object.keys(c.cards).map(id => c.cards[id]);
-    const order = fcSched.newInOrder(all, now).map(x => x.vocabId);
-    check("new cards' order: lesson 1, lesson 2 (ahead of N5), the two N5 words, N4, then the rest",
-      order[0] === l1 && order[1] === l2 && [order[2], order[3]].sort().join() === [n5, n5b].sort().join() && order[4] === n4 && order[5] === rest);
-    check("inside a step the mix holds all day, so the Dashboard and Study pick the same words",
-      fcSched.newInOrder(all.slice().reverse(), now).map(x => x.vocabId).join() === order.join());
-    const q = fcSched.buildQueue(now).map(id => c.cards[id].vocabId);
-    check("a session's new cards are the first of that order, up to New cards a day",
-      q.length === 4 && q.slice().sort().join() === order.slice(0, 4).sort().join());
+    const start = fcStore.studyDayStart(new Date()), now = new Date(start.getTime() + 3600000), late = new Date(start.getTime() + 23 * 3600000);
+    const all = Object.keys(c.cards).map(id => c.cards[id]);
+    const order = (at) => fcSched.newInOrder(all, at || now).map(x => x.vocabId);
+    const same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
+    const levels = ["jlpt:5", "jlpt:4", "jlpt:0"];
+
+    fcStore.setDashTables([]);
+    let o = order();
+    check("no lessons picked: a class word is just its level -- N5, then N4, then the rest",
+      same(o.slice(0, 3), [l2, n5, n5b]) && same(o.slice(3, 5), [l3, n4]) && same(o.slice(5), [l1, rest]));
+    fcStore.setDashTables([tbl.id]);
+    check("...picking the whole class table studies all its lessons, in lesson order", (() => { o = order(); return o[0] === l1 && o[1] === l2 && o[2] === l3; })());
+    fcStore.setDashTables(["lesson:" + tbl.id + ":1", "lesson:" + tbl.id + ":2", "lesson:" + tbl.id + ":3"].concat(levels));
+    o = order();
+    check("lessons picked: their words first in lesson order, then N5, then N4, then the rest",
+      o[0] === l1 && o[1] === l2 && o[2] === l3 && same(o.slice(3, 5), [n5, n5b]) && o[5] === n4 && o[6] === rest);
+    fcStore.setDashTables(["lesson:" + tbl.id + ":3"].concat(levels));
+    o = order();
+    check("...only the picked lessons count: lesson 1 left out falls back to the rest, a word in two lessons ranks by the picked one",
+      same(o.slice(0, 2), [l2, l3]) && same(o.slice(2, 4), [n5, n5b]) && o[4] === n4 && same(o.slice(5), [l1, rest]));
+    fcStore.setDashTables(["lesson:" + tbl.id + ":1", "lesson:" + tbl.id + ":2", "lesson:" + tbl.id + ":3"].concat(levels));
+    check("inside a step the mix holds all study day, whatever order the cards come in",
+      order(late).join() === order(now).join() && fcSched.newInOrder(all.slice().reverse(), now).map(x => x.vocabId).join() === order(now).join());
+    const fresh = (at) => Object.values(F.dashboard.todayPractice(at).due);
+    const queue = (at) => fcSched.buildQueue(at).map(id => c.cards[id].vocabId);
+    check("the Dashboard's words and Study's new cards are the same, first in that order, morning and night",
+      [now, late].every(at => same(fresh(at), order(at).slice(0, 4)) && same(queue(at), order(at).slice(0, 4))));
+    // Two new cards already met today (elsewhere): the allowance left takes the next two; a due review keeps its place.
+    const due = pick(e => !inT(e) && e.jlpt === 5), met = ["x-met1", "x-met2"];
+    met.forEach((id) => fcSched.bumpNewToday(now, id));
+    c.cards["o-" + due] = Object.assign({}, c.cards["o-" + n5], { id: "o-" + due, vocabId: due, state: 2, stability: 5, difficulty: 5, reps: 3, last_review: new Date(start.getTime() - 5 * 86400000).toISOString(), due: new Date(start.getTime() - 86400000).toISOString() });
+    fcStore.saveCache();
+    const q2 = queue(now);
+    check("...New cards a day already half used: the next two in that order, the due review beside them",
+      q2.length === 3 && q2.includes(due) && same(q2.filter(v => v !== due), [l1, l2]) && same(fresh(now), [due, l1, l2]));
     tagged.forEach(([r], i) => { if (before[i] === undefined) delete r.lessons; else r.lessons = before[i]; });
+    fcStore.setDashTables(saved.scope);
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
   }

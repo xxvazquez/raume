@@ -807,20 +807,31 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     });
     return Object.keys(first).map(function (wk) { return first[wk]; });
   }
-  // Which new cards come first: my class's words lesson by lesson, then
-  // N5, then N4, then the rest -- what a class teaches first, then what the
-  // next exam asks. A word in a class lesson ranks by its earliest lesson,
-  // in whichever table its card sits (by wordKey). Inside a step the order
-  // is shuffled once a day (a hash of the study day and the card), so it
-  // changes daily but the Dashboard and Study pick the same words.
-  function lessonRanks(index) {
-    var out = {};
+  // Which new cards come first: the class lessons I'm studying, lesson by
+  // lesson, then N5, then N4, then the rest -- what a class teaches first,
+  // then what the next exam asks. A lesson counts only while the Dashboard's
+  // tables pick it (a lesson, or its whole class table); with none picked a
+  // class word is just its level, never ahead for good. A word ranks by its
+  // earliest picked lesson, in whichever table its card sits (by wordKey).
+  // Inside a step the order is shuffled once a study day (a hash of the day
+  // and the card), so it changes daily but the Dashboard and Study pick the
+  // same words.
+  function lessonRanks(index, scope) {
+    var picked = {}, out = {};
+    scope.forEach(function (id) {
+      var ls = scopeLesson(id);
+      if (ls) (picked[ls.table] = picked[ls.table] || {})[Number(ls.n)] = true;
+      else if (scopeLevel(id) == null) picked[id] = true;   // a whole table: all its lessons
+    });
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      var on = picked[String(t.id)];
+      if (!on) return;
       (t.rows || []).forEach(function (r) {
-        var e = r.lessons && r.lessons.length && index[r.id];
+        var e = r.lessons && index[r.id];
         if (!e) return;
-        var n = Math.min.apply(null, r.lessons.map(Number));
-        if (!(out[e.wordKey] <= n)) out[e.wordKey] = n;
+        r.lessons.map(Number).forEach(function (n) {
+          if ((on === true || on[n]) && !(out[e.wordKey] <= n)) out[e.wordKey] = n;
+        });
       });
     });
     return out;
@@ -831,7 +842,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return h >>> 0;
   }
   function newInOrder(cards, now) {
-    var index = vidx.getVocabIndex(), lessons = lessonRanks(index), day = localDateStr(now || new Date());
+    var index = vidx.getVocabIndex(), lessons = lessonRanks(index, studyScope()), day = localDateStr(now || new Date());
     var rank = function (card) {
       var e = index[card.vocabId] || {}, n = lessons[e.wordKey];
       if (n != null) return n;

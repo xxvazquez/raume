@@ -335,8 +335,9 @@ to seven cards, named for what I see and what I answer:
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.
-- New cards come from my class lessons first, in lesson order, then N5, then
-  N4, then the rest, mixed differently each day.
+- New cards come from the class lessons picked on the Dashboard first, in
+  lesson order, then N5, then N4, then the rest, mixed differently each day.
+  With no lesson picked, a class word waits at its own level.
 - A new word starts with Japanese to English, then English to romaji; its other
   cards join one a day after that.
 - A word is mastered when I can recognise and say it: both those cards are

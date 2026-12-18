@@ -2633,6 +2633,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
     awardsEarnedBy: awardsEarnedBy, newAwardsHtml: newAwardsHtml,
-    vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel
+    vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel, todayPractice: todayPractice
   };
 })();

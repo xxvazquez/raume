@@ -344,11 +344,13 @@ flowchart LR
   adaptation.
 - **New cards' order** (`scheduling.newInOrder`, used by `buildQueue` and
   the Dashboard's `todayPractice`, so they pick the same words): a word in a
-  class lesson by its earliest lesson (any table's row with `lessons`, by
+  class lesson the Dashboard's tables pick (`lesson:<table>:<n>`, or the whole
+  class table for all its lessons) by its earliest picked lesson (by
   `wordKey`), then `jlpt` 5, then 4, then the rest; inside a step, a hash of
   the study day and card id, so the mix changes daily but is stable within
   the day. *New cards a day* counts cards: a new word's first card or a
-  studied word's next direction.
+  studied word's next direction. With no lesson picked a class word ranks by
+  its level only. Due and learning cards are untouched by it.
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,
