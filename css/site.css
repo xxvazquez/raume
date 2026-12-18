@@ -1395,13 +1395,13 @@ body[data-active-section="vocabulary"]:not(.is-searching):not(.table-screen) .gr
 .gscreen .tscreen-back { display: inline-flex; }
 .gscreen .section-title-text { display: block; }
 .g-nowrap { white-space: nowrap; }
-.gscreen-pattern { cursor: default; padding-block: 8px; font-size: var(--fs-jp); line-height: 28px; }
+.gscreen .gscreen-pattern { cursor: default; padding-block: 8px; font-size: var(--fs-jp); line-height: 28px; }
 .gscreen .tscreen-sub { display: block; }
 .gscreen .tscreen-study { display: inline-flex; }
 .gscreen-body > .list-head:first-child { margin-top: 4px; }
 .gscreen-sub { margin-top: 1px; color: var(--muted); font-size: var(--fs-row-sub); line-height: var(--lh-row-sub); }
-.gscreen-line, .gscreen-link { min-height: var(--row-h-sub); padding-block: 8px; cursor: default; }
-.gscreen-link { cursor: pointer; }
+.gscreen .gscreen-line, .gscreen .gscreen-link { min-height: var(--row-h-sub); padding-block: 8px; cursor: default; }
+.gscreen .gscreen-link { cursor: pointer; }
 .gscreen-link .set-label { display: flex; flex-direction: column; align-items: flex-start; }
 .gscreen-wrong { color: var(--wrong-strong); }
 .gscreen-right { color: var(--right-strong); }

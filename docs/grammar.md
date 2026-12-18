@@ -36,6 +36,9 @@ teaches a point.
 | Casual speech                 | N5          | N5, lesson 20    |
 
 - 〜たことがある and 〜なければなりません are N5 in both.
+- Casual 〜の？ (どこで買ったの？) sits with 〜んです, as the casual question for
+  〜んですか. That's my own call: the course's lesson 26 highlights cover
+  〜んです, and no source I found puts 〜の？ itself in that lesson.
 - 〜あとで has its own N4 point (lesson 34). The N5 point "Before, after,
   already, yet" keeps the after-a-noun use the N5 sentences and the Journal's
   "after" questions already ask; whether those belong at N4 is still open.

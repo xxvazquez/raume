@@ -70,18 +70,18 @@
     }
   },
   "v1160": {
-    "assessed": {
+    "reviewed": {
       "date": "2026-12-18",
-      "fingerprint": "9440c38ea63c6aa0",
-      "results": {
-        "grammar-fits-point": "fail",
-        "natural-words": "pass",
-        "consistent-politeness": "pass",
-        "faithful-english": "pass",
-        "level-right": "pass",
-        "readings-right": "pass"
-      },
-      "notes": "Linked to casual, but the row teaches the explanatory 'no?' ending, the casual form of 'n desu ka'. Best point: ndesu, whose pattern names only 'n desu' and would need the casual ending added."
+      "fingerprint": "ae0da26333f46951",
+      "checklist": [
+        "grammar-fits-point",
+        "natural-words",
+        "consistent-politeness",
+        "faithful-english",
+        "level-right",
+        "readings-right"
+      ],
+      "notes": "Linked to ndesu: the casual 'no?' asks for details as 'n desu ka' does. That filing is an editorial call; no source was found that puts this exact form in lesson 26."
     }
   },
   "v1165": {

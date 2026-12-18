@@ -104,7 +104,13 @@ window.RaumeStudy.data.grammar = {
     { id: "temo", name: "Even if", pattern: "〜ても", level: 5, group: "joining", lessons: [25] },
 
     // N4, Shokyū II.
-    { id: "ndesu", name: "Explaining", pattern: "〜んです", level: 4, group: "speaking", lessons: [26] },
+    // Lesson 26 is 〜んです's; its casual question 〜の？ is filed here by my own
+    // call, not a source's (docs/grammar.md).
+    { id: "ndesu", name: "Explaining", pattern: "〜んです, 〜{の}？", level: 4, group: "speaking", lessons: [26],
+      meaning: [
+        { term: "〜んです", note: "gives or asks for the reason or the details behind something" },
+        { term: "〜{の}？", note: "the casual question, for 〜んですか: asks a friend for the reason or the details" }
+      ] },
     { id: "itadakemasenka", name: "Asking a favour", pattern: "〜ていただけませんか", level: 4, group: "speaking", lessons: [26] },
     { id: "tara-ii", name: "Asking what to do", pattern: "〜たらいいですか", level: 4, group: "speaking", lessons: [26] },
     { id: "potential", name: "Potential form (can)", level: 4, group: "verbs", lessons: [27] },

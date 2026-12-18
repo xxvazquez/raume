@@ -2005,6 +2005,11 @@ async function main() {
     window.window.location.hash = "#grammar/node";
     window.dispatchEvent(new window.Event("popstate"));
     check("a point with no sentences yet says so, with no Study", window.location.hash === "#grammar/node" && page.querySelector(".gscreen-empty") && !page.querySelector(".tscreen-study"));
+    window.location.hash = "#grammar/ndesu";
+    window.dispatchEvent(new window.Event("popstate"));
+    const cards = [...page.querySelectorAll(".gscreen-card .gscreen-line")].map(l => l.textContent);
+    check("Explaining covers 〜んです and the casual 〜の？, each with what it means, over its sentence", page.querySelector(".gscreen-pattern").textContent === "〜んです, 〜の？"
+      && cards.length === 2 && cards[0].startsWith("〜んです") && /^〜の？.*casual/.test(cards[1]) && page.querySelector('tr[data-vocab-id="v1160"]') && !page.querySelector(".gscreen-empty"));
     page.querySelector(".gscreen-back").click();
     await new Promise(r => setTimeout(r, 50));
     check("‹ goes back to its level", /^#grammar\/n4$/.test(window.location.hash) || page.querySelector(".section-title-text").textContent === "N4 grammar");
