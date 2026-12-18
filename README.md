@@ -471,7 +471,9 @@ schedule apart from words.
 - **Groups** picks what it holds: gojūon, dakuten, handakuten, yōon and sokuon
   for each script, plus katakana's long vowels and foreign sounds.
 - With the day's kana done, **Learn 5 more** adds five new ones, today only.
-- The chart shows each kana in the same progress ring a word has.
+- The chart shows each kana in the same progress ring a word has. A kana is
+  known by the words' rule: remembered three weeks, and right again a day or
+  more after the answer before.
 - Speed sets the rating: on sight is **Easy**, steady **Good**, slow **Hard**.
   Stats shows my reading speed and the kana still slow.
 - A miss shows the kana I read beside the one asked (ろ ro · る ru).

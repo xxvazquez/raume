@@ -375,7 +375,7 @@ window.RaumeStudy.flashcards.store = (function () {
     base = base || {};
     // Both windows up to date with their own cards: the joined ones are too.
     function repsOf(cards) { return Object.keys(cards).reduce(function (n, id) { return n + (cards[id].reps || 0); }, 0); }
-    var fresh = !!(other.settings && c.proven && other.proven && c.proven.reps === repsOf(c.cards) && other.proven.reps === repsOf(other.cards));
+    var fresh = !!(c.proven && other.proven && c.proven.reps === repsOf(c.cards) && other.proven.reps === repsOf(other.cards));
     Object.keys(other.cards).forEach(function (id) {
       if (!c.cards[id]) c.cards[id] = other.cards[id];
       else if (isAhead(other.cards[id], c.cards[id])) Object.assign(c.cards[id], other.cards[id]);
@@ -392,8 +392,7 @@ window.RaumeStudy.flashcards.store = (function () {
       c.settings.enabled_directions = dirs;
       c.pendingSettings = Object.assign({}, other.pendingSettings, c.pendingSettings);
       c.journey = mergeJourney(c.journey, other.journey);
-      c.proven = joinProven(c.proven, other.proven);
-      if (fresh) c.proven.reps = repsOf(c.cards);
+      joinBoth();
       var have = {};
       function logKey(r) { return r.ts + "|" + (r.cardId || r.vocabId || r.date); }
       c.reviewLogs.forEach(function (r) { have[logKey(r)] = true; });
@@ -406,6 +405,11 @@ window.RaumeStudy.flashcards.store = (function () {
     } else { // the Kana trainer
       ["groups", "dirs", "fsrs"].forEach(function (k) { if (!changedHere(c[k], base[k])) c[k] = other[k]; });
       c.times = Object.assign({}, other.times, c.times);
+      joinBoth();
+    }
+    function joinBoth() {
+      c.proven = joinProven(c.proven, other.proven);
+      if (fresh) c.proven.reps = repsOf(c.cards);
     }
   }
   function takeOtherWindow(key, c, validate) {
@@ -619,7 +623,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyKanaCache(userId) {
-    return { v: 1, userId: userId || null, groups: KANA_DEFAULT_GROUPS.slice(), dirs: { k2r: true, r2k: true }, fsrs: defaultKanaFsrs(), cards: {}, day: null, logsOutbox: [], times: {} };
+    return { v: 1, userId: userId || null, groups: KANA_DEFAULT_GROUPS.slice(), dirs: { k2r: true, r2k: true }, fsrs: defaultKanaFsrs(), cards: {}, day: null, logsOutbox: [], times: {}, proven: cleanProven(null) };
   }
   function validateKanaCache(raw) {
     if (!raw || typeof raw !== "object" || !raw.cards || typeof raw.cards !== "object") return null;
@@ -632,6 +636,9 @@ window.RaumeStudy.flashcards.store = (function () {
       day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0, extra: raw.day.extra | 0 } : null,
       logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : [],
       times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {},
+      // The kana with a proven recall, keyed "kana id|direction" -- as the
+      // word cards' (cleanProven).
+      proven: cleanProven(raw.proven),
       // Signed in: the times this device kept before review rows carried
       // them (data-ops.js fetchKanaFromServer), set aside once.
       legacyTimes: raw.legacyTimes && typeof raw.legacyTimes === "object" && !Array.isArray(raw.legacyTimes) ? raw.legacyTimes : null

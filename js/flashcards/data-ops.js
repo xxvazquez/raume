@@ -1692,6 +1692,44 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     return { done: false };
   }
   var kanaSyncing = false, kanaSyncStartedAt = 0;
+  // Kana's proven recalls (scheduling provenFromLogs), as the word cards'
+  // (refitFirstStabilities): read again from the whole kana_review_logs
+  // history, plus the outbox, whenever a kana was reviewed somewhere else.
+  // A guest keeps no kana history, so there only reviews made from now on
+  // prove anything. Resolves true when the kana's states may have moved.
+  var kanaProofTried = 0;
+  async function refreshKanaProven() {
+    var kc = store.getKanaCache(), p = kc.proven;
+    if (p && p.at && p.reps === repsSum(kc)) return false;
+    if (isGuestMode()) return false;   // no history to read: only its own reviews prove
+    var user = currentUser(), client = getClient();
+    if (!configured() || !user || Date.now() - kanaProofTried < 300000) return false;
+    kanaProofTried = Date.now();
+    var readAt = Date.now();
+    var res = await fetchAllRows(function () { return client.from("kana_review_logs").select("card_id, rating, state, reviewed_at, client_review_id").eq("user_id", user.id); });
+    if (res.error || store.getKanaCache() !== kc) return false;
+    var keyOf = {}, synced = {}, logs = [];
+    Object.keys(kc.cards).forEach(function (k) { if (kc.cards[k].id) keyOf[kc.cards[k].id] = k; });
+    res.data.forEach(function (r) {
+      if (r.client_review_id) synced[r.client_review_id] = true;
+      if (keyOf[r.card_id]) logs.push({ card: keyOf[r.card_id], rating: r.rating, state: r.state, ts: Date.parse(r.reviewed_at) });
+    });
+    (kc.logsOutbox || []).forEach(function (e) {
+      if (!synced[e.clientReviewId]) logs.push({ card: e.kanaId + "|" + e.direction, rating: e.logFields.rating, state: e.logFields.state, ts: Date.parse(e.logFields.review) });
+    });
+    var found = sched.provenFromLogs(logs), ids = {}, during = {};
+    Object.keys(found).forEach(function (k) { if (found[k]) ids[k] = true; });
+    p = kc.proven;
+    Object.keys(p.live).forEach(function (k) {
+      if (p.live[k] < readAt) return;
+      during[k] = p.live[k];
+      if (p.ids[k]) ids[k] = true; else delete ids[k];
+    });
+    kc.proven = { at: readAt, reps: repsSum(kc), ids: ids, live: during };
+    kanaProofTried = 0;
+    store.saveKanaCache();
+    return true;
+  }
   async function syncKanaOutbox() {
     if ((kanaSyncing && Date.now() - kanaSyncStartedAt < SYNC_STUCK_MS) || isGuestMode() || !configured() || !currentUser()) return;
     kanaSyncing = true;
@@ -1746,7 +1784,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     recordStudyActivity: recordStudyActivity, joinStreaks: joinStreaks, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
     fetchAllRows: fetchAllRows,
     syncChanged: notifySyncStateChange, mergePrefColumns: mergePrefColumns, onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
-    fetchKanaFromServer: fetchKanaFromServer, saveKanaPrefsRemote: saveKanaPrefsRemote,
+    fetchKanaFromServer: fetchKanaFromServer, refreshKanaProven: refreshKanaProven, saveKanaPrefsRemote: saveKanaPrefsRemote,
     getKanaFsrs: getKanaFsrs, saveKanaFsrs: saveKanaFsrs,
     syncKanaOutbox: syncKanaOutbox, kanaPendingCount: kanaPendingCount, syncSettings: syncSettings,
     SYNCED_PREFS: SYNCED_PREFS,

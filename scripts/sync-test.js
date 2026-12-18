@@ -293,6 +293,30 @@ const byId = (list, id) => list.find(x => x.id === id);
     wB.close();
   }
 
+  console.log("Kana proven recalls from the account's history");
+  {
+    // The account's kana history, as other devices left it: a first Easy,
+    // then right again two days later.
+    const kc = () => k.store.getKanaCache(), t0 = Date.now(), at = d => new Date(t0 + d * DAY).toISOString();
+    acc.db.kana_cards = acc.db.kana_cards || []; acc.db.kana_review_logs = acc.db.kana_review_logs || [];
+    acc.db.kana_cards.push({ id: "kc-shi", user_id: "u", kana_id: "hira-gojuon:し", direction: "k2r", active: true, state: 2, due: at(60),
+      stability: 74, difficulty: 2, scheduled_days: 60, reps: 1, lapses: 0, learning_steps: 0, last_review: at(-12) });
+    const log = (rating, state, d) => acc.db.kana_review_logs.push({ id: "kl-" + (++acc.n), user_id: "u", card_id: "kc-shi", rating, state, reviewed_at: at(d) });
+    // The kana's card as fetchKanaFromServer leaves it (this fake account has
+    // no .not() for the reading-times read it also makes).
+    const pull = async () => { const r = byId(acc.db.kana_cards, "kc-shi"); kc().cards["hira-gojuon:し|k2r"] = Object.assign({}, r); k.store.saveKanaCache(); await k.ops.refreshKanaProven(); };
+    log(4, 0, -12);
+    await pull();
+    const easyOnly = !kc().proven.ids["hira-gojuon:し|k2r"];
+    log(3, 2, -10); Object.assign(byId(acc.db.kana_cards, "kc-shi"), { reps: 2, last_review: at(-10) });
+    await pull();
+    const proved = kc().proven.ids["hira-gojuon:し|k2r"] === true;
+    log(1, 2, -1); Object.assign(byId(acc.db.kana_cards, "kc-shi"), { reps: 3, lapses: 1, state: 3, last_review: at(-1) });
+    await pull();
+    const lost = !kc().proven.ids["hira-gojuon:し|k2r"];
+    check("a kana's first Easy proves nothing; right again two days later does; another device's Again after it ends it", easyOnly && proved && lost);
+  }
+
   console.log("Notes");
   const N = w.RaumeStudy.notes, H = N.__testHooks, at0 = "2026-12-17T09:00:00.000Z";
   w.document.querySelector("#notesPage");

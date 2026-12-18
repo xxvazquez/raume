@@ -355,7 +355,8 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       kanaSyncInFlight = true;
       lastKanaSyncAttempt = Date.now();
       withTimeout(fetchKanaFromServer(), "kana initial sync")
-        .then(function () { kanaSyncedFor = uid; syncKanaOutbox(); render(); })
+        .then(function () { kanaSyncedFor = uid; syncKanaOutbox(); render(); return dataOps.refreshKanaProven(); })
+        .then(function (moved) { if (moved) render(); })
         .catch(function (e) { console.error("Flashcards: could not load kana progress from Supabase", e); })
         .finally(function () { kanaSyncInFlight = false; });
     }
@@ -366,6 +367,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       // Fit to my reviews once a day, and the proven recalls whenever a card
       // was reviewed elsewhere: in the background.
       dataOps.refitFirstStabilities().then(function (moved) { if (moved) { invalidateInsights(); refreshRowMarks(); render(); } }).catch(function (e) { console.warn("Flashcards: couldn't refit the first stabilities", e); });
+      // The kana's too, once their cards are here (signed in: after their
+      // own sync, above).
+      if (isGuestMode() || kanaSyncedFor === uid) dataOps.refreshKanaProven().then(function (moved) { if (moved) render(); }).catch(function (e) { console.warn("Flashcards: couldn't read the kana history", e); });
       // Words and tables paused before Pause was retired: back in review once.
       if (!store.getCache().pauseRetired) dataOps.rejoinPaused().then(function (n) { if (n) { invalidateInsights(); render(); } });
     }

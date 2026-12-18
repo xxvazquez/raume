@@ -359,6 +359,11 @@ flowchart LR
   `dashboard.js` `rate` updates them live (`scheduling.noteRecall`, twins
   too); `store.joinProven` joins two windows, the later review of a card
   winning. `scripts/sync-test.js` covers two devices reviewing one card.
+  Kana use the same rule: the kana cache's own `proven` (keyed `kana id|
+  direction`), `kana.js` `rate` calling `noteRecall`, `data-ops`
+  `refreshKanaProven` reading `kana_review_logs` after the kana sync, and
+  `vocab.cardState(card, proven)` known only with a proof. A guest keeps no
+  kana history, so there only reviews from then on prove.
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customise › Import still adds those rows, then says

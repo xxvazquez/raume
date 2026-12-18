@@ -868,11 +868,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Learning (any card reviewed) or New, in that order.
   const TRICKY_LAPSES = 2, TRICKY_DIFFICULTY = 8, TRICKY_MIN_REPS = 3;
   // One card's state by the same rules, for cards that aren't words (the
-  // Kana tab's bar): known once mature, tricky by lapses or difficulty,
-  // learning once reviewed, otherwise new.
-  vocab.cardState = function (c) {
+  // Kana tab's bar): known once held -- three weeks' stability and a proven
+  // recall (`proven`, scheduling noteRecall), as a word's skill -- tricky by
+  // lapses or difficulty, learning once reviewed, otherwise new.
+  vocab.cardState = function (c, proven) {
     if (!c || !((c.reps || 0) > 0 || c.state)) return 'new';
-    if (c.state === 2 && c.stability >= MATURE_DAYS) return 'known';
+    if (c.state === 2 && c.stability >= MATURE_DAYS && proven) return 'known';
     if ((c.lapses || 0) >= TRICKY_LAPSES || ((c.reps || 0) >= TRICKY_MIN_REPS && c.difficulty >= TRICKY_DIFFICULTY)) return 'tricky';
     return 'learning';
   };

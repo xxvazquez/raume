@@ -296,6 +296,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     var res = applyRating(getScheduler(fsrs()), base, now, ratingName);
     var card = res.card;
     if (prev && prev.id) card.id = prev.id; // keep the server row id across reviews
+    // A proven recall, or an Again that ends one -- the word cards' rule
+    // (scheduling noteRecall), keyed by the kana and direction.
+    sched.noteRecall(s, key, prev ? sched.fsrsRowFields(prev) : null, RATING_NAMES.indexOf(ratingName) + 1, now);
     s.cards[key] = card;
     if (!prev) bumpNew(s, now);
     // A right answer's time joins the kana's last three (the Dashboard's
@@ -731,13 +734,14 @@ window.RaumeStudy.flashcards.kana = (function () {
   // counts (the Dashboard's Hiragana / Katakana awards) -- and how each
   // stands, by the reference tables' own known / tricky / learning rules
   // (kana -> romaji decides known when it exists, as a word's meaning card
-  // does).
+  // does, and needs a proven recall as a word's skill does).
   function itemState(it, cards) {
     var state = window.RaumeStudy.vocab && window.RaumeStudy.vocab.cardState;
     var read = cards[cardKey(it, "k2r")], write = cards[cardKey(it, "r2k")];
     if (!read && !write) return "new";
     if (!state) return "learning";
-    var s = state(read || write);
+    var proven = (load().proven || {}).ids || {};
+    var s = state(read || write, !!proven[cardKey(it, read ? "k2r" : "r2k")]);
     if (s !== "known" && [read, write].some(function (c) { return c && state(c) === "tricky"; })) s = "tricky";
     return s === "new" ? "learning" : s;
   }

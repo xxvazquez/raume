@@ -6598,6 +6598,26 @@ async function main() {
   })());
   const shiItem = kd.itemsFor(["hira-gojuon"]).find(it => it.kana === "し");
   check("a kana item carries its romaji derived from the reading layer", !!shiItem && shiItem.romaji === "shi");
+  check("a kana is known once held, as a word's skill: three weeks' stability and a proven recall -- never a first Easy, a same-day repeat or one an Again has followed", (() => {
+    const F = window.RaumeStudy.flashcards, kst = F.store, sched = F.scheduling, kc = kst.getKanaCache();
+    const was = { cards: kc.cards, proven: kc.proven }, key = shiItem.id + "|k2r", D = 86400000, t = Date.now() - 60 * D;
+    const known = () => F.kana.scriptProgress("hiragana").known;
+    try {
+      kc.cards = {}; kc.proven = { at: 0, reps: -1, ids: {}, live: {} };
+      const fresh = { state: 0, stability: 0, last_review: null };
+      sched.noteRecall(kc, key, fresh, 4, new Date(t));                   // a first Easy
+      kc.cards[key] = { state: 2, stability: 74, reps: 1, lapses: 0, difficulty: 2, last_review: new Date(t).toISOString() };
+      const easy = !kc.proven.ids[key] && known() === 0;
+      sched.noteRecall(kc, key, kc.cards[key], 3, new Date(t + 23 * 3600000));   // right again, under a day later
+      const soon = !kc.proven.ids[key];
+      sched.noteRecall(kc, key, kc.cards[key], 3, new Date(t + 2 * D));    // right again, two days later
+      const proved = kc.proven.ids[key] === true && known() === 1;
+      kc.cards[key].last_review = new Date(t + 2 * D).toISOString();
+      sched.noteRecall(kc, key, kc.cards[key], 1, new Date(t + 3 * D));    // then Again
+      const lost = !kc.proven.ids[key] && known() === 0;
+      return easy && soon && proved && lost;
+    } finally { kc.cards = was.cards; kc.proven = was.proven; kst.saveKanaCache(); }
+  })());
   check("checking accepts the Hepburn spelling and a common alternate, rejects a wrong one",
     kh.checkKana(shiItem, "shi") && kh.checkKana(shiItem, " SI ") && !kh.checkKana(shiItem, "chi"));
   // Vowel length matters in a reading trainer: unlike the vocab cards, "ii"
