@@ -222,7 +222,9 @@ const byId = (list, id) => list.find(x => x.id === id);
   check("the queued review is kept on the device by leaving out cards the account can give back",
     onDisk(dev).logsOutbox.length === 1 && onDisk(dev).cards[k.card("v0011").id].reps === 1 && !onDisk(dev).cards[k.card("v0012").id] && !!k.card("v0012") && !toast());
   dev.room = 10;
-  const lost = k.review("v0011", "Good", new Date(now - DAY / 2));
+  // Still yesterday's study day whatever the hour: a review today would hold
+  // v0011's next card for tomorrow and leave Undo's session a word short.
+  const lost = k.review("v0011", "Good", new Date((now - DAY + +k.store.studyDayStart(new Date(now))) / 2));
   check("with no room at all it says so, and keeps the review in memory", !!toast() && /Not saved on this device/.test(toast().textContent) && k.queue() === 2 && onDisk(dev).logsOutbox.length === 1);
   dev.room = Infinity;
   k.store.saveCache();
