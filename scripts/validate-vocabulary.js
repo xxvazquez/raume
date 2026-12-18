@@ -369,25 +369,56 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   console.log("Main verb validation passed: " + marked + " sentences mark their verb.");
 }
 
-// Every sentence carries one grammar point from the known list (the
-// Sentences table's Filter and its Study), and every point has a sentence.
+// The grammar curriculum (data/grammar.js): every sentence carries one
+// known point, and a point may still wait for its sentences (its screen
+// says so). A level follows the textbook lessons that teach the point
+// (1-25 N5, 26-50 N4); every Journal question pattern belongs to exactly
+// one point; a name is plain English, and every kanji in a pattern carries
+// its reading and has strokes.
 {
-  const points = (sandbox.window.RaumeStudy.data.grammarPoints || []).map(g => g.id);
-  if (new Set(points).size !== points.length) { console.error("Grammar validation failed: a point is listed twice."); process.exit(1); }
+  vm.runInNewContext(fs.readFileSync("data/grammar.js", "utf8"), sandbox);
+  const fail = msg => { console.error("Grammar validation failed: " + msg); process.exit(1); };
+  const grammar = sandbox.window.RaumeStudy.data.grammar || { groups: [], points: [] };
+  const list = grammar.points, points = list.map(g => g.id);
+  if (sandbox.window.RaumeStudy.data.grammarPoints !== list) fail("grammarPoints isn't the curriculum's list.");
+  if (new Set(points).size !== points.length) fail("a point is listed twice.");
+  const groups = new Set(grammar.groups.map(g => g.id));
+  const strokes = { window: { RaumeStudy: { data: {} } } };
+  vm.runInNewContext(fs.readFileSync("data/kanji-strokes.js", "utf8"), strokes);
+  const strokeMap = strokes.window.RaumeStudy.data.kanjiStrokes || {};
+  list.forEach(g => {
+    if (!/^[a-z][a-z-]*$/.test(g.id) || /^n[0-5]$/.test(g.id)) fail(g.id + " isn't a usable id.");
+    if (g.level !== 5 && g.level !== 4) fail(g.id + " has no level.");
+    if (!groups.has(g.group)) fail(g.id + " has no known group.");
+    (g.lessons || []).forEach(n => {
+      if (!(n >= 1 && n <= 50) || (n <= 25 ? 5 : 4) !== g.level) fail(g.id + "'s level doesn't follow its lessons.");
+    });
+    if (!g.name || /[\u3040-\u30ff\u3400-\u9fff{}]/.test(g.name)) fail(g.id + "'s name isn't plain English.");
+    const pattern = g.pattern || "";
+    const bare = pattern.replace(/[\u3400-\u9fff々]+\([\u3040-\u30ff]+\)/g, "");
+    if (/[\u3400-\u9fff々]/.test(bare)) fail(g.id + "'s pattern has a kanji without its reading.");
+    (pattern.match(/[\u3400-\u9fff]/g) || []).forEach(k => { if (!strokeMap[k]) fail(g.id + "'s " + k + " has no strokes."); });
+  });
   const used = new Set();
   let n = 0;
   tableList.forEach(t => t.rows.forEach(row => {
     if (t.tableClass !== "vocab-sentences") {
-      if (row.grammar) { console.error("Grammar validation failed: " + row.id + " is not a sentence."); process.exit(1); }
+      if (row.grammar) fail(row.id + " is not a sentence.");
       return;
     }
-    if (!points.includes(row.grammar)) { console.error("Grammar validation failed: " + row.id + " has no known grammar point."); process.exit(1); }
+    if (!points.includes(row.grammar)) fail(row.id + " has no known grammar point.");
     used.add(row.grammar);
     n++;
   }));
-  const idle = points.filter(p => !used.has(p));
-  if (idle.length) { console.error("Grammar validation failed: no sentence for " + idle.join(", ") + "."); process.exit(1); }
-  console.log("Grammar validation passed: " + n + " sentences under " + points.length + " points.");
+  const journal = fs.readFileSync("js/journal.js", "utf8");
+  const bank = journal.slice(journal.indexOf("var BANK = {"), journal.indexOf("var QUESTIONS = ["));
+  const keys = [...bank.matchAll(/^    ([A-Za-z]+): \[/gm)].map(m => m[1]);
+  const mapped = [].concat(...list.map(g => g.journal || []));
+  if (!keys.length) fail("the Journal's question patterns weren't found.");
+  keys.forEach(k => { if (mapped.filter(m => m === k).length !== 1) fail("the Journal's " + k + " questions belong to " + mapped.filter(m => m === k).length + " points."); });
+  mapped.forEach(k => { if (!keys.includes(k)) fail("no Journal pattern " + k + "."); });
+  const levels = [5, 4].map(l => list.filter(g => g.level === l).length);
+  console.log("Grammar validation passed: " + n + " sentences under " + used.size + " of " + points.length + " points (N5 " + levels[0] + ", N4 " + levels[1] + "), " + keys.length + " Journal patterns mapped.");
 }
 
 // A row's infoNote is Japanese with English after it, so every kanji in it

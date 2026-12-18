@@ -3068,39 +3068,5 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2208","jlpt":4,"type":"kanji","jp":[{"kanji":"映","reading":"うつる"}],"romaji":"utsuru / ei","english":"reflect, show (on a screen)","on":["エイ"],"kun":["うつ.る"],"example":{"jp":[{"kanji":"映","reading":"えい"},{"kanji":"画","reading":"が"}],"english":"film"},"strokes":9,"radical":{"r":"日","name":"ひへん","en":"sun"}},
     ]
   }
-],
-  // Each sentence's one grammar point (a Sentences row's `grammar`), in the
-  // order a beginner class meets them: the Sentences table's Filter lists
-  // them, and Study on a picked point reviews just its sentences. A label's
-  // {は} is a particle, drawn as one.
-  grammarPoints: [
-    {"id":"desu","label":"X {は} Y です"},
-    {"id":"question","label":"Questions"},
-    {"id":"masu","label":"Polite 〜ます, 〜ません"},
-    {"id":"mashita","label":"Polite past 〜ました"},
-    {"id":"i-adj","label":"い-adjectives"},
-    {"id":"na-adj","label":"な-adjectives"},
-    {"id":"adj-past","label":"Adjectives in the past"},
-    {"id":"adj-join","label":"Joining adjectives 〜くて, 〜で"},
-    {"id":"aru-iru","label":"あります, います"},
-    {"id":"place","label":"Where and how: {に}, {で}"},
-    {"id":"going","label":"Going and coming"},
-    {"id":"time","label":"Times and dates"},
-    {"id":"counters","label":"Numbers and counting"},
-    {"id":"request","label":"Requests 〜てください"},
-    {"id":"te-iru","label":"〜ています"},
-    {"id":"te-join","label":"One after another 〜て"},
-    {"id":"permission","label":"Allowed or not 〜てもいい"},
-    {"id":"want","label":"Wanting 〜たい, ほしい"},
-    {"id":"invite","label":"Inviting 〜ましょう, 〜ませんか"},
-    {"id":"ga-like","label":"Likes and skills with {が}"},
-    {"id":"compare","label":"Comparing"},
-    {"id":"casual","label":"Casual speech"},
-    {"id":"ne-yo","label":"Ending with {ね}, {よ}"},
-    {"id":"reason-but","label":"Because and but"},
-    {"id":"negatives","label":"Not any, not very"},
-    {"id":"sequence","label":"Before, after, already, yet"},
-    {"id":"to","label":"With, and, also: {と}, {も}"},
-    {"id":"phrases","label":"Set phrases"}
-  ]
+]
 };

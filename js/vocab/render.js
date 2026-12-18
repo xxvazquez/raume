@@ -1484,6 +1484,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // building a section never recounts cards. Hidden until there's anything
   // to show (no flashcards and nothing marked known).
   var BACK_ICON = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
+  vocab.BACK_ICON = BACK_ICON; // a table screen's ‹, shared by the grammar screens
   var RING_R = 7.5, RING_C = 2 * Math.PI * RING_R;
   vocab.tableProgress = {};
   function ringArc(cls, from, len) {
@@ -1621,7 +1622,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // a bespoke component.
   vocab.buildVocabSection = function (config) {
     var rows = (config.rows || []).filter(Boolean);
-    var ordered = rows.slice().sort(byEnglish);
+    // A list in its own order (a grammar point's sentences) keeps it.
+    var ordered = config.keepOrder ? rows.slice() : rows.slice().sort(byEnglish);
     return sectionMarkup({
       id: config.id, title: config.title, category: config.category || '', tableClass: config.tableClass,
       rowsHtml: rowsHtmlFor(ordered),

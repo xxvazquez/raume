@@ -1982,6 +1982,13 @@ window.RaumeStudy.journal = (function () {
     // Typed Japanese read the Journal's way: raume's words with their
     // readings (a note written in Notes takes its furigana from here).
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
+    // How many questions each pattern has: a grammar point counts the
+    // patterns that practise it (data/grammar.js `journal`).
+    patternCounts: function () {
+      var n = {};
+      Object.keys(BANK).forEach(function (k) { n[k] = BANK[k].length; });
+      return n;
+    },
     __testHooks: {
       foundIn: function (str) { return segmentText(str, {}).found; },
       J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, sentenceFrom: sentenceFrom, refresh: refresh,

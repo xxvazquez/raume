@@ -429,7 +429,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   });
   function applyCategoryFolds() {
     const folded = new Set(foldedList), headed = new Set();
-    document.querySelectorAll('#vocabulary .cat-heading').forEach(function (h) {
+    document.querySelectorAll('.page-vocab .cat-heading').forEach(function (h) {
       headed.add(h.dataset.category);
       const on = folded.has(h.dataset.category);
       h.classList.toggle('cat-folded', on);
@@ -450,7 +450,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     applyCategoryFolds();
   }
   document.addEventListener('click', function (e) {
-    const b = e.target.closest && e.target.closest('#vocabulary .cat-fold');
+    const b = e.target.closest && e.target.closest('.page-vocab .cat-fold');
     if (!b) return;
     const h = b.closest('.cat-heading');
     setCategoryFolded(h.dataset.category, !h.classList.contains('cat-folded'));
@@ -585,15 +585,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const ids = grammarPoints().map(function (g) { return g.id; });
     return ids.indexOf(a) !== -1 || ids.indexOf(b) !== -1 ? ids.indexOf(a) - ids.indexOf(b) : Number(a) - Number(b);
   }
-  // A grammar point's label, its {は} drawn as a particle.
+  // A grammar point's English name (data/grammar.js).
   function pointLabelHtml(id) {
     const g = grammarPoints().find(function (x) { return x.id === id; });
-    return window.RaumeStudy.shared.escapeHtml(g ? g.label : id).replace(/\{([^}]+)\}/g, '<span class="particle" lang="ja">$1</span>');
+    return window.RaumeStudy.shared.escapeHtml(g ? g.name : id);
   }
   function lessonLabel(list, grammar) {
     if (grammar) {
       const g = list.length === 1 && grammarPoints().find(function (x) { return x.id === list[0]; });
-      return g ? g.label.replace(/[{}]/g, '') : list.length + ' grammar points';
+      return g ? g.name : list.length + ' grammar points';
     }
     return (list.length === 1 ? 'Lesson ' : 'Lessons ') + list.join(', ');
   }
@@ -1562,7 +1562,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function showStandalonePage(which) {
     closeKanjiSheet();
     if (which !== 'vocab') { setNoteBack(null); leaveTableScreen(); }
-    var ids = { vocab: 'vocabPage', flashcards: 'flashcardsPage', notes: 'notesPage', customize: 'customizePage', help: 'helpPage' };
+    var ids = { vocab: 'vocabPage', flashcards: 'flashcardsPage', notes: 'notesPage', customize: 'customizePage', help: 'helpPage', grammar: 'grammarPage' };
     Object.keys(ids).forEach(function (k) {
       var el = document.getElementById(ids[k]);
       if (el) el.hidden = k !== which;
@@ -1598,6 +1598,28 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (window.RaumeStudy.customize && customizePage) window.RaumeStudy.customize.open(customizePage);
     markActiveNav(null);
     if (setHash('customize', opts.fromRoute)) utilityDepth++;
+    window.scrollTo({ top: 0 });
+  };
+
+  // Vocabulary › Grammar (js/vocab/grammar.js): a level's screen
+  // (#grammar/n5) or a point's (#grammar/<id>), pushed from Vocabulary with
+  // its tab still lit. A push from within raume carries where it came from,
+  // so the screen's ‹ is a real Back.
+  vocab.showGrammarPage = function (opts) {
+    opts = opts || {};
+    const g = window.RaumeStudy.grammar;
+    if (!g || !g.render(opts.route)) { showSection('vocabulary', { fromRoute: true }); return; }
+    if (vocab.clearSearchQuery) vocab.clearSearchQuery();
+    leaveTableScreen();
+    setNoteBack(null);
+    document.body.dataset.activeSection = '';
+    document.body.dataset.activePage = 'grammar';
+    showStandalonePage('grammar');
+    markActiveNav('vocabulary');
+    const h = 'grammar/' + opts.route;
+    if (!opts.fromRoute && '#' + h !== location.hash) {
+      try { history.pushState({ grammar: true, from: opts.from || 'vocabulary' }, '', '#' + h); } catch (e) { location.hash = h; }
+    }
     window.scrollTo({ top: 0 });
   };
 
@@ -1823,12 +1845,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const note = h.match(/^notes\/(.+)$/);
     if (note) { vocab.showNotesPage({ noteId: decodeURIComponent(note[1]), fromRoute: true }); return; }
     if (m && document.getElementById('table-' + m[1])) { goToTable(m[1], { fromRoute: true }); return; }
+    const gram = h.match(/^grammar\/(.+)$/);
+    if (gram) { vocab.showGrammarPage({ route: decodeURIComponent(gram[1]), fromRoute: true }); return; }
     // #travel and #grammar: sections since folded into Vocabulary -- they
     // fall through to it.
     if (h === 'kanji') { showSection(h, { fromRoute: true }); return; }
     showSection('vocabulary', { fromRoute: true });
   }
   window.addEventListener('popstate', routeFromHash);
+  vocab.routeFromHash = routeFromHash;
 
   /* iOS navigation on a phone: once the screen's large title has scrolled
      up under the top edge, a small centred copy of it shows in a glass bar
@@ -2493,9 +2518,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // count line that reads like a result.
       count.textContent = !q || !totalRows ? ''
         : totalRows + ' matching row' + (totalRows === 1 ? '' : 's') + ' · ' + totalTables + ' table' + (totalTables === 1 ? '' : 's');
+      // Grammar points it finds lead the results (js/vocab/grammar.js).
+      const grammarHits = window.RaumeStudy.grammar ? window.RaumeStudy.grammar.search(q ? mq : '', lvSet) : 0;
       const empty = document.getElementById('searchEmpty');
       if (empty) {
-        empty.hidden = !q || !!totalRows;
+        empty.hidden = !q || !!totalRows || !!grammarHits;
         if (!empty.hidden) document.getElementById('searchEmptyTitle').textContent = 'No Results for “' + input.value.trim() + '”';
       }
       lastSearchRows = totalRows;
@@ -3788,6 +3815,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
       if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
       q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });
+      // A sentence's grammar point, one tap away -- unless that's the screen it's on.
+      const gr = window.RaumeStudy.grammar, data = row.dataset.vocabId && vocab.rawRow ? vocab.rawRow(row.dataset.vocabId) : null;
+      const point = gr && data && data.grammar ? gr.point(data.grammar) : null;
+      if (point && location.hash !== '#grammar/' + point.id) {
+        html += panelSection('Grammar', '<button type="button" class="wp-grammar" data-grammar="' + escapeHtml(point.id) + '"><span>' + escapeHtml(point.name) + '</span>' +
+          window.RaumeStudy.shared.chevron('right', 'list-chev') + '</button>');
+      }
       const chips = q('.particle-chip');
       if (chips.length) {
         html += panelSection('Particles', '<dl class="wp-particles" lang="ja">' + chips.map(function (c) {
@@ -3867,6 +3901,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (panel && t.closest) {
         const w = t.closest('.wp-word');
         if (w) { const ro = panel.querySelector('.wp-romaji'); if (ro.textContent) ro.hidden = !ro.hidden; return; }
+        if (t.closest('.wp-grammar')) { closeWordPanel(); return; }
         if (t.closest('.word-panel')) return;
       }
       const info = t.closest && t.closest('.row-info-btn');
