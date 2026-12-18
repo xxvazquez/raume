@@ -157,7 +157,9 @@ flowchart LR
   the reader's own rows and tables. Two `localStorage` keys, mirroring the
   flashcards cache split: `raume-custom-vocab-guest-v1` (guest = authoritative)
   and `raume-custom-vocab-cache-v1` (signed-in = read-through cache of the
-  `custom_tables` / `custom_rows` tables). A custom row's permanent id is
+  `custom_tables` / `custom_rows` tables). While the device still stores a login
+  (`loginStored()`), launch draws from that cache without waiting for the
+  account, and the sync redraws only when something differs. A custom row's permanent id is
   `cv-<uuid>` and is what `flashcards.vocab_id` references, exactly like a
   built-in `v0001`; a custom table's id is `ct-<uuid>`. ids are
   client-generated (offline-safe), so both Supabase tables key on `text`, not

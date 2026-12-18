@@ -130,8 +130,9 @@ function indexedDBFor(dev) {
   return { open };
 }
 
-async function openWindow(dev, acc, uid) {
+async function openWindow(dev, acc, uid, atLaunch) {
   let auth = null, self = null;
+  const client = () => ({ from: acc.from, auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } });
   const dom = new JSDOM(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
     url: ORIGIN + "index.html", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: new VirtualConsole(),
     resources: { interceptors: [requestInterceptor(req => {
@@ -142,6 +143,10 @@ async function openWindow(dev, acc, uid) {
     beforeParse(w) {
       self = w;
       w.RaumeStudy = { config: { url: "", anonKey: "" } }; // never the real project
+      if (atLaunch) { // a login already on the device: the account answers only at w.signIn
+        w.RaumeStudy.config = { url: "https://raume.test", anonKey: "x" };
+        Object.defineProperty(w, "supabase", { value: { createClient: client } });
+      }
       Object.defineProperty(w, "localStorage", { configurable: true, value: storageFor(dev, () => self) });
       Object.defineProperty(w, "indexedDB", { configurable: true, value: indexedDBFor(dev) });
       w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
@@ -151,13 +156,15 @@ async function openWindow(dev, acc, uid) {
   await new Promise(r => dom.window.addEventListener("load", r));
   const w = dom.window, R = w.RaumeStudy;
   await wait(300); // the app's own start, on an unset project
-  R.config = { url: "https://raume.test", anonKey: "x" };
-  w.supabase = { createClient: () => ({ from: acc.from, auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } }) };
-  const ops = R.flashcards.dataOps;
-  ops.initAuth();
+  if (!atLaunch) {
+    R.config = { url: "https://raume.test", anonKey: "x" };
+    w.supabase = { createClient: client };
+    R.flashcards.dataOps.initAuth();
+  }
   w.signIn = id => auth("SIGNED_IN", { user: { id }, access_token: "t" });
   w.signOutNow = () => auth("SIGNED_OUT", null);
   dev.windows.push(w);
+  if (atLaunch) return w;
   w.signIn(uid);
   await wait(50);
   return w;
@@ -528,6 +535,41 @@ const byId = (list, id) => list.find(x => x.id === id);
   const noJournal = JSON.parse(guest); delete noJournal.data.journal;
   B.applyBackup(B.parseBackup(JSON.stringify(noJournal)).backup);
   check("...and a guest file from before it leaves the Journal alone", !!w3.localStorage.getItem("raume-journal-v1:guest"));
+
+  // My own tables at launch: the device's copy first, the account's after.
+  {
+    const acc5 = makeAccount(), dev5 = makeDevice(), LOGIN = "sb-raume-auth-token";
+    acc5.db.flashcard_settings = [{ user_id: "u" }];
+    acc5.db.custom_tables = [{ id: "ct-mine", user_id: "u", title: "Furniture", category: "People & Daily Life", sort_index: 1 }];
+    acc5.db.custom_rows = [{ id: "cv-desk", user_id: "u", target_table: "ct-mine", jp: [{ kanji: "机", reading: "つくえ" }], romaji: "tsukue", english: "desk", sort_index: 1, verb: null, lessons: null, jlpt: 5 }];
+    const first = await openWindow(dev5, acc5, "u");
+    await first.RaumeStudy.flashcards.dataOps.fetchAllFromServer();
+    dev5.windows.length = 0;
+    dev5.text.set(LOGIN, "{}");
+    const w5 = await openWindow(dev5, acc5, "u", true), ops5 = w5.RaumeStudy.flashcards.dataOps;
+    const mine = () => w5.document.querySelector('#vocabulary .table-section[data-table="ct-mine"]');
+    const drawn = mine();
+    check("my own table is on the page at launch, before the account answers", !!drawn && !ops5.currentUser());
+    w5.signIn("u");
+    await ops5.fetchAllFromServer();
+    check("...and the sync leaves the page alone when nothing changed", mine() === drawn);
+    acc5.db.custom_tables[0].title = "Furniture at home";
+    await ops5.fetchAllFromServer();
+    check("...but draws a change from another device", mine() !== drawn && /Furniture at home/.test(mine().textContent));
+    w5.close(); dev5.windows.length = 0;
+
+    const w6 = await openWindow(dev5, acc5, "u", true), ops6 = w6.RaumeStudy.flashcards.dataOps;
+    const chair = w6.RaumeStudy.customVocab.addRow("ct-mine", { segments: [{ text: "いす" }], romaji: "isu", english: "chair" });
+    await wait(20);
+    w6.signIn("u");
+    await ops6.fetchAllFromServer();
+    await ops6.syncCvOutbox();
+    check("a word added before the account answers stays and reaches it", w6.RaumeStudy.customVocab.customRows().some(r => r.id === chair.id) && acc5.db.custom_rows.some(r => r.id === chair.id && r.user_id === "u"));
+    dev5.text.delete(LOGIN);
+    w6.signOutNow();
+    check("signing out takes my own tables off the page", !w6.document.querySelector('[data-table="ct-mine"]') && !w6.RaumeStudy.customVocab.customTables().length);
+    w6.close();
+  }
 
   console.log(failures ? "\n" + failures + " failed." : "\nAll sync checks passed.");
   process.exit(failures ? 1 : 0);

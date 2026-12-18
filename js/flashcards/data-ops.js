@@ -1415,7 +1415,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   var cvChain = Promise.resolve(), cvInFlight = null;
   function sendCvOp(op, payload, what) {
     function run() {
-      if (myCvOutbox().length) { queueCvOp(op, payload); return syncCvOutbox(); }
+      // (No account yet, as at launch: it waits in the queue too.)
+      if (!currentUser() || myCvOutbox().length) { queueCvOp(op, payload); return syncCvOutbox(); }
       var entry = { op: op, payload: payload };
       cvInFlight = entry;
       return runCvOp(entry).catch(function (e) {

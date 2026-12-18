@@ -49,7 +49,16 @@ window.RaumeStudy.customVocab = (function () {
   var remote = null;
 
   function isSignedIn() { return !!remote; }
-  function key() { return isSignedIn() ? CACHE_KEY : GUEST_KEY; }
+  // Signed in as far as this device knows: its login is still stored, though
+  // the account hasn't answered yet (launch, or offline with a login to
+  // renew). supabase-js keeps it under this name and removes it on sign-out.
+  // Without this my own tables were missing at launch until the sync landed.
+  function loginStored() {
+    var url = (window.RaumeStudy.config || {}).url, m = /^https?:\/\/([^.\/:]+)/.exec(url || "");
+    try { return !!m && !!window.localStorage.getItem("sb-" + m[1] + "-auth-token"); } catch (e) { return false; }
+  }
+  var fromAccount = loginStored(); // which copy is in use; setRemote settles it
+  function key() { return fromAccount ? CACHE_KEY : GUEST_KEY; }
 
   function blank() { return { tables: [], rows: [] }; }
 
@@ -518,7 +527,9 @@ window.RaumeStudy.customVocab = (function () {
   }
 
   // Push the dataset change through to everything that already rendered.
+  var undrawn = false; // the dataset moved on without a redraw (setRemote)
   function refreshApp() {
+    undrawn = false;
     applyToDataset();
     var fc = window.RaumeStudy.flashcards;
     if (fc && fc.vocabIndex && fc.vocabIndex.resetIndex) fc.vocabIndex.resetIndex();
@@ -791,9 +802,24 @@ window.RaumeStudy.customVocab = (function () {
   // ---- sync ----------------------------------------------------------
 
   function setRemote(ops) {
-    var was = isSignedIn();
+    var was = fromAccount;
     remote = ops || null;
-    if (was !== isSignedIn()) { cache = null; loadedKey = null; applyToDataset(); }
+    fromAccount = !!remote;
+    if (was === fromAccount) return;
+    cache = null; loadedKey = null;
+    // Signed out: the account's tables leave the page now. Signing in draws
+    // once, when the account's copy lands (applyRemote).
+    if (was) refreshApp();
+    else { applyToDataset(); undrawn = true; }
+  }
+  // The same tables and words, whatever order they came in.
+  function sameContent(a, b) {
+    function text(c) {
+      var byId = function (x, y) { return x.id < y.id ? -1 : x.id > y.id ? 1 : 0; };
+      c = sanitize(c);
+      return JSON.stringify([c.tables.sort(byId), c.rows.sort(byId)]);
+    }
+    return text(a) === text(b);
   }
 
   // The account's rows/tables just came back from Supabase. Remote wins, but
@@ -827,10 +853,15 @@ window.RaumeStudy.customVocab = (function () {
     owedRows.forEach(function (r) { if (!haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
     readGuest().rows.forEach(function (r) { if (!haveRow[r.id] && !gone[r.id]) { haveRow[r.id] = true; guestRows.push(r); } });
     var extraTables = mine.tables.filter(function (t) { return owed[t.id] && !haveTable[t.id]; });
-    cache = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };
-    loadedKey = CACHE_KEY;
-    persist();
-    refreshApp();
+    var next = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };
+    // Nothing new, as on most launches: what's on the page stays untouched.
+    if (undrawn || !isSignedIn() || !sameContent(mine, next)) {
+      fromAccount = true;
+      cache = next;
+      loadedKey = CACHE_KEY;
+      persist();
+      refreshApp();
+    }
     // Guest words move into the account here; owed ones are already queued.
     if (remote && guestRows.length) { try { remote.addRows(guestRows); } catch (e) {} }
   }
@@ -848,7 +879,7 @@ window.RaumeStudy.customVocab = (function () {
     createTable: createTable, setTableCategory: setTableCategory,
     deleteRow: deleteRow, deleteRows: deleteRows, restoreRows: restoreRows, deleteTable: deleteTable,
     setRemote: setRemote, applyRemote: applyRemote, onChange: onChange,
-    isSignedIn: isSignedIn,
+    isSignedIn: isSignedIn, loginStored: loginStored,
     customTables: customTables, customRows: customRows,
     sanitize: sanitize, GUEST_KEY: GUEST_KEY
   };

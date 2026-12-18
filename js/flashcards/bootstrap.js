@@ -672,7 +672,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   function wireCustomVocabRemote() {
     var cv = window.RaumeStudy.customVocab;
     if (!cv) return;
-    if (authState.session) {
+    // A login still stored counts before the account answers: a word added
+    // meanwhile queues for it.
+    if (authState.session || cv.loginStored()) {
       // The *Queued variants try once immediately, same as before, but a
       // failure (offline, or anything else) queues the change instead of
       // just leaving a console.warn -- retried on reconnect / "Sync now",
