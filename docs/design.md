@@ -1776,8 +1776,8 @@ a right answer or a pop, `--ease-in-out` for a stroke being drawn. Drawn
 sequences (stroke order, the end card's choreography),
 the spinner and every stagger delay keep their own timing.
 
-**Answer feel** (the games; `answerFeel` in `crosswords.js`, `.fc-fb-*` in
-CSS). Fitness-quiet, never Duolingo: each motion under half a second and only
+**Answer feel** (the games and Kana's pair cards; `shared.answerFeel`,
+`.fc-fb-*` in CSS). Fitness-quiet, never Duolingo: each motion under half a second and only
 in answer to a tap; colour only means right, wrong or the section. A tile
 scales to .97 while pressed. Once answered, the right tile's teal wash grows
 from its middle (a layer under the label, so nothing moves) and a ✓ draws

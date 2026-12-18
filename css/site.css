@@ -6524,6 +6524,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    alone: the ✓ / ✕ that answerFeel draws in the tile's corner (below). */
 .fc-ls-next-row { display: flex; justify-content: center; margin-top: 14px; min-height: 40px; }
 @media (max-width: 380px) { .fc-ls-choices { grid-template-columns: minmax(0, 1fr); } }
+/* Kana's pair cards: the word leads its tile; answered, its meaning follows
+   at the size English takes under Japanese. */
+.fc-pair-choice .fc-ls-choice-en { font-size: var(--fs-english); }
+.fc-pair-result:not(:empty) { margin-top: 14px; }
 /* Numbers: Listening's card, then the answer and a number pad, both made of
    the games' tiles at their one height, and Check where Next stands. The
    card keeps room for a reading on two lines, so the pad never moves. */

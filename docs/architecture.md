@@ -389,6 +389,17 @@ flowchart LR
   `refreshKanaProven` reading `kana_review_logs` after the kana sync, and
   `vocab.cardState(card, proven)` known only with a proof. A guest keeps no
   kana history, so there only reviews from then on prove.
+- **Kana pairs** (`kana-data.js` `PAIRS_SOKUON` / `PAIRS_LONG`, groups
+  `pair-sokuon` / `pair-long`): two raume rows told apart only by っ or a
+  long vowel, each word a kana card (`pair-long:ビール|k2r`, so no new
+  direction for `kana_cards`), its meaning and recording from its row. A card
+  listens only when both words have a clip (`speech.hasClip`), else asks by
+  meaning. New pair cards come from `PAIR_NEW_PER_DAY` (the kana cache's
+  `day.pairs`, joined between windows as `count` is), never New kana a day;
+  one card of a pair a session, held a day after its twin unless relearning.
+  Right is Good, a miss Again; pairs keep no reading time and stay out of the
+  kana counts. Every pair is a recorded N5 / N4 word but クッキー (the smoke
+  test checks rows, readings and clips).
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customise › Import still adds those rows, then says

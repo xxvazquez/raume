@@ -94,10 +94,17 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
   function thisDay(s, now) {
     var today = localDateStr(now);
-    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0, extra: 0 };
+    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0, extra: 0, pairs: 0 };
     return s.day;
   }
   function bumpNew(s, now) { thisDay(s, now).count++; }
+  // Pairs (kana-data PAIRS_*) are an exercise of their own with their own
+  // pace: PAIR_NEW_PER_DAY new pair cards a day, never out of New kana a day
+  // and never more through Learn more -- a few contrasts a day, as a
+  // teacher drills them.
+  var PAIR_NEW_PER_DAY = 5;
+  function bumpPair(s, now) { var d = thisDay(s, now); d.pairs = (d.pairs || 0) + 1; }
+  function pairAllowance(s, now) { return Math.max(0, PAIR_NEW_PER_DAY - (s.day && s.day.date === localDateStr(now) ? s.day.pairs || 0 : 0)); }
   // Learn more: past the day's new kana, a tap adds LEARN_MORE new ones to
   // today's allowance, today only -- a row of the chart's worth, as a
   // teacher adds one. The setting stays the everyday pace.
@@ -107,7 +114,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   // Nothing left today, yet kana in my groups not started.
   function canLearnMore(now) {
     var s = load();
-    return !buildQueue(now).length && studyUnits().some(function (u) { return !s.cards[cardKey(u.item, u.dir)]; });
+    return !buildQueue(now).length && studyUnits().some(function (u) { return !u.item.pair && !s.cards[cardKey(u.item, u.dir)]; });
   }
   function learnMore() {
     var now = new Date(), s = load(), d = thisDay(s, now);
@@ -163,16 +170,34 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
   // The queue: every selected unit whose card is due (learning steps count a
   // short way ahead, like the vocab queue), plus that day's remaining new
-  // allowance, shuffled together then spaced by kana.
+  // allowance, shuffled together then spaced by kana. A pair's two cards
+  // ask the same contrast, so one of them a session, and not the one whose
+  // twin was answered today unless it's in its learning steps (the word
+  // cards' one direction a day, scheduling holdSiblings); new pair cards
+  // come from their own allowance.
   function buildQueue(now) {
     var s = load(), units = studyUnits();
-    var due = [], unseen = [];
+    var due = [], unseen = [], unseenPairs = [], taken = {}, today = localDateStr(now);
     units.forEach(function (u) {
       var c = s.cards[cardKey(u.item, u.dir)];
-      if (!c) unseen.push(u);
+      if (!c) (u.item.pair ? unseenPairs : unseen).push(u);
       else if (dueState(c, now)) due.push(u);
     });
-    return spaceByItem(shuffle(due.concat(shuffle(unseen).slice(0, allowance(s, now)))));
+    var learning = function (u) { var c = s.cards[cardKey(u.item, u.dir)]; return !!c && (c.state === 1 || c.state === 3); };
+    var twinToday = function (u) {
+      var t = s.cards[u.item.twinId + "|" + u.dir];
+      return !!(t && t.last_review && localDateStr(new Date(t.last_review)) === today);
+    };
+    var onePerPair = function (u) {
+      if (!u.item.pair) return true;
+      if (taken[u.item.pair] || (!learning(u) && twinToday(u))) return false;
+      return (taken[u.item.pair] = true);
+    };
+    due = shuffle(due);
+    due = due.filter(function (u) { return u.item.pair && learning(u); }).concat(due.filter(function (u) { return !(u.item.pair && learning(u)); }))
+      .filter(onePerPair);
+    var freshPairs = shuffle(unseenPairs).filter(onePerPair).slice(0, pairAllowance(s, now));
+    return spaceByItem(shuffle(due.concat(shuffle(unseen).slice(0, allowance(s, now)), freshPairs)));
   }
   // For the overview summary line.
   function progress(now) {
@@ -196,6 +221,13 @@ window.RaumeStudy.flashcards.kana = (function () {
 
 
   function startSession() {
+    // A pair card listens only with both words' recordings: know which
+    // there are before the first one shows.
+    var speech = window.RaumeStudy.shared.speech;
+    if (speech.hasClip("あ") === null && selectedGroupIds().some(function (g) { return /^pair-/.test(g); })) {
+      speech.audioReady().then(startSession);
+      return;
+    }
     var queue = buildQueue(new Date());
     session = { queue: queue, index: 0, checked: false, correct: null, userAnswer: "", preview: null, reviewedCount: 0, correctCount: 0, seen: {}, words: [], missed: {}, done: false, startedAt: Date.now(), times: [] };
     rerender();
@@ -279,6 +311,32 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (!syncReviewCard()) rerender();
   }
 
+  // A pair card: tap the word I heard -- or, without both recordings, the
+  // word the English names. Right takes Good, a miss Again: with two to
+  // choose from, a quick tap is no proof of reading speed.
+  function pairListens(item) {
+    var sp = window.RaumeStudy.shared.speech;
+    return sp.hasClip(item.spoken) === true && sp.hasClip(item.twin.spoken) === true;
+  }
+  function choosePair(kana) {
+    var unit = currentUnit();
+    if (!session || session.checked || !unit || !unit.item.pair) return;
+    session.choice = session.userAnswer = kana;
+    session.correct = kana === unit.item.kana;
+    session.checked = true;
+    session.answerMs = null;
+    session.pick = session.correct ? "Good" : "Again";
+    var base = load().cards[cardKey(unit.item, unit.dir)] || newCard(new Date());
+    session.preview = previewRatings(getScheduler(fsrs()), base, new Date());
+    if (!syncReviewCard()) rerender();
+  }
+  function playPair(spoken) {
+    window.RaumeStudy.shared.speech.speak(spoken, function () {
+      var hint = document.querySelector("#fcPanelKana .fc-listen-prompt .fc-ls-hint");
+      if (hint) hint.textContent = "Couldn’t play it · tap to try again";
+    });
+  }
+
   // Rating commits the review and moves straight on -- no separate "next"
   // step, same as the vocabulary review flow. `ratingKey` is the lowercase
   // data-rating ("again" … "easy").
@@ -300,10 +358,10 @@ window.RaumeStudy.flashcards.kana = (function () {
     // (scheduling noteRecall), keyed by the kana and direction.
     sched.noteRecall(s, key, prev ? sched.fsrsRowFields(prev) : null, RATING_NAMES.indexOf(ratingName) + 1, now);
     s.cards[key] = card;
-    if (!prev) bumpNew(s, now);
+    if (!prev) { if (unit.item.pair) bumpPair(s, now); else bumpNew(s, now); }
     // A right answer's time joins the kana's last three (the Dashboard's
     // reading speed), whichever rating I took.
-    if (session.correct === true && session.answerMs != null) {
+    if (session.correct === true && session.answerMs != null && !unit.item.pair) {
       s.times = s.times || {};
       s.times[unit.item.id] = (s.times[unit.item.id] || []).concat(Math.round(session.answerMs)).slice(-3);
       session.times.push(session.answerMs);
@@ -338,6 +396,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     session.preview = null;
     session.answerMs = null;
     session.pick = null;
+    session.choice = null;
     session.timedOut = false;
     // Advance in place where we can (keeps the answer field + a phone keyboard
     // alive); full render for the wrap-up at the end of the queue.
@@ -386,17 +445,25 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
   // The Groups row's value: the chosen groups by name while they fit
   // ("Hiragana gojūon, dakuten", "All hiragana"), a count past that.
+  // The picker's headers: each script's groups, then the pairs.
+  var GROUP_HEADS = [["hiragana", "Hiragana"], ["katakana", "Katakana"], ["pairs", "Pairs"]];
   function groupsValue(selected) {
     if (!selected.length) return "None";
     var parts = [], groups = kanaData.groups();
-    var scripts = [["hiragana", "Hiragana"], ["katakana", "Katakana"]].filter(function (s) {
+    var scripts = GROUP_HEADS.filter(function (s) {
       return groups.some(function (g) { return g.script === s[0] && selected.indexOf(g.id) !== -1; });
     });
-    if (scripts.length === 2 && groups.every(function (g) { return selected.indexOf(g.id) !== -1; })) return "All kana";
+    // Every kana group: "All kana", then the pairs if any.
+    if (groups.every(function (g) { return g.script === "pairs" || selected.indexOf(g.id) !== -1; })) {
+      parts.push("All kana");
+      scripts = scripts.filter(function (s) { return s[0] === "pairs"; });
+    }
     scripts.forEach(function (s) {
       var mine = groups.filter(function (g) { return g.script === s[0]; });
       var on = mine.filter(function (g) { return selected.indexOf(g.id) !== -1; });
+      // A pair group's name already says what it is: "Long vowel pairs".
       parts.push(on.length === mine.length ? "All " + s[1].toLowerCase()
+        : s[0] === "pairs" ? on.map(function (g) { return g.label; }).join(", ")
         : s[1] + " " + on.map(function (g) { return g.label.toLowerCase(); }).join(", "));
     });
     var text = parts.join(", ");
@@ -407,7 +474,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   // as a setting does; it opens scrolled to the first ticked row.
   function groupsSheetBody() {
     var selected = selectedGroupIds(), groups = kanaData.groups();
-    return [["hiragana", "Hiragana"], ["katakana", "Katakana"]].map(function (sc) {
+    return GROUP_HEADS.map(function (sc) {
       return '<h3 class="tpick-cat">' + sc[1] + '</h3><ul class="tpick-list">' +
         groups.filter(function (g) { return g.script === sc[0]; })
           .map(function (g) { return groupRowHtml(g, selected.indexOf(g.id) !== -1); }).join("") + "</ul>";
@@ -575,6 +642,9 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
     var bar = shell.querySelector(".fc-progress");
     if (bar) { bar.max = session.queue.length; bar.value = session.index; }
+    var formEl = shell.querySelector("#fcKanaForm");
+    if (formEl) formEl.hidden = !!item.pair;
+    if (item.pair) return syncPairCard(shell, unit);
     var promptEl = shell.querySelector(".fc-prompt");
     promptEl.className = "fc-prompt fc-prompt-kana" + wordCls;
     promptEl.setAttribute("lang", "ja");
@@ -643,6 +713,82 @@ window.RaumeStudy.flashcards.kana = (function () {
     return true;
   }
 
+  // A pair card in the same shell: the ask (Listening's speaker, or the
+  // English), then the two words as Listening's choice tiles, sides drawn
+  // afresh each time a card shows. Answered, each tile adds its meaning
+  // (and plays its word on a tap, to hear the two side by side), the right
+  // one ✓ and a wrong pick ✕ in place, then the reveal and the ratings.
+  function syncPairCard(shell, unit) {
+    var item = unit.item, promptEl = shell.querySelector(".fc-prompt"), dyn = shell.querySelector(".fc-review-dynamic");
+    var timer = window.RaumeStudy.shared.cardTimer;
+    var firstShow = session.pairAt !== session.index;
+    if (firstShow) {
+      session.pairAt = session.index;
+      session.pairListen = pairListens(item);
+      session.pairFlip = Math.random() < 0.5;
+      session.heard = false;
+    }
+    var listen = session.pairListen, words = session.pairFlip ? [item.twin, item] : [item, item.twin];
+    if (session.checked) timer.stop();
+    else timer.start(shell.parentNode.querySelector(".fc-card-timer"), "kana:" + session.startedAt + ":" + session.index, store.kanaSeconds() * 1000, timeUp);
+    // Built when the card first shows, or again after a full render.
+    if (firstShow || !dyn.querySelector(".fc-pair-choices")) {
+      promptEl.className = "fc-prompt fc-prompt-pair";
+      promptEl.removeAttribute("lang");
+      promptEl.innerHTML = listen
+        ? '<div class="fc-ls-card fc-listen-prompt"><button type="button" class="fc-ls-play" aria-label="Play it">' + window.RaumeStudy.shared.LISTEN_ICON + "</button>" +
+          '<p class="fc-ls-hint">Tap to listen</p></div>'
+        : window.RaumeStudy.shared.englishHtml(item.english) + (item.note ? '<span class="fc-prompt-note">' + esc(item.note) + "</span>" : "");
+      var play = promptEl.querySelector(".fc-ls-play");
+      if (play) play.addEventListener("click", function () {
+        if (!session.heard) {
+          session.heard = true;
+          promptEl.querySelector(".fc-ls-hint").textContent = "Tap to hear it again";
+          play.setAttribute("aria-label", "Play it again");
+        }
+        playPair(item.spoken);
+      });
+      dyn.innerHTML = '<div class="fc-ls-choices fc-pair-choices">' + words.map(function (w) {
+        return '<button type="button" class="fc-mt-tile fc-ls-choice fc-ls-heard fc-pair-choice" data-kana="' + esc(w.kana) + '">' +
+          '<span class="fc-pair-kana" lang="ja">' + esc(w.kana) + "</span></button>";
+      }).join("") + '</div><div class="fc-pair-result"></div>';
+      dyn.querySelectorAll(".fc-pair-choice").forEach(function (btn, i) {
+        btn.addEventListener("click", function () {
+          if (!session.checked) { choosePair(btn.dataset.kana); return; }
+          if (listen) playPair(words[i].spoken);
+        });
+      });
+      // After the first card, straight to the sound, as a sound card does.
+      if (listen && firstShow && session.index > 0) play.click();
+    }
+    var result = dyn.querySelector(".fc-pair-result");
+    if (!session.checked) { result.innerHTML = ""; return true; }
+
+    var tiles = dyn.querySelectorAll(".fc-pair-choice"), rightBtn = null, pickedBtn = null;
+    if (tiles[0].hasAttribute("data-done")) return true;
+    tiles.forEach(function (btn, i) {
+      var w = words[i];
+      btn.dataset.done = "";
+      btn.insertAdjacentHTML("beforeend", '<span class="fc-ls-choice-en">' + window.RaumeStudy.shared.englishHtml(w.english) + "</span>");
+      btn.setAttribute("aria-label", w.kana + ", " + w.english + (listen ? ". Play it" : ""));
+      if (w === item) { btn.classList.add("fc-mt-right"); rightBtn = btn; }
+      if (w.kana === session.choice) pickedBtn = btn;
+    });
+    if (pickedBtn && pickedBtn !== rightBtn) pickedBtn.classList.add("fc-mt-wrong");
+    window.RaumeStudy.shared.answerFeel(rightBtn, pickedBtn);
+    // The word's reading in the well, as a sokuon word's card shows it.
+    result.innerHTML = '<div class="fc-review-verdict ' + (session.correct ? "fc-verdict-ok" : "fc-verdict-bad") + '" tabindex="-1">' +
+      window.RaumeStudy.shared.answerStageHtml(session.correct ? "ok" : session.timedOut ? "time" : "bad",
+        '<div class="fc-stage-expected">' + esc(item.romaji) + "</div>", session.timedOut ? "Time’s up" : "") +
+      ratingRowHtml(session.correct === false) + "</div>";
+    result.querySelector(".fc-review-verdict").setAttribute("aria-label", (session.correct ? "Correct." : session.timedOut ? "Time’s up." : "Not quite.") +
+      " Answer: " + item.kana + ", " + item.romaji + ", " + item.english + ".");
+    result.querySelectorAll(".fc-rating-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { rate(btn.dataset.rating); });
+    });
+    return true;
+  }
+
   // Next card in place (keeping the answer field + its focus, so a phone
   // keyboard survives). False if the queue is spent / no live shell.
   function advanceReviewCard() {
@@ -694,6 +840,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (event.isComposing || event.keyCode === 229 || event.metaKey || event.ctrlKey || event.altKey) return;
     var focused = document.activeElement;
     if (focused && focused.id !== "fcKanaInput" && focused.id !== "fcKanaBack" && !focused.classList.contains("fc-rating-btn")
+        && !focused.classList.contains("fc-ls-choice") && !focused.classList.contains("fc-ls-play")
         && focused.matches && focused.matches("button, a[href], input, select, textarea, [contenteditable], [role=button], [role=menuitem]")) return;
     var isSubmitKey = event.key === "Enter" || event.key === " ";
 
@@ -701,6 +848,16 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (back) { if (isSubmitKey) { event.preventDefault(); back.click(); } return; }
 
     var typing = document.activeElement === document.getElementById("fcKanaInput");
+    // A pair card: 1 or 2 picks the word on the left or right, Space plays
+    // it again.
+    var unit = currentUnit();
+    if (!session.checked && unit && unit.item.pair) {
+      var pickAt = ["1", "2"].indexOf(event.key);
+      var target = pickAt !== -1 ? document.querySelectorAll("#fcPanelKana .fc-pair-choice")[pickAt]
+        : event.key === " " ? document.querySelector("#fcPanelKana .fc-ls-play") : null;
+      if (target) { event.preventDefault(); target.click(); }
+      return;
+    }
     if (!session.checked) {
       // Enter always checks (not left to the form's implicit submission, which
       // some browsers don't fire from a focused field); Space only when the
@@ -769,7 +926,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     Object.keys(all).forEach(function (g) {
       all[g].forEach(function (it) {
         var t = times[it.id];
-        if (seen[it.id] || !Array.isArray(t) || !t.length) return;
+        if (seen[it.id] || it.pair || !Array.isArray(t) || !t.length) return;
         seen[it.id] = true;
         per.push({ item: it, ms: median(t) });
       });
@@ -800,7 +957,7 @@ window.RaumeStudy.flashcards.kana = (function () {
     },
     // pure hooks for scripts/smoke-test.js
     __testHooks: {
-      checkKana: checkKana, buildQueue: buildQueue, speedRating: speedRating,
+      checkKana: checkKana, buildQueue: buildQueue, speedRating: speedRating, PAIR_NEW_PER_DAY: PAIR_NEW_PER_DAY,
       setGroup: setGroup
     }
   };

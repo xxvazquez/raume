@@ -400,6 +400,7 @@ window.RaumeStudy.flashcards.store = (function () {
     if (a.date !== b.date) return a.date > b.date ? a : b;
     var d = Object.assign({}, a, { count: added(a.count, b.count, base && base.date === a.date ? base.count : 0) });
     if (a.fresh || b.fresh) { d.fresh = joinIds(a.fresh, b.fresh); d.reviewed = joinIds(a.reviewed, b.reviewed); }
+    if (a.pairs != null || b.pairs != null) d.pairs = added(a.pairs | 0, b.pairs | 0, base && base.date === a.date ? base.pairs | 0 : 0);
     return d;
   }
   // Proven recalls: the newer read of the whole history, then each window's
@@ -681,7 +682,8 @@ window.RaumeStudy.flashcards.store = (function () {
       v: 1, userId: raw.userId || null,
       groups: Array.isArray(raw.groups) ? raw.groups.filter(function (g) { return typeof g === "string"; }) : KANA_DEFAULT_GROUPS.slice(),
       dirs: d, fsrs: sanitizeKanaFsrs(raw.fsrs), cards: raw.cards,
-      day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0, extra: raw.day.extra | 0 } : null,
+      // pairs: the new pair cards today, apart from the new kana (kana.js).
+      day: raw.day && typeof raw.day.date === "string" ? { date: raw.day.date, count: raw.day.count | 0, extra: raw.day.extra | 0, pairs: raw.day.pairs | 0 } : null,
       logsOutbox: Array.isArray(raw.logsOutbox) ? raw.logsOutbox.filter(function (e) { return e && e.clientReviewId && e.kanaId && e.direction; }) : [],
       times: raw.times && typeof raw.times === "object" && !Array.isArray(raw.times) ? raw.times : {},
       // The kana with a proven recall, keyed "kana id|direction" -- as the

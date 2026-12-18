@@ -279,6 +279,8 @@ to reading** waits until every kanji in the word is marked known.
 3. Right: my speed sets the rating. Fast is **Easy**, steady **Good**, slow
    **Hard**.
 4. Wrong: the kana I read appears beside the one asked, to compare.
+5. **Groups** › Pairs: hear さき or さっき and tap the word I heard. Without a
+   recording, the English names the word to pick.
 
 ---
 
@@ -292,6 +294,7 @@ to reading** waits until every kanji in the word is marked known.
 | Hear it and pick from four meanings | **Games** › Listening                | No         |
 | Hear a number and type its digits   | **Games** › Numbers                  | No         |
 | Hear it and type the answer         | **Sound to English** / **romaji** cards | **Yes** |
+| Hear っ or a long vowel, tap it     | **Kana** › Groups › Pairs            | **Yes**    |
 
 ---
 

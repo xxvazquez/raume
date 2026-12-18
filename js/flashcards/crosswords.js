@@ -1087,24 +1087,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
     window.requestAnimationFrame(step);
   }
-  // Answer feel, shared by the pick-one games (Listening and
-  // Sentences' choices): the right tile washes teal from the middle out and
-  // a ✓ draws itself in its corner -- with a small springy press if it was
-  // my pick, or a teal ring if I picked another; a wrong pick washes
-  // apricot with a shake and a ✕. Colours and marks come from the existing
-  // fc-mt-right / fc-mt-wrong classes; this adds only the motion.
-  var MARK_RIGHT = '<svg class="fc-fb-mark" viewBox="0 0 18 18" aria-hidden="true"><path pathLength="100" d="M4 9.5l3.2 3L14 5.5"/></svg>';
-  var MARK_WRONG = '<svg class="fc-fb-mark" viewBox="0 0 18 18" aria-hidden="true"><path pathLength="100" d="M5.5 5.5l7 7M12.5 5.5l-7 7"/></svg>';
-  function answerFeel(rightBtn, pickedBtn) {
-    if (rightBtn) {
-      rightBtn.classList.add("fc-fb", pickedBtn === rightBtn ? "fc-fb-press" : "fc-fb-ring");
-      rightBtn.insertAdjacentHTML("beforeend", MARK_RIGHT);
-    }
-    if (pickedBtn && pickedBtn !== rightBtn) {
-      pickedBtn.classList.add("fc-fb");
-      pickedBtn.insertAdjacentHTML("beforeend", MARK_WRONG);
-    }
-  }
+  // Answer feel (shared.js answerFeel): the pick-one games' right and
+  // wrong tiles, and Kana's pair cards.
+  var MARK_RIGHT = window.RaumeStudy.shared.MARK_RIGHT, MARK_WRONG = window.RaumeStudy.shared.MARK_WRONG, answerFeel = window.RaumeStudy.shared.answerFeel;
   // The question counter's number rolls up when it changes.
   function setCount(countEl, n, total) {
     var prev = countEl.querySelector(".fc-fb-num");

@@ -480,6 +480,9 @@ schedule apart from words.
 
 - **Groups** picks what it holds: gojūon, dakuten, handakuten, yōon and sokuon
   for each script, plus katakana's long vowels and foreign sounds.
+- **Pairs** tell っ and long vowels apart (さき / さっき, ビル / ビール): I hear
+  one word and tap it, or without recordings pick the word its English names.
+  Five new pair cards a day, apart from the new kana, one card of a pair a day.
 - With the day's kana done, **Learn 5 more** adds five new ones, today only.
 - The chart shows each kana in the same progress ring a word has. A kana is
   known by the words' rule: remembered three weeks, and right again a day or

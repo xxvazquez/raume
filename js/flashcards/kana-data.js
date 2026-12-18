@@ -63,6 +63,32 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     "テーブル": "table", "ゲーム": "game", "ボールペン": "ballpoint pen", "パーティー": "party"
   };
 
+  // Pairs: two real words told apart only by a small っ or a long vowel, as
+  // a teacher drills them once っ and ー are known (きて / きって). Each word
+  // is a raume row (its id), so its meaning and recording are the tables'
+  // own; the kana picks the row's form (います is いる's polite form). Every
+  // word is N5 or N4 but クッキー (on no list), each with a recording, the
+  // long word's clip longer than its twin's (よっか / ようか the same:
+  // three beats each). Left out: も / もう (the recordings sound the same
+  // length) and もと / もっと (元 is N3).
+  var PAIRS_SOKUON = [
+    ["v1850", "さき", "v1768", "さっき"], ["v0440", "おと", "v2432", "おっと"],
+    ["v0580", "ようか", "v0576", "よっか"], ["v1614", "くうき", "v1713", "クッキー"]
+  ];
+  var PAIRS_LONG = [
+    ["v0859", "おばさん", "v0857", "おばあさん"], ["v0858", "おじさん", "v0856", "おじいさん"],
+    ["v1411", "え", "v2292", "ええ"], ["v0885", "いえ", "v1080", "いいえ"],
+    ["v0834", "ここ", "v1310", "こうこう"], ["v1071", "とり", "v1616", "とおり"],
+    ["v0747", "とる", "v2336", "とおる"], ["v1607", "ゆめ", "v0527", "ゆうめい"],
+    ["v0735", "います", "v0749", "いいます"], ["v0638", "よじ", "v1889", "ようじ"],
+    ["v1603", "ほし", "v0699", "ほしい"], ["v0079", "おかし", "v2390", "おかしい"],
+    ["v0833", "あの", "v1401", "あのう"], ["v2511", "うん", "v1974", "うーん"],
+    ["v2651", "ばい", "v2523", "ばあい"], ["v1445", "ビル", "v0007", "ビール"],
+    ["v1611", "ちず", "v0239", "チーズ"], ["v1846", "かど", "v1556", "カード"],
+    ["v2513", "こと", "v1674", "コート"], ["v0119", "すき", "v1584", "スキー"],
+    ["v1303", "かれ", "v0073", "カレー"]
+  ];
+
   // Extra accepted spellings, keyed by the Hepburn romaji the trainer shows.
   var ALT_BY_ROMAJI = {
     shi: ["si"], chi: ["ti"], tsu: ["tu"], fu: ["hu"], ji: ["zi", "di"], zu: ["du"],
@@ -84,7 +110,9 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     { id: "kata-yoon", script: "katakana", label: "Yōon", src: YOON, kata: true, sample: "キャ シュ チョ" },
     { id: "kata-sokuon", script: "katakana", label: "Sokuon", src: SOKUON_KATA, words: true, sample: "コップ ベッド" },
     { id: "kata-choon", script: "katakana", label: "Chōon", src: CHOON_KATA, words: true, sample: "コーヒー ケーキ" },
-    { id: "kata-foreign", script: "katakana", label: "Foreign sounds", src: FOREIGN_KATA, extra: true, sample: "ファ ティ ヴァ" }
+    { id: "kata-foreign", script: "katakana", label: "Foreign sounds", src: FOREIGN_KATA, extra: true, sample: "ファ ティ ヴァ" },
+    { id: "pair-sokuon", script: "pairs", label: "Small っ pairs", pairs: PAIRS_SOKUON, sample: "さき さっき" },
+    { id: "pair-long", script: "pairs", label: "Long vowel pairs", pairs: PAIRS_LONG, sample: "ビル ビール" }
   ];
   var DEFAULT_GROUPS = ["hira-gojuon"];
 
@@ -107,12 +135,42 @@ window.RaumeStudy.flashcards.kanaData = (function () {
     return { id: def.id + ":" + kana, kana: kana, romaji: romaji, answers: answers, script: def.script, groupId: def.id, word: !!def.words, extra: !!def.extra, english: def.words ? WORD_ENGLISH[kana] || "" : "" };
   }
 
+  // A pair's word: the row's form read as `kana`, its meaning and what its
+  // speaker plays. Kept out of the kana counts and reading speed (pair).
+  function rowOf(id) {
+    var tables = window.RaumeStudy.data.vocabularyTables || [];
+    for (var i = 0; i < tables.length; i++) {
+      var r = (tables[i].rows || []).filter(function (x) { return x.id === id; })[0];
+      if (r) return r;
+    }
+    return null;
+  }
+  function pairWord(id, kana) {
+    var v = window.RaumeStudy.vocab, r = rowOf(id);
+    var jp = r && (r.jp ? [r.jp] : (r.forms || []).map(function (f) { return f.jp; })).filter(function (s) { return s && v.jpReadingOf(s) === kana; })[0];
+    return jp ? { vocabId: id, kana: kana, english: r.english, note: r.enNote || "", spoken: v.jpSpokenOf(jp) } : null;
+  }
+  function pairItems(def) {
+    var out = [];
+    def.pairs.forEach(function (p) {
+      var a = pairWord(p[0], p[1]), b = pairWord(p[2], p[3]), key = def.id + ":" + p[1] + "/" + p[3];
+      if (!a || !b) return;   // a row gone from the tables: the pair waits for it
+      [[a, b], [b, a]].forEach(function (w) {
+        out.push({ id: def.id + ":" + w[0].kana, kana: w[0].kana, romaji: kr().toRomaji(w[0].kana), answers: [kr().toRomaji(w[0].kana)],
+          script: def.script, groupId: def.id, word: true, pair: key, twinId: def.id + ":" + w[1].kana,
+          english: w[0].english, note: w[0].note, spoken: w[0].spoken, vocabId: w[0].vocabId,
+          twin: { kana: w[1].kana, english: w[1].english, note: w[1].note, spoken: w[1].spoken } });
+      });
+    });
+    return out;
+  }
+
   var itemCache = null;
   function allItems() {
     if (!itemCache) {
       itemCache = {};
       GROUP_DEFS.forEach(function (def) {
-        itemCache[def.id] = def.src.map(function (e) { return buildItem(e, def); });
+        itemCache[def.id] = def.pairs ? pairItems(def) : def.src.map(function (e) { return buildItem(e, def); });
       });
     }
     return itemCache;
@@ -125,7 +183,8 @@ window.RaumeStudy.flashcards.kanaData = (function () {
   function groups() {
     var byId = allItems();
     return GROUP_DEFS.map(function (def) {
-      return { id: def.id, label: def.label, script: def.script, count: byId[def.id].length, sample: def.sample };
+      // A pair group counts its pairs, two cards each.
+      return { id: def.id, label: def.label, script: def.script, count: byId[def.id].length / (def.pairs ? 2 : 1), sample: def.sample };
     });
   }
   // The items across a set of group ids, in group order, de-duped by id.

@@ -6734,7 +6734,7 @@ async function main() {
   console.log("Flashcards: Kana tab");
   check("the kana tables expose the named groups per script with counts", (() => {
     const g = kd.groups();
-    return g.length === 12 && g.filter(x => x.script === "hiragana").length === 5
+    return g.length === 14 && g.filter(x => x.script === "hiragana").length === 5
       && g.find(x => x.id === "kata-choon").count === 8
       && g.find(x => x.id === "kata-foreign").count === 14
       && g.find(x => x.id === "hira-gojuon").count === 46
@@ -6806,8 +6806,9 @@ async function main() {
   const kanaSheetCb = g => document.querySelector('.fc-kana-sheet .tpick-row[data-group="' + g + '"]');
   const kanaOn = g => kanaSheetCb(g).getAttribute("aria-pressed") === "true";
   document.getElementById("fcKanaGroups").click();
-  check("Groups opens a sheet of the 12 groups under Hiragana and Katakana", document.querySelectorAll(".fc-kana-sheet .tpick-row").length === 12
-    && [...document.querySelectorAll(".fc-kana-sheet .tpick-cat")].map(h => h.textContent).join() === "Hiragana,Katakana");
+  check("Groups opens a sheet of the 14 groups under Hiragana, Katakana and Pairs", document.querySelectorAll(".fc-kana-sheet .tpick-row").length === 14
+    && [...document.querySelectorAll(".fc-kana-sheet .tpick-cat")].map(h => h.textContent).join() === "Hiragana,Katakana,Pairs"
+    && !kanaOn("pair-sokuon") && !kanaOn("pair-long"));
   check("hiragana gojūon is on by default, ticked with the Tables sheet's tick", kanaOn("hira-gojuon") && !!kanaSheetCb("hira-gojuon").querySelector(".tpick-check svg")
     && !kanaSheetCb("hira-dakuten").querySelector(".tpick-check svg"));
   {
@@ -6862,6 +6863,113 @@ async function main() {
     kc.day = was;
     window.RaumeStudy.flashcards.render();
   }
+
+  // --- Pairs: っ and long vowels told apart. ---
+  await (async () => {
+    const F = window.RaumeStudy.flashcards, kd = F.kanaData, kst = F.store, kc = kst.getKanaCache(), hooks = F.kana.__testHooks;
+    const speech = window.RaumeStudy.shared.speech, realHasClip = speech.hasClip, realRandom = window.Math.random, realSpeak = speech.speak;
+    // The recordings as the deploy lists them (this page loads none).
+    const clips = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio/manifest.json"), "utf8")));
+    const clipHash = t => { let h = 0x811c9dc5; for (const c of "v1|" + t) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+    const hasClip = t => clips.has(clipHash(t));
+    const v = window.RaumeStudy.vocab, all = kd.allItems(), pairs = all["pair-sokuon"].concat(all["pair-long"]);
+    const rowOf = id => { for (const t of window.RaumeStudy.data.vocabularyTables) { const r = t.rows.find(x => x.id === id); if (r) return r; } return null; };
+    const fold = k => window.RaumeStudy.shared.toHiragana(k);
+    // Told apart only by っ or a long vowel: the same kana once those are taken out.
+    const bare = k => { const h = fold(k).replace(/[っー]/g, ""); return h.replace(/([あいうえお])(?=\1)|(?<=[おこそとのほもよろごぞどぼぽょ])う|(?<=[えけせてねへめれげぜでべぺ])い/g, "").replace(/(?<=[かさたなはまやらわがざだばぱゃ])あ|(?<=[きしちにひみりぎじぢびぴ])い|(?<=[くすつぬふむゆるぐずづぶぷゅ])う|(?<=[けせてねへめれげぜでべぺ])え|(?<=[こそとのほもよろごぞどぼぽょ])お/g, ""); };
+    check("pairs: 25 pairs in two groups, two cards each, every word a raume row read as its kana, its twin the other card",
+      all["pair-sokuon"].length === 8 && all["pair-long"].length === 42 && kd.groups().find(g => g.id === "pair-long").count === 21
+      && new Set(pairs.map(it => it.id)).size === 50 && pairs.every(it => {
+        const r = rowOf(it.vocabId), twin = pairs.find(x => x.id === it.twinId);
+        const forms = r ? (r.jp ? [r.jp] : r.forms.map(f => f.jp)) : [];
+        return forms.some(jp => v.jpReadingOf(jp) === it.kana) && it.english === r.english && twin && twin.twinId === it.id && twin.pair === it.pair
+          && twin.kana === it.twin.kana && it.kana !== twin.kana && it.script === "pairs" && it.word;
+      }));
+    check("...each pair differs only by っ or a long vowel", pairs.every(it => bare(it.kana) === bare(it.twin.kana)));
+    check("...every word plays its own recording: said as the kana shown, and the manifest has it",
+      pairs.every(it => it.spoken.split("|")[0] === it.kana && hasClip(it.spoken)));
+
+    const was = { cards: kc.cards, day: kc.day, groups: kc.groups, times: kc.times, proven: kc.proven };
+    const now = new Date(), today = kst.studyDateStr(now), hira = F.kana.scriptProgress("hiragana");
+    try {
+      // New pair cards come from their own allowance, never New kana a day.
+      kc.cards = {}; kc.times = {}; kc.groups = ["hira-gojuon", "pair-long", "pair-sokuon"];
+      kc.day = { date: today, count: kc.fsrs.new_per_day, extra: 0, pairs: 0 };
+      let q = hooks.buildQueue(now);
+      check("pairs have their own daily new cards: dealt with the day's new kana spent, and no more than that limit",
+        q.length === hooks.PAIR_NEW_PER_DAY && q.every(u => u.item.pair));
+      check("...one card of a pair a session", new Set(q.map(u => u.item.pair)).size === q.length);
+      kc.day.pairs = hooks.PAIR_NEW_PER_DAY;
+      check("...and none once those are used", hooks.buildQueue(now).length === 0);
+      kc.day = { date: today, count: 0, extra: 0, pairs: 0 };
+      check("...while the new kana still come from theirs", hooks.buildQueue(now).filter(u => !u.item.pair).length === kc.fsrs.new_per_day);
+      // A pair's twin answered today waits for tomorrow, unless it's in its learning steps.
+      const [a, b] = [all["pair-long"][0], all["pair-long"][1]], D = 86400000;
+      kc.groups = ["pair-long"];
+      kc.cards = {
+        [a.id + "|k2r"]: { state: 2, stability: 10, difficulty: 5, reps: 3, lapses: 0, scheduled_days: 10, learning_steps: 0, due: new Date(+now + 10 * D).toISOString(), last_review: now.toISOString() },
+        [b.id + "|k2r"]: { state: 2, stability: 10, difficulty: 5, reps: 3, lapses: 0, scheduled_days: 10, learning_steps: 0, due: new Date(now - D).toISOString(), last_review: new Date(now - 11 * D).toISOString() }
+      };
+      kc.day.pairs = hooks.PAIR_NEW_PER_DAY;
+      check("...a card whose twin was answered today waits", !hooks.buildQueue(now).some(u => u.item.pair === a.pair));
+      kc.cards[b.id + "|k2r"].state = 3;
+      check("...unless it's relearning", hooks.buildQueue(now).filter(u => u.item.pair === a.pair).map(u => u.item.id).join() === b.id);
+
+      // The card: listen, two words, nothing written about the answer.
+      kc.cards = {}; kc.day = { date: today, count: 3, extra: 0, pairs: 0 }; kc.groups = ["pair-long"];
+      const kanaNums = () => JSON.stringify([F.kana.scriptProgress("hiragana"), F.kana.scriptProgress("katakana"), F.kana.speed()]);
+      const nums0 = kanaNums(), said = [];
+      speech.speak = t => said.push(t);
+      speech.hasClip = hasClip;
+      const pane = () => document.getElementById("fcPanelKana"), prompt = () => pane().querySelector(".fc-prompt");
+      const tiles = () => [...pane().querySelectorAll(".fc-pair-choice")];
+      // Start, play it, and find the word heard and where it sits.
+      const open = async (r) => {
+        window.Math.random = () => r;
+        F.kana.clearSession(); kst.saveKanaCache(); F.render();
+        document.getElementById("fcKanaStart").click(); await flush();
+        const shownText = prompt().textContent;
+        pane().querySelector(".fc-ls-play").click();
+        const word = pairs.find(it => it.spoken === said[said.length - 1] && tiles().some(t => t.dataset.kana === it.kana));
+        return { word, at: tiles().findIndex(t => t.dataset.kana === word.kana), shownText };
+      };
+      const one = await open(0.9);
+      check("a pair card plays its word and shows it and its twin as tiles, the form hidden, nothing of the answer written",
+        !!one.word && tiles().length === 2 && tiles().some(t => t.dataset.kana === one.word.twin.kana) && document.getElementById("fcKanaForm").hidden
+        && !/[ぁ-んァ-ン]/.test(one.shownText) && !tiles().some(t => t.querySelector(".fc-ls-choice-en")));
+      const two = await open(0.1);
+      check("...which side the heard word takes is drawn afresh each time", one.at === 0 && two.at === 1);
+      // Tap the other word: Again, both marked, both meanings shown.
+      const word = two.word, wrongTile = tiles().find(t => t.dataset.kana !== word.kana), rightTile = tiles().find(t => t.dataset.kana === word.kana);
+      document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "1", bubbles: true, cancelable: true }));
+      check("tapping (or pressing 1 for) the other word: it ✕, the heard one ✓, both with their English, Again picked",
+        wrongTile.classList.contains("fc-mt-wrong") && rightTile.classList.contains("fc-mt-right") && tiles().every(t => !!t.querySelector(".fc-ls-choice-en"))
+        && !!wrongTile.querySelector(".fc-fb-mark") && pane().querySelector(".fc-rating-pick").dataset.rating === "again"
+        && pane().querySelector(".fc-stage-expected").textContent === word.romaji);
+      pane().querySelector('.fc-rating-btn[data-rating="again"]').click();
+      check("rating a new pair card counts it among the day's pairs, never the day's new kana, and keeps no reading time",
+        kc.day.pairs === 1 && kc.day.count === 3 && !!kc.cards[word.id + "|k2r"] && !kc.times[word.id]);
+      check("...pair cards stay out of the kana counts and reading speed", kanaNums() === nums0);
+      window.Math.random = realRandom;
+      F.kana.clearSession();
+      // No recordings: the English names the word to pick.
+      speech.hasClip = () => false;
+      kc.cards = {}; kc.day = { date: today, count: 0, extra: 0, pairs: 0 };
+      F.render(); document.getElementById("fcKanaStart").click(); await flush();
+      const vt = tiles().map(t => t.dataset.kana), vw = pairs.find(it => vt.includes(it.kana) && prompt().textContent.indexOf(it.english) === 0);
+      check("without both recordings the card asks by meaning: the English, no speaker, no kana in the prompt",
+        !pane().querySelector(".fc-ls-play") && !!vw && vt.includes(vw.twin.kana) && !/[ぁ-んァ-ン]/.test(pane().querySelector(".fc-prompt").textContent));
+      tiles().find(t => t.dataset.kana === vw.kana).click();
+      check("...the right word: ✓ and Good picked", tiles().find(t => t.dataset.kana === vw.kana).classList.contains("fc-mt-right")
+        && !pane().querySelector(".fc-mt-wrong") && pane().querySelector(".fc-rating-pick").dataset.rating === "good");
+      F.kana.clearSession();
+    } finally {
+      speech.hasClip = realHasClip; speech.speak = realSpeak; window.Math.random = realRandom;
+      Object.assign(kc, was);
+      kst.saveKanaCache();
+      F.render();
+    }
+  })();
 
   check("the picker has no direction choice -- kana -> romaji is the only drill",
     !document.querySelector("#fcPanelKana .fc-kana-dir-cb") && !/Romaji → kana/.test(document.getElementById("fcPanelKana").textContent));
