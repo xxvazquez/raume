@@ -94,17 +94,25 @@ window.RaumeStudy.flashcards.kana = (function () {
   }
   function thisDay(s, now) {
     var today = localDateStr(now);
-    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0, extra: 0, pairs: 0 };
+    if (!s.day || s.day.date !== today) s.day = { date: today, count: 0, extra: 0 };
     return s.day;
   }
   function bumpNew(s, now) { thisDay(s, now).count++; }
   // Pairs (kana-data PAIRS_*) are an exercise of their own with their own
-  // pace: PAIR_NEW_PER_DAY new pair cards a day, never out of New kana a day
-  // and never more through Learn more -- a few contrasts a day, as a
-  // teacher drills them.
+  // pace: PAIR_NEW_PER_DAY new pair cards a study day, never out of New kana
+  // a day and never more through Learn more -- a few contrasts a day, as a
+  // teacher drills them. Counted from the cards themselves, so two windows,
+  // a reload and another device all see the same day: a card met here
+  // carries `introduced`, one from the account its row's `created_at`.
   var PAIR_NEW_PER_DAY = 5;
-  function bumpPair(s, now) { var d = thisDay(s, now); d.pairs = (d.pairs || 0) + 1; }
-  function pairAllowance(s, now) { return Math.max(0, PAIR_NEW_PER_DAY - (s.day && s.day.date === localDateStr(now) ? s.day.pairs || 0 : 0)); }
+  function pairsMetToday(s, now) {
+    var today = localDateStr(now);
+    return Object.keys(s.cards).filter(function (k) {
+      var c = s.cards[k], t = /^pair-/.test(k) && (c.introduced || c.created_at);
+      return !!t && localDateStr(new Date(t)) === today;
+    }).length;
+  }
+  function pairAllowance(s, now) { return Math.max(0, PAIR_NEW_PER_DAY - pairsMetToday(s, now)); }
   // Learn more: past the day's new kana, a tap adds LEARN_MORE new ones to
   // today's allowance, today only -- a row of the chart's worth, as a
   // teacher adds one. The setting stays the everyday pace.
@@ -358,7 +366,13 @@ window.RaumeStudy.flashcards.kana = (function () {
     // (scheduling noteRecall), keyed by the kana and direction.
     sched.noteRecall(s, key, prev ? sched.fsrsRowFields(prev) : null, RATING_NAMES.indexOf(ratingName) + 1, now);
     s.cards[key] = card;
-    if (!prev) { if (unit.item.pair) bumpPair(s, now); else bumpNew(s, now); }
+    // When a pair card was met stays with it through every review.
+    if (unit.item.pair) {
+      if (!prev) card.introduced = now.toISOString();
+      else if (prev.introduced) card.introduced = prev.introduced;
+      if (prev && prev.created_at) card.created_at = prev.created_at;
+    }
+    if (!prev && !unit.item.pair) bumpNew(s, now);
     // A right answer's time joins the kana's last three (the Dashboard's
     // reading speed), whichever rating I took.
     if (session.correct === true && session.answerMs != null && !unit.item.pair) {

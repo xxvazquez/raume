@@ -69,6 +69,7 @@ function makeAccount() {
       eq(k, v) { st.filters.push(r => r[k] === v || (k === "updated_at" && Date.parse(r[k]) === Date.parse(v))); return q; },
       gt(k, v) { st.filters.push(r => r[k] > v); return q; }, gte(k, v) { st.filters.push(r => r[k] >= v); return q; },
       in(k, v) { st.filters.push(r => v.includes(r[k])); return q; },
+      not(k, op, v) { st.filters.push(r => r[k] != null); return q; },
       range(a, b) { st.range = [a, b]; return q; },
       insert(r) { st.op = "insert"; st.rows = r; return q; }, update(r) { st.op = "update"; st.rows = r; return q; },
       upsert(r, o) { st.op = "upsert"; st.rows = r; st.opts = o || {}; return q; }, delete() { throw new Error("nothing here may delete"); },
@@ -378,6 +379,35 @@ const byId = (list, id) => list.find(x => x.id === id);
     await pull();
     const lost = !kc().proven.ids["hira-gojuon:し|k2r"];
     check("a kana's first Easy proves nothing; right again two days later does; another device's Again after it ends it", easyOnly && proved && lost);
+  }
+
+  console.log("Kana pairs: the day's new pair cards, across devices");
+  {
+    // Device A meets five pair cards at 3:30am, still the evening's study
+    // day, and sends them later; device B, opened at 3:50, has none new left
+    // -- and the next study day, from 4am, five again.
+    const devA = makeDevice(), wA = await openWindow(devA, acc, "u"), kA = kit(wA, acc);
+    const devB = makeDevice(), wB = await openWindow(devB, acc, "u"), kB = kit(wB, acc);
+    const kana = w => w.RaumeStudy.flashcards.kana, kst = kA.store;
+    const met = new Date(kst.studyDayStart(new Date()).getTime() + 23.5 * 3600e3), later = new Date(met.getTime() + 20 * 60e3), next = new Date(met.getTime() + 3600e3);
+    const pairs = wA.RaumeStudy.flashcards.kanaData.itemsFor(["pair-long"]).filter((it, i) => i % 2 === 0).slice(0, 5);
+    const kcA = kA.store.getKanaCache();
+    pairs.forEach((it, i) => {
+      const card = { state: 1, stability: 1, difficulty: 5, reps: 1, lapses: 0, scheduled_days: 0, learning_steps: 1, due: later.toISOString(), last_review: met.toISOString(), introduced: met.toISOString() };
+      kcA.cards[it.id + "|k2r"] = card;
+      (kcA.logsOutbox = kcA.logsOutbox || []).push({ clientReviewId: "pair-" + i, kanaId: it.id, direction: "k2r", baseReps: 0, resultCard: card,
+        logFields: { rating: 3, state: 0, due: later.toISOString(), stability: 1, difficulty: 5, scheduled_days: 0, learning_steps: 0, review: met.toISOString() } });
+    });
+    kA.store.saveKanaCache();
+    await kA.ops.syncKanaOutbox();
+    const rows = acc.db.kana_cards.filter(r => /^pair-long:/.test(r.kana_id));
+    await kB.ops.fetchKanaFromServer();
+    const kcB = kB.store.getKanaCache();
+    kcB.groups = ["pair-long"]; kcB.day = null; kB.store.saveKanaCache();
+    const freshAt = t => kana(wB).__testHooks.buildQueue(t).filter(u => !kcB.cards[u.item.id + "|k2r"]).length;
+    check("pair cards met before 4am and sent after keep that study day on the account", rows.length === 5 && rows.every(r => r.created_at === met.toISOString()));
+    check("...so another device that study day deals no new pair cards, and five the next", freshAt(later) === 0 && freshAt(next) === 5);
+    wA.close(); wB.close();
   }
 
   console.log("Notes");

@@ -394,9 +394,10 @@ flowchart LR
   long vowel, each word a kana card (`pair-long:ビール|k2r`, so no new
   direction for `kana_cards`), its meaning and recording from its row. A card
   listens only when both words have a clip (`speech.hasClip`), else asks by
-  meaning. New pair cards come from `PAIR_NEW_PER_DAY` (the kana cache's
-  `day.pairs`, joined between windows as `count` is), never New kana a day;
-  one card of a pair a session, held a day after its twin unless relearning.
+  meaning. New pair cards come from `PAIR_NEW_PER_DAY`, never New kana a
+  day, counted from the cards met this study day (a card's `introduced`
+  here, its row's `created_at`, the first review's time, from the account),
+  so windows, reloads and devices agree; one card of a pair a session, held a day after its twin unless relearning.
   Right is Good, a miss Again; pairs keep no reading time and stay out of the
   kana counts. Every pair is a recorded N5 / N4 word but クッキー (the smoke
   test checks rows, readings and clips).

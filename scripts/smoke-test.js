@@ -6894,14 +6894,24 @@ async function main() {
     try {
       // New pair cards come from their own allowance, never New kana a day.
       kc.cards = {}; kc.times = {}; kc.groups = ["hira-gojuon", "pair-long", "pair-sokuon"];
-      kc.day = { date: today, count: kc.fsrs.new_per_day, extra: 0, pairs: 0 };
+      kc.day = { date: today, count: kc.fsrs.new_per_day, extra: 0 };
       let q = hooks.buildQueue(now);
       check("pairs have their own daily new cards: dealt with the day's new kana spent, and no more than that limit",
         q.length === hooks.PAIR_NEW_PER_DAY && q.every(u => u.item.pair));
       check("...one card of a pair a session", new Set(q.map(u => u.item.pair)).size === q.length);
-      kc.day.pairs = hooks.PAIR_NEW_PER_DAY;
-      check("...and none once those are used", hooks.buildQueue(now).length === 0);
-      kc.day = { date: today, count: 0, extra: 0, pairs: 0 };
+      // Five pair cards met today -- here, or on another device (its row's created_at).
+      const metAt = (key, field, t) => { kc.cards[key] = { state: 1, stability: 1, difficulty: 5, reps: 1, lapses: 0, scheduled_days: 0, learning_steps: 1, due: new Date(+now + 864e5).toISOString(), last_review: t, [field]: t }; };
+      const others = pairs.filter((it, i) => i % 2 === 0).slice(0, 5);
+      const freshAt = t => hooks.buildQueue(t).filter(u => u.item.pair && !kst.getKanaCache().cards[u.item.id + "|k2r"]).length;
+      others.forEach((it, i) => metAt(it.id + "|k2r", i < 3 ? "introduced" : "created_at", now.toISOString()));
+      check("...and none once five are met today, here or on another device", freshAt(now) === 0);
+      // The study day starts at 4am: at 3:30 the evening's five still count; the next study day they don't.
+      const start = kst.studyDayStart(now);
+      kc.cards = {};
+      others.forEach(it => metAt(it.id + "|k2r", "introduced", new Date(+start + 18 * 3600e3).toISOString()));
+      check("...counted by the 4am study day, not the calendar day",
+        freshAt(new Date(+start + 23.5 * 3600e3)) === 0 && freshAt(new Date(+start + 24.5 * 3600e3)) === hooks.PAIR_NEW_PER_DAY);
+      kc.cards = {}; kc.day = { date: today, count: 0, extra: 0 };
       check("...while the new kana still come from theirs", hooks.buildQueue(now).filter(u => !u.item.pair).length === kc.fsrs.new_per_day);
       // A pair's twin answered today waits for tomorrow, unless it's in its learning steps.
       const [a, b] = [all["pair-long"][0], all["pair-long"][1]], D = 86400000;
@@ -6910,13 +6920,12 @@ async function main() {
         [a.id + "|k2r"]: { state: 2, stability: 10, difficulty: 5, reps: 3, lapses: 0, scheduled_days: 10, learning_steps: 0, due: new Date(+now + 10 * D).toISOString(), last_review: now.toISOString() },
         [b.id + "|k2r"]: { state: 2, stability: 10, difficulty: 5, reps: 3, lapses: 0, scheduled_days: 10, learning_steps: 0, due: new Date(now - D).toISOString(), last_review: new Date(now - 11 * D).toISOString() }
       };
-      kc.day.pairs = hooks.PAIR_NEW_PER_DAY;
       check("...a card whose twin was answered today waits", !hooks.buildQueue(now).some(u => u.item.pair === a.pair));
       kc.cards[b.id + "|k2r"].state = 3;
       check("...unless it's relearning", hooks.buildQueue(now).filter(u => u.item.pair === a.pair).map(u => u.item.id).join() === b.id);
 
       // The card: listen, two words, nothing written about the answer.
-      kc.cards = {}; kc.day = { date: today, count: 3, extra: 0, pairs: 0 }; kc.groups = ["pair-long"];
+      kc.cards = {}; kc.day = { date: today, count: 3, extra: 0 }; kc.groups = ["pair-long"];
       const kanaNums = () => JSON.stringify([F.kana.scriptProgress("hiragana"), F.kana.scriptProgress("katakana"), F.kana.speed()]);
       const nums0 = kanaNums(), said = [];
       speech.speak = t => said.push(t);
@@ -6948,13 +6957,13 @@ async function main() {
         && pane().querySelector(".fc-stage-expected").textContent === word.romaji);
       pane().querySelector('.fc-rating-btn[data-rating="again"]').click();
       check("rating a new pair card counts it among the day's pairs, never the day's new kana, and keeps no reading time",
-        kc.day.pairs === 1 && kc.day.count === 3 && !!kc.cards[word.id + "|k2r"] && !kc.times[word.id]);
+        kc.cards[word.id + "|k2r"].introduced === kc.cards[word.id + "|k2r"].last_review && kc.day.count === 3 && !kc.times[word.id]);
       check("...pair cards stay out of the kana counts and reading speed", kanaNums() === nums0);
       window.Math.random = realRandom;
       F.kana.clearSession();
       // No recordings: the English names the word to pick.
       speech.hasClip = () => false;
-      kc.cards = {}; kc.day = { date: today, count: 0, extra: 0, pairs: 0 };
+      kc.cards = {}; kc.day = { date: today, count: 0, extra: 0 };
       F.render(); document.getElementById("fcKanaStart").click(); await flush();
       const vt = tiles().map(t => t.dataset.kana), vw = pairs.find(it => vt.includes(it.kana) && prompt().textContent.indexOf(it.english) === 0);
       check("without both recordings the card asks by meaning: the English, no speaker, no kana in the prompt",
@@ -6963,9 +6972,24 @@ async function main() {
       check("...the right word: ✓ and Good picked", tiles().find(t => t.dataset.kana === vw.kana).classList.contains("fc-mt-right")
         && !pane().querySelector(".fc-mt-wrong") && pane().querySelector(".fc-rating-pick").dataset.rating === "good");
       F.kana.clearSession();
+      // A pair card met yesterday, in its learning steps: a review today keeps the day it was met.
+      const yday = new Date(+now - 864e5).toISOString();
+      kc.cards = {}; kc.day = { date: today, count: 0, extra: 0 };
+      pairs.forEach(it => { metAt(it.id + "|k2r", "introduced", yday); Object.assign(kc.cards[it.id + "|k2r"], { created_at: yday, due: yday }); });
+      kst.saveKanaCache(); F.render(); document.getElementById("fcKanaStart").click(); await flush();
+      tiles()[0].click(); pane().querySelector(".fc-rating-pick").click();
+      const again = Object.keys(kc.cards).filter(k => kc.cards[k].last_review !== yday);
+      check("...a later review keeps when the card was met, so it never frees a new pair",
+        again.length === 1 && kc.cards[again[0]].introduced === yday && kc.cards[again[0]].created_at === yday);
+      F.kana.clearSession();
+      // Met today, then a reload: the day's new pairs stay spent.
+      kc.cards = {};
+      others.forEach(it => metAt(it.id + "|k2r", "introduced", now.toISOString()));
+      kst.saveKanaCache(); kst.loadKanaCache();
+      check("...and a reload keeps the day's five new pairs spent", kst.getKanaCache() !== kc && freshAt(now) === 0);
     } finally {
       speech.hasClip = realHasClip; speech.speak = realSpeak; window.Math.random = realRandom;
-      Object.assign(kc, was);
+      Object.assign(kst.getKanaCache(), was);
       kst.saveKanaCache();
       F.render();
     }

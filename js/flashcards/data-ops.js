@@ -1539,7 +1539,10 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     return {
       id: row.id, active: row.active, state: row.state, due: row.due,
       stability: row.stability, difficulty: row.difficulty, scheduled_days: row.scheduled_days,
-      reps: row.reps, lapses: row.lapses, learning_steps: row.learning_steps, last_review: row.last_review
+      reps: row.reps, lapses: row.lapses, learning_steps: row.learning_steps, last_review: row.last_review,
+      // When the account first had it: a pair card met today on another
+      // device counts against today's new pairs (kana.js pairsMetToday).
+      created_at: row.created_at
     };
   }
   async function fetchKanaFromServer() {
@@ -1660,8 +1663,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
 
   async function syncKanaOne(entry) {
     var client = getClient(), user = currentUser();
+    // A card's first review dates its row, so a card met before 4am but
+    // sent later still counts on the day I met it (kana.js pairsMetToday).
+    var first = entry.baseReps === 0 ? { created_at: entry.logFields.review } : {};
     var up = await client.from("kana_cards").upsert(
-      { user_id: user.id, kana_id: entry.kanaId, direction: entry.direction },
+      Object.assign({ user_id: user.id, kana_id: entry.kanaId, direction: entry.direction }, first),
       { onConflict: "user_id,kana_id,direction", ignoreDuplicates: true });
     if (up.error) throw up.error;
     var rowRes = await client.from("kana_cards").select("id,reps")
