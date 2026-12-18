@@ -47,12 +47,18 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | Row with a second line | `--row-h-sub`                           | 56px               |
 | Leading / trailing     | `--row-pad`                             | 16px               |
 | Row title / subtitle   | `--fs-row` / `--fs-row-sub`             | 15px / 13px        |
+| Their line heights     | `--lh-row` / `--lh-row-sub`             | 20px / 17px        |
 | Tile, gap to its title | `--row-tile` / `--row-gap`              | 28px / 12px        |
 | Hairline inset         | `--row-pad`, or `--row-inset` past a tile | 16px / 56px      |
+| Hairline               | a 1px `--row-line` border, never a fill | 1px                |
 | Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
 | Between groups         | `--list-gap`                            | 22px               |
 | Between content cards  | `--card-gap`                            | 16px               |
 | Highlighted row        | `--row-hover` / `--row-press` fill      | hairlines beside it hidden |
+
+A row's text sits on whole-pixel line heights and every hairline is a
+border, so a row that still lands between pixels (furigana, a ring)
+never loses its line.
 
 New lists use the shared classes -- `.list-head` over a `.list` card of
 `.list-row` rows, `.list-tile` leading a row, `.list-value` or a switch
