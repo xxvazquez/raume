@@ -319,13 +319,29 @@ flowchart LR
   (`day.fresh` / `day.reviewed`, merged with the account's log), and with
   none reviewed yet deal only its most overdue ready card; new directions
   join one a day in `DIRECTIONS` order. Learning-step cards (state 1 / 3)
-  are never held, nor a review card `HOLD_OVERDUE_DAYS` (2) or more late.
+  are never held; a late review card is (one direction a day after a break
+  too, most overdue first).
   By `wordKey`, so twins count as one word. The Dashboard's counts and the
   badge read the same two functions, so they match what Study holds.
   A round of chosen words (a table's Study, Missed today) is
   `queueForWords`: the same two functions on those words' cards, without the
   daily new-card cap; with nothing ready or new, a practice round of one
   card a word (its started card due first, else its first new direction).
+- **Backlog** (`scheduling.inBacklog`): any ready review card in scope
+  `BACKLOG_OVERDUE_DAYS` (2) or more study days overdue, held siblings
+  included. Ordinary study never leaves one, so only days away make one.
+  While it lasts, `readyToStudy` / `buildQueue` deal a round (`roundOf`):
+  learning-step cards first, then review cards by FSRS retrievability, lowest
+  first, `BACKLOG_ROUND` (100) in all; no new cards, and the Dashboard's new
+  count is 0, its note "new words paused". Keep going builds the next round.
+  FSRS and saved settings are untouched. A table's Study and Missed today
+  (`queueForWords`) have no rounds and no pause, as words I picked.
+  Chosen from a simulation of breaks (3 / 13 / 30 days, calibrated to my
+  account's pass rate and pace): lowest-first lost fewer of the pile's cards
+  than highest-first at no later cost; rounds under an ordinary day's load
+  (50) never cleared a large pile. 100 is the first fixed size, not a tuned
+  one: revisit it if ordinary days grow well past ~70 reviews. No automatic
+  adaptation.
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,

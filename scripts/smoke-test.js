@@ -6112,12 +6112,75 @@ async function main() {
     const heldQ = fcSched.buildQueue(now), heldCounts = [fcSched.readyToStudy(now).length, fcSched.introducibleCount(now)];
     c.cards["intro-ro-en"].due = ago(2);
     const lateQ = fcSched.buildQueue(now);
-    check("a word's due directions: one a session (the most overdue), the rest held until tomorrow, a card two days late not held",
+    check("a word's due directions: one a session (the most overdue), the rest held until tomorrow, a card two days late held too",
       dueQ.join() === "intro-en-ro" && heldQ.length === 0 && heldCounts.join() === "0,0"
-      && lateQ.join() === "intro-ro-en" && fcSched.readyToStudy(tomorrow).length === 1);
+      && lateQ.length === 0 && fcSched.readyToStudy(tomorrow).length === 1);
     check("a vocabulary word's saved Japanese -> romaji card stays in the cache, history and all, but is never dealt or counted",
       c.cards["intro-jp-ro"].reps === 3 && [dueQ, heldQ, lateQ, fcSched.buildQueue(tomorrow)].every(q => q.indexOf("intro-jp-ro") === -1)
       && fcSched.studyableCards().every(x => x.id !== "intro-jp-ro"));
+    c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
+    fcStore.saveCache();
+  }
+
+  console.log("Flashcards: a backlog after a break comes in rounds, weakest first, new words paused");
+  {
+    const fcStore = window.RaumeStudy.flashcards.store, fcSched = window.RaumeStudy.flashcards.scheduling;
+    const fcDash = window.RaumeStudy.flashcards.dashboard;
+    const c = fcStore.getCache(), saved = { settings: c.settings, day: c.day, cards: c.cards };
+    const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex(), seen = {};
+    const words = Object.keys(idx).filter(v => !seen[idx[v].wordKey] && (seen[idx[v].wordKey] = true)).slice(0, 140);
+    const now = new Date(), day = 86400000, ago = (d) => new Date(now.getTime() - d * day).toISOString();
+    const far = new Date(now.getTime() + 365 * day).toISOString();
+    const card = (id, vocabId, direction, extra) => Object.assign({ id, vocabId, direction, active: true, state: 2, due: ago(0),
+      stability: 10, difficulty: 5, scheduled_days: 10, reps: 3, lapses: 0, learning_steps: 0, last_review: ago(10) }, extra);
+    c.settings = Object.assign({}, saved.settings, { queue_new_cards_per_day: 10, enabled_directions: { "jp-en": true, "en-ro": true } });
+    // An ordinary day: due today and one day late, a held sibling, new words.
+    c.day = null; c.cards = {};
+    c.cards.n0 = card("n0", words[0], "jp-en", { due: ago(1) });
+    c.cards.n1 = card("n1", words[1], "jp-en");
+    c.cards.n2 = card("n2", words[2], "jp-en", { due: ago(1) }); c.cards.n2b = card("n2b", words[2], "en-ro");
+    c.cards.f0 = card("f0", words[3], "jp-en", { state: 0, reps: 0, stability: 0, last_review: null });
+    fcStore.saveCache();
+    const normalQ = fcSched.buildQueue(now);
+    check("an ordinary day is no backlog and deals as before: every ready card (one direction a word) plus the new allowance, no round",
+      !fcSched.inBacklog(now) && normalQ.slice().sort().join() === "f0,n0,n1,n2" && fcDash.studyNowCount(now) === 4);
+    // A break: 130 words two to six days overdue at different strengths,
+    // one card on a learning step, a word with two overdue directions and
+    // a new word.
+    c.day = null; c.cards = {};
+    for (let i = 0; i < 130; i++) {
+      const s = 1 + (i * 7) % 60, late = 2 + i % 5;
+      c.cards["b" + i] = card("b" + i, words[i], "jp-en", { stability: s, scheduled_days: Math.round(s), due: ago(late), last_review: ago(late + s) });
+    }
+    c.cards.step = card("step", words[130], "jp-en", { state: 1, stability: 1, reps: 1, due: new Date(now.getTime() - 60000).toISOString(), last_review: ago(0.01) });
+    c.cards.sibA = card("sibA", words[131], "jp-en", { stability: 0.5, due: ago(3), last_review: ago(3.5) });
+    c.cards.sibB = card("sibB", words[131], "en-ro", { stability: 0.5, due: ago(6), last_review: ago(6.5) });
+    c.cards.fresh = card("fresh", words[132], "jp-en", { state: 0, reps: 0, stability: 0, last_review: null });
+    fcStore.saveCache();
+    const scheduler = fcSched.getScheduler(c.settings), R = (id) => scheduler.retrievability(c.cards[id], now);
+    const round = fcSched.buildQueue(now), rs = round.slice(1).map(R);
+    check("a review two or more study days overdue is a backlog", fcSched.inBacklog(now));
+    check("a backlog's round is " + fcSched.BACKLOG_ROUND + " cards: learning steps first, then the reviews least likely remembered first",
+      round.length === fcSched.BACKLOG_ROUND && round[0] === "step" && rs.every((r, i) => i === 0 || rs[i - 1] <= r)
+      && Object.keys(c.cards).filter(id => /^b/.test(id) && round.indexOf(id) === -1).every(id => R(id) >= rs[rs.length - 1]));
+    check("in a backlog a word's overdue directions come one a day, the most overdue first",
+      round.indexOf("sibB") !== -1 && round.indexOf("sibA") === -1);
+    check("in a backlog new words wait: none in the round, none counted, the Dashboard counts the round",
+      round.indexOf("fresh") === -1 && fcSched.readyToStudy(now).length === fcSched.BACKLOG_ROUND && fcDash.studyNowCount(now) === fcSched.BACKLOG_ROUND);
+    // Done with the round: Keep going builds the next one from what's left.
+    round.forEach((id) => { Object.assign(c.cards[id], { state: 2, due: far, last_review: now.toISOString() }); fcSched.markReviewedToday(now, id); });
+    fcStore.saveCache();
+    const next = fcSched.buildQueue(now);
+    check("after a round, Keep going deals the rest of the pile (32 here), none from the round before, still no new words",
+      next.length === 32 && next.every(id => round.indexOf(id) === -1) && next.indexOf("fresh") === -1 && next.indexOf("sibA") === -1);
+    next.forEach((id) => { Object.assign(c.cards[id], { due: far, last_review: now.toISOString() }); fcSched.markReviewedToday(now, id); });
+    fcStore.saveCache();
+    check("a held direction still two days overdue keeps the backlog (and new words waiting) until its day",
+      fcSched.inBacklog(now) && fcSched.buildQueue(now).length === 0);
+    Object.assign(c.cards.sibA, { due: far, last_review: now.toISOString() });
+    fcStore.saveCache();
+    check("once nothing is two days overdue the backlog is over and new words come back",
+      !fcSched.inBacklog(now) && fcSched.buildQueue(now).join() === "fresh");
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
   }

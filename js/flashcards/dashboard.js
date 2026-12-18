@@ -61,8 +61,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // New cards a session can introduce now: a new word's later directions
-  // join one a day, so this is fewer than stats.newCount.
+  // join one a day, so this is fewer than stats.newCount. None while I'm
+  // catching up on a backlog (scheduling.inBacklog).
   function newInSessionCount(now) {
+    if (sched.inBacklog(now)) return 0;
     var perDay = getCache().settings.queue_new_cards_per_day;
     return Math.min(sched.introducibleCount(now), Math.max(0, perDay - todayNewCount(now)));
   }
@@ -373,8 +375,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
     return out;
   }
-  // Today's practice, by word: still due (cards ready now, plus the new
-  // words today's allowance still deals) and practised today (in these
+  // Today's practice, by word: still due (cards ready now -- in a backlog,
+  // the round Study deals -- plus the new words today's allowance still
+  // deals) and practised today (in these
   // tables, and not due again). `cards`: what Continue holds; `due` and
   // `done`: a vocab id for each word.
   function todayPractice(now) {
@@ -395,7 +398,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (e && (inScope(e) || here[e.wordKey]) && !due[e.wordKey]) done[e.wordKey] = card.vocabId;
     });
     return { due: due, done: done, practised: Object.keys(done).length,
-      total: Object.keys(due).length + Object.keys(done).length, cards: ready.length + allowance };
+      total: Object.keys(due).length + Object.keys(done).length, cards: ready.length + allowance, backlog: sched.inBacklog(now) };
   }
   function wordsDue(now) { return Object.keys(todayPractice(now).due).length; }
   // The words I've missed today, by word.
@@ -565,7 +568,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
     return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '">' +
       '<div class="fc-today-row"><div><p class="fc-today-num">' + t.practised + (t.total ? '<span class="fc-done-of"> / ' + t.total + "</span>" : "") +
-      '</p><p class="fc-home-sub">' + (t.total === 1 ? "word" : "words") + " today</p></div>" +
+      '</p><p class="fc-home-sub">' + (t.total === 1 ? "word" : "words") + " today" + (t.backlog ? " · new words paused" : "") + "</p></div>" +
       (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">' + goLabel(t.practised > 0) + "</button>" :
         '<p class="fc-home-sub fc-today-note">' + (t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow") + "</p>") +
       "</div>" + bar + "</div>";

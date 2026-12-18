@@ -633,10 +633,11 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // direction of a word has been reviewed today, its other review and new
   // cards wait until tomorrow, as Anki buries siblings; with none reviewed
   // yet, a session deals the word's most overdue direction only. A card on
-  // a learning step is the same card mid-lesson and always comes back. A
-  // held card loses a day at most: one two days overdue is never held.
+  // a learning step is the same card mid-lesson and always comes back. On
+  // a day of ordinary study a held card loses a day at most; after a break
+  // the rule still holds, so a word's overdue directions come back one a
+  // day, most overdue first (a long pile is a backlog, below).
   // By word, so one word in two tables is one word here too.
-  var HOLD_OVERDUE_DAYS = 2;
   function wordKeyOf(card, index) {
     var e = index[card.vocabId];
     return e ? e.wordKey : card.vocabId;
@@ -654,7 +655,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   function holdSiblings(ready, now, index) {
     var touched = touchedToday(now, index), out = [], best = {};
-    var heldBack = function (card) { return card.state === 2 && overdueDays(card, now) < HOLD_OVERDUE_DAYS; };
+    var heldBack = function (card) { return card.state === 2; };
     ready.forEach(function (card) {
       if (heldBack(card)) return;
       out.push(card);
@@ -671,7 +672,50 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function readyIn(cards, now) {
     return holdSiblings(cards.filter(function (card) { return isReady(card, now); }), now, vidx.getVocabIndex());
   }
-  function readyToStudy(now) { return readyIn(scopedCards(), now || new Date()); }
+  // A backlog: a review card two or more study days overdue. Ordinary
+  // study never leaves one (a sibling held for a day is one day late), so
+  // it only comes from days away. While there is one, Study deals rounds
+  // of BACKLOG_ROUND cards -- learning steps first, then the reviews least
+  // likely to be remembered -- and new words wait until it's gone. In
+  // simulations of a long break, least-likely-first forgot fewer of the
+  // pile's cards than most-likely-first and cost nothing later; holding new
+  // words is what lets the pile shrink at all, as they bring most of the
+  // next weeks' reviews. FSRS itself is untouched: a late review is
+  // scheduled by its real elapsed time, as always.
+  // 100 is a first fixed size, not a best one: well above an ordinary
+  // day's ~70 reviews, so one round a day clears a pile, and about a
+  // quarter of an hour at my pace. Revisit it if ordinary days grow well
+  // past that.
+  var BACKLOG_OVERDUE_DAYS = 2, BACKLOG_ROUND = 100;
+  function backlogIn(ready, now) {
+    return ready.some(function (card) { return card.state === 2 && overdueDays(card, now) >= BACKLOG_OVERDUE_DAYS; });
+  }
+  // Over every ready card, held siblings too: one waiting for tomorrow is
+  // still part of the pile.
+  function inBacklog(now) {
+    now = now || new Date();
+    return backlogIn(scopedCards().filter(function (card) { return isReady(card, now); }), now);
+  }
+  // readyIn, plus whether those cards are a backlog.
+  function readyAndBacklog(cards, now) {
+    var all = cards.filter(function (card) { return isReady(card, now); });
+    return { ready: holdSiblings(all, now, vidx.getVocabIndex()), backlog: backlogIn(all, now) };
+  }
+  // The ready cards a session deals: all of them, or in a backlog the next
+  // round, in the order it deals them.
+  function roundOf(ready, now) {
+    var scheduler = getScheduler(getCache().settings), r = {};
+    var steps = ready.filter(function (card) { return card.state !== 2; });
+    var reviews = ready.filter(function (card) { return card.state === 2; });
+    reviews.forEach(function (card) { r[card.id] = retrievabilityOf(scheduler, card, now); });
+    reviews.sort(function (a, b) { return (r[a.id] || 0) - (r[b.id] || 0) || new Date(a.due) - new Date(b.due); });
+    return spaceByVocab(shuffle(steps)).concat(reviews).slice(0, Math.max(steps.length, BACKLOG_ROUND));
+  }
+  function readyToStudy(now) {
+    now = now || new Date();
+    var rb = readyAndBacklog(scopedCards(), now);
+    return rb.backlog ? roundOf(rb.ready, now) : rb.ready;
+  }
   // A card still on a learning step after its rating (Again, or Good on a
   // new card's first step) comes back later in the same session, as the
   // step intends, rather than waiting for the next one: ten cards on, so
@@ -766,8 +810,12 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // How many new cards could be introduced right now (see introducible) --
   // what the Dashboard counts, so its numbers match what Study now holds.
   function introducibleCount(now) { return introducible(scopedCards(), now).length; }
+  // In a backlog: the next round, as readyToStudy deals it, and no new
+  // cards; Keep going at its end builds the round after.
   function buildQueue(now) {
-    var c = getCache(), cards = scopedCards(), ready = readyIn(cards, now);
+    now = now || new Date();
+    var c = getCache(), cards = scopedCards(), rb = readyAndBacklog(cards, now), ready = rb.ready;
+    if (rb.backlog) return roundOf(ready, now).map(function (card) { return card.id; });
     var allowance = Math.max(0, c.settings.queue_new_cards_per_day - todayNewCount(now));
     var fresh = shuffle(introducible(cards, now, ready)).slice(0, allowance);
     return spaceByVocab(shuffle(ready.concat(fresh)))
@@ -836,7 +884,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,
-    readyToStudy: readyToStudy, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
+    readyToStudy: readyToStudy, inBacklog: inBacklog, BACKLOG_ROUND: BACKLOG_ROUND, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
     mergeToday: mergeToday
   };

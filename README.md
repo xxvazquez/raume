@@ -344,8 +344,12 @@ to seven cards, named for what I see and what I answer:
   again a day or more after the answer before. A first Easy never counts.
 - A word is tricky when its meaning or saying card is forgotten twice, or
   rated Again and Hard often; other card types never make it tricky.
-- **One direction of a word a day**: the others wait for tomorrow, unless one is
-  two days late.
+- **One direction of a word a day**: the others wait for tomorrow.
+- **After a break**, cards two or more days late come in rounds of 100, the ones
+  I'm least likely to remember first; **Keep going** deals the next round. New
+  words wait until nothing is that late.
+- 100 is a first fixed size, not a best one: an ordinary day is about 70
+  reviews. If ordinary days grow well past that, it gets looked at again.
 - A day runs from 4am to 4am, so a session past midnight still counts as that
   evening's: for held words, new cards, what's due and the streak.
 - **Study** and **Missed today** follow the same rules for just those words,
