@@ -113,14 +113,13 @@ flowchart TD
 **What it's for:** looking up a word, and choosing words to learn.
 **Scheduled:** no. That starts when I tap **Study**.
 
-<img src="vocabulary.webp" width="280" alt="Vocabulary, with six numbered parts">
+<img src="vocabulary.webp" width="280" alt="Vocabulary, with five numbered parts">
 
 1. **Search**: Japanese, kana, romaji or English, in every table.
 2. **Tables**: jump to a table.
 3. **Options**: show or hide furigana, romaji and English; Print; Customise.
-4. **Grammar**: the N5 and N4 grammar points, each with its sentences.
-5. **Topic**: tap to fold its tables away.
-6. **Table**: tap to open it.
+4. **Topic**: tap to fold its tables away.
+5. **Table**: tap to open it.
 
 ### Inside a table
 

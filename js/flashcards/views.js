@@ -455,9 +455,7 @@ window.RaumeStudy.flashcards.views = (function () {
     var V = window.RaumeStudy.vocab, tc = window.RaumeStudy.tableCustom;
     if (!hasActiveSession()) { V.showFlashcardsPage(); return; }
     var section = btn.closest(".table-section");
-    // A grammar screen's Study (js/vocab/grammar.js) names its sentences.
-    var ids = btn.dataset.ids ? btn.dataset.ids.split(" ").filter(function (id) { return id && !(tc && tc.isWordHidden(id)); })
-      : !section ? []
+    var ids = !section ? []
       : btn.classList.contains("tscreen-study") ? (V.screenStudyIds ? V.screenStudyIds(section) : [])
       : V.tableRows(section.dataset.table).map(function (r) { return r.id; })
         .filter(function (id) { return id && !(tc && tc.isWordHidden(id)); });

@@ -23,7 +23,7 @@ flowcharts. Help, inside the app, covers the same features tap by tap.
 - [The reference](#the-reference)
   - [Sections](#sections) · [Finding words](#finding-words) ·
     [Reading the tables](#reading-the-tables) · [Kanji](#kanji) ·
-    [Grammar](#grammar) · [Options](#options) · [Making it mine](#making-it-mine) ·
+    [Options](#options) · [Making it mine](#making-it-mine) ·
     [Class notes](#class-notes) · [Journal](#journal) · [Books](#books) ·
     [Links](#links) · [Around the app](#around-the-app)
 - [Practice](#practice)
@@ -61,7 +61,6 @@ python3 -m http.server
 
 Vocabulary holds:
 
-- **Grammar**: the N5 and N4 grammar points, one screen each (see Grammar).
 - **Topics**: Around Town, Food & Kitchen, Numbers & Counting, People & Daily
   Life, Time & Calendar, World.
 - **Word Types**: Verbs, Polite Verbs, Adjectives (い / な), Adverbs & Linking
@@ -148,18 +147,6 @@ The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
 - **Mark as known** turns a tile teal; Stats counts them.
 - **⋯** › **Study** adds each kanji to Practice: its meaning, and, once
   switched on, its readings and writing it.
-
-### Grammar
-
-Vocabulary opens with **N5 grammar** and **N4 grammar**: every point of a
-beginner course, in groups, each with its count of example sentences.
-
-- A point shows its pattern, then its sentences from Everyday Sentences, with
-  **Study** for just those. A point still waiting for sentences says so.
-- A sentence's ⓘ names its point and opens it; search finds points by name,
-  pattern or reading, above the words.
-- Levels follow a beginner textbook's order (lessons 1-25 N5, 26-50 N4).
-  There's no official JLPT grammar list; `docs/grammar.md` has the sources.
 
 ### Options
 

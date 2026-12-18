@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, "..");
 const R = C.loadApp();
 const rows = R.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").flatMap(t => t.rows);
 const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-const points = Object.fromEntries(R.data.grammar.points.map(p => [p.id, p]));
+const points = Object.fromEntries(R.data.grammarPoints.map(p => [p.id, p]));
 const ctx = { K: C.loadKanaRomaji(), points };
 const evidence = C.loadEvidence();
 const stale = new Set(C.staleEvidence(evidence, byId));

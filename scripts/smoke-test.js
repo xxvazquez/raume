@@ -1823,7 +1823,7 @@ async function main() {
       && !!base && base.style.position === "fixed" && base.style.pointerEvents === "none"
       && !!rule("body.title-collapsed .compact-title") && rule("body.title-collapsed .compact-title").style.pointerEvents === "auto"
       && (rule(".page > .fc-back, .page-notes .notes-nav, .page-customize > .cz-nav") || {}).style?.position === "sticky"
-      && phone.some(r => r.selectorText === ":is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head" && r.style.position === "sticky")
+      && phone.some(r => r.selectorText === "body.table-screen #vocabulary .table-section.screen-open > .section-head" && r.style.position === "sticky")
       && !!root && /--compact-h/.test(root.style.getPropertyValue("--nav-h"))
       && !search
       && allCssRules.some(r => r.selectorText === ".compact-title" && !r.media && r.style.display === "none");
@@ -1977,75 +1977,17 @@ async function main() {
   window.dispatchEvent(new window.Event("popstate"));
   check("#grammar, an old link, lands on Vocabulary (Grammar folded into it)", document.body.dataset.activeSection === "vocabulary");
 
-  console.log("Vocabulary › Grammar");
   {
-    const G = window.RaumeStudy.grammar, D = window.RaumeStudy.data.grammar;
-    const levelRows = [...document.querySelectorAll("#grammarHome [data-grammar-level]")];
-    check("Vocabulary leads with a Grammar group: N5 and N4, each with its point count", document.querySelector("#grammarHome .cat-heading[data-category=Grammar]")
-      && levelRows.map(b => b.querySelector(".set-label").textContent + "|" + b.querySelector(".list-value").textContent).join()
-        === "N5 grammar|" + D.points.filter(p => p.level === 5).length + " points,N4 grammar|" + D.points.filter(p => p.level === 4).length + " points");
-    check("every point's name is plain English; its Japanese lives in its pattern", D.points.every(p => p.name && !/[\u3040-\u30ff\u3400-\u9fff{}]/.test(p.name)));
-    levelRows[0].click();
-    const page = document.getElementById("grammarPage");
-    check("N5 grammar opens as a pushed screen: the table screen's ‹, name and grey line, every N5 point listed, gaps included", window.location.hash === "#grammar/n5" && !page.hidden
-      && page.querySelector(".gscreen > .section-head > .tscreen-back") && page.querySelector(".section-title-text").textContent === "N5 grammar"
-      && page.querySelectorAll("[data-grammar]").length === D.points.filter(p => p.level === 5).length
-      && [...page.querySelectorAll("[data-grammar]")].some(b => b.querySelector(".list-value").textContent === "0"));
-    // Each level's headings are its groups' names, over those groups' points in lesson order.
-    const shownGroups = () => [...page.querySelectorAll(".list-head")].map(h => h.textContent + ": " + [...h.nextElementSibling.querySelectorAll("[data-grammar]")].map(b => b.dataset.grammar).join());
-    const wantGroups = level => D.groups.map(g => [g.name, D.points.filter(p => p.level === level && p.group === g.id)]).filter(x => x[1].length)
-      .map(([name, pts]) => name + ": " + pts.slice().sort((a, b) => (a.lessons ? a.lessons[0] : 99) - (b.lessons ? b.lessons[0] : 99)).map(p => p.id).join());
-    const n5Groups = shownGroups();
-    window.location.hash = "#grammar/n4";
+    // Grammar is a name on each sentence, never a list of its own.
+    window.location.hash = "#grammar/want";
     window.dispatchEvent(new window.Event("popstate"));
-    const n4Groups = shownGroups();
-    check("every group of points is headed by its name, N5 and N4, in lesson order", D.groups.every(g => g.name)
-      && n5Groups.join("|") === wantGroups(5).join("|") && n4Groups.join("|") === wantGroups(4).join("|"));
-    window.location.hash = "#grammar/n5";
-    window.dispatchEvent(new window.Event("popstate"));
-    page.querySelector('[data-grammar="want"]').click();
-    const want = G.sentencesOf("want");
-    check("a point shows its pattern and its own Sentences rows, and Study practises exactly those", window.location.hash === "#grammar/want"
-      && page.querySelector(".section-title-text").textContent === "Wanting" && page.querySelector(".gscreen-pattern")
-      && page.querySelectorAll(".word-table tbody tr[data-vocab-id]").length === want.length && want.length > 0
-      && page.querySelector(".tscreen-study").dataset.ids === want.map(r => r.id).join(" "));
-    check("its Journal questions are counted from the mapped patterns (want + hoshii)", G.journalCount("want") === window.RaumeStudy.journal.patternCounts().want + window.RaumeStudy.journal.patternCounts().hoshii
-      && /The Journal asks \d+ questions/.test(page.textContent));
-    const counts = window.RaumeStudy.journal.patternCounts(), mapped = D.points.flatMap(p => p.journal || []);
-    check("every Journal pattern maps to exactly one grammar point, and its questions stay as they were", Object.keys(counts).every(k => mapped.filter(x => x === k).length === 1)
-      && mapped.every(k => k in counts));
-    window.window.location.hash = "#grammar/node";
-    window.dispatchEvent(new window.Event("popstate"));
-    check("a point with no sentences yet says so, with no Study", window.location.hash === "#grammar/node" && page.querySelector(".gscreen-empty") && !page.querySelector(".tscreen-study"));
-    window.location.hash = "#grammar/cause";
-    window.dispatchEvent(new window.Event("popstate"));
-    check("Because of covers noun + で, and its Don’t mix up opens the で that only joins", /noun \+ で/.test(page.querySelector(".gscreen-pattern").textContent)
-      && [...page.querySelectorAll(".gscreen-line")].some(l => /^noun \+ で.*because of/.test(l.textContent)) && page.querySelector('.gscreen-link[data-grammar="adj-join"] .gscreen-sub') && page.querySelector('tr[data-vocab-id="v1225"]'));
-    window.location.hash = "#grammar/ndesu";
-    window.dispatchEvent(new window.Event("popstate"));
-    const cards = [...page.querySelectorAll(".gscreen-card .gscreen-line")].map(l => l.textContent);
-    check("Explaining covers 〜んです and the casual 〜の？, each with what it means, over its sentence", page.querySelector(".gscreen-pattern").textContent === "〜んです, 〜の？"
-      && cards.length === 2 && cards[0].startsWith("〜んです") && /^〜の？.*casual/.test(cards[1]) && page.querySelector('tr[data-vocab-id="v1160"]') && !page.querySelector(".gscreen-empty"));
-    page.querySelector(".gscreen-back").click();
-    await new Promise(r => setTimeout(r, 50));
-    check("‹ goes back to its level", /^#grammar\/n4$/.test(window.location.hash) || page.querySelector(".section-title-text").textContent === "N4 grammar");
-    const inp = document.getElementById("tableSearch");
-    document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-    const find = q => { inp.value = q; inp.dispatchEvent(new window.Event("input", { bubbles: true })); return [...document.querySelectorAll("#grammarResults [data-grammar]")].map(b => b.dataset.grammar); };
-    check("search finds grammar by English name, pattern and reading, and the level token narrows it", find("want").includes("want") && find("たい").includes("want")
-      && find("うえ").includes("position") && find("n4 because").every(id => G.point(id).level === 4) && find("n4 because").length > 0);
-    check("...a grammar-only hit is a result, not No Results", find("explaining").length > 0 && document.getElementById("searchEmpty").hidden);
-    find("");
-    check("...and the results step out when the search clears", document.getElementById("grammarResults").hidden);
+    check("...as does a grammar point's old address, and no Grammar list is left in Vocabulary", document.body.dataset.activeSection === "vocabulary" && !document.getElementById("vocabPage").hidden
+      && ![...document.querySelectorAll(".page-vocab .cat-heading-name")].some(h => h.textContent === "Grammar"));
     const row = [...document.querySelectorAll("#vocabulary tr[data-vocab-id]")].find(r => (window.RaumeStudy.vocab.rawRow(r.dataset.vocabId) || {}).grammar === "want");
     row.querySelector(".row-info-btn").click();
-    const link = document.querySelector(".word-panel .wp-grammar");
-    check("a sentence's panel names its grammar point in English", link && link.dataset.grammar === "want" && link.textContent === "Wanting");
-    link.click();
-    check("...and opens it", window.location.hash === "#grammar/want" && !page.hidden);
-    document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
-    await new Promise(r => setTimeout(r, 0));
-    check("leaving it leaves no copy of its rows behind", page.hidden && !page.querySelector("tr"));
+    const sec = [...document.querySelectorAll(".word-panel .wp-sec")].find(s => s.querySelector(".wp-sec-head").textContent === "Grammar");
+    check("a sentence's panel names its grammar in English, as plain text", sec && sec.querySelector(".wp-line").textContent === "Wanting" && !sec.querySelector("button, a"));
+    document.body.click();
   }
   const advId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Adjectives").dataset.table;
   window.location.hash = "#table-" + advId;

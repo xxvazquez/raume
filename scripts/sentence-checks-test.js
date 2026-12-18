@@ -14,7 +14,7 @@ vm.runInNewContext(fs.readFileSync("data/grammar.js", "utf8"), box);
 const D = box.window.RaumeStudy.data;
 const rows = D.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").flatMap(t => t.rows);
 const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-const ctx = { K: C.loadKanaRomaji(), points: Object.fromEntries(D.grammar.points.map(p => [p.id, p])) };
+const ctx = { K: C.loadKanaRomaji(), points: Object.fromEntries(D.grammarPoints.map(p => [p.id, p])) };
 const copy = o => JSON.parse(JSON.stringify(o));
 const with_ = (id, change) => { const r = copy(byId[id]); change(r); return C.problems(r, ctx); };
 const has = (list, text) => list.some(p => p.includes(text));
@@ -29,7 +29,6 @@ check("に in 一緒に and 本当に isn't a particle", C.particleProblems(byId
 check("romaji ending otherwise than the Japanese fails", has(with_("v1106", r => { r.romaji = r.romaji.replace(/\.$/, "?"); }), "romaji doesn't end"));
 check("a Japanese question with no English question mark fails", has(with_("v1201", r => { r.english = r.english.replace(/\?$/, "."); }), "question"));
 check("tiles that don't spell the sentence fail", has(with_("v1106", r => { r.tiles = r.tiles.slice(1); }), "tiles"));
-check("a sentence's grammar point never sets its level: N5 words under an N4 point pass", !with_("v1106", r => { r.grammar = D.grammar.points.find(p => p.level === 4).id; }).length);
 check("the same Japanese twice is a duplicate, whatever its punctuation", C.duplicates([byId.v1106, Object.assign(copy(byId.v1106), { id: "v9999", english: "Another." })]).length === 1);
 
 const ev = C.loadEvidence();

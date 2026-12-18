@@ -193,8 +193,6 @@
     <span id="searchCount" class="search-count" role="status" aria-live="polite" aria-atomic="true"></span>
     <p id="selftestHint" class="selftest-hint" role="status">Tap a row to reveal its answer; tap again to re-hide.</p>
   </div>
-  <div id="grammarHome" class="grammar-home"></div>
-  <div id="grammarResults" class="grammar-results" hidden></div>
   <div id="vocabulary"></div>
   <div class="notes-empty search-empty" id="searchEmpty" hidden>
     <span class="help-tile" aria-hidden="true"><svg viewBox="0 0 18 18" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg></span>
@@ -207,7 +205,6 @@
 </section>
 <section id="notesPage" class="page page-notes" hidden></section>
 <section id="customizePage" class="page page-customize" hidden></section>
-<section id="grammarPage" class="page page-grammar" hidden></section>
 <section id="helpPage" class="page page-help" hidden>
   <button type="button" class="fc-back utility-back">Vocabulary</button>
   <button type="button" class="fc-back help-back" hidden><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>Help</button>
@@ -289,13 +286,6 @@
       <li><span class="help-term">A table’s screen</span><span class="help-desc">Its search narrows the rows; Filter beside it picks All, New or Tricky, or a class table’s lessons.</span></li>
       <li><span class="help-term">Study</span><span class="help-desc">The words the table shows join my flashcards and a round starts. A Kanji table’s ⋯ › Study does the same.</span></li>
       <li><span class="help-term">Sort</span><span class="help-desc">The English header: A–Z, then Z–A. In Verbs a third tap brings the verb groups back.</span></li>
-    </ul>
-    <h2 class="help-head">Grammar</h2>
-    <ul class="help-rows help-card">
-      <li><span class="help-term">N5 and N4 grammar</span><span class="help-desc">At the top of Vocabulary: every point of a beginner course, with how many example sentences each has.</span></li>
-      <li><span class="help-term">A point</span><span class="help-desc">Its pattern, then its sentences; Study practises just those. “No Sentences Yet” means they’re still to be written.</span></li>
-      <li><span class="help-term">From a sentence</span><span class="help-desc">Its ⓘ names its grammar point; tap it to open the point.</span></li>
-      <li><span class="help-term">Levels</span><span class="help-desc">They follow a beginner textbook’s order. There’s no official JLPT grammar list.</span></li>
     </ul>
     <h2 class="help-head">Reading</h2>
     <ul class="help-rows help-card">
@@ -570,8 +560,7 @@
   order, after the page is parsed and before DOMContentLoaded.
 
   1. data/vocabulary.js   -> RaumeStudy.data       (vocabulary dataset, data only)
-     data/grammar.js      -> RaumeStudy.data.grammar + .grammarPoints (the N5 and N4 grammar
-                       curriculum, levels from a textbook's order; data only)
+     data/grammar.js      -> RaumeStudy.data.grammarPoints (what each sentence's grammar is called; data only)
      data/kanji-strokes.js -> RaumeStudy.data.kanjiStrokes (kanji stroke order -- the N5 and N4 sets, then every kanji the vocabulary uses -- from
                        KanjiVG, CC BY-SA 3.0). Not a script here: only preloaded, and run
                        right after the first paint (bootstrap.js loadKanjiStrokes), so its
@@ -600,7 +589,6 @@
      js/vocab/word-edits.js -> RaumeStudy.wordEdits (reader's edits to built-in words, patched onto the dataset)
   6. js/vocab/render.js       -> RaumeStudy.vocab  (tables + top-nav rendering, sorting)
   7. js/vocab/interactions.js -> RaumeStudy.vocab  (routing, search, view modes, menus, print, polite)
-     js/vocab/grammar.js      -> RaumeStudy.grammar (Vocabulary › Grammar: the levels' and points' screens, grammar in search)
      js/vocab/kanji-write.js  -> RaumeStudy.kanjiWrite (the kanji sheet's Write it pad + stroke judge)
      js/vocab/customize.js    -> RaumeStudy.customize (the #customize page: tables and my words)
   8. vendor/ts-fsrs.js    -> window.FSRS           (vendored FSRS-6 scheduler)
@@ -656,7 +644,6 @@
 <script defer src="js/vocab/word-edits.js?v=__CACHEBUST__"></script>
 <script defer src="js/vocab/render.js?v=__CACHEBUST__"></script>
 <script defer src="js/vocab/interactions.js?v=__CACHEBUST__"></script>
-<script defer src="js/vocab/grammar.js?v=__CACHEBUST__"></script>
 <script defer src="js/vocab/kanji-write.js?v=__CACHEBUST__"></script>
 <script defer src="js/vocab/customize.js?v=__CACHEBUST__"></script>
 <script defer src="vendor/ts-fsrs.js?v=__CACHEBUST__"></script>

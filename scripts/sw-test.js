@@ -178,7 +178,6 @@ const REFERENCE_SHELL = [
   "js/vocab/word-edits.js",
   "js/vocab/render.js",
   "js/vocab/interactions.js",
-  "js/vocab/grammar.js",
   "js/vocab/kanji-write.js",
   "js/vocab/customize.js",
   "js/sw-register.js",

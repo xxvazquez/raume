@@ -1255,8 +1255,7 @@ body.selftest-mode .selftest-hint { display: block; }
 .table-index,
 .page-vocab .vocab-toolbar,
 #vocabulary .table-section,
-#vocabulary .cat-heading,
-.grammar-home, .grammar-results, .gscreen {
+#vocabulary .cat-heading {
   max-width: var(--reading-w);
   margin-left: auto;
   margin-right: auto;
@@ -1379,43 +1378,8 @@ main.app:focus { outline: none; }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count { font-size: var(--fs-small); }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count::after { content: " tables"; }
   body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count.is-one::after { content: " table"; }
-  body:not(.is-searching) .page-vocab .cat-heading.cat-folded .cat-heading-count.is-levels::after { content: " levels"; }
-  .grammar-home > .cat-heading.cat-folded + .list { display: none; }
 }
 
-/* --- Vocabulary › Grammar (js/vocab/grammar.js) ------------------ */
-/* Its group sits first on the Vocabulary list, as a category does; its
-   search hits lead the results. The level and point screens are pushed,
-   under a table screen's toolbar (the rule above, shared). */
-body:not([data-active-section="vocabulary"]) .grammar-home,
-body:is(.table-screen, .is-searching) .grammar-home,
-body:not(.is-searching) .grammar-results { display: none; }
-body[data-active-section="vocabulary"]:not(.is-searching):not(.table-screen) .grammar-home ~ #vocabulary > .cat-heading:first-child { margin-top: var(--list-gap); }
-.grammar-results > .list-head:first-child { margin-top: 14px; }
-.gscreen .tscreen-back { display: inline-flex; }
-.gscreen .section-title-text { display: block; }
-.g-nowrap { white-space: nowrap; }
-.gscreen .gscreen-pattern { cursor: default; padding-block: 8px; font-size: var(--fs-jp); line-height: 28px; }
-.gscreen .tscreen-sub { display: block; }
-.gscreen .tscreen-study { display: inline-flex; }
-.gscreen-body > .list-head:first-child { margin-top: 4px; }
-.gscreen-sub { margin-top: 1px; color: var(--muted); font-size: var(--fs-row-sub); line-height: var(--lh-row-sub); }
-.gscreen .gscreen-line, .gscreen .gscreen-link { min-height: var(--row-h-sub); padding-block: 8px; cursor: default; }
-.gscreen .gscreen-link { cursor: pointer; }
-.gscreen-link .set-label { display: flex; flex-direction: column; align-items: flex-start; }
-.gscreen-wrong { color: var(--wrong-strong); }
-.gscreen-right { color: var(--right-strong); }
-.gscreen-empty { margin-top: 32px; }
-.gscreen-empty .notes-empty-sub { margin-bottom: 0; }
-.gscreen .word-table + .list-foot, .gscreen-empty + .list-foot { margin-top: 8px; }
-.gscreen-empty + .list-foot { text-align: center; }
-/* A sentence's point in its word panel: one row that opens it. */
-.wp-grammar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  min-height: 44px; margin: 0; padding: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-}
-.wp-grammar .list-chev { color: var(--faint); }
-.wp-grammar:active { opacity: .5; }
 .page-vocab .vocab-toolbar { border-bottom: 0; background: var(--group-ground); }
 
 /* Decorative empty-icon "+" placeholder reads as an add button; drop it. */
@@ -1441,7 +1405,7 @@ body[data-active-section="vocabulary"]:not(.is-searching):not(.table-screen) .gr
    are on screen -- the other sections' tables sit in the DOM too
    (page-hidden). */
 #vocabulary .table-section { background: var(--paper); padding: 0 var(--row-pad); margin-top: 0; margin-bottom: 0; }
-.grammar-results, #vocabulary .table-section:not(.collapsed) { margin-bottom: 12px; border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
+#vocabulary .table-section:not(.collapsed) { margin-bottom: 12px; border-bottom-left-radius: var(--radius-list); border-bottom-right-radius: var(--radius-list); }
 #vocabulary .table-section .section-menu-btn:not(.options-btn),
 #vocabulary .table-section .print-one:not(.print-menu-item) { border-color: transparent; background: none; }
 #vocabulary .table-section:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty):not(.table-section.collapsed:not(.page-hidden):not(.search-hidden):not(.user-hidden):not(.level-empty) + .table-section) { border-top-left-radius: var(--radius-list); border-top-right-radius: var(--radius-list); --card-top-r: var(--radius-list); }
@@ -1522,65 +1486,65 @@ body[data-active-section="vocabulary"]:not(.is-searching):not(.table-screen) .gr
   body.table-screen #vocabulary .cat-heading { display: none; }
   body.table-screen #vocabulary .table-section.screen-open.cat-folded { display: block; }
   body.table-screen #vocabulary .table-section.screen-open { background: none; padding: 0; box-shadow: none; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head {
     position: static; display: grid; grid-template-columns: auto minmax(0, max-content) minmax(200px, 1fr) auto;
     align-items: center; align-content: center; column-gap: 12px; row-gap: 0; min-height: 44px;
     margin: 0 0 10px; padding: 0; background: none; box-shadow: none;
   }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head::before,
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head::after,
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .section-icon,
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .table-ring,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head::before,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head::after,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-icon,
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .table-ring,
   body.table-screen #vocabulary .table-section.screen-open .section-toggle-icon { display: none; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .tscreen-back {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back {
     display: inline-flex; grid-area: 1 / 1 / 3 / 2; min-height: 44px; margin: 0 0 0 -5px;
   }
   /* The name keeps its width before the search gives way; only a very
      long name of my own ends in "…". */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .section-title { grid-area: 1 / 2; align-self: end; margin: 0; min-width: 0; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { grid-area: 1 / 2; align-self: end; margin: 0; min-width: 0; }
   /* The line under the name changes as I type or filter, so it never sets
      the column's width: the search would jump. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .tscreen-sub { display: block; grid-area: 2 / 2; align-self: start; width: 0; min-width: 100%; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .controls { grid-area: 1 / 4 / 3 / 5; align-items: center; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-sub { display: block; grid-area: 2 / 2; align-self: start; width: 0; min-width: 100%; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 4 / 3 / 5; align-items: center; }
   /* "1 row hidden · Show all" drops under the buttons, so the name and the
      search keep their width. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { position: relative; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { position: relative; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls > .rows-hidden-status { position: absolute; top: 100%; right: 0; line-height: 1.5; }
   /* Search this table and Filter: the reference bar's field and capsule in
      the row's free width, held to a field's length, as Notes' search sits
      in its row. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .tscreen-find {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
     display: flex; grid-area: 1 / 3 / 3 / 4; justify-self: end; width: 100%; max-width: 400px;
   }
   @media (min-width: 641px) {
     /* Room for the longest line under a short name ("Lessons 1, 2 · New · 12 words"). */
-    :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .section-title { min-width: 190px; }
-    :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head .section-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.table-screen #vocabulary .table-section.screen-open > .section-head > .section-title { min-width: 190px; }
+    body.table-screen #vocabulary .table-section.screen-open > .section-head .section-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* The toolbar pins at the top as a note's row does, so back, search
        and Study stay in reach down a long table. --toolbar-h tall, taken
        from the margins around it, so nothing moves at rest. */
-    :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head {
+    body.table-screen #vocabulary .table-section.screen-open > .section-head {
       position: sticky; top: calc(var(--nav-h) - 1px); z-index: 47; background: var(--page-bg);
       box-sizing: border-box; min-height: var(--toolbar-h); margin: -8px 0 2px;
     }
     /* Room under the buttons for that line; the toolbar itself stays put. */
-    :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) { padding-bottom: 12px; }
+    body.table-screen #vocabulary .table-section.screen-open > .section-head:has(> .controls > .rows-hidden-status:not([hidden])) { padding-bottom: 12px; }
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
   #vocabulary tbody tr.tsearch-out,
   #vocabulary tbody tr.lesson-out { display: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) .tscreen-study { display: inline-flex; }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; font-size: var(--fs-small); }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; font-size: var(--fs-small); }
   /* A toolbar's glyphs are its actions: in the tint, as Notes' ⋯. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head .section-menu-btn { color: var(--tint); }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn { color: var(--tint); }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
   /* A list row's whole-row hit area would cover the back button here:
      the title is a title on this screen, not a control. */
   body.table-screen #vocabulary .table-section.screen-open .section-toggle::after { content: none; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) .section-title-text {
+  body.table-screen #vocabulary .table-section.screen-open .section-title-text {
     font-size: var(--fs-card-heading); font-weight: 600; line-height: 1.2;
   }
   body.table-screen #vocabulary .table-section.screen-open > .tscreen { display: block; margin: -4px 0 12px; }
@@ -8835,7 +8799,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
      it back -- a table's screen, Help, Customize, Practice's Settings and
      Stats, a note. */
   body.table-screen .masthead,
-  body:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav, .page-grammar:not([hidden])) .masthead { display: none; }
+  body:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .masthead { display: none; }
   /* A pushed screen's back row lives in the top bar, as iOS's navigation
      bar keeps back and its trailing items: it starts in the bar's strip
      (over the page's top padding) and stays there when the large title
@@ -8855,29 +8819,29 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   body:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .compact-title { line-height: 52px; }
   /* A table's screen keeps its one toolbar row in the bar, on glass once
      rows pass under. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 47;
     grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px;
     margin-top: -16px; padding: 4px 0;
   }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head::before {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head::before {
     display: block; content: ""; position: absolute; z-index: -1; pointer-events: none;
     top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: 0; left: -16px; right: -16px; width: auto; height: auto;
     background: color-mix(in srgb, var(--group-ground) 72%, transparent);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head::before { background: var(--group-ground); }
+    body.table-screen #vocabulary .table-section.screen-open > .section-head::before { background: var(--group-ground); }
   }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .tscreen-back { padding-right: 6px; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .controls { grid-area: 1 / 3 / 3 / 4; gap: 4px; }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { grid-area: 1 / 3 / 2 / 4; align-self: end; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-back { padding-right: 6px; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls { grid-area: 1 / 3 / 3 / 4; gap: 4px; }
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .controls:has(> .rows-hidden-status:not([hidden])) { grid-area: 1 / 3 / 2 / 4; align-self: end; }
   /* The search and Filter take their own row under the title, inside the
      glass bar. */
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) > .section-head > .tscreen-find {
+  body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
     grid-area: 3 / 1 / 4 / 4; justify-self: stretch; max-width: none; margin: 6px 0 4px;
   }
-  :is(body.table-screen #vocabulary .table-section.screen-open, .gscreen) .tscreen-study { margin-left: 2px; padding: 7px 14px; }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }
   /* The small title clears the back label and the trailing buttons. */
   body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }
   /* A note's or book's toolbar fills the row: the glass stays, the name would

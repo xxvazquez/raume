@@ -228,7 +228,7 @@ flowchart LR
   opt-in cards, never part of `masteredVocab`. Each Sentences row also
   carries one `grammar` key from `data.grammarPoints` (`data/grammar.js`,
   validated), which the table screen's Filter lists in place of a class
-  table's lessons, and which puts the row on that point's Grammar screen.
+  table's lessons and the sentence's ⓘ names.
   **jk-ro** (Word in kanji to reading) is a word's reading card: the written form
   bare (no furigana, no speaker) with its English under it, the reading
   typed in romaji or kana and checked as a romaji card; a verb asks its
@@ -437,22 +437,14 @@ flowchart LR
   review events (`review_logs`, 120 days, plus the outbox; guest
   `reviewLogs`), each word once a day.
 
-### Grammar points
+### Sentence grammar
 
-`data/grammar.js` holds every N5 and N4 point of a beginner course (104 now),
-apart from how they're shown, so the content can be reviewed and grown alone.
-A point is `{ id, name, pattern, level, group, lessons, journal }`: `name` is
-plain English (every title and list shows only it), `pattern` the Japanese
-(`{は}` a particle, `漢字(よみ)` a reading), `lessons` its place in the
-textbook (1-25 N5, 26-50 N4, which sets `level`), `journal` the Journal
-patterns (`journal.js` `BANK` keys) it covers -- each key on exactly one
-point, the Journal's own ids and saved answers untouched. Optional, for
-later: `formation`, `meaning`, `mistakes`, `confused`, `related`. Examples
-are never copied in: a point's examples are the Sentences rows whose
-`grammar` names it. `validate-vocabulary.js` checks all of it; sources and
-level disagreements are in `docs/grammar.md`. Each sentence's content checks
-(machine rules, review and source evidence in `docs/sentence-evidence.json`)
-are in `docs/sentence-checks.md`.
+`data/grammar.js` names what each sentence shows: `{ id, name }`, the name in
+plain English. A Sentences row's `grammar` is one of the ids; the word panel
+shows the name as plain text and the table's Filter lists them in the file's
+order. Grammar isn't taught here: no levels, explanations or screens of its
+own. Each sentence's content checks (machine rules, review and source evidence
+in `docs/sentence-evidence.json`) are in `docs/sentence-checks.md`.
 
 ### Class notes
 
@@ -1079,8 +1071,6 @@ js/
     customize.js         the Customise page
     render.js            tables (rows built on open), nav, sorting
     interactions.js      routing, search, view modes, print, theme
-    grammar.js           Vocabulary › Grammar: the N5 / N4 group, a level's points, a point's
-                         screen (#grammar/<id>), its search hits and the word panel's link
   flashcards/            the Flashcards feature
     store.js             state + local storage
     vocab-index.js       lookup + answer checking
@@ -1157,7 +1147,7 @@ data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro),
                         checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
 data/pitch-accents.js   where the voice drops in each word (Kanjium, CC BY-SA 4.0, see NOTICE), with
                         the helpers render.js and scripts/generate-audio.js share
-data/grammar.js         the N5 / N4 grammar points: content only, no UI (see "Grammar points")
+data/grammar.js         what each sentence's grammar is called (see "Sentence grammar")
 data/numbers.js         the Numbers game's questions: digits + reading, made by rules, read by the game
                         and scripts/generate-audio.js; only one with a recording is ever asked
 data/jlpt-words.js      the JLPT word lists, N5–N1 (Waller, CC BY, see NOTICE), to level a word I add;

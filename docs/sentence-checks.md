@@ -2,7 +2,7 @@
 
 How the Sentences table's content is checked: what a machine decides, what a
 person reviews, and what a source can attest. It covers every sentence,
-including new grammar examples as they're added.
+including new ones as they're added.
 
 ## Statuses
 
@@ -122,7 +122,7 @@ one, or leaves one unsure, is recorded as assessed instead.
 
 | Item                    | Question                                                                    |
 | ----------------------- | --------------------------------------------------------------------------- |
-| `grammar-fits-point`    | Does the sentence use its grammar point as the point's screen teaches it?   |
+| `grammar-fits-point`    | Does the sentence clearly show the grammar its label names?                |
 | `natural-words`         | Do the words go together as Japanese puts them (particle + verb, set phrases)? |
 | `consistent-politeness` | Is it all polite or all casual, matching its note?                          |
 | `faithful-english`      | Does the English say what the Japanese says, no more and no less?          |
