@@ -888,7 +888,7 @@ and Help.
   ask it with the path as its line ("Filter › tick the lessons"), so the
   search finds it in my own words.
 - **Settings** (Flashcards › Settings) follows iOS Settings: one short top
-  level of three groups (Study: Card types, Timer, New words a day, New
+  level of three groups (Study: Card types, Timer, New cards a day, New
   kana a day; Scheduling: Word recall target, Kana recall target, Fit to my
   reviews; App: the Badge switch,
   Back up & restore). What I change most sits on it; each › row shows its

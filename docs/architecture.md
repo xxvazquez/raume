@@ -106,7 +106,7 @@ flowchart LR
   knobs), `paused_tables` (read once, then emptied — see Pause, retired, below) and `word_edits` (my changes to built-in words — see below). Its old `leech_kept`, `known_kanji`, `puzzle_runs` and `journey` blob columns are gone (dropped 2026-12): those stats are rows of `stat_records` (see "Stats as rows" below). Setup
   guide: [`docs/supabase-setup.md`](supabase-setup.md).
 - **Today's tracker** — the flashcard cache's `day`: `{ date, count, fresh,
-  reviewed }`, the new cards met today (`count`, held to *New words a day*,
+  reviewed }`, the new cards met today (`count`, held to *New cards a day*,
   and their ids in `fresh`) and the cards already past new that were reviewed
   today (`reviewed`). It feeds the daily allowance and the Dashboard's Review
   and Learn rings ([`scheduling.js`](../js/flashcards/scheduling.js)
@@ -342,6 +342,13 @@ flowchart LR
   (50) never cleared a large pile. 100 is the first fixed size, not a tuned
   one: revisit it if ordinary days grow well past ~70 reviews. No automatic
   adaptation.
+- **New cards' order** (`scheduling.newInOrder`, used by `buildQueue` and
+  the Dashboard's `todayPractice`, so they pick the same words): a word in a
+  class lesson by its earliest lesson (any table's row with `lessons`, by
+  `wordKey`), then `jlpt` 5, then 4, then the rest; inside a step, a hash of
+  the study day and card id, so the mix changes daily but is stable within
+  the day. *New cards a day* counts cards: a new word's first card or a
+  studied word's next direction.
 - **One word, once.** Each vocab-index entry carries a `wordKey` (reading
   `|` written form, the puzzles' key; a kanji row is only itself), so a word
   in two tables (a class table's copy) is one word in the Dashboard's counts,

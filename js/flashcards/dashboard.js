@@ -385,7 +385,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var due = {}, ready = readyToStudy(now);
     ready.forEach(function (card) { due[index[card.vocabId].wordKey] = card.vocabId; });
     var allowance = newInSessionCount(now), fresh = {};
-    sched.introducible(sched.scopedCards(), now, ready).forEach(function (card) {
+    sched.newInOrder(sched.introducible(sched.scopedCards(), now, ready), now).forEach(function (card) {
       var e = index[card.vocabId];
       if (!due[e.wordKey] && !fresh[e.wordKey]) fresh[e.wordKey] = card.vocabId;
     });

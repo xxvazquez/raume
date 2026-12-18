@@ -6185,6 +6185,36 @@ async function main() {
     fcStore.saveCache();
   }
 
+  console.log("Flashcards: new cards come class lessons first, then N5, then N4, then the rest");
+  {
+    const fcStore = window.RaumeStudy.flashcards.store, fcSched = window.RaumeStudy.flashcards.scheduling;
+    const c = fcStore.getCache(), saved = { settings: c.settings, day: c.day, cards: c.cards };
+    const idx = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex(), taken = {};
+    const pick = (test) => { const v = Object.keys(idx).find(id => !taken[idx[id].wordKey] && test(idx[id])); taken[idx[v].wordKey] = true; return v; };
+    const l2 = pick(e => e.jlpt === 5), l1 = pick(e => !e.jlpt), n5 = pick(e => e.jlpt === 5), n5b = pick(e => e.jlpt === 5), n4 = pick(e => e.jlpt === 4), rest = pick(e => !e.jlpt);
+    const rowOf = (v) => { for (const t of window.RaumeStudy.data.vocabularyTables) { const r = (t.rows || []).find(x => x.id === v); if (r) return r; } return null; };
+    const tagged = [[rowOf(l2), [2, 3]], [rowOf(l1), [1]]], before = tagged.map(([r]) => r.lessons);
+    tagged.forEach(([r, ls]) => { r.lessons = ls; });
+    c.settings = Object.assign({}, saved.settings, { queue_new_cards_per_day: 4, enabled_directions: { "jp-en": true } });
+    c.day = null; c.cards = {};
+    [l2, l1, n5, n5b, n4, rest].forEach((v) => {
+      c.cards["o-" + v] = { id: "o-" + v, vocabId: v, direction: "jp-en", active: true, state: 0, due: new Date().toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+    });
+    fcStore.saveCache();
+    const now = new Date(), all = Object.keys(c.cards).map(id => c.cards[id]);
+    const order = fcSched.newInOrder(all, now).map(x => x.vocabId);
+    check("new cards' order: lesson 1, lesson 2 (ahead of N5), the two N5 words, N4, then the rest",
+      order[0] === l1 && order[1] === l2 && [order[2], order[3]].sort().join() === [n5, n5b].sort().join() && order[4] === n4 && order[5] === rest);
+    check("inside a step the mix holds all day, so the Dashboard and Study pick the same words",
+      fcSched.newInOrder(all.slice().reverse(), now).map(x => x.vocabId).join() === order.join());
+    const q = fcSched.buildQueue(now).map(id => c.cards[id].vocabId);
+    check("a session's new cards are the first of that order, up to New cards a day",
+      q.length === 4 && q.slice().sort().join() === order.slice(0, 4).sort().join());
+    tagged.forEach(([r], i) => { if (before[i] === undefined) delete r.lessons; else r.lessons = before[i]; });
+    c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
+    fcStore.saveCache();
+  }
+
   console.log("Flashcards: Today's practice counts words from a seeded deck");
   {
     const F = window.RaumeStudy.flashcards, fcStore = F.store, fcSched = F.scheduling;

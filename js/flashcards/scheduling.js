@@ -737,7 +737,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return true;
   }
   // New cards introduced today, across every session -- not just the one
-  // being built right now. Without this, "New words a day" only capped a
+  // being built right now. Without this, "New cards a day" only capped a
   // single queue build: study three short sessions in a day instead of one
   // and I'd get three times the configured new-card allowance. Same
   // {date, count} tracker as the Kana trainer (js/flashcards/kana.js
@@ -807,6 +807,40 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     });
     return Object.keys(first).map(function (wk) { return first[wk]; });
   }
+  // Which new cards come first: my class's words lesson by lesson, then
+  // N5, then N4, then the rest -- what a class teaches first, then what the
+  // next exam asks. A word in a class lesson ranks by its earliest lesson,
+  // in whichever table its card sits (by wordKey). Inside a step the order
+  // is shuffled once a day (a hash of the study day and the card), so it
+  // changes daily but the Dashboard and Study pick the same words.
+  function lessonRanks(index) {
+    var out = {};
+    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
+      (t.rows || []).forEach(function (r) {
+        var e = r.lessons && r.lessons.length && index[r.id];
+        if (!e) return;
+        var n = Math.min.apply(null, r.lessons.map(Number));
+        if (!(out[e.wordKey] <= n)) out[e.wordKey] = n;
+      });
+    });
+    return out;
+  }
+  function dayHash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function newInOrder(cards, now) {
+    var index = vidx.getVocabIndex(), lessons = lessonRanks(index), day = localDateStr(now || new Date());
+    var rank = function (card) {
+      var e = index[card.vocabId] || {}, n = lessons[e.wordKey];
+      if (n != null) return n;
+      return e.jlpt === 5 ? 1e6 : e.jlpt === 4 ? 1e6 + 1 : 1e6 + 2;
+    };
+    return cards.map(function (card) { return { card: card, rank: rank(card), mix: dayHash(day + "|" + card.id) }; })
+      .sort(function (a, b) { return a.rank - b.rank || a.mix - b.mix; })
+      .map(function (x) { return x.card; });
+  }
   // How many new cards could be introduced right now (see introducible) --
   // what the Dashboard counts, so its numbers match what Study now holds.
   function introducibleCount(now) { return introducible(scopedCards(), now).length; }
@@ -817,7 +851,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var c = getCache(), cards = scopedCards(), rb = readyAndBacklog(cards, now), ready = rb.ready;
     if (rb.backlog) return roundOf(ready, now).map(function (card) { return card.id; });
     var allowance = Math.max(0, c.settings.queue_new_cards_per_day - todayNewCount(now));
-    var fresh = shuffle(introducible(cards, now, ready)).slice(0, allowance);
+    var fresh = newInOrder(introducible(cards, now, ready), now).slice(0, allowance);
     return spaceByVocab(shuffle(ready.concat(fresh)))
       .map(function (card) { return card.id; });
   }
@@ -880,7 +914,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
-    masteredVocab: masteredVocab, wordSkills: wordSkills, skillDirections: skillDirections, provenFromLogs: provenFromLogs, noteRecall: noteRecall, introducible: introducible,
+    masteredVocab: masteredVocab, wordSkills: wordSkills, skillDirections: skillDirections, provenFromLogs: provenFromLogs, noteRecall: noteRecall, introducible: introducible, newInOrder: newInOrder,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,

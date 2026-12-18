@@ -184,7 +184,7 @@ window.RaumeStudy.flashcards.views = (function () {
         // What I change most sits here, its value in plain words.
         setGroup("Study", pushRow("set-cards", "Card types", on + " of " + rows.length) +
           pushRow("set-answers", "Timer", store.cardSeconds() ? store.cardSeconds() + " seconds" : "Off") +
-          setPick("fcNewPerDay", "New words a day", s.queue_new_cards_per_day, "perDay") +
+          setPick("fcNewPerDay", "New cards a day", s.queue_new_cards_per_day, "perDay") +
           setPick("fcKanaNewPerDay", "New kana a day", k.new_per_day, "perDay")) +
         setGroup("Scheduling", setPick("fcRetention", "Word recall target", Math.round(s.fsrs_request_retention * 100), "retention") +
           setPick("fcKanaRetention", "Kana recall target", Math.round(k.fsrs_request_retention * 100), "retention") +

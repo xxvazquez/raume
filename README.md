@@ -335,6 +335,8 @@ to seven cards, named for what I see and what I answer:
 
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.
+- New cards come from my class lessons first, in lesson order, then N5, then
+  N4, then the rest, mixed differently each day.
 - A new word starts with Japanese to English, then English to romaji; its other
   cards join one a day after that.
 - A word is mastered when I can recognise and say it: both those cards are
@@ -461,7 +463,8 @@ Changes save as I make them.
   katakana word; a hyphen is ー), so only one of the two is on.
 - **Timer**: an optional clock, **Time per card** and **Time per kana**. A
   card that runs out counts as a miss; written cards get three times as long.
-- **New words a day** and **New kana a day**.
+- **New cards a day** (a new word, or a studied word's next card type) and
+  **New kana a day**.
 - **Word recall target** and **Kana recall target**: higher means more reviews.
 - **Palette**: Mist, Washi, Sakura, Matcha, Indigo or Sumi, for light mode. The
   colours named here are Mist's.
