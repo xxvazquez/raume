@@ -1,13 +1,8 @@
 name: Tests
 
-# The whole page driven in jsdom (npm test), on every push. On its own, apart
-# from pages.yml, because it needs an npm install: a broken package or a slow
-# registry turns this red but never holds up a deploy. The quick checks that
-# must stop a bad deploy run in pages.yml.
+# The whole suite (npm test) by hand, without deploying. A push to main runs
+# it in pages.yml, in front of the deploy, so it isn't run twice here.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md"]
   workflow_dispatch:
 
 permissions:

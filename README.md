@@ -705,9 +705,8 @@ npm run generate:vocab-ids          # give new vocab rows their permanent ids
 
 The smoke test can't reach Supabase, so the signed-in path is checked by hand.
 
-Pushing `main` deploys to GitHub Pages once the quick checks pass
-(`.github/workflows/pages.yml`). The smoke test runs beside it
-(`.github/workflows/tests.yml`) and never holds up a deploy.
+Pushing `main` deploys to GitHub Pages only once `npm run validate` and the
+full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.
 
 | Doc                                                | Covers                                          |
 | -------------------------------------------------- | ----------------------------------------------- |

@@ -24,13 +24,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the whole history, so the build number can count it
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Check before deploying
-        # The quick checks that need no install: every script parses, the
-        # vocabulary is sound, the worker's shell lists match. A failure
-        # stops here, so a broken push never goes live.
+        # Every script parses and the vocabulary is sound, then the whole
+        # suite: the page driven in jsdom, sync and the worker's shell lists.
+        # Any failure stops here, so a broken push never goes live.
+        timeout-minutes: 10
         run: |
           npm run validate
-          node scripts/sw-test.js
+          npm install --no-audit --no-fund
+          npm test
       - uses: actions/configure-pages@v5
       - name: Cache-bust static assets
         # The stylesheet ships without its comments (half its gzipped size);

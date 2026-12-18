@@ -1473,9 +1473,9 @@ fails, since it would silently read as ichidan in the UI.
 ## Deploying
 
 Pushing `main` triggers the GitHub Pages workflow
-(`.github/workflows/pages.yml`), which first runs the checks that need no
-install (`npm run validate` and `node scripts/sw-test.js`; a failure stops
-the deploy, so a broken push never goes live), then strips the stylesheet's comments
+(`.github/workflows/pages.yml`), which first runs `npm run validate`, then
+`npm install` and the full `npm test` (smoke, sync and service-worker tests;
+any failure stops the deploy, so a broken push never goes live), then strips the stylesheet's comments
 (`node scripts/strip-css-comments.js` -- about half of `css/site.css`
 gzipped; the source keeps them), swaps the cache-busting token for each
 asset's content hash (`node scripts/stamp-asset-versions.js`), puts the commit
@@ -1490,10 +1490,10 @@ js/ vendor/`, copied into `_site/`. A new top-level file the app loads has
 to join that list.
 Bump `version` for a release worth naming; the build number moves by itself. Set the repo's Pages source to "GitHub Actions" once.
 
-`.github/workflows/tests.yml` runs `npm test` on every push that changes
-more than Markdown, beside the deploy rather than in front of it: it needs
-an `npm install` with no lockfile, so a broken package could otherwise stop
-a good deploy. A failure there doesn't take the push down; fix it next.
+`.github/workflows/tests.yml` runs the same `npm test` by hand only
+(`workflow_dispatch`), for a test run without a deploy; a push never
+triggers it, so the suite runs once per push. There is no lockfile, so a
+broken package release or a registry outage also holds up a deploy.
 
 `.github/workflows/generate-audio.yml` is separate and manual-only
 (`workflow_dispatch`, not triggered by push) — see "Pronunciation audio"
