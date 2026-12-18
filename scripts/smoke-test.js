@@ -1991,6 +1991,18 @@ async function main() {
       && page.querySelector(".gscreen > .section-head > .tscreen-back") && page.querySelector(".section-title-text").textContent === "N5 grammar"
       && page.querySelectorAll("[data-grammar]").length === D.points.filter(p => p.level === 5).length
       && [...page.querySelectorAll("[data-grammar]")].some(b => b.querySelector(".list-value").textContent === "0"));
+    // Each level's headings are its groups' names, over those groups' points in lesson order.
+    const shownGroups = () => [...page.querySelectorAll(".list-head")].map(h => h.textContent + ": " + [...h.nextElementSibling.querySelectorAll("[data-grammar]")].map(b => b.dataset.grammar).join());
+    const wantGroups = level => D.groups.map(g => [g.name, D.points.filter(p => p.level === level && p.group === g.id)]).filter(x => x[1].length)
+      .map(([name, pts]) => name + ": " + pts.slice().sort((a, b) => (a.lessons ? a.lessons[0] : 99) - (b.lessons ? b.lessons[0] : 99)).map(p => p.id).join());
+    const n5Groups = shownGroups();
+    window.location.hash = "#grammar/n4";
+    window.dispatchEvent(new window.Event("popstate"));
+    const n4Groups = shownGroups();
+    check("every group of points is headed by its name, N5 and N4, in lesson order", D.groups.every(g => g.name)
+      && n5Groups.join("|") === wantGroups(5).join("|") && n4Groups.join("|") === wantGroups(4).join("|"));
+    window.location.hash = "#grammar/n5";
+    window.dispatchEvent(new window.Event("popstate"));
     page.querySelector('[data-grammar="want"]').click();
     const want = G.sentencesOf("want");
     check("a point shows its pattern and its own Sentences rows, and Study practises exactly those", window.location.hash === "#grammar/want"

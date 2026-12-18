@@ -117,7 +117,7 @@ window.RaumeStudy.grammar = (function () {
     pts.forEach(function (p) { total += counts[p.id] || 0; sentencesOf(p.id).forEach(function (r) { ids.push(r.id); }); });
     return headHtml("Vocabulary", levelName(level), shared.plural(pts.length, "point") + " · " + shared.plural(total, "sentence"), ids) +
       '<div class="gscreen-body">' + grouped(level).map(function (x) {
-        return '<h2 class="list-head">' + esc(x.group.label) + '</h2><div class="list">' + x.points.map(function (p) {
+        return '<h2 class="list-head">' + esc(x.group.name) + '</h2><div class="list">' + x.points.map(function (p) {
           var n = counts[p.id] || 0;
           return pointRow(p, String(n), shared.plural(n, "sentence"));
         }).join("") + "</div>";
