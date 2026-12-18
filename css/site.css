@@ -2745,10 +2745,12 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rn-editing .rn-sec-btn, .rn-editing .rn-fold-head { cursor: default; }
 /* Searching a note leaves only what matches (notes.js findInNote). */
 .rn-searching .rn-miss { display: none; }
-/* Study modes: covered lines blur until tapped */
+/* Covered English blurs until tapped: a note's, a Journal question's, and a
+   sentence row's (interactions.js sentenceCovered, the same conditions). */
 .rn-no-furigana rt { visibility: hidden; }
 .rn-no-english .rn-st:not(.rn-shown) .rn-en,
-.jr-q .jr-en.jr-cover {
+.jr-q .jr-en.jr-cover,
+body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #vocabulary .vocab-sentences tr:not(.en-shown) .meaning-text {
   filter: blur(5px); opacity: .55; cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter var(--dur-fade), opacity var(--dur-fade);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5637,6 +5639,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known { background: none; }
   html body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::after { display: none; }
   .vocab.vocab-kanji .kanji-print-ex-en { display: block; margin-top: 2px; font-size: 9px; line-height: 1.3; color: var(--muted); }
+  /* A covered sentence prints a blank line, never a blur. */
+  body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #vocabulary .vocab-sentences tr:not(.en-shown) .meaning-text { visibility: hidden; filter: none; }
   body.selftest-mode .vocab tbody tr:not(.revealed) .kanji-print-ex * { color: transparent !important; }
   body.hide-japanese .vocab .kanji-print-so { visibility: hidden; }
   .table-section:is(:not(.collapsed), .print-target) .kanji-print-key { display: block; margin: 0 0 8px; font-size: 10px; line-height: 1.35; color: var(--muted); }

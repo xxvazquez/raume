@@ -777,6 +777,7 @@ backup is ready" sheet whose Save… tap opens it.
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
 `raume-show-pitch` — Options › Show › Pitch accent, `'1'` = on,
+`raume-sentence-english` — Options › Show › English in sentences, `'1'` = on (off: each sentence's English is blurred until tapped, `sentenceCovered` in interactions.js),
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
 `raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
 `raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html data-palette>` from it before first paint, `vocab.palette` in interactions.js changes it),
@@ -938,7 +939,8 @@ skipped, nothing else stops):
   key-value store. `SYNCED_PREFS` lists the keys (`raume-answer-kana`,
   `raume-card-seconds`, `raume-kana-seconds`,
   `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
-  `raume-show-polite`, `raume-show-romaji`, `raume-show-pitch`, `raume-highlight-progress`,
+  `raume-show-polite`, `raume-show-romaji`, `raume-show-pitch`, `raume-sentence-english`,
+  `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`, `raume-hidden-words`, `raume-palette`, `raume-journal-count`,
   `raume-links`, `raume-book-pages`). Each screen still reads and writes its own key;

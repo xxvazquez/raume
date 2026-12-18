@@ -172,17 +172,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   // A table screen's ⋯ Show / Cover answers ticks (render.js) mirror the
   // Options switches; read fresh each time the menu opens.
-  function tableViewSwitch(key) {
+  function tableViewSwitch(key, section) {
+    // A sentence table's English is the sentences' own switch.
+    if (key === 'english' && section && section.querySelector('.vocab-sentences')) return document.getElementById('sentenceEnToggle');
     return key === 'cover' ? document.getElementById('selftestToggle')
       : key === 'romaji' ? document.getElementById('romajiToggle')
       : key === 'pitch' ? document.getElementById('pitchToggle')
       : document.querySelector('.opt-switch input[data-col="' + key + '"]');
   }
   function syncTableViewItems(list) {
+    const section = list.closest('.table-section');
     list.querySelectorAll('.tview-item').forEach(function (item) {
-      const sw = tableViewSwitch(item.dataset.tview);
+      const sw = tableViewSwitch(item.dataset.tview, section);
       item.setAttribute('aria-checked', String(!!(sw && sw.checked)));
     });
+  }
+  // A sentence's English is blurred until a tap on it (.en-shown) or
+  // Options › English in sentences (css/site.css, the same conditions). Not
+  // while searching, nor with the Japanese hidden: then it's what I read.
+  function sentenceCovered(row) {
+    const cl = document.body.classList;
+    return !!(row && row.closest('#vocabulary .vocab-sentences')) && !row.classList.contains('en-shown')
+      && !['show-sentence-en', 'is-searching', 'selftest-mode', 'hide-japanese', 'hide-english'].some(function (c) { return cl.contains(c); });
+  }
+  function coverSentences(root) {
+    root.querySelectorAll('tr.en-shown').forEach(function (r) { r.classList.remove('en-shown'); });
   }
   // The "jump to a table" dropdown.
   function closeTableIndexMenu() {
@@ -239,7 +253,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const cl = document.body.classList;
     const pt = document.getElementById('politeToggle');
     const changed = cl.contains('hide-japanese') || cl.contains('hide-furigana') || cl.contains('hide-english')
-      || cl.contains('show-romaji') || cl.contains('show-pitch') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
+      || cl.contains('show-sentence-en') || cl.contains('show-romaji') || cl.contains('show-pitch') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
       || !!document.body.dataset.jlptFilter;
     dot.hidden = !changed;
     const btn = document.getElementById('optionsBtn');
@@ -523,6 +537,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     s.classList.remove('screen-open', 'tsearch-none');
     delete s.dataset.stateFilter;
     delete s.dataset.lessons;
+    coverSentences(s); // each visit starts covered
     s.querySelectorAll('tbody tr.lesson-out').forEach(function (tr) { tr.classList.remove('lesson-out'); });
     // The search is this visit's: the table comes back whole.
     const find = s.querySelector(':scope > .section-head .tscreen-search');
@@ -1226,7 +1241,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const romaji = jpWord && jpWord.dataset.romaji;
     const enCell = tr.querySelector('td:nth-child(2) .meaning-text');
     const showJp = !body.contains('hide-japanese');
-    const showEn = !body.contains('hide-english') && !(body.contains('selftest-mode') && !tr.classList.contains('revealed'));
+    const showEn = !body.contains('hide-english') && !(body.contains('selftest-mode') && !tr.classList.contains('revealed')) && !sentenceCovered(tr);
     const jpHtml = jpWord ? jpWord.cloneNode(true) : null;
     if (jpHtml) jpHtml.querySelectorAll('mark').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
     // The meaning with its note, the note grey as in the row.
@@ -2823,6 +2838,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // doesn't count toward that).
       if (willHide && key in COL_INDEX && visibleColKeys().length <= 1) { applyColVisibility(); return; }
       document.body.classList.toggle(cls, willHide);
+      // English off is off everywhere, so the two switches never disagree.
+      if (key === 'english' && willHide && vocab.setSentenceEnglish) vocab.setSentenceEnglish(false);
       applyColVisibility();
       if (document.body.dataset.activePage !== 'flashcards') runSearch();
     }
@@ -2874,7 +2891,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         // A table screen's ⋯ tick flips the Options switch it names; the
         // menu stays open so several can be set in one go.
         event.stopPropagation();
-        const sw = tableViewSwitch(el.dataset.tview);
+        const sw = tableViewSwitch(el.dataset.tview, el.closest('.table-section'));
         // A change event, not click(): a click would bubble here from the
         // Options sheet and close this menu.
         if (sw) { sw.checked = !sw.checked; sw.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -3500,6 +3517,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       romajiToggle.addEventListener('change', function () { applyRomajiMode(romajiToggle.checked); });
     }
 
+    // Show › English in sentences: every sentence's English at once; off by
+    // default, a tap on a covered one shows it.
+    const SENTENCE_EN_KEY = 'raume-sentence-english';
+    const sentenceEnToggle = document.getElementById('sentenceEnToggle');
+    function applySentenceEnglish(on) {
+      document.body.classList.toggle('show-sentence-en', on);
+      sentenceEnToggle.checked = on;
+      if (!on) coverSentences(document.getElementById('vocabulary'));
+      try { localStorage.setItem(SENTENCE_EN_KEY, on ? '1' : '0'); } catch (e) {}
+      updateOptionsDot();
+    }
+    if (sentenceEnToggle) {
+      let startSentenceEn = false;
+      try { startSentenceEn = localStorage.getItem(SENTENCE_EN_KEY) === '1'; } catch (e) {}
+      applySentenceEnglish(startSentenceEn);
+      vocab.setSentenceEnglish = applySentenceEnglish;
+      sentenceEnToggle.addEventListener('change', function () {
+        if (sentenceEnToggle.checked && document.body.classList.contains('hide-english')) {
+          document.body.classList.remove('hide-english');
+          vocab.applyColVisibility();
+        }
+        applySentenceEnglish(sentenceEnToggle.checked);
+      });
+    }
+
     // Show › Pitch accent: the kana said high in colour, in every row; off by
     // default.
     const PITCH_KEY = 'raume-show-pitch';
@@ -3630,6 +3672,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (politeToggle && polite !== document.body.classList.contains('show-polite')) applyPoliteMode(polite);
       const romaji = stored(ROMAJI_KEY) === '1';
       if (romajiToggle && romaji !== document.body.classList.contains('show-romaji')) applyRomajiMode(romaji);
+      const sentenceEn = stored(SENTENCE_EN_KEY) === '1';
+      if (sentenceEnToggle && sentenceEn !== document.body.classList.contains('show-sentence-en')) applySentenceEnglish(sentenceEn);
       const pitchOn = stored(PITCH_KEY) === '1';
       if (pitchToggle && pitchOn !== document.body.classList.contains('show-pitch')) applyPitchMode(pitchOn);
       const hl = stored(PROGRESS_HL_KEY) !== '0';
@@ -3875,6 +3919,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const info = t.closest && t.closest('.row-info-btn');
       const meaning = !info && t.closest && !t.closest('button') && t.closest('.vocab .meaning-cell');
       const row = (info || meaning) && (info || meaning).closest('tr');
+      // The first tap on a covered sentence's English only shows it.
+      if (meaning && sentenceCovered(row)) { row.classList.add('en-shown'); closeWordPanel(); return; }
       if (row && panelHasDetails(row)) {
         event.stopPropagation();
         if (panelRow === row) closeWordPanel(); else openWordPanel(row);

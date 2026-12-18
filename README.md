@@ -109,6 +109,8 @@ place.
 - **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **Pitch accent**,
   **English** and **Cover answers**, the same switches as Options, so a sheet
   to write in prints from there.
+- In Everyday Sentences the English is blurred: tap it to show one, or tick
+  **⋯** › **English** for all. It prints only when shown.
 - Every kanji carries its furigana. Words are spelled as a native writes them
   (怖い, 猫), in kana only where Japanese is (りんご).
 - Tap a word for its romaji, a katakana for that sound, a particle for how
@@ -156,6 +158,7 @@ something is off its default.
 | Option                                     | Does                                                 |
 | ------------------------------------------ | ---------------------------------------------------- |
 | **Japanese / Furigana / Romaji / English** | Show or hide each; Japanese or English always stays  |
+| **English in sentences**                   | Every sentence's English; off, a tap shows one       |
 | **Pitch accent**                           | Colours the kana said high; the voice drops after it |
 | **JLPT level**                             | Keeps tables, topics and search to the levels I tick |
 | **Cover answers**                          | Blanks the English; tap a row to reveal it           |

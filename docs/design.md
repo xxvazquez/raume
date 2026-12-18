@@ -796,7 +796,8 @@ and Help.
   the Japanese full width at 17px / line-height 1.9 (at 16 a reading like わたし
   outran 私は and the readings rule pushed gaps into the sentence), the English under it at 13px
   in the meaning colour (`--ink-2`; secondary grey read too faint), alone on its
-  line — a pattern example's grammar (`row.pattern`) waits in the word's panel,
+  line and blurred until tapped, as a Journal question's (a switch shows them
+  all) — a pattern example's grammar (`row.pattern`) waits in the word's panel,
   never as grey text beside the English — romaji on tap between them, speaker
   and chevron at the trailing edge of each line; no column headers (authored order, nothing to sort).
   Kinsoku via `line-break: strict` plus `text-wrap: pretty` against a lone か。.
@@ -968,7 +969,7 @@ and Help.
     `.filter-menu-item`, `role="menuitemcheckbox"`, tick leading, a ground
     band setting the group off from the rest).
   - **Switch** — one component everywhere (`.set-switch`: Settings, the
-    Options sheet's Japanese / Furigana / Romaji / Pitch accent / English, Cover answers,
+    Options sheet's Japanese / Furigana / Romaji / Pitch accent / English / English in sentences, Cover answers,
     Show polite, Highlight progress, a kanji's Write it outline): an
     `<input type="checkbox" switch>` (WebKit's native switch, with its haptic
     on iPhone), drawn 42×26 — a grey track whose thumb slides right when on,

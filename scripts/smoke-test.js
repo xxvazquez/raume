@@ -2316,6 +2316,39 @@ async function main() {
   check("leaving the mode clears it, the hint, and every revealed row", !document.body.classList.contains("selftest-mode") && !selftestBtn.checked && window.getComputedStyle(selftestHint).display === "none" && !document.querySelector("#vocabulary .vocab tbody tr.revealed"));
   check("...and the dot clears again", document.getElementById("optionsDot").hidden === true);
 
+  console.log("A sentence's English is covered until tapped");
+  {
+    const row = document.querySelector('#vocabulary tr[data-vocab-id="v1229"]'), sec = row.closest(".table-section"), sw = document.getElementById("sentenceEnToggle");
+    window.location.hash = "#table-" + sec.dataset.table;
+    window.dispatchEvent(new window.Event("popstate"));
+    const blur = allCssRules.find(r => r.selectorText && r.selectorText.includes(".vocab-sentences tr:not(.en-shown) .meaning-text") && r.style.filter === "blur(5px)");
+    const covered = () => row.querySelector(".meaning-text").matches(blur.selectorText);
+    const tick = sec.querySelector('.tview-item[data-tview="english"]');
+    check("it starts covered, a word table's English doesn't", !!blur && !sw.checked && covered() && !document.querySelector('#vocabulary tr[data-vocab-id="v0867"] .meaning-text').matches(blur.selectorText));
+    row.querySelector(".jpword").click();
+    check("a tap on the Japanese leaves it covered (that's the romaji)", covered());
+    document.body.click();
+    row.querySelector(".meaning-text").click();
+    check("a tap on the English shows it, without opening the panel; the next tap opens it", !covered() && !document.querySelector(".word-panel")
+      && (row.querySelector(".meaning-text").click(), !!document.querySelector(".word-panel")));
+    document.body.click();
+    sec.querySelector(".section-menu-btn").click();
+    check("⋯ › English starts unticked there, and ticking it shows every sentence, flips Options' switch and is kept", tick.getAttribute("aria-checked") === "false"
+      && (tick.click(), tick.getAttribute("aria-checked") === "true") && sw.checked && document.body.classList.contains("show-sentence-en") && readLocalStorage("raume-sentence-english") === "1" && !document.getElementById("optionsDot").hidden);
+    tick.click();
+    check("...and unticking covers them all again, the one I tapped too", covered() && !sw.checked && document.getElementById("optionsDot").hidden);
+    document.body.click();
+    const en = document.querySelector('.opt-switch input[data-col="english"]');
+    sw.click(); en.click();
+    const bothOff = !sw.checked && document.body.classList.contains("hide-english");
+    sw.click();
+    check("English off turns the sentences' off too, and theirs on brings English back", bothOff && sw.checked && en.checked && !document.body.classList.contains("hide-english"));
+    sw.click();
+    row.querySelector(".meaning-text").click();
+    document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
+    check("leaving the table covers it for the next visit", !row.classList.contains("en-shown"));
+  }
+
   console.log("Table directory: every table visible at once, click to jump");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   document.querySelector(".tindex-trigger").click();
