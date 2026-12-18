@@ -138,7 +138,12 @@ window.RaumeStudy.data.grammar = {
     { id: "you-ni-naru", name: "Coming to", pattern: "〜ようになる, 〜ようにする", level: 4, group: "verbs", lessons: [36] },
     { id: "passive", name: "Passive", level: 4, group: "verbs", lessons: [37] },
     { id: "no-nominal", name: "Doing as a noun", pattern: "〜の{は}, 〜の{が}, 〜の{を}", level: 4, group: "basics", lessons: [38] },
-    { id: "cause", name: "Because of", pattern: "〜て, 〜なくて", level: 4, group: "joining", lessons: [39] },
+    { id: "cause", name: "Because of", pattern: "〜て, 〜なくて, noun + {で}", level: 4, group: "joining", lessons: [39],
+      meaning: [
+        { term: "〜て, 〜なくて", note: "what happened, or didn’t, then the feeling or state it led to; never a request or a plan" },
+        { term: "noun + {で}", note: "because of something that happened: rain, an illness, an accident" }
+      ],
+      confused: [{ id: "adj-join", note: "its で only adds a second description; here the first part causes the second" }] },
     { id: "node", name: "Because", pattern: "〜ので", level: 4, group: "joining", lessons: [39] },
     { id: "ka-douka", name: "Whether", pattern: "〜か, 〜かどうか", level: 4, group: "basics", lessons: [40] },
     { id: "te-miru", name: "Trying", pattern: "〜てみる", level: 4, group: "verbs", lessons: [40] },

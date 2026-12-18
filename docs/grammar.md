@@ -39,6 +39,9 @@ teaches a point.
 - Casual 〜の？ (どこで買ったの？) sits with 〜んです, as the casual question for
   〜んですか. That's my own call: the course's lesson 26 highlights cover
   〜んです, and no source I found puts 〜の？ itself in that lesson.
+- "Because of" covers 〜て, noun + で and 〜なくて, as lesson 39 does. The で that
+  only joins (静かで、きれい) is lesson 16's "Joining adjectives". 昨日は雨で、寒かったね can
+  be read either way; filing it under "Because of" is my own call.
 - 〜あとで has its own N4 point (lesson 34). The N5 point "Before, after,
   already, yet" keeps the after-a-noun use the N5 sentences and the Journal's
   "after" questions already ask; whether those belong at N4 is still open.

@@ -2017,6 +2017,10 @@ async function main() {
     window.window.location.hash = "#grammar/node";
     window.dispatchEvent(new window.Event("popstate"));
     check("a point with no sentences yet says so, with no Study", window.location.hash === "#grammar/node" && page.querySelector(".gscreen-empty") && !page.querySelector(".tscreen-study"));
+    window.location.hash = "#grammar/cause";
+    window.dispatchEvent(new window.Event("popstate"));
+    check("Because of covers noun + で, and its Don’t mix up opens the で that only joins", /noun \+ で/.test(page.querySelector(".gscreen-pattern").textContent)
+      && [...page.querySelectorAll(".gscreen-line")].some(l => /^noun \+ で.*because of/.test(l.textContent)) && page.querySelector('.gscreen-link[data-grammar="adj-join"] .gscreen-sub') && page.querySelector('tr[data-vocab-id="v1225"]'));
     window.location.hash = "#grammar/ndesu";
     window.dispatchEvent(new window.Event("popstate"));
     const cards = [...page.querySelectorAll(".gscreen-card .gscreen-line")].map(l => l.textContent);

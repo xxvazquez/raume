@@ -172,16 +172,16 @@
   "v1225": {
     "assessed": {
       "date": "2026-12-18",
-      "fingerprint": "9e35049d69c8afb1",
+      "fingerprint": "8ebedfcbeb9bf4d5",
       "results": {
-        "grammar-fits-point": "fail",
+        "grammar-fits-point": "unsure",
         "natural-words": "pass",
         "consistent-politeness": "pass",
         "faithful-english": "pass",
         "level-right": "pass",
         "readings-right": "pass"
       },
-      "notes": "Linked to reason-but, which teaches 'kara' and 'ga'; the row uses noun + 'de'. Best point: cause, going by the row's own note, though its pattern has no noun + 'de'. Open: after 'kinou wa', 'ame de' also reads as plain joining ('it was rainy, and'), which is how the English puts it; that would be adj-join, whose name covers only adjectives."
+      "notes": "Linked to cause, an editorial classification: the sentence's own note gives 'de' as a cause, and rain making a day cold fits the point. Open: after 'kinou wa', 'ame de' reads just as well as joining two descriptions ('it was rainy, and it was cold'), which is how the English puts it and is adj-join's 'de'. Nothing in the sentence settles which, so it isn't a clear example of the point."
     }
   },
   "v1228": {
