@@ -806,11 +806,13 @@ window.RaumeStudy.customVocab = (function () {
     remote = ops || null;
     fromAccount = !!remote;
     if (was === fromAccount) return;
+    var had = cache;
     cache = null; loadedKey = null;
-    // Signed out: the account's tables leave the page now. Signing in draws
-    // once, when the account's copy lands (applyRemote).
-    if (was) refreshApp();
-    else { applyToDataset(); undrawn = true; }
+    // Signed out: the account's tables leave the page now, if it had any.
+    // Signing in draws once, when the account's copy lands (applyRemote).
+    if (!was) { applyToDataset(); undrawn = true; }
+    else if (!had || !sameContent(had, load())) refreshApp();
+    else applyToDataset();
   }
   // The same tables and words, whatever order they came in.
   function sameContent(a, b) {
