@@ -819,7 +819,9 @@ session wrap-up, so a word forgotten later never takes a word award back, and
 an award noted once is never re-celebrated. Award
 values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
 `puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back;
-tables known from the table rings' `vocab.tableProgress`; recall held from Stats'
+tables from the rings' tables and rows; every word award -- words, tables,
+lessons, N5, hard words -- counts only `earnedTest()` (Known by reviews, never a
+mark by hand); recall held from Stats'
 day totals (`dayTotals`), 90%+ of 100+ reviews of review cards over 30 days; kanji
 written from the N5 kanji in words whose `en-wk` card is learnt; days from the
 last 30 of `practisedDays`; hard words from mastered words with a card at 2+

@@ -841,21 +841,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     A("reviews-10000", "reviews", "reviews", 10000, "10,000 reviews", "Complete 10,000 flashcard reviews.", "blue", "reviews"),
     A("reviews-25000", "reviews", "reviews", 25000, "25,000 reviews", "Complete 25,000 flashcard reviews.", "blue", "reviews"),
     A("recall-90", "reviews", "recall", 1, "Steady recall", "Remember 90% of the cards already in review over the last 30 days, across 100 such reviews or more.", "indigo", "recall"),
-    A("words-10", "words", "words", 10, "10 words mastered", "Master ten words — recognise and say each one, remembered for three weeks or more.", "green", "words"),
+    A("words-10", "words", "words", 10, "10 words mastered", "Master ten words in flashcards — Meaning and Say each held. Words marked Known by hand don’t count.", "green", "words"),
     A("words-25", "words", "words", 25, "25 words mastered", "Master 25 words.", "green", "words"),
     A("words-100", "words", "words", 100, "100 words mastered", "Master 100 words.", "green", "words"),
     A("words-300", "words", "words", 300, "300 words mastered", "Master 300 words.", "green", "words"),
     A("words-500", "words", "words", 500, "500 words mastered", "Master 500 words.", "green", "words"),
     A("words-1000", "words", "words", 1000, "1,000 words mastered", "Master 1,000 words.", "green", "words"),
-    A("words-n5", "words", "n5", "all", "Every N5 word", "Know every N5 word in the Vocabulary tables.", "green", "words"),
+    A("words-n5", "words", "n5", "all", "Every N5 word", "Master every N5 word in the Vocabulary tables in flashcards.", "green", "words"),
     A("tamed-10", "words", "tamed", 10, "10 hard words won", "Master ten words I had forgotten twice or more.", "indigo", "tamed"),
     A("tamed-50", "words", "tamed", 50, "50 hard words won", "Master 50 words I had forgotten twice or more.", "indigo", "tamed"),
-    A("tables-1", "words", "tables", 1, "A table known", "Know every word in one Vocabulary table — its ring full.", "green", "table"),
-    A("tables-5", "words", "tables", 5, "5 tables known", "Know every word in five Vocabulary tables.", "green", "table"),
-    A("tables-15", "words", "tables", 15, "15 tables known", "Know every word in 15 Vocabulary tables.", "green", "table"),
-    A("tables-30", "words", "tables", 30, "30 tables known", "Know every word in 30 Vocabulary tables.", "green", "table"),
-    A("lessons-1", "words", "lessons", 1, "A lesson known", "Know every word of one lesson in a class table.", "teal", "table"),
-    A("lessons-3", "words", "lessons", 3, "3 lessons known", "Know every word of three lessons.", "teal", "table"),
+    A("tables-1", "words", "tables", 1, "A table known", "Master every word in one Vocabulary table in flashcards. Words marked Known by hand don’t count.", "green", "table"),
+    A("tables-5", "words", "tables", 5, "5 tables known", "Master every word in five Vocabulary tables.", "green", "table"),
+    A("tables-15", "words", "tables", 15, "15 tables known", "Master every word in 15 Vocabulary tables.", "green", "table"),
+    A("tables-30", "words", "tables", 30, "30 tables known", "Master every word in 30 Vocabulary tables.", "green", "table"),
+    A("lessons-1", "words", "lessons", 1, "A lesson known", "Master every word of one lesson in a class table, in flashcards.", "teal", "table"),
+    A("lessons-3", "words", "lessons", 3, "3 lessons known", "Master every word of three lessons.", "teal", "table"),
     A("kana-hiragana", "kana", "hiragana", "all", "Hiragana", "Study every hiragana at least once in Kana — gojūon, dakuten, handakuten and yōon.", "orange", "あ"),
     A("kana-katakana", "kana", "katakana", "all", "Katakana", "Study every katakana at least once in Kana — gojūon, dakuten, handakuten and yōon.", "orange", "ア"),
     A("kana-hiragana-known", "kana", "hiraganaKnown", "all", "Hiragana by heart", "Know every hiragana — each one remembered for three weeks or more.", "orange", "あ"),
@@ -894,7 +894,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var pr = fc.puzzleRuns, kana = fc.kana && fc.kana.scriptProgress ? fc.kana : null, kj = kanjiCounts(5);
     var logged = pr ? pr.all().filter(function (r) { return !r.reset && !r.ended; }) : [];
     var runs = logged.filter(function (r) { return r.mode !== "quiz"; }), quizzes = logged.filter(function (r) { return r.mode === "quiz"; });
-    var kn4 = kanjiCounts(4), n5 = (jlptCounts() || []).filter(function (c) { return c.level === 5; })[0];
+    var earned = earnedTest(), kn4 = kanjiCounts(4), n5 = (jlptCounts(earned) || []).filter(function (c) { return c.level === 5; })[0];
     // A whole round of one mode, at least `min` long, with nothing wrong.
     function flawless(mode, min) {
       return pr ? (logged.some(function (r) { return r.mode === mode && r.n >= min && r.right === r.n && !r.help; }) ? 1 : 0) : null;
@@ -913,40 +913,51 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       gameKinds: pr ? ["match", "listening", "wordchain", "sentences"].filter(function (m) { return games.some(function (r) { return r.mode === m; }); }).length : null,
       unaided: pr ? runs.filter(function (r) { return !pr.isGameMode(r.mode) && r.n >= 8 && !r.help; }).length : null,
       quizzes: pr ? quizzes.length : null,
-      days: daysOfLast30(now, practisedDays(now)), tamed: wordsTamed(), lessons: lessonsKnown(),
+      days: daysOfLast30(now, practisedDays(now)), tamed: wordsTamed(), lessons: lessonsKnown(earned),
       n5: n5 ? n5.known : null, n5Total: n5 ? n5.total : 0,
       kanjiN4: kn4 ? kn4.known : null, kanjiN4Total: kn4 ? kn4.total : 0,
       hiraganaKnown: hira ? hira.known : null, hiraganaKnownTotal: hira ? hira.total : 0,
       katakanaKnown: kata ? kata.known : null, katakanaKnownTotal: kata ? kata.total : 0,
-      tables: tablesKnown(), recall: recallHeld(now) ? 1 : 0,
+      tables: tablesKnown(earned), recall: recallHeld(now) ? 1 : 0,
       written: written ? written.n : null, writtenTotal: written ? written.total : 0
     };
   }
-  // Vocabulary tables with every word known -- the table rings
-  // (js/vocab/interactions.js refreshTableRings) full.
-  function tablesKnown() {
-    var p = window.RaumeStudy.vocab && window.RaumeStudy.vocab.tableProgress;
+  // The awards count only what my reviews proved (masteredWords(true)): a
+  // mark by hand makes a word Known on its row and ring, but it can come
+  // off again, and an award never does. One vocab id -> true test.
+  function earnedTest() {
+    var hand = {}, m = sched.masteredVocab(getCache().cards, hand);
+    return function (id) { return !!m[id] && !hand[id]; };
+  }
+  // Vocabulary tables with every word proved -- the rings' tables and rows
+  // (js/vocab/interactions.js refreshTableRings), counted by `earned`.
+  function tablesKnown(earned) {
+    var V = window.RaumeStudy.vocab, p = V && V.tableProgress;
     if (!p) return null;
-    return Object.keys(p).filter(function (id) { return p[id].total > 0 && p[id].known === p[id].total; }).length;
+    var isHidden = V.hiddenWordTest();
+    return (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) {
+      if (!p[String(t.id)]) return false;
+      var rows = (t.rows || []).filter(function (r) { return r && r.id && !isHidden(r.id); });
+      return rows.length > 0 && rows.every(function (r) { return earned(r.id); });
+    }).length;
   }
   // Hard words won: mastered now, though a card of the word was forgotten
   // twice or more on the way.
   function wordsTamed() {
-    var mastered = masteredWords();
+    var mastered = masteredWords(true);
     return wordTotal(studyableCards().filter(function (c) { return mastered[c.vocabId] && (c.lapses || 0) >= 2; })
       .map(function (c) { return c.vocabId; }));
   }
-  // Lessons with every word known, as the Dashboard's lesson rings count
-  // them. null (no award shown) without a class table in study.
-  function lessonsKnown() {
+  // Lessons with every word proved (`earned`), as the Dashboard's lesson
+  // rings group them. null (no award shown) without a class table in study.
+  function lessonsKnown(earned) {
     var V = window.RaumeStudy.vocab;
     if (!V || !V.wordStateTest) return null;
-    var by = {}, state = null, index = getVocabIndex(), isHidden = V.hiddenWordTest();
+    var by = {}, index = getVocabIndex(), isHidden = V.hiddenWordTest();
     orderedStudyTables().forEach(function (t) {
       t.rows.forEach(function (r) {
         if (!r.lessons || !r.lessons.length || !index[r.id] || isHidden(r.id)) return;
-        state = state || V.wordStateTest();
-        var known = state(r.id) === "known";
+        var known = earned(r.id);
         r.lessons.forEach(function (n) { var k = t.id + "|" + n; by[k] = by[k] !== false && known; });
       });
     });
@@ -1545,10 +1556,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // a meaning. Known when any of its rows is. A hidden word is out of the
   // tables, so out of these counts too, until Show all.
   var SENTENCE_MARKS = /[。、？！?!]/;
-  function jlptCounts() {
+  // `known`: a test to count by instead of Known (the awards' earned one).
+  function jlptCounts(known) {
     var v = window.RaumeStudy.vocab, shareMeaning = window.RaumeStudy.shared.shareMeaning;
     if (!v || !v.knownWordTest) return null;
-    var index = getVocabIndex(), isKnown = v.knownWordTest(), isHidden = v.hiddenWordTest(), words = {}, byReading = {};
+    var index = getVocabIndex(), isKnown = known || v.knownWordTest(), isHidden = v.hiddenWordTest(), words = {}, byReading = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       // The Kanji card counts kanji; sentences aren't words.
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;

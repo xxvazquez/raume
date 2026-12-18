@@ -361,7 +361,9 @@ Kanji themes aren't in **Words from**: **Study** the theme first, then pick
   after the answer before.
 - **Retention**: an estimate of what I'd remember today.
 - **Recall**: what I really got right in the last 30 days.
-- **Awards**: for real progress. One I've earned never disappears.
+- **Awards**: for real progress. One I've earned never disappears. Word,
+  table and lesson awards count only what flashcards proved, not words marked
+  known by hand.
 
 Puzzles, Games and Quiz each keep their own stats on their own screen.
 
