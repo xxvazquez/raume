@@ -1398,7 +1398,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Choose icon lives in the menu, not as its own always-visible button on
     // the header, so normal browsing stays clean -- only a table I can
     // actually customise (controls.addTable, i.e. a real table, never a
-    // synthetic one like Stats' Learned list) gets it. Reuses
+    // synthetic one like Stats' Studied list) gets it. Reuses
     // .section-icon-btn so the existing delegated click handler
     // (interactions.js) needs no logic change to open the picker from here.
     if (controls.addTable) menuItems.push('<button type="button" class="section-icon-btn" role="menuitem" data-icon-for="' + o.id + '">' + menuItemHtml(CHOOSE_ICON_ICON, 'Choose icon…') + '</button>');
@@ -1456,7 +1456,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // always-visible button here, so it doesn't leak an editing action
       // into normal browsing. Only rendered for a real table (same
       // controls.addTable gate as the menu item) -- a synthetic table like
-      // Stats' Learned list has nothing to persist an icon against.
+      // Stats' Studied list has nothing to persist an icon against.
       (controls.addTable ? tableIconSlot(o.id) : '') +
       // Under a Vocabulary category heading (an h2) a table's title is an
       // h3; Kanji has no category headings, so its are h2.
@@ -1616,7 +1616,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     };
   };
   // Build a standard vocabulary table section from an arbitrary set of rows
-  // (raw data/vocabulary.js row objects). Stats' Learned and Mastered
+  // (raw data/vocabulary.js row objects). Stats' Studied and Mastered
   // use it so those lists are real, sortable, printable tables rather than
   // a bespoke component.
   vocab.buildVocabSection = function (config) {

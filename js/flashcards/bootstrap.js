@@ -56,7 +56,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     for (var t in TAB_SLUGS) if (TAB_SLUGS[t] === slug) return t;
     return null;
   }
-  // Settings and the Dashboard's Stats, Learned and Mastered have their own
+  // Settings and the Dashboard's Stats, Studied and Mastered have their own
   // address too
   // (#practice/settings), so a reload stays on them; Back from one reached
   // that way goes to the Dashboard. Awards keeps Stats' address, and a
@@ -75,11 +75,11 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // The Dashboard's Stats screen (key "overview", dashboard.js renderStats)
   // is pushed too, from Stats in its header. Puzzle / Game stats (puzzle-stats.js,
   // key "stats") push from Puzzles, Games or the Stats screen; their title
-  // names which. Awards pushes from the Stats screen's Show all, Learned
+  // names which. Awards pushes from the Stats screen's Show all, Studied
   // and Mastered (renderWordList) from its word counts. A screen
   // pushed from another pushed screen goes back to it (backTab), as a
   // second level does in iOS; one level deep is as far as it goes.
-  var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards", learned: "Learned", mastered: "Mastered" };
+  var PUSHED_TABS = { settings: "Settings", overview: "Stats", stats: "Stats", awards: "Awards", learned: "Studied", mastered: "Mastered" };
   // Settings' own screens, pushed from its rows (views.js renderSettings),
   // drawn in the Settings panel and kept at its address.
   var SETTINGS_SCREENS = { "set-cards": "Card types", "set-answers": "Timer", "set-palette": "Palette", "set-backup": "Back up &amp; restore" };
@@ -363,8 +363,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     // (signed in, once the account's cards are here).
     if (isGuestMode() || initialSyncDone) {
       dataOps.lineUpTwins();
-      // Fit to my reviews: once a day, in the background.
-      dataOps.refitFirstStabilities().catch(function (e) { console.warn("Flashcards: couldn't refit the first stabilities", e); });
+      // Fit to my reviews once a day, and the proven recalls whenever a card
+      // was reviewed elsewhere: in the background.
+      dataOps.refitFirstStabilities().then(function (moved) { if (moved) { invalidateInsights(); refreshRowMarks(); render(); } }).catch(function (e) { console.warn("Flashcards: couldn't refit the first stabilities", e); });
       // Words and tables paused before Pause was retired: back in review once.
       if (!store.getCache().pauseRetired) dataOps.rejoinPaused().then(function (n) { if (n) { invalidateInsights(); render(); } });
     }

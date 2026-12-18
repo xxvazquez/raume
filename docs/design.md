@@ -1901,16 +1901,20 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
 - **The streak** — one row: the flame tile and "7 days", then this week's
   seven day squares, today outlined until practised;
 - **Stats, Words** — under a "Words · All my tables" header naming the
-  Dashboard's tables, three equal cards: Learned (blue tile), Mastered (teal, the
+  Dashboard's tables, three equal cards: Studied (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
   the card title with its tile, the number (a stat figure) in a deep shade of
   its hue with grey "of 480 words" beside it, a thin bar of its share in its hue.
-  Learned and Mastered are buttons with a chevron by the name (none at 0):
+  Studied and Mastered are buttons with a chevron by the name (none at 0):
   each pushes its words (`renderWordList`), a grey line ("354 words · All my
   tables") with **Print** trailing, then raume's own table, A–Z, rings
   included, its header only on paper. On a
   phone one white card of three rows (tile + name left, number and "of …"
-  right, bar under);
+  right, bar under). Mastered's title line ends "2 by hand" (the grey title
+  note) when any are marked Known by hand.
+  Under it, the same three-card row (one card of three rows on a phone) for
+  the skills: Meaning (indigo, an open book), Say (purple, a speaker), Read
+  (green, 読), each "of" the words it's asked of -- not buttons;
 - **...then one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
   stat figure), "Longest run: 15 days", this week as seven day squares

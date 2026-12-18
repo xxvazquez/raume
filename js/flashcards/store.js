@@ -205,7 +205,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyCache(userId) {
-    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false };
+    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false, proven: cleanProven(null) };
   }
   function isValidCardRecord(c) {
     return c && typeof c.id === "string" && typeof c.vocabId === "string" && DIRECTIONS.indexOf(c.direction) !== -1 &&
@@ -265,8 +265,21 @@ window.RaumeStudy.flashcards.store = (function () {
       // after that on the copy reviewed last (scheduling lineUpTwins).
       twinsLinedUp: raw.twinsLinedUp === true,
       // Paused words and tables brought back into review (rejoinPaused).
-      pauseRetired: raw.pauseRetired === true
+      pauseRetired: raw.pauseRetired === true,
+      // The cards with a proven recall (scheduling provenFromLogs), worked out
+      // from the review history -- a copy kept on the device, never synced.
+      proven: cleanProven(raw.proven)
     };
+  }
+  // `ids`: the proven cards; `at`: when the whole history was last read;
+  // `live`: cards reviewed on this device since, already up to date.
+  function cleanProven(p) {
+    function set(o) {
+      var out = {};
+      if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (o[k] === true) out[k] = true; });
+      return out;
+    }
+    return { at: p && typeof p.at === "number" ? p.at : 0, ids: set(p && p.ids), live: set(p && p.live) };
   }
   // Object.assign is shallow, which would let a stored settings blob missing
   // (or only partially specifying) enabled_directions silently wipe out the
@@ -340,6 +353,15 @@ window.RaumeStudy.flashcards.store = (function () {
     if (a.fresh || b.fresh) { d.fresh = joinIds(a.fresh, b.fresh); d.reviewed = joinIds(a.reviewed, b.reviewed); }
     return d;
   }
+  // Proven recalls: the newer read of the whole history, then each window's
+  // own reviews since on top of it.
+  function joinProven(a, b) {
+    a = a || cleanProven(null); b = b || cleanProven(null);
+    var older = b.at > a.at ? a : b, newer = older === a ? b : a;
+    var out = { at: newer.at, ids: Object.assign({}, newer.ids), live: Object.assign({}, older.live, newer.live) };
+    Object.keys(older.live).forEach(function (id) { if (!newer.live[id]) { if (older.ids[id]) out.ids[id] = true; else delete out.ids[id]; } });
+    return out;
+  }
   // `c` is changed in place: a session and a sync under way hold on to it.
   function joinCaches(c, other, base) {
     base = base || {};
@@ -359,6 +381,7 @@ window.RaumeStudy.flashcards.store = (function () {
       c.settings.enabled_directions = dirs;
       c.pendingSettings = Object.assign({}, other.pendingSettings, c.pendingSettings);
       c.journey = mergeJourney(c.journey, other.journey);
+      c.proven = joinProven(c.proven, other.proven);
       var have = {};
       function logKey(r) { return r.ts + "|" + (r.cardId || r.vocabId || r.date); }
       c.reviewLogs.forEach(function (r) { have[logKey(r)] = true; });

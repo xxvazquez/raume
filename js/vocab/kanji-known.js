@@ -41,6 +41,8 @@ window.RaumeStudy.knownKanji = (function () {
   function getAll() { return JSON.parse(JSON.stringify(load())); }
 
   function isKnown(id) { var e = load()[String(id)]; return !!(e && e.k); }
+  // The rows marked Known now (an un-mark leaves the row to its reviews).
+  function markedIds() { var all = load(); return Object.keys(all).filter(function (id) { return all[id].k; }); }
   // The reader's own say on a row, either way, or null if they never marked
   // it -- a word's flashcards decide it then.
   function entry(id) { var e = load()[String(id)]; return e ? { k: e.k, t: e.t } : null; }
@@ -72,7 +74,7 @@ window.RaumeStudy.knownKanji = (function () {
   function setRemotePush(fn) { remotePush = fn; }
 
   return {
-    isKnown: isKnown, entry: entry, count: count, setKnown: setKnown, getAll: getAll, sanitize: clean,
+    isKnown: isKnown, entry: entry, markedIds: markedIds, count: count, setKnown: setKnown, getAll: getAll, sanitize: clean,
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY
   };

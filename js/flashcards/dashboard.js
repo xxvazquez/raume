@@ -163,7 +163,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function pushScreen(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
   // The Stats screen (pushed from the Dashboard header's Stats): the journey
   // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
-  // when there's news, the words of the Dashboard's tables (Learned,
+  // when there's news, the words of the Dashboard's tables (Studied,
   // Mastered, Still to learn, the streak beside the words practised each
   // day, the last 30 days), then every chart and card.
   function renderStats(panel) {
@@ -247,9 +247,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "JLPT levels": ["green", '<path d="M3 15h4v-4h4V7h4V3"/>'],
     "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
-    "Learned": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
+    "Studied": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
     "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
+    "Meaning": ["indigo", '<path d="M2.5 4.5c2.2-.9 4.4-.7 6.5.8 2.1-1.5 4.3-1.7 6.5-.8v10c-2.2-.9-4.4-.7-6.5.8-2.1-1.5-4.3-1.7-6.5-.8z"/><path d="M9 5.3v10"/>'],
+    "Say": ["purple", '<path d="M3 7v4h2.8L10 14.5v-11L5.8 7z"/><path d="M12.6 6.4a3.6 3.6 0 0 1 0 5.2"/>'],
+    "Read": ["green", "読"],
     "Streak": ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
     "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
@@ -329,23 +332,27 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
     return out;
   }
-  // A word is learned, or mastered, wherever it was studied: its copies in
-  // other tables count too.
+  // A word is studied, or mastered, wherever it was studied: its copies in
+  // other tables count too. Meaning, Say and Read: the words holding that
+  // skill (scheduling wordSkills), of the words it's asked of.
   function wordCounts() {
     var l = wordLists();
-    return { total: l.total, learned: l.learned.length, mastered: l.mastered.length };
+    return { total: l.total, learned: l.learned.length, mastered: l.mastered.length, byHand: l.byHand, skills: l.skills };
   }
   // The words behind the counts, one vocab id each: of a word's copies in
   // the chosen tables, the furthest along, so its ring says what its list
   // does.
   function wordLists() {
     var index = getVocabIndex(), sentences = sentenceTables();
-    var all = studyableCards(), mastered = sched.masteredVocab(all);
+    // Every active card, dealt or not: a card type switched off keeps what
+    // it taught.
+    var cards = getCache().cards, hand = {}, mastered = sched.masteredVocab(cards, hand), skills = sched.wordSkills(cards);
     var studied = {}, studiedId = {}, masteredKey = {}, words = {};
-    all.forEach(function (c) {
-      var k = index[c.vocabId].wordKey;
-      if (c.state !== 0) studied[k] = studiedId[c.vocabId] = true;
-      if (mastered[c.vocabId]) masteredKey[k] = true;
+    Object.keys(cards).forEach(function (id) {
+      var c = cards[id], e = c.active && index[c.vocabId];
+      if (!e) return;
+      if (c.state !== 0) studied[e.wordKey] = studiedId[c.vocabId] = true;
+      if (mastered[c.vocabId]) masteredKey[e.wordKey] = true;
     });
     function along(id) { return mastered[id] ? 2 : studiedId[id] ? 1 : 0; }
     sched.scopedCards().forEach(function (c) {
@@ -353,11 +360,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (e.kanji || sentences[String(e.tableId)]) return;
       if (!words[k] || along(c.vocabId) > along(words[k])) words[k] = c.vocabId;
     });
-    var out = { total: 0, learned: [], mastered: [] };
+    var out = { total: 0, learned: [], mastered: [], byHand: 0, skills: { meaning: [0, 0], say: [0, 0], read: [0, 0] } };
     Object.keys(words).forEach(function (k) {
       out.total++;
       if (studied[k]) out.learned.push(words[k]);
-      if (masteredKey[k]) out.mastered.push(words[k]);
+      if (masteredKey[k]) { out.mastered.push(words[k]); if (hand[words[k]]) out.byHand++; }
+      [["meaning", true], ["say", skills.sayAsked[k]], ["read", skills.readAsked[k]]].forEach(function (x) {
+        if (!x[1]) return;
+        out.skills[x[0]][1]++;
+        if (skills[x[0]][k]) out.skills[x[0]][0]++;
+      });
     });
     return out;
   }
@@ -495,19 +507,24 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Stats, Words: a word count -- tile and name, the number in its hue, "of 480
-  // words" and a thin bar of its share. Learned and Mastered open the words
+  // words" and a thin bar of its share. Studied and Mastered open the words
   // they count (renderWordList): the whole card is the button, a chevron by
   // its name says so, and at 0 there's nothing to open.
-  var WORD_STATS = [["learned", "Learned"], ["mastered", "Mastered"], ["left", "Still to learn"]];
-  function wordStatHtml(k, n, total) {
-    var opens = n > 0 && k[0] !== "left", tag = opens ? "button" : "div";
+  // Under them, a row for each skill: how many words hold it, of the words
+  // it's asked of (Read: words with kanji). Mastered is Meaning and Say.
+  var WORD_STATS = [["learned", "Studied"], ["mastered", "Mastered"], ["left", "Still to learn"]];
+  var SKILL_STATS = [["meaning", "Meaning"], ["say", "Say"], ["read", "Read"]];
+  // `note`: Mastered's words marked Known by hand, apart from those earned,
+  // on its title line.
+  function wordStatHtml(k, n, total, note) {
+    var opens = n > 0 && (k[0] === "learned" || k[0] === "mastered"), tag = opens ? "button" : "div";
     return "<" + tag + (opens ? ' type="button" data-word-list="' + k[0] + '"' : "") +
       ' class="fc-viz-card fc-word-stat" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
-      vizTitle(k[1], "", opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
+      vizTitle(k[1], note || "", opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</" + tag + ">";
   }
-  // The Learned and Mastered screens (pushed from their cards): every word
+  // The Studied and Mastered screens (pushed from their cards): every word
   // the count holds, in raume's own table, A-Z. One line over it: the tables
   // it follows, how many words, and Print, which prints it as any table.
   function renderWordList(panel, which) {
@@ -654,8 +671,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return '<h3 class="fc-dash-head">Words · ' + esc(scopeText(scope)) + '</h3><div class="fc-home">' +
       '<div class="fc-home-words">' +
       wordStatHtml(WORD_STATS[0], words.learned, words.total) +
-      wordStatHtml(WORD_STATS[1], words.mastered, words.total) +
+      wordStatHtml(WORD_STATS[1], words.mastered, words.total, words.byHand ? words.byHand + " by hand" : "") +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
+      '<div class="fc-home-words">' + SKILL_STATS.map(function (k) { return wordStatHtml(k, words.skills[k[0]][0], words.skills[k[0]][1]); }).join("") + "</div>" +
       '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
       monthHtml(now, counts) + "</div>";
   }
@@ -976,7 +994,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var c = getCache();
     if (!c.journey) c.journey = store.cleanJourney(null);
     var j = c.journey, today = localDateStr(now), changed = false;
-    Object.keys(masteredWords()).forEach(function (v) { if (!j.mastered[v]) { j.mastered[v] = today; changed = true; } });
+    Object.keys(masteredWords(true)).forEach(function (v) { if (!j.mastered[v]) { j.mastered[v] = today; changed = true; } });
     var vals = awardValues(now, stats, wordTotal(Object.keys(j.mastered)));
     AWARDS.forEach(function (a) {
       if (!j.awards[a.id] && !RETIRED_AWARDS[a.id] && awardShown(a, vals) && vals[a.metric] >= awardGoal(a, vals)) { j.awards[a.id] = today; changed = true; }
@@ -1815,11 +1833,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Words mastered (scheduling.js masteredVocab, the one rule), of the
-  // words in study -- the ids, as a set.
-  function masteredWords() {
-    var cards = studyableCards(), inStudy = {}, out = {}, m = sched.masteredVocab(cards);
+  // words in study -- the ids, as a set. `earned`: only those my reviews
+  // proved, for the journey, whose records stay for good (a mark by hand can
+  // come off again).
+  function masteredWords(earned) {
+    var cards = studyableCards(), inStudy = {}, out = {}, hand = {}, m = sched.masteredVocab(getCache().cards, hand);
     cards.forEach(function (c) { inStudy[c.vocabId] = true; });
-    Object.keys(m).forEach(function (v) { if (inStudy[v]) out[v] = true; });
+    Object.keys(m).forEach(function (v) { if (inStudy[v] && !(earned && hand[v])) out[v] = true; });
     return out;
   }
   // How many words a list of vocab ids holds: a word's copies in several
@@ -2435,6 +2455,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     Object.assign(card, result.card);
     // The same word in another table (same direction) takes this result too.
     var twins = sched.mirrorTwins(card);
+    // A proven recall, or an Again that ends one (scheduling noteRecall).
+    [card].concat(twins).forEach(function (t) { sched.noteRecall(c, t.id, base, ratingNum, now); });
     // Counts against today's new-card allowance the moment a new card is
     // actually studied, not when it's merely offered -- a card queued but
     // never reached (session ended early) shouldn't use up the allowance.

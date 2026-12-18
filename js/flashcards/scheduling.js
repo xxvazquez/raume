@@ -484,39 +484,100 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     c.twinsLinedUp = true;
     return out;
   }
-  // Mastered, one rule everywhere (the tables' rows and rings, the
-  // Dashboard, the journey): words I can recognise and say. A word's
-  // Japanese -> English card in review with a stability of three weeks or
-  // more -- FSRS: likely still recalled after 21 days -- and, while English
-  // -> romaji is switched on and the word has that card, that one too.
-  // Without a Japanese -> English card, every card it has that tests
-  // recall. A miss sends a card back to relearning, so a word failed today
-  // never counts. Later directions are never required. One word in two
-  // tables is mastered when either copy is. `cards`: an id-keyed map or a
-  // list; only active cards count. The ids, as a set.
-  var MASTERED_DAYS = 21;
-  function masteredVocab(cards) {
-    var out = {}, all = {}, meaning = {}, say = {};
+  // Mastery, one rule everywhere (the tables' rows and rings, the
+  // Dashboard, Stats, the journey). A word has up to three skills, each
+  // tested by its own card: Meaning (Japanese -> English), Say (English ->
+  // romaji, or kana) and Read (the bare kanji to its reading: a word's
+  // jk-ro, a Kanji row's kc-ro). A skill is held when its card is in review
+  // with a stability of three weeks or more -- FSRS: likely still recalled
+  // after 21 days -- and has a proven recall (below). Known needs Meaning
+  // and Say held, whichever card types are switched on; a row raume can't
+  // ask to say (a Kanji row, a row whose romaji is still kana) needs
+  // Meaning alone. Read never counts towards Known. A word in two tables
+  // holds a skill when either copy does.
+  var MASTERED_DAYS = 21, DAY_MS = 86400000;
+  // A proven recall: answered Hard, Good or Easy while the card was already
+  // in review, a day or more (by the clock) after the answer before it, with
+  // no Again since. A first answer, a learning or relearning step and a
+  // same-day repeat never prove anything, so no first Easy masters a card,
+  // whatever stability it was given. Worked out from the whole review
+  // history (data-ops refreshProvenRecalls) and kept up to date as I review
+  // (noteRecall); the cache's `proven` holds the card ids.
+  function provenFromLogs(logs) {
+    var byCard = {}, out = {};
+    logs.forEach(function (l) { if (l && l.card && isFinite(l.ts)) (byCard[l.card] = byCard[l.card] || []).push(l); });
+    Object.keys(byCard).forEach(function (id) {
+      var prev = null, v;
+      byCard[id].sort(function (a, b) { return a.ts - b.ts; }).forEach(function (l) {
+        if (l.rating === 1) v = false;
+        else if (l.rating >= 2 && l.rating <= 4 && l.state === 2 && prev !== null && l.ts - prev >= DAY_MS) v = true;
+        prev = l.ts;
+      });
+      if (v !== undefined) out[id] = v;
+    });
+    return out;
+  }
+  function provenIds() { var c = getCache(); return (c && c.proven && c.proven.ids) || {}; }
+  // One review, as it happens: `before` is the card's schedule before it.
+  function noteRecall(c, cardId, before, rating, now) {
+    if (!c.proven) c.proven = { at: 0, ids: {}, live: {} };
+    var last = before && before.last_review ? Date.parse(before.last_review) : NaN;
+    if (rating === 1) delete c.proven.ids[cardId];
+    else if (before && before.state === 2 && now.getTime() - last >= DAY_MS) c.proven.ids[cardId] = true;
+    c.proven.live[cardId] = true;
+  }
+  function skillHeld(card, proven) {
+    return !!(card && card.active && card.state === 2 && (card.stability || 0) >= MASTERED_DAYS && (proven || provenIds())[card.id]);
+  }
+  // Which card tests each skill of a row, or null where raume asks none.
+  function skillDirections(entry) {
+    return {
+      meaning: "jp-en",
+      say: entry.kanji || !entry.romajiUsable ? null : "en-ro",
+      read: entry.kanji ? (entry.readingWords && entry.readingWords.length ? "kc-ro" : null) : (entry.readKanji && entry.readKanji.length ? "jk-ro" : null)
+    };
+  }
+  // The skills held and asked, by word (wordKey), from the given cards --
+  // every active card, dealt or not: switching a card type off or
+  // un-marking a kanji only stops the dealing, never what's been learned.
+  function wordSkills(cards) {
+    var out = { meaning: {}, say: {}, read: {}, sayAsked: {}, readAsked: {} };
     if (!cards) return out;
-    var index = vidx.getVocabIndex(), cache = getCache();
-    var sayOn = !cache || !cache.settings || !cache.settings.enabled_directions || cache.settings.enabled_directions["en-ro"] !== false;
+    var index = vidx.getVocabIndex(), proven = provenIds();
     var list = Array.isArray(cards) ? cards : Object.keys(cards).map(function (k) { return cards[k]; });
     list.forEach(function (c) {
-      if (!c || !c.active) return;
-      var mature = c.state === 2 && (c.stability || 0) >= MASTERED_DAYS;
-      if (c.direction === "jp-en") meaning[c.vocabId] = mature;
-      else if (c.direction === "en-ro") { if (sayOn) say[c.vocabId] = mature; }
-      if (!testsRecall(c, index[c.vocabId])) return;
-      all[c.vocabId] = (all[c.vocabId] === undefined ? true : all[c.vocabId]) && mature;
+      var e = c && c.active && index[c.vocabId];
+      if (!e || !skillHeld(c, proven)) return;
+      var d = skillDirections(e);
+      ["meaning", "say", "read"].forEach(function (k) { if (d[k] === c.direction) out[k][e.wordKey] = true; });
     });
-    var byKey = {};
-    Object.keys(all).forEach(function (id) {
-      if (!(id in meaning ? meaning[id] && say[id] !== false : all[id])) return;
+    Object.keys(index).forEach(function (id) {
+      var e = index[id], d = skillDirections(e);
+      if (d.say) out.sayAsked[e.wordKey] = true;
+      if (d.read) out.readAsked[e.wordKey] = true;
+    });
+    return out;
+  }
+  // Known by hand: a row I marked Known (its hold menu, a kanji's sheet --
+  // RaumeStudy.knownKanji), by word. A mark is Known whatever the cards say
+  // and adds nothing to Meaning, Say or Read; un-marking hands the word back
+  // to its reviews. A kanji's mark never makes a word written with it Known.
+  function handKnown() {
+    var kk = window.RaumeStudy.knownKanji, index = vidx.getVocabIndex(), out = {};
+    if (!kk || !kk.markedIds) return out;
+    kk.markedIds().forEach(function (id) { if (index[id]) out[index[id].wordKey] = true; });
+    return out;
+  }
+  // Known: the vocab ids, as a set -- a word's copies in every table, studied
+  // or not. `hand` (optional, an object) gets the ones Known only by a mark.
+  function masteredVocab(cards, hand) {
+    var out = {}, s = wordSkills(cards), marked = handKnown(), index = vidx.getVocabIndex();
+    Object.keys(index).forEach(function (id) {
+      var k = index[id].wordKey, earned = s.meaning[k] && (s.say[k] || !s.sayAsked[k]);
+      if (!earned && !marked[k]) return;
       out[id] = true;
-      if (index[id]) byKey[index[id].wordKey] = true;
+      if (!earned && hand) hand[id] = true;
     });
-    // ...and its twins in other tables, studied or not.
-    Object.keys(index).forEach(function (id) { if (!out[id] && byKey[index[id].wordKey]) out[id] = true; });
     return out;
   }
   var shuffle = window.RaumeStudy.shared.shuffle;
@@ -770,7 +831,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
-    masteredVocab: masteredVocab, introducible: introducible,
+    masteredVocab: masteredVocab, wordSkills: wordSkills, skillDirections: skillDirections, provenFromLogs: provenFromLogs, noteRecall: noteRecall, introducible: introducible,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,

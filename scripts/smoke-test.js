@@ -2365,7 +2365,7 @@ async function main() {
     const label2 = menuAct("known");
     check("with nothing known or studied, no table shows a ring (not a page of empty ones)",
       !document.querySelector("#vocabulary .table-ring:not([hidden])"));
-    check("...and Mark as not known takes it back off", label2 === "Mark as not known" && !row.classList.contains("known-row")
+    check("...and Remove Known mark takes it back off", label2 === "Remove Known mark" && !row.classList.contains("known-row")
       && !row.querySelector("td.jp").hasAttribute("aria-description"));
     const hl = document.getElementById("progressHlToggle");
     hl.click();
@@ -4532,31 +4532,47 @@ async function main() {
   })());
 
   console.log("Flashcards: words you've mastered turn green on their own");
-  check("a word turns green once its Japanese -> English and English -> romaji cards are mature (3+ weeks), and your own Mark as not known still wins", (() => {
-    const cards = window.RaumeStudy.flashcards.store.getCache().cards;
-    const card = Object.values(cards).find(c => c.active && c.direction === "jp-en");
+  check("a word turns green once its Japanese -> English and English -> romaji cards are held (3+ weeks and a proven recall); a mark by hand counts too, and taking it off hands the word back to its reviews", (() => {
+    const c = window.RaumeStudy.flashcards.store.getCache(), cards = c.cards, kk = window.RaumeStudy.knownKanji;
+    const card = Object.values(cards).find(x => x.active && x.direction === "jp-en" && !kk.isKnown(x.vocabId));
     if (!card) return false;
-    const say = Object.values(cards).find(c => c.active && c.direction === "en-ro" && c.vocabId === card.vocabId);
+    const say = Object.values(cards).find(x => x.active && x.direction === "en-ro" && x.vocabId === card.vocabId);
     if (!say) return false;
     const was = { state: card.state, stability: card.stability }, sayWas = { state: say.state, stability: say.stability };
+    const provenWas = JSON.stringify(c.proven);
     const row = () => document.querySelector('#vocabulary tbody tr[data-vocab-id="' + card.vocabId + '"]');
-    window.RaumeStudy.vocab.refreshKnownRows();
-    const before = !row().classList.contains("known-row");
-    Object.assign(card, { state: 2, stability: 30 });
-    window.RaumeStudy.vocab.refreshKnownRows();
-    const meaningOnly = !row().classList.contains("known-row");
-    Object.assign(say, { state: 2, stability: 30 });
-    window.RaumeStudy.vocab.refreshKnownRows();
-    const after = meaningOnly && row().classList.contains("known-row");
-    window.RaumeStudy.knownKanji.setKnown(card.vocabId, false);
-    const overridden = !row().classList.contains("known-row");
+    const known = () => { window.RaumeStudy.vocab.refreshKnownRows(); return row().classList.contains("known-row"); };
+    const before = !known();
+    Object.assign(card, { state: 2, stability: 30 }); Object.assign(say, { state: 2, stability: 30 });
+    const unproven = !known();
+    c.proven.ids[card.id] = true;
+    const meaningOnly = !known();
+    c.proven.ids[say.id] = true;
+    const after = known();
     Object.assign(card, was); Object.assign(say, sayWas);
+    const reviewsOnly = !known();
+    kk.setKnown(card.vocabId, true);
+    const byHand = known();
+    kk.setKnown(card.vocabId, false);
+    const handedBack = !known();
+    c.proven = JSON.parse(provenWas);
     try {
       const all = JSON.parse(window.localStorage.getItem("raume-kanji-known") || "{}");
       delete all[card.vocabId];
       window.localStorage.setItem("raume-kanji-known", JSON.stringify(all));
     } catch (e) { /* no usable localStorage here */ }
-    return before && after && overridden;
+    return before && unproven && meaningOnly && after && reviewsOnly && byHand && handedBack;
+  })());
+  check("a proven recall is a right answer from review a day or more after the one before: never a first Easy, a same-day repeat or one an Again has followed", (() => {
+    const p = window.RaumeStudy.flashcards.scheduling.provenFromLogs, H = 3600000, t = Date.UTC(2026, 10, 1);
+    const r = p([
+      { card: "easy", rating: 4, state: 0, ts: t },
+      { card: "ok", rating: 3, state: 0, ts: t }, { card: "ok", rating: 3, state: 2, ts: t + 25 * H },
+      { card: "soon", rating: 3, state: 0, ts: t }, { card: "soon", rating: 3, state: 2, ts: t + 23 * H },
+      { card: "lost", rating: 3, state: 0, ts: t }, { card: "lost", rating: 3, state: 2, ts: t + 48 * H }, { card: "lost", rating: 1, state: 2, ts: t + 200 * H },
+      { card: "step", rating: 3, state: 1, ts: t }, { card: "step", rating: 3, state: 1, ts: t + 48 * H }
+    ]);
+    return !r.easy && r.ok === true && !r.soon && r.lost === false && !r.step;
   })());
   check("a word you keep forgetting (2 lapses) turns amber as tricky, unless it's Known", (() => {
     const cards = window.RaumeStudy.flashcards.store.getCache().cards;
@@ -5002,11 +5018,13 @@ async function main() {
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
-    check("three word counts -- Learned, Mastered, Still to learn -- of one total, Learned + Still to learn making it", (() => {
-      const cards = [...statsPanel.querySelectorAll(".fc-home-words .fc-word-stat")];
+    check("three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read", (() => {
+      const rows = statsPanel.querySelectorAll(".fc-home-words");
+      const cards = [...rows[0].querySelectorAll(".fc-word-stat")];
+      const skills = rows[1] ? [...rows[1].querySelectorAll(".fc-viz-title")].map(t => t.textContent.replace(/^[^A-Z]+/, "")).join("|") : "";
       const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
       const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
-      return cards.map(c => c.querySelector(".fc-viz-title").textContent).join("|") === "Learned|Mastered|Still to learn"
+      return cards.map(c => c.querySelector(".fc-viz-title").textContent.replace(/\d+ by hand$/, "")).join("|") === "Studied|Mastered|Still to learn" && skills === "Meaning|Say|Read"
         && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
     })());
@@ -5103,20 +5121,26 @@ async function main() {
       && ringTables().sort().join() === [tA, tB].map(String).sort().join()
       && /2 tables/.test(document.getElementById("fcDashTables").textContent));
     check("a table I share a word with marks it mastered in both, studied or not", (() => {
-      const m = sched.masteredVocab([{ vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 }]);
-      return m[pair[0]] === true && m[pair[1]] === true;
+      const ids = st.getCache().proven.ids, was = JSON.stringify(ids);
+      try {
+        ids.share1 = ids.share2 = true;
+        const m = sched.masteredVocab([{ id: "share1", vocabId: pair[0], direction: "jp-en", active: true, state: 2, stability: 30 },
+          { id: "share2", vocabId: pair[0], direction: "en-ro", active: true, state: 2, stability: 30 }]);
+        return m[pair[0]] === true && m[pair[1]] === true;
+      } finally { st.getCache().proven.ids = JSON.parse(was); }
     })());
-    check("mastered needs English to romaji mature too while it's on; switched off, the meaning alone; a switched-off or furigana-copy card changes nothing", (() => {
-      const dirs = st.getCache().settings.enabled_directions, was = dirs["en-ro"];
-      const card = (d, st) => ({ vocabId: pair[0], direction: d, active: true, state: st ? 2 : 0, stability: st || 0 });
+    check("mastered needs English to romaji held whether it's switched on or off; other card types change nothing", (() => {
+      const c = st.getCache(), dirs = c.settings.enabled_directions, was = dirs["en-ro"], idsWas = JSON.stringify(c.proven.ids);
+      const card = (d, s) => ({ id: "m-" + d + s, vocabId: pair[0], direction: d, active: true, state: s ? 2 : 0, stability: s || 0 });
       const young = [card("jp-en", 30), card("en-ro", 0)], both = [card("jp-en", 30), card("en-ro", 25)];
+      young.concat(both).forEach(x => { c.proven.ids[x.id] = true; });
       try {
         dirs["en-ro"] = true;
         const on = [!sched.masteredVocab(young)[pair[0]], sched.masteredVocab(both)[pair[0]] === true,
           sched.masteredVocab(both.concat([card("jp-ro", 0), card("ro-en", 0)]))[pair[0]] === true];
         dirs["en-ro"] = false;
-        return on.every(Boolean) && sched.masteredVocab(young)[pair[0]] === true;
-      } finally { dirs["en-ro"] = was; }
+        return on.every(Boolean) && !sched.masteredVocab(young)[pair[0]] && sched.masteredVocab(both)[pair[0]] === true;
+      } finally { dirs["en-ro"] = was; c.proven.ids = JSON.parse(idsWas); }
     })());
     sheet = openSheet(); tick(tA); tick(tB); await done();
     check("unticking the last is All again, and All counts the shared word once too", st.dashTables().length === 0
@@ -6125,6 +6149,10 @@ async function main() {
       card("d0", singles[1], 2, now.toISOString()), card("d1", singles[2], 2, now.toISOString()),
       card("n0", singles[3], 0, now.toISOString()), card("n1", singles[4], 0, now.toISOString()), card("n2", singles[5], 0, now.toISOString())]
       .forEach(k => { c.cards[k.id] = k; });
+    // W1's saying card too, both with a proven recall: mastered.
+    c.cards.r0s = Object.assign(card("r0s", singles[0], 2, far, 30), { direction: "en-ro" });
+    const provenWas = c.proven;
+    c.proven = { at: now.getTime(), ids: { r0: true, r0s: true }, live: {} };
     c.day = null;
     fcSched.markReviewedToday(now, "r0"); fcSched.markReviewedToday(now, "r1");
     fcStore.saveCache();
@@ -6135,23 +6163,23 @@ async function main() {
     const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) due today/.exec(e.textContent) || [])[1], 10) || 0), 0);
     const goes = !!document.getElementById("fcStudyNow");
     fcStats();
-    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat .fc-home-num")].map(n => +n.textContent);
+    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-home-words .fc-word-stat .fc-home-num")].map(n => +n.textContent);
     check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", /^2 of 7 practised today(, \d missed)?$/.test(label) // the deck's earlier reviews are shuffled: one may have been a miss
       && ringsDue === 5 && goes && c.cards.r1b.due === far);
-    check("Learned, Mastered, Still to learn count each word once, of seven", nums.join() === "4,1,3"
+    check("Studied, Mastered, Still to learn count each word once, of seven; Meaning and Say held by the mastered word", nums.slice(0, 5).join() === "4,1,3,1,1"
       && document.querySelector("#fcPanelOverview .fc-word-stat .fc-home-sub").textContent === "of 7 words");
     {
       const open = k => { document.querySelector('#fcPanelOverview [data-word-list="' + k + '"]').click();
         return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
-      const cards = [...document.querySelectorAll("#fcPanelOverview .fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
+      const cards = [...document.querySelector("#fcPanelOverview .fc-home-words").querySelectorAll(".fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
       const learned = open("learned"), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
       const line = document.querySelector(".fc-wordlist-head").textContent, hash = window.location.hash;
       const rings = learned.filter(r => r.classList.contains("known-row")).length;
       document.getElementById("fcBack").click();
       const mastered = open("mastered").map(r => r.dataset.vocabId);
       document.getElementById("fcBack").click();
-      check("Learned and Mastered open their words in raume's table, each word once; Still to learn opens nothing",
-        cards === "BUTTON>,BUTTON>,DIV" && title === "Learned" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
+      check("Studied and Mastered open their words in raume's table, each word once; Still to learn opens nothing",
+        cards === "BUTTON>,BUTTON>,DIV" && title === "Studied" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
         && hash === "#practice/learned" && mastered.join() === singles[0] && F.getActiveTab() === "overview", [cards, title, learned.length, rings, line, hash, mastered].join(" | "));
     }
     fcDashboard();
@@ -6196,7 +6224,7 @@ async function main() {
       c.reviewLogs = logs; c.reviewDays = days;
     }
     idx[twin[1]].wordKey = twinKey;
-    c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
+    c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards; c.proven = provenWas;
     fcStore.saveCache();
     F.render();
   }
@@ -6212,9 +6240,14 @@ async function main() {
     const vocabIds = [];
     window.RaumeStudy.data.vocabularyTables.forEach(t => t.rows.forEach(r => { if (r.id && vocabIds.length < 30) vocabIds.push(r.id); }));
     c.cards = {};
+    const provenWas = c.proven;
+    c.proven = { at: now.getTime(), ids: {}, live: {} };
     vocabIds.forEach((v, i) => {
       c.cards["jr" + i] = { id: "jr" + i, vocabId: v, direction: "jp-en", active: true, state: 2, due: far,
         stability: i < 26 ? 30 : 4, difficulty: 5, scheduled_days: 30, reps: 4, lapses: 0, learning_steps: 0, last_review: now.toISOString() };
+      // Said as well, each with a proven recall: mastered.
+      c.cards["js" + i] = Object.assign({}, c.cards["jr" + i], { id: "js" + i, direction: "en-ro" });
+      c.proven.ids["jr" + i] = c.proven.ids["js" + i] = true;
     });
     c.journey = fcStore.cleanJourney(null);
     c.settings = Object.assign({}, c.settings, { current_streak: 0, longest_streak: 0, last_study_date: null });
@@ -6309,7 +6342,7 @@ async function main() {
       tables.push({ id: "smoke-twin", title: "Smoke", rows: [Object.assign({}, src2.rows.find(r => r.id === vocabIds[0]), { id: "smoke-twin-1" })] });
       F.vocabIndex.resetIndex();
       c.cards.twin = Object.assign({}, c.cards.jr0, { id: "twin", vocabId: "smoke-twin-1" });
-      const stable = n => { for (let i = 0; i < 26; i++) c.cards["jr" + i].stability = n; c.cards.twin.stability = n; };
+      const stable = n => { for (let i = 0; i < 26; i++) c.cards["jr" + i].stability = c.cards["js" + i].stability = n; c.cards.twin.stability = n; };
       stable(30);
       for (let i = 0; i < 12; i++) c.cards["jr" + i].lapses = i < 10 ? 2 : 1;
       const PR = F.puzzleRuns;
@@ -6359,7 +6392,7 @@ async function main() {
     check("no inline styles on the Awards screen", document.querySelectorAll("#fcPanelAwards [style]").length === 0);
     document.getElementById("fcBack").click();
     check("Back from Awards returns to the Stats screen it came from", F.getActiveTab() === "overview" && !document.getElementById("fcPanelOverview").hidden);
-    c.cards = saved.cards; c.journey = saved.journey; c.settings = saved.settings;
+    c.cards = saved.cards; c.journey = saved.journey; c.settings = saved.settings; c.proven = provenWas;
     fcStore.saveCache();
     F.setActiveTab("dashboard");
     F.render();

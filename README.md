@@ -170,8 +170,8 @@ something is off its default.
 - **Hold a row** (or right-click it): **Play**, **Copy**, **Mark as known**,
   **Edit**, **Hide row**.
 - **Rings** show progress on words and tables: full teal known, half learning,
-  broken honey tricky, empty new. A word turns known by hand, or after three
-  weeks known in flashcards.
+  broken honey tricky, empty new. A word is known by hand (**Mark as known**)
+  or once flashcards prove it; a kanji's mark never makes its words known.
 - **Edit** changes a built-in word everywhere, history kept; **Restore
   original** undoes it.
 - **Hide row** takes a word out of its tables and my flashcards; **Show all**
@@ -337,8 +337,13 @@ to seven cards, named for what I see and what I answer:
   word twice in a row.
 - A new word starts with Japanese to English, then English to romaji; its other
   cards join one a day after that.
-- A word is mastered when I can recognise and say it: both those cards hold
-  for three weeks (just the first while English to romaji is off).
+- A word is mastered when I can recognise and say it: both those cards are
+  held, whether English to romaji is on or not (with it off, words stop at
+  learning).
+- A card is held once it's remembered three weeks and I've answered it right
+  again a day or more after the answer before. A first Easy never counts.
+- A word is tricky when its meaning or saying card is forgotten twice, or
+  rated Again and Hard often; other card types never make it tricky.
 - **One direction of a word a day**: the others wait for tomorrow, unless one is
   two days late.
 - A day runs from 4am to 4am, so a session past midnight still counts as that
@@ -437,8 +442,9 @@ Today's work, counted in words rather than cards.
 - **Awards** for real learning: streaks, words, tables and lessons known, kana,
   kanji, puzzles, games, Quiz. A new one shows as a review, game or puzzle
   ends, and never disappears.
-- **Words**: Learned, Mastered and Still to learn, the days practised and the
-  last 30 days.
+- **Words**: Studied, Mastered (with any marked known by hand) and Still to
+  learn; then Meaning, Say and Read, the words holding each skill; the days
+  practised and the last 30 days.
 - **Details**: card progress, reviews, what's due, then Kana, Puzzles, Games,
   Kanji and JLPT levels.
 

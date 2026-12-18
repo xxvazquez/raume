@@ -853,19 +853,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.closeKanjiSheet = closeKanjiSheet;
   // A Known change -- here or synced from another device -- repaints the
   // tiles and the open sheet's button in place.
-  // Known words: a soft green wash and a ✓ on every row I know, nothing
-  // hidden. I know a word if I said so (the hold menu's Mark as known /
-  // not known, kept in RaumeStudy.knownKanji with the kanji) -- or, if I
-  // never said either way, once I understand it on sight for good: its
-  // Japanese -> English card is mature, remembered three weeks or more (FSRS
-  // stability >= 21 days, in review). A word studied without that card
-  // counts when all its cards are. Flashcards loads later, so it's read at
-  // repaint time only.
+  // Known words: the flashcards' one rule (scheduling.js masteredVocab --
+  // Meaning and Say held, each with a proven recall, or the row marked Known
+  // by hand). Flashcards loads
+  // later, so it's read at repaint time only. MATURE_DAYS is a kana card's
+  // own line (cardState below), the same three weeks.
   const MATURE_DAYS = 21;
-  // Tricky words: ones that aren't sticking -- a card of the word forgotten
-  // twice after I'd learned it (FSRS lapses), or rated Again / Hard so
-  // often it sits near the top of FSRS's difficulty scale (8 of 10, after a
-  // few reviews, so one bad first day doesn't count). Amber, unless Known.
+  // Tricky words: ones that aren't sticking -- the word's meaning or saying
+  // card (Japanese -> English, English -> romaji) forgotten twice after I'd
+  // learned it (FSRS lapses), or rated Again / Hard so often it sits near the
+  // top of FSRS's difficulty scale (8 of 10, after a few reviews, so one bad
+  // first day doesn't count). Other card types, retired ones too, never make
+  // a word tricky. Amber, unless Known. A word is one of Known, Tricky,
+  // Learning (any card reviewed) or New, in that order.
   const TRICKY_LAPSES = 2, TRICKY_DIFFICULTY = 8, TRICKY_MIN_REPS = 3;
   // One card's state by the same rules, for cards that aren't words (the
   // Kana tab's bar): known once mature, tricky by lapses or difficulty,
@@ -885,7 +885,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (!cards) return out;
     Object.keys(cards).forEach(function (k) {
       const c = cards[k];
-      if (!c || !c.active) return;
+      if (!c || !c.active || (c.direction !== 'jp-en' && c.direction !== 'en-ro')) return;
       if ((c.lapses || 0) >= TRICKY_LAPSES || ((c.reps || 0) >= TRICKY_MIN_REPS && c.difficulty >= TRICKY_DIFFICULTY)) out[c.vocabId] = true;
     });
     return out;
@@ -894,12 +894,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // row, a table's ring and the Dashboard never disagree.
   function masteredVocab(cards) {
     const sched = window.RaumeStudy.flashcards && window.RaumeStudy.flashcards.scheduling;
-    return cards && sched ? sched.masteredVocab(cards) : {};
+    return sched ? sched.masteredVocab(cards) : {};   // with no cards, the marks by hand alone
   }
+  // A row's own mark counts there (scheduling handKnown); a kanji's mark
+  // never makes a word written with it Known.
   function wordKnown(id, mastered) {
-    const kk = window.RaumeStudy.knownKanji;
-    const e = kk && kk.entry ? kk.entry(id) : null;
-    if (e) return !!e.k;
     return !!(mastered || masteredVocab(activeFlashcards()))[id];
   }
   // For counting many words at once (Dashboard › JLPT levels): the cards
@@ -1235,8 +1234,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const items = [];
     if (speak && body.contains('ja-voice-ready')) items.push(['play', 'Play', '<path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/>']);
     if (jpWord) items.push(['copy', 'Copy', '<rect x="6" y="6" width="9" height="9" rx="2"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/>']);
-    const known = wordKnown(tr.dataset.vocabId);
-    items.push(['known', known ? 'Mark as not known' : 'Mark as known', known ? '<path d="M4 9.5l3.2 3L14 5.5"/><path d="M3 15 15 3"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>']);
+    // The mark by hand, apart from what reviews earned: taking it off hands
+    // the word back to its reviews.
+    const kk = window.RaumeStudy.knownKanji, known = !!(kk && kk.isKnown(tr.dataset.vocabId));
+    items.push(['known', known ? 'Remove Known mark' : 'Mark as known', known ? '<path d="M4 9.5l3.2 3L14 5.5"/><path d="M3 15 15 3"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>']);
     if (editableRow(tr)) items.push(['edit', 'Edit', '<path d="M11.5 3.5l3 3L6 15H3v-3l8.5-8.5Z"/><path d="M10 5l3 3"/>']);
     items.push(['hide', 'Hide row', '<path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/>']);
     const el = document.createElement('div');
@@ -1276,7 +1277,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (act === 'play') speak.click();
       else if (act === 'hide') hideRow(tr);
       else if (act === 'edit') openWordEdit(tr);
-      else if (act === 'known' && window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.setKnown(tr.dataset.vocabId, !wordKnown(tr.dataset.vocabId));
+      else if (act === 'known' && window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.setKnown(tr.dataset.vocabId, !window.RaumeStudy.knownKanji.isKnown(tr.dataset.vocabId));
       else if (act === 'copy') {
         const c = jpWord.cloneNode(true);
         c.querySelectorAll('rt, rp, .jp-romaji-line, .visually-hidden').forEach(n => n.remove());
@@ -2811,7 +2812,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (table && Object.keys(COL_INDEX).concat('furigana').some(isHidden)) applyColAria(table);
     });
     // Exposed so synthetic tables rendered outside this page (the Flashcards
-    // Stats' Learned and Mastered lists) can sync their cells' aria-hidden to
+    // Stats' Studied and Mastered lists) can sync their cells' aria-hidden to
     // the current column state.
     vocab.applyColVisibility = applyColVisibility;
     function toggleColumn(key) {

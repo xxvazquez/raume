@@ -1059,12 +1059,29 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // synced setting, so every device schedules with the same one; it's
   // written only when it changes. Kept up to date while switched off too, so
   // switching it back on needs no wait.
+  //
+  // The same read of the history works out which cards have a proven recall
+  // (scheduling provenFromLogs): whenever a card was reviewed somewhere else
+  // since the last read. Signed in it's the whole history, so it replaces
+  // the last result; a failed read changes nothing. A guest's history keeps
+  // only the last 1,000 reviews, so a proof is kept until an Again ends it.
   var fitDay = null;
+  function provenStale(c) {
+    var p = c.proven;
+    if (!p || !p.at) return true;
+    return Object.keys(c.cards).some(function (id) {
+      var card = c.cards[id];
+      return card.active && card.last_review && Date.parse(card.last_review) > p.at && !p.live[id];
+    });
+  }
+  var proofTried = 0;   // a failed read is tried again after five minutes, not on every redraw
   async function refitFirstStabilities() {
-    var today = localDateStr(new Date());
-    if (fitDay === today) return;
-    fitDay = today;
-    var c = getCache(), logs;
+    var today = localDateStr(new Date()), c = getCache(), fitDue = fitDay !== today;
+    var proofDue = provenStale(c) && Date.now() - proofTried > 300000;
+    if (!fitDue && !proofDue) return;
+    if (proofDue) proofTried = Date.now();
+    if (fitDue) fitDay = today;
+    var logs, readAt = Date.now();
     if (isGuestMode()) {
       logs = (c.reviewLogs || []).filter(function (r) { return r.cardId && typeof r.state === "number"; })
         .map(function (r) { return { card: r.cardId, rating: r.rating, state: r.state, ts: r.ts }; });
@@ -1083,9 +1100,22 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       });
     }
     if (getCache() !== c) return; // signed in or out meanwhile
-    var fit = sched.fitFirstStabilities(logs);
-    if (JSON.stringify(fit) === JSON.stringify(c.settings.fsrs_own_s0 || null)) return;
-    await saveFsrsSettings({ fsrs_own_s0: fit });
+    if (proofDue) {
+      var found = sched.provenFromLogs(logs), p = c.proven, ids = isGuestMode() ? Object.assign({}, p.ids) : {};
+      Object.keys(found).forEach(function (id) { if (found[id]) ids[id] = true; else delete ids[id]; });
+      // A review made here while the history was being read stays as it is.
+      Object.keys(p.live).forEach(function (id) { if (p.ids[id]) ids[id] = true; else delete ids[id]; });
+      // Read up to the newest review here, even one another device's clock
+      // dated ahead of this one's, so it isn't read again and again.
+      Object.keys(c.cards).forEach(function (id) { var t = Date.parse(c.cards[id].last_review); if (t > readAt) readAt = t; });
+      c.proven = { at: readAt, ids: ids, live: {} };
+      saveCache();
+    }
+    if (fitDue) {
+      var fit = sched.fitFirstStabilities(logs);
+      if (JSON.stringify(fit) !== JSON.stringify(c.settings.fsrs_own_s0 || null)) await saveFsrsSettings({ fsrs_own_s0: fit });
+    }
+    return proofDue; // the words' states may have moved: redraw them
   }
   // Line twins up (see scheduling lineUpTwins), saving and pushing what
   // changed. Signed in, only once the account's cards are loaded: lining up

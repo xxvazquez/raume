@@ -353,9 +353,12 @@ Kanji themes aren't in **Words from**: **Study** the theme first, then pick
 
 **Dashboard** › **Stats**. There is nothing to do here, only to look at.
 
-- **Learned**: words studied at least once.
-- **Mastered**: words I can recognise and say, and should still know in three
-  weeks.
+- **Studied**: words with a card reviewed at least once.
+- **Mastered**: words I can recognise and say (Meaning and Say held), or
+  marked known by hand, counted beside it.
+- **Meaning**, **Say**, **Read**: words holding each skill. A card is held
+  once it's remembered three weeks and answered right again a day or more
+  after the answer before.
 - **Retention**: an estimate of what I'd remember today.
 - **Recall**: what I really got right in the last 30 days.
 - **Awards**: for real progress. One I've earned never disappears.

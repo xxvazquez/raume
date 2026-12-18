@@ -335,11 +335,27 @@ flowchart LR
   (`shared.shareMeaning`: a comma-list meaning in common, brackets, "to",
   plurals and accents aside); a homograph (そば noodles / そば beside) gets a
   `wordSense` suffix on its key and keeps its own answers. Mastered is one rule for the tables' rows and rings, the
-  Dashboard and the journey: `scheduling.masteredVocab(cards)` (the jp-en
-  card in review with stability >= `MASTERED_DAYS` (21), and the en-ro card
-  too while that direction is on and the word has one; without a jp-en
-  card, every card that tests recall), extended to the word's copies in
-  other tables. Later directions are never required.
+  Dashboard, Stats and the journey: `scheduling.masteredVocab(cards, hand)`.
+  A word's skills (`skillDirections`): Meaning jp-en, Say en-ro (none for a
+  Kanji row or a row whose romaji is still kana), Read jk-ro / a Kanji
+  row's kc-ro. A skill is held (`wordSkills`, every active card, dealt or
+  not) when its card is in review, stability >= `MASTERED_DAYS` (21) and
+  the card has a proven recall: a Hard / Good / Easy answered from review
+  at least `DAY_MS` after the answer before, with no Again since
+  (`provenFromLogs`). Known = Meaning and Say held, whatever is switched
+  on, or the row marked Known by hand (`knownKanji.markedIds`, by
+  `wordKey`; `hand` collects those); a kanji's mark never reaches its
+  words. Read never counts. Tricky (`interactions.js` `trickyVocab`) reads
+  only jp-en and en-ro cards. One state per word: Known, Tricky, Learning
+  (any active card reviewed), New.
+- **Proven recalls** are a device copy in the cache (`proven: { at, ids,
+  live }`, never synced): `data-ops` `refitFirstStabilities` reads the
+  whole `review_logs` history (plus the outbox) when any card was reviewed
+  elsewhere since `at`, replacing `ids` only after a full read (a failed
+  read retries after five minutes); a guest's capped `reviewLogs` only add
+  proofs and Agains. `dashboard.js` `rate` updates them live
+  (`scheduling.noteRecall`, twins too); `store.joinProven` joins two
+  windows.
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customise › Import still adds those rows, then says
@@ -795,8 +811,9 @@ it sent are kept, so a save whose reply was lost isn't taken for another
 device's). Journal: both, sentence by sentence.
 
 **The N5 journey.** `getCache().journey` is `{ mastered: { vocabId: day },
-awards: { awardId: day } }` — every word ever mastered (every studyable card's
-stability ≥ 21 days) and every award earned, with the local day it happened.
+awards: { awardId: day } }` — every word ever mastered by its reviews
+(`masteredWords(true)`: a mark by hand can come off, so it's left out) and
+every award earned, with the local day it happened.
 `dashboard.js` `noteJourney()` adds to it on each Dashboard / Awards render and
 session wrap-up, so a word forgotten later never takes a word award back, and
 an award noted once is never re-celebrated. Award
