@@ -1397,7 +1397,9 @@ A `kanji` row (the N5 Kanji and N4 Kanji tables, `tableClass: "vocab-kanji"`,
 the Kanji section, `jlpt` 5 or 4) holds one character: `jp` is that kanji with the reading the speaker
 says, `romaji` every reading a learner might type (`"yama / san"` — any one
 counts), `english` its meaning, `on` (katakana) and `kun` (hiragana, a `.` before
-okurigana: `"み.る"`) the readings its level teaches, `strokes`, its `radical` (`{ r, name, en }` —
+okurigana: `"み.る"`) the readings its level teaches plus every reading
+raume's own words give it (上(あ)げる, 出(しゅっ)発; `validate` fails on one it
+lacks), `strokes`, its `radical` (`{ r, name, en }` —
 the radical, its Japanese name in hiragana, an English gloss; `sortOnly: true` when
 it's only the dictionary's filing slot, like 乙 in 九), and an optional `example`
 word (`{ jp, english }`) that contains it. `validate` checks all of that and that

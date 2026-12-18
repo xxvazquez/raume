@@ -411,3 +411,47 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   }));
   console.log("Note validation passed: " + notes + " info notes, every kanji with its reading.");
 }
+
+// A kanji's sheet lists every reading raume's own words give it: a word
+// reading one kanji by itself (上(あ)げる, 出(しゅっ)発) must find that
+// reading on the kanji's row, sound changes allowed (voicing, a small っ at
+// the end). Only readings no sheet should list are set apart.
+{
+  const special = { 父: ["とう"], 母: ["かあ"], 兄: ["にい"], 姉: ["ねえ"], 来: ["き", "こ"] };
+  const hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const voiced = s => s.replace(/^[かきくけこさしすせそたちつてとはひふへほ]/, c => String.fromCharCode(c.charCodeAt(0) + 1));
+  const semi = s => s.replace(/^[はひふへほ]/, c => String.fromCharCode(c.charCodeAt(0) + 2));
+  const kanjiRows = {};
+  for (const table of tableList) for (const row of table.rows) if (row.type === "kanji") kanjiRows[row.jp[0].kanji] = row;
+  // A noun made from a verb keeps the first kana of its ending, as it is or
+  // in the verb's stem: 答(こた)え from こた.える, 話(はなし) from はな.す.
+  const stemKana = { う: "い", く: "き", ぐ: "ぎ", す: "し", つ: "ち", ぬ: "に", ぶ: "び", む: "み", る: "り" };
+  const fits = (reading, row) => (row.on || []).concat(row.kun || []).some(r => {
+    const [stem, ending] = hira(r).split(".");
+    const forms = [stem].concat(ending ? [stem + ending[0], stem + (stemKana[ending[0]] || ending[0])] : []);
+    return forms.some(f => [f, voiced(f), semi(f)].some(b => reading === b || (b.length > 1 && reading === b.slice(0, -1) + "っ")));
+  });
+  const missing = new Set();
+  let checked = 0;
+  for (const table of tableList) for (const row of table.rows) {
+    if (row.type === "kanji") continue;
+    for (const jp of [row.jp].concat((row.forms || []).map(f => f.jp))) for (const seg of jp || []) {
+      const kanjiRow = seg.kanji && seg.kanji.length === 1 && kanjiRows[seg.kanji];
+      if (!kanjiRow) continue;
+      for (const reading of seg.reading.split(" / ")) {
+        checked++;
+        if (!fits(reading, kanjiRow) && !(special[seg.kanji] || []).includes(reading)) missing.add(seg.kanji + " " + reading + " (" + row.id + ")");
+      }
+    }
+  }
+  // Words read whole can't be split by kanji, so the on'yomi they use are
+  // named here: 出(しゅっ)発, 出(しゅっ)席, 白(はく)菜, 右(う)折, 南(なん)東.
+  for (const [id, ch, on] of [["v2600", "出", "シュツ"], ["v1752", "出", "シュツ"], ["v0325", "白", "ハク"], ["v1746", "右", "ウ"], ["v2296", "南", "ナン"]]) {
+    const word = tableList.flatMap(t => t.rows).find(r => r.id === id);
+    const seg = word && (word.jp || word.forms[0].jp).find(s => s.kanji && s.kanji[0] === ch);
+    const said = hira(on);
+    if (!seg || !(seg.reading.startsWith(said) || seg.reading.startsWith(said.slice(0, -1) + "っ")) || !kanjiRows[ch].on.includes(on)) missing.add(ch + " " + on + " (" + id + ")");
+  }
+  if (missing.size) { console.error("Kanji reading validation failed: a word reads a kanji in a way its row doesn't list: " + [...missing].join(", ") + "."); process.exit(1); }
+  console.log("Kanji reading validation passed: " + checked + " readings in words, each listed on its kanji.");
+}
