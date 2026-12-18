@@ -581,7 +581,20 @@ window.RaumeStudy.shared = (function () {
       '<button type="button" class="fc-btn undo-toast-btn">Undo</button>';
     document.body.appendChild(el);
     var held = false;
-    function close() { clearTimeout(undoTimer); if (el.isConnected) el.remove(); }
+    // Over the on-screen keyboard, never behind it: a review keeps it up
+    // between cards, and a rating's Undo must show above it.
+    var vv = window.visualViewport;
+    function lift() {
+      var over = vv ? window.innerHeight - (vv.offsetTop + vv.height) : 0;
+      el.classList.toggle("undo-toast-kb", over > 1);
+      if (over > 1) el.style.setProperty("--kb-lift", Math.round(over) + "px"); else el.removeAttribute("style");
+    }
+    if (vv) { lift(); vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
+    function close() {
+      clearTimeout(undoTimer);
+      if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); }
+      if (el.isConnected) el.remove();
+    }
     function arm() { clearTimeout(undoTimer); if (!held) undoTimer = setTimeout(close, 6000); }
     function hold(on) { held = on; arm(); }
     el.addEventListener("mouseenter", function () { hold(true); });

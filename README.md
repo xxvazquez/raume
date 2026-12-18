@@ -373,6 +373,8 @@ card → type answer, Return → verdict + answer (audio plays) → Return or 1�
 - **Again** brings the card back about ten cards later, and so does a new
   card's first **Good**.
 - Every rating saves at once, so leaving loses nothing.
+- A rating tapped by mistake: **Undo** at the bottom (or `⌘Z`) for a few
+  seconds takes it back and shows the card again. Signed in, it never syncs.
 - The wrap-up shows the score, the time and each word as a tile, missed first,
   then **Keep going** or **Play a game**.
 

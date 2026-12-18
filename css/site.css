@@ -8970,8 +8970,8 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   .ios-confirm-sheet { width: 320px; padding: 0; animation: none; }
 }
 
-/* Undo (shared.js undoToast -- Hide row, Hide table, deleting one of
-   my own words): a glass capsule centred near the bottom, as in Mail --
+/* Undo (shared.js undoToast -- a rating, Hide row, Hide table, deleting
+   one of my own words): a glass capsule centred near the bottom, as in Mail --
    what happened on the left, the white Undo on the right. On a phone it
    floats just above the tab bar. Rises in; reduced motion just shows it. */
 .undo-toast {
@@ -8995,6 +8995,8 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (max-width: 640px) {
   .undo-toast { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 10px); }
 }
+/* With the keyboard up (a review keeps it between cards), just above it. */
+.undo-toast.undo-toast-kb { bottom: calc(var(--kb-lift) + 10px); }
 @media print { .undo-toast { display: none; } }
 
 /* An icon's name (shared.js iconTips): a small glass label under a glyph the

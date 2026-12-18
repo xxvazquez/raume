@@ -959,6 +959,15 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   replaying it would count the review twice. Nor is one replayed when the
   server's `last_review` is as late or later (another device reviewed it
   since): its log stays, the card keeps the newer review's schedule.
+  **A rating's Undo** (`dashboard.js` `rate` / `undoRating`, six seconds):
+  the newest entry carries `holdUntil`, and `syncOutbox` stops at it in any
+  window, so taking it back needs nothing from the account; the next rating,
+  the toast going or `pagehide` releases it (its twins' copy is pushed then,
+  and `noteJourney` waits for it, so an undone rating never dates a mastered
+  word or an award). Undo puts back the card, its twins, `proven`, today's
+  lists, the streak, a guest's log and day totals, and the session. Its
+  marker, the cache's `undone` (by review id, kept a day), makes a second
+  window that already joined the rating drop it too (`store.applyUndone`).
 - **Custom vocabulary** (`raume-custom-vocab-outbox-v1`) -- the same shape,
   applied to `js/vocab/custom-vocab.js`'s four remote writes: `*Queued`
   wrappers (`customVocabAddRowsQueued` etc.) try once immediately, and only

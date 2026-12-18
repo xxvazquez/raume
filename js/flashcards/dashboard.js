@@ -1008,6 +1008,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var c = getCache();
     if (!c.journey) c.journey = store.cleanJourney(null);
     var j = c.journey, today = localDateStr(now), changed = false;
+    // A rating that can still be undone mustn't leave a word mastered or an
+    // award behind: noted once it's released (releaseHeld).
+    if (held) return { journey: j, vals: awardValues(now, stats, wordTotal(Object.keys(j.mastered))) };
     Object.keys(masteredWords(true)).forEach(function (v) { if (!j.mastered[v]) { j.mastered[v] = today; changed = true; } });
     var vals = awardValues(now, stats, wordTotal(Object.keys(j.mastered)));
     AWARDS.forEach(function (a) {
@@ -2458,6 +2461,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var ratingName = ratingKey.charAt(0).toUpperCase() + ratingKey.slice(1);
     var ratingNum = RATING_NAMES.indexOf(ratingName) + 1; // Again = 1 … Easy = 4
     var cardId = session.queue[session.index];
+    releaseHeld(); // the rating before this one can no longer be undone
     var c = getCache();
     var card = c.cards[cardId];
     var scheduler = getScheduler(c.settings);
@@ -2466,10 +2470,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var baseReps = card.reps; // captured before mutation -- the sync guard's version number
     var wasNew = card.state === 0; // captured before mutation -- see bumpNewToday below
     var wasReview = card.state === 2; // likewise -- measured recall counts only cards already in review
+    // Everything this rating changes, as it was, for its Undo.
+    var h = { key: null, now: now, cardId: cardId, wasNew: wasNew, back: copy(card), twins: [],
+      marks: sched.todayMarks(now, cardId), proven: {}, provenReps: c.proven ? c.proven.reps : -1,
+      streak: streakOf(c.settings), session: session, place: sessionPlace(), log: null, day: null };
     var result = applyRating(scheduler, base, now, ratingName);
     Object.assign(card, result.card);
     // The same word in another table (same direction) takes this result too.
-    var twins = sched.mirrorTwins(card);
+    var twins = sched.mirrorTwins(card, function (t) { h.twins.push({ id: t.id, back: copy(t) }); });
+    [card].concat(twins).forEach(function (t) { h.proven[t.id] = !!(c.proven && c.proven.ids[t.id]); });
     // A proven recall, or an Again that ends one (scheduling noteRecall).
     [card].concat(twins).forEach(function (t) { sched.noteRecall(c, t.id, base, ratingNum, now); });
     // Counts against today's new-card allowance the moment a new card is
@@ -2481,7 +2490,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // weekly chart) each entry carries what the Dashboard's mistake
       // insights need: which word, the rating, and whether the typed answer
       // was wrong (rating "Again" or a failed check both count as a miss).
-      c.reviewLogs.push({
+      c.reviewLogs.push(h.log = {
         date: localDateStr(now), ts: now.getTime(), vocabId: card.vocabId,
         // The card and its state before the review, for Fit to my reviews.
         cardId: cardId, state: base.state,
@@ -2489,17 +2498,24 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         ms: session.correct === true && session.answerMs != null ? session.answerMs : undefined
       });
       if (c.reviewLogs.length > 1000) c.reviewLogs = c.reviewLogs.slice(-1000);
-      store.noteReviewDay(c, localDateStr(now), wasReview && sched.testsRecall(card, vidx.getVocabIndex()[card.vocabId]), ratingNum > 1);
+      var counted = wasReview && sched.testsRecall(card, vidx.getVocabIndex()[card.vocabId]);
+      h.day = { date: localDateStr(now), had: !!(c.reviewDays && c.reviewDays[localDateStr(now)]), counted: counted, remembered: ratingNum > 1 };
+      store.noteReviewDay(c, h.day.date, counted, ratingNum > 1);
+      h.key = "g" + now.getTime();
     } else {
+      // Held back from sync while its Undo is on screen (data-ops syncOutbox).
       c.logsOutbox.push({
-        clientReviewId: uuid(), cardId: cardId, baseCard: { reps: baseReps },
+        clientReviewId: h.key = uuid(), cardId: cardId, baseCard: { reps: baseReps },
         answerMs: session.correct === true ? session.answerMs : null,
-        resultCard: result.card, logFields: result.log
+        resultCard: result.card, logFields: result.log, holdUntil: now.getTime() + UNDO_MS
       });
     }
     recordStudyActivity(now);
     store.saveCache();
-    if (!isGuestMode()) { syncOutbox(); if (twins.length) dataOps.pushTwinCards(twins); }
+    // Earlier reviews go now; this one, and its twins' copy, once its Undo has gone.
+    if (!isGuestMode()) syncOutbox();
+    h.at = card.last_review; h.reps = card.reps; h.twinCards = twins;
+    hold(h, ratingName);
     // This review changed today's counts -- drop the cached weekly chart and
     // mistake insights so the Dashboard recomputes them on the next visit.
     weeklyActivity = null;
@@ -2513,6 +2529,106 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
     if (session.correct !== true) session.missed[card.vocabId] = true;
     nextCard();
+  }
+  // Undo for a mis-tapped rating, as in Mail: the toast shows for
+  // UNDO_MS after each rating, and while it does the review stays on this
+  // device -- signed in, held in the outbox, so taking it back needs
+  // nothing from the account. Undo puts back the card, its twins, its
+  // proven recall, today's lists, the streak, the guest history and the
+  // session, and shows the card again to rate. Only the last rating can be
+  // undone: the next one, the toast going or leaving the page sends it.
+  var UNDO_MS = 6000, held = null;
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function streakOf(s) { return { current_streak: s.current_streak, longest_streak: s.longest_streak, last_study_date: s.last_study_date }; }
+  var PLACE_KEYS = ["index", "done", "checked", "correct", "preview", "userAnswer", "hint", "spellHinted", "write", "build", "heard", "timedOut", "answerMs", "reviewedCount", "correctCount"];
+  function sessionPlace() {
+    var p = { queue: session.queue.slice(), seen: Object.assign({}, session.seen), words: session.words.slice(), missed: Object.assign({}, session.missed) };
+    PLACE_KEYS.forEach(function (k) { p[k] = session[k]; });
+    return p;
+  }
+  function hold(h, ratingName) {
+    held = h;
+    h.until = h.now.getTime() + UNDO_MS;
+    h.timer = setTimeout(releaseHeld, UNDO_MS);
+    h.close = window.RaumeStudy.shared.undoToast({ message: "Rated " + ratingName, onUndo: undoRating });
+  }
+  // The held rating goes ahead: synced, its twins' copy sent, and a wrap-up
+  // on screen drawn again so what it earned is noted (noteJourney waits).
+  function releaseHeld() {
+    var h = held;
+    if (!h) return;
+    held = null;
+    clearTimeout(h.timer);
+    if (h.close) h.close();
+    if (!isGuestMode()) {
+      var c = getCache(), entry = c.logsOutbox.filter(function (e) { return e.clientReviewId === h.key; })[0];
+      if (entry) { delete entry.holdUntil; store.saveCache(); }
+      syncOutbox();
+      if (h.twinCards.length) dataOps.pushTwinCards(h.twinCards);
+    }
+    // What it earned is noted now (mid-session, the wrap-up notes it); a
+    // wrap-up on screen is drawn again only to name a new award.
+    var wrapUp = !!(session && session === h.session && document.querySelector(".fc-session-done"));
+    if (wrapUp || !session || session.done) {
+      var now = new Date(), was = Object.keys((getCache().journey || {}).awards || {}).length;
+      noteJourney(now, sched.computeStats(now));
+      if (wrapUp && Object.keys(getCache().journey.awards).length !== was) rerender();
+    }
+  }
+  window.addEventListener("pagehide", releaseHeld);
+  // Too late (the toast held open past UNDO_MS): the toast says so.
+  function tooLate(h) {
+    if (h) { h.close = null; releaseHeld(); }
+    return new Error("it’s already saved.");
+  }
+  function undoRating() {
+    var h = held;
+    if (!h || Date.now() >= h.until) throw tooLate(h);
+    var c = getCache();
+    if (!isGuestMode() && !c.logsOutbox.some(function (e) { return e.clientReviewId === h.key; })) throw tooLate(h);
+    held = null;
+    clearTimeout(h.timer);
+    var card = c.cards[h.cardId];
+    if (card) store.putBack(card, h.back);
+    h.twins.forEach(function (tw) { if (c.cards[tw.id]) store.putBack(c.cards[tw.id], tw.back); });
+    // The proven recall as it was; stamped now, so another window that
+    // took the rating in gives way to this (store joinProven).
+    if (c.proven) {
+      Object.keys(h.proven).forEach(function (id) {
+        if (h.proven[id]) c.proven.ids[id] = true; else delete c.proven.ids[id];
+        c.proven.live[id] = Date.now();
+      });
+      if (c.proven.reps >= 0 && h.provenReps >= 0) c.proven.reps = h.provenReps;
+    }
+    sched.unmarkToday(h.now, h.cardId, h.marks, h.wasNew);
+    if (h.log) {
+      var i = c.reviewLogs.indexOf(h.log);
+      if (i !== -1) c.reviewLogs.splice(i, 1);
+      var v = c.reviewDays && c.reviewDays[h.day.date];
+      if (v) {
+        v[0] = Math.max(0, v[0] - 1);
+        if (h.day.counted) { v[1] = Math.max(0, v[1] - 1); if (h.day.remembered) v[2] = Math.max(0, v[2] - 1); }
+        if (!h.day.had && !v[0]) delete c.reviewDays[h.day.date];
+      }
+    }
+    store.noteUndone(c, h.key, { card: h.cardId, at: h.at, reps: h.reps, back: h.back, ts: h.log ? h.log.ts : 0,
+      twins: h.twins, marks: h.marks, date: localDateStr(h.now) });
+    c.logsOutbox = c.logsOutbox.filter(function (e) { return e.clientReviewId !== h.key; });
+    // The streak, if this rating was the day's first.
+    var s = c.settings, was = h.streak;
+    var streakMoved = Object.keys(was).some(function (k) { return s[k] !== was[k]; });
+    if (streakMoved) Object.assign(s, was);
+    store.saveCache();
+    if (streakMoved) dataOps.pushSettings(was);
+    weeklyActivity = null;
+    invalidateInsights();
+    // Back to the card, answered, its ratings showing.
+    if (session && session === h.session) {
+      var p = h.place;
+      session.queue = p.queue; session.seen = p.seen; session.words = p.words; session.missed = p.missed;
+      PLACE_KEYS.forEach(function (k) { session[k] = p[k]; });
+    }
+    rerender();
   }
   // Quiz's Next: the answer is already saved (afterCheck). A miss comes
   // back once at the end of the round, and both tries count; a round
@@ -2580,6 +2696,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // (Word chain's field, say).
     var fc = window.RaumeStudy.flashcards;
     if (fc.getActiveTab && fc.getActiveTab() !== "dashboard") return;
+    // Cmd+Z (Ctrl+Z) takes the last rating back while its Undo shows --
+    // unless I'm typing an answer, where it's the field's own undo.
+    var field = document.getElementById("fcAnswerInput");
+    if (held && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && (event.key || "").toLowerCase() === "z" &&
+        !(document.activeElement === field && field.value)) {
+      event.preventDefault();
+      var undoBtn = document.querySelector(".undo-toast .undo-toast-btn");
+      if (undoBtn) undoBtn.click();
+      return;
+    }
     // An IME confirming a conversion, a shortcut chord, or a key meant for
     // another focused control (End session, the speaker, a menu) is not an
     // answer key -- swallowing it here used to check the card instead of

@@ -256,6 +256,58 @@ const byId = (list, id) => list.find(x => x.id === id);
   acc.mode = "ok";
   await Promise.all([k.ops.syncNow(), k2.ops.syncNow()]); await wait(30); await k.ops.syncNow(); await k2.ops.syncNow();
   check("the same card reviewed in both counts both", k.server("v0012").reps === reps + 2 && k.queue() + k2.queue() === 0);
+
+  console.log("Undoing a rating");
+  {
+    const D = k.F.dashboard, doc = w.document, sess = () => D.getSession();
+    const rateNow = r => {
+      doc.getElementById("fcAnswerInput").value = "zzz";
+      doc.getElementById("fcAnswerForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+      doc.querySelector('.fc-rating-btn[data-rating="' + r + '"]').click();
+    };
+    const undo = () => doc.querySelector(".undo-toast .undo-toast-btn");
+    const cur = () => k.cache().cards[sess().queue[sess().index]];
+    const row = cd => JSON.stringify(k.sched.fsrsRowFields(cd));
+    const sent = id => acc.db.review_logs.some(r => r.client_review_id === id);
+    const last = () => k.cache().logsOutbox[k.cache().logsOutbox.length - 1];
+    // Back to the real clock, as the app runs.
+    const clock = (win, ms) => { const real = win.Date.now; win.Date.now = () => real() + ms; return () => { win.Date.now = real; }; };
+    w.location.hash = "#flashcards"; await wait(50);
+    D.startSessionForWords(["v0010", "v0011", "v0012", "v0013"]);
+    await wait(20);
+    const first = cur(), before = row(first), at = sess().index, logs0 = k.logs(), server0 = row(acc.db.flashcards.find(r => r.id === first.id));
+    check("a session of three or more cards to rate", sess().queue.length >= 3 && !!doc.getElementById("fcAnswerInput"));
+    rateNow("good");
+    const a = last();
+    await k.ops.syncNow(); await wait(30);
+    check("a rating online waits on the device while its Undo shows, not counted as unsynced", !!a && a.cardId === first.id && !sent(a.clientReviewId)
+      && k.logs() === logs0 && k.ops.getSyncState().pending === 0 && !!undo());
+    undo().click(); await wait(20);
+    check("Undo takes it back before it syncs: the card as it was, out of the queue and off the disk, nothing on the account", row(k.cache().cards[first.id]) === before
+      && k.queue() === 0 && !onDisk(dev).logsOutbox.length && k.logs() === logs0 && row(acc.db.flashcards.find(r => r.id === first.id)) === server0);
+    check("...and the card is back on screen, answered, to rate again", sess().index === at && cur() === k.cache().cards[first.id] && doc.querySelectorAll(".fc-rating-btn").length === 4);
+    rateNow("good");
+    const b = last();
+    rateNow("good"); await wait(30);
+    const c2 = last();
+    check("rating the next card sends the one before; only the last waits", sent(b.clientReviewId) && c2.clientReviewId !== b.clientReviewId && !sent(c2.clientReviewId)
+      && row(acc.db.flashcards.find(r => r.id === b.cardId)) === row(k.cache().cards[b.cardId]));
+    // A second window has taken the held rating in; past the hold, it would send it.
+    const w2had = k2.cache().logsOutbox.some(e => e.clientReviewId === c2.clientReviewId), w2before = row(k2.cache().cards[c2.cardId]);
+    const back2 = clock(w2, 7000);
+    undo().click(); await wait(30);
+    await k2.ops.syncNow(); await wait(30);
+    check("undone in one window, another that had taken it in neither sends it nor keeps its schedule", w2had && !sent(c2.clientReviewId)
+      && !k2.cache().logsOutbox.some(e => e.clientReviewId === c2.clientReviewId) && row(k2.cache().cards[c2.cardId]) === row(k.cache().cards[c2.cardId])
+      && row(k2.cache().cards[c2.cardId]) !== w2before);
+    back2();
+    rateNow("easy");
+    const late = last(), back = clock(w, 7000);
+    undo().click(); await wait(30);
+    back();
+    check("an Undo held open past its time says so, and the review goes to the account", /Couldn’t undo/.test(doc.querySelector(".undo-toast").textContent) && sent(late.clientReviewId) && k.queue() === 0);
+    D.setSession(null);
+  }
   w2.close(); dev.windows.pop();
 
   console.log("Proven recalls on two devices");

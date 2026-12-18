@@ -60,14 +60,14 @@ if (!picked.length && !args.includes("--serial")) {
 }
 
 let failures = 0;
-function check(label, cond) {
+function check(label, cond, detail) {
   // A check given a function runs it -- several are written that way, and a
   // function is always truthy, so it used to pass without being called.
   if (typeof cond === "function") {
     try { cond = cond(); } catch (e) { console.error("  FAIL " + label + " (threw: " + e.message + ")"); failures++; return; }
   }
   if (cond) { console.log("  ok  " + label); }
-  else { console.error("  FAIL " + label); failures++; }
+  else { console.error("  FAIL " + label + (detail ? " -- " + detail : "")); failures++; }
 }
 // Flashcards' click handlers are `async function`s (they await a save/fetch
 // before re-rendering) -- a plain .click() returns before that finishes, so
@@ -5693,6 +5693,25 @@ async function main() {
     && !answerInput.classList.contains("fc-answer-locked")
     && answerInput.value === ""
     && /\b2 \/ /.test(document.querySelector(".fc-review-progress").textContent));
+  // A mis-tapped rating: Undo takes it back (guest; signed in: sync-test.js).
+  await (async () => {
+    const fcx = window.RaumeStudy.flashcards, c = fcx.store.getCache(), sess = fcx.dashboard.getSession();
+    const id = sess.queue[sess.index], row = () => JSON.stringify(fcx.scheduling.fsrsRowFields(c.cards[id]));
+    const before = { row: row(), logs: c.reviewLogs.length, days: JSON.stringify(c.reviewDays), day: JSON.stringify(c.day), index: sess.index };
+    document.getElementById("fcAnswerInput").value = "definitely-not-right";
+    document.getElementById("fcAnswerForm").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    const progress = document.querySelector(".fc-review-progress").textContent;
+    document.querySelector('.fc-rating-btn[data-rating="good"]').click();
+    await flush();
+    const toast = document.querySelector(".undo-toast");
+    check("a rating shows Undo, and the review is saved at once", !!toast && /Rated Good/.test(toast.textContent) && c.reviewLogs.length === before.logs + 1 && row() !== before.row);
+    toast.querySelector(".undo-toast-btn").click();
+    await flush();
+    check("guest: Undo takes the rating back -- the card, the history, today's lists and the day's totals as they were", row() === before.row
+      && c.reviewLogs.length === before.logs && JSON.stringify(c.reviewDays) === before.days && JSON.stringify(c.day) === before.day && !document.querySelector(".undo-toast"));
+    check("...and the same card is back, answered, its four ratings ready", fcx.dashboard.getSession().index === before.index
+      && document.querySelectorAll(".fc-rating-btn").length === 4 && document.querySelector(".fc-review-progress").textContent === progress);
+  })();
   document.querySelector("#fcPanelDashboard .fc-study-bar .fc-xw-title").click();
   const doneText = (document.querySelector(".fc-session-done") || {}).textContent || "";
   check("ending mid-session shows a wrap-up, not a blank panel", /Ended early/.test(doneText));
@@ -6356,6 +6375,9 @@ async function main() {
 
   console.log("Flashcards: the N5 journey -- level, awards, the Awards screen");
   {
+    // The last check's rating can still be undone, and the journey waits
+    // for it (dashboard.js noteJourney): it goes ahead first.
+    window.dispatchEvent(new window.Event("pagehide"));
     const F = window.RaumeStudy.flashcards;
     const fcStore = F.store;
     const c = fcStore.getCache();

@@ -205,7 +205,7 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   function emptyCache(userId) {
-    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false, proven: cleanProven(null) };
+    return { schemaVersion: CACHE_SCHEMA_VERSION, userId: userId || null, cards: {}, logsOutbox: [], reviewLogs: [], reviewDays: {}, settings: defaultSettings(), day: null, pausedTables: [], journey: cleanJourney(null), pendingSettings: {}, lastSyncedAt: null, twinsLinedUp: false, pauseRetired: false, proven: cleanProven(null), undone: {} };
   }
   function isValidCardRecord(c) {
     return c && typeof c.id === "string" && typeof c.vocabId === "string" && DIRECTIONS.indexOf(c.direction) !== -1 &&
@@ -268,8 +268,54 @@ window.RaumeStudy.flashcards.store = (function () {
       pauseRetired: raw.pauseRetired === true,
       // The cards with a proven recall (scheduling provenFromLogs), worked out
       // from the review history -- a copy kept on the device, never synced.
-      proven: cleanProven(raw.proven)
+      proven: cleanProven(raw.proven),
+      // Ratings taken back with Undo, for a day (see noteUndone).
+      undone: cleanUndone(raw.undone)
     };
+  }
+  // A rating taken back with Undo (dashboard.js undoRating), by its review's
+  // id: the card and its twins as they were before it, what it set them to
+  // (`at`, `reps`), its guest log's time and today's lists before it.
+  // Another window that already took the rating in puts it back too when
+  // the two join (applyUndone), so neither the review nor its schedule
+  // returns. Kept a day: by then every window has joined.
+  var UNDONE_KEPT_MS = 86400000;
+  function cleanUndone(raw) {
+    var out = {}, now = Date.now();
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        var u = raw[k];
+        if (u && typeof u.card === "string" && u.back && typeof u.back === "object" && u.marks && now - (u.t || 0) < UNDONE_KEPT_MS) out[k] = u;
+      });
+    }
+    return out;
+  }
+  function putBack(card, back) {
+    Object.keys(card).forEach(function (k) { if (!(k in back)) delete card[k]; });
+    Object.assign(card, back);
+  }
+  function noteUndone(c, key, u) {
+    c.undone = cleanUndone(c.undone);
+    u.t = Date.now();
+    c.undone[key] = u;
+    sent[key] = true;
+  }
+  function applyUndone(c) {
+    Object.keys(c.undone || {}).forEach(function (key) {
+      var u = c.undone[key], card = c.cards[u.card];
+      c.logsOutbox = c.logsOutbox.filter(function (e) { return e.clientReviewId !== key; });
+      if (u.ts) c.reviewLogs = c.reviewLogs.filter(function (r) { return !(r.ts === u.ts && r.cardId === u.card); });
+      if (card && card.last_review === u.at && card.reps === u.reps) putBack(card, u.back);
+      (u.twins || []).forEach(function (tw) {
+        var t = c.cards[tw.id];
+        if (t && t.last_review === u.at) putBack(t, tw.back);
+      });
+      // Out of today's lists again, unless it has been reviewed since.
+      if (card && card.reps === u.back.reps && c.day && c.day.date === u.date) {
+        if (!u.marks.fresh) c.day.fresh = c.day.fresh.filter(function (id) { return id !== u.card; });
+        if (!u.marks.reviewed) c.day.reviewed = c.day.reviewed.filter(function (id) { return id !== u.card; });
+      }
+    });
   }
   // `ids`: the proven cards; `at`: when the whole history was last read;
   // `reps`: every card's reviews added up then, plus each made here since
@@ -398,6 +444,8 @@ window.RaumeStudy.flashcards.store = (function () {
       c.reviewLogs.forEach(function (r) { have[logKey(r)] = true; });
       c.reviewLogs = c.reviewLogs.concat(other.reviewLogs.filter(function (r) { return r.ts && !have[logKey(r)]; }))
         .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }).slice(-1000);
+      c.undone = cleanUndone(Object.assign({}, other.undone, c.undone));
+      applyUndone(c);
       Object.keys(other.reviewDays).forEach(function (d) {
         var a = c.reviewDays[d], b = other.reviewDays[d], was = (base.reviewDays && base.reviewDays[d]) || [];
         c.reviewDays[d] = a ? b.map(function (n, i) { return added(a[i], n, was[i]); }) : b;
@@ -699,7 +747,7 @@ window.RaumeStudy.flashcards.store = (function () {
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber, studyDate: studyDate, studyDateStr: studyDateStr, studyDayStart: studyDayStart,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
-    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, dropQueued: dropQueued, STAMP: STAMP, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
+    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, dropQueued: dropQueued, noteUndone: noteUndone, putBack: putBack, STAMP: STAMP, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
     dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,

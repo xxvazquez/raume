@@ -444,13 +444,15 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return Object.keys(groups).map(function (k) { return groups[k]; }).filter(function (g) { return g.length > 1; });
   }
   // A card just reviewed: its twins take its schedule. Returns the cards
-  // changed.
-  function mirrorTwins(card) {
+  // changed. `keep`, if given, sees each twin before it changes (a rating's
+  // Undo puts them back).
+  function mirrorTwins(card, keep) {
     var index = vidx.getVocabIndex(), k = twinKey(card, index), cards = getCache().cards, out = [];
     if (!k) return out;
     Object.keys(cards).forEach(function (id) {
       var t = cards[id];
       if (t === card || !t.active || twinKey(t, index) !== k || sameSchedule(t, card)) return;
+      if (keep) keep(t);
       copySchedule(card, t);
       out.push(t);
     });
@@ -763,6 +765,19 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var day = today(now);
     if (day.fresh.indexOf(cardId) === -1 && day.reviewed.indexOf(cardId) === -1) day.reviewed.push(cardId);
   }
+  // Whether a card is in today's lists, and taking it out again: a
+  // rating's Undo leaves today as it was before the rating.
+  function todayMarks(now, cardId) {
+    var day = todayDay(now);
+    return { fresh: day.fresh.indexOf(cardId) !== -1, reviewed: day.reviewed.indexOf(cardId) !== -1 };
+  }
+  function unmarkToday(now, cardId, before, wasNew) {
+    var day = getCache().day;
+    if (!day || day.date !== localDateStr(now)) return;
+    if (wasNew && day.count > 0) day.count--;
+    if (!before.fresh) day.fresh = day.fresh.filter(function (id) { return id !== cardId; });
+    if (!before.reviewed) day.reviewed = day.reviewed.filter(function (id) { return id !== cardId; });
+  }
   // Today's tracker is kept per device; signed in, the account's own review
   // log says what every device studied today. Folded in (union) so two
   // devices share one daily new-card allowance and one Today's practice.
@@ -930,7 +945,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,
     readyToStudy: readyToStudy, inBacklog: inBacklog, BACKLOG_ROUND: BACKLOG_ROUND, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
-    todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay,
+    todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay, todayMarks: todayMarks, unmarkToday: unmarkToday,
     mergeToday: mergeToday
   };
 })();

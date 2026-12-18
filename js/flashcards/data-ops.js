@@ -1184,8 +1184,13 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function onSyncStateChange(fn) { syncStateListeners.push(fn); }
   // The Journal and the notes keep their own queues (loaded after this file).
   function writtenPending(name) { var m = window.RaumeStudy[name]; return m && m.pending ? m.pending() : 0; }
+  // A review whose Undo is still on screen (dashboard.js rate) waits in the
+  // outbox until then: nothing to sync yet, so it isn't counted.
+  var heldTimer = null;
+  function heldReview(e) { return e.holdUntil > Date.now(); }
+  function queuedReviews() { return (getCache().logsOutbox || []).filter(function (e) { return !heldReview(e); }); }
   function totalPending() {
-    return isGuestMode() ? 0 : (writtenPending("journal") + writtenPending("notes") + (getCache().logsOutbox || []).length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0) + (prefsDirty() ? 1 : 0));
+    return isGuestMode() ? 0 : (writtenPending("journal") + writtenPending("notes") + queuedReviews().length + kanaPendingCount() + cvOutboxPending() + (tcDirty() ? 1 : 0) + (weDirty() ? 1 : 0) + (hasPendingSettings() ? 1 : 0) + (prefsDirty() ? 1 : 0));
   }
   function getSyncState() {
     var online = typeof navigator === "undefined" || navigator.onLine !== false;
@@ -1209,7 +1214,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (isGuestMode()) return [];
     var cache = getCache();
     var out = [];
-    (cache.logsOutbox || []).forEach(function (e) {
+    queuedReviews().forEach(function (e) {
       var card = cache.cards[e.cardId];
       out.push({ kind: "review", vocabId: card && card.vocabId, direction: card && card.direction });
     });
@@ -1252,6 +1257,10 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       while (c.logsOutbox.length) {
         var entry = c.logsOutbox[0];
         var outcome;
+        // Still undoable, in this window or another: never sent before its
+        // Undo has gone, so taking it back needs nothing from the account.
+        // Its own window syncs it then; this is the fallback.
+        if (heldReview(entry)) { clearTimeout(heldTimer); heldTimer = setTimeout(syncOutbox, entry.holdUntil - Date.now() + 50); break; }
         try {
           outcome = await withTimeout(syncOne(entry), "review sync");
         } catch (e) {
@@ -1781,7 +1790,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     customVocabAddRowsQueued: customVocabAddRowsQueued, customVocabDeleteRowsQueued: customVocabDeleteRowsQueued,
     customVocabAddTableQueued: customVocabAddTableQueued, customVocabDeleteTableQueued: customVocabDeleteTableQueued,
     syncCvOutbox: syncCvOutbox,
-    recordStudyActivity: recordStudyActivity, joinStreaks: joinStreaks, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
+    recordStudyActivity: recordStudyActivity, pushSettings: pushSettings, joinStreaks: joinStreaks, syncOutbox: syncOutbox, syncNow: syncNow, withTimeout: withTimeout,
     fetchAllRows: fetchAllRows,
     syncChanged: notifySyncStateChange, mergePrefColumns: mergePrefColumns, onSyncStateChange: onSyncStateChange, getSyncState: getSyncState, pendingItems: pendingItems,
     fetchKanaFromServer: fetchKanaFromServer, refreshKanaProven: refreshKanaProven, saveKanaPrefsRemote: saveKanaPrefsRemote,

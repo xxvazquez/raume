@@ -2487,10 +2487,12 @@ a puzzle's menus) keep their own code: each layers more on top (arrow keys,
 the kanji pager, closing when focus leaves, one menu closing another).
 What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
-centred near the bottom (just above the tab bar on a phone), what happened
-on the left ("Row hidden", "Table hidden", "Word hidden",
-"Word deleted"), the white **Undo** button on the right.
-Six seconds, held while pointed at or focused; a new one replaces the last;
+centred near the bottom (just above the tab bar on a phone, just above
+the keyboard while one is up), what happened on the left ("Row hidden",
+"Table hidden", "Word hidden", "Word deleted", "Rated Good"), the white
+**Undo** button on the right.
+Six seconds, held while pointed at or focused (a rating's ends at six all
+the same: by then it is on its way to the account); a new one replaces the last;
 `role="status"` announces it without moving focus; it rises in, or just
 appears with reduced motion. Personal-best rows are
 subtitle cells: the source as a one-line title, "Hiragana · 10 words · 3
