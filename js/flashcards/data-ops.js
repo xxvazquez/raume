@@ -1062,17 +1062,18 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   //
   // The same read of the history works out which cards have a proven recall
   // (scheduling provenFromLogs): whenever a card was reviewed somewhere else
-  // since the last read. Signed in it's the whole history, so it replaces
+  // since the last read -- the reviews added up no longer match. Signed in it's the whole history, so it replaces
   // the last result; a failed read changes nothing. A guest's history keeps
   // only the last 1,000 reviews, so a proof is kept until an Again ends it.
   var fitDay = null;
+  // Every card's reviews added up: a review on any device raises it, and
+  // nothing else changes it (twins share a schedule, never a count).
+  function repsSum(c) {
+    return Object.keys(c.cards).reduce(function (n, id) { return n + (c.cards[id].reps || 0); }, 0);
+  }
   function provenStale(c) {
     var p = c.proven;
-    if (!p || !p.at) return true;
-    return Object.keys(c.cards).some(function (id) {
-      var card = c.cards[id];
-      return card.active && card.last_review && Date.parse(card.last_review) > p.at && !p.live[id];
-    });
+    return !p || !p.at || p.reps !== repsSum(c);
   }
   var proofTried = 0;   // a failed read is tried again after five minutes, not on every redraw
   async function refitFirstStabilities() {
@@ -1103,12 +1104,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (proofDue) {
       var found = sched.provenFromLogs(logs), p = c.proven, ids = isGuestMode() ? Object.assign({}, p.ids) : {};
       Object.keys(found).forEach(function (id) { if (found[id]) ids[id] = true; else delete ids[id]; });
-      // A review made here while the history was being read stays as it is.
-      Object.keys(p.live).forEach(function (id) { if (p.ids[id]) ids[id] = true; else delete ids[id]; });
-      // Read up to the newest review here, even one another device's clock
-      // dated ahead of this one's, so it isn't read again and again.
-      Object.keys(c.cards).forEach(function (id) { var t = Date.parse(c.cards[id].last_review); if (t > readAt) readAt = t; });
-      c.proven = { at: readAt, ids: ids, live: {} };
+      // A review made here while the history was being read stays as it is;
+      // one from before is in the history already.
+      var during = {};
+      Object.keys(p.live).forEach(function (id) {
+        if (p.live[id] < readAt) return;
+        during[id] = p.live[id];
+        if (p.ids[id]) ids[id] = true; else delete ids[id];
+      });
+      c.proven = { at: readAt, reps: repsSum(c), ids: ids, live: during };
+      proofTried = 0;   // the five-minute wait is only for a failed read
       saveCache();
     }
     if (fitDue) {

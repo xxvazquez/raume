@@ -258,6 +258,41 @@ const byId = (list, id) => list.find(x => x.id === id);
   check("the same card reviewed in both counts both", k.server("v0012").reps === reps + 2 && k.queue() + k2.queue() === 0);
   w2.close(); dev.windows.pop();
 
+  console.log("Proven recalls on two devices");
+  {
+    // As dashboard.js rate() leaves one: the review, then its proven recall.
+    const RATING = ["", "Again", "Hard", "Good", "Easy"];
+    const rv = (kk, v, rating, at) => {
+      const c = kk.cache(), cd = kk.card(v), before = kk.sched.fsrsRowFields(cd);
+      kk.review(v, rating, at); kk.sched.noteRecall(c, cd.id, before, RATING.indexOf(rating), at); kk.store.saveCache();
+    };
+    const devB = makeDevice(), wB = await openWindow(devB, acc, "u"), kB = kit(wB, acc);
+    await k.ops.addVocabs(["v0014"]); await k.ops.fetchAllFromServer();
+    const t0 = Date.now();
+    rv(k, "v0014", "Easy", new Date(t0 - 10 * DAY));
+    await k.ops.syncNow(); await k.ops.fetchAllFromServer(); await kB.ops.fetchAllFromServer();
+    const both = async () => {
+      await Promise.all([k.ops.syncNow(), kB.ops.syncNow()]); await k.ops.syncNow(); await kB.ops.syncNow();
+      await k.ops.fetchAllFromServer(); await kB.ops.fetchAllFromServer();
+      await k.ops.refitFirstStabilities(); await kB.ops.refitFirstStabilities();
+      const id = k.card("v0014").id;
+      return [id === kB.card("v0014").id, !!k.cache().proven.ids[id], !!kB.cache().proven.ids[id]];
+    };
+    const first = await both();
+    acc.mode = "down";
+    rv(k, "v0014", "Good", new Date(t0 - 2000)); rv(kB, "v0014", "Good", new Date(t0 - 1500));
+    acc.mode = "ok";
+    const goods = await both();
+    acc.mode = "down";
+    rv(k, "v0014", "Good", new Date(t0 + 2 * DAY)); rv(kB, "v0014", "Again", new Date(t0 + 2 * DAY + 500));
+    acc.mode = "ok";
+    const again = await both();
+    check("a first Easy proves nothing on either device", first.join() === "true,false,false");
+    check("the same card answered right on two devices at once: one proven recall, both devices agree once synced", goods.join() === "true,true,true");
+    check("a right answer on one device and an Again just after on the other: no proof on either once synced", again.join() === "true,false,false");
+    wB.close();
+  }
+
   console.log("Notes");
   const N = w.RaumeStudy.notes, H = N.__testHooks, at0 = "2026-12-17T09:00:00.000Z";
   w.document.querySelector("#notesPage");

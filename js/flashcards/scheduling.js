@@ -520,11 +520,12 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function provenIds() { var c = getCache(); return (c && c.proven && c.proven.ids) || {}; }
   // One review, as it happens: `before` is the card's schedule before it.
   function noteRecall(c, cardId, before, rating, now) {
-    if (!c.proven) c.proven = { at: 0, ids: {}, live: {} };
+    if (!c.proven) c.proven = { at: 0, reps: -1, ids: {}, live: {} };
     var last = before && before.last_review ? Date.parse(before.last_review) : NaN;
     if (rating === 1) delete c.proven.ids[cardId];
     else if (before && before.state === 2 && now.getTime() - last >= DAY_MS) c.proven.ids[cardId] = true;
-    c.proven.live[cardId] = true;
+    c.proven.live[cardId] = Date.now();   // when, by this device's clock (data-ops reads around it)
+    if (c.proven.reps >= 0) c.proven.reps++;   // this review is accounted for (data-ops provenStale)
   }
   function skillHeld(card, proven) {
     return !!(card && card.active && card.state === 2 && (card.stability || 0) >= MASTERED_DAYS && (proven || provenIds())[card.id]);

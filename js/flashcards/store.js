@@ -272,14 +272,17 @@ window.RaumeStudy.flashcards.store = (function () {
     };
   }
   // `ids`: the proven cards; `at`: when the whole history was last read;
-  // `live`: cards reviewed on this device since, already up to date.
+  // `reps`: every card's reviews added up then, plus each made here since
+  // (another device's review shows as a different sum); `live`: cards
+  // reviewed on this device since, with when.
   function cleanProven(p) {
-    function set(o) {
+    function set(o, ok) {
       var out = {};
-      if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (o[k] === true) out[k] = true; });
+      if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (ok(o[k])) out[k] = o[k]; });
       return out;
     }
-    return { at: p && typeof p.at === "number" ? p.at : 0, ids: set(p && p.ids), live: set(p && p.live) };
+    return { at: p && typeof p.at === "number" ? p.at : 0, reps: p && typeof p.reps === "number" ? p.reps : -1, ids: set(p && p.ids, function (v) { return v === true; }),
+      live: set(p && p.live, function (v) { return typeof v === "number"; }) };
   }
   // Object.assign is shallow, which would let a stored settings blob missing
   // (or only partially specifying) enabled_directions silently wipe out the
@@ -358,13 +361,21 @@ window.RaumeStudy.flashcards.store = (function () {
   function joinProven(a, b) {
     a = a || cleanProven(null); b = b || cleanProven(null);
     var older = b.at > a.at ? a : b, newer = older === a ? b : a;
-    var out = { at: newer.at, ids: Object.assign({}, newer.ids), live: Object.assign({}, older.live, newer.live) };
-    Object.keys(older.live).forEach(function (id) { if (!newer.live[id]) { if (older.ids[id]) out.ids[id] = true; else delete out.ids[id]; } });
+    var out = { at: newer.at, reps: -1, ids: Object.assign({}, newer.ids), live: Object.assign({}, newer.live) };   // reps: joinCaches
+    // Per card, the window that reviewed it last has the say.
+    Object.keys(older.live).forEach(function (id) {
+      if (newer.live[id] >= older.live[id]) return;
+      out.live[id] = older.live[id];
+      if (older.ids[id]) out.ids[id] = true; else delete out.ids[id];
+    });
     return out;
   }
   // `c` is changed in place: a session and a sync under way hold on to it.
   function joinCaches(c, other, base) {
     base = base || {};
+    // Both windows up to date with their own cards: the joined ones are too.
+    function repsOf(cards) { return Object.keys(cards).reduce(function (n, id) { return n + (cards[id].reps || 0); }, 0); }
+    var fresh = !!(other.settings && c.proven && other.proven && c.proven.reps === repsOf(c.cards) && other.proven.reps === repsOf(other.cards));
     Object.keys(other.cards).forEach(function (id) {
       if (!c.cards[id]) c.cards[id] = other.cards[id];
       else if (isAhead(other.cards[id], c.cards[id])) Object.assign(c.cards[id], other.cards[id]);
@@ -382,6 +393,7 @@ window.RaumeStudy.flashcards.store = (function () {
       c.pendingSettings = Object.assign({}, other.pendingSettings, c.pendingSettings);
       c.journey = mergeJourney(c.journey, other.journey);
       c.proven = joinProven(c.proven, other.proven);
+      if (fresh) c.proven.reps = repsOf(c.cards);
       var have = {};
       function logKey(r) { return r.ts + "|" + (r.cardId || r.vocabId || r.date); }
       c.reviewLogs.forEach(function (r) { have[logKey(r)] = true; });

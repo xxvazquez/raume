@@ -348,14 +348,17 @@ flowchart LR
   words. Read never counts. Tricky (`interactions.js` `trickyVocab`) reads
   only jp-en and en-ro cards. One state per word: Known, Tricky, Learning
   (any active card reviewed), New.
-- **Proven recalls** are a device copy in the cache (`proven: { at, ids,
-  live }`, never synced): `data-ops` `refitFirstStabilities` reads the
-  whole `review_logs` history (plus the outbox) when any card was reviewed
-  elsewhere since `at`, replacing `ids` only after a full read (a failed
-  read retries after five minutes); a guest's capped `reviewLogs` only add
-  proofs and Agains. `dashboard.js` `rate` updates them live
-  (`scheduling.noteRecall`, twins too); `store.joinProven` joins two
-  windows.
+- **Proven recalls** are a device copy in the cache (`proven: { at, reps,
+  ids, live }`, never synced). `reps` is every card's reviews added up at the
+  last full read, plus each review made here since; when the cards' sum
+  differs (another device reviewed), `data-ops` `refitFirstStabilities`
+  reads the whole `review_logs` history (plus the outbox) and replaces
+  `ids`, keeping only reviews made here while it read (`live`, by this
+  device's clock). A failed read changes nothing and retries after five
+  minutes; a guest's capped `reviewLogs` only add proofs and Agains.
+  `dashboard.js` `rate` updates them live (`scheduling.noteRecall`, twins
+  too); `store.joinProven` joins two windows, the later review of a card
+  winning. `scripts/sync-test.js` covers two devices reviewing one card.
 - **A class copy matches raume's row.** `customVocab.compareWithBuiltIn`
   lists each parsed word that raume's tables lack, or write, translate or
   romanise another way. Customise › Import still adds those rows, then says
