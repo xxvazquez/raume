@@ -8933,11 +8933,9 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-st-best .set-label { min-width: 0; }
 
 /* iOS confirmation (shared.js confirmSheet -- Reset stats, Restore a backup,
-   deleting one of my own tables): an action sheet up from the bottom on a
-   phone -- a glass group holding the optional semibold title, the grey
-   message and the red destructive button, and Cancel as its own solid group
-   under it; a centred alert of the same parts on a wide window. The page
-   dims behind. */
+   deleting one of my own tables): one glass sheet up from the bottom on a
+   phone, a centred alert on a wide window -- the optional semibold title,
+   the grey message, then Cancel and the action. The page dims behind. */
 .ios-confirm { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; justify-content: flex-end; }
 .ios-confirm-scrim { position: absolute; inset: 0; background: var(--scrim); }
 .ios-confirm-sheet {
