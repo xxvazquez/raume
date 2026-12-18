@@ -5424,11 +5424,11 @@ async function main() {
   check("an American word or spelling answers its British meaning, and a row's accept list counts; neither answers another word, and only the British shows", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex, all = Object.values(vi.getVocabIndex());
     const right = { "film": "movie", "lift": "elevator", "autumn": "fall", "trousers": "pants", "rubbish": "garbage", "cinema": "movie theater",
-      "petrol station": "gas station", "football": "soccer", "to apologise": "apologize", "to remember, to memorise": "to memorize",
+      "petrol station": "gas station", "petrol": "gas", "football": "soccer", "to apologise": "apologize", "to remember, to memorise": "to memorize",
       "jewellery, accessory": "jewelry", "to line up, to queue": "wait in line", "(my) mother": "mom", "summer holidays": "summer vacation",
       "Where's the toilet?": "Where's the bathroom?", "primary school pupil": "elementary school student",
       "big": "large", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there" };
-    const wrong = { "to raise, to lift": "elevator", "underwear": "pants", "petrol": "gas", "gas": "gasoline", "hard": "difficult", "small": "large",
+    const wrong = { "to raise, to lift": "elevator", "underwear": "pants", "gas": "gasoline", "hard": "difficult", "small": "large",
       "to go up, to rise": "fall", "student": "pupil", "to open": "start", "four, 4": "for", "beside, near": "noodles", "soba": "near" };
     const failed = [[right, true], [wrong, false]].flatMap(([cases, want]) => Object.entries(cases).filter(([shown, typed]) => {
       const cards = all.filter(e => e.englishDisplay === shown);

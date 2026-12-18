@@ -94,12 +94,12 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // A British word and what else it's called, American first: "movie" answers
   // film. The British one is always what's shown. Whole words only, and a
   // verb has its own list, so "elevator" never answers "to lift". Left out on
-  // purpose: a word that is another thing to a British reader or another word
-  // in raume (gas for petrol, first floor, vest).
+  // purpose: a word that is another thing to a British reader (first floor,
+  // vest).
   var ALSO_CALLED = {
     "film": ["movie"], "cinema": ["movie theater"], "autumn": ["fall"], "flat": ["apartment"],
     "block of flats": ["apartment building", "apartment block"], "lift": ["elevator"], "lorry": ["truck"],
-    "car park": ["parking lot"], "petrol": ["gasoline"], "petrol station": ["gas station"],
+    "car park": ["parking lot"], "petrol": ["gasoline", "gas"], "petrol station": ["gas station"],
     "trousers": ["pants"], "trainers": ["sneakers"], "tracksuit": ["sweatsuit"], "jumper": ["sweater"],
     "biscuit": ["cookie"], "sweets": ["candy"], "boiled sweet": ["hard candy"], "chips": ["fries"], "aubergine": ["eggplant"],
     "courgette": ["zucchini"], "prawn": ["shrimp"], "spring onion": ["green onion", "scallion"], "sweetcorn": ["corn"],
