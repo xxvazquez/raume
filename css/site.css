@@ -3447,6 +3447,8 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 :is(.set-row-tiled, .list-row-tiled) .set-label { display: inline-flex; align-items: center; }
 /* A tile straight in a row takes the row's own gap, not a second one. */
 :is(.list-row, .set-row) > :is(.list-tile, .set-tile) { margin-right: 0; }
+/* A library icon in a tile is drawn at a table tile's size (17px in 28). */
+:is(.list-tile, .set-tile) > .si { width: 17px; height: 17px; }
 /* A palette's tile on the Palette screen: its four section colours, a
    quarter each. */
 .list-tile.pal-swatch { background: conic-gradient(var(--sec-kanji) 25%, var(--sec-flashcards) 0 50%, var(--sec-notes) 0 75%, var(--sec-vocabulary) 0); }
