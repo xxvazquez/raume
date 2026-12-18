@@ -1,8 +1,7 @@
 // Data only: what each sentence's grammar is called. Published as
 // RaumeStudy.data.grammarPoints -- see the load-order comment in index.html.
-// A Sentences row's `grammar` is one of these ids: its name is what the
-// sentence's ⓘ shows, and what the Sentences table's Filter lists, in this
-// order. Grammar itself isn't taught here.
+// A Sentences row's `grammar` is one of these ids, and the Sentences table's
+// Filter lists their names in this order. Grammar itself isn't taught here.
 window.RaumeStudy = window.RaumeStudy || {};
 window.RaumeStudy.data = window.RaumeStudy.data || {};
 window.RaumeStudy.data.grammarPoints = [

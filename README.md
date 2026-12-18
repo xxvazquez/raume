@@ -67,7 +67,7 @@ Vocabulary holds:
   Words.
 - **Small Words**: Particles, Question Words, This / That / Over There.
 - **Everyday Sentences**, in People & Daily Life: 227 sentences (195 N5, 32
-  N4), polite and casual (in grey), each naming the grammar it shows. A line
+  N4), polite and casual (in grey), each with its pattern behind the ⓘ. A line
   breaks only between phrases, as on a teacher's board.
 
 ### Finding words

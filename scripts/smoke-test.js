@@ -1000,7 +1000,7 @@ async function main() {
     btn.click();
     const panel = document.querySelector(".word-panel");
     const heads = panel ? [...panel.querySelectorAll(".wp-sec-head")].map(h => h.textContent).join(",") : "";
-    const ok = heads === "Pattern,Grammar" && /こと/.test(panel.querySelector(".wp-sec").textContent) && !/JLPT/.test(panel.textContent);
+    const ok = heads === "Pattern" && /こと/.test(panel.querySelector(".wp-sec").textContent) && !/JLPT/.test(panel.textContent);
     document.body.click();
     return ok;
   })());
@@ -1978,16 +1978,11 @@ async function main() {
   check("#grammar, an old link, lands on Vocabulary (Grammar folded into it)", document.body.dataset.activeSection === "vocabulary");
 
   {
-    // Grammar is a name on each sentence, never a list of its own.
+    // Grammar is a way to filter the sentences, never a list of its own.
     window.location.hash = "#grammar/want";
     window.dispatchEvent(new window.Event("popstate"));
     check("...as does a grammar point's old address, and no Grammar list is left in Vocabulary", document.body.dataset.activeSection === "vocabulary" && !document.getElementById("vocabPage").hidden
       && ![...document.querySelectorAll(".page-vocab .cat-heading-name")].some(h => h.textContent === "Grammar"));
-    const row = [...document.querySelectorAll("#vocabulary tr[data-vocab-id]")].find(r => (window.RaumeStudy.vocab.rawRow(r.dataset.vocabId) || {}).grammar === "want");
-    row.querySelector(".row-info-btn").click();
-    const sec = [...document.querySelectorAll(".word-panel .wp-sec")].find(s => s.querySelector(".wp-sec-head").textContent === "Grammar");
-    check("a sentence's panel names its grammar in English, as plain text", sec && sec.querySelector(".wp-line").textContent === "Wanting" && !sec.querySelector("button, a"));
-    document.body.click();
   }
   const advId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Adjectives").dataset.table;
   window.location.hash = "#table-" + advId;

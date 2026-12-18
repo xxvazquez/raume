@@ -228,7 +228,7 @@ flowchart LR
   opt-in cards, never part of `masteredVocab`. Each Sentences row also
   carries one `grammar` key from `data.grammarPoints` (`data/grammar.js`,
   validated), which the table screen's Filter lists in place of a class
-  table's lessons and the sentence's ⓘ names.
+  table's lessons.
   **jk-ro** (Word in kanji to reading) is a word's reading card: the written form
   bare (no furigana, no speaker) with its English under it, the reading
   typed in romaji or kana and checked as a romaji card; a verb asks its
@@ -440,9 +440,9 @@ flowchart LR
 ### Sentence grammar
 
 `data/grammar.js` names what each sentence shows: `{ id, name }`, the name in
-plain English. A Sentences row's `grammar` is one of the ids; the word panel
-shows the name as plain text and the table's Filter lists them in the file's
-order. Grammar isn't taught here: no levels, explanations or screens of its
+plain English. A Sentences row's `grammar` is one of the ids, and the table's
+Filter lists the names in the file's order; the ⓘ shows only the sentence's own
+`pattern`. Grammar isn't taught here: no levels, explanations or screens of its
 own. Each sentence's content checks (machine rules, review and source evidence
 in `docs/sentence-evidence.json`) are in `docs/sentence-checks.md`.
 

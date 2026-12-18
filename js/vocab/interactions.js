@@ -3832,9 +3832,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
       if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
       q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });
-      // A sentence's grammar, by name only.
-      const data = row.dataset.vocabId && vocab.rawRow ? vocab.rawRow(row.dataset.vocabId) : null;
-      if (data && data.grammar) html += panelSection('Grammar', '<p class="wp-line">' + pointLabelHtml(data.grammar) + '</p>');
       const chips = q('.particle-chip');
       if (chips.length) {
         html += panelSection('Particles', '<dl class="wp-particles" lang="ja">' + chips.map(function (c) {

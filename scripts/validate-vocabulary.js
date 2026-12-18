@@ -369,7 +369,7 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   console.log("Main verb validation passed: " + marked + " sentences mark their verb.");
 }
 
-// Every sentence carries one grammar point from data/grammar.js (its ⓘ, the
+// Every sentence carries one grammar point from data/grammar.js (the
 // Sentences table's Filter and its Study), each named once in plain English.
 {
   vm.runInNewContext(fs.readFileSync("data/grammar.js", "utf8"), sandbox);
