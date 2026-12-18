@@ -635,8 +635,9 @@ format, `{format: "raume-backup", version: 3, exportedAt, data | account}`, in
 both modes (`mode()`: `"device"` for a guest, `"account"` signed in). Version 2
 added `account`, version 3 the Journal (both) and problem reports (account).
 Older files still restore, leaving what they don't mention untouched; files
-from a newer `version` are refused. A guest's problem reports (IndexedDB) and
-unsent Journal drafts aren't in the file.
+from a newer `version` are refused. A guest's problem reports (IndexedDB) aren't
+in the file, and neither file holds Journal drafts (`raume-journal-drafts`): text
+in a field not yet added, kept on that device only.
 
 **Guest (`data`).** `buildBackup()` snapshots the guest
 flashcard cache (`raume-flashcards-guest-v1`), the guest Kana cache

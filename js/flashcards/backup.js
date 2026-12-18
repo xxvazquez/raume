@@ -34,7 +34,8 @@ window.RaumeStudy.flashcards.backup = (function () {
   var FORMAT = "raume-backup";
   // 2 added `account` (signed-in backups). 3 added the Journal (both) and the
   // problem reports: an app that doesn't know them refuses the file rather
-  // than restoring it without them.
+  // than restoring it without them. A new section in the file means a new
+  // number, or an older app would restore the file without it and not say so.
   var VERSION = 3;
   var LAST_KEY = "raume-last-backup";
 
