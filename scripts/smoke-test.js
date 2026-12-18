@@ -7115,6 +7115,9 @@ async function main() {
     && document.getElementById("fcXwCount").textContent === xw.state.puzzle.placements.length + " / " + xw.state.puzzle.placements.length
     && [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cluerows li")].every(li => li.classList.contains("fc-xw-clue-filled"))
     && document.querySelectorAll("#fcPanelCrosswords .fc-xw-prog .fc-xw-seg-on").length === xw.state.puzzle.placements.length);
+  check("...and every word is done: each square in the right wash, each clue row's dot a ✓",
+    [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-letter")].every(c => c.classList.contains("fc-xw-cell-done"))
+    && [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cluerows li")].every(li => li.classList.contains("fc-xw-clue-right") && !!li.querySelector(".fc-xw-cl-tick svg")));
   const xwAnswers = {};
   document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-input").forEach(i => { xwAnswers[i.dataset.r + "," + i.dataset.c] = i.value; });
 
@@ -7124,6 +7127,28 @@ async function main() {
     return cells.every(c => c.querySelector(".fc-xw-cell-input").value === ""
       && !c.classList.contains("fc-xw-cell-correct") && !c.classList.contains("fc-xw-cell-wrong"));
   })());
+  check("...and no word stays done", !document.querySelector("#fcPanelCrosswords .fc-xw-cell-done, #fcPanelCrosswords .fc-xw-clue-right"));
+  {
+    // One word typed right turns done as a whole; its last square wrong, it doesn't.
+    const pl = xw.state.puzzle.placements.slice().sort((a, b) => a.answer.length - b.answer.length)[0];
+    const dr = pl.dir === "down" ? 1 : 0, dc = pl.dir === "across" ? 1 : 0;
+    const keys = [...Array(pl.answer.length)].map((_, i) => (pl.row + dr * i) + "," + (pl.col + dc * i));
+    const inputAt = k => document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + k.split(",")[0] + '"][data-c="' + k.split(",")[1] + '"]');
+    const li = document.querySelector('#fcPanelCrosswords .fc-xw-cluerows li[data-start="' + pl.row + "," + pl.col + '"][data-dir="' + pl.dir + '"]');
+    const type = (k, v) => { const el = inputAt(k); el.value = v; el.dispatchEvent(new window.Event("input", { bubbles: true })); };
+    keys.slice(0, -1).forEach(k => type(k, xwAnswers[k]));
+    type(keys[keys.length - 1], xwAnswers[keys[keys.length - 1]] === "z" ? "y" : "z");
+    await new Promise(r => setTimeout(r, 60));
+    check("a word filled with one square wrong is filled, not done, and none of its squares shows right",
+      li.classList.contains("fc-xw-clue-filled") && !li.classList.contains("fc-xw-clue-right")
+      && keys.every(k => !inputAt(k).closest(".fc-xw-cell").classList.contains("fc-xw-cell-done")));
+    type(keys[keys.length - 1], xwAnswers[keys[keys.length - 1]]);
+    await new Promise(r => setTimeout(r, 60));
+    check("...and fixing that square marks the whole word done, its clue row's ✓ in the dot's place",
+      li.classList.contains("fc-xw-clue-right") && keys.every(k => inputAt(k).closest(".fc-xw-cell").classList.contains("fc-xw-cell-done"))
+      && [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cluerows li.fc-xw-clue-right")].length >= 1);
+    document.getElementById("fcXwReset").click();
+  }
   document.getElementById("fcXwHint").click();
   check("Hint reveals exactly one cell -- a nudge, not the full solution Reveal gives -- in the hint's teal, which a typed letter never wears", (() => {
     const cells = [...document.querySelectorAll("#fcPanelCrosswords .fc-xw-cell-letter")];

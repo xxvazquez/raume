@@ -3917,7 +3917,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return '<ol class="fc-xw-cluerows fc-xw-cl-' + (g ? "down" : "across") + '">' + items.map(function (pl, i) {
         return "<li" + (arroword ? "" : ' value="' + pl.number + '"') + ' data-start="' + pl.row + "," + pl.col + '" data-dir="' + pl.dir + '" role="button" tabindex="0">' +
           '<span class="fc-xw-cl-arrow" aria-hidden="true">' + (i ? "" : dirArrow(pl.dir)) + "</span>" +
-          (arroword ? "" : "<b>" + pl.number + "</b>") + '<span class="fc-xw-cl-text">' + enHtml(pl.clue) + '</span><i class="fc-xw-cl-dot" aria-hidden="true"></i></li>';
+          (arroword ? "" : "<b>" + pl.number + "</b>") + '<span class="fc-xw-cl-text">' + enHtml(pl.clue) + '</span><i class="fc-xw-cl-dot" aria-hidden="true"></i><span class="fc-ws-tick fc-xw-cl-tick">' + TICK_ICON + "</span></li>";
       }).join("") + "</ol>";
     }).join("") + "</div>";
   }
@@ -5003,19 +5003,30 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // syllable still waiting for its kana isn't one yet) -- the bar's count,
     // its progress line, and a quiet row with a dot in the list. Counted
     // after the keystroke settles, once however many squares it filled.
+    // A word with every square right is done: its squares take the right
+    // wash and its row a ✓ in the dot's place. Only a whole word shows,
+    // so no single square gives itself away; a square shared with a done
+    // word is right already, and locked. Worked out from the squares every
+    // time, so Hint, Reveal, Clear and a fix after Check all agree.
     var kanaGrid = playScript() !== "romaji", fillQueued = false, segs = null;
     function countFilled() {
       fillQueued = false;
       if (!gridEl.isConnected) return;
-      var n = 0;
+      var n = 0, done = {};
       p.placements.forEach(function (pl) {
-        var full = cellsForPlacement(pl).every(function (k) {
-          var parts = k.split(","), el = gridEl.querySelector('.fc-xw-cell-input[data-r="' + parts[0] + '"][data-c="' + parts[1] + '"]');
-          return el && el.value && !(kanaGrid && /[a-z]/i.test(el.value));
+        var keys = cellsForPlacement(pl), els = keys.map(function (k) {
+          var parts = k.split(",");
+          return gridEl.querySelector('.fc-xw-cell-input[data-r="' + parts[0] + '"][data-c="' + parts[1] + '"]');
         });
+        var full = els.every(function (el) { return el && el.value && !(kanaGrid && /[a-z]/i.test(el.value)); });
+        var right = full && els.every(function (el, i) { return el.value === p.grid[keys[i]]; });
         if (full) n++;
+        if (right) keys.forEach(function (k) { done[k] = true; });
         var li = cluesEl && cluesEl.querySelector('[data-start="' + pl.row + "," + pl.col + '"][data-dir="' + pl.dir + '"]');
-        if (li) li.classList.toggle("fc-xw-clue-filled", full);
+        if (li) { li.classList.toggle("fc-xw-clue-filled", full); li.classList.toggle("fc-xw-clue-right", right); }
+      });
+      gridEl.querySelectorAll(".fc-xw-cell-input").forEach(function (el) {
+        el.closest(".fc-xw-cell").classList.toggle("fc-xw-cell-done", !!done[el.dataset.r + "," + el.dataset.c]);
       });
       var count = document.getElementById("fcXwCount");
       if (count) count.textContent = n + " / " + p.placements.length;

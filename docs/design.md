@@ -2081,13 +2081,15 @@ a heavy fallback), the number 12px faint in its top-left corner (10px, then
 States, each distinct: the word I'm in a clear lavender wash (`--xw-word`,
 the accent at 34% on paper), the square I'm on a step deeper (`--xw-here`)
 with a 2.5px inset edge in the tint -- never heavier type; a typed letter is
-ink on white, right or not (a right one locks); a letter Hint or Reveal gave
-is `--right-soft` with teal kana; a wrong one after Check `--wrong-soft` with
+ink on white, right or not (a right one locks), until its whole word is
+right: then every square of the word takes `--right-soft`, my letters still
+ink (only whole words, so no lone square gives an answer away); a letter Hint
+or Reveal gave is `--right-soft` with teal kana; a wrong one after Check `--wrong-soft` with
 an apricot ✕ in the corner. The **clue list** is one white inset list of 44px
 rows: the → / ↓ in an 18px gutter on its group's first row (never a row or
 the words Across / Down), the number, the clue in full (a long one takes a
 second line), and a lavender dot once every square of the word has a letter (the row goes faint
-too); a full-width line starts the ↓ group; the clue I'm on wears the word's
+too), the word search's teal ✓ in its place once every square is right; a full-width line starts the ↓ group; the clue I'm on wears the word's
 wash, its number in the tint, and scrolls into view inside the list.
 **Layouts**: landscape (iPad, a desktop window, which takes the whole width
 in play) -- the grid column (1.6 to the clues' 1, wider where the height lets

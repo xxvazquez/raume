@@ -6092,6 +6092,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    leaves free. Both win over the word's wash. */
 .fc-xw-cell-hinted, .fc-xw-cell-hinted:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
 .fc-xw-cell-hinted .fc-xw-cell-input { color: var(--right-strong); }
+/* A word with every square right: the same wash over its squares, my own
+   letters staying ink (a hint's stay teal, so a helped word still shows
+   it). Only whole words, never a lone square; the focus edge still shows. */
+.fc-xw-cell-done, .fc-xw-cell-done:has(.fc-xw-cell-input:focus) { background: var(--right-soft); }
 .fc-xw-cell-wrong, .fc-xw-cell-wrong:has(.fc-xw-cell-input:focus) { background: var(--wrong-soft); }
 .fc-xw-cell-wrong .fc-xw-cell-input { color: var(--wrong-strong); }
 .fc-xw-cell-wrong::after { content: "✕"; position: absolute; top: 2px; right: 3px; font: 400 10px/1 var(--font-ui); color: var(--wrong-strong); pointer-events: none; }
@@ -8683,6 +8687,9 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-play .fc-xw-cluerows li.fc-xw-clue-active b { color: var(--tint); font-weight: 500; }
 .fc-xw-cluerows li.fc-xw-clue-filled { color: var(--faint); }
 .fc-xw-clue-filled .fc-xw-cl-dot { background: var(--accent); }
+/* Done: the word search's ✓ in the dot's place. */
+.fc-xw-cl-tick, .fc-xw-clue-right .fc-xw-cl-dot { display: none; }
+.fc-xw-clue-right .fc-xw-cl-tick { display: flex; color: var(--right-strong); align-self: center; }
 /* Wider than a phone: Notes under the list. */
 .fc-xw-play.fc-xw-wide .fc-xw-notes, .fc-xw-play.fc-xw-tall .fc-xw-notes { display: flex; }
 /* Landscape (iPad, a desktop window): the grid column (1.6 to the clues'

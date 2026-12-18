@@ -502,8 +502,9 @@ Puzzles and games share one setup screen, and its choices are remembered:
   before its answer).
 - The current clue sits above the grid. Tap a crossing square again to switch
   direction; romaji turns into kana in a kana grid.
-- A right square locks. **Hint** fills the square I'm on, and **Check** marks
-  the wrong ones.
+- A right square locks. A word with every square right turns teal and its
+  clue gets a ✓; single squares never show.
+- **Hint** fills the square I'm on, and **Check** marks the wrong ones.
 - Keys: arrows move, Tab goes to the next word, Space switches direction.
 
 </details>
