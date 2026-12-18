@@ -67,7 +67,7 @@ Vocabulary holds:
 - **Word Types**: Verbs, Polite Verbs, Adjectives (い / な), Adverbs & Linking
   Words.
 - **Small Words**: Particles, Question Words, This / That / Over There.
-- **Everyday Sentences**, in People & Daily Life: 211 sentences (180 N5, 31
+- **Everyday Sentences**, in People & Daily Life: 211 sentences (183 N5, 28
   N4), polite and casual (in grey), each naming the grammar it shows. A line
   breaks only between phrases, as on a teacher's board.
 
@@ -126,8 +126,7 @@ place.
 
 - Levels come from the Tanos / Waller lists. What an N5 class teaches first
   (greetings, counters, numbers, dates, countries) counts as N5.
-- A sentence takes the level of its grammar or its hardest word, whichever is
-  harder.
+- A sentence takes the level of its hardest word; its grammar doesn't count.
 - Foods and everyday words the lists leave out say **not on the JLPT lists**,
   never a guessed level.
 - My own words take the level and grey note of the same word in raume's tables,

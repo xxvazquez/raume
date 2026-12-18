@@ -2167,7 +2167,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         if (state.exercise === "particles" ? !blanks.length : state.exercise === "verbform" ? !row.mainVerb
           : state.exercise === "build" && row.tiles.length < SENTENCE_MIN_TILES) return;
         if (only && only.indexOf(row.id) === -1) return;
-        // JLPT level: a sentence's is its grammar's or its hardest word's.
+        // JLPT level: a sentence's is its hardest word's.
         if (!only && state.levels.length && state.levels.indexOf(String(row.jlpt || 0)) === -1) return;
         var casual = row.enNote === "casual";
         if ((state.register === "polite" && casual) || (state.register === "casual" && !casual)) return;

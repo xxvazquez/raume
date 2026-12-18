@@ -7,20 +7,10 @@
 //                                              exports in private-notes/tatoeba/
 const fs = require("fs");
 const path = require("path");
-const { JSDOM } = require("jsdom");
 const C = require("./sentence-checks.js");
 
 const ROOT = path.join(__dirname, "..");
-const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" });
-const w = dom.window;
-const manifest = fs.readFileSync(path.join(ROOT, "audio/manifest.json"), "utf8");
-w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(manifest)) });
-["data/vocabulary.js", "data/grammar.js", "js/config.js", "js/shared.js", "js/vocab/kana-romaji.js", "js/vocab/table-custom.js",
-  "js/vocab/custom-vocab.js", "js/vocab/word-edits.js", "js/flashcards/store.js", "js/flashcards/vocab-index.js", "js/journal.js"]
-  .forEach(f => w.eval(fs.readFileSync(path.join(ROOT, f), "utf8")));
-
-const R = w.RaumeStudy;
-const all = R.data.vocabularyTables.flatMap(t => t.rows), byWord = Object.fromEntries(all.map(r => [r.id, r]));
+const R = C.loadApp();
 const rows = R.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").flatMap(t => t.rows);
 const byId = Object.fromEntries(rows.map(r => [r.id, r]));
 const points = Object.fromEntries(R.data.grammar.points.map(p => [p.id, p]));
@@ -28,20 +18,6 @@ const ctx = { K: C.loadKanaRomaji(), points };
 const evidence = C.loadEvidence();
 const stale = new Set(C.staleEvidence(evidence, byId));
 const holds = (id, kind) => !!(evidence[id] && evidence[id][kind]) && !stale.has(id + " " + kind);
-
-// A level the word finder reads differently: the sentence's level is its
-// hardest word's, but the finder misses forms it doesn't know (てる, だから),
-// so a difference is a question for review, never a failure.
-const finder = R.journal.__testHooks;
-function levelQuestion(row) {
-  const plain = C.plainOf(row);
-  const words = finder.foundIn(plain).map(f => ({ w: plain.substr(f.at, f.len), ls: f.ids.map(id => byWord[id] && byWord[id].jlpt) }));
-  const sure = words.filter(x => x.ls.length === 1 && x.ls[0]).map(x => x.ls[0]);
-  const said = sure.length ? Math.min(...sure) : null;
-  if (said === row.jlpt) return null;
-  const hard = words.filter(x => x.ls.length === 1 && x.ls[0] && x.ls[0] < 5).map(x => x.w + " N" + x.ls[0]);
-  return "N" + row.jlpt + ", its words read as " + (said ? "N" + said : "no level") + (hard.length ? " (" + hard.join(", ") + ")" : "");
-}
 
 function tatoebaCandidates() {
   const dir = path.join(ROOT, "private-notes/tatoeba");
@@ -88,7 +64,9 @@ R.shared.speech.audioReady().then(() => {
   console.log("  Both              " + reviewed.filter(r => holds(r.id, "attested")).length);
   list("Failing a machine check", failing);
   list("Stale evidence: the sentence changed since", [...stale]);
-  list("Level to review", rows.map(r => [r.id, levelQuestion(r)]).filter(x => x[1]).map(x => x[0] + " " + C.plainOf(byId[x[0]]) + " -- " + x[1]));
+  const questions = rows.map(r => [r.id, C.levelQuestion(r, R)]).filter(x => x[1]);
+  list("Level to review", questions.filter(x => !C.LEVEL_SETTLED[x[0]]).map(x => x[0] + " " + C.plainOf(byId[x[0]]) + " -- " + x[1]));
+  list("Level settled by hand", questions.filter(x => C.LEVEL_SETTLED[x[0]]).map(x => x[0] + " " + C.plainOf(byId[x[0]]) + " -- " + C.LEVEL_SETTLED[x[0]]));
   list("Not reviewed here yet", rows.filter(r => !holds(r.id, "reviewed")).map(r => r.id));
   list("No recording of its own (not a content fault)", rows.filter(r => R.shared.speech.hasClip(R.vocab && R.vocab.jpSpokenOf ? R.vocab.jpSpokenOf(r.jp) : C.readingOf(r)) !== true && R.shared.speech.hasClip(C.plainOf(r)) !== true).map(r => r.id));
   if (process.argv.includes("--tatoeba")) {

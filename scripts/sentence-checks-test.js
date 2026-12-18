@@ -29,7 +29,7 @@ check("に in 一緒に and 本当に isn't a particle", C.particleProblems(byId
 check("romaji ending otherwise than the Japanese fails", has(with_("v1106", r => { r.romaji = r.romaji.replace(/\.$/, "?"); }), "romaji doesn't end"));
 check("a Japanese question with no English question mark fails", has(with_("v1201", r => { r.english = r.english.replace(/\?$/, "."); }), "question"));
 check("tiles that don't spell the sentence fail", has(with_("v1106", r => { r.tiles = r.tiles.slice(1); }), "tiles"));
-check("an N5 sentence under an N4 point fails", has(with_("v1106", r => { r.grammar = D.grammar.points.find(p => p.level === 4).id; }), "N4 grammar point"));
+check("a sentence's grammar point never sets its level: N5 words under an N4 point pass", !with_("v1106", r => { r.grammar = D.grammar.points.find(p => p.level === 4).id; }).length);
 check("the same Japanese twice is a duplicate, whatever its punctuation", C.duplicates([byId.v1106, Object.assign(copy(byId.v1106), { id: "v9999", english: "Another." })]).length === 1);
 
 const ev = C.loadEvidence();
@@ -45,6 +45,16 @@ check("...one whose owner isn't level 5 is refused", bad(a => { a.ownerLevel = 4
 check("...one from an unapproved sentence is refused", bad(a => { a.approved = false; }, "approved"));
 check("...and anything but an exact match is refused", bad(a => { a.match = "one-swap"; }, "exact"));
 check("a review missing a checklist item is refused", has(C.evidenceProblems({ v1106: { reviewed: Object.assign({}, one.v1106.reviewed, { checklist: C.CHECKLIST.slice(1) }) } }, byId), "checklist"));
+
+// Levels: a sentence is its hardest word's level. The 27 set right on
+// 2026-12-18 read so, and every level settled by hand is still one the word
+// finder reads otherwise (else its note is stale).
+const R = C.loadApp();
+const appRows = Object.fromEntries(R.data.vocabularyTables.flatMap(t => t.rows).map(r => [r.id, r]));
+const fixed = "v1108 v1110 v1137 v1199 v1227 v1232 v1242 v1246 v1291 v1292 v1296 v1299 v1114 v1131 v1146 v1147 v1152 v1160 v1173 v1177 v1201 v1202 v1206 v1225 v1268 v1290 v1298".split(" ");
+check("the 27 corrected sentences take their hardest word's level", fixed.every(id => C.levelQuestion(appRows[id], R) === null));
+check("...an N4 word makes a sentence N4, and N4 grammar alone doesn't", appRows.v1108.jlpt === 4 && appRows.v1201.jlpt === 5);
+check("every level settled by hand is one the word finder still reads otherwise", Object.keys(C.LEVEL_SETTLED).every(id => C.levelQuestion(appRows[id], R) !== null));
 
 console.log(failed ? failed + " sentence check(s) failed." : "Sentence checks test passed.");
 process.exit(failed ? 1 : 0);

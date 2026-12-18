@@ -94,7 +94,6 @@ function problems(row, ctx) {
   if (row.jlpt !== 5 && row.jlpt !== 4) out.push("level isn't N5 or N4");
   const point = ctx.points[row.grammar];
   if (!point) out.push("no known grammar point");
-  else if (row.jlpt > point.level) out.push("an N" + row.jlpt + " sentence under an N" + point.level + " grammar point");
   if (!Array.isArray(row.tiles) || !row.tiles.length) return out.concat("no tiles");
   const r = romajiProblem(row, ctx.K);
   if (r) out.push(r);
@@ -174,11 +173,45 @@ function staleEvidence(evidence, byId) {
   return out;
 }
 
+// A sentence's level is its hardest word's (its grammar doesn't count). The
+// Journal's word finder reads the words; it misses numbers, unlisted words and
+// some forms, so a sentence it reads otherwise is a question for a person --
+// unless it's settled here, with the reason. Needs the app's own files, in
+// jsdom (a dev dependency): loadApp.
+const LEVEL_SETTLED = {
+  v1111: "numbers and 歳 are N5; the finder doesn't read numbers",
+  v1151: "numbers and 円 are N5; the finder doesn't read numbers",
+  v1256: "エアコン is on no list, つける is N5",
+  v1166: "〜目 (-th) is N4 in the lists; the finder misses 二つ目",
+  v1295: "undecided: 助かる is N3 in the lists, with no raume row",
+  v1262: "undecided: あんまり is N3 in the lists, the casual form of あまり (N5)"
+};
+function loadApp() {
+  const { JSDOM } = require("jsdom");
+  const w = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" }).window;
+  const manifest = fs.readFileSync(path.join(ROOT, "audio/manifest.json"), "utf8");
+  w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(manifest)) });
+  ["data/vocabulary.js", "data/grammar.js", "js/config.js", "js/shared.js", "js/vocab/kana-romaji.js", "js/vocab/table-custom.js",
+    "js/vocab/custom-vocab.js", "js/vocab/word-edits.js", "js/flashcards/store.js", "js/flashcards/vocab-index.js", "js/journal.js"]
+    .forEach(f => w.eval(fs.readFileSync(path.join(ROOT, f), "utf8")));
+  return w.RaumeStudy;
+}
+function levelQuestion(row, R) {
+  if (!R._byWord) R._byWord = Object.fromEntries(R.data.vocabularyTables.flatMap(t => t.rows).map(r => [r.id, r]));
+  const plain = plainOf(row);
+  const words = R.journal.__testHooks.foundIn(plain).map(f => ({ w: plain.substr(f.at, f.len), ls: f.ids.map(id => R._byWord[id] && R._byWord[id].jlpt) }));
+  const sure = words.filter(x => x.ls.length === 1 && x.ls[0]).map(x => x.ls[0]);
+  const said = sure.length ? Math.min(...sure) : null;
+  if (said === row.jlpt) return null;
+  const hard = words.filter(x => x.ls.length === 1 && x.ls[0] && x.ls[0] < 5).map(x => x.w + " N" + x.ls[0]);
+  return "N" + row.jlpt + ", its words read as " + (said ? "N" + said : "no level") + (hard.length ? " (" + hard.join(", ") + ")" : "");
+}
+
 function loadEvidence(file) {
   return JSON.parse(fs.readFileSync(file || EVIDENCE_FILE, "utf8"));
 }
 
 module.exports = {
   loadKanaRomaji, plainOf, readingOf, spokenKana, romajiProblem, particleProblems, formatProblems, problems, duplicates,
-  fingerprint, evidenceProblems, staleEvidence, loadEvidence, CHECKLIST, EVIDENCE_FILE
+  fingerprint, evidenceProblems, staleEvidence, loadEvidence, CHECKLIST, EVIDENCE_FILE, LEVEL_SETTLED, loadApp, levelQuestion
 };

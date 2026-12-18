@@ -61,8 +61,7 @@ change. A sentence that breaks one fails the validation.
   - に making an adverb: 一緒に, 本当に
   - でも opening an utterance ("but")
   - から after a て-form (〜てから)
-- **Grammar point:** it exists, and an N5 sentence never sits under an N4
-  point.
+- **Grammar point:** it exists. It never sets the level.
 - **Level** is N5 or N4.
 - **Format:**
   - the Japanese ends with 。！？ or …, with no spaces or ASCII punctuation
@@ -96,9 +95,13 @@ separate u's, not a long vowel.
 
 These need a person, so the report lists them and nothing fails:
 
-- **Level:** a sentence's level is its hardest word's, but the word finder
-  misses forms it doesn't know (てる, だから, names), so a sentence it reads
-  differently is a question, not an error.
+- **Level:** a sentence's level is its hardest word's, by raume's own row
+  for the word; its grammar doesn't count, and an unlisted word counts for
+  nothing. The word finder misses numbers, unlisted words and some forms
+  (二つ目), so a sentence it reads otherwise is a question, not an error.
+  Once a person settles one, its reason goes in `LEVEL_SETTLED`
+  (`scripts/sentence-checks.js`) and the report lists it apart; the test fails
+  if a settled one stops disagreeing, so a stale note can't linger.
 - **Not reviewed yet:** every sentence without current review evidence.
 - **No recording of its own:** a gap for Sound cards, never a content fault.
 

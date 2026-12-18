@@ -1357,12 +1357,10 @@ render as level 0 (`data-jlpt="0"`, "Not on the JLPT lists" in the ⓘ), a
 value every level filter takes like any other — Options, the `n0` token,
 the Dashboard's `jlpt:0`, the games' `levels`, the Stats JLPT card. Never a
 guessed level. Each
-Everyday Sentences row has a level too: the harder of its grammar point's
-(N4 for casual contractions 〜てる, 〜にします, 〜ことがすき, noun + で as a
-cause, けど, の？ questions, 〜つ目…; N5 otherwise), its `mainVerb`'s and
-that of any levelled word written in it (kanji / katakana words, or kana
-words of four letters or more; きょうし is skipped, since it sits inside
-べんきょうし…). The Sentences game filters by it.
+Everyday Sentences row has a level too: its hardest word's, by raume's own
+row for the word (an unlisted word counts for nothing). Its grammar doesn't
+count: an N5-word sentence showing an N4 point is N5 (reviewed 2026-12-18,
+`docs/sentence-checks.md`). The Sentences game filters by it.
 Audited 2026-11-26: a word written like a different word in the lists
 (十分 "10 minutes" vs "enough", おや "parent" vs "oh!", レバー "liver" vs
 "lever") takes its own meaning's level, or none; a set of words at one
