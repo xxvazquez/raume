@@ -701,6 +701,7 @@ npm install && npm test             # jsdom smoke test + service-worker test
 node scripts/smoke-test.js games    # one area: reference | flashcards | games
 node scripts/sync-test.js           # sync, two windows, full storage, backups
 node scripts/check-import.js my.tsv # a word list against raume's own rows
+node scripts/sentence-report.js     # each sentence's checks, and what needs a person
 npm run generate:vocab-ids          # give new vocab rows their permanent ids
 ```
 
@@ -709,12 +710,13 @@ The smoke test can't reach Supabase, so the signed-in path is checked by hand.
 Pushing `main` deploys to GitHub Pages only once `npm run validate` and the
 full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.
 
-| Doc                                                | Covers                                          |
-| -------------------------------------------------- | ----------------------------------------------- |
-| [`docs/guide/`](docs/guide/README.md)              | raume in pictures: each part, and what it does  |
-| [`docs/architecture.md`](docs/architecture.md)     | Constraints, files, storage, offline, deploying |
-| [`docs/design.md`](docs/design.md)                 | Type, palette, controls, dark mode              |
-| [`docs/supabase-setup.md`](docs/supabase-setup.md) | Setting up the optional account backend         |
+| Doc                                                  | Covers                                          |
+| ---------------------------------------------------- | ----------------------------------------------- |
+| [`docs/guide/`](docs/guide/README.md)                | raume in pictures: each part, and what it does  |
+| [`docs/architecture.md`](docs/architecture.md)       | Constraints, files, storage, offline, deploying |
+| [`docs/design.md`](docs/design.md)                   | Type, palette, controls, dark mode              |
+| [`docs/sentence-checks.md`](docs/sentence-checks.md) | How each sentence is checked, reviewed, sourced |
+| [`docs/supabase-setup.md`](docs/supabase-setup.md)   | Setting up the optional account backend         |
 
 ---
 

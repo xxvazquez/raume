@@ -421,6 +421,26 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   console.log("Grammar validation passed: " + n + " sentences under " + used.size + " of " + points.length + " points (N5 " + levels[0] + ", N4 " + levels[1] + "), " + keys.length + " Journal patterns mapped.");
 }
 
+// The Sentences table's content checks (docs/sentence-checks.md): every
+// sentence passes the machine's rules, and the evidence file keeps only
+// provenance. Evidence for a sentence edited since stops counting, and is
+// listed by scripts/sentence-report.js.
+{
+  const C = require("./sentence-checks.js");
+  const fail = msg => { console.error("Sentence validation failed: " + msg); process.exit(1); };
+  const rows = tableList.filter(t => t.tableClass === "vocab-sentences").flatMap(t => t.rows);
+  const points = Object.fromEntries(sandbox.window.RaumeStudy.data.grammar.points.map(p => [p.id, p]));
+  const ctx = { K: C.loadKanaRomaji(), points };
+  const wrong = rows.flatMap(row => C.problems(row, ctx).map(p => row.id + ": " + p)).concat(C.duplicates(rows));
+  if (wrong.length) fail(wrong.join("; "));
+  const byId = Object.fromEntries(rows.map(r => [r.id, r]));
+  const evidence = C.loadEvidence();
+  const bad = C.evidenceProblems(evidence, byId);
+  if (bad.length) fail("evidence: " + bad.join("; "));
+  const stale = C.staleEvidence(evidence, byId);
+  console.log("Sentence validation passed: " + rows.length + " sentences machine checked, " + Object.keys(evidence).length + " with evidence" + (stale.length ? ", " + stale.length + " stale (" + stale.join(", ") + ")" : "") + ".");
+}
+
 // A row's infoNote is Japanese with English after it, so every kanji in it
 // needs its furigana ({足|た}りる); and an enNote stays English.
 {

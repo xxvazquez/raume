@@ -448,7 +448,9 @@ point, the Journal's own ids and saved answers untouched. Optional, for
 later: `formation`, `meaning`, `mistakes`, `confused`, `related`. Examples
 are never copied in: a point's examples are the Sentences rows whose
 `grammar` names it. `validate-vocabulary.js` checks all of it; sources and
-level disagreements are in `docs/grammar.md`.
+level disagreements are in `docs/grammar.md`. Each sentence's content checks
+(machine rules, review and source evidence in `docs/sentence-evidence.json`)
+are in `docs/sentence-checks.md`.
 
 ### Class notes
 
@@ -1170,7 +1172,8 @@ icons/                  PWA app icons — see scripts/generate-icons.py; launch/
 brand/                  the raume logo kit, not served: logo.png (the master app icon, the mark on
                         white; source of the favicon + icons), every lockup and size in light/ and dark/
 scripts/                vocab validator, import checker, id + icon + launch-image + audio
-                        generators, the deploy's CSS-comment strip + asset stamping, smoke + SW tests
+                        generators, the deploy's CSS-comment strip + asset stamping, smoke + SW tests,
+                        the sentence checks (sentence-checks.js), their test and report
 docs/guide/             raume in pictures (not served): README.md, its pictures, and screens/, the
                         plain screenshots generate-guide-images.py crops and numbers them from
 private-notes/          gitignored: my own class files
@@ -1322,6 +1325,7 @@ node scripts/smoke-test.js games   # just one area: reference | flashcards | gam
 node scripts/sync-test.js          # sync, two windows, full storage, backups, on an in-memory account
 npm run generate:vocab-ids  # assign ids to any new vocab rows
 node scripts/check-import.js words.tsv   # an import file vs raume's own rows: missing, spelt, translated or romanised another way
+node scripts/sentence-report.js --tatoeba # each sentence's status, stale evidence, level questions, source candidates
 npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
