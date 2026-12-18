@@ -174,14 +174,14 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // An English answer's notes are there to read, not to type: "which ...
   // (before a noun)" also accepts plain "which", "hot (weather)" plain
   // "hot". The full wording (parentheses dropped) still counts too.
-  // A whole list ("to raise, to lift") is left to its parts for other wordings.
-  function englishAnswerVariants(alt, list) {
+  // `also`, when given, collects the other wordings ("movie" for film), each
+  // with its "to" dropped too; a whole list ("to raise, to lift") gives none,
+  // its parts do.
+  function englishAnswerVariants(alt, also) {
     var full = normalizeAnswer(alt, false);
     var bare = normalizeAnswer(alt.replace(/[（(][^)）]*[)）]/g, " ").replace(/\.\.\.|…/g, " "), false);
     var out = bare && bare !== full ? [full, bare] : [full];
-    if (!list) out.slice().forEach(function (v) {
-      alsoCalled(v).forEach(function (w) { if (out.indexOf(w) === -1) out.push(w); });
-    });
+    if (also) out.forEach(function (v) { alsoCalled(v).forEach(function (w) { also.push(w, w.replace(/^to /, "")); }); });
     // A verb's "to" is there to read: "to eat" also takes plain "eat".
     out.slice().forEach(function (v) {
       var noTo = v.replace(/^to /, "");
@@ -591,12 +591,17 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         // no longer do) can be built from them: English -> sentence (en-sb).
         entry.buildable = table.tableClass === "vocab-sentences" && Array.isArray(row.tiles) && row.tiles.length >= 3 &&
           row.tiles.join("") === jpPlainOf(row.jp);
-        entry.englishAnswers = splitAlternatives(row.english).reduce(function (all, a) {
-          var parts = sentence ? [] : splitMeaningList(a), list = englishAnswerVariants(a, parts.length > 0);
+        // shownAnswers is what the row itself says, before the other
+        // wordings join: which other word means this too is judged from it
+        // alone (otherWordHint).
+        var also = [];
+        entry.shownAnswers = splitAlternatives(row.english).reduce(function (all, a) {
+          var parts = sentence ? [] : splitMeaningList(a), list = englishAnswerVariants(a, parts.length ? null : also);
           if (row.enNote) list.push(normalizeAnswer(a + " " + row.enNote, false));
-          parts.forEach(function (part) { list = list.concat(englishAnswerVariants(part)); });
+          parts.forEach(function (part) { list = list.concat(englishAnswerVariants(part, also)); });
           return all.concat(list);
         }, []);
+        entry.englishAnswers = entry.shownAnswers.concat(also);
         // A meaning that's right but not shown ("large" on 大きい).
         (row.accept || []).forEach(function (a) { entry.englishAnswers = entry.englishAnswers.concat(englishAnswerVariants(a)); });
         index[row.id] = entry;
@@ -915,7 +920,9 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var shared = Object.keys(index).some(function (id) {
       var other = index[id];
       if (other === entry || other.kanji || !other.romajiUsable || other.romajiAnswers.indexOf(norm) === -1) return false;
-      return other.englishAnswers.some(function (a) { return entry.englishAnswers.indexOf(a) !== -1; });
+      // Only meanings both rows show: "hard" answers 難しい and かたい, yet
+      // かたい is no word for "difficult".
+      return other.shownAnswers.some(function (a) { return entry.shownAnswers.indexOf(a) !== -1; });
     });
     return shared ? "That word means this too — this card wants another one." : "";
   }

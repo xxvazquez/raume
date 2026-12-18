@@ -2534,7 +2534,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2254","jlpt":5,"type":"word","jp":[{"text":"ハンカチ"}],"romaji":"hankachi","english":"handkerchief"},
     {"id":"v2255","jlpt":5,"type":"word","jp":[{"text":"ワイシャツ"}],"romaji":"waishatsu","english":"shirt","enNote":"for work"},
     {"id":"v2488","jlpt":4,"type":"word","jp":[{"kanji":"手袋","reading":"てぶくろ"}],"romaji":"tebukuro","english":"gloves"},
-    {"id":"v2489","jlpt":4,"type":"word","jp":[{"kanji":"下着","reading":"したぎ"}],"romaji":"shitagi","english":"underwear"},
+    {"id":"v2489","jlpt":4,"type":"word","jp":[{"kanji":"下着","reading":"したぎ"}],"romaji":"shitagi","english":"underwear","accept":["pants","underpants"]},
     {"id":"v2490","jlpt":4,"type":"word","jp":[{"text":"アクセサリー"}],"romaji":"akusesarī","english":"jewellery, accessory"},
     {"id":"v2491","jlpt":4,"type":"word","jp":[{"text":"サンダル"}],"romaji":"sandaru","english":"sandals"},
     ]

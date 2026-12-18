@@ -5427,13 +5427,16 @@ async function main() {
       "petrol station": "gas station", "petrol": "gas", "football": "soccer", "to apologise": "apologize", "to remember, to memorise": "to memorize",
       "jewellery, accessory": "jewelry", "to line up, to queue": "wait in line", "(my) mother": "mom", "summer holidays": "summer vacation",
       "Where's the toilet?": "Where's the bathroom?", "primary school pupil": "elementary school student",
-      "big": "large", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there" };
-    const wrong = { "to raise, to lift": "elevator", "underwear": "pants", "gas": "gasoline", "hard": "difficult", "small": "large",
+      "big": "large", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there", "underwear": "pants" };
+    const wrong = { "to raise, to lift": "elevator", "trousers": "underpants", "gas": "gasoline", "hard": "difficult", "small": "large",
       "to go up, to rise": "fall", "student": "pupil", "to open": "start", "four, 4": "for", "beside, near": "noodles", "soba": "near" };
     const failed = [[right, true], [wrong, false]].flatMap(([cases, want]) => Object.entries(cases).filter(([shown, typed]) => {
       const cards = all.filter(e => e.englishDisplay === shown);
       return !cards.length || (want ? !cards.some(e => vi.checkAnswer(e, "jp-en", typed)) : cards.some(e => vi.checkAnswer(e, "jp-en", typed)));
     }).map(([shown, typed]) => shown + " / " + typed));
+    // A hidden meaning never makes another word "mean this too": かたい on difficult is wrong, not asked again.
+    const katai = all.find(e => e.englishDisplay === "hard" && e.romajiUsable), muzu = all.find(e => e.englishDisplay === "difficult" && e.romajiUsable);
+    if (!katai || !muzu || vi.otherWordHint(muzu, "en-ro", katai.romajiAnswers[0])) failed.push("otherWordHint: katai on difficult");
     if (failed.length) console.log("  wrong verdict: " + failed.join("; "));
     return !failed.length && all.every(e => !/\b(movie|elevator|apartment)\b/.test(e.englishDisplay));
   })());
