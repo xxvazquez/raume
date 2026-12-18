@@ -320,7 +320,7 @@ to seven cards, named for what I see and what I answer:
 | Reading kanji   | Word in kanji to reading, Kanji to reading (off at first)                     |
 | Written by hand | English to kana by hand, English to kanji by hand (off at first)              |
 | Sentences       | English to Japanese sentence, built from its pieces (off at first)            |
-| Listening       | Sound to English, or Sound to romaji for a sentence (off at first)       |
+| Listening       | Sound to English, or Sound to romaji for a sentence (off at first)            |
 
 - A kanji has up to three: its meaning, **Kanji to reading** and **English to
   kanji**, from its meaning with its readings under it.
