@@ -507,7 +507,7 @@ body {
   }
   .status-dim { display: var(--dim-on, none); z-index: 210; background-color: color-mix(in srgb, rgb(12, 14, 20) var(--dim, 0%), var(--group-ground)); }
   body:has(:is(.tpick-scrim, .ios-confirm-scrim, .kanji-scrim):not([hidden]), .wp-scrim, .icon-picker-root:not([hidden])) { --dim: 32%; --dim-on: block; --dim-off: none; }
-  body:has(.row-menu) { --dim: 18%; --dim-on: block; --dim-off: none; }
+  body:has(.row-menu:not(.row-menu-at)) { --dim: 18%; --dim-on: block; --dim-off: none; }
   body:has(.rw-viewer) { --dim: 94%; --dim-on: block; --dim-off: none; }
 }
 /* Options, Tables and a setup's Words from are sheets only on a phone. */
@@ -9105,6 +9105,13 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .row-menu-item:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .row-menu-item:hover { background: var(--row-hover-overlay); outline: 0; } }
 .row-menu-item:active { background: var(--row-press-overlay); }
+/* Right-clicked with a mouse: the actions alone at the pointer, drawn as a
+   ⋯ menu, nothing dimmed, its row marked. */
+.row-menu-at .row-menu-scrim { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.row-menu-at .row-menu-stack { width: 220px; }
+.row-menu-at .row-menu-placed { transform: none; transform-origin: 0 0; }
+.row-menu-at .row-menu-list { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-menu); }
+#vocabulary tbody tr.row-menu-from > td { background: var(--row-hover-overlay); }
 @keyframes row-menu-in { from { opacity: 0; scale: .94; } }
 @media (prefers-reduced-motion: reduce) { .row-menu-stack { animation: none; } }
 /* A hold on a row opens the menu, not the system's callout or a text
@@ -9190,7 +9197,7 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
   /* No see-through scroll edges either. */
   .page-vocab .vocab-toolbar::before, body .masthead::before, body.title-collapsed .compact-title { -webkit-mask-image: none !important; mask-image: none !important; }
   body::after { display: none; }
-  .row-menu-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 14, 20, .4); }
+  .row-menu:not(.row-menu-at) .row-menu-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 14, 20, .4); }
 }
 /* Increase Contrast: the same quiet palette, one firm step stronger --
    hairlines and row rules darker, secondary and tertiary text (labels,

@@ -2436,6 +2436,16 @@ async function main() {
     row.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     document.querySelector('.row-menu-item[data-act="hide"]').click();
   };
+  check("a mouse's right-click opens the row's actions alone, marks the row, and Escape clears both", (() => {
+    const cell = firstRow.querySelector("td:nth-child(2)");
+    const down = type => { const e = new window.MouseEvent("pointerdown", { bubbles: true, button: 2 }); Object.defineProperty(e, "pointerType", { value: type }); cell.dispatchEvent(e); };
+    down("mouse");
+    cell.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 40 }));
+    const ok = !!document.querySelector('.row-menu-at .row-menu-item[data-act="hide"]') && !document.querySelector(".row-menu-preview") && firstRow.classList.contains("row-menu-from");
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    down("touch");
+    return ok && !document.querySelector(".row-menu") && !firstRow.classList.contains("row-menu-from");
+  })());
   check("holding (or right-clicking) a row opens its context menu -- a preview and Copy / Hide row, no Add to flashcards -- and Hide row hides it", (() => {
     firstRow.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     const menu = document.querySelector(".row-menu");

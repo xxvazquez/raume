@@ -1157,14 +1157,16 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
      what the row shows -- a hidden column, or Cover answers' blank, stays
      hidden. A hold that moves (a scroll) never opens it; the hold's own
      tap is swallowed so it doesn't also reveal the romaji. Kanji tiles keep
-     their own sheet. */
+     their own sheet. A mouse gets a computer's menu instead: the actions
+     alone, at the pointer, the page left as it is and the row marked. */
   const ROW_MENU_HOLD_MS = 450;
   let rowMenu = null, rowMenuSheet = null;
   function closeRowMenu() {
     if (!rowMenu) return;
-    const { el, opener } = rowMenu;
+    const { el, opener, tr } = rowMenu;
     rowMenu = null;
     el.remove();
+    tr.classList.remove('row-menu-from');
     document.removeEventListener('keydown', rowMenuKey, true);
     if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
   }
@@ -1231,7 +1233,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (fc && fc.dashboard && fc.dashboard.invalidateInsights) fc.dashboard.invalidateInsights();
     if (fc && fc.render && document.body.dataset.activePage === 'flashcards') fc.render();
   });
-  function openRowMenu(tr) {
+  function openRowMenu(tr, at) {
     closeRowMenu();
     const esc = window.RaumeStudy.shared.escapeHtml;
     const body = document.body.classList;
@@ -1257,14 +1259,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (editableRow(tr)) items.push(['edit', 'Edit', '<path d="M11.5 3.5l3 3L6 15H3v-3l8.5-8.5Z"/><path d="M10 5l3 3"/>']);
     items.push(['hide', 'Hide row', '<path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/>']);
     const el = document.createElement('div');
-    el.className = 'row-menu';
+    el.className = at ? 'row-menu row-menu-at' : 'row-menu';
     el.innerHTML = '<div class="row-menu-scrim"></div>' +
       '<div class="row-menu-stack" role="dialog" aria-modal="true" aria-label="Word actions">' +
-        '<div class="row-menu-preview">' +
+        (at ? '' : '<div class="row-menu-preview">' +
           (showJp && jpHtml ? '<div class="row-menu-jp" lang="ja"></div>' : '') +
           (romaji ? '<div class="row-menu-ro">' + esc(romaji) + '</div>' : '') +
           (showEn && enHtml ? '<div class="row-menu-en">' + enHtml.innerHTML.trim() + '</div>' : '') +
-        '</div>' +
+        '</div>') +
         '<div class="row-menu-list" role="menu">' + items.map(it =>
           '<button type="button" class="row-menu-item" role="menuitem" data-act="' + it[0] + '">' + esc(it[1]) +
           '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it[2] + '</svg></button>'
@@ -1273,16 +1275,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const jpSlot = el.querySelector('.row-menu-jp');
     if (jpSlot) { jpHtml.classList.remove('jp-romaji-on'); jpHtml.querySelectorAll('.jp-romaji-line').forEach(n => n.remove()); jpSlot.appendChild(jpHtml); }
     document.body.appendChild(el);
-    // Lift the stack next to the row it came from, kept on screen.
+    // Lift the stack next to the row it came from (a mouse: at the pointer),
+    // kept on screen.
     const stack = el.querySelector('.row-menu-stack');
     const r = tr.getBoundingClientRect(), h = stack.offsetHeight, vh = window.innerHeight;
-    const top = Math.max(16, Math.min(r.top, vh - h - 16));
+    const top = Math.max(16, Math.min(at ? at.y : r.top, vh - h - 16));
+    const left = at ? Math.max(16, Math.min(at.x, document.documentElement.clientWidth - stack.offsetWidth - 16)) : null;
     // Placed through a constructed sheet, not a style attribute (the CSP).
     if (!rowMenuSheet && 'adoptedStyleSheets' in document) {
       try { rowMenuSheet = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([rowMenuSheet]); } catch (e) { rowMenuSheet = false; }
     }
-    if (rowMenuSheet) { rowMenuSheet.replaceSync('.row-menu-stack.row-menu-placed { top: ' + Math.round(top) + 'px; }'); stack.classList.add('row-menu-placed'); }
-    rowMenu = { el, opener: document.activeElement !== document.body ? document.activeElement : null };
+    if (rowMenuSheet) { rowMenuSheet.replaceSync('.row-menu-stack.row-menu-placed { top: ' + Math.round(top) + 'px;' + (at ? ' left: ' + Math.round(left) + 'px;' : '') + ' }'); stack.classList.add('row-menu-placed'); }
+    if (at) tr.classList.add('row-menu-from');
+    rowMenu = { el, tr, at, opener: document.activeElement !== document.body ? document.activeElement : null };
     el.querySelector('.row-menu-scrim').addEventListener('click', closeRowMenu);
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.querySelector('.row-menu-list').addEventListener('click', function (e) {
@@ -1306,10 +1311,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (first) first.focus({ preventScroll: true });
   }
   (function () {
-    let hold = null, swallowClick = false;
+    let hold = null, swallowClick = false, pointer = '';
     function cancelHold() { if (hold) { clearTimeout(hold.timer); hold = null; } }
     document.addEventListener('pointerdown', function (e) {
       cancelHold();
+      pointer = e.pointerType;
       if (e.pointerType === 'mouse' || e.button) return;
       const tr = rowMenuRow(e.target);
       // A calendar day or a counter's tile is a button standing for its
@@ -1324,7 +1330,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) cancelHold();
     }, { passive: true });
     ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, cancelHold, { passive: true }));
-    window.addEventListener('scroll', cancelHold, { passive: true });
+    window.addEventListener('scroll', function () {
+      cancelHold();
+      if (rowMenu && rowMenu.at) closeRowMenu(); // it would drift off its row
+    }, { passive: true });
     // The hold's own tap mustn't reach the row (it would reveal the romaji).
     document.addEventListener('click', function (e) {
       if (!swallowClick) return;
@@ -1333,12 +1342,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }, true);
     // Right-click on a computer; a hold on Android also arrives as this.
     document.addEventListener('contextmenu', function (e) {
-      if (rowMenu) { e.preventDefault(); return; }
-      const tr = rowMenuRow(e.target);
-      if (!tr || e.target.closest('a, input')) return;
+      let target = e.target;
+      if (rowMenu) {
+        e.preventDefault();
+        // Right-clicking another row moves a mouse's menu there.
+        if (!rowMenu.at || !target.closest('.row-menu-scrim')) return;
+        closeRowMenu();
+        target = document.elementFromPoint(e.clientX, e.clientY);
+      }
+      const tr = rowMenuRow(target);
+      if (!tr || target.closest('a, input')) return;
       e.preventDefault();
       cancelHold();
-      openRowMenu(tr);
+      openRowMenu(tr, pointer === 'mouse' ? { x: e.clientX, y: e.clientY } : null);
     });
   })();
 
