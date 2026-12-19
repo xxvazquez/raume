@@ -1039,7 +1039,8 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   `fetchKanaFromServer()` lay the queue over the row they read
   (`applyPendingSettings`), so an offline change isn't undone by a refresh,
   and whatever reached the account while it was being read -- reviews,
-  settings, new cards, kana -- is kept over the rows read (`noteLanded`);
+  settings, new cards, kana, table names and icons, my own words and tables
+  -- is kept over the rows read (`noteLanded`);
   for the streak the two runs are joined (`joinStreaks`: touching or
   overlapping days count as one run, the longest run always kept).
   `syncSettings()` joins them too, reading the account's row before it

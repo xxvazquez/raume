@@ -47,7 +47,8 @@ function makeAccount() {
       }
       if (acc.onWrite) { const f = acc.onWrite; acc.onWrite = null; await f(); }
       let data = [];
-      if (st.op === "update") {
+      if (st.op === "delete") rows.filter(hit).forEach(r => rows.splice(rows.indexOf(r), 1));
+      else if (st.op === "update") {
         const found = rows.filter(hit);
         found.forEach(r => { Object.assign(r, clean(st.rows)); if (table === "journal_entries") r.updated_at = acc.now(); });
         data = found.map(clean);
@@ -72,7 +73,7 @@ function makeAccount() {
       not(k, op, v) { st.filters.push(r => r[k] != null); return q; },
       range(a, b) { st.range = [a, b]; return q; },
       insert(r) { st.op = "insert"; st.rows = r; return q; }, update(r) { st.op = "update"; st.rows = r; return q; },
-      upsert(r, o) { st.op = "upsert"; st.rows = r; st.opts = o || {}; return q; }, delete() { throw new Error("nothing here may delete"); },
+      upsert(r, o) { st.op = "upsert"; st.rows = r; st.opts = o || {}; return q; }, delete() { if (!acc.deletes) throw new Error("nothing here may delete"); st.op = "delete"; return q; },
       single: () => q.maybeSingle(),
       maybeSingle: async () => { const r = await run(); return { data: r.data ? r.data[0] || null : null, error: r.error }; },
       then: (a, b) => run().then(a, b)
@@ -350,6 +351,41 @@ const byId = (list, id) => list.find(x => x.id === id);
     const mu = acc.db.kana_cards.find(r => r.kana_id === "む");
     check("a kana review and the kana picker landing after every read stay", kc().logsOutbox.length === 0 && !!mu && (kc().cards["む|k2r"] || {}).reps === mu.reps
       && kc().groups.join() === acc.db.flashcard_settings[0].kana_prefs.groups.join());
+
+    // The parts read or used after the cards: once a table has been read,
+    // and before the refresh uses it, `act` runs.
+    const onceRead = async (table, act) => {
+      const real = acc.from;
+      acc.from = t => {
+        const q = real(t);
+        if (t === table) { acc.from = real; const then = q.then; q.then = (a, b) => new Promise(then).then(async r => { await act(); return r; }).then(a, b); }
+        return q;
+      };
+      await k.ops.fetchAllFromServer();
+      acc.from = real;
+      await wait(20);
+    };
+    const tc = w.RaumeStudy.tableCustom, cv = w.RaumeStudy.customVocab, names = () => tc.nameOf("3") + "|" + acc.db.flashcard_settings[0].table_custom["3"].name;
+    tc.setName("3", "Old"); await k.ops.saveTableCustomRemoteQueued();
+    await onceRead("review_logs", async () => { tc.setName("3", "New"); await k.ops.saveTableCustomRemoteQueued(); });
+    const synced = names();
+    await onceRead("review_logs", async () => { tc.setName("3", "Newer"); });
+    check("a table renamed during the last read keeps its new name, synced or still on its way", synced === "New|New" && names() === "Newer|Newer");
+
+    acc.deletes = true;
+    const word = (jp, romaji, english) => cv.parseImport([jp, romaji, english].join("\t")).rows[0];
+    const gone = cv.createTable("Gone", "Class").id, kept = cv.createTable("Kept", "Class").id;
+    const [dropped] = cv.addRows(kept, [word("ねこ", "neko", "cat")]);
+    await wait(20); await k.ops.fetchAllFromServer();
+    let fresh;
+    await onceRead("custom_rows", async () => {
+      fresh = cv.createTable("Fresh", "Class").id; cv.addRows(fresh, [word("いぬ", "inu", "dog")]);
+      cv.deleteRow(dropped.id); cv.deleteTable(gone);
+      await wait(20);
+    });
+    const own = () => [cv.customTables().map(t => t.title).sort().join(), cv.customRows().map(r => r.english).join()].join("|");
+    const server = [acc.db.custom_tables.map(t => t.title).sort().join(), acc.db.custom_rows.map(r => r.english).join()].join("|");
+    check("my own words and tables added or deleted during the last read stay added or deleted", k.ops.getSyncState().pending === 0 && server === "Fresh,Kept|dog" && own() === server);
     w.close();
   }
 

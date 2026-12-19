@@ -184,7 +184,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // it here: a word just answered came back due. So every write that lands
   // is noted, and what landed since a read began is kept over what it read.
   // Nothing is read twice, however much lands meanwhile.
-  var landed = { n: 0, cards: {}, kana: {}, settings: {} };
+  var landed = { n: 0, cards: {}, kana: {}, settings: {}, own: {} };
   function noteLanded(kind, key, value) { landed[kind][key] = { n: ++landed.n, value: value }; }
   function noteSettings(patch) { Object.keys(patch).forEach(function (k) { noteLanded("settings", k, patch[k]); }); }
   function landedSince(kind, since) {
@@ -285,6 +285,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     applyPendingSettings(c);
     saveCache();
     await mergeTodayFromServer(client, user);
+    settingsRow = settingsOver(settingsRow, since); // what landed during that read too
     // Preferences (Answer in kana, Time per card, Options...): newer key wins.
     // A project without the column yet has no `prefs` here -- skip it.
     if ("prefs" in settingsRow) syncPrefs(settingsRow.prefs);
@@ -301,7 +302,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // The vocabulary page's per-table icons live in this same row -- hand
     // them to their own store so a header icon set on another device shows up.
     if (window.RaumeStudy.tableCustom) {
-      window.RaumeStudy.tableCustom.applyRemote(settingsRow.table_custom || {}, tcDirty());
+      window.RaumeStudy.tableCustom.applyRemote(settingsRow.table_custom || {}, tcDirty() || tcPushes > 0);
     }
     // The reader's own vocabulary rows/tables (js/vocab/custom-vocab.js) --
     // their own Supabase tables, not this settings row.
@@ -317,7 +318,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         rows: (crRes.data || []).map(function (r) {
           return { id: r.id, tableId: r.target_table, jp: r.jp, romaji: r.romaji, english: r.english, sort: r.sort_index, verb: r.verb, lessons: r.lessons, jlpt: r.jlpt };
         })
-      }, cvPendingIds());
+      }, cvPendingIds(since));
     }
     // Last, once the reader's own words are in the index too.
     await ensureWritingCards().catch(function (e) { console.warn("Flashcards: could not add writing cards", e); });
@@ -1380,13 +1381,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     return !!user && (!entry.userId || entry.userId === user.id);
   }
   function myCvOutbox() { return loadCvOutbox().filter(isMine); }
-  // What this device still owes the account (queued, or on its way right
-  // now): the ids it added and the ids it deleted. customVocab.applyRemote
-  // keeps the first and leaves the second out; anything else the account
-  // lacks was deleted elsewhere.
-  function cvPendingIds() {
+  // What the account's rows may not show yet (queued, on its way right now,
+  // or landed since they began to be read): the ids this device added and
+  // the ids it deleted. customVocab.applyRemote keeps the first and leaves
+  // the second out; anything else the account lacks was deleted elsewhere.
+  function cvPendingIds(since) {
     var out = { added: {}, deleted: {} };
-    myCvOutbox().concat(cvInFlight ? [cvInFlight] : []).forEach(function (e) {
+    var late = landedSince("own", since).map(function (key) { return landed.own[key].value; });
+    late.concat(myCvOutbox(), cvInFlight || []).forEach(function (e) {
       var p = e.payload;
       if (e.op === "addRows") (p || []).forEach(function (r) { if (r && r.id) out.added[r.id] = true; });
       else if (e.op === "addTable" && p) out.added[p.id] = true;
@@ -1402,12 +1404,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Every queued op replays through the exact same function a live edit
   // calls (customVocabAddRows etc. above), so a retried change can't drift
   // from what a same-session one does.
-  function runCvOp(entry) {
-    if (entry.op === "addRows") return customVocabAddRows(entry.payload);
-    if (entry.op === "deleteRows") return customVocabDeleteRows(entry.payload);
-    if (entry.op === "addTable") return customVocabAddTable(entry.payload);
-    if (entry.op === "deleteTable") return customVocabDeleteTable(entry.payload.id, entry.payload.rowIds);
-    return Promise.resolve();
+  async function runCvOp(entry) {
+    if (entry.op === "addRows") await customVocabAddRows(entry.payload);
+    else if (entry.op === "deleteRows") await customVocabDeleteRows(entry.payload);
+    else if (entry.op === "addTable") await customVocabAddTable(entry.payload);
+    else if (entry.op === "deleteTable") await customVocabDeleteTable(entry.payload.id, entry.payload.rowIds);
+    noteLanded("own", landed.n, entry); // each under its own number
   }
   var cvSyncing = false;
   async function syncCvOutbox() {
@@ -1481,10 +1483,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // last the account kept a value this device had already cleared -- which
   // then came back on the next sign-in, since the account wins per table.
   // A push already waiting to go covers any edit made meanwhile.
-  var tcPushChain = Promise.resolve(), tcPushWaiting = false;
+  var tcPushChain = Promise.resolve(), tcPushWaiting = false, tcPushes = 0; // waiting or on their way
   function saveTableCustomRemoteQueued() {
     if (tcPushWaiting) return tcPushChain;
     tcPushWaiting = true;
+    tcPushes++;
     tcPushChain = tcPushChain.then(async function () {
       tcPushWaiting = false;
       var tc = window.RaumeStudy.tableCustom;
@@ -1495,6 +1498,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         console.warn("Flashcards: could not sync a table customisation, will retry", e);
         setTcDirty(true);
       }
+      tcPushes--;
       notifySyncStateChange();
     });
     return tcPushChain;
