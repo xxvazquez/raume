@@ -8241,6 +8241,22 @@
     "after": "\"example\":{\"jp\":[{\"kanji\":\"体\",\"reading\":\"たい\"},{\"kanji\":\"力\",\"reading\":\"りょく\"}],\"english\":\"stamina, strength\"}",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "X8",
+    "item": "v1379",
+    "record": "stage4-followup",
+    "fingerprintBefore": "c662ca8e75e95342",
+    "fingerprintAfter": "b6561c18ea51c768",
+    "change": "Grey note beside the English",
+    "before": "with a negative verb",
+    "after": "in this sense, with a negative expression",
+    "rationale": "The same note X8 changed on its other rows: あまり takes any negative expression (あまり高くない, あまり好きじゃない), not only a verb. \"In this sense\" keeps its other uses open: too much (あまりに), the remainder.",
+    "evidence": "Source verified, JMdict, through jisho.org (2026-12-19): 余り, adverb \"(not) very; (not) much\" with a negative sentence; also \"too much; excessively\", esp. as あまりに(も), and a noun \"remainder\"; finding X8 (stage 4) for the negative expression",
+    "limitations": "Only the note changes; meaning, answers and reading stay. The other senses are not taught on this row.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
  },

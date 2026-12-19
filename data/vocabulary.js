@@ -2565,7 +2565,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1364","jlpt":5,"type":"word","jp":[{"kanji":"一緒","reading":"いっしょ"},{"text":"に"}],"romaji":"issho ni","english":"together"},
     {"id":"v1377","jlpt":5,"type":"word","jp":[{"text":"よく"}],"romaji":"yoku","english":"often, well"},
     {"id":"v1378","jlpt":5,"type":"word","jp":[{"kanji":"時々","reading":"ときどき"}],"romaji":"tokidoki","english":"sometimes","accept":["occasionally"]},
-    {"id":"v1379","jlpt":5,"type":"word","jp":[{"text":"あまり"}],"romaji":"amari","english":"not very, not much","enNote":"with a negative verb"},
+    {"id":"v1379","jlpt":5,"type":"word","jp":[{"text":"あまり"}],"romaji":"amari","english":"not very, not much","enNote":"in this sense, with a negative expression"},
     {"id":"v1380","jlpt":4,"type":"word","jp":[{"kanji":"全然","reading":"ぜんぜん"}],"romaji":"zenzen","english":"never, not at all","enNote":"with a negative expression","infoNote":"Casually also with a positive: {全然|ぜんぜん}いい, totally fine"},
     {"id":"v1381","jlpt":5,"type":"word","jp":[{"text":"いつも"}],"romaji":"itsumo","english":"always"},
     {"id":"v1382","jlpt":5,"type":"word","jp":[{"text":"それから"}],"romaji":"sorekara","english":"and then, after that"},
