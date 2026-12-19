@@ -4753,7 +4753,9 @@ async function main() {
     } finally {
       if (realUA) Object.defineProperty(nav, "userAgent", realUA); else delete nav.userAgent;
       delete nav.share; delete nav.canShare;
-      window.URL.createObjectURL = realCreate; window.URL.revokeObjectURL = realRevoke;
+      // The download's URL is revoked a minute on, and jsdom has no revoke of
+      // its own: a run still going by then failed on it, so one stays.
+      window.URL.createObjectURL = realCreate; window.URL.revokeObjectURL = realRevoke || (() => {});
       window.HTMLAnchorElement.prototype.click = realClick;
     }
   })();
