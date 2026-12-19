@@ -8257,6 +8257,118 @@
     "confidence": "high",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "F1",
+    "item": "v1106",
+    "record": "patterns38",
+    "fingerprintBefore": "6e0f589663368339",
+    "fingerprintAfter": "ffbcf178edce8477",
+    "change": "Pattern line",
+    "before": "おしごと: asking about someone's job politely",
+    "after": "おしごと は {何|なん}ですか: asking politely what someone does",
+    "rationale": "\"おしごと: asking about someone's job politely\" says the word does the asking. The question is は何ですか; the politeness is the お before someone else's job.",
+    "evidence": "Assisted assessment, reading against the Pattern items: compared with v1105, whose line names the whole question",
+    "limitations": "No reference states it; about what the line says, not the Japanese.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F2",
+    "item": "v1228",
+    "record": "patterns38",
+    "fingerprintBefore": "e6160d5aa237172e",
+    "fingerprintAfter": "418f33c3a824462c",
+    "change": "Pattern line",
+    "before": "しゅみ: hobby",
+    "after": "しゅみ は {何|なん}ですか: asking about someone's hobbies",
+    "rationale": "\"しゅみ: hobby\" is right as a meaning but isn't a pattern. \"おすすめ: the dish a restaurant recommends\" is narrower than the sentence, which sits in Everyday Sentences and is as common in a shop. With F1, one question had three kinds of line.",
+    "evidence": "Assisted assessment, reading against the Pattern items: the three sentences share one shape; Automated, raume's own data: v1147 is in Everyday Sentences",
+    "limitations": "No reference; おすすめ in a restaurant does mean the dish.",
+    "confidence": "medium for the wording, low that v1228 alone needed changing",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F2",
+    "item": "v1147",
+    "record": "patterns38",
+    "fingerprintBefore": "7a6f72bd29619962",
+    "fingerprintAfter": "4d3cb03a7f9fa14e",
+    "change": "Pattern line",
+    "before": "おすすめ: the dish a restaurant recommends",
+    "after": "おすすめ は {何|なん}ですか: asking what someone recommends",
+    "rationale": "\"しゅみ: hobby\" is right as a meaning but isn't a pattern. \"おすすめ: the dish a restaurant recommends\" is narrower than the sentence, which sits in Everyday Sentences and is as common in a shop. With F1, one question had three kinds of line.",
+    "evidence": "Assisted assessment, reading against the Pattern items: the three sentences share one shape; Automated, raume's own data: v1147 is in Everyday Sentences",
+    "limitations": "No reference; おすすめ in a restaurant does mean the dish.",
+    "confidence": "medium for the wording, low that v1228 alone needed changing",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F3",
+    "item": "v1184",
+    "record": "patterns38",
+    "fingerprintBefore": "41e8245f3b0b1972",
+    "fingerprintAfter": "b8b6f6a970f502f8",
+    "change": "Pattern line",
+    "before": "で おります: getting off at",
+    "after": "で {降|お}ります: getting off at",
+    "rationale": "\"で おります: getting off at\" spells 降ります in kana, which reads as おります, the humble form of います.",
+    "evidence": "Source verified, NINJAL Case Particle Database 2026.04.30, 降りる: で for the place is right; Assisted assessment, reading against the Pattern items: the kana clash",
+    "limitations": "None on the particle; the risk is in the spelling only.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F5",
+    "item": "v1248",
+    "record": "patterns38",
+    "fingerprintBefore": "507a8591e826a94b",
+    "fingerprintAfter": "f938247cb48f21d6",
+    "change": "Pattern line",
+    "before": "casual request: 〜て with no ください",
+    "after": "〜て: casual request, ください left off",
+    "rationale": "\"casual request: 〜て with no ください\" is right but worded unlike v1258 \"〜て: casual request\".",
+    "evidence": "Source verified, NINJAL Grammar Pattern Database 2026.01.26, 〜て (request): 〜てください with ください left off, to people close",
+    "limitations": "Wording only. v1207 and v1258 are outside the 38 and unchanged.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F6",
+    "item": "v1243",
+    "record": "patterns38",
+    "fingerprintBefore": "24463609f182b83b",
+    "fingerprintAfter": "b23be2306eb304bb",
+    "change": "Pattern line",
+    "before": "〜ても いい ですか: asking permission",
+    "after": "〜ても いいですか: asking permission",
+    "rationale": "\"〜ても いい ですか\" against v2740's \"いいですか\".",
+    "evidence": "Automated, raume's own data: v2740's line",
+    "limitations": "Spacing only.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "F7",
+    "item": "v1285",
+    "record": "patterns38",
+    "fingerprintBefore": "6540648569773496",
+    "fingerprintAfter": "af0043ef7eab0633",
+    "change": "Pattern line",
+    "before": "said to someone who is ill",
+    "after": "said to someone who is ill or hurt",
+    "rationale": "\"said to someone who is ill\" leaves out someone hurt.",
+    "evidence": "Assisted assessment, reading against the Pattern items: お大事に is said to someone ill or hurt",
+    "limitations": "A simplification, not an error.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
  },
@@ -13605,5 +13717,199 @@
    ],
    "note": "Each change is listed under changes, record \"stage6\". Approval raises no evidence class or confidence. K3 was kept, as decided, with a note on the kanji's sheet rather than removing ジャ."
   }
+ },
+ "patterns38": {
+  "note": "The Pattern lines of the 38 sentences already in docs/sentence-evidence.json. Report in private-notes/audit/patterns-38.md. \"Nothing found\" never means correct; no native speaker checked any of it. A Pattern line is not part of a sentence's evidence fingerprint, so no evidence went stale.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "sources": [
+   "NINJAL Grammar Pattern Database 2026.01.26",
+   "NINJAL Case Particle Database 2026.04.30"
+  ],
+  "read": 38,
+  "nothingFound": 30,
+  "findings": [
+   {
+    "id": "F1",
+    "kind": "error",
+    "title": "v1106 names a word as the polite question",
+    "items": [
+     "v1106 pattern"
+    ],
+    "finding": "\"おしごと: asking about someone's job politely\" says the word does the asking. The question is は何ですか; the politeness is the お before someone else's job.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the Pattern items",
+      "checked": "2026-12-19",
+      "shows": "compared with v1105, whose line names the whole question"
+     }
+    ],
+    "limitations": "No reference states it; about what the line says, not the Japanese.",
+    "confidence": "medium",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F2",
+    "kind": "not a pattern; narrower than the sentence",
+    "title": "v1228 and v1147 gloss a word, not the question",
+    "items": [
+     "v1228 pattern",
+     "v1147 pattern"
+    ],
+    "finding": "\"しゅみ: hobby\" is right as a meaning but isn't a pattern. \"おすすめ: the dish a restaurant recommends\" is narrower than the sentence, which sits in Everyday Sentences and is as common in a shop. With F1, one question had three kinds of line.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the Pattern items",
+      "checked": "2026-12-19",
+      "shows": "the three sentences share one shape"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own data",
+      "checked": "2026-12-19",
+      "shows": "v1147 is in Everyday Sentences"
+     }
+    ],
+    "limitations": "No reference; おすすめ in a restaurant does mean the dish.",
+    "confidence": "medium for the wording, low that v1228 alone needed changing",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F3",
+    "kind": "error",
+    "title": "v1184 writes 降ります as おります",
+    "items": [
+     "v1184 pattern"
+    ],
+    "finding": "\"で おります: getting off at\" spells 降ります in kana, which reads as おります, the humble form of います.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Case Particle Database 2026.04.30, 降りる",
+      "checked": "2026-12-19",
+      "shows": "で for the place is right"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the Pattern items",
+      "checked": "2026-12-19",
+      "shows": "the kana clash"
+     }
+    ],
+    "limitations": "None on the particle; the risk is in the spelling only.",
+    "confidence": "high",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F4",
+    "kind": "unresolved, two readings",
+    "title": "v1225's Pattern and English read で two ways",
+    "items": [
+     "v1225 pattern",
+     "v1225 english"
+    ],
+    "finding": "The Pattern says cause (\"and so\"); the English joins two descriptions (\"rainy and cold\"). Both readings are valid Japanese.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26, 〜で",
+      "checked": "2026-12-19",
+      "shows": "both senses: joining (L5) and cause (L4)"
+     },
+     {
+      "class": "Automated",
+      "source": "docs/sentence-evidence.json v1225",
+      "checked": "2026-12-19",
+      "shows": "assessed 2026-12-18, grammar-fits-point unsure"
+     }
+    ],
+    "limitations": "Nothing in the sentence settles which reading is meant.",
+    "confidence": "medium",
+    "decision": {
+     "decision": "deferred: left unchanged, Pattern and English, until there is evidence for one reading; the proposed change would have presented the cause as definitive",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F5",
+    "kind": "wording",
+    "title": "v1248 words the casual request its own way",
+    "items": [
+     "v1248 pattern"
+    ],
+    "finding": "\"casual request: 〜て with no ください\" is right but worded unlike v1258 \"〜て: casual request\".",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26, 〜て (request)",
+      "checked": "2026-12-19",
+      "shows": "〜てください with ください left off, to people close"
+     }
+    ],
+    "limitations": "Wording only. v1207 and v1258 are outside the 38 and unchanged.",
+    "confidence": "high",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F6",
+    "kind": "wording",
+    "title": "v1243 spaces いい ですか",
+    "items": [
+     "v1243 pattern"
+    ],
+    "finding": "\"〜ても いい ですか\" against v2740's \"いいですか\".",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own data",
+      "checked": "2026-12-19",
+      "shows": "v2740's line"
+     }
+    ],
+    "limitations": "Spacing only.",
+    "confidence": "high",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "F7",
+    "kind": "simplification",
+    "title": "v1285 お大事に is for injury too",
+    "items": [
+     "v1285 pattern"
+    ],
+    "finding": "\"said to someone who is ill\" leaves out someone hurt.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the Pattern items",
+      "checked": "2026-12-19",
+      "shows": "お大事に is said to someone ill or hurt"
+     }
+    ],
+    "limitations": "A simplification, not an error.",
+    "confidence": "medium",
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   }
+  ]
  }
 }
