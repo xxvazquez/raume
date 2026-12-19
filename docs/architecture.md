@@ -996,10 +996,12 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   replaying it would count the review twice. Nor is one replayed when the
   server's `last_review` is as late or later (another device reviewed it
   since): its log stays, the card keeps the newer review's schedule.
-  **A rating's Undo** (`dashboard.js` `rate` / `undoRating`, six seconds):
+  **A rating's Undo** (`dashboard.js` `rate` / `undoRating`, a minute; six
+  seconds after a session's last card):
   the newest entry carries `holdUntil`, and `syncOutbox` stops at it in any
   window, so taking it back needs nothing from the account; the next rating,
-  the toast going or `pagehide` releases it (its twins' copy is pushed then,
+  its time passing, the session's end, `pagehide` or raume going to the
+  background releases it (its twins' copy is pushed then,
   and `noteJourney` waits for it, so an undone rating never dates a mastered
   word or an award). Undo puts back the card, its twins, `proven`, today's
   lists, the streak, a guest's log and day totals, and the session. Its

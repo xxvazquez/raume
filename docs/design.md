@@ -2493,8 +2493,10 @@ What can be taken back doesn't ask: it happens at once and offers **Undo**,
 as in Mail (`.undo-toast`, `RaumeStudy.shared.undoToast`) — a glass bar
 centred near the bottom (just above the tab bar on a phone, just above
 the keyboard while one is up), what happened on the left ("Row hidden",
-"Table hidden", "Word hidden", "Word deleted", "Rated Good"), the white
-**Undo** button on the right.
+"Table hidden", "Word hidden", "Word deleted"), the white
+**Undo** button on the right. Never over a review's cards: there it is
+**Undo rating** in the ⋯ menu, shown only while there is one to take back; only
+a session's last rating, on its wrap-up, uses the bar.
 Six seconds, held while pointed at or focused (a rating's ends at six all
 the same: by then it is on its way to the account); a new one replaces the last;
 `role="status"` announces it without moving focus; it rises in, or just

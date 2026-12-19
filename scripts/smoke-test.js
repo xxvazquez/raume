@@ -2957,6 +2957,13 @@ async function main() {
     }
   }
   {
+    const veg = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
+    const made = cvNs.addRows(String(veg.id), cvNs.parseImport("一日[ついたち],tsuitachi,1st\n一日[いちにち],ichinichi,one day").rows);
+    const red = made.map(r => !!(veg.rows.find(x => x.id === r.id) || {}).irregular);
+    check("my own copy of an irregular reading is red as raume's row is (ついたち), another reading isn't", red.join() === "true,false", red.join());
+    cvNs.deleteRows(made.map(r => r.id));
+  }
+  {
     const vegTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
     const first = cvNs.addRow(String(vegTable.id), cvNs.parseImport("茄(な)子(す)\tnasu\teggplant\t1").rows[0]);
     const again = cvNs.parseImport("茄(な)子(す)\tnaso\teggplant\t3").rows;
@@ -5367,7 +5374,7 @@ async function main() {
   check("a new version never reloads mid-review", reloads.length === 2 && !appUpdate.atRest());
   check("the review is a focus mode: one toolbar row (‹ Review, the count, ⋯ with End session and Help), no direction label", (() => {
     const bar = document.querySelector("#fcPanelDashboard > .fc-study-bar");
-    const items = bar ? [...bar.querySelectorAll(".fc-xw-menu-item")].map(b => b.textContent.trim()) : [];
+    const items = bar ? [...bar.querySelectorAll(".fc-xw-menu-item:not([hidden])")].map(b => b.textContent.trim()) : [];
     return !!bar && bar.querySelector(".fc-xw-title-text").textContent === "Review"
       && /^\d+ \/ \d+$/.test(bar.querySelector(".fc-review-progress").textContent)
       && items.join("|") === "End session|Help" && !document.querySelector(".fc-review-meta");
@@ -5834,12 +5841,12 @@ async function main() {
     const progress = document.querySelector(".fc-review-progress").textContent;
     document.querySelector('.fc-rating-btn[data-rating="good"]').click();
     await flush();
-    const toast = document.querySelector(".undo-toast");
-    check("a rating shows Undo, and the review is saved at once", !!toast && /Rated Good/.test(toast.textContent) && c.reviewLogs.length === before.logs + 1 && row() !== before.row);
-    toast.querySelector(".undo-toast-btn").click();
+    const undoItem = document.querySelector('#fcPanelDashboard .fc-study-bar [data-study="undo"]');
+    check("a rating puts Undo rating in the ⋯ menu, nothing floating, and the review is saved at once", !!undoItem && !undoItem.hidden && !document.querySelector(".undo-toast") && c.reviewLogs.length === before.logs + 1 && row() !== before.row);
+    undoItem.click();
     await flush();
     check("guest: Undo takes the rating back -- the card, the history, today's lists and the day's totals as they were", row() === before.row
-      && c.reviewLogs.length === before.logs && JSON.stringify(c.reviewDays) === before.days && JSON.stringify(c.day) === before.day && !document.querySelector(".undo-toast"));
+      && c.reviewLogs.length === before.logs && JSON.stringify(c.reviewDays) === before.days && JSON.stringify(c.day) === before.day && document.querySelector('#fcPanelDashboard [data-study="undo"]').hidden);
     check("...and the same card is back, answered, its four ratings ready", fcx.dashboard.getSession().index === before.index
       && document.querySelectorAll(".fc-rating-btn").length === 4 && document.querySelector(".fc-review-progress").textContent === progress);
   })();

@@ -639,7 +639,7 @@ window.RaumeStudy.shared = (function () {
     document.body.appendChild(el);
     var held = false;
     // Over the on-screen keyboard, never behind it: a review keeps it up
-    // between cards, and a rating's Undo must show above it.
+    // between words, and Undo must show above it.
     var vv = window.visualViewport;
     function lift() {
       var over = vv ? window.innerHeight - (vv.offsetTop + vv.height) : 0;
@@ -961,15 +961,17 @@ window.RaumeStudy.shared = (function () {
   // drill, a game or a puzzle): ‹ and its name, what it's doing, then ⋯.
   // crosswords.js builds the games' own; a study session's is studyBarHtml:
   // ‹ ends the session (every rating is already saved), the count, and ⋯
-  // with End session and Help -- Help is a push, so its ‹ comes back to the
+  // with Undo rating (a review's, while there's one to take back), End
+  // session and Help -- Help is a push, so its ‹ comes back to the
   // card I left.
   var BACK_ICON = '<svg class="fc-xw-title-back" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>';
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
   var END_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8"/></svg>';
   var HELP_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7.1a2 2 0 0 1 3.9.6c0 1.3-1.9 1.7-1.9 2.9"/><circle cx="9" cy="12.9" r=".8" fill="currentColor" stroke="none"/></svg>';
+  var UNDO_ICON = '<svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4 3 7.5 6.5 11"/><path d="M3.5 7.5h7a4 4 0 0 1 0 8H8"/></svg>';
   function studyBarHtml(name) {
-    var item = function (action, label, icon) {
-      return '<button type="button" class="fc-xw-menu-item" role="menuitem" data-study="' + action + '">' +
+    var item = function (action, label, icon, hidden) {
+      return '<button type="button" class="fc-xw-menu-item" role="menuitem" data-study="' + action + '"' + (hidden ? " hidden" : "") + '>' +
         '<span class="menu-item-ic" aria-hidden="true">' + icon + '</span><span class="menu-item-tx">' + label + "</span></button>";
     };
     return '<div class="fc-xw-actions fc-study-bar">' +
@@ -979,7 +981,7 @@ window.RaumeStudy.shared = (function () {
       '<div class="section-menu fc-xw-menu">' +
       '<button type="button" class="section-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="More">' + MENU_ICON + "</button>" +
       '<div class="section-menu-list fc-xw-menu-list" role="menu" hidden>' +
-      item("end", "End session", END_ICON) + item("help", "Help", HELP_ICON) + "</div></div></div>" +
+      item("undo", "Undo rating", UNDO_ICON, true) + item("end", "End session", END_ICON) + item("help", "Help", HELP_ICON) + "</div></div></div>" +
       // Settings › Time per card: a hairline under the row that drains in
       // the tint (cardTimer below). No track, so it never reads as a
       // second progress bar.
@@ -1039,7 +1041,7 @@ window.RaumeStudy.shared = (function () {
   })();
   // The ⋯ itself opens and closes by interactions.js's shared handler; a
   // chosen item closes it here.
-  function bindStudyBar(root, endSession) {
+  function bindStudyBar(root, endSession, undoRating) {
     var bar = root.querySelector(".fc-study-bar");
     if (!bar) return;
     bar.addEventListener("click", function (e) {
@@ -1049,6 +1051,7 @@ window.RaumeStudy.shared = (function () {
       list.hidden = true;
       bar.querySelector(".section-menu-btn").setAttribute("aria-expanded", "false");
       if (t.dataset.study === "end") { endSession(); return; }
+      if (t.dataset.study === "undo") { undoRating(); return; }
       window.RaumeStudy.vocab.showHelpPage({ topic: "reviewing" });
     });
   }

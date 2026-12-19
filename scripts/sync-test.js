@@ -289,7 +289,7 @@ const byId = (list, id) => list.find(x => x.id === id);
       doc.getElementById("fcAnswerForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
       doc.querySelector('.fc-rating-btn[data-rating="' + r + '"]').click();
     };
-    const undo = () => doc.querySelector(".undo-toast .undo-toast-btn");
+    const undo = () => doc.querySelector('#fcPanelDashboard [data-study="undo"]:not([hidden])');
     const cur = () => k.cache().cards[sess().queue[sess().index]];
     const row = cd => JSON.stringify(k.sched.fsrsRowFields(cd));
     const sent = id => acc.db.review_logs.some(r => r.client_review_id === id);
@@ -304,7 +304,7 @@ const byId = (list, id) => list.find(x => x.id === id);
     rateNow("good");
     const a = last();
     await k.ops.syncNow(); await wait(30);
-    check("a rating online waits on the device while its Undo shows, not counted as unsynced", !!a && a.cardId === first.id && !sent(a.clientReviewId)
+    check("a rating online waits on the device while it can be undone, not counted as unsynced", !!a && a.cardId === first.id && !sent(a.clientReviewId)
       && k.logs() === logs0 && k.ops.getSyncState().pending === 0 && !!undo());
     undo().click(); await wait(20);
     check("Undo takes it back before it syncs: the card as it was, out of the queue and off the disk, nothing on the account", row(k.cache().cards[first.id]) === before
@@ -318,7 +318,7 @@ const byId = (list, id) => list.find(x => x.id === id);
       && row(acc.db.flashcards.find(r => r.id === b.cardId)) === row(k.cache().cards[b.cardId]));
     // A second window has taken the held rating in; past the hold, it would send it.
     const w2had = k2.cache().logsOutbox.some(e => e.clientReviewId === c2.clientReviewId), w2before = row(k2.cache().cards[c2.cardId]);
-    const back2 = clock(w2, 7000);
+    const back2 = clock(w2, 61000);
     undo().click(); await wait(30);
     await k2.ops.syncNow(); await wait(30);
     check("undone in one window, another that had taken it in neither sends it nor keeps its schedule", w2had && !sent(c2.clientReviewId)
@@ -326,10 +326,10 @@ const byId = (list, id) => list.find(x => x.id === id);
       && row(k2.cache().cards[c2.cardId]) !== w2before);
     back2();
     rateNow("easy");
-    const late = last(), back = clock(w, 7000);
+    const late = last(), back = clock(w, 61000);
     undo().click(); await wait(30);
     back();
-    check("an Undo held open past its time says so, and the review goes to the account", /Couldn’t undo/.test(doc.querySelector(".undo-toast").textContent) && sent(late.clientReviewId) && k.queue() === 0);
+    check("an Undo tapped past its time does nothing but go from the menu, and the review goes to the account", !undo() && sent(late.clientReviewId) && k.queue() === 0);
     // The rating before is still on its way to the account when this one is undone.
     rateNow("good");
     const d1 = last(), d2card = cur(), d2before = row(d2card);

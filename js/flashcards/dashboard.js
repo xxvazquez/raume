@@ -1732,6 +1732,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // `quiz` (startQuiz): the round's own cards; a Quiz round has no
   // before-and-after to compare in its wrap-up.
   function newSession(queue, quiz) {
+    releaseHeld(); // moved on: no Undo left floating over the first card
     var now = new Date();
     keepSoundCardClips(queue, quiz);
     return { queue: queue, index: 0, checked: false, preview: null, correct: null, quiz: quiz || null,
@@ -1812,6 +1813,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (session.quiz) logQuizRound(true);
     session.done = true;
     rerender();
+    if (held && !held.close) releaseHeld(); // no ⋯ on the wrap-up to undo from
   }
   // Extracted so the keyboard shortcut and the form's own submit both check
   // through one path. Never rates -- only reveals the answer + rating buttons.
@@ -2088,7 +2090,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // A Quiz word's Earlier answers, in their own box under the card.
       (session.quiz ? '<div class="fc-quiz-earlier"></div>' : "");
 
-    window.RaumeStudy.shared.bindStudyBar(panel, endSession);
+    window.RaumeStudy.shared.bindStudyBar(panel, endSession, takeBack);
     var form = document.getElementById("fcAnswerForm");
     if (form) form.addEventListener("submit", function (event) { event.preventDefault(); submitCheck(); });
     window.RaumeStudy.shared.keepFieldFocus(form);
@@ -2126,6 +2128,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (earlier) earlier.innerHTML = session.checked ? fc.quiz.earlierHtml(card.vocabId, session.quizAnswer) : "";
     var progressEl = shell.parentNode.querySelector(".fc-review-progress");
     if (progressEl) progressEl.textContent = (session.index + 1) + " / " + session.queue.length;
+    syncUndoItem();
     shell.dataset.direction = card.direction;
     var ask = shell.querySelector(".fc-review-ask");
     // A kanji read in a word says which kanji it asks.
@@ -2516,7 +2519,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       store.noteReviewDay(c, h.day.date, counted, ratingNum > 1);
       h.key = "g" + now.getTime();
     } else {
-      // Held back from sync while its Undo is on screen (data-ops syncOutbox).
+      // Held back from sync while it can be undone (data-ops syncOutbox).
       c.logsOutbox.push({
         clientReviewId: h.key = uuid(), cardId: cardId, baseCard: { reps: baseReps },
         answerMs: session.correct === true ? session.answerMs : null,
@@ -2528,7 +2531,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // Earlier reviews go now; this one, and its twins' copy, once its Undo has gone.
     if (!isGuestMode()) syncOutbox();
     h.at = card.last_review; h.reps = card.reps; h.twinCards = twins;
-    hold(h, ratingName);
+    hold(h, UNDO_MS);
     // This review changed today's counts -- drop the cached weekly chart and
     // mistake insights so the Dashboard recomputes them on the next visit.
     weeklyActivity = null;
@@ -2542,15 +2545,21 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!(card.vocabId in session.missed)) { session.words.push(card.vocabId); session.missed[card.vocabId] = false; }
     if (session.correct !== true) session.missed[card.vocabId] = true;
     nextCard();
+    // The session's last card: its wrap-up has no ⋯, so Undo shows there.
+    if (session.index >= session.queue.length) {
+      hold(h, LAST_UNDO_MS);
+      h.close = window.RaumeStudy.shared.undoToast({ message: "Rated " + ratingName, onUndo: undoRating });
+    }
   }
-  // Undo for a mis-tapped rating, as in Mail: the toast shows for
-  // UNDO_MS after each rating, and while it does the review stays on this
+  // Undo for a mis-tapped rating: in the review's ⋯ menu (or Cmd+Z), never
+  // floating over the cards. For UNDO_MS the review stays on this
   // device -- signed in, held in the outbox, so taking it back needs
   // nothing from the account. Undo puts back the card, its twins, its
   // proven recall, today's lists, the streak, the guest history and the
   // session, and shows the card again to rate. Only the last rating can be
-  // undone: the next one, the toast going or leaving the page sends it.
-  var UNDO_MS = 6000, held = null;
+  // undone: the next one, its time passing, the session's end or leaving
+  // raume sends it.
+  var UNDO_MS = 60000, LAST_UNDO_MS = 6000, held = null;
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function streakOf(s) { return { current_streak: s.current_streak, longest_streak: s.longest_streak, last_study_date: s.last_study_date }; }
   var PLACE_KEYS = ["index", "done", "checked", "correct", "preview", "userAnswer", "hint", "spellHinted", "write", "build", "heard", "timedOut", "answerMs", "reviewedCount", "correctCount"];
@@ -2559,11 +2568,20 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     PLACE_KEYS.forEach(function (k) { p[k] = session[k]; });
     return p;
   }
-  function hold(h, ratingName) {
+  function hold(h, ms) {
     held = h;
-    h.until = h.now.getTime() + UNDO_MS;
-    h.timer = setTimeout(releaseHeld, UNDO_MS);
-    h.close = window.RaumeStudy.shared.undoToast({ message: "Rated " + ratingName, onUndo: undoRating });
+    clearTimeout(h.timer);
+    h.until = h.now.getTime() + ms;
+    h.timer = setTimeout(releaseHeld, ms);
+  }
+  // The ⋯ menu's Undo rating: there only while this session's last rating
+  // can be taken back.
+  function syncUndoItem() {
+    var item = document.querySelector('#fcPanelDashboard [data-study="undo"]');
+    if (item) item.hidden = !(held && held.session === session);
+  }
+  function takeBack() {
+    try { undoRating(); } catch (e) { /* too late: already saved, the item has gone */ }
   }
   // The held rating goes ahead: synced, its twins' copy sent, and a wrap-up
   // on screen drawn again so what it earned is noted (noteJourney waits).
@@ -2573,6 +2591,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     held = null;
     clearTimeout(h.timer);
     if (h.close) h.close();
+    syncUndoItem();
     if (!isGuestMode()) {
       var c = getCache(), entry = c.logsOutbox.filter(function (e) { return e.clientReviewId === h.key; })[0];
       if (entry) { delete entry.holdUntil; store.saveCache(); }
@@ -2589,7 +2608,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
   }
   window.addEventListener("pagehide", releaseHeld);
-  // Too late (the toast held open past UNDO_MS): the toast says so.
+  // An iPhone can suspend raume in the background: sent before it does.
+  document.addEventListener("visibilitychange", function () { if (document.hidden) releaseHeld(); });
+  // Too late (the toast held open past its time): the toast says so.
   function tooLate(h) {
     if (h) { h.close = null; releaseHeld(); }
     return new Error("it’s already saved.");
@@ -2709,14 +2730,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // (Word chain's field, say).
     var fc = window.RaumeStudy.flashcards;
     if (fc.getActiveTab && fc.getActiveTab() !== "dashboard") return;
-    // Cmd+Z (Ctrl+Z) takes the last rating back while its Undo shows --
+    // Cmd+Z (Ctrl+Z) takes the last rating back while it can be --
     // unless I'm typing an answer, where it's the field's own undo.
     var field = document.getElementById("fcAnswerInput");
     if (held && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && (event.key || "").toLowerCase() === "z" &&
         !(document.activeElement === field && field.value)) {
       event.preventDefault();
       var undoBtn = document.querySelector(".undo-toast .undo-toast-btn");
-      if (undoBtn) undoBtn.click();
+      if (held.close && undoBtn) undoBtn.click(); else if (held.session === session) takeBack();
       return;
     }
     // An IME confirming a conversion, a shortcut chord, or a key meant for

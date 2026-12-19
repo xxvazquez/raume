@@ -8983,7 +8983,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   .ios-confirm-sheet { width: 320px; padding: 0; animation: none; }
 }
 
-/* Undo (shared.js undoToast -- a rating, Hide row, Hide table, deleting
+/* Undo (shared.js undoToast -- a session's last rating, Hide row, Hide table, deleting
    one of my own words): a glass capsule centred near the bottom, as in Mail --
    what happened on the left, the white Undo on the right. On a phone it
    floats just above the tab bar. Rises in; reduced motion just shows it. */

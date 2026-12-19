@@ -131,8 +131,8 @@ place.
 - A sentence takes the level of its hardest word; its grammar doesn't count.
 - Foods and everyday words the lists leave out say **not on the JLPT lists**,
   never a guessed level.
-- My own words take the level and grey note of the same word in raume's tables,
-  else the level those lists give it. I can set one myself.
+- My own words take the level, grey note and irregular red of the same word in
+  raume's tables, else the level those lists give it. I can set one myself.
 
 </details>
 
@@ -377,8 +377,8 @@ card → type answer, Return → verdict + answer (audio plays) → Return or 1�
 - **Again** brings the card back about ten cards later. A new word rated
   **Good** the first time it's shown comes back in two days.
 - Every rating saves at once, so leaving loses nothing.
-- A rating tapped by mistake: **Undo** at the bottom (or `⌘Z`) for a few
-  seconds takes it back and shows the card again. Signed in, it never syncs.
+- A rating tapped by mistake: ⋯ › **Undo rating** (or `⌘Z`) takes it back and
+  shows the card again, for a minute or until I rate the next one.
 - The wrap-up shows the score, the time and each word as a tile, missed first,
   then **Keep going** or **Play a game**.
 
