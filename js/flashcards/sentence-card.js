@@ -102,13 +102,17 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
   // The wrong pieces: the verb in its opposite form (ます / ません, ました /
   // ませんでした -- the English already says which), and particles swapped
   // for one a beginner mixes up with them where the other is plainly wrong
-  // (を for に, で for に…). Never は / が, に / へ or a blank's own `alt`, where
-  // both can be natural; never a piece the sentence already has.
+  // (を for に, で for に…). Never は / が or に / へ, where
+  // both can be natural, nor any `alt` the sentence takes (a spare に beside
+  // 東京へ would build a right answer and mark it wrong); never a piece it
+  // already has.
   var SWAP = { "を": "に", "に": "で", "で": "に", "へ": "で", "が": "に", "から": "まで", "まで": "から", "より": "から" };
   var DECOYS = 3;
   function decoys(row, segs) {
     var have = {}, out = [];
     row.tiles.forEach(function (t) { have[t] = true; });
+    var alts = {};
+    row.jp.forEach(function (s) { if (s.alt) alts[s.alt] = true; });
     function add(list) {
       var text = list.map(segText).join("");
       if (have[text]) return;
@@ -123,7 +127,7 @@ window.RaumeStudy.flashcards.sentenceCard = (function () {
     }
     shuffle(segs.map(function (s, i) { return i; })).forEach(function (i) {
       var s = segs[i], head = s[0];
-      if (out.length >= DECOYS || !head || !head.p || !SWAP[head.p] || SWAP[head.p] === head.alt) return;
+      if (out.length >= DECOYS || !head || !head.p || !SWAP[head.p] || alts[SWAP[head.p]]) return;
       // Only a piece that is the particle alone (and its punctuation).
       if (s.slice(1).some(function (g) { return !g.text || /[^\s。、！？!?…]/.test(g.text); })) return;
       add([{ p: SWAP[head.p] }].concat(s.slice(1)));

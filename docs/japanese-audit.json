@@ -1643,7 +1643,2549 @@
     "confidence": "medium",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "B2",
+    "item": "v1192",
+    "record": "closure",
+    "fingerprintBefore": "56c0e4b2860c35eb",
+    "fingerprintAfter": "ff35678f2def212b",
+    "change": "An accepted order added",
+    "before": "土曜日に山に友達と登ります。",
+    "after": "土曜日に山に友達と登ります。 / 友達と土曜日に山に登ります。",
+    "rationale": "Each phrase carries its own particle, so moving 友達と first changes the emphasis and nothing else.",
+    "evidence": "Assisted assessment. None of the Japanese examples searched has either order with a weekday.",
+    "limitations": "No source states it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "B3",
+    "item": "v1217",
+    "record": "closure",
+    "fingerprintBefore": "a4189688c993aa08",
+    "fingerprintAfter": "542ba4e0292b52b6",
+    "change": "An accepted order added",
+    "before": "no other order",
+    "after": "海へ毎年八月に行きます。",
+    "rationale": "Grammatical, with the weight on when. raume already accepts the same move in v1208 and v1209, so marking it wrong here is inconsistent.",
+    "evidence": "Assisted assessment; raume's own accepted orders in v1208 and v1209.",
+    "limitations": "No example found, and it is the less usual order.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P4",
+    "item": "v1186",
+    "record": "closure",
+    "fingerprintBefore": "26549145ddba20df",
+    "fingerprintAfter": "a8594329b0633e36",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "を also が",
+    "rationale": "NINJAL allows が for the thing wanted, and a number after the noun does not stop it.",
+    "evidence": "NINJAL Grammar Pattern Database, 〜たい usage note; Tatoeba 224946 (a lead) has が + number + 〜たい.",
+    "limitations": "One example with a number. を stays the more neutral choice and the one shown.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P4",
+    "item": "v1242",
+    "record": "closure",
+    "fingerprintBefore": "c5cd4396ac5c19ed",
+    "fingerprintAfter": "de0d312eb85c3450",
+    "change": "Particles: another one accepted",
+    "before": "を also が",
+    "after": "を also が, を also が",
+    "rationale": "The same rule, in the same row where お寺が is already accepted. たくさん is an adverb and does not stop が.",
+    "evidence": "NINJAL Grammar Pattern Database, 〜たい usage note.",
+    "limitations": "No example found with たくさん.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1140",
+    "record": "closure",
+    "fingerprintBefore": "7c665e2999c3c99a",
+    "fingerprintAfter": "4e80f226981c723d",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "で also に",
+    "rationale": "Noun + の後に is ordinary Japanese for what follows something.",
+    "evidence": "NINJAL examples: 12 with あとに and 19 with あとで, both after nouns too; Tatoeba 9958148 (a lead) is nearly this sentence.",
+    "limitations": "I found no source comparing the two. で stays the one taught.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1208",
+    "record": "closure",
+    "fingerprintBefore": "14c93922a59b5e5a",
+    "fingerprintAfter": "417aa717e03ea496",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "から also に",
+    "rationale": "に gives the date of entering, から the start of being there. The English fits both.",
+    "evidence": "Assisted assessment; に for a date is the rule raume teaches elsewhere.",
+    "limitations": "No example with entering a school found.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1238",
+    "record": "closure",
+    "fingerprintBefore": "9bfd563c238b6256",
+    "fingerprintAfter": "90b58a299ac920e9",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "は also に",
+    "rationale": "は sets days off apart from other days, に only says when. Both are used for what someone does at home.",
+    "evidence": "NINJAL examples: 5 with 休みの日は, 1 with 休みの日に about being at home.",
+    "limitations": "は is the more usual one here, and stays the one shown.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1259",
+    "record": "closure",
+    "fingerprintBefore": "e2e4b441595acf17",
+    "fingerprintAfter": "ddf1deb4795d270e",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "は also を",
+    "rationale": "読む takes を for what is read, and v1264 already accepts the same swap with 言う.",
+    "evidence": "raume's own 読む row and v1264; assisted assessment.",
+    "limitations": "No example of this exact question with を found in what I searched.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "S3",
+    "item": "v1270",
+    "record": "closure",
+    "fingerprintBefore": "e3fcad90da314697",
+    "fingerprintAfter": "f970c78ba2aef025",
+    "change": "Sentence, romaji, pieces, blank, English and main verb rewritten",
+    "before": "六時に終わりますが、今日は八時まで働きます。 / I finish at six, but today I'm working until eight.",
+    "after": "いつもは六時に終わりますが、今日は八時まで働きます。 / I usually finish at six, but today I'm working until eight.",
+    "rationale": "The only open Japanese sentence worth changing: without いつもは the first half can sound like today, and the second half then contradicts it.",
+    "evidence": "NINJAL: the 〜が note says は often marks both sides of a contrast; 2 of its 6 examples with いつもは set it against 今日は, as here.",
+    "limitations": "The present sentence is not wrong. The change also needs romaji, pieces, a blank, the main verb's place and a new recording.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "The old recording is removed. The new sentence has none yet, so the device's own voice says it and it can't be a listening card."
+   },
+   {
+    "finding": "E4",
+    "item": "v1295",
+    "record": "closure",
+    "fingerprintBefore": "fd56fd75cb82601d",
+    "fingerprintAfter": "aabd83c68fdc533f",
+    "change": "English reworded",
+    "before": "Thanks. You saved me! (casual)",
+    "after": "Thanks. That was a big help! (casual), also accepts Thanks. You saved me!",
+    "rationale": "\"You saved me\" is stronger than 助かった, which thanks someone for any help.",
+    "evidence": "JMdict 助かる includes being saved trouble; Tatoeba 11120388 (a lead).",
+    "limitations": "English only; the old wording is loose, not wrong.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "E4",
+    "item": "v1154",
+    "record": "closure",
+    "fingerprintBefore": "7741dead778fcfc4",
+    "fingerprintAfter": "09d500fe89332c28",
+    "change": "English reworded",
+    "before": "How about these shoes? (casual)",
+    "after": "What do you think of these shoes? (casual), also accepts How about these shoes?",
+    "rationale": "\"How about\" can read as a suggestion. The Pattern itself says it asks for an opinion.",
+    "evidence": "raume's own Pattern line.",
+    "limitations": "English only; どう？ can suggest too.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "A1",
+    "item": "v1104",
+    "record": "closure",
+    "fingerprintBefore": "0214ede6282ffe86",
+    "fingerprintAfter": "bae8ad6cf2aa7c3e",
+    "change": "Pattern: readings over its kanji",
+    "before": "where you're from: country から 来ました",
+    "after": "where you're from: country から {来|き}ました",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1117",
+    "record": "closure",
+    "fingerprintBefore": "9bfe4156c333d954",
+    "fingerprintAfter": "913fa6b7201c7e3e",
+    "change": "Pattern: readings over its kanji",
+    "before": "X は Y が 上手です: what someone is good at",
+    "after": "X は Y が {上手|じょうず}です: what someone is good at",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1118",
+    "record": "closure",
+    "fingerprintBefore": "84c1248f5477754e",
+    "fingerprintAfter": "f004c249eb0063c3",
+    "change": "Pattern: readings over its kanji",
+    "before": "counting people: 一人, 二人 + います",
+    "after": "counting people: {一人|ひとり}, {二人|ふたり} + います",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1134",
+    "record": "closure",
+    "fingerprintBefore": "16779f5aad05143f",
+    "fingerprintAfter": "8d5080f74f1bfdae",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜の 中で 〜が いちばん: the most out of a group",
+    "after": "〜の {中|なか}で 〜が いちばん: the most out of a group",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1138",
+    "record": "closure",
+    "fingerprintBefore": "fd05f929fed79185",
+    "fingerprintAfter": "020e1162e16739f6",
+    "change": "Pattern: readings over its kanji",
+    "before": "dictionary form + 前に: before doing",
+    "after": "dictionary form + {前|まえ}に: before doing",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1148",
+    "record": "closure",
+    "fingerprintBefore": "34ec17e6a945f1a0",
+    "fingerprintAfter": "14740ac781d45a55",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜本: counter for bottles and long things",
+    "after": "〜{本|ほん}: counter for bottles and long things",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1151",
+    "record": "closure",
+    "fingerprintBefore": "ec514d64de12522c",
+    "fingerprintAfter": "2cee850008937d02",
+    "change": "Pattern: readings over its kanji",
+    "before": "big numbers: 千, 百 + 円",
+    "after": "big numbers: {千|せん}, {百|ひゃく} + {円|えん}",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1163",
+    "record": "closure",
+    "fingerprintBefore": "98e2028c7eb933d5",
+    "fingerprintAfter": "4a6a7648c5c8d700",
+    "change": "Pattern: readings over its kanji",
+    "before": "ます-stem + に 行きます: going to do something",
+    "after": "ます-stem + に {行|い}きます: going to do something",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1166",
+    "record": "closure",
+    "fingerprintBefore": "43786097f0ddf63e",
+    "fingerprintAfter": "4d5db8944282e8b2",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜つ目: the second, third…",
+    "after": "〜つ{目|め}: the first, second, third…",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1169",
+    "record": "closure",
+    "fingerprintBefore": "8017c82299373d5e",
+    "fingerprintAfter": "8a4c04411b7d0bcc",
+    "change": "Pattern: readings over its kanji",
+    "before": "右の ドア: noun + の + noun",
+    "after": "{右|みぎ}の ドア: noun + の + noun",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1174",
+    "record": "closure",
+    "fingerprintBefore": "a6983de7b4ef88e9",
+    "fingerprintAfter": "5036d99b5f9e77b7",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜かい: floors; 三階 (さんがい) is the second floor in Britain",
+    "after": "〜かい: floors; {三階|さんがい} is the second floor in Britain",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1176",
+    "record": "closure",
+    "fingerprintBefore": "c8b42cd111cfc9ae",
+    "fingerprintAfter": "c3b082f756e5e7a3",
+    "change": "Pattern: readings over its kanji",
+    "before": "あるいて 〜分: minutes on foot",
+    "after": "あるいて 〜{分|ふん}: minutes on foot",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1182",
+    "record": "closure",
+    "fingerprintBefore": "9c6613e76a4ff1bd",
+    "fingerprintAfter": "d2de23a803cdbf18",
+    "change": "Pattern: readings over its kanji",
+    "before": "何時に: at what time",
+    "after": "{何時|なんじ}に: at what time",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1188",
+    "record": "closure",
+    "fingerprintBefore": "25cef8586c29cfd3",
+    "fingerprintAfter": "68249dd8b564afad",
+    "change": "Pattern: readings over its kanji",
+    "before": "何時: what time",
+    "after": "{何時|なんじ}: what time",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1189",
+    "record": "closure",
+    "fingerprintBefore": "6ac1f9716d73d6a9",
+    "fingerprintAfter": "82bfacfca9fa1789",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜時半: half past",
+    "after": "〜{時半|じはん}: half past",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1197",
+    "record": "closure",
+    "fingerprintBefore": "1d55709b330f2b98",
+    "fingerprintAfter": "4084065688104820",
+    "change": "Pattern: readings over its kanji",
+    "before": "dates: 八日 (ようか) has its own reading",
+    "after": "dates: {八日|ようか} has its own reading",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1199",
+    "record": "closure",
+    "fingerprintBefore": "36fbf22098627b6f",
+    "fingerprintAfter": "61f053fa56b3fc68",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜前に: … ago",
+    "after": "〜{前|まえ}に: … ago",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1203",
+    "record": "closure",
+    "fingerprintBefore": "1a7d4f4d05563da0",
+    "fingerprintAfter": "979b04138ce77375",
+    "change": "Pattern: readings over its kanji",
+    "before": "時間が あります: be free",
+    "after": "{時間|じかん}が あります: be free",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1206",
+    "record": "closure",
+    "fingerprintBefore": "79fc3861d45092d0",
+    "fingerprintAfter": "ab81161ad1da1d32",
+    "change": "Pattern: readings over its kanji",
+    "before": "午前中: all morning",
+    "after": "{午前中|ごぜんちゅう}: in the morning, any time before noon",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1208",
+    "record": "closure",
+    "fingerprintBefore": "14c93922a59b5e5a",
+    "fingerprintAfter": "417aa717e03ea496",
+    "change": "Pattern: readings over its kanji",
+    "before": "に 入ります: entering a school",
+    "after": "に {入|はい}ります: entering a school",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1211",
+    "record": "closure",
+    "fingerprintBefore": "59862b2879c49291",
+    "fingerprintAfter": "53286e8482e679af",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜に 行く: going (to do something)",
+    "after": "〜に {行|い}く: going (to do something)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1217",
+    "record": "closure",
+    "fingerprintBefore": "a4189688c993aa08",
+    "fingerprintAfter": "542ba4e0292b52b6",
+    "change": "Pattern: readings over its kanji",
+    "before": "毎年: every year",
+    "after": "{毎年|まいとし}: every year",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1245",
+    "record": "closure",
+    "fingerprintBefore": "6e845122551b2d9f",
+    "fingerprintAfter": "cc9e13d0838374fa",
+    "change": "Pattern: readings over its kanji",
+    "before": "好き？: casual \"do you like\"",
+    "after": "{好|す}き？: casual \"do you like\"",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1246",
+    "record": "closure",
+    "fingerprintBefore": "03ced2148cd99f34",
+    "fingerprintAfter": "84f5a095b23d06a0",
+    "change": "Pattern: readings over its kanji",
+    "before": "大すき: love (things, food, animals)",
+    "after": "{大|だい}すき: love (things, food, animals)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1259",
+    "record": "closure",
+    "fingerprintBefore": "e2e4b441595acf17",
+    "fingerprintAfter": "ddf1deb4795d270e",
+    "change": "Pattern: readings over its kanji",
+    "before": "何と 読みますか: asking a reading",
+    "after": "{何|なん}と {読|よ}みますか: asking a reading",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1264",
+    "record": "closure",
+    "fingerprintBefore": "47ed506a8cbd3b24",
+    "fingerprintAfter": "7f0e898eda5fa0fa",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜で 何と 言いますか: asking how to say something",
+    "after": "〜で {何|なん}と {言|い}いますか: asking how to say something",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1265",
+    "record": "closure",
+    "fingerprintBefore": "5da5a4ec0be2e2fd",
+    "fingerprintAfter": "8fcf3f0b31699e17",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜時間: how long (no に)",
+    "after": "〜{時間|じかん}: how long (no に)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1279",
+    "record": "closure",
+    "fingerprintBefore": "d31101072bfb1e25",
+    "fingerprintAfter": "e63352e104da3d7f",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜人: counting people",
+    "after": "〜{人|にん}: counting people",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1284",
+    "record": "closure",
+    "fingerprintBefore": "f9be92bc9ab81dca",
+    "fingerprintAfter": "4644e07a9022d9a4",
+    "change": "Pattern: readings over its kanji",
+    "before": "くすりを 飲む: take medicine (飲む, not 食べる)",
+    "after": "くすりを {飲|の}む: take medicine ({飲|の}む, not {食|た}べる)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1293",
+    "record": "closure",
+    "fingerprintBefore": "74514a75c28cf4d1",
+    "fingerprintAfter": "40346965fc7d3af9",
+    "change": "Pattern: readings over its kanji",
+    "before": "せが 高い: tall (people)",
+    "after": "せが {高|たか}い: tall (people)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1086",
+    "record": "closure",
+    "fingerprintBefore": "04c1896241dd3ac2",
+    "fingerprintAfter": "7d775c1218ae9922",
+    "change": "Pattern: readings over its kanji",
+    "before": "い-adjective, not: drop い, add くない · formal: 新しくありません",
+    "after": "い-adjective, not: drop い, add くない · formal: {新|あたら}しくありません",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1095",
+    "record": "closure",
+    "fingerprintBefore": "643ae9178e7c0ad6",
+    "fingerprintAfter": "c30626b33749dd5e",
+    "change": "Pattern: readings over its kanji",
+    "before": "〜たち: more than one person (人たち, わたしたち)",
+    "after": "〜たち: more than one person ({人|ひと}たち, わたしたち)",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it."
+   },
+   {
+    "finding": "A1",
+    "item": "v1145",
+    "record": "closure",
+    "fingerprintBefore": "e3091f4855da72e1",
+    "fingerprintAfter": "c404ccd6c55a85c0",
+    "change": "Pattern: readings over its kanji",
+    "before": "何か: something",
+    "after": "{何|なに}か: something",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it. Not listed in the finding; covered by its decision, every kanji in a Pattern."
+   },
+   {
+    "finding": "A1",
+    "item": "v1273",
+    "record": "closure",
+    "fingerprintBefore": "d88e7f493a9c2c26",
+    "fingerprintAfter": "f4e48907c6848ae6",
+    "change": "Pattern: readings over its kanji",
+    "before": "の 上に: on",
+    "after": "の {上|うえ}に: on",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it. Not listed in the finding; covered by its decision, every kanji in a Pattern."
+   },
+   {
+    "finding": "A1",
+    "item": "v1298",
+    "record": "closure",
+    "fingerprintBefore": "39042e4849b94cee",
+    "fingerprintAfter": "3554398f740b258c",
+    "change": "Pattern: readings over its kanji",
+    "before": "来ない (こない): casual negative of 来る",
+    "after": "{来|こ}ない: casual negative of {来|く}る",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it. Not listed in the finding; covered by its decision, every kanji in a Pattern."
+   },
+   {
+    "finding": "A1",
+    "item": "v2731",
+    "record": "closure",
+    "fingerprintBefore": "6aaaa548dc669059",
+    "fingerprintAfter": "7983b94571101dbf",
+    "change": "Pattern: readings over its kanji",
+    "before": "noun + に なる: becoming; 二十歳 is read はたち",
+    "after": "noun + に なる: becoming; {二十歳|はたち} has its own reading",
+    "rationale": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Where a Pattern gave the reading in brackets, the furigana replaces it. Not listed in the finding; covered by its decision, every kanji in a Pattern."
+   },
+   {
+    "finding": "P1",
+    "item": "v1163",
+    "record": "closure",
+    "fingerprintBefore": "98e2028c7eb933d5",
+    "fingerprintAfter": "4a6a7648c5c8d700",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "へ also に",
+    "rationale": "Both go with 行く, and the sentence cards already leave the pair out of their wrong pieces.",
+    "evidence": "NINJAL Case Particle Database, 行く.",
+    "limitations": "へ leans on the direction, に on the arrival.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P1",
+    "item": "v1179",
+    "record": "closure",
+    "fingerprintBefore": "06ed4a33d47a09f0",
+    "fingerprintAfter": "8ade0f3475b710f7",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "へ also に",
+    "rationale": "Both go with 行く, and the sentence cards already leave the pair out of their wrong pieces.",
+    "evidence": "NINJAL Case Particle Database, 行く.",
+    "limitations": "へ leans on the direction, に on the arrival.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P1",
+    "item": "v1213",
+    "record": "closure",
+    "fingerprintBefore": "7b730bc2f2720a45",
+    "fingerprintAfter": "424a92b8b9d05a22",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "へ also に",
+    "rationale": "Both go with 行く, and the sentence cards already leave the pair out of their wrong pieces.",
+    "evidence": "NINJAL Case Particle Database, 行く.",
+    "limitations": "へ leans on the direction, に on the arrival.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P1",
+    "item": "v1217",
+    "record": "closure",
+    "fingerprintBefore": "a4189688c993aa08",
+    "fingerprintAfter": "542ba4e0292b52b6",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "へ also に",
+    "rationale": "Both go with 行く, and the sentence cards already leave the pair out of their wrong pieces.",
+    "evidence": "NINJAL Case Particle Database, 行く.",
+    "limitations": "へ leans on the direction, に on the arrival.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P2",
+    "item": "v1209",
+    "record": "closure",
+    "fingerprintBefore": "64a79d56182039e6",
+    "fingerprintAfter": "d1c7b459909c189b",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "へ also に",
+    "rationale": "As P1, with 帰る.",
+    "evidence": "NINJAL Case Particle Database, 帰る.",
+    "limitations": "It lists only に; へ is in NINJAL's other examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P3",
+    "item": "v1241",
+    "record": "closure",
+    "fingerprintBefore": "d004177322bf299e",
+    "fingerprintAfter": "395279fa765514ee",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "を also が",
+    "rationale": "何がしたいですか is at least as usual as 何を.",
+    "evidence": "NINJAL 〜たい usage note; 32 Tatoeba sentences by 7 self-declared natives have 何が with 〜たい.",
+    "limitations": "The count is leads, not a survey.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P5",
+    "item": "v1170",
+    "record": "closure",
+    "fingerprintBefore": "4c9fe77f7c61af41",
+    "fingerprintAfter": "0c39e19578ede088",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "から also に",
+    "rationale": "駅に近い and 駅から近い are both used.",
+    "evidence": "NINJAL examples: 9 with から近い, 9 with に近い after a place or thing.",
+    "limitations": "から measures from the station, に says what it is near.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P6",
+    "item": "v1166",
+    "record": "closure",
+    "fingerprintBefore": "43786097f0ddf63e",
+    "fingerprintAfter": "4d5db8944282e8b2",
+    "change": "Particles: another one accepted",
+    "before": "only the particles as written",
+    "after": "を also で",
+    "rationale": "角で右に曲がる names where I turn, 角を the corner I go round. Both give the same directions.",
+    "evidence": "NINJAL Case Particle Database, 曲がる, one example with で.",
+    "limitations": "One example, and my own reading.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "E1",
+    "item": "v1206",
+    "record": "closure",
+    "fingerprintBefore": "79fc3861d45092d0",
+    "fingerprintAfter": "ab81161ad1da1d32",
+    "change": "Pattern reworded",
+    "before": "午前中: all morning",
+    "after": "{午前中|ごぜんちゅう}: in the morning, any time before noon",
+    "rationale": "\"All morning\" is right for this sentence and wrong as the word's meaning: something can also arrive 午前中に.",
+    "evidence": "JMdict: in the morning, during the morning; one of NINJAL's 4 examples is a delivery due within the morning.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "E2",
+    "item": "v1204",
+    "record": "closure",
+    "fingerprintBefore": "9261f36851268259",
+    "fingerprintAfter": "a704dc9264b901e8",
+    "change": "English reworded",
+    "before": "Shall we meet on Saturday or Sunday?",
+    "after": "Would you like to meet on Saturday or Sunday?, also accepts Shall we meet on Saturday or Sunday?",
+    "rationale": "It matches v1230 and keeps \"shall we\" for ましょうか.",
+    "evidence": "NINJAL: ませんか asks what the listener wants, ましょうか suggests doing it together.",
+    "limitations": "\"Shall we\" is a fair translation too.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "T2",
+    "item": "v1166",
+    "record": "closure",
+    "fingerprintBefore": "43786097f0ddf63e",
+    "fingerprintAfter": "4d5db8944282e8b2",
+    "change": "Pattern reworded",
+    "before": "〜つ目: the second, third…",
+    "after": "〜つ{目|め}: the first, second, third…",
+    "rationale": "The count starts at 一つ目.",
+    "evidence": "Assisted assessment.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "V1",
+    "item": "v2629",
+    "record": "stage2",
+    "fingerprintBefore": "255d88c7f3ba2884",
+    "fingerprintAfter": "27e5769dc9d87ce5",
+    "change": "Note added",
+    "before": "no note",
+    "after": "Usually takes の before a noun: {別|べつ}の{人|ひと}",
+    "rationale": "The correction is about the form before a noun only. \"Usually\", because な exists: the note must not say it is wrong. 特別, いろいろ and 十分 need nothing.",
+    "evidence": "JMdict marks both as な-adjectives that also take の; NINJAL examples before a noun: 別の 39, 別な 0; 普通の 13, 普通な 0.",
+    "limitations": "One set of examples, edited for learners. Casual speech does use な, 別な more than 普通な.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Put in infoNote, which shows furigana, not adjNote."
+   },
+   {
+    "finding": "V1",
+    "item": "v2381",
+    "record": "stage2",
+    "fingerprintBefore": "c19f4f9c4fbc1793",
+    "fingerprintAfter": "6faba9a82683442c",
+    "change": "Note added",
+    "before": "no note",
+    "after": "Usually takes の before a noun: {普通|ふつう}の{人|ひと}",
+    "rationale": "The correction is about the form before a noun only. \"Usually\", because な exists: the note must not say it is wrong. 特別, いろいろ and 十分 need nothing.",
+    "evidence": "JMdict marks both as な-adjectives that also take の; NINJAL examples before a noun: 別の 39, 別な 0; 普通の 13, 普通な 0.",
+    "limitations": "One set of examples, edited for learners. Casual speech does use な, 別な more than 普通な.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Put in infoNote, which shows furigana, not adjNote."
+   },
+   {
+    "finding": "V2",
+    "item": "v2355",
+    "record": "stage2",
+    "fingerprintBefore": "f9428e285e59db5e",
+    "fingerprintAfter": "1dbae21adba3dc79",
+    "change": "Note added",
+    "before": "no note",
+    "after": "\"I look like my father\" is {父|ちち}に{似|に}ています",
+    "rationale": "The same trap 知る already explains.",
+    "evidence": "NINJAL examples: 似て 15, 似た 4, and no 似る, 似ます or 似ない.",
+    "limitations": "One set of examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Put in infoNote, which shows furigana."
+   },
+   {
+    "finding": "V3",
+    "item": "v0143",
+    "record": "stage2",
+    "fingerprintBefore": "90c192199ef024c3",
+    "fingerprintAfter": "9333e1fc2294789b",
+    "change": "Note added",
+    "before": "no note",
+    "after": "\"I live in Tokyo\" is {東京|とうきょう}に{住|す}んでいます",
+    "rationale": "As V2. I leave 持つ, 着る, 結婚する and the rest alone: the dictionary form is useful there and more notes would be grammar lessons.",
+    "evidence": "NINJAL examples: 住んで 56; 住む / 住みます 12, mostly 住む before a noun or as a plan, none of those read being \"I live in…\" as a polite statement.",
+    "limitations": "The 12 include other verbs such as 移り住む.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Put in infoNote, which shows furigana."
+   },
+   {
+    "finding": "V4",
+    "item": "v2591",
+    "record": "stage2",
+    "fingerprintBefore": "163253ff7fc0a00d",
+    "fingerprintAfter": "0c0f8d76917b6d82",
+    "change": "Meaning's note reworded",
+    "before": "to sleep (fall asleep)",
+    "after": "to sleep (the sleep itself, not going to bed)",
+    "rationale": "寝る is also going to bed or lying down; 眠る is not. This replaces my first wording, \"be asleep\", which is 眠っている.",
+    "evidence": "NINJAL defines 眠る as resting with the eyes closed, unconscious, and gives 寝る senses for lying down and for getting into bed; JMdict: to sleep.",
+    "limitations": "With すぐ or なかなか, 眠る can mean getting to sleep, so the old note is narrow rather than false.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "V5",
+    "item": "v0695",
+    "record": "stage2",
+    "fingerprintBefore": "21d674f50157bdb9",
+    "fingerprintAfter": "291cd27b440a4b03",
+    "change": "Meaning, note and accepted answer",
+    "before": "thick, fat; no note",
+    "after": "thick (in width, as a pen or a leg), also accepts fat; Thickness or width, of objects and parts of the body. For someone's weight or build, {太|ふと}っている is more natural",
+    "rationale": "What is shown teaches, so it should be the safe meaning. What is accepted only avoids marking a dictionary meaning wrong: \"fat\" is right for a fat pen or cigar. A fat person is 太っている.",
+    "evidence": "JMdict lists \"fat; thick\" as the first sense; NINJAL and Tatoeba examples searched have no 太い before a person.",
+    "limitations": "An editorial choice, not an error in raume. 太い also describes legs and arms, so \"round things\" is a guide. If accepting a hidden \"fat\" seems to reward the confusion, dropping it is defensible too.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Approved with another note than the one proposed: not \"round things\" but thickness or width, objects and body parts, and 太っている for a person's build. A short visible note stays because 厚い is \"thick\" too."
+   },
+   {
+    "finding": "G1",
+    "item": "v1487",
+    "record": "stage2",
+    "fingerprintBefore": "0ceb7af203903cf7",
+    "fingerprintAfter": "293db9c6f402c964",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "が: what you're good at",
+    "rationale": "English leads to を here.",
+    "evidence": "NINJAL examples: が得意 26, が苦手 40, がうまい 7, が必要 73.",
+    "limitations": "Counts of one set of examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G1",
+    "item": "v1488",
+    "record": "stage2",
+    "fingerprintBefore": "d2f8546b709b7e56",
+    "fingerprintAfter": "be87d44e4787f2eb",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "が: what you're bad at",
+    "rationale": "English leads to を here.",
+    "evidence": "NINJAL examples: が得意 26, が苦手 40, がうまい 7, が必要 73.",
+    "limitations": "Counts of one set of examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G1",
+    "item": "v2393",
+    "record": "stage2",
+    "fingerprintBefore": "15407afc1cf13255",
+    "fingerprintAfter": "91beb58c9b899d5f",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "が: what you're good at",
+    "rationale": "English leads to を here.",
+    "evidence": "NINJAL examples: が得意 26, が苦手 40, がうまい 7, が必要 73.",
+    "limitations": "Counts of one set of examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G1",
+    "item": "v2377",
+    "record": "stage2",
+    "fingerprintBefore": "b3cf2e12dff9e19f",
+    "fingerprintAfter": "97bf8b3d3eb4d3f1",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "が: what is needed",
+    "rationale": "English leads to を here.",
+    "evidence": "NINJAL examples: が得意 26, が苦手 40, がうまい 7, が必要 73.",
+    "limitations": "Counts of one set of examples.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G2",
+    "item": "v1423",
+    "record": "stage2",
+    "fingerprintBefore": "022a9e415900685a",
+    "fingerprintAfter": "13370b40c895cd80",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "と: what it's different from",
+    "rationale": "\"From\" leads to から.",
+    "evidence": "NINJAL examples: 8 each after a person, a thing or いつも. Its entry for 違う lists only が, so the pattern rests on examples.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G2",
+    "item": "v2277",
+    "record": "stage2",
+    "fingerprintBefore": "d3cf4cff56db5316",
+    "fingerprintAfter": "1d26e25197026f81",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "と: what it's the same as",
+    "rationale": "\"From\" leads to から.",
+    "evidence": "NINJAL examples: 8 each after a person, a thing or いつも. Its entry for 違う lists only が, so the pattern rests on examples.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G3",
+    "item": "v0518",
+    "record": "stage2",
+    "fingerprintBefore": "cd96093db2d21b2c",
+    "fingerprintAfter": "6bb5278e5c7c677f",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "に / から: what it's near",
+    "rationale": "Matches P5.",
+    "evidence": "NINJAL examples: に近い 9, から近い 9, から遠い 14.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G3",
+    "item": "v0519",
+    "record": "stage2",
+    "fingerprintBefore": "a0280985bb1a1566",
+    "fingerprintAfter": "3aa0b74a4a7d3995",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "から: what it's far from",
+    "rationale": "Matches P5.",
+    "evidence": "NINJAL examples: に近い 9, から近い 9, から遠い 14.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G4",
+    "item": "v1745",
+    "record": "stage2",
+    "fingerprintBefore": "4781636e43fc9153",
+    "fingerprintAfter": "440968a4f8bd489b",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "で: the place where you run; を: the route or area you run through",
+    "rationale": "One rule for verbs of moving.",
+    "evidence": "NINJAL Case Particle Database lists を for both and で for 泳ぐ.",
+    "limitations": "Its を examples for 泳ぐ are figurative.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Approved with で and を apart on both verbs: で the place of the activity, を the route or area moved through."
+   },
+   {
+    "finding": "G4",
+    "item": "v0155",
+    "record": "stage2",
+    "fingerprintBefore": "0cdebad5f85cb259",
+    "fingerprintAfter": "a98883e8a5ee401e",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "で: the place where you swim; を: the route or area you swim through",
+    "rationale": "One rule for verbs of moving.",
+    "evidence": "NINJAL Case Particle Database lists を for both and で for 泳ぐ.",
+    "limitations": "Its を examples for 泳ぐ are figurative.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Approved with で and を apart on both verbs: で the place of the activity, を the route or area moved through."
+   },
+   {
+    "finding": "G5",
+    "item": "v0153",
+    "record": "stage2",
+    "fingerprintBefore": "efca57a739b4ff21",
+    "fingerprintAfter": "65c1ad142ebdaa9e",
+    "change": "Particles shown",
+    "before": "と: who you talk with; を: what you speak",
+    "after": "と: who you talk with; に: who you speak to; を: what you speak",
+    "rationale": "Both are everyday.",
+    "evidence": "NINJAL Case Particle Database, 話す, sense 1 has both.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "Approved with と and に on their own lines."
+   },
+   {
+    "finding": "G6",
+    "item": "v0665",
+    "record": "stage2",
+    "fingerprintBefore": "32a442bac3b05549",
+    "fingerprintAfter": "edd660e7be620e44",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "に: who you're kind to",
+    "rationale": "Consistency with 親切.",
+    "evidence": "NINJAL examples: に優しい 5, に厳しい 3.",
+    "limitations": "Few examples.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G6",
+    "item": "v2387",
+    "record": "stage2",
+    "fingerprintBefore": "0f56b381a4988b0a",
+    "fingerprintAfter": "8fb60e0706fbe6dc",
+    "change": "Particles shown",
+    "before": "none",
+    "after": "に: who you're strict with",
+    "rationale": "Consistency with 親切.",
+    "evidence": "NINJAL examples: に優しい 5, に厳しい 3.",
+    "limitations": "Few examples.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "G7",
+    "item": "v0752",
+    "record": "stage2",
+    "fingerprintBefore": "b2b62d8f04ee9c72",
+    "fingerprintAfter": "41e1a62444cd6f21",
+    "change": "Particles shown",
+    "before": "を: what you learn; に: who you learn from",
+    "after": "を: what you learn; に / から: who you learn from",
+    "rationale": "教わる, the nearest verb in meaning, takes both, and so do the others of this kind: something comes to me from a person.",
+    "evidence": "NINJAL Case Particle Database, 教わる: one pattern with に and one with から for the person who teaches. Tatoeba 2280703 (a lead) has から with 習う itself.",
+    "limitations": "By comparison: NINJAL has no entry for 習う, and none of its examples has から with it. に stays first.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19",
+    "applied": "に stays first. The support for から is partly by comparison with 教わる."
+   },
+   {
+    "finding": "G8",
+    "item": "v2228",
+    "record": "stage2",
+    "fingerprintBefore": "4281d72bb5eafd7e",
+    "fingerprintAfter": "679ba305b8679363",
+    "change": "Particles shown",
+    "before": "に: what you climb",
+    "after": "に / を: what you climb",
+    "rationale": "に leans on reaching the top, を on the way up.",
+    "evidence": "NINJAL Case Particle Database, 上る・登る, sense 2 lists both; one example climbs stairs with を.",
+    "limitations": "山に登る 9, 山を登る 0: に stays first.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "M1",
+    "item": "v1758",
+    "record": "stage2",
+    "fingerprintBefore": "1b45acfa31ab20d4",
+    "fingerprintAfter": "0f52cef03c768497",
+    "change": "Accepted answer added",
+    "before": "to be visible, to look like",
+    "after": "to be visible, to look like, also accepts can see",
+    "rationale": "The pair should work alike.",
+    "evidence": "JMdict: to be seen, to be visible.",
+    "limitations": "見られる is also \"can see\", in another sense.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "M2",
+    "item": "v0145",
+    "record": "stage2",
+    "fingerprintBefore": "2ade47c9d8b71dd7",
+    "fingerprintAfter": "5051192d72f5c6e7",
+    "change": "Accepted answer added",
+    "before": "to meet",
+    "after": "to meet, also accepts to see",
+    "rationale": "Everyday English for 会う.",
+    "evidence": "JMdict lists it.",
+    "limitations": "It is also 見る, so it is accepted, not shown.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "M3",
+    "item": "v2616",
+    "record": "stage2",
+    "fingerprintBefore": "701b21042d0df22a",
+    "fingerprintAfter": "762ecf1e3b874fcf",
+    "change": "Accepted answer added",
+    "before": "to visit, to ask (humble)",
+    "after": "to visit, to ask (humble), also accepts to hear",
+    "rationale": "Agrees with the note.",
+    "evidence": "JMdict lists it.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "M4",
+    "item": "v0379",
+    "record": "stage2",
+    "fingerprintBefore": "48366d63d025d262",
+    "fingerprintAfter": "5dc0a183247a6245",
+    "change": "Note added to the meaning",
+    "before": "to open",
+    "after": "to open (open something)",
+    "rationale": "As 始める, 変える and 止める already do.",
+    "evidence": "raume's own rows; JMdict has both as transitive.",
+    "limitations": "A wrong pick already gets a hint, so this is clarity only.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "M4",
+    "item": "v0380",
+    "record": "stage2",
+    "fingerprintBefore": "3556e61879a1bc65",
+    "fingerprintAfter": "0f92edad8a738656",
+    "change": "Note added to the meaning",
+    "before": "to close, also accepts to shut",
+    "after": "to close (close something), also accepts to shut",
+    "rationale": "As 始める, 変える and 止める already do.",
+    "evidence": "raume's own rows; JMdict has both as transitive.",
+    "limitations": "A wrong pick already gets a hint, so this is clarity only.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
+ },
+ "closure": {
+  "note": "One decision for each judgement of stage 1 that was still open. They are editorial decisions on the evidence there is, not native-speaker or expert verification. The findings above stay as first written, so they still read open. Nothing here has changed raume.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "entries": [
+   {
+    "finding": "B2",
+    "items": [
+     {
+      "id": "v1192",
+      "fingerprint": "56c0e4b2860c35eb"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Also accept 友達と土曜日に山に登ります. Keep the order already accepted.",
+    "reason": "Each phrase carries its own particle, so moving 友達と first changes the emphasis and nothing else.",
+    "evidence": "Assisted assessment. None of the Japanese examples searched has either order with a weekday.",
+    "limitations": "No source states it.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "B3",
+    "items": [
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Also accept 海へ毎年八月に行きます.",
+    "reason": "Grammatical, with the weight on when. raume already accepts the same move in v1208 and v1209, so marking it wrong here is inconsistent.",
+    "evidence": "Assisted assessment; raume's own accepted orders in v1208 and v1209.",
+    "limitations": "No example found, and it is the less usual order.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P4",
+    "items": [
+     {
+      "id": "v1186",
+      "fingerprint": "26549145ddba20df"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept が beside を (切符が二枚買いたいです).",
+    "reason": "NINJAL allows が for the thing wanted, and a number after the noun does not stop it.",
+    "evidence": "NINJAL Grammar Pattern Database, 〜たい usage note; Tatoeba 224946 (a lead) has が + number + 〜たい.",
+    "limitations": "One example with a number. を stays the more neutral choice and the one shown.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P4",
+    "items": [
+     {
+      "id": "v1242",
+      "fingerprint": "c5cd4396ac5c19ed"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept が beside を in おいしいもの＿たくさん食べたい too.",
+    "reason": "The same rule, in the same row where お寺が is already accepted. たくさん is an adverb and does not stop が.",
+    "evidence": "NINJAL Grammar Pattern Database, 〜たい usage note.",
+    "limitations": "No example found with たくさん.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P7",
+    "items": [
+     {
+      "id": "v1140",
+      "fingerprint": "7c665e2999c3c99a"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside で (晩ご飯の後に).",
+    "reason": "Noun + の後に is ordinary Japanese for what follows something.",
+    "evidence": "NINJAL examples: 12 with あとに and 19 with あとで, both after nouns too; Tatoeba 9958148 (a lead) is nearly this sentence.",
+    "limitations": "I found no source comparing the two. で stays the one taught.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P7",
+    "items": [
+     {
+      "id": "v1208",
+      "fingerprint": "14c93922a59b5e5a"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside から (四月に大学に入ります).",
+    "reason": "に gives the date of entering, から the start of being there. The English fits both.",
+    "evidence": "Assisted assessment; に for a date is the rule raume teaches elsewhere.",
+    "limitations": "No example with entering a school found.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P7",
+    "items": [
+     {
+      "id": "v1238",
+      "fingerprint": "9bfd563c238b6256"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside は (休みの日に).",
+    "reason": "は sets days off apart from other days, に only says when. Both are used for what someone does at home.",
+    "evidence": "NINJAL examples: 5 with 休みの日は, 1 with 休みの日に about being at home.",
+    "limitations": "は is the more usual one here, and stays the one shown.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P7",
+    "items": [
+     {
+      "id": "v1259",
+      "fingerprint": "e2e4b441595acf17"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept を beside は (この漢字を何と読みますか).",
+    "reason": "読む takes を for what is read, and v1264 already accepts the same swap with 言う.",
+    "evidence": "raume's own 読む row and v1264; assisted assessment.",
+    "limitations": "No example of this exact question with を found in what I searched.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "S1",
+    "items": [
+     {
+      "id": "v1236",
+      "fingerprint": "b6c2083429d49ebe"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "depends on context",
+    "decision": "Keep.",
+    "reason": "The habit reading is real and the row says casual. 弾ける？ would ask a different question, and a note would be clutter.",
+    "evidence": "Tatoeba 13428417, 200854, 1160383 (leads) ask about the habit this way.",
+    "limitations": "With a guitar in hand it can be an offer.",
+    "confidence": "medium",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "S2",
+    "items": [
+     {
+      "id": "v1162",
+      "fingerprint": "044feb0c2717bb92"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "editorial preference",
+    "decision": "Keep.",
+    "reason": "だけ is right and is what the row shows. たった would add surprise and take だけ away.",
+    "evidence": "NINJAL examples have だけだった after a limit, and たった for a low price.",
+    "limitations": "No example of a price + だけだった found.",
+    "confidence": "medium",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "S3",
+    "items": [
+     {
+      "id": "v1270",
+      "fingerprint": "e3fcad90da314697"
+     }
+    ],
+    "verdict": "change",
+    "kind": "editorial improvement",
+    "decision": "いつもは六時に終わりますが、今日は八時まで働きます。 / I usually finish at six, but today I'm working until eight.",
+    "reason": "The only open Japanese sentence worth changing: without いつもは the first half can sound like today, and the second half then contradicts it.",
+    "evidence": "NINJAL: the 〜が note says は often marks both sides of a contrast; 2 of its 6 examples with いつもは set it against 今日は, as here.",
+    "limitations": "The present sentence is not wrong. The change also needs romaji, pieces, a blank, the main verb's place and a new recording.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "S4",
+    "items": [
+     {
+      "id": "v1152",
+      "fingerprint": "f77758b175970e49"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "register",
+    "decision": "Keep, with the note exactly \"casual\".",
+    "reason": "Right between friends, which is what casual says. Changing the note would make the games count it as polite.",
+    "evidence": "Tatoeba 194118 (a lead) is the polite version; the games match the note word for word.",
+    "limitations": "Said to shop staff it can sound blunt.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "S5",
+    "items": [
+     {
+      "id": "v1124",
+      "fingerprint": "29c979b7dc434487"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "valid as it is",
+    "decision": "Keep.",
+    "reason": "兄弟がいますか is ordinary and polite enough. ご兄弟 is only a politer choice.",
+    "evidence": "Tatoeba 107996, 138729 (leads).",
+    "limitations": "No source on how usual each is.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "S5",
+    "items": [
+     {
+      "id": "v1294",
+      "fingerprint": "038df6dcbcd4a0b8"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "valid as it is",
+    "decision": "Keep.",
+    "reason": "よく寝た？ asks if I slept well, よく眠れた？ if I managed to. Both fit a morning greeting.",
+    "evidence": "Tatoeba 11957716, 10142558 (leads).",
+    "limitations": "No source on which is more usual.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "E4",
+    "items": [
+     {
+      "id": "v1295",
+      "fingerprint": "fd56fd75cb82601d"
+     }
+    ],
+    "verdict": "change",
+    "kind": "editorial preference",
+    "decision": "Thanks. That was a big help! (the old wording still counts)",
+    "reason": "\"You saved me\" is stronger than 助かった, which thanks someone for any help.",
+    "evidence": "JMdict 助かる includes being saved trouble; Tatoeba 11120388 (a lead).",
+    "limitations": "English only; the old wording is loose, not wrong.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "E4",
+    "items": [
+     {
+      "id": "v1154",
+      "fingerprint": "7741dead778fcfc4"
+     }
+    ],
+    "verdict": "change",
+    "kind": "editorial preference",
+    "decision": "What do you think of these shoes? (the old wording still counts)",
+    "reason": "\"How about\" can read as a suggestion. The Pattern itself says it asks for an opinion.",
+    "evidence": "raume's own Pattern line.",
+    "limitations": "English only; どう？ can suggest too.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "E4",
+    "items": [
+     {
+      "id": "v1095",
+      "fingerprint": "643ae9178e7c0ad6"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "valid as it is",
+    "decision": "Keep.",
+    "reason": "面白い covers funny and interesting, and the word's own row gives both.",
+    "evidence": "JMdict.",
+    "limitations": "The sentence alone does not say which.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "E4",
+    "items": [
+     {
+      "id": "v1287",
+      "fingerprint": "b32134560ce36a5b"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "valid as it is",
+    "decision": "Keep.",
+    "reason": "\"Good\" about a place to eat means the food.",
+    "evidence": "JMdict おいしい.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "A1",
+    "items": [
+     {
+      "id": "v1104",
+      "fingerprint": "0214ede6282ffe86"
+     },
+     {
+      "id": "v1117",
+      "fingerprint": "9bfe4156c333d954"
+     },
+     {
+      "id": "v1118",
+      "fingerprint": "84c1248f5477754e"
+     },
+     {
+      "id": "v1134",
+      "fingerprint": "16779f5aad05143f"
+     },
+     {
+      "id": "v1138",
+      "fingerprint": "fd05f929fed79185"
+     },
+     {
+      "id": "v1148",
+      "fingerprint": "34ec17e6a945f1a0"
+     },
+     {
+      "id": "v1151",
+      "fingerprint": "ec514d64de12522c"
+     },
+     {
+      "id": "v1163",
+      "fingerprint": "98e2028c7eb933d5"
+     },
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     },
+     {
+      "id": "v1169",
+      "fingerprint": "8017c82299373d5e"
+     },
+     {
+      "id": "v1174",
+      "fingerprint": "a6983de7b4ef88e9"
+     },
+     {
+      "id": "v1176",
+      "fingerprint": "c8b42cd111cfc9ae"
+     },
+     {
+      "id": "v1182",
+      "fingerprint": "9c6613e76a4ff1bd"
+     },
+     {
+      "id": "v1188",
+      "fingerprint": "25cef8586c29cfd3"
+     },
+     {
+      "id": "v1189",
+      "fingerprint": "6ac1f9716d73d6a9"
+     },
+     {
+      "id": "v1197",
+      "fingerprint": "1d55709b330f2b98"
+     },
+     {
+      "id": "v1199",
+      "fingerprint": "36fbf22098627b6f"
+     },
+     {
+      "id": "v1203",
+      "fingerprint": "1a7d4f4d05563da0"
+     },
+     {
+      "id": "v1206",
+      "fingerprint": "79fc3861d45092d0"
+     },
+     {
+      "id": "v1208",
+      "fingerprint": "14c93922a59b5e5a"
+     },
+     {
+      "id": "v1211",
+      "fingerprint": "59862b2879c49291"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     },
+     {
+      "id": "v1245",
+      "fingerprint": "6e845122551b2d9f"
+     },
+     {
+      "id": "v1246",
+      "fingerprint": "03ced2148cd99f34"
+     },
+     {
+      "id": "v1259",
+      "fingerprint": "e2e4b441595acf17"
+     },
+     {
+      "id": "v1264",
+      "fingerprint": "47ed506a8cbd3b24"
+     },
+     {
+      "id": "v1265",
+      "fingerprint": "5da5a4ec0be2e2fd"
+     },
+     {
+      "id": "v1279",
+      "fingerprint": "d31101072bfb1e25"
+     },
+     {
+      "id": "v1284",
+      "fingerprint": "f9be92bc9ab81dca"
+     },
+     {
+      "id": "v1293",
+      "fingerprint": "74514a75c28cf4d1"
+     },
+     {
+      "id": "v1086",
+      "fingerprint": "04c1896241dd3ac2"
+     },
+     {
+      "id": "v1095",
+      "fingerprint": "643ae9178e7c0ad6"
+     }
+    ],
+    "verdict": "change",
+    "kind": "display",
+    "decision": "Put the reading over every kanji in a Pattern, with the {漢字|かんじ} marks the other notes use.",
+    "reason": "Furigana always is raume's own rule, and the marks and their drawing exist already.",
+    "evidence": "raume's own code.",
+    "limitations": "A display matter. The Japanese is right.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P1",
+    "items": [
+     {
+      "id": "v1163",
+      "fingerprint": "98e2028c7eb933d5"
+     },
+     {
+      "id": "v1179",
+      "fingerprint": "06ed4a33d47a09f0"
+     },
+     {
+      "id": "v1213",
+      "fingerprint": "7b730bc2f2720a45"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside へ.",
+    "reason": "Both go with 行く, and the sentence cards already leave the pair out of their wrong pieces.",
+    "evidence": "NINJAL Case Particle Database, 行く.",
+    "limitations": "へ leans on the direction, に on the arrival.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P2",
+    "items": [
+     {
+      "id": "v1209",
+      "fingerprint": "64a79d56182039e6"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside へ.",
+    "reason": "As P1, with 帰る.",
+    "evidence": "NINJAL Case Particle Database, 帰る.",
+    "limitations": "It lists only に; へ is in NINJAL's other examples.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P3",
+    "items": [
+     {
+      "id": "v1241",
+      "fingerprint": "d004177322bf299e"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept が beside を.",
+    "reason": "何がしたいですか is at least as usual as 何を.",
+    "evidence": "NINJAL 〜たい usage note; 32 Tatoeba sentences by 7 self-declared natives have 何が with 〜たい.",
+    "limitations": "The count is leads, not a survey.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P5",
+    "items": [
+     {
+      "id": "v1170",
+      "fingerprint": "4c9fe77f7c61af41"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept に beside から.",
+    "reason": "駅に近い and 駅から近い are both used.",
+    "evidence": "NINJAL examples: 9 with から近い, 9 with に近い after a place or thing.",
+    "limitations": "から measures from the station, に says what it is near.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "P6",
+    "items": [
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     }
+    ],
+    "verdict": "accept",
+    "kind": "valid alternative",
+    "decision": "Accept で beside を.",
+    "reason": "角で右に曲がる names where I turn, 角を the corner I go round. Both give the same directions.",
+    "evidence": "NINJAL Case Particle Database, 曲がる, one example with で.",
+    "limitations": "One example, and my own reading.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "E1",
+    "items": [
+     {
+      "id": "v1206",
+      "fingerprint": "79fc3861d45092d0"
+     }
+    ],
+    "verdict": "change",
+    "kind": "misleading explanation",
+    "decision": "Pattern: 午前中: in the morning, any time before noon.",
+    "reason": "\"All morning\" is right for this sentence and wrong as the word's meaning: something can also arrive 午前中に.",
+    "evidence": "JMdict: in the morning, during the morning; one of NINJAL's 4 examples is a delivery due within the morning.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "E2",
+    "items": [
+     {
+      "id": "v1204",
+      "fingerprint": "9261f36851268259"
+     }
+    ],
+    "verdict": "change",
+    "kind": "editorial preference",
+    "decision": "Would you like to meet on Saturday or Sunday? (the old wording still counts)",
+    "reason": "It matches v1230 and keeps \"shall we\" for ましょうか.",
+    "evidence": "NINJAL: ませんか asks what the listener wants, ましょうか suggests doing it together.",
+    "limitations": "\"Shall we\" is a fair translation too.",
+    "confidence": "medium",
+    "status": "closed, change awaiting approval"
+   },
+   {
+    "finding": "E3",
+    "items": [
+     {
+      "id": "v1174",
+      "fingerprint": "a6983de7b4ef88e9"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "valid as it is",
+    "decision": "Keep \"third floor\", and do not accept \"second floor\".",
+    "reason": "三階 is the third floor counting the ground floor as the first, and the Pattern already gives the British name. Accepting \"second floor\" would also mark it right when I had misread 三階 as 二階. This replaces both earlier proposals (show \"second floor\"; accept it too).",
+    "evidence": "raume's own Pattern line.",
+    "limitations": "An exception to British wording, on purpose.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "T1",
+    "items": [
+     {
+      "id": "v1209",
+      "fingerprint": "64a79d56182039e6"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     },
+     {
+      "id": "v1221",
+      "fingerprint": "64e55d4e474d7233"
+     },
+     {
+      "id": "v1226",
+      "fingerprint": "58368a0bd038cd80"
+     },
+     {
+      "id": "v1235",
+      "fingerprint": "e25f3a174e821474"
+     },
+     {
+      "id": "v1246",
+      "fingerprint": "03ced2148cd99f34"
+     },
+     {
+      "id": "v1250",
+      "fingerprint": "3b4fcb206ecbe62d"
+     },
+     {
+      "id": "v1252",
+      "fingerprint": "e425c2ae468b7a7e"
+     },
+     {
+      "id": "v1260",
+      "fingerprint": "7d9365ecd9cc095a"
+     },
+     {
+      "id": "v1274",
+      "fingerprint": "d5792986710d69ed"
+     },
+     {
+      "id": "v1291",
+      "fingerprint": "6d8b20aed9c537fa"
+     },
+     {
+      "id": "v1194",
+      "fingerprint": "15be9e8663713d40"
+     },
+     {
+      "id": "v1294",
+      "fingerprint": "038df6dcbcd4a0b8"
+     },
+     {
+      "id": "v1236",
+      "fingerprint": "b6c2083429d49ebe"
+     },
+     {
+      "id": "v1185",
+      "fingerprint": "b666f70ac0d1f8a6"
+     },
+     {
+      "id": "v1188",
+      "fingerprint": "25cef8586c29cfd3"
+     },
+     {
+      "id": "v1238",
+      "fingerprint": "9bfd563c238b6256"
+     },
+     {
+      "id": "v1295",
+      "fingerprint": "fd56fd75cb82601d"
+     },
+     {
+      "id": "v1302",
+      "fingerprint": "63cd8350df6264a6"
+     }
+    ],
+    "verdict": "keep",
+    "kind": "editorial preference",
+    "decision": "Keep all 19.",
+    "reason": "Nothing in them is wrong, and a set phrase's meaning is useful. Naming forms would add grammar. (v1217 and v1209 change only for their particles; v1295 only its English.)",
+    "evidence": "None needed.",
+    "limitations": "A matter of taste.",
+    "confidence": "high",
+    "status": "closed, nothing to change"
+   },
+   {
+    "finding": "T2",
+    "items": [
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     }
+    ],
+    "verdict": "change",
+    "kind": "incomplete explanation",
+    "decision": "Pattern: 〜つ目: the first, second, third…",
+    "reason": "The count starts at 一つ目.",
+    "evidence": "Assisted assessment.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "status": "closed, change awaiting approval"
+   }
+  ]
+ },
+ "stage2": {
+  "note": "Verbs and adjectives: forms, meanings, notes, particles, transitivity. Report only, nothing changed. A check that passes says only that this check found nothing.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "read": {
+   "verbs": 326,
+   "adjectives": 147
+  },
+  "checks": [
+   {
+    "what": "Forms",
+    "result": "All 326 verbs: ます, ません, ました, ませんでした, ない, た, なかった and て agree with forms built separately from the dictionary form and the verb's group, in the panel and on the cards. All 147 adjectives read; the い-adjectives' five forms agree too, いい and its compounds included.",
+    "limits": "The group itself comes from raume, so it was checked apart, below."
+   },
+   {
+    "what": "Word class",
+    "source": "JMdict, through jisho.org",
+    "result": "No wrong class. Three rows ending in いい were flagged only because JMdict files them on their own.",
+    "limits": "469 of 473 rows matched an entry; びっくりする, けがをする, けんかする and 注意する were read by hand. One match, おる, was to another word and was read by hand too."
+   },
+   {
+    "what": "Transitivity",
+    "source": "JMdict",
+    "result": "No error. 16 intransitive verbs show を, all for the way along, a place left or time off (歩く, 降りる, 休む, 卒業する). Three transitive ones show none and are right: 思う and おっしゃる with と, 乗り換える with に.",
+    "limits": "A label says nothing about which particles are natural."
+   },
+   {
+    "what": "Particles",
+    "source": "NINJAL Case Particle Database 2026.04.30",
+    "result": "232 of 326 verbs are covered. Ten show a particle it does not list as a pattern (帰る へ, いる に, 働く で, 止まる で, くれる を, 飾る に, 尋ねる に, ぬれる に, 向かう へ, 参る へ). All ten are ordinary Japanese: gaps in the list, not errors.",
+    "limits": "94 verbs are not covered and no adjective is. Those were read by hand, with examples where there were any."
+   },
+   {
+    "what": "Against the sentences",
+    "result": "No sentence's main verb contradicts its word row. The extra particles belong to other phrases (a start, a companion, a quotation).",
+    "limits": "Only sentences with a main verb marked."
+   }
+  ],
+  "findings": [
+   {
+    "id": "V1",
+    "stage": 2,
+    "kind": "misleading label",
+    "title": "別 and 普通 look like ordinary な-adjectives",
+    "items": [
+     {
+      "id": "v2629",
+      "word": "別",
+      "fingerprint": "255d88c7f3ba2884"
+     },
+     {
+      "id": "v2381",
+      "word": "普通",
+      "fingerprint": "c19f4f9c4fbc1793"
+     }
+    ],
+    "now": "The panel says only な-adjective, so I would say 別な人 or 普通な人.",
+    "proposed": "Keep the な-adjective label (it is right for 別に and 普通に) and add: Usually takes の before a noun: 別の人 / 普通の人.",
+    "reason": "The correction is about the form before a noun only. \"Usually\", because な exists: the note must not say it is wrong. 特別, いろいろ and 十分 need nothing.",
+    "evidence": "JMdict marks both as な-adjectives that also take の; NINJAL examples before a noun: 別の 39, 別な 0; 普通の 13, 普通な 0.",
+    "limitations": "One set of examples, edited for learners. Casual speech does use な, 別な more than 普通な.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "V2",
+    "stage": 2,
+    "kind": "misleading meaning",
+    "title": "似る: the form people use is 似ている",
+    "items": [
+     {
+      "id": "v2355",
+      "word": "似る",
+      "fingerprint": "f9428e285e59db5e"
+     }
+    ],
+    "now": "\"To look like\", shown as 似る / 似ます, invites 父に似ます.",
+    "proposed": "Add a usage note: \"I look like my father\" is 父に似ています.",
+    "reason": "The same trap 知る already explains.",
+    "evidence": "NINJAL examples: 似て 15, 似た 4, and no 似る, 似ます or 似ない.",
+    "limitations": "One set of examples.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "V3",
+    "stage": 2,
+    "kind": "misleading meaning",
+    "title": "住む: \"I live in…\" is 住んでいます",
+    "items": [
+     {
+      "id": "v0143",
+      "word": "住む",
+      "fingerprint": "90c192199ef024c3"
+     }
+    ],
+    "now": "\"To live\", shown as 住みます, invites 東京に住みます, which means I will live there.",
+    "proposed": "Add a usage note: \"I live in Tokyo\" is 東京に住んでいます.",
+    "reason": "As V2. I leave 持つ, 着る, 結婚する and the rest alone: the dictionary form is useful there and more notes would be grammar lessons.",
+    "evidence": "NINJAL examples: 住んで 56; 住む / 住みます 12, mostly 住む before a noun or as a plan, none of those read being \"I live in…\" as a polite statement.",
+    "limitations": "The 12 include other verbs such as 移り住む.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "V4",
+    "stage": 2,
+    "kind": "misleading meaning",
+    "title": "眠る is noted as \"fall asleep\"",
+    "items": [
+     {
+      "id": "v2591",
+      "word": "眠る",
+      "fingerprint": "163253ff7fc0a00d"
+     }
+    ],
+    "now": "The note gives one use as if it were the meaning, and does not say how 眠る differs from 寝る.",
+    "proposed": "Meaning stays \"to sleep\". Note: the sleep itself, not going to bed.",
+    "reason": "寝る is also going to bed or lying down; 眠る is not. This replaces my first wording, \"be asleep\", which is 眠っている.",
+    "evidence": "NINJAL defines 眠る as resting with the eyes closed, unconscious, and gives 寝る senses for lying down and for getting into bed; JMdict: to sleep.",
+    "limitations": "With すぐ or なかなか, 眠る can mean getting to sleep, so the old note is narrow rather than false.",
+    "confidence": "medium",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "V5",
+    "stage": 2,
+    "kind": "misleading meaning",
+    "title": "太い is given as \"thick, fat\"",
+    "items": [
+     {
+      "id": "v0695",
+      "word": "太い",
+      "fingerprint": "21d674f50157bdb9"
+     }
+    ],
+    "now": "\"Fat\" invites 太い人 for a person.",
+    "proposed": "Meaning: thick. Note: round things. Still accept \"fat\".",
+    "reason": "What is shown teaches, so it should be the safe meaning. What is accepted only avoids marking a dictionary meaning wrong: \"fat\" is right for a fat pen or cigar. A fat person is 太っている.",
+    "evidence": "JMdict lists \"fat; thick\" as the first sense; NINJAL and Tatoeba examples searched have no 太い before a person.",
+    "limitations": "An editorial choice, not an error in raume. 太い also describes legs and arms, so \"round things\" is a guide. If accepting a hidden \"fat\" seems to reward the confusion, dropping it is defensible too.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "G1",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "得意, 苦手, うまい and 必要 show no が",
+    "items": [
+     {
+      "id": "v1487",
+      "word": "得意",
+      "fingerprint": "0ceb7af203903cf7"
+     },
+     {
+      "id": "v1488",
+      "word": "苦手",
+      "fingerprint": "d2f8546b709b7e56"
+     },
+     {
+      "id": "v2393",
+      "word": "うまい",
+      "fingerprint": "15407afc1cf13255"
+     },
+     {
+      "id": "v2377",
+      "word": "必要",
+      "fingerprint": "b3cf2e12dff9e19f"
+     }
+    ],
+    "now": "好き, 上手 and 下手 show が; these four work the same way and show nothing.",
+    "proposed": "が: what you're good at / what you're bad at / what you're good at / what is needed.",
+    "reason": "English leads to を here.",
+    "evidence": "NINJAL examples: が得意 26, が苦手 40, がうまい 7, が必要 73.",
+    "limitations": "Counts of one set of examples.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "G2",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "違う and 同じ show no と",
+    "items": [
+     {
+      "id": "v1423",
+      "word": "違う",
+      "fingerprint": "022a9e415900685a"
+     },
+     {
+      "id": "v2277",
+      "word": "同じ",
+      "fingerprint": "d3cf4cff56db5316"
+     }
+    ],
+    "now": "Nothing says how to say \"different from\" or \"the same as\".",
+    "proposed": "と: what it's different from / what it's the same as.",
+    "reason": "\"From\" leads to から.",
+    "evidence": "NINJAL examples: 8 each after a person, a thing or いつも. Its entry for 違う lists only が, so the pattern rests on examples.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "G3",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "近い and 遠い show no particle",
+    "items": [
+     {
+      "id": "v0518",
+      "word": "近い",
+      "fingerprint": "cd96093db2d21b2c"
+     },
+     {
+      "id": "v0519",
+      "word": "遠い",
+      "fingerprint": "a0280985bb1a1566"
+     }
+    ],
+    "now": "A sentence uses 駅から近い, the words say nothing.",
+    "proposed": "近い: に / から, what it's near. 遠い: から, what it's far from.",
+    "reason": "Matches P5.",
+    "evidence": "NINJAL examples: に近い 9, から近い 9, から遠い 14.",
+    "limitations": "As above.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "G4",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "走る and 泳ぐ show no particle, 歩く does",
+    "items": [
+     {
+      "id": "v1745",
+      "word": "走る",
+      "fingerprint": "4781636e43fc9153"
+     },
+     {
+      "id": "v0155",
+      "word": "泳ぐ",
+      "fingerprint": "0cdebad5f85cb259"
+     }
+    ],
+    "now": "歩く, 散歩する and 飛ぶ show を for the way along; these two show nothing.",
+    "proposed": "走る: を, where you run. 泳ぐ: で / を, where you swim.",
+    "reason": "One rule for verbs of moving.",
+    "evidence": "NINJAL Case Particle Database lists を for both and で for 泳ぐ.",
+    "limitations": "Its を examples for 泳ぐ are figurative.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "G5",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "話す shows only と",
+    "items": [
+     {
+      "id": "v0153",
+      "word": "話す",
+      "fingerprint": "efca57a739b4ff21"
+     }
+    ],
+    "now": "に, speaking to someone, is missing.",
+    "proposed": "と / に: who you talk with or to.",
+    "reason": "Both are everyday.",
+    "evidence": "NINJAL Case Particle Database, 話す, sense 1 has both.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "G6",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "優しい and 厳しい show no に, 親切 does",
+    "items": [
+     {
+      "id": "v0665",
+      "word": "優しい",
+      "fingerprint": "32a442bac3b05549"
+     },
+     {
+      "id": "v2387",
+      "word": "厳しい",
+      "fingerprint": "0f56b381a4988b0a"
+     }
+    ],
+    "now": "The same meaning, two treatments.",
+    "proposed": "に: who you're kind to / who you're strict with.",
+    "reason": "Consistency with 親切.",
+    "evidence": "NINJAL examples: に優しい 5, に厳しい 3.",
+    "limitations": "Few examples.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "G7",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "習う shows only に",
+    "items": [
+     {
+      "id": "v0752",
+      "word": "習う",
+      "fingerprint": "b2b62d8f04ee9c72"
+     }
+    ],
+    "now": "借りる, もらう and いただく show に / から.",
+    "proposed": "に / から: who you learn from.",
+    "reason": "教わる, the nearest verb in meaning, takes both, and so do the others of this kind: something comes to me from a person.",
+    "evidence": "NINJAL Case Particle Database, 教わる: one pattern with に and one with から for the person who teaches. Tatoeba 2280703 (a lead) has から with 習う itself.",
+    "limitations": "By comparison: NINJAL has no entry for 習う, and none of its examples has から with it. に stays first.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "G8",
+    "stage": 2,
+    "kind": "missing particle",
+    "title": "登る shows only に",
+    "items": [
+     {
+      "id": "v2228",
+      "word": "登る",
+      "fingerprint": "4281d72bb5eafd7e"
+     }
+    ],
+    "now": "上る shows を, 登る shows に.",
+    "proposed": "に / を: what you climb.",
+    "reason": "に leans on reaching the top, を on the way up.",
+    "evidence": "NINJAL Case Particle Database, 上る・登る, sense 2 lists both; one example climbs stairs with を.",
+    "limitations": "山に登る 9, 山を登る 0: に stays first.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "M1",
+    "stage": 2,
+    "kind": "valid answer refused",
+    "title": "見える does not take \"can see\"",
+    "items": [
+     {
+      "id": "v1758",
+      "word": "見える",
+      "fingerprint": "1b45acfa31ab20d4"
+     }
+    ],
+    "now": "聞こえる shows \"can hear\"; 見える marks \"can see\" wrong.",
+    "proposed": "Accept \"can see\".",
+    "reason": "The pair should work alike.",
+    "evidence": "JMdict: to be seen, to be visible.",
+    "limitations": "見られる is also \"can see\", in another sense.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "M2",
+    "stage": 2,
+    "kind": "valid answer refused",
+    "title": "会う does not take \"to see\"",
+    "items": [
+     {
+      "id": "v0145",
+      "word": "会う",
+      "fingerprint": "2ade47c9d8b71dd7"
+     }
+    ],
+    "now": "\"To see\" a friend is 会う, and is marked wrong.",
+    "proposed": "Accept \"to see\".",
+    "reason": "Everyday English for 会う.",
+    "evidence": "JMdict lists it.",
+    "limitations": "It is also 見る, so it is accepted, not shown.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "M3",
+    "stage": 2,
+    "kind": "valid answer refused",
+    "title": "伺う does not take \"to hear\"",
+    "items": [
+     {
+      "id": "v2616",
+      "word": "伺う",
+      "fingerprint": "701b21042d0df22a"
+     }
+    ],
+    "now": "Its own note says it is humble for 聞く, which is to hear as well as to ask.",
+    "proposed": "Accept \"to hear\".",
+    "reason": "Agrees with the note.",
+    "evidence": "JMdict lists it.",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "M4",
+    "stage": 2,
+    "kind": "editorial preference",
+    "title": "開ける and 閉める have no note, their partners do",
+    "items": [
+     {
+      "id": "v0379",
+      "word": "開ける",
+      "fingerprint": "48366d63d025d262"
+     },
+     {
+      "id": "v0380",
+      "word": "閉める",
+      "fingerprint": "3556e61879a1bc65"
+     }
+    ],
+    "now": "開く and 閉まる say \"something opens / closes\"; \"to open\" alone does not say which verb.",
+    "proposed": "Notes: open something / close something.",
+    "reason": "As 始める, 変える and 止める already do.",
+    "evidence": "raume's own rows; JMdict has both as transitive.",
+    "limitations": "A wrong pick already gets a hint, so this is clarity only.",
+    "confidence": "high",
+    "priority": 3,
+    "decision": "open"
+   }
+  ],
+  "leftAlone": "Particles that exist but are not worth a chip: 似る and 合う with と, 喜ぶ with に, 触る with を, 降りる with から, 終わる with を. 少ない keeps no note, since 多い's would be false for it (少ない人数 is fine)."
  }
 }

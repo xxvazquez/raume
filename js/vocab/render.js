@@ -975,8 +975,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // row.pattern -- the grammar a sentence row shows ("な-adjective
   // + な + noun"). An explanation, so it waits in the word's panel with the
   // other grammar notes instead of crowding the English under the sentence.
+  // Its kanji carry their reading as an infoNote's do; the panel copies the
+  // line's markup.
   function patternBadge(row) {
-    return row.pattern ? '<span class="pattern-note" data-pattern="' + esc(row.pattern) + '"><span class="visually-hidden">' + esc(row.pattern) + '</span></span>' : '';
+    return row.pattern ? '<span class="pattern-note" data-pattern=""><span class="visually-hidden">' + withFurigana(row.pattern) + '</span></span>' : '';
   }
   // row.infoNote -- a phrase the word lives in (のどがかわく: to get
   // thirsty), or a kanji's other word. It's Japanese, so it never sits in

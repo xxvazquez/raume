@@ -2126,7 +2126,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var PARTICLE_WHY = {
     topic: "the topic", contrast: "the topic, set against others", subj: "the subject",
     obj: "what the verb acts on", gaobj: "what's liked, wanted, known or done well", exist: "what there is",
-    time: "the time it happens", dest: "where to", dir: "toward", at: "where it is", onto: "where it's put",
+    time: "the time it happens", dest: "where to", dir: "toward", at: "where it is", near: "what it's close to", onto: "where it's put",
     into: "what I get on", choice: "the choice", source: "who it's from", purpose: "what I go to do",
     place: "where it happens", means: "by what means", among: "the group chosen from", when: "when it happens",
     enough: "that will do", cause: "the cause", teform: "and (joins two descriptions)", adv: "makes 先 \u201cfirst\u201d",

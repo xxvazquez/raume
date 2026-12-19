@@ -220,8 +220,8 @@ flowchart LR
   Sentences row whose tiles still spell it (`entry.buildable`, at least three
   pieces): the English, then its tiles and up to three decoys
   (`sentence-card.js` `decoys`: the main verb in its opposite form, particles
-  swapped by a fixed map that never touches は / が, に / へ or a blank's
-  `alt`) to tap in order, then Check. Right is the sentence or one of its
+  swapped by a fixed map that never touches は / が, に / へ or any `alt`
+  in the sentence) to tap in order, then Check. Right is the sentence or one of its
   `orders`, the same `answers` the Sentences game's Build checks; the board
   stays on the card once checked, each piece marked against the nearest
   right order. Off by default (`enabled_en_sb`), sent up with the other
@@ -1405,7 +1405,8 @@ furigana as `{足|た}りる` (consecutive kanji share one: `{三時半|さん�
 A sentence row (Everyday Sentences) adds what the Sentences game plays
 (Grammar's Sentence Patterns table was folded into it on 2026-11-26, ids
 kept, so any flashcards on its 11 sentences keep their history):
-`pattern` (its grammar, behind the ⓘ), `tiles` (the sentence cut into the
+`pattern` (its grammar, behind the ⓘ, a kanji's reading marked as in an
+`infoNote` and checked the same way), `tiles` (the sentence cut into the
 pieces Build deals — joined, exactly its Japanese; no kanji run is ever cut)
 and, for 77 of them, `mainVerb` (`{ tile, id, span? }` — the piece holding the
 sentence's main verb, `span` pieces long, and the verb-pair row it is a form

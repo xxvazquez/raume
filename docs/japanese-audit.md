@@ -74,6 +74,22 @@ meaning, dates, notes and fingerprints. They aren't renamed to a class above:
 - Not finding something is not evidence against it.
 - Sources that disagree are all recorded, and the finding stays Unresolved.
 
+## Closing a finding
+
+A judgement is never left open just because no native speaker checked it. Each
+gets one decision on the best evidence there is:
+
+- **Change**, **accept another answer**, or **keep as it is**, with the reason,
+  what the evidence doesn't show, and how confident it is.
+- A decision closes the question, not the doubt: a point no source settles
+  still has no higher class than Assisted assessment, and says so.
+- Confirmed errors, valid alternatives and matters of taste are named as such.
+- A decision to change something still waits for my approval. What I approved is
+  under `changes`, with any wording I chose over the one proposed.
+
+The decisions are in `closure` in `docs/japanese-audit.json`, beside the
+findings, which stay as first written.
+
 ## Automated checks
 
 A check is a diagnosis: it says where to look. A pass says only that this one
@@ -331,8 +347,9 @@ The six questions of the
 | `pattern-wording`  | Is the same pattern worded the same everywhere?                       |
 
 Each is `pass`, `fail` or `unsure`. Anything unsure is Unresolved, with what
-would settle it. A Pattern is corrected or left out; none is added to teach
-more grammar.
+would settle it, until it gets its decision
+([Closing a finding](#closing-a-finding)). A Pattern is corrected or left out;
+none is added to teach more grammar.
 
 ## Recording a finding
 

@@ -3831,7 +3831,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         (type ? '<span class="wp-type">' + escapeHtml(type) + '</span>' : '') + '</div>' +
         (enCopy ? '<p class="wp-en">' + enCopy.innerHTML + '</p>' : '');
       if (notes.length) html += panelSection('Notes', notes.map(function (n) { return '<p class="wp-line" lang="ja">' + n + '</p>'; }).join(''));
-      q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + escapeHtml(p.dataset.pattern) + '</p>'); });
+      q('[data-pattern]').forEach(function (p) { html += panelSection('Pattern', '<p class="wp-line" lang="ja">' + p.firstElementChild.innerHTML + '</p>'); });
       const chips = q('.particle-chip');
       if (chips.length) {
         html += panelSection('Particles', '<dl class="wp-particles" lang="ja">' + chips.map(function (c) {

@@ -720,7 +720,9 @@ async function main() {
   check("a sentence row reads Japanese + English only; its pattern waits in the word's panel -- and Sentence Patterns' sentences now live in Everyday Sentences", (() => {
     const tr = document.querySelector('.table-section[data-table="62"] tbody tr[data-vocab-id="v1084"]');
     if ([...document.querySelectorAll(".section-title-text")].some(t => t.textContent === "Sentence Patterns")) return false;
-    return !!tr && !tr.querySelector(".meaning-note") && !!tr.querySelector(".row-badges [data-pattern]") && !!tr.querySelector(".row-info-btn");
+    return !!tr && !tr.querySelector(".meaning-note") && !!tr.querySelector(".row-badges [data-pattern]") && !!tr.querySelector(".row-info-btn")
+      // a kanji in a pattern wears its reading
+      && document.querySelector('tr[data-vocab-id="v1206"] [data-pattern] ruby rt').textContent === "ごぜんちゅう";
   })());
   check("every Japanese cell is marked lang=\"ja\"", [...document.querySelectorAll("td.jp")].every(td => td.getAttribute("lang") === "ja"));
   // A kanji tile has none -- its sheet carries the speaker.
@@ -835,7 +837,7 @@ async function main() {
     const labelOf = (r, i) => r.cells[1].querySelectorAll("button.particle-chip")[i].getAttribute("aria-label");
     return chips(eat) === "を" && chips(listen) === "を,に" && chips(go) === "に/へ" && chips(sleep) === ""
       && chips(suki) === "が" && !!suki.cells[1].querySelector(".adj-badge-na")
-      && chips(talk) === "と,を" && chips(doIt) === "を,に"
+      && chips(talk) === "と,に,を" && chips(doIt) === "を,に"
       && labelOf(listen, 1) === "Particle に: who you ask" && labelOf(doIt, 1) === "Particle に: what you choose"
       && document.querySelectorAll(".particle-note").length === 0
       && [...verbs.querySelectorAll("tbody tr[data-vocab-id]")].every(r => !r.cells[0].querySelector(".particle-chip"))
@@ -5497,9 +5499,11 @@ async function main() {
       "petrol station": "gas station", "petrol": "gas", "football": "soccer", "to apologise": "apologize", "to remember, to memorise": "to memorize",
       "jewellery, accessory": "jewelry", "to line up, to queue": "wait in line", "(my) mother": "mom", "summer holidays": "summer vacation",
       "Where's the toilet?": "Where's the bathroom?", "primary school pupil": "elementary school student",
-      "big": "large", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there", "underwear": "pants" };
+      "big": "large", "thick": "fat", "to meet": "to see", "to begin": "start", "difficult": "hard", "to take": "to bathe", "over there": "over there", "underwear": "pants",
+      "to be visible, to look like": "can see", "to visit, to ask": "to hear", "Thanks. That was a big help!": "Thanks. You saved me!" };
     const wrong = { "to raise, to lift": "elevator", "trousers": "underpants", "gas": "gasoline", "hard": "difficult", "small": "large",
-      "to go up, to rise": "fall", "student": "pupil", "to open": "start", "four, 4": "for", "beside, near": "noodles", "soba": "near" };
+      "to go up, to rise": "fall", "student": "pupil", "to open": "start", "four, 4": "for", "beside, near": "noodles", "soba": "near",
+      "The library is on the third floor of this building.": "The library is on the second floor of this building." };
     const failed = [[right, true], [wrong, false]].flatMap(([cases, want]) => Object.entries(cases).filter(([shown, typed]) => {
       const cards = all.filter(e => e.englishDisplay === shown);
       return !cards.length || (want ? !cards.some(e => vi.checkAnswer(e, "jp-en", typed)) : cards.some(e => vi.checkAnswer(e, "jp-en", typed)));
@@ -5925,6 +5929,12 @@ async function main() {
     const decoys = fcx.sentenceCard.decoys(row, segs).map(plainOf);
     check("its spare pieces are the verb's opposite form and a swapped particle, never one of its own", decoys.indexOf("飲みません。") !== -1
       && decoys.indexOf("に") !== -1 && decoys.every(d => row.tiles.indexOf(d) === -1));
+    // A spare に beside 東京へ would build 東京に 行きます, right, and mark it wrong.
+    check("...nor a particle the sentence also takes in a blank", window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows)
+      .filter(r => r.tiles && r.jp.some(s => s.alt)).every(r => {
+        const alts = r.jp.filter(s => s.alt).map(s => s.alt), own = fcx.sentenceCard.tileSegments(r);
+        return !own || fcx.sentenceCard.decoys(r, own).every(d => alts.indexOf(plainOf(d).replace(/[、。]/g, "")) === -1);
+      }));
     await fcx.dataOps.addVocabs(["v0015"]);
     const queueKey = () => fcx.scheduling.buildQueue(new Date()).slice().sort().join(","); // dealt shuffled
     const before = queueKey();
@@ -8534,7 +8544,7 @@ async function main() {
     const marked = rows.filter(r => Array.isArray(r.jp) && r.jp.some(s => s.alt)).map(r => r.id).sort().join();
     return xw.particleOk(both, "が") && xw.particleOk(both, "は") && !xw.particleOk(both, "を") && !xw.particleOk(both, null)
       && xw.particleOk(q, "が") && !xw.particleOk(q, "は")
-      && marked === "v1112,v1115,v1124,v1126,v1175,v1187,v1203,v1237,v1242,v1264,v1277";
+      && marked === "v1112,v1115,v1124,v1126,v1140,v1163,v1166,v1170,v1175,v1179,v1186,v1187,v1203,v1208,v1209,v1213,v1217,v1237,v1238,v1241,v1242,v1259,v1264,v1277";
   })());
   xwPick("exercise", "particles");
   check("the Exercise row picks Particles: only sentences with a blank play, each offering six particles in one fixed order, its own among them", (() => {
