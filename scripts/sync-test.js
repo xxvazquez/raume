@@ -246,6 +246,112 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("...nor a setting", acc.db.flashcard_settings[0].queue_new_cards_per_day === 9 && k.cache().settings.queue_new_cards_per_day === 9);
     k.cache().settings.queue_new_cards_per_day = 7; await k.ops.pushSettings({ queue_new_cards_per_day: 7 });
   }
+  // However often a refresh reads, something lands after each read. On an
+  // account of its own, as the checks below count this one's cards.
+  {
+    const acc = makeAccount(), dev = makeDevice();
+    acc.db.flashcard_settings = [{ user_id: "u", enabled_en_ro: true, queue_new_cards_per_day: 7 }];
+    const w = await openWindow(dev, acc, "u"), k = kit(w, acc);
+    await k.ops.addVocabs(["v0015", "v0016"]);
+    await k.ops.fetchAllFromServer();
+    const everyRead = async (refresh, act) => {
+      const real = acc.from;
+      let reads = 0, busy = false;
+      acc.from = t => {
+        const q = real(t);
+        if (t === "flashcard_settings" && !busy) {
+          const one = q.maybeSingle;
+          q.maybeSingle = async () => { const r = await one(); busy = true; await act(++reads); busy = false; return r; };
+        }
+        return q;
+      };
+      await refresh();
+      acc.from = real;
+      return reads;
+    };
+    const quiet = await everyRead(k.ops.fetchAllFromServer, async () => {});
+    check("a refresh nothing overlaps reads the account once", quiet === 1);
+    await everyRead(k.ops.fetchAllFromServer, async n => {
+      k.review("v0015", "Good", new Date(now - 2000 + n)); k.review("v0016", "Good", new Date(now - 2000 + n)); await k.ops.syncOutbox();
+      k.cache().settings.queue_new_cards_per_day = 10 + n; await k.ops.pushSettings({ queue_new_cards_per_day: 10 + n });
+    });
+    check("reviews and a setting landing after every read, the last one too, all stay", k.same("v0015") && k.server("v0015").reps > 0 && k.same("v0016") && k.queue() === 0
+      && k.cache().settings.queue_new_cards_per_day === acc.db.flashcard_settings[0].queue_new_cards_per_day);
+    await everyRead(k.ops.fetchAllFromServer, async n => {
+      k.review("v0016", "Good", new Date(now - 1000 + n)); await k.ops.syncOutbox();
+      acc.mode = "down"; k.review("v0016", "Good", new Date(now - 900 + n)); await k.ops.syncOutbox(); acc.mode = "ok";
+    });
+    check("...with a second review of the same word still queued on top of it", k.queue() > 0 && k.card("v0016").reps === k.server("v0016").reps + k.queue());
+    await k.ops.syncNow();
+    check("...which then goes up as usual", k.queue() === 0 && k.same("v0016"));
+    {
+      // Another device moves the card on before the cards are read: its row stands.
+      const real = acc.from;
+      acc.from = t => {
+        const q = real(t);
+        if (t === "flashcards") {
+          acc.from = real;
+          const then = q.then;
+          q.then = (a, b) => (async () => {
+            k.review("v0015", "Good", new Date(now - 800)); await k.ops.syncOutbox();
+            const row = k.server("v0015");
+            Object.assign(row, k.sched.applyRating(k.sched.getScheduler(k.cache().settings), k.sched.fsrsRowFields(row), new Date(now - 700), "Again").card);
+            return new Promise(then);
+          })().then(a, b);
+        }
+        return q;
+      };
+      await k.ops.fetchAllFromServer();
+      check("...but a card another device has since moved on comes from the account", k.same("v0015") && k.card("v0015").state === k.server("v0015").state);
+    }
+
+    // A new card type, for words added before it existed: its setting is in,
+    // its cards land mid-refresh.
+    acc.db.flashcards = acc.db.flashcards.filter(r => r.direction !== "en-wr");
+    await k.ops.fetchAllFromServer();
+    const serverCards = d => acc.db.flashcards.filter(r => r.direction === d).map(r => r.id).sort().join();
+    const localCards = d => Object.values(k.cache().cards).filter(c => c.direction === d).map(c => c.id).sort().join();
+    const real = acc.from;
+    let go, asked;
+    const gate = new Promise(r => { go = r; }), reached = new Promise(r => { asked = r; });
+    acc.from = t => {
+      const q = real(t);
+      if (t === "flashcards") {
+        const put = q.upsert;
+        q.upsert = (r, o) => { acc.from = real; const u = put(r, o), then = u.then; u.then = (a, b) => gate.then(() => new Promise(then)).then(a, b); asked(); return u; };
+      }
+      return q;
+    };
+    const types = Object.assign({}, k.cache().settings.enabled_directions);
+    const switching = k.ops.saveDirectionSettings(Object.assign({}, types, { "en-wr": true }));
+    await reached;
+    // A refresh ends by making any missing again, so look once it has laid
+    // the account's cards down, as it goes on to today's reviews.
+    let laid = null;
+    acc.from = t => { if (t === "review_logs" && laid === null) laid = localCards("en-wr"); return real(t); };
+    await everyRead(k.ops.fetchAllFromServer, async n => { if (n === 1) { go(); await switching; } });
+    acc.from = real;
+    check("a new card type's cards landing during a refresh are never missing here", !!serverCards("en-wr") && laid === serverCards("en-wr") && localCards("en-wr") === laid);
+    await k.ops.saveDirectionSettings(types);
+    await everyRead(k.ops.fetchAllFromServer, async n => { await k.ops.addVocabs(["v001" + (6 + n)]); });
+    check("...nor a new word's, added after every read", !!k.server("v0017") && k.same("v0017") && localCards("ro-en") === serverCards("ro-en"));
+
+    // Kana: a review and the picker, after every read.
+    const kc = () => k.store.getKanaCache(), kanaReview = (id, at) => {
+      const key = id + "|k2r", cd = kc().cards[key] || { state: 0, due: at.toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+      const reps = cd.reps, r = k.sched.applyRating(k.sched.getScheduler(k.cache().settings), k.sched.fsrsRowFields(cd), at, "Good");
+      kc().cards[key] = Object.assign({}, cd, r.card);
+      kc().logsOutbox.push({ clientReviewId: k.store.uuid(), kanaId: id, direction: "k2r", baseReps: reps, answerMs: 900, resultCard: r.card, logFields: r.log });
+    };
+    await everyRead(k.ops.fetchKanaFromServer, async n => {
+      kanaReview("む", new Date(now - 3000 + n)); await k.ops.syncKanaOutbox();
+      kc().groups = ["g" + n]; await k.ops.pushSettings({ kana_prefs: { groups: ["g" + n], dirs: { k2r: true, r2k: true } } });
+    });
+    const mu = acc.db.kana_cards.find(r => r.kana_id === "む");
+    check("a kana review and the kana picker landing after every read stay", kc().logsOutbox.length === 0 && !!mu && (kc().cards["む|k2r"] || {}).reps === mu.reps
+      && kc().groups.join() === acc.db.flashcard_settings[0].kana_prefs.groups.join());
+    w.close();
+  }
 
   // A new word rated Good on two devices the same day: the second one's
   // answer lands on a card already in review, never as a second first Good.

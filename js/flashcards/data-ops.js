@@ -180,18 +180,40 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   // A refresh reads the account in several requests, then lays them over the
   // cache. A review, a setting or a new card that reached the account while
-  // it was reading has left its queue by then, so the older rows undid it
-  // here until the next refresh: a word just answered came back due. Every
-  // write that lands counts in `landed`, and a read it moved under is read
-  // again, three times at most.
-  var landed = 0, READ_TRIES = 3;
-  async function readSettled(read) {
-    for (var i = 1; ; i++) {
-      var before = landed, out = await read();
-      if (landed === before || i === READ_TRIES) return out;
-    }
+  // it was reading has left its queue by then, so the older rows would undo
+  // it here: a word just answered came back due. So every write that lands
+  // is noted, and what landed since a read began is kept over what it read.
+  // Nothing is read twice, however much lands meanwhile.
+  var landed = { n: 0, cards: {}, kana: {}, settings: {} };
+  function noteLanded(kind, key, value) { landed[kind][key] = { n: ++landed.n, value: value }; }
+  function noteSettings(patch) { Object.keys(patch).forEach(function (k) { noteLanded("settings", k, patch[k]); }); }
+  function landedSince(kind, since) {
+    return Object.keys(landed[kind]).filter(function (key) { return landed[kind][key].n > since; });
   }
-  async function readAccount(client, user) {
+  function settingsOver(row, since) {
+    var out = Object.assign({}, row);
+    landedSince("settings", since).forEach(function (k) { out[k] = landed.settings[k].value; });
+    return out;
+  }
+  // `read` and `mine` are cards by id, as read and as this device had them.
+  // Reps only grow, so a row ahead of mine was moved on by another device.
+  function keepLanded(kind, since, read, mine) {
+    landedSince(kind, since).forEach(function (key) {
+      var card = mine[key] || landed[kind][key].value;
+      if (card && (!read[key] || read[key].reps <= card.reps)) read[key] = card;
+    });
+  }
+  function cardFromRow(row) {
+    return {
+      id: row.id, vocabId: row.vocab_id, direction: row.direction, active: row.active,
+      state: row.state, due: row.due, stability: row.stability, difficulty: row.difficulty,
+      scheduled_days: row.scheduled_days, reps: row.reps, lapses: row.lapses,
+      learning_steps: row.learning_steps, last_review: row.last_review
+    };
+  }
+  function noteNewCards(rows) { (rows || []).forEach(function (row) { noteLanded("cards", row.id, cardFromRow(row)); }); }
+  async function fetchAllFromServer() {
+    var client = getClient(), user = currentUser(), since = landed.n;
     var cardsRes = await fetchAllRows(function () { return client.from("flashcards").select("*").eq("user_id", user.id); });
     if (cardsRes.error) throw cardsRes.error;
     var settingsRes = await client.from("flashcard_settings").select("*").eq("user_id", user.id).maybeSingle();
@@ -202,22 +224,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (insertRes.error) throw insertRes.error;
       settingsRow = insertRes.data;
     }
-    return { cards: cardsRes.data, settings: settingsRow, stats: await readStats(client, user) };
-  }
-  async function fetchAllFromServer() {
-    var client = getClient(), user = currentUser();
-    var read = await readSettled(function () { return readAccount(client, user); });
-    var settingsRow = read.settings, stats = read.stats;
-    var c = getCache();
+    var stats = await readStats(client, user);
+    var c = getCache(), mine = c.cards;
     c.cards = {};
-    read.cards.forEach(function (row) {
-      c.cards[row.id] = {
-        id: row.id, vocabId: row.vocab_id, direction: row.direction, active: row.active,
-        state: row.state, due: row.due, stability: row.stability, difficulty: row.difficulty,
-        scheduled_days: row.scheduled_days, reps: row.reps, lapses: row.lapses,
-        learning_steps: row.learning_steps, last_review: row.last_review
-      };
-    });
+    cardsRes.data.forEach(function (row) { c.cards[row.id] = cardFromRow(row); });
+    keepLanded("cards", since, c.cards, mine);
+    settingsRow = settingsOver(settingsRow, since);
     // Reviews still queued in the outbox haven't reached the server yet, so
     // the rows above predate them -- put each one back on its card (in queue
     // order, only while the card is still at that review's starting reps), or
@@ -378,6 +390,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (writeRows.length) {
       var wres = await client.from("flashcards").upsert(writeRows, { onConflict: "user_id,vocab_id,direction" }).select();
       if (wres.error) console.warn("Flashcards: could not add writing cards", wres.error);
+      else noteNewCards(wres.data);
     }
     if (!rows.length) return [];
     // Only user_id/vocab_id/direction/active are in the payload, so on a
@@ -387,14 +400,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // table's own createEmptyCard-equivalent column defaults.
     var res = await client.from("flashcards").upsert(rows, { onConflict: "user_id,vocab_id,direction" }).select();
     if (res.error) throw res.error;
-    landed++;
+    noteNewCards(res.data);
     return res.data;
   }
   async function saveFsrsSettingsRemote(patch) {
     var client = getClient(), user = currentUser();
     var res = await client.from("flashcard_settings").update(patch).eq("user_id", user.id);
     if (res.error) throw res.error;
-    landed++;
+    noteSettings(patch);
   }
   // -----------------------------------------------------------------------
   // Settings queue. Every flashcard_settings change that has to reach the
@@ -420,7 +433,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var res = await getClient().from("flashcard_settings")
       .upsert(Object.assign({ user_id: user.id }, patch), { onConflict: "user_id" });
     if (res.error) throw res.error;
-    landed++;
+    noteSettings(patch);
   }
   // PostgREST's / Postgres's "no such column" -- a schema.sql not re-run.
   var MISSING_COLUMN = { PGRST204: true, "42703": true };
@@ -931,15 +944,9 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         ? "writing cards need the latest supabase/schema.sql run on your Supabase project."
         : (res.error.message || "check your connection and try again."));
     }
+    noteNewCards(res.data);
     if (getCache() !== c) return;
-    (res.data || []).forEach(function (row) {
-      c.cards[row.id] = {
-        id: row.id, vocabId: row.vocab_id, direction: row.direction, active: row.active,
-        state: row.state, due: row.due, stability: row.stability, difficulty: row.difficulty,
-        scheduled_days: row.scheduled_days, reps: row.reps, lapses: row.lapses,
-        learning_steps: row.learning_steps, last_review: row.last_review
-      };
-    });
+    (res.data || []).forEach(function (row) { c.cards[row.id] = cardFromRow(row); });
     saveCache();
   }
   // A first-time guest starts with one small table already added, so the
@@ -1292,7 +1299,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         }
         if (outcome === "retry") break;
         store.dropQueued(c, entry);
-        landed++;
+        if (outcome === "done") noteLanded("cards", entry.cardId);
         saveCache();
         notifySyncStateChange();
       }
@@ -1569,15 +1576,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   async function fetchKanaFromServer() {
     if (isGuestMode() || !currentUser()) return;
-    var client = getClient(), user = currentUser();
-    var read = await readSettled(async function () {
-      var cards = await fetchAllRows(function () { return client.from("kana_cards").select("*").eq("user_id", user.id); });
-      if (cards.error) throw cards.error;
-      var set = await client.from("flashcard_settings").select("kana_prefs, kana_fsrs").eq("user_id", user.id).maybeSingle();
-      if (set.error) throw set.error;
-      return { cards: cards, set: set };
-    });
-    var cardsRes = read.cards, setRes = read.set;
+    var client = getClient(), user = currentUser(), since = landed.n;
+    var cardsRes = await fetchAllRows(function () { return client.from("kana_cards").select("*").eq("user_id", user.id); });
+    if (cardsRes.error) throw cardsRes.error;
+    var setRes = await client.from("flashcard_settings").select("kana_prefs, kana_fsrs").eq("user_id", user.id).maybeSingle();
+    if (setRes.error) throw setRes.error;
 
     // First sign-in with nothing on the server yet -- seed it from whatever
     // this device's guest cache holds, so on-device progress isn't stranded.
@@ -1588,9 +1591,10 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (seeded) cardsRes = { data: seeded };
     }
 
-    var kc = store.getKanaCache();
+    var kc = store.getKanaCache(), mine = kc.cards;
     kc.cards = {};
     cardsRes.data.forEach(function (row) { kc.cards[row.kana_id + "|" + row.direction] = kanaRowToLocal(row); });
+    keepLanded("kana", since, kc.cards, mine); // as fetchAllFromServer
     // Queued offline reviews aren't on the server yet -- reapply them, as
     // fetchAllFromServer does for the vocab cards. A card first reviewed
     // offline has no row yet, so it starts from the review's own result.
@@ -1601,8 +1605,8 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     });
     // A picker or knob change still queued on this device is newer than
     // the row just read.
-    var queued = getCache().pendingSettings || {};
-    var prefs = ("kana_prefs" in queued ? queued.kana_prefs : setRes.data && setRes.data.kana_prefs) || {};
+    var queued = getCache().pendingSettings || {}, kanaSet = settingsOver(setRes.data, since);
+    var prefs = ("kana_prefs" in queued ? queued.kana_prefs : kanaSet.kana_prefs) || {};
     if (Array.isArray(prefs.groups)) kc.groups = prefs.groups.filter(function (g) { return typeof g === "string"; });
     if (prefs.dirs && typeof prefs.dirs === "object") {
       var d = { k2r: prefs.dirs.k2r !== false, r2k: prefs.dirs.r2k !== false };
@@ -1611,7 +1615,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // FSRS knobs: an account that has never touched the Kana settings has an
     // empty {} here, so keep the defaults; otherwise take (and re-sanitise)
     // what the account holds -- the account wins, same as kana_prefs.
-    var serverFsrs = "kana_fsrs" in queued ? queued.kana_fsrs : setRes.data && setRes.data.kana_fsrs;
+    var serverFsrs = "kana_fsrs" in queued ? queued.kana_fsrs : kanaSet.kana_fsrs;
     if (serverFsrs && typeof serverFsrs === "object" && Object.keys(serverFsrs).length) {
       kc.fsrs = store.sanitizeKanaFsrs(serverFsrs);
     }
@@ -1791,7 +1795,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         // can change it) and keep the server row id for the next review.
         if (kc.cards[key]) kc.cards[key] = Object.assign({}, kc.cards[key], outcome.card, { id: outcome.cardId });
         store.dropQueued(kc, entry);
-        landed++;
+        noteLanded("kana", key);
         store.saveKanaCache();
         notifySyncStateChange();
       }
