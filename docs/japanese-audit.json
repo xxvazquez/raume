@@ -1,0 +1,1649 @@
+{
+ "note": "Report only. \"Nothing found\" never means correct. The checklist was read as a whole; results were not kept question by question.",
+ "stage1": {
+  "read": 189,
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "findings": [
+   {
+    "id": "A1",
+    "stage": 1,
+    "kind": "automated",
+    "area": "Pattern lines",
+    "items": [
+     {
+      "id": "v1104",
+      "fingerprint": "0214ede6282ffe86"
+     },
+     {
+      "id": "v1117",
+      "fingerprint": "9bfe4156c333d954"
+     },
+     {
+      "id": "v1118",
+      "fingerprint": "84c1248f5477754e"
+     },
+     {
+      "id": "v1134",
+      "fingerprint": "16779f5aad05143f"
+     },
+     {
+      "id": "v1138",
+      "fingerprint": "fd05f929fed79185"
+     },
+     {
+      "id": "v1148",
+      "fingerprint": "34ec17e6a945f1a0"
+     },
+     {
+      "id": "v1151",
+      "fingerprint": "ec514d64de12522c"
+     },
+     {
+      "id": "v1163",
+      "fingerprint": "98e2028c7eb933d5"
+     },
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     },
+     {
+      "id": "v1169",
+      "fingerprint": "8017c82299373d5e"
+     },
+     {
+      "id": "v1174",
+      "fingerprint": "a6983de7b4ef88e9"
+     },
+     {
+      "id": "v1176",
+      "fingerprint": "c8b42cd111cfc9ae"
+     },
+     {
+      "id": "v1182",
+      "fingerprint": "9c6613e76a4ff1bd"
+     },
+     {
+      "id": "v1188",
+      "fingerprint": "25cef8586c29cfd3"
+     },
+     {
+      "id": "v1189",
+      "fingerprint": "6ac1f9716d73d6a9"
+     },
+     {
+      "id": "v1197",
+      "fingerprint": "1d55709b330f2b98"
+     },
+     {
+      "id": "v1199",
+      "fingerprint": "36fbf22098627b6f"
+     },
+     {
+      "id": "v1203",
+      "fingerprint": "1a7d4f4d05563da0"
+     },
+     {
+      "id": "v1206",
+      "fingerprint": "79fc3861d45092d0"
+     },
+     {
+      "id": "v1208",
+      "fingerprint": "14c93922a59b5e5a"
+     },
+     {
+      "id": "v1211",
+      "fingerprint": "59862b2879c49291"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     },
+     {
+      "id": "v1245",
+      "fingerprint": "6e845122551b2d9f"
+     },
+     {
+      "id": "v1246",
+      "fingerprint": "03ced2148cd99f34"
+     },
+     {
+      "id": "v1259",
+      "fingerprint": "e2e4b441595acf17"
+     },
+     {
+      "id": "v1264",
+      "fingerprint": "23704e783bf122ab"
+     },
+     {
+      "id": "v1265",
+      "fingerprint": "5da5a4ec0be2e2fd"
+     },
+     {
+      "id": "v1279",
+      "fingerprint": "d31101072bfb1e25"
+     },
+     {
+      "id": "v1284",
+      "fingerprint": "f9be92bc9ab81dca"
+     },
+     {
+      "id": "v1293",
+      "fingerprint": "74514a75c28cf4d1"
+     },
+     {
+      "id": "v1086",
+      "fingerprint": "04c1896241dd3ac2"
+     },
+     {
+      "id": "v1095",
+      "fingerprint": "643ae9178e7c0ad6"
+     }
+    ],
+    "finding": "These Patterns have kanji with no reading over them, and the panel prints the line as it is. raume's own rule is furigana on every kanji. Some Patterns write the same kind of word in kana, so the spelling is mixed too.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own code and data",
+      "checked": "2026-12-19",
+      "shows": "a search for kanji in each Pattern; the panel escapes the line and adds no furigana"
+     }
+    ],
+    "limitations": "A spelling and display matter. It says nothing about the Japanese being wrong.",
+    "confidence": "high",
+    "confidenceWhy": "A count of the text, not a judgement.",
+    "impact": "medium",
+    "proposed": "Write the reading in the Pattern the way the rest of raume does, or put the words in kana. One rule for all.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P1",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1163",
+      "fingerprint": "98e2028c7eb933d5"
+     },
+     {
+      "id": "v1179",
+      "fingerprint": "06ed4a33d47a09f0"
+     },
+     {
+      "id": "v1213",
+      "fingerprint": "7b730bc2f2720a45"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     }
+    ],
+    "finding": "The game can offer に where the sentence has へ, and marks it wrong. The database lists both with 行く. The sentence cards already leave this pair out of their wrong pieces.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Case Particle Database 2026.04.30",
+      "checked": "2026-12-18",
+      "author": "editors named; who wrote each example not stated",
+      "where": "行く, senses 1-1 and 1-2",
+      "shows": "both the ニ and the ヘ pattern"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own code and data",
+      "checked": "2026-12-19",
+      "shows": "only the written particle or its one alternative counts as right; に can be among the choices (always in v1163 and v1217, whose sentences use it too); the sentence cards never swap に and へ"
+     }
+    ],
+    "limitations": "The database doesn't say whether the two feel the same. The Japanese itself is fine.",
+    "confidence": "high",
+    "confidenceWhy": "A reference lists both particles and nothing found disagrees.",
+    "impact": "high",
+    "proposed": "Accept に beside へ.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P2",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1209",
+      "fingerprint": "64a79d56182039e6"
+     }
+    ],
+    "finding": "Same as P1, with 帰る: に is always offered here, and marked wrong.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Case Particle Database 2026.04.30",
+      "checked": "2026-12-18",
+      "author": "editors named; who wrote each example not stated",
+      "where": "帰る, senses 1 and 2",
+      "shows": "the ニ pattern, with going home to one's country as an example"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "examples under ～ことはない, ～って, ～とき and others",
+      "shows": "国へ帰る, so the sentence itself is used too"
+     }
+    ],
+    "limitations": "The database doesn't list へ for 帰る. That is missing evidence, not a fault in the sentence.",
+    "confidence": "high",
+    "confidenceWhy": "A reference lists に and nothing found disagrees.",
+    "impact": "high",
+    "proposed": "Accept に beside へ.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P3",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1241",
+      "fingerprint": "d004177322bf299e"
+     }
+    ],
+    "finding": "が is marked wrong, though 何がしたいですか is also possible.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "～たい, usage note",
+      "shows": "the thing wanted can take が instead of を when it alone is the focus; examples under 〜さえ〜ば, ～ていい and others have 〜がしたい"
+     }
+    ],
+    "limitations": "The note says when が is used, not that both always suit, and no example has 何が itself. を in the sentence is fine.",
+    "confidence": "high",
+    "confidenceWhy": "A reference states that が is possible with 〜たい and nothing found disagrees.",
+    "impact": "high",
+    "proposed": "Accept が beside を.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P4",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1186",
+      "fingerprint": "26549145ddba20df"
+     },
+     {
+      "id": "v1242",
+      "fingerprint": "be5528bf147819b1"
+     }
+    ],
+    "finding": "The same rule allows が here (切符が, お寺が), and the game marks it wrong.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "～たい, usage note",
+      "shows": "as P3"
+     }
+    ],
+    "limitations": "With a number (二枚) or たくさん after the noun, が may sound less natural. Not settled.",
+    "confidence": "low",
+    "confidenceWhy": "The rule is sourced; that it fits these two sentences is my own reading.",
+    "impact": "medium",
+    "proposed": "None yet: each blank needs its own answer.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "P5",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1170",
+      "fingerprint": "4c9fe77f7c61af41"
+     }
+    ],
+    "finding": "に is marked wrong, though 駅に近い is used as well as 駅から近い.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "examples under ～せいか, ～たら, ～だけましだ, ～際 and others",
+      "shows": "several examples of each particle with 近い, none with a remark that one is wrong"
+     }
+    ],
+    "limitations": "No entry states the rule, and all the examples are from one source. Whether the two differ in feel isn't covered.",
+    "confidence": "low",
+    "confidenceWhy": "Many examples, but one source, and none states the rule.",
+    "impact": "high",
+    "proposed": "Accept に beside から.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P6",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     }
+    ],
+    "finding": "で is marked wrong, though 角で右に曲がる is used too.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Case Particle Database 2026.04.30",
+      "checked": "2026-12-18",
+      "author": "editors named; who wrote each example not stated",
+      "where": "曲がる, sense 2",
+      "shows": "one example with で at a corner; を is a listed pattern"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "～てください and ～と",
+      "shows": "角を右に曲がる, the same wording as the sentence"
+     }
+    ],
+    "limitations": "で rests on a single example.",
+    "confidence": "low",
+    "confidenceWhy": "で rests on one example, so it is a lead.",
+    "impact": "medium",
+    "proposed": "Accept で beside を.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "P7",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Particles game",
+    "items": [
+     {
+      "id": "v1126",
+      "fingerprint": "33dc2f6884870a61"
+     },
+     {
+      "id": "v1140",
+      "fingerprint": "7c665e2999c3c99a"
+     },
+     {
+      "id": "v1208",
+      "fingerprint": "14c93922a59b5e5a"
+     },
+     {
+      "id": "v1238",
+      "fingerprint": "9bfd563c238b6256"
+     },
+     {
+      "id": "v1259",
+      "fingerprint": "e2e4b441595acf17"
+     },
+     {
+      "id": "v1264",
+      "fingerprint": "23704e783bf122ab"
+     },
+     {
+      "id": "v1187",
+      "fingerprint": "c3fc15f25db19470"
+     }
+    ],
+    "finding": "Another particle may also be right: 肉を, 後に, 四月に, 休みの日に, この漢字を, 「言葉」を, 東京駅で.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "each reads as possible, some with a change of focus or meaning"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it. The Case Particle Database lists を with 食べる, so 肉を is possible as grammar; whether it suits this sentence as well as は isn't covered. It has no entry for 読む or 言う. Its patterns for 止まる, 入る and する don't settle the rest.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "None yet.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "B1",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Build and sentence card",
+    "items": [
+     {
+      "id": "v1249",
+      "fingerprint": "9a933d4016c89516"
+     }
+    ],
+    "finding": "The other order raume accepts, ゆっくりもう少し話してください, seems to say \"talk slowly, a bit longer\", not \"a little more slowly\".",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "もう少し comes before 話して there, so it goes with talking, not with ゆっくり"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "high",
+    "proposed": "Remove that order, once confirmed.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "B2",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Build and sentence card",
+    "items": [
+     {
+      "id": "v1192",
+      "fingerprint": "56c0e4b2860c35eb"
+     }
+    ],
+    "finding": "The accepted order 土曜日に山に友達と登ります is awkward, and 友達と土曜日に山に登ります is marked wrong.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "the second names the companion first and keeps 山に beside 登ります"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "Swap the accepted order, once confirmed.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "B3",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Build and sentence card",
+    "items": [
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     },
+     {
+      "id": "v1264",
+      "fingerprint": "23704e783bf122ab"
+     }
+    ],
+    "finding": "A natural order may be missing: 海へ毎年八月に行きます, and 英語で「言葉」は何と言いますか.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "both move a whole phrase and keep the meaning"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "None yet.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "S1",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Sentence",
+    "items": [
+     {
+      "id": "v1236",
+      "fingerprint": "b6c2083429d49ebe"
+     }
+    ],
+    "finding": "ギター、弾く？ can sound like \"want to play?\", not \"do you play the guitar?\".",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "a plain question about an action can be an offer; 弾くの？ or 弾ける？ would ask about a habit or skill"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it. Context would settle it.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "high",
+    "proposed": "None yet. Possibly ギター、弾ける？ with \"Can you play\".",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "S2",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Sentence",
+    "items": [
+     {
+      "id": "v1162",
+      "fingerprint": "044feb0c2717bb92"
+     }
+    ],
+    "finding": "千円だけだったよ may be less natural for a low price than たった千円だったよ.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "だけ counts an amount; たった says it is surprisingly little"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it. The Pattern database has no entry for だけ alone.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "None yet.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "S3",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Sentence",
+    "items": [
+     {
+      "id": "v1270",
+      "fingerprint": "e3fcad90da314697"
+     }
+    ],
+    "finding": "Without いつもは, 六時に終わります can sound like today's finish, which then clashes with 今日は.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "the contrast needs a usual day on the other side"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it. Spoken with stress, it may be clear enough.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "None yet. Possibly いつもは六時に終わりますが.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "S4",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Sentence",
+    "items": [
+     {
+      "id": "v1152",
+      "fingerprint": "f77758b175970e49"
+     }
+    ],
+    "finding": "もう少し安いの、ある？ is plain form. Fine to a friend, blunt to shop staff, and the row says only \"casual\", not who is asked.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "the scene suggests a shop"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it. The Japanese is right with a friend.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "medium",
+    "proposed": "Keep the Japanese. Say \"to a friend\" beside it.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "S5",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Sentence",
+    "items": [
+     {
+      "id": "v1124",
+      "fingerprint": "29c979b7dc434487"
+     },
+     {
+      "id": "v1294",
+      "fingerprint": "038df6dcbcd4a0b8"
+     }
+    ],
+    "finding": "Asking politely about someone's family can take ご兄弟, and よく眠れた？ may be the more usual way to ask about someone's night. I have no source for how usual either is.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "both sentences are possible as they are"
+     }
+    ],
+    "limitations": "alone it is an opinion; no reference or speaker has settled it.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "low",
+    "proposed": "None yet.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "E1",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "English",
+    "items": [
+     {
+      "id": "v1206",
+      "fingerprint": "79fc3861d45092d0"
+     }
+    ],
+    "finding": "The English says \"tomorrow morning\" and the Pattern says 午前中 means \"all morning\". The dictionary gives \"in the morning, during the morning\".",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-18",
+      "author": "volunteer-edited; not stated",
+      "where": "午前中",
+      "shows": "in the morning; during the morning"
+     }
+    ],
+    "limitations": "\"During\" can be read as the whole morning, so the entry doesn't rule out \"all morning\".",
+    "confidence": "low",
+    "confidenceWhy": "One dictionary entry, which leaves room for both readings.",
+    "impact": "medium",
+    "proposed": "Pattern: \"午前中: in the morning, before noon\".",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "E2",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "English",
+    "items": [
+     {
+      "id": "v1204",
+      "fingerprint": "9261f36851268259"
+     }
+    ],
+    "finding": "会いませんか invites; \"Shall we\" is what raume uses for ましょうか. The same form in v1230 is \"Would you like to\".",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-18",
+      "author": "editors and writers named; native status not stated",
+      "where": "～ませんか and ～ましょうか",
+      "shows": "ませんか asks what the listener wants; ましょうか suggests doing it together"
+     }
+    ],
+    "limitations": "The source defines the Japanese, not the English wording.",
+    "confidence": "low",
+    "confidenceWhy": "The Japanese is sourced; the English wording is my own reading.",
+    "impact": "medium",
+    "proposed": "\"Would you like to meet on Saturday or Sunday?\"",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "E3",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "English",
+    "items": [
+     {
+      "id": "v1174",
+      "fingerprint": "a6983de7b4ef88e9"
+     }
+    ],
+    "finding": "\"Third floor\" for 三階 goes against raume's British English, as its own Pattern says.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own code and data",
+      "checked": "2026-12-19",
+      "shows": "the Pattern says 三階 is the second floor in Britain"
+     }
+    ],
+    "limitations": "\"Third floor\" may be kept on purpose, to match 三. The British floor names rest on raume's own note, not on a source.",
+    "confidence": "low",
+    "confidenceWhy": "raume's rule is clear; the floor names have no source yet.",
+    "impact": "medium",
+    "proposed": "\"second floor\", with the Pattern explaining why.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "E4",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "English",
+    "items": [
+     {
+      "id": "v1154",
+      "fingerprint": "7741dead778fcfc4"
+     },
+     {
+      "id": "v1129",
+      "fingerprint": "08466dbe03db1c1e"
+     },
+     {
+      "id": "v1095",
+      "fingerprint": "643ae9178e7c0ad6"
+     },
+     {
+      "id": "v1295",
+      "fingerprint": "fd56fd75cb82601d"
+     },
+     {
+      "id": "v1287",
+      "fingerprint": "b32134560ce36a5b"
+     }
+    ],
+    "finding": "Small mismatches: どう？ is \"what do you think of\"; ね is missing from the English; 面白い as \"funny\" or \"interesting\"; 助かった as \"you saved me\"; おいしい as \"good\".",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "each could mislead a little"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-18",
+      "author": "volunteer-edited; not stated",
+      "where": "面白い, 助かる, おいしい",
+      "shows": "面白い covers both meanings; 助かる includes being saved trouble; おいしい includes good-tasting"
+     }
+    ],
+    "limitations": "The dictionary allows most of these, so they are matters of taste.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "low",
+    "proposed": "None yet.",
+    "needsPerson": true,
+    "decision": "open"
+   },
+   {
+    "id": "T1",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Pattern lines",
+    "items": [
+     {
+      "id": "v1209",
+      "fingerprint": "64a79d56182039e6"
+     },
+     {
+      "id": "v1217",
+      "fingerprint": "a4189688c993aa08"
+     },
+     {
+      "id": "v1221",
+      "fingerprint": "64e55d4e474d7233"
+     },
+     {
+      "id": "v1226",
+      "fingerprint": "58368a0bd038cd80"
+     },
+     {
+      "id": "v1235",
+      "fingerprint": "e25f3a174e821474"
+     },
+     {
+      "id": "v1246",
+      "fingerprint": "03ced2148cd99f34"
+     },
+     {
+      "id": "v1250",
+      "fingerprint": "3b4fcb206ecbe62d"
+     },
+     {
+      "id": "v1252",
+      "fingerprint": "e425c2ae468b7a7e"
+     },
+     {
+      "id": "v1260",
+      "fingerprint": "7d9365ecd9cc095a"
+     },
+     {
+      "id": "v1274",
+      "fingerprint": "d5792986710d69ed"
+     },
+     {
+      "id": "v1291",
+      "fingerprint": "6d8b20aed9c537fa"
+     },
+     {
+      "id": "v1194",
+      "fingerprint": "15be9e8663713d40"
+     },
+     {
+      "id": "v1294",
+      "fingerprint": "038df6dcbcd4a0b8"
+     },
+     {
+      "id": "v1236",
+      "fingerprint": "b6c2083429d49ebe"
+     },
+     {
+      "id": "v1185",
+      "fingerprint": "b666f70ac0d1f8a6"
+     },
+     {
+      "id": "v1188",
+      "fingerprint": "25cef8586c29cfd3"
+     },
+     {
+      "id": "v1238",
+      "fingerprint": "9bfd563c238b6256"
+     },
+     {
+      "id": "v1295",
+      "fingerprint": "fd56fd75cb82601d"
+     },
+     {
+      "id": "v1302",
+      "fingerprint": "63cd8350df6264a6"
+     }
+    ],
+    "finding": "The Pattern only gives the meaning of a word or set phrase. It names no form in the sentence.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "the line reads like a dictionary entry"
+     }
+    ],
+    "limitations": "Nothing in them is wrong. A word's meaning may still be useful to me.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "low",
+    "proposed": "Leave, or name the form the sentence already shows. No new grammar.",
+    "needsPerson": false,
+    "decision": "open"
+   },
+   {
+    "id": "T2",
+    "stage": 1,
+    "kind": "linguistic",
+    "area": "Pattern lines",
+    "items": [
+     {
+      "id": "v1166",
+      "fingerprint": "43786097f0ddf63e"
+     }
+    ],
+    "finding": "\"〜つ目: the second, third…\" leaves out the first, 一つ目.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist",
+      "checked": "2026-12-19",
+      "shows": "the count starts at 一つ目"
+     }
+    ],
+    "limitations": "A gap in the wording, not an error in the Japanese.",
+    "confidence": "low",
+    "confidenceWhy": "An assisted assessment alone.",
+    "impact": "low",
+    "proposed": "\"〜つ目: the first, second, third…\"",
+    "needsPerson": false,
+    "decision": "open"
+   }
+  ],
+  "nothingFound": [
+   {
+    "id": "v1103",
+    "fingerprint": "c5fde9241fa88098"
+   },
+   {
+    "id": "v1107",
+    "fingerprint": "c819c6157df2b6bc"
+   },
+   {
+    "id": "v1108",
+    "fingerprint": "ae15bf7f1603686a"
+   },
+   {
+    "id": "v1109",
+    "fingerprint": "7c35422d5e47972e"
+   },
+   {
+    "id": "v1110",
+    "fingerprint": "f0b8bdc2307a4572"
+   },
+   {
+    "id": "v1111",
+    "fingerprint": "e645d0b4ac184049"
+   },
+   {
+    "id": "v1112",
+    "fingerprint": "d9229980d1d91f80"
+   },
+   {
+    "id": "v1113",
+    "fingerprint": "4481f30ca140d1f8"
+   },
+   {
+    "id": "v1114",
+    "fingerprint": "38f3cf11745623e9"
+   },
+   {
+    "id": "v1115",
+    "fingerprint": "89e49a9e09bf6993"
+   },
+   {
+    "id": "v1116",
+    "fingerprint": "bb0d28f439d27244"
+   },
+   {
+    "id": "v1119",
+    "fingerprint": "ea240bb943e0737f"
+   },
+   {
+    "id": "v1120",
+    "fingerprint": "daf4781ea992feca"
+   },
+   {
+    "id": "v1121",
+    "fingerprint": "8b6e46dc4bba405c"
+   },
+   {
+    "id": "v1122",
+    "fingerprint": "4bff828ab3332b63"
+   },
+   {
+    "id": "v1123",
+    "fingerprint": "47f1d4c96b90bbaa"
+   },
+   {
+    "id": "v1125",
+    "fingerprint": "3cce933c6d4b6acb"
+   },
+   {
+    "id": "v1127",
+    "fingerprint": "6fdf235b090ca434"
+   },
+   {
+    "id": "v1128",
+    "fingerprint": "1576e76955957834"
+   },
+   {
+    "id": "v1130",
+    "fingerprint": "424b0c6ad49613aa"
+   },
+   {
+    "id": "v1132",
+    "fingerprint": "9f8aeb4c0f54185c"
+   },
+   {
+    "id": "v1133",
+    "fingerprint": "4e65686d889c3c24"
+   },
+   {
+    "id": "v1135",
+    "fingerprint": "d8e11c02b235a10b"
+   },
+   {
+    "id": "v1136",
+    "fingerprint": "ec979176bfe66317"
+   },
+   {
+    "id": "v1137",
+    "fingerprint": "7523a12fbf6c25cf"
+   },
+   {
+    "id": "v1139",
+    "fingerprint": "732b777e762e61de"
+   },
+   {
+    "id": "v1141",
+    "fingerprint": "8d9e157873e02697"
+   },
+   {
+    "id": "v1142",
+    "fingerprint": "36f08041afdceb66"
+   },
+   {
+    "id": "v1143",
+    "fingerprint": "b0630bec7e5d1860"
+   },
+   {
+    "id": "v1144",
+    "fingerprint": "8b12856e98e84b9f"
+   },
+   {
+    "id": "v1146",
+    "fingerprint": "cd2a859146e0b65a"
+   },
+   {
+    "id": "v1149",
+    "fingerprint": "aea5b7099ed718ed"
+   },
+   {
+    "id": "v1150",
+    "fingerprint": "fe5090d1f5b4a865"
+   },
+   {
+    "id": "v1153",
+    "fingerprint": "cdb97741556124e3"
+   },
+   {
+    "id": "v1155",
+    "fingerprint": "d3f453fc9d422e36"
+   },
+   {
+    "id": "v1156",
+    "fingerprint": "5c901c2b9c0a22ff"
+   },
+   {
+    "id": "v1157",
+    "fingerprint": "d207945e1abe986b"
+   },
+   {
+    "id": "v1158",
+    "fingerprint": "18e2ca36d01673d3"
+   },
+   {
+    "id": "v1159",
+    "fingerprint": "270d7c588d82cef4"
+   },
+   {
+    "id": "v1161",
+    "fingerprint": "bb6e40181e953793"
+   },
+   {
+    "id": "v1164",
+    "fingerprint": "a6f159a244c63e3b"
+   },
+   {
+    "id": "v1167",
+    "fingerprint": "e0ebd272c13500df"
+   },
+   {
+    "id": "v1168",
+    "fingerprint": "e646f21ac76a1e67"
+   },
+   {
+    "id": "v1171",
+    "fingerprint": "1c7b18327200678f"
+   },
+   {
+    "id": "v1172",
+    "fingerprint": "444971b631c18041"
+   },
+   {
+    "id": "v1173",
+    "fingerprint": "15ed28b4ded77485"
+   },
+   {
+    "id": "v1175",
+    "fingerprint": "590ab8b3c582b76d"
+   },
+   {
+    "id": "v1177",
+    "fingerprint": "db1bf5929f75e0b0"
+   },
+   {
+    "id": "v1178",
+    "fingerprint": "2a9cc838751d4e96"
+   },
+   {
+    "id": "v1181",
+    "fingerprint": "c2627cc14b8eb006"
+   },
+   {
+    "id": "v1190",
+    "fingerprint": "8c4095abce3d6637"
+   },
+   {
+    "id": "v1191",
+    "fingerprint": "aa7284a5f9d81630"
+   },
+   {
+    "id": "v1193",
+    "fingerprint": "d2bb037418f450d8"
+   },
+   {
+    "id": "v1195",
+    "fingerprint": "86100149dc484c06"
+   },
+   {
+    "id": "v1198",
+    "fingerprint": "f02af26f31363151"
+   },
+   {
+    "id": "v1200",
+    "fingerprint": "965914942d57f57d"
+   },
+   {
+    "id": "v1201",
+    "fingerprint": "639251195c2a8508"
+   },
+   {
+    "id": "v1202",
+    "fingerprint": "202df4415840460d"
+   },
+   {
+    "id": "v1205",
+    "fingerprint": "46892ae6ee7462d6"
+   },
+   {
+    "id": "v1207",
+    "fingerprint": "d356d7290e9d4c53"
+   },
+   {
+    "id": "v1210",
+    "fingerprint": "b72f2024c27b21c2"
+   },
+   {
+    "id": "v1212",
+    "fingerprint": "2f658b9ec1bd21d9"
+   },
+   {
+    "id": "v1214",
+    "fingerprint": "476c45994d562898"
+   },
+   {
+    "id": "v1215",
+    "fingerprint": "0cd588dd0e43d3bc"
+   },
+   {
+    "id": "v1216",
+    "fingerprint": "2078fe617c3fff06"
+   },
+   {
+    "id": "v1218",
+    "fingerprint": "79d714021f7f4f31"
+   },
+   {
+    "id": "v1220",
+    "fingerprint": "419ba2234598840d"
+   },
+   {
+    "id": "v1222",
+    "fingerprint": "71d7346dd3e81175"
+   },
+   {
+    "id": "v1223",
+    "fingerprint": "fd6a4926f22ab7af"
+   },
+   {
+    "id": "v1224",
+    "fingerprint": "4e7bdeae97a6851b"
+   },
+   {
+    "id": "v1227",
+    "fingerprint": "e1974c1eceec4fa2"
+   },
+   {
+    "id": "v1229",
+    "fingerprint": "1878ad18e2914d8c"
+   },
+   {
+    "id": "v1230",
+    "fingerprint": "93288ab5aa85fe76"
+   },
+   {
+    "id": "v1231",
+    "fingerprint": "68959f0297777235"
+   },
+   {
+    "id": "v1232",
+    "fingerprint": "16f2438d42a2fc7a"
+   },
+   {
+    "id": "v1233",
+    "fingerprint": "7ae903278ffff1ff"
+   },
+   {
+    "id": "v1234",
+    "fingerprint": "e7cac8bc753e98d3"
+   },
+   {
+    "id": "v1237",
+    "fingerprint": "b34c051fe54d3b18"
+   },
+   {
+    "id": "v1239",
+    "fingerprint": "9c2e86a24cb88f10"
+   },
+   {
+    "id": "v1240",
+    "fingerprint": "8d7af1b078332c6d"
+   },
+   {
+    "id": "v1244",
+    "fingerprint": "e7975b4fd5785bcb"
+   },
+   {
+    "id": "v1247",
+    "fingerprint": "d238c2f48e4c513d"
+   },
+   {
+    "id": "v1251",
+    "fingerprint": "c81462a918c283f1"
+   },
+   {
+    "id": "v1253",
+    "fingerprint": "0fae725118d98ac3"
+   },
+   {
+    "id": "v1254",
+    "fingerprint": "86dfa3ea7ed86f2a"
+   },
+   {
+    "id": "v1256",
+    "fingerprint": "95837d83af6e061a"
+   },
+   {
+    "id": "v1258",
+    "fingerprint": "eedf9a9b6046c532"
+   },
+   {
+    "id": "v1261",
+    "fingerprint": "c4a17f346de33150"
+   },
+   {
+    "id": "v1262",
+    "fingerprint": "58759157a050eaa0"
+   },
+   {
+    "id": "v1263",
+    "fingerprint": "3e8f6d378a261566"
+   },
+   {
+    "id": "v1266",
+    "fingerprint": "ca950ebbf255579d"
+   },
+   {
+    "id": "v1267",
+    "fingerprint": "8b191780e60c7ee8"
+   },
+   {
+    "id": "v1269",
+    "fingerprint": "28b31f8d85d9353a"
+   },
+   {
+    "id": "v1271",
+    "fingerprint": "7dd70f20e6580e94"
+   },
+   {
+    "id": "v1272",
+    "fingerprint": "c269b080cdf81ba9"
+   },
+   {
+    "id": "v1275",
+    "fingerprint": "8fb29bb0bcfef67d"
+   },
+   {
+    "id": "v1276",
+    "fingerprint": "d44c58c2390f237d"
+   },
+   {
+    "id": "v1277",
+    "fingerprint": "7d41d12d018b52a3"
+   },
+   {
+    "id": "v1278",
+    "fingerprint": "d9a32beb69510426"
+   },
+   {
+    "id": "v1280",
+    "fingerprint": "36350c6f6b9a6e62"
+   },
+   {
+    "id": "v1281",
+    "fingerprint": "98326703f70d3ba0"
+   },
+   {
+    "id": "v1282",
+    "fingerprint": "0452f56f71dfadec"
+   },
+   {
+    "id": "v1283",
+    "fingerprint": "e1759443df2e239d"
+   },
+   {
+    "id": "v1286",
+    "fingerprint": "2bc0398a7a11d01a"
+   },
+   {
+    "id": "v1288",
+    "fingerprint": "1774a5607cf90f7a"
+   },
+   {
+    "id": "v1289",
+    "fingerprint": "fb8992711a861a8e"
+   },
+   {
+    "id": "v1290",
+    "fingerprint": "756b4c1184fbf57c"
+   },
+   {
+    "id": "v1292",
+    "fingerprint": "dda7990cb3025ce3"
+   },
+   {
+    "id": "v1296",
+    "fingerprint": "204e8b293619b739"
+   },
+   {
+    "id": "v1297",
+    "fingerprint": "644bce5c7f2820c6"
+   },
+   {
+    "id": "v1299",
+    "fingerprint": "190acdbd0e1d1619"
+   },
+   {
+    "id": "v1300",
+    "fingerprint": "a0c0ba36ad8a3a57"
+   },
+   {
+    "id": "v1301",
+    "fingerprint": "c794fd776d235c09"
+   },
+   {
+    "id": "v1083",
+    "fingerprint": "0712684426287f05"
+   },
+   {
+    "id": "v1084",
+    "fingerprint": "e404793c9e26a1d7"
+   },
+   {
+    "id": "v1085",
+    "fingerprint": "4dd0ec0d03a57614"
+   },
+   {
+    "id": "v1088",
+    "fingerprint": "4cb3d7732cb32927"
+   },
+   {
+    "id": "v1090",
+    "fingerprint": "300fa38143b9c225"
+   },
+   {
+    "id": "v1091",
+    "fingerprint": "17c9be16fc4f0a20"
+   },
+   {
+    "id": "v1092",
+    "fingerprint": "6f676ebf87dbca28"
+   },
+   {
+    "id": "v1093",
+    "fingerprint": "24ba7d3ee90f1a27"
+   },
+   {
+    "id": "v1094",
+    "fingerprint": "13975470a7ef5815"
+   }
+  ]
+ },
+ "changes": {
+  "note": "Approved corrections, each a new record beside the finding it answers. The findings above stay as first written, so one answered only in part still reads open. An approval is a decision to change raume, not human review or native-speaker verification, and raises no evidence class.",
+  "entries": [
+   {
+    "finding": "B1",
+    "item": "v1249",
+    "fingerprintBefore": "9a933d4016c89516",
+    "fingerprintAfter": "9d3379821d41f1a2",
+    "change": "Build and sentence card: an accepted order removed",
+    "before": "also accepted ゆっくりもう少し話してください",
+    "after": "only the sentence as written",
+    "rationale": "もう少し goes with what follows it. Before 話して it reads as talking a bit longer, not as more slowly.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "the order is possible Japanese with another meaning"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "author": "editors and writers named; native status not stated",
+      "where": "examples with もう少し",
+      "shows": "もう少し straight before the word it changes; before a bare verb, more of it or longer"
+     },
+     {
+      "class": "Unresolved",
+      "lead": true,
+      "source": "Tatoeba 194120, 3626318",
+      "checked": "2026-12-19",
+      "author": "declare native Japanese themselves; unchecked",
+      "licence": "CC BY 2.0 FR",
+      "shows": "raume's own order; and もう少し before a verb meaning longer"
+     }
+    ],
+    "limitations": "No source found states the rule outright. The removed order turned up nowhere searched, which is not proof.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "B3",
+    "item": "v1264",
+    "fingerprintBefore": "23704e783bf122ab",
+    "fingerprintAfter": "47ed506a8cbd3b24",
+    "change": "Build and sentence card: an accepted order added",
+    "before": "no other order",
+    "after": "also accepts 英語で「言葉」は何と言いますか",
+    "rationale": "The phrase with で can come first and the meaning stays.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "a valid alternative"
+     },
+     {
+      "class": "Unresolved",
+      "lead": true,
+      "source": "Tatoeba 10183661, 189231",
+      "checked": "2026-12-19",
+      "author": "declare native Japanese themselves; unchecked",
+      "licence": "CC BY 2.0 FR",
+      "shows": "the language comes first, with は in one and を in the other"
+     }
+    ],
+    "limitations": "Two writers, no reference. The other half of B3 (v1217) is not changed.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P4",
+    "item": "v1242",
+    "fingerprintBefore": "be5528bf147819b1",
+    "fingerprintAfter": "c5cd4396ac5c19ed",
+    "change": "Particles game: が accepted beside を, in お寺＿見たい only",
+    "before": "を only",
+    "after": "を or が",
+    "rationale": "With 〜たい the thing wanted can take が when it is the focus. を stays the one shown.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "fits this blank"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "author": "editors and writers named; native status not stated",
+      "where": "～たい, usage note",
+      "shows": "が can replace を when only the thing wanted is in focus"
+     }
+    ],
+    "limitations": "The second blank (おいしいもの) and v1186 are not changed: there a quantity follows, and nothing found settles it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1126",
+    "fingerprintBefore": "33dc2f6884870a61",
+    "fingerprintAfter": "6df9fc22a96efe43",
+    "change": "Particles game: を accepted beside は",
+    "before": "は only",
+    "after": "は or を",
+    "rationale": "は sets meat against other food; を is neutral. The English fits both.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "both fit"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Case Particle Database 2026.04.30",
+      "checked": "2026-12-19",
+      "author": "editors named; who wrote each example not stated",
+      "where": "食べる, sense 1",
+      "shows": "the ヲ pattern"
+     },
+     {
+      "class": "Unresolved",
+      "lead": true,
+      "source": "Tatoeba 1991993, 9119506",
+      "checked": "2026-12-19",
+      "author": "declare native Japanese themselves; unchecked",
+      "licence": "CC BY 2.0 FR",
+      "shows": "one with を, one with は"
+     }
+    ],
+    "limitations": "The database shows を as grammar, not how well it suits this sentence.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1187",
+    "fingerprintBefore": "c3fc15f25db19470",
+    "fingerprintAfter": "ab5a841d411afde5",
+    "change": "Particles game: で accepted beside に",
+    "before": "に only",
+    "after": "に or で",
+    "rationale": "に sees the station as the place reached, で as where the stopping happens. The English fits both.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "both fit"
+     },
+     {
+      "class": "Source verified",
+      "source": "田尾俊輔, 日本語格助詞ニ／デと英語前置詞 at, 2026, doi 10.18910/104949",
+      "checked": "2026-12-19",
+      "author": "named; native status not stated",
+      "where": "pages 17, 22 and 23",
+      "shows": "both are common with a train and a station"
+     }
+    ],
+    "limitations": "One paper, most of its examples the author's own. に stays the one shown and taught.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "P7",
+    "item": "v1264",
+    "fingerprintBefore": "23704e783bf122ab",
+    "fingerprintAfter": "47ed506a8cbd3b24",
+    "change": "Particles game: を accepted beside は",
+    "before": "は only",
+    "after": "は or を",
+    "rationale": "は makes the word the topic; を names what is being said. The English fits both.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "both fit"
+     },
+     {
+      "class": "Unresolved",
+      "lead": true,
+      "source": "Tatoeba 1184081, 219317",
+      "checked": "2026-12-19",
+      "author": "declare native Japanese themselves; unchecked",
+      "licence": "CC BY 2.0 FR",
+      "shows": "one with を, one with は, same writer"
+     }
+    ],
+    "limitations": "Two leads from one writer, no reference. v1259 is not changed.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "E4",
+    "item": "v1129",
+    "fingerprintBefore": "08466dbe03db1c1e",
+    "fingerprintAfter": "9173c8b8c531043b",
+    "change": "English translation",
+    "before": "This ramen is really delicious.",
+    "after": "This ramen is really delicious, isn't it? The earlier wording still counts when typed.",
+    "rationale": "ね asks for agreement, and the English left it out. v1218, v1225 and v2729 already translate it.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading against the checklist and the sources beside it",
+      "checked": "2026-12-19",
+      "shows": "the nuance was missing"
+     }
+    ],
+    "limitations": "No source checked for the wording. The other four rows in E4 are not changed.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   }
+  ]
+ }
+}

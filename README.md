@@ -705,6 +705,7 @@ full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.
 | [`docs/architecture.md`](docs/architecture.md)       | Constraints, files, storage, offline, deploying |
 | [`docs/design.md`](docs/design.md)                   | Type, palette, controls, dark mode              |
 | [`docs/sentence-checks.md`](docs/sentence-checks.md) | How each sentence is checked, reviewed, sourced |
+| [`docs/japanese-audit.md`](docs/japanese-audit.md)   | How raume's Japanese is audited, and its limits |
 | [`docs/supabase-setup.md`](docs/supabase-setup.md)   | Setting up the optional account backend         |
 
 ---

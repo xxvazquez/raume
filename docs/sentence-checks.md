@@ -4,6 +4,10 @@ How the Sentences table's content is checked: what a machine decides, what a
 person reviews, and what a source can attest. It covers every sentence,
 including new ones as they're added.
 
+The wider audit of raume's Japanese, and what its evidence can and can't say,
+is in [japanese-audit.md](japanese-audit.md). It keeps its own records and
+changes nothing here.
+
 ## Statuses
 
 Each sentence has up to three, each with its own evidence. They say only what

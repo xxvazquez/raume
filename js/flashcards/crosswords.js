@@ -2117,8 +2117,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Which of a row's jp segments are blanks: a particle in PARTICLE_ORDER,
   // か only where it closes the sentence (nothing but punctuation after it).
   // A blank's particle, or its `alt` where both are natural Japanese for the
-  // English (日本語が／は わかりません): a は / が the sentence alone can't
-  // decide is never marked wrong.
+  // English (日本語が／は わかりません, 駅に／で 止まります): a particle the
+  // sentence alone can't decide is never marked wrong.
   // What a blank's particle does in its sentence: its `why`, set by hand
   // per sentence in data/vocabulary.js (a word's particles[].role is per
   // word, not per sentence), or `altWhy` when the circle holds its `alt`.
@@ -2461,7 +2461,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // The romaji and ▶ under the sentence (Meaning's card has had its ▶
     // from the start).
     // What blank b's particle does: the particle the circle shows (mine
-    // where it was right, a は / が blank's `alt` included, else the
+    // where it was right, a blank's `alt` included, else the
     // sentence's own) and its PARTICLE_WHY line, or none.
     function blankRole(cur, b) {
       var seg = cur.word.jp[cur.word.blanks[b]], p = particleOk(seg, filled[b]) ? filled[b] : seg.p;
