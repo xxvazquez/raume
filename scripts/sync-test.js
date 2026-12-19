@@ -132,7 +132,7 @@ function indexedDBFor(dev) {
 
 async function openWindow(dev, acc, uid, atLaunch) {
   let auth = null, self = null;
-  const client = () => ({ from: acc.from, auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } });
+  const client = () => ({ from: t => acc.from(t), auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } });
   const dom = new JSDOM(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
     url: ORIGIN + "index.html", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: new VirtualConsole(),
     resources: { interceptors: [requestInterceptor(req => {
@@ -220,6 +220,32 @@ const byId = (list, id) => list.find(x => x.id === id);
   k.review("v0010", "Good", new Date(now - 1000));
   await k.ops.syncNow();
   check("a card another device moved first takes my review on top of it", k.queue() === 0 && k.same("v0010") && k.server("v0010").reps === 6 && k.server("v0010").lapses === there.card.lapses);
+
+  // A refresh reads cards, then settings. What reaches the account between
+  // the two has left its queue: the older read mustn't undo it here.
+  {
+    const duringRead = async (refresh, act) => {
+      const real = acc.from;
+      let go, reading;
+      const gate = new Promise(r => { go = r; }), started = new Promise(r => { reading = r; });
+      acc.from = t => {
+        const q = real(t);
+        if (t === "flashcard_settings") {
+          acc.from = real;
+          const one = q.maybeSingle;
+          q.maybeSingle = async () => { const r = await one(); reading(); await gate; return r; };
+        }
+        return q;
+      };
+      const done = refresh();
+      await started; await act(); go(); await done;
+    };
+    await duringRead(k.ops.fetchAllFromServer, async () => { k.review("v0015", "Good", new Date(now - DAY)); await k.ops.syncOutbox(); });
+    check("a review that reaches the account during a refresh isn't undone here", k.server("v0015").reps === 1 && k.same("v0015"));
+    await duringRead(k.ops.fetchAllFromServer, async () => { k.cache().settings.queue_new_cards_per_day = 9; await k.ops.pushSettings({ queue_new_cards_per_day: 9 }); });
+    check("...nor a setting", acc.db.flashcard_settings[0].queue_new_cards_per_day === 9 && k.cache().settings.queue_new_cards_per_day === 9);
+    k.cache().settings.queue_new_cards_per_day = 7; await k.ops.pushSettings({ queue_new_cards_per_day: 7 });
+  }
 
   // A new word rated Good on two devices the same day: the second one's
   // answer lands on a card already in review, never as a second first Good.

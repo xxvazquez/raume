@@ -178,8 +178,20 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     sched.mergeToday(now, fresh, reviewed);
     saveCache();
   }
-  async function fetchAllFromServer() {
-    var client = getClient(), user = currentUser();
+  // A refresh reads the account in several requests, then lays them over the
+  // cache. A review, a setting or a new card that reached the account while
+  // it was reading has left its queue by then, so the older rows undid it
+  // here until the next refresh: a word just answered came back due. Every
+  // write that lands counts in `landed`, and a read it moved under is read
+  // again, three times at most.
+  var landed = 0, READ_TRIES = 3;
+  async function readSettled(read) {
+    for (var i = 1; ; i++) {
+      var before = landed, out = await read();
+      if (landed === before || i === READ_TRIES) return out;
+    }
+  }
+  async function readAccount(client, user) {
     var cardsRes = await fetchAllRows(function () { return client.from("flashcards").select("*").eq("user_id", user.id); });
     if (cardsRes.error) throw cardsRes.error;
     var settingsRes = await client.from("flashcard_settings").select("*").eq("user_id", user.id).maybeSingle();
@@ -190,10 +202,15 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (insertRes.error) throw insertRes.error;
       settingsRow = insertRes.data;
     }
-    var stats = await readStats(client, user);
+    return { cards: cardsRes.data, settings: settingsRow, stats: await readStats(client, user) };
+  }
+  async function fetchAllFromServer() {
+    var client = getClient(), user = currentUser();
+    var read = await readSettled(function () { return readAccount(client, user); });
+    var settingsRow = read.settings, stats = read.stats;
     var c = getCache();
     c.cards = {};
-    cardsRes.data.forEach(function (row) {
+    read.cards.forEach(function (row) {
       c.cards[row.id] = {
         id: row.id, vocabId: row.vocab_id, direction: row.direction, active: row.active,
         state: row.state, due: row.due, stability: row.stability, difficulty: row.difficulty,
@@ -370,12 +387,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // table's own createEmptyCard-equivalent column defaults.
     var res = await client.from("flashcards").upsert(rows, { onConflict: "user_id,vocab_id,direction" }).select();
     if (res.error) throw res.error;
+    landed++;
     return res.data;
   }
   async function saveFsrsSettingsRemote(patch) {
     var client = getClient(), user = currentUser();
     var res = await client.from("flashcard_settings").update(patch).eq("user_id", user.id);
     if (res.error) throw res.error;
+    landed++;
   }
   // -----------------------------------------------------------------------
   // Settings queue. Every flashcard_settings change that has to reach the
@@ -401,6 +420,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     var res = await getClient().from("flashcard_settings")
       .upsert(Object.assign({ user_id: user.id }, patch), { onConflict: "user_id" });
     if (res.error) throw res.error;
+    landed++;
   }
   // PostgREST's / Postgres's "no such column" -- a schema.sql not re-run.
   var MISSING_COLUMN = { PGRST204: true, "42703": true };
@@ -413,7 +433,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       var sent = Object.assign({}, c.pendingSettings);
       var keys = Object.keys(sent);
       if (!keys.length) return;
-      var landed = [];
+      var arrived = [];
       // This device may have been asleep while another one studied: join the
       // account's streak before writing over it. Unread, the streak waits in
       // the queue and the rest still goes.
@@ -437,7 +457,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       }
       try {
         await withTimeout(upsertSettings(user, sent), "settings sync");
-        landed = keys;
+        arrived = keys;
       } catch (e) {
         if (!e || !e.code) { // no answer from the server: keep it all queued
           syncErrored = true;
@@ -451,18 +471,18 @@ window.RaumeStudy.flashcards.dataOps = (function () {
           for (var i = 0; i < keys.length; i++) {
             var one = {};
             one[keys[i]] = sent[keys[i]];
-            try { await withTimeout(upsertSettings(user, one), "settings sync"); landed.push(keys[i]); }
+            try { await withTimeout(upsertSettings(user, one), "settings sync"); arrived.push(keys[i]); }
             catch (e2) {
-              if (e2 && MISSING_COLUMN[e2.code]) { console.warn("Flashcards: the account can't store " + keys[i] + "; dropping it", e2); landed.push(keys[i]); }
+              if (e2 && MISSING_COLUMN[e2.code]) { console.warn("Flashcards: the account can't store " + keys[i] + "; dropping it", e2); arrived.push(keys[i]); }
               else { syncErrored = true; console.warn("Flashcards: settings sync failed, will retry", e2); break; }
             }
           }
         }
       }
       // Clear what landed -- unless it was changed again meanwhile.
-      if (getCache() === c && landed.length) {
+      if (getCache() === c && arrived.length) {
         var next = Object.assign({}, c.pendingSettings);
-        landed.forEach(function (k) { if (JSON.stringify(next[k]) === JSON.stringify(sent[k])) delete next[k]; });
+        arrived.forEach(function (k) { if (JSON.stringify(next[k]) === JSON.stringify(sent[k])) delete next[k]; });
         c.pendingSettings = next;
         saveCache();
       }
@@ -1272,6 +1292,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         }
         if (outcome === "retry") break;
         store.dropQueued(c, entry);
+        landed++;
         saveCache();
         notifySyncStateChange();
       }
@@ -1549,10 +1570,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   async function fetchKanaFromServer() {
     if (isGuestMode() || !currentUser()) return;
     var client = getClient(), user = currentUser();
-    var cardsRes = await fetchAllRows(function () { return client.from("kana_cards").select("*").eq("user_id", user.id); });
-    if (cardsRes.error) throw cardsRes.error;
-    var setRes = await client.from("flashcard_settings").select("kana_prefs, kana_fsrs").eq("user_id", user.id).maybeSingle();
-    if (setRes.error) throw setRes.error;
+    var read = await readSettled(async function () {
+      var cards = await fetchAllRows(function () { return client.from("kana_cards").select("*").eq("user_id", user.id); });
+      if (cards.error) throw cards.error;
+      var set = await client.from("flashcard_settings").select("kana_prefs, kana_fsrs").eq("user_id", user.id).maybeSingle();
+      if (set.error) throw set.error;
+      return { cards: cards, set: set };
+    });
+    var cardsRes = read.cards, setRes = read.set;
 
     // First sign-in with nothing on the server yet -- seed it from whatever
     // this device's guest cache holds, so on-device progress isn't stranded.
@@ -1766,6 +1791,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
         // can change it) and keep the server row id for the next review.
         if (kc.cards[key]) kc.cards[key] = Object.assign({}, kc.cards[key], outcome.card, { id: outcome.cardId });
         store.dropQueued(kc, entry);
+        landed++;
         store.saveKanaCache();
         notifySyncStateChange();
       }
