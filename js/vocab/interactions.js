@@ -501,6 +501,44 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // tile grids and still open in place. A jump from one table's screen to
   // another (Tables) replaces it, so Back always leads to the list.
   var screenSection = null, overviewY = 0, screenPushed = false; // var: showSection runs before these lines
+  // Each table keeps the Filter I left on it until I change it: { "<table>":
+  // { s: "new" | "tricky", l: ["1", "2"] } }, a part absent while it's All
+  // (a synced preference). Held in memory too, for where storage is refused.
+  var TABLE_FILTERS_KEY = 'raume-table-filters', tableFiltersMem = {};
+  function readTableFilters() {
+    try {
+      const v = JSON.parse(localStorage.getItem(TABLE_FILTERS_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (e) { return tableFiltersMem; }
+  }
+  function saveTableFilter(section) {
+    const all = readTableFilters(), one = {}, picked = pickedLessons(section);
+    if (section.dataset.statePick !== 'all') one.s = section.dataset.statePick;
+    if (picked.length) one.l = picked;
+    if (one.s || one.l) all[section.dataset.table] = one;
+    else delete all[section.dataset.table];
+    tableFiltersMem = all;
+    try {
+      if (Object.keys(all).length) localStorage.setItem(TABLE_FILTERS_KEY, JSON.stringify(all));
+      else localStorage.removeItem(TABLE_FILTERS_KEY);
+    } catch (e) {}
+    delete section.dataset.filterVisit;
+  }
+  // `lessons` given (a lesson's ring, or none for a word opened from the
+  // Journal): this visit shows just those, and my saved filter waits.
+  function setTableFilter(section, lessons) {
+    const saved = (!lessons && readTableFilters()[section.dataset.table]) || {};
+    section.dataset.statePick = saved.s === 'new' || saved.s === 'tricky' ? saved.s : 'all';
+    section.dataset.lessons = (lessons || (Array.isArray(saved.l) ? saved.l : [])).join(' ');
+    if (lessons) section.dataset.filterVisit = '1';
+    else delete section.dataset.filterVisit;
+  }
+  // Changed on another device (data-ops.js syncPrefs): the open table follows.
+  document.addEventListener('raume:prefs-applied', function () {
+    if (!screenSection || screenSection.dataset.filterVisit) return;
+    setTableFilter(screenSection);
+    refreshTableScreen();
+  });
   function isScreenTable(section) { return section.dataset.section === 'vocabulary'; }
   function openTableScreen(section, opts) {
     const already = !!screenSection;
@@ -513,8 +551,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       s.classList.toggle('page-hidden', s !== section);
     });
     section.classList.add('screen-open');
-    section.dataset.stateFilter = 'all';
-    section.dataset.lessons = (opts.lessons || []).join(' ');
+    setTableFilter(section, opts.lessons);
     expandSection(section);
     refreshTableScreen();
     updatePoliteVisibility();
@@ -535,8 +572,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     screenSection = null;
     document.body.classList.remove('table-screen');
     s.classList.remove('screen-open', 'tsearch-none');
-    delete s.dataset.stateFilter;
-    delete s.dataset.lessons;
+    ['stateFilter', 'statePick', 'lessons', 'filterVisit'].forEach(function (k) { delete s.dataset[k]; });
     coverSentences(s); // each visit starts covered
     s.querySelectorAll('tbody tr.lesson-out').forEach(function (tr) { tr.classList.remove('lesson-out'); });
     // The search is this visit's: the table comes back whole.
@@ -622,9 +658,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     rows.forEach(function (tr) {
       (map[tr.dataset.vocabId] || []).forEach(function (n) { count[n] = (count[n] || 0) + 1; });
     });
-    // A ticked lesson whose last word went drops out of the pick.
+    // A ticked lesson with no words here counts for nothing, but stays
+    // ticked: its words may only be late (a sync, a level switched back on).
     const picked = pickedLessons(section).filter(function (k) { return count[k]; });
-    section.dataset.lessons = picked.join(' ');
     rows.forEach(function (tr) {
       const ls = map[tr.dataset.vocabId] || [];
       tr.classList.toggle('lesson-out', !!picked.length && !ls.some(function (n) { return picked.indexOf(n) !== -1; }));
@@ -716,10 +752,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       r.setAttribute('x', x.toFixed(2)); r.setAttribute('width', w.toFixed(2));
       x += w;
     });
-    // A filter with nothing in it can't be picked; if mine just emptied
-    // (the last tricky word learned), it falls back to All.
-    let f = section.dataset.stateFilter || 'all';
-    if (f !== 'all' && !n[f]) f = section.dataset.stateFilter = 'all';
+    // A filter with nothing in it can't be picked; while mine is empty (no
+    // tricky word left, or the cards not read yet) the table shows All.
+    let f = section.dataset.statePick || 'all';
+    if (f !== 'all' && !n[f]) f = 'all';
+    section.dataset.stateFilter = f;
     const names = { all: 'All', new: 'New', tricky: 'Tricky' };
     section.querySelectorAll('.tscreen-filter [data-sfilter]').forEach(function (b) {
       const k = b.dataset.sfilter;
@@ -780,7 +817,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (t.classList.contains('tscreen-back')) { screenBack(); return; }
     if (t.disabled) return;
     closeSectionMenus();
-    screenSection.dataset.stateFilter = t.dataset.sfilter;
+    screenSection.dataset.statePick = t.dataset.sfilter;
+    saveTableFilter(screenSection);
     refreshTableScreen();
   });
   // A lesson ticks on or off and the menu stays open for the next one, as
@@ -794,6 +832,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     else if (picked.indexOf(k) !== -1) picked = picked.filter(function (n) { return n !== k; });
     else picked.push(k);
     screenSection.dataset.lessons = picked.sort(lessonOrder).join(' ');
+    saveTableFilter(screenSection);
     refreshTableScreen();
   });
 
@@ -1803,7 +1842,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const origin = { hash: (location.hash || '').replace(/^#/, '') || 'notes', y: window.scrollY || 0, table: String(tableId) };
     const section = document.querySelector('#vocabulary .table-section[data-table="' + tableId + '"]');
     if (!section) return;
-    goToTable(tableId);
+    goToTable(tableId, { lessons: [] }); // the whole table, or its filter could hide the word
     setNoteBack(origin);
     const row = section.querySelector('tbody tr[data-vocab-id="' + vocabId + '"]');
     if (!row) return;

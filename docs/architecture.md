@@ -789,6 +789,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-pitch` — Options › Show › Pitch accent, `'1'` = on,
 `raume-sentence-english` — Options › Show › English in sentences, `'1'` = on (off: each sentence's English is blurred until tapped, `sentenceCovered` in interactions.js),
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
+`raume-table-filters` — the Filter left on each Vocabulary table's screen, `{ "<table id>": { s: "new" | "tricky", l: ["1", "2"] } }` (lessons or grammar points in `l`; a table on All is absent; a synced preference),
 `raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
 `raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html data-palette>` from it before first paint, `vocab.palette` in interactions.js changes it),
 `raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in render.js); a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
@@ -953,7 +954,7 @@ skipped, nothing else stops):
   `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`, `raume-hidden-words`, `raume-palette`, `raume-journal-count`,
-  `raume-links`, `raume-book-pages`). Each screen still reads and writes its own key;
+  `raume-links`, `raume-book-pages`, `raume-table-filters`). Each screen still reads and writes its own key;
   `notePrefChanges` compares every key with the last value seen
   (`raume-prefs-meta`: `seen`, `t` per key, `dirty`, `user`) and stamps a
   change with the time. `flashcard_settings.prefs` holds
@@ -964,7 +965,7 @@ skipped, nothing else stops):
   going to the background, on reconnect and **Sync now**; an applied value
   fires `raume:prefs-applied`: Practice redraws, and the reference page
   re-applies whichever Options differ (Show polite / romaji, Highlight
-  progress, JLPT level, folded categories); other screens pick a value up
+  progress, JLPT level, folded categories, the open table's Filter); other screens pick a value up
   the next time they read it. Device-only on purpose: the theme, the
   icon badge, recent searches, drafts, backups, caches and outboxes.
 

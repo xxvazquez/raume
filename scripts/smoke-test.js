@@ -2044,7 +2044,7 @@ async function main() {
     window.RaumeStudy.vocab.refreshTableScreen();
     return narrowed && none && shown().length === rows.length && document.getElementById("searchEmpty").hidden && !s.querySelector("tbody mark.search-hit");
   })());
-  check("words carrying class lessons add a Lessons group to its filter: one lesson, several, then All lessons", (() => {
+  check("words carrying class lessons add a Lessons group to its filter: one lesson, several (kept when I come back), then All lessons", (() => {
     const cv = window.RaumeStudy.customVocab;
     const made = cv.addRows(advId, cv.parseImport("茄(な)子(す)\tnasu\teggplant\t1\n大(だい)根(こん)\tdaikon\tradish\t2, 3").rows);
     window.location.hash = "#vocabulary";
@@ -2062,13 +2062,24 @@ async function main() {
       && s.querySelector('.tscreen-filter [data-lesson="2"]').getAttribute("aria-checked") === "true";
     s.querySelector('.tscreen-filter [data-lesson="1"]').click();
     const two = shown().length === 2 && /^Lessons 1, 2 · 2 words/.test(s.querySelector(".tscreen-sub").textContent);
+    // Left and opened again, the table keeps its lessons; a visit to one
+    // lesson (a Dashboard ring) shows that one and leaves them saved.
+    const go = h => { window.location.hash = h; window.dispatchEvent(new window.Event("popstate")); };
+    const sub = () => s.querySelector(".tscreen-sub").textContent;
+    go("#vocabulary"); go("#table-" + advId);
+    const kept = shown().length === 2 && /^Lessons 1, 2 · /.test(sub());
+    go("#vocabulary"); window.RaumeStudy.vocab.openTableFromPractice(advId, [3]);
+    const visit = /^Lesson 3 · /.test(sub());
+    go("#vocabulary"); go("#table-" + advId);
+    const back = /^Lessons 1, 2 · /.test(sub());
     s.querySelector('.tscreen-filter [data-lesson="all"]').click();
+    const cleared = readLocalStorage("raume-table-filters") === null;
     const all = shown().length === rows().length && s.querySelector(".tscreen-filter .options-dot").hidden;
     cv.deleteRows(made.map(r => r.id));
     window.RaumeStudy.vocab.refreshTableScreen();
     const fresh = document.querySelector('.table-section[data-table="' + advId + '"]');
     const gone = !fresh.querySelector(".tscreen-filter [data-lesson]") && !fresh.querySelector(".tscreen-filter .lesson-menu-head");
-    return made.length === 2 && group && one && two && all && gone;
+    return made.length === 2 && group && one && two && kept && visit && back && cleared && all && gone;
   })());
   const verbsRouteId = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')].find(s => s.querySelector('.section-title-text').textContent === "Verbs").dataset.table;
   window.location.hash = "#table-" + verbsRouteId;

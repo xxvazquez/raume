@@ -105,7 +105,8 @@ of just that table, **Filter**, **⋯** and **Study**. Kanji tables open in
 place.
 
 - **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
-  the Sentences table's grammar points.
+  the Sentences table's grammar points. Each table keeps its filter until I
+  change it.
 - **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **Pitch accent**,
   **English** and **Cover answers**, the same switches as Options, so a sheet
   to write in prints from there.
