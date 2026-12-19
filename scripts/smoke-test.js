@@ -6840,7 +6840,9 @@ async function main() {
         ["select", "eq", "gte", "in", "order", "range", "single", "insert", "update", "delete"].forEach(m => { q[m] = () => q; });
         const settings = table === "flashcard_settings";
         q.maybeSingle = async () => down || !settings ? gone : { data: Object.assign({}, account), error: null };
-        q.upsert = patch => settings && !down ? (sent.push(patch), Object.assign(account, patch), Promise.resolve({ error: null })) : q;
+        // Only streaks are counted: the half-minute preference save can land
+        // in here on a slow run.
+        q.upsert = patch => settings && !down ? ("current_streak" in patch && sent.push(patch), Object.assign(account, patch), Promise.resolve({ error: null })) : q;
         return q;
       } }) };
       const warn = window.console.warn, error = window.console.error;
