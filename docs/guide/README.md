@@ -230,13 +230,14 @@ Each right answer makes the wait longer. With **Good** every time, for example:
 
 ```mermaid
 flowchart LR
-  A[10 minutes] --> B[2 days] --> C[11 days] --> D[46 days] --> E[5 months]
+  B[2 days] --> C[11 days] --> D[46 days] --> E[5 months]
   classDef e fill:#e4def0,stroke:#9080b8,color:#3d3f4d
-  class A,B,C,D,E e
+  class B,C,D,E e
 ```
 
 - A word is asked in one direction a day. The other cards wait for tomorrow.
-- A new word comes back once in the same session, even after **Good**.
+- A new word rated **Good** the first time leaves the session. After **Again**
+  or **Hard** it comes back in the same session.
 - The day runs from 4am to 4am.
 
 ---

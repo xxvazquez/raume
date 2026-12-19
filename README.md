@@ -373,8 +373,8 @@ card → type answer, Return → verdict + answer (audio plays) → Return or 1�
 
 - **Return** takes the highlighted rating: **Good** when I was right, **Again**
   when I was wrong. **1–4** picks any.
-- **Again** brings the card back about ten cards later, and so does a new
-  card's first **Good**.
+- **Again** brings the card back about ten cards later. A new word rated
+  **Good** the first time it's shown comes back in two days.
 - Every rating saves at once, so leaving loses nothing.
 - A rating tapped by mistake: **Undo** at the bottom (or `⌘Z`) for a few
   seconds takes it back and shows the card again. Signed in, it never syncs.

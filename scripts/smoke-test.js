@@ -5768,17 +5768,35 @@ async function main() {
       && sched.isReady({ state: 3, due: new Date(morning.getTime() + 10 * 60000).toISOString() }, morning)
       && !sched.isReady({ state: 0, due: morning.toISOString() }, evening);
   })());
-  check("a new card rated Good stays in the session until it leaves its learning step -- the second Good sends it off for days", (() => {
-    const sched = window.RaumeStudy.flashcards.scheduling, store = window.RaumeStudy.flashcards.store;
-    const scheduler = sched.getScheduler(store.getCache().settings), now = new Date();
-    const blank = { state: 0, due: now.toISOString(), stability: 0, difficulty: 0, elapsed_days: 0,
-      scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
-    const once = sched.applyRating(scheduler, blank, now, "Good").card;
-    const later = new Date(now.getTime() + 60000);
-    const twice = sched.applyRating(scheduler, once, later, "Good").card;
-    return sched.backInSession(once, now) && !sched.backInSession(twice, later)
-      && !sched.backInSession({ state: 2, due: now.toISOString() }, now);
-  })());
+  {
+    const sched = window.RaumeStudy.flashcards.scheduling, settings = Object.assign({}, window.RaumeStudy.flashcards.store.getCache().settings, { fsrs_request_retention: 0.9, fsrs_own_s0: null });
+    const words = sched.wordScheduler(settings), plain = sched.getScheduler(settings), now = new Date(), soon = new Date(now.getTime() + 60000), days = (c) => (new Date(c.due) - now) / 864e5;
+    const blank = { state: 0, due: now.toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+    const rate = (s, card, at, name) => sched.applyRating(s, card, at, name), json = JSON.stringify;
+    const good = rate(words, blank, now, "Good");
+    check("a new word rated Good the first time leaves the session for review, due in 2 days, as strong as two Goods a minute apart made it", (() => {
+      const two = rate(plain, rate(plain, blank, now, "Good").card, soon, "Good").card;
+      return good.card.state === 2 && days(good.card) === 2 && good.card.scheduled_days === 2 && good.card.reps === 1 && good.card.lapses === 0
+        && good.log.state === 0 && good.log.rating === 3 && !sched.backInSession(good.card, now)
+        && good.card.stability === two.stability && Math.abs(good.card.difficulty - two.difficulty) < 0.01 && two.scheduled_days === 2;
+    })());
+    check("...a missed or Hard new word still comes back, and needs the same right answers as before to leave", ["Again", "Hard"].every(first => {
+      const a = rate(words, blank, now, first), b = rate(words, a.card, soon, "Good"), c = rate(words, b.card, soon, "Good");
+      return json(a) === json(rate(plain, blank, now, first)) && sched.backInSession(a.card, now)
+        && json(b) === json(rate(plain, a.card, soon, "Good")) && sched.backInSession(b.card, soon) && c.card.state === 2;
+    }));
+    const due = Object.assign({}, blank, { state: 2, stability: 10, difficulty: 5, scheduled_days: 10, reps: 3, last_review: new Date(now - 10 * 864e5).toISOString() });
+    check("...Easy, a due card, a forgotten one and one already on a step are scheduled as before, whatever the rating", (() => {
+      const step = rate(plain, blank, now, "Good").card, again = rate(plain, due, now, "Again").card;
+      return json(rate(words, blank, now, "Easy")) === json(rate(plain, blank, now, "Easy"))
+        && [due, again, step].every(card => ["Again", "Hard", "Good", "Easy"].every(n => json(rate(words, card, soon, n)) === json(rate(plain, card, soon, n))));
+    })());
+    check("...the rating buttons show what each rating does, and kana keep their step", (() => {
+      const p = sched.previewRatings(words, blank, now), k = sched.previewRatings(plain, blank, now);
+      return p.Good.intervalLabel === "2d" && json(p.Good.card) === json(good.card) && k.Good.intervalLabel === "10m"
+        && ["Again", "Hard", "Easy"].every(n => json(p[n]) === json(k[n]));
+    })());
+  }
   check("a card back in the session comes about ten cards later, never at one fixed distance (near the end of a shorter queue), but the last card never repeats straight after itself", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
     const last = ["a", "b"];

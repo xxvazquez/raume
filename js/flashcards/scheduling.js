@@ -20,15 +20,30 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // a new card's first stability after Again / Hard / Good / Easy -- when
   // Fit to my reviews is on and a fit exists (fitFirstStabilities below).
   // Kana settings have neither, so kana stay on the defaults.
-  function getScheduler(settings) {
-    var opts = {
+  function getScheduler(settings, more) {
+    var opts = Object.assign({
       request_retention: settings.fsrs_request_retention,
       maximum_interval: settings.fsrs_maximum_interval,
       enable_fuzz: settings.fsrs_enable_fuzz
-    };
+    }, more);
     var own = settings.fsrs_fit_own !== false && cleanFirstStabilities(settings.fsrs_own_s0);
     if (own) opts.w = own.concat(DEFAULT_W.slice(4));
     return window.FSRS.fsrs(window.FSRS.generatorParameters(opts));
+  }
+  // What word cards are rated with. A new word rated Good the first time it's
+  // shown skips the 10-minute step and goes straight to review, due in FSRS's
+  // own first interval for Good (2 days): shown again a minute later it was
+  // nearly always right, which taught nothing. That is FSRS with no learning
+  // steps: the same strength and interval a second Good a minute later gave.
+  // Again, Hard and Easy, and every later answer, keep the steps. Kana rate
+  // with getScheduler, and keep theirs too.
+  function wordScheduler(settings) {
+    var s = getScheduler(settings);
+    s.firstGood = getScheduler(settings, { learning_steps: [] });
+    return s;
+  }
+  function schedulerFor(scheduler, card, ratingName) {
+    return scheduler.firstGood && card.state === 0 && ratingName === "Good" ? scheduler.firstGood : scheduler;
   }
 
   // -----------------------------------------------------------------------
@@ -220,16 +235,15 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
 
   function previewRatings(scheduler, card, now) {
-    var record = scheduler.repeat(cardToFsrsInput(card), now);
     var out = {};
     RATING_NAMES.forEach(function (name) {
-      var item = record[window.FSRS.Rating[name]];
-      out[name] = { card: fsrsCardToStorage(item.card), log: fsrsLogToStorage(item.log), intervalLabel: formatInterval(now, item.card.due) };
+      var item = applyRating(scheduler, card, now, name);
+      out[name] = { card: item.card, log: item.log, intervalLabel: formatInterval(now, item.card.due) };
     });
     return out;
   }
   function applyRating(scheduler, card, now, ratingName) {
-    var result = scheduler.next(cardToFsrsInput(card), now, window.FSRS.Rating[ratingName]);
+    var result = schedulerFor(scheduler, card, ratingName).next(cardToFsrsInput(card), now, window.FSRS.Rating[ratingName]);
     return { card: fsrsCardToStorage(result.card), log: fsrsLogToStorage(result.log) };
   }
   function retrievabilityOf(scheduler, card, now) {
@@ -720,8 +734,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var rb = readyAndBacklog(scopedCards(), now);
     return rb.backlog ? roundOf(rb.ready, now) : rb.ready;
   }
-  // A card still on a learning step after its rating (Again, or Good on a
-  // new card's first step) comes back later in the same session, as the
+  // A card still on a learning step after its rating (Again, Hard on a new
+  // card, or the first Good after either) comes back later in the same session, as the
   // step intends, rather than waiting for the next one: about ten cards on,
   // so it's recalled after other words rather than echoed back (near the
   // end, in a short queue). Never a fixed distance: at exactly ten, a run of
@@ -942,7 +956,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
 
   return {
-    getScheduler: getScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
+    getScheduler: getScheduler, wordScheduler: wordScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards,
     hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,

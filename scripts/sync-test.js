@@ -176,7 +176,7 @@ function kit(w, acc) {
   const card = v => Object.values(cache().cards).find(c => c.vocabId === v && c.direction === "jp-en");
   // As dashboard.js rate() leaves a review.
   const review = (v, rating, at) => {
-    const c = cache(), cd = card(v), reps = cd.reps, r = sched.applyRating(sched.getScheduler(c.settings), sched.fsrsRowFields(cd), at, rating);
+    const c = cache(), cd = card(v), reps = cd.reps, r = sched.applyRating(sched.wordScheduler(c.settings), sched.fsrsRowFields(cd), at, rating);
     Object.assign(cd, r.card);
     const entry = { clientReviewId: store.uuid(), cardId: cd.id, baseCard: { reps }, answerMs: 900, resultCard: r.card, logFields: r.log };
     c.logsOutbox.push(entry);
@@ -196,7 +196,7 @@ const byId = (list, id) => list.find(x => x.id === id);
   acc.db.flashcard_settings = [{ user_id: "u", enabled_en_ro: true, queue_new_cards_per_day: 7 }];
   const w = await openWindow(dev, acc, "u");
   const k = kit(w, acc);
-  await k.ops.addVocabs(["v0010", "v0011", "v0012", "v0013"]);
+  await k.ops.addVocabs(["v0010", "v0011", "v0012", "v0013", "v0015", "v0016"]);
   await k.ops.fetchAllFromServer();
   const now = Date.now();
 
@@ -220,6 +220,20 @@ const byId = (list, id) => list.find(x => x.id === id);
   k.review("v0010", "Good", new Date(now - 1000));
   await k.ops.syncNow();
   check("a card another device moved first takes my review on top of it", k.queue() === 0 && k.same("v0010") && k.server("v0010").reps === 6 && k.server("v0010").lapses === there.card.lapses);
+
+  // A new word rated Good on two devices the same day: the second one's
+  // answer lands on a card already in review, never as a second first Good.
+  {
+    await k.ops.addVocabs(["v0017"]); await k.ops.fetchAllFromServer();
+    const before = k.logs(), first = new Date(new Date(now - DAY).setUTCHours(12, 0, 0, 0)); // midday: FSRS counts days in UTC
+    const other = k.sched.applyRating(k.sched.wordScheduler(k.cache().settings), k.sched.fsrsRowFields(k.server("v0017")), first, "Good");
+    k.review("v0017", "Good", new Date(+first + 36e5));
+    Object.assign(k.server("v0017"), other.card);
+    await k.ops.syncNow(); await k.ops.syncNow();
+    const s = k.server("v0017"), inDays = (new Date(s.due) - first) / DAY;
+    check("a new word's first Good on two devices the same day: one card, still in review, due in 2 to 3 days on both", k.same("v0017") && k.queue() === 0 && k.logs() === before + 1
+      && acc.db.flashcards.filter(r => r.vocab_id === "v0017" && r.direction === "jp-en").length === 1 && s.state === 2 && s.reps === 2 && s.lapses === 0 && inDays > 1.9 && inDays < 3.1 && s.due === k.card("v0017").due);
+  }
 
   console.log("No room on the device");
   const toast = () => w.document.querySelector(".storage-toast");
@@ -283,10 +297,10 @@ const byId = (list, id) => list.find(x => x.id === id);
     // Back to the real clock, as the app runs.
     const clock = (win, ms) => { const real = win.Date.now; win.Date.now = () => real() + ms; return () => { win.Date.now = real; }; };
     w.location.hash = "#flashcards"; await wait(50);
-    D.startSessionForWords(["v0010", "v0011", "v0012", "v0013"]);
+    D.startSessionForWords(["v0010", "v0011", "v0012", "v0013", "v0015", "v0016"]);
     await wait(20);
     const first = cur(), before = row(first), at = sess().index, logs0 = k.logs(), server0 = row(acc.db.flashcards.find(r => r.id === first.id));
-    check("a session of three or more cards to rate", sess().queue.length >= 3 && !!doc.getElementById("fcAnswerInput"));
+    check("a session of five or more cards to rate", sess().queue.length >= 5 && !!doc.getElementById("fcAnswerInput"));
     rateNow("good");
     const a = last();
     await k.ops.syncNow(); await wait(30);

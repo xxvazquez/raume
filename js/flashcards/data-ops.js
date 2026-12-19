@@ -1305,7 +1305,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       if (c.cards[entry.cardId]) Object.assign(c.cards[entry.cardId], fsrsRowFields(server));
       return "done";
     }
-    var scheduler = getScheduler(c.settings);
+    var scheduler = sched.wordScheduler(c.settings);
     var replayed = applyRating(scheduler, fsrsRowFields(server), new Date(entry.logFields.review), RATING_NAMES[entry.logFields.rating - 1]);
     var ok2 = await applyCardUpdateGuarded(entry.cardId, replayed.card, server.reps);
     if (!ok2) return "retry";

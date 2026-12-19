@@ -23,7 +23,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   var studyableCards = sched.studyableCards, buildQueue = sched.buildQueue;
   var readyToStudy = sched.readyToStudy;
   var todayNewCount = sched.todayNewCount, bumpNewToday = sched.bumpNewToday;
-  var previewRatings = sched.previewRatings, getScheduler = sched.getScheduler, applyRating = sched.applyRating, fsrsRowFields = sched.fsrsRowFields;
+  var previewRatings = sched.previewRatings, wordScheduler = sched.wordScheduler, applyRating = sched.applyRating, fsrsRowFields = sched.fsrsRowFields;
   var getVocabIndex = vidx.getVocabIndex, promptFor = vidx.promptFor, askLabelFor = vidx.askLabelFor;
   var answerPlaceholderFor = vidx.answerPlaceholderFor, expectedDisplayFor = vidx.expectedDisplayFor;
   var contextDisplayFor = vidx.contextDisplayFor, homophonesOf = vidx.homophonesOf;
@@ -1996,7 +1996,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Checked: a flashcard previews its four ratings; a Quiz answer is saved
   // there and then (quiz.js), so stopping part-way loses none.
   function afterCheck(card) {
-    if (!session.quiz) { session.preview = previewRatings(getScheduler(getCache().settings), card, new Date()); return; }
+    if (!session.quiz) { session.preview = previewRatings(wordScheduler(getCache().settings), card, new Date()); return; }
     session.preview = null;
     var id = session.queue[session.index];
     session.quizAnswer = fc.quiz.record(card.vocabId, card.direction, session.correct === true,
@@ -2477,7 +2477,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     releaseHeld(); // the rating before this one can no longer be undone
     var c = getCache();
     var card = c.cards[cardId];
-    var scheduler = getScheduler(c.settings);
+    var scheduler = wordScheduler(c.settings);
     var now = new Date();
     var base = fsrsRowFields(card);
     var baseReps = card.reps; // captured before mutation -- the sync guard's version number
