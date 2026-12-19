@@ -146,7 +146,8 @@ window.RaumeStudy.journal = (function () {
   // ---------------------------------------------------------------------
   // Written as a native writes them, with every reading in brackets,
   // 漢字(かんじ), and every particle in braces, {は} -- JLPT N5 grammar
-  // and words only.
+  // and words only, but for 得意 and 苦手 (上手 of myself sounds like a boast)
+  // and 体の調子.
   // The questions, by the N5 pattern each one practises (its key) and a
   // topic: "topic|question|English". The question shows the form its
   // answer takes (～ましたか → ～ました), and opens a small story -- what
@@ -213,7 +214,7 @@ window.RaumeStudy.journal = (function () {
       "free|先週(せんしゅう){の}週末(しゅうまつ){は}、どこ{へ}行(い)きました{か}。誰(だれ){と}行(い)きました{か}。そこ{で}何(なに){を}しました{か}。|Where did you go last weekend? Who with? What did you do there?",
       "weather|今日(きょう){の}夜(よる)、外(そと){は}どうでした{か}。暑(あつ)かったです{か}、寒(さむ)かったです{か}。どんな服(ふく){を}着(き)ていました{か}。|What was it like outside this evening? Hot or cold? What were you wearing?",
       "body|今日(きょう){は}何(なに){を}して休(やす)みました{か}。どこ{で}、どの{ぐらい}休(やす)みました{か}。|What did you do to rest today? Where, and for how long?",
-      "body|今日(きょう)、体(からだ){は}どうでした{か}。どうしてです{か}。|How did you feel today? Why?",
+      "body|今日(きょう)、体(からだ){の}調子(ちょうし){は}どうでした{か}。どうしてです{か}。|How did you feel today? Why?",
       "time|昨日(きのう){は}何時(なんじ){に}寝(ね)ました{か}。寝(ね)る前(まえ){に}何(なに){を}しました{か}。今朝(けさ){は}どうでした{か}。|What time did you go to bed last night? What did you do before bed? How were you this morning?",
       "time|今日(きょう)、何時(なんじ){に}昼(ひる)ご飯(はん){を}食(た)べました{か}。昼(ひる)ご飯(はん){の}前(まえ){と}後(あと){に}、何(なに){を}しました{か}。|What time did you have lunch today? What did you do before and after it?"
     ],
@@ -233,7 +234,7 @@ window.RaumeStudy.journal = (function () {
       "out|どこ{で}よく買(か)い物(もの){を}します{か}。そこ{で}何(なに){を}買(か)います{か}。どうしてその店(みせ){が}いいです{か}。|Where do you often go shopping? What do you buy there? Why that shop?",
       "out|週末(しゅうまつ){は}よくどこ{へ}行(い)きます{か}。誰(だれ){と}行(い)きます{か}。そこ{で}何(なに){を}します{か}。|Where do you often go at weekends? Who with? What do you do there?",
       "out|よくどの公園(こうえん){へ}行(い)きます{か}。そこ{で}何(なに){を}します{か}。誰(だれ){と}行(い)きます{か}。|Which park do you often go to? What do you do there? Who do you go with?",
-      "out|喫茶店(きっさてん){へ}行(い)って、いつも何(なに){を}飲(の)みます{か}。どんな店(みせ){が}好(す)きです{か}。そこ{で}何(なに){を}します{か}。|When you go to a café, what do you usually drink? What kind of café do you like? What do you do there?",
+      "out|喫茶店(きっさてん){で}{は}、いつも何(なに){を}飲(の)みます{か}。どんな店(みせ){が}好(す)きです{か}。そこ{で}何(なに){を}します{か}。|What do you usually drink at a café? What kind of café do you like? What do you do there?",
       "out|どんな時(とき){に}図書館(としょかん){へ}行(い)きます{か}。そこ{で}何(なに){を}します{か}。どんな本(ほん){を}借(か)ります{か}。|When do you go to the library? What do you do there? What books do you borrow?",
       "work|毎日(まいにち)、日本語(にほんご){を}どの{ぐらい}勉強(べんきょう)します{か}。いつ、どうやって勉強(べんきょう)します{か}。|How long do you study Japanese each day? When, and how?",
       "work|いつもどこ{で}勉強(べんきょう)します{か}。どんな所(ところ)です{か}。どうしてそこ{が}いいです{か}。|Where do you usually study? What is it like? Why is it a good place?",
@@ -289,7 +290,7 @@ window.RaumeStudy.journal = (function () {
     adj: [
       "home|家(いえ){の}中(なか){で}、どの部屋(へや){が}一番(いちばん)好(す)きです{か}。どんな部屋(へや)です{か}。そこ{で}何(なに){を}します{か}。|Which room in your home do you like best? What is it like? What do you do there?",
       "home|家(いえ){の}近(ちか)く{は}どんな所(ところ)です{か}。何(なに){が}あります{か}。静(しず)かです{か}、にぎやかです{か}。|What is it like near your home? What is there? Is it quiet or lively?",
-      "home|家(いえ){の}近(ちか)く{の}駅(えき){は}、どんな駅(えき)です{か}。家(いえ){から}どの{ぐらい}遠(とお)いです{か}。いつ使(つか)います{か}。|What is the station near your home like? How far is it from home? When do you use it?",
+      "home|家(いえ){の}近(ちか)く{の}駅(えき){は}、どんな駅(えき)です{か}。家(いえ){から}どの{ぐらい}かかります{か}。いつ使(つか)います{か}。|What is the station near your home like? How long does it take from home? When do you use it?",
       "out|住(す)んでいる町(まち){は}どんな町(まち)です{か}。人(ひと){は}多(おお)いです{か}。何(なに){が}有名(ゆうめい)です{か}。|What is the town you live in like? Are there many people? What is it known for?",
       "out|町(まち){で}一番(いちばん)高(たか)い建物(たてもの){は}何(なん)です{か}。どこ{に}あります{か}。どんな建物(たてもの)です{か}。|What is the tallest building in your town? Where is it? What is it like?",
       "work|日本語(にほんご){の}勉強(べんきょう){は}、どうです{か}。何(なに){が}面白(おもしろ)いです{か}。何(なに){が}難(むずか)しいです{か}。|How is your Japanese study going? What's interesting? What's hard?",
@@ -316,9 +317,9 @@ window.RaumeStudy.journal = (function () {
       "free|好(す)きな映画(えいが){は}何(なん)です{か}。どんな話(はなし)です{か}。どうして好(す)きです{か}。|What's your favourite film? What is it about? Why do you like it?",
       "free|好(す)きなスポーツ{は}何(なん)です{か}。見(み)るの{が}好(す)きです{か}、するの{が}好(す)きです{か}。どうしてです{か}。|What's your favourite sport? Do you like watching it or playing it? Why?",
       "free|好(す)きな歌(うた){は}何(なん)です{か}。誰(だれ){が}歌(うた)っています{か}。いつよく聞(き)きます{か}。|What's your favourite song? Who sings it? When do you often listen to it?",
-      "free|どんな料理(りょうり){が}上手(じょうず)です{か}。誰(だれ){に}習(なら)いました{か}。誰(だれ){に}作(つく)ります{か}。|What dishes are you good at? Who taught you? Who do you make them for?",
+      "free|どんな料理(りょうり){が}得意(とくい)です{か}。誰(だれ){に}習(なら)いました{か}。誰(だれ){に}作(つく)ります{か}。|What dishes are you good at? Who taught you? Who do you make them for?",
       "people|家族(かぞく){の}中(なか){で}、誰(だれ){が}一番(いちばん)料理(りょうり){が}上手(じょうず)です{か}。どんな料理(りょうり){を}作(つく)ります{か}。何(なに){が}一番(いちばん)おいしいです{か}。|Who is the best cook in your family? What do they make? What's the most delicious?",
-      "free|何(なに){が}上手(じょうず)です{か}。何(なに){が}下手(へた)です{か}。どうしてです{か}。|What are you good at? What are you bad at? Why?",
+      "free|何(なに){が}得意(とくい)です{か}。何(なに){が}苦手(にがて)です{か}。どうしてです{か}。|What are you good at? What are you bad at? Why?",
       "weather|どの季節(きせつ){が}一番(いちばん)好(す)きです{か}。どうしてです{か}。その季節(きせつ){に}何(なに){を}します{か}。|Which season do you like best? Why? What do you do in that season?",
       "weather|雨(あめ){の}日(ひ){と}晴(は)れ{の}日(ひ){と}、どちら{が}好(す)きです{か}。どうしてです{か}。|Which do you prefer, rainy days or sunny days? Why?",
       "weather|冬(ふゆ){は}何(なに){を}するの{が}好(す)きです{か}。どこ{で}、誰(だれ){と}します{か}。|What do you like doing in winter? Where, and who with?",
@@ -376,7 +377,7 @@ window.RaumeStudy.journal = (function () {
       "out|今日(きょう)、どこ{へ}行(い)って、何(なに){を}しました{か}。どうでした{か}。|Where did you go today, and what did you do? How was it?",
       "out|今日(きょう){は}、どうやって駅(えき){まで}行(い)きました{か}。何分(なんぷん)かかりました{か}。駅(えき){から}どこ{へ}行(い)きました{か}。|How did you get to the station today? How many minutes did it take? Where did you go from the station?",
       "out|電車(でんしゃ){を}降(お)りて、どこ{へ}行(い)きました{か}。そこ{は}どんな所(ところ)でした{か}。|Where did you go after you got off the train? What was it like there?",
-      "food|晩(ばん)ご飯(はん){を}作(つく)って、誰(だれ){と}食(た)べました{か}。何(なに){を}作(つく)りました{か}。どうでした{か}。|Who did you cook dinner for and eat with? What did you make? How was it?",
+      "food|晩(ばん)ご飯(はん){を}作(つく)って、誰(だれ){と}食(た)べました{か}。何(なに){を}作(つく)りました{か}。どうでした{か}。|After you made dinner, who did you eat it with? What did you make? How was it?",
       "food|何(なに){を}買(か)って、何(なに){を}作(つく)りました{か}。誰(だれ){と}食(た)べました{か}。|What did you buy, and what did you make? Who did you eat it with?",
       "home|家(いえ){へ}帰(かえ)って、まず何(なに){を}しました{か}。それから、何(なに){を}しました{か}。|What did you do first when you got home? What did you do after that?",
       "home|今朝(けさ)、何(なに){を}着(き)て出(で)かけました{か}。どこ{へ}行(い)きました{か}。その服(ふく){は}どうでした{か}。|What did you wear when you went out this morning? Where did you go? How were those clothes?",
@@ -438,10 +439,10 @@ window.RaumeStudy.journal = (function () {
       "out|スーパー{へ}、よく何(なに){を}買(か)い{に}行(い)きます{か}。どのスーパー{が}好(す)きです{か}。どうしてです{か}。|What do you often go to the supermarket to buy? Which supermarket do you like? Why?",
       "out|週末(しゅうまつ)、何(なに){を}し{に}出(で)かけました{か}。どこ{へ}行(い)きました{か}。どうでした{か}。|What did you go out to do at the weekend? Where did you go? How was it?",
       "food|今週(こんしゅう)、何(なに){を}食(た)べ{に}行(い)きたいです{か}。どこ{へ}行(い)きたいです{か}。誰(だれ){と}行(い)きたいです{か}。|What do you want to go and eat this week? Where? Who with?",
-      "free|公園(こうえん){へ}何(なに){を}し{に}行(い)きます{か}。誰(だれ){と}行(い)きます{か}。|What do you go to the park to do? Who do you go with?",
-      "free|日本(にほん){へ}何(なに){を}し{に}行(い)きたいです{か}。いつ行(い)きたいです{か}。誰(だれ){と}行(い)きたいです{か}。|What do you want to go to Japan to do? When? Who with?",
+      "free|公園(こうえん){へ}何(なに){を}し{に}行(い)きます{か}。誰(だれ){と}行(い)きます{か}。|What do you go to the park for? Who do you go with?",
+      "free|日本(にほん){へ}何(なに){を}し{に}行(い)きたいです{か}。いつ行(い)きたいです{か}。誰(だれ){と}行(い)きたいです{か}。|What do you want to go to Japan for? When? Who with?",
       "people|週末(しゅうまつ)、誰(だれ){の}家(いえ){へ}遊(あそ)び{に}行(い)きたいです{か}。そこ{で}何(なに){を}したいです{か}。|Whose home would you like to visit at the weekend? What would you like to do there?",
-      "work|図書館(としょかん){へ}何(なに){を}し{に}行(い)きます{か}。どの{ぐらい}そこ{に}います{か}。|What do you go to the library to do? How long do you stay?",
+      "work|図書館(としょかん){へ}何(なに){を}し{に}行(い)きます{か}。どの{ぐらい}そこ{に}います{か}。|What do you go to the library for? How long do you stay?",
       "people|次(つぎ){の}休(やす)み{に}、誰(だれ){に}会(あ)い{に}行(い)きたいです{か}。どうしてです{か}。会(あ)って、何(なに){を}したいです{か}。|Who would you like to go and see on your next day off? Why? What would you do together?",
       "weather|天気(てんき){が}いい日(ひ){は}、どこ{へ}遊(あそ)び{に}行(い)きます{か}。誰(だれ){と}行(い)きます{か}。そこ{で}何(なに){を}します{か}。|On a fine day, where do you go to have fun? Who with? What do you do there?"
     ],
@@ -470,7 +471,7 @@ window.RaumeStudy.journal = (function () {
       "food|昼(ひる)ご飯(はん){は}いくらでした{か}。何(なに){を}食(た)べました{か}。高(たか)かったです{か}、安(やす)かったです{か}。|How much was lunch? What did you have? Was it expensive or cheap?",
       "out|今日(きょう)、いくら使(つか)いました{か}。何(なに){に}使(つか)いました{か}。|How much did you spend today? What on?",
       "out|家(いえ){から}駅(えき){まで}何分(なんぷん){ぐらい}かかります{か}。何(なに){で}行(い)きます{か}。どんな道(みち)です{か}。|About how many minutes is it from your home to the station? How do you get there? What is the way like?",
-      "out|今日(きょう)、何時間(なんじかん)外(そと){に}いました{か}。どこ{に}いました{か}。何(なに){を}しました{か}。|How many hours were you outside today? Where were you? What did you do?",
+      "out|今日(きょう)、外(そと){に}何時間(なんじかん)いました{か}。どこ{に}いました{か}。何(なに){を}しました{か}。|How many hours were you outside today? Where were you? What did you do?",
       "work|今日(きょう)、何時間(なんじかん)仕事(しごと){を}しました{か}。何(なに){を}しました{か}。どうでした{か}。|How many hours did you work today? What did you do? How was it?",
       "work|今日(きょう)、何分(なんぷん)日本語(にほんご){を}勉強(べんきょう)しました{か}。何(なに){を}勉強(べんきょう)しました{か}。|How many minutes did you study Japanese today? What did you study?",
       "work|今日(きょう)、漢字(かんじ){を}いくつ書(か)きました{か}。どの漢字(かんじ){が}難(むずか)しかったです{か}。どうしてです{か}。|How many kanji did you write today? Which was hard? Why?",
@@ -483,7 +484,7 @@ window.RaumeStudy.journal = (function () {
       "people|今日(きょう)、何人(なんにん){と}話(はな)しました{か}。誰(だれ){と}、何(なに){を}話(はな)しました{か}。|How many people did you talk to today? Who, and what about?",
       "people|日本語(にほんご){の}クラス{に}学生(がくせい){が}何人(なんにん)います{か}。どんな人(ひと){が}います{か}。誰(だれ){と}よく話(はな)します{か}。|How many students are in your Japanese class? What are they like? Who do you often talk to?",
       "time|何年(なんねん)日本語(にほんご){を}勉強(べんきょう)しています{か}。どこ{で}始(はじ)めました{か}。何(なに){が}一番(いちばん)上手(じょうず){に}なりました{か}。|How many years have you been studying Japanese? Where did you start? What have you got best at?",
-      "free|一(いっ)か月(げつ){に}何回(なんかい)映画(えいが){を}見(み)ます{か}。どこ{で}見(み)ます{か}。誰(だれ){と}見(み)ます{か}。|How many films do you watch a month? Where? Who with?"
+      "free|一(いっ)か月(げつ){に}何回(なんかい)映画(えいが){を}見(み)ます{か}。どこ{で}見(み)ます{か}。誰(だれ){と}見(み)ます{か}。|How many times a month do you watch a film? Where? Who with?"
     ],
     compare: [
       "food|肉(にく){と}魚(さかな){と}、どちら{が}好(す)きです{か}。どうしてです{か}。|Which do you prefer, meat or fish? Why?",
@@ -515,7 +516,7 @@ window.RaumeStudy.journal = (function () {
       "home|もうお風呂(ふろ){に}入(はい)りました{か}。この後(あと)、何(なに){を}します{か}。|Have you had your bath yet? What will you do after this?",
       "work|今日(きょう){の}勉強(べんきょう){は}もう終(お)わりました{か}。明日(あした){は}何(なに){を}します{か}。|Have you finished today's study yet? What will you do tomorrow?",
       "out|今週(こんしゅう){の}買(か)い物(もの){は}もうしました{か}。何(なに){を}買(か)いました{か}。|Have you done this week's shopping yet? What did you buy?",
-      "home|今週(こんしゅう){は}もう部屋(へや){を}掃除(そうじ)しました{か}。どこ{を}掃除(そうじ)しました{か}。|Have you cleaned this week yet? Which rooms?",
+      "home|今週(こんしゅう){は}もう部屋(へや){を}掃除(そうじ)しました{か}。どこ{を}掃除(そうじ)しました{か}。|Have you cleaned your room yet this week? Which parts did you clean?",
       "people|今週(こんしゅう)、もう家族(かぞく){に}電話(でんわ){を}かけました{か}。何(なに){を}話(はな)しました{か}。|Have you phoned your family yet this week? What did you talk about?",
       "am|今朝(けさ){は}もう外(そと){へ}出(で)ました{か}。どこ{へ}行(い)きました{か}。|Have you been out yet this morning? Where did you go?"
     ],
@@ -561,7 +562,7 @@ window.RaumeStudy.journal = (function () {
       "time|昨日(きのう){の}今(いま)ごろ、何(なに){を}していました{か}。それから、何(なに){を}しました{か}。|What were you doing this time yesterday? What did you do after that?"
     ],
     open: [
-      "am|今朝(けさ){の}こと{を}書(か)いてください。何時(なんじ){に}起(お)きて、何(なに){を}しました{か}。|Write about this morning. When did you get up, and what did you do?",
+      "am|今朝(けさ){の}こと{を}書(か)いてください。何時(なんじ){に}起(お)きて、何(なに){を}しました{か}。|Write about this morning. What time did you get up, and what did you do?",
       "food|今日(きょう){の}ご飯(はん){の}こと{を}書(か)いてください。いつ、どこ{で}、何(なに){を}食(た)べました{か}。|Write about today's meals. When, where and what did you eat?",
       "out|今日(きょう){の}午後(ごご){の}こと{を}書(か)いてください。どこ{で}、誰(だれ){と}、何(なに){を}しました{か}。|Write about this afternoon. Where, who with and what did you do?",
       "home|今晩(こんばん){の}こと{を}書(か)いてください。何(なに){を}しました{か}。どうでした{か}。|Write about this evening. What did you do? How was it?",
@@ -574,7 +575,7 @@ window.RaumeStudy.journal = (function () {
       "free|週末(しゅうまつ){の}こと{を}書(か)いてください。どこ{へ}行(い)って、何(なに){を}しました{か}。|Write about the weekend. Where did you go, and what did you do?",
       "work|今日(きょう){の}仕事(しごと){の}こと{を}書(か)いてください。何(なに){を}しました{か}。どうでした{か}。|Write about today's work. What did you do? How was it?",
       "work|日本語(にほんご){の}勉強(べんきょう){の}こと{を}書(か)いてください。いつ、どこ{で}、どうやって勉強(べんきょう)します{か}。|Write about studying Japanese. When, where and how do you study?",
-      "time|子(こ)ども{の}時(とき){の}こと{を}書(か)いてください。どこ{に}住(す)んで、何(なに){を}して遊(あそ)びました{か}。|Write about when you were a child. Where did you live, and what did you play?",
+      "time|子(こ)ども{の}時(とき){の}こと{を}書(か)いてください。どこ{に}住(す)んでいました{か}。何(なに){を}して遊(あそ)びました{か}。|Write about when you were a child. Where did you live? What did you play?",
       "time|明日(あした){の}こと{を}書(か)いてください。何(なに){を}します{か}。誰(だれ){に}会(あ)います{か}。|Write about tomorrow. What will you do? Who will you see?",
       "time|今週(こんしゅう){の}こと{を}書(か)いてください。何(なに){が}楽(たの)しかったです{か}。何(なに){が}大変(たいへん)でした{か}。|Write about this week. What was fun? What was hard?",
       "free|好(す)きな季節(きせつ){の}こと{を}書(か)いてください。どうして好(す)きです{か}。その季節(きせつ){に}何(なに){を}します{か}。|Write about your favourite season. Why do you like it? What do you do then?"
@@ -747,7 +748,7 @@ window.RaumeStudy.journal = (function () {
   }
   var NAMES = ["東京(とうきょう)", "京都(きょうと)", "大阪(おおさか)", "富士山(ふじさん)", "木下(きのした)", "山川(やまかわ)", "中山(なかやま)", "田中(たなか)", "山田(やまだ)", "鈴木(すずき)", "佐藤(さとう)",
     "千葉(ちば)", "横浜(よこはま)", "神戸(こうべ)", "名古屋(なごや)", "広島(ひろしま)", "奈良(なら)", "札幌(さっぽろ)", "福岡(ふくおか)", "沖縄(おきなわ)", "北海道(ほっかいどう)", "年中(ねんじゅう)", "万年筆(まんねんひつ)",
-    "会計(かいけい)", "助(たす)かる", "助(たす)かった", "助(たす)かって", "助(たす)かります", "助(たす)かりました"];
+    "会計(かいけい)", "助(たす)かる", "助(たす)かった", "助(たす)かって", "助(たす)かります", "助(たす)かりました", "調子(ちょうし)"];
   // Which particles the Particles table explains, for a particle in my own
   // sentence (its general meaning only -- this sentence's role isn't known).
   function particleMeaning(p) {
@@ -1069,25 +1070,82 @@ window.RaumeStudy.journal = (function () {
   }
   // The joins and forms a diary sentence leans on, and the two slips a
   // beginner makes most -- each said once, in words.
-  var NO_NI_READ = { "今日": "今日(きょう)", "毎日": "毎日(まいにち)", "今週": "今週(こんしゅう)", "先週": "先週(せんしゅう)", "毎週": "毎週(まいしゅう)" };
-  var NO_NI = /(今日|きょう|毎日|まいにち|きのう|あした|けさ|こんばん|今週|こんしゅう|先週|せんしゅう|毎週|まいしゅう)に(?!は|も)/;
+  var NO_NI_READ = { "今日": "今日(きょう)", "昨日": "昨日(きのう)", "明日": "明日(あした)", "今朝": "今朝(けさ)", "今晩": "今晩(こんばん)", "毎日": "毎日(まいにち)", "毎朝": "毎朝(まいあさ)", "毎晩": "毎晩(まいばん)",
+    "今週": "今週(こんしゅう)", "先週": "先週(せんしゅう)", "来週": "来週(らいしゅう)", "毎週": "毎週(まいしゅう)" };
+  // に after these words is a slip, unless the verb right after it is one that
+  // takes に whatever the noun: 今日になる, 明日にする, 今週に入る, 昨日に比べて,
+  // 昨日に続いて, 今日に限って, 明日に延ばす / 変える / 決める / 間に合う.
+  var TAKES_NI = "な(?:る|っ|り|ら|れ)|す(?:る|れば)|し(?:ま|た|て|よう|ない|なかった)|入(?:る|っ|り|ら|れ)|はい(?:る|っ|り|ら|れ)|比べ|くらべ|続[いくきけ]|つづ[いくきけ]|限[らりるっ]|かぎ[らりるっ]|" +
+    "延[ばび]|のば[しすさ]|変え|決め|きめ|間に合|まにあ";
+  var NO_NI = new RegExp("(今日|きょう|昨日|きのう|明日|あした|今朝|けさ|今晩|こんばん|毎日|まいにち|毎朝|まいあさ|毎晩|まいばん|今週|こんしゅう|先週|せんしゅう|来週|らいしゅう|毎週|まいしゅう)に(?!は|も|" + TAKES_NI + ")");
+  // The longest word I have a note for that ends right at `at`.
+  function wordBefore(text, at, parts) {
+    var before = text.slice(0, at), best = null;
+    parts.forEach(function (p) {
+      if (!/^(?:verb|adj|word)$/.test(p.t)) return;
+      var w = plainOf(p.jp);
+      if (w && before.slice(-w.length) === w && (!best || w.length > best.w.length)) best = { w: w, p: p };
+    });
+    return best;
+  }
+  function isTe(hit) { return !!hit && hit.p.t === "verb" && /て-form$/.test(hit.p.note); }
+  // から after a finished clause (疲れたから, 雨ですから) gives a reason; after a
+  // noun (九時から, 友達から) it's "from". "" where it can't be told, and then
+  // nothing is said: それから is "then", だから at the start "so".
+  function beforeKara(text, at, parts) {
+    var before = text.slice(0, at);
+    if (/(?:それ|これ|(?:^|[。、！？!?])だ)$/.test(before)) return "";
+    var hit = wordBefore(text, at, parts), noun = hit && (hit.p.t === "word" || hit.p.cls === "na-adjective");
+    var end = /(?:です|でした|ます|ました|ません|でしょう|だった|だ|ない|なかった|たい|たかった)$/.exec(before);
+    if (end && !(noun && hit.w.length >= end[0].length)) return "clause";
+    if (noun) return "noun";
+    if (hit) return isTe(hit) || /て-form|^ます-stem/.test(hit.p.note) ? "" : "clause";
+    return KANJI.test(before.slice(-1)) || KATAKANA.test(before.slice(-1)) || /(?:[0-9０-９]|さん|ちゃん|くん)$/.test(before) ? "noun" : "";
+  }
+  // Verbs that happen to me rather than being done: before て、 they are
+  // nearly always the reason (疲れて、早く寝ました).
+  var REASON_VERBS = ["疲れる", "困る", "驚く", "びっくりする", "降る", "ある", "できる", "出来る", "わかる", "分かる", "遅れる", "なる"];
+  // Compounds built on a て-form, which join nothing: 昨日に比べて.
+  var TE_PARTICLE = /に(?:比べ|くらべ|よっ|とっ|つい|対し|関し|つれ)て$/;
   function goesToDo(text) {
     if (!wordMap) wordMap = buildWordMap();
     return verbStems.some(function (st) { return ["に行", "にいき", "に来", "にき"].some(function (go) { return text.indexOf(st + go) !== -1; }); });
   }
-  function grammarOf(text, parts) {
-    var out = [];
-    function g(jp, note) { out.push({ t: "grammar", jp: J(jp), note: note }); }
+  function joinsOf(text, parts) {
+    var out = [], m, find;
+    function g(jp, note) {
+      if (!out.some(function (o) { return o.note === note; })) out.push({ t: "grammar", jp: J(jp), note: note });
+    }
     if (parts.some(function (p) { return p.t === "verb" && /て-form$/.test(p.note); }) && /[てで]から/.test(text)) g("～てから", "after doing: the first action, then the next");
-    else if (parts.some(function (p) { return p.t === "verb" && /て-form$/.test(p.note); }) && /[てで]、/.test(text)) g("～て、", "joins two actions in order: first this, and then that");
-    if (/から.*まで/.test(text)) g("～から～まで", "from … until");
-    else if (/から、/.test(text) && !/[てで]から、/.test(text)) g("～から、", "because: the reason comes first, then what it caused");
-    if (goesToDo(text)) g("～に行(い)きました", "ます-stem + に: went to do it (買(か)います → 買(か)いに)");
+    find = /[てで]、/g;
+    while ((m = find.exec(text))) {
+      var te = wordBefore(text, m.index + 1, parts);
+      if (!isTe(te) || TE_PARTICLE.test(text.slice(0, m.index + 1))) continue;
+      if (REASON_VERBS.indexOf(plainOf(te.p.base || te.p.jp)) !== -1) g("～て、", "and so: the first part is usually the reason for the second");
+      else g("～て、", "and then: one action, then the next. Before a feeling or a result it can be the reason: and so");
+    }
+    find = /から/g;
+    while ((m = find.exec(text))) {
+      var after = text.slice(m.index + 2), kind = beforeKara(text, m.index, parts);
+      if (kind === "noun" && /まで(?!に)/.test(after)) g("～から～まで", "from … until");
+      else if (kind === "noun" && /^、/.test(after)) g("～から", "from: where or when it starts, or who it comes from");
+      else if (kind === "clause" && /^、/.test(after)) g("～から、", "because: the reason comes first, then what it caused");
+    }
+    if (goesToDo(text)) g("～に行(い)く / 来(く)る", "ます-stem + に: to go or come to do it (買(か)います → 買(か)いに)");
     if (/たかった/.test(text)) g("～たかったです", "ます-stem + たかったです: wanted to");
+    return out;
+  }
+  function slipNotes(text, parts) {
+    var out = [];
     parts.forEach(function (p) {
-      if (p.t !== "adj" || p.cls !== "i-adjective" || p.base) return;
       var w = plainOf(p.jp);
-      if (!/い$/.test(w) || text.indexOf(w + "でした") === -1) return;
+      if ((p.t !== "adj" && p.t !== "verb") || text.indexOf(w + "でした") === -1) return;
+      if (/かった$/.test(w)) {
+        out.push({ t: "slip", jp: tidy(copy(p.jp).concat(T("でした"))), fix: w + "です", fixJp: tidy(copy(p.jp).concat(T("です"))),
+          note: "～かった is already the past: only です goes after it." });
+        return;
+      }
+      if (p.t !== "adj" || p.cls !== "i-adjective" || p.base || !/い$/.test(w)) return;
       var past = vidx.adjStem(w) + "かったです";
       var fixJp = copy(p.jp), end = fixJp[fixJp.length - 1];
       if (end && end.text) end.text = vidx.adjStem(end.text) + "かったです";
@@ -1103,6 +1161,11 @@ window.RaumeStudy.journal = (function () {
     }
     return out;
   }
+  function grammarOf(text, parts) { return joinsOf(text, parts).concat(slipNotes(text, parts)); }
+  // A saved sentence's joins and slips are read again each time it's shown,
+  // so one written before a rule was put right reads right too; what is
+  // saved never changes for it.
+  function wordParts(s) { return (s.parts || []).filter(function (p) { return p.t !== "grammar" && p.t !== "slip"; }); }
 
   // ---------------------------------------------------------------------
   // Storage: this device first, then the account
@@ -1362,7 +1425,7 @@ window.RaumeStudy.journal = (function () {
     shared.keep(DRAFT_KEY, JSON.stringify(all));
   }
 
-  function slipsOf(s) { return (s.parts || []).filter(function (p) { return p.t === "slip"; }); }
+  function slipsOf(s) { return slipNotes(plainOf(s.jp), wordParts(s)); }
   function sentenceHtml(s) {
     var slips = slipsOf(s);
     return '<li><button type="button" class="jr-sent" data-sent="' + esc(s.id) + '">' +
@@ -1408,13 +1471,17 @@ window.RaumeStudy.journal = (function () {
     var jp = phrasedHtml(J(q.jp)).split('<br class="jp-utt">');
     var en = q.en.replace(/([.?!])\s+/g, "$1\n").split("\n");
     if (jp.length !== en.length) { jp = [jp.join('<br class="jp-utt">')]; en = [q.en]; }
-    return jp.map(function (line, i) { return { jp: line, en: en[i] }; });
+    var said = q.jp.match(/[^。]+。?/g) || [];
+    return jp.map(function (line, i) { return { jp: line, en: en[i], why: WHY.test(jp.length === 1 ? q.jp : said[i]) }; });
   }
+  // どうして～ますか is right but a little stiff: said to someone, it usually
+  // ends in んですか. どうしてですか on its own is said as it is.
+  var WHY = /どうして(?!です)/, WHY_NOTE = "In conversation, often どうして～んですか.";
   function questionHtml(q) {
     return '<li class="jr-q">' + questionLines(q).map(function (l, i) {
       var line = l.jp;
       var key = q.id + ":" + i;
-      return '<div class="jr-q-line"><p class="jr-q-jp" lang="ja">' + line + '</p><p class="jr-en' + (shownEnglish[key] ? "" : " jr-cover") + '" data-q="' + esc(key) + '">' + esc(l.en) + "</p></div>";
+      return '<div class="jr-q-line"><p class="jr-q-jp" lang="ja">' + line + '</p><p class="jr-en' + (shownEnglish[key] ? "" : " jr-cover") + '" data-q="' + esc(key) + '">' + esc(l.en) + (l.why ? ' <span class="jr-part-note">' + WHY_NOTE + "</span>" : "") + "</p></div>";
     }).join("") + "</li>";
   }
   function writeHtml(g) {
@@ -1671,11 +1738,11 @@ window.RaumeStudy.journal = (function () {
     var f = findSentence(id);
     if (!f) return;
     var s = f.s;
-    var of = function (t) { return (s.parts || []).filter(function (p) { return t(p.t); }); };
-    var words = of(function (t) { return t !== "particle" && t !== "grammar" && t !== "slip"; });
-    var particles = of(function (t) { return t === "particle"; });
-    var grammar = of(function (t) { return t === "grammar"; });
-    var slips = of(function (t) { return t === "slip"; });
+    var known = wordParts(s);
+    var words = known.filter(function (p) { return p.t !== "particle"; });
+    var particles = known.filter(function (p) { return p.t === "particle"; });
+    var grammar = joinsOf(plainOf(s.jp), known);
+    var slips = slipsOf(s);
     var missing = unread(s.jp);
     var html = topBar("<span></span>", "Sentence",
       '<button type="button" class="we-save" data-edit="' + esc(s.id) + '">Edit</button>') +
@@ -1992,7 +2059,7 @@ window.RaumeStudy.journal = (function () {
     segments: function (str) { return segmentText(String(str || ""), {}).segs; },
     __testHooks: {
       foundIn: function (str) { return segmentText(str, {}).found; },
-      J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, dealt: dealt, sentenceFrom: sentenceFrom, refresh: refresh,
+      J: J, jpDate: jpDate, jpHtml: jpHtml, phrasedHtml: phrasedHtml, textHtml: textHtml, QUESTIONS: QUESTIONS, questionHtml: questionHtml, dealt: dealt, sentenceFrom: sentenceFrom, refresh: refresh,
       resegment: resegment, editableText: editableText,
       plainOf: plainOf, unread: unread,
       joinDay: joinDay, stamps: stamps,

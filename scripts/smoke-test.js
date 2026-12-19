@@ -711,11 +711,14 @@ async function main() {
     const input = document.getElementById("tableSearch");
     input.value = "adjective";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
-    // Only rows whose meaning is "adjective" (けいようし) may match.
+    // Only rows that show the word, in the meaning or its grey note, may match.
     const hits = [...document.querySelectorAll('#vocabulary tbody tr:not(.search-hidden)')];
     input.value = "";
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
-    return hits.length === 1 && /adjective/.test(hits[0].querySelector(".meaning-text").textContent);
+    const shown = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass !== "vocab-kanji").flatMap(t => t.rows)
+      .filter(r => /adjective/i.test((r.english || "") + " " + (r.enNote || ""))).map(r => r.id);
+    return shown.length > 0 && hits.map(r => r.dataset.vocabId).sort().join() === shown.sort().join()
+      && hits.every(r => /adjective/i.test(r.querySelector(".meaning-text").textContent));
   })());
   check("a sentence row reads Japanese + English only; its pattern waits in the word's panel -- and Sentence Patterns' sentences now live in Everyday Sentences", (() => {
     const tr = document.querySelector('.table-section[data-table="62"] tbody tr[data-vocab-id="v1084"]');
@@ -4138,11 +4141,23 @@ async function main() {
     check(`all ${score.sentences} table sentences typed in kana: ${score.shown} words noted, ${score.wrong} wrong (it was 108)`, score.sentences >= 227 && score.wrong === 0 && score.shown >= 645);
     const gram = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "grammar").map(p => plain(p.jp)).join();
     const slips = t => (J.sentenceFrom(t).parts || []).filter(p => p.t === "slip").map(p => plain(p.jp) + ">" + p.fix).join();
-    check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行きました (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"
+    check("its grammar is named: ～て、 (and then), ～てから (after), ～から、 (because), ～から～まで, ～に行く / 来る (to do), ～たかったです", gram("七時に起きて、顔を洗いました") === "～て、"
       && gram("食べてから、出かけました") === "～てから" && gram("雨でしたから、うちにいました") === "～から、" && gram("九時から五時まで、しごとをしました") === "～から～まで"
-      && gram("スーパーへパンを買いに行きました") === "～に行きました" && gram("スーパーに行きました") === "" && gram("ねたかったです") === "～たかったです");
+      && gram("スーパーへパンを買いに行きました") === "～に行く / 来る" && gram("スーパーに行きました") === "" && gram("ねたかったです") === "～たかったです");
     check("the two slips are caught: さむいでした (→ さむかったです, いい → よかったです) and 今日に; 七時に is fine", slips("今日はさむいでした") === "さむいでした>さむかったです"
       && slips("いいでした") === "いいでした>よかったです" && slips("今日に雨でした") === "今日に>今日" && slips("七時に起きました") === "" && slips("今日はさむかったです") === "");
+    const notes = t => J.sentenceFrom(t).parts.filter(p => p.t === "grammar").map(p => p.note.split(":")[0]).join("|");
+    const FROM = "from", BECAUSE = "because", RANGE = "from … until", THEN = "and then", SO = "and so";
+    const noted = { "九時から、仕事をしました": FROM, "友達から、本をもらいました": FROM, "田中さんから、電話がありました": FROM, "疲れたから、九時まで寝ました": BECAUSE, "寒いから、出かけません": BECAUSE,
+      "雨だから、家にいます": BECAUSE, "月曜日から金曜日まで働きます": RANGE, "だから、早く寝ました": "", "それから、寝ました": "",
+      "電車で、本を読んでいました": "", "家で、テレビを見て寝ました": "", "昨日に比べて、今日は暖かいです": "", "顔を洗って、出かけました": THEN, "疲れて、早く寝ました": SO };
+    const misread = Object.keys(noted).filter(t => notes(t) !== noted[t]).map(t => t + "=" + notes(t));
+    check("から is from after a noun and because after a clause; ～て、 only at a real て-form, and so after one that just happens" + (misread.length ? " -- " + misread.join(" ") : ""), !misread.length);
+    const RIGHT = ["今日になって、元気になりました", "今週に入って、寒くなりました", "先週に比べて、忙しかったです", "あしたになりました", "明日にします", "昨日に続いて雨です", "明日に変えました", "今日は楽しかったです", "昨日は雨でした"];
+    const WRONG = { "昨日に会いました": "昨日に>昨日", "明日に行きます": "明日に>明日", "今朝に食べました": "今朝に>今朝", "毎朝に起きます": "毎朝に>毎朝", "来週に行きます": "来週に>来週", "毎日に勉強します": "毎日に>毎日",
+      "昨日に仕事をしました": "昨日に>昨日", "昨日に帰りました": "昨日に>昨日", "楽しかったでした": "楽しかったでした>楽しかったです" };
+    const badSlips = RIGHT.filter(slips).concat(Object.keys(WRONG).filter(t => slips(t) !== WRONG[t]).map(t => t + "=" + slips(t)));
+    check("に after a day word is a slip, unless the verb takes it (今日になる, 今週に入る, 先週に比べて); ～かったでした is one too" + (badSlips.length ? " -- " + badSlips.join(" ") : ""), !badSlips.length);
     const unknown = J.resegment([], "鶏を見ました。");
     check("a kanji raume can't read gets no made-up reading, and is listed so I can add one", J.unread(unknown.segs).join() === "鶏" && unknown.segs[0].reading === "");
     const wake = J.sentenceFrom("七時に起きました");
@@ -4257,6 +4272,10 @@ async function main() {
     check("a slip shows under the sentence as Check, and its sheet gives the fix with ✕ / ✓", /Check: さむいでした/.test(slipRow.textContent)
       && /✕ さむいでした/.test(ck.textContent) && /✓ さむかったです/.test(ck.textContent));
     document.querySelector(".jr-scrim").click();
+    check("a question asking why with a plain ますか / ですか says, after its English, what is said aloud; どうしてですか doesn't", (() => {
+      const q = J.QUESTIONS.filter(x => /どうして(?!です)/.test(x.jp)), html = id => J.questionHtml(J.QUESTIONS.find(x => x.id === id));
+      return q.length === 28 && q.every(x => (J.questionHtml(x).match(/often どうして～んですか/g) || []).length === 1) && !/んですか/.test(html("past5"));
+    })());
     const okiru = window.RaumeStudy.flashcards.vocabIndex.getRawVocabRow("v0159"), was = okiru.english;
     okiru.english = "CHANGED";
     window.RaumeStudy.journal.render(page, {});

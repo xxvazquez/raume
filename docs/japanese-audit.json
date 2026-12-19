@@ -7689,6 +7689,342 @@
     "confidence": "high",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "J1",
+    "item": "rule:no-ni",
+    "record": "stage5",
+    "fingerprintBefore": "2433b44bafbef77c",
+    "fingerprintAfter": "a53e02275531aea3",
+    "change": "Check and notes on a written answer",
+    "before": "に after a day word is a slip whatever follows",
+    "after": "No slip when the verb right after に takes it: なる, する, 入る, 比べる, 続く, 限る, 延ばす, 変える, 決める, 間に合う. 今日に会いました is still one.",
+    "rationale": "These are ordinary diary sentences, and 今週に入って has no other way to be said. The Journal tells me to take out a に that has to be there.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: all four sentences above come back with the slip; Native-source supported, NINJAL databases, examples: 昨日に比べて, 昨日に続き and 明日にしたら: に after a day word, in the patterns the check doesn't allow for; Source verified, JMdict, through jisho.org: 成る: to become, to turn into, what 今日になる is built on",
+    "limitations": "The examples cover 比べる, 続く and する; なる and 入る after a day word are from my own reading.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J2",
+    "item": "note:kara",
+    "record": "stage5",
+    "fingerprintBefore": "e6b8568a2ffc680c",
+    "fingerprintAfter": "8cdba89231395678",
+    "change": "Check and notes on a written answer",
+    "before": "から、 is \"because\"; から … まで is \"from … until\"",
+    "after": "\"Because\" after a finished clause (verb, い-adjective, です, だ), \"from\" after a noun, \"from … until\" when まで follows a noun + から in the sentence. それから, だから at the start, and what can't be told, get no note.",
+    "rationale": "It teaches the wrong one of two N5 meanings, on a sentence I got right.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: the three sentences above get those notes; Source verified, NINJAL Grammar Pattern Database 2026.01.26: ～から, the start of a time or place, follows a noun; ～から, the reason, follows a plain or polite form (a noun needs だ / です); Source verified, JMdict, through jisho.org: from, since; because, after a verb or い-adjective, with だ after a noun; Native-source supported, NINJAL databases, examples: 恋人から、… もらった: \"from\", comma included",
+    "limitations": "None about the meaning. から after a plain noun can rarely be a cause (小さなミスから), well past N5.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J3",
+    "item": "note:te",
+    "record": "stage5",
+    "fingerprintBefore": "3a2a70b4081ca3a9",
+    "fingerprintAfter": "35621ff5321cbf96",
+    "change": "Check and notes on a written answer",
+    "before": "Any で、 or て、 beside some て-form: \"joins two actions in order\"",
+    "after": "Only when a verb's て-form stands at the comma, never に比べて and its like. \"And so\" for verbs that happen to one (疲れる, 困る, 降る…), \"and then\" for the rest, which says a feeling or result can make it the reason.",
+    "rationale": "In the first two で is the particle: by what, or where. In 疲れて、 the first half is the reason, not a step.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: all four sentences get the note; Source verified, NINJAL Grammar Pattern Database 2026.01.26: ～て has five uses before a second clause: actions in order, side by side or contrast, the state one is in, the means, and the reason",
+    "limitations": "The short wording leaves out three rarer uses; a note is better short.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J4",
+    "item": "note:ni-iku",
+    "record": "stage5",
+    "fingerprintBefore": "73f2744ff9c8a451",
+    "fingerprintAfter": "35621ff5321cbf96",
+    "change": "Check and notes on a written answer",
+    "before": "～に行きました, \"went to do it\"",
+    "after": "～に行く / 来る, \"to go or come to do it\"",
+    "rationale": "Plans get a past-tense note, and \"came\" gets \"went\". 休みに来ました can also be \"came on my day off\", so the note is better neutral.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: all three sentences get that label",
+    "limitations": "Only the label and the note; when it shows does not change.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J5",
+    "item": "rule:no-ni",
+    "record": "stage5",
+    "fingerprintBefore": "2433b44bafbef77c",
+    "fingerprintAfter": "a53e02275531aea3",
+    "change": "Check and notes on a written answer",
+    "before": "昨日, 明日, 今朝 and 今晩 caught in kana only; 毎朝, 毎晩, 来週 not at all",
+    "after": "All caught, in kanji and kana, with J1's exceptions",
+    "rationale": "No note reads as \"right\", and these are the spellings the Journal itself uses.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: each sentence above comes back with no slip; きのう, あした, けさ and こんばん are listed in kana only",
+    "limitations": "It is a check of two slips, never of the whole sentence; nothing in the Journal says otherwise. 明日に alone also turns up in set or literary phrases.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J5",
+    "item": "rule:i-adjective-deshita",
+    "record": "stage5",
+    "fingerprintBefore": "0525edfb4c4ed3c1",
+    "fingerprintAfter": "fb81bf7a5056af51",
+    "change": "Check and notes on a written answer",
+    "before": "～かったでした passes",
+    "after": "A slip: ～かったです",
+    "rationale": "No note reads as \"right\", and these are the spellings the Journal itself uses.",
+    "evidence": "Automated, the Journal's own code, sentences typed in by script: each sentence above comes back with no slip; きのう, あした, けさ and こんばん are listed in kana only",
+    "limitations": "It is a check of two slips, never of the whole sentence; nothing in the Journal says otherwise. 明日に alone also turns up in set or literary phrases.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J6",
+    "item": "te7",
+    "record": "stage5",
+    "fingerprintBefore": "2b8252a584f6c5df",
+    "fingerprintAfter": "42e9835ea0bab799",
+    "change": "English of the question",
+    "before": "晩ご飯を作って、誰と食べましたか。何を作りましたか。どうでしたか。 | Who did you cook dinner for and eat with? What did you make? How was it?",
+    "after": "晩ご飯を作って、誰と食べましたか。何を作りましたか。どうでしたか。 | After you made dinner, who did you eat it with? What did you make? How was it?",
+    "rationale": "Nothing says for whom I cooked: that would be 誰に. て only joins making and eating.",
+    "evidence": "Source verified, NINJAL Grammar Pattern Database 2026.01.26: ～て: actions done one after the other; Assisted assessment, reading the English against the Japanese: \"for\" has nothing behind it",
+    "limitations": "The source settles て, not the English.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J7",
+    "item": "like9",
+    "record": "stage5",
+    "fingerprintBefore": "fd1dd2a3e974fb9e",
+    "fingerprintAfter": "95a73f0c36e53c89",
+    "change": "Japanese of the question",
+    "before": "どんな料理が上手ですか。誰に習いましたか。誰に作りますか。 | What dishes are you good at? Who taught you? Who do you make them for?",
+    "after": "どんな料理が得意ですか。誰に習いましたか。誰に作りますか。 | What dishes are you good at? Who taught you? Who do you make them for?",
+    "rationale": "The answer copies the question, and 私は料理が上手です sounds like praising myself. 得意 is how people say it of themselves; 苦手 is its everyday partner. 下手 about oneself is fine, so in like11 it changes only to match.",
+    "evidence": "Native-source supported, NINJAL databases, examples: in 25 lines where a speaker says it of themselves: 得意, 苦手 and 下手, and never a plain 上手; Source verified, JMdict, through jisho.org: 得意: one's strong point; 上手: skilful, and also flattery; Published usage, Noeko, 「得意」と「上手」の違いは？, blog, 2020-10-06: 得意 for oneself, 上手 for a skill judged from outside, 下手 about oneself as modesty; a Japanese writer, no teaching background stated",
+    "limitations": "A strong habit, not a grammar rule: no reference read forbids 上手. The 25 lines are one pattern search, not a count. 得意 and 苦手 are N3 on the lists, above the bank's N5 words; both are rows in raume. 上手になる (count20, become3) and 上手 about family (like10) are fine.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J7",
+    "item": "like11",
+    "record": "stage5",
+    "fingerprintBefore": "49a1b759176892cc",
+    "fingerprintAfter": "f85c977b615162cd",
+    "change": "Japanese of the question",
+    "before": "何が上手ですか。何が下手ですか。どうしてですか。 | What are you good at? What are you bad at? Why?",
+    "after": "何が得意ですか。何が苦手ですか。どうしてですか。 | What are you good at? What are you bad at? Why?",
+    "rationale": "The answer copies the question, and 私は料理が上手です sounds like praising myself. 得意 is how people say it of themselves; 苦手 is its everyday partner. 下手 about oneself is fine, so in like11 it changes only to match.",
+    "evidence": "Native-source supported, NINJAL databases, examples: in 25 lines where a speaker says it of themselves: 得意, 苦手 and 下手, and never a plain 上手; Source verified, JMdict, through jisho.org: 得意: one's strong point; 上手: skilful, and also flattery; Published usage, Noeko, 「得意」と「上手」の違いは？, blog, 2020-10-06: 得意 for oneself, 上手 for a skill judged from outside, 下手 about oneself as modesty; a Japanese writer, no teaching background stated",
+    "limitations": "A strong habit, not a grammar rule: no reference read forbids 上手. The 25 lines are one pattern search, not a count. 得意 and 苦手 are N3 on the lists, above the bank's N5 words; both are rows in raume. 上手になる (count20, become3) and 上手 about family (like10) are fine.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J9",
+    "item": "habit16",
+    "record": "stage5",
+    "fingerprintBefore": "69b879599a5fcf1b",
+    "fingerprintAfter": "4eef3b93f6c85b61",
+    "change": "Japanese and English of the question",
+    "before": "喫茶店へ行って、いつも何を飲みますか。どんな店が好きですか。そこで何をしますか。 | When you go to a café, what do you usually drink? What kind of café do you like? What do you do there?",
+    "after": "喫茶店では、いつも何を飲みますか。どんな店が好きですか。そこで何をしますか。 | What do you usually drink at a café? What kind of café do you like? What do you do there?",
+    "rationale": "て here only says \"go, and then\"; it doesn't carry \"when\". With いつも it reads as if I always go.",
+    "evidence": "Source verified, NINJAL Grammar Pattern Database 2026.01.26: none of the five uses of ～て is \"when\"; that is ～とき; Assisted assessment, reading it aloud as a question: いつも after a finished step is awkward",
+    "limitations": "Understandable as it is. 喫茶店へ行った時 is right too, only longer.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J10",
+    "item": "open14",
+    "record": "stage5",
+    "fingerprintBefore": "1c3977762d388d62",
+    "fingerprintAfter": "1303cd218823c4da",
+    "change": "Japanese and English of the question",
+    "before": "子どもの時のことを書いてください。どこに住んで、何をして遊びましたか。 | Write about when you were a child. Where did you live, and what did you play?",
+    "after": "子どもの時のことを書いてください。どこに住んでいましたか。何をして遊びましたか。 | Write about when you were a child. Where did you live? What did you play?",
+    "rationale": "Where I lived is a state, so it takes 住んでいる. 住んで、 makes moving in the first of two steps.",
+    "evidence": "Native-source supported, NINJAL databases, examples: where someone lives or lived is 住んでいる / 住んでいました (群馬県の…農村に住んでいました, of childhood); Source verified, NINJAL Grammar Pattern Database 2026.01.26: ～て between verbs: first this, then that; Assisted assessment, raume's own toki3: asks the same with 住んでいましたか",
+    "limitations": "住んで、 for a stretch of life does occur in writing.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J11",
+    "item": "adj3",
+    "record": "stage5",
+    "fingerprintBefore": "c9a44ad1127bee3b",
+    "fingerprintAfter": "13aa6da6b6799f79",
+    "change": "Japanese and English of the question",
+    "before": "家の近くの駅は、どんな駅ですか。家からどのぐらい遠いですか。いつ使いますか。 | What is the station near your home like? How far is it from home? When do you use it?",
+    "after": "家の近くの駅は、どんな駅ですか。家からどのぐらいかかりますか。いつ使いますか。 | What is the station near your home like? How long does it take from home? When do you use it?",
+    "rationale": "遠い says it is far, so this asks \"how far away\", as if it were a long way, about the station near my home. It follows the English.",
+    "evidence": "Native-source supported, NINJAL databases, examples: どのぐらい is asked with how long, how much and how often; no line asks it with 遠い; Assisted assessment, reading it against its first sentence: 家の近くの駅 and 遠い pull apart",
+    "limitations": "Not finding it is not evidence against it. どのぐらい寒かったですか and どのぐらい忙しかったですか (adjPast3, adjPast9) lean the same way, as the English does, and are left.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J12",
+    "item": "past58",
+    "record": "stage5",
+    "fingerprintBefore": "906dd11c696be029",
+    "fingerprintAfter": "89fe9c08c85a48ab",
+    "change": "Japanese of the question",
+    "before": "今日、体はどうでしたか。どうしてですか。 | How did you feel today? Why?",
+    "after": "今日、体の調子はどうでしたか。どうしてですか。 | How did you feel today? Why?",
+    "rationale": "How I feel is 体の調子 or 体調; 体 alone asks about the body itself.",
+    "evidence": "Source verified, JMdict, through jisho.org: 調子: condition, state of health; Native-source supported, NINJAL databases, examples: 体の調子がよくなる and many with 体調; none asks with 体は",
+    "limitations": "体はどう？ is said to someone who has been ill. 調子 is not a word in raume.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J13",
+    "item": "count21",
+    "record": "stage5",
+    "fingerprintBefore": "708d9a7bc79b2dd0",
+    "fingerprintAfter": "9f326d05846678cc",
+    "change": "English of the question",
+    "before": "一か月に何回映画を見ますか。どこで見ますか。誰と見ますか。 | How many films do you watch a month? Where? Who with?",
+    "after": "一か月に何回映画を見ますか。どこで見ますか。誰と見ますか。 | How many times a month do you watch a film? Where? Who with?",
+    "rationale": "何回 counts times, not films. 部屋 is missing in already5, and どこ is where. 何時 is \"what time\" in every other question.",
+    "evidence": "Assisted assessment, reading the English against the Japanese: the three differences above",
+    "limitations": "部屋 could be several rooms. None changes what I would answer by much.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J13",
+    "item": "already5",
+    "record": "stage5",
+    "fingerprintBefore": "66bfc9c6f128815c",
+    "fingerprintAfter": "cae304485378e048",
+    "change": "English of the question",
+    "before": "今週はもう部屋を掃除しましたか。どこを掃除しましたか。 | Have you cleaned this week yet? Which rooms?",
+    "after": "今週はもう部屋を掃除しましたか。どこを掃除しましたか。 | Have you cleaned your room yet this week? Which parts did you clean?",
+    "rationale": "何回 counts times, not films. 部屋 is missing in already5, and どこ is where. 何時 is \"what time\" in every other question.",
+    "evidence": "Assisted assessment, reading the English against the Japanese: the three differences above",
+    "limitations": "部屋 could be several rooms. None changes what I would answer by much.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J13",
+    "item": "open1",
+    "record": "stage5",
+    "fingerprintBefore": "226798d25a1b7990",
+    "fingerprintAfter": "ed9dbf554c6b973c",
+    "change": "English of the question",
+    "before": "今朝のことを書いてください。何時に起きて、何をしましたか。 | Write about this morning. When did you get up, and what did you do?",
+    "after": "今朝のことを書いてください。何時に起きて、何をしましたか。 | Write about this morning. What time did you get up, and what did you do?",
+    "rationale": "何回 counts times, not films. 部屋 is missing in already5, and どこ is where. 何時 is \"what time\" in every other question.",
+    "evidence": "Assisted assessment, reading the English against the Japanese: the three differences above",
+    "limitations": "部屋 could be several rooms. None changes what I would answer by much.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J14",
+    "item": "count8",
+    "record": "stage5",
+    "fingerprintBefore": "e9c2cf2f94c76134",
+    "fingerprintAfter": "4445e227362bcfbd",
+    "change": "Japanese of the question",
+    "before": "今日、何時間外にいましたか。どこにいましたか。何をしましたか。 | How many hours were you outside today? Where were you? What did you do?",
+    "after": "今日、外に何時間いましたか。どこにいましたか。何をしましたか。 | How many hours were you outside today? Where were you? What did you do?",
+    "rationale": "何時間 and 外 run together, and 時間外 (out of hours) is a word of its own.",
+    "evidence": "Native-source supported, NINJAL databases, examples: 勤務時間外に: 時間外 as a word",
+    "limitations": "Furigana keeps the two apart; nothing is wrong in it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J18",
+    "item": "toDo5",
+    "record": "stage5",
+    "fingerprintBefore": "bb9a491d58793b06",
+    "fingerprintAfter": "a6223f922167328f",
+    "change": "English of the question",
+    "before": "公園へ何をしに行きますか。誰と行きますか。 | What do you go to the park to do? Who do you go with?",
+    "after": "公園へ何をしに行きますか。誰と行きますか。 | What do you go to the park for? Who do you go with?",
+    "rationale": "Faithful, but nobody asks it so. The Japanese is fine.",
+    "evidence": "Assisted assessment, reading it as English: a matter of wording",
+    "limitations": "No Japanese is in question.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J18",
+    "item": "toDo6",
+    "record": "stage5",
+    "fingerprintBefore": "444a7a1bb2ee4ce2",
+    "fingerprintAfter": "92d545993f587d42",
+    "change": "English of the question",
+    "before": "日本へ何をしに行きたいですか。いつ行きたいですか。誰と行きたいですか。 | What do you want to go to Japan to do? When? Who with?",
+    "after": "日本へ何をしに行きたいですか。いつ行きたいですか。誰と行きたいですか。 | What do you want to go to Japan for? When? Who with?",
+    "rationale": "Faithful, but nobody asks it so. The Japanese is fine.",
+    "evidence": "Assisted assessment, reading it as English: a matter of wording",
+    "limitations": "No Japanese is in question.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J18",
+    "item": "toDo8",
+    "record": "stage5",
+    "fingerprintBefore": "4b21c93582332cbf",
+    "fingerprintAfter": "fceff14a4fa25d2f",
+    "change": "English of the question",
+    "before": "図書館へ何をしに行きますか。どのぐらいそこにいますか。 | What do you go to the library to do? How long do you stay?",
+    "after": "図書館へ何をしに行きますか。どのぐらいそこにいますか。 | What do you go to the library for? How long do you stay?",
+    "rationale": "Faithful, but nobody asks it so. The Japanese is fine.",
+    "evidence": "Assisted assessment, reading it as English: a matter of wording",
+    "limitations": "No Japanese is in question.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "J8",
+    "item": "28 questions, text unchanged",
+    "record": "stage5",
+    "fingerprintBefore": null,
+    "fingerprintAfter": null,
+    "change": "A grey note beside the English, once uncovered",
+    "before": "no note",
+    "after": "In conversation, often どうして～んですか.",
+    "rationale": "Asked about something already known, Japanese asks why with の / んです. Without it the line is understood but sounds like a form or an interrogation, and these 28 are what I copy from.",
+    "evidence": "Native-source supported, NINJAL databases, examples: 13 lines found ask why, and 11 have の or んですか (どうして遅れたの, どうして参加しなかったんですか). The other two end in でしょうか and なぜか; none has a plain ますか or ですか; Reported, search summary of papers in the Tsukuba and Mejiro repositories, not opened: asking why without の is marked as not possible in casual speech, yet a 1990 beginners' textbook teaches it in the polite form",
+    "limitations": "No reference read states it for the polite form, and the papers were not opened. Beginner books do teach どうして～ますか, so it is stiff, not an error. んです is a little past the bank's first N5 patterns. Surveys do ask this way, and keeping it would be a fair choice.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
  },
@@ -11815,6 +12151,932 @@
     }
    ],
    "checked": "Each new answer tried on its own row, and on every other row to see that none began to take it. Every answer taken before was tried again: only \"more than\", \"below\" and the old grey notes typed out in full stopped counting."
+  }
+ },
+ "stage5": {
+  "note": "The Journal: every question's Japanese, readings and English, and what it says about a written answer. Report only, nothing changed. \"Nothing found\" never means correct.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "read": {
+   "questions": 380,
+   "withFinding": 45,
+   "nothingFound": 335,
+   "notRead": "My own entries and the older saved questions, which are in my account."
+  },
+  "bankFingerprint": "d07f66f4a0ba9571",
+  "checks": [
+   {
+    "what": "Answers",
+    "result": "The Journal has no answer options and no accepted answers: an answer is free text, kept as written. What it says about one is two slip checks and a few grammar notes; J1 to J5 are about those.",
+    "limits": "38 short sentences were typed into its code by a throwaway script, not through the page. The notes on single words come from raume's rows, read in stages 2 to 4."
+   },
+   {
+    "what": "Readings",
+    "result": "Every kanji has one. Each kanji and reading pair was read in its place; none is wrong. 何 is なん before です, でした, の and と言う, and なに in 何で when it means by what.",
+    "limits": "Read by hand. Both readings of 明日, 家 and 昨日 are right; the bank keeps to one each."
+   },
+   {
+    "what": "Question against English",
+    "result": "By program: all 380 have as many English sentences as Japanese ones, so each line uncovers its own.",
+    "limits": "The count says nothing about the meaning; that was read by hand."
+   },
+   {
+    "what": "Use",
+    "source": "NINJAL databases, examples and patterns",
+    "result": "Searched for the doubtful wordings only.",
+    "limits": "Examples edited for learners, writers not named. CEJC and BCCWJ were not reached, so no claim rests on real conversation."
+   }
+  ],
+  "findings": [
+   {
+    "id": "J1",
+    "stage": 5,
+    "kind": "right Japanese marked as a slip",
+    "title": "The に check marks right sentences as wrong",
+    "items": [
+     {
+      "id": "rule:no-ni",
+      "where": "js/journal.js",
+      "fingerprint": "2433b44bafbef77c"
+     }
+    ],
+    "now": "に straight after 今日, 毎日, 今週, 先週, 毎週, きのう, あした, けさ or こんばん is called a slip (\"takes no に\"), whatever follows. 今日になって、元気になりました。, 今週に入って、寒くなりました。, 先週に比べて、忙しかったです。 and あしたになりました。 are all marked.",
+    "proposed": "Say nothing when に belongs to what follows: なる, する, 入る, 比べる, 続く, 限る (in any form, kana too). Keep the slip for the rest (今日に会いました, 毎日に勉強します).",
+    "reason": "These are ordinary diary sentences, and 今週に入って has no other way to be said. The Journal tells me to take out a に that has to be there.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "the Journal's own code, sentences typed in by script",
+      "checked": "2026-12-19",
+      "shows": "all four sentences above come back with the slip"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "昨日に比べて, 昨日に続き and 明日にしたら: に after a day word, in the patterns the check doesn't allow for"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "成る: to become, to turn into, what 今日になる is built on"
+     }
+    ],
+    "limitations": "The examples cover 比べる, 続く and する; なる and 入る after a day word are from my own reading.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "J2",
+    "stage": 5,
+    "kind": "note with the wrong meaning",
+    "title": "から \"from\" is explained as \"because\"",
+    "items": [
+     {
+      "id": "note:kara",
+      "where": "js/journal.js",
+      "fingerprint": "e6b8568a2ffc680c"
+     }
+    ],
+    "now": "Any から、 outside a て-form gets \"because: the reason comes first\". 九時から、仕事をしました。 and 友達から、本をもらいました。 both get it. The other way round, 疲れたから、九時まで寝ました。 gets \"from … until\".",
+    "proposed": "Say \"because\" only when a verb, an adjective or です / だ stands before から. After a noun, a time, a place or a person say \"from\", or nothing. \"From … until\" only when から follows a noun too.",
+    "reason": "It teaches the wrong one of two N5 meanings, on a sentence I got right.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "the Journal's own code, sentences typed in by script",
+      "checked": "2026-12-19",
+      "shows": "the three sentences above get those notes"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "shows": "～から, the start of a time or place, follows a noun; ～から, the reason, follows a plain or polite form (a noun needs だ / です)"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "from, since; because, after a verb or い-adjective, with だ after a noun"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "恋人から、… もらった: \"from\", comma included"
+     }
+    ],
+    "limitations": "None about the meaning. から after a plain noun can rarely be a cause (小さなミスから), well past N5.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "J3",
+    "stage": 5,
+    "kind": "note with the wrong meaning",
+    "title": "～て、 is seen where there is none, and always means \"and then\"",
+    "items": [
+     {
+      "id": "note:te",
+      "where": "js/journal.js",
+      "fingerprint": "3a2a70b4081ca3a9"
+     }
+    ],
+    "now": "電車で、本を読んでいました。 and 家で、テレビを見て寝ました。 get \"joins two actions in order\", because で、 is there and some verb is in its て-form. 疲れて、早く寝ました。 and 昨日に比べて、今日は暖かいです。 get it too.",
+    "proposed": "Give the note only when the て-form itself stands before the comma, and word it \"joins two parts: and then, or and so\". Leave out に比べて.",
+    "reason": "In the first two で is the particle: by what, or where. In 疲れて、 the first half is the reason, not a step.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "the Journal's own code, sentences typed in by script",
+      "checked": "2026-12-19",
+      "shows": "all four sentences get the note"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "shows": "～て has five uses before a second clause: actions in order, side by side or contrast, the state one is in, the means, and the reason"
+     }
+    ],
+    "limitations": "The short wording leaves out three rarer uses; a note is better short.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "J4",
+    "stage": 5,
+    "kind": "note with the wrong form",
+    "title": "Going to do something always reads \"went\"",
+    "items": [
+     {
+      "id": "note:ni-iku",
+      "where": "js/journal.js",
+      "fingerprint": "73f2744ff9c8a451"
+     }
+    ],
+    "now": "来週、買いに行きます。, 本を買いに行きたいです。 and 休みに来ました。 all get ～に行きました, \"went to do it\".",
+    "proposed": "Label ～に 行く / 来る, \"ます-stem + に: to go or come to do it\".",
+    "reason": "Plans get a past-tense note, and \"came\" gets \"went\". 休みに来ました can also be \"came on my day off\", so the note is better neutral.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "the Journal's own code, sentences typed in by script",
+      "checked": "2026-12-19",
+      "shows": "all three sentences get that label"
+     }
+    ],
+    "limitations": "Only the label and the note; when it shows does not change.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J5",
+    "stage": 5,
+    "kind": "slips that pass without a word",
+    "title": "The two slip checks miss the same slips written differently",
+    "items": [
+     {
+      "id": "rule:no-ni",
+      "where": "js/journal.js",
+      "fingerprint": "2433b44bafbef77c"
+     },
+     {
+      "id": "rule:i-adjective-deshita",
+      "where": "js/journal.js",
+      "fingerprint": "0525edfb4c4ed3c1"
+     }
+    ],
+    "now": "昨日に会いました, 明日に行きます, 今朝に食べました and 今晩に寝ます pass, though the same words in kana are caught. So do 毎朝に, 来週に and 楽しかったでした / よかったでした.",
+    "proposed": "Add 昨日, 明日, 今朝, 今晩, 毎朝, 毎晩, 来週 to the に check, with the exceptions of J1, and ～かったでした to the でした check. Only together with J1.",
+    "reason": "No note reads as \"right\", and these are the spellings the Journal itself uses.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "the Journal's own code, sentences typed in by script",
+      "checked": "2026-12-19",
+      "shows": "each sentence above comes back with no slip; きのう, あした, けさ and こんばん are listed in kana only"
+     }
+    ],
+    "limitations": "It is a check of two slips, never of the whole sentence; nothing in the Journal says otherwise. 明日に alone also turns up in set or literary phrases.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J6",
+    "stage": 5,
+    "kind": "wrong English",
+    "title": "te7: \"Who did you cook dinner for\"",
+    "items": [
+     {
+      "id": "te7",
+      "jp": "晩ご飯を作って、誰と食べましたか。何を作りましたか。どうでしたか。",
+      "en": "Who did you cook dinner for and eat with? What did you make? How was it?",
+      "fingerprint": "2b8252a584f6c5df"
+     }
+    ],
+    "now": "晩ご飯を作って、誰と食べましたか。 \"Who did you cook dinner for and eat with?\"",
+    "proposed": "\"After you made dinner, who did you eat it with?\"",
+    "reason": "Nothing says for whom I cooked: that would be 誰に. て only joins making and eating.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "shows": "～て: actions done one after the other"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading the English against the Japanese",
+      "checked": "2026-12-19",
+      "shows": "\"for\" has nothing behind it"
+     }
+    ],
+    "limitations": "The source settles て, not the English.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "J7",
+    "stage": 5,
+    "kind": "unnatural about oneself",
+    "title": "上手 asked about myself",
+    "items": [
+     {
+      "id": "like9",
+      "jp": "どんな料理が上手ですか。誰に習いましたか。誰に作りますか。",
+      "en": "What dishes are you good at? Who taught you? Who do you make them for?",
+      "fingerprint": "fd1dd2a3e974fb9e"
+     },
+     {
+      "id": "like11",
+      "jp": "何が上手ですか。何が下手ですか。どうしてですか。",
+      "en": "What are you good at? What are you bad at? Why?",
+      "fingerprint": "49a1b759176892cc"
+     }
+    ],
+    "now": "どんな料理が上手ですか。 and 何が上手ですか。何が下手ですか。",
+    "proposed": "like9: どんな料理が得意ですか。 like11: 何が得意ですか。何が苦手ですか。 English unchanged.",
+    "reason": "The answer copies the question, and 私は料理が上手です sounds like praising myself. 得意 is how people say it of themselves; 苦手 is its everyday partner. 下手 about oneself is fine, so in like11 it changes only to match.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "in 25 lines where a speaker says it of themselves: 得意, 苦手 and 下手, and never a plain 上手"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "得意: one's strong point; 上手: skilful, and also flattery"
+     },
+     {
+      "class": "Published usage",
+      "source": "Noeko, 「得意」と「上手」の違いは？, blog, 2020-10-06",
+      "checked": "2026-12-19",
+      "shows": "得意 for oneself, 上手 for a skill judged from outside, 下手 about oneself as modesty; a Japanese writer, no teaching background stated"
+     }
+    ],
+    "limitations": "A strong habit, not a grammar rule: no reference read forbids 上手. The 25 lines are one pattern search, not a count. 得意 and 苦手 are N3 on the lists, above the bank's N5 words; both are rows in raume. 上手になる (count20, become3) and 上手 about family (like10) are fine.",
+    "confidence": "medium",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "J8",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "どうして with a plain ますか / ですか",
+    "items": [
+     {
+      "id": "past8",
+      "jp": "今日はどんな服を着ましたか。何色でしたか。どうしてその服を着ましたか。",
+      "en": "What clothes did you wear today? What colour were they? Why did you wear them?",
+      "fingerprint": "70fa4dbecce0ac07"
+     },
+     {
+      "id": "past14",
+      "jp": "今日、どこで晩ご飯を食べましたか。どうしてそこで食べましたか。何がおいしかったですか。",
+      "en": "Where did you have dinner today? Why there? What was good?",
+      "fingerprint": "8ffcc7792b8e53c2"
+     },
+     {
+      "id": "past23",
+      "jp": "今日、何を買いましたか。どこで買いましたか。どうしてそれを買いましたか。",
+      "en": "What did you buy today? Where? Why did you buy it?",
+      "fingerprint": "e8cb69f031f56981"
+     },
+     {
+      "id": "past32",
+      "jp": "今日、誰に電話をかけましたか。どうしてかけましたか。何を話しましたか。",
+      "en": "Who did you phone today? Why? What did you talk about?",
+      "fingerprint": "8e4333488506e6ae"
+     },
+     {
+      "id": "past50",
+      "jp": "今日、何の写真を撮りましたか。どこで撮りましたか。どうして撮りましたか。",
+      "en": "What did you take photos of today? Where? Why?",
+      "fingerprint": "ba9cc96957c6f391"
+     },
+     {
+      "id": "habit3",
+      "jp": "毎朝、何を飲みますか。いつ、どこで飲みますか。どうしてそれが好きですか。",
+      "en": "What do you drink every morning? When and where? Why do you like it?",
+      "fingerprint": "8d5a9cf2049cda49"
+     },
+     {
+      "id": "habit13",
+      "jp": "どこでよく買い物をしますか。そこで何を買いますか。どうしてその店がいいですか。",
+      "en": "Where do you often go shopping? What do you buy there? Why that shop?",
+      "fingerprint": "7af9be3937f1bf05"
+     },
+     {
+      "id": "habit19",
+      "jp": "いつもどこで勉強しますか。どんな所ですか。どうしてそこがいいですか。",
+      "en": "Where do you usually study? What is it like? Why is it a good place?",
+      "fingerprint": "9da9fc2b72b4c22f"
+     },
+     {
+      "id": "habit27",
+      "jp": "友達とよくどこへ出かけますか。そこで何をしますか。どうしてそこが好きですか。",
+      "en": "Where do you often go with friends? What do you do there? Why do you like it?",
+      "fingerprint": "28fdc258130530cf"
+     },
+     {
+      "id": "adjPast18",
+      "jp": "今日買った物は、いくらでしたか。高かったですか、安かったですか。どうしてそれにしましたか。",
+      "en": "How much was what you bought today? Was it expensive or cheap? Why did you choose it?",
+      "fingerprint": "caa1d0b3a9e830b7"
+     },
+     {
+      "id": "like18",
+      "jp": "好きな色は何色ですか。その色のどんな物を持っていますか。どうしてその色が好きですか。",
+      "en": "What's your favourite colour? What things do you have in that colour? Why do you like it?",
+      "fingerprint": "8bb050d73509d1b0"
+     },
+     {
+      "id": "want8",
+      "jp": "どこに住みたいですか。どんな所ですか。どうしてそこに住みたいですか。",
+      "en": "Where do you want to live? What is it like? Why do you want to live there?",
+      "fingerprint": "ceb9c18a99ac4922"
+     },
+     {
+      "id": "because3",
+      "jp": "どうして日本語を勉強していますか。いつ始めましたか。",
+      "en": "Why are you studying Japanese? When did you start?",
+      "fingerprint": "c6042c82fc4561c9"
+     },
+     {
+      "id": "because9",
+      "jp": "今朝は、どうしてその時間に起きましたか。いつも何時に起きますか。",
+      "en": "Why did you get up at that time this morning? What time do you usually get up?",
+      "fingerprint": "fecac19eed26f9ee"
+     },
+     {
+      "id": "now6",
+      "jp": "今、何を聞いていますか。誰の歌ですか。どうしてそれを聞いていますか。",
+      "en": "What are you listening to now? Whose song is it? Why are you listening to it?",
+      "fingerprint": "abc455faa0ea6ea9"
+     },
+     {
+      "id": "now11",
+      "jp": "どこで日本語を勉強していますか。どうしてそこで勉強していますか。",
+      "en": "Where are you studying Japanese? Why there?",
+      "fingerprint": "baf295f9057dde98"
+     },
+     {
+      "id": "now15",
+      "jp": "いつも、どんなかばんを持っていますか。いつ買いましたか。どうしてそのかばんが好きですか。",
+      "en": "What kind of bag do you usually carry? When did you buy it? Why do you like it?",
+      "fingerprint": "36a7c0b297e2c12b"
+     },
+     {
+      "id": "habit10",
+      "jp": "どんな果物をよく食べますか。どこで買いますか。どうして好きですか。",
+      "en": "What fruit do you often eat? Where do you buy it? Why do you like it?",
+      "fingerprint": "6b357eb0300a8c84"
+     },
+     {
+      "id": "habit22",
+      "jp": "よくテレビで何を見ますか。いつ、誰と見ますか。どうして好きですか。",
+      "en": "What do you often watch on TV? When, and who with? Why do you like it?",
+      "fingerprint": "e354e1197d3d717e"
+     },
+     {
+      "id": "habit34",
+      "jp": "どんなスポーツをよくしますか。いつ、どこでしますか。どうして好きですか。",
+      "en": "What sport do you often play? When and where? Why do you like it?",
+      "fingerprint": "e45157958b0ab6c1"
+     },
+     {
+      "id": "like2",
+      "jp": "好きな飲み物は何ですか。いつ飲みますか。どうして好きですか。",
+      "en": "What's your favourite drink? When do you drink it? Why do you like it?",
+      "fingerprint": "d774eb2a328b42e7"
+     },
+     {
+      "id": "like5",
+      "jp": "どんな音楽が好きですか。誰の歌をよく聞きますか。どうして好きですか。",
+      "en": "What kind of music do you like? Whose songs do you often listen to? Why do you like them?",
+      "fingerprint": "76a69db29af149d7"
+     },
+     {
+      "id": "like6",
+      "jp": "好きな映画は何ですか。どんな話ですか。どうして好きですか。",
+      "en": "What's your favourite film? What is it about? Why do you like it?",
+      "fingerprint": "764232f374a2711b"
+     },
+     {
+      "id": "like16",
+      "jp": "好きな町はどこですか。どんな町ですか。どうして好きですか。",
+      "en": "What's your favourite town? What is it like? Why do you like it?",
+      "fingerprint": "968072f9638c2ac7"
+     },
+     {
+      "id": "like22",
+      "jp": "一週間で何曜日が一番好きですか。その日は何をしますか。どうして好きですか。",
+      "en": "Which day of the week do you like best? What do you do that day? Why do you like it?",
+      "fingerprint": "b7ec1d7012e53676"
+     },
+     {
+      "id": "because4",
+      "jp": "好きな食べ物は何ですか。どうして好きですか。",
+      "en": "What's your favourite food? Why do you like it?",
+      "fingerprint": "de6655ebf0cbcdea"
+     },
+     {
+      "id": "now14",
+      "jp": "今、どんな音楽をよく聞いていますか。誰の歌ですか。どうして好きですか。",
+      "en": "What music are you listening to these days? Whose songs? Why do you like them?",
+      "fingerprint": "f8c2c4e27a862d2f"
+     },
+     {
+      "id": "open17",
+      "jp": "好きな季節のことを書いてください。どうして好きですか。その季節に何をしますか。",
+      "en": "Write about your favourite season. Why do you like it? What do you do then?",
+      "fingerprint": "50aa5f23942a0fa6"
+     }
+    ],
+    "now": "past8 どうしてその服を着ましたか; past14 どうしてそこで食べましたか; past23 どうしてそれを買いましたか; past32 どうしてかけましたか; past50 どうして撮りましたか; habit3 どうしてそれが好きですか; habit13 どうしてその店がいいですか; habit19 どうしてそこがいいですか; habit27 どうしてそこが好きですか; adjPast18 どうしてそれにしましたか; like18 どうしてその色が好きですか; want8 どうしてそこに住みたいですか; because3 どうして日本語を勉強していますか; because9 どうしてその時間に起きましたか; now6 どうしてそれを聞いていますか; now11 どうしてそこで勉強していますか; now15 どうしてそのかばんが好きですか; habit10 どうして好きですか; habit22 どうして好きですか; habit34 どうして好きですか; like2 どうして好きですか; like5 どうして好きですか; like6 どうして好きですか; like16 どうして好きですか; like22 どうして好きですか; because4 どうして好きですか; now14 どうして好きですか; open17 どうして好きですか.",
+    "proposed": "past8 どうしてその服を着たんですか; past14 どうしてそこで食べたんですか; past23 どうしてそれを買ったんですか; past32 どうしてかけたんですか; past50 どうして撮ったんですか; habit3 どうしてそれが好きなんですか; habit13 どうしてその店がいいんですか; habit19 どうしてそこがいいんですか; habit27 どうしてそこが好きなんですか; adjPast18 どうしてそれにしたんですか; like18 どうしてその色が好きなんですか; want8 どうしてそこに住みたいんですか; because3 どうして日本語を勉強しているんですか; because9 どうしてその時間に起きたんですか; now6 どうしてそれを聞いているんですか; now11 どうしてそこで勉強しているんですか; now15 どうしてそのかばんが好きなんですか; habit10 どうして好きなんですか; habit22 どうして好きなんですか; habit34 どうして好きなんですか; like2 どうして好きなんですか; like5 どうして好きなんですか; like6 どうして好きなんですか; like16 どうして好きなんですか; like22 どうして好きなんですか; because4 どうして好きなんですか; now14 どうして好きなんですか; open17 どうして好きなんですか. English unchanged. どうしてですか on its own stays everywhere.",
+    "reason": "Asked about something already known, Japanese asks why with の / んです. Without it the line is understood but sounds like a form or an interrogation, and these 28 are what I copy from.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "13 lines found ask why, and 11 have の or んですか (どうして遅れたの, どうして参加しなかったんですか). The other two end in でしょうか and なぜか; none has a plain ますか or ですか"
+     },
+     {
+      "class": "Reported",
+      "source": "search summary of papers in the Tsukuba and Mejiro repositories, not opened",
+      "checked": "2026-12-19",
+      "shows": "asking why without の is marked as not possible in casual speech, yet a 1990 beginners' textbook teaches it in the polite form"
+     }
+    ],
+    "limitations": "No reference read states it for the polite form, and the papers were not opened. Beginner books do teach どうして～ますか, so it is stiff, not an error. んです is a little past the bank's first N5 patterns. Surveys do ask this way, and keeping it would be a fair choice.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J9",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "habit16: 喫茶店へ行って、いつも…",
+    "items": [
+     {
+      "id": "habit16",
+      "jp": "喫茶店へ行って、いつも何を飲みますか。どんな店が好きですか。そこで何をしますか。",
+      "en": "When you go to a café, what do you usually drink? What kind of café do you like? What do you do there?",
+      "fingerprint": "69b879599a5fcf1b"
+     }
+    ],
+    "now": "喫茶店へ行って、いつも何を飲みますか。 \"When you go to a café, what do you usually drink?\"",
+    "proposed": "喫茶店では、いつも何を飲みますか。 \"What do you usually drink at a café?\"",
+    "reason": "て here only says \"go, and then\"; it doesn't carry \"when\". With いつも it reads as if I always go.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "shows": "none of the five uses of ～て is \"when\"; that is ～とき"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading it aloud as a question",
+      "checked": "2026-12-19",
+      "shows": "いつも after a finished step is awkward"
+     }
+    ],
+    "limitations": "Understandable as it is. 喫茶店へ行った時 is right too, only longer.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J10",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "open14: どこに住んで、何をして…",
+    "items": [
+     {
+      "id": "open14",
+      "jp": "子どもの時のことを書いてください。どこに住んで、何をして遊びましたか。",
+      "en": "Write about when you were a child. Where did you live, and what did you play?",
+      "fingerprint": "1c3977762d388d62"
+     }
+    ],
+    "now": "どこに住んで、何をして遊びましたか。",
+    "proposed": "どこに住んでいましたか。何をして遊びましたか。 English: \"Where did you live? What did you play?\"",
+    "reason": "Where I lived is a state, so it takes 住んでいる. 住んで、 makes moving in the first of two steps.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "where someone lives or lived is 住んでいる / 住んでいました (群馬県の…農村に住んでいました, of childhood)"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database 2026.01.26",
+      "checked": "2026-12-19",
+      "shows": "～て between verbs: first this, then that"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "raume's own toki3",
+      "checked": "2026-12-19",
+      "shows": "asks the same with 住んでいましたか"
+     }
+    ],
+    "limitations": "住んで、 for a stretch of life does occur in writing.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J11",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "adj3: どのぐらい遠いですか",
+    "items": [
+     {
+      "id": "adj3",
+      "jp": "家の近くの駅は、どんな駅ですか。家からどのぐらい遠いですか。いつ使いますか。",
+      "en": "What is the station near your home like? How far is it from home? When do you use it?",
+      "fingerprint": "c9a44ad1127bee3b"
+     }
+    ],
+    "now": "家からどのぐらい遠いですか。 \"How far is it from home?\"",
+    "proposed": "家からどのぐらいかかりますか。 \"How long does it take from home?\"",
+    "reason": "遠い says it is far, so this asks \"how far away\", as if it were a long way, about the station near my home. It follows the English.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "どのぐらい is asked with how long, how much and how often; no line asks it with 遠い"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading it against its first sentence",
+      "checked": "2026-12-19",
+      "shows": "家の近くの駅 and 遠い pull apart"
+     }
+    ],
+    "limitations": "Not finding it is not evidence against it. どのぐらい寒かったですか and どのぐらい忙しかったですか (adjPast3, adjPast9) lean the same way, as the English does, and are left.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "J12",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "past58: 体はどうでしたか",
+    "items": [
+     {
+      "id": "past58",
+      "jp": "今日、体はどうでしたか。どうしてですか。",
+      "en": "How did you feel today? Why?",
+      "fingerprint": "906dd11c696be029"
+     }
+    ],
+    "now": "今日、体はどうでしたか。 \"How did you feel today?\"",
+    "proposed": "今日、体の調子はどうでしたか。 English unchanged.",
+    "reason": "How I feel is 体の調子 or 体調; 体 alone asks about the body itself.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "調子: condition, state of health"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "体の調子がよくなる and many with 体調; none asks with 体は"
+     }
+    ],
+    "limitations": "体はどう？ is said to someone who has been ill. 調子 is not a word in raume.",
+    "confidence": "medium",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J13",
+    "stage": 5,
+    "kind": "English that drifts",
+    "title": "Three lines where the English asks something else",
+    "items": [
+     {
+      "id": "count21",
+      "jp": "一か月に何回映画を見ますか。どこで見ますか。誰と見ますか。",
+      "en": "How many films do you watch a month? Where? Who with?",
+      "fingerprint": "708d9a7bc79b2dd0"
+     },
+     {
+      "id": "already5",
+      "jp": "今週はもう部屋を掃除しましたか。どこを掃除しましたか。",
+      "en": "Have you cleaned this week yet? Which rooms?",
+      "fingerprint": "66bfc9c6f128815c"
+     },
+     {
+      "id": "open1",
+      "jp": "今朝のことを書いてください。何時に起きて、何をしましたか。",
+      "en": "Write about this morning. When did you get up, and what did you do?",
+      "fingerprint": "226798d25a1b7990"
+     }
+    ],
+    "now": "count21 一か月に何回映画を見ますか \"How many films do you watch a month?\"; already5 もう部屋を掃除しましたか。どこを掃除しましたか \"Have you cleaned this week yet? Which rooms?\"; open1 何時に起きて \"When did you get up\".",
+    "proposed": "count21 \"How many times a month do you watch a film?\"; already5 \"Have you cleaned your room yet this week? Which parts did you clean?\"; open1 \"What time did you get up\".",
+    "reason": "何回 counts times, not films. 部屋 is missing in already5, and どこ is where. 何時 is \"what time\" in every other question.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading the English against the Japanese",
+      "checked": "2026-12-19",
+      "shows": "the three differences above"
+     }
+    ],
+    "limitations": "部屋 could be several rooms. None changes what I would answer by much.",
+    "confidence": "medium",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J14",
+    "stage": 5,
+    "kind": "hard to read",
+    "title": "count8: 何時間外に",
+    "items": [
+     {
+      "id": "count8",
+      "jp": "今日、何時間外にいましたか。どこにいましたか。何をしましたか。",
+      "en": "How many hours were you outside today? Where were you? What did you do?",
+      "fingerprint": "e9c2cf2f94c76134"
+     }
+    ],
+    "now": "今日、何時間外にいましたか。",
+    "proposed": "今日、外に何時間いましたか。 English unchanged.",
+    "reason": "何時間 and 外 run together, and 時間外 (out of hours) is a word of its own.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "勤務時間外に: 時間外 as a word"
+     }
+    ],
+    "limitations": "Furigana keeps the two apart; nothing is wrong in it.",
+    "confidence": "medium",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J15",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "count4: どのご飯が一番好きですか",
+    "items": [
+     {
+      "id": "count4",
+      "jp": "一日に何回ご飯を食べますか。何時に食べますか。どのご飯が一番好きですか。",
+      "en": "How many meals a day do you eat? At what times? Which meal do you like best?",
+      "fingerprint": "6b7e1edb95e9fa40"
+     }
+    ],
+    "now": "どのご飯が一番好きですか。 \"Which meal do you like best?\"",
+    "proposed": "朝ご飯と昼ご飯と晩ご飯の中で、どれが一番好きですか。 English unchanged.",
+    "reason": "どのご飯 first sounds like which rice, or which dish.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading it on its own",
+      "checked": "2026-12-19",
+      "shows": "ご飯 is both rice and a meal"
+     }
+    ],
+    "limitations": "No source says so; nothing was found either way. The question before it makes it clear enough.",
+    "confidence": "low",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J16",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "past40: 一番好きな歌は何でしたか",
+    "items": [
+     {
+      "id": "past40",
+      "jp": "今日、どんな音楽を聞きましたか。いつ、どこで聞きましたか。一番好きな歌は何でしたか。",
+      "en": "What music did you listen to today? When and where? Which song did you like best?",
+      "fingerprint": "4c4a15e50d1bac94"
+     }
+    ],
+    "now": "一番好きな歌は何でしたか。 \"Which song did you like best?\"",
+    "proposed": "どの歌が一番よかったですか。 English unchanged.",
+    "reason": "It asks what my favourite song was, not which of today's I liked best.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading the English against the Japanese",
+      "checked": "2026-12-19",
+      "shows": "the Japanese is wider than the English"
+     }
+    ],
+    "limitations": "After 今日、どんな音楽を聞きましたか most people would take it as meant.",
+    "confidence": "low",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J17",
+    "stage": 5,
+    "kind": "unnatural",
+    "title": "want22: でも、何をしましたか",
+    "items": [
+     {
+      "id": "want22",
+      "jp": "今日、本当は何がしたかったですか。でも、何をしましたか。どうしてですか。",
+      "en": "What did you really want to do today? What did you do instead? Why?",
+      "fingerprint": "b96568fbab411e53"
+     }
+    ],
+    "now": "今日、本当は何がしたかったですか。でも、何をしましたか。",
+    "proposed": "今日、本当は何がしたかったですか。それで、何をしましたか。 English: \"What did you really want to do today? And what did you do? Why?\"",
+    "reason": "でも opens a statement against the one before; before a question to the same person it stumbles.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading it aloud",
+      "checked": "2026-12-19",
+      "shows": "no source looked for"
+     }
+    ],
+    "limitations": "Taste as much as anything; \"instead\" is clear in both. Keeping it is a fair choice.",
+    "confidence": "low",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "J18",
+    "stage": 5,
+    "kind": "stiff English",
+    "title": "\"What do you go to the park to do?\"",
+    "items": [
+     {
+      "id": "toDo5",
+      "jp": "公園へ何をしに行きますか。誰と行きますか。",
+      "en": "What do you go to the park to do? Who do you go with?",
+      "fingerprint": "bb9a491d58793b06"
+     },
+     {
+      "id": "toDo6",
+      "jp": "日本へ何をしに行きたいですか。いつ行きたいですか。誰と行きたいですか。",
+      "en": "What do you want to go to Japan to do? When? Who with?",
+      "fingerprint": "444a7a1bb2ee4ce2"
+     },
+     {
+      "id": "toDo8",
+      "jp": "図書館へ何をしに行きますか。どのぐらいそこにいますか。",
+      "en": "What do you go to the library to do? How long do you stay?",
+      "fingerprint": "4b21c93582332cbf"
+     }
+    ],
+    "now": "toDo5 \"What do you go to the park to do?\"; toDo6 \"What do you want to go to Japan to do?\"; toDo8 \"What do you go to the library to do?\"",
+    "proposed": "toDo5 \"What do you go to the park for?\"; toDo6 \"What do you want to go to Japan for?\"; toDo8 \"What do you go to the library for?\"",
+    "reason": "Faithful, but nobody asks it so. The Japanese is fine.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading it as English",
+      "checked": "2026-12-19",
+      "shows": "a matter of wording"
+     }
+    ],
+    "limitations": "No Japanese is in question.",
+    "confidence": "medium",
+    "priority": 3,
+    "decision": "open"
+   }
+  ],
+  "nothingFound": {
+   "past": "1 2 3 4 5 6 7 9 10 11 12 13 15 16 17 18 19 20 21 22 24 25 26 27 28 29 30 31 33 34 35 36 37 38 39 41 42 43 44 45 46 47 48 49 51 52 53 54 55 56 57 59 60",
+   "habit": "1 2 4 5 6 7 8 9 11 12 14 15 17 18 20 21 23 24 25 26 28 29 30 31 32 33 35 36",
+   "adjPast": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 19 20 21 22 23 24 25 26 27 28 29",
+   "adj": "1 2 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19",
+   "like": "1 3 4 7 8 10 12 13 14 15 17 19 20 21",
+   "want": "1 2 3 4 5 6 7 9 10 11 12 13 14 15 16 17 18 19 20 21 23 24 25 26",
+   "hoshii": "1 2 3 4 5 6 7 8",
+   "te": "1 2 3 4 5 6 8 9 10 11 12 13 14",
+   "tekara": "1 2 3 4 5 6 7 8",
+   "mae": "1 2 3 4 5 6 7 8 9 10 11",
+   "ato": "1 2 3 4 5 6 7 8",
+   "because": "1 2 5 6 7 8 10 11 12 13",
+   "toDo": "1 2 3 4 7 9 10",
+   "exist": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+   "count": "1 2 3 5 6 7 9 10 11 12 13 14 15 16 17 18 19 20",
+   "compare": "1 2 3 4 5 6 7 8 9 10 11 12",
+   "toki": "1 2 3 4 5 6 7 8 9",
+   "already": "1 2 3 4 6 7",
+   "become": "1 2 3 4 5 6",
+   "plan": "1 2 3 4 5 6 7 8 9 10",
+   "now": "1 2 3 4 5 7 8 9 10 12 13 16 17 18 19",
+   "open": "2 3 4 5 6 7 8 9 10 11 12 13 15 16"
+  },
+  "leftAlone": "家の仕事 for housework (家事 is the usual word; clear after 洗濯 and 掃除). 食べたいですか and 欲しいですか, which are blunt to someone senior, but the Journal asks me. 何を / 何が with ～たい, both right. ～へ beside ～に. 日本語のクラス for a lesson. 日本の人 beside 日本人. クラスは…どこでありますか, right for something that takes place. 何をして休みましたか. お腹が空いている時. 一番若い for a family. 寒くなって、何を買いましたか (become1), odd only when it is dealt in summer. Dropped subjects and short follow-up questions throughout: natural, kept. None misleads.",
+  "implementation": {
+   "date": "2026-12-19",
+   "note": "Each change is listed under changes, record \"stage5\". The findings above stay as first written and still read open. Approval raises no evidence class or confidence.",
+   "implemented": [
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J9",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J18"
+   ],
+   "adjustedWording": [
+    {
+     "finding": "J1",
+     "wording": "延ばす, 変える, 決める and 間に合う were added to the verbs that take に after a day word (明日に延ばす): a blanket pass was not, so every other に there is still a slip."
+    },
+    {
+     "finding": "J2",
+     "wording": "Read from what stands before から and what follows it, not from one word. Where it can't be told, nothing is said."
+    },
+    {
+     "finding": "J3",
+     "wording": "Two notes instead of one, so \"and then\" and \"and so\" stay apart."
+    },
+    {
+     "finding": "J8",
+     "wording": "The 28 questions keep their text: stiff, not wrong. One note says どうして～んですか is often what is said in conversation."
+    }
+   ],
+   "deliberatelyUnchanged": [
+    {
+     "finding": "J15",
+     "items": [
+      "count4"
+     ],
+     "reason": "Low confidence, resting on judgement alone: not enough to change the content."
+    },
+    {
+     "finding": "J16",
+     "items": [
+      "past40"
+     ],
+     "reason": "Low confidence, resting on judgement alone: not enough to change the content."
+    },
+    {
+     "finding": "J17",
+     "items": [
+      "want22"
+     ],
+     "reason": "Low confidence, resting on judgement alone: not enough to change the content."
+    }
+   ],
+   "savedAnswers": "Nothing saved was changed. The notes and slips of a saved sentence are worked out when it is shown, so an old one follows the corrected rules; an answered question keeps the text it was asked with.",
+   "checked": "Journal checks in the reference smoke test (four new or reworded), and the page at 375 and 1024 wide, signed in, read only."
   }
  }
 }

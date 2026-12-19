@@ -591,8 +591,10 @@ one card per section):
 `jp` is raume's segment format with `m: 1` on a reading set by hand,
 `parts` the notes it's explained with (`t: word | verb | adj | particle |
 grammar | slip`, `id`, `jp`, `base`, `en`, `cls`, `note`, a slip's `fix`).
-All of it is written once, when the sentence is added or edited — never
-read again from the tables.
+The words are written once, when the sentence is added or edited — never
+read again from the tables; its `grammar` and `slip` parts are worked out
+afresh when it's shown, so a corrected rule reaches old sentences without
+touching what is saved.
 
 - **Questions**: `BANK`, by N5 pattern (`past`, `habit`, `adjPast`,
   `like`, `want`, `te`, `because`, `count`…), each line `topic|question|English`,
@@ -627,8 +629,10 @@ read again from the tables.
   `NAMES` are read without a note. The smoke test reads all 227 table
   sentences in kana (no wrong word) and, with the question bank, in kanji
   (every reading). `grammarOf` names the
-  sentence's joins and forms and its slips (an い-adjective + でした; 今日,
-  きのう, 毎日… + に). Verbs conjugate through `vocabIndex.verbFormsOf`
+  sentence's joins and forms and its slips (an い-adjective or ～かった +
+  でした; 今日, 昨日, 毎日… + に, unless the verb after it takes に: 今日になる).
+  から is "because" after a finished clause and "from" after a noun; ～て、 needs
+  a real て-form at the comma. Both are read again when a sentence is shown. Verbs conjugate through `vocabIndex.verbFormsOf`
   (also returning each form's segments), い-adjectives through
   `vocabIndex.adjFormsOf`, which Books' links use too.
 - **Print**: ⋯ › Print… (today's ⋯ and a past day's) opens a sheet of

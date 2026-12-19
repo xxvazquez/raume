@@ -1591,7 +1591,8 @@ and Help.
   words in raume's tables under a dotted underline, a tap opening the
   tables' popover, as wide as it needs: the word and speaker, the meaning,
   romaji only on a tap of the word, then its table as a table row (tile,
-  name, ›); a note's own words are never linked), my
+  name, ›); a note's own words are never linked; a どうして～ますか line adds, in
+  the note grey after its English, what is said in conversation), my
   sentences — Japanese at `--fs-jp` with 10px furigana, the English under it in `--fs-english` grey, the whole row a
   button (a grey press, no hover wash: it's writing to read, not a
   list to pick from), a slip named in `--wrong-strong` words ("Check: さむいでした") —
