@@ -41,6 +41,10 @@ function want(area) { return !picked.length || picked.includes(area); }
   }
 }
 
+// Leaves once everything printed is out: a bare process.exit cuts off what a
+// pipe hasn't taken yet, which lost the failing check's name on GitHub.
+function quit(code) { process.stdout.write("", () => process.stderr.write("", () => process.exit(code))); }
+
 // No area named: run each in its own process at once, print each one's
 // output whole (in order), and fail if any failed.
 if (!picked.length && !args.includes("--serial")) {
@@ -54,7 +58,7 @@ if (!picked.length && !args.includes("--serial")) {
     results.forEach(r => process.stdout.write("\n=== " + r.area + " ===\n" + r.out));
     const failed = results.filter(r => r.code !== 0).map(r => r.area);
     console.log(failed.length ? "\nFailed: " + failed.join(", ") : "\nAll areas passed.");
-    process.exit(failed.length ? 1 : 0);
+    quit(failed.length ? 1 : 0);
   });
   return;
 }
@@ -9858,7 +9862,7 @@ async function main() {
   console.log("Page health");
   check("no uncaught page errors, missing resources or off-site requests" + (pageProblems.length ? ":\n      " + pageProblems.join("\n      ") : ""), pageProblems.length === 0);
   console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed.");
-  process.exit(failures === 0 ? 0 : 1);
+  quit(failures === 0 ? 0 : 1);
 }
 
 if (picked.length || args.includes("--serial")) main().catch(err => { console.error(err); process.exit(1); });
