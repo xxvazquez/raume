@@ -630,7 +630,12 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // word, a setting): it waits on this device, out of view, and syncs the
   // next time this account signs in here (store.resetCacheForUser). Still
   // say so first -- it won't reach my other devices until then.
+  // A rating that could still be undone goes to the account first.
   S.signOut = function () {
+    var sent = dashboard.releaseHeld();
+    if (sent) sent.then(signOutNow, signOutNow); else signOutNow();
+  };
+  function signOutNow() {
     var pending = getSyncState().pending;
     if (!pending) { signOut(); return; }
     window.RaumeStudy.shared.confirmSheet({
@@ -640,7 +645,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
       confirm: "Sign Out",
       onConfirm: function () { signOut(); }
     });
-  };
+  }
   // A pushed screen opened from another pushed screen remembers it for
   // Back; anything else starts from a main tab.
   S.setActiveTab = function (t) {

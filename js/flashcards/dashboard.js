@@ -2585,8 +2585,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   // The held rating goes ahead: synced, its twins' copy sent, and a wrap-up
   // on screen drawn again so what it earned is noted (noteJourney waits).
+  // Returns the sync it starts, for signing out to wait on.
   function releaseHeld() {
-    var h = held;
+    var h = held, sent;
     if (!h) return;
     held = null;
     clearTimeout(h.timer);
@@ -2595,8 +2596,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (!isGuestMode()) {
       var c = getCache(), entry = c.logsOutbox.filter(function (e) { return e.clientReviewId === h.key; })[0];
       if (entry) { delete entry.holdUntil; store.saveCache(); }
-      syncOutbox();
-      if (h.twinCards.length) dataOps.pushTwinCards(h.twinCards);
+      sent = syncOutbox();
+      if (h.twinCards.length) sent = Promise.all([sent, dataOps.pushTwinCards(h.twinCards)]);
     }
     // What it earned is noted now (mid-session, the wrap-up notes it); a
     // wrap-up on screen is drawn again only to name a new award.
@@ -2606,6 +2607,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       noteJourney(now, sched.computeStats(now));
       if (wrapUp && Object.keys(getCache().journey.awards).length !== was) rerender();
     }
+    return sent;
   }
   window.addEventListener("pagehide", releaseHeld);
   // An iPhone can suspend raume in the background: sent before it does.
@@ -2791,7 +2793,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   return {
     renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
-    getSession: getSession, setSession: setSession, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
+    getSession: getSession, setSession: setSession, releaseHeld: releaseHeld, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
     awardsEarnedBy: awardsEarnedBy, newAwardsHtml: newAwardsHtml,
     vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel, todayPractice: todayPractice
   };

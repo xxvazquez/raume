@@ -341,6 +341,13 @@ const byId = (list, id) => list.find(x => x.id === id);
       d2.clientReviewId !== d1.clientReviewId && sent(d1.clientReviewId) && !sent(d2.clientReviewId) && k.queue() === 0
       && row(acc.db.flashcards.find(r => r.id === d1.cardId)) === row(k.cache().cards[d1.cardId]) && row(k.cache().cards[d2card.id]) === d2before
       && cur() === k.cache().cards[d2card.id]);
+    rateNow("good");
+    const e1 = last(), client = k.ops.getClient(), realOut = client.auth.signOut;
+    let sentFirst = null;
+    client.auth.signOut = () => { sentFirst = sent(e1.clientReviewId); return Promise.resolve({ error: null }); };
+    k.F.signOut(); await wait(40);
+    client.auth.signOut = realOut;
+    check("signing out sends a rating that could still be undone first, with no warning", sentFirst === true && !doc.querySelector(".ios-confirm-scrim:not([hidden])"));
     D.setSession(null);
   }
   w2.close(); dev.windows.pop();

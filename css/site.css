@@ -9111,7 +9111,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .row-menu-at .row-menu-stack { width: 220px; }
 .row-menu-at .row-menu-placed { transform: none; transform-origin: 0 0; }
 .row-menu-at .row-menu-list { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-menu); }
-#vocabulary tbody tr.row-menu-from > td { background: var(--row-hover-overlay); }
+@media screen { #vocabulary tbody tr.row-menu-from > td { background: var(--row-hover-overlay); } }
 @keyframes row-menu-in { from { opacity: 0; scale: .94; } }
 @media (prefers-reduced-motion: reduce) { .row-menu-stack { animation: none; } }
 /* A hold on a row opens the menu, not the system's callout or a text
