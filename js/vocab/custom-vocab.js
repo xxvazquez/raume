@@ -456,10 +456,10 @@ window.RaumeStudy.customVocab = (function () {
   }
   // A class word that is also one of raume's (written and read the same,
   // with a meaning in common) takes that row's grey note ("romantic", "near
-  // you"): the class copy reads like raume's, and the meaning stays what
-  // I'd type. A homograph with another meaning (そば "beside" beside the
-  // noodles) takes none.
-  function builtInNotes(all) {
+  // you") and its red for an irregular reading (ついたち): the class copy
+  // reads like raume's, and the meaning stays what I'd type. A homograph
+  // with another meaning (そば "beside" beside the noodles) takes none.
+  function builtInTwins(all) {
     var byWord = {};
     all.forEach(function (t) {
       if (t.__custom) return;
@@ -471,10 +471,9 @@ window.RaumeStudy.customVocab = (function () {
       });
     });
     return function (jp, english) {
-      var same = (byWord[plainOf(jp || []) + "|" + readingOf(jp || [])] || []).filter(function (row) {
+      return (byWord[plainOf(jp || []) + "|" + readingOf(jp || [])] || []).filter(function (row) {
         return window.RaumeStudy.shared.shareMeaning(row.english, english);
       });
-      return same.length ? same[0].enNote || "" : "";
     };
   }
   function readingOf(segs) { return segs.map(function (s) { return s.reading || s.text || s.p || ""; }).join(""); }
@@ -490,7 +489,7 @@ window.RaumeStudy.customVocab = (function () {
       }
     }
     var c = load();
-    var levelOf = builtInLevels(all), noteOf = builtInNotes(all);
+    var levelOf = builtInLevels(all), twinsOf = builtInTwins(all);
     var customById = {};
     c.tables.slice().sort(bySort).forEach(function (t) {
       var obj = { id: t.id, title: t.title, category: t.category || DEFAULT_CATEGORY, rows: [], __custom: true };
@@ -514,8 +513,9 @@ window.RaumeStudy.customVocab = (function () {
       if (r.lessons) row.lessons = r.lessons.slice();
       var lv = r.jlpt || levelOf(r.jp, r.english);
       if (lv) row.jlpt = lv;
-      var note = noteOf(r.jp, r.english);
-      if (note) row.enNote = note;
+      var twins = twinsOf(r.jp, r.english);
+      if (twins.length && twins[0].enNote) row.enNote = twins[0].enNote;
+      if (twins.some(function (t) { return t.irregular; })) row.irregular = true;
       target.rows.push(row);
       if (!target.__custom) target.__hasCustomRows = true;
     });
