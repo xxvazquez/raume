@@ -734,6 +734,21 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     var rb = readyAndBacklog(scopedCards(), now);
     return rb.backlog ? roundOf(rb.ready, now) : rb.ready;
   }
+  // The words with a card ready now that the Dashboard's tables leave out:
+  // due, or part-way through learning. By word, so one the tables hold
+  // through another copy isn't outside them, and one I've already reviewed
+  // today is done for the day. Only a count: Continue never deals these.
+  function readyOutside(now) {
+    now = now || new Date();
+    if (!studyScope().length) return 0;
+    var index = vidx.getVocabIndex(), skip = touchedToday(now, index), out = {};
+    scopedCards().forEach(function (card) { skip[wordKeyOf(card, index)] = true; });
+    studyableCards().forEach(function (card) {
+      var wk = wordKeyOf(card, index);
+      if (!skip[wk] && isReady(card, now)) out[wk] = true;
+    });
+    return Object.keys(out).length;
+  }
   // A card still on a learning step after its rating (Again, Hard on a new
   // card, or the first Good after either) comes back later in the same session, as the
   // step intends, rather than waiting for the next one: about ten cards on,
@@ -964,7 +979,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
     isReady: isReady, requeueMissed: requeueMissed, backInSession: backInSession, testsRecall: testsRecall, logTestsRecall: logTestsRecall, MASTERED_DAYS: MASTERED_DAYS,
-    readyToStudy: readyToStudy, inBacklog: inBacklog, BACKLOG_ROUND: BACKLOG_ROUND, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
+    readyToStudy: readyToStudy, readyOutside: readyOutside, inBacklog: inBacklog, BACKLOG_ROUND: BACKLOG_ROUND, buildQueue: buildQueue, queueForWords: queueForWords, introducibleCount: introducibleCount, computeStats: computeStats,
     todayNewCount: todayNewCount, bumpNewToday: bumpNewToday, markReviewedToday: markReviewedToday, todayDay: todayDay, todayMarks: todayMarks, unmarkToday: unmarkToday,
     mergeToday: mergeToday
   };

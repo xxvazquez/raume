@@ -1889,7 +1889,9 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   `--wrong`, right `--right`, still to come `--progress-track`. Past 44
   words, the most that fit at 375px, one `.fc-bar` with the same shares.
   The whole card is a bigger target for Continue. Nothing due: "All done ·
-  more tomorrow" in grey takes its place. No time estimate, here or on the
+  more tomorrow" in grey takes its place. Under the bar, only when there are
+  any, one grey line, "24 more due outside this selection" (`--fs-caption`):
+  information, so it isn't part of the card's tap. No time estimate, here or on the
   Kana card: a guess that misses is worse than none;
 - **The rings** (`.fc-trings`) — a ring a table, in Vocabulary's order: the
   ring its row wears (`vocab.ringInner`, same colours) at `--ring-lg` 70px

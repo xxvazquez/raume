@@ -7897,6 +7897,7 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-home-today rect.fc-done-seg-right { fill: var(--right); }
 .fc-home-today rect.fc-done-seg-missed { fill: var(--wrong); }
 .fc-today-note { margin: 0; font-size: var(--fs-caption); text-align: right; }
+.fc-today-outside { font-size: var(--fs-caption); cursor: default; }
 /* A card's action ends where its bar and figures end: the button is only as
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }

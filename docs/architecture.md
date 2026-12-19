@@ -441,6 +441,9 @@ flowchart LR
 - **Dashboard numbers** come from data already kept: word counts from the
   cards; today's words (`todayPractice`) from `readyToStudy`, the day's
   new-word allowance and today's tracker (`fresh` / `reviewed`), by word;
+  "more due outside this selection" from `scheduling.readyOutside`, the words
+  with a ready card that no copy in the chosen tables covers and that weren't
+  reviewed today (a count only, drawn with the card and kept nowhere);
   the rings (`tableRings`) from the same words and `vocab.wordStateTest`, the
   row states Vocabulary's rings use, by table, or by a class table's
   `lessons` when it's the only one chosen; the charts from the

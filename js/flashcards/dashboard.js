@@ -46,7 +46,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // staying dead until I navigate. A slow poll re-renders only when the
   // ready-to-study count actually changes, so it's a no-op almost always.
   var dashboardTimer = null;
-  var lastReadyCount = -1;
+  var lastWaiting = "";
+  // What the Dashboard shows as waiting, inside its tables and outside them.
+  function waitingNow(now) { return readyToStudy(now).length + "|" + sched.readyOutside(now); }
   function stopDashboardPoll() { if (dashboardTimer) { clearInterval(dashboardTimer); dashboardTimer = null; } }
   function startDashboardPoll() {
     stopDashboardPoll();
@@ -56,7 +58,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         stopDashboardPoll();
         return;
       }
-      if (readyToStudy(new Date()).length !== lastReadyCount) rerender();
+      if (waitingNow(new Date()) !== lastWaiting) rerender();
     }, 60000);
   }
 
@@ -154,12 +156,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (btn) btn.addEventListener("click", startSession);
     // The whole card of today's words is a bigger target for Continue.
     var todayCard = btn && btn.closest(".fc-home-today");
-    if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target)) btn.click(); });
+    if (todayCard) todayCard.addEventListener("click", function (e) { if (!btn.contains(e.target) && !e.target.closest(".fc-today-outside")) btn.click(); });
     var pick = document.getElementById("fcDashTables");
     if (pick) pick.addEventListener("click", openScopeSheet);
     document.getElementById("fcDashStats").addEventListener("click", function () { pushScreen("overview"); });
     bindRings(panel);
-    lastReadyCount = readyToStudy(now).length;
+    lastWaiting = waitingNow(now);
     startDashboardPoll();
   }
   function pushScreen(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
@@ -548,7 +550,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // wrap-up's bar under both -- a segment a word, missed then right, the
   // rest still to come. More words than segments fit (TODAY_SEGMENTS at
   // 375px): one bar with the same shares. Nothing due, the grey note takes
-  // Continue's place.
+  // Continue's place. Last, a grey line for the words waiting outside the
+  // chosen tables: only said, so it isn't part of the card's tap.
   var TODAY_SEGMENTS = 44;
   // A study card's one button: Start until I've practised that day, then
   // Continue -- one rule for today's words and Kana.
@@ -566,12 +569,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       bar = '<svg class="fc-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '"><rect class="fc-bar-track" x="0" y="0" width="100" height="6"></rect>' +
         part("fc-done-seg-missed", 0, bad) + part("fc-done-seg-right", bad, t.practised - bad) + "</svg>";
     }
+    var outside = sched.readyOutside(now);
     return '<div class="fc-viz-card fc-home-today' + (t.cards > 0 ? " fc-home-today-go" : "") + '">' +
       '<div class="fc-today-row"><div><p class="fc-today-num">' + t.practised + (t.total ? '<span class="fc-done-of"> / ' + t.total + "</span>" : "") +
       '</p><p class="fc-home-sub">' + (t.total === 1 ? "word" : "words") + " today" + (t.backlog ? " · new words paused" : "") + "</p></div>" +
       (t.cards > 0 ? '<button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-home-go" id="fcStudyNow">' + goLabel(t.practised > 0) + "</button>" :
         '<p class="fc-home-sub fc-today-note">' + (t.total ? "All done · more tomorrow" : "Nothing due · more tomorrow") + "</p>") +
-      "</div>" + bar + "</div>";
+      "</div>" + bar +
+      (outside ? '<p class="fc-home-sub fc-today-outside">' + outside + " more due outside this selection</p>" : "") + "</div>";
   }
   // The rings: each table its icon inside the ring its Vocabulary row wears,
   // larger, with how many of its words are still to practise today; my class

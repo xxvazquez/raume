@@ -6427,6 +6427,79 @@ async function main() {
     fcStore.saveCache();
   }
 
+  console.log("Flashcards: words waiting outside the Dashboard's tables");
+  {
+    const F = window.RaumeStudy.flashcards, fcStore = F.store, fcSched = F.scheduling, c = fcStore.getCache();
+    const saved = { settings: c.settings, day: c.day, cards: c.cards, scope: fcStore.dashTables() };
+    const idx = F.vocabIndex.getVocabIndex(), now = new Date(), day = 86400000;
+    // Words only one table has, from three tables; the first holds the lessons.
+    const copies = {}, byTable = {};
+    Object.keys(idx).forEach(id => { copies[idx[id].wordKey] = (copies[idx[id].wordKey] || 0) + 1; });
+    Object.keys(idx).forEach(id => { if (copies[idx[id].wordKey] === 1 && !idx[id].kanji) (byTable[idx[id].tableId] = byTable[idx[id].tableId] || []).push(id); });
+    const [A, B, C] = Object.keys(byTable).filter(t => byTable[t].length >= 8);
+    const a = byTable[A], b = byTable[B], other = byTable[C];
+    const put = (vocabId, state, dueDays, direction) => {
+      const dir = direction || "jp-en", id = "w-" + vocabId + dir;
+      c.cards[id] = { id, vocabId, direction: dir, active: true, state, due: new Date(now.getTime() + dueDays * day).toISOString(), stability: state ? 3 : 0, difficulty: state ? 5 : 0,
+        scheduled_days: 0, reps: state ? 2 : 0, lapses: 0, learning_steps: 0, last_review: state ? new Date(now.getTime() - 9 * day).toISOString() : null };
+      return id;
+    };
+    const reset = () => { c.cards = {}; c.day = null; put(a[0], 2, 30); };
+    const count = () => { fcStore.saveCache(); return fcSched.readyOutside(now); };
+    c.settings = Object.assign({}, saved.settings, { enabled_directions: { "jp-en": true, "en-ro": true, "ro-en": false } });
+    fcStore.setDashTables([A]);
+
+    reset(); put(b[0], 1, -3); put(b[1], 3, 0); put(b[2], 2, 0); put(b[3], 2, -6); put(b[4], 2, 5);
+    check("outside: learning, relearning, due and overdue words count; one due later doesn't", count() === 4, count());
+    put(b[2], 2, -1, "en-ro");
+    check("...a word with two cards waiting counts once", count() === 4, count());
+    reset(); put(b[0], 0, -1); put(b[1], 2, -1, "ro-en");
+    check("...a new word and a card type switched off don't count", count() === 0, count());
+    reset(); put(b[0], 2, -1); const done = put(b[1], 2, 8); put(b[1], 2, -1, "en-ro"); put(b[2], 1, 0);
+    fcSched.markReviewedToday(now, done); fcSched.markReviewedToday(now, "w-" + b[2] + "jp-en");
+    check("...nor a word already reviewed today, its other card due or its step running", count() === 1, count());
+
+    // A copy of an inside word, and a word in two outside tables.
+    const keys = [b[0], other[1]].map(id => [id, idx[id].wordKey]);
+    idx[b[0]].wordKey = idx[a[0]].wordKey; idx[other[1]].wordKey = idx[b[1]].wordKey;
+    reset(); put(b[0], 2, -1); put(b[1], 2, -1); put(other[1], 2, -1);
+    check("...a copy of a word the tables hold isn't outside them; a word in two outside tables counts once", count() === 1, count());
+    keys.forEach(([id, k]) => { idx[id].wordKey = k; });
+
+    // A backlog inside: the late cards past the round stay inside.
+    reset();
+    const pile = Object.keys(idx).filter(id => copies[idx[id].wordKey] === 1 && !idx[id].kanji && ![B, C].includes(String(idx[id].tableId))).slice(0, 130);
+    pile.forEach(id => put(id, 2, -5)); put(b[0], 2, -1);
+    fcStore.setDashTables([...new Set(pile.map(id => String(idx[id].tableId)))]);
+    check("...late cards waiting for the next round are still inside", count() === 1 && fcSched.inBacklog(now) && fcSched.readyToStudy(now).length === fcSched.BACKLOG_ROUND, count());
+
+    // Every lesson of a class table, beside words it doesn't hold; then all.
+    const tbl = window.RaumeStudy.data.vocabularyTables.find(t => String(t.id) === A), rows = tbl.rows.filter(r => a.slice(0, 2).includes(r.id)), had = rows.map(r => r.lessons);
+    rows.forEach((r, i) => { r.lessons = [i + 1]; });
+    reset(); put(a[0], 2, -1); put(a[1], 2, -1); put(b[0], 2, -1);
+    fcStore.setDashTables(["lesson:" + A + ":1"]);
+    const one = count();
+    fcStore.setDashTables(["lesson:" + A + ":1", "lesson:" + A + ":2"]);
+    const every = count();
+    F.setActiveTab("dashboard"); F.render();
+    const line = () => document.querySelector("#fcPanelDashboard .fc-home-today .fc-today-outside");
+    const bar = () => document.querySelector("#fcPanelDashboard .fc-today-num").textContent;
+    check("another lesson is outside; with every lesson picked, words in no lesson still are", one === 2 && every === 1, one + " | " + every);
+    check("the Today card says so while Continue still has words, its own count untouched", !!line() && line().textContent === "1 more due outside this selection"
+      && !!document.getElementById("fcStudyNow") && bar() === "0 / 2", line() && line().textContent + " | " + bar());
+    line().click();
+    check("...and it isn't a button: a tap on it starts nothing", !!line() && !line().closest("button") && !document.getElementById("fcAnswerInput"));
+    fcSched.markReviewedToday(now, "w-" + b[0] + "jp-en"); fcStore.saveCache(); F.render();
+    check("...gone once that word is reviewed", !line());
+    c.day = null; fcStore.setDashTables([]); F.render();
+    check("All tables: nothing is outside, no line", count() === 0 && !line() && bar() === "0 / 3", bar());
+
+    rows.forEach((r, i) => { if (had[i] === undefined) delete r.lessons; else r.lessons = had[i]; });
+    fcStore.setDashTables(saved.scope);
+    c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
+    fcStore.saveCache();
+  }
+
   console.log("Flashcards: Today's practice counts words from a seeded deck");
   {
     const F = window.RaumeStudy.flashcards, fcStore = F.store, fcSched = F.scheduling;

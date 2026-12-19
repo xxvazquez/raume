@@ -448,6 +448,9 @@ Today's work, counted in words rather than cards.
 | **Streak**        | Days with a review, kana, or a finished puzzle, game or quiz    |
 | **Missed today**  | The words I missed today; tap one to practise it                |
 
+Under today's words, a grey line counts the words due or still being learned
+outside the tables I picked.
+
 **Stats**, in its header, opens everything that isn't today's work:
 
 - **Progress**: kana practised, kanji known, words mastered, retention (FSRS's
