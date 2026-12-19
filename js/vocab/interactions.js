@@ -590,6 +590,41 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     });
     return true;
   }
+  vocab.openTableSection = function () { return screenSection; };
+  // The tables were repainted round the open one (render.js
+  // renderAllTables): the list behind it is set up as showSection would, and
+  // `patch` brings its rows up to date with the first one on screen kept
+  // where it was, as rows may have joined or left above it.
+  vocab.keepTableScreen = function (patch) {
+    const s = screenSection;
+    const top = window.scrollY > 0 ? [...s.querySelectorAll('tbody tr')].find(function (tr) {
+      const r = tr.getBoundingClientRect();
+      return r.height && r.top >= s.querySelector('.section-head').getBoundingClientRect().bottom;
+    }) : null;
+    const was = top && top.getBoundingClientRect().top;
+    patch();
+    document.querySelectorAll('#vocabulary .cat-heading').forEach(function (h) {
+      h.classList.toggle('page-hidden', h.dataset.section !== 'vocabulary');
+    });
+    applyTableOrder();
+    applyCategoryFolds();
+    refreshTableScreen();
+    updatePoliteVisibility();
+    if (top && top.isConnected) {
+      const moved = top.getBoundingClientRect().top - was;
+      if (moved) window.scrollBy(0, moved);
+    }
+  };
+  // The address asks for a table that isn't on the page: my own, before its
+  // words have arrived (signing in). It opens once they're here.
+  vocab.awaitedTable = function () {
+    const m = (location.hash || '').match(/^#table-(.+)$/), search = document.getElementById('tableSearch');
+    return m && !screenSection && document.body.dataset.activePage === 'vocabulary' && !(search && search.value)
+      && !document.getElementById('table-' + m[1]) ? m[1] : null;
+  };
+  vocab.openAwaitedTable = function (id) {
+    if (document.getElementById('table-' + id)) goToTable(id, { fromRoute: true });
+  };
   vocab.leaveTableScreen = function () {
     if (!leaveTableScreen()) return;
     screenPushed = false;

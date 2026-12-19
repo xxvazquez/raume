@@ -175,7 +175,11 @@ flowchart LR
   into `RaumeStudy.data.vocabularyTables` (marked `__custom`) before the
   reference page renders and again whenever custom vocab changes or syncs, so
   every downstream feature — search, print, furigana, speech, the flashcards
-  index — treats a custom word as just another row. Guests can add rows only
+  index — treats a custom word as just another row. That redraw
+  (`renderAllTables`) is a change of data, never navigation: the table whose
+  screen is open keeps its own section and `patchRows` touches only the rows
+  that changed, so its filter, search, sort and scroll stay. A `#table-…`
+  address whose table hasn't arrived yet opens once it does. Guests can add rows only
   (no custom tables); guest rows migrate up on first sign-in, like guest
   flashcard progress. Deleting a custom row/table is a real delete (no learning
   history on the content itself to keep).

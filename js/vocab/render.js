@@ -57,6 +57,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // same comparison as the column sort buttons -- weekdays/months/numbers and
   // all -- rather than a second, subtly different sort.
   vocab.compareCellText = cmp;
+  vocab.sortRows=(rows,col,dir)=>rows.sort((a,b)=>cmp(val(a.cells[col]),val(b.cells[col]),dir));
   // The sort icon is one static up/down chevron pair (SORT_ICON, below); which
   // half lights up follows data-sort-dir in css/site.css: asc = lower chevron
   // (A-Z, numbers low-to-high), desc = upper (Z-A), neither = both dim.
@@ -73,9 +74,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       return;
     }
     const dir=button.dataset.sortDir==='asc' ? 'desc' : 'asc';
-    const rows=[...tbody.querySelectorAll('tr:not(.row-group-head)')];
-    rows.sort((a,b)=>cmp(val(a.cells[col]),val(b.cells[col]),dir));
-    rows.forEach(r=>tbody.appendChild(r));
+    vocab.sortRows([...tbody.querySelectorAll('tr:not(.row-group-head)')],col,dir).forEach(r=>tbody.appendChild(r));
     table.querySelectorAll('.sort-button').forEach(b=>{
       b.classList.remove('active');
       b.dataset.sortDir='';
@@ -1550,8 +1549,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // tables nobody opened. Until then its section is .rows-pending with an
   // empty tbody, and search, the level filter and the row washes read the
   // data (tableRows, rowSearchText) instead. Once built, a table keeps its
-  // rows; renderAllTables starts every table over.
+  // rows; renderAllTables starts every table over but the open one.
   var tableById = {}, orderCache = {}, builtHooks = [];
+  var drawnRows = new WeakMap(); // tbody -> the row data it shows (patchRows)
   function tableRows(id) {
     var t = tableById[id];
     if (!t) return [];
@@ -1574,14 +1574,62 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var tbody = section.querySelector('tbody');
     if (!tbody) return false;
     var t = tableById[section.dataset.table];
-    tbody.innerHTML = rowsHtmlFor(tableRows(section.dataset.table), viewOf(t), t && t.groupBy);
+    var rows = tableRows(section.dataset.table);
+    tbody.innerHTML = rowsHtmlFor(rows, viewOf(t), t && t.groupBy);
     for (var i = 0; i < tbody.rows.length; i++) tbody.rows[i].dataset.originalIndex = i;
+    drawnRows.set(tbody, rows);
     // What a row's state says about it (known / tricky wash, level filter,
     // hidden columns, its flashcard toggle) is applied by whoever owns it.
     builtHooks.forEach(function (fn) { fn(section); });
     return true;
   }
   vocab.ensureRows = ensureRows;
+  // The open table catches up with its data in place: a word that reads the
+  // same keeps its row, only new, changed and gone ones are touched, in the
+  // order the table is sorted now.
+  function patchRows(section) {
+    var table = section.querySelector('table.vocab'), tbody = table.querySelector('tbody');
+    var t = tableById[section.dataset.table], view = viewOf(t), rows = tableRows(section.dataset.table);
+    var was = {}, have = {}, heads = {}, group = null, list = [];
+    (drawnRows.get(tbody) || []).forEach(function (r) { was[r.id] = r; });
+    Array.prototype.forEach.call(tbody.rows, function (tr) {
+      if (tr.dataset.vocabId) have[tr.dataset.vocabId] = tr;
+      else heads[tr.textContent] = tr;
+    });
+    function build(html) {
+      var tmp = document.createElement('tbody');
+      tmp.innerHTML = html;
+      return tmp.firstElementChild;
+    }
+    rows.forEach(function (row) {
+      if (t.groupBy && row[t.groupBy] !== group) {
+        group = row[t.groupBy];
+        var head = build(groupHeadHtml(t.groupBy, group));
+        if (head) list.push(heads[head.textContent] || head);
+      }
+      var old = have[row.id], before = was[row.id], html = rowsHtmlFor([row], view);
+      if (old && before && (before === row || rowsHtmlFor([before], view) === html)) { list.push(old); return; }
+      var tr = build(html);
+      if (old) ['revealed', 'en-shown'].forEach(function (c) { tr.classList.toggle(c, old.classList.contains(c)); });
+      list.push(tr);
+    });
+    list.forEach(function (tr, i) { tr.dataset.originalIndex = i; });
+    drawnRows.set(tbody, rows);
+    // Sorted by a tap: Z-A, or A-Z on a table that has its own order.
+    var sort = table.querySelector('.sort-button.active');
+    if (sort && (sort.dataset.sortDir === 'desc' || t.groupBy || isAuthored(t))) {
+      var isHead = function (tr) { return tr.classList.contains('row-group-head'); };
+      list = list.filter(isHead).concat(vocab.sortRows(list.filter(function (tr) { return !isHead(tr); }), Number(sort.dataset.sortCol), sort.dataset.sortDir));
+    }
+    var keep = new Set(list);
+    Array.prototype.slice.call(tbody.rows).forEach(function (tr) { if (!keep.has(tr)) tr.remove(); });
+    var at = tbody.firstElementChild;
+    list.forEach(function (tr) {
+      if (tr === at) at = at.nextElementSibling;
+      else tbody.insertBefore(tr, at);
+    });
+    builtHooks.forEach(function (fn) { fn(section); });
+  }
   vocab.onRowsBuilt = function (fn) { builtHooks.push(fn); };
   vocab.buildAllRows = function (sections) {
     Array.prototype.forEach.call(sections || document.querySelectorAll('#vocabulary .table-section.rows-pending'), ensureRows);
@@ -1877,24 +1925,59 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var we = window.RaumeStudy.wordEdits;
     if (we && we.applyToDataset) we.applyToDataset();
   }
-  // A full re-paint of #vocabulary from the current dataset -- used when
-  // signed-in custom vocab lands after the initial synchronous render. It
-  // rebuilds every section, so expand/collapse and per-column sort reset to
-  // their defaults; acceptable because it fires once, right after sign-in
-  // sync, and tables start collapsed anyway.
+  // Puts the page's headings and sections in order round the one whose screen
+  // is open, which never leaves the page: moved, it would lose its scroll,
+  // and its search field the keyboard.
+  function placeAround(open, els) {
+    var i = els.indexOf(open);
+    els.slice(0, Math.max(i, 0)).forEach(function (el) { host.insertBefore(el, open); });
+    els.slice(i + 1).forEach(function (el) { host.appendChild(el); });
+  }
+  // A re-paint of #vocabulary from the current dataset, whenever my own words
+  // change: edited here, in another window, or synced from the account. It's
+  // a change of data, not a move to another page, so a table whose screen is
+  // open stays as it is (filter, search, sort, scroll) and only its rows
+  // catch up. Every other section is rebuilt, closed.
   function renderAllTables() {
     if (!host || !vocabularyTables) return;
+    var open = vocab.openTableSection && vocab.openTableSection();
+    var awaited = vocab.awaitedTable && vocab.awaitedTable();
     mergeCustomVocab();
     tableById = {};
     vocab.rowDataChanged();
-    host.innerHTML = renderAll(vocabularyTables);
+    var fresh = document.createElement('div');
+    fresh.innerHTML = renderAll(vocabularyTables);
+    var els = Array.prototype.slice.call(fresh.children);
+    var twin = open && els.filter(function (el) { return el.dataset.table === open.dataset.table && el.dataset.section === open.dataset.section; })[0];
+    if (twin) {
+      els[els.indexOf(twin)] = open;
+      Array.prototype.slice.call(host.children).forEach(function (el) { if (el !== open) el.remove(); });
+      placeAround(open, els);
+    } else {
+      host.textContent = '';
+      els.forEach(function (el) { host.appendChild(el); });
+    }
     if (indexHost) { indexHost.innerHTML = renderTableIndex(vocabularyTables); lastIndexHtml = null; }
+    if (twin) {
+      open.dataset.category = twin.dataset.category;
+      if (twin.dataset.tile) open.dataset.tile = twin.dataset.tile; else delete open.dataset.tile;
+      open.querySelector('.section-title-text').textContent = twin.querySelector('.section-title-text').textContent;
+      // My table turned into a list of sentences, or back.
+      var table = open.querySelector('table.vocab'), now = twin.querySelector('table.vocab');
+      if (table.classList.contains('vocab-sentences') !== now.classList.contains('vocab-sentences')) {
+        table.className = now.className;
+        table.querySelector('thead').replaceWith(now.querySelector('thead'));
+      }
+      vocab.keepTableScreen(function () { patchRows(open); });
+      return;
+    }
     // Every freshly rendered section starts .page-hidden. If the reader is
     // currently on a vocabulary section, re-run routing to reveal it again;
     // if they're on Flashcards / Customise / Help, leave the rebuilt DOM
     // hidden -- normal routing reveals it when they navigate back.
     var active = document.body.dataset.activeSection;
     if (active && vocab.showSection) vocab.showSection(active, { fromRoute: true });
+    if (awaited) vocab.openAwaitedTable(awaited);
   }
   vocab.renderAllTables = renderAllTables;
 
@@ -1960,7 +2043,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // toggle or rename that re-sorts nothing).
     var wanted = ordered.concat(parked), kids = host.children, offset = kids.length - wanted.length;
     var inPlace = offset >= 0 && wanted.every(function (el, i) { return kids[offset + i] === el; });
-    if (!inPlace) wanted.forEach(function (el) { host.appendChild(el); });
+    if (!inPlace) placeAround(vocab.openTableSection && vocab.openTableSection(), wanted);
     if (indexHost) {
       var indexHtml = renderTableIndex(vocabularyTables.filter(function (t) { return !isUserHidden(t.id); }));
       // Same markup as last time -> the live directory is already right (and

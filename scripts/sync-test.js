@@ -618,6 +618,75 @@ const byId = (list, id) => list.find(x => x.id === id);
     w6.close();
   }
 
+  console.log("An open table while its words change");
+  {
+    const LOGIN = "sb-raume-auth-token", acc7 = makeAccount(), dev7 = makeDevice(), T = "ct-mine";
+    const row = (id, text, english, n, lesson) => ({ id, user_id: "u", target_table: T, jp: [{ text }], romaji: id, english, sort_index: n, verb: null, lessons: [lesson], jlpt: 5 });
+    acc7.db.flashcard_settings = [{ user_id: "u" }];
+    acc7.db.custom_tables = [{ id: T, user_id: "u", title: "Furniture", category: "People & Daily Life", sort_index: 1 }];
+    acc7.db.custom_rows = [row("cv-a", "つくえ", "desk", 1, 1), row("cv-b", "いす", "chair", 2, 1), row("cv-c", "ほんだな", "bookcase", 3, 2)];
+    const tricky = id => Object.assign({}, NEW_CARD, { id: "fc-" + id, user_id: "u", vocab_id: id, direction: "jp-en", state: 2, reps: 20, lapses: 12, difficulty: 9, stability: 3, due: acc7.now(), last_review: acc7.now() });
+    acc7.db.flashcards = [tricky("cv-b"), tricky("cv-c")];
+    const go = (win, h) => { win.location.hash = h; win.dispatchEvent(new win.Event("popstate")); };
+    const screen = win => win.document.querySelector("#vocabulary .table-section.screen-open");
+    const seen = win => { const s = screen(win); return s && win.document.body.classList.contains("table-screen") ? win.RaumeStudy.vocab.screenStudyIds(s).sort().join() : "closed"; };
+    const tr = (win, id) => screen(win).querySelector('tr[data-vocab-id="' + id + '"]');
+    const pick = (win, q) => screen(win).querySelector(".tscreen-filter " + q).click();
+
+    // A device that has never had my words, opened at my table's address.
+    const w7 = await openWindow(dev7, acc7, "u", true), ops7 = w7.RaumeStudy.flashcards.dataOps;
+    dev7.text.set(LOGIN, "{}");
+    dev7.text.set("raume-table-filters", JSON.stringify({ [T]: { s: "tricky", l: ["1"] } }));
+    go(w7, "#table-" + T);
+    const before = seen(w7);
+    w7.signIn("u");
+    await ops7.fetchAllFromServer();
+    check("my table's words landing after sign-in open the table its address asks for, with its saved Lesson 1 + Tricky", before === "closed" && seen(w7) === "cv-b"
+      && /^Lesson 1 · Tricky · 1 word$/.test(screen(w7).querySelector(".tscreen-sub").textContent));
+
+    // Another device adds, changes and deletes words while it's open, sorted Z-A.
+    const s = screen(w7);
+    s.querySelector(".sort-button").click();
+    s.querySelector(".tscreen-search input").focus();
+    const kept = tr(w7, "cv-b"), stale = tr(w7, "cv-c");
+    acc7.db.custom_rows = acc7.db.custom_rows.filter(r => r.id !== "cv-a").concat(row("cv-d", "ベッド", "bed", 4, 1), row("cv-e", "ランプ", "lamp", 5, 1));
+    byId(acc7.db.custom_rows, "cv-c").english = "bookshelf";
+    acc7.db.flashcards.push(tricky("cv-d"));
+    await ops7.fetchAllFromServer();
+    w7.RaumeStudy.vocab.refreshKnownRows();
+    check("a change from another device leaves the open table open: the same one, its unchanged rows too, the search field still mine to type in", screen(w7) === s && tr(w7, "cv-b") === kept
+      && w7.document.activeElement === s.querySelector(".tscreen-search input") && w7.location.hash === "#table-" + T);
+    check("...its new word joins, the changed one reads right, the deleted one goes, still Z-A", !tr(w7, "cv-a") && tr(w7, "cv-c") !== stale && /bookshelf/.test(tr(w7, "cv-c").textContent)
+      && [...s.querySelectorAll("tbody tr")].map(r => r.dataset.vocabId).join() === "cv-e,cv-b,cv-c,cv-d");
+    check("...and Lesson 1 + Tricky still narrows it, the new word included", seen(w7) === "cv-b,cv-d" && s.querySelector('[data-lesson="1"]').getAttribute("aria-checked") === "true"
+      && s.querySelector('[data-sfilter="tricky"]').getAttribute("aria-checked") === "true");
+    check("...with the list behind it whole", w7.document.querySelectorAll("#vocabulary > .table-section").length === w7.RaumeStudy.data.vocabularyTables.length
+      && w7.document.querySelectorAll("#vocabulary > .table-section:not(.page-hidden)").length === 1);
+
+    // A second window on this device adds a word.
+    pick(w7, '[data-sfilter="all"]');
+    const w8 = await openWindow(dev7, acc7, "u", true);
+    const added = w8.RaumeStudy.customVocab.addRow(T, { segments: [{ text: "とけい" }], romaji: "tokei", english: "clock", lessons: [1] });
+    await wait(50);
+    check("a word added in another window joins the open table under its Lesson 1 filter", screen(w7) === s && tr(w7, "cv-b") === kept && seen(w7) === ["cv-b", "cv-d", "cv-e", added.id].sort().join());
+
+    // A redraw with nothing new, on a lesson opened from the Dashboard.
+    go(w7, "#vocabulary");
+    w7.RaumeStudy.vocab.openTableFromPractice(T, [2]);
+    const first = tr(w7, "cv-c");
+    w7.RaumeStudy.vocab.renderAllTables();
+    check("a redraw keeps a lesson opened from the Dashboard, and touches no row", seen(w7) === "cv-c" && tr(w7, "cv-c") === first);
+
+    acc7.db.custom_tables = []; acc7.db.custom_rows = [];
+    dev7.windows = [w7]; w8.close();
+    await ops7.syncCvOutbox();
+    acc7.db.custom_rows = [];
+    await ops7.fetchAllFromServer();
+    check("the open table deleted on another device goes back to the list", seen(w7) === "closed" && !w7.document.querySelector('[data-table="' + T + '"]')
+      && w7.document.querySelectorAll("#vocabulary > .table-section:not(.page-hidden)").length > 10);
+    w7.close();
+  }
+
   console.log(failures ? "\n" + failures + " failed." : "\nAll sync checks passed.");
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
