@@ -8025,6 +8025,222 @@
     "confidence": "medium",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "K1",
+    "item": "v2092",
+    "record": "stage6",
+    "fingerprintBefore": "ce7fb352168c48bf",
+    "fingerprintAfter": "3437007f76e29361",
+    "change": "Example English, 以上",
+    "before": "\"english\":\"or more, above\"",
+    "after": "\"english\":\"or more, and over\"",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K1",
+    "item": "kanjiReadings 以",
+    "record": "stage6",
+    "fingerprintBefore": "88e5895d96775eb7",
+    "fingerprintAfter": "f98f864dd9d0ade8",
+    "change": "Kanji to reading English, 以上",
+    "before": "\"en\":\"or more, above\"",
+    "after": "\"en\":\"or more, and over\"",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K1",
+    "item": "kanjiReadings 上",
+    "record": "stage6",
+    "fingerprintBefore": "ad526aff65a6a944",
+    "fingerprintAfter": "7fcdeb3ec0e49059",
+    "change": "Kanji to reading English, 以上",
+    "before": "\"en\":\"or more, above\"",
+    "after": "\"en\":\"or more, and over\"",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v0995",
+    "record": "stage6",
+    "fingerprintBefore": "1a8cca21ab50b45a",
+    "fingerprintAfter": "17f0f48292d39035",
+    "change": "Kun reading added: こと (言葉)",
+    "before": "\"kun\":[\"い.う\"]",
+    "after": "\"kun\":[\"い.う\",\"こと\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v0991",
+    "record": "stage6",
+    "fingerprintBefore": "71148949e097b4ef",
+    "fingerprintAfter": "d374bd01d3d6c0a6",
+    "change": "Kun reading added: い.る (入口)",
+    "before": "\"kun\":[\"はい.る\",\"い.れる\"]",
+    "after": "\"kun\":[\"はい.る\",\"い.れる\",\"い.る\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v2197",
+    "record": "stage6",
+    "fingerprintBefore": "e427c40221b06979",
+    "fingerprintAfter": "6efd5b107f9dc256",
+    "change": "Kun reading added: た.て (建物)",
+    "before": "\"kun\":[\"た.てる\"]",
+    "after": "\"kun\":[\"た.てる\",\"た.て\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v0996",
+    "record": "stage6",
+    "fingerprintBefore": "c672ddd898d7a6b5",
+    "fingerprintAfter": "49f199e9b48a7cca",
+    "change": "Kun reading added: はなし (the word 話)",
+    "before": "\"kun\":[\"はな.す\"]",
+    "after": "\"kun\":[\"はな.す\",\"はなし\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v1003",
+    "record": "stage6",
+    "fingerprintBefore": "5ccb167685e3bb10",
+    "fingerprintAfter": "58859fd9f72ca9ca",
+    "change": "On reading added: タイ (大切, 大使館)",
+    "before": "\"on\":[\"ダイ\"]",
+    "after": "\"on\":[\"ダイ\",\"タイ\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v0966",
+    "record": "stage6",
+    "fingerprintBefore": "7cd46d3d685cb4ee",
+    "fingerprintAfter": "f5dd32a9c2b3d4dc",
+    "change": "On reading added: セイ (西洋)",
+    "before": "\"on\":[]",
+    "after": "\"on\":[\"セイ\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K2",
+    "item": "v0925",
+    "record": "stage6",
+    "fingerprintBefore": "b4b82779e7317bbb",
+    "fingerprintAfter": "305e541c3fd6fbec",
+    "change": "On reading added: ジツ (休日)",
+    "before": "\"on\":[\"ニチ\"]",
+    "after": "\"on\":[\"ニチ\",\"ジツ\"]",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K3",
+    "item": "v0973",
+    "record": "stage6",
+    "fingerprintBefore": "affec83f5901f5cc",
+    "fingerprintAfter": "9ba3b441ef897c24",
+    "change": "Note on where ジャ is read",
+    "before": "\"english\":\"company, shrine\",",
+    "after": "\"english\":\"company, shrine\",\"infoNote\":\"ジャ only in {神社|じんじゃ}: shrine\",",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K3",
+    "item": "v0961",
+    "record": "stage6",
+    "fingerprintBefore": "b2bffa047bc47a63",
+    "fingerprintAfter": "6dab122b5620d306",
+    "change": "Note on where ジュウ is read",
+    "before": "\"english\":\"inside, middle\",",
+    "after": "\"english\":\"inside, middle\",\"infoNote\":\"ジュウ only as 〜{中|じゅう}: throughout, all over\",",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K4",
+    "item": "v0948",
+    "record": "stage6",
+    "fingerprintBefore": "8740120f581c37cc",
+    "fingerprintAfter": "6ba08e19cdaccc28",
+    "change": "Example お父さん to 父",
+    "before": "\"example\":{\"jp\":[{\"text\":\"お\"},{\"kanji\":\"父\",\"reading\":\"とう\"},{\"text\":\"さん\"}],\"english\":\"father, dad\"}",
+    "after": "\"example\":{\"jp\":[{\"kanji\":\"父\",\"reading\":\"ちち\"}],\"english\":\"(my) father\"}",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K4",
+    "item": "v0949",
+    "record": "stage6",
+    "fingerprintBefore": "d5bf972882ba9fb1",
+    "fingerprintAfter": "ed492355581a1cea",
+    "change": "Example お母さん to 母",
+    "before": "\"example\":{\"jp\":[{\"text\":\"お\"},{\"kanji\":\"母\",\"reading\":\"かあ\"},{\"text\":\"さん\"}],\"english\":\"mother, mum\"}",
+    "after": "\"example\":{\"jp\":[{\"kanji\":\"母\",\"reading\":\"はは\"}],\"english\":\"(my) mother\"}",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K4",
+    "item": "v2066",
+    "record": "stage6",
+    "fingerprintBefore": "6b834f18eb0fd93d",
+    "fingerprintAfter": "1d5660c850ac0f1d",
+    "change": "Example お姉さん to 姉",
+    "before": "\"example\":{\"jp\":[{\"text\":\"お\"},{\"kanji\":\"姉\",\"reading\":\"ねえ\"},{\"text\":\"さん\"}],\"english\":\"older sister\"}",
+    "after": "\"example\":{\"jp\":[{\"kanji\":\"姉\",\"reading\":\"あね\"}],\"english\":\"(my) older sister\"}",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K6",
+    "item": "kanjiReadings 主",
+    "record": "stage6",
+    "fingerprintBefore": "0948cdf5b22f0533",
+    "fingerprintAfter": "9e95ed98630004a0",
+    "change": "Kanji to reading English, 主人",
+    "before": "\"en\":\"husband\"",
+    "after": "\"en\":\"(my) husband\"",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K7",
+    "item": "v2082",
+    "record": "stage6",
+    "fingerprintBefore": "985ee8f65684becd",
+    "fingerprintAfter": "57a40ac096dc2e41",
+    "change": "Example 春夏秋冬 to 秋",
+    "before": "\"example\":{\"jp\":[{\"kanji\":\"春\",\"reading\":\"しゅん\"},{\"kanji\":\"夏\",\"reading\":\"か\"},{\"kanji\":\"秋\",\"reading\":\"しゅう\"},{\"kanji\":\"冬\",\"reading\":\"とう\"}],\"english\":\"the four seasons\"}",
+    "after": "\"example\":{\"jp\":[{\"kanji\":\"秋\",\"reading\":\"あき\"}],\"english\":\"autumn\"}",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "K7",
+    "item": "v2077",
+    "record": "stage6",
+    "fingerprintBefore": "965bb63669494d17",
+    "fingerprintAfter": "ff6fe2db1a212b4d",
+    "change": "Example 電力 to 体力",
+    "before": "\"example\":{\"jp\":[{\"kanji\":\"電\",\"reading\":\"でん\"},{\"kanji\":\"力\",\"reading\":\"りょく\"}],\"english\":\"electric power\"}",
+    "after": "\"example\":{\"jp\":[{\"kanji\":\"体\",\"reading\":\"たい\"},{\"kanji\":\"力\",\"reading\":\"りょく\"}],\"english\":\"stamina, strength\"}",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
  },
@@ -13077,6 +13293,301 @@
    ],
    "savedAnswers": "Nothing saved was changed. The notes and slips of a saved sentence are worked out when it is shown, so an old one follows the corrected rules; an answered question keeps the text it was asked with.",
    "checked": "Journal checks in the reference smoke test (four new or reworded), and the page at 375 and 1024 wide, signed in, read only."
+  }
+ },
+ "stage6": {
+  "note": "Kanji rows, Kanji to reading words, the Numbers game, and the same word across screens. Report in private-notes/audit/stage-6.md. \"Nothing found\" never means correct; no native speaker checked any of it.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "source": "KANJIDIC2 (EDRDG, CC BY-SA 4.0), database_version 2026-353, file_version 4, date_of_creation 2026-12-19, downloaded 2026-12-19 from www.edrdg.org/kanjidic/kanjidic2.xml.gz (sha256 46b6cff0a4651c9f…), kept outside the repo",
+  "read": {
+   "kanjiRows": 247,
+   "kanjiReadingWords": 372,
+   "numberQuestions": 983,
+   "notRead": "Pitch accents, Books, the class table and N3 to N1 words (stage 7)."
+  },
+  "checks": [
+   {
+    "what": "Kanji meanings",
+    "result": "All 247 read against KANJIDIC2; none wrong.",
+    "limits": "KANJIDIC2 glosses are short; they can't settle wording."
+   },
+   {
+    "what": "Kanji readings",
+    "result": "Every on and kun reading compared by program; two not in KANJIDIC2 (K3).",
+    "limits": "A reading existing says nothing about whether a beginner meets it."
+   },
+   {
+    "what": "Readings raume uses",
+    "result": "Every per-kanji reading in word rows, examples and Kanji to reading words compared with its kanji's lists; gaps K2, K4.",
+    "limits": "Compounds read whole can't be split."
+   },
+   {
+    "what": "Kanji to reading",
+    "result": "Every reading's kind and answers match its kanji; whole readings match the word rows; 99 differently worded glosses read, K1 and K6 change the meaning.",
+    "limits": "88 words have no row of their own."
+   },
+   {
+    "what": "Numbers",
+    "result": "Rules and every irregular form read by hand; 90 questions that are also rows read the same.",
+    "limits": "One reading given where two are said; the answer is typed in digits."
+   },
+   {
+    "what": "One word in two tables",
+    "result": "No differences in English, note, romaji, level or furigana.",
+    "limits": "Written and read the same only."
+   }
+  ],
+  "findings": [
+   {
+    "id": "K1",
+    "kind": "stale wording, inconsistent between screens",
+    "title": "以上 still reads \"or more, above\" on the Kanji screens",
+    "items": [
+     "v2092 example",
+     "kanjiReadings 以",
+     "kanjiReadings 上"
+    ],
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own rows",
+      "checked": "2026-12-19",
+      "shows": "the word row v2644 reads \"or more, and over\" since stage 4 (X1)"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org (stage 4)",
+      "checked": "2026-12-19",
+      "shows": "with a number 以上 includes it; \"above\" is another sense"
+     }
+    ],
+    "limitations": "None about the meaning.",
+    "confidence": "high",
+    "priority": 1,
+    "stage": 6,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K2",
+    "kind": "incomplete note",
+    "title": "Seven kanji leave out a reading raume uses with them",
+    "items": [
+     "v0995",
+     "v0991",
+     "v2197",
+     "v0996",
+     "v1003",
+     "v0966",
+     "v0925"
+    ],
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "KANJIDIC2 (EDRDG, CC BY-SA 4.0), database_version 2026-353, file_version 4, date_of_creation 2026-12-19, downloaded 2026-12-19 from www.edrdg.org/kanjidic/kanjidic2.xml.gz (sha256 46b6cff0a4651c9f…), kept outside the repo",
+      "checked": "2026-12-19",
+      "shows": "こと (言), い.る (入), た.て (建), はなし (話), タイ (大), セイ (西), ジツ (日) are each listed for their kanji"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own data",
+      "checked": "2026-12-19",
+      "shows": "each is used: 言葉, 入口, 建物 (examples); 大切, 大使館, 休日 (Kanji to reading cards); 西洋 (the 洋 example); 話 はなし (word row v2285)"
+     }
+    ],
+    "limitations": "Only readings raume uses were added; KANJIDIC2 lists more. た.て is 建てる's stem as it stands in 建物, listed by KANJIDIC2 on its own. ゲン for 言, first proposed with こと, is used by no example or card and was left out.",
+    "confidence": "high",
+    "priority": 2,
+    "stage": 6,
+    "decision": {
+     "decision": "change: the seven readings, each used by an example, a card or a word row",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K3",
+    "kind": "sound change listed as a reading; acceptable alternative",
+    "title": "社 lists ジャ and 中 lists ジュウ",
+    "items": [
+     "v0973",
+     "v0961"
+    ],
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "KANJIDIC2 (EDRDG, CC BY-SA 4.0), database_version 2026-353, file_version 4, date_of_creation 2026-12-19, downloaded 2026-12-19 from www.edrdg.org/kanjidic/kanjidic2.xml.gz (sha256 46b6cff0a4651c9f…), kept outside the repo",
+      "checked": "2026-12-19",
+      "shows": "社 is シャ only, 中 チュウ only"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org (stage 3)",
+      "checked": "2026-12-19",
+      "shows": "〜中 じゅう: throughout"
+     }
+    ],
+    "limitations": "KANJIDIC2 lists no sound changes; this is about how raume presents them.",
+    "confidence": "high",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "keep both, each with a note saying where it is read (ジャ only in 神社, ジュウ only as 〜中)",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K4",
+    "kind": "misleading example",
+    "title": "お父さん, お母さん, お姉さん as examples, with readings the kanji has only in those words",
+    "items": [
+     "v0948",
+     "v0949",
+     "v2066"
+    ],
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "KANJIDIC2 (EDRDG, CC BY-SA 4.0), database_version 2026-353, file_version 4, date_of_creation 2026-12-19, downloaded 2026-12-19 from www.edrdg.org/kanjidic/kanjidic2.xml.gz (sha256 46b6cff0a4651c9f…), kept outside the repo",
+      "checked": "2026-12-19",
+      "shows": "none of とう, かあ, ねえ is listed for its kanji"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own rows",
+      "checked": "2026-12-19",
+      "shows": "父 ちち, 母 はは, 姉 あね are word rows (v0842, v0844, v0848)"
+     }
+    ],
+    "limitations": "That a learner would be misled is my own reading.",
+    "confidence": "medium",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "change: 父, 母 and 姉 as the examples",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K5",
+    "kind": "unresolved, a rule question",
+    "title": "東京 and 富士山 on Kanji to reading cards",
+    "items": [
+     "kanjiReadings 東",
+     "kanjiReadings 京",
+     "kanjiReadings 山",
+     "v0965 example",
+     "v2095 example",
+     "v0976 example"
+    ],
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own data",
+      "checked": "2026-12-19",
+      "shows": "the cards and examples use them"
+     }
+    ],
+    "limitations": "Not a Japanese question.",
+    "confidence": "n/a",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "keep, as a written exception to the place-names rule: a kanji's reading card, not a place to study",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K6",
+    "kind": "inconsistent between screens",
+    "title": "主人 is \"husband\" on its card, \"(my) husband\" on its row",
+    "items": [
+     "kanjiReadings 主"
+    ],
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "raume's own row",
+      "checked": "2026-12-19",
+      "shows": "v1794 \"(my) husband\", note \"everyday, to other people\""
+     }
+    ],
+    "limitations": "None.",
+    "confidence": "high",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "K7",
+    "kind": "learner fit",
+    "title": "春夏秋冬 and 電力 as examples past a beginner",
+    "items": [
+     "v2082",
+     "v2077"
+    ],
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "my own reading",
+      "checked": "2026-12-19",
+      "shows": "a set phrase and a technical word as an N4 kanji's only example"
+     }
+    ],
+    "limitations": "No source sets an example word's level; a matter of taste.",
+    "confidence": "low",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "change: 秋 and 体力",
+     "date": "2026-12-19"
+    }
+   },
+   {
+    "id": "N1",
+    "kind": "unresolved, naturalness",
+    "title": "Phone digits read に and ご",
+    "items": [
+     "data/numbers.js phone questions"
+    ],
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "my own reading",
+      "checked": "2026-12-19",
+      "shows": "digits read one by one are often lengthened, にー and ごー"
+     }
+    ],
+    "limitations": "No project source covers it; CEJC was not reached.",
+    "confidence": "low",
+    "priority": 3,
+    "stage": 6,
+    "decision": {
+     "decision": "keep unchanged, unresolved until stronger evidence",
+     "date": "2026-12-19"
+    }
+   }
+  ],
+  "implementation": {
+   "date": "2026-12-19",
+   "implemented": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K6",
+    "K7"
+   ],
+   "unchanged": [
+    "K5",
+    "N1"
+   ],
+   "note": "Each change is listed under changes, record \"stage6\". Approval raises no evidence class or confidence. K3 was kept, as decided, with a note on the kanji's sheet rather than removing ジャ."
   }
  }
 }

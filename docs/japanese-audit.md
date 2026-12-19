@@ -292,6 +292,7 @@ would say.
 | Source                        | Good for                              | Limits                                         | Use                                                           |
 | ----------------------------- | ------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
 | JMdict                        | Meanings, readings, word class        | Not naturalness, context or complete particles | CC BY-SA 4.0, credited                                        |
+| KANJIDIC2 (EDRDG)             | A kanji's readings and short meanings | Not which readings a beginner meets, nor sound changes or special readings | CC BY-SA 4.0; kept outside the repo, its version noted |
 | Irodori (Japan Foundation)    | What beginners are taught, politeness | One course's choices                           | Read and cite; its material can't go into unrelated materials |
 | Tatoeba                       | Leads                                 | Self-declared natives, nothing checked         | CC BY 2.0 FR; only id, owner and licence kept, never text     |
 | Waller's JLPT lists           | A level to compare with               | Unofficial, from the old test                  | CC BY, already credited                                       |
@@ -325,9 +326,10 @@ depend on it: what only it could settle stays Unresolved.
 3. Verbs and adjectives: forms, particles, transitivity.
 4. N5 words, then N4: meanings, notes, levels.
 5. Journal questions: Japanese, readings and English.
-6. Kanji, Numbers and pitch accents, by sample.
-7. Books (raume's own English, glosses and links only), my class table and the
-   N3 to N1 words, then consistency between screens.
+6. Kanji rows, Kanji to reading words, Numbers, and the same word across
+   screens.
+7. Pitch accents by sample, Books (raume's own English, glosses and links
+   only), my class table and the N3 to N1 words.
 
 Each stage ends with its findings and a stop. The next one waits for a yes.
 
