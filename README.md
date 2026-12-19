@@ -351,9 +351,9 @@ to seven cards, named for what I see and what I answer:
 - A word is tricky when its meaning or saying card is forgotten twice, or
   rated Again and Hard often; other card types never make it tricky.
 - **One direction of a word a day**: the others wait for tomorrow.
-- **After a break**, cards two or more days late come in rounds of 100, the ones
-  I'm least likely to remember first; **Keep going** deals the next round. New
-  words wait until nothing is that late.
+- **After a break**, cards two or more days late come in shuffled rounds of 100,
+  starting with the 100 I'm least likely to remember; **Keep going** deals the
+  next round. New words wait until nothing is that late.
 - 100 is a first fixed size, not a best one: an ordinary day is about 70
   reviews. If ordinary days grow well past that, it gets looked at again.
 - A day runs from 4am to 4am, so a session past midnight still counts as that

@@ -677,8 +677,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // A backlog: a review card two or more study days overdue. Ordinary
   // study never leaves one (a sibling held for a day is one day late), so
   // it only comes from days away. While there is one, Study deals rounds
-  // of BACKLOG_ROUND cards -- learning steps first, then the reviews least
-  // likely to be remembered -- and new words wait until it's gone. In
+  // of BACKLOG_ROUND cards -- the learning steps and the reviews least
+  // likely to be remembered, mixed -- and new words wait until it's gone. In
   // simulations of a long break, least-likely-first forgot fewer of the
   // pile's cards than most-likely-first and cost nothing later; holding new
   // words is what lets the pile shrink at all, as they bring most of the
@@ -704,14 +704,16 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return { ready: holdSiblings(all, now, vidx.getVocabIndex()), backlog: backlogIn(all, now) };
   }
   // The ready cards a session deals: all of them, or in a backlog the next
-  // round, in the order it deals them.
+  // round. Being least likely remembered decides which cards are in the
+  // round, never their order: dealt weakest first, every session opened on
+  // the same words in the same sequence.
   function roundOf(ready, now) {
     var scheduler = getScheduler(getCache().settings), r = {};
     var steps = ready.filter(function (card) { return card.state !== 2; });
     var reviews = ready.filter(function (card) { return card.state === 2; });
     reviews.forEach(function (card) { r[card.id] = retrievabilityOf(scheduler, card, now); });
     reviews.sort(function (a, b) { return (r[a.id] || 0) - (r[b.id] || 0) || new Date(a.due) - new Date(b.due); });
-    return spaceByVocab(shuffle(steps)).concat(reviews).slice(0, Math.max(steps.length, BACKLOG_ROUND));
+    return spaceByVocab(shuffle(steps.concat(reviews.slice(0, Math.max(0, BACKLOG_ROUND - steps.length)))));
   }
   function readyToStudy(now) {
     now = now || new Date();
@@ -720,22 +722,26 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // A card still on a learning step after its rating (Again, or Good on a
   // new card's first step) comes back later in the same session, as the
-  // step intends, rather than waiting for the next one: ten cards on, so
-  // it's recalled after other words rather than echoed back (or at the
-  // end, in a short queue). Only requeueing Again left a new word rated
+  // step intends, rather than waiting for the next one: about ten cards on,
+  // so it's recalled after other words rather than echoed back (near the
+  // end, in a short queue). Never a fixed distance: at exactly ten, a run of
+  // new or missed words came round again and again in one order, each word
+  // giving away the next. Only requeueing Again left a new word rated
   // Good parked on its 10-minute step; it never graduated, came back at the
   // head of every later session and was forgotten by then, so the same few
   // words filled each session.
   // The session's last card has nothing to wait behind: asked again at
   // once, it's only an echo of the answer just seen, so it waits for the
   // next session instead (ready there, its step still minutes away).
-  var REQUEUE_GAP = 10;
+  var REQUEUE_MIN = 7, REQUEUE_MAX = 13;
   function backInSession(card, now) {
     return !!card && (card.state === 1 || card.state === 3) && isReady(card, now);
   }
   function requeueMissed(queue, index, item) {
-    if (index + 1 >= queue.length) return false;
-    queue.splice(Math.min(index + 1 + REQUEUE_GAP, queue.length), 0, item);
+    var left = queue.length - index - 1;
+    if (left <= 0) return false;
+    var most = Math.min(REQUEUE_MAX, left), least = Math.min(REQUEUE_MIN, Math.ceil(left * 0.6));
+    queue.splice(index + 1 + least + Math.floor(Math.random() * (most - least + 1)), 0, item);
     return true;
   }
   // New cards introduced today, across every session -- not just the one

@@ -334,8 +334,9 @@ flowchart LR
   `BACKLOG_OVERDUE_DAYS` (2) or more study days overdue, held siblings
   included. Ordinary study never leaves one, so only days away make one.
   While it lasts, `readyToStudy` / `buildQueue` deal a round (`roundOf`):
-  learning-step cards first, then review cards by FSRS retrievability, lowest
-  first, `BACKLOG_ROUND` (100) in all; no new cards, and the Dashboard's new
+  every learning-step card, then review cards by FSRS retrievability, lowest
+  first, up to `BACKLOG_ROUND` (100) in all, then shuffled -- retrievability
+  picks the round, never its order; no new cards, and the Dashboard's new
   count is 0, its note "new words paused". Keep going builds the next round.
   FSRS and saved settings are untouched. A table's Study and Missed today
   (`queueForWords`) have no rounds and no pause, as words I picked.

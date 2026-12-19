@@ -5769,11 +5769,14 @@ async function main() {
     return sched.backInSession(once, now) && !sched.backInSession(twice, later)
       && !sched.backInSession({ state: 2, due: now.toISOString() }, now);
   })());
-  check("a card back in the session comes ten cards later (at the end of a shorter queue), but the last card never repeats straight after itself", (() => {
+  check("a card back in the session comes about ten cards later, never at one fixed distance (near the end of a shorter queue), but the last card never repeats straight after itself", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
-    const long = "abcdefghijklmno".split(""), short = ["a", "b", "c", "d", "e", "f", "g"], last = ["a", "b"];
-    return sched.requeueMissed(long, 0, "a") && long.indexOf("a", 1) === 11 && long.length === 16
-      && sched.requeueMissed(short, 0, "a") && short.join("") === "abcdefga"
+    const last = ["a", "b"];
+    const back = (text) => { const q = text.split(""); return sched.requeueMissed(q, 0, "a") && q.length === text.length + 1 ? q.indexOf("a", 1) : -1; };
+    const long = [], short = [];
+    for (let i = 0; i < 200; i++) { long.push(back("abcdefghijklmnopqrst")); short.push(back("abcdefg")); }
+    return long.every(n => n >= 8 && n <= 14) && new Set(long).size > 1
+      && short.every(n => n >= 5 && n <= 7) && new Set(short).size > 1
       && !sched.requeueMissed(last, 1, "b") && last.join("") === "ab";
   })());
   check("rating advances in place -- the answer field survives to the next card, ratings + lock cleared", () =>
@@ -6243,7 +6246,7 @@ async function main() {
     fcStore.saveCache();
   }
 
-  console.log("Flashcards: a backlog after a break comes in rounds, weakest first, new words paused");
+  console.log("Flashcards: a backlog after a break comes in shuffled rounds, the weakest cards first in, new words paused");
   {
     const fcStore = window.RaumeStudy.flashcards.store, fcSched = window.RaumeStudy.flashcards.scheduling;
     const fcDash = window.RaumeStudy.flashcards.dashboard;
@@ -6279,11 +6282,15 @@ async function main() {
     c.cards.fresh = card("fresh", words[132], "jp-en", { state: 0, reps: 0, stability: 0, last_review: null });
     fcStore.saveCache();
     const scheduler = fcSched.getScheduler(c.settings), R = (id) => scheduler.retrievability(c.cards[id], now);
-    const round = fcSched.buildQueue(now), rs = round.slice(1).map(R);
+    const round = fcSched.buildQueue(now), strongest = Math.max(...round.filter(id => id !== "step").map(R));
     check("a review two or more study days overdue is a backlog", fcSched.inBacklog(now));
-    check("a backlog's round is " + fcSched.BACKLOG_ROUND + " cards: learning steps first, then the reviews least likely remembered first",
-      round.length === fcSched.BACKLOG_ROUND && round[0] === "step" && rs.every((r, i) => i === 0 || rs[i - 1] <= r)
-      && Object.keys(c.cards).filter(id => /^b/.test(id) && round.indexOf(id) === -1).every(id => R(id) >= rs[rs.length - 1]));
+    check("a backlog's round is " + fcSched.BACKLOG_ROUND + " cards: the learning steps and the reviews least likely remembered",
+      round.length === fcSched.BACKLOG_ROUND && round.indexOf("step") !== -1
+      && Object.keys(c.cards).filter(id => /^b/.test(id) && round.indexOf(id) === -1).every(id => R(id) >= strongest));
+    const again = fcSched.buildQueue(now);
+    check("a backlog's round is shuffled: started again it holds the same cards in another order, not weakest first",
+      again.slice().sort().join() === round.slice().sort().join() && again.join() !== round.join()
+      && round.filter(id => id !== "step").some((id, i, a) => i > 0 && R(a[i - 1]) > R(id)));
     check("in a backlog a word's overdue directions come one a day, the most overdue first",
       round.indexOf("sibB") !== -1 && round.indexOf("sibA") === -1);
     check("in a backlog new words wait: none in the round, none counted, the Dashboard counts the round",
