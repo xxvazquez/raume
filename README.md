@@ -391,8 +391,8 @@ Romaji:
   `obasan` isn't `obāsan`.
 - A Japanese keyboard's spellings count (`tu`, `si`, `sya`, `nn`), as do its
   full-width letters and `ha` / `he` / `wo` for particles.
-- A word with two readings takes either (四: *yon*, *shi*); a suru verb takes
-  its optional を.
+- A word with two readings takes either (四: *yon*, *shi*), also when only one
+  shows (明日: *ashita*, *asu*); a suru verb takes its optional を.
 
 English:
 

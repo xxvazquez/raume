@@ -1395,6 +1395,11 @@ spellings need no `accept`: `vocab-index.js` has one list of each
 (`ALSO_CALLED`, `VERB_ALSO_CALLED`, `SPELLINGS`), applied to every row and
 custom word when the index is built. A verb has its own list, so "elevator"
 answers エレベーター and never "to lift".
+An optional `alsoRead` (`["あす"]` on 明日) lists another standard reading of the
+same written word, in hiragana. It counts where the reading is typed from the
+English or the bare word (`en-ro`, `jk-ro`), in romaji or kana, and never shows.
+A copy of the word in a class table takes it too. `validate-vocabulary.js` fails
+if it's another row's reading.
 `enNote` is English only. Japanese that helps with a word (a phrase it lives in,
 `infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
 optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a

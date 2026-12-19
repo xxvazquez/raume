@@ -5514,6 +5514,26 @@ async function main() {
     if (failed.length) console.log("  wrong verdict: " + failed.join("; "));
     return !failed.length && all.every(e => !/\b(movie|elevator|apartment)\b/.test(e.englishDisplay));
   })());
+  check("another standard reading counts when I type the reading (asu on 明日), in romaji or kana, for that word alone and never where the sound is given", (() => {
+    const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex, idx = vi.getVocabIndex(), all = Object.values(idx);
+    const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows).filter(r => r.alsoRead);
+    const failed = [];
+    rows.forEach(r => r.alsoRead.forEach(kana => {
+      const e = idx[r.id], ro = window.RaumeStudy.kanaRomaji.toRomaji(kana);
+      if (!["en-ro", "jk-ro"].every(d => vi.checkAnswer(e, d, ro) && vi.checkAnswer(e, d, e.romajiDisplay))) failed.push(r.id + " refuses " + ro);
+      if (vi.checkAnswer(e, "jp-ro", ro) || vi.checkAnswer(e, "au-ro", ro)) failed.push(r.id + " takes " + ro + " where it's shown or heard");
+      fc.store.setAnswerInKana(true);
+      try { if (!vi.checkAnswer(e, "en-ro", kana)) failed.push(r.id + " refuses " + kana); } finally { fc.store.setAnswerInKana(false); }
+      all.forEach(o => { if (o.jpPlain !== e.jpPlain && vi.checkAnswer(o, "en-ro", ro)) failed.push(o.vocabId + " takes " + ro); });
+    }));
+    if (failed.length) console.log("  wrong verdict: " + failed.join("; "));
+    return rows.length >= 20 && !failed.length && !vi.checkAnswer(idx.v0608, "en-ro", "kyō") && !vi.checkAnswer(idx.v1698, "en-ro", "shichinin");
+  })());
+  check("a date answers as a day or a length of time (2nd, the second day, two days), never another date's", (() => {
+    const vi = window.RaumeStudy.flashcards.vocabIndex, idx = vi.getVocabIndex(), says = (id, a) => vi.checkAnswer(idx[id], "jp-en", a);
+    return ["2nd", "the second day", "two days", "2 days"].every(a => says("v0574", a)) && ["21st", "twenty-one days", "21 days"].every(a => says("v0593", a))
+      && !says("v0574", "three days") && !says("v0593", "twenty days") && !says("v0583", "one day");
+  })());
   check("a number counts spelled out or in digits (eleven / 11 on 十一, a thousand / 1,000 on 千, ten thousand / 10000 on 万), and this one still answers this one", (() => {
     const vi = window.RaumeStudy.flashcards.vocabIndex, idx = vi.getVocabIndex();
     const all = Object.values(idx), kore = all.find(e => /\bthis one\b/.test(e.english || ""));

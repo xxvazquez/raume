@@ -417,6 +417,8 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
 // needs its furigana ({足|た}りる); and an enNote stays English.
 {
   let notes = 0;
+  const readings = new Set(tableList.flatMap(t => t.rows).flatMap(r => r.forms ? r.forms.map(f => f.jp) : [r.jp || []])
+    .map(jp => jp.map(s => s.kanji ? s.reading : s.text || s.p || "").join("")));
   tableList.forEach(t => t.rows.forEach(row => {
     if (row.enNote && japanesePattern.test(row.enNote)) {
       console.error("Note validation failed: enNote is English only, Japanese goes in infoNote (" + row.id + ")."); process.exit(1);
@@ -425,6 +427,11 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
     if (row.accept && (!Array.isArray(row.accept) || !row.accept.length
       || row.accept.some(a => typeof a !== "string" || !a.trim() || japanesePattern.test(a) || row.english.split(", ").includes(a)))) {
       console.error("Accept validation failed: a list of English meanings the row doesn't already show (" + row.id + ")."); process.exit(1);
+    }
+    // alsoRead: another reading of the same written word, in kana, typed only.
+    if (row.alsoRead && (!row.jp || !Array.isArray(row.alsoRead) || !row.alsoRead.length
+      || row.alsoRead.some(k => !/^[ぁ-ゖー]+$/.test(k) || readings.has(k)))) {
+      console.error("Reading validation failed: alsoRead is a list of hiragana readings no row already has (" + row.id + ")."); process.exit(1);
     }
     if (row.pattern && /[一-鿿々]/.test(row.pattern.replace(/\{[^|}]+\|[^}]+\}/g, ""))) {
       console.error("Note validation failed: a kanji in a pattern has no {kanji|reading} (" + row.id + ")."); process.exit(1);

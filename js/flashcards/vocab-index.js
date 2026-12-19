@@ -563,6 +563,13 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
           var KANA_SPELLING = { "は": "ha", "へ": "he", "を": "wo" };
           if (entry.romajiUsable && KANA_SPELLING[particleKana]) entry.romajiAnswers.push(KANA_SPELLING[particleKana]);
           entry.romajiAnswerDisplays = romajiAlts;
+          // Another standard reading of the same written word (あす for 明日):
+          // right when typed, never shown. Kept apart from romajiAnswers, so
+          // it's no hint on another word and no answer to what I heard.
+          entry.alsoReadAnswers = (row.alsoRead || []).reduce(function (all, kana) {
+            var kr = window.RaumeStudy.kanaRomaji;
+            return all.concat(kr.romajiSpellings(kr.toRomaji(kana)).map(function (v) { return normalizeAnswer(v, true); }));
+          }, []);
         }
         entry.writeChars = writeCharsOf(entry, row, false);
         entry.writeKanjiChars = writeCharsOf(entry, row, true);
@@ -648,7 +655,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
           e.englishAnswers.forEach(function (a) { if (list.indexOf(a) === -1) list.push(a); });
           return list;
         }, []);
-        g.forEach(function (e) { e.englishAnswers = all.slice(); });
+        var reads = g.reduce(function (list, e) { return list.concat(e.alsoReadAnswers || []); }, []);
+        g.forEach(function (e) { e.englishAnswers = all.slice(); if (reads.length) e.alsoReadAnswers = reads.slice(); });
       });
     });
     // The word a row is, wherever it's listed: its reading and its written
@@ -857,6 +865,8 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     var isRomajiTarget = isRomajiDirection(direction);
     var norm = normalizeAnswer(input, isRomajiTarget);
     var answers = isRomajiTarget ? entry.romajiAnswers : entry.englishAnswers;
+    // Only where I give the reading myself, from the English or the bare word.
+    if ((direction === "en-ro" || direction === "jk-ro") && entry.alsoReadAnswers) answers = answers.concat(entry.alsoReadAnswers);
     if (isRomajiTarget ? answers.indexOf(norm) !== -1 : englishMatches(answers, norm, entry.vocabId)) return true;
     // A dictation is heard, not read: where its words break is no part of it.
     if (direction === "au-ro" && answers.some(function (a) { return a.replace(/\s/g, "") === norm.replace(/\s/g, ""); })) return true;

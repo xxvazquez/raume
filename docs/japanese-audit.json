@@ -3033,6 +3033,1990 @@
     "confidence": "high",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "W1",
+    "item": "v1016",
+    "record": "stage3",
+    "fingerprintBefore": "9eb9481c3772ac11",
+    "fingerprintAfter": "eda17394357ccad3",
+    "change": "Changed: usage note",
+    "before": "you",
+    "after": "you. Note: Can sound distant or confrontational, depending on who it is said to. A name + さん, or leaving it out, is often more natural",
+    "rationale": "The commonest way an N5 learner sounds rude without knowing.",
+    "evidence": "Source verified, JMdict, through jisho.org: once polite to equals or people below you, now often regarded as rude or distant",
+    "limitations": "The word itself is common in writing, songs and to people in general. The advice to use a name is my own wording.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W2",
+    "item": "v1077",
+    "record": "stage3",
+    "fingerprintBefore": "2c420973f4a9fa8e",
+    "fingerprintAfter": "dedac61130e50241",
+    "change": "Changed: meaning, grey note",
+    "before": "pleased to meet you (after introducing yourself)",
+    "after": "pleased to meet you, thank you in advance (after introducing yourself, or after asking for something)",
+    "rationale": "Met after a request or at the end of a message, the shown meaning makes no sense.",
+    "evidence": "Source verified, JMdict, through jisho.org: please treat me well, please help me, please do; nothing limits it to introductions; Native-source supported, NINJAL Grammar Pattern and Case Particle Databases, examples: most of the よろしく lines read close a request, a plan or a message",
+    "limitations": "\"Thank you in advance\" is an English equivalent, not a JMdict gloss. Who wrote the examples is not stated.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W2",
+    "item": "v1959",
+    "record": "stage3",
+    "fingerprintBefore": "54040bd046137b4f",
+    "fingerprintAfter": "ceff1ab98ddb2e64",
+    "change": "Changed: meaning, accepted answers, usage note",
+    "before": "nice to meet you (casual)",
+    "after": "nice to meet you, thanks in advance (casual), also accepts thank you in advance. Note: After introducing yourself, or after asking for something",
+    "rationale": "Met after a request or at the end of a message, the shown meaning makes no sense.",
+    "evidence": "Source verified, JMdict, through jisho.org: please treat me well, please help me, please do; nothing limits it to introductions; Native-source supported, NINJAL Grammar Pattern and Case Particle Databases, examples: most of the よろしく lines read close a request, a plan or a message",
+    "limitations": "\"Thank you in advance\" is an English equivalent, not a JMdict gloss. Who wrote the examples is not stated.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0574",
+    "record": "stage3",
+    "fingerprintBefore": "896ecfd52fdef0a1",
+    "fingerprintAfter": "6e718e26ab3082b3",
+    "change": "Changed: accepted answers",
+    "before": "2nd",
+    "after": "2nd, also accepts two days, second, second day, 2nd day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0575",
+    "record": "stage3",
+    "fingerprintBefore": "a961777f05dae1d9",
+    "fingerprintAfter": "36e0b7a91102e8ff",
+    "change": "Changed: accepted answers",
+    "before": "3rd",
+    "after": "3rd, also accepts three days, third, third day, 3rd day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0576",
+    "record": "stage3",
+    "fingerprintBefore": "b25d68b1fddf6e8f",
+    "fingerprintAfter": "35fc0ce975b6f883",
+    "change": "Changed: accepted answers",
+    "before": "4th",
+    "after": "4th, also accepts four days, fourth, fourth day, 4th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0577",
+    "record": "stage3",
+    "fingerprintBefore": "0b3d4465e5b85ffd",
+    "fingerprintAfter": "bd3fbde591a6cb8b",
+    "change": "Changed: accepted answers",
+    "before": "5th",
+    "after": "5th, also accepts five days, fifth, fifth day, 5th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0578",
+    "record": "stage3",
+    "fingerprintBefore": "c204cad3eae0ad1f",
+    "fingerprintAfter": "3556d982147f47ea",
+    "change": "Changed: accepted answers",
+    "before": "6th",
+    "after": "6th, also accepts six days, sixth, sixth day, 6th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0579",
+    "record": "stage3",
+    "fingerprintBefore": "650f0e902ebae1ae",
+    "fingerprintAfter": "9a29188002db40fe",
+    "change": "Changed: accepted answers",
+    "before": "7th",
+    "after": "7th, also accepts seven days, seventh, seventh day, 7th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0580",
+    "record": "stage3",
+    "fingerprintBefore": "727c931162e7c62d",
+    "fingerprintAfter": "5264d816059858b4",
+    "change": "Changed: accepted answers",
+    "before": "8th",
+    "after": "8th, also accepts eight days, eighth, eighth day, 8th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0581",
+    "record": "stage3",
+    "fingerprintBefore": "6a848d4f76ead757",
+    "fingerprintAfter": "5604dc2221004cdc",
+    "change": "Changed: accepted answers",
+    "before": "9th",
+    "after": "9th, also accepts nine days, ninth, ninth day, 9th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0582",
+    "record": "stage3",
+    "fingerprintBefore": "66a068ca5f79e710",
+    "fingerprintAfter": "a1cd919477253b64",
+    "change": "Changed: accepted answers",
+    "before": "10th",
+    "after": "10th, also accepts ten days, tenth, tenth day, 10th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0583",
+    "record": "stage3",
+    "fingerprintBefore": "d3c734452019e0cd",
+    "fingerprintAfter": "5605ec63ea0112e0",
+    "change": "Changed: accepted answers",
+    "before": "11th",
+    "after": "11th, also accepts eleven days, eleventh, eleventh day, 11th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0584",
+    "record": "stage3",
+    "fingerprintBefore": "65abcc10fe10aec4",
+    "fingerprintAfter": "ab0c05681fbe15a0",
+    "change": "Changed: accepted answers",
+    "before": "12th",
+    "after": "12th, also accepts twelve days, twelfth, twelfth day, 12th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0585",
+    "record": "stage3",
+    "fingerprintBefore": "62d19e68fa82349b",
+    "fingerprintAfter": "8e3d366ea4298a1e",
+    "change": "Changed: accepted answers",
+    "before": "13th",
+    "after": "13th, also accepts thirteen days, thirteenth, thirteenth day, 13th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0586",
+    "record": "stage3",
+    "fingerprintBefore": "efd93d53c60860eb",
+    "fingerprintAfter": "1f7becbc4b5dbf6b",
+    "change": "Changed: accepted answers",
+    "before": "14th",
+    "after": "14th, also accepts fourteen days, fourteenth, fourteenth day, 14th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0587",
+    "record": "stage3",
+    "fingerprintBefore": "72a28f7dd19113df",
+    "fingerprintAfter": "ef0baa1b356670e6",
+    "change": "Changed: accepted answers",
+    "before": "15th",
+    "after": "15th, also accepts fifteen days, fifteenth, fifteenth day, 15th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0588",
+    "record": "stage3",
+    "fingerprintBefore": "22854fc5de50bbf5",
+    "fingerprintAfter": "105fc9809c2b3d6d",
+    "change": "Changed: accepted answers",
+    "before": "16th",
+    "after": "16th, also accepts sixteen days, sixteenth, sixteenth day, 16th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0589",
+    "record": "stage3",
+    "fingerprintBefore": "34ec376c90ceb143",
+    "fingerprintAfter": "c9b521bf4c211595",
+    "change": "Changed: accepted answers",
+    "before": "17th",
+    "after": "17th, also accepts seventeen days, seventeenth, seventeenth day, 17th day, also read じゅうななにち",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0590",
+    "record": "stage3",
+    "fingerprintBefore": "564b0d5d9fac7858",
+    "fingerprintAfter": "519ffa6028a3d532",
+    "change": "Changed: accepted answers",
+    "before": "18th",
+    "after": "18th, also accepts eighteen days, eighteenth, eighteenth day, 18th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0591",
+    "record": "stage3",
+    "fingerprintBefore": "f1d2b294d2193c2d",
+    "fingerprintAfter": "5934ad3dd34986cb",
+    "change": "Changed: accepted answers",
+    "before": "19th",
+    "after": "19th, also accepts nineteen days, nineteenth, nineteenth day, 19th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0592",
+    "record": "stage3",
+    "fingerprintBefore": "fe597fa2ad79d1de",
+    "fingerprintAfter": "0e20c1fc5e5eabf6",
+    "change": "Changed: accepted answers",
+    "before": "20th",
+    "after": "20th, also accepts twenty days, twentieth, twentieth day, 20th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0593",
+    "record": "stage3",
+    "fingerprintBefore": "ed25b40eb404748e",
+    "fingerprintAfter": "a3cc56152b1e3718",
+    "change": "Changed: accepted answers",
+    "before": "21st",
+    "after": "21st, also accepts twenty-one days, twenty-first, twenty-first day, 21st day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0594",
+    "record": "stage3",
+    "fingerprintBefore": "f51a32b1200372bd",
+    "fingerprintAfter": "c4bd9bd90746d5bb",
+    "change": "Changed: accepted answers",
+    "before": "22nd",
+    "after": "22nd, also accepts twenty-two days, twenty-second, twenty-second day, 22nd day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0595",
+    "record": "stage3",
+    "fingerprintBefore": "503954096444ec38",
+    "fingerprintAfter": "a484873b23945cf1",
+    "change": "Changed: accepted answers",
+    "before": "23rd",
+    "after": "23rd, also accepts twenty-three days, twenty-third, twenty-third day, 23rd day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0596",
+    "record": "stage3",
+    "fingerprintBefore": "16fb3aa5ad4bcb4a",
+    "fingerprintAfter": "c4e2f5ca43ae6140",
+    "change": "Changed: accepted answers",
+    "before": "24th",
+    "after": "24th, also accepts twenty-four days, twenty-fourth, twenty-fourth day, 24th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0597",
+    "record": "stage3",
+    "fingerprintBefore": "7797fb074eee6599",
+    "fingerprintAfter": "9c963b71e6a7c620",
+    "change": "Changed: accepted answers",
+    "before": "25th",
+    "after": "25th, also accepts twenty-five days, twenty-fifth, twenty-fifth day, 25th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0598",
+    "record": "stage3",
+    "fingerprintBefore": "226c3ef8810917fa",
+    "fingerprintAfter": "cf95660965443449",
+    "change": "Changed: accepted answers",
+    "before": "26th",
+    "after": "26th, also accepts twenty-six days, twenty-sixth, twenty-sixth day, 26th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0599",
+    "record": "stage3",
+    "fingerprintBefore": "68d58ec78e2bd630",
+    "fingerprintAfter": "52b3e0c9124a08af",
+    "change": "Changed: accepted answers",
+    "before": "27th",
+    "after": "27th, also accepts twenty-seven days, twenty-seventh, twenty-seventh day, 27th day, also read にじゅうななにち",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0600",
+    "record": "stage3",
+    "fingerprintBefore": "4d8c756e89a7b2da",
+    "fingerprintAfter": "aa041c57ddb39328",
+    "change": "Changed: accepted answers",
+    "before": "28th",
+    "after": "28th, also accepts twenty-eight days, twenty-eighth, twenty-eighth day, 28th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0601",
+    "record": "stage3",
+    "fingerprintBefore": "b8c125488e272365",
+    "fingerprintAfter": "45d29920b3bb5f92",
+    "change": "Changed: accepted answers",
+    "before": "29th",
+    "after": "29th, also accepts twenty-nine days, twenty-ninth, twenty-ninth day, 29th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0602",
+    "record": "stage3",
+    "fingerprintBefore": "c73d05405c5c6c5d",
+    "fingerprintAfter": "df1ea2eb6b62d188",
+    "change": "Changed: accepted answers",
+    "before": "30th",
+    "after": "30th, also accepts thirty days, thirtieth, thirtieth day, 30th day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v0603",
+    "record": "stage3",
+    "fingerprintBefore": "3eb8fa3e50c135cb",
+    "fingerprintAfter": "ae10b970e822af15",
+    "change": "Changed: accepted answers",
+    "before": "31st",
+    "after": "31st, also accepts thirty-one days, thirty-first, thirty-first day, 31st day",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W3",
+    "item": "v1767",
+    "record": "stage3",
+    "fingerprintBefore": "81d9846b456830ca",
+    "fingerprintAfter": "efb1b9013c8e8446",
+    "change": "Changed: grey note",
+    "before": "day (of the month, after a number)",
+    "after": "day (a date or a number of days, after a number)",
+    "rationale": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": "Source verified, JMdict, through jisho.org: 二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days",
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W4",
+    "item": "v0489",
+    "record": "stage3",
+    "fingerprintBefore": "564c94d9f69cbe3f",
+    "fingerprintAfter": "3b52547f917f6421",
+    "change": "Changed: accepted answers, usage note",
+    "before": "front, before, in front of",
+    "after": "front, before, in front of, also accepts ago. Note: After a length of time it means ago: {三年前|さんねんまえ}, three years ago",
+    "rationale": "三年前 is everyday N5 Japanese, and \"before\" does not lead to it.",
+    "evidence": "Source verified, JMdict, through jisho.org: before, earlier, previously, prior, ago; Native-source supported, NINJAL databases, examples: a length of time + 前 is ordinary (20年前, 4年前)",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W5",
+    "item": "v0230",
+    "record": "stage3",
+    "fingerprintBefore": "d4e546f366aab75f",
+    "fingerprintAfter": "fb6f61bb50eaab57",
+    "change": "Changed: meaning, accepted answers, usage note",
+    "before": "time, destination, indirect object",
+    "after": "time, destination, indirect object, place where something is, also accepts location. Note: Marks where something or someone is. The place of an action or event takes で",
+    "rationale": "机の上にあります is a first-weeks sentence, and the two rows together lead to で there.",
+    "evidence": "Source verified, JMdict, through jisho.org: に: at, in, on, for a place; Automated, raume's own rows: ある and いる (v0734, v0735) both show に for where",
+    "limitations": "The new wording for で is mine. Only the meanings are in question: no grammar is added.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W5",
+    "item": "v0231",
+    "record": "stage3",
+    "fingerprintBefore": "ef07335f9bac9ea9",
+    "fingerprintAfter": "1b4711d4845d6a63",
+    "change": "Changed: meaning, accepted answers, usage note",
+    "before": "location, means",
+    "after": "place of an action, means, also accepts location. Note: Marks where an action or event happens. Where something or someone is takes に",
+    "rationale": "机の上にあります is a first-weeks sentence, and the two rows together lead to で there.",
+    "evidence": "Source verified, JMdict, through jisho.org: に: at, in, on, for a place; Automated, raume's own rows: ある and いる (v0734, v0735) both show に for where",
+    "limitations": "The new wording for で is mine. Only the meanings are in question: no grammar is added.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W6",
+    "item": "v1783",
+    "record": "stage3",
+    "fingerprintBefore": "d884da8f2fa61ff7",
+    "fingerprintAfter": "55674a8466762201",
+    "change": "Changed: grey note",
+    "before": "what (before a d, n or t sound)",
+    "after": "what (usually before a d, n or t sound, or a counter)",
+    "rationale": "By the note, 何回, 何枚, 何歳 and 何番 would be なに, yet raume itself reads them なん.",
+    "evidence": "Source verified, JMdict, through jisho.org: 何 followed by a counter: how many; Automated, raume's own rows: なんこ, なんまい, なんかい, なんばん, なんさい, なんえん, なんがつ",
+    "limitations": "何語 and 何人 (nationality) take なに: 語 and 人 there are not counters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W7",
+    "item": "v0801",
+    "record": "stage3",
+    "fingerprintBefore": "50352fd5ba45bdc3",
+    "fingerprintAfter": "7423808c39d4c6ea",
+    "change": "Changed: meaning, accepted answers",
+    "before": "side, beside",
+    "after": "side, beside, horizontal, also accepts width",
+    "rationale": "The pair is learnt together, and one half is missing.",
+    "evidence": "Source verified, JMdict, through jisho.org: horizontal is the first sense, then width; side and beside follow",
+    "limitations": "In speech at this level \"beside\" is the likelier use, so it stays near the front.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W8",
+    "item": "v2291",
+    "record": "stage3",
+    "fingerprintBefore": "14307efa79b95bb5",
+    "fingerprintAfter": "a937e1933fe3f7a6",
+    "change": "Changed: meaning, grey note",
+    "before": "fine, splendid (polite)",
+    "after": "fine, splendid, quite (fine is polite; quite usually comes before an adjective)",
+    "rationale": "けっこうおいしい is everyday talk and not polite at all; \"splendid\" is the rarer use.",
+    "evidence": "Source verified, JMdict, through jisho.org: rather, quite, fairly, pretty is its own sense; Native-source supported, NINJAL databases, examples: けっこう as \"quite\" in 13 lines, mostly casual talk; 10 as fine or a な-adjective",
+    "limitations": "Small counts. \"Rarer\" is my reading of them.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W9",
+    "item": "v0292",
+    "record": "stage3",
+    "fingerprintBefore": "b66d84558816959e",
+    "fingerprintAfter": "49286cc9d0582b3e",
+    "change": "Changed: meaning, grey note, accepted answers",
+    "before": "cup, glass",
+    "after": "glass (for drinking, usually without a handle), also accepts cup",
+    "rationale": "Both rows start with \"cup\", and a cup with a handle is カップ.",
+    "evidence": "Source verified, JMdict, through jisho.org: コップ: glass (drinking vessel), tumbler; カップ: cup; Native-source supported, NINJAL databases, examples: コップ with water, straws and ガラス; coffee goes in カップ",
+    "limitations": "A コップ can be plastic or paper, as in 紙コップ, which English calls a cup.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W10",
+    "item": "v0719",
+    "record": "stage3",
+    "fingerprintBefore": "2055e5e9cfc78966",
+    "fingerprintAfter": "743dbea9214b6686",
+    "change": "Changed: grey note, usage note",
+    "before": "how many, how old (how many things; a child's age)",
+    "after": "how many, how old (how many things, or someone's age). Note: For age, おいくつ is more polite",
+    "rationale": "おいくつですか is the polite way to ask an adult.",
+    "evidence": "Source verified, JMdict, through jisho.org: how old, with no limit to children; Automated, raume's own sentence: v1110 失礼ですが、おいくつですか is said to an adult; Lead, Tatoeba 5078 and 11056231: おいくつ asked directly, and of a younger brother; authors not looked up",
+    "limitations": "No reference read says who it suits. The one NINJAL example of おいくつ is about a child. Plain いくつ to an adult is casual.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W11",
+    "item": "v0627",
+    "record": "stage3",
+    "fingerprintBefore": "5d1e8e0e82fb11c3",
+    "fingerprintAfter": "2f5e4dc721338f1a",
+    "change": "Changed: accepted answers",
+    "before": "night",
+    "after": "night, also accepts evening",
+    "rationale": "夜の八時 is eight in the evening in English.",
+    "evidence": "Source verified, JMdict, through jisho.org: night, evening; Native-source supported, NINJAL databases, examples: 夜9時 in four of the five lines with an hour, 夜の5時 in the other",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W12",
+    "item": "v0813",
+    "record": "stage3",
+    "fingerprintBefore": "18b1bf7e699778d3",
+    "fingerprintAfter": "cfd085c0b18995df",
+    "change": "Changed: accepted answers, usage note",
+    "before": "excuse me, sorry",
+    "after": "excuse me, sorry, also accepts I'm sorry, thank you. Note: Also thanks, when someone has gone to some trouble",
+    "rationale": "Heard whenever someone holds a door or gives up a seat; \"sorry\" puzzles there.",
+    "evidence": "Source verified, JMdict, through jisho.org: thank you; you shouldn't have",
+    "limitations": "The note's wording is mine.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W13",
+    "item": "v0228",
+    "record": "stage3",
+    "fingerprintBefore": "a950ec17b7494c76",
+    "fingerprintAfter": "930093e3210197a6",
+    "change": "Changed: meaning, usage note",
+    "before": "subject, emphasis",
+    "after": "subject, emphasis, but. Note: Joining two clauses, it means but",
+    "rationale": "安いですが… is N5, and raume's sentences use it.",
+    "evidence": "Source verified, JMdict, through jisho.org: but; however; Source verified, NINJAL Grammar Pattern Database, ～が: three uses joining two clauses, the first marked as its easiest level",
+    "limitations": "Its levels are not official. \"Emphasis\" is loose but not wrong.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W14",
+    "item": "v1317",
+    "record": "stage3",
+    "fingerprintBefore": "00faf49880657dac",
+    "fingerprintAfter": "10d75622fabff11d",
+    "change": "Changed: grey note",
+    "before": "student",
+    "after": "student (usually at university)",
+    "rationale": "A schoolchild is a 生徒; \"student\" in English covers both.",
+    "evidence": "Source verified, JMdict, through jisho.org: 学生: student, especially a university student",
+    "limitations": "学生 is also used loosely for students in general.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W15",
+    "item": "v1807",
+    "record": "stage3",
+    "fingerprintBefore": "d2ed95e32df6a662",
+    "fingerprintAfter": "98c9f600e77ef16a",
+    "change": "Changed: usage note",
+    "before": "man, male",
+    "after": "man, male. Note: {男|おとこ}の{人|ひと} is more polite for a particular person, where this can sound blunt",
+    "rationale": "あの女 about a stranger sounds rude, and both safer words are already in raume.",
+    "evidence": "Source verified, JMdict, through jisho.org: 女: less polite than 女性 or 女の人; Assisted assessment, by comparison: 男 works the same way; JMdict has no such note on it",
+    "limitations": "For 男 it rests on the comparison. Neutral in 男と女, in forms and in fiction.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W15",
+    "item": "v1808",
+    "record": "stage3",
+    "fingerprintBefore": "8c8e564f6c1a4ccf",
+    "fingerprintAfter": "ddbe549a994fd51a",
+    "change": "Changed: usage note",
+    "before": "woman, female",
+    "after": "woman, female. Note: {女|おんな}の{人|ひと} is more polite for a particular person, where this can sound blunt",
+    "rationale": "あの女 about a stranger sounds rude, and both safer words are already in raume.",
+    "evidence": "Source verified, JMdict, through jisho.org: 女: less polite than 女性 or 女の人; Assisted assessment, by comparison: 男 works the same way; JMdict has no such note on it",
+    "limitations": "For 男 it rests on the comparison. Neutral in 男と女, in forms and in fiction.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W16",
+    "item": "v1718",
+    "record": "stage3",
+    "fingerprintBefore": "ffffdeb865365e1b",
+    "fingerprintAfter": "3636e4d3e73590b9",
+    "change": "Changed: accepted answers, usage note",
+    "before": "not smart, not clever",
+    "after": "not smart, not clever, also accepts stupid. Note: Can be insulting when said about someone",
+    "rationale": "The audit says a casual line that could offend gets that said beside it.",
+    "evidence": "Source verified, JMdict, through jisho.org: slow, weak-headed, dumb; Assisted assessment, reading: said of someone it is harsh; of oneself it is ordinary",
+    "limitations": "JMdict gives the meaning, not the warning.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W17",
+    "item": "v1967",
+    "record": "stage3",
+    "fingerprintBefore": "3f8e487ba1bc46ca",
+    "fingerprintAfter": "a43c4554b031ca6c",
+    "change": "Changed: usage note",
+    "before": "how are you",
+    "after": "how are you. Note: Typically to someone not seen for a while, or in a letter",
+    "rationale": "Saying it to a classmate every morning is odd; English \"how are you\" invites exactly that.",
+    "evidence": "Native-source supported, NINJAL databases, examples: both lines ending お元気ですか open a letter with the season; Assisted assessment, reading: the greeting asks after someone not seen lately",
+    "limitations": "Two lines only, and no reference read states it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W18",
+    "item": "v1554",
+    "record": "stage3",
+    "fingerprintBefore": "20655de35a1fa221",
+    "fingerprintAfter": "ca9646e2cc0ef8df",
+    "change": "Changed: usage note",
+    "before": "congratulations",
+    "after": "congratulations. Note: おめでとうございます is more polite",
+    "rationale": "でも and しかし cannot be told apart from English, nor さようなら from またね.",
+    "evidence": "Assisted assessment, reading: JMdict is silent on all three",
+    "limitations": "Cautious wording only: it says the form with ございます is politer, nothing about when the short one fits.",
+    "confidence": "low",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W18",
+    "item": "v2274",
+    "record": "stage3",
+    "fingerprintBefore": "a88897e02bfabb8a",
+    "fingerprintAfter": "8f7942490f9c08cc",
+    "change": "Changed: usage note",
+    "before": "however, but",
+    "after": "however, but. Note: Tends to sound more formal than でも, and is common in writing",
+    "rationale": "でも and しかし cannot be told apart from English, nor さようなら from またね.",
+    "evidence": "Assisted assessment, reading: JMdict is silent on all three",
+    "limitations": "A tendency, not a rule, and an assisted assessment. In the NINJAL examples 2 of 67 sentences opening with it are in speech marks, against 19 of 44 for でも: too small and too indirect a count to settle its register.",
+    "confidence": "low",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1558",
+    "record": "stage3",
+    "fingerprintBefore": "1fe0850e4dec1970",
+    "fingerprintAfter": "27e563a12c6987b1",
+    "change": "Changed: accepted answers",
+    "before": "thanks (casual)",
+    "after": "thanks (casual), also accepts thank you",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1573",
+    "record": "stage3",
+    "fingerprintBefore": "4b26f25cc4f3c154",
+    "fingerprintAfter": "846331bddb483f22",
+    "change": "Changed: accepted answers",
+    "before": "thanks, very",
+    "after": "thanks, very, also accepts thank you",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1657",
+    "record": "stage3",
+    "fingerprintBefore": "f98b518a58c66a6e",
+    "fingerprintAfter": "4f0ba02fdfab1d89",
+    "change": "Changed: accepted answers",
+    "before": "sorry (casual)",
+    "after": "sorry (casual), also accepts I'm sorry",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0813",
+    "record": "stage3",
+    "fingerprintBefore": "18b1bf7e699778d3",
+    "fingerprintAfter": "cfd085c0b18995df",
+    "change": "Changed: accepted answers, usage note",
+    "before": "excuse me, sorry",
+    "after": "excuse me, sorry, also accepts I'm sorry, thank you. Note: Also thanks, when someone has gone to some trouble",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0122",
+    "record": "stage3",
+    "fingerprintBefore": "1184ce03cdc7d6f1",
+    "fingerprintAfter": "d5209cc8c6fcb606",
+    "change": "Changed: accepted answers",
+    "before": "not good at",
+    "after": "not good at, also accepts bad at, poor at",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0518",
+    "record": "stage3",
+    "fingerprintBefore": "6bb5278e5c7c677f",
+    "fingerprintAfter": "13c1f093a8d0d2d1",
+    "change": "Changed: accepted answers",
+    "before": "near",
+    "after": "near, also accepts close",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0529",
+    "record": "stage3",
+    "fingerprintBefore": "f0b324eedb6420ef",
+    "fingerprintAfter": "e79cb86b3e30bcb4",
+    "change": "Changed: accepted answers",
+    "before": "good",
+    "after": "good, also accepts nice",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0681",
+    "record": "stage3",
+    "fingerprintBefore": "8ba7524268c54565",
+    "fingerprintAfter": "af52fe81d9f3ec7b",
+    "change": "Changed: accepted answers",
+    "before": "all right, OK",
+    "after": "all right, OK, also accepts fine",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0867",
+    "record": "stage3",
+    "fingerprintBefore": "75ab24ec77e31d04",
+    "fingerprintAfter": "55c079460e7ece88",
+    "change": "Changed: accepted answers",
+    "before": "tooth",
+    "after": "tooth, also accepts teeth",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0869",
+    "record": "stage3",
+    "fingerprintBefore": "4bf3f43f46110ec7",
+    "fingerprintAfter": "031953335e13325c",
+    "change": "Changed: accepted answers",
+    "before": "foot, leg",
+    "after": "foot, leg, also accepts feet",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0846",
+    "record": "stage3",
+    "fingerprintBefore": "4f6999814fa55f38",
+    "fingerprintAfter": "cdf9840805de7517",
+    "change": "Changed: accepted answers",
+    "before": "(my) older brother",
+    "after": "(my) older brother, also accepts big brother, elder brother",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0847",
+    "record": "stage3",
+    "fingerprintBefore": "27d7bb9bff343f4c",
+    "fingerprintAfter": "191bc61930546f80",
+    "change": "Changed: accepted answers",
+    "before": "older brother",
+    "after": "older brother, also accepts big brother, elder brother",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0848",
+    "record": "stage3",
+    "fingerprintBefore": "87f311112a62b428",
+    "fingerprintAfter": "fc3cb6908ab11ecf",
+    "change": "Changed: accepted answers",
+    "before": "(my) older sister",
+    "after": "(my) older sister, also accepts big sister, elder sister",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0849",
+    "record": "stage3",
+    "fingerprintBefore": "4c9da76008f05464",
+    "fingerprintAfter": "da9e0625a464db0e",
+    "change": "Changed: accepted answers",
+    "before": "older sister",
+    "after": "older sister, also accepts big sister, elder sister",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0850",
+    "record": "stage3",
+    "fingerprintBefore": "0deb6032045e02b4",
+    "fingerprintAfter": "e0cad1d37dd95530",
+    "change": "Changed: accepted answers",
+    "before": "(my) younger brother",
+    "after": "(my) younger brother, also accepts little brother",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0851",
+    "record": "stage3",
+    "fingerprintBefore": "0fd18970c025ad16",
+    "fingerprintAfter": "2f9037b4bffda437",
+    "change": "Changed: accepted answers",
+    "before": "younger brother (someone else's)",
+    "after": "younger brother (someone else's), also accepts little brother",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0852",
+    "record": "stage3",
+    "fingerprintBefore": "35f87a5e4574664e",
+    "fingerprintAfter": "6e8dda8af0dd7168",
+    "change": "Changed: accepted answers",
+    "before": "(my) younger sister",
+    "after": "(my) younger sister, also accepts little sister",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0853",
+    "record": "stage3",
+    "fingerprintBefore": "5128d4aa7faaf128",
+    "fingerprintAfter": "f7c491acd2372118",
+    "change": "Changed: accepted answers",
+    "before": "younger sister (someone else's)",
+    "after": "younger sister (someone else's), also accepts little sister",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0854",
+    "record": "stage3",
+    "fingerprintBefore": "c8ca10e38eede544",
+    "fingerprintAfter": "0f6db27bab28c527",
+    "change": "Changed: accepted answers",
+    "before": "brothers and sisters, siblings",
+    "after": "brothers and sisters, siblings, also accepts brothers",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1528",
+    "record": "stage3",
+    "fingerprintBefore": "7cb4f1a41bff9c87",
+    "fingerprintAfter": "2af3c1244f404bec",
+    "change": "Changed: accepted answers",
+    "before": "adult",
+    "after": "adult, also accepts grown-up",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2260",
+    "record": "stage3",
+    "fingerprintBefore": "47a075f42804ac5b",
+    "fingerprintAfter": "4c843874bf8d951b",
+    "change": "Changed: accepted answers",
+    "before": "home, family (household)",
+    "after": "home, family (household), also accepts household",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1799",
+    "record": "stage3",
+    "fingerprintBefore": "d4ea4cbdb6d5cf06",
+    "fingerprintAfter": "9aaf387345c5bcc8",
+    "change": "Changed: accepted answers",
+    "before": "Mr, Ms (after a name)",
+    "after": "Mr, Ms (after a name), also accepts Mrs, Miss",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0069",
+    "record": "stage3",
+    "fingerprintBefore": "11c62f365f1bcb54",
+    "fingerprintAfter": "f80b435edbea5ca6",
+    "change": "Changed: accepted answers",
+    "before": "dinner",
+    "after": "dinner, also accepts evening meal, supper",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2263",
+    "record": "stage3",
+    "fingerprintBefore": "115cae696c9ee7f5",
+    "fingerprintAfter": "92e02b177793a95d",
+    "change": "Changed: accepted answers",
+    "before": "dinner (literally evening meal)",
+    "after": "dinner (literally evening meal), also accepts evening meal, supper",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0024",
+    "record": "stage3",
+    "fingerprintBefore": "a9d6b41e76664486",
+    "fingerprintAfter": "964bd1c1730728f9",
+    "change": "Changed: accepted answers",
+    "before": "sake, alcoholic drink",
+    "after": "sake, alcoholic drink, also accepts alcohol",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1028",
+    "record": "stage3",
+    "fingerprintBefore": "aafd1ba7a7bdb86d",
+    "fingerprintAfter": "71cae9a1e597cc77",
+    "change": "Changed: accepted answers",
+    "before": "USA, America, United States",
+    "after": "USA, America, United States, also accepts US, the US",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1335",
+    "record": "stage3",
+    "fingerprintBefore": "19699f5083dada15",
+    "fingerprintAfter": "73cb2191f9ae529f",
+    "change": "Changed: accepted answers",
+    "before": "UK, Britain, England",
+    "after": "UK, Britain, England, also accepts United Kingdom, Great Britain",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1336",
+    "record": "stage3",
+    "fingerprintBefore": "1e69911f0ff8fccb",
+    "fingerprintAfter": "a323a4f26ed4e2f0",
+    "change": "Changed: accepted answers",
+    "before": "South Korea",
+    "after": "South Korea, also accepts Korea",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1038",
+    "record": "stage3",
+    "fingerprintBefore": "d738e94f713fd8b6",
+    "fingerprintAfter": "66246064845a4970",
+    "change": "Changed: accepted answers",
+    "before": "Netherlands",
+    "after": "Netherlands, also accepts Holland",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0485",
+    "record": "stage3",
+    "fingerprintBefore": "4a716d3a246ffd58",
+    "fingerprintAfter": "3bc7dc342582fef4",
+    "change": "Changed: accepted answers",
+    "before": "up, above, on",
+    "after": "up, above, on, also accepts top, over",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0486",
+    "record": "stage3",
+    "fingerprintBefore": "59de18fe8950aa0a",
+    "fingerprintAfter": "526960e9da94462c",
+    "change": "Changed: accepted answers",
+    "before": "down, below, under",
+    "after": "down, below, under, also accepts bottom",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0838",
+    "record": "stage3",
+    "fingerprintBefore": "7b5ddfe43656a651",
+    "fingerprintAfter": "80746e915986ddfd",
+    "change": "Changed: accepted answers",
+    "before": "that way, that one (polite)",
+    "after": "that way, that one (polite), also accepts there",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2269",
+    "record": "stage3",
+    "fingerprintBefore": "45c02d97e4c63b9d",
+    "fingerprintAfter": "2dcacdfca6d7f85f",
+    "change": "Changed: accepted answers",
+    "before": "that way, that one (casual)",
+    "after": "that way, that one (casual), also accepts there",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2268",
+    "record": "stage3",
+    "fingerprintBefore": "798ed463eee2791e",
+    "fingerprintAfter": "97d69977be69b472",
+    "change": "Changed: accepted answers",
+    "before": "this way, this one (casual)",
+    "after": "this way, this one (casual), also accepts here",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0648",
+    "record": "stage3",
+    "fingerprintBefore": "961da330a2d01321",
+    "fingerprintAfter": "c1424215810b3a1f",
+    "change": "Changed: accepted answers",
+    "before": "time, hours (a length of time)",
+    "after": "time, hours (a length of time), also accepts hour",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1543",
+    "record": "stage3",
+    "fingerprintBefore": "99e86ea451e5df5a",
+    "fingerprintAfter": "e7621610e7b584b0",
+    "change": "Changed: accepted answers",
+    "before": "after",
+    "after": "after, also accepts later",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2037",
+    "record": "stage3",
+    "fingerprintBefore": "9c92c3239f114ce8",
+    "fingerprintAfter": "025c40d51daff5e7",
+    "change": "Changed: accepted answers",
+    "before": "later",
+    "after": "later, also accepts afterwards",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1378",
+    "record": "stage3",
+    "fingerprintBefore": "cea2dff31499a83e",
+    "fingerprintAfter": "22074da9a00b551a",
+    "change": "Changed: accepted answers",
+    "before": "sometimes",
+    "after": "sometimes, also accepts occasionally",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1362",
+    "record": "stage3",
+    "fingerprintBefore": "3f431480198a8803",
+    "fingerprintAfter": "78c0a1908abfa90c",
+    "change": "Changed: accepted answers",
+    "before": "a little",
+    "after": "a little, also accepts a few, a bit",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1389",
+    "record": "stage3",
+    "fingerprintBefore": "d0521f0991adac6c",
+    "fingerprintAfter": "014b39726d8f81cf",
+    "change": "Changed: accepted answers",
+    "before": "alone",
+    "after": "alone, also accepts by oneself, by myself, on my own",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2028",
+    "record": "stage3",
+    "fingerprintBefore": "6d4ccfd1fe3ce930",
+    "fingerprintAfter": "379c05443734b622",
+    "change": "Changed: accepted answers",
+    "before": "the most, number one",
+    "after": "the most, number one, also accepts first, best",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2023",
+    "record": "stage3",
+    "fingerprintBefore": "eb8b3b54641b32a2",
+    "fingerprintAfter": "988a8eebceb73877",
+    "change": "Changed: accepted answers",
+    "before": "but",
+    "after": "but, also accepts however",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v0822",
+    "record": "stage3",
+    "fingerprintBefore": "037756c8c580fedc",
+    "fingerprintAfter": "016c9f1569629b37",
+    "change": "Changed: accepted answers",
+    "before": "how",
+    "after": "how, also accepts how about",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v2267",
+    "record": "stage3",
+    "fingerprintBefore": "f000e45870479d49",
+    "fingerprintAfter": "1bf4fddf52984a13",
+    "change": "Changed: accepted answers",
+    "before": "how (polite)",
+    "after": "how (polite), also accepts how about",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1963",
+    "record": "stage3",
+    "fingerprintBefore": "88bad2279cc847e5",
+    "fingerprintAfter": "c0550467eef14e60",
+    "change": "Changed: accepted answers",
+    "before": "how about it, how is it",
+    "after": "how about it, how is it, also accepts how about",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1347",
+    "record": "stage3",
+    "fingerprintBefore": "4787266d4c01cf90",
+    "fingerprintAfter": "5274b6fa3a75652d",
+    "change": "Changed: accepted answers",
+    "before": "telephone, phone",
+    "after": "telephone, phone, also accepts phone call",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1451",
+    "record": "stage3",
+    "fingerprintBefore": "4cf3d764de65c5c4",
+    "fingerprintAfter": "b6dc0476801f9c91",
+    "change": "Changed: accepted answers",
+    "before": "phone number",
+    "after": "phone number, also accepts telephone number",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1477",
+    "record": "stage3",
+    "fingerprintBefore": "6bbba3c9ac03d72d",
+    "fingerprintAfter": "a9158f9d084a9d56",
+    "change": "Changed: accepted answers",
+    "before": "swimming pool",
+    "after": "swimming pool, also accepts pool",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1682",
+    "record": "stage3",
+    "fingerprintBefore": "41064cc1a67fe35b",
+    "fingerprintAfter": "a96a84b031186b52",
+    "change": "Changed: accepted answers",
+    "before": "luggage, baggage",
+    "after": "luggage, baggage, also accepts package, parcel",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1575",
+    "record": "stage3",
+    "fingerprintBefore": "de8d97ee90aca2a7",
+    "fingerprintAfter": "f67dca4a0bf0dcbf",
+    "change": "Changed: accepted answers",
+    "before": "tie",
+    "after": "tie, also accepts necktie",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W19",
+    "item": "v1658",
+    "record": "stage3",
+    "fingerprintBefore": "14169e602eb5f40a",
+    "fingerprintAfter": "c2aa631bc61b7e16",
+    "change": "Changed: accepted answers",
+    "before": "see you (casual)",
+    "after": "see you (casual), also accepts see you later, bye",
+    "rationale": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": "Source verified, JMdict, through jisho.org: most are its own glosses; Automated, raume's answer check: every answer listed was refused; feet / teeth because only regular plurals are folded; Assisted assessment, plain English equivalents: bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently",
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0608",
+    "record": "stage3",
+    "fingerprintBefore": "e2d83a5722cd63a8",
+    "fingerprintAfter": "7f6fd15036357591",
+    "change": "Changed: second reading",
+    "before": "tomorrow",
+    "after": "tomorrow, also read あす",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1026",
+    "record": "stage3",
+    "fingerprintBefore": "75e3101f11e917e5",
+    "fingerprintAfter": "0393b991523f1587",
+    "change": "Changed: second reading",
+    "before": "Japan",
+    "after": "Japan, also read にっぽん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1387",
+    "record": "stage3",
+    "fingerprintBefore": "be6c83d7d71400c0",
+    "fingerprintAfter": "8df9d62388b3a172",
+    "change": "Changed: second reading",
+    "before": "Japanese (language)",
+    "after": "Japanese (language), also read にっぽんご",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1408",
+    "record": "stage3",
+    "fingerprintBefore": "f12fdb65b9f014d6",
+    "fingerprintAfter": "f5d536099ddfaf1a",
+    "change": "Changed: second reading",
+    "before": "Japanese (person)",
+    "after": "Japanese (person), also read にっぽんじん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1014",
+    "record": "stage3",
+    "fingerprintBefore": "fe09cd0c80eaae5a",
+    "fingerprintAfter": "b27255c3d526fe2e",
+    "change": "Changed: second reading",
+    "before": "I, me",
+    "after": "I, me, also read わたくし",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0618",
+    "record": "stage3",
+    "fingerprintBefore": "1b520d530559b8cf",
+    "fingerprintAfter": "1f2fff8133502607",
+    "change": "Changed: second reading",
+    "before": "every month",
+    "after": "every month, also read まいげつ",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1383",
+    "record": "stage3",
+    "fingerprintBefore": "86ba0cbf50ce019a",
+    "fingerprintAfter": "5d29ec3a9eca3539",
+    "change": "Changed: second reading",
+    "before": "after that",
+    "after": "after that, also read そのご",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1702",
+    "record": "stage3",
+    "fingerprintBefore": "983732b5a0af4d16",
+    "fingerprintAfter": "5277fe4b555a9fb5",
+    "change": "Changed: second reading",
+    "before": "seven people",
+    "after": "seven people, also read しちにん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v1704",
+    "record": "stage3",
+    "fingerprintBefore": "393fab87a2f9aace",
+    "fingerprintAfter": "3530d83d2dcddbca",
+    "change": "Changed: second reading",
+    "before": "nine people",
+    "after": "nine people, also read くにん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0176",
+    "record": "stage3",
+    "fingerprintBefore": "a891706bb1f290c7",
+    "fingerprintAfter": "d4befc96fcec2ab9",
+    "change": "Changed: second reading",
+    "before": "fourteen, 14",
+    "after": "fourteen, 14, also read じゅうし",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0179",
+    "record": "stage3",
+    "fingerprintBefore": "2d8b7a8d59b2edec",
+    "fingerprintAfter": "bf329df5d8679e4d",
+    "change": "Changed: second reading",
+    "before": "seventeen, 17",
+    "after": "seventeen, 17, also read じゅうしち",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0181",
+    "record": "stage3",
+    "fingerprintBefore": "83a45a7fa0edf278",
+    "fingerprintAfter": "2b22517d9572a422",
+    "change": "Changed: second reading",
+    "before": "nineteen, 19",
+    "after": "nineteen, 19, also read じゅうく",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0187",
+    "record": "stage3",
+    "fingerprintBefore": "3b44f52b80590faf",
+    "fingerprintAfter": "8ed3437ae8d61d61",
+    "change": "Changed: second reading",
+    "before": "seventy, 70",
+    "after": "seventy, 70, also read しちじゅう",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0589",
+    "record": "stage3",
+    "fingerprintBefore": "34ec376c90ceb143",
+    "fingerprintAfter": "c9b521bf4c211595",
+    "change": "Changed: second reading",
+    "before": "17th",
+    "after": "17th, also accepts seventeen days, seventeenth, seventeenth day, 17th day, also read じゅうななにち",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0599",
+    "record": "stage3",
+    "fingerprintBefore": "68d58ec78e2bd630",
+    "fingerprintAfter": "52b3e0c9124a08af",
+    "change": "Changed: second reading",
+    "before": "27th",
+    "after": "27th, also accepts twenty-seven days, twenty-seventh, twenty-seventh day, 27th day, also read にじゅうななにち",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0658",
+    "record": "stage3",
+    "fingerprintBefore": "538c485c4c5f0836",
+    "fingerprintAfter": "f1b91d947e3b06bf",
+    "change": "Changed: second reading",
+    "before": "10 minutes",
+    "after": "10 minutes, also read じっぷん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0903",
+    "record": "stage3",
+    "fingerprintBefore": "6e630906e662066f",
+    "fingerprintAfter": "21178dcd5e4fe26f",
+    "change": "Changed: second reading",
+    "before": "20 minutes",
+    "after": "20 minutes, also read にじっぷん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0905",
+    "record": "stage3",
+    "fingerprintBefore": "60346cad1ef722cb",
+    "fingerprintAfter": "9d5121a728837122",
+    "change": "Changed: second reading",
+    "before": "30 minutes",
+    "after": "30 minutes, also read さんじっぷん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0907",
+    "record": "stage3",
+    "fingerprintBefore": "b47338ff2bfa1acc",
+    "fingerprintAfter": "5dd052b5535627a9",
+    "change": "Changed: second reading",
+    "before": "40 minutes",
+    "after": "40 minutes, also read よんじっぷん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W20",
+    "item": "v0909",
+    "record": "stage3",
+    "fingerprintBefore": "146c0eaea275e8f8",
+    "fingerprintAfter": "5bd2cf714952f6ad",
+    "change": "Changed: second reading",
+    "before": "50 minutes",
+    "after": "50 minutes, also read ごじっぷん",
+    "rationale": "The word is known; the card wants the other reading without saying so.",
+    "evidence": "Source verified, JMdict, through jisho.org: lists each looked up beside raume's reading; じっぷん for 十分 and 三十分; Assisted assessment, same pattern: じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん",
+    "limitations": "Accepted where the reading is typed from the English or the bare word, never where the sound is given.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-19"
+   },
+   {
+    "finding": "W21",
+    "item": "v0012",
+    "record": "stage3",
+    "fingerprintBefore": "b103fbd14a721685",
+    "fingerprintAfter": "e54a0d4d83ea95a6",
+    "change": "Changed: accepted answers, usage note",
+    "before": "juice",
+    "after": "juice, also accepts soft drink. Note: Can also mean a soft drink",
+    "rationale": "Someone offering ジュース may mean cola.",
+    "evidence": "Source verified, JMdict, through jisho.org: juice; soft drink, usually fruit-based, sweetened drink",
+    "limitations": "JMdict says usually fruit-based, so \"fizzy\" is my own reading.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-19"
    }
   ]
  },
@@ -4187,5 +6171,1295 @@
    }
   ],
   "leftAlone": "Particles that exist but are not worth a chip: 似る and 合う with と, 喜ぶ with に, 触る with を, 降りる with から, 終わる with を. 少ない keeps no note, since 多い's would be false for it (少ない人数 is fine)."
+ },
+ "stage3": {
+  "note": "N5 words: meanings, readings, notes, accepted answers, register. Report only, nothing changed. Levels were not judged. \"Nothing found\" never means correct.",
+  "date": "2026-12-19",
+  "class": "Assisted assessment",
+  "read": {
+   "words": 996,
+   "ofWhichVerbs": 119,
+   "ofWhichAdjectives": 88,
+   "notRead": "195 N5 sentences (stages 1 and 2 of the order) and 102 N5 kanji rows (stage 6)"
+  },
+  "checks": [
+   {
+    "what": "Reading against romaji",
+    "result": "1115 forms compared by program, no error. は, へ, こんにちは, こんばんは and それでは differ only by the particle spelling.",
+    "limits": "Agreement of the two says nothing about which reading is usual."
+   },
+   {
+    "what": "Meanings and readings",
+    "source": "JMdict, through jisho.org",
+    "result": "885 of the words matched an entry by spelling and reading. 147 had a meaning worded differently from JMdict; all read, none wrong. No reading is wrong.",
+    "limits": "The other 111 (mostly built numbers, dates, times, minutes and set phrases) were read by hand, a few after a later lookup. An automatic match can be to a homograph."
+   },
+   {
+    "what": "Counters",
+    "result": "The sound changes of the 14 counters with forms read by hand, no error.",
+    "limits": "Assisted assessment. Only one form is shown where two exist (はちこ, しちにん)."
+   },
+   {
+    "what": "Word class and transitivity",
+    "result": "Covered for every verb and adjective in stage 2 and not judged again. No other N5 word shows a class.",
+    "limits": "As stage 2 says."
+   },
+   {
+    "what": "Answers",
+    "result": "JMdict's first glosses and other readings tried against raume's own answer check; the plain, everyday ones it refuses are W19 and W20.",
+    "limits": "A chosen list, not every synonym. Near words (fast for 早い, small for 狭い, city for 町) are refused on purpose."
+   },
+   {
+    "what": "Use",
+    "source": "NINJAL databases (29,882 examples) and Tatoeba, searched by pattern",
+    "result": "Used only where a finding says so.",
+    "limits": "Examples edited for learners, writers not named. Tatoeba gives leads only. CEJC and BCCWJ were not reached, so no claim rests on real conversation."
+   }
+  ],
+  "findings": [
+   {
+    "id": "W1",
+    "stage": 3,
+    "kind": "missing warning",
+    "title": "あなた has no note on how it sounds",
+    "items": [
+     {
+      "id": "v1016",
+      "word": "あなた",
+      "fingerprint": "9eb9481c3772ac11"
+     }
+    ],
+    "now": "\"You\", with no note. It invites あなたは for every English \"you\".",
+    "proposed": "Note: often rude or distant; use the person's name + さん, or leave it out.",
+    "reason": "The commonest way an N5 learner sounds rude without knowing.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "once polite to equals or people below you, now often regarded as rude or distant"
+     }
+    ],
+    "limitations": "The word itself is common in writing, songs and to people in general. The advice to use a name is my own wording.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W2",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "よろしくお願いします is only \"pleased to meet you\"",
+    "items": [
+     {
+      "id": "v1077",
+      "word": "よろしくお願いします",
+      "fingerprint": "2c420973f4a9fa8e"
+     },
+     {
+      "id": "v1959",
+      "word": "よろしく",
+      "fingerprint": "54040bd046137b4f"
+     }
+    ],
+    "now": "Both rows show the introduction only. よろしくお願いします is as much the close of a request, and \"thank you in advance\" is refused.",
+    "proposed": "v1077: \"pleased to meet you, thank you in advance\", note \"after introducing yourself, or after asking for something\". v1959: same note, kept casual.",
+    "reason": "Met after a request or at the end of a message, the shown meaning makes no sense.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "please treat me well, please help me, please do; nothing limits it to introductions"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL Grammar Pattern and Case Particle Databases, examples",
+      "checked": "2026-12-19",
+      "shows": "most of the よろしく lines read close a request, a plan or a message"
+     }
+    ],
+    "limitations": "\"Thank you in advance\" is an English equivalent, not a JMdict gloss. Who wrote the examples is not stated.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W3",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "Dates do not say they also count days",
+    "items": [
+     {
+      "id": "v0574",
+      "word": "二日",
+      "fingerprint": "896ecfd52fdef0a1"
+     },
+     {
+      "id": "v0575",
+      "word": "三日",
+      "fingerprint": "a961777f05dae1d9"
+     },
+     {
+      "id": "v0576",
+      "word": "四日",
+      "fingerprint": "b25d68b1fddf6e8f"
+     },
+     {
+      "id": "v0577",
+      "word": "五日",
+      "fingerprint": "0b3d4465e5b85ffd"
+     },
+     {
+      "id": "v0578",
+      "word": "六日",
+      "fingerprint": "c204cad3eae0ad1f"
+     },
+     {
+      "id": "v0579",
+      "word": "七日",
+      "fingerprint": "650f0e902ebae1ae"
+     },
+     {
+      "id": "v0580",
+      "word": "八日",
+      "fingerprint": "727c931162e7c62d"
+     },
+     {
+      "id": "v0581",
+      "word": "九日",
+      "fingerprint": "6a848d4f76ead757"
+     },
+     {
+      "id": "v0582",
+      "word": "十日",
+      "fingerprint": "66a068ca5f79e710"
+     },
+     {
+      "id": "v0583",
+      "word": "十一日",
+      "fingerprint": "d3c734452019e0cd"
+     },
+     {
+      "id": "v0584",
+      "word": "十二日",
+      "fingerprint": "65abcc10fe10aec4"
+     },
+     {
+      "id": "v0585",
+      "word": "十三日",
+      "fingerprint": "62d19e68fa82349b"
+     },
+     {
+      "id": "v0586",
+      "word": "十四日",
+      "fingerprint": "efd93d53c60860eb"
+     },
+     {
+      "id": "v0587",
+      "word": "十五日",
+      "fingerprint": "72a28f7dd19113df"
+     },
+     {
+      "id": "v0588",
+      "word": "十六日",
+      "fingerprint": "22854fc5de50bbf5"
+     },
+     {
+      "id": "v0589",
+      "word": "十七日",
+      "fingerprint": "34ec376c90ceb143"
+     },
+     {
+      "id": "v0590",
+      "word": "十八日",
+      "fingerprint": "564b0d5d9fac7858"
+     },
+     {
+      "id": "v0591",
+      "word": "十九日",
+      "fingerprint": "f1d2b294d2193c2d"
+     },
+     {
+      "id": "v0592",
+      "word": "二十日",
+      "fingerprint": "fe597fa2ad79d1de"
+     },
+     {
+      "id": "v0593",
+      "word": "二十一日",
+      "fingerprint": "ed25b40eb404748e"
+     },
+     {
+      "id": "v0594",
+      "word": "二十二日",
+      "fingerprint": "f51a32b1200372bd"
+     },
+     {
+      "id": "v0595",
+      "word": "二十三日",
+      "fingerprint": "503954096444ec38"
+     },
+     {
+      "id": "v0596",
+      "word": "二十四日",
+      "fingerprint": "16fb3aa5ad4bcb4a"
+     },
+     {
+      "id": "v0597",
+      "word": "二十五日",
+      "fingerprint": "7797fb074eee6599"
+     },
+     {
+      "id": "v0598",
+      "word": "二十六日",
+      "fingerprint": "226c3ef8810917fa"
+     },
+     {
+      "id": "v0599",
+      "word": "二十七日",
+      "fingerprint": "68d58ec78e2bd630"
+     },
+     {
+      "id": "v0600",
+      "word": "二十八日",
+      "fingerprint": "4d8c756e89a7b2da"
+     },
+     {
+      "id": "v0601",
+      "word": "二十九日",
+      "fingerprint": "b8c125488e272365"
+     },
+     {
+      "id": "v0602",
+      "word": "三十日",
+      "fingerprint": "c73d05405c5c6c5d"
+     },
+     {
+      "id": "v0603",
+      "word": "三十一日",
+      "fingerprint": "3eb8fa3e50c135cb"
+     },
+     {
+      "id": "v1767",
+      "word": "〜日",
+      "fingerprint": "81d9846b456830ca"
+     }
+    ],
+    "now": "二日 is only \"2nd\", and \"two days\" is refused; the same to 31. 〜日 is noted \"of the month, after a number\".",
+    "proposed": "Accept \"two days\" … \"thirty-one days\" beside the date. v1767 note: \"a day of the month, or a number of days\".",
+    "reason": "二日 in a sentence is as likely to be two days. 何日 (v0604) already shows both. 一日 is rightly two rows and stays.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "二日, 三日, 四日, 十日 and 十七日 each list the date and the number of days; 日 is also a counter for days"
+     }
+    ],
+    "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W4",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "前 does not take \"ago\"",
+    "items": [
+     {
+      "id": "v0489",
+      "word": "前",
+      "fingerprint": "564c94d9f69cbe3f"
+     }
+    ],
+    "now": "\"Front, before, in front of\". \"Ago\" is refused.",
+    "proposed": "Accept \"ago\", and note: after a length of time, \"ago\": 三年前.",
+    "reason": "三年前 is everyday N5 Japanese, and \"before\" does not lead to it.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "before, earlier, previously, prior, ago"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "a length of time + 前 is ordinary (20年前, 4年前)"
+     }
+    ],
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W5",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "に leaves out the place where something is",
+    "items": [
+     {
+      "id": "v0230",
+      "word": "に",
+      "fingerprint": "d4e546f366aab75f"
+     }
+    ],
+    "now": "\"Time, destination, indirect object\". \"Location\" and \"in\" are refused, and で is the one called \"location\".",
+    "proposed": "Add \"place where something is\"; で (v0231) becomes \"place of an action, means\".",
+    "reason": "机の上にあります is a first-weeks sentence, and the two rows together lead to で there.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "に: at, in, on, for a place"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own rows",
+      "checked": "2026-12-19",
+      "shows": "ある and いる (v0734, v0735) both show に for where"
+     }
+    ],
+    "limitations": "The new wording for で is mine. Only the meanings are in question: no grammar is added.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W6",
+    "stage": 3,
+    "kind": "wrong note",
+    "title": "何 (なん) is not only before d, n, t",
+    "items": [
+     {
+      "id": "v1783",
+      "word": "何",
+      "fingerprint": "d884da8f2fa61ff7"
+     }
+    ],
+    "now": "Note: \"before a d, n or t sound\".",
+    "proposed": "Note: \"before a d, n or t sound, or a counter\".",
+    "reason": "By the note, 何回, 何枚, 何歳 and 何番 would be なに, yet raume itself reads them なん.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "何 followed by a counter: how many"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own rows",
+      "checked": "2026-12-19",
+      "shows": "なんこ, なんまい, なんかい, なんばん, なんさい, なんえん, なんがつ"
+     }
+    ],
+    "limitations": "何語 and 何人 (nationality) take なに: 語 and 人 there are not counters.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W7",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "横 lacks \"horizontal, width\", its opposite has \"vertical\"",
+    "items": [
+     {
+      "id": "v0801",
+      "word": "横",
+      "fingerprint": "50352fd5ba45bdc3"
+     }
+    ],
+    "now": "\"Side, beside\". \"Horizontal\" and \"width\" are refused. 縦 (v2287) reads \"length, vertical\".",
+    "proposed": "\"Side, beside, horizontal\", and accept \"width\".",
+    "reason": "The pair is learnt together, and one half is missing.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "horizontal is the first sense, then width; side and beside follow"
+     }
+    ],
+    "limitations": "In speech at this level \"beside\" is the likelier use, so it stays near the front.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W8",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "結構 lacks \"quite\"",
+    "items": [
+     {
+      "id": "v2291",
+      "word": "結構",
+      "fingerprint": "14307efa79b95bb5"
+     }
+    ],
+    "now": "\"Fine, splendid\", noted as polite. \"Quite\" is refused.",
+    "proposed": "Add \"quite\", note: \"polite for fine; before an adjective, quite\". Keep 結構です (v1970) as it is.",
+    "reason": "けっこうおいしい is everyday talk and not polite at all; \"splendid\" is the rarer use.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "rather, quite, fairly, pretty is its own sense"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "けっこう as \"quite\" in 13 lines, mostly casual talk; 10 as fine or a な-adjective"
+     }
+    ],
+    "limitations": "Small counts. \"Rarer\" is my reading of them.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W9",
+    "stage": 3,
+    "kind": "misleading meaning",
+    "title": "コップ leads with \"cup\"",
+    "items": [
+     {
+      "id": "v0292",
+      "word": "コップ",
+      "fingerprint": "b66d84558816959e"
+     }
+    ],
+    "now": "\"Cup, glass\", beside カップ \"cup, mug\".",
+    "proposed": "\"Glass\", note \"for drinking, no handle\", and still accept \"cup\".",
+    "reason": "Both rows start with \"cup\", and a cup with a handle is カップ.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "コップ: glass (drinking vessel), tumbler; カップ: cup"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "コップ with water, straws and ガラス; coffee goes in カップ"
+     }
+    ],
+    "limitations": "A コップ can be plastic or paper, as in 紙コップ, which English calls a cup.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W10",
+    "stage": 3,
+    "kind": "misleading note",
+    "title": "いくつ is noted as \"a child's age\"",
+    "items": [
+     {
+      "id": "v0719",
+      "word": "いくつ",
+      "fingerprint": "2055e5e9cfc78966"
+     }
+    ],
+    "now": "Note: \"how many things; a child's age\".",
+    "proposed": "Note: \"how many things, or someone's age; おいくつ is politer\".",
+    "reason": "おいくつですか is the polite way to ask an adult.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "how old, with no limit to children"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's own sentence",
+      "checked": "2026-12-19",
+      "shows": "v1110 失礼ですが、おいくつですか is said to an adult"
+     },
+     {
+      "class": "Lead",
+      "source": "Tatoeba 5078 and 11056231",
+      "checked": "2026-12-19",
+      "shows": "おいくつ asked directly, and of a younger brother; authors not looked up"
+     }
+    ],
+    "limitations": "No reference read says who it suits. The one NINJAL example of おいくつ is about a child. Plain いくつ to an adult is casual.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W11",
+    "stage": 3,
+    "kind": "valid answer refused",
+    "title": "夜 does not take \"evening\"",
+    "items": [
+     {
+      "id": "v0627",
+      "word": "夜",
+      "fingerprint": "5d1e8e0e82fb11c3"
+     }
+    ],
+    "now": "\"Night\" only.",
+    "proposed": "Accept \"evening\". Shown meaning stays, so 晩 keeps its own.",
+    "reason": "夜の八時 is eight in the evening in English.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "night, evening"
+     },
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "夜9時 in four of the five lines with an hour, 夜の5時 in the other"
+     }
+    ],
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W12",
+    "stage": 3,
+    "kind": "missing meaning",
+    "title": "すみません does not mention thanks",
+    "items": [
+     {
+      "id": "v0813",
+      "word": "すみません",
+      "fingerprint": "18b1bf7e699778d3"
+     }
+    ],
+    "now": "\"Excuse me, sorry\". \"Thank you\" is refused.",
+    "proposed": "Accept \"thank you\", note: also thanks for someone's trouble.",
+    "reason": "Heard whenever someone holds a door or gives up a seat; \"sorry\" puzzles there.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "thank you; you shouldn't have"
+     }
+    ],
+    "limitations": "The note's wording is mine.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W13",
+    "stage": 3,
+    "kind": "missing meaning",
+    "title": "が does not take \"but\"",
+    "items": [
+     {
+      "id": "v0228",
+      "word": "が",
+      "fingerprint": "a950ec17b7494c76"
+     }
+    ],
+    "now": "\"Subject, emphasis\". \"But\" is refused.",
+    "proposed": "Accept \"but\", and show it as \"subject, but (between sentences)\".",
+    "reason": "安いですが… is N5, and raume's sentences use it.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "but; however"
+     },
+     {
+      "class": "Source verified",
+      "source": "NINJAL Grammar Pattern Database, ～が",
+      "checked": "2026-12-19",
+      "shows": "three uses joining two clauses, the first marked as its easiest level"
+     }
+    ],
+    "limitations": "Its levels are not official. \"Emphasis\" is loose but not wrong.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W14",
+    "stage": 3,
+    "kind": "missing note",
+    "title": "学生 and 生徒 look the same",
+    "items": [
+     {
+      "id": "v1317",
+      "word": "学生",
+      "fingerprint": "00faf49880657dac"
+     }
+    ],
+    "now": "\"Student\", no note. 生徒 is \"pupil\", also without one.",
+    "proposed": "Note on 学生: \"usually at university\".",
+    "reason": "A schoolchild is a 生徒; \"student\" in English covers both.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "学生: student, especially a university student"
+     }
+    ],
+    "limitations": "学生 is also used loosely for students in general.",
+    "confidence": "high",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W15",
+    "stage": 3,
+    "kind": "missing register note",
+    "title": "男 and 女 sound blunt for a particular person",
+    "items": [
+     {
+      "id": "v1807",
+      "word": "男",
+      "fingerprint": "d2ed95e32df6a662"
+     },
+     {
+      "id": "v1808",
+      "word": "女",
+      "fingerprint": "8c8e564f6c1a4ccf"
+     }
+    ],
+    "now": "\"Man, male\" and \"woman, female\", no note.",
+    "proposed": "Note: \"blunt for someone in particular: 男の人 / 女の人 is politer\".",
+    "reason": "あの女 about a stranger sounds rude, and both safer words are already in raume.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "女: less polite than 女性 or 女の人"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "by comparison",
+      "checked": "2026-12-19",
+      "shows": "男 works the same way; JMdict has no such note on it"
+     }
+    ],
+    "limitations": "For 男 it rests on the comparison. Neutral in 男と女, in forms and in fiction.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W16",
+    "stage": 3,
+    "kind": "missing register note",
+    "title": "頭が悪い is an insult",
+    "items": [
+     {
+      "id": "v1718",
+      "word": "頭が悪い",
+      "fingerprint": "ffffdeb865365e1b"
+     }
+    ],
+    "now": "\"Not smart, not clever\", which reads mild.",
+    "proposed": "Note: \"rude about a person\". Accept \"stupid\".",
+    "reason": "The audit says a casual line that could offend gets that said beside it.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "slow, weak-headed, dumb"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading",
+      "checked": "2026-12-19",
+      "shows": "said of someone it is harsh; of oneself it is ordinary"
+     }
+    ],
+    "limitations": "JMdict gives the meaning, not the warning.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W17",
+    "stage": 3,
+    "kind": "misleading use",
+    "title": "お元気ですか looks like a daily \"how are you\"",
+    "items": [
+     {
+      "id": "v1967",
+      "word": "お元気ですか",
+      "fingerprint": "3f8e487ba1bc46ca"
+     }
+    ],
+    "now": "\"How are you\", no note.",
+    "proposed": "Note: \"to someone you haven't seen for a while, or in a letter\".",
+    "reason": "Saying it to a classmate every morning is odd; English \"how are you\" invites exactly that.",
+    "evidence": [
+     {
+      "class": "Native-source supported",
+      "source": "NINJAL databases, examples",
+      "checked": "2026-12-19",
+      "shows": "both lines ending お元気ですか open a letter with the season"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "reading",
+      "checked": "2026-12-19",
+      "shows": "the greeting asks after someone not seen lately"
+     }
+    ],
+    "limitations": "Two lines only, and no reference read states it.",
+    "confidence": "medium",
+    "priority": 2,
+    "decision": "open"
+   },
+   {
+    "id": "W18",
+    "stage": 3,
+    "kind": "missing register note",
+    "title": "Three rows do not say when they fit",
+    "items": [
+     {
+      "id": "v1554",
+      "word": "おめでとう",
+      "fingerprint": "20655de35a1fa221"
+     },
+     {
+      "id": "v2274",
+      "word": "しかし",
+      "fingerprint": "a88897e02bfabb8a"
+     },
+     {
+      "id": "v1075",
+      "word": "さようなら",
+      "fingerprint": "ed5bc11485ddbf4e"
+     }
+    ],
+    "now": "おめでとう \"congratulations\", しかし \"however, but\" and さようなら \"goodbye\" have no note, though ありがとう, またね and どっち say when they are casual.",
+    "proposed": "おめでとう: casual. しかし: mostly in writing and formal talk. さようなら: not to family, or to people I see every day.",
+    "reason": "でも and しかし cannot be told apart from English, nor さようなら from またね.",
+    "evidence": [
+     {
+      "class": "Assisted assessment",
+      "source": "reading",
+      "checked": "2026-12-19",
+      "shows": "JMdict is silent on all three"
+     }
+    ],
+    "limitations": "My own reading alone. さようなら at school, to a teacher, is ordinary.",
+    "confidence": "low",
+    "priority": 3,
+    "decision": "open"
+   },
+   {
+    "id": "W19",
+    "stage": 3,
+    "kind": "valid answer refused",
+    "title": "Plain, right answers marked wrong",
+    "items": [
+     {
+      "id": "v1558",
+      "word": "ありがとう",
+      "fingerprint": "1fe0850e4dec1970"
+     },
+     {
+      "id": "v1573",
+      "word": "どうも",
+      "fingerprint": "4b26f25cc4f3c154"
+     },
+     {
+      "id": "v1657",
+      "word": "ごめん",
+      "fingerprint": "f98b518a58c66a6e"
+     },
+     {
+      "id": "v0813",
+      "word": "すみません",
+      "fingerprint": "18b1bf7e699778d3"
+     },
+     {
+      "id": "v0122",
+      "word": "下手",
+      "fingerprint": "1184ce03cdc7d6f1"
+     },
+     {
+      "id": "v0518",
+      "word": "近い",
+      "fingerprint": "6bb5278e5c7c677f"
+     },
+     {
+      "id": "v0529",
+      "word": "いい",
+      "fingerprint": "f0b324eedb6420ef"
+     },
+     {
+      "id": "v0681",
+      "word": "大丈夫",
+      "fingerprint": "8ba7524268c54565"
+     },
+     {
+      "id": "v0867",
+      "word": "歯",
+      "fingerprint": "75ab24ec77e31d04"
+     },
+     {
+      "id": "v0869",
+      "word": "足",
+      "fingerprint": "4bf3f43f46110ec7"
+     },
+     {
+      "id": "v0846",
+      "word": "兄",
+      "fingerprint": "4f6999814fa55f38"
+     },
+     {
+      "id": "v0847",
+      "word": "お兄さん",
+      "fingerprint": "27d7bb9bff343f4c"
+     },
+     {
+      "id": "v0848",
+      "word": "姉",
+      "fingerprint": "87f311112a62b428"
+     },
+     {
+      "id": "v0849",
+      "word": "お姉さん",
+      "fingerprint": "4c9da76008f05464"
+     },
+     {
+      "id": "v0850",
+      "word": "弟",
+      "fingerprint": "0deb6032045e02b4"
+     },
+     {
+      "id": "v0851",
+      "word": "弟さん",
+      "fingerprint": "0fd18970c025ad16"
+     },
+     {
+      "id": "v0852",
+      "word": "妹",
+      "fingerprint": "35f87a5e4574664e"
+     },
+     {
+      "id": "v0853",
+      "word": "妹さん",
+      "fingerprint": "5128d4aa7faaf128"
+     },
+     {
+      "id": "v0854",
+      "word": "兄弟",
+      "fingerprint": "c8ca10e38eede544"
+     },
+     {
+      "id": "v1528",
+      "word": "大人",
+      "fingerprint": "7cb4f1a41bff9c87"
+     },
+     {
+      "id": "v2260",
+      "word": "家庭",
+      "fingerprint": "47a075f42804ac5b"
+     },
+     {
+      "id": "v1799",
+      "word": "〜さん",
+      "fingerprint": "d4ea4cbdb6d5cf06"
+     },
+     {
+      "id": "v0069",
+      "word": "晩ご飯",
+      "fingerprint": "11c62f365f1bcb54"
+     },
+     {
+      "id": "v2263",
+      "word": "夕飯",
+      "fingerprint": "115cae696c9ee7f5"
+     },
+     {
+      "id": "v0024",
+      "word": "酒",
+      "fingerprint": "a9d6b41e76664486"
+     },
+     {
+      "id": "v1028",
+      "word": "アメリカ",
+      "fingerprint": "aafd1ba7a7bdb86d"
+     },
+     {
+      "id": "v1335",
+      "word": "イギリス",
+      "fingerprint": "19699f5083dada15"
+     },
+     {
+      "id": "v1336",
+      "word": "韓国",
+      "fingerprint": "1e69911f0ff8fccb"
+     },
+     {
+      "id": "v1038",
+      "word": "オランダ",
+      "fingerprint": "d738e94f713fd8b6"
+     },
+     {
+      "id": "v0485",
+      "word": "上",
+      "fingerprint": "4a716d3a246ffd58"
+     },
+     {
+      "id": "v0486",
+      "word": "下",
+      "fingerprint": "59de18fe8950aa0a"
+     },
+     {
+      "id": "v0838",
+      "word": "そちら",
+      "fingerprint": "7b5ddfe43656a651"
+     },
+     {
+      "id": "v2269",
+      "word": "そっち",
+      "fingerprint": "45c02d97e4c63b9d"
+     },
+     {
+      "id": "v2268",
+      "word": "こっち",
+      "fingerprint": "798ed463eee2791e"
+     },
+     {
+      "id": "v0648",
+      "word": "時間",
+      "fingerprint": "961da330a2d01321"
+     },
+     {
+      "id": "v1543",
+      "word": "後",
+      "fingerprint": "99e86ea451e5df5a"
+     },
+     {
+      "id": "v2037",
+      "word": "後で",
+      "fingerprint": "9c92c3239f114ce8"
+     },
+     {
+      "id": "v1378",
+      "word": "時々",
+      "fingerprint": "cea2dff31499a83e"
+     },
+     {
+      "id": "v1362",
+      "word": "少し",
+      "fingerprint": "3f431480198a8803"
+     },
+     {
+      "id": "v1389",
+      "word": "一人で",
+      "fingerprint": "d0521f0991adac6c"
+     },
+     {
+      "id": "v2028",
+      "word": "一番",
+      "fingerprint": "6d4ccfd1fe3ce930"
+     },
+     {
+      "id": "v2023",
+      "word": "でも",
+      "fingerprint": "eb8b3b54641b32a2"
+     },
+     {
+      "id": "v0822",
+      "word": "どう",
+      "fingerprint": "037756c8c580fedc"
+     },
+     {
+      "id": "v2267",
+      "word": "いかが",
+      "fingerprint": "f000e45870479d49"
+     },
+     {
+      "id": "v1963",
+      "word": "どうですか",
+      "fingerprint": "88bad2279cc847e5"
+     },
+     {
+      "id": "v1347",
+      "word": "電話",
+      "fingerprint": "4787266d4c01cf90"
+     },
+     {
+      "id": "v1451",
+      "word": "電話番号",
+      "fingerprint": "4cf3d764de65c5c4"
+     },
+     {
+      "id": "v1477",
+      "word": "プール",
+      "fingerprint": "6bbba3c9ac03d72d"
+     },
+     {
+      "id": "v1682",
+      "word": "荷物",
+      "fingerprint": "41064cc1a67fe35b"
+     },
+     {
+      "id": "v1575",
+      "word": "ネクタイ",
+      "fingerprint": "de8d97ee90aca2a7"
+     },
+     {
+      "id": "v1658",
+      "word": "またね",
+      "fingerprint": "14169e602eb5f40a"
+     }
+    ],
+    "now": "Each of these was tried on Japanese to English and refused (\"elder brother\" and \"elder sister\" may get a hint first): v1558 ありがとう: thank you; v1573 どうも: thank you; v1657 ごめん: I'm sorry; v0813 すみません: I'm sorry; v0122 下手: bad at, poor at; v0518 近い: close; v0529 いい: nice; v0681 大丈夫: fine; v0867 歯: teeth; v0869 足: feet; v0846 兄: big brother, elder brother; v0847 お兄さん: big brother, elder brother; v0848 姉: big sister, elder sister; v0849 お姉さん: big sister, elder sister; v0850 弟: little brother; v0851 弟さん: little brother; v0852 妹: little sister; v0853 妹さん: little sister; v0854 兄弟: brothers; v1528 大人: grown-up; v2260 家庭: household; v1799 〜さん: Mrs, Miss; v0069 晩ご飯: evening meal, supper; v2263 夕飯: evening meal, supper; v0024 酒: alcohol; v1028 アメリカ: US, the US; v1335 イギリス: United Kingdom, Great Britain; v1336 韓国: Korea; v1038 オランダ: Holland; v0485 上: top, over; v0486 下: bottom; v0838 そちら: there; v2269 そっち: there; v2268 こっち: here; v0648 時間: hour; v1543 後: later; v2037 後で: afterwards; v1378 時々: occasionally; v1362 少し: a few, a bit; v1389 一人で: by oneself, by myself, on my own; v2028 一番: first, best; v2023 でも: however; v0822 どう: how about; v2267 いかが: how about; v1963 どうですか: how about; v1347 電話: phone call; v1451 電話番号: telephone number; v1477 プール: pool; v1682 荷物: package, parcel; v1575 ネクタイ: necktie; v1658 またね: see you later, bye.",
+    "proposed": "Accept them; what is shown does not change.",
+    "reason": "Being marked wrong for \"thank you\" on ありがとう or \"bad at\" on 下手 costs a lapse for knowing the word.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "most are its own glosses"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's answer check",
+      "checked": "2026-12-19",
+      "shows": "every answer listed was refused; feet / teeth because only regular plurals are folded"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "plain English equivalents",
+      "checked": "2026-12-19",
+      "shows": "bad at, fine on 大丈夫, big brother and sister, little sister, brothers, Korea, by myself, parcel and a few others, where JMdict words it differently"
+     }
+    ],
+    "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W20",
+    "stage": 3,
+    "kind": "valid reading refused",
+    "title": "Another standard reading marked wrong",
+    "items": [
+     {
+      "id": "v0608",
+      "word": "明日",
+      "fingerprint": "e2d83a5722cd63a8"
+     },
+     {
+      "id": "v1026",
+      "word": "日本",
+      "fingerprint": "75e3101f11e917e5"
+     },
+     {
+      "id": "v1387",
+      "word": "日本語",
+      "fingerprint": "be6c83d7d71400c0"
+     },
+     {
+      "id": "v1408",
+      "word": "日本人",
+      "fingerprint": "f12fdb65b9f014d6"
+     },
+     {
+      "id": "v1014",
+      "word": "私",
+      "fingerprint": "fe09cd0c80eaae5a"
+     },
+     {
+      "id": "v0618",
+      "word": "毎月",
+      "fingerprint": "1b520d530559b8cf"
+     },
+     {
+      "id": "v1383",
+      "word": "その後",
+      "fingerprint": "86ba0cbf50ce019a"
+     },
+     {
+      "id": "v1702",
+      "word": "七人",
+      "fingerprint": "983732b5a0af4d16"
+     },
+     {
+      "id": "v1704",
+      "word": "九人",
+      "fingerprint": "393fab87a2f9aace"
+     },
+     {
+      "id": "v0176",
+      "word": "十四",
+      "fingerprint": "a891706bb1f290c7"
+     },
+     {
+      "id": "v0179",
+      "word": "十七",
+      "fingerprint": "2d8b7a8d59b2edec"
+     },
+     {
+      "id": "v0181",
+      "word": "十九",
+      "fingerprint": "83a45a7fa0edf278"
+     },
+     {
+      "id": "v0187",
+      "word": "七十",
+      "fingerprint": "3b44f52b80590faf"
+     },
+     {
+      "id": "v0589",
+      "word": "十七日",
+      "fingerprint": "34ec376c90ceb143"
+     },
+     {
+      "id": "v0599",
+      "word": "二十七日",
+      "fingerprint": "68d58ec78e2bd630"
+     },
+     {
+      "id": "v0658",
+      "word": "十分",
+      "fingerprint": "538c485c4c5f0836"
+     },
+     {
+      "id": "v0903",
+      "word": "二十分",
+      "fingerprint": "6e630906e662066f"
+     },
+     {
+      "id": "v0905",
+      "word": "三十分",
+      "fingerprint": "60346cad1ef722cb"
+     },
+     {
+      "id": "v0907",
+      "word": "四十分",
+      "fingerprint": "b47338ff2bfa1acc"
+     },
+     {
+      "id": "v0909",
+      "word": "五十分",
+      "fingerprint": "146c0eaea275e8f8"
+     }
+    ],
+    "now": "Only one reading is taken on English to romaji, also in kana: v0608 明日: あす; v1026 日本: にっぽん; v1387 日本語: にっぽんご; v1408 日本人: にっぽんじん; v1014 私: わたくし; v0618 毎月: まいげつ; v1383 その後: そのご; v1702 七人: しちにん; v1704 九人: くにん; v0176 十四: じゅうし; v0179 十七: じゅうしち; v0181 十九: じゅうく; v0187 七十: しちじゅう; v0589 十七日: じゅうななにち; v0599 二十七日: にじゅうななにち; v0658 十分: じっぷん; v0903 二十分: にじっぷん; v0905 三十分: さんじっぷん; v0907 四十分: よんじっぷん; v0909 五十分: ごじっぷん. 明日 and 日本 matter most: the card with the word bare, no furigana, refuses あす and にっぽん too.",
+    "proposed": "Accept them as typed answers, shown reading unchanged. This needs a place in the data for other readings, so it is a small code change too.",
+    "reason": "The word is known; the card wants the other reading without saying so.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "lists each looked up beside raume's reading; じっぷん for 十分 and 三十分"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "same pattern",
+      "checked": "2026-12-19",
+      "shows": "じゅうく (as raume's own 十九日), にじっぷん, よんじっぷん, ごじっぷん"
+     }
+    ],
+    "limitations": "わたくし is more formal than わたし, and まいげつ and くにん are less usual. Rarer ones (くじゅう, なぬか, みょうにち) are left out on purpose.",
+    "confidence": "high",
+    "priority": 1,
+    "decision": "open"
+   },
+   {
+    "id": "W21",
+    "stage": 3,
+    "kind": "incomplete meaning",
+    "title": "ジュース is also a soft drink",
+    "items": [
+     {
+      "id": "v0012",
+      "word": "ジュース",
+      "fingerprint": "b103fbd14a721685"
+     }
+    ],
+    "now": "\"Juice\"; \"soft drink\" is refused.",
+    "proposed": "Accept \"soft drink\", note: \"also fizzy drinks\".",
+    "reason": "Someone offering ジュース may mean cola.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-19",
+      "shows": "juice; soft drink, usually fruit-based, sweetened drink"
+     }
+    ],
+    "limitations": "JMdict says usually fruit-based, so \"fizzy\" is my own reading.",
+    "confidence": "medium",
+    "priority": 3,
+    "decision": "open"
+   }
+  ],
+  "leftAlone": "〜君 as \"Mr\" (its note already explains it). 青 also covering some greens. 背 as せ beside 背が高い. まずい and ごめん as blunt or casual words. お疲れさまでした as thanks for hard work. いろいろ, 元気 and 大変 with more senses than shown. None misleads enough at N5 to be worth a note.",
+  "implementation": {
+   "date": "2026-12-19",
+   "note": "All 21 findings were approved, some with qualifications. Each change is listed under changes, record \"stage3\". The findings above stay as first written and still read open.",
+   "implemented": [
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "W8",
+    "W9",
+    "W10",
+    "W11",
+    "W12",
+    "W13",
+    "W14",
+    "W15",
+    "W16",
+    "W17",
+    "W19",
+    "W20",
+    "W21"
+   ],
+   "partlyImplemented": [
+    {
+     "finding": "W18",
+     "changed": [
+      "v1554",
+      "v2274"
+     ],
+     "unchanged": [
+      {
+       "id": "v1075",
+       "word": "さようなら",
+       "reason": "The proposed note (not to family, or to people seen every day) rests on an assisted assessment alone: JMdict is silent, and it is ordinary at school. Left as it was."
+      }
+     ]
+    }
+   ],
+   "wording": "W18 differs from its proposal: おめでとう points to the politer form instead of being called casual, and しかし is given as a tendency, not a rule."
+  }
  }
 }
