@@ -780,16 +780,18 @@ async function main() {
   // style="" attribute gets silently dropped by the browser (not an error) --
   // easy to introduce by accident and easy to miss without a check like this.
   check("no element relies on an inline style=\"\" attribute (blocked by CSP style-src)", document.querySelectorAll("[style]").length === 0);
-  check("an icon-only control names itself (its title, taken over from the browser's tooltip, else its aria-label); a worded one doesn't", (() => {
+  check("an icon-only control names itself (its title, taken over from the browser's tooltip, else its aria-label); a worded one and a speaker don't", (() => {
     const label = window.RaumeStudy.shared.iconLabel;
     const help = document.createElement("button");
     help.setAttribute("aria-label", "Help"); help.title = "Open Help"; help.innerHTML = "<svg></svg>";
     const speak = document.createElement("button");
-    speak.setAttribute("aria-label", "Play pronunciation");
+    speak.setAttribute("aria-label", "Play pronunciation"); speak.className = "jp-speak-btn";
+    const glyph = document.createElement("button");
+    glyph.setAttribute("aria-label", "Print");
     const worded = document.createElement("button");
     worded.setAttribute("aria-label", "Options"); worded.textContent = "Options";
     return label(help) === "Open Help" && !help.hasAttribute("title") && label(help) === "Open Help"
-      && label(speak) === "Play pronunciation" && label(worded) === "";
+      && label(glyph) === "Print" && label(speak) === "" && label(worded) === "";
   })());
   check("grammar badges are data for the word's panel, never painted: no colour of their own", !allCssRules.some(r => /\.(adj|verb)-badge-(i|na|godan|ichidan|irregular)\b/.test(r.selectorText || "") && r.style.color)
     && allCssRules.some(r => r.selectorText === ".meaning-cell .row-badges" && r.style.display === "none"));
@@ -4046,7 +4048,7 @@ async function main() {
       return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
         && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt[ >]/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby[^>]*>.*?<\/ruby>/g, ""));
     })());
-    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, a reading over each kanji of a word that divides (郵 便 局, 大 好き), one over a word read whole (今日, 部屋), a class row's run as before (友 達, 教科書), 一番 好き two words", (() => {
+    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, a reading over each kanji of a word that divides (郵 便 局, 大 好き), one over a word read whole (今日, 部屋), a class row's readings each over the kanji it gives them to (友 達, 教 科 書), 一番 好き two words", (() => {
       const box = document.createElement("p");
       box.innerHTML = J.jpHtml([{ kanji: "勉", reading: "べん" }, { kanji: "強", reading: "きょう" }, { text: "しました" }, { p: "か" }]);
       const r = box.querySelectorAll(".jpword ruby.rb");
@@ -4060,9 +4062,10 @@ async function main() {
       const odd = document.createElement("p");
       odd.innerHTML = window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: "時間", reading: "とき" }]) + window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: "郵便局", reading: "ゆうびんきょく" }], { whole: true });
       const sr = set.querySelectorAll("ruby");
-      return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("lm-x") && r[0].classList.contains("rm-x")
+      return r.length === 2 && r[0].classList.contains("lm-x") && r[0].classList.contains("jn-3") && r[1].classList.contains("jc") && r[1].classList.contains("rm-x")
+        && !!box.querySelector(".jk:not(.jk-word)")
         && sr[0].classList.contains("jn-2") && sr[1].classList.contains("jc") && sr[2].classList.contains("jc") && sr[2].classList.contains("rm-1")
-        && juku("友(とも)達(だち)") === "友,達" && juku("教(きょう)科(か)書(しょ)") === "教科書"
+        && juku("友(とも)達(だち)") === "友,達" && juku("教(きょう)科(か)書(しょ)") === "教,科,書"
         && [...set.querySelectorAll("ruby")].map(x => x.textContent).join() === "郵ゆう,便びん,局きょく,今日きょう,部屋へや,大だい,好す,時じ,間かん" && set.querySelectorAll(".jk").length === 3
         && [...odd.querySelectorAll("ruby")].map(x => x.textContent).join() === "時間とき,郵便局ゆうびんきょく" && !odd.querySelector(".jk")
         && [...two.querySelectorAll("ruby rb")].map(x => x.textContent).join() === "一,番,好" && two.querySelectorAll(".jk")[0].lastChild.classList.contains("rm-0")

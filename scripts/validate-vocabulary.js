@@ -484,8 +484,8 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
   const unsplit = new Set();
   // Readings a kanji has in these words only, checked by hand and left off
   // its row.
-  const onlyIn = { 立: ["りっ", "りつ"], 北: ["ほく", "ほっ"], 読: ["どく"], 四: ["よ"], 日: ["に"], 小: ["こ", "お"], 子: ["ざ", "す"], 六: ["むい"], 七: ["なの"], 八: ["よう"],
-    左: ["さ"], 右: ["ゆう"], 風: ["ふ"], 家: ["や"], 花: ["か"], 木: ["きの"], 上: ["うわ"], 自: ["し"], 千: ["ち"], 古: ["ご"] };
+  const onlyIn = { 立: ["りっ", "りつ"], 北: ["ほく", "ほっ"], 読: ["どく"], 四: ["よ"], 小: ["こ", "お"], 子: ["す"], 六: ["むい"], 七: ["なの"], 八: ["よう"],
+    左: ["さ"], 右: ["ゆう"], 風: ["ふ"], 家: ["や"], 花: ["か"], 上: ["うわ"], 自: ["し"], 千: ["ち"], 古: ["ご"] };
   for (const [word, list] of Object.entries(wordReadings)) for (const split of [].concat(list)) {
     const parts = split.split(" ");
     if (parts.length !== [...word].length || parts.some(p => !p)) unsplit.add(word + " " + split);

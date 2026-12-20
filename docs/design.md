@@ -836,18 +836,18 @@ and Help.
     kanji by kanji (郵 ゆう 便 びん 局 きょく, 大 だい 好 す き) when
     `data/word-readings.js` gives its split -- each piece a reading that
     kanji has (on or kun, with voicing, a small っ or a fixed ateji
-    reading). Inside the word a long reading reaches over the next kanji as
+    reading), checked against JmdictFurigana. Inside the word a long reading reaches over the next kanji as
     far as that one's reading leaves room, the readings meeting without
     overlapping; the kanji spread only by what's left. A split word never
     breaks across a line.
   - **Jukugo-ruby where it doesn't:** a word read only as a whole --
-    jukujikun (今日, 大人, 部屋) or a reading no kanji owns alone -- and any
+    jukujikun (今日, 大人, 部屋) or a reading no kanji owns alone (日本, 天皇) -- and any
     word the file doesn't split keep one reading centred over the word.
     Nothing is split by counting kanji: a split is used only when its kana
     spell the row's reading exactly, and the row keeps its whole reading.
-  - **A class row keeps its own convention:** written a reading per kanji
-    (教(きょう)科(か)書(しょ)), each kanji keeps its reading while every one
-    fits in two kana (友 達), else the run takes one group reading (教科書).
+  - **A class row keeps its source's readings:** written a reading per kanji
+    (教(きょう)科(か)書(しょ)), every reading stays over the kanji it was
+    given to, laid out as a split word.
   - The session wrap-up's word tiles keep every word under one reading
     (their agreed exception).
   - One implementation: `js/vocab/render.js` `jpGroupedSegments` tags each
@@ -1312,7 +1312,8 @@ and Help.
   moving straight on to the next glyph shows that one at once), and a finger
   holding it shows the same label above it, like the Large Content Viewer on
   an iOS tab bar — letting go then doesn't act. So every new icon-only
-  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Help) shows
+  control needs an `aria-label`; one with words on it, and a speaker (its
+  glyph says it plays), is left alone. The page a glyph opens (Help) shows
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
