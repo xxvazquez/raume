@@ -7078,7 +7078,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* .fc-viz-wide (Missed today, Card progress) always spans full width,
    regardless of how many columns are live -- narrow or wide. */
 .fc-viz-card.fc-viz-wide { grid-column: 1 / -1; }
-.fc-viz-title { display: flex; align-items: center; gap: var(--row-gap); margin: 0 0 14px; color: var(--ink); font-size: var(--fs-subhead); font-weight: 500; }
+/* The title's words and its grey note share a baseline on a line as tall
+   as the tile, so the words stay centred on it; the tile and a
+   chevron centre on the line. */
+.fc-viz-title { display: flex; align-items: baseline; gap: var(--row-gap); margin: 0 0 14px; color: var(--ink); font-size: var(--fs-subhead); line-height: var(--row-tile); font-weight: 500; }
+.fc-viz-title > .fc-title-tile, .fc-viz-title > svg { align-self: center; }
 /* A card's category tile: the list rows' own tile, the same size -- a
    glyph (or kana / kanji) on the card's own hue. */
 .fc-title-tile {
@@ -7643,6 +7647,7 @@ button.fc-done-tile:active { opacity: .7; }
    lists. */
 .fc-kana-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title note" "fig go" "groups groups"; align-items: center; column-gap: 12px; padding-bottom: 0; overflow: hidden; }
 .fc-kana-now .fc-viz-title { grid-area: title; }
+.fc-kana-now .fc-viz-title, .fc-kana-now .fc-today-note { align-self: baseline; }
 .fc-kana-now .fc-today-note { grid-area: note; margin-bottom: 14px; }
 .fc-kana-now .fc-kana-figures { grid-area: fig; margin: 0; }
 .fc-kana-now .fc-home-go { grid-area: go; }
@@ -7841,7 +7846,7 @@ the week's bars, and the last 30 days. */
 .fc-home-title { margin: 0; font: 600 var(--fs-page-title)/1.2 var(--font-ui); color: var(--ink); }
 .cv-table-btn.fc-home-tables { flex: 0 1 auto; width: auto; max-width: none; min-width: 0; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); font-weight: 500; }
 .fc-home-tables .cv-table-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); font-weight: 400; text-align: right; }
+.fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-row-sub); font-weight: 400; text-align: right; }
 .fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
 .fc-home-sub { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
 /* Stats, Words: Learned, Mastered, Still to learn -- side by side, each with a
