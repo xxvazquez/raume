@@ -931,17 +931,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     return best;
   }
-  // Every finished Match / Listening game goes to the Dashboard's log. The
-  // awards it earns wait in newAwards for its finish card (doneActionsHtml).
-  var newAwards = [];
+  // Every finished Match / Listening game goes to the Dashboard's log.
   function recordRun(run) {
     // A game finished or ended is no longer one to resume.
     if (run && isGame(run.mode)) writeSaved(run.mode, null);
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (!runs) return null;
-    var logged = null;
-    newAwards = window.RaumeStudy.flashcards.dashboard.awardsEarnedBy(function () { logged = runs.record(run); });
-    return logged;
+    return runs.record(run);
   }
   function ordinal(n) {
     var t = n % 100, u = n % 10;
@@ -1072,12 +1068,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
   // A finished game's one action: Play again (New puzzle for a puzzle) with
   // new words. Stats is a push row in its own card right under the result,
-  // as on the setup screen -- never a second button beside the action. Any
-  // award the game just earned stands above it, shown this once.
+  // as on the setup screen -- never a second button beside the action.
   function doneActionsHtml(againId, label) {
-    var earned = window.RaumeStudy.flashcards.dashboard.newAwardsHtml(newAwards);
-    newAwards = [];
-    return earned + '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="' + againId + '">' + (label || "Play again") + "</button></div>";
+    return '<div class="fc-mt-done-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" id="' + againId + '">' + (label || "Play again") + "</button></div>";
   }
   function bindDoneActions(againId) {
     var again = document.getElementById(againId);

@@ -904,28 +904,13 @@ device's). Journal: both, sentence by sentence.
 
 **The N5 journey.** `getCache().journey` is `{ mastered: { vocabId: day },
 awards: { awardId: day } }` — every word ever mastered by its reviews
-(`masteredWords(true)`: a mark by hand can come off, so it's left out) and
-every award earned, with the local day it happened.
-`dashboard.js` `noteJourney()` adds to it on each Dashboard / Awards render and
-session wrap-up, so a word forgotten later never takes a word award back, and
-an award noted once is never re-celebrated. Award
-values are derived (streak, `reps` summed, Known kanji, `kana.scriptProgress`,
-`puzzleRuns.all()` — not `live()`, so Reset stats never takes an award back;
-tables from the rings' tables and rows; every word award -- words, tables,
-lessons, N5, hard words -- counts only `earnedTest()` (Known by reviews, never a
-mark by hand); recall held from Stats'
-day totals (`dayTotals`), 90%+ of 100+ reviews of review cards over 30 days; kanji
-written from the N5 kanji in words whose `en-wk` card is learnt; days from the
-last 30 of `practisedDays`; hard words from mastered words with a card at 2+
-lapses; lessons from class-table rows by `lessons`; N5 words from `jlptCounts`).
-Words count once by `wordKey` (`wordTotal`), however many tables hold them. A retired id
-(`RETIRED_AWARDS`) is never added again but stays in the journey and on the
-Awards screen once earned.
-A finished game or puzzle shows what it earned: `crosswords.js` `recordRun()` logs
-through `dashboard.awardsEarnedBy()`, which runs `noteJourney()` just before and
-just after, and `doneActionsHtml()` draws the difference once.
+(`masteredWords(true)`: a mark by hand can come off, so it's left out), with
+the local day it happened; `awards` holds only what was earned while raume
+had awards, kept as a record and never added to.
+`dashboard.js` `noteJourney()` adds to it on each Dashboard / Stats render and
+session wrap-up, so the wrap-up can count the words a session mastered.
 Guest mode: part of the cache, so a backup carries it. Signed in: one `stat_records` row
-per mastered word and per award — `fetchAllFromServer()` unions both sides
+per mastered word and per old award — `fetchAllFromServer()` unions both sides
 (`store.mergeJourney`, the earlier day winning) and pushes back what the
 account lacks (`dataOps.saveJourneyRemote`, best-effort).
 
@@ -1026,7 +1011,7 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   its time passing, the session's end, `pagehide` or raume going to the
   background releases it (its twins' copy is pushed then,
   and `noteJourney` waits for it, so an undone rating never dates a mastered
-  word or an award). Undo puts back the card, its twins, `proven`, today's
+  word). Undo puts back the card, its twins, `proven`, today's
   lists, the streak, a guest's log and day totals, and the session. Its
   marker, the cache's `undone` (by review id, kept a day), makes a second
   window that already joined the rating drop it too (`store.applyUndone`).
@@ -1127,7 +1112,7 @@ js/
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
     sentence-card.js     a sentence's pieces, right orders and verb forms (Build, Verb form) + the en-sb card's board
-    dashboard.js         the Dashboard tab (today's words, the rings, the streak), its pushed Stats screen (journey, awards, word counts, charts), Awards and Learned / Mastered word lists + the review session
+    dashboard.js         the Dashboard tab (today's words, the rings, the streak), its pushed Stats screen (journey, word counts, charts) and Learned / Mastered word lists + the review session
     views.js             the Settings screens + a table's Study
     kana-data.js         built-in kana tables + practice groups
     kana.js              the Kana tab

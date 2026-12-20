@@ -779,8 +779,8 @@ and Help.
   (`tr.tricky-row`), the empty `--progress-track` new. Shape tells them
   apart as well as hue; never a ✓ or ✕. The row itself never changes.
   `--progress-track` (ink at 15% on the ground, a lavender-grey) is the
-  empty part of every progress mark: these rings, the table rings, the
-  Awards' medal rings and the table screen's bar. The Row colours legend and
+  empty part of every progress mark: these rings, the table rings and the
+  table screen's bar. The Row colours legend and
   the Kana tab's chart draw the same ring from the same rule (the fills and
   the 2.5px band defined once); the chart's is 38px round its kana, with no
   dot, as the kana fills the middle.
@@ -1867,13 +1867,13 @@ the streak (`.fc-home`, below), then — only when there is something — Missed
 the Dashboard's header (`.done-btn.fc-plain`, the one look of Stats, How to
 play and Print wherever they stand), across from
 the tables pop-up, so it's on screen as soon as the Dashboard opens. Everything else lives on the pushed **Stats**
-screen (`renderStats`, tab key `overview`), whose Awards **Show all** and
-Puzzles / Games **See stats** push one level deeper, their **‹** reading
+screen (`renderStats`, tab key `overview`), whose Puzzles / Games
+**See stats** push one level deeper, their **‹** reading
 "Stats" and returning there (bootstrap.js `backTab`).
 
 - **One card per group** — on the Stats screen, `.fc-dash-stats` (the
   journey — see below — over three tiles: Total cards, Reviews,
-  Retention, in one even row; each label one line), Awards, a Highlights row when
+  Retention, in one even row; each label one line), a Highlights row when
   there's news, and then, under a quiet "Details" list header (13px muted,
   `.fc-dash-head`), one `.fc-viz-card` each for
   Card progress, Reviews last 7 days and Due next 7 days (each only once it
@@ -1975,24 +1975,7 @@ Puzzles / Games **See stats** push one level deeper, their **‹** reading
   tiles (Retention reads a grey "--" until FSRS can forecast, as does
   Recall under 50 reviews). No
   levels: a "Level N" made up from words mastered was invented points, and
-  the Words column and word awards already count the real thing.
-- **Awards** (`.fc-dash-awards`), Fitness's medals: a 44px round face in the
-  award's `--tile` hue with a white glyph (a character for kana / kanji);
-  locked, a 40px track-grey face with a `--faint` glyph inside a thin 2.5px
-  ring of its progress in the hue (an SVG `pathLength` attribute). The name
-  under it at 11px, two lines at most; a locked one's progress ("38/50", or
-  "Not yet") under that. Six on Stats — the three newest earned,
-  then the three nearest to go, so a next one is always in sight — three a
-  row on a phone, six on a wide window; **Show
-  all** (the white button) pushes the Awards screen ("‹ Practice"): "10 of 57
-  earned", then a list header and one white card per kind. A retired award
-  (First game, First puzzle) is gone unless earned; earned, it keeps its
-  filled medal with "Retired" where a locked one's progress goes, stays off
-  the Stats screen's six, and its sheet says "Earned … · Retired, no longer
-  awarded". A medal opens a
-  sheet built from the confirm sheet's parts (the glass group alone;
-  a centred card on a wide window): the medal at 88px, its name 17px
-  semibold, what it's for, "Earned 1 October 2026" or "38/100 so far";
+  the Words column already counts the real thing.
 - **Highlights** — one tiled 44px row in a white card under a list header,
   its sentence at a row's second-line size (13px), as the wrap-up's news line
   (8px above and below its line, so a line wrapped on a phone isn't cramped),
@@ -2223,9 +2206,7 @@ no medal yet — on an 18% track, the tier named under it in its own ink and
 what the next tier needs in grey; then, over a hairline, "Last 10 games" /
 "Your 2nd fastest of 14" and a full-width sparkline of those runs in the
 section tint (higher is faster) that draws itself, this run's dot popping
-last; then any award the game just earned (`.fc-new-awards`, on every game's
-and puzzle's card: "New award", then the 44px medal beside its name at a row's
-size, semibold, and what it's for in grey; no motion of its own); then the
+last; then the
 primary Play again, the card's one action, and under the
 card a Stats › push row in its own list card, as on the setup screen. Listening's end card has two quiet stat cells (this game's accuracy,
 my average over all games). **Pause and breaks** use that same white card over
@@ -2439,7 +2420,7 @@ right (the button every sheet's Done is); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
 cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
-grey line only for news (Ended early, a ring closed, an award). **The stats**:
+grey line only for news (Ended early, a ring closed). **The stats**:
 a `--group-ground` strip of cells, each a pastel glyph tile (`.set-tile`), a
 stat figure and a micro caption (the tile beside them, over them on a
 phone, where three across leave too little room for "12 days") — time (with the card count), the streak,
@@ -2556,7 +2537,7 @@ are white buttons at the title's trailing edge (an iOS navigation
 bar's right-hand items) and open as pushed screens: a "‹ Practice" back
 button above their own large title, no segmented control (Help is raume's
 one Help, opened at Reviewing). A pushed screen
-(Settings, Stats, Awards; Settings and Stats each with its own address,
+(Settings, Stats; each with its own address,
 `#practice/settings`) slides in from the right over the screen it
 came from, which eases a third left and dims; Back runs it in reverse and
 puts me back where I was scrolled; as a session ends the review card

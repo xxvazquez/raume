@@ -907,7 +907,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   // One script's basic kana (every group but the sokuon / chōon words and the
   // foreign sounds), chosen or not: how many I've practised at least once --
   // in either direction, so a kana met in the old romaji -> kana drill still
-  // counts (the Dashboard's Hiragana / Katakana awards) -- and how each
+  // counts (Stats' Kana practised) -- and how each
   // stands, by the reference tables' own known / tricky / learning rules
   // (kana -> romaji decides known when it exists, as a word's meaning card
   // does, and needs a proven recall as a word's skill does).

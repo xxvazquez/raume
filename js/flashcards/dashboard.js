@@ -133,7 +133,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     if (stats.total === 0) { renderEmptyDashboard(panel); return; }
     var now = new Date();
     loadDashData();
-    noteJourney(now, stats); // dates words mastered and awards earned today
+    noteJourney(now); // dates words mastered today
     var scope = sched.studyScope();
     var today = todayPractice(now);
     var missed = reviewInsights && reviewInsights.recentMistakes.length
@@ -166,7 +166,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
   function pushScreen(tab) { window.RaumeStudy.flashcards.setActiveTab(tab); rerender(); }
   // The Stats screen (pushed from the Dashboard header's Stats): the journey
-  // (Kana / Kanji / Words and the stat tiles), the awards, a Highlights row
+  // (Kana / Kanji / Words and the stat tiles), a Highlights row
   // when there's news, the words of the Dashboard's tables (Studied,
   // Mastered, Still to learn, the streak beside the words practised each
   // day, the last 30 days), then every chart and card.
@@ -186,7 +186,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var retentionLow = !retentionPending && stats.estimatedRetention < settings.fsrs_request_retention - 0.02;
     var retentionTarget = Math.round(settings.fsrs_request_retention * 100);
     var forecast = dueForecast(now);
-    var jn = noteJourney(now, stats);
+    noteJourney(now);
     // Beside the forecast, what I really recalled (measuredRecall): "--"
     // until there are enough reviews to mean something, the count always.
     var recall = measuredRecall(now), recallPending = !recall || recall.n < RECALL_MIN;
@@ -205,8 +205,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         (recallHigh ? " Recall is well above my " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
     var weekShown = !shownWeekly() || shownWeekly().some(function (d) { return d.count; });
     panel.innerHTML =
-      journeyHtml(jn.journey, now, tilesHtml) +
-      awardsCardHtml(jn.journey, jn.vals) +
+      journeyHtml(tilesHtml) +
       highlightHtml(now) +
       wordsHtml(now) +
       '<h3 class="fc-dash-head">Details</h3>' +
@@ -249,7 +248,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Games": ["purple", '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/>'],
     "Kanji": ["amber", "字"],
     "JLPT levels": ["green", '<path d="M3 15h4v-4h4V7h4V3"/>'],
-    "Awards": ["amber", '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
     "Studied": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
     "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
@@ -792,320 +790,52 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return days;
   }
 
-  // --- Dashboard: the N5 journey, awards and highlights -------------------
-  // Where I stand in Kana, Kanji and Words; the awards to collect (each
-  // celebrated once: its id is noted the day it's earned); and one
-  // Highlights row only when there's real news. All derived from what the
-  // app already keeps, except the journey record (getCache().journey: every
-  // word ever mastered, so forgetting one never takes a word award back).
-  // The kanji (the vocab-kanji tables) and how many are marked Known; with
-  // a level, only that level's (the kanji awards are the N5 set's).
-  function kanjiCounts(level) {
+  // --- Stats: the journey and highlights ----------------------------------
+  // Where I stand in Kana, Kanji and Words, and one Highlights row only when
+  // there's real news. All derived from what the app already keeps, except
+  // the journey record (getCache().journey: the day each word was first
+  // mastered, so a session's wrap-up can say what it mastered).
+  // The kanji (the vocab-kanji tables) and how many are marked Known.
+  function kanjiCounts() {
     var kk = window.RaumeStudy.knownKanji;
     if (!kk) return null;
     var ids = [];
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { if (r.id && (!level || r.jlpt === level)) ids.push(r.id); });
+      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { if (r.id) ids.push(r.id); });
     });
     if (!ids.length) return null;
     return { known: ids.filter(function (id) { return kk.isKnown(id); }).length, total: ids.length };
   }
-  // Each award: id, kind (the Awards screen's group), the value it's judged
-  // on, its goal ("all" = that value's own total), name, what it's for, hue
-  // and glyph (an AWARD_GLYPHS key, or a character). A retired award
-  // (RETIRED_AWARDS) is never earned again, but one already earned stays on
-  // the shelf as earned, marked Retired -- a record never quietly goes.
-  var AWARD_GLYPHS = {
-    streak: '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>',
-    reviews: '<circle cx="9" cy="9" r="6.5"/><path d="M6.2 9.2l2 2 3.8-4.1"/>',
-    words: '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>',
-    puzzles: '<rect x="3" y="3" width="12" height="12" rx="1.5"/><path d="M3 9h12M9 3v12"/>',
-    games: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/>',
-    pace: '<path d="M10 2.5 4.5 10H9l-1 5.5L13.5 8H9z"/>',
-    ear: '<path d="M3.5 7v4h2.8L10 14V4L6.3 7z"/><path d="M12.4 6.6a3.4 3.4 0 0 1 0 4.8M14.3 4.8a6 6 0 0 1 0 8.4"/>',
-    table: '<rect x="3" y="3.5" width="12" height="11" rx="1.5"/><path d="M3 7.5h12M3 11h12M7.5 7.5v7"/>',
-    recall: '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="3.2"/><circle cx="9" cy="9" r=".7" fill="currentColor"/>',
-    days: '<rect x="3" y="4" width="12" height="11" rx="1.5"/><path d="M3 7.5h12M6.2 2.5V5M11.8 2.5V5M6.5 11.2l1.7 1.6 3.2-3.2"/>',
-    tamed: '<path d="M9 2.5 14.5 4.5v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V4.5z"/><path d="M6.5 8.8l1.8 1.8 3.3-3.5"/>',
-    chain: '<path d="M7.6 10.4a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9"/><path d="M10.4 7.6a2.8 2.8 0 0 0-4 0L4.2 9.8a2.8 2.8 0 0 0 4 4l.9-.9"/>',
-    quiz: '<path d="M6.2 6.6a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.5 1.1-1.5 2.2"/><path d="M9 14.3h.01"/>',
-    awards: '<circle cx="9" cy="7" r="4.5"/><path d="M6.6 10.8 5.5 16 9 14.2l3.5 1.8-1.1-5.2"/>'
-  };
-  function A(id, kind, metric, goal, name, what, hue, glyph) {
-    return { id: id, kind: kind, metric: metric, goal: goal, name: name, what: what, hue: hue, glyph: glyph };
-  }
-  var AWARDS = [
-    A("streak-3", "streak", "streak", 3, "3-day streak", "Study three days in a row.", "orange", "streak"),
-    A("streak-7", "streak", "streak", 7, "7-day streak", "Study seven days in a row.", "orange", "streak"),
-    A("streak-14", "streak", "streak", 14, "14-day streak", "Study 14 days in a row.", "orange", "streak"),
-    A("streak-30", "streak", "streak", 30, "30-day streak", "Study 30 days in a row.", "orange", "streak"),
-    A("streak-60", "streak", "streak", 60, "60-day streak", "Study 60 days in a row.", "orange", "streak"),
-    A("streak-100", "streak", "streak", 100, "100-day streak", "Study 100 days in a row.", "orange", "streak"),
-    A("streak-365", "streak", "streak", 365, "A year in a row", "Study 365 days in a row.", "orange", "streak"),
-    A("days-20", "streak", "days", 20, "20 days in a month", "Study on 20 of the last 30 days — in any order, so a missed day is fine.", "orange", "days"),
-    A("reviews-100", "reviews", "reviews", 100, "100 reviews", "Complete 100 flashcard reviews.", "blue", "reviews"),
-    A("reviews-1000", "reviews", "reviews", 1000, "1,000 reviews", "Complete 1,000 flashcard reviews.", "blue", "reviews"),
-    A("reviews-5000", "reviews", "reviews", 5000, "5,000 reviews", "Complete 5,000 flashcard reviews.", "blue", "reviews"),
-    A("reviews-10000", "reviews", "reviews", 10000, "10,000 reviews", "Complete 10,000 flashcard reviews.", "blue", "reviews"),
-    A("reviews-25000", "reviews", "reviews", 25000, "25,000 reviews", "Complete 25,000 flashcard reviews.", "blue", "reviews"),
-    A("recall-90", "reviews", "recall", 1, "Steady recall", "Remember 90% of the cards already in review over the last 30 days, across 100 such reviews or more.", "indigo", "recall"),
-    A("words-10", "words", "words", 10, "10 words mastered", "Master ten words in flashcards — Meaning and Say each held. Words marked Known by hand don’t count.", "green", "words"),
-    A("words-25", "words", "words", 25, "25 words mastered", "Master 25 words.", "green", "words"),
-    A("words-100", "words", "words", 100, "100 words mastered", "Master 100 words.", "green", "words"),
-    A("words-300", "words", "words", 300, "300 words mastered", "Master 300 words.", "green", "words"),
-    A("words-500", "words", "words", 500, "500 words mastered", "Master 500 words.", "green", "words"),
-    A("words-1000", "words", "words", 1000, "1,000 words mastered", "Master 1,000 words.", "green", "words"),
-    A("words-n5", "words", "n5", "all", "Every N5 word", "Master every N5 word in the Vocabulary tables in flashcards.", "green", "words"),
-    A("tamed-10", "words", "tamed", 10, "10 hard words won", "Master ten words I had forgotten twice or more.", "indigo", "tamed"),
-    A("tamed-50", "words", "tamed", 50, "50 hard words won", "Master 50 words I had forgotten twice or more.", "indigo", "tamed"),
-    A("tables-1", "words", "tables", 1, "A table known", "Master every word in one Vocabulary table in flashcards. Words marked Known by hand don’t count.", "green", "table"),
-    A("tables-5", "words", "tables", 5, "5 tables known", "Master every word in five Vocabulary tables.", "green", "table"),
-    A("tables-15", "words", "tables", 15, "15 tables known", "Master every word in 15 Vocabulary tables.", "green", "table"),
-    A("tables-30", "words", "tables", 30, "30 tables known", "Master every word in 30 Vocabulary tables.", "green", "table"),
-    A("lessons-1", "words", "lessons", 1, "A lesson known", "Master every word of one lesson in a class table, in flashcards.", "teal", "table"),
-    A("lessons-3", "words", "lessons", 3, "3 lessons known", "Master every word of three lessons.", "teal", "table"),
-    A("kana-hiragana", "kana", "hiragana", "all", "Hiragana", "Study every hiragana at least once in Kana — gojūon, dakuten, handakuten and yōon.", "orange", "あ"),
-    A("kana-katakana", "kana", "katakana", "all", "Katakana", "Study every katakana at least once in Kana — gojūon, dakuten, handakuten and yōon.", "orange", "ア"),
-    A("kana-hiragana-known", "kana", "hiraganaKnown", "all", "Hiragana by heart", "Know every hiragana — each remembered three weeks, and right again a day or more after the answer before.", "orange", "あ"),
-    A("kana-katakana-known", "kana", "katakanaKnown", "all", "Katakana by heart", "Know every katakana — each remembered three weeks, and right again a day or more after the answer before.", "orange", "ア"),
-    A("kanji-25", "kanji", "kanji", 25, "25 kanji known", "Mark 25 N5 kanji as Known in the Kanji section.", "amber", "字"),
-    A("kanji-50", "kanji", "kanji", 50, "50 kanji known", "Mark 50 N5 kanji as Known.", "amber", "字"),
-    A("kanji-all", "kanji", "kanji", "all", "Every N5 kanji", "Mark every N5 kanji as Known.", "amber", "字"),
-    A("kanji-n4-25", "kanji", "kanjiN4", 25, "25 N4 kanji known", "Mark 25 N4 kanji as Known.", "clay", "字"),
-    A("kanji-n4-all", "kanji", "kanjiN4", "all", "Every N4 kanji", "Mark every N4 kanji as Known.", "clay", "字"),
-    A("written-25", "kanji", "written", 25, "25 kanji written", "Write 25 N5 kanji from memory — each in a word on an English → Japanese (kanji) card, learnt.", "amber", "書"),
-    A("written-all", "kanji", "written", "all", "Every N5 kanji written", "Write every N5 kanji from memory on English → Japanese (kanji) cards.", "amber", "書"),
-    A("puzzles-1", "puzzles", "puzzles", 1, "First puzzle", "Solve a crossword or word search.", "teal", "puzzles"),
-    A("puzzles-10", "puzzles", "puzzles", 10, "10 puzzles", "Solve ten puzzles.", "teal", "puzzles"),
-    A("puzzles-50", "puzzles", "puzzles", 50, "50 puzzles", "Solve 50 puzzles.", "teal", "puzzles"),
-    A("puzzles-100", "puzzles", "puzzles", 100, "100 puzzles", "Solve 100 puzzles.", "teal", "puzzles"),
-    A("unaided-1", "puzzles", "unaided", 1, "No hints", "Solve a puzzle of eight words or more without a hint.", "indigo", "puzzles"),
-    A("unaided-10", "puzzles", "unaided", 10, "10 without hints", "Solve ten puzzles of eight words or more without a hint.", "indigo", "puzzles"),
-    A("games-1", "games", "games", 1, "First game", "Finish a game.", "purple", "games"),
-    A("games-10", "games", "games", 10, "10 games", "Finish ten games.", "purple", "games"),
-    A("games-50", "games", "games", 50, "50 games", "Finish 50 games.", "purple", "games"),
-    A("games-100", "games", "games", 100, "100 games", "Finish 100 games.", "purple", "games"),
-    A("games-four", "games", "gameKinds", 4, "Four games", "Finish Match, Listening, Word chain and Sentences at least once each.", "purple", "games"),
-    A("games-pace", "games", "pace", 1, "Quick hands", "Finish a whole Match game at under two seconds a pair.", "indigo", "pace"),
-    A("games-ear", "games", "ear", 1, "Perfect ear", "Get every word right in a whole Listening game.", "blue", "ear"),
-    A("games-chain", "games", "chain", 1, "Unbroken chain", "Get every word right in a whole Word chain of ten or more, without a hint.", "teal", "chain"),
-    A("games-sentences", "games", "sentences", 1, "Perfect sentences", "Get every sentence right in a whole Sentences game of ten or more.", "green", "reviews"),
-    A("quiz-10", "quiz", "quizzes", 10, "10 quizzes", "Finish ten Quiz rounds.", "blue", "quiz"),
-    A("quiz-perfect", "quiz", "quizPerfect", 1, "Full marks", "Get every question right first time in a Quiz of 20 or more.", "indigo", "recall")
-  ];
-  var RETIRED_AWARDS = { "puzzles-1": true, "games-1": true };
-  var AWARD_KINDS = [["streak", "Streaks"], ["reviews", "Reviews"], ["words", "Words"], ["kana", "Kana"], ["kanji", "Kanji"], ["puzzles", "Puzzles"], ["games", "Games"], ["quiz", "Quiz"]];
-  // What each award is judged on. Puzzles and games count from the whole log
-  // (all(), not live()), so Reset stats never takes an award back; a game
-  // ended early doesn't count. null = can't be judged here (hidden).
-  function awardValues(now, stats, ever) {
-    var pr = fc.puzzleRuns, kana = fc.kana && fc.kana.scriptProgress ? fc.kana : null, kj = kanjiCounts(5);
-    var logged = pr ? pr.all().filter(function (r) { return !r.reset && !r.ended; }) : [];
-    var runs = logged.filter(function (r) { return r.mode !== "quiz"; }), quizzes = logged.filter(function (r) { return r.mode === "quiz"; });
-    var earned = earnedTest(), kn4 = kanjiCounts(4), n5 = (jlptCounts(earned) || []).filter(function (c) { return c.level === 5; })[0];
-    // A whole round of one mode, at least `min` long, with nothing wrong.
-    function flawless(mode, min) {
-      return pr ? (logged.some(function (r) { return r.mode === mode && r.n >= min && r.right === r.n && !r.help; }) ? 1 : 0) : null;
-    }
-    var games = runs.filter(function (r) { return pr.isGameMode(r.mode); }), written = kanjiWritten();
-    var hira = kana ? kana.scriptProgress("hiragana") : null, kata = kana ? kana.scriptProgress("katakana") : null;
-    return {
-      streak: Math.max(getCache().settings.longest_streak || 0, liveStreak(now)),
-      reviews: stats.reviewsCompleted || 0, words: ever,
-      hiragana: hira ? hira.started : null, hiraganaTotal: hira ? hira.total : 0,
-      katakana: kata ? kata.started : null, katakanaTotal: kata ? kata.total : 0,
-      kanji: kj ? kj.known : null, kanjiTotal: kj ? kj.total : 0,
-      puzzles: pr ? runs.length - games.length : null, games: pr ? games.length : null,
-      pace: pr ? (games.some(function (r) { return r.mode === "match" && r.n > 0 && r.ms / r.n < 2000; }) ? 1 : 0) : null,
-      ear: flawless("listening", 1), chain: flawless("wordchain", 10), sentences: flawless("sentences", 10), quizPerfect: flawless("quiz", 20),
-      gameKinds: pr ? ["match", "listening", "wordchain", "sentences"].filter(function (m) { return games.some(function (r) { return r.mode === m; }); }).length : null,
-      unaided: pr ? runs.filter(function (r) { return !pr.isGameMode(r.mode) && r.n >= 8 && !r.help; }).length : null,
-      quizzes: pr ? quizzes.length : null,
-      days: daysOfLast30(now, practisedDays(now)), tamed: wordsTamed(), lessons: lessonsKnown(earned),
-      n5: n5 ? n5.known : null, n5Total: n5 ? n5.total : 0,
-      kanjiN4: kn4 ? kn4.known : null, kanjiN4Total: kn4 ? kn4.total : 0,
-      hiraganaKnown: hira ? hira.known : null, hiraganaKnownTotal: hira ? hira.total : 0,
-      katakanaKnown: kata ? kata.known : null, katakanaKnownTotal: kata ? kata.total : 0,
-      tables: tablesKnown(earned), recall: recallHeld(now) ? 1 : 0,
-      written: written ? written.n : null, writtenTotal: written ? written.total : 0
-    };
-  }
-  // The awards count only what my reviews proved (masteredWords(true)): a
-  // mark by hand makes a word Known on its row and ring, but it can come
-  // off again, and an award never does. One vocab id -> true test.
-  function earnedTest() {
-    var hand = {}, m = sched.masteredVocab(getCache().cards, hand);
-    return function (id) { return !!m[id] && !hand[id]; };
-  }
-  // Vocabulary tables with every word proved -- the rings' tables and rows
-  // (js/vocab/interactions.js refreshTableRings), counted by `earned`.
-  function tablesKnown(earned) {
-    var V = window.RaumeStudy.vocab, p = V && V.tableProgress;
-    if (!p) return null;
-    var isHidden = V.hiddenWordTest();
-    return (window.RaumeStudy.data.vocabularyTables || []).filter(function (t) {
-      if (!p[String(t.id)]) return false;
-      var rows = (t.rows || []).filter(function (r) { return r && r.id && !isHidden(r.id); });
-      return rows.length > 0 && rows.every(function (r) { return earned(r.id); });
-    }).length;
-  }
-  // Hard words won: mastered now, though a card of the word was forgotten
-  // twice or more on the way.
-  function wordsTamed() {
-    var mastered = masteredWords(true);
-    return wordTotal(studyableCards().filter(function (c) { return mastered[c.vocabId] && (c.lapses || 0) >= 2; })
-      .map(function (c) { return c.vocabId; }));
-  }
-  // Lessons with every word proved (`earned`), as the Dashboard's lesson
-  // rings group them. null (no award shown) without a class table in study.
-  function lessonsKnown(earned) {
-    var V = window.RaumeStudy.vocab;
-    if (!V || !V.wordStateTest) return null;
-    var by = {}, index = getVocabIndex(), isHidden = V.hiddenWordTest();
-    orderedStudyTables().forEach(function (t) {
-      t.rows.forEach(function (r) {
-        if (!r.lessons || !r.lessons.length || !index[r.id] || isHidden(r.id)) return;
-        var known = earned(r.id);
-        r.lessons.forEach(function (n) { var k = t.id + "|" + n; by[k] = by[k] !== false && known; });
-      });
-    });
-    var all = Object.keys(by);
-    return all.length ? all.filter(function (k) { return by[k]; }).length : null;
-  }
-  // Recall held: of the reviews of cards already in review over the last 30
-  // days (the day totals), 90% or more remembered, from 100 or more.
-  // Read only once they're loaded -- never a fetch just for this.
-  function recallHeld(now) {
-    var days = isGuestMode() ? getCache().reviewDays : dayTotalsKey === totalsKey() ? dayTotals : null;
-    if (!days) return false;
-    var rv = 0, ok = 0;
-    for (var i = 0; i < 30; i++) {
-      var d = new Date(now); d.setDate(d.getDate() - i);
-      var v = days[localDateStr(d)];
-      if (v) { rv += v[1] || 0; ok += v[2] || 0; }
-    }
-    return rv >= 100 && ok / rv >= 0.9;
-  }
-  // N5 kanji written from memory: each one in a word whose English ->
-  // Japanese (kanji) card has been learnt (in review now, or relearning
-  // after it was).
-  function kanjiWritten() {
-    var n5 = {}, total = 0, seen = {}, n = 0, index = getVocabIndex();
-    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.tableClass === "vocab-kanji") t.rows.forEach(function (r) { var ch = r.jp[0].kanji; if (r.jlpt === 5 && !n5[ch]) { n5[ch] = true; total++; } });
-    });
-    if (!total) return null;
-    var cards = getCache().cards;
-    Object.keys(cards).forEach(function (k) {
-      var c = cards[k], e = c && c.direction === "en-wk" && (c.state === 2 || c.state === 3) && index[c.vocabId];
-      (e && e.writeKanjiChars || []).forEach(function (ch) { if (n5[ch] && !seen[ch]) { seen[ch] = true; n++; } });
-    });
-    return { n: n, total: total };
-  }
-  function awardGoal(a, vals) { return a.goal === "all" ? vals[a.metric + "Total"] : a.goal; }
-  // A retired award shows only once earned; any other, once it can be judged.
-  function awardShown(a, vals, j) {
-    return RETIRED_AWARDS[a.id] ? !!(j && j.awards[a.id]) : vals[a.metric] != null && awardGoal(a, vals) > 0;
-  }
-  // Notes words newly mastered and awards newly earned (today's date) into
-  // the journey, saving -- and pushing to the account -- only on a change.
-  function noteJourney(now, stats) {
+  // Notes words newly mastered (today's date) into the journey, saving --
+  // and pushing to the account -- only on a change.
+  function noteJourney(now) {
     var c = getCache();
     if (!c.journey) c.journey = store.cleanJourney(null);
     var j = c.journey, today = localDateStr(now), changed = false;
-    // A rating that can still be undone mustn't leave a word mastered or an
-    // award behind: noted once it's released (releaseHeld).
-    if (held) return { journey: j, vals: awardValues(now, stats, wordTotal(Object.keys(j.mastered))) };
+    // A rating that can still be undone mustn't leave a word mastered
+    // behind: noted once it's released (releaseHeld).
+    if (held) return j;
     Object.keys(masteredWords(true)).forEach(function (v) { if (!j.mastered[v]) { j.mastered[v] = today; changed = true; } });
-    var vals = awardValues(now, stats, wordTotal(Object.keys(j.mastered)));
-    AWARDS.forEach(function (a) {
-      if (!j.awards[a.id] && !RETIRED_AWARDS[a.id] && awardShown(a, vals) && vals[a.metric] >= awardGoal(a, vals)) { j.awards[a.id] = today; changed = true; }
-    });
     if (changed) {
       store.saveCache();
       if (!isGuestMode() && dataOps.saveJourneyRemote) dataOps.saveJourneyRemote(j);
     }
-    return { journey: j, vals: vals };
+    return j;
   }
-  // The awards a finished game or puzzle earned: `log` notes it, with the
-  // journey brought up to date just before, so an award due already is
-  // never put down to it.
-  function awardsEarnedBy(log) {
-    if (!store.hasActiveSession()) { log(); return []; }
-    var now = new Date(), before = Object.assign({}, noteJourney(now, sched.computeStats(now)).journey.awards);
-    log();
-    var after = noteJourney(now, sched.computeStats(now)).journey.awards;
-    return AWARDS.filter(function (a) { return after[a.id] && !before[a.id]; });
-  }
-  // Them on the finish card: each medal with its name and what it's for.
-  function newAwardsHtml(list) {
-    if (!list.length) return "";
-    return '<div class="fc-new-awards"><p class="fc-mt-done-meta">' + (list.length === 1 ? "New award" : "New awards") + "</p><ul>" +
-      list.map(function (a) {
-        return "<li>" + medalHtml(a, {}, true, false) + '<span class="fc-new-award-text"><span class="fc-new-award-name">' + esc(a.name) +
-          '</span><span class="fc-new-award-what">' + esc(a.what) + "</span></span></li>";
-      }).join("") + "</ul></div>";
-  }
-  function glyphHtml(g, size) {
-    var paths = AWARD_GLYPHS[g] || (g && g.charAt(0) === "<" ? g : null);
-    return paths
-      ? '<svg viewBox="0 0 18 18" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>"
-      : '<span lang="ja" aria-hidden="true">' + esc(g) + "</span>";
-  }
-  // A medal, Fitness-style: a round face in the award's hue with a white
-  // glyph once earned; locked, a grey face inside a thin ring of its
-  // progress (an SVG attribute, never a style).
-  function medalHtml(a, vals, earned, big) {
-    var share = earned ? 1 : Math.min((vals[a.metric] || 0) / awardGoal(a, vals), 1);
-    var ring = earned ? "" : '<svg class="fc-medal-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="fc-medal-ring-track" cx="26" cy="26" r="24.5"/>' +
-      (share > 0 ? '<circle class="fc-medal-ring-arc" cx="26" cy="26" r="24.5" pathLength="100" stroke-dasharray="' + Math.max(Math.round(share * 1000) / 10, 2) + ' 100" transform="rotate(-90 26 26)"/>' : "") + "</svg>";
-    return '<span class="fc-medal' + (earned ? "" : " fc-medal-locked") + (big ? " fc-medal-big" : "") + '" data-tile="' + a.hue + '">' + ring +
-      '<span class="fc-medal-face">' + glyphHtml(a.glyph, big ? 34 : 20) + "</span></span>";
-  }
-  function awardProgress(a, vals) {
-    var goal = awardGoal(a, vals);
-    return goal === 1 ? "Not yet" : numberText(Math.min(vals[a.metric] || 0, goal)) + "/" + numberText(goal);
-  }
-  function dayText(day, opts) {
-    var p = day.split("-");
-    return dateText(new Date(+p[0], p[1] - 1, +p[2]), opts || { day: "numeric", month: "long", year: "numeric" });
-  }
-  function awardHtml(a, j, vals) {
-    var earned = j.awards[a.id], retired = RETIRED_AWARDS[a.id];
-    return '<li><button type="button" class="fc-award" data-award="' + a.id + '" aria-label="' +
-      esc(a.name + (earned ? ", earned " + dayText(earned) + (retired ? ", retired" : "") : ", " + awardProgress(a, vals).replace("/", " of "))) + '">' +
-      medalHtml(a, vals, earned, false) + '<span class="fc-award-name" aria-hidden="true">' + esc(a.name) + "</span>" +
-      (earned && !retired ? "" : '<span class="fc-award-cap" aria-hidden="true">' + esc(retired ? "Retired" : awardProgress(a, vals)) + "</span>") + "</button></li>";
-  }
-  // Stats shows six: the three newest earned, then the three locked ones
-  // nearest done, so there's always a next one in sight. Short of either,
-  // the other fills the row.
-  function dashAwards(j, vals) {
-    var shown = AWARDS.filter(function (a) { return !RETIRED_AWARDS[a.id] && awardShown(a, vals, j); });
-    var earned = shown.filter(function (a) { return j.awards[a.id]; })
-      .sort(function (a, b) { return j.awards[a.id] < j.awards[b.id] ? 1 : j.awards[a.id] > j.awards[b.id] ? -1 : AWARDS.indexOf(b) - AWARDS.indexOf(a); });
-    var share = function (a) { return (vals[a.metric] || 0) / awardGoal(a, vals); };
-    var locked = shown.filter(function (a) { return !j.awards[a.id]; }).sort(function (a, b) { return share(b) - share(a); });
-    var next = Math.min(locked.length, Math.max(3, 6 - earned.length));
-    return earned.slice(0, 6 - next).concat(locked.slice(0, next));
-  }
-  function awardsCardHtml(j, vals) {
-    return '<div class="fc-viz-card fc-dash-awards"><div class="fc-awards-head">' + vizTitle("Awards") +
-      '<button type="button" class="fc-pz-link" id="fcAwardsAll">Show all</button></div>' +
-      '<ul class="fc-awards-grid">' + dashAwards(j, vals).map(function (a) { return awardHtml(a, j, vals); }).join("") + "</ul></div>";
+  function glyphHtml(paths, size) {
+    return '<svg viewBox="0 0 18 18" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
   }
   // Kana / Kanji / Words -- each a way into its place -- then the three
   // stat tiles under a hairline. Real counts only: the "Level N" that used
   // to head it was points made up from words mastered, which the Words
-  // column (and the word awards) already count.
-  function journeyHtml(j, now, tilesHtml) {
+  // column already counts.
+  function journeyHtml(tilesHtml) {
     var kj = kanjiCounts();
     var inDeck = {};
     studyableCards().forEach(function (c) { inDeck[c.vocabId] = true; });
     var cols = [];
     // Every basic kana, hiragana and katakana -- not just the groups ticked on
-    // the Kana tab, so unticking one never shrinks what I've done (the same
-    // count as the Hiragana / Katakana awards).
+    // the Kana tab, so unticking one never shrinks what I've done.
     var kanaAll = fc.kana && fc.kana.basicProgress ? fc.kana.basicProgress() : null;
     if (kanaAll) cols.push(["kana", "Kana practised", kanaAll.started, kanaAll.total]);
     if (kj) cols.push(["kanji", "Kanji known", kj.known, kj.total]);
@@ -1140,44 +870,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     }
     return news ? '<h3 class="fc-dash-head">Highlights</h3><div class="set-card fc-dash-highlight">' + newsRowHtml(news[0], news[1]) + "</div>" : "";
   }
-  // The Awards screen (pushed from Show all): how many earned, then every
-  // award by kind.
-  function renderAwards(panel) {
-    if (!panel) return;
-    var now = new Date(), n = noteJourney(now, sched.computeStats(now)), j = n.journey, vals = n.vals;
-    var shown = AWARDS.filter(function (a) { return awardShown(a, vals, j); });
-    var got = shown.filter(function (a) { return j.awards[a.id]; }).length;
-    panel.innerHTML = '<p class="fc-awards-count">' + got + " of " + shown.length + " earned</p>" +
-      AWARD_KINDS.map(function (k) {
-        var list = shown.filter(function (a) { return a.kind === k[0]; });
-        return list.length ? '<h3 class="help-head">' + esc(k[1]) + '</h3><div class="help-card fc-awards-group"><ul class="fc-awards-grid">' +
-          list.map(function (a) { return awardHtml(a, j, vals); }).join("") + "</ul></div>" : "";
-      }).join("");
-  }
-  // Tapping a medal: a sheet with it large, its name, what it's for and the
-  // day it was earned (or how far along). A tap on the dimmed page or
-  // Escape closes it; focus goes back to the medal.
-  function openMedalSheet(id) {
-    var a = AWARDS.filter(function (x) { return x.id === id; })[0];
-    if (!a) return;
-    var now = new Date(), n = noteJourney(now, sched.computeStats(now)), earned = n.journey.awards[id];
-    var s = window.RaumeStudy.shared.openSheet({ className: "ios-confirm fc-medal-host", replace: ".fc-medal-host",
-      html: '<div class="ios-confirm-scrim"></div>' +
-      '<div class="ios-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="fcMedalName" tabindex="-1">' +
-      '<div class="ios-confirm-group fc-medal-sheet">' + medalHtml(a, n.vals, earned, true) +
-      '<p class="fc-medal-name" id="fcMedalName">' + esc(a.name) + "</p>" +
-      '<p class="fc-medal-what">' + esc(a.what) + "</p>" +
-      '<p class="fc-medal-when">' + esc(earned ? "Earned " + dayText(earned) + (RETIRED_AWARDS[id] ? " · Retired, no longer awarded" : "") : awardGoal(a, n.vals) === 1 ? "Not earned yet" : awardProgress(a, n.vals) + " so far") + "</p></div></div>" });
-    s.host.querySelector(".ios-confirm-sheet").focus({ preventScroll: true });
-  }
-  document.addEventListener("click", function (event) {
-    var medal = event.target.closest && event.target.closest("[data-award]");
-    if (medal) { openMedalSheet(medal.dataset.award); return; }
-    if (event.target.closest && event.target.closest("#fcAwardsAll")) {
-      window.RaumeStudy.flashcards.setActiveTab("awards");
-      rerender(); // a push: lands at the top (bootstrap.js render)
-    }
-  });
 
   // "Missed today" -- a calm shortlist of words to revisit. One line per word:
   // the Japanese, its meaning and a compact "N×" badge (the title says today).
@@ -1389,7 +1081,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // -----------------------------------------------------------------------
-  // Day totals for measured recall (and the recall awards): { date:
+  // Day totals for measured recall: { date:
   // [reviews, of cards in review, remembered] } over the last RECALL_DAYS.
   // Guest mode keeps them in the cache (store.noteReviewDay); signed in,
   // they're counted from review_logs, fetched once a day.
@@ -1567,11 +1259,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // a meaning. Known when any of its rows is. A hidden word is out of the
   // tables, so out of these counts too, until Show all.
   var SENTENCE_MARKS = /[。、？！?!]/;
-  // `known`: a test to count by instead of Known (the awards' earned one).
-  function jlptCounts(known) {
+  function jlptCounts() {
     var v = window.RaumeStudy.vocab, shareMeaning = window.RaumeStudy.shared.shareMeaning;
     if (!v || !v.knownWordTest) return null;
-    var index = getVocabIndex(), isKnown = known || v.knownWordTest(), isHidden = v.hiddenWordTest(), words = {}, byReading = {};
+    var index = getVocabIndex(), isKnown = v.knownWordTest(), isHidden = v.hiddenWordTest(), words = {}, byReading = {};
     (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
       // The Kanji card counts kanji; sentences aren't words.
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences") return;
@@ -1625,7 +1316,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // says what it can't: how many a session of the chosen groups would hold
   // now, then Hiragana and Katakana each with its own teal bar (side by
   // side on a wide window) -- the same basic kana as the Kana practised
-  // figure and the Hiragana / Katakana awards. Last, reading speed once a
+  // figure. Last, reading speed once a
   // kana has been timed: the typical time to read one, and the kana still
   // slow, slowest first, so I see which ones to look at.
   function kanaCardHtml(now) {
@@ -1890,9 +1581,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Where the day stood when a session began, so its wrap-up can say what
   // changed: what was still due, the streak and the mastered words.
   function sessionSnapshot(now) {
-    var stats = sched.computeStats(now);
-    return { due: wordsDue(now), streak: liveStreak(now), mastered: masteredWords(),
-      awards: Object.assign({}, noteJourney(now, stats).journey.awards) };
+    noteJourney(now);
+    return { due: wordsDue(now), streak: liveStreak(now), mastered: masteredWords() };
   }
   var NEWS_TILES = {
     streak: ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
@@ -1900,15 +1590,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     up: ["blue", '<path d="M4 15V9M9 15V4M14 15v-4"/>'],
     pace: ["indigo", '<path d="M10 2.5 4.5 10H9l-1 5.5L13.5 8H9z"/>']
   };
-  // `kind`: a NEWS_TILES key, or an award's [hue, glyph].
+  // `kind`: a NEWS_TILES key.
   function newsRowHtml(kind, text) {
-    var t = NEWS_TILES[kind] || kind;
+    var t = NEWS_TILES[kind];
     return '<div class="set-row set-row-tiled fc-done-news-row"><span class="set-label"><span class="set-tile" data-tile="' + t[0] + '">' +
       glyphHtml(t[1], 16) + "</span>" + esc(text) + "</span></div>";
   }
   // The wrap-up (shared.sessionSummaryHtml): the words I got right out of
   // the words I studied, one grey line of news (ended early, today's
-  // practice done, an award), the minutes, the streak and any words mastered
+  // practice done), the minutes, the streak and any words mastered
   // as stat cells, then each word as a tile, the missed ones first. Keep
   // going when more cards came ready, else Play a game if I haven't played
   // one today; Done at its top right.
@@ -1939,10 +1629,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (!quiz) {
         var mastered = masteredWords();
         var newlyMastered = wordTotal(Object.keys(mastered).filter(function (v) { return !before.mastered[v]; }));
-        // An award earned during the session is named here once, never again.
-        var earned = noteJourney(now, sched.computeStats(now)).journey.awards, beforeAwards = before.awards || earned;
+        noteJourney(now);
         if (before.due > 0 && dueAfter === 0) sub.push("All done for today");
-        AWARDS.forEach(function (a) { if (earned[a.id] && !beforeAwards[a.id]) sub.push("New award: " + a.name); });
         if (newlyMastered) stats.push({ tile: "green", glyph: "mastered", value: String(newlyMastered), label: "mastered" });
       }
     }
@@ -2588,8 +2276,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function takeBack() {
     try { undoRating(); } catch (e) { /* too late: already saved, the item has gone */ }
   }
-  // The held rating goes ahead: synced, its twins' copy sent, and a wrap-up
-  // on screen drawn again so what it earned is noted (noteJourney waits).
+  // The held rating goes ahead: synced, its twins' copy sent, and the words
+  // it mastered noted (noteJourney waits).
   // Returns the sync it starts, for signing out to wait on.
   function releaseHeld() {
     var h = held, sent;
@@ -2604,14 +2292,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       sent = syncOutbox();
       if (h.twinCards.length) sent = Promise.all([sent, dataOps.pushTwinCards(h.twinCards)]);
     }
-    // What it earned is noted now (mid-session, the wrap-up notes it); a
-    // wrap-up on screen is drawn again only to name a new award.
+    // What it mastered is noted now (mid-session, the wrap-up notes it).
     var wrapUp = !!(session && session === h.session && document.querySelector(".fc-session-done"));
-    if (wrapUp || !session || session.done) {
-      var now = new Date(), was = Object.keys((getCache().journey || {}).awards || {}).length;
-      noteJourney(now, sched.computeStats(now));
-      if (wrapUp && Object.keys(getCache().journey.awards).length !== was) rerender();
-    }
+    if (wrapUp || !session || session.done) noteJourney(new Date());
     return sent;
   }
   window.addEventListener("pagehide", releaseHeld);
@@ -2796,10 +2479,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   });
 
   return {
-    renderDashboard: renderDashboard, renderStats: renderStats, renderAwards: renderAwards, renderWordList: renderWordList,
+    renderDashboard: renderDashboard, renderStats: renderStats, renderWordList: renderWordList,
     invalidateInsights: invalidateInsights, dueForecast: dueForecast, studyNowCount: studyNowCount,
     getSession: getSession, setSession: setSession, releaseHeld: releaseHeld, startSessionForWords: startSessionForWords, startQuiz: startQuiz,
-    awardsEarnedBy: awardsEarnedBy, newAwardsHtml: newAwardsHtml,
     vizTitle: vizTitle, progressBarHtml: progressBarHtml, goLabel: goLabel, todayPractice: todayPractice
   };
 })();

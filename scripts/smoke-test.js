@@ -30,7 +30,7 @@ if (unknown.length) { console.error("Unknown area: " + unknown.join(", ") + " (a
 function want(area) { return !picked.length || picked.includes(area); }
 
 // Practice's day runs 4am to 4am, but the checks seed their reviews, dues
-// and awards by calendar day, so a run between 11pm and 4am saw the two
+// by calendar day, so a run between 11pm and 4am saw the two
 // disagree and failed. Near midnight the whole run (and the areas it
 // spawns, which inherit it) takes a zone where it's midday instead.
 {
@@ -5131,11 +5131,11 @@ async function main() {
   console.log("Flashcards: Dashboard with cards but no review history");
   {
     const dashPanel = document.getElementById("fcPanelDashboard"), dash = dashPanel.textContent;
-    check("the Dashboard: the table pop-up and Stats, today's words, a ring a table, the streak -- the counts, charts and awards are on Stats", (() => {
+    check("the Dashboard: the table pop-up and Stats, today's words, a ring a table, the streak -- the counts and charts are on Stats", (() => {
       const btn = document.getElementById("fcDashStats"), home = dashPanel.querySelector(".fc-home");
       return !!home && [...home.children].map(e => e.className.split(" ").pop()).filter(x => x !== "fc-trings-seg").join("|") === "fc-home-head|fc-home-today-go|fc-viz-card|fc-home-run"
         && !!btn && btn.closest(".fc-home-head") === home.firstElementChild && btn.classList.contains("fc-plain") && btn.textContent.trim() === "Stats"
-        && !dashPanel.querySelector(".fc-home-words, .fc-home-split, .fc-home-month, .fc-dash-stats, .fc-dash-awards") && !/Details/.test(dash);
+        && !dashPanel.querySelector(".fc-home-words, .fc-home-split, .fc-home-month, .fc-dash-stats") && !/Details/.test(dash);
     })());
     check("each ring: the table's icon in its Vocabulary ring, its name, and one grey line", (() => {
       const rings = [...dashPanel.querySelectorAll(".fc-trings .fc-tring")];
@@ -6683,7 +6683,7 @@ async function main() {
     F.render();
   }
 
-  console.log("Flashcards: the N5 journey -- level, awards, the Awards screen");
+  console.log("Flashcards: the N5 journey");
   {
     // The last check's rating can still be undone, and the journey waits
     // for it (dashboard.js noteJourney): it goes ahead first.
@@ -6764,91 +6764,23 @@ async function main() {
         out.every((n, i) => n === was[i] - 1) && back.join() === was.join(), [was, out, back].join(" | "));
     }
     const today = fcStore.localDateStr(now);
-    check("an award unlocks the day it's earned and is noted in the synced journey (25 words mastered; 100 reviews from 30 cards x 4 reps)",
-      c.journey.awards["words-25"] === today && c.journey.awards["reviews-100"] === today
-      && !c.journey.awards["words-100"] && Object.keys(c.journey.mastered).length === 26);
-    const medals = [...panel.querySelectorAll(".fc-dash-awards .fc-award")];
-    check("the Stats screen shows six medals, earned first (filled), then the nearest locked with their progress ring and count",
-      medals.length === 6 && !medals[0].querySelector(".fc-medal-locked")
-      && medals.some(m => m.dataset.award === "words-25") && medals.some(m => m.querySelector(".fc-medal-locked .fc-medal-ring-arc"))
-      && medals.filter(m => m.querySelector(".fc-medal-locked")).every(m => !!m.querySelector(".fc-award-cap")));
-    // Seen once: a later day re-rendering never re-dates or re-adds it.
-    c.journey.awards["words-25"] = "2026-01-02";
-    F.render();
-    check("an award is noted once -- a later render keeps its first day", c.journey.awards["words-25"] === "2026-01-02");
-    // Forget every mastered word: the level holds.
+    check("a word mastered is noted in the synced journey, dated today, and Stats has no awards",
+      Object.keys(c.journey.mastered).length === 26 && Object.values(c.journey.mastered).every(d => d === today)
+      && !panel.querySelector(".fc-dash-awards, .fc-award") && !/Award/.test(panel.textContent));
+    // Forget every mastered word: the record holds.
     Object.keys(c.cards).forEach(id => { c.cards[id].stability = 2; });
     fcStore.saveCache();
     F.render();
-    check("forgetting words never takes back a word award -- the journey counts words ever mastered",
-      Object.keys(c.journey.mastered).length === 26 && !!c.journey.awards["words-25"]
+    check("forgetting words keeps the journey's record -- it counts words ever mastered",
+      Object.keys(c.journey.mastered).length === 26
       && /^0\/30$/.test(document.querySelectorAll("#fcPanelOverview .fc-journey-val")[2].textContent));
-    check("the journey merges as a union, the earlier day winning, and a backup keeps it", (() => {
+    check("the journey merges as a union, the earlier day winning, old awards kept, and a backup keeps it", (() => {
       const m = fcStore.mergeJourney({ mastered: { a: "2026-02-01" }, awards: { x: "2026-03-01", bad: 7 } }, { mastered: { a: "2026-01-01", b: "2026-05-05" }, awards: { x: "2026-04-01" } });
-      const raw = JSON.parse(JSON.stringify(c));
-      const kept = fcStore.validateCache(raw);
+      c.journey.awards["reviews-100"] = "2026-01-02";
+      const kept = fcStore.validateCache(JSON.parse(JSON.stringify(c)));
       return m.mastered.a === "2026-01-01" && m.mastered.b === "2026-05-05" && m.awards.x === "2026-03-01" && !("bad" in m.awards)
-        && !!kept && kept.journey.awards["reviews-100"] === today;
+        && !!kept && Object.keys(kept.journey.mastered).length === 26 && kept.journey.awards["reviews-100"] === "2026-01-02";
     })());
-    check("Stats' six keep a next award in sight: three earned at most while three are still to go",
-      medals.filter(m => m.querySelector(".fc-medal-locked")).length >= 3);
-    {
-      // One word in two tables is one word towards an award; hard words,
-      // whole rounds and puzzles without a hint count from what's logged.
-      const tables = window.RaumeStudy.data.vocabularyTables, src2 = tables.find(t => t.rows.some(r => r.id === vocabIds[0]));
-      tables.push({ id: "smoke-twin", title: "Smoke", rows: [Object.assign({}, src2.rows.find(r => r.id === vocabIds[0]), { id: "smoke-twin-1" })] });
-      F.vocabIndex.resetIndex();
-      c.cards.twin = Object.assign({}, c.cards.jr0, { id: "twin", vocabId: "smoke-twin-1" });
-      const stable = n => { for (let i = 0; i < 26; i++) c.cards["jr" + i].stability = c.cards["js" + i].stability = n; c.cards.twin.stability = n; };
-      stable(30);
-      for (let i = 0; i < 12; i++) c.cards["jr" + i].lapses = i < 10 ? 2 : 1;
-      const PR = F.puzzleRuns;
-      PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 1 });
-      PR.record({ mode: "quiz", n: 20, ms: 60000, right: 19 });
-      PR.record({ mode: "sentences", n: 10, ms: 60000, right: 10, ended: true });
-      F.setActiveTab("awards"); F.render();
-      const cap = id => { const el = document.querySelector('#fcPanelAwards [data-award="' + id + '"] .fc-award-cap'); return el ? el.textContent : "earned"; };
-      check("a word in two tables counts once towards an award; ten hard words mastered earn theirs (" + cap("words-100") + ", " + cap("tamed-50") + ")",
-        cap("words-100") === "26/100" && !!c.journey.mastered["smoke-twin-1"] && !!c.journey.awards["tamed-10"] && cap("tamed-50") === "10/50");
-      const hadQuiz = c.journey.awards["quiz-perfect"], hadSentences = c.journey.awards["games-sentences"];
-      PR.record({ mode: "quiz", n: 20, ms: 60000, right: 20 });
-      PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 0 });
-      F.render();
-      check("Full marks takes a whole Quiz with nothing wrong, No hints a puzzle without one; a game ended early earns neither",
-        !hadQuiz && !hadSentences && !!c.journey.awards["quiz-perfect"] && !!c.journey.awards["unaided-1"] && !c.journey.awards["games-sentences"]);
-      check("no lesson awards without a class table in study", !document.querySelector('#fcPanelAwards [data-award="lessons-1"]'));
-      stable(2);
-      tables.pop();
-      F.vocabIndex.resetIndex();
-      delete c.cards.twin;
-      delete c.journey.mastered["smoke-twin-1"];
-      F.setActiveTab("overview"); F.render();
-    }
-    c.journey.awards["games-1"] = "2026-01-03"; // a retired award, earned before it retired
-    document.getElementById("fcAwardsAll").click();
-    const awardsPanel = document.getElementById("fcPanelAwards");
-    check("a retired award stays on the shelf once earned, marked Retired; one never earned is gone, and the new learning awards are there", (() => {
-      const kept = awardsPanel.querySelector('[data-award="games-1"]');
-      return !!kept && !kept.querySelector(".fc-medal-locked") && kept.querySelector(".fc-award-cap").textContent === "Retired"
-        && !awardsPanel.querySelector('[data-award="puzzles-1"]')
-        && ["tables-1", "recall-90", "written-all"].every(id => !!awardsPanel.querySelector('[data-award="' + id + '"]'))
-        && ![...panel.querySelectorAll(".fc-dash-awards .fc-award")].some(m => m.dataset.award === "games-1");
-    })());
-    check("Show all pushes the Awards screen: back to Stats, a count, every award grouped by kind",
-      F.getActiveTab() === "awards" && !awardsPanel.hidden && !!document.getElementById("fcBack") && /Stats/.test(document.getElementById("fcBack").textContent)
-      && /^\d+ of \d+ earned$/.test(awardsPanel.querySelector(".fc-awards-count").textContent)
-      && [...awardsPanel.querySelectorAll(".help-head")].map(h => h.textContent).slice(0, 3).join("|") === "Streaks|Reviews|Words"
-      && awardsPanel.querySelectorAll(".fc-award").length >= 20);
-    awardsPanel.querySelector('[data-award="words-100"]').click();
-    const sheet = document.querySelector(".fc-medal-host");
-    check("a medal opens its sheet: the medal large, its name, what it's for, how far along",
-      !!sheet && /100 words mastered/.test(sheet.textContent) && /Master 100 words/.test(sheet.textContent)
-      && /26\/100 so far/.test(sheet.querySelector(".fc-medal-when").textContent) && !!sheet.querySelector(".fc-medal-big"));
-    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
-    check("Escape closes the medal sheet", !document.querySelector(".fc-medal-host"));
-    check("no inline styles on the Awards screen", document.querySelectorAll("#fcPanelAwards [style]").length === 0);
-    document.getElementById("fcBack").click();
-    check("Back from Awards returns to the Stats screen it came from", F.getActiveTab() === "overview" && !document.getElementById("fcPanelOverview").hidden);
     c.cards = saved.cards; c.journey = saved.journey; c.settings = saved.settings; c.proven = provenWas;
     fcStore.saveCache();
     F.setActiveTab("dashboard");
@@ -7105,7 +7037,7 @@ async function main() {
     !!kohi && kohi.word && kohi.english === "coffee" && kohi.romaji === "kōhī"
     && kh.checkKana(kohi, "koohii") && !kh.checkKana(kohi, "kohi"));
   const foreign = kd.itemsFor(["kata-foreign"]);
-  check("foreign sounds read as single syllables (ファ fa, ティ ti, ヴォ vo) and stay out of the Katakana award",
+  check("foreign sounds read as single syllables (ファ fa, ティ ti, ヴォ vo) and stay out of the basic katakana count",
     foreign.find(it => it.kana === "ファ").romaji === "fa" && foreign.find(it => it.kana === "ティ").romaji === "ti"
     && foreign.find(it => it.kana === "ヴォ").romaji === "vo" && foreign.every(it => it.extra && !it.word)
     && window.RaumeStudy.flashcards.kana.scriptProgress("katakana").total === 104);
@@ -9393,44 +9325,6 @@ async function main() {
         && /No Quiz rounds yet/.test(document.getElementById("fcPanelStats").textContent));
       document.getElementById("fcBack").click();
     }
-  }
-
-  {
-    // Awards on the finish card: only what this very puzzle earned, each once.
-    const F = window.RaumeStudy.flashcards, PR = F.puzzleRuns, c = F.store.getCache(), set = c.settings;
-    const saved = { journey: c.journey, c: set.current_streak, l: set.longest_streak, d: set.last_study_date };
-    const solved = () => PR.all().filter(r => !r.reset && !r.ended && r.mode !== "quiz" && !PR.isGameMode(r.mode)).length;
-    const goal = solved() < 10 ? 10 : solved() < 50 ? 50 : 100;
-    PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 0 });
-    while (solved() < goal - 1) PR.record({ mode: "wordsearch", n: 10, ms: 60000, help: 1 });
-    c.journey = F.store.cleanJourney(null);
-    const y = F.store.studyDate(new Date()); y.setHours(12, 0, 0, 0); y.setDate(y.getDate() - 1);
-    set.current_streak = 2; set.longest_streak = 2;
-    set.last_study_date = [y.getFullYear(), String(y.getMonth() + 1).padStart(2, "0"), String(y.getDate()).padStart(2, "0")].join("-");
-    F.setActiveTab("crosswords");
-    F.render();
-    xw.state.mode = "wordsearch";
-    const play = () => {
-      xw.state.started = true;
-      xw.generate();
-      F.render();
-      xw.state.puzzle.placements.forEach(pl => {
-        const first = wsCell(pl.row, pl.col);
-        first.focus(); wsKey(first, "Enter");
-        wsKey(wsCell(pl.row + pl.dr * (pl.length - 1), pl.col + pl.dc * (pl.length - 1)), "Enter");
-      });
-      return document.querySelector("#fcPanelCrosswords .fc-xw-done");
-    };
-    const names = card => [...card.querySelectorAll(".fc-new-award-name")].map(n => n.textContent);
-    const one = play(), got = names(one);
-    check("a solved puzzle's card shows every award it earned, medal, name and what it's for; one due before it is noted, not put down to it (" + got.join(", ") + ")",
-      got.join() === ["3-day streak", goal + " puzzles"].join() && one.querySelector(".fc-new-awards .fc-mt-done-meta").textContent === "New awards"
-      && one.querySelectorAll(".fc-new-awards .fc-medal:not(.fc-medal-locked)").length === 2
-      && one.querySelectorAll(".fc-new-award-what")[0].textContent === "Study three days in a row."
-      && !!one.querySelector(".fc-new-awards + .fc-mt-done-actions") && !!c.journey.awards["unaided-1"]);
-    const two = play();
-    check("the next puzzle doesn't show them again", !!two && two !== one && !two.querySelector(".fc-new-awards") && !!two.querySelector("#fcXwAgain"));
-    c.journey = saved.journey; set.current_streak = saved.c; set.longest_streak = saved.l; set.last_study_date = saved.d;
   }
 
   // Undo the cards added above -- this section's only job was guaranteeing

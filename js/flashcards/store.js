@@ -138,11 +138,10 @@ window.RaumeStudy.flashcards.store = (function () {
   function isGuestMode() { return !currentSession && getStoredMode() === "guest"; }
   function hasActiveSession() { return isGuestMode() || !!currentSession; }
 
-  // The N5 journey (dashboard.js): every word ever mastered and every award
-  // earned, each id -> the day it happened ("YYYY-MM-DD"). Kept so a word
-  // forgotten later never takes a level back, and so an award is celebrated
-  // once. Part of the cache (a guest backup carries it); signed in, mirrored
-  // to the account's stat_records by data-ops.
+  // The N5 journey (dashboard.js): every word ever mastered, id -> the day
+  // it happened ("YYYY-MM-DD"), and the awards earned while raume had them,
+  // kept as the record they are. Part of the cache (a guest backup carries
+  // it); signed in, mirrored to the account's stat_records by data-ops.
   var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   function cleanDayMap(raw) {
     var out = {};
