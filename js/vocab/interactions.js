@@ -503,7 +503,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // another (Tables) replaces it, so Back always leads to the list.
   var screenSection = null, overviewY = 0, screenPushed = false; // var: showSection runs before these lines
   // Each table keeps the Filter I left on it until I change it: { "<table>":
-  // { s: "new" | "tricky", l: ["1", "2"] } }, a part absent while it's All
+  // { s: "unknown" | "new" | "tricky", l: ["1", "2"] } }, a part absent while it's All
   // (a synced preference). Held in memory too, for where storage is refused.
   var TABLE_FILTERS_KEY = 'raume-table-filters', tableFiltersMem = {};
   function readTableFilters() {
@@ -529,7 +529,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // Journal): this visit shows just those, and my saved filter waits.
   function setTableFilter(section, lessons) {
     const saved = (!lessons && readTableFilters()[section.dataset.table]) || {};
-    section.dataset.statePick = saved.s === 'new' || saved.s === 'tricky' ? saved.s : 'all';
+    section.dataset.statePick = ['unknown', 'new', 'tricky'].indexOf(saved.s) !== -1 ? saved.s : 'all';
     section.dataset.lessons = (lessons || (Array.isArray(saved.l) ? saved.l : [])).join(' ');
     if (lessons) section.dataset.filterVisit = '1';
     else delete section.dataset.filterVisit;
@@ -642,6 +642,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     return tr.classList.contains('known-row') ? 'known' : tr.classList.contains('tricky-row') ? 'tricky'
       : tr.classList.contains('learning-row') ? 'learning' : 'new';
   }
+  // Not known is every state but known: what's left to learn.
+  function inStateFilter(tr, f) {
+    return f === 'all' || (f === 'unknown' ? rowState(tr) !== 'known' : rowState(tr) === f);
+  }
   function screenRows(section) {
     return [...section.querySelectorAll('tbody tr[data-vocab-id]:not(.row-hidden):not(.level-out):not(.lesson-out)')];
   }
@@ -731,7 +735,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // The words Study practises: the rows the filter and the search show.
   vocab.screenStudyIds = function (section) {
     const f = section.dataset.stateFilter || 'all';
-    return screenRows(section).filter(function (tr) { return (f === 'all' || rowState(tr) === f) && !tr.classList.contains('tsearch-out'); })
+    return screenRows(section).filter(function (tr) { return inStateFilter(tr, f) && !tr.classList.contains('tsearch-out'); })
       .map(function (tr) { return tr.dataset.vocabId; });
   };
   const SCREEN_BAR_PARTS = ['known', 'tricky', 'learning'];
@@ -779,6 +783,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     findInput.parentNode.classList.toggle('has-value', found !== -1);
     const n = { total: 0, known: 0, tricky: 0, learning: 0, new: 0 };
     screenRows(section).forEach(function (tr) { n.total++; n[rowState(tr)]++; });
+    n.unknown = n.total - n.known;
     // An empty bar says nothing "all new" doesn't: it waits for a first review.
     box.querySelector('.tscreen-bar').hidden = n.new === n.total;
     let x = 0;
@@ -793,7 +798,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     let f = section.dataset.statePick || 'all';
     if (f !== 'all' && !n[f]) f = 'all';
     section.dataset.stateFilter = f;
-    const names = { all: 'All', new: 'New', tricky: 'Tricky' };
+    const names = { all: 'All', unknown: 'Not known', new: 'New', tricky: 'Tricky' };
     section.querySelectorAll('.tscreen-filter [data-sfilter]').forEach(function (b) {
       const k = b.dataset.sfilter;
       b.setAttribute('aria-checked', String(k === f));

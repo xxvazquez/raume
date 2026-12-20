@@ -1516,8 +1516,6 @@ main.app:focus { outline: none; }
   }
   /* Nothing found: the empty state stands where the rows were. */
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
-  #vocabulary tbody tr.tsearch-out,
-  #vocabulary tbody tr.lesson-out { display: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
   /* Study is a toolbar action, the size of a game's Check. */
@@ -1555,11 +1553,16 @@ main.app:focus { outline: none; }
     background: color-mix(in srgb, var(--tile, var(--section)) var(--band-fill), var(--paper));
     color: var(--ink-2); font-weight: 500; border-bottom-color: transparent; border-image: none;
   }
-  /* The filter: New leaves out anything known, tricky or being learned;
-     Tricky shows only those. */
-  body.table-screen #vocabulary .table-section.screen-open[data-state-filter="new"] tbody tr:is(.known-row, .tricky-row, .learning-row),
-  body.table-screen #vocabulary .table-section.screen-open[data-state-filter="tricky"] tbody tr:not(.tricky-row) { display: none; }
 }
+/* The search, the lessons I ticked and the filter narrow the rows on paper
+   too, so a sheet holds what the screen shows. New leaves out anything
+   known, tricky or being learned; Not known only what's known; Tricky shows
+   only those. */
+#vocabulary tbody tr.tsearch-out,
+#vocabulary tbody tr.lesson-out,
+body.table-screen #vocabulary .table-section.screen-open[data-state-filter="new"] tbody tr:is(.known-row, .tricky-row, .learning-row),
+body.table-screen #vocabulary .table-section.screen-open[data-state-filter="unknown"] tbody tr.known-row,
+body.table-screen #vocabulary .table-section.screen-open[data-state-filter="tricky"] tbody tr:not(.tricky-row) { display: none; }
 /* A closed row is one tap target: the tile, its name and the chevron. The
    table's ⋯ (with Print in it) appears on its title row once it's open --
    the actions belong to the table I'm looking at, not to every row of

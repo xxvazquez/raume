@@ -1421,14 +1421,14 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Only fold print into the menu when the menu already exists for other
     // reasons -- a table whose only control is print keeps just the icon.
     if (controls.print && menuItems.length) menuItems.push('<button type="button" class="print-one print-menu-item" role="menuitem" aria-label="Print this table">' + menuItemHtml(PRINT_ICON, 'Print') + '</button>');
-    // A Vocabulary table's own screen filters its rows: All / New / Tricky
-    // with their counts, one tick, and a class table's lessons
+    // A Vocabulary table's own screen filters its rows: All / Not known /
+    // New / Tricky with their counts, one tick, and a class table's lessons
     // (interactions.js refreshTableScreen), from the shared Filter beside
     // its search. Hidden in the list.
     if (controls.addTable && o.section === 'vocabulary') {
       ctrlParts.push('<div class="section-menu bar-capsule tscreen-filter">' + window.RaumeStudy.shared.filterButtonHtml(false) +
         '<div class="section-menu-list" role="menu" hidden>' +
-        [['all', 'All'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
+        [['all', 'All'], ['unknown', 'Not known'], ['new', 'New'], ['tricky', 'Tricky']].map(function (f) {
           return '<button type="button" class="filter-menu-item" role="menuitemradio" aria-checked="false" data-sfilter="' + f[0] + '">' +
             '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + f[1] + '</span><span class="filter-menu-n"></span></button>';
         }).join('') + '</div></div>');

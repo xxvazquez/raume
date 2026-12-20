@@ -875,7 +875,7 @@ and Help.
   own full-width row under the title on a phone --
   with **Filter** beside it (raume's one filter control, below), then
   trailing the table's ⋯ and **Study** -- the toolbar's glyphs in the
-  tint. Filter opens All / New / Tricky with their counts and one tick,
+  tint. Filter opens All / Not known / New / Tricky with their counts and one tick,
   and a class table's lessons. Under
   the row, a 6px progress bar once
   anything is studied (known `--right`, tricky `--fc-hard`, learning pale

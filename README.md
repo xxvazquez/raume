@@ -105,9 +105,9 @@ A Vocabulary table opens as its own screen: its name and word count, a search
 of just that table, **Filter**, **⋯** and **Study**. Kanji tables open in
 place.
 
-- **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
-  the Sentences table's grammar points. Each table keeps its filter until I
-  change it.
+- **Filter** picks **All**, **Not known**, **New** or **Tricky**, a class
+  table's lessons, or the Sentences table's grammar points. Each table keeps
+  its filter until I change it, and Print prints just those rows.
 - **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **English** and
   **Cover answers**, the same switches as Options, so a sheet to write in
   prints from there.

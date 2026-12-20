@@ -2000,14 +2000,14 @@ async function main() {
       && others.every(x => x.classList.contains("page-hidden")) && !!s.querySelector(".tscreen-back")
       && !!box && !!box.querySelector(".tscreen-bar") && head.querySelector(":scope > .controls > .tscreen-study").textContent === "Study"
       && /^\d+$/.test(s.querySelector('.tscreen-filter [data-sfilter="all"] .filter-menu-n').textContent)
-      && s.querySelectorAll(".tscreen-filter [data-sfilter]").length === 3 && !head.querySelector("[style]")
+      && s.querySelectorAll(".tscreen-filter [data-sfilter]").length === 4 && !head.querySelector("[style]")
       && /^\d+ words?/.test(head.querySelector(":scope > .tscreen-sub").textContent)
       && window.getComputedStyle(s.querySelector(".tscreen-filter")).display !== "none"
       && window.getComputedStyle(document.querySelector(".vocab-toolbar")).display === "none";
   })());
   check("its title isn't a tap target there, so nothing covers ‹", allCssRules.some(r =>
     r.selectorText === "body.table-screen #vocabulary .table-section.screen-open .section-toggle::after" && r.style.content === "none"));
-  check("its New filter hides known rows, and All brings them back", (() => {
+  check("its New and Not known filters hide known rows, on paper too, and All brings them back", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
     const row = s.querySelector("tbody tr[data-vocab-id]");
     row.classList.add("known-row");
@@ -2017,10 +2017,17 @@ async function main() {
       && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0
       && s.querySelector(".tscreen-filter .options-btn").classList.contains("is-on")
       && /^New · /.test(s.querySelector(".tscreen-sub").textContent);
+    s.querySelector('.tscreen-filter [data-sfilter="unknown"]').click();
+    const other = s.querySelectorAll("tbody tr[data-vocab-id]")[1];
+    const unknown = s.dataset.stateFilter === "unknown" && window.getComputedStyle(row).display === "none"
+      && window.getComputedStyle(other).display !== "none"
+      && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(other.dataset.vocabId) >= 0
+      && /^Not known · /.test(s.querySelector(".tscreen-sub").textContent);
+    const onPaper = allCssRules.some(r => (r.selectorText || "").includes('[data-state-filter="unknown"]') && !r.parentRule);
     s.querySelector('.tscreen-filter [data-sfilter="all"]').click();
     row.classList.remove("known-row");
     window.RaumeStudy.vocab.refreshTableScreen();
-    return hidden && window.getComputedStyle(row).display !== "none";
+    return hidden && unknown && onPaper && window.getComputedStyle(row).display !== "none";
   })());
   check("its search narrows only that table's rows, marks the hit, feeds Study, and a miss shows the empty state", (() => {
     const s = document.querySelector('.table-section[data-table="' + advId + '"]');
