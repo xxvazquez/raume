@@ -34,11 +34,23 @@ window.RaumeStudy.tableCustom = (function () {
   // default, order, a reset, a sync) -- re-sequence everything.
   function announce(change) { listeners.forEach(function (fn) { try { fn(change || null); } catch (e) {} }); }
 
-  // A local edit: write through to localStorage, tell the UI, and push the
-  // whole object to the account if one is connected (last edit wins).
+  // Signed in, every record carries the time it last changed (`t`), so the
+  // account merges table by table, the newer edit winning. One left empty
+  // keeps its time alone, { t }: that's how the account and my other devices
+  // learn a name was cleared. A guest's edits carry none: the account wins.
+  function stampOf(rec) { return (rec && rec.t) || 0; }
+  function holds(rec) { return !!rec && Object.keys(rec).some(function (f) { return f !== "t"; }); }
+  function signedIn() { var cv = window.RaumeStudy.customVocab; return !!cv && cv.isSignedIn(); }
+
+  // A local edit: write through to localStorage, tell the UI, and push it to
+  // the account if one is connected.
   function mutate(fn, change) {
-    load();
+    var before = JSON.parse(JSON.stringify(load()));
     fn();
+    if (signedIn()) Object.keys(Object.assign({}, before, cache)).forEach(function (k) {
+      if (JSON.stringify(cache[k]) === JSON.stringify(before[k])) return;
+      cache[k] = Object.assign({}, cache[k], { t: Math.max(Date.now(), stampOf(before[k]) + 1) });
+    });
     persistLocal();
     announce(change);
     if (remotePush) { try { remotePush(getAll()); } catch (e) {} }
@@ -48,7 +60,12 @@ window.RaumeStudy.tableCustom = (function () {
   function iconOf(id) { return entry(id).icon || ""; }
   function nameOf(id) { return entry(id).name || ""; }
   function colorOf(id) { return entry(id).color || ""; }
-  function getAll() { return JSON.parse(JSON.stringify(load())); }
+  // Everything customised, without the records that only say "cleared".
+  function getAll() {
+    var all = JSON.parse(JSON.stringify(load()));
+    Object.keys(all).forEach(function (k) { if (!holds(all[k])) delete all[k]; });
+    return all;
+  }
   // Hidden from the reference pages entirely (Customise brings it back).
   // A hidden table's words keep their flashcards; hiding a word (below)
   // takes it out of study too.
@@ -60,7 +77,7 @@ window.RaumeStudy.tableCustom = (function () {
     mutate(function () {
       var k = String(id);
       if (value) { cache[k] = cache[k] || {}; cache[k][field] = value; }
-      else if (cache[k]) { delete cache[k][field]; if (!Object.keys(cache[k]).length) delete cache[k]; }
+      else if (cache[k]) { delete cache[k][field]; if (!holds(cache[k])) delete cache[k]; }
     }, field === "icon" || field === "color" ? { id: String(id) } : null);
   }
   function setIcon(id, icon) { setField(id, "icon", icon); }
@@ -165,30 +182,39 @@ window.RaumeStudy.tableCustom = (function () {
     mutate(function () { delete cache[ORDER_KEY]; });
   }
 
-  // Reconcile with the account's copy on sign-in. Per table: the account wins
-  // for any table it already has (it's the shared source of truth across
-  // devices), but a table customised locally that the account doesn't know
-  // about yet -- e.g. set as a guest, before signing in -- is kept and pushed
-  // up rather than dropped.
-  function applyRemote(obj, localWins) {
-    var remote = obj && typeof obj === "object" ? obj : {};
+  // The account hands a record's fields back in its own order: the same
+  // record must not read as a change.
+  function text(v) {
+    return JSON.stringify(v, function (key, x) {
+      if (!x || typeof x !== "object" || Array.isArray(x)) return x;
+      return Object.keys(x).sort().reduce(function (out, f) { out[f] = x[f]; return out; }, {});
+    });
+  }
+  // Lay the account's copy over this device's, table by table: the newer
+  // edit wins, a cleared one included, and the account wins a tie. A table
+  // only this device has -- named as a guest, before signing in -- is kept.
+  // Returns the whole merged object when the account lacks something in it,
+  // else null. `mineOnTie`: an edit from before records carried a time is
+  // still waiting to go up, so this device wins a tie instead.
+  function mergeRemote(obj, mineOnTie) {
+    var remote = obj && typeof obj === "object" ? obj : {}, merged = {}, ahead = false, changed = false;
     load();
-    var merged = {};
-    // `localWins`: this device has edits the account hasn't received yet
-    // (made offline), so they outrank the older row instead of being undone.
-    var base = localWins ? remote : cache, winner = localWins ? cache : remote;
-    Object.keys(base).forEach(function (k) { merged[k] = base[k]; });
-    Object.keys(winner).forEach(function (k) { merged[k] = winner[k]; });
-    var mergedJson = JSON.stringify(merged);
-    var changedLocally = mergedJson !== JSON.stringify(cache);
-    var addsToRemote = mergedJson !== JSON.stringify(remote);
-    if (!changedLocally && !addsToRemote) return;
-    if (changedLocally) {
-      cache = JSON.parse(mergedJson);
+    Object.keys(Object.assign({}, cache, remote)).forEach(function (k) {
+      var a = cache[k], b = remote[k], gap = stampOf(a) - stampOf(b);
+      var mine = !!a && (!b || gap > 0 || (gap === 0 && !!mineOnTie));
+      if (a && b && text(a) === text(b)) { merged[k] = a; return; }
+      merged[k] = mine ? a : b;
+      if (mine) ahead = true; else changed = true;
+    });
+    if (changed) {
+      cache = JSON.parse(JSON.stringify(merged));
       persistLocal();
       announce();
     }
-    if (addsToRemote && remotePush) { try { remotePush(getAll()); } catch (e) {} }
+    return ahead ? merged : null;
+  }
+  function applyRemote(obj, mineOnTie) {
+    if (mergeRemote(obj, mineOnTie) && remotePush) { try { remotePush(getAll()); } catch (e) {} }
   }
 
   function onChange(fn) { listeners.push(fn); }
@@ -245,7 +271,7 @@ window.RaumeStudy.tableCustom = (function () {
     tableOrder: tableOrder, categoryOrder: categoryOrder, categoryName: categoryName,
     setTableOrder: setTableOrder, setCategoryOrder: setCategoryOrder,
     hasCustomOrder: hasCustomOrder, resetOrder: resetOrder,
-    applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
+    applyRemote: applyRemote, mergeRemote: mergeRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY
   };
 })();

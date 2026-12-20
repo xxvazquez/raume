@@ -130,7 +130,10 @@ flowchart LR
   `localStorage` is the immediate source of truth; signed in, they also sync via
   a `table_custom` column on `flashcard_settings`. Sign-in merges per table —
   account wins for tables it has; guest customisations for other tables are
-  pushed up, not dropped. A change tells listeners what moved
+  pushed up, not dropped. Signed in, each record also carries `t`, the time it
+  last changed, and the newer edit wins table by table; a record cleared of
+  everything stays as `{ t }`, so other devices clear it too (`getAll()`
+  leaves those out). A change tells listeners what moved
   (`tableCustom.onChange(fn)` gets `{ id }` for an icon or colour pick, `null`
   otherwise): an icon/colour patches just that table's header and directory
   link; anything else (a name can re-sort the A–Z default) runs
@@ -140,8 +143,8 @@ flowchart LR
   sends the state as it is when it goes out (`saveTableCustomRemoteQueued`),
   so two quick edits can't land out of order and leave the account holding a
   value this device already cleared. Deleting a table of my own also
-  forgets its record and its place in any saved order (`tableCustom.forget`),
-  so nothing lingers in the settings row.
+  forgets its record and its place in any saved order (`tableCustom.forget`);
+  only the time it was cleared stays in the settings row.
 - **Word edits** (`js/vocab/word-edits.js`, `RaumeStudy.wordEdits`) — the
   reader's changes to a built-in word (its Japanese, romaji, English or note),
   made from the row's hold menu › Edit. `data/vocabulary.js` is never touched:
@@ -851,7 +854,7 @@ newest change winning).
 Two more, both retry state for the account sync (see "Retrying a failed
 account push" below), browser-local, never synced themselves:
 `raume-custom-vocab-outbox-v1` (an ordered queue of custom-vocab writes that
-failed to reach Supabase, each tagged with its account's `userId`) and
+haven't reached Supabase yet, each tagged with its account's `userId`) and
 `raume-table-custom-dirty-v1` (a flag: the account's copy of table
 customisations is stale). Plus the parked caches above. `sw-register.js` asks
 for persistent storage (`navigator.storage.persist()`) so the browser doesn't
@@ -1016,12 +1019,13 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   window that already joined the rating drop it too (`store.applyUndone`).
 - **Custom vocabulary** (`raume-custom-vocab-outbox-v1`) -- the same shape,
   applied to `js/vocab/custom-vocab.js`'s four remote writes: `*Queued`
-  wrappers (`customVocabAddRowsQueued` etc.) try once immediately, and only
-  queue the operation (`{op, payload}`) if that fails. `syncCvOutbox()`
-  replays it the same FIFO way. A pull from the account (`applyRemote`)
+  wrappers (`customVocabAddRowsQueued` etc.) store the operation
+  (`{id, op, payload}`) before anything is sent, then `syncCvOutbox()` sends
+  it the same FIFO way and takes it off once it lands, so closing raume
+  mid-send loses nothing. A pull from the account (`applyRemote`)
   takes the account's copy: a row or table this device still holds but the
   account lacks was deleted on another device and goes here too -- only what
-  this device still owes (`cvPendingIds()`: its queued or in-flight adds,
+  this device still owes (`cvPendingIds()`: its queued adds,
   kept, and deletes, left out) and guest rows survive. (Before 2026-11-30 the
   whole local copy was sent back up, so a table deleted on one device came
   back from the next one that opened.) Deletes go 100 ids per request -- a
@@ -1052,14 +1056,16 @@ attempted once and logged. `js/flashcards/data-ops.js`:
   a time; on failure the flag is set and `syncWordEditsIfDirty()` retries on
   sign-in, on reconnect and with every sync. Each word carries its own
   timestamp, so a late retry never undoes a newer edit from another device.
-- **Table customisations** (`raume-table-custom-dirty-v1`) -- simpler, since
-  `js/vocab/table-custom.js` always pushes its *whole* current state
-  (idempotent, last-edit-wins), so there's no op log to replay -- just a
-  dirty flag set on failure and cleared on success. `syncTableCustomIfDirty()`
-  retries by pushing whatever the current state is *now*, not a stale
-  snapshot of what failed. While dirty, `fetchAllFromServer()` merges with
-  this device winning per table (`tableCustom.applyRemote(obj, true)`), so
-  an offline edit isn't overwritten before it goes up.
+- **Table customisations** (`raume-table-custom-dirty-v1`) -- a dirty flag
+  set before the push and cleared once it lands, so a push cut short is
+  retried at the next launch. The column holds every table, so
+  `saveTableCustomRemote()` reads it and merges first
+  (`tableCustom.mergeRemote`): per table the newer `t` wins, a cleared one
+  included, and only then is it written, so another device's change to a
+  different table stays. A refresh merges the same way and pushes back
+  whatever the account lacks, which also heals two devices writing at once.
+  The saved order (`__order`) is one record. A flag reading `1` is from
+  before records had times: this device then wins a tie.
 
 All four fold into one `getSyncState()` (`pending`, `online`, `syncing`,
 `stalled`), so the Flashcards sync chip and the masthead account icon (green

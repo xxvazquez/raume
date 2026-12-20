@@ -389,6 +389,100 @@ const byId = (list, id) => list.find(x => x.id === id);
     w.close();
   }
 
+  // My own words, tables and their names: raume closed, or a refresh, while
+  // a change is still on its way, and two devices changing different tables.
+  console.log("My own words and table names");
+  {
+    const a = makeAccount(); a.deletes = true;
+    a.db.flashcard_settings = [{ user_id: "u", table_custom: { 3: { name: "Drinks" }, 5: { name: "Fruit" } } }];
+    const column = () => a.db.flashcard_settings[0].table_custom;
+    const open = async (d, atLaunch) => {
+      const w = await openWindow(d, a, "u", atLaunch), ops = w.RaumeStudy.flashcards.dataOps;
+      if (!atLaunch) { await ops.fetchAllFromServer(); await wait(30); }
+      return { w, ops, tc: w.RaumeStudy.tableCustom, cv: w.RaumeStudy.customVocab };
+    };
+    const quit = (d, x) => { x.w.close(); d.windows = []; };
+    const word = (x, jp, romaji, english) => x.cv.parseImport([jp, romaji, english].join("\t")).rows[0];
+    const list = (tables, rows) => tables.map(t => t.title).sort().join() + "|" + rows.map(r => r.english).sort().join();
+    const own = x => list(x.cv.customTables(), x.cv.customRows()), kept = () => list(a.db.custom_tables || [], a.db.custom_rows || []);
+    // The next write to `table` waits: it lands at go(), or never.
+    const hold = table => {
+      const real = a.from; let go, reached;
+      const gate = new Promise(r => { go = r; }), asked = new Promise(r => { reached = r; });
+      a.from = t => {
+        const q = real(t);
+        if (t === table) ["upsert", "update", "delete"].forEach(op => {
+          const f = q[op];
+          q[op] = (...args) => { const u = f(...args), then = u.then; a.from = real; u.then = (x, y) => gate.then(() => new Promise(then)).then(x, y); reached(); return u; };
+        });
+        return q;
+      };
+      return { go, asked };
+    };
+    const mac = makeDevice(), pad = makeDevice();
+
+    let m = await open(mac), h = hold("custom_tables");
+    const id = m.cv.createTable("Class", "Class").id;
+    m.cv.addRows(id, [word(m, "いぬ", "inu", "dog"), word(m, "ねこ", "neko", "cat")]);
+    await h.asked;
+    const waiting = m.ops.getSyncState().pending;
+    await m.ops.fetchAllFromServer();
+    check("a new table and its words stay through a refresh while the table is still being sent", waiting === 2 && own(m) === "Class|cat,dog" && kept() === "|");
+    quit(mac, m); m = await open(mac); await m.ops.syncNow();
+    check("...and raume closed before it's sent loses neither: the next launch sends both, in order", own(m) === "Class|cat,dog" && kept() === own(m) && m.ops.getSyncState().pending === 0);
+
+    const cat = m.cv.customRows().find(r => r.english === "cat").id;
+    h = hold("custom_rows"); m.cv.deleteRow(cat); await h.asked;
+    quit(mac, m); m = await open(mac); await m.ops.syncNow();
+    check("a word deleted as raume closes stays deleted", own(m) === "Class|dog" && kept() === own(m));
+
+    h = hold("custom_rows"); m.cv.addRows(id, [word(m, "とり", "tori", "bird")]); await h.asked;
+    const sending = m.ops.syncCvOutbox();
+    m.cv.addRows(id, [word(m, "うし", "ushi", "cow")]);
+    h.go(); await sending; await wait(30);
+    check("a word added while another is being sent isn't dropped from the queue", own(m) === "Class|bird,cow,dog" && kept() === own(m) && m.ops.getSyncState().pending === 0);
+
+    h = hold("flashcard_settings"); m.tc.setName("3", "Café"); await h.asked;
+    quit(mac, m); m = await open(mac); await m.ops.syncNow();
+    check("a table renamed as raume closes keeps its new name and sends it", m.tc.nameOf("3") === "Café" && column()["3"].name === "Café" && m.ops.getSyncState().pending === 0);
+
+    // Two devices, each not having seen the other's change.
+    let p = await open(pad);
+    p.tc.setName("5", "Fruit and veg"); await p.ops.syncNow();
+    m.tc.setName("3", "Tea"); await m.ops.syncNow();
+    check("renaming one table never undoes another device's name for a different one", column()["3"].name === "Tea" && column()["5"].name === "Fruit and veg" && m.tc.nameOf("5") === "Fruit and veg");
+    await p.ops.fetchAllFromServer(); await wait(30);
+    check("...and both devices end with both names", p.tc.nameOf("3") === "Tea" && p.tc.nameOf("5") === "Fruit and veg");
+    // Both read before either writes: the later write lacks the other's.
+    h = hold("flashcard_settings"); m.tc.setName("3", "Coffee"); await h.asked;
+    const mine = h; p.tc.setName("5", "Greens"); await p.ops.syncNow(); mine.go(); await m.ops.syncNow();
+    await p.ops.fetchAllFromServer(); await wait(30); await m.ops.fetchAllFromServer(); await wait(30);
+    check("two names sent at the same moment both survive the next refresh", column()["3"].name === "Coffee" && column()["5"].name === "Greens" && m.tc.nameOf("5") === "Greens" && p.tc.nameOf("3") === "Coffee");
+
+    h = hold("flashcard_settings"); m.tc.setName("3", ""); await h.asked;
+    await m.ops.fetchAllFromServer();
+    const during = m.tc.nameOf("3");
+    quit(mac, m); m = await open(mac); await m.ops.syncNow();
+    check("a cleared name stays cleared through a refresh and a relaunch", during === "" && m.tc.nameOf("3") === "" && !column()["3"].name && !m.tc.getAll()["3"]);
+    await p.ops.fetchAllFromServer(); await wait(30); await p.ops.syncNow(); await m.ops.fetchAllFromServer(); await wait(30);
+    check("...and the other device clears it too, instead of bringing it back", p.tc.nameOf("3") === "" && m.tc.nameOf("3") === "" && !column()["3"].name && m.tc.nameOf("5") === "Greens");
+
+    // A rename left unsent by a version that kept no times.
+    quit(mac, m);
+    column()["7"] = { name: "Old" };
+    mac.text.set("raume-table-custom", JSON.stringify(Object.assign(JSON.parse(mac.text.get("raume-table-custom")), { 7: { name: "Unsent" } })));
+    mac.text.set("raume-table-custom-dirty-v1", "1");
+    m = await open(mac); await m.ops.syncNow();
+    check("a rename still waiting from before an update goes up", m.tc.nameOf("7") === "Unsent" && column()["7"].name === "Unsent" && m.ops.getSyncState().pending === 0);
+
+    // Named as a guest: the account's own name wins, anything else goes up.
+    m.w.signOutNow(); await wait(30);
+    m.tc.setName("5", "Guest"); m.tc.setName("9", "Guest");
+    m.w.signIn("u"); await wait(50); await m.ops.fetchAllFromServer(); await wait(30);
+    check("signing in, the account keeps its names and takes a guest's for the rest", m.tc.nameOf("5") === "Greens" && column()["5"].name === "Greens" && column()["9"].name === "Guest");
+    quit(mac, m); quit(pad, p);
+  }
+
   // A new word rated Good on two devices the same day: the second one's
   // answer lands on a card already in review, never as a second first Good.
   {

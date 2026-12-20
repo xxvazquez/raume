@@ -302,7 +302,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     // The vocabulary page's per-table icons live in this same row -- hand
     // them to their own store so a header icon set on another device shows up.
     if (window.RaumeStudy.tableCustom) {
-      window.RaumeStudy.tableCustom.applyRemote(settingsRow.table_custom || {}, tcDirty() || tcPushes > 0);
+      window.RaumeStudy.tableCustom.applyRemote(settingsRow.table_custom, tcFlag() === "1");
     }
     // The reader's own vocabulary rows/tables (js/vocab/custom-vocab.js) --
     // their own Supabase tables, not this settings row.
@@ -679,10 +679,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   document.addEventListener("visibilitychange", function () { if (document.hidden) syncPrefsIfChanged(); });
 
   // Vocabulary-page table icons ride along in the same settings row so they
-  // sync across devices (see js/vocab/table-custom.js).
-  async function saveTableCustomRemote(obj) {
-    if (!getClient() || !currentUser()) return;
-    return saveFsrsSettingsRemote({ table_custom: obj || {} });
+  // sync across devices (see js/vocab/table-custom.js). The column holds every
+  // table, so it's read and merged first: another device's change to another
+  // table, not seen here yet, must not be written over.
+  async function saveTableCustomRemote() {
+    var client = getClient(), user = currentUser(), tc = window.RaumeStudy.tableCustom;
+    if (!client || !user) throw new Error("not signed in");
+    var res = await client.from("flashcard_settings").select("table_custom").eq("user_id", user.id).maybeSingle();
+    if (res.error) throw res.error;
+    var merged = tc.mergeRemote(res.data && res.data.table_custom, tcFlag() === "1");
+    if (merged) await upsertSettings(user, { table_custom: merged });
   }
   // -----------------------------------------------------------------------
   // Stats as rows. The N5 journey, Known kanji and finished
@@ -1350,11 +1356,11 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // forget -- a failed push (offline, or any other error) just left a
   // console.warn and nothing else, so a rename or a word added while offline
   // could quietly never reach the account. These give the same retried,
-  // visible treatment the review outbox above already has: a failure queues
-  // (or flags) the change, folds into getSyncState()'s pending count -- so
-  // the existing sync chip covers it too -- and is retried on reconnect or
-  // "Sync now", surviving a reload since the queue/flag is persisted, not
-  // just held in memory.
+  // visible treatment the review outbox above already has: a change is
+  // queued (or flagged) before it is sent, folds into getSyncState()'s
+  // pending count -- so the existing sync chip covers it too -- and is
+  // retried on reconnect or "Sync now", surviving a reload since the
+  // queue/flag is persisted, not just held in memory.
   var CV_OUTBOX_KEY = "raume-custom-vocab-outbox-v1";
   var cvUnsaved = null; // the queue, while the device refuses to store it
   function loadCvOutbox() {
@@ -1372,23 +1378,29 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // next. (Ops queued before this had no owner; they go to the current one.)
   function queueCvOp(op, payload) {
     var q = loadCvOutbox(), user = currentUser();
-    q.push({ op: op, payload: payload, userId: user ? user.id : null });
+    q.push({ id: uuid(), op: op, payload: payload, userId: user ? user.id : null });
     saveCvOutbox(q);
     notifySyncStateChange();
+  }
+  // The queue as it is now, not as it was before the send: more may have
+  // joined it meanwhile. (Ops queued before this had no id.)
+  function dropCvOp(entry) {
+    var text = JSON.stringify(entry);
+    saveCvOutbox(loadCvOutbox().filter(function (e) { return entry.id ? e.id !== entry.id : JSON.stringify(e) !== text; }));
   }
   function isMine(entry) {
     var user = currentUser();
     return !!user && (!entry.userId || entry.userId === user.id);
   }
   function myCvOutbox() { return loadCvOutbox().filter(isMine); }
-  // What the account's rows may not show yet (queued, on its way right now,
-  // or landed since they began to be read): the ids this device added and
+  // What the account's rows may not show yet (queued, or landed since they
+  // began to be read): the ids this device added and
   // the ids it deleted. customVocab.applyRemote keeps the first and leaves
   // the second out; anything else the account lacks was deleted elsewhere.
   function cvPendingIds(since) {
     var out = { added: {}, deleted: {} };
     var late = landedSince("own", since).map(function (key) { return landed.own[key].value; });
-    late.concat(myCvOutbox(), cvInFlight || []).forEach(function (e) {
+    late.concat(myCvOutbox()).forEach(function (e) {
       var p = e.payload;
       if (e.op === "addRows") (p || []).forEach(function (r) { if (r && r.id) out.added[r.id] = true; });
       else if (e.op === "addTable" && p) out.added[p.id] = true;
@@ -1416,17 +1428,16 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     if (cvSyncing || !configured() || !currentUser()) return;
     cvSyncing = true;
     try {
-      var q = loadCvOutbox(), i;
-      while ((i = q.findIndex(isMine)) !== -1) {
+      var entry;
+      while ((entry = myCvOutbox()[0])) {
         try {
-          await withTimeout(runCvOp(q[i]), "custom vocab sync");
+          await withTimeout(runCvOp(entry), "custom vocab sync");
         } catch (e) {
           syncErrored = true;
           console.warn("Flashcards: custom vocab sync failed, will retry", e);
           break;
         }
-        q.splice(i, 1);
-        saveCvOutbox(q);
+        dropCvOp(entry);
         notifySyncStateChange();
       }
     } finally {
@@ -1436,31 +1447,15 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     }
   }
   // What js/flashcards/bootstrap.js's customVocab.setRemote() ops actually
-  // call: try once immediately (so a same-session change syncs with no
-  // visible delay), and only fall back to the persisted outbox -- retried
-  // later -- if that attempt fails, instead of dropping the change. Sends
-  // go one at a time, and behind anything already queued: an Undo puts a
-  // deleted word back under its old id, so its delete must never land after
-  // the re-add.
-  var cvChain = Promise.resolve(), cvInFlight = null;
-  function sendCvOp(op, payload, what) {
-    function run() {
-      // (No account yet, as at launch: it waits in the queue too.)
-      if (!currentUser() || myCvOutbox().length) { queueCvOp(op, payload); return syncCvOutbox(); }
-      var entry = { op: op, payload: payload };
-      cvInFlight = entry;
-      return runCvOp(entry).catch(function (e) {
-        console.warn("Flashcards: could not sync " + what + ", will retry", e);
-        queueCvOp(op, payload);
-      }).then(function () { if (cvInFlight === entry) cvInFlight = null; });
-    }
-    cvChain = cvChain.then(run, run);
-    return cvChain;
-  }
-  function customVocabAddRowsQueued(rows) { return sendCvOp("addRows", rows, "new words"); }
-  function customVocabDeleteRowsQueued(ids) { return sendCvOp("deleteRows", ids, "a deleted word"); }
-  function customVocabAddTableQueued(t) { return sendCvOp("addTable", t, "a new table"); }
-  function customVocabDeleteTableQueued(id, rowIds) { return sendCvOp("deleteTable", { id: id, rowIds: rowIds }, "a deleted table"); }
+  // call: into the stored queue first, as a review does, then sent at once.
+  // A send cut short -- raume closed, the signal gone -- is still there at
+  // the next launch. One queue in order: an Undo puts a deleted word back
+  // under its old id, so its delete must never land after the re-add.
+  function sendCvOp(op, payload) { queueCvOp(op, payload); return syncCvOutbox(); }
+  function customVocabAddRowsQueued(rows) { return sendCvOp("addRows", rows); }
+  function customVocabDeleteRowsQueued(ids) { return sendCvOp("deleteRows", ids); }
+  function customVocabAddTableQueued(t) { return sendCvOp("addTable", t); }
+  function customVocabDeleteTableQueued(id, rowIds) { return sendCvOp("deleteTable", { id: id, rowIds: rowIds }); }
 
   // Table customisations push the whole current object every time (last-
   // edit-wins, idempotent), so there's no op log to replay -- just a dirty
@@ -1468,12 +1463,14 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // Persisted so "this hasn't synced yet" survives a reload, not only an
   // in-page retry.
   var TC_DIRTY_KEY = "raume-table-custom-dirty-v1";
-  function tcDirty() {
-    try { return window.localStorage.getItem(TC_DIRTY_KEY) === "1"; } catch (e) { return false; }
+  // "1" was written before records carried the time they changed.
+  function tcFlag() {
+    try { return window.localStorage.getItem(TC_DIRTY_KEY); } catch (e) { return null; }
   }
+  function tcDirty() { return !!tcFlag(); }
   function setTcDirty(v) {
     try {
-      if (v) window.localStorage.setItem(TC_DIRTY_KEY, "1");
+      if (v) window.localStorage.setItem(TC_DIRTY_KEY, "2");
       else window.localStorage.removeItem(TC_DIRTY_KEY);
     } catch (e) {}
   }
@@ -1483,22 +1480,19 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // last the account kept a value this device had already cleared -- which
   // then came back on the next sign-in, since the account wins per table.
   // A push already waiting to go covers any edit made meanwhile.
-  var tcPushChain = Promise.resolve(), tcPushWaiting = false, tcPushes = 0; // waiting or on their way
+  var tcPushChain = Promise.resolve(), tcPushWaiting = false;
   function saveTableCustomRemoteQueued() {
-    if (tcPushWaiting) return tcPushChain;
+    if (!tcDirty()) setTcDirty(true);
+    if (tcPushWaiting || !currentUser()) return tcPushChain; // (at launch it goes once the login answers)
     tcPushWaiting = true;
-    tcPushes++;
     tcPushChain = tcPushChain.then(async function () {
       tcPushWaiting = false;
-      var tc = window.RaumeStudy.tableCustom;
       try {
-        await withTimeout(saveTableCustomRemote(tc ? tc.getAll() : {}), "table customisation sync");
-        setTcDirty(false);
+        await withTimeout(saveTableCustomRemote(), "table customisation sync");
+        if (!tcPushWaiting) setTcDirty(false); // else changed again meanwhile
       } catch (e) {
         console.warn("Flashcards: could not sync a table customisation, will retry", e);
-        setTcDirty(true);
       }
-      tcPushes--;
       notifySyncStateChange();
     });
     return tcPushChain;

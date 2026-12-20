@@ -761,12 +761,13 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // Vocabulary-page table icons: while signed in, a local pick is pushed to
   // the account (fetchAllFromServer pulls them back the other way on sign-in).
   if (window.RaumeStudy.tableCustom) {
-    window.RaumeStudy.tableCustom.setRemotePush(function (obj) {
+    window.RaumeStudy.tableCustom.setRemotePush(function () {
       // Local pick already stuck (table-custom.js's own cache) either way.
-      // *Queued flags a failed push as dirty and retries it (whole current
-      // state, last-edit-wins) on reconnect / "Sync now", and counts toward
-      // getSyncState()'s pending total -- see data-ops.js.
-      if (authState.session) dataOps.saveTableCustomRemoteQueued();
+      // *Queued flags it as waiting before it's sent and until it lands,
+      // retries on reconnect / "Sync now", and counts toward getSyncState()'s
+      // pending total -- see data-ops.js. A login still stored counts before
+      // the account answers, as for my own words.
+      if (authState.session || window.RaumeStudy.customVocab.loginStored()) dataOps.saveTableCustomRemoteQueued();
     });
   }
 
