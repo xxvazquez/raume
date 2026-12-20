@@ -176,6 +176,8 @@ coloured while something is off its default.
 - **Rings** show progress on words and tables: full teal known, half learning,
   broken honey tricky, empty new. A word is known by hand (**Mark as known**)
   or once flashcards prove it; a kanji's mark never makes its words known.
+- A word marked known leaves my reviews, every card kept as it was;
+  **Remove Known mark** brings them straight back.
 - **Edit** changes a built-in word everywhere, history kept; **Restore
   original** undoes it.
 - **Hide row** takes a word out of its tables and my flashcards; **Show all**

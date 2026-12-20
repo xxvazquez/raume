@@ -394,7 +394,11 @@ flowchart LR
   (`provenFromLogs`). Known = Meaning and Say held, whatever is switched
   on, or the row marked Known by hand (`knownKanji.markedIds`, by
   `wordKey`; `hand` collects those); a kanji's mark never reaches its
-  words. Read never counts. Tricky (`interactions.js` `trickyVocab`) reads
+  words. A vocabulary row marked Known sits out of study: `studyableCards()`
+  skips every card of its `wordKey` (`markedWordKeys`; Meaning, Say and Read
+  alike), state, due dates and logs untouched, so un-marking hands them back
+  as they were. A Kanji row's mark keeps its own cards dealing. Read never
+  counts. Tricky (`interactions.js` `trickyVocab`) reads
   only jp-en and en-ro cards. One state per word: Known, Tricky, Learning
   (any active card reviewed), New.
 - **Proven recalls** are a device copy in the cache (`proven: { at, reps,
@@ -855,9 +859,8 @@ backup carries it, `raume-kanji-write-outline` — Write it's Outline switch (a 
 ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
 the name predates words):
 `{ vocabId: { k: 1|0, t: ms } }`, an un-mark kept as `k: 0` so a merge can tell
-it from never-marked — for a word that `k: 0` is also what overrides the
-automatic green (a word with no entry is Known once its jp-en flashcard is
-mature: in review, stability ≥ 21 days; `interactions.js refreshKnownRows`); signed in, each change is pushed best-effort as its own
+it from never-marked (a marked word is Known and out of study, see
+`masteredVocab` above); signed in, each change is pushed best-effort as its own
 `stat_records` row and `fetchAllFromServer()` merges per kanji,
 newest change winning).
 

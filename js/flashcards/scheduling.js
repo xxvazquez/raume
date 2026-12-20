@@ -279,13 +279,24 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return keys;
   }
   function isWordOut(entry, hidden) { return !!hidden[entry.wordKey]; }
+  // Vocabulary words marked Known by hand, by wordKey: every card of theirs
+  // sits out (history and due dates kept) until the mark comes off. A Kanji
+  // row's mark only says I can read it -- its own cards stay, and it still
+  // lets words' reading cards deal (vidx.readingReady).
+  function markedWordKeys(index) {
+    var kk = window.RaumeStudy.knownKanji, keys = {};
+    if (!kk || !kk.markedIds) return keys;
+    kk.markedIds().forEach(function (id) { var e = index[id]; if (e && !e.kanji) keys[e.wordKey] = true; });
+    return keys;
+  }
   // One Dashboard draw asks for these a dozen times over; with thousands of
   // cards that was most of the draw. Kept until the task ends, a save, or
   // a change to what it depends on (the deck, the index, the directions,
   // the hidden words) -- whichever comes first.
   var studyMemo = null;
   store.onSave(function () { studyMemo = null; });
-  // Marking a kanji Known (or not) changes which Kanji -> reading cards deal.
+  // Marking a kanji Known (or not) changes which Kanji -> reading cards deal,
+  // and marking a word takes its cards out or hands them back.
   if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.onChange(function () { studyMemo = null; });
   // ...and the recordings' list arriving, which listening cards deal.
   window.RaumeStudy.shared.speech.audioReady().then(function () { studyMemo = null; });
@@ -300,7 +311,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   function studyableCardsNow(c, index) {
     var enabled = c.settings.enabled_directions;
-    var hidden = hiddenWordKeys(index);
+    var hidden = hiddenWordKeys(index), marked = markedWordKeys(index);
     return activeCards().filter(function (card) {
       if (enabled[card.direction] === false) return false;
       // An opt-in direction (writing, listening) counts only when switched
@@ -323,6 +334,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       if (entry && store.isListenDirection(card.direction) && !vidx.listenReady(entry, card.direction)) return false;
       // ...nor a retired card (store.isRetiredDirection): kept, never dealt.
       if (store.isRetiredDirection(card.direction)) return false;
+      // ...nor a vocabulary word marked Known by hand.
+      if (entry && !entry.kanji && marked[entry.wordKey]) return false;
       return !!entry && !isWordOut(entry, hidden);
     });
   }
@@ -577,8 +590,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // Known by hand: a row I marked Known (its hold menu, a kanji's sheet --
   // RaumeStudy.knownKanji), by word. A mark is Known whatever the cards say
-  // and adds nothing to Meaning, Say or Read; un-marking hands the word back
-  // to its reviews. A kanji's mark never makes a word written with it Known.
+  // and adds nothing to Meaning, Say or Read; while marked, a vocabulary
+  // word's cards sit out (markedWordKeys), and un-marking hands them back.
+  // A kanji's mark never makes a word written with it Known.
   function handKnown() {
     var kk = window.RaumeStudy.knownKanji, index = vidx.getVocabIndex(), out = {};
     if (!kk || !kk.markedIds) return out;
