@@ -780,16 +780,18 @@ async function main() {
   // style="" attribute gets silently dropped by the browser (not an error) --
   // easy to introduce by accident and easy to miss without a check like this.
   check("no element relies on an inline style=\"\" attribute (blocked by CSP style-src)", document.querySelectorAll("[style]").length === 0);
-  check("an icon-only control names itself (its title, taken over from the browser's tooltip, else its aria-label); a worded one doesn't", (() => {
+  check("an icon-only control names itself (its title, taken over from the browser's tooltip, else its aria-label); a worded one and a speaker don't", (() => {
     const label = window.RaumeStudy.shared.iconLabel;
     const help = document.createElement("button");
     help.setAttribute("aria-label", "Help"); help.title = "Open Help"; help.innerHTML = "<svg></svg>";
     const speak = document.createElement("button");
-    speak.setAttribute("aria-label", "Play pronunciation");
+    speak.setAttribute("aria-label", "Play pronunciation"); speak.className = "jp-speak-btn";
+    const glyph = document.createElement("button");
+    glyph.setAttribute("aria-label", "Print");
     const worded = document.createElement("button");
     worded.setAttribute("aria-label", "Options"); worded.textContent = "Options";
     return label(help) === "Open Help" && !help.hasAttribute("title") && label(help) === "Open Help"
-      && label(speak) === "Play pronunciation" && label(worded) === "";
+      && label(glyph) === "Print" && label(speak) === "" && label(worded) === "";
   })());
   check("grammar badges are data for the word's panel, never painted: no colour of their own", !allCssRules.some(r => /\.(adj|verb)-badge-(i|na|godan|ichidan|irregular)\b/.test(r.selectorText || "") && r.style.color)
     && allCssRules.some(r => r.selectorText === ".meaning-cell .row-badges" && r.style.display === "none"));

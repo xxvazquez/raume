@@ -1312,7 +1312,8 @@ and Help.
   moving straight on to the next glyph shows that one at once), and a finger
   holding it shows the same label above it, like the Large Content Viewer on
   an iOS tab bar — letting go then doesn't act. So every new icon-only
-  control needs an `aria-label`; one with words on it is left alone. The page a glyph opens (Help) shows
+  control needs an `aria-label`; one with words on it, and a speaker (its
+  glyph says it plays), is left alone. The page a glyph opens (Help) shows
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The

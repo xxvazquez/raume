@@ -840,10 +840,12 @@ window.RaumeStudy.shared = (function () {
   // Controls with words on them already say what they are and are left alone.
   // Placed through one constructed sheet, never a style attribute.
   var TIP_TARGETS = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="img"][aria-label], [data-tip]';
+  // A speaker says what it does by itself, so it never pops a name.
+  var SOUND_BUTTONS = ".jp-speak-btn, .nw-say, .fc-ls-play, .fc-ls-say, .fc-kt-say";
   function iconLabel(el) {
     // A surface I draw on (the writing pads) is no glyph: a finger
     // resting to start a stroke mustn't pop its name over the writing.
-    if (!el || el.disabled || el.hasAttribute("data-no-tip")) return "";
+    if (!el || el.disabled || el.hasAttribute("data-no-tip") || el.matches(SOUND_BUTTONS)) return "";
     var text = el.innerText != null ? el.innerText : el.textContent;
     if (String(text || "").trim()) return "";
     if (el.hasAttribute("title")) {
