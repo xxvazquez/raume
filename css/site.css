@@ -665,17 +665,10 @@ body {
   white-space: nowrap;
   border-radius: var(--radius-button-sm);
 }
-/* Each item carries its own section tone on hover / when active -- the
-   selected one on a soft pill of its section's colour, its icon and label
-   in the deep shade of the same hue. */
-@media (hover: hover) { .site-nav-link[data-section="vocabulary"]:hover { color: var(--sec-vocabulary); } }
-@media (hover: none) { .site-nav-link[data-section="vocabulary"]:active { color: var(--sec-vocabulary); } }
-@media (hover: hover) { .site-nav-link[data-section="kanji"]:hover { color: var(--sec-kanji); } }
-@media (hover: none) { .site-nav-link[data-section="kanji"]:active { color: var(--sec-kanji); } }
-@media (hover: hover) { .site-nav-link[data-page="notes"]:hover { color: var(--sec-notes); } }
-@media (hover: none) { .site-nav-link[data-page="notes"]:active { color: var(--sec-notes); } }
-@media (hover: hover) { .site-nav-link[data-page="flashcards"]:hover { color: var(--sec-flashcards); } }
-@media (hover: none) { .site-nav-link[data-page="flashcards"]:active { color: var(--sec-flashcards); } }
+/* The selected item takes its section's deep tint. One under a pointer or a
+   finger reads in ink: the section's mid tone was too pale on the wash. */
+@media (hover: hover) { .site-nav-link:not(.active):hover { color: var(--ink); } }
+@media (hover: none) { .site-nav-link:not(.active):active { color: var(--ink); } }
 .site-nav-link.active {
   color: var(--tint);
   font-weight: 500;
