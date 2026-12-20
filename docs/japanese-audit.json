@@ -14689,8 +14689,13 @@
     "priority": 3,
     "stage": 6,
     "decision": {
-     "decision": "keep unchanged, unresolved until stronger evidence",
-     "date": "2026-12-19"
+     "decision": "change",
+     "date": "2026-12-20",
+     "basis": "Approved 2026-12-20 after research: phone numbers say 2 as にい and 5 as ごお, read one digit at a time; counting keeps に and ご. Applied in 2ef42d17 with the new recordings. Recorded under changes, record \"stage6\", and in followUp.",
+     "earlier": {
+      "decision": "keep unchanged, unresolved until stronger evidence",
+      "date": "2026-12-19"
+     }
     }
    }
   ],
@@ -14713,7 +14718,7 @@
   "followUp": {
    "date": "2026-12-20",
    "finding": "N1",
-   "note": "N1 was kept unresolved on 2026-12-19; that finding and decision stay as first written. Researched 2026-12-20 and approved: phone numbers say 2 and 5 as にい and ごお, a convention for digits read one at a time, not a change to the ordinary readings に and ご. The change is listed under changes, record \"stage6\", finding N1. The recordings wait for a sample to be heard. Approval raises no evidence class.",
+   "note": "N1 was kept unresolved on 2026-12-19; that finding stays as first written, and the first decision is kept under it as earlier. Researched 2026-12-20 and approved: phone numbers say 2 and 5 as にい and ごお, a convention for digits read one at a time, not a change to the ordinary readings に and ご. The change is listed under changes, record \"stage6\", finding N1. The recordings wait for a sample to be heard. Approval raises no evidence class.",
    "sources": [
     {
      "source": "日本語教師の教案, 電話番号と名前の言い方, https://kyoan.u-biq.org/ho04-2.html",
@@ -14857,8 +14862,13 @@
     "limitations": "Nothing in the sentence settles which reading is meant.",
     "confidence": "medium",
     "decision": {
-     "decision": "deferred: left unchanged, Pattern and English, until there is evidence for one reading; the proposed change would have presented the cause as definitive",
-     "date": "2026-12-19"
+     "decision": "change",
+     "date": "2026-12-20",
+     "basis": "Approved 2026-12-20: the Pattern line and the particle label now give で both readings, joining or cause; the English and its Because of filing stay. Applied in 313bc8ae. Recorded under changes, record \"patterns38\", and in implementation.",
+     "earlier": {
+      "decision": "deferred: left unchanged, Pattern and English, until there is evidence for one reading; the proposed change would have presented the cause as definitive",
+      "date": "2026-12-19"
+     }
     }
    },
    {
@@ -14940,7 +14950,7 @@
     "v1225 english",
     "v1225 grammar cause"
    ],
-   "note": "F4 was deferred on 2026-12-19 and approved on 2026-12-20; the finding and that decision stay as first written. Each change is listed under changes, record \"patterns38\". The English is unchanged. The sentence stays under Because of: the causal reading is still valid, and v2744 is a clear example of it. The label change made v1225's assessment fingerprint stale (8ebedfcbeb9bf4d5); its results and notes already describe both readings and still hold, so only the fingerprint was moved to 621d59d36bf24390. Approval raises no evidence class or confidence."
+   "note": "F4 was deferred on 2026-12-19 and approved on 2026-12-20; the finding stays as first written, and the first decision is kept under it as earlier. Each change is listed under changes, record \"patterns38\". The English is unchanged. The sentence stays under Because of: the causal reading is still valid, and v2744 is a clear example of it. The label change made v1225's assessment fingerprint stale (8ebedfcbeb9bf4d5); its results and notes already describe both readings and still hold, so only the fingerprint was moved to 621d59d36bf24390. Approval raises no evidence class or confidence."
   }
  },
  "stage7": {
