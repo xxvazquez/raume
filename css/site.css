@@ -1077,13 +1077,13 @@ body { --switch-on: var(--tint); }
 }
 @media (hover: hover) { .options-btn:not(:disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--paper)); } }
 .options-btn:active { opacity: .6; }
-/* Something is off its default (a column hidden, answers covered, polite on):
-   a small dot at the word's corner, so a covered table never looks broken. */
+/* Something is off its default (a column hidden, answers covered, a filter
+   on): a small dot centred under the word, as Calendar marks a day, so it
+   never touches the letters and the button keeps its width. */
 .options-dot {
-  position: absolute; top: 8px; right: 5px;
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--section);
-  box-shadow: 0 0 0 2px var(--group-ground);
+  position: absolute; bottom: 5px; left: calc(50% - 2px);
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--tint);
 }
 .options-dot[hidden], .options-sheet[hidden], .options-scrim[hidden], .opt-row[hidden] { display: none; }
 .options-scrim { display: none; }

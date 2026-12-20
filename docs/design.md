@@ -1077,7 +1077,7 @@ and Help.
     glyphs. Both buttons are permanent —
     nothing in the bar appears or disappears as tables open and close, and
     opening a table scroll-compensates so the tapped row stays put. A dot
-    (`.options-dot`) on Options flags a non-default state. Rows that don't apply hide (Show polite
+    (`.options-dot`, 4px in the tint, centred under the word) on Options flags a non-default state. Rows that don't apply hide (Show polite
     outside a verb table; the Expand / Print group while searching). A search
     dims Tables (disabled) rather than removing it.
   - **Menus** (the table ⋯ menu): a glass popover (`--radius-menu`), items
