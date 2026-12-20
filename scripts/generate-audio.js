@@ -179,7 +179,7 @@ async function runPreview() {
 // named for what it should say.
 const NUMBER_SAMPLES = ["price-380", "price-600", "price-890", "price-3800", "price-8300", "price-11500", "price-88000",
   "time-4-30", "time-7-45", "time-9-10", "time-12-55", "date-4-20", "date-7-8", "date-9-1", "date-11-14", "date-12-24",
-  "age-18", "age-20", "people-14", "phone-07001372459", "phone-08007146130"];
+  "age-18", "age-20", "people-14", "phone-07001372459", "phone-08007146130", "phone-07007927524"];
 async function runNumberSamples(speakerId) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const all = numberQuestions();

@@ -38,7 +38,9 @@ window.RaumeStudy.data = window.RaumeStudy.data || {};
   var DAYS = ["", "ついたち", "ふつか", "みっか", "よっか", "いつか", "むいか", "なのか", "ようか", "ここのか", "とおか",
     "じゅういちにち", "じゅうににち", "じゅうさんにち", "じゅうよっか", "じゅうごにち", "じゅうろくにち", "じゅうしちにち", "じゅうはちにち", "じゅうくにち", "はつか",
     "にじゅういちにち", "にじゅうににち", "にじゅうさんにち", "にじゅうよっか", "にじゅうごにち", "にじゅうろくにち", "にじゅうしちにち", "にじゅうはちにち", "にじゅうくにち", "さんじゅうにち", "さんじゅういちにち"];
-  var PHONE_DIGITS = ["ゼロ"].concat(ONES.slice(1));
+  // Read one digit at a time, as a phone number is, 2 and 5 take two beats
+  // like the rest: にい, ごお. Counting and every other number keep に and ご.
+  var PHONE_DIGITS = ["ゼロ", "いち", "にい", "さん", "よん", "ごお", "ろく", "なな", "はち", "きゅう"];
 
   var list = [];
   function add(kind, a, r, say) {

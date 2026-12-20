@@ -8243,6 +8243,22 @@
     "date": "2026-12-19"
    },
    {
+    "finding": "N1",
+    "item": "data/numbers.js PHONE_DIGITS",
+    "record": "stage6",
+    "fingerprintBefore": "0e3f08fb22a3f58a",
+    "fingerprintAfter": "e47572bbedd707c5",
+    "change": "Phone digits 2 and 5 read long",
+    "before": "に, ご (as in counting)",
+    "after": "にい, ごお, in phone numbers only",
+    "rationale": "Read one digit at a time, as a phone number is, 2 and 5 take two beats like the other digits. Counting and every other number keep に and ご. Answers are typed in digits, so no accepted answer changes; the 42 phone questions with a 2 or 5 get new recordings.",
+    "evidence": "Source verified, 日本語教師の教案 \"電話番号と名前の言い方\" (kyoan.u-biq.org/ho04-2.html, ©2009, read 2026-12-20): ２ にい, ５ ごお, 電話番号を言う時は、数字を２拍で発音します; Source verified, 日本語アクセント資料 (www5a.biglobe.ne.jp/accent/accent3.htm, 数詞, read 2026-12-20): digits read one by one are all lengthened to two beats",
+    "limitations": "Medium confidence. One teaching handout read in full and one accent reference, neither a published dictionary or standard; neither says the long forms are required or that short に / ご are wrong; no corpus count. The TUFS handout (Kawatsu, 2020) could not be read: the site's firewall returned 403 / 500.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
     "finding": "X8",
     "item": "v1379",
     "record": "stage4-followup",
@@ -14164,6 +14180,33 @@
     "N1"
    ],
    "note": "Each change is listed under changes, record \"stage6\". Approval raises no evidence class or confidence. K3 was kept, as decided, with a note on the kanji's sheet rather than removing ジャ."
+  },
+  "followUp": {
+   "date": "2026-12-20",
+   "finding": "N1",
+   "note": "N1 was kept unresolved on 2026-12-19; that finding and decision stay as first written. Researched 2026-12-20 and approved: phone numbers say 2 and 5 as にい and ごお, a convention for digits read one at a time, not a change to the ordinary readings に and ご. The change is listed under changes, record \"stage6\", finding N1. The recordings wait for a sample to be heard. Approval raises no evidence class.",
+   "sources": [
+    {
+     "source": "日本語教師の教案, 電話番号と名前の言い方, https://kyoan.u-biq.org/ho04-2.html",
+     "read": "in full, 2026-12-20 (Shift_JIS)",
+     "shows": "digit list with ２ にい and ５ ごお; phone numbers are said with each digit in two beats, unlike lesson 1's counting",
+     "limits": "one anonymous teacher's site; presented as an aid, not a rule; doesn't mention short forms"
+    },
+    {
+     "source": "日本語アクセント資料, http://www5a.biglobe.ne.jp/accent/accent3.htm, 数詞",
+     "read": "2026-12-20",
+     "shows": "as nouns 2 and 5 are one beat; read digit by digit, as in 060-5873-9062, every digit is lengthened to two",
+     "limits": "anonymous and undated; an accent notation rule"
+    },
+    {
+     "source": "Kawatsu, 日本語コミュニケーションI, 数字の言い方 (TUFS, July 2020), http://www.tufs.ac.jp/st/personal/99/kawatsu/mgu/nihongo/accent_number_2020.pdf",
+     "read": "not read",
+     "shows": "nothing counted",
+     "limits": "blocked by the site's firewall (403 / 500); not bypassed, no archive copy used"
+    }
+   ],
+   "limitations": "Medium confidence. One teaching handout read in full and one accent reference, neither a published dictionary or standard; neither says the long forms are required or that short に / ご are wrong; no corpus count. The TUFS handout (Kawatsu, 2020) could not be read: the site's firewall returned 403 / 500.",
+   "confidence": "medium"
   }
  },
  "patterns38": {

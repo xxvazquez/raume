@@ -590,7 +590,8 @@ same setup screen as Puzzles.
   and counts of people. **Kind** picks one or mixes them all.
 - **月** goes on to the day and **時** to the minutes; はん is 30.
 - Only numbers with a recording are asked, and a kind shows once it has some.
-- The phone numbers are made up and can't ring anybody.
+- The phone numbers are made up and can't ring anybody. Read digit by digit,
+  2 and 5 are said long, にい and ごお; other numbers keep に and ご.
 
 </details>
 
