@@ -8833,6 +8833,118 @@
     "confidence": "high",
     "decision": "approved",
     "date": "2026-12-20"
+   },
+   {
+    "finding": "W18",
+    "item": "v1075",
+    "record": "stage3-followup",
+    "fingerprintBefore": "ed5bc11485ddbf4e",
+    "fingerprintAfter": "4c96f99c37130b8e",
+    "change": "Changed: usage note",
+    "before": "goodbye",
+    "after": "goodbye. Note: Less common with family or people seen every day, though not a rule; to a teacher at school it's ordinary",
+    "rationale": "さようなら cannot be told from またね by its English. The note gives a tendency, not a rule, and keeps the school case.",
+    "evidence": "Assisted assessment, reading: JMdict is silent",
+    "limitations": "A tendency on my own reading; no source states it.",
+    "confidence": "low",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v2481",
+    "record": "stage4-followup",
+    "fingerprintBefore": "f784c15db38509c7",
+    "fingerprintAfter": "6410162a1778c56e",
+    "change": "Changed: accepted answers",
+    "before": "rooftop",
+    "after": "rooftop, also accepts roof",
+    "rationale": "\"Roof\" is how 屋上 often comes out in plain English (on the roof).",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "屋根 is the roof itself; both now take \"roof\".",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v2721",
+    "record": "stage4-followup",
+    "fingerprintBefore": "4dae7acdb58b63ee",
+    "fingerprintAfter": "52f111de36f0cc06",
+    "change": "Changed: accepted answers",
+    "before": "period, era",
+    "after": "period, era, also accepts age",
+    "rationale": "\"Age\" as in an era (the age of…) is one of 時代's plain meanings.",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "\"Age\" for how old someone is stays 年's.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v1889",
+    "record": "stage4-followup",
+    "fingerprintBefore": "de3bff8b1415ea83",
+    "fingerprintAfter": "651ef32417d22641",
+    "change": "Changed: accepted answers",
+    "before": "errand, things to do",
+    "after": "errand, things to do, also accepts business",
+    "rationale": "\"Business\" as in something to see to (I have business there).",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "ビジネス keeps \"business\" as commerce.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v2352",
+    "record": "stage4-followup",
+    "fingerprintBefore": "e656d5d288a0736a",
+    "fingerprintAfter": "8e31d138993dcf6c",
+    "change": "Changed: accepted answers",
+    "before": "to be in time, also accepts to make it in time",
+    "after": "to be in time, also accepts to make it in time, to be on time",
+    "rationale": "\"On time\" is how many learners say 間に合う in everyday English.",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "In time and on time are not quite the same in English.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v1496",
+    "record": "stage4-followup",
+    "fingerprintBefore": "9af0401c3c3800cd",
+    "fingerprintAfter": "d4c49f2b9b4fdcf1",
+    "change": "Changed: accepted answers",
+    "before": "so-so, also accepts not bad",
+    "after": "so-so, also accepts not bad, OK",
+    "rationale": "\"OK\" is a plain everyday way to say まあまあ.",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "大丈夫 keeps \"OK\" as all right.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "X22",
+    "item": "v2410",
+    "record": "stage4-followup",
+    "fingerprintBefore": "875f35da1d21aa50",
+    "fingerprintAfter": "1969a4be973fcb42",
+    "change": "Changed: accepted answers",
+    "before": "quite, not easily (the second with a negative expression)",
+    "after": "quite, not easily (the second with a negative expression), also accepts pretty",
+    "rationale": "\"Pretty\" as in pretty good is the sense of quite that なかなか has.",
+    "evidence": "Automated, raume's answer check (2026-12-20): every word's own answers and the nine proposed ones tried before and after; only this row changed, and only for this answer",
+    "limitations": "\"Pretty\" as in good-looking is a different word.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
    }
   ]
  },
@@ -9607,7 +9719,11 @@
     "limitations": "One set of examples, edited for learners. Casual speech does use な, 別な more than 普通な.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "V2",
@@ -9628,7 +9744,11 @@
     "limitations": "One set of examples.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "V3",
@@ -9649,7 +9769,11 @@
     "limitations": "The 12 include other verbs such as 移り住む.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "V4",
@@ -9670,7 +9794,11 @@
     "limitations": "With すぐ or なかなか, 眠る can mean getting to sleep, so the old note is narrow rather than false.",
     "confidence": "medium",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "V5",
@@ -9691,7 +9819,11 @@
     "limitations": "An editorial choice, not an error in raume. 太い also describes legs and arms, so \"round things\" is a guide. If accepting a hidden \"fat\" seems to reward the confusion, dropping it is defensible too.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G1",
@@ -9727,7 +9859,11 @@
     "limitations": "Counts of one set of examples.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G2",
@@ -9753,7 +9889,11 @@
     "limitations": "As above.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G3",
@@ -9779,7 +9919,11 @@
     "limitations": "As above.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G4",
@@ -9805,7 +9949,11 @@
     "limitations": "Its を examples for 泳ぐ are figurative.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G5",
@@ -9826,7 +9974,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G6",
@@ -9852,7 +10004,11 @@
     "limitations": "Few examples.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G7",
@@ -9873,7 +10029,11 @@
     "limitations": "By comparison: NINJAL has no entry for 習う, and none of its examples has から with it. に stays first.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "G8",
@@ -9894,7 +10054,11 @@
     "limitations": "山に登る 9, 山を登る 0: に stays first.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "M1",
@@ -9915,7 +10079,11 @@
     "limitations": "見られる is also \"can see\", in another sense.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "M2",
@@ -9936,7 +10104,11 @@
     "limitations": "It is also 見る, so it is accepted, not shown.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "M3",
@@ -9957,7 +10129,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    },
    {
     "id": "M4",
@@ -9983,7 +10159,11 @@
     "limitations": "A wrong pick already gets a hint, so this is clarity only.",
     "confidence": "high",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage2\"."
+    }
    }
   ],
   "leftAlone": "Particles that exist but are not worth a chip: 似る and 合う with と, 喜ぶ with に, 触る with を, 降りる with から, 終わる with を. 少ない keeps no note, since 多い's would be false for it (少ない人数 is fine)."
@@ -10059,7 +10239,11 @@
     "limitations": "The word itself is common in writing, songs and to people in general. The advice to use a name is my own wording.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W2",
@@ -10098,7 +10282,11 @@
     "limitations": "\"Thank you in advance\" is an English equivalent, not a JMdict gloss. Who wrote the examples is not stated.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W3",
@@ -10276,7 +10464,11 @@
     "limitations": "Five of the 30 dates looked up for this sense; the rest follow the same counter.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W4",
@@ -10310,7 +10502,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W5",
@@ -10344,7 +10540,11 @@
     "limitations": "The new wording for で is mine. Only the meanings are in question: no grammar is added.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W6",
@@ -10378,7 +10578,11 @@
     "limitations": "何語 and 何人 (nationality) take なに: 語 and 人 there are not counters.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W7",
@@ -10406,7 +10610,11 @@
     "limitations": "In speech at this level \"beside\" is the likelier use, so it stays near the front.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W8",
@@ -10440,7 +10648,11 @@
     "limitations": "Small counts. \"Rarer\" is my reading of them.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W9",
@@ -10474,7 +10686,11 @@
     "limitations": "A コップ can be plastic or paper, as in 紙コップ, which English calls a cup.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W10",
@@ -10514,7 +10730,11 @@
     "limitations": "No reference read says who it suits. The one NINJAL example of おいくつ is about a child. Plain いくつ to an adult is casual.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W11",
@@ -10548,7 +10768,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W12",
@@ -10576,7 +10800,11 @@
     "limitations": "The note's wording is mine.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W13",
@@ -10610,7 +10838,11 @@
     "limitations": "Its levels are not official. \"Emphasis\" is loose but not wrong.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W14",
@@ -10638,7 +10870,11 @@
     "limitations": "学生 is also used loosely for students in general.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W15",
@@ -10677,7 +10913,11 @@
     "limitations": "For 男 it rests on the comparison. Neutral in 男と女, in forms and in fiction.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W16",
@@ -10711,7 +10951,11 @@
     "limitations": "JMdict gives the meaning, not the warning.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W17",
@@ -10745,7 +10989,11 @@
     "limitations": "Two lines only, and no reference read states it.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W18",
@@ -10783,7 +11031,11 @@
     "limitations": "My own reading alone. さようなら at school, to a teacher, is ordinary.",
     "confidence": "low",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20",
+     "basis": "Scope: the approved changes on v1554 (おめでとう) and v2274 (しかし), recorded under changes, record \"stage3\"; and v1075 (さようなら), approved 2026-12-20 as a qualified note (a tendency, not a rule, ordinary to a teacher at school), record \"stage3-followup\"."
+    }
    },
    {
     "id": "W19",
@@ -11073,7 +11325,11 @@
     "limitations": "\"First\" on 一番 and \"fine\" on 大丈夫 are looser than the rest.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W20",
@@ -11202,7 +11458,11 @@
     "limitations": "わたくし is more formal than わたし, and まいげつ and くにん are less usual. Rarer ones (くじゅう, なぬか, みょうにち) are left out on purpose.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    },
    {
     "id": "W21",
@@ -11230,7 +11490,11 @@
     "limitations": "JMdict says usually fruit-based, so \"fizzy\" is my own reading.",
     "confidence": "medium",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage3\"."
+    }
    }
   ],
   "leftAlone": "〜君 as \"Mr\" (its note already explains it). 青 also covering some greens. 背 as せ beside 背が高い. まずい and ごめん as blunt or casual words. お疲れさまでした as thanks for hard work. いろいろ, 元気 and 大変 with more senses than shown. None misleads enough at N5 to be worth a note.",
@@ -11270,7 +11534,12 @@
       {
        "id": "v1075",
        "word": "さようなら",
-       "reason": "The proposed note (not to family, or to people seen every day) rests on an assisted assessment alone: JMdict is silent, and it is ordinary at school. Left as it was."
+       "reason": "The proposed note (not to family, or to people seen every day) rests on an assisted assessment alone: JMdict is silent, and it is ordinary at school. Left as it was.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Approved later as a qualified note: less common with family or people seen every day, not a rule, ordinary to a teacher at school. Record \"stage3-followup\"."
+       }
       }
      ]
     }
@@ -11349,7 +11618,11 @@
     "limitations": "In そんなこと以上 and 平均以下 \"more than\" and \"below\" are right, but the note says after a number.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X2",
@@ -11383,7 +11656,11 @@
     "limitations": "Eight of the 76 lines were read.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X3",
@@ -11417,7 +11694,11 @@
     "limitations": "The note uses する because the row is a noun; it adds no new word.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X4",
@@ -11451,7 +11732,11 @@
     "limitations": "Only the meaning. No grammar (間 against 間に) is added.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X5",
@@ -11485,7 +11770,11 @@
     "limitations": "JMdict does not word it as \"scared\" or \"afraid\"; that is my reading of the examples.",
     "confidence": "medium",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X6",
@@ -11519,7 +11808,11 @@
     "limitations": "This use is an adverb, the row a な-adjective. Often written たしか.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X7",
@@ -11553,7 +11846,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X8",
@@ -11597,7 +11894,11 @@
     "limitations": "JMdict does say \"a verb in the negative\" for なかなか, so there it rests on the same reading alone. あまり (v1379, N5) has the same note and was not raised in stage 3.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X9",
@@ -11631,7 +11932,11 @@
     "limitations": "\"Rude\" is my own word; JMdict gives the status only. Songs use it warmly.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X10",
@@ -11665,7 +11970,11 @@
     "limitations": "The politeness note is my reading. お久しぶり without です is still casual.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X11",
@@ -11699,7 +12008,11 @@
     "limitations": "自分へのお土産 exists too, so \"usually\".",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X12",
@@ -11733,7 +12046,11 @@
     "limitations": "None that matters.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X13",
@@ -11792,7 +12109,11 @@
     "limitations": "\"To pick up\" for 迎える and \"to take someone home\" are English wordings, not JMdict's. 写す for a photo is less usual than 撮る.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X14",
@@ -11831,7 +12152,11 @@
     "limitations": "No reference read states the limit on ぜひ. きっと can also make a promise or a firm request (きっと来てね).",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X15",
@@ -11865,7 +12190,11 @@
     "limitations": "It can also mean being annoyed.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X16",
@@ -11899,7 +12228,11 @@
     "limitations": "Two spoken lines that show it, so a lead more than a count. 主人's own note was left: how it is felt today needs conversation data.",
     "confidence": "low",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X17",
@@ -11927,7 +12260,11 @@
     "limitations": "\"My husband\" is what an N4 learner needs first.",
     "confidence": "high",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X18",
@@ -11961,7 +12298,11 @@
     "limitations": "On its own row it is met first as the introduction, so that meaning stays.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X19",
@@ -11995,7 +12336,11 @@
     "limitations": "For あげる the limit is inferred from くれる.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X20",
@@ -12029,7 +12374,11 @@
     "limitations": "A matter of wording, not of Japanese.",
     "confidence": "high",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X21",
@@ -12057,7 +12406,11 @@
     "limitations": "JMdict's other extra readings for N4 words are rare, old, or another word (こうば for 工場, a small workshop) and are left out on purpose.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage4\"."
+    }
    },
    {
     "id": "X22",
@@ -12812,7 +13165,11 @@
     "limitations": "\"Popular\" for 人気 and \"free\" for 自由 change the part of speech, but that is how 人気がある and 自由な come out in English. \"Industry\" is then right for both 工業 and 産業.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20",
+     "basis": "Scope: the approved answers on 137 rows, record \"stage4\"; and six more approved 2026-12-20, record \"stage4-followup\": 屋上 roof, 時代 age, 用事 business, 間に合う to be on time, まあまあ OK, なかなか pretty. Kept refused on the same date: 冷房 air conditioner, 最後 finally, つく to be on, each another word's meaning."
+    }
    }
   ],
   "leftAlone": "男性 and 女性 noted \"formal\", though ordinary polite talk uses them. なるほど to someone senior, and 主人 for a husband today: no source read settles either. なるべく as \"a soft request\" (also plain plans). すごく, さっき and やっぱり as casual beside とても, 先ほど and やはり. すごい and ひどい with stronger senses. 適当 already carries its careless sense. 通り, 割合, 立てる, 移る and 過ぎる with more senses than shown. None misleads enough at N4 to be worth a note.",
@@ -12888,7 +13245,12 @@
        "answers": [
         "air conditioner"
        ],
-       "reason": "An air conditioner is エアコン; 冷房 is the cooling."
+       "reason": "An air conditioner is エアコン; 冷房 is the cooling.",
+       "decision": {
+        "decision": "keep",
+        "date": "2026-12-20",
+        "note": "Still refused: An air conditioner is エアコン; 冷房 is the cooling."
+       }
       },
       {
        "id": "v2481",
@@ -12896,7 +13258,12 @@
        "answers": [
         "roof"
        ],
-       "reason": "Roof is 屋根; 屋上 is the flat top one goes out on."
+       "reason": "Roof is 屋根; 屋上 is the flat top one goes out on.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v2721",
@@ -12904,7 +13271,12 @@
        "answers": [
         "age"
        ],
-       "reason": "\"Age\" alone is 年, how old someone is."
+       "reason": "\"Age\" alone is 年, how old someone is.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v2413",
@@ -12912,7 +13284,12 @@
        "answers": [
         "finally"
        ],
-       "reason": "\"Finally\" is やっと or とうとう; 最後 is the end, or last."
+       "reason": "\"Finally\" is やっと or とうとう; 最後 is the end, or last.",
+       "decision": {
+        "decision": "keep",
+        "date": "2026-12-20",
+        "note": "Still refused: \"Finally\" is やっと or とうとう; 最後 is the end, or last."
+       }
       },
       {
        "id": "v1889",
@@ -12920,7 +13297,12 @@
        "answers": [
         "business"
        ],
-       "reason": "\"Business\" alone is ビジネス, another row."
+       "reason": "\"Business\" alone is ビジネス, another row.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v2352",
@@ -12928,7 +13310,12 @@
        "answers": [
         "to be on time"
        ],
-       "reason": "In time is not on time."
+       "reason": "In time is not on time.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v1496",
@@ -12936,7 +13323,12 @@
        "answers": [
         "OK"
        ],
-       "reason": "\"OK\" alone is 大丈夫."
+       "reason": "\"OK\" alone is 大丈夫.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v2410",
@@ -12944,7 +13336,12 @@
        "answers": [
         "pretty"
        ],
-       "reason": "\"Pretty\" alone is the other English word."
+       "reason": "\"Pretty\" alone is the other English word.",
+       "decision": {
+        "decision": "change",
+        "date": "2026-12-20",
+        "note": "Accepted on a later decision. Record \"stage4-followup\"."
+       }
       },
       {
        "id": "v2360",
@@ -12952,7 +13349,12 @@
        "answers": [
         "to be on"
        ],
-       "reason": "\"To be on\" is the state, ついている; つく is coming on."
+       "reason": "\"To be on\" is the state, ついている; つく is coming on.",
+       "decision": {
+        "decision": "keep",
+        "date": "2026-12-20",
+        "note": "Still refused: \"To be on\" is the state, ついている; つく is coming on."
+       }
       }
      ],
      "reason": "Every answer was checked against its own word. These are another row's word in raume, or not what this word says, so they were left out."
@@ -13034,7 +13436,11 @@
     "limitations": "The examples cover 比べる, 続く and する; なる and 入る after a day word are from my own reading.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J2",
@@ -13080,7 +13486,11 @@
     "limitations": "None about the meaning. から after a plain noun can rarely be a cause (小さなミスから), well past N5.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J3",
@@ -13114,7 +13524,11 @@
     "limitations": "The short wording leaves out three rarer uses; a note is better short.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J4",
@@ -13142,7 +13556,11 @@
     "limitations": "Only the label and the note; when it shows does not change.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J5",
@@ -13175,7 +13593,11 @@
     "limitations": "It is a check of two slips, never of the whole sentence; nothing in the Journal says otherwise. 明日に alone also turns up in set or literary phrases.",
     "confidence": "high",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J6",
@@ -13210,7 +13632,11 @@
     "limitations": "The source settles て, not the English.",
     "confidence": "high",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J7",
@@ -13257,7 +13683,11 @@
     "limitations": "A strong habit, not a grammar rule: no reference read forbids 上手. The 25 lines are one pattern search, not a count. 得意 and 苦手 are N3 on the lists, above the bank's N5 words; both are rows in raume. 上手になる (count20, become3) and 上手 about family (like10) are fine.",
     "confidence": "medium",
     "priority": 1,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J8",
@@ -13454,7 +13884,11 @@
     "limitations": "No reference read states it for the polite form, and the papers were not opened. Beginner books do teach どうして～ますか, so it is stiff, not an error. んです is a little past the bank's first N5 patterns. Surveys do ask this way, and keeping it would be a fair choice.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J9",
@@ -13489,7 +13923,11 @@
     "limitations": "Understandable as it is. 喫茶店へ行った時 is right too, only longer.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J10",
@@ -13530,7 +13968,11 @@
     "limitations": "住んで、 for a stretch of life does occur in writing.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J11",
@@ -13565,7 +14007,11 @@
     "limitations": "Not finding it is not evidence against it. どのぐらい寒かったですか and どのぐらい忙しかったですか (adjPast3, adjPast9) lean the same way, as the English does, and are left.",
     "confidence": "medium",
     "priority": 2,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J12",
@@ -13600,7 +14046,11 @@
     "limitations": "体はどう？ is said to someone who has been ill. 調子 is not a word in raume.",
     "confidence": "medium",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J13",
@@ -13641,7 +14091,11 @@
     "limitations": "部屋 could be several rooms. None changes what I would answer by much.",
     "confidence": "medium",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J14",
@@ -13670,7 +14124,11 @@
     "limitations": "Furigana keeps the two apart; nothing is wrong in it.",
     "confidence": "medium",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    },
    {
     "id": "J15",
@@ -13798,7 +14256,11 @@
     "limitations": "No Japanese is in question.",
     "confidence": "medium",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-19",
+     "basis": "Approved change recorded under changes, record \"stage5\"."
+    }
    }
   ],
   "nothingFound": {
