@@ -8945,6 +8945,22 @@
     "confidence": "medium",
     "decision": "approved",
     "date": "2026-12-20"
+   },
+   {
+    "finding": "S2",
+    "item": "v1945",
+    "record": "stage7part1",
+    "fingerprintBefore": "45601d271906902f",
+    "fingerprintAfter": "ac7828065b6e8e2f",
+    "change": "Changed: spelling",
+    "before": "とら (written in hiragana); tora; tiger; N3",
+    "after": "虎 with the reading とら over it; tora; tiger; N3",
+    "rationale": "虎 is a jōyō kanji read とら, with no usually-kana note, and raume writes a word in kanji when that is its standard spelling, as it already does 熊, 猿, 蛇 and 象.",
+    "evidence": "Source verified: JMdict 1267610 (3.6.2), KANJIDIC2 (database_version 2026-353), Waller N3 headed 虎; a lead: Tatoeba, native-owned sentences, 7 × 虎 and 7 × トラ, none とら for the animal",
+    "limitations": "トラ in katakana is just as common, so 虎 over トラ is a convention call; no style guide or corpus frequency was checked.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
    }
   ]
  },
@@ -15401,7 +15417,8 @@
     "M2",
     "M3",
     "R1",
-    "A1"
+    "A1",
+    "S2"
    ],
    "kept": [
     "L3",
@@ -15433,7 +15450,16 @@
     "L3": "Levels kept as they are; the reasons are under the finding.",
     "S1": "Kanji spellings kept: both are in real use, and the strokes stay used."
    },
-   "checked": "The validator, the Practice smoke test, and each changed answer and reading tried on the answer check, refused ones too."
+   "checked": "The validator, the Practice smoke test, and each changed answer and reading tried on the answer check, refused ones too.",
+   "s2": {
+    "date": "2026-12-20",
+    "decision": "Approved 2026-12-20: 虎 with the reading とら, its class-table copy in the same step.",
+    "reading": "The row keeps its reading とら and romaji tora; only the written form changed.",
+    "furigana": "Renders as one kanji with its reading centred over it, the same markup as 熊; a single kanji needs no word-readings entry. 虎 already had its KanjiVG strokes.",
+    "audio": "The accent entry was keyed by the old kana spelling, so it now reads 虎|とら, as 熊|くま does. The row still asks for the same recording, とら with its accent, which is in the recordings list; no clip was regenerated.",
+    "classCopy": "The class-table copy (lesson 5) was changed through the app's own edit, signed in, and read back from the account: 虎 with とら over it, row id, table, lessons and order kept, no level stored before or after. The private import files spell it the same.",
+    "checked": "The validator and the reference smoke test, which checks every accent entry against its recording."
+   }
   }
  },
  "stage7part2": {

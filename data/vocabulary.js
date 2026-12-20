@@ -2009,7 +2009,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1942","type":"word","jp":[{"text":"くじゃく"}],"romaji":"kujaku","english":"peacock"},
     {"id":"v1943","type":"word","jp":[{"kanji":"熊","reading":"くま"}],"romaji":"kuma","english":"bear"},
     {"id":"v1944","jlpt":3,"type":"word","jp":[{"kanji":"猿","reading":"さる"}],"romaji":"saru","english":"monkey"},
-    {"id":"v1945","jlpt":3,"type":"word","jp":[{"text":"とら"}],"romaji":"tora","english":"tiger"},
+    {"id":"v1945","jlpt":3,"type":"word","jp":[{"kanji":"虎","reading":"とら"}],"romaji":"tora","english":"tiger"},
     {"id":"v1946","jlpt":3,"type":"word","jp":[{"text":"ねずみ"}],"romaji":"nezumi","english":"mouse, rat"},
     {"id":"v1947","type":"word","jp":[{"kanji":"蛇","reading":"へび"}],"romaji":"hebi","english":"snake"},
     {"id":"v1948","type":"word","jp":[{"text":"りす"}],"romaji":"risu","english":"squirrel"},
