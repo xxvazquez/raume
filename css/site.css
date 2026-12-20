@@ -7095,7 +7095,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Puzzles and Games (dashboard.js puzzlesCardHtml / gamesCardHtml): stat
    cells, the week's games as the Reviews-this-week bars (Games), then the
    last few as hairline rows -- what left, the result right, tabular -- and
-   Play (white) + See stats at the foot. */
+   See stats + Play. */
 .fc-pz-stats { margin-bottom: var(--card-gap); }
 .fc-pz-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .fc-pz-empty .fc-pz-actions { margin-top: 0; }
@@ -7111,9 +7111,28 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-pz-how { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fc-pz-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fc-pz-empty .fc-note { margin: 0; }
+/* See stats before Play: the filled button comes last, as in a toolbar. */
+.fc-pz-actions .fc-pz-link { order: -1; }
+/* Wider than a phone the actions sit trailing beside the two figures, as
+   Kana's and Kanji's do beside their counts, instead of a row of their own
+   under the list: the figures keep the shared 12-column seams and use only
+   the left half, so the actions take the empty right half. On a phone the
+   figures fill the width, so they stay at the foot. */
+@media (min-width: 641px) {
+  :is(.fc-puzzles-card, .fc-games-card):has(> .fc-pz-stats) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :is(.fc-puzzles-card, .fc-games-card):has(> .fc-pz-stats) > * { grid-column: 1 / -1; }
+  :is(.fc-puzzles-card, .fc-games-card) > .fc-viz-title { grid-row: 1; }
+  :is(.fc-puzzles-card, .fc-games-card) > .fc-pz-stats { grid-row: 2; }
+  :is(.fc-puzzles-card, .fc-games-card) > .fc-pz-actions {
+    grid-row: 2; grid-column: 2; align-self: center; margin: 0 0 var(--card-gap);
+  }
+}
 /* Kanji (dashboard.js kanjiCardHtml): "12 of 102 known" beside its button,
-   a thin sage bar under it -- the Known tiles' colour. */
-.fc-kj-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+   on the button word's baseline, a thin sage bar under it -- the Known
+   tiles' colour. */
+.fc-kj-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fc-kj-count { color: var(--muted); font-size: var(--fs-small); }
 .fc-kj-count b { color: var(--ink); font-size: var(--fs-section-title); font-weight: 500; margin-right: 2px; }
 /* JLPT levels (dashboard.js jlptCardHtml): one line per level -- its name
@@ -7895,7 +7914,10 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 /* A card's action ends where its bar and figures end: the button is only as
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }
-.fc-word-stat .fc-bar-fill { fill: var(--tile); }
+.fc-word-stat .fc-bar-fill, .fc-practice-card .fc-bar-fill { fill: var(--tile); }
+/* Where my practice goes (dashboard.js practiceHtml): the JLPT card's rows,
+   its grey line of games not played as far below them as one row from the next. */
+.fc-practice-note { margin-top: 14px; }
 .fc-home-today-go { cursor: pointer; }
 /* The rings (dashboard.js ringsHtml): each table's icon, or a lesson's
    number, inside the ring its Vocabulary row wears -- the same drawing and

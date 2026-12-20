@@ -1887,10 +1887,12 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   Stats) — Games' week as the Reviews-this-week bars, then the last three as
   44px subtitle cells: the game's name, the date and whatever the result
   doesn't already say ("10 pairs · 2 misses") on the grey line, the result
-  right in tabular figures ("9 / 10", "0:21.4") — each fact once; at the foot a white Play a
-  puzzle / Play a game and a white See stats; with nothing played yet,
-  one line and those two buttons), Kanji ("12 of 102 known" beside a white button,
-  a thin 6px sage bar under it — the Known tiles' colour).
+  right in tabular figures ("9 / 10", "0:21.4") — each fact once; a white See
+  stats then the primary Play a puzzle / Play a game, trailing beside the two
+  figures wider than a phone (as Kana's and Kanji's buttons sit beside their
+  counts), at the foot on a phone; with nothing played yet, one line and
+  Play), Kanji ("12 of 102 known" on its button's baseline, a thin 6px sage
+  bar under it — the Known tiles' colour).
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
