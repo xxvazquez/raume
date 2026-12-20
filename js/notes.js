@@ -1489,6 +1489,9 @@ window.RaumeStudy.notes = (function () {
       cs += text;
       gap = false;
     }
+    // Kanji their source reads one by one stand on their own here, so a word
+    // can end on one; a word split by the tables (.jk-word) is one unit below.
+    Array.prototype.forEach.call(line.querySelectorAll(".jk:not(.jk-word)"), function (w) { w.replaceWith.apply(w, Array.from(w.childNodes)); });
     Array.prototype.forEach.call(line.childNodes, function (n) {
       if (n.nodeType === 3) {
         for (var k = 0; k < n.nodeValue.length; k++) {

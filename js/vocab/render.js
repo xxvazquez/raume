@@ -221,16 +221,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // over the next kanji as far as that one's own reading leaves room. A word
   // read only as a whole (今日 きょう, 部屋 へや), or one the file doesn't
   // split, keeps one reading centred over it, and no word joins its
-  // neighbour. A word written a reading per kanji (教(きょう)科(か)書(しょ),
-  // a class row or a typed answer) keeps its own convention: each kanji its
-  // reading while every one fits in two kana (友 達), else the run takes one
-  // reading centred over it, JLReq's group ruby. Each ruby is tagged with its
+  // neighbour. A word its source writes a reading per kanji (教(きょう)科(か)
+  // 書(しょ), a class row or a typed answer) keeps every reading over its own
+  // kanji, as given, laid out as a split word. Each ruby is tagged with its
   // counts as classes (no inline style under the CSP) -- rt-N (reading
   // length), kb-N (kanji count), lm-N / rm-N (plain kana before / after it,
   // rm-x = free room to the end), jn-N (the next kanji's reading, inside a
   // split word) and jc (it follows one) -- and css/site.css does the
-  // arithmetic in em, at every size. A split word is held in a .jk.jk-word,
-  // so it never breaks across a line.
+  // arithmetic in em, at every size. Either is held in a .jk, so it never
+  // breaks across a line; .jk-word marks one split here, a single word.
   // `opts`: plain -- kana without the reading layer; endRoom -- the room
   // after the last kana (a game tile or a blank ends there; a table cell
   // doesn't); startRoom -- the room before the first kana, as endRoom (it
@@ -251,22 +250,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         });
         return;
       }
-      if (!seg.kanji || seg.wbr) { groups.push(seg); return; }
-      var g = { kanji: seg.kanji, reading: seg.reading }, prev = groups[groups.length - 1];
-      if (prev && prev.jukugo && lone(seg)) {
-        prev.kanji += g.kanji; prev.reading += g.reading; prev.parts.push(g);
-        return;
-      }
-      if (lone(seg) && lone(segments[i + 1]) && !lone(segments[i - 1])) g = { kanji: g.kanji, reading: g.reading, jukugo: true, parts: [g] };
-      groups.push(g);
+      // A run written a reading per kanji keeps each over its own kanji.
+      var before = lone(seg) && lone(segments[i - 1]), after = lone(seg) && lone(segments[i + 1]);
+      groups.push(before || after ? { kanji: seg.kanji, reading: seg.reading, jk: true, run: true, first: !before, last: !after } : seg);
     });
-    // A run whose readings all fit (two kana at most) goes back to one ruby
-    // per kanji, each reading over its own kanji.
-    groups = groups.reduce(function (out, g) {
-      if (g.jukugo && g.parts.every(function (x) { return x.reading.length <= 2; })) return out.concat(g.parts);
-      out.push(g.jukugo ? { kanji: g.kanji, reading: g.reading } : g);
-      return out;
-    }, []);
     function kana(g) { return g.wbr ? 0 : String(g.text || g.p || '').length; }
     function roomAfter(i) {
       var chars = 0;
@@ -289,7 +276,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       var cls = 'rb rt-' + Math.min(RT_MAX, seg.reading.length) + ' kb-' + Math.min(KB_MAX, seg.kanji.length) +
         (seg.jk && !seg.first ? ' jc' : ' lm-' + roomBefore(i)) +
         (seg.jk && !seg.last ? ' jn-' + Math.min(JN_MAX, groups[i + 1].reading.length) : ' rm-' + roomAfter(i));
-      return (seg.jk && seg.first ? '<span class="jk jk-word">' : '') +
+      return (seg.jk && seg.first ? '<span class="jk' + (seg.run ? '' : ' jk-word') + '">' : '') +
         '<ruby class="' + cls + '"><rb class="jpmain">' + esc(seg.kanji) +
         '</rb><rt class="furigana">' + esc(seg.reading) + '</rt></ruby>' + (seg.jk && seg.last ? '</span>' : '');
     }).join('');
