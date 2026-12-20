@@ -1364,7 +1364,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1810","jlpt":3,"type":"word","jp":[{"kanji":"男子","reading":"だんし"}],"romaji":"danshi","english":"boy, male"},
     {"id":"v1811","jlpt":2,"type":"word","jp":[{"kanji":"天皇","reading":"てんのう"}],"romaji":"tennō","english":"emperor"},
     {"id":"v1812","jlpt":5,"type":"word","jp":[{"text":"〜"},{"kanji":"君","reading":"くん"}],"romaji":"~kun","english":"Mr","enNote":"after a boy's or a junior's name"},
-    {"id":"v1813","jlpt":4,"type":"word","jp":[{"text":"〜"},{"kanji":"様","reading":"さま"}],"romaji":"~sama","english":"Mr, Ms","enNote":"formal, after a name","accept":["Mrs","Miss"]},
+    {"id":"v1813","jlpt":4,"type":"word","jp":[{"text":"〜"},{"kanji":"様","reading":"さま"}],"romaji":"~sama","english":"Mr, Ms","enNote":"formal, after a name or title","accept":["Mrs","Miss"]},
     {"id":"v1814","jlpt":5,"type":"word","jp":[{"text":"みんな"}],"romaji":"minna","english":"everyone","accept":["everybody"]},
     {"id":"v2261","jlpt":5,"type":"word","jp":[{"kanji":"大勢","reading":"おおぜい"}],"romaji":"ōzei","english":"many people","accept":["crowd"]},
     {"id":"v2435","jlpt":4,"type":"word","jp":[{"text":"〜ちゃん"}],"romaji":"~chan","english":"suffix for children and close friends","enNote":"after a name"},

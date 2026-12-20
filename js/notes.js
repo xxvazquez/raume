@@ -1321,6 +1321,18 @@ window.RaumeStudy.notes = (function () {
   var HAS_JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
   var KANA_ONLY = /^[\u3040-\u30ff]+$/;
   var LINK_PARTICLE_NEXT = "はがをにでともへのやかねよ";
+  // "About" after a number, with or without its counter: 6分くらい, 3つぐらい,
+  // 100くらい. Anywhere else くらい stays plain (暗い, どのくらい, 子供くらい).
+  var ABOUT = ["くらい", "ぐらい"];
+  var AMOUNT_BEFORE = new RegExp("(?:[0-9０-９]+|(?:^|[^\u3400-\u9fff々])[一二三四五六七八九十百千万]+)(?:" +
+    shared.speech.counters.concat("つ").sort(function (a, b) { return b.length - a.length; }).join("|") + ")?$");
+  function aboutAt(cs, i, last, idx) {
+    for (var k = 0; k < ABOUT.length; k++) {
+      var form = ABOUT[k], len = form.length;
+      if (idx.about && idx.about[form] && cs.substr(i, len) === form && last[i + len - 1] && AMOUNT_BEFORE.test(cs.slice(0, i))) return { len: len, ids: idx.about[form] };
+    }
+    return null;
+  }
   function segsPlain(jp) { return (jp || []).map(function (g) { return g.kanji || g.text || g.p || ""; }).join(""); }
   function segsReading(jp) { return (jp || []).map(function (g) { return g.kanji ? (g.reading || g.kanji) : (g.text || g.p || ""); }).join(""); }
   // An い-adjective's other forms (薄く, 寒かった, よかった).
@@ -1329,7 +1341,7 @@ window.RaumeStudy.notes = (function () {
     return v && v.adjFormsOf ? v.adjFormsOf(row).map(function (f) { return f.jp; }) : [];
   }
   function linkIndex() {
-    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {}, particles = [];
+    var map = {}, longest = 0, tables = {}, reads = {}, spelt = {}, verbs = {}, particles = [], about = {};
     var tc = window.RaumeStudy.tableCustom, vidx = fc.vocabIndex || {};
     function add(form, id, reading, isSpelling) {
       form = normWord(form);
@@ -1342,7 +1354,12 @@ window.RaumeStudy.notes = (function () {
       if (isSpelling) spelt[key] = true;
     }
     (window.RaumeStudy.data && window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      if (t.id === 9) t.rows.forEach(function (row) { particles.push(normWord(segsPlain(row.jp))); });
+      if (t.id === 9) t.rows.forEach(function (row) {
+        var form = normWord(segsPlain(row.jp));
+        particles.push(form);
+        // くらい / ぐらい after an amount is "about": the one particle linked.
+        if (ABOUT.indexOf(form) !== -1 && row.id && !(tc && tc.isHidden && tc.isHidden(t.id))) { about[form] = [row.id]; tables[row.id] = t; }
+      });
       if (t.tableClass === "vocab-kanji" || t.tableClass === "vocab-sentences" || t.category === LINK_SKIP_CATEGORY || LINK_SKIP_TABLES[t.id]) return;
       if (tc && tc.isHidden && tc.isHidden(t.id)) return;
       t.rows.forEach(function (row) {
@@ -1388,7 +1405,7 @@ window.RaumeStudy.notes = (function () {
     particles.forEach(function (form) {
       if (map[form] && !map[form].some(function (id) { return spelt[form + "|" + id]; })) delete map[form];
     });
-    return { map: map, longest: longest, tables: tables, reads: reads, verbs: verbs };
+    return { map: map, longest: longest, tables: tables, reads: reads, verbs: verbs, about: about };
   }
   // Underlines the words of `root` (a Journal question). Each
   // element's own text and ruby are read as one line, so a word split by
@@ -1490,7 +1507,9 @@ window.RaumeStudy.notes = (function () {
     var hits = [], i = 0;
     while (i < cs.length) {
       var hit = null, len;
-      if (first[i]) {
+      var amount = first[i] && aboutAt(cs, i, last, idx);
+      if (amount) { hit = amount.ids; len = amount.len; }
+      else if (first[i]) {
         for (len = Math.min(idx.longest, cs.length - i); len > 1 || (len === 1 && !KANA_ONLY.test(cs.charAt(i))); len--) {
           if (!last[i + len - 1]) continue;
           var form = cs.substr(i, len), ids = idx.map[form];
@@ -2255,6 +2274,14 @@ window.RaumeStudy.notes = (function () {
         idx.map[form] = [w.id];
         idx.reads[form + "|" + w.id] = read;
         if (form.length > idx.longest) idx.longest = form.length;
+        // ...and in kana, as a story may write it (ぼくたち for 僕たち), unless
+        // that kana is already a word of raume's.
+        var kana = normWord(segsReading(jp));
+        if (kana !== form && kana.length > 1 && !idx.map[kana]) {
+          idx.map[kana] = [w.id];
+          idx.reads[kana + "|" + w.id] = read;
+          if (kana.length > idx.longest) idx.longest = kana.length;
+        }
       });
     });
     return idx;

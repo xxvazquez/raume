@@ -3923,14 +3923,19 @@ async function main() {
     check("a counter's kanji is no word (4本), a word in the other kana is (ネコ, えび, ザル; never a verb's: カエル, or part of a longer one), and so is an い-adjective in any form", !linked("4本(ほん)です").length
       && says("ネコ{が}") === "ネコ" && says("えび{を}") === "えび" && says("ザル{に}") === "ザル" && !linked("カエル").length && !linked("イヌイット").length
       && says("小(ちい)さく") === "小さく" && says("寒(さむ)かった") === "寒かった");
-    check("a particle in kana is never a word that only sounds the same: くらい (about) is not 暗い", !linked("6分(ぷん)くらい").length && linked("暗(くら)い").length === 1);
+    const ids = html => linked(html).map(w => bare(w) + ":" + w.dataset.ids).join();
+    const abouts = ["6分(ぷん)くらい", "5秒(びょう)くらい", "3つくらい", "百円(えん)くらい", "2時間(じかん){ぐらい}", "２０くらい", "5秒(びょう)くらい。"].map(ids);
+    check("くらい / ぐらい after a number, with or without its counter, is \"about\" (both books' lines, other counters, before punctuation)",
+      abouts.join("|") === "くらい:v2533|くらい:v2533|くらい:v2533|くらい:v2533|ぐらい:v0780|くらい:v2533|くらい:v2533", abouts.join(" | "));
+    const plain = ["5秒(びょう)、くらい", "どの{くらい}", "何分(なんぷん){ぐらい}", "子(こ)ども{くらい}", "くらいです", "暗(くら)い"].map(ids).join("|");
+    check("anywhere else くらい stays plain, and 暗い is still its own word", !/v2533|v0780/.test(plain) && linked("暗(くら)い").length === 1, plain);
     const drain = document.createElement("div");
     host.replaceWith(drain);
-    H.showBookHtml(title, '<article class="bk"><section class="bk-page">' + line("", "水(みず){を}切(き)ります。", "Drain it.") + line("", "紙(かみ){を}|切(き)ります。", "Cut the paper.") + line("", "紙(かみ)|3束(たば)", "Three bundles of paper") +
-      '</section><ul class="bk-words"><li>水(みず)を切(き)る / 水(みず)を切(き)ります\tmizu o kiru / mizu o kirimasu\tto drain</li><li>束(たば)\ttaba\tbundle</li></ul></article>', drain);
+    H.showBookHtml(title, '<article class="bk"><section class="bk-page">' + line("", "水(みず){を}切(き)ります。", "Drain it.") + line("", "紙(かみ){を}|切(き)ります。", "Cut the paper.") + line("", "紙(かみ)|3束(たば)", "Three bundles of paper") + line("", "めがみ{が}", "The goddess") +
+      '</section><ul class="bk-words"><li>水(みず)を切(き)る / 水(みず)を切(き)ります\tmizu o kiru / mizu o kirimasu\tto drain</li><li>束(たば)\ttaba\tbundle</li><li>女(め)神(がみ)\tmegami\tgoddess</li></ul></article>', drain);
     const drained = [...drain.querySelectorAll(".bk-jp .nw")].map(bare).join(), drainOwn = [...drain.querySelectorAll(".bk-jp .nw-own")].map(bare).join();
     drain.replaceWith(host);
-    check("a book's own expression is one word, particle and all, and its own counter is explained", drained === "水を切ります,紙,切ります,紙,束" && drainOwn === "水を切ります,束", drained + " | " + drainOwn);
+    check("a book's own expression is one word, particle and all, its own counter is explained, and its own word links in kana too (めがみ for 女神)", drained === "水を切ります,紙,切ります,紙,束,めがみ" && drainOwn === "水を切ります,束,めがみ", drained + " | " + drainOwn);
     check("Listen shows for a book with a recording, and each timed sentence has its own speaker", !host.querySelector("#bookListen").hidden
       && host.querySelectorAll(".bk-say").length === 2 && /media-src 'self' blob:/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content));
     host.remove();

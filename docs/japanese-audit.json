@@ -14833,5 +14833,36 @@
    },
    "checked": "The validator, the Practice smoke test, and each changed answer and reading tried on the answer check, refused ones too."
   }
+ },
+ "stage7part3": {
+  "note": "Books (part 3 of stage 7): raume's own layer only, the English lines, each book's words-not-in-raume list, their romaji and the app's links. The books' own text, furigana, pictures and audio were not read. Details are kept privately, outside the repo. \"Nothing found\" never means correct; no native speaker checked any of it.",
+  "date": "2026-12-20",
+  "class": "Assisted assessment",
+  "read": {
+   "books": 3,
+   "accountCopiesMatchLocalBuilds": 3,
+   "englishLines": 139,
+   "listEntries": 66,
+   "listEntriesHiddenBecauseRaumeHasThem": 16,
+   "romaji": 66,
+   "linkedWordsResolved": "every underlined word, by row id"
+  },
+  "source": "Local JMdict 3.6.2 (2026-12-15)",
+  "results": {
+   "englishLinesFailing": 0,
+   "listEntries": "7 to change: one note incomplete, one note with a bare kanji, two readings written as read whole, two romaji off raume's convention, one spelling",
+   "links": "1 word neither linked nor listed (a linker miss after a number and counter); 1 raume row's note too narrow for its use; others right or skipped by design (Known words)"
+  },
+  "decisions": {
+   "change": 9,
+   "keep": 4
+  },
+  "status": "Approved 2026-12-20 and applied: the 9 changes made, the 4 kept as they were.",
+  "applied": {
+   "links": "くらい / ぐらい after a number, with or without its counter, now links to raume's row; elsewhere it stays plain. A book's own word also links where the story writes it in kana",
+   "listEntries": 7,
+   "raumeRows": "1 note widened (after a name or title); the class copy reads it from raume's row"
+  },
+  "checked": "The validator, the reference smoke test with made-up sentences for the linker, each changed book read back from the account against its file, every book's links compared before and after (only くらい and ぼくたち changed), and the Journal's 380 questions relinked with no change."
  }
 }
