@@ -7915,7 +7915,7 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }
 .fc-word-stat .fc-bar-fill, .fc-practice-card .fc-bar-fill { fill: var(--tile); }
-/* Where my practice goes (dashboard.js practiceHtml): the JLPT card's rows,
+/* What I practised (dashboard.js practiceHtml): the JLPT card's rows,
    its grey line of games not played as far below them as one row from the next. */
 .fc-practice-note { margin-top: 14px; }
 .fc-home-today-go { cursor: pointer; }

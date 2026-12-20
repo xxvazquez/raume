@@ -5221,6 +5221,26 @@ async function main() {
       return !!m && m.querySelectorAll(".fc-home-grid .fc-home-cell").length === 30 && /^Last 30 days\d+ words?$/.test(m.querySelector(".fc-viz-title").textContent)
         && /Fewer.*More/.test(m.querySelector(".fc-home-month-head > .fc-home-scale").textContent);
     })());
+    // What I practised, read with a finished crossword and an ended Quiz round
+    // added for one render: the ended round is no day, as for the streak.
+    const withRuns = read => {
+      const pr = window.RaumeStudy.flashcards.puzzleRuns, realAll = pr.all, at = new Date().toISOString();
+      pr.all = () => realAll().concat([{ id: "t1", at, mode: "crossword", n: 5, ms: 1000 }, { id: "t2", at, mode: "quiz", n: 5, ms: 1000, ended: true }]);
+      try { fcStats(); return read(document.getElementById("fcPanelOverview")); } finally { pr.all = realAll; fcStats(); }
+    };
+    check("What I practised: no card while none of the last 30 days was practised", /(^|\D)0 of the last 30 days practised/.test(statsPanel.textContent)
+      ? !statsPanel.querySelector(".fc-practice-card") : !!statsPanel.querySelector(".fc-practice-card"));
+    check("What I practised: under the last 30 days, each Practice tab's days of the streak's in the tabs' order, a bar each", withRuns(p => {
+      const c = p.querySelector(".fc-practice-card");
+      const total = +/(\d+) of the last 30 days practised/.exec(p.querySelector(".fc-home-streak").textContent)[1];
+      const rows = c ? [...c.querySelectorAll(".fc-kj-row")].map(r => r.textContent) : [];
+      const n = name => +/(\d+) of/.exec(rows.find(r => r.indexOf(name) === 0))[1];
+      return !!c && p.querySelector(".fc-home-month").nextElementSibling === c && /^What I practised/.test(c.querySelector(".fc-viz-title").textContent)
+        && rows.map(r => r.replace(/\d.*$/, "")).join("|") === "Flashcards|Kana|Puzzles|Games|Quiz"
+        && rows.every(r => { const m = /(\d+) of (\d+) days?$/.exec(r); return m && +m[2] === total && +m[1] <= total; })
+        && n("Puzzles") >= 1 && n("Quiz") === 0 && c.querySelectorAll("svg.fc-bar[role=img]").length === 5
+        && /Not played in 30 days: .*Word search/.test(c.textContent) && !/Not played[^.]*Crossword/.test(c.textContent);
+    }));
     check("the Stats row pushes the Stats screen, its ‹ reading Practice", window.RaumeStudy.flashcards.getActiveTab() === "overview"
       && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
       && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
@@ -5347,6 +5367,11 @@ async function main() {
         === Object.values(idx).filter(e => String(e.tableId) === r.dataset.ringTable && e.jlpt === 4).length);
     })());
     check("the streak counts every table, and says so while tables are chosen", onStats(p => /Counts every table/.test(p.querySelector(".fc-home-streak").textContent)));
+    check("...and so does What I practised", (() => {
+      const pr = fcNs.puzzleRuns, realAll = pr.all;
+      pr.all = () => realAll().concat([{ id: "t1", at: new Date().toISOString(), mode: "crossword", n: 5, ms: 1000 }]);
+      try { return onStats(p => /Counts every table/.test(p.querySelector(".fc-practice-card .fc-viz-title").textContent)); } finally { pr.all = realAll; }
+    })());
     st.setDashTables([]);
     {
       // A class table's lessons: two of tA's studied words in lessons 1 and 2.

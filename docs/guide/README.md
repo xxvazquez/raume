@@ -365,6 +365,8 @@ Kanji themes aren't in **Words from**: **Study** the theme first, then pick
   after the answer before.
 - **Retention**: an estimate of what I'd remember today.
 - **Recall**: what I really got right in the last 30 days.
+- **What I practised**: how many of the last 30 days practised had
+  flashcards, kana, puzzles, games or Quiz, and what wasn't played.
 
 Puzzles, Games and Quiz each keep their own stats on their own screen.
 

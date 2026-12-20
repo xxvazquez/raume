@@ -462,7 +462,8 @@ outside the tables I picked.
   forecast) and recall (what I really remembered in the last 30 days).
 - **Words**: Studied, Mastered (with any marked known by hand) and Still to
   learn; then Meaning, Say and Read, the words holding each skill; the days
-  practised and the last 30 days.
+  practised, the last 30 days and **What I practised** on them: the days of
+  Flashcards, Kana, Puzzles, Games and Quiz, and what wasn't played.
 - **Details**: card progress, reviews, what's due, then Kana, Puzzles, Games,
   Kanji and JLPT levels.
 

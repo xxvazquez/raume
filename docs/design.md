@@ -1964,6 +1964,12 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   card (10 a row on a phone, 15 once they fit, all 30 once they fit with
   the week's gap between), the track when nothing, then four steps of
   lilac up to the busiest day;
+- **...then "What I practised"** — the JLPT card's rows: Flashcards, Kana,
+  Puzzles, Games, Quiz in the Practice tabs' order, each "15 of 19 days"
+  over a thin bar in the card's purple (the word stats' own bar rule), the
+  days out of the streak's last 30; a grey line under them names the games
+  and puzzles not finished in those days; "Counts every table" trailing
+  the title as on the streak; no card with no day practised;
 - **One day square** — a day drawn as a square is the same everywhere: one
   rule for the streak's week and the 30 days, `--day-sq` 24px,
   `--day-gap` 6px, `--day-radius` the chip's 6px, never stretched to a

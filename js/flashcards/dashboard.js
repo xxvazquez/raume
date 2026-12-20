@@ -258,6 +258,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Streak": ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
     "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
+    "What I practised": ["purple", '<path d="M3.5 5h11M3.5 9h7M3.5 13h4"/>'],
   };
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table"). `text`: the words to show instead of the card's own name.
@@ -672,7 +673,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Stats, Words: the counts, the streak beside the week and the last 30
   // days, for the tables the Dashboard's pop-up chose, named in the header.
   function wordsHtml(now) {
-    var scope = sched.studyScope(), words = wordCounts(), counts = wordsByDay(sched.scopeTest(scope));
+    var scope = sched.studyScope(), words = wordCounts(), counts = wordsByDay(sched.scopeTest(scope)), days = practisedDays(now);
     if (!words.total) return "";
     return '<h3 class="fc-dash-head">Words · ' + esc(scopeText(scope)) + '</h3><div class="fc-home">' +
       '<div class="fc-home-words">' +
@@ -680,8 +681,45 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wordStatHtml(WORD_STATS[1], words.mastered, words.total, words.byHand ? words.byHand + " by hand" : "") +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
       '<div class="fc-home-words">' + SKILL_STATS.map(function (k) { return wordStatHtml(k, words.skills[k[0]][0], words.skills[k[0]][1]); }).join("") + "</div>" +
-      '<div class="fc-viz-card fc-home-split">' + streakHtml(now, practisedDays(now), scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
-      monthHtml(now, counts) + "</div>";
+      '<div class="fc-viz-card fc-home-split">' + streakHtml(now, days, scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
+      monthHtml(now, counts) + practiceHtml(now, days, scope.length > 0) + "</div>";
+  }
+  // Under the last 30 days, What I practised: where those days went, each Practice
+  // tab's days among them in the tabs' own order (Dashboard's are the word
+  // cards), as the JLPT card draws its levels. Every table counts, as in
+  // the streak, and so do the same days: a finished puzzle, game or Quiz
+  // round, never one ended early. The puzzles and games still offered that
+  // weren't finished once follow in a grey line. Read from what Stats
+  // already holds, and the kana days its Recall fetch reads (kanaDays).
+  var PRACTICE_ROWS = [["words", "Flashcards"], ["kana", "Kana"], ["puzzles", "Puzzles"], ["games", "Games"], ["quiz", "Quiz"]];
+  var PLAYABLE = ["crossword", "wordsearch", "match", "listening", "numbers", "wordchain", "sentences"];
+  function practiceHtml(now, days, filtered) {
+    var month = {}, total = 0;
+    for (var j = 0; j < 30; j++) {
+      var key = localDateStr(dayAt(now, -j));
+      if (days[key]) { month[key] = true; total++; }
+    }
+    if (!total) return "";
+    var used = { words: {}, kana: {}, puzzles: {}, games: {}, quiz: {} }, played = {};
+    var events = shownEvents(), pr = window.RaumeStudy.flashcards.puzzleRuns;
+    (events ? events.map(function (e) { return localDateStr(new Date(e.ts)); }) : cachedReviewDays()).forEach(function (d) { used.words[d] = true; });
+    kanaStudyDays().forEach(function (d) { used.kana[d] = true; });
+    if (pr) pr.all().forEach(function (r) {
+      var d = localDateStr(new Date(r.at));
+      if (r.ended || !month[d]) return;
+      used[r.mode === "quiz" ? "quiz" : pr.isGameMode(r.mode) ? "games" : "puzzles"][d] = true;
+      played[MODE_NAMES[r.mode]] = true;
+    });
+    var missing = [];
+    PLAYABLE.forEach(function (m) { if (!played[MODE_NAMES[m]] && missing.indexOf(MODE_NAMES[m]) === -1) missing.push(MODE_NAMES[m]); });
+    return '<div class="fc-viz-card fc-viz-wide fc-practice-card" data-tile="purple">' + vizTitle("What I practised", filtered ? "Counts every table" : "") +
+      PRACTICE_ROWS.map(function (row) {
+        var n = Object.keys(used[row[0]]).filter(function (d) { return month[d]; }).length;
+        return '<div class="fc-jlpt-level"><div class="fc-kj-row"><span class="fc-jlpt-name">' + row[1] + "</span>" +
+          '<span class="fc-kj-count"><b>' + n + "</b> of " + plural(total, "day") + "</span></div>" +
+          progressBarHtml(n, total, row[1] + ": " + n + " of " + plural(total, "day")) + "</div>";
+      }).join("") +
+      (missing.length ? '<p class="fc-home-sub fc-practice-note">Not played in 30 days: ' + esc(missing.join(", ")) + "</p>" : "") + "</div>";
   }
   // This week as seven day squares, today outlined until I've practised.
   function weekSquaresHtml(now, days, letters) {
@@ -786,8 +824,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function studyDaysBeyondReviews() {
     var days = [], F = window.RaumeStudy.flashcards;
     if (F.puzzleRuns) F.puzzleRuns.all().forEach(function (r) { if (!r.ended) days.push(localDateStr(new Date(r.at))); });
-    if (F.kana && F.kana.studyDays) days = days.concat(F.kana.studyDays());
-    return days;
+    return days.concat(kanaStudyDays());
+  }
+  // Kana days: each kana card's latest review, plus every kana review of the
+  // last 30 days once Stats has read them from the account (kanaDays).
+  function kanaStudyDays() {
+    var kana = window.RaumeStudy.flashcards.kana, days = kana && kana.studyDays ? kana.studyDays() : [];
+    return kanaDays && kanaDays.key === totalsKey() ? days.concat(Object.keys(kanaDays.days)) : days;
   }
 
   // --- Stats: the journey and highlights ----------------------------------
@@ -1088,6 +1131,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // -----------------------------------------------------------------------
   var RECALL_DAYS = 30, RECALL_MIN = 50;
   var dayTotals = null, dayTotalsKey = null, dayTotalsLoading = false; // dayTotals false = couldn't load
+  // The days of the same stretch with a kana review, read in the same
+  // fetch: a kana card remembers only its latest review, so the cache alone
+  // loses a kana day once its cards come round again. { key, days }.
+  var kanaDays = null;
   function totalsKey() {
     var user = currentUser();
     return (user ? user.id : "") + "|" + localDateStr(new Date());
@@ -1101,7 +1148,16 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     };
     var client = getClient(), user = currentUser();
     var since = store.studyDayStart(); since.setDate(since.getDate() - (RECALL_DAYS - 1));
+    var key = totalsKey();
+    var kana = dataOps.fetchAllRows(function () { return client.from("kana_review_logs").select("reviewed_at").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
     var res = await dataOps.fetchAllRows(function () { return client.from("review_logs").select("card_id, rating, state, reviewed_at, client_review_id").eq("user_id", user.id).gte("reviewed_at", since.toISOString()); });
+    var kanaRes = await kana;
+    if (!kanaRes.error) {
+      var kd = {};
+      kanaRes.data.forEach(function (row) { kd[localDateStr(new Date(row.reviewed_at))] = true; });
+      (store.getKanaCache().logsOutbox || []).forEach(function (e) { kd[localDateStr(new Date(e.logFields.review))] = true; });
+      kanaDays = { key: key, days: kd };
+    }
     if (res.error) throw res.error;
     var synced = {}, recalls = sched.logTestsRecall();
     res.data.forEach(function (row) {
