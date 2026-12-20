@@ -7099,11 +7099,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-title-tile svg { display: block; }
 /* Puzzles and Games (dashboard.js puzzlesCardHtml / gamesCardHtml): stat
    cells, the week's games as the Reviews-this-week bars (Games), then the
-   last few as hairline rows -- what left, the result right, tabular -- and
-   See stats + Play. */
+   last few as hairline rows -- what left, the result right, tabular. The
+   card opens their Stats. */
 .fc-pz-stats { margin-bottom: var(--card-gap); }
-.fc-pz-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.fc-pz-empty .fc-pz-actions { margin-top: 0; }
 .fc-pz-sub { margin: 14px 0 8px; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
 .fc-pz-list { list-style: none; margin: 0; padding: 0; }
 .fc-pz-row {
@@ -7114,29 +7112,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-pz-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--ink); }
 .fc-pz-when { color: var(--faint); font-size: var(--fs-micro); }
 .fc-pz-how { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fc-pz-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fc-pz-empty .fc-note { margin: 0; }
-/* See stats before Play: the filled button comes last, as in a toolbar. */
-.fc-pz-actions .fc-pz-link { order: -1; }
-/* Wider than a phone the actions sit trailing beside the two figures, as
-   Kana's and Kanji's do beside their counts, instead of a row of their own
-   under the list: the figures keep the shared 12-column seams and use only
-   the left half, so the actions take the empty right half. On a phone the
-   figures fill the width, so they stay at the foot. */
-@media (min-width: 641px) {
-  :is(.fc-puzzles-card, .fc-games-card):has(> .fc-pz-stats) {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  }
-  :is(.fc-puzzles-card, .fc-games-card):has(> .fc-pz-stats) > * { grid-column: 1 / -1; }
-  :is(.fc-puzzles-card, .fc-games-card) > .fc-viz-title { grid-row: 1; }
-  :is(.fc-puzzles-card, .fc-games-card) > .fc-pz-stats { grid-row: 2; }
-  :is(.fc-puzzles-card, .fc-games-card) > .fc-pz-actions {
-    grid-row: 2; grid-column: 2; align-self: center; margin: 0 0 var(--card-gap);
-  }
-}
-/* Kanji (dashboard.js kanjiCardHtml): "12 of 102 known" beside its button,
-   on the button word's baseline, a thin teal bar under it, as every
-   progress bar. */
+.fc-pz-none { margin: 0; }
+/* Kanji (dashboard.js kanjiCardHtml): "12 of 102 known", a thin teal bar
+   under it, as every progress bar. */
 .fc-kj-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fc-kj-count { color: var(--muted); font-size: var(--fs-small); }
 .fc-kj-count b { color: var(--ink); font-size: var(--fs-section-title); font-weight: 500; margin-right: 2px; font-variant-numeric: tabular-nums; }
@@ -7219,14 +7197,14 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    list; a screen only places it. An action on a list's words is an action
    row in its own card, never a button inside a row. */
 .fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel,
-.ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload {
+.ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload {
   appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
   align-items: center; justify-content: center;
   min-height: var(--word-h, 36px); padding: 0 var(--word-pad, 14px); border-radius: var(--radius-button);
   background: var(--word-fill, var(--paper)); box-shadow: var(--word-lift, var(--control-lift));
   color: var(--tint); font: 500 var(--word-fs, var(--fs-small))/1 var(--font-ui);
 }
-.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
 /* The white cards these stand on. */
 .fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker, .br-shot-row, .undo-toast {
@@ -7234,13 +7212,13 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 /* In one row with the primary, its height, type and inset: the two differ
    only in fill. */
-.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-pz-actions, .cv-add-actions, .fc-sc-actions, .ios-confirm-acts {
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .cv-add-actions, .fc-sc-actions, .ios-confirm-acts {
   --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
 }
-@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .fc-pz-link, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
+@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write, .fc-pz-link):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
    its word in the section's deep tint. No shadow: the fill alone sets it
    apart from the white buttons around it. */
@@ -7838,8 +7816,6 @@ button.fc-done-tile:active { opacity: .7; }
    reuse the existing card, list and palette language.
    --------------------------------------------------------------------- */
 
-/* Every Dashboard card's one action is the same size as Study now. */
-.fc-kj-row .fc-btn, .fc-pz-empty .fc-btn { flex: none; }
 /* One shared grid past 620px for the Dashboard's multi-item rows --
    .fc-stats-grid and .fc-viz-grid -- so a seam in one lines up with
    a seam in another instead of three grids each rounding independently (each
@@ -7883,13 +7859,14 @@ the week's bars, and the last 30 days. */
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
 .fc-word-figures { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
-/* Learned and Mastered are buttons: they open their words, as the chevron by
-   the name says. */
-button.fc-word-stat { appearance: none; border: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.fc-word-stat .list-chev { margin-left: -6px; }
-@media (hover: hover) { button.fc-word-stat:hover .list-chev { color: var(--tint); } }
-button.fc-word-stat:active { opacity: .7; }
-button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+/* A Stats card with somewhere to go is a button, as the chevron by its name
+   says: Studied and Mastered open their words, Kana its tab, Puzzles and
+   Games their Stats, Kanji its section. */
+button.fc-viz-card { appearance: none; border: 0; margin: 0; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.fc-viz-card .fc-viz-title .list-chev { margin-left: -6px; }
+@media (hover: hover) { button.fc-viz-card:hover .fc-viz-title .list-chev { color: var(--tint); } }
+button.fc-viz-card:active { opacity: .7; }
+button.fc-viz-card:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The words behind them (dashboard.js renderWordList): one grey line with
    Print, then raume's table on its white card. The screen's title names it,
    so the table's own header only prints. */
@@ -8029,14 +8006,13 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 
 /* The N5 journey (dashboard.js journeyHtml) takes the stats card: Kana /
    Kanji / Words as three equal columns -- tabular value, "/total" muted, the
-   label under it; each a way into its place -- and the three stat tiles
-   under a hairline. */
+   label under it; information, not a way in -- and the three stat tiles
+   under a hairline on the same three columns, so the seams meet (wider
+   than a phone, the 12-column grid's 18px gap). */
 .fc-journey-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
-.fc-journey-col {
-  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
-  display: flex; flex-direction: column; gap: 3px; min-width: 0; font: inherit; color: inherit; border-radius: var(--radius-button-sm);
-}
-.fc-journey-col:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; }
+.fc-journey-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+@media (max-width: 619px) { .fc-journey-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; } }
+@media (min-width: 620px) { .fc-journey-cols { column-gap: 18px; } .fc-journey-stats .fc-stat-tile { grid-column: span 4; } }
 .fc-journey-val { display: flex; flex-wrap: wrap; align-items: baseline; color: var(--ink); } /* a 4-digit total on a 375px phone drops under its figure rather than overflow */
 .fc-journey-of { color: var(--faint); font-size: var(--fs-small); font-weight: 400; }
 .fc-journey-lbl { color: var(--muted); font-size: var(--fs-micro); }
@@ -8153,12 +8129,12 @@ button.fc-word-line {
    the small ⓘ joined after a tap-target audit --
    each drew a 16-36pt box.) */
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-info-btn,
-.print-one, .seg > button, .fc-titlebar-btn, .fc-back, .fc-pz-link,
+.print-one, .seg > button, .fc-titlebar-btn, .fc-back,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
 .done-btn, .tpick-cancel, .we-cancel, .we-save, .recents-clear, .cv-file-btn, .icon-picker-upload,
 .fc-stat-info, .info-btn, .kw-back, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-info-btn::after,
-.print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after, .fc-pz-link::after,
+.print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after,
 .done-btn::after, .tpick-cancel::after, .we-cancel::after, .we-save::after, .recents-clear::after, .cv-file-btn::after, .icon-picker-upload::after,

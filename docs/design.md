@@ -1877,39 +1877,41 @@ the streak (`.fc-home`, below), then — only when there is something — Missed
 the Dashboard's header (`.done-btn.fc-plain`, the one look of Stats, How to
 play and Print wherever they stand), across from
 the tables pop-up, so it's on screen as soon as the Dashboard opens. Everything else lives on the pushed **Stats**
-screen (`renderStats`, tab key `overview`), whose Puzzles / Games
-**See stats** push one level deeper, their **‹** reading
-"Stats" and returning there (bootstrap.js `backTab`).
+screen (`renderStats`, tab key `overview`). Stats reads; Practice plays:
+none of its cards holds a button. A card with somewhere to go is itself the
+button, a chevron by its name, the whole card the target (`button.fc-viz-card`,
+as Studied and Mastered): Kana to the Kana tab, Puzzles and Games one level
+deeper to their Stats, their **‹** reading "Stats" and returning there
+(bootstrap.js `backTab`), Kanji to the Kanji section. With nothing played
+yet a Puzzles or Games card is one grey line and opens nothing.
 
 - **One card per group** — on the Stats screen, `.fc-dash-stats` (the
-  journey — see below — over three tiles: Total cards, Reviews,
-  Retention, in one even row; each label one line), a Highlights row when
+  journey — see below — over three tiles: Reviews, Retention, Recall,
+  on the journey's three columns at every width so the seams meet; a long
+  label wraps under its glyph on a phone), a Highlights row when
   there's news, and then, under a quiet "Details" list header (13px muted,
   `.fc-dash-head`), one `.fc-viz-card` each for
-  Card progress, Reviews last 7 days and Due next 7 days (each only once it
+  Card progress (its grey title note the cards' total, "418 cards" -- the
+  sum of its bar), Reviews last 7 days and Due next 7 days (each only once it
   has something to chart — an empty chart is no news), Kana (the Kanji card's
-  layout: "25 of 208 practised" (every basic kana) with "35 to study now" under it, a white Study kana
-  — Open Kana when nothing is due; Study now stays the screen's one filled
-  button — and the teal bar), Puzzles and Games (full
+  layout: "35 to study now", then Hiragana and Katakana "46 of 104
+  practised" over teal bars and the reading speed), Puzzles and Games (full
   width, always there, one card each: two stat cells that hold for every game —
   solved / played and how many in the last 7 days (no streak of their own — a
   finished one counts toward the one streak; each game's own measure is in its
-  Stats) — Games' week as the Reviews-this-week bars, then the last three as
+  Stats) — Games' week as the Reviews-this-week bars, only when a game was
+  played in it, then the last three as
   44px subtitle cells: the game's name, the date and whatever the result
   doesn't already say ("10 pairs · 2 misses") on the grey line, the result
-  right in tabular figures ("9 / 10", "0:21.4") — each fact once; a white See
-  stats then the primary Play a puzzle / Play a game, trailing beside the two
-  figures wider than a phone (as Kana's and Kanji's buttons sit beside their
-  counts), at the foot on a phone; with nothing played yet, one line and
-  Play), Kanji ("12 of 102 known" on its button's baseline, a thin 6px sage
-  bar under it, teal as every progress bar).
+  right in tabular figures ("9 / 10", "0:21.4") — each fact once), Kanji
+  ("12 of 102 known", a thin 6px bar under it, teal as every progress bar).
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
   word counts, a session's bar, Kana and Kanji alike; only Still to learn
   fills a neutral grey (what's left, never a palette's progress hue) and
-  What I practised its days in Practice's colour (activity, below) — and every card's
-  one action is Continue's size (40px rounded rectangle). The two small
+  What I practised its days in Practice's colour (activity, below) — and a
+  Dashboard card's one action is Continue's size (40px rounded rectangle). The two small
   charts still pair side by side on a wide window;
 - **The Dashboard** (`.fc-home`): its own cards (`.fc-viz-card`),
   `--card-gap` (16px) apart, colour only in the tiles, numbers, rings and
@@ -2000,8 +2002,8 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
   Kana practised, Kanji known, Words mastered — each a tabular
   `--fs-overview` figure, the screen's lead, with "/total" in `--faint` and
-  a 12px grey label, the whole column a way in
-  (Kana tab / Kanji section / Vocabulary); a hairline, then the three stat
+  a 12px grey label: information, not a way in (no button, no hit area;
+  Kana and Kanji open from their cards below, Vocabulary from the nav); a hairline, then the three stat
   tiles (Retention reads a grey "--" until FSRS can forecast, as does
   Recall under 50 reviews). No
   levels: a "Level N" made up from words mastered was invented points, and

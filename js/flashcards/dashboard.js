@@ -193,7 +193,6 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var recallText = recallPending ? "--" : Math.round(recall.ok / recall.n * 100) + "%";
     var recallHigh = !recallPending && Math.round(recall.ok / recall.n * 100) >= retentionTarget + 5;
     var tilesHtml = '<div class="fc-stats-grid fc-journey-stats">' +
-      statTile(numberText(stats.total), "Total cards") +
       statTile(numberText(stats.reviewsCompleted), "Reviews") +
       statTile(retentionText, "Retention", retentionLow ? "attention" : null, retentionPending, true,
         retentionLow ? "below my " + retentionTarget + "% target" : "") +
@@ -211,7 +210,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<h3 class="fc-dash-head">Details</h3>' +
       '<div class="fc-dash-progress">' +
       '<div class="fc-viz-grid">' +
-      '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Card progress") + stateBreakdownChart(stats) + "</div>" +
+      '<div class="fc-viz-card fc-viz-wide">' + vizTitle("Card progress", numberText(stats.total) + (stats.total === 1 ? " card" : " cards")) + stateBreakdownChart(stats) + "</div>" +
       // A chart with nothing in it is a card of "no news": it waits until
       // there's a review in the last week, or a card scheduled, to show.
       (!weekShown ? ""
@@ -885,8 +884,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     cols.push(["vocabulary", "Words mastered", wordTotal(Object.keys(masteredWords())), wordTotal(Object.keys(inDeck))]);
     return '<div class="fc-dash-stats fc-journey">' +
       '<div class="fc-journey-cols">' + cols.map(function (c) {
-        return '<button type="button" class="fc-journey-col" data-dash-go="' + c[0] + '"><span class="fc-journey-val">' + c[2] +
-          '<span class="fc-journey-of">/' + c[3] + '</span></span><span class="fc-journey-lbl">' + c[1] + "</span></button>";
+        return '<div class="fc-journey-col"><span class="fc-journey-val">' + c[2] +
+          '<span class="fc-journey-of">/' + c[3] + '</span></span><span class="fc-journey-lbl">' + c[1] + "</span></div>";
       }).join("") + "</div>" + tilesHtml + "</div>";
   }
   // One Highlights row, only for real news: the last 7 days' reviews up 15% or
@@ -1204,7 +1203,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // shapes, no text) still gets CSP-safe proportional heights without
   // inline style="", but the count/day labels now size the same predictable
   // way as every other piece of text on the page.
-  function weeklyActivityChart(days, ariaLabel, noneText) {
+  function weeklyActivityChart(days, ariaLabel) {
     var max = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.count; })));
     var cols = days.map(function (d, i) {
       // A day with no reviews is a flat 2-unit baseline (reads as "nothing
@@ -1224,7 +1223,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // A week with no reviews at all: one line instead of an empty chart --
     // seven flat baselines under a tall blank space read as broken.
     var noneYet = days.every(function (d) { return !d.count; });
-    if (noneYet) return '<p class="fc-note fc-week-none">' + esc(noneText || "No reviews in the last 7 days.") + "</p>";
+    if (noneYet) return '<p class="fc-note fc-week-none">' + "No reviews in the last 7 days." + "</p>";
     return '<div class="fc-week-chart" role="img" aria-label="' + esc(ariaLabel || "Reviews per day over the last 7 days") + '">' + cols + "</div>";
   }
 
@@ -1252,11 +1251,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       '<span class="fc-pz-how">' + esc(result) + "</span></li>";
   }
 
-  // Play (white) and See stats (plain) at the foot of each card -- See
-  // stats only once there's something to see.
-  function pzActionsHtml(kind, empty) {
-    return '<div class="fc-pz-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="' + kind + '">' + (kind === "games" ? "Play a game" : "Play a puzzle") + "</button>" +
-      (empty ? "" : '<button type="button" class="fc-pz-link" data-dash-go="stats-' + kind + '">See stats</button>') + "</div>";
+  // Stats reads; Practice plays. A card with somewhere to go is a button,
+  // as Studied is: a chevron by its name, the whole card the target --
+  // Kana to its tab, Puzzles and Games to their Stats, Kanji to its section.
+  function cardOpen(cls, go, name) {
+    return '<button type="button" class="fc-viz-card fc-viz-wide ' + cls + '" data-dash-go="' + go + '">' +
+      vizTitle(name, "", window.RaumeStudy.shared.chevron("right", "list-chev"));
   }
   // How many in the last seven days (today included).
   function weekCount(sum) { return sum.days.reduce(function (n, d) { return n + d.count; }, 0); }
@@ -1265,12 +1265,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (!runs) return "";
     var sum = runs.summary(now, "puzzles");
-    var head = '<div class="fc-viz-card fc-viz-wide fc-puzzles-card">' + vizTitle("Puzzles");
-    // Nothing solved yet: one line and the way in, not a card of zeroes.
-    if (!sum.total) return head + '<div class="fc-pz-empty"><p class="fc-note">No puzzles solved yet.</p>' + pzActionsHtml("puzzles", true) + "</div></div>";
-    return head + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "Last 7 days") + "</div>" +
-      '<h4 class="fc-pz-sub">Recent puzzles</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul>" +
-      pzActionsHtml("puzzles") + "</div>";
+    // Nothing solved yet: one line, not a card of zeroes, and nothing to open.
+    if (!sum.total) return '<div class="fc-viz-card fc-viz-wide fc-puzzles-card">' + vizTitle("Puzzles") + '<p class="fc-note fc-pz-none">No puzzles solved yet.</p></div>';
+    return cardOpen("fc-puzzles-card", "stats-puzzles", "Puzzles") + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "Last 7 days") + "</div>" +
+      '<h4 class="fc-pz-sub">Recent puzzles</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul></button>";
   }
   // Games: Match and Listening -- how many and when, how well I hear
   // words, how fast I match them, and the last few.
@@ -1278,17 +1276,17 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (!runs) return "";
     var sum = runs.summary(now, "games");
-    var head = '<div class="fc-viz-card fc-viz-wide fc-games-card">' + vizTitle("Games");
-    if (!sum.total) return head + '<div class="fc-pz-empty"><p class="fc-note">No games yet.</p>' + pzActionsHtml("games", true) + "</div></div>";
+    if (!sum.total) return '<div class="fc-viz-card fc-viz-wide fc-games-card">' + vizTitle("Games") + '<p class="fc-note fc-pz-none">No games yet.</p></div>';
     // Two figures that hold for every game; each game's own measure
     // (accuracy, pace, fastest round) lives in its Stats. No streak of its
     // own: a finished game counts toward the one study streak up top.
-    var tiles = statTile(sum.total, "Games played") + statTile(weekCount(sum), "Last 7 days");
-    return head + '<div class="fc-stats-grid fc-pz-stats">' + tiles + "</div>" +
-      '<h4 class="fc-pz-sub">Games last 7 days</h4>' +
-      weeklyActivityChart(sum.days, "Games per day over the last 7 days", "No games in the last 7 days.") +
-      '<h4 class="fc-pz-sub">Recent games</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul>" +
-      pzActionsHtml("games") + "</div>";
+    // The week's bars only when there's a game in it: "Last 7 days 0"
+    // already says there isn't.
+    var week = weekCount(sum);
+    var tiles = statTile(sum.total, "Games played") + statTile(week, "Last 7 days");
+    return cardOpen("fc-games-card", "stats-games", "Games") + '<div class="fc-stats-grid fc-pz-stats">' + tiles + "</div>" +
+      (week ? '<h4 class="fc-pz-sub">Games last 7 days</h4>' + weeklyActivityChart(sum.days, "Games per day over the last 7 days") : "") +
+      '<h4 class="fc-pz-sub">Recent games</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul></button>";
   }
 
   // --- Dashboard: Kanji ---
@@ -1298,10 +1296,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var kj = kanjiCounts();
     if (!kj) return "";
     var known = kj.known, total = kj.total;
-    return '<div class="fc-viz-card fc-viz-wide fc-kanji-card">' + vizTitle("Kanji") +
-      '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span>" +
-      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="kanji">' + (known ? "Open Kanji" : "Mark kanji you know") + "</button></div>" +
-      progressBarHtml(known, total, known + " of " + total + " kanji known") + "</div>";
+    return cardOpen("fc-kanji-card", "kanji", "Kanji") +
+      '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span></div>" +
+      progressBarHtml(known, total, known + " of " + total + " kanji known") + "</button>";
   }
   // --- Dashboard: JLPT levels ---
   // Each level's words in the reference and how many of them are Known --
@@ -1384,13 +1381,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return { name: s[1], started: p.started, total: p.total };
     });
     if (!scripts[0].total && !scripts[1].total) return "";
-    return '<div class="fc-viz-card fc-viz-wide fc-dash-kana">' + vizTitle("Kana") +
+    return cardOpen("fc-dash-kana", "kana", "Kana") +
       '<div class="fc-kj-row"><span class="fc-kj-count">' +
-      (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span>" +
-      // Secondary even with kana to study: Study now is the screen's one
-      // filled button.
-      '<button type="button" class="fc-btn fc-btn-primary fc-btn-block" data-dash-go="kana">' + (toStudy ? "Study kana" : "Open Kana") + "</button></div>" +
-      kanaStatsHtml(scripts, kana) + "</div>";
+      (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span></div>" +
+      kanaStatsHtml(scripts, kana) + "</button>";
   }
   // Hiragana and Katakana practised, then reading speed: the Kana card's
   // stats (the Kana tab lists the same numbers as rows, kana.js).
@@ -1411,21 +1405,20 @@ window.RaumeStudy.flashcards.dashboard = (function () {
           ' <span class="fc-kana-slow" lang="ja">' + shown.map(function (it) { return esc(it.kana); }).join(" ") + "</span>"
         : "None slow of the " + sp.timed + " timed") + "</p></div>";
   }
-  // The Puzzles / Games / Kana / Kanji cards' buttons: to that tab, or the
-  // Kanji section.
+  // The Kana / Puzzles / Games / Kanji cards: Kana to its tab, Puzzles and
+  // Games to their Stats (‹ back to this screen), Kanji to its section.
   function bindDashGo(panel) {
     panel.querySelectorAll("[data-dash-go]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var go = btn.dataset.dashGo;
         if (go.indexOf("stats-") === 0) { window.RaumeStudy.flashcards.puzzleStats.open(go.slice(6)); return; }
-        var tab = { puzzles: "crosswords", games: "games", kana: "kana" }[go];
-        if (tab) {
-          window.RaumeStudy.flashcards.setActiveTab(tab);
+        if (go === "kana") {
+          window.RaumeStudy.flashcards.setActiveTab("kana");
           rerender();
           return;
         }
         var v = window.RaumeStudy.vocab;
-        if (v && v.showSection) v.showSection(go === "vocabulary" ? "vocabulary" : "kanji");
+        if (v && v.showSection) v.showSection("kanji");
       });
     });
   }

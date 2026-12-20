@@ -465,7 +465,7 @@ outside the tables I picked.
   practised, the last 30 days and **What I practised** on them: the days of
   Flashcards, Kana, Puzzles, Games and Quiz, and what wasn't played.
 - **Details**: card progress, reviews, what's due, then Kana, Puzzles, Games,
-  Kanji and JLPT levels.
+  Kanji and JLPT levels. A card with › opens its tab, own Stats or section.
 
 ### Settings
 

@@ -4615,9 +4615,9 @@ async function main() {
   await window.RaumeStudy.flashcards.views.addWords([addedWordId]);
   await flush();
   fcStats();
-  const totalTileAfter = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+  const totalTileAfter = document.querySelector("#fcPanelOverview .fc-dash-progress .fc-viz-title-note").textContent;
   fcDashboard();
-  check("adding a word in guest mode updates the count with zero network calls (its two cards on by default)", totalTileAfter === "2");
+  check("adding a word in guest mode updates Card progress's count with zero network calls (its two cards on by default)", totalTileAfter === "2 cards");
   check("its data actually lives in localStorage (not just in-memory)", /"active":true/.test(readLocalStorage("raume-flashcards-guest-v1") || ""));
   {
     const sched = window.RaumeStudy.flashcards.scheduling, tc = window.RaumeStudy.tableCustom;
@@ -5251,9 +5251,9 @@ async function main() {
       const val = tile && tile.querySelector(".fc-stat-value").textContent;
       return tile && tile.classList.contains("fc-stat-tile-pending") && val === "--";
     })());
-    check("the Stats screen's stat row keeps four plain tiles, no streak among them", (() => {
+    check("the Stats screen's stat row keeps three plain tiles, no streak among them", (() => {
       const tiles = [...document.querySelectorAll("#fcPanelOverview .fc-dash-stats .fc-stat-tile")];
-      return tiles.length === 4 && !tiles.some(t => /Day streak/.test(t.textContent)) && !tiles.some(t => t.classList.contains("fc-stat-attention"));
+      return tiles.length === 3 && !tiles.some(t => /Day streak/.test(t.textContent)) && !tiles.some(t => t.classList.contains("fc-stat-attention"));
     })());
     document.getElementById("fcBack").click();
     check("Back returns to the Dashboard", window.RaumeStudy.flashcards.getActiveTab() === "dashboard" && !!document.getElementById("fcDashStats"));
@@ -6738,18 +6738,20 @@ async function main() {
     F.render();
     const panel = document.getElementById("fcPanelOverview");
     const journey = panel.querySelector(".fc-dash-stats.fc-journey");
-    check("the journey card: Kana (of all 208 basic kana) / Kanji / Words and the four tiles -- no invented Level",
+    check("the journey card: Kana (of all 208 basic kana) / Kanji / Words, information only (no way in), and the three tiles -- no invented Level",
       !!journey && !journey.querySelector(".fc-journey-level") && !/Level/.test(journey.textContent)
       && [...journey.querySelectorAll(".fc-journey-lbl")].map(l => l.textContent).join("|") === "Kana practised|Kanji known|Words mastered"
       && /^26\/30$/.test(journey.querySelectorAll(".fc-journey-val")[2].textContent)
       && /\/208$/.test(journey.querySelectorAll(".fc-journey-val")[0].textContent)
-      && journey.querySelectorAll(".fc-stat-tile").length === 4);
+      && !journey.querySelector(".fc-journey-col button, [data-dash-go]") && journey.querySelector(".fc-journey-col").tagName === "DIV"
+      && [...journey.querySelectorAll(".fc-stat-label")].map(l => (l.textContent.trim().match(/^[A-Z][a-z]+/) || [""])[0]).join("|") === "Reviews|Retention|Recall");
     const kanaScripts = [...panel.querySelectorAll(".fc-dash-kana .fc-kana-script")];
     const kanaOf = s => Number((s.querySelector(".fc-kj-count").textContent.match(/of (\d+)/) || [])[1]);
     check("the Kana card splits the same 208 basic kana into Hiragana and Katakana, each with its bar, under what's to study now (not the Journey's total again)",
       kanaScripts.map(s => s.querySelector(".fc-jlpt-name").textContent).join() === "Hiragana,Katakana"
       && kanaOf(kanaScripts[0]) + kanaOf(kanaScripts[1]) === 208 && kanaScripts.every(s => s.querySelector(".fc-progress, [role=progressbar], .fc-bar"))
-      && /to study now$/.test(panel.querySelector(".fc-dash-kana > .fc-kj-row .fc-kj-count").textContent));
+      && /to study now$/.test(panel.querySelector(".fc-dash-kana > .fc-kj-row .fc-kj-count").textContent)
+      && panel.querySelector(".fc-dash-kana").matches('button[data-dash-go="kana"]') && !panel.querySelector(".fc-dash-kana .fc-btn"));
     // JLPT levels: words only, each once. A class-table copy of a word (same
     // reading and meaning, its own id) and a sentence add nothing.
     const n5Total = () => {
@@ -6861,9 +6863,9 @@ async function main() {
     c.reviewDays = { [dayKey(0)]: [12, 10, 9], [dayKey(5)]: [15, 10, 10], [dayKey(40)]: [99, 99, 0] };
     window.RaumeStudy.flashcards.render();
     const pend = recallTile();
-    check("Recall sits beside Retention as a fourth tile: \"--\" under 50 reviews, its count always, days past 30 left out",
+    check("Recall sits beside Retention as the third tile: \"--\" under 50 reviews, its count always, days past 30 left out",
       !!pend && pend.classList.contains("fc-stat-tile-pending") && pend.querySelector(".fc-stat-value").textContent === "--"
-      && /Recall · 20 reviews/.test(pend.textContent) && document.querySelectorAll("#fcPanelOverview .fc-journey-stats .fc-stat-tile").length === 4);
+      && /Recall · 20 reviews/.test(pend.textContent) && document.querySelectorAll("#fcPanelOverview .fc-journey-stats .fc-stat-tile").length === 3);
     c.reviewDays = { [dayKey(0)]: [40, 30, 29], [dayKey(29)]: [30, 30, 28] };
     window.RaumeStudy.flashcards.render();
     const shown = recallTile();
@@ -9194,10 +9196,10 @@ async function main() {
   document.getElementById("fcBack").click();
   check("Back returns to Games", !document.getElementById("fcPanelGames").hidden);
   fcStats();
-  check("the Stats screen has a Puzzles card and a Games card, each with a way in and See stats", (() => {
+  check("the Stats screen has a Puzzles card and a Games card, each itself the way to its Stats (a chevron by the name, no buttons inside)", (() => {
     const p = document.querySelector("#fcPanelOverview .fc-puzzles-card"), g = document.querySelector("#fcPanelOverview .fc-games-card");
-    return !!p && !!g && !!p.querySelector('[data-dash-go="puzzles"]') && !!p.querySelector('[data-dash-go="stats-puzzles"]')
-      && !!g.querySelector('[data-dash-go="games"]') && !!g.querySelector('[data-dash-go="stats-games"]')
+    return !!p && !!g && p.matches('button[data-dash-go="stats-puzzles"]') && g.matches('button[data-dash-go="stats-games"]')
+      && !!p.querySelector(".fc-viz-title .list-chev") && !p.querySelector("button") && !g.querySelector("button")
       && /Games played/.test(g.textContent) && !/Games played/.test(p.textContent);
   })());
   check("the cards show two figures that hold for every game (count, last 7 days) and recent rows that say each fact once -- the game's name, the date under it, the result trailing", (() => {
@@ -9209,8 +9211,8 @@ async function main() {
       && /^(\d+ \/ \d+|\d+:\d\d\.\d)$/.test(row.querySelector(".fc-pz-how").textContent)
       && !/ words?$/.test(row.querySelector(".fc-pz-when").textContent.split(" · ").pop() || "") ;
   })());
-  document.querySelector('#fcPanelOverview [data-dash-go="stats-puzzles"]').click();
-  check("See stats on the Puzzles card opens Puzzle stats with its styles, Crossword holding both layouts", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Puzzle stats"
+  document.querySelector("#fcPanelOverview .fc-puzzles-card").click();
+  check("the Puzzles card opens Puzzle stats with its styles, Crossword holding both layouts", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Puzzle stats"
     && [...document.getElementById("fcStMode").options].map(o => o.textContent).join("|") === "Crossword|Word search");
   document.getElementById("fcBack").click();
   check("Back from Puzzle stats returns to the Stats screen", document.querySelector("#flashcardsPage .fc-titlebar h1").textContent === "Stats"
@@ -9798,7 +9800,7 @@ async function main() {
   // Picking guest again finds the same deck it left.
   document.getElementById("fcUseGuest").click();
   fcStats(); // the last screen left open was Help
-  const totalTileAgain = document.querySelector("#fcPanelOverview .fc-stat-tile:nth-child(1) .fc-stat-value").textContent;
+  const totalTileAgain = document.querySelector("#fcPanelOverview .fc-dash-progress .fc-viz-title-note").textContent.replace(/ cards?$/, "");
   fcDashboard();
   check("...so choosing guest again picks the same deck back up", totalTileAgain === guestDeck && +guestDeck > 0);
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
