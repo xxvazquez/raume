@@ -429,7 +429,7 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
       console.error("Accept validation failed: a list of English meanings the row doesn't already show (" + row.id + ")."); process.exit(1);
     }
     // alsoRead: another reading of the same written word, in kana, typed only.
-    if (row.alsoRead && (!row.jp || !Array.isArray(row.alsoRead) || !row.alsoRead.length
+    if (row.alsoRead && (!(row.jp || row.forms) || !Array.isArray(row.alsoRead) || !row.alsoRead.length
       || row.alsoRead.some(k => !/^[ぁ-ゖー]+$/.test(k) || readings.has(k)))) {
       console.error("Reading validation failed: alsoRead is a list of hiragana readings no row already has (" + row.id + ")."); process.exit(1);
     }

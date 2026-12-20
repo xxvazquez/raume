@@ -563,14 +563,15 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
           var KANA_SPELLING = { "は": "ha", "へ": "he", "を": "wo" };
           if (entry.romajiUsable && KANA_SPELLING[particleKana]) entry.romajiAnswers.push(KANA_SPELLING[particleKana]);
           entry.romajiAnswerDisplays = romajiAlts;
-          // Another standard reading of the same written word (あす for 明日):
-          // right when typed, never shown. Kept apart from romajiAnswers, so
-          // it's no hint on another word and no answer to what I heard.
-          entry.alsoReadAnswers = (row.alsoRead || []).reduce(function (all, kana) {
-            var kr = window.RaumeStudy.kanaRomaji;
-            return all.concat(kr.romajiSpellings(kr.toRomaji(kana)).map(function (v) { return normalizeAnswer(v, true); }));
-          }, []);
         }
+        // Another standard reading of the same written word (あす for 明日,
+        // えがく for 描く): right when typed, never shown. Kept apart from
+        // romajiAnswers, so it's no hint on another word and no answer to
+        // what I heard.
+        entry.alsoReadAnswers = (row.alsoRead || []).reduce(function (all, kana) {
+          var kr = window.RaumeStudy.kanaRomaji;
+          return all.concat(kr.romajiSpellings(kr.toRomaji(kana)).map(function (v) { return normalizeAnswer(v, true); }));
+        }, []);
         entry.writeChars = writeCharsOf(entry, row, false);
         entry.writeKanjiChars = writeCharsOf(entry, row, true);
         // Kanji -> reading (jk-ro): the word as written, bare, its reading

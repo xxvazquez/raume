@@ -8369,6 +8369,422 @@
     "confidence": "medium",
     "decision": "approved",
     "date": "2026-12-19"
+   },
+   {
+    "finding": "L1",
+    "item": "v0300",
+    "record": "stage7part1",
+    "fingerprintBefore": "a989ab8a63497622",
+    "fingerprintAfter": "578b1730820932a2",
+    "change": "Changed: JLPT level",
+    "before": "soup bowl; N2",
+    "after": "soup bowl; N3",
+    "rationale": "Set N2; Waller files 椀 わん \"bowl\" at N3, and お椀 is the same word with お.",
+    "evidence": "Source verified, Tanos / Waller lists (open-anki-jlpt-decks CSV, data/jlpt-words.js): N3: 椀 わん \"bowl\"",
+    "limitations": "The list has no お椀 entry of its own.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "L2",
+    "item": "v1568",
+    "record": "stage7part1",
+    "fingerprintBefore": "ffa9063c6764f335",
+    "fingerprintAfter": "339de7f48758ad15",
+    "change": "Changed: JLPT level",
+    "before": "hot (drink); N3",
+    "after": "hot (drink); no level",
+    "rationale": "The only list hit is ほっと \"relieved\", matched by reading alone, the same mistake as イカ / 以下.",
+    "evidence": "Automated, Tanos / Waller lists (open-anki-jlpt-decks CSV, data/jlpt-words.js): no katakana ホット on any list",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "M1",
+    "item": "v1425",
+    "record": "stage7part1",
+    "fingerprintBefore": "0526662b48b197c6",
+    "fingerprintAfter": "998f67f96d200e73",
+    "change": "Changed: meaning, accepted answers",
+    "before": "so close, almost; N2",
+    "after": "so close, a pity, also accepts almost, regrettable, a shame, what a shame, disappointing, too bad; N2",
+    "rationale": "惜しい！ after a near miss is one use; 惜しいことをした and 惜しい人を亡くした are regret, the first sense.",
+    "evidence": "Source verified, JMdict, through jisho.org: regrettable, disappointing, unfortunate; precious; almost (but not quite)",
+    "limitations": "The \"precious\" sense (時間が惜しい) is left out.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "M2",
+    "item": "v0284",
+    "record": "stage7part1",
+    "fingerprintBefore": "da4175ddb801900d",
+    "fingerprintAfter": "1d88134f580bd119",
+    "change": "Changed: meaning, grey note",
+    "before": "skin (chicken skin on a yakitori menu; also peel); N3",
+    "after": "skin, peel (chicken skin on a yakitori menu); N3",
+    "rationale": "The note names a meaning the answer check refuses.",
+    "evidence": "Source verified, JMdict, through jisho.org: skin, hide; rind, peel; Automated, raume's answer check (jp-en): \"peel\" refused",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "M3",
+    "item": "v2009",
+    "record": "stage7part1",
+    "fingerprintBefore": "ff8de420bb500c31",
+    "fingerprintAfter": "f331afc512af0f8b",
+    "change": "Changed: meaning, grey note, accepted answers, usage note",
+    "before": "jacket, windbreaker; N1",
+    "after": "jacket (short, zipped; not a jumper), also accepts windbreaker, windcheater. Note: A jumper is セーター.; N1",
+    "rationale": "Windbreaker is American, and a British \"jumper\" is the trap here.",
+    "evidence": "Source verified, JMdict, through jisho.org: (short) jacket, blouson, windbreaker, jumper (the American sense)",
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "R1",
+    "item": "v2019",
+    "record": "stage7part1",
+    "fingerprintBefore": "bb0e535b6ed79a50",
+    "fingerprintAfter": "0553c03236e115a0",
+    "change": "Changed: second reading",
+    "before": "others, the rest; N3",
+    "after": "others, the rest, also read そのほか; N3",
+    "rationale": "その他 is also read そのほか, 描く also えがく; both refused when typed.",
+    "evidence": "Source verified, JMdict, through jisho.org: both readings listed for each",
+    "limitations": "そのほか is the commoner one in talk, そのた on forms; which to show is taste.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "R1",
+    "item": "v1762",
+    "record": "stage7part1",
+    "fingerprintBefore": "67744eaacda9d850",
+    "fingerprintAfter": "89463d45066142aa",
+    "change": "Changed: second reading",
+    "before": "to draw; N3",
+    "after": "to draw, also accepts to paint, to sketch, also read えがく, えがきます; N3",
+    "rationale": "その他 is also read そのほか, 描く also えがく; both refused when typed.",
+    "evidence": "Source verified, JMdict, through jisho.org: both readings listed for each",
+    "limitations": "そのほか is the commoner one in talk, そのた on forms; which to show is taste.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v0005",
+    "record": "stage7part1",
+    "fingerprintBefore": "23b094d3a15753dc",
+    "fingerprintAfter": "ddf29231a923c8af",
+    "change": "Changed: accepted answers",
+    "before": "servings on plates (counter); N3",
+    "after": "servings on plates (counter), also accepts plates, servings; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1762",
+    "record": "stage7part1",
+    "fingerprintBefore": "67744eaacda9d850",
+    "fingerprintAfter": "89463d45066142aa",
+    "change": "Changed: accepted answers",
+    "before": "to draw; N3",
+    "after": "to draw, also accepts to paint, to sketch, also read えがく, えがきます; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v2532",
+    "record": "stage7part1",
+    "fingerprintBefore": "0cfc7fa892b8123c",
+    "fingerprintAfter": "d89c4cc70c9d1195",
+    "change": "Changed: accepted answers",
+    "before": "to roll up, to wind; N3",
+    "after": "to roll up, to wind, also accepts to wrap; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v0249",
+    "record": "stage7part1",
+    "fingerprintBefore": "ef2ec5399abb11ca",
+    "fingerprintAfter": "9ee5169aa23d550f",
+    "change": "Changed: accepted answers",
+    "before": "shellfish; N3",
+    "after": "shellfish, also accepts shell, seashell; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v0297",
+    "record": "stage7part1",
+    "fingerprintBefore": "6d8cb2170bb1fccb",
+    "fingerprintAfter": "c483ef6103e68361",
+    "change": "Changed: accepted answers",
+    "before": "(large) bowl; N2",
+    "after": "(large) bowl, also accepts rice bowl, donburi; N2",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1857",
+    "record": "stage7part1",
+    "fingerprintBefore": "82649cfdf9290f56",
+    "fingerprintAfter": "02af4d38af63af2e",
+    "change": "Changed: accepted answers",
+    "before": "parliament; N3",
+    "after": "parliament, also accepts Diet; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1860",
+    "record": "stage7part1",
+    "fingerprintBefore": "6e2c96f7660d344a",
+    "fingerprintAfter": "8d2b2bf009add868",
+    "change": "Changed: accepted answers",
+    "before": "region, area; N3",
+    "after": "region, area, also accepts countryside, the provinces; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v2054",
+    "record": "stage7part1",
+    "fingerprintBefore": "14e1e08458e12fcc",
+    "fingerprintAfter": "da61d6761ab58e18",
+    "change": "Changed: accepted answers",
+    "before": "nature; N3",
+    "after": "nature, also accepts natural; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1801",
+    "record": "stage7part1",
+    "fingerprintBefore": "cfa14d1996111b40",
+    "fingerprintAfter": "fa4d79be982d2ec1",
+    "change": "Changed: accepted answers",
+    "before": "personality; N3",
+    "after": "personality, also accepts character; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1828",
+    "record": "stage7part1",
+    "fingerprintBefore": "60faf6566b590f96",
+    "fingerprintAfter": "ce9ea94c9ddd62d9",
+    "change": "Changed: accepted answers",
+    "before": "town, streets, city; N3",
+    "after": "town, streets, city, also accepts street; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1924",
+    "record": "stage7part1",
+    "fingerprintBefore": "434d65b0464b94f4",
+    "fingerprintAfter": "3c00a8900cf44282",
+    "change": "Changed: accepted answers",
+    "before": "drama; N3",
+    "after": "drama, also accepts TV drama, TV series; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1590",
+    "record": "stage7part1",
+    "fingerprintBefore": "f861d49522a0f5b3",
+    "fingerprintAfter": "952ca64719d637cd",
+    "change": "Changed: accepted answers",
+    "before": "cow; N3",
+    "after": "cow, also accepts cattle, ox, bull; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1326",
+    "record": "stage7part1",
+    "fingerprintBefore": "713bdfac9cb62082",
+    "fingerprintAfter": "9904672b90d8ec03",
+    "change": "Changed: accepted answers",
+    "before": "main subject (at university); N3",
+    "after": "main subject (at university), also accepts major; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1694",
+    "record": "stage7part1",
+    "fingerprintBefore": "f8a296c9f7460550",
+    "fingerprintAfter": "603ca5f1e9f34586",
+    "change": "Changed: accepted answers",
+    "before": "face mask; N2",
+    "after": "face mask, also accepts mask; N2",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1792",
+    "record": "stage7part1",
+    "fingerprintBefore": "1d5958313410cd63",
+    "fingerprintAfter": "2ca00f00929c4c33",
+    "change": "Changed: accepted answers",
+    "before": "eldest daughter; N2",
+    "after": "eldest daughter, also accepts oldest daughter; N2",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1545",
+    "record": "stage7part1",
+    "fingerprintBefore": "e14420d2152a4d32",
+    "fingerprintAfter": "42a25bae9400d491",
+    "change": "Changed: accepted answers",
+    "before": "housework; N3",
+    "after": "housework, also accepts chores, household chores; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v1559",
+    "record": "stage7part1",
+    "fingerprintBefore": "689c1db2b917a59d",
+    "fingerprintAfter": "61d28d50fd7fd432",
+    "change": "Changed: accepted answers",
+    "before": "opening hours, business hours; N3",
+    "after": "opening hours, business hours, also accepts opening times; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v2055",
+    "record": "stage7part1",
+    "fingerprintBefore": "d724f34f68833df5",
+    "fingerprintAfter": "c574415f2b4155f2",
+    "change": "Changed: accepted answers",
+    "before": "rice field; N2",
+    "after": "rice field, also accepts paddy field, paddy; N2",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "A1",
+    "item": "v0132",
+    "record": "stage7part1",
+    "fingerprintBefore": "701274272dbf6459",
+    "fingerprintAfter": "50be227a36450771",
+    "change": "Changed: accepted answers",
+    "before": "to stir-fry; N3",
+    "after": "to stir-fry, also accepts to sauté; N3",
+    "rationale": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": "Source verified, JMdict, through jisho.org: a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\"; Assisted assessment, my own reading: \"opening times\" and \"oldest daughter\" are plain British wording",
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "decision": "approved",
+    "date": "2026-12-20"
    }
   ]
  },
@@ -13911,5 +14327,511 @@
     }
    }
   ]
+ },
+ "stage7part1": {
+  "note": "N3 to N1 words (part 1 of stage 7; the class table and the rest wait). Report in private-notes/audit/stage-7-part-1.md. \"Nothing found\" never means correct; no native speaker checked any of it.",
+  "date": "2026-12-20",
+  "class": "Assisted assessment",
+  "read": {
+   "rows": 147,
+   "n3": 99,
+   "n2": 28,
+   "n1": 20,
+   "unlevelledRows": 292,
+   "notRead": "Pitch accents (deferred), Books and the class table (parts 2 and 3)."
+  },
+  "checks": [
+   {
+    "what": "Levels",
+    "result": "131 match by written form + kana reading, 11 are the same word in another spelling, 2 easier on purpose (L3), and L1 to L3.",
+    "limits": "No official list exists; Waller's is the reference raume chose."
+   },
+   {
+    "what": "The 292 unlevelled rows",
+    "result": "None is on a list by written form + reading; every same-reading hit is a homograph.",
+    "limits": "Automated only."
+   },
+   {
+    "what": "Meanings and readings",
+    "result": "All 147 read against their JMdict entry; no reading wrong.",
+    "limits": "JMdict glosses can't settle wording."
+   },
+   {
+    "what": "Spelling",
+    "result": "136 kanji jōyō; 茹, 炒 and 椀 not (S1).",
+    "limits": "Either spelling is in real use."
+   },
+   {
+    "what": "Verbs",
+    "result": "The 14 verb rows' ます forms and classes read by hand; nothing found.",
+    "limits": "Stage 2 had covered class and particles."
+   },
+   {
+    "what": "Answers",
+    "result": "JMdict glosses and plain English tried on raume's answer check (jp-en); the refused ones are A1.",
+    "limits": "A chosen list, not every synonym."
+   }
+  ],
+  "findings": [
+   {
+    "id": "L1",
+    "kind": "level harder than list",
+    "title": "お椀 is set harder than its list",
+    "items": [
+     {
+      "id": "v0300",
+      "fingerprint": "a989ab8a63497622"
+     }
+    ],
+    "reason": "Set N2; Waller files 椀 わん \"bowl\" at N3, and お椀 is the same word with お.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "Tanos / Waller lists (open-anki-jlpt-decks CSV, data/jlpt-words.js)",
+      "checked": "2026-12-20",
+      "shows": "N3: 椀 わん \"bowl\""
+     }
+    ],
+    "limitations": "The list has no お椀 entry of its own.",
+    "confidence": "high",
+    "priority": 2,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "L2",
+    "kind": "unsupported level",
+    "title": "ホット has a level from another word",
+    "items": [
+     {
+      "id": "v1568",
+      "fingerprint": "ffa9063c6764f335"
+     }
+    ],
+    "reason": "The only list hit is ほっと \"relieved\", matched by reading alone, the same mistake as イカ / 以下.",
+    "evidence": [
+     {
+      "class": "Automated",
+      "source": "Tanos / Waller lists (open-anki-jlpt-decks CSV, data/jlpt-words.js)",
+      "checked": "2026-12-20",
+      "shows": "no katakana ホット on any list"
+     }
+    ],
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 2,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "L3",
+    "kind": "level kept",
+    "title": "Six levels kept, with their reasons",
+    "items": [
+     {
+      "id": "v1800",
+      "fingerprint": "c05f5fbe875798ff"
+     },
+     {
+      "id": "v1830",
+      "fingerprint": "7e85eff76957253b"
+     },
+     {
+      "id": "v1398",
+      "fingerprint": "1d03b0dc1b4dae31"
+     },
+     {
+      "id": "v1559",
+      "fingerprint": "689c1db2b917a59d"
+     },
+     {
+      "id": "v1462",
+      "fingerprint": "c56fb53a949b7d27"
+     },
+     {
+      "id": "v2019",
+      "fingerprint": "bb0e535b6ed79a50"
+     }
+    ],
+    "reason": "Each level differs from or is missing on the lists, and each is kept on purpose.",
+    "reasons": {
+     "v1800": "俺, N3 (list N1): easier on purpose, a word met from the first weeks in speech.",
+     "v1830": "温泉, N3 (list N2): easier on purpose, a travel word met early.",
+     "v1398": "教師, N3: not in the CSV, but jisho.org's Waller tag says N3, so the two copies of the list disagree.",
+     "v1559": "営業時間, N3: not listed whole; from 営業 N3.",
+     "v1462": "疑問詞, N3: not listed whole; from 疑問 N3.",
+     "v2019": "その他, N3 (list N2 as そのほか): easier on purpose, a word on every form."
+    },
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "Tanos / Waller lists (open-anki-jlpt-decks CSV, data/jlpt-words.js)",
+      "checked": "2026-12-20",
+      "shows": "the list levels given in each reason"
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "my own reading",
+      "checked": "2026-12-20",
+      "shows": "\"easier on purpose\" for 俺, 温泉 and その他"
+     }
+    ],
+    "limitations": "\"Easier on purpose\" is judgement, as raume's level rule allows; no official list exists.",
+    "confidence": "medium",
+    "priority": 3,
+    "stage": 7,
+    "decision": {
+     "decision": "keep",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "S1",
+    "kind": "spelling rule",
+    "title": "Three words use kanji that aren't jōyō",
+    "items": [
+     {
+      "id": "v0124",
+      "fingerprint": "c5285cd2d77d9653"
+     },
+     {
+      "id": "v0132",
+      "fingerprint": "701274272dbf6459"
+     },
+     {
+      "id": "v0300",
+      "fingerprint": "a989ab8a63497622"
+     }
+    ],
+    "reason": "raume keeps a word in kana when its kanji isn't jōyō; proposed ゆでる, いためる, おわん.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "KANJIDIC2 (stage 6's copy)",
+      "checked": "2026-12-20",
+      "shows": "茹 and 炒 have no grade, 椀 is grade 9 (jinmeiyō, not jōyō)"
+     },
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "no \"usually kana\" tag for any of the three"
+     }
+    ],
+    "limitations": "Recipes and packets often print 茹でる and 炒める in kanji, so either spelling is real; the class table's copies would have to follow (part 2).",
+    "confidence": "medium",
+    "priority": 3,
+    "stage": 7,
+    "decision": {
+     "decision": "keep",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "M1",
+    "kind": "incomplete meaning",
+    "title": "惜しい is only \"so close, almost\"",
+    "items": [
+     {
+      "id": "v1425",
+      "fingerprint": "0526662b48b197c6"
+     }
+    ],
+    "reason": "惜しい！ after a near miss is one use; 惜しいことをした and 惜しい人を亡くした are regret, the first sense.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "regrettable, disappointing, unfortunate; precious; almost (but not quite)"
+     }
+    ],
+    "limitations": "The \"precious\" sense (時間が惜しい) is left out.",
+    "confidence": "high",
+    "priority": 1,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "M2",
+    "kind": "valid answer refused",
+    "title": "皮's note says \"also peel\", but peel is refused",
+    "items": [
+     {
+      "id": "v0284",
+      "fingerprint": "da4175ddb801900d"
+     }
+    ],
+    "reason": "The note names a meaning the answer check refuses.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "skin, hide; rind, peel"
+     },
+     {
+      "class": "Automated",
+      "source": "raume's answer check (jp-en)",
+      "checked": "2026-12-20",
+      "shows": "\"peel\" refused"
+     }
+    ],
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 1,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "M3",
+    "kind": "British wording",
+    "title": "ジャンパー reads \"windbreaker\"",
+    "items": [
+     {
+      "id": "v2009",
+      "fingerprint": "ff8de420bb500c31"
+     }
+    ],
+    "reason": "Windbreaker is American, and a British \"jumper\" is the trap here.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "(short) jacket, blouson, windbreaker, jumper (the American sense)"
+     }
+    ],
+    "limitations": "None that matters.",
+    "confidence": "high",
+    "priority": 2,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "R1",
+    "kind": "valid reading refused",
+    "title": "Two second readings not taken",
+    "items": [
+     {
+      "id": "v2019",
+      "fingerprint": "bb0e535b6ed79a50"
+     },
+     {
+      "id": "v1762",
+      "fingerprint": "67744eaacda9d850"
+     }
+    ],
+    "reason": "その他 is also read そのほか, 描く also えがく; both refused when typed.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "both readings listed for each"
+     }
+    ],
+    "limitations": "そのほか is the commoner one in talk, そのた on forms; which to show is taste.",
+    "confidence": "high",
+    "priority": 2,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "A1",
+    "kind": "valid answer refused",
+    "title": "Plain, right answers marked wrong",
+    "items": [
+     {
+      "id": "v0005",
+      "fingerprint": "23b094d3a15753dc"
+     },
+     {
+      "id": "v1762",
+      "fingerprint": "67744eaacda9d850"
+     },
+     {
+      "id": "v2532",
+      "fingerprint": "0cfc7fa892b8123c"
+     },
+     {
+      "id": "v0249",
+      "fingerprint": "ef2ec5399abb11ca"
+     },
+     {
+      "id": "v0297",
+      "fingerprint": "6d8cb2170bb1fccb"
+     },
+     {
+      "id": "v1857",
+      "fingerprint": "82649cfdf9290f56"
+     },
+     {
+      "id": "v1860",
+      "fingerprint": "6e2c96f7660d344a"
+     },
+     {
+      "id": "v2054",
+      "fingerprint": "14e1e08458e12fcc"
+     },
+     {
+      "id": "v1801",
+      "fingerprint": "cfa14d1996111b40"
+     },
+     {
+      "id": "v1828",
+      "fingerprint": "60faf6566b590f96"
+     },
+     {
+      "id": "v1924",
+      "fingerprint": "434d65b0464b94f4"
+     },
+     {
+      "id": "v1590",
+      "fingerprint": "f861d49522a0f5b3"
+     },
+     {
+      "id": "v1326",
+      "fingerprint": "713bdfac9cb62082"
+     },
+     {
+      "id": "v1694",
+      "fingerprint": "f8a296c9f7460550"
+     },
+     {
+      "id": "v1792",
+      "fingerprint": "1d5958313410cd63"
+     },
+     {
+      "id": "v1545",
+      "fingerprint": "e14420d2152a4d32"
+     },
+     {
+      "id": "v1559",
+      "fingerprint": "689c1db2b917a59d"
+     },
+     {
+      "id": "v2055",
+      "fingerprint": "d724f34f68833df5"
+     },
+     {
+      "id": "v0132",
+      "fingerprint": "701274272dbf6459"
+     }
+    ],
+    "reason": "All refused on jp-en; what is shown doesn't change.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "a gloss for each, except \"street\" (JMdict: street, road), \"opening times\" and \"oldest daughter\""
+     },
+     {
+      "class": "Assisted assessment",
+      "source": "my own reading",
+      "checked": "2026-12-20",
+      "shows": "\"opening times\" and \"oldest daughter\" are plain British wording"
+     }
+    ],
+    "limitations": "A chosen list, not every synonym. 自然 \"natural\" changes part of speech, as 人気 \"popular\" did in stage 4.",
+    "confidence": "high",
+    "priority": 1,
+    "stage": 7,
+    "decision": {
+     "decision": "change",
+     "date": "2026-12-20"
+    }
+   },
+   {
+    "id": "N1",
+    "kind": "misleading note",
+    "title": "外出する is noted \"formal\"",
+    "items": [
+     {
+      "id": "v1750",
+      "fingerprint": "5700a544d9ace67a"
+     }
+    ],
+    "reason": "外出中 and 外出する are ordinary in shops, offices and the news; proposed note \"leaving home or work; 出かける is the everyday word\".",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, through jisho.org",
+      "checked": "2026-12-20",
+      "shows": "going out, leaving (home, office), no register tag"
+     }
+    ],
+    "limitations": "\"Everyday\" for 出かける is my reading; no corpus checked.",
+    "confidence": "low",
+    "priority": 3,
+    "stage": 7,
+    "decision": {
+     "decision": "keep unchanged, evidence and confidence insufficient",
+     "date": "2026-12-20"
+    }
+   }
+  ],
+  "implementation": {
+   "date": "2026-12-20",
+   "implemented": [
+    "L1",
+    "L2",
+    "M1",
+    "M2",
+    "M3",
+    "R1",
+    "A1"
+   ],
+   "kept": [
+    "L3",
+    "S1"
+   ],
+   "unchanged": [
+    "N1"
+   ],
+   "note": "Each change is listed under changes, record \"stage7part1\". The findings stay as first written. Approval raises no evidence class or confidence.",
+   "adjustedWording": [
+    {
+     "finding": "M1",
+     "wording": "\"Almost\" was the old meaning, so it stays accepted beside the five new answers."
+    },
+    {
+     "finding": "M2",
+     "wording": "With peel in the meaning, the note keeps only \"chicken skin on a yakitori menu\"; no separate accepted answer is needed."
+    },
+    {
+     "finding": "M3",
+     "wording": "A grey note is English only, so it reads \"short, zipped; not a jumper\" and the usage note says \"A jumper is セーター.\" \"Jumper\" and \"sweater\" are still refused."
+    },
+    {
+     "finding": "R1",
+     "wording": "描く is a verb, so both its forms are taken, えがく and えがきます; second readings now work on verbs too."
+    }
+   ],
+   "keptReasons": {
+    "L3": "Levels kept as they are; the reasons are under the finding.",
+    "S1": "Kanji spellings kept: both are in real use, and the strokes stay used."
+   },
+   "checked": "The validator, the Practice smoke test, and each changed answer and reading tried on the answer check, refused ones too."
+  }
  }
 }

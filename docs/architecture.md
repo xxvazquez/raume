@@ -1423,7 +1423,8 @@ spellings need no `accept`: `vocab-index.js` has one list of each
 custom word when the index is built. A verb has its own list, so "elevator"
 answers エレベーター and never "to lift".
 An optional `alsoRead` (`["あす"]` on 明日) lists another standard reading of the
-same written word, in hiragana. It counts where the reading is typed from the
+same written word, in hiragana; a verb lists both forms (`["えがく", "えがきます"]`
+on 描く). It counts where the reading is typed from the
 English or the bare word (`en-ro`, `jk-ro`), in romaji or kana, and never shows.
 A copy of the word in a class table takes it too. `validate-vocabulary.js` fails
 if it's another row's reading.
