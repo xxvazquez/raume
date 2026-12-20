@@ -15454,8 +15454,9 @@
     "stage": 7,
     "affects": "The Vocabulary row and its panel, the cards and games that show it, and the class-table copy (lesson 5). 虎 already has KanjiVG strokes in data/kanji-strokes.js; a single kanji needs no word-readings entry.",
     "decision": {
-     "decision": "open",
-     "date": "2026-12-20"
+     "decision": "change",
+     "date": "2026-12-20",
+     "basis": "Approved 2026-12-20 and applied in abb50ae7: 虎 with the reading とら on v1945, its accent entry keyed 虎|とら, and its class-table copy. Recorded under changes, record \"stage7part1\"."
     }
    }
   ],
@@ -15509,7 +15510,8 @@
     "furigana": "Renders as one kanji with its reading centred over it, the same markup as 熊; a single kanji needs no word-readings entry. 虎 already had its KanjiVG strokes.",
     "audio": "The accent entry was keyed by the old kana spelling, so it now reads 虎|とら, as 熊|くま does. The row still asks for the same recording, とら with its accent, which is in the recordings list; no clip was regenerated.",
     "classCopy": "The class-table copy (lesson 5) was changed through the app's own edit, signed in, and read back from the account: 虎 with とら over it, row id, table, lessons and order kept, no level stored before or after. The private import files spell it the same.",
-    "checked": "The validator and the reference smoke test, which checks every accent entry against its recording."
+    "checked": "The validator and the reference smoke test, which checks every accent entry against its recording.",
+    "verified": "Checked independently 2026-12-20, signed in, read only: the account's one tiger row (cv-24c565d6…, lesson 5) reads 虎 with とら over it, id, table, lessons and order kept, no level stored; the search shows it as raume's row, also in the class table."
    }
   }
  },
