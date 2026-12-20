@@ -729,7 +729,7 @@ async function main() {
     if ([...document.querySelectorAll(".section-title-text")].some(t => t.textContent === "Sentence Patterns")) return false;
     return !!tr && !tr.querySelector(".meaning-note") && !!tr.querySelector(".row-badges [data-pattern]") && !!tr.querySelector(".row-info-btn")
       // a kanji in a pattern wears its reading
-      && document.querySelector('tr[data-vocab-id="v1206"] [data-pattern] ruby rt').textContent === "ごぜんちゅう";
+      && document.querySelector('tr[data-vocab-id="v1206"] [data-pattern] .jk').textContent === "午ご前ぜん中ちゅう";
   })());
   check("every Japanese cell is marked lang=\"ja\"", [...document.querySelectorAll("td.jp")].every(td => td.getAttribute("lang") === "ja"));
   // A kanji tile has none -- its sheet carries the speaker.
@@ -3750,7 +3750,7 @@ async function main() {
       const w = [...box.querySelectorAll(".nw")].find(x => x.textContent === "しごと");
       w.click();
       const pop = document.querySelector(".nw-pop");
-      const opens = !!pop && /しごと|仕事/.test(pop.textContent) && !!pop.querySelector(".nw-open[data-open][data-table]");
+      const opens = !!pop && /しごと|仕し事ごと/.test(pop.textContent) && !!pop.querySelector(".nw-open[data-open][data-table]");
       document.body.click();
       const closed = !document.querySelector(".nw-pop");
       box.remove();
@@ -4046,7 +4046,7 @@ async function main() {
       return read("2026-12-07") === "12月(がつ)7日(か)（月(げつ)）" && read("2026-11-01") === "11月(がつ)1日(ついたち)（日(にち)）"
         && read("2026-12-11") === "12月(がつ)11日(にち)（金(きん)）" && /<rt[ >]/.test(html) && !/[㐀-鿿]/.test(html.replace(/<ruby[^>]*>.*?<\/ruby>/g, ""));
     })());
-    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, a jukugo per kanji while its readings fit (友 達), one reading when one would push it apart (勉強), 一番 好き never under いちばんす", (() => {
+    check("furigana follows the W3C's Japanese layout rules: each segment its own ruby, its reading centred, a reading over each kanji of a word that divides (郵 便 局, 大 好き), one over a word read whole (今日, 部屋), a class row's run as before (友 達, 教科書), 一番 好き two words", (() => {
       const box = document.createElement("p");
       box.innerHTML = J.jpHtml([{ kanji: "勉", reading: "べん" }, { kanji: "強", reading: "きょう" }, { text: "しました" }, { p: "か" }]);
       const r = box.querySelectorAll(".jpword ruby.rb");
@@ -4054,9 +4054,18 @@ async function main() {
       two.innerHTML = J.jpHtml(J.J("一番(いちばん)好(す)きです{か}。"));
       const css = /ruby\.rb rt\.furigana \{\s*display: flex; justify-content: center; justify-self: center;/.test(fs.readFileSync(path.resolve("css/site.css"), "utf8"));
       const juku = (t) => { const p = document.createElement("p"); p.innerHTML = window.RaumeStudy.vocab.jpGroupedHtml(window.RaumeStudy.customVocab.parseFurigana(t).segments, { plain: true }); return [...p.querySelectorAll("ruby rb")].map(x => x.textContent).join(); };
+      const set = document.createElement("p");
+      set.innerHTML = window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: "郵便局", reading: "ゆうびんきょく" }, { p: "は" }, { kanji: "今日", reading: "きょう" }, { kanji: "部屋", reading: "へや" }, { kanji: "大好", reading: "だいす" }, { text: "き" }, { kanji: "時間", reading: "じかん" }]);
+      // a reading the file doesn't give for the word stays whole, as does every word on a wrap-up tile
+      const odd = document.createElement("p");
+      odd.innerHTML = window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: "時間", reading: "とき" }]) + window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: "郵便局", reading: "ゆうびんきょく" }], { whole: true });
+      const sr = set.querySelectorAll("ruby");
       return r.length === 1 && r[0].querySelector("rb").textContent === "勉強" && r[0].classList.contains("lm-x") && r[0].classList.contains("rm-x")
+        && sr[0].classList.contains("jn-2") && sr[1].classList.contains("jc") && sr[2].classList.contains("jc") && sr[2].classList.contains("rm-1")
         && juku("友(とも)達(だち)") === "友,達" && juku("教(きょう)科(か)書(しょ)") === "教科書"
-        && [...two.querySelectorAll("ruby rb")].map(x => x.textContent).join() === "一番,好" && two.querySelector("ruby").classList.contains("rm-0")
+        && [...set.querySelectorAll("ruby")].map(x => x.textContent).join() === "郵ゆう,便びん,局きょく,今日きょう,部屋へや,大だい,好す,時じ,間かん" && set.querySelectorAll(".jk").length === 3
+        && [...odd.querySelectorAll("ruby")].map(x => x.textContent).join() === "時間とき,郵便局ゆうびんきょく" && !odd.querySelector(".jk")
+        && [...two.querySelectorAll("ruby rb")].map(x => x.textContent).join() === "一,番,好" && two.querySelectorAll(".jk")[0].lastChild.classList.contains("rm-0")
         && css && !!box.querySelector(".particle") && !box.querySelector("[data-r]");
     })());
     check("a grammar note's and a check's kanji carry readings too", J.textHtml("(買(か)います → 買(か)いに)").split('<rt class="furigana">').length === 3
@@ -8308,7 +8317,7 @@ async function main() {
     const answer = kanjiItem === -1 ? null : document.querySelector('#fcPanelCrosswords .fc-ws-list li[data-i="' + kanjiItem + '"] .fc-ws-answer');
     const grid = document.querySelector("#fcPanelCrosswords .fc-ws-grid");
     const kanjiCells = [...grid.querySelectorAll(".fc-ws-cell")].filter(c => /[一-龯]/.test(c.firstChild ? c.firstChild.textContent : ""));
-    const split = xw.splitReading;
+    const split = window.RaumeStudy.data.splitReading;
     return ps.every(w => w.answer === writtenOf(w.id) && w.answer.length >= 2)
       && (!answer || (!!answer.querySelector("ruby rt") && !answer.textContent.includes("（")))
       && xw.state.wsFurigana && grid.classList.contains("fc-ws-furigana")

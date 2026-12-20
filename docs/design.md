@@ -828,15 +828,33 @@ and Help.
   Words set side by side (Match's Japanese tiles, Word chain's trail and finished chain) each keep room for
   furigana, so a kana word and a kanji word share one baseline and
   whatever sits under them one line.
-- **Furigana in every reference table** (word, verb and sentence rows) is
-  start-aligned — a reading begins exactly where its kanji begin and never
-  extends left of them. Consecutive kanji share one reading; the reading floats
-  above without widening its kanji and may run over the plain kana up to the
-  next reading (less 3px); only what's left becomes space after the kanji, so no
-  gap is pushed into a word (料理する, 弟と). `js/vocab/render.js`
-  `jpGroupedSegments` tags each ruby with class-set custom properties (`rt-N`
-  reading length, `kb-N` kanji count, `rm-N` room after it) and the CSS does the
-  arithmetic in em, so it holds at every table's size. Readings never touch.
+- **Furigana follows the W3C's Japanese layout (JLReq)** everywhere: each
+  reading centred over its own segment, overhanging kana by up to half a
+  character, never another word's kanji or reading; what can't hang becomes
+  space beside the kanji, so two words' readings never touch (一番 好き).
+  - **Mono-ruby where the reading divides:** a word of several kanji is set
+    kanji by kanji (郵 ゆう 便 びん 局 きょく, 大 だい 好 す き) when
+    `data/word-readings.js` gives its split -- each piece a reading that
+    kanji has (on or kun, with voicing, a small っ or a fixed ateji
+    reading). Inside the word a long reading reaches over the next kanji as
+    far as that one's reading leaves room, the readings meeting without
+    overlapping; the kanji spread only by what's left. A split word never
+    breaks across a line.
+  - **Jukugo-ruby where it doesn't:** a word read only as a whole --
+    jukujikun (今日, 大人, 部屋) or a reading no kanji owns alone -- and any
+    word the file doesn't split keep one reading centred over the word.
+    Nothing is split by counting kanji: a split is used only when its kana
+    spell the row's reading exactly, and the row keeps its whole reading.
+  - **A class row keeps its own convention:** written a reading per kanji
+    (教(きょう)科(か)書(しょ)), each kanji keeps its reading while every one
+    fits in two kana (友 達), else the run takes one group reading (教科書).
+  - The session wrap-up's word tiles keep every word under one reading
+    (their agreed exception).
+  - One implementation: `js/vocab/render.js` `jpGroupedSegments` tags each
+    ruby with class-set custom properties (`rt-N` reading length, `kb-N`
+    kanji count, `lm-N` / `rm-N` room before / after, `jn-N` / `jc` inside a
+    split word) and the CSS does the arithmetic in em, at every size; running
+    text (Journal, notes, Help) uses `vocab.plainRuby`, the same split.
 - **Filter is raume's one filter control** (`shared.filterButtonHtml`):
   the word **Filter**, its own white button (`.options-btn` in a
   `.bar-capsule` row, as **Tables** and **Options**), right after the search

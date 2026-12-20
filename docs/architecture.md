@@ -1184,6 +1184,8 @@ data/vocabulary.js      the vocabulary as plain data; every row has a permanent 
 data/kanji-strokes.js   kanji stroke order from KanjiVG (CC BY-SA 3.0, see NOTICE): the N5 and N4 kanji,
                         then (paths only) every other kanji the vocabulary uses; runs after first paint
 data/kana-strokes.js    every kana's stroke order (and ー), same source + licence
+data/word-readings.js   where each compound's reading divides between its kanji (hand-written, for
+                        mono-ruby), and the words read only as a whole; the validator checks both
 data/kanji-readings.js  each N5 / N4 kanji's words for Kanji to reading (kc-ro), readings
                         checked against JmdictFurigana (CC BY-SA 4.0, see NOTICE)
 data/pitch-accents.js   where the voice drops in each word (Kanjium, CC BY-SA 4.0, see NOTICE), with

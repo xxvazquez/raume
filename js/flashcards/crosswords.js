@@ -609,80 +609,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   }
 
   // Furigana over a word search's kanji, one reading a square (the grid
-  // can't share one across squares, as the tables do). A compound's reading
-  // is mostly stored whole (紅茶 こうちゃ), so it's split by the readings its
-  // kanji have on their own elsewhere in raume (紅 こう, 茶 ちゃ), allowing
-  // for rendaku (か → が) and a small っ. A kanji with no reading of its own
-  // takes the piece that has an on-reading's shape (医者: い, しゃ), as does
-  // a known one none of whose readings fit (銀行: こう), but only a piece of
-  // two kana or more -- and the split must be the only one. The readings
-  // learnt that way feed the next round, until nothing changes. A word read
-  // as a whole (今日 きょう, 大人 おとな) or that won't split leaves its
-  // squares bare; a spare square's kanji takes the reading it has in a
-  // hidden word, so it never gives a word away.
-  var READ_WHOLE = ["今日", "昨日", "明日", "一昨日", "明後日", "今朝", "今年", "一昨年", "大人", "一人", "二人", "時計", "眼鏡", "果物",
-    "上手", "下手", "土産", "八百屋", "二十歳", "一日", "二日", "三日", "四日", "五日", "六日", "七日", "八日", "九日", "十日", "二十日", "七夕",
-    // and one the rule splits wrong: 植木 is 植(うえ)木(き), not う|えき.
-    "植木鉢"];
-  var VOICED = { か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご", さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ", た: "だ", ち: "ぢ", つ: "づ", て: "で", と: "ど", は: "ば", ひ: "び", ふ: "ぶ", へ: "べ", ほ: "ぼ" };
-  var HALF_VOICED = { は: "ぱ", ひ: "ぴ", ふ: "ぷ", へ: "ぺ", ほ: "ぽ" };
-  var ON_SHAPE = /^[^ぁぃぅぇぉゃゅょっんー][ゃゅょ]?[んういくきつちっー]?$/;
-  var kanjiReadings = null;
-  function splitWith(known, kanji, reading) {
-    var chars = Array.from(kanji), found = {}, count = 0;
-    function forms(r, i) {
-      var out = [r], h = r.charAt(0);
-      if (i > 0 && VOICED[h]) out.push(VOICED[h] + r.slice(1));
-      if (i > 0 && HALF_VOICED[h]) out.push(HALF_VOICED[h] + r.slice(1));
-      if (i < chars.length - 1) out.slice().forEach(function (v) { if (v.length > 1 && /[つくちき]$/.test(v)) out.push(v.slice(0, -1) + "っ"); });
-      return out;
-    }
-    function go(i, rest, acc) {
-      if (count > 1) return;
-      if (i === chars.length) { if (!rest && !found[acc.join("|")]) { found[acc.join("|")] = acc; count++; } return; }
-      var own = Object.keys(known[chars[i]] || {}), hit = false;
-      own.forEach(function (o) {
-        forms(o, i).forEach(function (v) { if (rest.indexOf(v) === 0) { hit = true; go(i + 1, rest.slice(v.length), acc.concat(v)); } });
-      });
-      if (hit) return;
-      for (var len = own.length ? 2 : 1; len <= Math.min(4, rest.length); len++) {
-        if (ON_SHAPE.test(rest.slice(0, len))) go(i + 1, rest.slice(len), acc.concat(rest.slice(0, len)));
-      }
-    }
-    go(0, reading, []);
-    return count === 1 ? found[Object.keys(found)[0]] : null;
-  }
-  function knownReadings() {
-    if (kanjiReadings) return kanjiReadings;
-    var known = {}, groups = [];
-    function add(k, r) { (known[k] = known[k] || {})[r] = true; }
-    // A Kanji table's row stores its headword word as the reading (長
-    // ながい, 見 みる) -- the word, not what the kanji reads -- so it's skipped.
-    (window.RaumeStudy.data.vocabularyTables || []).forEach(function (t) {
-      (t.rows || []).forEach(function (r) {
-        if (r.type === "kanji") return;
-        [r.jp].concat((r.forms || []).map(function (f) { return f.jp; })).forEach(function (segs) {
-          (segs || []).forEach(function (g) {
-            if (!g.kanji || !g.reading) return;
-            if (Array.from(g.kanji).length === 1) add(g.kanji, g.reading);
-            else if (READ_WHOLE.indexOf(g.kanji) === -1) groups.push(g);
-          });
-        });
-      });
-    });
-    for (var round = 0, changed = true; changed && round < 6; round++) {
-      changed = false;
-      groups.forEach(function (g) {
-        var parts = splitWith(known, g.kanji, g.reading);
-        if (parts) Array.from(g.kanji).forEach(function (k, i) { if (!(known[k] && known[k][parts[i]])) { add(k, parts[i]); changed = true; } });
-      });
-    }
-    kanjiReadings = known;
-    return known;
-  }
-  function splitReading(kanji, reading) {
-    return READ_WHOLE.indexOf(kanji) === -1 ? splitWith(knownReadings(), kanji, reading) : null;
-  }
+  // can't share one across squares): a compound's is split kanji by kanji, as
+  // the tables set it (data/word-readings.js). A word read as a whole (今日
+  // きょう, 大人 おとな) leaves its squares bare; a spare square's kanji takes
+  // the reading it has in a hidden word, so it never gives a word away.
   // Each character's reading in a word's written form (null for kana), from
   // its row -- only while the row still spells it (an edited word has none).
   function charReadings(id, answer) {
@@ -692,7 +622,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     segs.forEach(function (g, i) {
       var text = g.kanji || g.p || g.text || "";
       if (i === 0) text = text.replace(/^〜/, "");
-      var at = Array.from(plain).length, parts = g.kanji && g.reading ? (Array.from(g.kanji).length === 1 ? [g.reading] : splitReading(g.kanji, g.reading)) : null;
+      var at = Array.from(plain).length, parts = g.kanji && g.reading ? (Array.from(g.kanji).length === 1 ? [g.reading] : window.RaumeStudy.data.splitReading(g.kanji, g.reading)) : null;
       if (parts) parts.forEach(function (r, k) { if (at + k < n) out[at + k] = r; });
       plain += text;
     });
@@ -5114,7 +5044,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     __testHooks: {
       wordPool: wordPool, flashcardsWordPool: flashcardsWordPool, tableWordPool: tableWordPool, quizPick: quizPick, lessonsText: lessonsText, weightedOrder: weightedOrder, generate: generate,
       buildGrid: buildGrid, buildWordSearch: buildWordSearch, buildMatch: buildMatch, buildListening: buildListening, numberPool: numberPool, buildNumbers: buildNumbers, numberRight: numberRight, sentencePool: sentencePool, particleBlanks: particleBlanks, particleOk: particleOk, meaningChoices: meaningChoices, tileSegments: tileSegments, chainDictionary: chainDictionary, meaningList: meaningList, chainHead: chainHead, chainTail: chainTail, chainWordHtml: chainWordHtml, matchRounds: matchRounds, bestTime: bestTime, toHiragana: toHiragana, toKatakana: toKatakana, scriptedAnswer: scriptedAnswer,
-      foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway, splitReading: splitReading,
+      foldRomajiForGrid: foldRomajiForGrid, isGiveaway: isGiveaway,
       // the tab showing (or last shown): Puzzles' or Games' settings
       get state() { return state; }, states: states
     }

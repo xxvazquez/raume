@@ -477,14 +477,33 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
       }
     }
   }
-  // Words read whole can't be split by kanji, so the on'yomi they use are
-  // named here: 出(しゅっ)発, 出(しゅっ)席, 白(はく)菜, 右(う)折, 南(なん)東.
-  for (const [id, ch, on] of [["v2600", "出", "シュツ"], ["v1752", "出", "シュツ"], ["v0325", "白", "ハク"], ["v1746", "右", "ウ"], ["v2296", "南", "ナン"]]) {
-    const word = tableList.flatMap(t => t.rows).find(r => r.id === id);
-    const seg = word && (word.jp || word.forms[0].jp).find(s => s.kanji && s.kanji[0] === ch);
-    const said = hira(on);
-    if (!seg || !(seg.reading.startsWith(said) || seg.reading.startsWith(said.slice(0, -1) + "っ")) || !kanjiRows[ch].on.includes(on)) missing.add(ch + " " + on + " (" + id + ")");
+  // A word of several kanji is split by data/word-readings.js, each piece a
+  // reading its kanji's row lists; one read only as a whole is named there.
+  vm.runInNewContext(fs.readFileSync("data/word-readings.js", "utf8"), sandbox);
+  const { wordReadings, wholeReadings, splitReading } = sandbox.window.RaumeStudy.data;
+  const unsplit = new Set();
+  // Readings a kanji has in these words only, checked by hand and left off
+  // its row.
+  const onlyIn = { 立: ["りっ", "りつ"], 北: ["ほく", "ほっ"], 読: ["どく"], 四: ["よ"], 日: ["に"], 小: ["こ", "お"], 子: ["ざ", "す"], 六: ["むい"], 七: ["なの"], 八: ["よう"],
+    左: ["さ"], 右: ["ゆう"], 風: ["ふ"], 家: ["や"], 花: ["か"], 木: ["きの"], 上: ["うわ"], 自: ["し"], 千: ["ち"], 古: ["ご"] };
+  for (const [word, list] of Object.entries(wordReadings)) for (const split of [].concat(list)) {
+    const parts = split.split(" ");
+    if (parts.length !== [...word].length || parts.some(p => !p)) unsplit.add(word + " " + split);
+    else [...word].forEach((k, n) => {
+      if (!kanjiRows[k]) return;
+      checked++;
+      if (!fits(parts[n], kanjiRows[k]) && !(special[k] || []).concat(onlyIn[k] || []).includes(parts[n])) missing.add(k + " " + parts[n] + " (" + word + ")");
+    });
   }
+  for (const row of tableList.flatMap(t => t.rows)) {
+    for (const seg of [row.jp].concat((row.forms || []).map(f => f.jp)).flat()) {
+      if (!seg || !seg.kanji || [...seg.kanji].length < 2) continue;
+      if (!splitReading(seg.kanji, seg.reading) && !wholeReadings.includes(seg.kanji) && !wholeReadings.includes(seg.kanji + "|" + seg.reading)) unsplit.add(seg.kanji + " " + seg.reading + " (" + row.id + ")");
+    }
+  }
+  // A word read only as a whole is never split too.
+  for (const word of wholeReadings) if (!word.includes("|") && wordReadings[word]) unsplit.add(word + " (listed whole and split)");
+  if (unsplit.size) { console.error("Word reading validation failed: not split kanji by kanji in data/word-readings.js: " + [...unsplit].join(", ") + "."); process.exit(1); }
   if (missing.size) { console.error("Kanji reading validation failed: a word reads a kanji in a way its row doesn't list: " + [...missing].join(", ") + "."); process.exit(1); }
   console.log("Kanji reading validation passed: " + checked + " readings in words, each listed on its kanji.");
 }

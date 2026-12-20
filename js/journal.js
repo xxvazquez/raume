@@ -85,10 +85,11 @@ window.RaumeStudy.journal = (function () {
     flush();
     return out;
   }
+  function rubyOf(kanji, reading) { return R.vocab.plainRuby(esc(kanji), esc(reading), ' class="furigana"'); }
   function oneHtml(s) {
     if (s.p) return '<span class="particle">' + esc(s.p) + "</span>";
     if (s.kanji) {
-      return s.reading ? "<ruby>" + esc(s.kanji) + "<rt class=\"furigana\">" + esc(s.reading) + "</rt></ruby>"
+      return s.reading ? rubyOf(s.kanji, s.reading)
         : '<span class="jr-noread">' + esc(s.kanji) + "</span>";
     }
     if (/[㐀-鿿]/.test(s.text || "")) return textHtml(s.text);
@@ -106,7 +107,7 @@ window.RaumeStudy.journal = (function () {
     var out = "", last = 0, m;
     MARKED.lastIndex = 0;
     while ((m = MARKED.exec(str))) {
-      out += bareHtml(str.slice(last, m.index)) + "<ruby>" + esc(m[1]) + "<rt class=\"furigana\">" + esc(m[2]) + "</rt></ruby>";
+      out += bareHtml(str.slice(last, m.index)) + rubyOf(m[1], m[2]);
       last = m.index + m[0].length;
     }
     return out + bareHtml(str.slice(last));
@@ -114,7 +115,7 @@ window.RaumeStudy.journal = (function () {
   function bareHtml(t) {
     if (!/[㐀-鿿]/.test(t)) return esc(t);
     return segmentText(t, {}).segs.map(function (x) {
-      return x.kanji ? (x.reading ? "<ruby>" + esc(x.kanji) + "<rt class=\"furigana\">" + esc(x.reading) + "</rt></ruby>" : esc(x.kanji)) : esc(x.text || x.p || "");
+      return x.kanji ? (x.reading ? rubyOf(x.kanji, x.reading) : esc(x.kanji)) : esc(x.text || x.p || "");
     }).join("");
   }
   function markupOf(segs) {

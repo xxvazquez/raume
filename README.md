@@ -114,6 +114,8 @@ place.
   **⋯** › **English** for all. It prints only when shown.
 - Every kanji carries its furigana. Words are spelled as a native writes them
   (怖い, 猫), in kana only where Japanese is (りんご).
+- A word whose reading divides between its kanji shows a reading over each
+  one (郵 便 局); one read only as a whole keeps one reading (今日, 部屋).
 - Tap a word for its romaji, a katakana for that sound, a particle for how
   it's read (は is "wa"). The speaker plays a recorded voice; my own words
   use the device's.

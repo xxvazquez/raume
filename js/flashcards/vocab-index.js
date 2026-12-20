@@ -1086,13 +1086,14 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
   // word (endRoom 0), so a reading wider than the last kanji (ゆうびんきょく
   // over 郵便局) counts in the word's width and centres with it. Plain kana:
   // a tile is no place for the tap-a-kana romaji. Null for a custom row.
-  function wordTileHtml(vocabId) {
+  // `whole`: the word under one reading, as the session wrap-up's tiles keep it.
+  function wordTileHtml(vocabId, whole) {
     var row = getRawVocabRow(vocabId), V = window.RaumeStudy.vocab;
     var segs = row && (row.jp || (row.forms && row.forms[0] && row.forms[0].jp));
     if (!Array.isArray(segs) || !V || !V.jpGroupedHtml) return null;
     segs = segs.map(function (g, i) { return i === 0 && g.text && g.text.charAt(0) === "〜" ? { text: g.text.slice(1) } : g; })
       .filter(function (g) { return g.wbr || g.kanji || g.p || g.text; });
-    return '<span class="jpword">' + V.jpGroupedHtml(segs, { plain: true, endRoom: 0 }) + "</span>";
+    return '<span class="jpword">' + V.jpGroupedHtml(segs, { plain: true, endRoom: 0, whole: !!whole }) + "</span>";
   }
   function getRawVocabRow(vocabId) {
     if (!rawRowById) {

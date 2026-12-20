@@ -50,6 +50,7 @@ const VERSIONED = [
   'data/grammar.js',
   'data/kanji-strokes.js',
   'data/kana-strokes.js',
+  'data/word-readings.js',
   'data/kanji-readings.js',
   'data/pitch-accents.js',
   'data/numbers.js',

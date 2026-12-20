@@ -1426,6 +1426,7 @@ window.RaumeStudy.notes = (function () {
       // ruby's parent's line.
       var ruby = par.closest("ruby");
       var line = ruby ? ruby.parentElement : par;
+      if (line && line.classList.contains("jk")) line = line.parentElement;
       if (!line || seen.has(line) || line.closest(LINK_SKIP_IN)) continue;
       seen.add(par); seen.add(line);
       parents.push(line);
@@ -1498,6 +1499,12 @@ window.RaumeStudy.notes = (function () {
         var base = Array.prototype.filter.call(n.childNodes, function (c) { return !(c.nodeType === 1 && /^(RT|RP)$/.test(c.tagName)); })
           .map(function (c) { return c.textContent; }).join("").replace(/\s+/g, "");
         push({ node: n, ruby: true, said: Array.prototype.map.call(n.querySelectorAll("rt"), function (rt) { return rt.textContent; }).join("") }, base || "\u0000");
+      } else if (n.nodeType === 1 && n.classList.contains("jk-word")) {
+        // A word set kanji by kanji is one unit: its kanji and its readings.
+        var said = Array.prototype.map.call(n.querySelectorAll("rt"), function (rt) { return rt.textContent; }).join("");
+        var bare = n.cloneNode(true);
+        bare.querySelectorAll("rt").forEach(function (rt) { rt.remove(); });
+        push({ node: n, ruby: true, said: said }, bare.textContent);
       } else if (n.nodeType === 1 && n.classList.contains("particle") && n.textContent) {
         push({ node: n, ruby: true, particle: true }, n.textContent);
       } else {

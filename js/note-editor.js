@@ -245,12 +245,16 @@ window.RaumeStudy.noteEditor = (function () {
           p.textContent = s.p;
           frag.appendChild(p);
         } else if (s.kanji && s.reading) {
-          var ruby = el.ownerDocument.createElement("ruby");
-          ruby.appendChild(el.ownerDocument.createTextNode(s.kanji));
-          var rt = el.ownerDocument.createElement("rt");
-          rt.textContent = s.reading;
-          ruby.appendChild(rt);
-          frag.appendChild(ruby);
+          // A reading over each kanji, one over a word read whole.
+          var parts = window.RaumeStudy.data.splitReading(s.kanji, s.reading);
+          (parts ? Array.from(s.kanji) : [s.kanji]).forEach(function (k, n) {
+            var ruby = el.ownerDocument.createElement("ruby");
+            ruby.appendChild(el.ownerDocument.createTextNode(k));
+            var rt = el.ownerDocument.createElement("rt");
+            rt.textContent = parts ? parts[n] : s.reading;
+            ruby.appendChild(rt);
+            frag.appendChild(ruby);
+          });
         } else frag.appendChild(el.ownerDocument.createTextNode(s.kanji || s.text || s.p || ""));
       });
       node.replaceWith(frag);

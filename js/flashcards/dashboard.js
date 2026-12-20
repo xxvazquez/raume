@@ -1955,7 +1955,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       stats: stats,
       items: words.map(function (vid) {
         var e = index[vid];
-        return { html: vidx.wordTileHtml(vid) || e.jpInlineHtml || esc(e.jpPlain), missed: session.missed[vid] };
+        return { html: vidx.wordTileHtml(vid, true) || e.jpInlineHtml || esc(e.jpPlain), missed: session.missed[vid] };
       }),
       primaryHtml: primary
     });

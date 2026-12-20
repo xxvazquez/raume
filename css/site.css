@@ -3845,6 +3845,18 @@ body.is-searching #vocabulary .vocab thead { display: none; }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-7 { --rm: 7; }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-8 { --rm: 8; }
 :is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rm-x { --rm: 99; }
+/* Inside a jukugo each kanji has its own reading: two side by side stand
+   just far enough apart that their readings don't touch, a long one
+   reaching over its neighbour as far as that one's reading leaves room. */
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-1 { --jn: 1; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-2 { --jn: 2; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-3 { --jn: 3; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-4 { --jn: 4; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-5 { --jn: 5; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.jn-6 { --jn: 6; }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb[class*=" jn-"] { margin-right: max(0px, calc((var(--rt) + var(--jn)) * var(--rt-w) / 2 - 1em)); }
+:is(.vocab, .kanji-sheet, .fc-tabpanel, .word-panel, #customizePage, .journal-on, .jr-print, .bk) .jpword ruby.rb.jc { margin-left: 0; }
+.jk { white-space: nowrap; }
 /* A game line has no tables' tall line-height to float the reading in,
    so each kanji box keeps the reading's height above it, as native ruby
    did: the line grows, and nothing above (a count, the line before) is
@@ -6659,9 +6671,9 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    (か。) takes half a width instead of an empty half-square on the right.
    The page's id outranks the shared furigana rule's #customizePage. */
 .fc-sb-tile { font-feature-settings: "halt"; }
-#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 { margin-right: 0; }
-#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 rb { justify-self: center; }
-#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0 rt.furigana { width: auto; justify-self: center; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0:not(.jc) { margin-right: 0; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0:not(.jc) rb { justify-self: center; }
+#flashcardsPage .fc-sb-tile .jpword ruby.rb.rm-0:not(.jc) rt.furigana { width: auto; justify-self: center; }
 .fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt, .fc-word-line-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sb-tile:active { transform: scale(.95); }
 .fc-sb-tile:disabled { opacity: .3; cursor: default; }

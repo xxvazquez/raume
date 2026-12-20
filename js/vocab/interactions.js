@@ -2177,13 +2177,19 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           return n.classList && n.classList.contains('kr') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
         }
       });
-      const segs = [];
-      let n, pos = 0;
+      // The word as written first (事務員, its readings left out), else as it's
+      // read (じむいん, its kanji left out): the two alternate in the markup.
+      const nodes = [];
+      let n;
       while ((n = walker.nextNode())) {
-        const text = n.textContent;
-        segs.push({ node: n, start: pos, text, rt: n.nodeType === 3 ? n.parentElement.closest('rt') : null });
-        pos += text.length;
+        const el = n.nodeType === 3 ? n.parentElement : n;
+        nodes.push({ node: n, text: n.textContent, rt: n.nodeType === 3 ? el.closest('rt') : null, rb: !!el.closest('rb') });
       }
+      const said = list => list.map(s => s.text).join('').toLowerCase().includes(q);
+      const written = nodes.filter(s => !s.rt);
+      const segs = said(written) ? written : nodes.filter(s => !s.rb);
+      let pos = 0;
+      segs.forEach(s => { s.start = pos; pos += s.text.length; });
       const full = segs.map(s => s.text).join('').toLowerCase();
       // A match that runs through a kanji's reading tints the word as
       // written: that whole kanji, never its furigana (すこ + し over 少し
@@ -3847,8 +3853,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (!p.reading) return escapeHtml(p.kanji);
         const next = parts[i + 1], room = next && next.kana ? (parts[i + 2] ? Math.min(8, next.kana.length) : 'x') : (next ? 0 : 'x');
         const before = !i ? 'x' : parts[i - 1].kana ? Math.min(8, parts[i - 1].kana.length) : 0;
-        return '<ruby class="rb rt-' + Math.min(12, p.reading.length) + ' kb-' + Math.min(8, p.kanji.length) + ' lm-' + before + ' rm-' + room + '"><rb class="jpmain">' +
-          escapeHtml(p.kanji) + '</rb><rt class="furigana">' + escapeHtml(p.reading) + '</rt></ruby>';
+        return window.RaumeStudy.vocab.jpGroupedHtml([{ kanji: p.kanji, reading: p.reading }], { plain: true, startRoom: before, endRoom: room === 'x' ? null : room });
       }).join('') + '</span>';
     }
     function panelSection(title, body) {
@@ -3892,6 +3897,11 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (jw) jw.querySelectorAll('ruby').forEach(function (r) {
           const rb = r.querySelector('rb'), rt = r.querySelector('rt');
           if (rb && rt) readings[rb.textContent] = rt.textContent;
+        });
+        // And a word set kanji by kanji, by the whole word (勉強).
+        if (jw) jw.querySelectorAll('.jk').forEach(function (w) {
+          const all = function (sel) { return [...w.querySelectorAll(sel)].map(function (x) { return x.textContent; }).join(''); };
+          readings[all('rb')] = all('rt');
         });
         // Each column's shared stem in ink, its endings in the tint; the
         // て-form follows the plain column (書 + いて).
