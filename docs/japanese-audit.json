@@ -14328,8 +14328,13 @@
    }
   ]
  },
+ "stage7": {
+  "note": "Stage 7 as a whole: the N3 to N1 words (part 1), my class table (part 2) and the books (part 3).",
+  "status": "Complete 2026-12-20: parts 1 to 3 reported, decided and every approved change applied.",
+  "deferred": "The pitch-accent sample the stage order lists is deliberately deferred, not unfinished: useful but not a priority at N5 to N4. An obvious pitch error met elsewhere is recorded for later."
+ },
  "stage7part1": {
-  "note": "N3 to N1 words (part 1 of stage 7; the class table and the rest wait). Report in private-notes/audit/stage-7-part-1.md. \"Nothing found\" never means correct; no native speaker checked any of it.",
+  "note": "N3 to N1 words (part 1 of stage 7; parts 2, the class table, and 3, the books, followed and are complete). Report in private-notes/audit/stage-7-part-1.md. \"Nothing found\" never means correct; no native speaker checked any of it.",
   "date": "2026-12-20",
   "class": "Assisted assessment",
   "read": {
@@ -14833,6 +14838,41 @@
    },
    "checked": "The validator, the Practice smoke test, and each changed answer and reading tried on the answer check, refused ones too."
   }
+ },
+ "stage7part2": {
+  "note": "My class table (part 2 of stage 7). Every class row was read against its twin in raume's tables: the same written form, kana reading and a meaning in common. Details are kept privately, outside the repo. \"Nothing found\" never means correct; no native speaker checked any of it.",
+  "date": "2026-12-20",
+  "class": "Assisted assessment",
+  "read": {
+   "rowsWithATwin": "every row",
+   "compared": "meanings, romaji, readings, verb classes, levels, duplicates, place names, accepted answers"
+  },
+  "results": {
+   "romajiReadingsVerbClassesLevels": "none differ from their twins",
+   "duplicates": 0,
+   "placeNames": "none left",
+   "acceptedAnswers": "shared with the twin, so earlier answer fixes already reach class rows"
+  },
+  "findings": [
+   {
+    "id": "C1",
+    "finding": "Eight class-row meanings still read as their raume twins did before approved changes.",
+    "decision": "change",
+    "resolution": "Approved and applied 2026-12-20: each now reads as its twin, nothing else on the row changed. Rule kept since: a stage that changes a raume meaning updates its class copy in the same step."
+   },
+   {
+    "id": "C2",
+    "finding": "A class copy's ⓘ showed less than its twin's (only the grey note and the irregular mark came across).",
+    "decision": "change",
+    "resolution": "Approved and applied 2026-12-20: a class copy now reads its twin's notes, particles, adjective and verb labels each time, stored nowhere on the class row."
+   }
+  ],
+  "decisions": {
+   "change": 2,
+   "keep": 0
+  },
+  "checked": "Each changed row read back, the ⓘ shown on sample words of each kind, and the reference smoke test.",
+  "status": "Complete. Approved 2026-12-20 and applied."
  },
  "stage7part3": {
   "note": "Books (part 3 of stage 7): raume's own layer only, the English lines, each book's words-not-in-raume list, their romaji and the app's links. The books' own text, furigana, pictures and audio were not read. Details are kept privately, outside the repo. \"Nothing found\" never means correct; no native speaker checked any of it.",
