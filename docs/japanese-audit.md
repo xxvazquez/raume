@@ -329,7 +329,9 @@ depend on it: what only it could settle stays Unresolved.
 6. Kanji rows, Kanji to reading words, Numbers, and the same word across
    screens.
 7. Pitch accents by sample, Books (raume's own English, glosses and links
-   only), my class table and the N3 to N1 words.
+   only), my class table and the N3 to N1 words. The pitch-accent sample
+   alone is deferred: the accent data stays and still picks each word's
+   recording; only the check of its accuracy waits.
 
 Each stage ends with its findings and a stop. The next one waits for a yes.
 

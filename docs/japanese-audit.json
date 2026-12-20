@@ -14956,7 +14956,7 @@
  "stage7": {
   "note": "Stage 7 as a whole: the N3 to N1 words (part 1), my class table (part 2) and the books (part 3).",
   "status": "Complete 2026-12-20: parts 1 to 3 reported, decided and every approved change applied.",
-  "deferred": "The pitch-accent sample the stage order lists is deliberately deferred, not unfinished: useful but not a priority at N5 to N4. An obvious pitch error met elsewhere is recorded for later."
+  "deferred": "Only the pitch-accent accuracy sample the stage order lists is deliberately deferred, not unfinished: useful but not a priority at N5 to N4. The accent data itself stays and is in use: audio generation reads it so words such as 箸 and 橋 get their own recordings. There is no on-screen pitch display or pitch exercise, by choice. An obvious pitch error met elsewhere is recorded for later."
  },
  "stage7part1": {
   "note": "N3 to N1 words (part 1 of stage 7; parts 2, the class table, and 3, the books, followed and are complete). Report in private-notes/audit/stage-7-part-1.md. \"Nothing found\" never means correct; no native speaker checked any of it.",
@@ -14968,7 +14968,7 @@
    "n2": 28,
    "n1": 20,
    "unlevelledRows": 292,
-   "notRead": "Pitch accents (deferred), Books and the class table (parts 2 and 3)."
+   "notRead": "The pitch-accent accuracy audit (deferred; the data stays in use for the recordings), Books and the class table (parts 2 and 3)."
   },
   "checks": [
    {
