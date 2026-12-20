@@ -733,8 +733,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // The ready cards a session deals: all of them, or in a backlog the next
   // round. Being least likely remembered decides which cards are in the
-  // round, never their order: dealt weakest first, every session opened on
-  // the same words in the same sequence.
+  // round, never their order: sorting by it dealt the weakest first, so every
+  // session opened on the same words in the same sequence. The round is
+  // shuffled instead.
   function roundOf(ready, now) {
     var scheduler = getScheduler(getCache().settings), r = {};
     var steps = ready.filter(function (card) { return card.state !== 2; });
