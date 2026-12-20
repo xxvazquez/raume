@@ -98,8 +98,11 @@ and fixed glyphs keep their size, as iOS's do.
 - **The logo** (`brand/`): the raume mark -- Fuji, the sun, a cloud and a
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
   lockup tops the desktop / iPad landscape sidebar and the iPad portrait
-  masthead (36px tall, so its wordmark is as tall as the 15px section names
-  beside it). Every printed page and Save as PDF worksheet is
+  masthead, its wordmark as tall as the section names beside it: 36px by the
+  bar's 15px names, 32px by the sidebar's 13px ones. The wordmark stands about a
+  third of the mark's height clear of it (its own x-height), in every copy.
+  The sidebar's hide glyph sits centred on the wordmark's letters, its edge on
+  the rows' trailing glyph column. Every printed page and Save as PDF worksheet is
   headed by its print copy: the same shapes in pale greys (#bdbdbd to #e6e6e6)
   with the wordmark in paper's #1b1b1b, so it takes little ink and no colour.
   The vertical one (`.brand-lockup`, 96px) sits at the foot of

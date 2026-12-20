@@ -8408,6 +8408,8 @@ button.fc-word-line {
   }
   .masthead::before { content: none; }
   .wordmark { align-self: flex-start; padding: 0 8px; }
+  /* The sidebar's names are 13, so the logo steps down to match them. */
+  .wordmark img { height: 32px; }
   /* The utility glyphs become captioned rows, like the sections above them. */
   .masthead-right { flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
   .masthead-right .theme-toggle, .masthead-right .masthead-gear {
@@ -8455,20 +8457,21 @@ button.fc-word-line {
   body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame { grid-template-columns: minmax(0, 1fr); }
   body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack)) .app-frame > .app { grid-column: 1; }
   /* The sidebar toggle: one glyph, at the sidebar's top trailing corner
-     beside the logo, and -- with the sidebar hidden -- at the window's
+     beside the logo -- centred on the wordmark's letters, its edge on the
+     rows' trailing glyph column -- and -- with the sidebar hidden -- at the window's
      top-leading corner, in the ground beside the page's first row (the
      column is centred, so it never covers content). It steps out with the
      sidebar in a focus mode. */
   .sidebar-toggle {
     display: grid; place-items: center; position: fixed; z-index: 51;
-    top: 12px; left: calc(var(--sidebar-w) - 8px - 44px); width: 44px; height: 44px;
+    top: 16px; left: calc(var(--sidebar-w) - 51px); width: 44px; height: 44px;
     appearance: none; border: 0; padding: 0; border-radius: var(--radius-field);
     background: none; color: var(--muted); cursor: pointer;
   }
   .sidebar-toggle svg { display: block; }
   @media (hover: hover) { .sidebar-toggle:hover { background: var(--row-hover); } }
   @media (hover: none) { .sidebar-toggle:active { background: var(--row-hover); } }
-  :root[data-sidebar="hidden"] .sidebar-toggle { left: 12px; }
+  :root[data-sidebar="hidden"] .sidebar-toggle { top: 12px; left: 12px; }
   :root[data-sidebar="hidden"] .app-frame { grid-template-columns: minmax(0, 1fr); }
   :root[data-sidebar="hidden"] .app-frame > .app { grid-column: 1; }
   :root[data-sidebar="hidden"] .masthead, :root[data-sidebar="hidden"] .site-nav { display: none; }
