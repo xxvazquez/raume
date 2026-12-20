@@ -242,21 +242,20 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (bar) bar.classList.toggle('options-open', open);
   }
   function closeOptionsSheet() { setOptionsSheet(false); }
-  // The Options button carries a dot whenever something is off its default --
+  // The Options button wears a tinted edge whenever something is off its default --
   // a column hidden, answers covered, polite on -- so a covered table never
   // looks broken with the sheet shut. Polite only counts where it applies (a
   // verb table on screen); elsewhere it does nothing and its row is hidden.
-  function updateOptionsDot() {
-    const dot = document.getElementById('optionsDot');
-    if (!dot) return;
+  function updateOptionsEdge() {
+    const btn = document.getElementById('optionsBtn');
+    if (!btn) return;
     const cl = document.body.classList;
     const pt = document.getElementById('politeToggle');
     const changed = cl.contains('hide-japanese') || cl.contains('hide-furigana') || cl.contains('hide-english')
       || cl.contains('show-sentence-en') || cl.contains('show-romaji') || cl.contains('selftest-mode') || cl.contains('no-progress-hl') || (cl.contains('show-polite') && !!pt && !pt.closest('.opt-row').hidden)
       || !!document.body.dataset.jlptFilter;
-    dot.hidden = !changed;
-    const btn = document.getElementById('optionsBtn');
-    if (btn) btn.setAttribute('aria-label', changed ? 'Options (some changed)' : 'Options');
+    btn.classList.toggle('is-on', changed);
+    btn.setAttribute('aria-label', changed ? 'Options (some changed)' : 'Options');
   }
 
   /* The four main study areas. Vocabulary / Kanji each render a set
@@ -798,10 +797,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       b.disabled = k !== 'all' && !n[k];
       b.lastChild.textContent = String(k === 'all' ? n.total : n[k]);
     });
-    // Filter's dot shows while it narrows the list, and the line under the
+    // Filter's edge is tinted while it narrows the list, and the line under the
     // title says what I'm looking at.
-    const fdot = section.querySelector('.tscreen-filter .options-dot');
-    if (fdot) fdot.hidden = f === 'all' && !lessons.length;
+    const fbtn = section.querySelector('.tscreen-filter .options-btn');
+    if (fbtn) fbtn.classList.toggle('is-on', f !== 'all' || !!lessons.length);
     let shown = f === 'all' ? n.total : n[f];
     if (found !== -1) shown = vocab.screenStudyIds(section).length;
     const words = shown + (shown === 1 ? ' word' : ' words');
@@ -1870,7 +1869,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const pt = document.getElementById('politeToggle');
     if (!pt) return;
     pt.closest('.opt-row').hidden = !document.querySelector('#vocabulary .table-section:not(.page-hidden):not(.collapsed):not(.search-hidden) .verb-form');
-    updateOptionsDot();
+    updateOptionsEdge();
   }
   vocab.updatePoliteVisibility = updatePoliteVisibility;
 
@@ -2861,7 +2860,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.querySelectorAll('.opt-switch input[data-col]').forEach(b => {
         b.checked = !isHidden(b.dataset.col);
       });
-      updateOptionsDot();
+      updateOptionsEdge();
       document.querySelectorAll('.vocab').forEach(applyColAria);
     }
     function applyColAria(table) {
@@ -3547,7 +3546,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.body.classList.toggle('show-polite', on);
       if (politeToggle) politeToggle.checked = on;
       try { localStorage.setItem(POLITE_KEY, on ? '1' : '0'); } catch (e) {}
-      updateOptionsDot();
+      updateOptionsEdge();
     }
     if (politeToggle) {
       let startPolite = false;
@@ -3565,7 +3564,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.body.classList.toggle('show-romaji', on);
       romajiToggle.checked = on;
       try { localStorage.setItem(ROMAJI_KEY, on ? '1' : '0'); } catch (e) {}
-      updateOptionsDot();
+      updateOptionsEdge();
     }
     if (romajiToggle) {
       let startRomaji = false;
@@ -3583,7 +3582,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       sentenceEnToggle.checked = on;
       if (!on) coverSentences(document.getElementById('vocabulary'));
       try { localStorage.setItem(SENTENCE_EN_KEY, on ? '1' : '0'); } catch (e) {}
-      updateOptionsDot();
+      updateOptionsEdge();
     }
     if (sentenceEnToggle) {
       let startSentenceEn = false;
@@ -3667,7 +3666,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         : lv.map(function (v) { return v === '0' ? 'Not on the lists' : 'N' + v; }).join(', ');
       try { if (lv.length) localStorage.setItem(LEVEL_KEY, lv.join(',')); else localStorage.removeItem(LEVEL_KEY); } catch (e) {}
       markLevelEmpty();
-      updateOptionsDot();
+      updateOptionsEdge();
       if (vocab.refreshSearch) vocab.refreshSearch();
     }
     if (levelChecks) {
@@ -3691,7 +3690,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.body.classList.toggle('no-progress-hl', !on);
       if (progressToggle) progressToggle.checked = on;
       try { localStorage.setItem(PROGRESS_HL_KEY, on ? '1' : '0'); } catch (e) {}
-      updateOptionsDot();
+      updateOptionsEdge();
     }
     if (progressToggle) {
       let startHl = true;
@@ -3726,7 +3725,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       document.body.classList.toggle('selftest-mode', on);
       if (!on) document.querySelectorAll('#vocabulary .vocab tbody tr.revealed').forEach(function (r) { r.classList.remove('revealed'); });
       if (selftestToggle) selftestToggle.checked = on;
-      updateOptionsDot();
+      updateOptionsEdge();
     }
     if (selftestToggle) {
       selftestToggle.addEventListener('change', function () { applySelftestMode(selftestToggle.checked); });

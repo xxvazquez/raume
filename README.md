@@ -153,8 +153,8 @@ The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
 
 ### Options
 
-A popover on desktop, a bottom sheet on a phone. A dot on the button means
-something is off its default.
+A popover on desktop, a bottom sheet on a phone. The button's edge is
+coloured while something is off its default.
 
 | Option                                     | Does                                                 |
 | ------------------------------------------ | ---------------------------------------------------- |

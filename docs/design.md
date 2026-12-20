@@ -839,7 +839,7 @@ and Help.
   the word **Filter**, its own white button (`.options-btn` in a
   `.bar-capsule` row, as **Tables** and **Options**), right after the search
   field it narrows (`.find-bar`, sharing `.vocab-bar`'s rule), with
-  Options' dot while anything is picked. Its label never changes; the
+  Options' tinted edge while anything is picked. Its label never changes; the
   grey line under the title says what shows. It opens a `.section-menu`
   of `.filter-menu-item` rows, each with its count and a tick. Never a
   bare filter glyph, and never a second look for a filter.
@@ -1076,8 +1076,8 @@ and Help.
     Options. Both are words at every width, iOS text bar buttons, no
     glyphs. Both buttons are permanent —
     nothing in the bar appears or disappears as tables open and close, and
-    opening a table scroll-compensates so the tapped row stays put. A dot
-    (`.options-dot`, 4px in the tint, centred under the word) on Options flags a non-default state. Rows that don't apply hide (Show polite
+    opening a table scroll-compensates so the tapped row stays put. Options'
+    edge turns the tint (`.is-on`, 1.5px inset) in a non-default state; never a dot. Rows that don't apply hide (Show polite
     outside a verb table; the Expand / Print group while searching). A search
     dims Tables (disabled) rather than removing it.
   - **Menus** (the table ⋯ menu): a glass popover (`--radius-menu`), items

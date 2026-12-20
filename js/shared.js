@@ -953,8 +953,7 @@ window.RaumeStudy.shared = (function () {
   // white Options capsule, a dot while it narrows what's shown. Its menu
   // (the items) is the caller's; the wrapper is a .section-menu.bar-capsule.
   function filterButtonHtml(on) {
-    return '<button type="button" class="section-menu-btn options-btn" aria-haspopup="true" aria-expanded="false" aria-label="Filter">' +
-      'Filter<span class="options-dot"' + (on ? '' : ' hidden') + '></span></button>';
+    return '<button type="button" class="section-menu-btn options-btn' + (on ? ' is-on' : '') + '" aria-haspopup="true" aria-expanded="false" aria-label="Filter">Filter</button>';
   }
   var CHECK_GLYPH = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
   // Every focus mode's toolbar row (any study activity -- a review, a kana

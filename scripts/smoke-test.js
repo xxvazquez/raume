@@ -940,7 +940,7 @@ async function main() {
     row.querySelector(".meaning-text").click();
     return !document.querySelector(".word-panel");
   })());
-  check("Options › JLPT level ticks one level or several: only their rows show, empty tables go, the dot lights, and search keeps to them", (() => {
+  check("Options › JLPT level ticks one level or several: only their rows show, empty tables go, Options' edge lights, and search keeps to them", (() => {
     const box = document.getElementById("levelChecks");
     if (!box) return false;
     const tick = v => box.querySelector('.opt-check[data-level="' + v + '"]').click();
@@ -952,7 +952,7 @@ async function main() {
     const one = document.body.dataset.jlptFilter === "4" && pressed() === "4"
       && secs().every(s => s.classList.contains("level-empty") === !s.querySelector('tbody tr[data-jlpt="4"]'))
       && [...document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]")].every(r => r.classList.contains("level-out") === !fits(r, ["4"]))
-      && !document.getElementById("optionsDot").hidden;
+      && document.getElementById("optionsBtn").classList.contains("is-on");
     tick("3");
     const two = document.body.dataset.jlptFilter === "4,3" && pressed() === "4,3"
       && [...document.querySelectorAll("#vocabulary tbody tr[data-vocab-id]")].every(r => r.classList.contains("level-out") === !fits(r, ["4", "3"]))
@@ -966,7 +966,7 @@ async function main() {
     search.dispatchEvent(new window.Event("input"));
     tick("");
     const off = !document.body.dataset.jlptFilter && pressed() === "" && !document.querySelector("#vocabulary .level-empty, #vocabulary .level-out")
-      && document.getElementById("optionsDot").hidden;
+      && !document.getElementById("optionsBtn").classList.contains("is-on");
     return startAll && one && two && kept && off;
   })());
   check("Options › JLPT level and Print are one row each that push their page inside the sheet; ‹ Options goes back and the row names the choice", (() => {
@@ -1553,7 +1553,7 @@ async function main() {
   console.log("Options sheet (the sticky bar is just search + one Options button)");
   const optionsBtn = document.getElementById("optionsBtn");
   const optionsSheet = document.getElementById("optionsSheet");
-  const optionsDot = document.getElementById("optionsDot");
+  const optionsOn = () => optionsBtn.classList.contains("is-on");
   check("the sticky toolbar's bar holds only the search field and the Tables and Options buttons", (() => {
     const bar = document.querySelector(".vocab-toolbar .vocab-bar");
     const kids = [...bar.children].map(c => c.className.split(" ")[0]);
@@ -1563,7 +1563,7 @@ async function main() {
       && !bar.querySelector(".view-mode");
   })());
   check("the Options button is labelled, announces a dialog, and starts collapsed", !!optionsBtn && optionsBtn.getAttribute("aria-label") === "Options" && optionsBtn.getAttribute("aria-haspopup") === "dialog" && optionsBtn.getAttribute("aria-expanded") === "false" && optionsSheet.hidden === true);
-  check("no dot while everything is at its default", optionsDot.hidden === true);
+  check("no tinted edge while everything is at its default", !optionsOn());
   check("the sheet takes focus itself (tabindex -1), so a tap on a switch row's label keeps focus inside it and doesn't close it", optionsSheet.getAttribute("tabindex") === "-1");
   check("the column switches, Cover answers, Show polite, Expand all and Print live in the sheet", (() => {
     const inSheet = sel => !!optionsSheet.querySelector(sel);
@@ -1744,15 +1744,15 @@ async function main() {
     jpword.click();
     return opened && !jpword.classList.contains('jp-romaji-on');
   })());
-  check("Options › Show › Romaji: off by default; on shows every row's romaji, lights the dot and is remembered; off again restores it", (() => {
-    const sw = document.getElementById("romajiToggle"), dot = document.getElementById("optionsDot");
+  check("Options › Show › Romaji: off by default; on shows every row's romaji, lights the button's edge and is remembered; off again restores it", (() => {
+    const sw = document.getElementById("romajiToggle"), lit = () => document.getElementById("optionsBtn").classList.contains("is-on");
     const rule = allCssRules.find(r => r.selectorText === "body.show-romaji .vocab .jpword[data-romaji]:not(.jp-romaji-hit)::after");
     const offAtStart = !!sw && sw.closest("#optionsSheet") && sw.matches('input[type="checkbox"][switch].set-switch') && !sw.checked && !document.body.classList.contains("show-romaji");
     sw.click();
     const on = document.body.classList.contains("show-romaji") && sw.checked
-      && dot.hidden === false && readLocalStorage("raume-show-romaji") === "1";
+      && lit() && readLocalStorage("raume-show-romaji") === "1";
     sw.click();
-    const off = !document.body.classList.contains("show-romaji") && dot.hidden === true && readLocalStorage("raume-show-romaji") === "0";
+    const off = !document.body.classList.contains("show-romaji") && !lit() && readLocalStorage("raume-show-romaji") === "0";
     return offAtStart && on && off && !!rule && rule.style.display === "block";
   })());
   check("Options synced from another device apply at once (romaji, polite, JLPT level, a folded category), then back", (() => {
@@ -2013,7 +2013,7 @@ async function main() {
     s.querySelector('.tscreen-filter [data-sfilter="new"]').click();
     const hidden = s.dataset.stateFilter === "new" && window.getComputedStyle(row).display === "none"
       && window.RaumeStudy.vocab.screenStudyIds(s).indexOf(row.dataset.vocabId) < 0
-      && !s.querySelector(".tscreen-filter .options-dot").hidden
+      && s.querySelector(".tscreen-filter .options-btn").classList.contains("is-on")
       && /^New · /.test(s.querySelector(".tscreen-sub").textContent);
     s.querySelector('.tscreen-filter [data-sfilter="all"]').click();
     row.classList.remove("known-row");
@@ -2052,7 +2052,7 @@ async function main() {
     const group = !!s.querySelector(".tscreen-filter .lesson-menu-head") && items.join("|") === "All lessons=" + rows().length + "|Lesson 1=1|Lesson 2=1|Lesson 3=1";
     s.querySelector('.tscreen-filter [data-lesson="2"]').click();
     const one = shown().length === 1 && shown()[0].dataset.vocabId === made[1].id && window.RaumeStudy.vocab.screenStudyIds(s).join() === made[1].id
-      && /^Lesson 2 · 1 word/.test(s.querySelector(".tscreen-sub").textContent) && !s.querySelector(".tscreen-filter .options-dot").hidden
+      && /^Lesson 2 · 1 word/.test(s.querySelector(".tscreen-sub").textContent) && s.querySelector(".tscreen-filter .options-btn").classList.contains("is-on")
       && s.querySelector('.tscreen-filter [data-lesson="2"]').getAttribute("aria-checked") === "true";
     s.querySelector('.tscreen-filter [data-lesson="1"]').click();
     const two = shown().length === 2 && /^Lessons 1, 2 · 2 words/.test(s.querySelector(".tscreen-sub").textContent);
@@ -2068,7 +2068,7 @@ async function main() {
     const back = /^Lessons 1, 2 · /.test(sub());
     s.querySelector('.tscreen-filter [data-lesson="all"]').click();
     const cleared = readLocalStorage("raume-table-filters") === null;
-    const all = shown().length === rows().length && s.querySelector(".tscreen-filter .options-dot").hidden;
+    const all = shown().length === rows().length && !s.querySelector(".tscreen-filter .options-btn").classList.contains("is-on");
     cv.deleteRows(made.map(r => r.id));
     window.RaumeStudy.vocab.refreshTableScreen();
     const fresh = document.querySelector('.table-section[data-table="' + advId + '"]');
@@ -2209,7 +2209,7 @@ async function main() {
   check("every column switch starts on (pressed means showing)", ["japanese", "furigana", "english"].every(k => !colHidden(k)));
   colBtn("english").click();
   check("switching a column off hides it — the switch reads off, body carries hide-english", colHidden("english") && document.body.classList.contains("hide-english"));
-  check("...and the Options button shows a dot with an updated label", optionsDot.hidden === false && optionsBtn.getAttribute("aria-label") === "Options (some changed)");
+  check("...and the Options button's edge lights with an updated label", optionsOn() && optionsBtn.getAttribute("aria-label") === "Options (some changed)");
   check("its cells are aria-hidden and its sort control is disabled", document.querySelector(".vocab td:nth-child(2)").getAttribute("aria-hidden") === "true" && document.querySelector(".vocab th:nth-child(2) .sort-button").disabled === true);
   check("the header keeps its label -- only tbody cells go transparent (CSS), and the header itself stays out of aria-hidden (JS)", (() => {
     const th = document.querySelector(".vocab th:nth-child(2)");
@@ -2220,7 +2220,7 @@ async function main() {
   colBtn("japanese").click();
   check("the last visible column can't be switched off", !colHidden("japanese") && document.querySelector(".vocab td:nth-child(1)").getAttribute("aria-hidden") === null);
   colBtn("english").click();
-  check("switching it back on shows the column again, and the dot clears", !colHidden("english") && document.querySelector(".vocab td:nth-child(2)").getAttribute("aria-hidden") === null && optionsDot.hidden === true);
+  check("switching it back on shows the column again, and the edge clears", !colHidden("english") && document.querySelector(".vocab td:nth-child(2)").getAttribute("aria-hidden") === null && !optionsOn());
   colBtn("furigana").click();
   check("the Furigana switch hides just the readings, not the Japanese column", colHidden("furigana") && document.querySelector(".vocab .furigana").getAttribute("aria-hidden") === "true" && document.querySelector(".vocab td:nth-child(1)").getAttribute("aria-hidden") === null);
   colBtn("furigana").click();
@@ -2310,7 +2310,7 @@ async function main() {
   selftestBtn.click();
   check("clicking it turns on the mode and lights the button", document.body.classList.contains("selftest-mode") && selftestBtn.checked);
   check("...and the hint line appears", window.getComputedStyle(selftestHint).display !== "none" && /tap a row/i.test(selftestHint.textContent));
-  check("...and the Options dot lights so a covered table never looks broken", document.getElementById("optionsDot").hidden === false);
+  check("...and the Options edge lights so a covered table never looks broken", document.getElementById("optionsBtn").classList.contains("is-on"));
   const stRow = document.querySelector('#vocabulary .table-section[data-section="vocabulary"]:not(.page-hidden) tbody tr');
   stRow.cells[1].click();
   check("tapping a row reveals it", stRow.classList.contains("revealed"));
@@ -2319,7 +2319,7 @@ async function main() {
   stRow.classList.add("revealed");
   selftestBtn.click();
   check("leaving the mode clears it, the hint, and every revealed row", !document.body.classList.contains("selftest-mode") && !selftestBtn.checked && window.getComputedStyle(selftestHint).display === "none" && !document.querySelector("#vocabulary .vocab tbody tr.revealed"));
-  check("...and the dot clears again", document.getElementById("optionsDot").hidden === true);
+  check("...and the edge clears again", !document.getElementById("optionsBtn").classList.contains("is-on"));
 
   console.log("A sentence's English is covered until tapped");
   {
@@ -2339,9 +2339,9 @@ async function main() {
     document.body.click();
     sec.querySelector(".section-menu-btn").click();
     check("⋯ › English starts unticked there, and ticking it shows every sentence, flips Options' switch and is kept", tick.getAttribute("aria-checked") === "false"
-      && (tick.click(), tick.getAttribute("aria-checked") === "true") && sw.checked && document.body.classList.contains("show-sentence-en") && readLocalStorage("raume-sentence-english") === "1" && !document.getElementById("optionsDot").hidden);
+      && (tick.click(), tick.getAttribute("aria-checked") === "true") && sw.checked && document.body.classList.contains("show-sentence-en") && readLocalStorage("raume-sentence-english") === "1" && document.getElementById("optionsBtn").classList.contains("is-on"));
     tick.click();
-    check("...and unticking covers them all again, the one I tapped too", covered() && !sw.checked && document.getElementById("optionsDot").hidden);
+    check("...and unticking covers them all again, the one I tapped too", covered() && !sw.checked && !document.getElementById("optionsBtn").classList.contains("is-on"));
     document.body.click();
     const en = document.querySelector('.opt-switch input[data-col="english"]');
     sw.click(); en.click();
@@ -2421,10 +2421,10 @@ async function main() {
     const hl = document.getElementById("progressHlToggle");
     hl.click();
     const off = document.body.classList.contains("no-progress-hl") && !hl.checked
-      && !document.getElementById("optionsDot").hidden;
+      && document.getElementById("optionsBtn").classList.contains("is-on");
     hl.click();
-    check("Options › Highlight progress turns the rows' state rings off and on (a dot while off)", off
-      && !document.body.classList.contains("no-progress-hl") && document.getElementById("optionsDot").hidden
+    check("Options › Highlight progress turns the rows' state rings off and on (a tinted edge while off)", off
+      && !document.body.classList.contains("no-progress-hl") && !document.getElementById("optionsBtn").classList.contains("is-on")
       && allCssRules.some(r => r.selectorText && r.selectorText.includes("body:not(.no-progress-hl)") && r.selectorText.includes("td:first-child::before"))
       && allCssRules.some(r => r.selectorText && r.selectorText.includes("tr[data-vocab-id].tricky-row") && r.style.getPropertyValue("--ring-fill")));
     const irr = document.querySelector("#vocabulary tr.irregular-row td");
