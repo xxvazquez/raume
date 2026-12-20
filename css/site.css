@@ -7878,6 +7878,8 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 .fc-today-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .fc-today-row .fc-home-sub { margin-top: 2px; }
 .fc-today-row .fc-home-go { flex: none; }
+/* A text note sits on the baseline of "words today", not centred between two lines. */
+.fc-today-row .fc-today-note { align-self: last baseline; }
 .fc-home-today .fc-done-bar { margin: 0; }
 .fc-home-today .fc-done-bar i { min-width: 0; }
 .fc-home-today .fc-bar-track { fill: var(--progress-track); }
