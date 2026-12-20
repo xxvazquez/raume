@@ -14857,12 +14857,12 @@
    "change": 9,
    "keep": 4
   },
-  "status": "Approved 2026-12-20 and applied: the 9 changes made, the 4 kept as they were.",
+  "status": "Complete. Approved 2026-12-20 and applied: the 9 changes made, the 4 kept as they were.",
   "applied": {
    "links": "くらい / ぐらい after a number, with or without its counter, now links to raume's row; elsewhere it stays plain. A book's own word also links where the story writes it in kana",
    "listEntries": 7,
    "raumeRows": "1 note widened (after a name or title); the class copy reads it from raume's row"
   },
-  "checked": "The validator, the reference smoke test with made-up sentences for the linker, each changed book read back from the account against its file, every book's links compared before and after (only くらい and ぼくたち changed), and the Journal's 380 questions relinked with no change."
+  "checked": "The validator, the reference smoke test with made-up sentences for the linker, each changed book read back from the account against its file, every book's links compared before and after (only くらい and ぼくたち changed), and the Journal's 380 questions relinked with no change. Then each book's word list at 375 and 1024 px in light and dark, Listen, and Print to PDF in light and dark: all correct."
  }
 }
