@@ -8371,6 +8371,38 @@
     "date": "2026-12-19"
    },
    {
+    "finding": "F4",
+    "item": "v1225",
+    "record": "patterns38",
+    "fingerprintBefore": "6767c40e362495e5",
+    "fingerprintAfter": "754ab26ec52020f7",
+    "change": "Pattern line",
+    "before": "noun + で: and so (a cause)",
+    "after": "noun + で: joins two descriptions or gives a cause; here it reads either way",
+    "rationale": "The line gave the cause as the only reading, while the English joins two descriptions. Both are valid here, so the line names both and says this sentence reads either way.",
+    "evidence": "Source verified, NINJAL Grammar Pattern Database 2026.01.26, 〜で: both senses, joining (L5) and cause (L4); Automated, docs/sentence-evidence.json v1225: assessed 2026-12-18, grammar-fits-point unsure",
+    "limitations": "Nothing in the sentence settles which reading is meant, so neither is presented as the only one. No native speaker checked it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
+    "finding": "F4",
+    "item": "v1225",
+    "record": "patterns38",
+    "fingerprintBefore": "6767c40e362495e5",
+    "fingerprintAfter": "754ab26ec52020f7",
+    "change": "Particle label",
+    "before": "で: the cause",
+    "after": "で: and, or the cause",
+    "rationale": "The Sentences game's caption called this で the cause alone. It now names both readings. The other noun + で, v2744 雪で電車が止まりました, is cause only and keeps its label.",
+    "evidence": "Source verified, NINJAL Grammar Pattern Database 2026.01.26, 〜で: both senses, joining (L5) and cause (L4); Automated, docs/sentence-evidence.json v1225: assessed 2026-12-18, grammar-fits-point unsure",
+    "limitations": "Nothing in the sentence settles which reading is meant, so neither is presented as the only one. No native speaker checked it.",
+    "confidence": "medium",
+    "decision": "approved",
+    "date": "2026-12-20"
+   },
+   {
     "finding": "L1",
     "item": "v0300",
     "record": "stage7part1",
@@ -14326,7 +14358,18 @@
      "date": "2026-12-19"
     }
    }
-  ]
+  ],
+  "implementation": {
+   "date": "2026-12-20",
+   "implemented": [
+    "F4"
+   ],
+   "kept": [
+    "v1225 english",
+    "v1225 grammar cause"
+   ],
+   "note": "F4 was deferred on 2026-12-19 and approved on 2026-12-20; the finding and that decision stay as first written. Each change is listed under changes, record \"patterns38\". The English is unchanged. The sentence stays under Because of: the causal reading is still valid, and v2744 is a clear example of it. The label change made v1225's assessment fingerprint stale (8ebedfcbeb9bf4d5); its results and notes already describe both readings and still hold, so only the fingerprint was moved to 621d59d36bf24390. Approval raises no evidence class or confidence."
+  }
  },
  "stage7": {
   "note": "Stage 7 as a whole: the N3 to N1 words (part 1), my class table (part 2) and the books (part 3).",

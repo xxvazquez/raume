@@ -2129,7 +2129,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     time: "the time it happens", dest: "where to", dir: "toward", at: "where it is", near: "what it's close to", onto: "where it's put",
     into: "what I get on", choice: "the choice", source: "who it's from", purpose: "what I go to do",
     place: "where it happens", means: "by what means", among: "the group chosen from", when: "when it happens",
-    enough: "that will do", cause: "the cause", teform: "and (joins two descriptions)", adv: "makes 先 \u201cfirst\u201d",
+    enough: "that will do", cause: "the cause", andcause: "and, or the cause", teform: "and (joins two descriptions)", adv: "makes 先 \u201cfirst\u201d",
     from: "the starting point", until: "until, as far as", because: "the reason", route: "the way along",
     and: "and", with: "together with", quote: "the words said or read", also: "also", neg: "with a negative: not any",
     permit: "with いい: it's all right to", forbid: "with いけない: not allowed", of: "joins two nouns",
