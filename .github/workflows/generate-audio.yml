@@ -13,7 +13,7 @@ name: Generate pronunciation audio
 #   4. Download the "audio-full" artifact and unzip it over audio/ in the
 #      repo (it replaces manifest.json and adds/removes *.mp3 files).
 #   5. Commit audio/ normally -- this workflow does not commit for you.
-# mode=numbers makes 21 sample clips for the Numbers game in speaker_id's voice,
+# mode=numbers makes 22 sample clips for the Numbers game in speaker_id's voice,
 # to listen to before a full run.
 on:
   workflow_dispatch:

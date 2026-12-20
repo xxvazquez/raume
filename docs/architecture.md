@@ -1259,7 +1259,7 @@ Web Speech.
      input — generates every vocabulary reading in that one voice, and
      prunes any clip whose reading no longer exists. With `--words` the
      script leaves the Numbers game's clips alone.
-     Mode `numbers` first makes 21 sample numbers in that voice
+     Mode `numbers` first makes 22 sample numbers in that voice
      (`audio-numbers` artifact), to hear how long kana comes out.
   3. Download the `audio-full` artifact and unzip it over `audio/` in the
      repo (replaces `manifest.json`, adds/removes `*.mp3`). The workflow does
