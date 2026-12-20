@@ -178,6 +178,7 @@ coloured while something is off its default.
   original** undoes it.
 - **Hide row** takes a word out of its tables and my flashcards; **Show all**
   brings it back. **Hide table** leaves its words in my flashcards.
+- **Pin to top** (a table's ⋯) keeps it in a **Pinned** group above the topics.
 - **Customise** (at the foot of Options) renames, recolours and reorders
   tables, and adds my own words and tables. A new table needs an account.
 - My own words work everywhere: furigana, search, print, audio and every

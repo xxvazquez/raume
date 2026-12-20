@@ -116,9 +116,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // normal section navigation and manual toggles.)
   function collapseSiblingSections(section) {
     if (document.body.classList.contains('expand-all-mode')) return;
-    const category=section.dataset.category;
+    const group = vocab.groupOf(section);
     document.querySelectorAll('#vocabulary .table-section').forEach(function (s) {
-      if (s !== section && s.dataset.category === category) collapseSection(s);
+      if (s !== section && vocab.groupOf(s) === group) collapseSection(s);
     });
   }
 
@@ -185,6 +185,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const sw = tableViewSwitch(item.dataset.tview, section);
       item.setAttribute('aria-checked', String(!!(sw && sw.checked)));
     });
+    const pin = list.querySelector('.pin-table-btn');
+    if (pin) pin.querySelector('.menu-item-tx').textContent = window.RaumeStudy.tableCustom.pinnedAt(pin.dataset.pinTable) ? 'Unpin' : 'Pin to top';
   }
   // A sentence's English is blurred until a tap on it (.en-shown) or
   // Options › English in sentences (css/site.css, the same conditions). Not
@@ -449,7 +451,8 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       if (b) b.setAttribute('aria-expanded', String(!on));
     });
     document.querySelectorAll('#vocabulary .table-section').forEach(function (s) {
-      s.classList.toggle('cat-folded', headed.has(s.dataset.category) && folded.has(s.dataset.category));
+      const group = vocab.groupOf(s);
+      s.classList.toggle('cat-folded', headed.has(group) && folded.has(group));
     });
   }
   function setCategoryFolded(name, on) {
@@ -477,7 +480,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const section = document.querySelector('#vocabulary .table-section[data-table="' + id + '"]');
     if (!section) return;
     if (isScreenTable(section)) { openTableScreen(section, opts); return; }
-    if (section.classList.contains('cat-folded')) setCategoryFolded(section.dataset.category, false);
+    if (section.classList.contains('cat-folded')) setCategoryFolded(vocab.groupOf(section), false);
     if (document.body.dataset.activeSection !== section.dataset.section) showSection(section.dataset.section, { fromRoute: true });
     expandSection(section);
     collapseSiblingSections(section);
@@ -3001,6 +3004,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       } else if ((el = t.closest('.sort-button'))) {
         event.stopPropagation();
         vocab.sortTableFromButton(el);
+      } else if ((el = t.closest('.pin-table-btn'))) {
+        event.stopPropagation();
+        closeSectionMenus();
+        const tc = window.RaumeStudy.tableCustom, pinId = el.dataset.pinTable, was = tc.pinnedAt(pinId);
+        tc.setPinned(pinId, !was); // onChange -> reflow
+        window.RaumeStudy.shared.undoToast({
+          message: was ? 'Table unpinned' : 'Table pinned',
+          onUndo: function () { tc.setPinned(pinId, was); }
+        });
       } else if ((el = t.closest('.hide-table-btn'))) {
         event.stopPropagation();
         closeSectionMenus();
@@ -3492,6 +3504,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       // Anything else (order, hidden, a name, a sync) may re-sequence the
       // headings/sections and rebuild the directory...
       applyTableOrder();
+      applyCategoryFolds(); // a table pinned or unpinned changed groups
       // ...then the section headers get their icon/name refreshed in place.
       refreshTables();
     }
@@ -3629,7 +3642,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         markLevelRows(sec, lv, on);
         const empty = !!lv.length && !any;
         sec.classList.toggle('level-empty', empty);
-        const cat = sec.dataset.category || '';
+        const cat = vocab.groupOf(sec);
         shownByCat[cat] = (shownByCat[cat] || 0) + (empty || sec.classList.contains('user-hidden') ? 0 : 1);
       });
       host.querySelectorAll('.cat-heading').forEach(function (h) {

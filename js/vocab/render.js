@@ -1326,6 +1326,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   var MENU_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.45"/><circle cx="9" cy="9" r="1.45"/><circle cx="14" cy="9" r="1.45"/></svg>';
   var CHOOSE_ICON_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="11" rx="1.5"/><circle cx="6.5" cy="7" r="1.2"/><path d="M15 11.5 11.5 8 5 14"/></svg>';
   var HIDE_TABLE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/></svg>';
+  var PIN_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5h5M7.2 2.5v4.7L4.8 10v1.2h8.4V10l-2.4-2.8V2.5M9 11.2v4.3"/></svg>';
   var STUDY_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="10" height="9" rx="1.5"/><path d="M5.5 3h8.5a1.5 1.5 0 0 1 1.5 1.5V11"/></svg>';
   function menuItemHtml(icon, label) {
     return '<span class="menu-item-ic" aria-hidden="true">' + icon + '</span><span class="menu-item-tx">' + label + '</span>';
@@ -1399,6 +1400,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // A Kanji table has no screen of its own, so its Study lives here; a
     // Vocabulary table's is on its toolbar.
     if (controls.addTable && o.section !== 'vocabulary') menuItems.push('<button type="button" class="table-study-btn" role="menuitem">' + menuItemHtml(STUDY_ICON, 'Study') + '</button>');
+    // Pin to top: the table moves into its section's Pinned group. Reads
+    // Unpin once it's there (interactions.js syncTableViewItems, on opening).
+    if (controls.addTable) menuItems.push('<button type="button" class="pin-table-btn" role="menuitem" data-pin-table="' + o.id + '">' + menuItemHtml(PIN_ICON, 'Pin to top') + '</button>');
     // Hide the whole table from the reference pages -- Customise lists it
     // with a Show button to bring it back.
     if (controls.addTable) menuItems.push('<button type="button" class="hide-table-btn" role="menuitem" data-hide-table="' + o.id + '">' + menuItemHtml(HIDE_TABLE_ICON, 'Hide table') + '</button>');
@@ -1797,18 +1801,34 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   vocab.orderTables = orderTables;
   // Group tables by category, honouring the reader's custom category/table
   // order for `section` (falls back to A-Z). Used to lay out #vocabulary and
-  // the table directory.
+  // the table directory. Pinned tables leave their category for a Pinned
+  // group of their own, first, in the order I pinned them; a category they
+  // leave empty stays in the list with no tables, its heading hidden.
+  var PINNED = '__pinned-';
+  function pinnedAt(id) {
+    var tc = window.RaumeStudy.tableCustom;
+    return tc ? tc.pinnedAt(id) : 0;
+  }
   function groupByCategory(tables, section) {
-    var byName = {};
+    var byName = {}, pinned = [];
     tables.forEach(function (t) {
       var name = t.category || 'Tables';
       if (!byName[name]) byName[name] = [];
-      byName[name].push(t);
+      (pinnedAt(t.id) ? pinned : byName[name]).push(t);
     });
-    return orderedCategoryNames(Object.keys(byName), section).map(function (name) {
-      return { name: name, tables: orderTables(name, byName[name]) };
+    var groups = orderedCategoryNames(Object.keys(byName), section).map(function (name) {
+      return { name: name, label: name, tables: orderTables(name, byName[name]) };
     });
+    if (pinned.length) {
+      pinned.sort(function (a, b) { return pinnedAt(a.id) - pinnedAt(b.id); });
+      groups.unshift({ name: PINNED + section, label: 'Pinned', tables: pinned });
+    }
+    return groups;
   }
+  // The heading a table sits under: its category, or Pinned.
+  vocab.groupOf = function (section) {
+    return pinnedAt(section.dataset.table) ? PINNED + section.dataset.section : section.dataset.category || '';
+  };
   // The four-item top navigation: the two reference sections, Library and
   // Practice. Fixed -- it never changes with the data.
   function renderNav() {
@@ -1828,7 +1848,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var bySection = { vocabulary: [], kanji: [] };
     tables.forEach(function (t) { bySection[sectionOf(t.category)].push(t); });
     var panels = SECTION_ORDER.map(function (sec) {
-      var groups = groupByCategory(bySection[sec], sec);
+      var groups = groupByCategory(bySection[sec], sec).filter(function (g) { return g.tables.length; });
       var multiCat = groups.length > 1;
       var wide = bySection[sec].length > 5;
       var body = groups.map(function (g) {
@@ -1846,7 +1866,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           return '<div class="tindex-cat-group">' +
             '<p class="tindex-cat">' +
             '<span class="tindex-count" title="' + g.tables.length + ' tables">' + g.tables.length + '</span>' +
-            '<span class="tindex-cat-name">' + esc(g.name) + '</span></p>' +
+            '<span class="tindex-cat-name">' + esc(g.label) + '</span></p>' +
             '<div class="tindex-cat-items">' + links + '</div></div>';
         }
         return '<div class="tindex-list">' + links + '</div>';
@@ -1869,6 +1889,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   }
   // A Vocabulary category's name as its fold button reads it.
   function catLabel(name, n) { return name + ', ' + n + (n === 1 ? ' table' : ' tables'); }
+  // The header folds its whole group away (interactions.js applyCategoryFolds)
+  // -- the chevron at its trailing edge, as in an iOS sidebar section.
+  function catHeadingHtml(g, sec) {
+    return '<h2 class="cat-heading page-hidden" data-section="' + sec + '" data-category="' + esc(g.name) + '">' +
+      // Named in full on the button ("Around Town, 8 tables"): a count
+      // span's own aria-label isn't read, so the heading ran together
+      // as "Around Town8".
+      '<button type="button" class="cat-fold" aria-expanded="true" aria-label="' + esc(catLabel(g.label, g.tables.length)) + '">' +
+      '<span class="cat-heading-name">' + esc(g.label) + '</span>' +
+      '<span class="cat-heading-count' + (g.tables.length === 1 ? ' is-one' : '') + '" aria-hidden="true">' + g.tables.length + '</span>' +
+      '<span class="cat-fold-icon">' + CHEVRON_ICON + '</span></button></h2>';
+  }
   // Assemble #vocabulary: every table, grouped section -> category -> table
   // (categories and tables alphabetical). A section of several categories
   // (Vocabulary; Kanji, N5 then N4) carries a quiet, foldable category
@@ -1882,19 +1914,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     SECTION_ORDER.forEach(function (sec) {
       var groups = groupByCategory(bySection[sec], sec);
       groups.forEach(function (g) {
-        if (groups.length > 1) {
-          // The header folds its whole group away (interactions.js
-          // applyCategoryFolds) -- the chevron at its trailing edge, as in
-          // an iOS sidebar section.
-          html += '<h2 class="cat-heading page-hidden" data-section="' + sec + '" data-category="' + esc(g.name) + '">' +
-            // Named in full on the button ("Around Town, 8 tables"): a count
-            // span's own aria-label isn't read, so the heading ran together
-            // as "Around Town8".
-            '<button type="button" class="cat-fold" aria-expanded="true" aria-label="' + esc(catLabel(g.name, g.tables.length)) + '">' +
-            '<span class="cat-heading-name">' + esc(g.name) + '</span>' +
-            '<span class="cat-heading-count' + (g.tables.length === 1 ? ' is-one' : '') + '" aria-hidden="true">' + g.tables.length + '</span>' +
-            '<span class="cat-fold-icon">' + CHEVRON_ICON + '</span></button></h2>';
-        }
+        if (groups.length > 1) html += catHeadingHtml(g, sec);
         g.tables.forEach(function (t) { html += renderTable(t) + '\n'; });
       });
     });
@@ -2013,12 +2033,20 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       groupByCategory(bySection[sec], sec).forEach(function (g) {
         var shown = g.tables.filter(function (t) { return !isUserHidden(t.id); }).length;
         var h = headingByCat[g.name];
+        // The Pinned heading comes with its first table (and goes below).
+        if (!h && shown && g.name === PINNED + sec) {
+          var made = document.createElement('div');
+          made.innerHTML = catHeadingHtml(g, sec);
+          h = made.firstChild;
+          h.classList.toggle('page-hidden', document.body.dataset.activeSection !== sec);
+          h.classList.toggle('search-hidden', document.body.classList.contains('is-searching'));
+        } else if (h && !shown && g.name === PINNED + sec) h = null;
         if (h) {
           h.classList.toggle('user-hidden', shown === 0);
           var count = h.querySelector('.cat-heading-count');
           if (count) { count.textContent = shown; count.classList.toggle('is-one', shown === 1); }
           var fold = h.querySelector('.cat-fold');
-          if (fold) fold.setAttribute('aria-label', catLabel(g.name, shown));
+          if (fold) fold.setAttribute('aria-label', catLabel(g.label, shown));
           ordered.push(h);
         }
         g.tables.forEach(function (t) {
@@ -2029,6 +2057,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
           (hidden ? parked : ordered).push(s);
         });
       });
+    });
+    SECTION_ORDER.forEach(function (sec) {
+      var h = headingByCat[PINNED + sec];
+      if (h && ordered.indexOf(h) === -1) h.remove();
     });
     // Moving a section drags its whole table along, so only move when the
     // sequence actually changed: the wanted elements already sitting, in

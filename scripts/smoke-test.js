@@ -2808,6 +2808,29 @@ async function main() {
   czq(".cz-edit").click();
   check("Done ends Edit: the rows open again", czq(".cz-edit").textContent === "Edit" && !!czq('[data-go="table"]') && !czq(".cz-drag-handle"));
 
+  console.log("Pinning a table to the top");
+  document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
+  {
+    const secs = () => [...document.querySelectorAll('#vocabulary .table-section[data-section="vocabulary"]')];
+    const order = () => secs().map(s => s.dataset.table).join();
+    const before = order(), sec = secs().pop(), id = sec.dataset.table;
+    const catHead = document.querySelector('#vocabulary .cat-heading[data-category="' + sec.dataset.category + '"]');
+    const n = () => Number(catHead.querySelector(".cat-heading-count").textContent), was = n();
+    const pinHead = () => document.querySelector('#vocabulary .cat-heading[data-category="__pinned-vocabulary"]');
+    const tap = () => { const b = sec.querySelector(".pin-table-btn"); b.closest(".section-menu").querySelector(".section-menu-btn").click(); const label = b.textContent; b.click(); return label; };
+    const first = tap();
+    check("⋯ › Pin to top moves the table into a Pinned group above every category, in the Tables list too",
+      first === "Pin to top" && pinHead() === document.getElementById("vocabulary").firstElementChild && pinHead().nextElementSibling === sec
+        && !pinHead().classList.contains("page-hidden") && n() === was - 1
+        && document.querySelector("#tindexMenu .tindex-cat-name").textContent === "Pinned"
+        && document.querySelector("#tindexMenu a[data-target]").dataset.target === id);
+    pinHead().querySelector(".cat-fold").click();
+    check("...which folds its own tables only", sec.classList.contains("cat-folded") && secs().filter(s => s.classList.contains("cat-folded")).length === 1);
+    pinHead().querySelector(".cat-fold").click();
+    check("Unpin puts it back where it was and the Pinned group goes", tap() === "Unpin" && !pinHead() && order() === before && n() === was
+      && !window.RaumeStudy.tableCustom.getAll()[id]);
+  }
+
   console.log("Hiding a whole table from the reference");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
   const hideTc = window.RaumeStudy.tableCustom;

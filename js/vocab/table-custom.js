@@ -88,18 +88,23 @@ window.RaumeStudy.tableCustom = (function () {
     setField(id, "color", ic && ic.hasColor(color) ? color : "");
   }
   function setHidden(id, hidden) { setField(id, "hidden", !!hidden); }
+  // Pinned: listed in its section's Pinned group, above every category. Holds
+  // when it was pinned, so pins keep the order I made them in.
+  function pinnedAt(id) { return Number(entry(id).pinned) || 0; }
+  function setPinned(id, at) { setField(id, "pinned", at === true ? Date.now() : at); }
   function setName(id, name) {
     setField(id, "name", typeof name === "string" ? name.trim().slice(0, 40) : "");
   }
   // Drop every customisation for one table (the Customise page's per-row reset).
   // Order lives under a separate key, so a table keeps its custom position;
-  // hidden survives too -- Reset is about name/icon/colour, and un-hiding has
-  // its own control.
+  // hidden and pinned survive too -- Reset is about name/icon/colour, and
+  // each has its own control.
   function clear(id) {
     mutate(function () {
-      var k = String(id), keep = cache[k] && cache[k].hidden;
+      var k = String(id), was = cache[k] || {}, kept = {};
       delete cache[k];
-      if (keep) cache[k] = { hidden: true };
+      ["hidden", "pinned"].forEach(function (f) { if (was[f]) kept[f] = was[f]; });
+      if (holds(kept)) cache[k] = kept;
     });
   }
 
@@ -265,7 +270,7 @@ window.RaumeStudy.tableCustom = (function () {
 
   return {
     iconOf: iconOf, nameOf: nameOf, colorOf: colorOf, entry: entry, getAll: getAll,
-    isHidden: isHidden, setHidden: setHidden,
+    isHidden: isHidden, setHidden: setHidden, pinnedAt: pinnedAt, setPinned: setPinned,
     isWordHidden: isWordHidden, hiddenWordIds: hiddenWordIds, setWordsHidden: setWordsHidden, onWordsChange: onWordsChange,
     setIcon: setIcon, setColor: setColor, setName: setName, clear: clear, forget: forget,
     tableOrder: tableOrder, categoryOrder: categoryOrder, categoryName: categoryName,

@@ -123,10 +123,13 @@ flowchart LR
 - **Table customisations** (names / icons / order) follow the same pattern (an
   unset icon falls back to the shipped table's default — or, for my own table, one
   suggested from its name — in `render.js`, never stored; a record is
-  `{ name?, icon?, color?, hidden? }`, `color` a key from `icons.colors`,
+  `{ name?, icon?, color?, hidden?, pinned? }`, `color` a key from `icons.colors`,
+  `pinned` the time it was pinned (the order of the Pinned group, which
+  `groupByCategory` puts first; `data-category` stays the table's own, and
+  `vocab.groupOf` gives the heading it sits under),
   `hidden: true` = left out of the reference pages, directory and search —
   `render.js` `reflowLayout` marks it `.user-hidden` and parks it after every
-  visible table; Reset keeps it, only Show clears it):
+  visible table; Reset keeps both, only Show and Unpin clear them):
   `localStorage` is the immediate source of truth; signed in, they also sync via
   a `table_custom` column on `flashcard_settings`. Sign-in merges per table —
   account wins for tables it has; guest customisations for other tables are

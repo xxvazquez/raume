@@ -764,7 +764,9 @@ and Help.
   on a white card — name in ink, "5 tables", the chevron — so a folded
   group reads as something to open, not a caption with nothing under it.
   The fold is remembered; search and print
-  ignore it. Scoped to `#vocabulary` /
+  ignore it. Pinned tables (⋯ › Pin to top) leave their category for a
+  **Pinned** group, first on the page and in Tables, drawn and folding like
+  any other; it's there only while something is pinned. Scoped to `#vocabulary` /
   `.page-vocab` (Stats' word lists already sit in a card) and
   flattened for print. In dark the ground is *darker* than the card
   (`--page-bg` under `--paper`), as on iOS.

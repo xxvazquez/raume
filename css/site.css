@@ -3519,7 +3519,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .section-menu-list .print-scope,
 .section-menu-list .fc-xw-menu-item,
 .section-menu-list .notes-menu-item,
-.section-menu-list .hide-table-btn,
+.section-menu-list .hide-table-btn, .section-menu-list .pin-table-btn,
 .section-menu-list .table-study-btn {
   appearance: none;
   border: 0;
@@ -3546,10 +3546,10 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .section-menu-list > * + * { border-top: 1px solid var(--row-line); }
 .section-menu-list .menu-item-ic { flex: 0 0 auto; display: flex; color: var(--muted); }
 .section-menu-list .menu-item-ic svg { display: block; }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover, .section-menu-list .table-study-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active, .section-menu-list .table-study-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic, .section-menu-list .table-study-btn:hover .menu-item-ic { color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic, .section-menu-list .table-study-btn:active .menu-item-ic { color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover, .section-menu-list .pin-table-btn:hover, .section-menu-list .table-study-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active, .section-menu-list .pin-table-btn:active, .section-menu-list .table-study-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic, .section-menu-list .pin-table-btn:hover .menu-item-ic, .section-menu-list .table-study-btn:hover .menu-item-ic { color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic, .section-menu-list .pin-table-btn:active .menu-item-ic, .section-menu-list .table-study-btn:active .menu-item-ic { color: var(--accent-strong); } }
 .section-menu-list .print-menu-item { display: none; }
 /* Ticked menu items: the tick leads, a blank slot keeps the labels aligned
    when one is off, and a ground-coloured band sets the group off from the
