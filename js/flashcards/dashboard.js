@@ -523,7 +523,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function wordStatHtml(k, n, total, note) {
     var opens = n > 0 && (k[0] === "learned" || k[0] === "mastered"), tag = opens ? "button" : "div";
     return "<" + tag + (opens ? ' type="button" data-word-list="' + k[0] + '"' : "") +
-      ' class="fc-viz-card fc-word-stat" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
+      ' class="fc-viz-card fc-word-stat' + (k[0] === "left" ? " fc-word-left" : "") + '" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
       vizTitle(k[1], note || "", opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
       '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</" + tag + ">";

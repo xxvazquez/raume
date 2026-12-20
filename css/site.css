@@ -280,6 +280,7 @@
   --fs-body: calc(15px * var(--dt));
   --fs-page-title: calc(22px * var(--dt)); /* every screen's title wider than a phone (600); a phone's is --fs-large-title */
   --fs-section-title: calc(19px * var(--dt));
+  --fs-overview: calc(22px * var(--dt)); /* Stats' three overview figures (the journey), one step above every other stat figure */
   --fs-nav: var(--fs-body); /* a bar's words: Tables, Options, the nav */
   --fs-nav-sub: calc(13px * var(--dt));
   --fs-jp: calc(17px * var(--dt)); /* a Japanese word or line, in every row and note */
@@ -7047,12 +7048,16 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* ...with a down arrow, so the dip isn't told by colour alone. */
 .fc-stat-below { vertical-align: -1px; margin-right: 2px; }
 /* A stat figure -- a counted value with its label under or beside it --
-   is one size everywhere it appears (Stats tiles, journey, the
-   Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
-   ring, the session wrap-up); each place keeps its own colour. */
+   is one size everywhere it appears (Stats tiles and word cards, the
+   Kana tab's count, a puzzle's Stats, Match's pace and its ring, the
+   session wrap-up); only Stats' three overview figures stand a step above
+   it (.fc-journey-val), and a figure in a card's row a step below
+   (.fc-kj-count). Ink on a mixed screen; a hue only where the whole screen
+   is one thing (a style's Stats, the Kana tab) or a figure warns. */
 .fc-stat-value, .fc-journey-val, .fc-home-num, .fc-st-fig-val, .fc-mt-stat-val, .fc-mt-ring-num, .fc-done-stat-value {
   font-size: var(--fs-section-title); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums;
 }
+.fc-journey-val { font-size: var(--fs-overview); }
 .fc-stat-value { display: block; color: var(--ink); }
 /* The glyph sits on the label's first line; a wrapped label grows down. */
 .fc-stat-label { display: flex; align-items: flex-start; gap: 4px; margin-top: 3px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
@@ -7130,11 +7135,15 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   }
 }
 /* Kanji (dashboard.js kanjiCardHtml): "12 of 102 known" beside its button,
-   on the button word's baseline, a thin sage bar under it -- the Known
-   tiles' colour. */
+   on the button word's baseline, a thin teal bar under it, as every
+   progress bar. */
 .fc-kj-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fc-kj-count { color: var(--muted); font-size: var(--fs-small); }
-.fc-kj-count b { color: var(--ink); font-size: var(--fs-section-title); font-weight: 500; margin-right: 2px; }
+.fc-kj-count b { color: var(--ink); font-size: var(--fs-section-title); font-weight: 500; margin-right: 2px; font-variant-numeric: tabular-nums; }
+/* A figure in one of a card's named rows (JLPT levels, Hiragana / Katakana,
+   Reading speed, What I practised) sits at its row's size: the bars carry
+   the comparison, the card's own figure stays the stat figure. */
+.fc-jlpt-name ~ .fc-kj-count b { font-size: var(--fs-row); }
 /* JLPT levels (dashboard.js jlptCardHtml): one line per level -- its name
    leading, "312 of 843 known" trailing -- over the same thin bar. */
 .fc-jlpt-level + .fc-jlpt-level { margin-top: 14px; }
@@ -7866,10 +7875,11 @@ the week's bars, and the last 30 days. */
 .cv-table-btn.fc-home-tables { flex: 0 1 auto; width: auto; max-width: none; min-width: 0; gap: 8px; padding: 0 10px 0 5px; color: var(--ink); font-weight: 500; }
 .fc-home-tables .cv-table-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-viz-title-note { margin-left: auto; color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-row-sub); font-weight: 400; text-align: right; }
-.fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
+.fc-home-num { color: var(--ink); }
+.fc-kana-figures .fc-home-num { color: color-mix(in srgb, var(--tile, var(--section)) 72%, var(--ink)); }
 .fc-home-sub { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.35; }
 /* Stats, Words: Learned, Mastered, Still to learn -- side by side, each with a
-   thin bar of its share in its own hue; on a phone, a row each (tile and
+   thin teal bar of its share (Still to learn's a neutral grey); on a phone, a row each (tile and
    name left, the number right, the bar under). */
 .fc-home-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
 .fc-word-figures { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
@@ -7914,7 +7924,10 @@ button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-o
 /* A card's action ends where its bar and figures end: the button is only as
    wide as its word, so it hugs the column's trailing edge (Kana's too). */
 .fc-home-go { justify-self: end; }
-.fc-word-stat .fc-bar-fill, .fc-practice-card .fc-bar-fill { fill: var(--tile); }
+.fc-word-left .fc-bar-fill { fill: color-mix(in srgb, var(--faint) 40%, var(--paper)); } /* what's left: a neutral grey, never a palette's progress hue */
+/* Days I practised are activity: Practice's colour, as the week's bars,
+   the 30 days and the streak's squares. */
+.fc-practice-card .fc-bar-fill { fill: var(--section); }
 /* What I practised (dashboard.js practiceHtml): the JLPT card's rows,
    its grey line of games not played as far below them as one row from the next. */
 .fc-practice-note { margin-top: 14px; }
@@ -7962,8 +7975,8 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 .fc-home-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* One day square, wherever a day is drawn: never stretched to a column. */
 .fc-home-sq, .fc-home-cell { box-sizing: border-box; display: block; flex: none; width: var(--day-sq); height: var(--day-sq); border-radius: var(--day-radius); background: var(--bar-track); }
-.fc-home-day-done .fc-home-sq { background: var(--tile); }
-.fc-home-day-today .fc-home-sq { background: transparent; border: 1.5px solid var(--tile); }
+.fc-home-day-done .fc-home-sq { background: var(--section); }
+.fc-home-day-today .fc-home-sq { background: transparent; border: 1.5px solid var(--section); }
 .fc-home-letter { font-size: var(--fs-caption); line-height: 1; color: var(--muted); }
 /* The bars fill what the streak's column leaves, so neither half has a
    tail of empty card. */
@@ -8024,7 +8037,7 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
   display: flex; flex-direction: column; gap: 3px; min-width: 0; font: inherit; color: inherit; border-radius: var(--radius-button-sm);
 }
 .fc-journey-col:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; }
-.fc-journey-val { color: var(--ink); }
+.fc-journey-val { display: flex; flex-wrap: wrap; align-items: baseline; color: var(--ink); } /* a 4-digit total on a 375px phone drops under its figure rather than overflow */
 .fc-journey-of { color: var(--faint); font-size: var(--fs-small); font-weight: 400; }
 .fc-journey-lbl { color: var(--muted); font-size: var(--fs-micro); }
 .fc-journey-stats { margin-bottom: 0; padding-top: 16px; border-top: 1px solid var(--row-line); }

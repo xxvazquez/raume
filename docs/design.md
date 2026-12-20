@@ -129,8 +129,9 @@ and fixed glyphs keep their size, as iOS's do.
   own still reads in Inter. No serif anywhere, not even an italic glyph.
 - Hierarchy comes from size, spacing, position, and colour first; weight is
   one step of the ramp, not decoration. 400 for reading text, 500 for a
-  genuinely active or labelled state, 600 for titles, the selected
-  segment and grammatical particles. One type scale, restrained and never
+  genuinely active or labelled state, 600 for screen, toolbar and sheet
+  titles, the selected segment and grammatical particles (a card's own
+  title stays 15px / 500: it labels the card, see the list type scale). One type scale, restrained and never
   gigantic, on a few steps far enough apart to read as hierarchy -- 10 ·
   11 · 12 · 13 · 15 · 17 · 19 · 22 · 28, then display sizes; a half-pixel
   step reads as a mistake, so every token lands on one (`--fs-*` tokens:
@@ -145,10 +146,17 @@ and fixed glyphs keep their size, as iOS's do.
   up) · `--fs-tab-label`
   10 (a label under a glyph: the phone tab bar and the tablet masthead) ·
   `--fs-section-title` 19 (also every **stat figure** -- a counted value
-  with its label under or beside it: Stats tiles, journey, the
-  Dashboard, the Kana tab's count, a puzzle's Stats, Match's pace and its
-  ring, the wrap-up -- at 500 in
-  tabular figures, one shared rule, each place keeping its own colour; a
+  with its label under or beside it: Stats tiles and word cards, the
+  Kana tab's count, a puzzle's Stats, Match's pace and its ring, the
+  wrap-up -- at 500 in tabular figures, one shared rule; ink on a mixed
+  screen, a hue only where the whole screen is one thing (a style's
+  Stats, the Kana tab) or the figure warns; a figure in one of a card's
+  named rows -- JLPT levels, Hiragana / Katakana, Reading speed, What I
+  practised -- drops to the row's 15px, the bars carrying the
+  comparison) · `--fs-overview` 22 (Stats' three overview figures, the
+  journey, the one step above a stat figure: 500, tabular, on `--dt`
+  as every token, the "/total" 13px `--faint` beside it, wrapping under
+  it rather than overflow a 375px column); a
   game card's one result is 46px 600 on every finish, ended, round-break
   and pause card) · `--fs-page-title` 22 (every screen's title wider
   than a phone, 600) — each `calc(N px * var(--dt))`, see Dynamic
@@ -685,7 +693,9 @@ and Help.
   game style owns a hue on its Stats screen (crossword blue —
   both layouts — word search teal, Match purple, Listening orange) for its headline
   figures (deepened 72% toward `--ink` to keep text contrast) and its trend
-  line. **A category's hue means the same thing on every screen**
+  line, as the Kana tab's count wears Kana's orange: a screen that is one
+  thing. On a mixed screen (Stats, the Dashboard) figures are ink and the
+  hue stays on the tile. **A category's hue means the same thing on every screen**
   (2026-11-30): a table's tile, in `tableTile`'s hue, marks it in the
   reference list and Customise's table rows. Never on a word being
   answered — in Match a shared hue would be the answer.
@@ -1892,11 +1902,13 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   figures wider than a phone (as Kana's and Kanji's buttons sit beside their
   counts), at the foot on a phone; with nothing played yet, one line and
   Play), Kanji ("12 of 102 known" on its button's baseline, a thin 6px sage
-  bar under it — the Known tiles' colour).
+  bar under it, teal as every progress bar).
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
-  word counts, a session's bar, Kana and Kanji alike — and every card's
+  word counts, a session's bar, Kana and Kanji alike; only Still to learn
+  fills a neutral grey (what's left, never a palette's progress hue) and
+  What I practised its days in Practice's colour (activity, below) — and every card's
   one action is Continue's size (40px rounded rectangle). The two small
   charts still pair side by side on a wide window;
 - **The Dashboard** (`.fc-home`): its own cards (`.fc-viz-card`),
@@ -1931,12 +1943,14 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   ticked), ‹ back to Practice. Past nine tables a Today | All `.seg`
   stands over the card: the tables with words today, or every one;
 - **The streak** — one row: the flame tile and "7 days", then this week's
-  seven day squares, today outlined until practised;
+  seven day squares in Practice's colour (activity), today outlined until
+  practised;
 - **Stats, Words** — under a "Words · All my tables" header naming the
   Dashboard's tables, three equal cards: Studied (blue tile), Mastered (teal, the
   tables' known colour), Still to learn (slate, the tables' new colour):
-  the card title with its tile, the number (a stat figure) in a deep shade of
-  its hue with grey "of 480 words" beside it, a thin bar of its share in its hue.
+  the card title with its tile, the number (a stat figure, ink) with grey
+  "of 480 words" beside it, a thin teal bar of its share (Still to learn's
+  neutral grey). The hue is the tile's alone.
   Studied and Mastered are buttons with a chevron by the name (none at 0):
   each pushes its words (`renderWordList`), a grey line ("354 words · All my
   tables") with **Print** trailing, then raume's own table, A–Z, rings
@@ -1949,10 +1963,10 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   (green, 読), each "of" the words it's asked of -- not buttons;
 - **...then one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
-  stat figure), "Longest run: 15 days", this week as seven day squares
+  stat figure, ink), "Longest run: 15 days", this week as seven day squares
   across the half in seven even columns, the bars' day columns,
-  (practised filled orange, today outlined until practised, the rest the
-  bar track), "24 of the last 30 days practised"; "Counts every table"
+  (practised filled in Practice's colour, today outlined until practised,
+  the rest the bar track), "24 of the last 30 days practised"; "Counts every table"
   trailing its title (`.fc-viz-title-note`) while tables are chosen. Right, "Words practised each
   day": last week's bar (pale lilac) beside this week's (lilac) per day,
   day letters under, the legend carrying each week's total ("Last week
@@ -1966,10 +1980,17 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   lilac up to the busiest day;
 - **...then "What I practised"** — the JLPT card's rows: Flashcards, Kana,
   Puzzles, Games, Quiz in the Practice tabs' order, each "15 of 19 days"
-  over a thin bar in the card's purple (the word stats' own bar rule), the
+  (the figure at the row's 15px) over a thin bar in Practice's colour, the
   days out of the streak's last 30; a grey line under them names the games
   and puzzles not finished in those days; "Counts every table" trailing
   the title as on the streak; no card with no day practised;
+- **Activity is Practice's colour** — everything that counts days I
+  practised, the Dashboard's and Stats' alike, is `--section`: the
+  streak's squares, Words practised each day's bars (last week a pale
+  step of it), the 30 days' four steps and What I practised's bars. It
+  never means known: progress is teal, what's left grey, tricky honey,
+  right / wrong teal / apricot with ✓ / ✕. The streak's flame tile stays
+  orange, its identity, as a tile's hue always is;
 - **One day square** — a day drawn as a square is the same everywhere: one
   rule for the streak's week and the 30 days, `--day-sq` 24px,
   `--day-gap` 6px, `--day-radius` the chip's 6px, never stretched to a
@@ -1977,8 +1998,9 @@ screen (`renderStats`, tab key `overview`), whose Puzzles / Games
   cramped); the Fewer / More key's swatches are the week legend's 10px;
   a grid of them fills its card by spreading the gaps, never by growing the squares. A new day grid uses it;
 - **The journey** (`.fc-journey`, the stats card): three equal columns —
-  Kana practised, Kanji known, Words mastered — each a tabular figure with
-  "/total" in `--faint` and a 12px grey label, the whole column a way in
+  Kana practised, Kanji known, Words mastered — each a tabular
+  `--fs-overview` figure, the screen's lead, with "/total" in `--faint` and
+  a 12px grey label, the whole column a way in
   (Kana tab / Kanji section / Vocabulary); a hairline, then the three stat
   tiles (Retention reads a grey "--" until FSRS can forecast, as does
   Recall under 50 reviews). No
