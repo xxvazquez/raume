@@ -14173,7 +14173,11 @@
     "limitations": "No source says so; nothing was found either way. The question before it makes it clear enough.",
     "confidence": "low",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "keep",
+     "date": "2026-12-20",
+     "basis": "The questions before it (一日に何回ご飯を食べますか。何時に食べますか。) already establish ご飯 as a meal, so どのご飯 reads as which meal in context. The longer proposal is not needed."
+    }
    },
    {
     "id": "J16",
@@ -14202,7 +14206,11 @@
     "limitations": "After 今日、どんな音楽を聞きましたか most people would take it as meant.",
     "confidence": "low",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "keep",
+     "date": "2026-12-20",
+     "basis": "The questions before it (今日、どんな音楽を聞きましたか。いつ、どこで聞きましたか。) establish today's listening, so 一番好きな歌は何でしたか reads as the best of today's songs. Its broader meaning on its own is not reason enough to change it."
+    }
    },
    {
     "id": "J17",
@@ -14231,7 +14239,11 @@
     "limitations": "Taste as much as anything; \"instead\" is clear in both. Keeping it is a fair choice.",
     "confidence": "low",
     "priority": 3,
-    "decision": "open"
+    "decision": {
+     "decision": "keep",
+     "date": "2026-12-20",
+     "basis": "でも can naturally open a contrastive follow-up question: what I wanted to do, but what I actually did. It is not inherently awkward, and it carries the \"instead\" of the English."
+    }
    },
    {
     "id": "J18",
