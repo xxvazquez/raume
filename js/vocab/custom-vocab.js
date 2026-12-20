@@ -459,6 +459,7 @@ window.RaumeStudy.customVocab = (function () {
   // you") and its red for an irregular reading (ついたち): the class copy
   // reads like raume's, and the meaning stays what I'd type. A homograph
   // with another meaning (そば "beside" beside the noodles) takes none.
+  var TWIN_FIELDS = ["enNote", "infoNote", "particles", "adj", "adjNote"];
   function builtInTwins(all) {
     var byWord = {};
     all.forEach(function (t) {
@@ -514,7 +515,16 @@ window.RaumeStudy.customVocab = (function () {
       var lv = r.jlpt || levelOf(r.jp, r.english);
       if (lv) row.jlpt = lv;
       var twins = twinsOf(r.jp, r.english);
-      if (twins.length && twins[0].enNote) row.enNote = twins[0].enNote;
+      if (twins.length) {
+        // The ⓘ reads like raume's too: its usage note, particles, い / な
+        // and a verb's note. Only what the twin has; nothing in its place.
+        var twin = twins[0];
+        TWIN_FIELDS.forEach(function (f) { if (twin[f] != null) row[f] = twin[f]; });
+        if (row.type === "verb-pair" && twin.type === "verb-pair") {
+          if (twin.verbClass) row.verbClass = twin.verbClass;
+          if (twin.verbNote) row.verbNote = twin.verbNote;
+        }
+      }
       if (twins.some(function (t) { return t.irregular; })) row.irregular = true;
       target.rows.push(row);
       if (!target.__custom) target.__hasCustomRows = true;

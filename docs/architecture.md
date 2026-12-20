@@ -178,7 +178,12 @@ flowchart LR
   into `RaumeStudy.data.vocabularyTables` (marked `__custom`) before the
   reference page renders and again whenever custom vocab changes or syncs, so
   every downstream feature — search, print, furigana, speech, the flashcards
-  index — treats a custom word as just another row. That redraw
+  index — treats a custom word as just another row. A word that is also
+  one of raume's (written and read the same, a meaning in common) takes,
+  at that merge, the raume row's `enNote`, `infoNote`, `particles`, `adj` /
+  `adjNote`, irregular red and, for a verb, its `verbClass` and `verbNote`,
+  read from raume's row each time and never stored on mine; its meaning
+  stays its own, and the answers join through the flashcards index. That redraw
   (`renderAllTables`) is a change of data, never navigation: the table whose
   screen is open keeps its own section and `patchRows` touches only the rows
   that changed, so its filter, search, sort and scroll stay. A `#table-…`
