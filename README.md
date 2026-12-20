@@ -107,9 +107,9 @@ place.
 - **Filter** picks **All**, **New** or **Tricky**, a class table's lessons, or
   the Sentences table's grammar points. Each table keeps its filter until I
   change it.
-- **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **Pitch accent**,
-  **English** and **Cover answers**, the same switches as Options, so a sheet
-  to write in prints from there.
+- **⋯** ticks **Japanese**, **Furigana**, **Romaji**, **English** and
+  **Cover answers**, the same switches as Options, so a sheet to write in
+  prints from there.
 - In Everyday Sentences the English is blurred: tap it to show one, or tick
   **⋯** › **English** for all. It prints only when shown.
 - Every kanji carries its furigana. Words are spelled as a native writes them
@@ -160,7 +160,6 @@ something is off its default.
 | ------------------------------------------ | ---------------------------------------------------- |
 | **Japanese / Furigana / Romaji / English** | Show or hide each; Japanese or English always stays  |
 | **English in sentences**                   | Every sentence's English; off, a tap shows one       |
-| **Pitch accent**                           | Colours the kana said high; the voice drops after it |
 | **JLPT level**                             | Keeps tables, topics and search to the levels I tick |
 | **Cover answers**                          | Blanks the English; tap a row to reveal it           |
 | **Show polite**                            | Verbs in 〜ます, only while a verb table is open     |

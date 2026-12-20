@@ -301,13 +301,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   function romajiAttr(romaji) {
     return romaji ? ' data-romaji="' + esc(romaji) + '"' : '';
   }
-  // Where the voice drops (data/pitch-accents.js), for Options › Show › Pitch
-  // accent (js/vocab/interactions.js paintPitch). Keyed by the word, so a
-  // class table's copy has raume's.
-  function pitchAttr(jp) {
-    var reading = jpReadingOf(jp), accent = window.RaumeStudy.data.pitch.of(jpWrittenOf(jp), reading);
-    return accent === null ? '' : ' data-pitch="' + accent + '" data-reading="' + esc(reading) + '"';
-  }
   // romaji is optional: sentence and word rows alike now pass their romaji
   // through here so the reveal lives on the word itself, in the same cell,
   // regardless of table type.
@@ -515,7 +508,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Particles carry their own { p: … } segment now (jpSegments emits the
     // .particle span), so a standalone-particle row needs no special case.
     var segs = row.tiles || row.pattern ? phraseSegments(row) : row.jp;
-    var inner = '<span class="jpword"' + romajiAttr(romaji) + pitchAttr(row.jp) + '>' + phraseWrap(jpGroupedSegments(segs)) + '</span>';
+    var inner = '<span class="jpword"' + romajiAttr(romaji) + '>' + phraseWrap(jpGroupedSegments(segs)) + '</span>';
     // .jp-line pins the speaker button to the cell's right edge regardless of
     // word length -- see css/site.css for why (same fix as .meaning-cell's
     // row-actions cluster, mirrored to the other side).
@@ -993,7 +986,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // (each form carries its own speaker + romaji reveal).
   var VERB_FORM_CLASS = ['verb-form-plain', 'verb-form-polite'];
   function verbPairRow(row, view) {
-    var jp = row.forms.map(function (f, fi) { return '<div class="verb-form ' + (VERB_FORM_CLASS[fi] || '') + '"><div class="jp-line"><span class="jpword"' + romajiAttr(f.romaji) + pitchAttr(f.jp) + '>' + jpGroupedSegments(f.jp) + '</span>' + speakButton(jpSpokenOf(f.jp)) + '</div></div>'; }).join('') + verbNote(row);
+    var jp = row.forms.map(function (f, fi) { return '<div class="verb-form ' + (VERB_FORM_CLASS[fi] || '') + '"><div class="jp-line"><span class="jpword"' + romajiAttr(f.romaji) + '>' + jpGroupedSegments(f.jp) + '</span>' + speakButton(jpSpokenOf(f.jp)) + '</div></div>'; }).join('') + verbNote(row);
     return '<tr data-vocab-id="' + esc(row.id || '') + '"' + jlptAttr(row) + '><td class="jp" lang="ja">' + jp + '</td>' + meaningCell(row.english, row.id, verbBadge(row) + particleChips(row) + verbFormsNote(row) + infoNote(row) + levelNote(row), row.enNote) + '</tr>';
   }
   // A kanji row (the Kanji section): drawn as a tile in a grid -- the
@@ -1391,7 +1384,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Each tick drives the Options switch it names (interactions.js), so the
     // two never disagree.
     if (controls.addTable && o.section === 'vocabulary') {
-      [['japanese', 'Japanese'], ['furigana', 'Furigana'], ['romaji', 'Romaji'], ['pitch', 'Pitch accent'], ['english', 'English'], ['cover', 'Cover answers']].forEach(function (v) {
+      [['japanese', 'Japanese'], ['furigana', 'Furigana'], ['romaji', 'Romaji'], ['english', 'English'], ['cover', 'Cover answers']].forEach(function (v) {
         menuItems.push('<button type="button" class="notes-check-item tview-item" role="menuitemcheckbox" aria-checked="false" data-tview="' + v[0] + '">' +
           '<span class="menu-item-check">' + CHECK_ICON + '</span><span class="menu-item-tx">' + v[1] + '</span></button>');
       });

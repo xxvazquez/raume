@@ -1,13 +1,12 @@
-// Where the voice drops in raume's words, for Options › Show › Pitch
-// accent and for its recording. The number is the kana the voice drops
+// Where the voice drops in raume's words, for each one's recording. The number is the kana the voice drops
 // after, counting a small ゃ / ゅ / ょ with the kana before it: 箸 はし 1,
 // 橋 はし 2; 0 never drops. Keyed by the word as raume writes it, then its
 // reading (one when it's all kana).
 // From Kanjium's accents.txt (Uros O., CC BY-SA 4.0) and, where it has none,
 // the dictionaries themselves. Each one here is confirmed by a published
 // dictionary: NHK, Daijirin or Shin Meikai as cited in Wiktionary, or OJAD
-// (University of Tokyo). A word none of them confirms isn't listed and stays
-// uncoloured. This file alone is under CC BY-SA 4.0; see NOTICE.
+// (University of Tokyo). A word none of them confirms isn't listed and keeps
+// its plain recording. This file alone is under CC BY-SA 4.0; see NOTICE.
 // Every word here needs its recording (scripts/generate-audio.js --words says
 // it with this accent); the smoke test checks.
 window.RaumeStudy = window.RaumeStudy || {};

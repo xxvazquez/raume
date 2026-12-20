@@ -796,7 +796,6 @@ backup is ready" sheet whose Save… tap opens it.
 
 All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
-`raume-show-pitch` — Options › Show › Pitch accent, `'1'` = on,
 `raume-sentence-english` — Options › Show › English in sentences, `'1'` = on (off: each sentence's English is blurred until tapped, `sentenceCovered` in interactions.js),
 `raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
 `raume-table-filters` — the Filter left on each Vocabulary table's screen, `{ "<table id>": { s: "new" | "tricky", l: ["1", "2"] } }` (lessons or grammar points in `l`; a table on All is absent; a synced preference),
@@ -960,7 +959,7 @@ skipped, nothing else stops):
   key-value store. `SYNCED_PREFS` lists the keys (`raume-answer-kana`,
   `raume-card-seconds`, `raume-kana-seconds`,
   `raume-dashboard-tables`, `raume-games-setup`, `raume-jlpt-filter`,
-  `raume-show-polite`, `raume-show-romaji`, `raume-show-pitch`, `raume-sentence-english`,
+  `raume-show-polite`, `raume-show-romaji`, `raume-sentence-english`,
   `raume-highlight-progress`,
   `raume-folded-categories`, `raume-kanji-write-outline`,
   `raume-notes-study`, `raume-hidden-words`, `raume-palette`, `raume-journal-count`,
@@ -1227,8 +1226,7 @@ Web Speech.
   It keys on the row's particle segment, not the text, so 歯 (は) keeps "ha";
   inside a phrase the voice reads particles right by itself. A word listed in
   `data/pitch-accents.js` adds its accent, はし|1, so 箸 and 橋 are two
-  recordings, and the script makes the voice drop exactly there: a recording
-  can't disagree with the kana coloured high. Every speaker
+  recordings, and the script makes the voice drop exactly there. Every speaker
   and auto-play (tables, flashcards, puzzles, games) goes through it.
   Beside the rows' readings the script also collects a counter's `counts`
   (the Counters grid's 1-10 + 何 tiles), each kanji's `on` / `kun`

@@ -901,21 +901,11 @@ async function main() {
     return !!btn && !!btn.querySelector(".ic-info") && !!hiddenRule && particles === row.querySelectorAll(".row-badges .particle-chip").length
       && expanded && noLevel && noDone && closed && byEnglish && !document.querySelector(".word-panel");
   })());
-  check("Options › Show › Pitch accent: off by default; on colours the kana said high, in a row, a verb's okurigana and its panel, and lights the dot; 箸 plays its own はし", (() => {
-    const pitch = window.RaumeStudy.data.pitch, sw = document.getElementById("pitchToggle");
-    const word = id => document.querySelector('#vocabulary tr[data-vocab-id="' + id + '"] .jpword');
-    const high = el => [...el.querySelectorAll(".ph")].map(n => n.textContent).join("");
-    const before = !sw.checked && !document.body.classList.contains("show-pitch") && !document.querySelector("#vocabulary .ph");
-    const text = word("v0525").textContent;
-    sw.click();
-    const on = high(word("v0291")) === "は" && high(word("v0525")) === "き" && high(word("v0015")) === "ず" && word("v0525").textContent === text
-      && !word("v0291").closest("tr").querySelector(".row-info-btn") && !document.getElementById("optionsDot").hidden && readLocalStorage("raume-show-pitch") === "1";
-    word("v0525").closest("tr").querySelector(".row-info-btn").click();
-    const inPanel = high(document.querySelector(".word-panel")) === "き";
-    document.body.click();
-    sw.click();
-    return before && on && inPanel && !document.body.classList.contains("show-pitch")
-      && pitch.spoken("箸", "はし") === "はし|1" && pitch.spoken("犬", "いぬ") === "いぬ|0" && pitch.of("箸", "はしご") === null;
+  check("a word's speaker names its accent's recording, so 箸 plays its own はし; nothing colours the kana", (() => {
+    const pitch = window.RaumeStudy.data.pitch;
+    return pitch.spoken("箸", "はし") === "はし|1" && pitch.spoken("犬", "いぬ") === "いぬ|0" && pitch.of("箸", "はしご") === null
+      && document.querySelector('#vocabulary tr[data-vocab-id="v0291"] .jp-speak-btn').dataset.jpSpeak === "はし|1"
+      && !document.getElementById("pitchToggle") && !document.querySelector("#vocabulary .ph, #vocabulary [data-pitch]");
   })());
   check("every word with a pitch accent has the recording said with it, and its drop falls inside the word", (() => {
     const pitch = window.RaumeStudy.data.pitch, clips = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio/manifest.json"), "utf8")));
@@ -1338,11 +1328,11 @@ async function main() {
     const sec = document.querySelector('#vocabulary .table-section[data-section="vocabulary"]');
     const items = [...sec.querySelectorAll(".section-menu-list .tview-item")];
     const list = items[0].parentElement;
-    check("a Vocabulary table's ⋯ leads with Japanese, Furigana, Romaji, Pitch accent, English and Cover answers",
-      items.map(i => i.dataset.tview).join() === "japanese,furigana,romaji,pitch,english,cover" && list.firstElementChild === items[0]);
+    check("a Vocabulary table's ⋯ leads with Japanese, Furigana, Romaji, English and Cover answers",
+      items.map(i => i.dataset.tview).join() === "japanese,furigana,romaji,english,cover" && list.firstElementChild === items[0]);
     check("a Kanji table's ⋯ has no such ticks (Options is on its page)", !document.querySelector('#vocabulary .table-section[data-section="kanji"] .tview-item'));
     list.parentElement.querySelector(".section-menu-btn").click();
-    const jp = items[0], english = items[4], cover = items[5];
+    const jp = items[0], english = items[3], cover = items[4];
     check("opening it ticks what's showing", jp.getAttribute("aria-checked") === "true" && cover.getAttribute("aria-checked") === "false");
     jp.click();
     check("Japanese hides the column, unticks itself and flips Options' switch, the menu staying open",

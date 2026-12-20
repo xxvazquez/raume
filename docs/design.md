@@ -274,7 +274,6 @@ the ground is *darker* than the card). All CSS custom properties in
 | `#DCDCE6` | `--card-line` | only the hairline under the pull-to-refresh bar — cards themselves have no outline |
 | `#9080B8` / `#63558A` / `#E4DEF0` | `--accent` / `-strong` / `-soft` | **primary accent** — the logo's Fuji lavender: active tabs, progress fills, focus, key interactive edges. Primary buttons fill with `-strong` so white text clears AA |
 | `#7D68B3` | `--particle` | **grammatical particles** (は, を, から, …) — the logo's Fuji lavender, brighter than any section tint, so a marked particle reads as a grammar cue. Rendered **semibold (600)** — the one deliberate use of weight for hierarchy (see below). Hover/tap shows its reading (は → "wa") in a `.particle[data-r]::after` layer, same idea as the katakana `.kr` layer. `#B3A3DC` in dark; plain ink at the text's own weight in print |
-| `#B04F77` | `--pitch` | **the kana said high** (Options › Show › Pitch accent, off by default): the furigana over a kanji and the kana itself, so the voice drops where the colour ends (`.ph`). A rose between the logo's lavender and apricot that nothing else wears; a particle said high takes it too. `#E79BB6` in dark; a teal in Sakura and Matcha, whose sections are rose. Screen only, never printed |
 | `#7689B2` / `#C09878` / `#98A282` / `#9080B8` | `--sec-*` | the four sections (below), each with `-soft` and `-strong`; `--tint-*` is the `-strong`, `--accent` the flashcards one |
 | `#5E9EA0` / `#DCECED` / `#2F6A6C` | `--right` / `-soft` / `-strong` | right, done, known (`--fc-state-review`) |
 | `#E0956A` / `#F8DBC6` / `#94512D` | `--wrong` / `-soft` / `-strong` | wrong, an error, a delete; `--warn-soft` / `--warn-strong` are the same |
@@ -972,7 +971,7 @@ and Help.
     `.filter-menu-item`, `role="menuitemcheckbox"`, tick leading, a ground
     band setting the group off from the rest).
   - **Switch** — one component everywhere (`.set-switch`: Settings, the
-    Options sheet's Japanese / Furigana / Romaji / Pitch accent / English / English in sentences, Cover answers,
+    Options sheet's Japanese / Furigana / Romaji / English / English in sentences, Cover answers,
     Show polite, Highlight progress, a kanji's Write it outline): an
     `<input type="checkbox" switch>` (WebKit's native switch, with its haptic
     on iPhone), drawn 42×26 — a grey track whose thumb slides right when on,

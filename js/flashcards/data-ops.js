@@ -557,7 +557,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   // -----------------------------------------------------------------------
   var SYNCED_PREFS = [
     "raume-answer-kana", "raume-card-seconds", "raume-kana-seconds", "raume-dashboard-tables",
-    "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji", "raume-show-pitch", "raume-sentence-english",
+    "raume-games-setup", "raume-jlpt-filter", "raume-show-polite", "raume-show-romaji", "raume-sentence-english",
     "raume-highlight-progress", "raume-folded-categories", "raume-kanji-write-outline", "raume-notes-study", "raume-hidden-words",
     "raume-journal-count", "raume-palette", "raume-links", "raume-book-pages", "raume-table-filters"
   ];
