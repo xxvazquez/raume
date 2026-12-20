@@ -2478,9 +2478,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
 
       highlighted.forEach(clearHighlights);
       // The "Also in" lines are this search's; each search writes its own.
-      vocabHost.querySelectorAll('.search-also').forEach(el => {
-        el.parentElement.classList.remove('has-also'); el.remove();
-      });
+      vocabHost.querySelectorAll('.search-also').forEach(el => el.remove());
       const alsoRows = new Set();
       highlighted.clear();
 
@@ -2655,17 +2653,17 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       section.classList.remove('page-hidden');
       section.classList.toggle('search-hidden', shown.size === 0);
       if (shown.size) expandSection(section);
-      // The row kept for a word names the tables of mine it stands for, under
-      // its meaning: the repeat is gone from the results, not from raume.
+      // The row kept for a word names the tables of mine it stands for, as a
+      // grey note after its meaning: the repeat is gone from the results, not
+      // from raume.
       job.alsoRows.forEach(k => {
         if (k.row.section !== section) return;
-        const cell = k.row.tr && k.row.tr.querySelector('.meaning-cell');
-        if (!cell) return;
-        const line = document.createElement('span');
-        line.className = 'search-also';
-        line.textContent = 'Also in: ' + k.also.join(', ');
-        cell.classList.add('has-also');
-        cell.appendChild(line);
+        const text = k.row.tr && k.row.tr.querySelector('.meaning-cell .meaning-text');
+        if (!text) return;
+        const note = document.createElement('span');
+        note.className = 'meaning-note search-also';
+        note.textContent = 'also in ' + k.also.join(', ');
+        text.appendChild(note);
       });
     }
     // What hangs off the rows on screen, once they've changed.

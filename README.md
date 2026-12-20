@@ -93,7 +93,8 @@ One search field for every section takes Japanese, kana, romaji or English;
   single letter only finds words that start with it.
 - A plural or an article finds the word when nothing matches as typed
   (*bananas*, *a banana*).
-- A word also in a class table shows once, with "Also in:" under its meaning.
+- A word also in a class table shows once, with a grey "also in" note after
+  its meaning.
 - Only visible columns are searched, plus romaji.
 
 </details>
