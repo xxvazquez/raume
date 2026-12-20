@@ -14879,6 +14879,55 @@
      "decision": "keep unchanged, evidence and confidence insufficient",
      "date": "2026-12-20"
     }
+   },
+   {
+    "id": "S2",
+    "kind": "spelling, kana where the standard is kanji",
+    "title": "The tiger row is written とら in hiragana",
+    "items": [
+     {
+      "id": "v1945",
+      "fingerprint": "45601d271906902f"
+     }
+    ],
+    "now": "とら tora \"tiger\", N3",
+    "proposed": "虎 with the reading とら over it. Romaji, English and level unchanged. The class-table copy is spelled the same in the same apply step.",
+    "reason": "Raume writes a word in kanji when it is normally written in kanji with jōyō kanji. 虎 is jōyō with the kun reading とら, and the dictionary gives no usually-kana note. Raume already writes 熊, 猿, 蛇 and 象 in kanji, and うさぎ and ねずみ in kana because 兎 and 鼠 are not jōyō. Hiragana とら is the one form no source found uses for the animal.",
+    "evidence": [
+     {
+      "class": "Source verified",
+      "source": "JMdict, jmdict-eng-3.6.2.json (jmdict-simplified), entry 1267610",
+      "checked": "2026-12-20",
+      "shows": "虎 (common), readings とら (common) and トラ (common); sense 1 tiger; no usually-kana (uk) tag"
+     },
+     {
+      "class": "Source verified",
+      "source": "KANJIDIC2, database_version 2026-353, sha256 46b6cff0a4651c9f (stage 6 copy)",
+      "checked": "2026-12-20",
+      "shows": "虎: grade 8 (jōyō), on コ, kun とら. 熊, 猿, 蛇 and 象 are jōyō too; 鼠 has no grade and 兎 is grade 9 (jinmeiyō, not jōyō)"
+     },
+     {
+      "class": "Source verified",
+      "source": "Tanos / Waller lists (data/jlpt-words.js)",
+      "checked": "2026-12-20",
+      "shows": "N3: 虎 とら \"tiger\", headed in kanji"
+     },
+     {
+      "class": "Unresolved",
+      "source": "Tatoeba Japanese export (private-notes/tatoeba), sentences owned by self-declared level-5 Japanese users",
+      "checked": "2026-12-20",
+      "shows": "7 use 虎 and 7 use トラ; none uses hiragana とら for the animal (the とら hits are the verb とる). Counts only, not read one by one"
+     }
+    ],
+    "limitations": "No style guide or corpus frequency for 虎 against トラ was checked. Katakana トラ is common too, especially for the animal in a zoo or nature setting, so 虎 against トラ is a convention call, not a correction. The class source writes とら, which is why the row is in kana: the textbook's choice for beginners, not the standard spelling. The recording is of the same word and should still play; not checked.",
+    "confidence": "medium",
+    "priority": 3,
+    "stage": 7,
+    "affects": "The Vocabulary row and its panel, the cards and games that show it, and the class-table copy (lesson 5). 虎 already has KanjiVG strokes in data/kanji-strokes.js; a single kanji needs no word-readings entry.",
+    "decision": {
+     "decision": "open",
+     "date": "2026-12-20"
+    }
    }
   ],
   "implementation": {
