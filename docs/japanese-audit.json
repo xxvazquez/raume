@@ -14374,7 +14374,46 @@
     }
    ],
    "savedAnswers": "Nothing saved was changed. The notes and slips of a saved sentence are worked out when it is shown, so an old one follows the corrected rules; an answered question keeps the text it was asked with.",
-   "checked": "Journal checks in the reference smoke test (four new or reworded), and the page at 375 and 1024 wide, signed in, read only."
+   "checked": "Journal checks in the reference smoke test (four new or reworded), and the page at 375 and 1024 wide, signed in, read only.",
+   "decisions": {
+    "date": "2026-12-20",
+    "note": "My decisions on the three findings left unchanged on 2026-12-19, which had none recorded. Re-read 2026-12-20 against JMdict 3.6.2 and the Tatoeba export. The findings, their evidence and the question text stay as they were. Keeping a question raises no evidence class and isn't native-speaker review.",
+    "entries": [
+     {
+      "finding": "J15",
+      "items": [
+       {
+        "id": "count4",
+        "fingerprint": "6b7e1edb95e9fa40"
+       }
+      ],
+      "decision": "keep",
+      "reason": "The proposed wording is clearer read on its own, but the question before it, 一日に何回ご飯を食べますか, already sets ご飯 as \"meal\" (JMdict gives both cooked rice and meal), so どのご飯 is read as which meal. A question isn't changed only to remove an ambiguity the conversation around it already resolves."
+     },
+     {
+      "finding": "J16",
+      "items": [
+       {
+        "id": "past40",
+        "fingerprint": "4c4a15e50d1bac94"
+       }
+      ],
+      "decision": "keep",
+      "reason": "The past tense ties the question to the music listened to today: a favourite in general would be asked 一番好きな歌は何ですか. The wording stays."
+     },
+     {
+      "finding": "J17",
+      "items": [
+       {
+        "id": "want22",
+        "fingerprint": "b96568fbab411e53"
+       }
+      ],
+      "decision": "keep",
+      "reason": "でも can open a contrastive question (JMdict: but, however, even so; a lead: Tatoeba 11529754, native-owned, でも、誰が子供の面倒をみるの？). Here it sets what I did against what I wanted to do, which is the English \"instead\"; それで would weaken that contrast."
+     }
+    ]
+   }
   }
  },
  "stage6": {
