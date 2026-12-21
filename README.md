@@ -706,8 +706,7 @@ npm run generate:vocab-ids          # give new vocab rows their permanent ids
 ```
 
 The smoke test can't reach Supabase, so the signed-in path is checked by hand.
-It prints its seed: `SMOKE_SEED=<seed>` before it reruns a failure, usually
-exactly (a puzzle grid stops on a time limit, so load can still change a run).
+It prints its seed: `SMOKE_SEED=<seed>` before it reruns a failure exactly.
 
 Pushing `main` deploys to GitHub Pages only once `npm run validate` and the
 full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.

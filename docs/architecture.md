@@ -1503,9 +1503,9 @@ fails, since it would silently read as ichidan in the UI.
   at the top of `main()`. An area that depends on earlier state sets it up
   itself when run alone (games enters guest mode on Practice). The page's
   `Math.random` draws from one seed per area, printed first, so a failure
-  can be rerun: `SMOKE_SEED=<seed> node scripts/smoke-test.js <area>`. Not
-  always exactly: a puzzle grid stops trying after ~150 ms, so on a busier
-  machine the draws after it differ.
+  reruns exactly: `SMOKE_SEED=<seed> node scripts/smoke-test.js <area>`. A
+  puzzle grid there makes every attempt rather than stopping after ~150 ms,
+  so a busy machine draws the same randomness as an idle one.
   Fixed counts (rows, tables, kanji, verbs) and Help's line rules (140
   characters at most, none said twice) live in `validate`, so a content change
   needs no smoke run; `npm test` runs the sync test beside the smoke areas.

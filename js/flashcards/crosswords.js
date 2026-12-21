@@ -352,9 +352,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     limit = limit || words.length;
     // Up to 16 attempts, but never much past ~150ms in all -- a 40-word grid
     // from a big pool still answers New puzzle at once on a phone.
+    // The smoke test asks for every attempt, so a seeded run draws the same
+    // randomness however busy the machine is.
     var ATTEMPTS = 16, BUDGET_MS = 150, started = Date.now();
+    var every = !!(window.RaumeStudy.config && window.RaumeStudy.config.gridEveryAttempt);
     var best = null;
-    for (var a = 0; a < ATTEMPTS && (a < 2 || Date.now() - started < BUDGET_MS); a++) {
+    for (var a = 0; a < ATTEMPTS && (every || a < 2 || Date.now() - started < BUDGET_MS); a++) {
       var attempt = buildGridOnce(words, arroword, limit);
       if (!best || attempt.placements.length > best.placements.length ||
         (attempt.placements.length === best.placements.length && density(attempt) > density(best))) {

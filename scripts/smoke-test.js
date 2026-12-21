@@ -42,11 +42,9 @@ function want(area) { return !picked.length || picked.includes(area); }
 }
 
 // The page's Math.random draws from one seed, printed with the run, so a
-// failure that depends on a shuffle (a sentence, a puzzle) can be rerun:
+// failure that depends on a shuffle (a sentence, a puzzle) reruns exactly:
 // SMOKE_SEED=<seed> node scripts/smoke-test.js <area>. Each area draws its
-// own seed unless one is given. Not always exactly: a puzzle grid stops
-// trying after ~150 ms, so a slower or busier run draws a different number
-// of times from there on.
+// own seed unless one is given.
 const SEED = /^\d+$/.test(process.env.SMOKE_SEED || "") ? +process.env.SMOKE_SEED % 4294967296 : Math.floor(Math.random() * 4294967296);
 function seededRandom(seed) { // mulberry32
   let a = seed >>> 0;
@@ -162,7 +160,10 @@ async function main() {
     // wins without having to intercept the file load.
     beforeParse(window) {
       window.Math.random = seededRandom(SEED);
-      window.RaumeStudy = { config: { url: "", anonKey: "" } };
+      // Every puzzle grid makes all its attempts, as on an idle machine, not
+      // as many as ~150 ms allows: under load it made fewer, drew less from
+      // the seed, and the rest of the run dealt differently.
+      window.RaumeStudy = { config: { url: "", anonKey: "", gridEveryAttempt: true } };
       // jsdom has no Badging API: a stand-in that records what the app asks
       // for, so the app-icon badge (Settings › App) can be checked.
       window.__badgeCalls = [];
