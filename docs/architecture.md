@@ -1503,7 +1503,9 @@ fails, since it would silently read as ichidan in the UI.
   at the top of `main()`. An area that depends on earlier state sets it up
   itself when run alone (games enters guest mode on Practice). The page's
   `Math.random` draws from one seed per area, printed first, so a failure
-  reruns exactly: `SMOKE_SEED=<seed> node scripts/smoke-test.js <area>`.
+  can be rerun: `SMOKE_SEED=<seed> node scripts/smoke-test.js <area>`. Not
+  always exactly: a puzzle grid stops trying after ~150 ms, so on a busier
+  machine the draws after it differ.
   Fixed counts (rows, tables, kanji, verbs) and Help's line rules (140
   characters at most, none said twice) live in `validate`, so a content change
   needs no smoke run; `npm test` runs the sync test beside the smoke areas.
@@ -1521,7 +1523,7 @@ fails, since it would silently read as ichidan in the UI.
 
 Pushing `main` triggers the GitHub Pages workflow
 (`.github/workflows/pages.yml`), which first runs `npm run validate`, then
-`npm install` and the full `npm test` (smoke, sync and service-worker tests;
+`npm install` and the full `npm test` (smoke, sync, service-worker and sentence tests;
 any failure stops the deploy, so a broken push never goes live), then strips the stylesheet's comments
 (`node scripts/strip-css-comments.js` -- about half of `css/site.css`
 gzipped; the source keeps them), swaps the cache-busting token for each

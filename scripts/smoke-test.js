@@ -42,9 +42,11 @@ function want(area) { return !picked.length || picked.includes(area); }
 }
 
 // The page's Math.random draws from one seed, printed with the run, so a
-// failure that depends on a shuffle (a sentence, a puzzle) reruns exactly:
+// failure that depends on a shuffle (a sentence, a puzzle) can be rerun:
 // SMOKE_SEED=<seed> node scripts/smoke-test.js <area>. Each area draws its
-// own seed unless one is given.
+// own seed unless one is given. Not always exactly: a puzzle grid stops
+// trying after ~150 ms, so a slower or busier run draws a different number
+// of times from there on.
 const SEED = /^\d+$/.test(process.env.SMOKE_SEED || "") ? +process.env.SMOKE_SEED % 4294967296 : Math.floor(Math.random() * 4294967296);
 function seededRandom(seed) { // mulberry32
   let a = seed >>> 0;
