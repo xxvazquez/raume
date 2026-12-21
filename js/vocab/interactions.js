@@ -1314,7 +1314,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (fc && fc.render && document.body.dataset.activePage === 'flashcards') fc.render();
   });
   function openRowMenu(tr, at) {
-    closeRowMenu();
     const esc = window.RaumeStudy.shared.escapeHtml;
     const body = document.body.classList;
     const speak = tr.querySelector('.jp-speak-btn');
@@ -1332,29 +1331,57 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     const items = [];
     if (speak && body.contains('ja-voice-ready')) items.push(['play', 'Play', '<path d="M2 7v4h3l4 3V4L5 7H2Z"/><path d="M12 6.3a3 3 0 0 1 0 5.4"/><path d="M14.2 4.3a6 6 0 0 1 0 9.4"/>']);
     if (jpWord) items.push(['copy', 'Copy', '<rect x="6" y="6" width="9" height="9" rx="2"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/>']);
-    // The mark by hand, apart from what reviews earned: taking it off hands
-    // the word back to its reviews, so it wears the undo arrow (a slash through
-    // the tick ran along its long stroke and read as a smudge).
-    const kk = window.RaumeStudy.knownKanji, known = !!(kk && kk.isKnown(tr.dataset.vocabId));
-    items.push(['known', known ? 'Remove Known mark' : 'Mark as known', known ? '<path d="M6.5 3.5 3 7l3.5 3.5"/><path d="M3 7h7.75a3.75 3.75 0 0 1 0 7.5H7"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>']);
+    const kk = window.RaumeStudy.knownKanji;
+    items.push(knownMenuItem(!!(kk && kk.isKnown(tr.dataset.vocabId))));
     if (editableRow(tr)) items.push(['edit', 'Edit', '<path d="M11.5 3.5l3 3L6 15H3v-3l8.5-8.5Z"/><path d="M10 5l3 3"/>']);
     items.push(['hide', 'Hide row', '<path d="M2 9c1.8-3.2 4.5-4.8 7-4.8s5.2 1.6 7 4.8c-1.8 3.2-4.5 4.8-7 4.8S3.8 12.2 2 9Z"/><circle cx="9" cy="9" r="2"/><path d="M3.5 3.5l11 11"/>']);
+    openActionMenu({
+      anchor: tr, at: at, label: 'Word actions', items: items,
+      preview: (showJp && jpHtml ? '<div class="row-menu-jp" lang="ja"></div>' : '') +
+        (romaji ? '<div class="row-menu-ro">' + esc(romaji) + '</div>' : '') +
+        (showEn && enHtml ? '<div class="row-menu-en">' + enHtml.innerHTML.trim() + '</div>' : ''),
+      fill: function (el) {
+        const jpSlot = el.querySelector('.row-menu-jp');
+        if (jpSlot) { jpHtml.classList.remove('jp-romaji-on'); jpHtml.querySelectorAll('.jp-romaji-line').forEach(n => n.remove()); jpSlot.appendChild(jpHtml); }
+      },
+      onPick: function (act) {
+        if (act === 'play') speak.click();
+        else if (act === 'hide') hideRow(tr);
+        else if (act === 'edit') openWordEdit(tr);
+        else if (act === 'known' && kk) kk.setKnown(tr.dataset.vocabId, !kk.isKnown(tr.dataset.vocabId));
+        else if (act === 'copy') {
+          const c = jpWord.cloneNode(true);
+          c.querySelectorAll('rt, rp, .jp-romaji-line, .visually-hidden').forEach(n => n.remove());
+          const text = c.textContent.replace(/\s+/g, '');
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+        }
+      }
+    });
+  }
+  // The mark by hand, apart from what reviews earned: taking it off hands
+  // the row back to its reviews, so it wears the undo arrow (a slash through
+  // the tick ran along its long stroke and read as a smudge).
+  function knownMenuItem(known) {
+    return ['known', known ? 'Remove Known mark' : 'Mark as known', known ? '<path d="M6.5 3.5 3 7l3.5 3.5"/><path d="M3 7h7.75a3.75 3.75 0 0 1 0 7.5H7"/>' : '<path d="M4 9.5l3.2 3L14 5.5"/>'];
+  }
+  // The context menu itself, for a row or anything standing for one (a kana
+  // in the Kana tab's chart): a preview over the actions, lifted beside
+  // `anchor`, or with `at` (a mouse) the actions alone at the pointer.
+  // items: [act, label, glyph paths]; onPick(act) runs once it's closed.
+  function openActionMenu(o) {
+    closeRowMenu();
+    const esc = window.RaumeStudy.shared.escapeHtml, at = o.at || null, tr = o.anchor;
     const el = document.createElement('div');
     el.className = at ? 'row-menu row-menu-at' : 'row-menu';
     el.innerHTML = '<div class="row-menu-scrim"></div>' +
-      '<div class="row-menu-stack" role="dialog" aria-modal="true" aria-label="Word actions">' +
-        (at ? '' : '<div class="row-menu-preview">' +
-          (showJp && jpHtml ? '<div class="row-menu-jp" lang="ja"></div>' : '') +
-          (romaji ? '<div class="row-menu-ro">' + esc(romaji) + '</div>' : '') +
-          (showEn && enHtml ? '<div class="row-menu-en">' + enHtml.innerHTML.trim() + '</div>' : '') +
-        '</div>') +
-        '<div class="row-menu-list" role="menu">' + items.map(it =>
+      '<div class="row-menu-stack" role="dialog" aria-modal="true" aria-label="' + esc(o.label) + '">' +
+        (at || !o.preview ? '' : '<div class="row-menu-preview">' + o.preview + '</div>') +
+        '<div class="row-menu-list" role="menu">' + o.items.map(it =>
           '<button type="button" class="row-menu-item" role="menuitem" data-act="' + it[0] + '">' + esc(it[1]) +
           '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it[2] + '</svg></button>'
         ).join('') + '</div>' +
       '</div>';
-    const jpSlot = el.querySelector('.row-menu-jp');
-    if (jpSlot) { jpHtml.classList.remove('jp-romaji-on'); jpHtml.querySelectorAll('.jp-romaji-line').forEach(n => n.remove()); jpSlot.appendChild(jpHtml); }
+    if (o.fill) o.fill(el);
     document.body.appendChild(el);
     // Lift the stack next to the row it came from (a mouse: at the pointer),
     // kept on screen.
@@ -1374,23 +1401,15 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     el.querySelector('.row-menu-list').addEventListener('click', function (e) {
       const item = e.target.closest('.row-menu-item');
       if (!item) return;
-      const act = item.dataset.act;
       closeRowMenu();
-      if (act === 'play') speak.click();
-      else if (act === 'hide') hideRow(tr);
-      else if (act === 'edit') openWordEdit(tr);
-      else if (act === 'known' && window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.setKnown(tr.dataset.vocabId, !window.RaumeStudy.knownKanji.isKnown(tr.dataset.vocabId));
-      else if (act === 'copy') {
-        const c = jpWord.cloneNode(true);
-        c.querySelectorAll('rt, rp, .jp-romaji-line, .visually-hidden').forEach(n => n.remove());
-        const text = c.textContent.replace(/\s+/g, '');
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
-      }
+      o.onPick(item.dataset.act);
     });
     document.addEventListener('keydown', rowMenuKey, true);
     const first = el.querySelector('.row-menu-item');
     if (first) first.focus({ preventScroll: true });
   }
+  vocab.openActionMenu = openActionMenu;
+  vocab.knownMenuItem = knownMenuItem;
   (function () {
     let hold = null, swallowClick = false, pointer = '';
     function cancelHold() { if (hold) { clearTimeout(hold.timer); hold = null; } }

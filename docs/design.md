@@ -1155,7 +1155,8 @@ and Help.
     consonants down in 12px grey labels; each kana (18px) sits inside a 38px
     state ring, the word rows' ring at chart size (full teal known, half
     teal learning, broken honey tricky, the bare track new). No dot on
-    known: it would sit under the kana. Cells are not buttons.
+    known: it would sit under the kana. A tap on a kana opens the word rows'
+    hold menu (its preview and **Mark as known**), the one way to mark it.
   - Practised and Reading speed are the one list: a header over a card of
     44pt rows, every value the plain grey row value. Practised has a row
     per script, "8 of 104" with its bar on a line under it; Reading speed a

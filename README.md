@@ -498,6 +498,8 @@ schedule apart from words.
 - The chart shows each kana in the same progress ring a word has. A kana is
   known by the words' rule: remembered three weeks, and right again a day or
   more after the answer before.
+- Tap a kana in the chart for **Mark as known**: it counts as known and sits
+  out of the drill until I take the mark off.
 - Speed sets the rating: on sight is **Easy**, steady **Good**, slow **Hard**.
   Stats shows my reading speed and the kana still slow.
 - A miss shows the kana I read beside the one asked (ろ ro · る ru).

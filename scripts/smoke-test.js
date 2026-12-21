@@ -7131,6 +7131,21 @@ async function main() {
     })());
     check("the chart's segment switches it to katakana", kgrid()[0].textContent === "ア" && kgrid().length === 46);
     document.querySelector('#fcPanelKana .fc-kana-chart-seg button[data-script="hiragana"]').click();
+    check("a tap on a chart kana opens the word rows' menu; Mark as known rings it known and keeps it out of the drill, and the mark comes off", (() => {
+      const kana = window.RaumeStudy.flashcards.kana, kk = window.RaumeStudy.knownKanji, id = "hira-gojuon:あ";
+      const total0 = kana.summary().total, inQueue = () => kana.summary().total === total0;
+      const before = total0 > 0;
+      kgrid()[0].click();
+      const item = document.querySelector('.row-menu .row-menu-item[data-act="known"]');
+      const menuOk = !!item && item.textContent === "Mark as known" && document.querySelector(".row-menu .row-menu-jp").textContent === "あ";
+      item.click();
+      const marked = kk.isKnown(id) && !document.querySelector(".row-menu") && kgrid()[0].classList.contains("fc-kgrid-known") && !inQueue();
+      kgrid()[0].click();
+      const off = document.querySelector('.row-menu .row-menu-item[data-act="known"]');
+      const offOk = !!off && off.textContent === "Remove Known mark";
+      off.click();
+      return before && menuOk && marked && offOk && !kk.isKnown(id) && kgrid()[0].classList.contains("fc-kgrid-new") && inQueue();
+    })());
   }
   // A tick re-renders the card behind the sheet, which stays open.
   kanaSheetCb("hira-gojuon").click();

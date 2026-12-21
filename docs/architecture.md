@@ -855,10 +855,11 @@ first tries, `right`, `missed`, `setup` = source|lessons|card types), for
 Quiz stats; it never counts in a puzzle or game number or their Tricky words. Signed in,
 each answer is a `stat_records` row (`quiz`), merged back by id; a guest
 backup carries it, `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
-`raume-kanji-known` — kanji *and words* marked Known
+`raume-kanji-known` — kanji, words *and kana* marked Known
 ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
 the name predates words):
-`{ vocabId: { k: 1|0, t: ms } }`, an un-mark kept as `k: 0` so a merge can tell
+`{ vocabId | kanaItemId: { k: 1|0, t: ms } }` (a kana by its item id,
+`hira-gojuon:あ`: known in the chart and Stats, out of the Kana drill), an un-mark kept as `k: 0` so a merge can tell
 it from never-marked (a marked word is Known and out of study, see
 `masteredVocab` above); signed in, each change is pushed best-effort as its own
 `stat_records` row and `fetchAllFromServer()` merges per kanji,

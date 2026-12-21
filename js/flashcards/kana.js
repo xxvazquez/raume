@@ -152,9 +152,12 @@ window.RaumeStudy.flashcards.kana = (function () {
 
   // Every selected kana -- the unit the queue and the progress line count.
   // `dir` rides along so each card is keyed <itemId>|k2r, as it always was.
+  // A kana marked Known by hand (a tap in the chart) sits out, kept as it
+  // was, until the mark comes off -- as a marked word does.
   function studyUnits() {
-    return selectedItems().map(function (it) { return { item: it, dir: DIR }; });
+    return selectedItems().filter(function (it) { return !markedKnown(it); }).map(function (it) { return { item: it, dir: DIR }; });
   }
+  function markedKnown(it) { var kk = window.RaumeStudy.knownKanji; return !!(kk && kk.isKnown(it.id)); }
 
   // Ready by the vocab queue's rule: learning steps a short way ahead,
   // reviews all of the day they fall due.
@@ -457,7 +460,7 @@ window.RaumeStudy.flashcards.kana = (function () {
       for (var col = 0; col < 5; col++) {
         if ((CHART_GAPS[r] || []).indexOf(col) !== -1) { html += "<span></span>"; continue; }
         var it = items[at++], s = itemState(it, cards);
-        html += '<span class="fc-kgrid-k fc-kgrid-' + s + '" lang="ja" aria-label="' + esc(it.kana + " " + it.romaji + ", " + s) + '">' + esc(it.kana) + "</span>";
+        html += '<button type="button" class="fc-kgrid-k fc-kgrid-' + s + '" data-kana-id="' + esc(it.id) + '" lang="ja" aria-label="' + esc(it.kana + " " + it.romaji + ", " + s) + '">' + esc(it.kana) + "</button>";
       }
     });
     return html + "</div>";
@@ -591,6 +594,19 @@ window.RaumeStudy.flashcards.kana = (function () {
         chartScript = btn.dataset.script;
         panel.querySelectorAll(".fc-kana-chart-seg button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === btn)); });
         panel.querySelector(".fc-kana-chart-card").innerHTML = chartHtml(chartScript);
+      });
+    });
+    // A tap on a kana: the word rows' menu, to mark it Known by hand.
+    panel.querySelector(".fc-kana-chart-card").addEventListener("click", function (e) {
+      var k = e.target.closest && e.target.closest(".fc-kgrid-k");
+      var vocab = window.RaumeStudy.vocab, kk = window.RaumeStudy.knownKanji;
+      if (!k || !vocab || !vocab.openActionMenu || !kk) return;
+      var it = itemById(k.dataset.kanaId);
+      if (!it) return;
+      vocab.openActionMenu({
+        anchor: k, label: "Kana actions", items: [vocab.knownMenuItem(kk.isKnown(it.id))],
+        preview: '<div class="row-menu-jp" lang="ja">' + esc(it.kana) + '</div><div class="row-menu-ro">' + esc(it.romaji) + "</div>",
+        onPick: function () { kk.setKnown(it.id, !kk.isKnown(it.id)); }
       });
     });
     var start = document.getElementById("fcKanaStart");
@@ -913,6 +929,7 @@ window.RaumeStudy.flashcards.kana = (function () {
   // does, and needs a proven recall as a word's skill does).
   function itemState(it, cards) {
     var state = window.RaumeStudy.vocab && window.RaumeStudy.vocab.cardState;
+    if (markedKnown(it)) return "known";
     var read = cards[cardKey(it, "k2r")], write = cards[cardKey(it, "r2k")];
     if (!read && !write) return "new";
     if (!state) return "learning";
@@ -921,6 +938,15 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (s !== "known" && [read, write].some(function (c) { return c && state(c) === "tricky"; })) s = "tricky";
     return s === "new" ? "learning" : s;
   }
+  function itemById(id) {
+    var all = kanaData.allItems(), found = null;
+    Object.keys(all).some(function (g) { return all[g].some(function (it) { return it.id === id && (found = it); }); });
+    return found;
+  }
+  // A mark made or taken off redraws the Kana tab where it shows.
+  if (window.RaumeStudy.knownKanji) window.RaumeStudy.knownKanji.onChange(function () {
+    if (!session && document.querySelector("#fcPanelKana .fc-kgrid")) rerender();
+  });
   function scriptProgress(script) {
     var cards = load().cards, all = kanaData.allItems();
     var p = { started: 0, total: 0, known: 0, tricky: 0, learning: 0 };

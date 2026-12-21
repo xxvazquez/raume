@@ -7689,6 +7689,7 @@ button.fc-done-tile:active { opacity: .7; }
 .fc-kgrid-k {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; font: 400 var(--fs-jp)/1 var(--font-jp); color: var(--ink);
+  appearance: none; border: 0; padding: 0; background: none; cursor: pointer; /* a tap marks it Known */
 }
 .fc-kgrid-k::before { content: ""; position: absolute; inset: 0; } /* the word rows' state ring, Vocabulary's rules */
 
